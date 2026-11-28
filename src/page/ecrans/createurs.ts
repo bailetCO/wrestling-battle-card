@@ -9,7 +9,7 @@ import { codeValide, enregistrerCreateur, lireCode, noterSoutien, normaliserCode
 import { carteJoueur } from './accueil';
 import { ecranArene } from './carriere';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete } from './commun';
+import { S, app, echap, enTete, portrait } from './commun';
 import { revelerPaquet } from './fin';
 
 const R = (d: (typeof DEFIS)[number]) => [
@@ -44,11 +44,16 @@ function blocCreateur(code: string): string {
         <span class="note">🎁 ${i === 0 ? 'Sa carte la 1re fois (sinon 1 exemplaire)' : R(d)}${d.boosters && i === 0 ? ` + ${d.boosters} booster` : ''}${i === DEFIS.length - 1 && !S.collection.classement.cadres.includes(cadreCreateur(code)) ? ' + son cadre « Créateur »' : ''}</span>
         ${i === suivant ? `<button class="principal petit" data-defi="${code}">Relever le défi</button>` : ''}</div></li>`;
   }).join('');
-  return `<section class="bloc createur-ch">
-      <h2>${echap(cr.nom)} <small>${faits}/${DEFIS.length} ce mois-ci</small></h2>
+  // Dépliable (28/11/2026) : la flèche cache ou montre les défis ; toujours déplié à l'ouverture.
+  return `<details class="bloc createur-ch" open>
+      <summary>
+        <span class="ch-presentation">${portrait(enregistrerCreateur(cr))}</span>
+        <span class="ch-nom"><b>${echap(cr.nom)}</b><small>${faits}/${DEFIS.length} défis ce mois-ci${suivant === null ? ' ✓' : ''}</small></span>
+        <span class="ch-fleche" aria-hidden="true">▾</span>
+      </summary>
       <ol class="defis-ch">${lignes}</ol>
       ${suivant === null ? '<p class="note">✓ Tous ses défis sont relevés ce mois-ci. Nouveaux défis le 1er du mois !</p>' : ''}
-    </section>`;
+    </details>`;
 }
 
 export function ecranChallenges(message = '') {
