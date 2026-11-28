@@ -12,7 +12,7 @@ import { cartes as toutesLesCartes, fenetreDeck } from './collection';
 import { boutonAuto, brancherStyle, encartRival, lancer, lancerArene, lancerDefi, reglagesStyle } from './combat';
 import { blocDefi } from './createurs';
 import { fonctionVisible } from '../menu';
-import { S, app, choixNiveau, echap, enTete, niveauOrdi, nouvelleGraine, portrait } from './commun';
+import { S, app, choixNiveau, echap, enTete, niveauOrdi, nouvelleGraine, vignette } from './commun';
 import { NOM_NIVEAU, boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
 
 export function ecranCombatMenu() {
@@ -84,7 +84,7 @@ export function blocArene(): string {
   const etapes = ids.map((id, i) => {
     const l = trouverLutteur(id);
     const etat = i < e.rang ? 'battu' : i === e.rang ? 'actuel' : 'a-venir';
-    return `<li class="etape-arene ${etat}"><span class="vignette">${i <= e.rang ? portrait(l) : '<span class="mystere">?</span>'}</span>
+    return `<li class="etape-arene ${etat}"><span class="vignette">${i <= e.rang ? vignette(l) : '<span class="mystere">?</span>'}</span>
       <small>${i === PAR_NATION - 1 ? 'Boss' : `${i + 1}`}</small></li>`;
   }).join('');
   const adv = trouverLutteur(e.adversaire!);

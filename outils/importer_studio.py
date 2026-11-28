@@ -5,27 +5,25 @@ Par défaut : SIMULATION. Le script lit tout, vérifie tout, et dit ce qu'il fer
 sans rien écrire. Avec --ecrire, il écrit les images WebP et met à jour le registre.
 
 Utilisation (depuis le dossier du projet) :
-  python3 outils/importer_studio.py CHEMIN_LIVRAISON --ids usa            (simulation)
-  python3 outils/importer_studio.py CHEMIN_LIVRAISON --ids usa --ecrire   (écriture)
+  python3 outils/importer_studio.py LIVRAISON --ids usa,usa-6            (simulation)
+  python3 outils/importer_studio.py LIVRAISON --ids usa,usa-6 --ecrire   (écriture)
+  ... --planche planche.png    (planche de contrôle : visages et cartes, à regarder avant d'écrire)
 
-CHEMIN_LIVRAISON : l'archive de livraison (ex. WBC_USA_INTEGRATION_V1.zip) ou son dossier
-décompressé. Elle contient manifeste_<DELEGATION>.json, 01_Exports/*.zip, 02_Registres_*/*.csv.
+LIVRAISON : l'archive de livraison (ex. WBC_USA_INTEGRATION_V1.zip) ou son dossier décompressé.
+Elle contient manifeste_<DELEGATION>.json, 01_Exports/*.zip, 02_Registres_*/*.csv.
 
-Ce que le script vérifie avant toute écriture :
-  - empreinte (sha256) de chaque archive par rapport au manifeste, et de chaque image par
-    rapport aux métadonnées de son export quand elles la donnent ;
-  - l'identifiant existe dans le jeu, une seule fois, et la rareté de départ est la même ;
-  - le profil (collection / actif) et le format des images (horizontal 1536 × 1024 pour la
-    collection) ;
-  - une image pour chaque niveau à partir de la rareté de départ, aucune pour les niveaux
-    inférieurs ;
-  - les scénarios des métadonnées = ceux du registre de répartition ;
-  - les identifiants déjà importés (rien n'est importé deux fois sans --remplacer).
+Réglages faits à la main : direction-artistique/studio/reglages.json
+  - « noms » : les noms du jeu qui diffèrent volontairement du studio (ex. usa-10) ;
+  - « cadrages » : par lutteur, le visage dans la présentation (x, y = centre, en part de la
+    largeur et de la hauteur ; taille = côté du carré, en part de la hauteur) et, si besoin,
+    le cadrage des scènes sur la carte (« scene », position CSS).
 
-Ce que le script ne fait jamais : changer un nom, une statistique ou une rareté dans le jeu
-(il signale seulement les noms différents), toucher aux PNG originaux, afficher une fiche REF.
-Les personnages actifs (cartes verticales, expressions) ont une phase à part : le script les
-signale et les laisse de côté.
+Contrôles avant toute écriture : empreintes des archives (manifeste) et des images (métadonnées),
+identifiant connu et unique, rareté de départ identique, aucune image sous la rareté de départ,
+scénarios = registre de répartition, format 1536 × 1024, nom du jeu = nom du studio sauf écart
+validé, même image en double, lutteur déjà importé (--remplacer pour le refaire).
+Jamais : renommer, toucher aux chiffres ou aux PNG originaux, copier une fiche REF.
+Les personnages actifs (cartes verticales, expressions) ont une phase à part.
 """
 from __future__ import annotations
 
@@ -34,6 +32,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 import tempfile
@@ -41,11 +40,12 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 RACINE = Path(__file__).resolve().parent.parent
 CONFIG = RACINE / 'src/moteur/config.ts'
 REGISTRE = RACINE / 'direction-artistique/studio/registre-illustrations.json'
+REGLAGES = RACINE / 'direction-artistique/studio/reglages.json'
 GENERE = RACINE / 'src/page/illustrations-studio.ts'
 PUBLIC = RACINE / 'public/lutteurs'
 
@@ -53,14 +53,14 @@ NIVEAUX = ['commune', 'rare', 'epique', 'legendaire', 'champion']
 RARETE_STUDIO = {'Commune': 'commune', 'Rare': 'rare', 'Épique': 'epique', 'Légendaire': 'legendaire', 'Champion': 'champion'}
 
 # Formats produits pour le jeu (les PNG originaux restent dans le Drive du studio).
-# Illustrations horizontales de collection : proportions gardées (3:2), jamais étirées.
-GRAND = (1152, 768)      # la carte ouverte (zone d'image jusqu'à ~360 px × 3 sur téléphone)
-MINI = (600, 400)        # présentation : vignettes, mini-cartes de collection, face-à-face
-QUALITE_GRAND = 85
-QUALITE_MINI = 82
-CADRAGE_SCENE = '50% 25%'  # les têtes sont souvent en haut des scènes
-CADRAGE_VIGNETTE = '35% 0%'  # le visage de la présentation, dans un cadre carré
-SEUIL_QUALITE_DB = 32.0      # en dessous : compression jugée visible, à revoir
+FORMAT_COLLECTION = (1536, 1024)  # illustrations horizontales de collection (3:2)
+GRAND = (1152, 768)      # la carte ouverte (zone d'image ~360 px de large × 3 sur téléphone)
+MINI = (600, 400)        # présentation : mini-cartes de collection, face-à-face, fin de combat
+VISAGE = (200, 200)      # visage et épaules, découpé dans la présentation : petites vignettes
+QUALITE = {'grand': 85, 'mini': 82, 'visage': 90}
+CADRAGE_SCENE = '50% 25%'  # la zone de la carte (16:11) ne coupe que ~2 % de la hauteur
+VISAGE_DEFAUT = {'x': 0.5, 'y': 0.2, 'taille': 0.42}
+SEUIL_QUALITE_DB = 32.0    # en dessous : compression peut-être visible, à revoir à l'œil
 
 
 class Rapport:
@@ -83,26 +83,27 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def lire_json(chemin: Path, defaut):
+    return json.loads(chemin.read_text(encoding='utf-8')) if chemin.exists() else defaut
+
+
 def lire_csv(chemin: Path) -> list[dict]:
     with open(chemin, encoding='utf-8-sig', newline='') as f:
         return list(csv.DictReader(f, delimiter=';'))
 
 
 def lutteurs_du_jeu() -> dict[str, dict]:
-    """Identifiant -> nom et rareté, lus dans config.ts (lignes des 120 lutteurs)."""
+    """Identifiant -> nom, nation et rareté, lus dans config.ts (lignes des 120 lutteurs)."""
     texte = CONFIG.read_text(encoding='utf-8')
     debut = texte.index('const LIGNES: Ligne[] = [')
     fin = texte.index('];', debut)
     res: dict[str, dict] = {}
-    doublons = []
     motif = re.compile(r"^\s*\['([^']+)',\s*'((?:[^'\\]|\\.)*)',\s*'[^']*',\s*'([^']+)',.*?'(commune|rare|epique|legendaire)'", re.M)
     for m in motif.finditer(texte[debut:fin]):
-        ident, nom, nation, rarete = m.group(1), m.group(2).replace("\\'", "'"), m.group(3), m.group(4)
+        ident = m.group(1)
         if ident in res:
-            doublons.append(ident)
-        res[ident] = {'nom': nom, 'nation': nation, 'rarete': rarete}
-    if doublons:
-        raise SystemExit(f'Identifiants en double dans config.ts : {doublons}')
+            raise SystemExit(f'Identifiant en double dans config.ts : {ident}')
+        res[ident] = {'nom': m.group(2).replace("\\'", "'"), 'nation': m.group(3), 'rarete': m.group(4)}
     return res
 
 
@@ -114,30 +115,36 @@ def ouvrir_livraison(chemin: Path, tmp: Path) -> Path:
     return tmp / 'livraison'
 
 
-def niveaux_attendus(rarete: str) -> list[str]:
-    return NIVEAUX[NIVEAUX.index(rarete):]
-
-
 def qualite_db(source: Image.Image, webp: bytes) -> float:
-    """Écart entre l'image réduite (sans compression) et la version WebP, en dB (PSNR).
-    Plus c'est haut, plus c'est fidèle : au-dessus de ~35 dB, la différence ne se voit pas."""
-    a = source.convert('RGB')
+    """Écart entre l'image réduite (sans compression) et sa version WebP, en dB (PSNR).
+    Au-dessus de ~35 dB, la différence ne se voit pas."""
     b = Image.open(io.BytesIO(webp)).convert('RGB')
-    diff = ImageChops.difference(a, b)
+    diff = ImageChops.difference(source.convert('RGB'), b)
     mse = sum(v * v for v in ImageStat.Stat(diff).rms) / 3
-    if mse == 0:
-        return 99.0
-    import math
-    return 10 * math.log10(255 * 255 / mse)
+    return 99.0 if mse == 0 else 10 * math.log10(255 * 255 / mse)
 
 
-def encoder(im: Image.Image, taille: tuple[int, int], qualite: int) -> tuple[bytes, Image.Image]:
+def encoder(im: Image.Image, taille: tuple[int, int], qualite: int) -> tuple[bytes, float]:
     if im.size[0] * taille[1] != im.size[1] * taille[0]:
         raise ValueError(f'proportions {im.size} différentes de {taille} : refus de déformer')
     petit = im.convert('RGB').resize(taille, Image.LANCZOS)
     tampon = io.BytesIO()
     petit.save(tampon, 'WEBP', quality=qualite, method=6)
-    return tampon.getvalue(), petit
+    return tampon.getvalue(), qualite_db(petit, tampon.getvalue())
+
+
+def carre_visage(im: Image.Image, v: dict) -> Image.Image:
+    """Carré autour du visage (simple découpe, sans déformation), gardé dans l'image."""
+    w, h = im.size
+    s = round(v['taille'] * h)
+    g = min(max(round(v['x'] * w - s / 2), 0), w - s)
+    t = min(max(round(v['y'] * h - s / 2), 0), h - s)
+    return im.crop((g, t, g + s, t + s))
+
+
+def cadrage_mini(v: dict) -> str:
+    """Position de la présentation dans les cadres carrés (object-position), d'après le centre du visage."""
+    return f"{round(min(max(3 * v['x'] - 1, 0), 1) * 100)}% 0%"
 
 
 def main() -> int:
@@ -145,16 +152,19 @@ def main() -> int:
     ap.add_argument('livraison', type=Path)
     ap.add_argument('--ids', help='identifiants à importer, séparés par des virgules (défaut : tous les lutteurs de collection)')
     ap.add_argument('--ecrire', action='store_true', help='écrire vraiment (sinon : simulation)')
-    ap.add_argument('--remplacer', action='store_true', help='autoriser le remplacement d\'un lutteur déjà importé')
+    ap.add_argument('--remplacer', action='store_true', help="autoriser le remplacement d'un lutteur déjà importé")
+    ap.add_argument('--planche', type=Path, help='écrire une planche de contrôle (visages et cartes) dans ce fichier PNG')
     args = ap.parse_args()
 
     rapport = Rapport()
     jeu = lutteurs_du_jeu()
-    registre = json.loads(REGISTRE.read_text(encoding='utf-8')) if REGISTRE.exists() else {'version': 1, 'lutteurs': {}}
+    registre = lire_json(REGISTRE, {'version': 1, 'lutteurs': {}})
+    reglages = lire_json(REGLAGES, {'noms': {}, 'cadrages': {}})
+    # Empreintes déjà dans le jeu : une même image ne doit pas servir à deux lutteurs ou niveaux.
+    deja = {s['sha256']: (i, n) for i, e in registre['lutteurs'].items() for n, s in e['sources'].items()}
 
     with tempfile.TemporaryDirectory() as t:
-        tmp = Path(t)
-        racine = ouvrir_livraison(args.livraison, tmp)
+        racine = ouvrir_livraison(args.livraison, Path(t))
         manifestes = list(racine.glob('manifeste_*.json'))
         if len(manifestes) != 1:
             print('ERREUR : il faut exactement un fichier manifeste_*.json dans la livraison.')
@@ -163,7 +173,6 @@ def main() -> int:
         delegation = manifeste['delegation']
         rapport.info(f'Livraison {delegation}, studio {manifeste.get("studio")}, version {manifeste.get("version_livraison")}, {len(manifeste["archives"])} archives.')
 
-        # Registres
         dossier_reg = next(racine.glob('02_Registres_*'))
         repart = {r['id']: r for r in lire_csv(next(dossier_reg.glob('*repartition*.csv')))}
         profils = {r['id']: r for r in lire_csv(next(dossier_reg.glob('*profils*.csv')))}
@@ -172,12 +181,12 @@ def main() -> int:
             rapport.erreur(f'Identifiants en double dans le manifeste : {ids_manifeste}')
 
         demandes = [x.strip() for x in args.ids.split(',')] if args.ids else None
-        if demandes:
-            for d in demandes:
-                if d not in ids_manifeste:
-                    rapport.erreur(f'« {d} » n\'est pas dans cette livraison.')
+        for d in demandes or []:
+            if d not in ids_manifeste:
+                rapport.erreur(f'« {d} » n\'est pas dans cette livraison.')
 
-        plan = []  # (id, fichiers à écrire, entrée de registre)
+        plan = []  # (id, écritures, entrée de registre, images pour la planche)
+        vues: dict[str, tuple[str, str]] = {}  # empreintes vues dans cette livraison
         for arch in manifeste['archives']:
             chemin_zip = racine / '01_Exports' / arch['fichier']
             if not chemin_zip.exists():
@@ -192,6 +201,8 @@ def main() -> int:
                 rapport.erreur(f'{arch["fichier"]} : contenu différent du manifeste ({sorted(set(arch["contenu"]) ^ noms)})')
             meta = json.loads(z.read('metadata.json'))
             ident = meta['id']
+            if ident not in ids_manifeste:
+                rapport.erreur(f'{arch["fichier"]} : identifiant {ident} absent de la liste du manifeste.')
             if demandes and ident not in demandes:
                 continue
             profil = profils.get(ident, {}).get('profil')
@@ -201,18 +212,26 @@ def main() -> int:
             if ident not in jeu:
                 rapport.erreur(f'{ident} : identifiant inconnu dans le jeu (aucune création automatique de lutteur).')
                 continue
-            if ident in registre['lutteurs'] and not args.remplacer:
-                rapport.erreur(f'{ident} : déjà importé le {registre["lutteurs"][ident]["date_import"]} (ajouter --remplacer pour le refaire).')
+            ancienne = registre['lutteurs'].get(ident)
+            if ancienne and not args.remplacer:
+                rapport.erreur(f'{ident} : déjà importé le {ancienne["date_import"]} (ajouter --remplacer pour le refaire).')
                 continue
             g = jeu[ident]
             rarete = RARETE_STUDIO.get(meta['rarete_de_depart'])
             if rarete != g['rarete']:
                 rapport.erreur(f'{ident} : rareté de départ {meta["rarete_de_depart"]} au studio, {g["rarete"]} dans le jeu.')
                 continue
-            if meta['nom'] != g['nom']:
+
+            ecart_nom = reglages['noms'].get(ident)
+            if ecart_nom:
+                if ecart_nom.get('studio') != meta['nom'] or ecart_nom.get('jeu') != g['nom']:
+                    rapport.erreur(f'{ident} : écart de nom validé ({ecart_nom.get("studio")} → {ecart_nom.get("jeu")}) mais studio « {meta["nom"]} », jeu « {g["nom"]} ».')
+                else:
+                    rapport.info(f'{ident} : nom du studio « {meta["nom"]} », nom du jeu « {g["nom"]} » (écart validé : {ecart_nom.get("raison", "")}).')
+            elif meta['nom'] != g['nom']:
                 rapport.alerte(f'{ident} : nom « {g["nom"]} » dans le jeu, « {meta["nom"]} » au studio (le script ne renomme pas).')
 
-            attendus = niveaux_attendus(rarete)
+            attendus = NIVEAUX[NIVEAUX.index(rarete):]
             scen_meta = meta.get('scenarios', {})
             r = repart.get(ident, {})
             for n in NIVEAUX:
@@ -230,53 +249,73 @@ def main() -> int:
                 rapport.alerte(f'{ident} : métadonnées sans liste d\'illustrations (empreintes) : contrôle par le manifeste seulement.')
             shas_meta = {v['fichier']: v.get('sha256') for v in illus_meta.values()}
 
-            ecritures = []
-            sources = {}
-            for nom_png, cible in [(f'{n}.png', n) for n in attendus] + [('presentation.png', 'presentation')]:
+            cad = reglages['cadrages'].get(ident, {})
+            v = {**VISAGE_DEFAUT, **cad.get('visage', {})}
+            if 'visage' not in cad:
+                rapport.alerte(f'{ident} : pas de cadrage visage réglé, cadrage par défaut (vérifier la planche).')
+            ecritures, sources, planche = [], {}, {}
+            for cible in attendus + ['presentation']:
+                nom_png = f'{cible}.png'
                 if nom_png not in noms:
                     rapport.erreur(f'{ident} : fichier manquant {nom_png}.')
                     continue
                 data = z.read(nom_png)
-                if shas_meta.get(nom_png) and shas_meta[nom_png] != sha256(data):
+                empreinte = sha256(data)
+                if shas_meta.get(nom_png) and shas_meta[nom_png] != empreinte:
                     rapport.erreur(f'{ident} : {nom_png} ne correspond pas à son empreinte dans les métadonnées.')
                     continue
+                autre = vues.get(empreinte) or deja.get(empreinte)
+                if autre and autre != (ident, cible):
+                    rapport.erreur(f'{ident} : {nom_png} est la même image que {autre[0]} / {autre[1]} (doublon).')
+                vues[empreinte] = (ident, cible)
                 im = Image.open(io.BytesIO(data))
-                if im.size != (1536, 1024):
-                    rapport.erreur(f'{ident} : {nom_png} mesure {im.size}, attendu 1536 × 1024 (collection, horizontal).')
+                im.load()
+                if im.size != FORMAT_COLLECTION:
+                    rapport.erreur(f'{ident} : {nom_png} mesure {im.size}, attendu {FORMAT_COLLECTION} (collection, horizontal).')
                     continue
-                sources[cible] = {'fichier': nom_png, 'sha256': sha256(data), 'scenario': scen_meta.get(cible, 'PRE')}
-                tailles = [('', GRAND, QUALITE_GRAND)] if cible != 'presentation' else [('-mini', MINI, QUALITE_MINI)]
-                for suffixe, taille, q in tailles:
-                    webp, ref = encoder(im, taille, q)
-                    db = qualite_db(ref, webp)
+                sources[cible] = {'fichier': nom_png, 'sha256': empreinte, 'scenario': scen_meta.get(cible, 'PRE')}
+                planche[cible] = im
+                if cible == 'presentation':
+                    sorties = [('presentation-mini', im, MINI, QUALITE['mini']),
+                               ('visage', carre_visage(im, v), VISAGE, QUALITE['visage'])]
+                else:
+                    sorties = [(cible, im, GRAND, QUALITE['grand'])]
+                for nom, img, taille, q in sorties:
+                    webp, db = encoder(img, taille, q)
                     if db < SEUIL_QUALITE_DB:
-                        rapport.alerte(f'{ident} : {cible}{suffixe} qualité {db:.1f} dB (sous {SEUIL_QUALITE_DB} dB), à vérifier à l\'œil.')
-                    dest = PUBLIC / g['nation'] / ident / f'{cible}{suffixe}.webp'
-                    ecritures.append((dest, webp, taille, db))
+                        rapport.alerte(f'{ident} : {nom} qualité {db:.1f} dB (sous {SEUIL_QUALITE_DB} dB), à vérifier à l\'œil.')
+                    ecritures.append((PUBLIC / g['nation'] / ident / f'{nom}.webp', webp, taille, db))
+                    if nom == 'visage':
+                        planche['visage'] = Image.open(io.BytesIO(webp)).convert('RGB')
             if 'reference.png' in noms:
                 rapport.info(f'{ident} : fiche REF reconnue, jamais copiée dans le jeu.')
 
             entree = {
-                'nom_studio': meta['nom'], 'delegation': delegation, 'rarete_de_depart': rarete,
+                'nom_studio': meta['nom'], 'nom_jeu': g['nom'], 'delegation': delegation, 'rarete_de_depart': rarete,
                 'version_studio': meta.get('version'), 'archive': arch['fichier'], 'archive_sha256': arch['sha256'],
-                'sources': sources,
-                'niveaux': attendus,
-                'cadrage': CADRAGE_SCENE, 'cadrage_vignette': CADRAGE_VIGNETTE,
+                'sources': sources, 'niveaux': attendus,
+                'cadrage': cad.get('scene', CADRAGE_SCENE), 'cadrage_vignette': cadrage_mini(v), 'visage': v,
+                'fichiers_jeu': {dest.name: len(webp) for dest, webp, _, _ in ecritures},
                 'date_import': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
             }
-            ancienne = registre['lutteurs'].get(ident)
-            if ancienne:  # garder un cadrage réglé à la main
-                entree['cadrage'] = ancienne.get('cadrage', CADRAGE_SCENE)
-                entree['cadrage_vignette'] = ancienne.get('cadrage_vignette', CADRAGE_VIGNETTE)
-            plan.append((ident, ecritures, entree))
+            if ecart_nom:
+                entree['ecart_nom'] = ecart_nom
+            plan.append((ident, ecritures, entree, planche))
 
-        for ident, ecritures, _ in plan:
-            total = sum(len(w) for _, w, _, _ in ecritures)
-            rapport.info(f'{ident} ({jeu[ident]["nom"]}) : {len(ecritures)} images WebP, {total / 1024:.0f} Ko au total.')
+        total = 0
+        for ident, ecritures, _, _ in plan:
+            poids = sum(len(w) for _, w, _, _ in ecritures)
+            total += poids
+            rapport.info(f'{ident} ({jeu[ident]["nom"]}) : {len(ecritures)} images WebP, {poids / 1024:.0f} Ko.')
             for dest, webp, taille, db in ecritures:
                 rapport.info(f'   {dest.relative_to(RACINE)}  {taille[0]}×{taille[1]}  {len(webp) / 1024:.0f} Ko  qualité {db:.1f} dB')
+        if plan:
+            rapport.info(f'TOTAL : {sum(len(e) for _, e, _, _ in plan)} images WebP, {total / 1024:.0f} Ko ({total / 1048576:.2f} Mo).')
 
         rapport.afficher()
+        if args.planche and plan:
+            faire_planche(plan, jeu, args.planche)
+            print(f'Planche de contrôle : {args.planche}')
         if rapport.erreurs:
             print(f'\n{len(rapport.erreurs)} erreur(s) : rien n\'a été écrit.')
             return 1
@@ -284,7 +323,12 @@ def main() -> int:
             print(f'\nSIMULATION : {len(plan)} lutteur(s) prêt(s). Relancer avec --ecrire pour écrire.')
             return 0
 
-        for ident, ecritures, entree in plan:
+        for ident, ecritures, entree, _ in plan:
+            dossier = PUBLIC / jeu[ident]['nation'] / ident
+            if dossier.exists():  # remplacement : retirer les images qui ne servent plus
+                for f in dossier.glob('*.webp'):
+                    if f.name not in entree['fichiers_jeu']:
+                        f.unlink()
             for dest, webp, _, _ in ecritures:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(webp)
@@ -296,28 +340,56 @@ def main() -> int:
         return 0
 
 
+def faire_planche(plan, jeu, chemin: Path):
+    """Une ligne par lutteur : le visage dans un rond, puis la présentation et chaque niveau
+    dans le cadre réel de la carte (16:11, même cadrage que le jeu)."""
+    L, H = 330, 227
+    img = Image.new('RGB', (180 + L * 6, len(plan) * (H + 30) + 10), (12, 28, 69))
+    d = ImageDraw.Draw(img)
+    for i, (ident, _, entree, pl) in enumerate(plan):
+        y = 10 + i * (H + 30)
+        d.text((8, y + H + 6), f'{ident} : {jeu[ident]["nom"]}', fill='white')
+        if 'visage' in pl:
+            v = pl['visage'].resize((156, 156), Image.LANCZOS)
+            m = Image.new('L', (156, 156), 0)
+            ImageDraw.Draw(m).ellipse((0, 0, 155, 155), fill=255)
+            img.paste(v, (10, y + 30), m)
+        x = 180
+        for cible in ['presentation'] + entree['niveaux']:
+            src = pl.get(cible)
+            if src is None:
+                continue
+            w, h = src.size
+            vh = round(w * 11 / 16)
+            top = round((h - vh) * 0.25)
+            img.paste(src.crop((0, top, w, top + vh)).resize((L - 8, H - 8), Image.LANCZOS), (x, y))
+            d.text((x + 4, y + H - 4), f'{cible} {entree["sources"][cible]["scenario"]}', fill='white')
+            x += L
+    img.save(chemin)
+
+
 def generer_ts(registre: dict, jeu: dict):
     """Écrit le fichier lu par le jeu (src/page/illustrations-studio.ts), à partir du registre."""
     lignes = [
         '// FICHIER GÉNÉRÉ par outils/importer_studio.py : ne pas modifier à la main.',
-        '// Pour régler un cadrage : changer « cadrage » ou « cadrage_vignette » dans',
-        '// direction-artistique/studio/registre-illustrations.json, puis relancer le script avec --remplacer.',
+        '// Réglages (cadrages, écarts de nom) : direction-artistique/studio/reglages.json,',
+        '// puis relancer le script avec --ecrire --remplacer.',
         "import type { NiveauCarte } from '../moteur';",
         '',
         'export interface IllustrationsStudio {',
         '  dossier: string; // sous public/, sans la base du site',
         '  niveaux: NiveauCarte[]; // une image grand format par niveau, dès la rareté de départ',
         '  cadrage: string; // carte ouverte (object-position CSS)',
-        '  cadrageVignette: string; // présentation dans les cadres carrés et ronds',
+        '  cadrageVignette: string; // présentation dans les cadres carrés (mini-cartes, face-à-face)',
         '}',
         '',
+        '// Fichiers de chaque dossier : <niveau>.webp, presentation-mini.webp, visage.webp.',
         'export const ILLUSTRATIONS_STUDIO: Record<string, IllustrationsStudio> = {',
     ]
     for ident in sorted(registre['lutteurs']):
         e = registre['lutteurs'][ident]
-        nation = jeu[ident]['nation']
         niveaux = ', '.join(f"'{n}'" for n in e['niveaux'])
-        lignes.append(f"  '{ident}': {{ dossier: 'lutteurs/{nation}/{ident}/', niveaux: [{niveaux}], cadrage: '{e['cadrage']}', cadrageVignette: '{e['cadrage_vignette']}' }},")
+        lignes.append(f"  '{ident}': {{ dossier: 'lutteurs/{jeu[ident]['nation']}/{ident}/', niveaux: [{niveaux}], cadrage: '{e['cadrage']}', cadrageVignette: '{e['cadrage_vignette']}' }},")
     lignes += ['};', '']
     GENERE.write_text('\n'.join(lignes), encoding='utf-8')
 

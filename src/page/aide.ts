@@ -163,7 +163,7 @@ export function ecransTutoriel(): EcranTuto[] {
   ];
 }
 
-// Combat guidé : Hugo Delmas (toi) contre Colt Ramsey, sur une période.
+// Combat guidé : Hugo Delmas (toi) contre Logan Steelvern, sur une période.
 export const TUTO_COMBAT = { moi: 'europe', adversaire: 'usa-explosif', graine: 2026 };
 
 export interface EtapeGuidee {
@@ -174,9 +174,9 @@ export interface EtapeGuidee {
 
 export const ETAPES_GUIDEES: EtapeGuidee[] = [
   {
-    ordi: { action: 'attaque_base' }, // Colt n'a plus la Double jambe de base depuis l'équilibrage du 28/11/2026
+    ordi: { action: 'attaque_base' }, // Logan n'a plus la Double jambe de base depuis l'équilibrage du 28/11/2026
     conseil: { action: 'defense', speciale: false },
-    texte: 'Premier tour ! Colt va attaquer (dans un vrai combat, tu ne verras pas son choix). La <b>Défense bat l\'Attaque</b> : choisis Défense.',
+    texte: 'Premier tour ! Logan va attaquer (dans un vrai combat, tu ne verras pas son choix). La <b>Défense bat l\'Attaque</b> : choisis Défense.',
   },
   {
     ordi: { action: 'sprawl' },

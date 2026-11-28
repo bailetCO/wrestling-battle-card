@@ -22,6 +22,7 @@ export interface Apparence {
   pleine?: string; // carte « pleine illustration » (cartes secrètes) : l'image couvre toute la carte
   vignette?: string; // petits cadres (collection, vignettes, face-à-face) : image légère à part
   cadrageVignette?: string; // partie de la vignette à garder dans les cadres carrés et ronds
+  visage?: string; // visage et épaules seulement : les plus petites vignettes (34 à 52 px)
   studio?: boolean; // illustrations WBC Studio : chargées seulement quand elles s'affichent
 }
 
@@ -123,6 +124,7 @@ function illustrationsStudio(s: (typeof ILLUSTRATIONS_STUDIO)[string]): Partial<
     cadrage: s.cadrage,
     vignette: `${dossier}presentation-mini.webp`,
     cadrageVignette: s.cadrageVignette,
+    visage: `${dossier}visage.webp`,
     studio: true,
   };
 }
@@ -573,12 +575,14 @@ function decorBuste(def: DefLutteur, niveau: NiveauCarte, uid: string): string {
 // `niveau` : la rareté atteinte (décor et scène). `scene` : la grande scène de la carte ;
 // sinon, le buste sur le décor du niveau (petits portraits, vignettes).
 // `grand` : l'illustration du niveau même hors de la carte (image de partage).
-export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean } = {}): string {
+// `visage` : les plus petites vignettes (le visage seul, quand le lutteur en a un).
+export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean; visage?: boolean } = {}): string {
   const a = apparenceDe(def);
   const petit = a?.vignette && !opts.scene && !opts.grand;
-  const src = petit ? a.vignette : a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
+  const visage = petit && opts.visage && a.visage;
+  const src = visage ? a.visage : petit ? a.vignette : a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
   if (src) {
-    const cadrage = petit ? a.cadrageVignette : a?.cadrage;
+    const cadrage = visage ? undefined : petit ? a.cadrageVignette : a?.cadrage;
     const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
     return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
   }

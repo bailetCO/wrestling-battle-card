@@ -12,7 +12,7 @@ import { ICONE_MEDAILLE, defJoueur, niveauDe, porteMonnaie } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
 import { boutonAuto, demarrer, htmlTourAncien, texteAuto } from './combat';
-import { S, app, echap, enTete, nouvelleGraine, portrait } from './commun';
+import { S, app, echap, enTete, nouvelleGraine, portrait, vignette } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { histoire, quete, queteCombat, saison } from './progression';
 import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
@@ -133,7 +133,7 @@ export function ecranInscriptionEquipe(ordre: string[]) {
   const dernier = ordre.length - 1;
   const liste = ordre.map((id, i) => {
     const l = trouverLutteur(id);
-    return `<li class="ordre-ligne"><span class="ordre-n">${i + 1}</span><span class="vignette">${portrait(l, niveauDe(id))}</span>
+    return `<li class="ordre-ligne"><span class="ordre-n">${i + 1}</span><span class="vignette">${vignette(l, niveauDe(id))}</span>
       <span class="ordre-nom"><b>${echap(l.nom)}</b><small>${echap(l.origine)} · ${NOM_RARETE[niveauDe(id)]}</small></span>
       <button class="rond" data-monter="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
       <button class="rond" data-descendre="${i}" ${i === dernier ? 'disabled' : ''} aria-label="Descendre">↓</button></li>${i === n - 1 && dernier > i ? '<li class="ordre-separation">Remplaçants : ils ne combattent pas. Fais-en monter un pour l\'aligner.</li>' : ''}`;

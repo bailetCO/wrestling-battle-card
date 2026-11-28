@@ -117,6 +117,8 @@ export function nouvelleGraine(): number {
 }
 
 export const portrait = (def: DefLutteur, niveau?: NiveauCarte) => portraitSVG(def, `m${S.idPortrait++}`, { niveau });
+// Petites vignettes (rondes ou carrées, 34 à 52 px) : le visage seul quand le lutteur en a un.
+export const vignette = (def: DefLutteur, niveau?: NiveauCarte) => portraitSVG(def, `m${S.idPortrait++}`, { niveau, visage: true });
 
 
 

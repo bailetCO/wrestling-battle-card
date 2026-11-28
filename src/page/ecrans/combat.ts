@@ -17,7 +17,7 @@ import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
-import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, portrait } from './commun';
+import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, portrait, vignette } from './commun';
 import { ecranFin } from './fin';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { finCombatTournoi } from './tournois';
@@ -656,7 +656,7 @@ export function tableau(e: EtatCombat): string {
     : '';
   const coin = (l: EtatLutteur, c: 'rouge' | 'bleu', qui: string) => `
       <button class="coin ${c}" data-voir="${l.def.id}" aria-label="Voir la carte de ${echap(l.def.nom)}">
-        <span class="coin-tete"><span class="vignette">${portrait(l.def)}</span><span class="qui">${qui}<br><small>${echap(l.def.nom)}</small></span></span>
+        <span class="coin-tete"><span class="vignette">${vignette(l.def)}</span><span class="qui">${qui}<br><small>${echap(l.def.nom)}</small></span></span>
         <span class="score">${l.score}</span>
         ${e.rapide ? '' : `<span class="periodes" aria-label="Périodes gagnées : ${l.periodesGagnees}">${pastilles(l.periodesGagnees)}</span>`}
       </button>`;
