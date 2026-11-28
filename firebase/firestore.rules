@@ -27,6 +27,7 @@ service cloud.firestore {
       return connecte() && request.resource.data.uid == request.auth.uid && request.resource.data.envoye == request.time;
     }
     function aMoi() { return connecte() && resource.data.uid == request.auth.uid; }
+    function admin() { return connecte() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
     match /avis/{id} {
       allow create: if depot()
@@ -60,7 +61,15 @@ service cloud.firestore {
         && entier('scoreMoi', 0, 999) && entier('scoreAdv', 0, 999) && entier('tours', 0, 9999) && entier('duree', 0, 36000)
         && texte('actionsMoi', 600) && texte('actionsAdv', 600)
         && texte('evenement', 30) && texte('valeur', 40);
-      allow read, delete: if aMoi();
+      // Lecture : ses propres fiches, ou toutes pour un administrateur (tableau de bord, 28/11/2026).
+      allow read: if aMoi() || admin();
+      allow delete: if aMoi();
+    }
+
+    // Administrateurs (28/11/2026) : un document admins/<identifiant>, créé à la main dans la console
+    // Firebase (personne ne peut en créer depuis le jeu). Il ouvre la lecture des statistiques.
+    match /admins/{joueur} {
+      allow read, write: if false;
     }
 
     match /limites/{joueur} {

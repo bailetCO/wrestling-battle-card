@@ -1721,3 +1721,10 @@ b.moi { color: #ff8a95; }
 .objectif-fin { margin: 0 16px 14px; }
 .objectif-fin .bouton-objectif { justify-self: end; font-weight: 800; font-size: 13px; }
 .bulle-histoire small { font-size: 12px; opacity: .85; }
+/* Tableau de bord des abandons (28/11/2026) */
+.tb-bloc h2 { margin: 0 0 4px; }
+.tb-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tb-liste li { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: 8px; align-items: center; font-size: 14px; }
+.tb-liste li small { grid-column: 3; opacity: .7; }
+.tb-barre { height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.tb-barre i { display: block; height: 100%; background: var(--orange); }
