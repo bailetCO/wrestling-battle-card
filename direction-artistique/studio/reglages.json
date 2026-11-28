@@ -78,6 +78,216 @@
         "taille": 0.34
       },
       "scene": "50% 8%"
+    },
+    "iran-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.18,
+        "taille": 0.55
+      }
+    },
+    "iran-1": {
+      "visage": {
+        "x": 0.51,
+        "y": 0.26,
+        "taille": 0.55
+      }
+    },
+    "iran-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.25,
+        "taille": 0.55
+      }
+    },
+    "iran-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "iran-4": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.18,
+        "taille": 0.55
+      }
+    },
+    "iran-5": {
+      "visage": {
+        "x": 0.47,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "iran-6": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.29,
+        "taille": 0.55
+      }
+    },
+    "iran-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "iran-8": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.29,
+        "taille": 0.55
+      }
+    },
+    "iran-9": {
+      "visage": {
+        "x": 0.55,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "japon-10": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.27,
+        "taille": 0.46
+      }
+    },
+    "japon-4": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.3,
+        "taille": 0.55
+      }
+    },
+    "japon-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.26,
+        "taille": 0.55
+      }
+    },
+    "japon-6": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "japon-7": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.22,
+        "taille": 0.55
+      }
+    },
+    "japon-8": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.25,
+        "taille": 0.55
+      }
+    },
+    "japon-9": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "japon-contre": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "japon-technicien": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.27,
+        "taille": 0.55
+      }
+    },
+    "japon": {
+      "visage": {
+        "x": 0.475,
+        "y": 0.23,
+        "taille": 0.42
+      }
+    },
+    "russie-10": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "russie-4": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "russie-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.23,
+        "taille": 0.55
+      }
+    },
+    "russie-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.26,
+        "taille": 0.55
+      }
+    },
+    "russie-7": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.26,
+        "taille": 0.55
+      }
+    },
+    "russie-8": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "russie-9": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.23,
+        "taille": 0.55
+      }
+    },
+    "russie-contre": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.26,
+        "taille": 0.55
+      }
+    },
+    "russie-pression": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.24,
+        "taille": 0.55
+      }
+    },
+    "russie": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.24,
+        "taille": 0.55
+      }
     }
   },
   "speciaux": {

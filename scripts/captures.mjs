@@ -90,6 +90,8 @@ async function fermerFenetres() {
 // 1. Accueil, puis entrée dans le jeu avec un pseudo de test.
 await page.goto(adresse);
 await photo('accueil');
+// Écran « Nouveau joueur / J'ai déjà un compte » (0.28) : entrer comme nouveau joueur.
+if (await page.$('[data-nouveau]')) { await page.click('[data-nouveau]'); await page.waitForTimeout(400); }
 await page.fill('#pseudo', 'Photographe');
 await page.click('form.form-pseudo button[type=submit]');
 await fermerFenetres();
