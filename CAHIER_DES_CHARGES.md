@@ -619,7 +619,7 @@ Chaque action appartient à une famille : attaque, défense, contre ou feinte.
 | Feinte contre contre | La feinte l'emporte |
 | Feinte contre défense | La feinte l'emporte : le défenseur perd 10 % de son endurance totale et le feinteur a 2 chances sur 3 de gagner l'initiative |
 | Contre contre attaque | Depuis le 25/11/2026 (soir) : seule la précision compte. Un contre qui passe son tirage de précision prend l'attaque, renvoie ses points et l'attaquant subit un déséquilibre ; un contre raté laisse passer l'attaque. (Avant : il fallait plus d'endurance ou plus de force que l'attaquant.) Exceptions : actions spéciales (voir Action spéciale), Changement de niveau (attaque incontrable), Sortie de zone (prise 1 fois sur 2), Relance (moitié des points) |
-| Même famille | Le lutteur qui a au moins le double d'endurance gagne, sinon personne ne marque. Depuis le 26/11/2026 : l'action qui termine un combo (Passage dans le dos, Contre-temps, Enchaînement aux jambes, Esquive et contre) et l'attaque spéciale sont prioritaires et ne sont pas bloquées par la même famille (elles gardent leur tirage de précision). Si les deux lutteurs ont une priorité, celui qui a la meilleure chance de réussite du tour l'emporte, puis le plus fort ; à égalité, la règle habituelle |
+| Même famille | Le lutteur **plus frais** (au moins 2 fois plus d'endurance que l'autre ; badge « 💨 Plus frais » sur sa barre depuis le 28/11/2026) gagne, sinon personne ne marque. Deux défenses : rien ne se passe, jamais (28/11/2026), pas d'annonce. Depuis le 26/11/2026 : l'action qui termine un combo (Passage dans le dos, Contre-temps, Enchaînement aux jambes, Esquive et contre) et l'attaque spéciale sont prioritaires et ne sont pas bloquées par la même famille (elles gardent leur tirage de précision). Si les deux lutteurs ont une priorité, celui qui a la meilleure chance de réussite du tour l'emporte, puis le plus fort ; à égalité, la règle habituelle |
 
 ### Format du match
 
@@ -677,6 +677,7 @@ Combos (deux actions réussies à la suite ; le bouton de l'action qui déclench
 - Contre-temps : Sprawl puis n'importe quelle attaque, qui ne peut pas rater.
 - Enchaînement aux jambes : Simple jambe puis Double jambe, +1 point et 2 d'endurance en moins.
 - Esquive et contre : Esquive puis une action de contre qui prend l'attaque, +2 points.
+- Feinte et contre (28/11/2026) : une feinte réussie (Feinte, Matraquage, Changement de niveau), puis au tour suivant un contre qui prend l'attaque : +2 points (en plus du bonus de feinte). Simulation : 86 lutteurs dans leur fourchette (83 avant).
 - Le combo de tombé (3 actions réussies dont 2 attaques) reste en place.
 
 Second souffle : une fois par combat, sous 25 d'endurance (même à 0), l'action « Souffler » (gratuite, elle ne fait rien d'autre) rend 15 d'endurance. Si l'adversaire attaque pendant ce tour, son attaque passe et il marque 1 point de plus. L'ordinateur souffle sous 12 d'endurance.
@@ -743,7 +744,9 @@ Le coût est payé même si l'action échoue. Un jeu varié coûte environ 50 d'
 
 - Chaque lutteur a deux statistiques d'endurance : la taille de sa barre et sa vitesse de récupération entre les périodes.
 - Chaque action coûte plus ou moins d'endurance selon sa puissance, ce qui évite de répéter les grosses attaques.
-- À 0 d'endurance, la seule action possible est « Lutte » : 1 chance sur 10 de marquer 1 ou 2 points (tirés au hasard), ou « Souffler » si le second souffle n'a pas encore servi.
+- À 0 d'endurance, la seule action possible est « Lutte » : 1 chance sur 10 de marquer 1 ou 2 points (tirés au hasard), ou « Souffler » si le second souffle n'a pas encore servi. Sa carte dans le duel dit « À bout de forces : 1 chance sur 10 de marquer ».
+- Début d'une nouvelle période (combat en 3 périodes, 28/11/2026) : la case du combat ne montre plus le dernier duel de la période d'avant, mais l'arbitre qui siffle le départ entre les deux lutteurs (rouge et bleu), « PÉRIODE 2 ! » et les périodes gagnées, jusqu'au premier tour joué.
+- Sous le duel, chaque ligne de points dit pourquoi (« sa feinte fait glisser l'adversaire », « à bout de forces, il se débat, lutte et renverse son adversaire »…), et « Les deux lutteurs marquent ce tour-ci » quand c'est le cas (28/11/2026).
 - Après 3 tours sans endurance, le lutteur a 100 % de chance de se faire tomber.
 
 ### Ordinateur (3 niveaux)

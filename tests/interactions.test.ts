@@ -97,12 +97,20 @@ describe('Contre contre attaque', () => {
 });
 
 describe('Même famille', () => {
-  it("sans le double d'endurance, personne ne marque", () => {
+  it("personne n'est plus frais : personne ne marque", () => {
     const e = tour(combatTest(), c('attaque_base'), c('attaque_base'));
     assert.equal(e.joueurs[0].score + e.joueurs[1].score, 0);
   });
 
-  it("avec au moins le double d'endurance, l'action passe (+2 de bonus d'endurance)", () => {
+  it('deux défenses : rien ne se passe, même avec 2 fois plus d\'endurance (28/11/2026)', () => {
+    const depart = combatTest();
+    depart.joueurs[1].endurance = 30;
+    const e = tour(depart, c('defense'), c('defense'));
+    assert.equal(e.joueurs[0].historique.at(-1)?.reussie, false);
+    assert.ok(e.journal.some((l) => l.startsWith('Deux défenses')));
+  });
+
+  it("plus frais (au moins 2 fois plus d'endurance) : l'action passe (+2 de bonus d'endurance)", () => {
     const depart = combatTest();
     depart.joueurs[1].endurance = 50;
     const e = tour(depart, c('attaque_base'), c('attaque_base'));

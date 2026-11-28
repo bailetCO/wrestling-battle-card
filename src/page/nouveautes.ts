@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.23.0';
+export const VERSION = '0.24.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.24.0',
+    date: '2026-11-28',
+    lignes: [
+      'Nouveau combo « Feinte et contre » (+2 points) ; deux défenses face à face : rien ne se passe.',
+      'À chaque nouvelle période, l\'arbitre siffle le départ entre les deux lutteurs.',
+      '« 💨 Plus frais » : quand tu as 2 fois plus d\'endurance que ton adversaire, un badge l\'annonce (ton action passe dans un duel de même famille).',
+      'Sous chaque duel, on comprend qui a marqué et pourquoi, même quand les deux lutteurs marquent.',
+      'Donner ton avis : le message dit maintenant la vraie raison si l\'envoi est refusé.',
+    ],
+  },
   {
     version: '0.23.0',
     date: '2026-11-28',

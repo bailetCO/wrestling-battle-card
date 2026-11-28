@@ -23,6 +23,6 @@ test('feinte qui passe : la défense est battue', () => {
 test('ratée, combo, rien', () => {
   assert.equal(r(['Ana rate son action (précision 0,62) : action dans le vent.']), 'ratee');
   assert.equal(r(['Combo « Enchaînement aux jambes » : Ana passe de la simple à la double jambe (+1).', 'Ana marque 5 points (Double jambe).']), 'combo');
-  assert.equal(r(["Même famille et pas le double d'endurance : personne ne marque."]), 'neutre');
+  assert.equal(r(["Même famille et personne n'est plus frais (2 fois plus d'endurance) : personne ne marque."]), 'neutre');
   assert.equal(r(['Ana marque 2 points (Simple jambe).']), 'reussie');
 });
