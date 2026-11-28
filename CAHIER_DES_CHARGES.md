@@ -66,7 +66,7 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
 12 nations de 10 lutteurs : USA, Russie, Japon, Iran, Géorgie, Azerbaïdjan, Turquie, Ouzbékistan, Kazakhstan, Kirghizistan (sélection inspirée des championnats du monde 2025, à confirmer), plus l'Afrique et l'Europe, gardées. Noms inventés (jamais ceux de vrais lutteurs) et portraits dessinés en code : provisoires, à remplacer par Corentin.
 
 - Par nation : 4 communes, 3 rares, 2 épiques, 1 légendaire (au total 48, 36, 24 et 12). 3 styles de jeu par nation, répartis à chaque rareté.
-- Rareté fixée par simulation (`npm run simuler`) : chaque lutteur affronte des adversaires tirés au hasard parmi les 120, avec l'ordinateur au hasard puis l'ordinateur fort (des deux côtés). Dans chaque nation, le classement par taux de victoire moyen donne la rareté ; l'endurance est ajustée pour que chacun tombe dans sa fourchette : légendaire 57,5 à 62,5 %, épique 52,5 à 57,5 %, rare 47,5 à 52,5 %, commune 42,5 à 47,5 %. Ces fourchettes ont été relevées de 2,5 points (avant : 55 à 60, etc.) pour que leur moyenne pondérée fasse 50 %, sinon l'équilibrage ne peut pas aboutir. Mesure du 25/11/2026 (432 000 combats) : 104 lutteurs dans leur fourchette, 15 à 1 point près, 1 à 1,2 point (Riku Okabe). Mesure du 26/11/2026, après les changements de règles suivants (90 000 combats, `npm run simuler`) : 74 dans leur fourchette, 19 à 1 point près, 17 trop forts, 10 trop faibles ; moyennes par rareté : commune 45,9 %, rare 50,2 %, épique 55,3 %, légendaire 59,6 %. 18 lutteurs dépendent trop du niveau de jeu (plus de 25 points d'écart entre l'ordinateur au hasard et l'ordinateur fort), surtout les styles « Défenseur, immense réserve d'énergie » (70 % contre le hasard, 23 % contre le fort) et « Explosif, enchaîne les attaques aux jambes » (36 % et 65 %). Rééquilibrage du 26/11/2026 (soir), après la règle de priorité du combo et de l'attaque spéciale (qui avait fait tomber à 51 lutteurs dans leur fourchette, 32 trop forts, 20 trop faibles) : endurance seule, réglée par petites étapes sur 1 500 combats par lutteur (87 cartes modifiées, presque toutes de 1 à 3 points ; force, récupération, decks et raretés inchangés). Contrôle sur d'autres combats (2 500 par lutteur, 300 000 combats) : 96 dans leur fourchette, 15 à 1 point près, 9 un peu plus loin (au plus 2,9 points) ; moyennes par rareté : commune 44,8 %, rare 50,2 %, épique 55,0 %, légendaire 59,1 %, Champions du Monde 65,5 % (tous entre 61,3 et 68,4 %). Toujours 21 lutteurs qui dépendent trop du niveau de jeu (à traiter par le deck, pas par l'endurance).
+- Rareté fixée par simulation (`npm run simuler`) : chaque lutteur affronte des adversaires tirés au hasard parmi les 120, avec l'ordinateur au hasard puis l'ordinateur fort (des deux côtés). Dans chaque nation, le classement par taux de victoire moyen donne la rareté ; l'endurance est ajustée pour que chacun tombe dans sa fourchette : légendaire 57,5 à 62,5 %, épique 52,5 à 57,5 %, rare 47,5 à 52,5 %, commune 42,5 à 47,5 %. Ces fourchettes ont été relevées de 2,5 points (avant : 55 à 60, etc.) pour que leur moyenne pondérée fasse 50 %, sinon l'équilibrage ne peut pas aboutir. Mesure du 25/11/2026 (432 000 combats) : 104 lutteurs dans leur fourchette, 15 à 1 point près, 1 à 1,2 point (Ren Kazemori). Mesure du 26/11/2026, après les changements de règles suivants (90 000 combats, `npm run simuler`) : 74 dans leur fourchette, 19 à 1 point près, 17 trop forts, 10 trop faibles ; moyennes par rareté : commune 45,9 %, rare 50,2 %, épique 55,3 %, légendaire 59,6 %. 18 lutteurs dépendent trop du niveau de jeu (plus de 25 points d'écart entre l'ordinateur au hasard et l'ordinateur fort), surtout les styles « Défenseur, immense réserve d'énergie » (70 % contre le hasard, 23 % contre le fort) et « Explosif, enchaîne les attaques aux jambes » (36 % et 65 %). Rééquilibrage du 26/11/2026 (soir), après la règle de priorité du combo et de l'attaque spéciale (qui avait fait tomber à 51 lutteurs dans leur fourchette, 32 trop forts, 20 trop faibles) : endurance seule, réglée par petites étapes sur 1 500 combats par lutteur (87 cartes modifiées, presque toutes de 1 à 3 points ; force, récupération, decks et raretés inchangés). Contrôle sur d'autres combats (2 500 par lutteur, 300 000 combats) : 96 dans leur fourchette, 15 à 1 point près, 9 un peu plus loin (au plus 2,9 points) ; moyennes par rareté : commune 44,8 %, rare 50,2 %, épique 55,0 %, légendaire 59,1 %, Champions du Monde 65,5 % (tous entre 61,3 et 68,4 %). Toujours 21 lutteurs qui dépendent trop du niveau de jeu (à traiter par le deck, pas par l'endurance).
 - Rééquilibrage du 28/11/2026 (point faible n° 10). Mesure de départ (100 500 combats : 600 au hasard et 150 contre l'ordinateur fort par lutteur) : 84 dans leur fourchette, 17 à 1 point près, 12 trop forts, 7 trop faibles, **22 dépendent trop du niveau de jeu**, presque tous de 4 styles, chaque fois à cause d'une action de leur deck de base. Décision : changer le deck de ces styles (31 cartes), l'action retirée devenant un déblocage quand la nouvelle en était un :
   - « Défenseur, immense réserve d'énergie » (9 cartes) : Attaque → Feinte, endurance −14 (ils gagnaient grâce à l'endurance contre un débutant, mais un bon joueur les lisait) ;
   - « Explosif, enchaîne les attaques aux jambes » (10) : Double jambe → Attaque (la Double jambe devient leur 1er déblocage), endurance −1 (ils s'épuisaient avec la Double jambe en jouant au hasard) ;
@@ -129,18 +129,20 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 
 #### Iran (arène : 4e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/iran/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kian Jafarzadeh (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Navid Tavakolian (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
-| Arash Moradian (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
-| Omid Rahbari (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Behnam Nourbakhsh (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Saeed Sadeghpour (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
-| Mehdi Ebrahimian (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Farid Golzari (Iran) | Commune | Technicien précis | 57 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Pouya Karimpour (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
-| Reza Farahmand (Iran) | Commune | Technicien précis | 56 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Kian Rostavari (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
+| Farhad Zandavar (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
+| Reza Navzaren (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Arman Navid (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Reza Mehradin (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Zandivar (Iran) | Commune | Technicien précis | 57 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Mehravan (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
+| Reza Kaviranel (Iran) | Commune | Technicien précis | 56 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Géorgie (arène : 5e)
 
@@ -206,18 +208,20 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 #### Russie (arène : 9e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/russie/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rustam Kazbekov (Russie) | Légendaire | Lutteur de pression, infatigable | 68 | 175 | 29 % | Double jambe, Matraquage, Sprawl, Relance |  |
-| Ilya Belov (Russie) | Épique | Lutteur de pression, infatigable | 66 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Sergueï Teplov (Russie) | Épique | Lutteur de pression, infatigable | 63 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Pavel Zorine (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
-| Dmitri Gromov (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
-| Timur Kostine (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Mikhaïl Orlov (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Artyom Sorokine (Russie) | Commune | Contre-attaquant patient | 48 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Ruslan Vlassov (Russie) | Commune | Technicien précis | 54 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Nikita Panine (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Ivan Kotov (Russie) | Légendaire | Lutteur de pression, infatigable | 68 | 175 | 29 % | Double jambe, Matraquage, Sprawl, Relance |  |
+| Sergei Volkov (Russie) | Épique | Lutteur de pression, infatigable | 66 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Boris Velkarov (Russie) | Épique | Lutteur de pression, infatigable | 63 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Pavel Zoravin (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
+| Anton Zarev (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
+| Dmitri Karsenov (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Volzaren (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 48 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Timur Velkanov (Russie) | Commune | Technicien précis | 54 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Voranek (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Azerbaïdjan (arène : 10e)
 
@@ -251,18 +255,20 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 #### Japon (arène : 12e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/japon/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sōta Sugawara (Japon) | Légendaire | Technicien, ceinture et relances | 53 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Hayato Kurokawa (Japon) | Épique | Technicien, ceinture et relances | 51 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Daichi Morikawa (Japon) | Épique | Contre-attaquant insaisissable | 51 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
-| Riku Okabe (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
-| Haruto Hanazawa (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
-| Ryō Takamine (Japon) | Rare | Technicien, ceinture et relances | 48 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Ren Minegishi (Japon) | Commune | Rapide et explosif | 42 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Yūto Tsukada (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Kaito Shimura (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Kenji Arata (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 53 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 51 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 51 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
+| Ren Kazemori (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
+| Renji Kurozane (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
+| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 48 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Sora Takemori (Japon) | Commune | Rapide et explosif | 42 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Riku Moriyama (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Daichi Kazehara (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Haruto Mizunari (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
 
 ### Decks
 

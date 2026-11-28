@@ -1,5 +1,1805 @@
 {
   "lutteurs": {
+    "iran-1": {
+      "archive": "iran-1_Farhad_Zandavar.zip",
+      "archive_sha256": "03318378a032023d5f80f51d945b21e385b63962d2cee2b2cd66ac9a5ac3e683",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "53% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-1/",
+      "fichiers_jeu": {
+        "champion.webp": 229196,
+        "epique.webp": 176304,
+        "legendaire.webp": 169692,
+        "presentation-mini.webp": 44472,
+        "visage.webp": 15262
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Farhad Zandavar",
+      "nom_studio": "Farhad Zandavar",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "acb876b493152d8b75da7abb54a18726cc1f4eca5d20b67ed7ab9e1f6d515bea"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "c552458d8d4d0d86d40188ed5156e31c8056a1d5f5fb1eb32cb3a09a6e82f040"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "37f51428d6331b928f052b9dc5ef748847d0aa0661015fd31a1dc2030a17a183"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "7e97b83b2f38e0769cb5fea113aacac197e73d1a92c21c11fa1d38b78ba5f140"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.51,
+        "y": 0.26
+      }
+    },
+    "iran-10": {
+      "archive": "iran-10_Kian_Mehravan.zip",
+      "archive_sha256": "f3771e234d4f735a4ee5bbe6c751850ec2abbe641ad60c388227df1d0f5d5485",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-10/",
+      "fichiers_jeu": {
+        "champion.webp": 178904,
+        "epique.webp": 169500,
+        "legendaire.webp": 164566,
+        "presentation-mini.webp": 45064,
+        "visage.webp": 13682
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kian Mehravan",
+      "nom_studio": "Kian Mehravan",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "17441e9555799be6357cd10c2bf786e15a9d0b408ca2b03a53e28bb083f725e7"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "ecacafce979c6418832f42fc41315ee1f6202d0d75995b152cac69dab7d3ad34"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "b8a2e1d90638686f48ea020436cb523676ea068b350b7139198013a300851c4b"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "2dfecf907cec254e35fbd4803a96589a6536dc9cde36907632eb619913ac76d8"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.18
+      }
+    },
+    "iran-2": {
+      "archive": "iran-2_Kian_Rostavari.zip",
+      "archive_sha256": "7a1d73a3d0b3d550375c8f74ae0659f30402d77d5545ff7d1196a748e401ccb8",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-2/",
+      "fichiers_jeu": {
+        "champion.webp": 177882,
+        "legendaire.webp": 165954,
+        "presentation-mini.webp": 45176,
+        "visage.webp": 15586
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kian Rostavari",
+      "nom_studio": "Kian Rostavari",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "175e61dec0079fc26b1be2ab1f21d27bcde01717afffb7c0aeccdc47454f65fa"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "5b57d4b16da9693e325595501746699d79a9a6eb979c8389f4fe3c7adb242a40"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "30ea915babfa03bea3ff4accaf6eba2fa0c6a48be9293629425596a280fc29b2"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.25
+      }
+    },
+    "iran-3": {
+      "archive": "iran-3_Arash_Zandivar.zip",
+      "archive_sha256": "ccbdb07720f5919f726bc341cee79046f89d6b9026a1585d85e7671caf63d100",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-3/",
+      "fichiers_jeu": {
+        "champion.webp": 247528,
+        "commune.webp": 208602,
+        "epique.webp": 203612,
+        "legendaire.webp": 136544,
+        "presentation-mini.webp": 42474,
+        "rare.webp": 177506,
+        "visage.webp": 13816
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Arash Zandivar",
+      "nom_studio": "Arash Zandivar",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "5488412607dca14b7cdb1eab01970e131a2671ed54eb7d3c665fabe1f7d5e348"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "527dcbad3dd2246ae0ec749ee9f573693453d46a7e86f2c34ce8327e1d1e203a"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "8b1e6a942f9a2f7de9cf0cb067bf7d22a231b0eff061b14a8669e4aa8d892faf"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "d05ff75b1b62bd3aff3d7611a692c591ad8ebf162603a22ef77a660e12bf214a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "4dd6a9188b2cbdbf72461b0e73a8cf2b3d98afea9e37f52609f60a42ce388a3d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "b97b73f2510e328217b14f07d66c62633fa0d33531da68cd0e222f46c3d468d3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.24
+      }
+    },
+    "iran-4": {
+      "archive": "iran-4_Arash_Mehravan.zip",
+      "archive_sha256": "7fe908424302c2e8390b300b6fc2a0ca2e1426b077dba6831011f2c134b0e444",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "56% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-4/",
+      "fichiers_jeu": {
+        "champion.webp": 195504,
+        "commune.webp": 178118,
+        "epique.webp": 183400,
+        "legendaire.webp": 153420,
+        "presentation-mini.webp": 46022,
+        "rare.webp": 146136,
+        "visage.webp": 14926
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Arash Mehravan",
+      "nom_studio": "Arash Mehravan",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "c1f55a073bdd667907eefc69d040ed4eff5442a05e2f34d38c2b7d2405d7ef41"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "4b881de357846af2d28b17db986463d02509cc319a4e24719171abf57908095d"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "809d8b2034776e54579985a0c88482c849d78733f6ce1cf5b633f5dc5165bbb2"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "489fa703d98c1914ef14be5c1c088955df14daa0ea24fffb6feffbb15563cba9"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "9af2adc50a9a53a0192ba76a0878be428663771e6b716572da44981e042836ae"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "44639e849a9ccade5b3be48faa1fdde7663fa469d6e77cf1fabd6d8826790608"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.52,
+        "y": 0.18
+      }
+    },
+    "iran-5": {
+      "archive": "iran-5_Reza_Navzaren.zip",
+      "archive_sha256": "c6aace8849e3122e28b27bd683bf0c16cb2d4132ee72f9177b82bb059e19b01f",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "41% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-5/",
+      "fichiers_jeu": {
+        "champion.webp": 236754,
+        "epique.webp": 210528,
+        "legendaire.webp": 154384,
+        "presentation-mini.webp": 45040,
+        "rare.webp": 179924,
+        "visage.webp": 14310
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Reza Navzaren",
+      "nom_studio": "Reza Navzaren",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "eb6b36d8f6eb77a5aec371f142ec018a5f9c1367d87d0c68d24501ee46f0526f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "2acbbe063ea0ebdce8dc383acdab7f060e1f583884f1cb05473e86b715ebe4da"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "289a01978fd03e31ddfeab6824883e4083a2aa10ee2767a27bf2dc16e8fc3e50"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "6e948eb3e9c8403689b98b1e4719c79d89c9184ea84b2b1ca477a0a7670d6c5e"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "59f89c9d95e3f78a72d93cdf38af212bd805a7dd7f7034e9217075e32539d724"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.47,
+        "y": 0.24
+      }
+    },
+    "iran-6": {
+      "archive": "iran-6_Reza_Kaviranel.zip",
+      "archive_sha256": "9cf3ac69530f2f6779c021646922e8082e938f6361f681252e0da081c8c6ee1c",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-6/",
+      "fichiers_jeu": {
+        "champion.webp": 176454,
+        "commune.webp": 207266,
+        "epique.webp": 197378,
+        "legendaire.webp": 157588,
+        "presentation-mini.webp": 41412,
+        "rare.webp": 153868,
+        "visage.webp": 13914
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Reza Kaviranel",
+      "nom_studio": "Reza Kaviranel",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "574450ef87daf52ddef9c8a5b1d9c7e857f23ccac0a5f7435abfd2e0092f59ba"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "954fc0a110865c5e19e9dabc1989c8fe3b4f97ac1cdcd428210a64ec176bb957"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "d7638122aebb48304e8b855ad11675e02f46a4fc9f966113ae2f1dcc0d1e15de"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "bdcbe9eb27b12430cf84efd4ddeaf21b0b5b228297b9f80065415031afcc68f3"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "2d3dacc91154ef50df8c4ab3c3e9fd90971d793bf7fd8fe0da093384458ede8e"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "0db50a47a5ea6634810e7d2cb825dbc345d78a1950176c071d0643ffc8fb6a68"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.45,
+        "y": 0.29
+      }
+    },
+    "iran-7": {
+      "archive": "iran-7_Arman_Navid.zip",
+      "archive_sha256": "e1685fb0c028cf39a2a012c2fc6d0fc43eaceb1c5db4a5b596c36f278e119357",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-7/",
+      "fichiers_jeu": {
+        "champion.webp": 241972,
+        "epique.webp": 200798,
+        "legendaire.webp": 160022,
+        "presentation-mini.webp": 40214,
+        "rare.webp": 170896,
+        "visage.webp": 12090
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Arman Navid",
+      "nom_studio": "Arman Navid",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "1fffbe125a314a46c76074e21141ecf0da1d44c433a61b995006d2540394efc6"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "dea0b54a6aecc70e73141000f9983a3c06ce41151989063f38eb1237b79d327d"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "9121b957295d91847288af6880ea4e7a8e7441f83964071367d185d4e20071bf"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "ee2b33178a4fe41072fe25fd2d2db968b98ea7df87e6946d1fe66aa25a32f893"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "91c07fee793acbc6ab74962a0c2f6d1e8fb1014dbe226ba74dde14349e69a336"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.27
+      }
+    },
+    "iran-8": {
+      "archive": "iran-8_Reza_Mousavi.zip",
+      "archive_sha256": "d0b26f5a4b9f3f72b66c32533ca06367bac4780f91ecf4a917071ab3bc624aa6",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-8/",
+      "fichiers_jeu": {
+        "champion.webp": 229066,
+        "epique.webp": 206458,
+        "legendaire.webp": 153688,
+        "presentation-mini.webp": 44856,
+        "rare.webp": 176732,
+        "visage.webp": 15222
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Reza Mousavi",
+      "nom_studio": "Reza Mousavi",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "5c3d40eea2189cb40e98cd65c7237f01597cb233302e4d6e29fdf7a06742e1ea"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "54c89aae31b08823e914157449b10692312e0eff7fcfa5778eb620410c0b3bda"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "22efda3ed990d31922d9f4c004cdc556df68fa1a9aa69b6329e0b2fddd68977c"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "fe67ea3b8a4f67a34d481b8772e0c54b4e53e4bf0c237e987aa449a63dc75a84"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "6e0212bcabf1a50cd7b1f9b824ec7a037a76aef670e9301095141188f6843cb5"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.48,
+        "y": 0.29
+      }
+    },
+    "iran-9": {
+      "archive": "iran-9_Reza_Mehradin.zip",
+      "archive_sha256": "f852ae39d65cdefdae698d87a29192a3899a9dc917f08bff8952142fd3e0ee82",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "65% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Iran",
+      "dossier": "lutteurs/iran/iran-9/",
+      "fichiers_jeu": {
+        "champion.webp": 204760,
+        "commune.webp": 191926,
+        "epique.webp": 222004,
+        "legendaire.webp": 156308,
+        "presentation-mini.webp": 42928,
+        "rare.webp": 186578,
+        "visage.webp": 12186
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Reza Mehradin",
+      "nom_studio": "Reza Mehradin",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "aa955dd8c3fde8f3a0a5b12b1df21a2d927e4c9163d8160156b6931883b03444"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "b42029d0671fbeca91befe7e790b610f4fc499fa4d4f7aa4f721b64a3a3b4bd1"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "a4bb5617c7abbfec36a51251b26edc652c523bcb4d6c878912bdba162469022e"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "a8658455602e05411aa6edac602a0fa0a5d781835c2657ab21594a7dc1739bda"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "8f215bf70380d8ed14fba5ce7c6d704cbf728f783e5270fa6502a0ae46326315"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "3648ba3bab710117a15bcb1512b0c495ad4bd021d893f48a186f50e509b5191f"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.55,
+        "y": 0.27
+      }
+    },
+    "japon": {
+      "archive": "japon_Haruto_Mizunari.zip",
+      "archive_sha256": "7a03d27120b08aff560a556242c92eaf8345d29cefbb36624941379e7a9bd6aa",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "42% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon/",
+      "fichiers_jeu": {
+        "champion.webp": 172246,
+        "commune.webp": 177332,
+        "epique.webp": 182592,
+        "legendaire.webp": 145164,
+        "presentation-mini.webp": 40990,
+        "rare.webp": 155498,
+        "visage.webp": 13270
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Haruto Mizunari",
+      "nom_studio": "Haruto Mizunari",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "acf36b55a98a2e7e11bcbaade0ca29d2beacf3cbfc6774c1b4784ab256b6bb3d"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "7acbfdca705e7d9d0a709ff76d0d019a951370aaebec4f40a6e49ac1495a1584"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "85eb993f9848afdcb04f871476e40ba47da9429e0d3d12cf706cdc83c6d8685f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "cd1be1fced8ba192306ca15f8846f565a4cebdc77e0838f1e8400cb54512a09f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "546898a2a02f90d8a0b9bb514cb01127d020226aec3e9b8dd9d6a4ce15260ec7"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "a70b7fdafc07593b25692286e92860431b6c88a2e00c1fc044b24ad603a84139"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.475,
+        "y": 0.23
+      }
+    },
+    "japon-10": {
+      "archive": "japon-10_Sora_Takemori.zip",
+      "archive_sha256": "915cfd4d2aba8f0298f262e62c8f8c0f16cbe7ffd20181b617925f40aedbc784",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-10/",
+      "fichiers_jeu": {
+        "champion.webp": 195760,
+        "commune.webp": 192396,
+        "epique.webp": 194614,
+        "legendaire.webp": 161468,
+        "presentation-mini.webp": 41530,
+        "rare.webp": 148868,
+        "visage.webp": 12614
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Sora Takemori",
+      "nom_studio": "Sora Takemori",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "e97939ab632497a08ab6ff8b2dcd0b9512d43c8c470da2373f586365e17b9489"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "4920c1981a164afde434b4c158f0e30ee27124f532f22b1f7552b32366f808fe"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "5883b5863b7bde098819f7026a6ebc6b1d71e989d26f159a15b9e99d8cc64b88"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "318507a3ce373b66231b6bce7b6d943e8514c7583da142088d65bd1ece650fd3"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "8ba6bf46e10c7beb37f7c5bf3d3c99e96ff339260b9123411642c0fcea402493"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "1c538c7dfe3376bf99ec5c1a320ff469c448cf2f14c23fc9beab44b89c5054e1"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.46,
+        "x": 0.48,
+        "y": 0.27
+      }
+    },
+    "japon-4": {
+      "archive": "japon-4_Ren_Kazemori.zip",
+      "archive_sha256": "2d87cdbd629bf11430e5e2e0bc14b56c8867038c8c866f3a1e77b944b571fcf0",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "56% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-4/",
+      "fichiers_jeu": {
+        "champion.webp": 206052,
+        "epique.webp": 180968,
+        "legendaire.webp": 167978,
+        "presentation-mini.webp": 41312,
+        "rare.webp": 173586,
+        "visage.webp": 13254
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Ren Kazemori",
+      "nom_studio": "Ren Kazemori",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "32fb25c94880ba2bede780066d96e149b6885c5f56525e6bdec9966bd4e21bf4"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "8baf61696c4d764a386e9d3c15e28fe3e53e5e53d2260c88b11df0a4b7e7314a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "ab4fbcb6f3eee4b93982782e1e444114ed8b9bf4de60ffbc6980d6bc10696ddb"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "943c55dad7b44c6f3f475c98f4c553c25a67e1c083f18041c3986cd149681a92"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "70dc27bffc359c10cdb9b1034c6c40b774c64c827ef47bdb6fd421b4039ace8b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.52,
+        "y": 0.3
+      }
+    },
+    "japon-5": {
+      "archive": "japon-5_Takeshi_Kurogane.zip",
+      "archive_sha256": "80bffcb4dc13e4ba2d5260e414f05acf6ac901dbb8bbd7482b91ca35ec7591ee",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-5/",
+      "fichiers_jeu": {
+        "champion.webp": 232642,
+        "legendaire.webp": 127800,
+        "presentation-mini.webp": 41360,
+        "visage.webp": 14196
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Takeshi Kurogane",
+      "nom_studio": "Takeshi Kurogane",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "6b703ec67b7406480853c5c7b36ec0876ac3433889fb0b45710fd026354a0e0c"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "1cad730978adf230bada5a65fa2c9d89958a842adf565d46b56ec21b4111d59b"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "63d390f6832b8bfbb0abdf97492deeb42e75db8e9ea6bb3ebfc5209c69fd01e3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.26
+      }
+    },
+    "japon-6": {
+      "archive": "japon-6_Renji_Kurozane.zip",
+      "archive_sha256": "4563bdf5d45afc345676838da4124192483d49465749a6be4a8a5f7c472e6d69",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-6/",
+      "fichiers_jeu": {
+        "champion.webp": 179534,
+        "epique.webp": 184394,
+        "legendaire.webp": 173230,
+        "presentation-mini.webp": 45410,
+        "rare.webp": 155602,
+        "visage.webp": 14096
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Renji Kurozane",
+      "nom_studio": "Renji Kurozane",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "27cd23c7328cb30bc3ba095c4269b626e088fa1845b458c2288c5a14652b81de"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "6e6a45eaec4c156a96080659c3186019a67b6f0e90b3ae26260f0467d3a438bd"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "2ce4a8848b56b9f2e010e83090460a72dbe0212a9fcb15ff3cb8546169fa9c7e"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "f6f484e4475d4be131c91df1ddd49622a2b08ed72658a15eae28cf458186660e"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "a49e8fff8b947c4a5c4464f3c56d8441848f21dc90abf3a174db12062dc50c01"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.48,
+        "y": 0.27
+      }
+    },
+    "japon-7": {
+      "archive": "japon-7_Riku_Moriyama.zip",
+      "archive_sha256": "964b7aa6f0de61ed80da33885ff1e477c9b0f33cac93eefb13a6f6146078e2d5",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "56% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-7/",
+      "fichiers_jeu": {
+        "champion.webp": 181180,
+        "commune.webp": 187086,
+        "epique.webp": 166904,
+        "legendaire.webp": 154192,
+        "presentation-mini.webp": 44410,
+        "rare.webp": 167176,
+        "visage.webp": 12614
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Riku Moriyama",
+      "nom_studio": "Riku Moriyama",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "beb775af46bc27e00ea676c7b6a957e23b23b533f20ac32e107ce670f55c00f6"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "3dd6ac0e4b04b9d15602358b990b8c5c7e5abb8efe881da39218b0efc3bd3155"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "da8dff688cca692f1ec4c4f9c0d3a5de2ad248edb95de1d33b1945e563dab61e"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "c31f51ae20c3bf14992e8ee2501c8e81f43eb83dae77f174933ed674b7f36108"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "06aae9197f9310cb09ae0026191ca58bbb42e5aeb4117fd0ffd37941d79bdd86"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "bd95faf02adbc41138ae5dbffee2933061e046ec0c0ad1ca97dacd08f80d43a8"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.52,
+        "y": 0.22
+      }
+    },
+    "japon-8": {
+      "archive": "japon-8_Kenzo_Takemori.zip",
+      "archive_sha256": "1fab02146e024e3296489e675e5995249ce180200c03f1af5157525038dd89f3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-8/",
+      "fichiers_jeu": {
+        "champion.webp": 179080,
+        "epique.webp": 196756,
+        "legendaire.webp": 158654,
+        "presentation-mini.webp": 38332,
+        "visage.webp": 13126
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kenzo Takemori",
+      "nom_studio": "Kenzo Takemori",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "6d575aeb65db8219ce7b37d91c256a7e96e4d5d6bb26e17be316118682da08ae"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "c3be167333aaedc5f0abe9ac832678e76c48d51db4c6b95f0dcaea2cac74498f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "e104181280116a239d86c495a1def1cb3243eccfa81cd2f71611f96c00f4423a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "46b515eff0f6f8a8347dc4117e50ef52ad4b0f9ad3e91354837ce68856525215"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.45,
+        "y": 0.25
+      }
+    },
+    "japon-9": {
+      "archive": "japon-9_Daichi_Kazehara.zip",
+      "archive_sha256": "a449947eb076a3c229722368fa00a5a50e73211767e0f194911461891e7701d6",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "56% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-9/",
+      "fichiers_jeu": {
+        "champion.webp": 173994,
+        "commune.webp": 177890,
+        "epique.webp": 158332,
+        "legendaire.webp": 149836,
+        "presentation-mini.webp": 40356,
+        "rare.webp": 160542,
+        "visage.webp": 12452
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Daichi Kazehara",
+      "nom_studio": "Daichi Kazehara",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "61132b3319ff7881f52591cf21bdb1f4783b8ded93e0792779d66f0671496744"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "8c4d43798f218f9dfd17e16c6a618b9066e9eb05cc4cb30ad7f0d448f4250875"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "84c24d0a474de2cf3b48eec473256a929d394f0d3043591158af819fd7a72f99"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "33c12da0f9cc6815c2e3c6a2df57ff274e209f9d82ecb67a1cac0f76a3d01a29"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "93e524d1186a0ebd233c32d151aed32d8b1fffb63187d753aef728940742668e"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "fa86ba352f6e42a8847c5faa508f6ae516cf5fc2aae419b573f9ec8fc328eaf9"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.52,
+        "y": 0.27
+      }
+    },
+    "japon-contre": {
+      "archive": "japon-contre_Haru_Kazemori.zip",
+      "archive_sha256": "d7d35ab21f4c34dfe37c4e02de1967e6f0d22f5c8d41ad6a1fc5c7be1b2bdd27",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-contre/",
+      "fichiers_jeu": {
+        "champion.webp": 215458,
+        "epique.webp": 207392,
+        "legendaire.webp": 172818,
+        "presentation-mini.webp": 43612,
+        "visage.webp": 13236
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Haru Kazemori",
+      "nom_studio": "Haru Kazemori",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "4614d20783e607ae8559ce5059eefb57cc698ee9330c3f4d04a1b7dba7118755"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "ed1703001b42728f8d2ebfba1215ae2e70075cf17327ffbe32f7c4c2e45146e4"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "616ed512c960f3bc98be883e18cfd4f3b5b59015252f2bb1d53a49af01e5c054"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "d5ad331d68d401f209a2f9bae0e33acd975fcaff952c3ce2a6c46a0b9c1cca6d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.27
+      }
+    },
+    "japon-technicien": {
+      "archive": "japon-technicien_Kaito_Arashino.zip",
+      "archive_sha256": "61fcfe1564934155acbd23aace8c4d4b0644ee3c8f616bbee804a837d12a3a59",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Japon",
+      "dossier": "lutteurs/japon/japon-technicien/",
+      "fichiers_jeu": {
+        "champion.webp": 175626,
+        "epique.webp": 200326,
+        "legendaire.webp": 167782,
+        "presentation-mini.webp": 45692,
+        "rare.webp": 152204,
+        "visage.webp": 14528
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kaito Arashino",
+      "nom_studio": "Kaito Arashino",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "429c4d4fb798b4b07b79b63ecb232bf1ecabe0d6c69e0a97e609e303d9e9cc3c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "b5c0ecbe40d1ea8097f55083a777c6fd769305f7e54e28ea7b808034aa694867"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "5cc2e2e771f747e2bcac3fed2c273c630c8446e41bd10e91cf6d9d33ec593dd7"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "405b7a2ddfdf16515c6b63b349533adaabf108e42c5d6b77334eaff89a6bf546"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "a1565e5a4f362e41cadc8dcfecc16376daf6f39183140ae8d5f44ed469f1ba52"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.27
+      }
+    },
+    "russie": {
+      "archive": "russie_Alexei_Volzaren.zip",
+      "archive_sha256": "05f9d727ce0f3cf769b32b39c0fad4d4e08ff00f17591c9a4d0de6fd05da670b",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie/",
+      "fichiers_jeu": {
+        "champion.webp": 176634,
+        "commune.webp": 211720,
+        "epique.webp": 166752,
+        "legendaire.webp": 139604,
+        "presentation-mini.webp": 40490,
+        "rare.webp": 173312,
+        "visage.webp": 13374
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Alexei Volzaren",
+      "nom_studio": "Alexei Volzaren",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "7ce4e00eb5f0577e71072f1cf0a7d0beb2bc4b438c9ccd0c99dd1d44947d9763"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "f550f74e350a59f445caa0781279104cf7e8830f9bd6fa22005b5d54b39bfc8d"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "28c7af489ca24d2cc8e5d8fff46a351684ed08445159c5a7f68466e218aa9ebc"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "bf4a9070841816e34a23dfa4b5d5a26c0488d050763e87009ea51def02a0b777"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "095dbea9bdbb0f281f48d4994ea6db0a50c123aebafb70a7988f9a81b4e7948a"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "2970fc9ce18355ca8a15e9a274fa892a6ceed727835d8dd22d5ca423fd5cf863"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.24
+      }
+    },
+    "russie-10": {
+      "archive": "russie-10_Alexei_Voranek.zip",
+      "archive_sha256": "7e4ec1b8eb63d6e28378a8be8fa1e46860cbb70928bed4eaf0f31828b9052659",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-10/",
+      "fichiers_jeu": {
+        "champion.webp": 188176,
+        "commune.webp": 179402,
+        "epique.webp": 173382,
+        "legendaire.webp": 158148,
+        "presentation-mini.webp": 40448,
+        "rare.webp": 146046,
+        "visage.webp": 12988
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Alexei Voranek",
+      "nom_studio": "Alexei Voranek",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "65c317684d0f96c530df206a6cf70499ac1deac3903a7aaf36cf1947307bf592"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "1a686b697a7c4c8baf5c80343990388b1ef99421892a4599ff0c88a392144a9f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "8fbb0786b82c806565780df91e7409f44c23d9ed29a8bab14c3a1530ac7d4718"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "41e71aa4941bd00e1cfb22bb8f465b6c20a5e2c6daa4bb3ce1ccc003a147a6bb"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "704f5dc8b2931146e8e01c63d3baae7fae60007f4db2091e17ee0bdba2ffe92d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "a125290588cad3fc2100d5223e0fbd26b9c793ebf941a71be5194c4baef08735"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.45,
+        "y": 0.24
+      }
+    },
+    "russie-4": {
+      "archive": "russie-4_Dmitri_Karsenov.zip",
+      "archive_sha256": "765a62901cb8afa44bba8a828cdd0046fd44dc6b3f6ac3a13948fde79ace4e5a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-4/",
+      "fichiers_jeu": {
+        "champion.webp": 223374,
+        "epique.webp": 178894,
+        "legendaire.webp": 148650,
+        "presentation-mini.webp": 44022,
+        "rare.webp": 160310,
+        "visage.webp": 12992
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Dmitri Karsenov",
+      "nom_studio": "Dmitri Karsenov",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "fa709cda3aafa0ca0a112badc16e8c321ea8208b1105bd430959936d82de7bc0"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "84d62ea62786cf4133de23b9085fb5e693a5affa8fd91747a2672b77375a54ce"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "f2b054990b331c0edcb1542c22f0089f059bab9eb8a06ab070996a75bedb6704"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "27d3c56e51cab485a7a5939ff08658960811f6854cdefb5ddf1e8916e9c5310f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "d16532d3a4175fd258463687569ea6442430e5e5821c0f52268e5ffd5f4a9b38"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.48,
+        "y": 0.24
+      }
+    },
+    "russie-5": {
+      "archive": "russie-5_Sergei_Volkov.zip",
+      "archive_sha256": "3eebfdce4a610bbac8c1c63fce3df386edf1bca46f1d7cc0b686b043cf374a2d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-5/",
+      "fichiers_jeu": {
+        "champion.webp": 221914,
+        "epique.webp": 184202,
+        "legendaire.webp": 178252,
+        "presentation-mini.webp": 44052,
+        "visage.webp": 13838
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Sergei Volkov",
+      "nom_studio": "Sergei Volkov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "2fb51b894dd22cc282f0f9bf7782ef749a580cfc5e1247ada927cb666b1e47a5"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "7b088478a6796793f5b384dd1f0b4bef1ea6dd42391800fb1c34d809eea0c04a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "ec3e5dda2f7ed407d9385ad157920446f1831b068d83162a5122481dfed23275"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a3ca710b18964e87ef5fbfcb85c10b281975a1c067fb679dc08c2df0e43e5170"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.23
+      }
+    },
+    "russie-6": {
+      "archive": "russie-6_Anton_Zarev.zip",
+      "archive_sha256": "d7b6bb5aa7d0161b2dd78a72d14420d86d429b013dc26250de6c9ae8be446ad2",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-6/",
+      "fichiers_jeu": {
+        "champion.webp": 182364,
+        "epique.webp": 167800,
+        "legendaire.webp": 139172,
+        "presentation-mini.webp": 39100,
+        "rare.webp": 155538,
+        "visage.webp": 11884
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Anton Zarev",
+      "nom_studio": "Anton Zarev",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "35a30542561c1056fd8e6f0a1fb799b56f84c43aff8b66c16f75da2a4bb01ada"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "efbcfcfa7f24f8b064614696c779667ead51bc7f5642ede1b973e09a4c0c58a9"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "db7aba35a4c7bedac3d746da67c1f549f2d52b94df7522d8dde2995b5d816648"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "ca534bd600c82fc4d44a315b093fe2e9ee77a220d38969276376843142315786"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "25eff9777a4b2cd3dc2ff209b5e39d1ef85d395cbe7d79b88820ea6b226a2794"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.26
+      }
+    },
+    "russie-7": {
+      "archive": "russie-7_Timur_Velkanov.zip",
+      "archive_sha256": "f08ff4465dd38dcf2037b8c20c30421df0bafa08e2c6b9e8a59e17c3a3f32a97",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-7/",
+      "fichiers_jeu": {
+        "champion.webp": 227748,
+        "commune.webp": 176360,
+        "epique.webp": 179004,
+        "legendaire.webp": 154232,
+        "presentation-mini.webp": 44834,
+        "rare.webp": 160708,
+        "visage.webp": 13614
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Timur Velkanov",
+      "nom_studio": "Timur Velkanov",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "5b50d1f2484f2eb6ebeec0cc2935993a1926ad4dfb20a26aa23ebbabbb2fa836"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "8549c2469c3a948dd045ef599bbf28a51fddee23d279105e94720540179a9d1c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "95341a1a47a1da93359fbeca251e14c838e7e18f200194f8c5abdcec8ef1beb7"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "329a3285d2002393fb7d2aff19de8d492e24ca63fbbe5fef1e501c6e87a778d8"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "8d7aa40cff2956aeb402e118d474434a16cc6e45f97e4a04ed0d084b226e4986"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "a675d54e2ecf9e89839a954d74ad29db13750ffb36fc2663e4211a086fb35ad6"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.45,
+        "y": 0.26
+      }
+    },
+    "russie-8": {
+      "archive": "russie-8_Boris_Velkarov.zip",
+      "archive_sha256": "91c9ef3a86b7fb108c380ba59fa32ad2253247925611c4a3235018127435aef7",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-8/",
+      "fichiers_jeu": {
+        "champion.webp": 180078,
+        "epique.webp": 199432,
+        "legendaire.webp": 151660,
+        "presentation-mini.webp": 44894,
+        "visage.webp": 14594
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Boris Velkarov",
+      "nom_studio": "Boris Velkarov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "af9a879d743c1ddc689ff562e9396b67577814d9974551d17469799a130e6107"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "9240155005a95922c934c187b8e35bc2f7079a1f6129bbc7231be9446dcc75af"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "f1dcf7d7a5356fa408f74891174f266db4b3068fa2fb77299a32a9fd086175e6"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "53f45a8a2538e58620dff2be257440d55e99321d80a3f7ba5886d81ce4ad4c8e"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.45,
+        "y": 0.24
+      }
+    },
+    "russie-9": {
+      "archive": "russie-9_Nikita_Belzarin.zip",
+      "archive_sha256": "cb878969c5f6c366e0b85ecd471793c1ab96d976839b94151f832d2aad53bdcd",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "56% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-9/",
+      "fichiers_jeu": {
+        "champion.webp": 221134,
+        "commune.webp": 173252,
+        "epique.webp": 168192,
+        "legendaire.webp": 153680,
+        "presentation-mini.webp": 39828,
+        "rare.webp": 141432,
+        "visage.webp": 13086
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nikita Belzarin",
+      "nom_studio": "Nikita Belzarin",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "323a44fa0f66036485d629f237261aa4b764b252a0e7c0a943beac9fa0e261ff"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "6fed1cd3ce0a7fad0b5e85c0b7a21832de31ac82a85150b055887a2d693a300c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "83ccb110449a8268381d0be35027f390a0aedf24d1fd99a78a3f0fc96e684db1"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "26e3a9747d7d375590df5c0ef0d1b4f9cd855cef60c5073db10018858166515c"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "4f3cc18f0fca8fd74558cd2fb323d31343138174f87937ff48c1c8f5366309e5"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "1e8dee8bd563866b9787d71c34f7ce169d933b7fd3dbe304bef2fbb5fefe943b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.52,
+        "y": 0.23
+      }
+    },
+    "russie-contre": {
+      "archive": "russie-contre_Pavel_Zoravin.zip",
+      "archive_sha256": "9cea497baf7f7f4ca5e00e8de7d37fa310ea85cb60e3be1248fc62acfc34d622",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-contre/",
+      "fichiers_jeu": {
+        "champion.webp": 220888,
+        "epique.webp": 159214,
+        "legendaire.webp": 152550,
+        "presentation-mini.webp": 42078,
+        "rare.webp": 156898,
+        "visage.webp": 14362
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Pavel Zoravin",
+      "nom_studio": "Pavel Zoravin",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "e66dd5181c8980d341185c2648a890c99b6dc7f3aa5a699c5a557a763a115be7"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "40071d82b06562c35c106fadb2422a335410f6809ec0525dceda6ab2d3aa6834"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "1a5da010229468f123e4c2dfa77fef2035d450bb1c7996e8700578470834c06a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "dcc6f317088b17e489021deb6e721e496883b56cddf88f85e15be0d9b76a4959"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "d19417346403db725608a7d10bc6b1408b1ca49a4964d854c6b403b927458ce2"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.5,
+        "y": 0.26
+      }
+    },
+    "russie-pression": {
+      "archive": "russie-pression_Ivan_Kotov.zip",
+      "archive_sha256": "451dcc35868b33b05c9d5820c45c2274039daaa466ad5df09490793b49344ce8",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "Russie",
+      "dossier": "lutteurs/russie/russie-pression/",
+      "fichiers_jeu": {
+        "champion.webp": 178646,
+        "legendaire.webp": 151086,
+        "presentation-mini.webp": 44372,
+        "visage.webp": 13770
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Ivan Kotov",
+      "nom_studio": "Ivan Kotov",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "c6df5030e26c434b26f8e44d6366e79dcf6ec57cf8c7266dfc593967cd46ec0a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "88d4e3de41bba5c393f9b4e4d9be0aa87d070a35ce9870d1627ce5f5bf41c9ed"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "1c817393368505166dd83a416db5a0aacb95f04613ec8d9a2f9d4da29153d82f"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.55,
+        "x": 0.48,
+        "y": 0.24
+      }
+    },
     "usa": {
       "archive": "usa_Marcus_Stonewell.zip",
       "archive_sha256": "e72cc4636ee466ed4c277b144a0586065ec6030ae7f73de656b01f2c506766fb",
