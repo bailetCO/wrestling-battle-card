@@ -542,7 +542,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   1. ★ Premier combat : gagner un combat en Carrière : 1 booster.
   2. Régler les actions d'un de ses lutteurs : 10 $.
   3. Gagner un combat d'entraînement : 10 $.
-  4. Réussir une quête du jour : 1 booster.
+  4. Réussir une quête du jour : 1 booster. Validée aussitôt si une quête du jour est déjà réussie au moment d'arriver à cette étape (version 0.31.4 : avant, un joueur qui avait déjà fini ses 3 quêtes du jour restait bloqué jusqu'au lendemain).
   5. ★ Ouvrir Mon Club (10 médailles ; jauge des médailles) : 1 booster rare.
   6. ★ Battre une nation complète en Carrière, champion compris : 1 booster rare.
   7. Recruter un lutteur dans Mon Club : 1 booster.
