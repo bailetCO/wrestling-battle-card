@@ -3,7 +3,7 @@
 // (chemin d'une image), elle remplacera le dessin.
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
-import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
+import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 
 type Coiffure = 'ras' | 'pics' | 'crete' | 'meche' | 'chauve' | 'boucles' | 'tresses';
 type Pilosite = 'aucune' | 'barbe' | 'bouc' | 'moustache';
@@ -41,17 +41,22 @@ const CARTES_COCOACH: Partial<Record<NiveauCarte, string>> = Object.fromEntries(
 type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant';
 export const PRESENTATION_COCOACH = `${IMAGES}cocoach/cartes/presentation.webp`;
 
-// Portrait d'un personnage des dialogues : Cocoach selon son expression ; Darius (une seule image
-// pour l'instant : ses expressions viendront avec les prochaines illustrations).
+// Darius Westrell, le mentor : illustrations officielles WBC Studio (personnage actif hors collection,
+// public/personnages/darius/, importées par outils/importer_studio.py) : carte Champion du Monde
+// verticale (aussi en pleine illustration), présentation, visage et 7 expressions.
+const DARIUS_STUDIO = PERSONNAGES_STUDIO.darius;
+const DOSSIER_DARIUS = `${IMAGES}${DARIUS_STUDIO?.dossier ?? 'personnages/darius/'}`;
+
+// Portrait d'un personnage des dialogues, selon son expression (Cocoach ou Darius).
 export function portraitPersonnage(qui: 'darius' | 'cocoach', humeur: Humeur = 'neutre'): string {
-  const src = qui === 'cocoach' ? `${IMAGES}cocoach/expressions/${humeur}.webp` : `${IMAGES}darius/coach.webp`;
+  const src = qui === 'cocoach' ? `${IMAGES}cocoach/expressions/${humeur}.webp` : `${DOSSIER_DARIUS}expressions/${humeur}.webp`;
   return `<img class="portrait-img" src="${src}" alt="${qui === 'cocoach' ? 'Cocoach' : 'Darius'}">`;
 }
 
 export const APPARENCE: Record<string, Apparence> = {
   // Personnages des modes histoire : Philippe (le mentor, ancien champion) et Cocoach (le rival).
-  // Darius (le mentor) et sa carte secrète : illustrations provisoires tirées du pack ChatGPT
-  // (public/darius/ ; pour les changer, remplacer les fichiers, même nom).
+  // Darius (le mentor) et sa carte secrète Champion du Monde : voir DARIUS_STUDIO plus haut. La carte
+  // prend l'illustration Champion originale (sans bandeau : le jeu écrit lui-même la rareté).
   // Cocoach : illustrations définitives (public/cocoach/ ; pour les changer, remplacer les fichiers,
   // même nom, mêmes proportions ; fiche et planche de contrôle dans direction-artistique/cocoach/).
   // Le rival prend l'illustration de son niveau ; la carte secrète, celle du Champion en pleine
@@ -61,8 +66,13 @@ export const APPARENCE: Record<string, Apparence> = {
   'cocoach-rival': { ...COCOACH_BASE, images: CARTES_COCOACH, cadrage: '50% 10%' },
   cocoach: { ...COCOACH_BASE, image: `${IMAGES}cocoach/cartes/champion.webp`, cadrage: '50% 10%', pleine: `${IMAGES}cocoach/cartes/champion-pleine.webp` },
   'cocoach-test': { ...COCOACH_BASE, image: `${IMAGES}cocoach/cartes/presentation.webp`, cadrage: '50% 10%' },
-  'perso-darius': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}darius/coach.webp` },
-  darius: { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}darius/carte.webp`, pleine: `${IMAGES}darius/carte-pleine.webp` },
+  'perso-darius': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${DOSSIER_DARIUS}expressions/neutre.webp` },
+  darius: {
+    peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false,
+    image: `${DOSSIER_DARIUS}champion.webp`, pleine: `${DOSSIER_DARIUS}champion.webp`, cadrage: DARIUS_STUDIO?.cadrage,
+    vignette: `${DOSSIER_DARIUS}presentation-mini.webp`, cadrageVignette: DARIUS_STUDIO?.cadrageVignette,
+    visage: `${DOSSIER_DARIUS}visage.webp`, studio: true,
+  },
   'perso-cocoach': { peau: PEAU.claire, cheveux: CHEVEUX.brun, coiffure: 'crete', pilosite: 'bouc', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}cocoach/expressions/neutre.webp` },
   usa: { peau: PEAU.claire, cheveux: CHEVEUX.blond, coiffure: 'ras', pilosite: 'aucune', casque: false, oreille: true, cicatrice: false },
   'usa-explosif': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'crete', pilosite: 'aucune', casque: true, oreille: false, cicatrice: false },

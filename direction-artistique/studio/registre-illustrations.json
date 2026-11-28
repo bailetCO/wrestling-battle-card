@@ -7,6 +7,7 @@
       "cadrage_vignette": "29% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa/",
       "fichiers_jeu": {
         "champion.webp": 187836,
         "legendaire.webp": 158360,
@@ -37,6 +38,7 @@
           "sha256": "2f4b5645b09b3681cf0572baaae518c20350b40d73938d379e047cb76ef4c848"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -45,17 +47,13 @@
       }
     },
     "usa-10": {
-      "archive": "usa-10_Darius_Westford.zip",
-      "archive_sha256": "9a808cb22523887bec7a4376ebb76c8bd8bad7f4668fe8509fe1c9d770cf5d18",
+      "archive": "usa-10_Darren_Westford.zip",
+      "archive_sha256": "12e37715ae91af46d787712fc7622cd6b850970a20932e10f4247ce22a047a4a",
       "cadrage": "50% 25%",
       "cadrage_vignette": "41% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
-      "ecart_nom": {
-        "jeu": "Darren Westford",
-        "raison": "décision de Corentin du 28/11/2026 : éviter la confusion avec le mentor Darius Westrell ; même identifiant, mêmes illustrations",
-        "studio": "Darius Westford"
-      },
+      "dossier": "lutteurs/usa/usa-10/",
       "fichiers_jeu": {
         "champion.webp": 219994,
         "commune.webp": 197246,
@@ -65,6 +63,13 @@
         "rare.webp": 161324,
         "visage.webp": 13980
       },
+      "historique_noms": [
+        {
+          "apres": "Darren Westford",
+          "avant": "Darius Westford",
+          "date": "2026-11-28"
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -73,7 +78,7 @@
         "champion"
       ],
       "nom_jeu": "Darren Westford",
-      "nom_studio": "Darius Westford",
+      "nom_studio": "Darren Westford",
       "rarete_de_depart": "commune",
       "sources": {
         "champion": {
@@ -107,6 +112,7 @@
           "sha256": "93a31168ddb22784e837b4d90a221e31ba7f7130a46ef939be7daf7130bb5294"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -121,6 +127,7 @@
       "cadrage_vignette": "44% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-4/",
       "fichiers_jeu": {
         "champion.webp": 192286,
         "epique.webp": 172180,
@@ -165,6 +172,7 @@
           "sha256": "f6b0430bc27875a8f01eac2d3fb6f658a431d70662677d25374d01a2555e53fb"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -179,6 +187,7 @@
       "cadrage_vignette": "47% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-5/",
       "fichiers_jeu": {
         "champion.webp": 207798,
         "epique.webp": 184886,
@@ -223,6 +232,7 @@
           "sha256": "4db8fb8e5948a7e9e70a6ed5b8d00bd2cf0a72a718eac249a026099b58a230ab"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -237,6 +247,7 @@
       "cadrage_vignette": "35% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-6/",
       "fichiers_jeu": {
         "champion.webp": 240246,
         "epique.webp": 182576,
@@ -274,11 +285,65 @@
           "sha256": "e525ead3263c4a350cabe01845f1cadb9eda496e385a09d585ed83823c09bf66"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
         "x": 0.45,
         "y": 0.24
+      }
+    },
+    "usa-7": {
+      "archive": "usa-7_Tucker_Holloway.zip",
+      "archive_sha256": "70b11b0e55fe8184a9175639fc374dbf2609e0a14101817b6d7f93c8432b8336",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-7/",
+      "fichiers_jeu": {
+        "champion.webp": 174406,
+        "epique.webp": 181912,
+        "legendaire.webp": 168302,
+        "presentation-mini.webp": 41248,
+        "visage.webp": 12624
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Tucker Holloway",
+      "nom_studio": "Tucker Holloway",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "acc9d2752708940f32976723e4f39f575c59edc365ece04cac4b873f97b6c9a8"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "bd4ea8eb5f925b4a82767c36f4cee599987775b6bc34138cb6f57b33daabd28a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "ed43b266443902103e1352647c8e8e6083afc2d93c70334560b86b1db1c66267"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "d5fbf486d06de33698b6015d46af4132b0ce4c2004203c850bff0579c182c21d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.21
       }
     },
     "usa-8": {
@@ -288,6 +353,7 @@
       "cadrage_vignette": "50% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-8/",
       "fichiers_jeu": {
         "champion.webp": 184582,
         "commune.webp": 185064,
@@ -339,6 +405,7 @@
           "sha256": "a8668aaa3cc57f6e62161b75638e7df7e9e7bb2eaae483b3e9f109f9994fa34e"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -353,6 +420,7 @@
       "cadrage_vignette": "41% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-9/",
       "fichiers_jeu": {
         "champion.webp": 229664,
         "epique.webp": 194558,
@@ -397,6 +465,7 @@
           "sha256": "83016ea48d8f3c194fc09dcccadb6d497cba790a771cd580ead1fcbb83f56013"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -411,6 +480,7 @@
       "cadrage_vignette": "35% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-defenseur/",
       "fichiers_jeu": {
         "champion.webp": 177816,
         "commune.webp": 187130,
@@ -462,6 +532,7 @@
           "sha256": "60512fa59c7352ba3bf491c063d47f070ed9124d0f84c71ef51b79b73f1e2df3"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -476,6 +547,7 @@
       "cadrage_vignette": "50% 0%",
       "date_import": "2026-11-28",
       "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-explosif/",
       "fichiers_jeu": {
         "champion.webp": 217452,
         "commune.webp": 177936,
@@ -527,6 +599,7 @@
           "sha256": "313af7adc4bf142cbe239e4bc35b49c2b33f04f93ad919e12439b3445d1633ce"
         }
       },
+      "type": "collection",
       "version_studio": "3.1",
       "visage": {
         "taille": 0.42,
@@ -535,5 +608,96 @@
       }
     }
   },
-  "version": 1
+  "speciaux": {
+    "darius": {
+      "archive": "darius_Darius_Westrell_actif.zip",
+      "archive_sha256": "f08452cc32c40f199a383077ab1a4c91fc5dbad268a2d8879a6f854cba0ab13b",
+      "cadrage": "50% 8%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "personnages/darius/",
+      "expressions": [
+        "neutre",
+        "content",
+        "malin",
+        "vaincu",
+        "vainqueur",
+        "arrogant",
+        "mefiant"
+      ],
+      "fichiers_jeu": {
+        "champion.webp": 232634,
+        "expressions/arrogant.webp": 40142,
+        "expressions/content.webp": 40538,
+        "expressions/malin.webp": 39504,
+        "expressions/mefiant.webp": 39798,
+        "expressions/neutre.webp": 40000,
+        "expressions/vaincu.webp": 37774,
+        "expressions/vainqueur.webp": 48736,
+        "presentation-mini.webp": 39846,
+        "visage.webp": 7884
+      },
+      "niveaux": [
+        "champion"
+      ],
+      "nom_jeu": "Darius Westrell",
+      "nom_studio": "Darius Westrell",
+      "sources": {
+        "champion": {
+          "fichier": "illustrations/champion.png",
+          "scenario": "CH01",
+          "sha256": "76ee8ff040e5a54fb64c3faa12bd6407e95b19dc4a7d21e0951a98f06bba0877"
+        },
+        "expression-arrogant": {
+          "fichier": "expressions/arrogant.png",
+          "scenario": "arrogant",
+          "sha256": "0faab313fd3d829059c4fc7fb51b230a06b05400d2c9306e9b0d24bc81e6168f"
+        },
+        "expression-content": {
+          "fichier": "expressions/content.png",
+          "scenario": "content",
+          "sha256": "88dc129862c556aac2727e0ed8ddb38aff2de2317a64efcc0f45274686830db9"
+        },
+        "expression-malin": {
+          "fichier": "expressions/malin.png",
+          "scenario": "malin",
+          "sha256": "0518e8c03f64dc608b11f5f8c54d5c51eb1e0f27811c2de5f07a2b99f0095ce2"
+        },
+        "expression-mefiant": {
+          "fichier": "expressions/mefiant.png",
+          "scenario": "mefiant",
+          "sha256": "7a62e9c3fd7578c6471e870a4215ce05236a8a7db7fc20241a272b27dc79393d"
+        },
+        "expression-neutre": {
+          "fichier": "expressions/neutre.png",
+          "scenario": "neutre",
+          "sha256": "071e29a2c458a46d6c0868ff87cf3f362e80a32865056b7a28ab66be6e21b067"
+        },
+        "expression-vaincu": {
+          "fichier": "expressions/vaincu.png",
+          "scenario": "vaincu",
+          "sha256": "a34ce9f9908ca3911c140bd85f67d4e0f383cf50948ea9e1252ac0992766cf5b"
+        },
+        "expression-vainqueur": {
+          "fichier": "expressions/vainqueur.png",
+          "scenario": "vainqueur",
+          "sha256": "df0b43bcf9de815eb790ff1062b3f5e80f9b61e5d371a5c08c2211ba83b78b09"
+        },
+        "presentation": {
+          "fichier": "illustrations/presentation.png",
+          "scenario": "PRE",
+          "sha256": "91e1061308dd4cd3f452b28882cc4f2eb48cbd49c5495dcffc0a05b57b6472c1"
+        }
+      },
+      "type": "special",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.34,
+        "x": 0.5,
+        "y": 0.19
+      }
+    }
+  },
+  "version": 2
 }

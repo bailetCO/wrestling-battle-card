@@ -1,11 +1,12 @@
-// Illustrations officielles WBC Studio : les 9 lutteurs de collection USA (28/11/2026).
+// Illustrations officielles WBC Studio : les 10 lutteurs de collection USA et Darius Westrell (28/11/2026).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { CHAMPIONS, COCOACH, DARIUS, LUTTEURS, avecGrade, niveauCarte, trouverLutteur } from '../src/moteur';
-import { ILLUSTRATIONS_STUDIO } from '../src/page/illustrations-studio';
-import { apparenceDe, portraitSVG } from '../src/page/portrait';
+import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from '../src/page/illustrations-studio';
+import { APPARENCE, apparenceDe, portraitPersonnage, portraitSVG } from '../src/page/portrait';
+import { SCENES } from '../src/page/dialogues';
 import { depuisSauvegarde, gradeDe, nbExemplaires } from '../src/page/collection';
 
 const NIVEAUX = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
@@ -60,6 +61,7 @@ test('Marcus Stonewell (usa) : nom, chiffres inchangés, illustration selon le n
 });
 
 const USA: [string, string, string, Record<string, string>][] = [
+  ['usa-7', 'Tucker Holloway', 'epique', { epique: 'E03', legendaire: 'L02', champion: 'CH01' }],
   ['usa-6', 'Mason Blackridge', 'epique', { epique: 'E03', legendaire: 'L02', champion: 'CH02' }],
   ['usa-9', 'Jaylen Brooks', 'rare', { rare: 'R03', epique: 'E02', legendaire: 'L02', champion: 'CH02' }],
   ['usa-5', 'Caleb Ashford', 'rare', { rare: 'R02', epique: 'E01', legendaire: 'L01', champion: 'CH02' }],
@@ -70,7 +72,7 @@ const USA: [string, string, string, Record<string, string>][] = [
   ['usa-10', 'Darren Westford', 'commune', { commune: 'C03', rare: 'R01', epique: 'E01', legendaire: 'L02', champion: 'CH02' }],
 ];
 
-test('les 8 autres lutteurs USA : nom définitif, rareté de départ et scénario de chaque niveau', () => {
+test('les 9 autres lutteurs USA : nom définitif, rareté de départ et scénario de chaque niveau', () => {
   for (const [id, nom, rarete, scenarios] of USA) {
     const l = trouverLutteur(id)!;
     assert.equal(l.nom, nom);
@@ -80,32 +82,53 @@ test('les 8 autres lutteurs USA : nom définitif, rareté de départ et scénari
     assert.equal(e.sources.presentation.scenario, 'PRE');
     for (const n of Object.keys(scenarios)) assert.match(portraitSVG(avecGrade(l, NIVEAUX.indexOf(n) - NIVEAUX.indexOf(rarete) + 1), 't', { scene: true }), new RegExp(`${id}/${n}\\.webp`), `${id} ${n}`);
   }
-  // usa-10 : le studio l'appelle Darius Westford, le jeu Darren Westford (décision documentée).
-  assert.equal(registre.lutteurs['usa-10'].nom_studio, 'Darius Westford');
-  assert.equal(registre.lutteurs['usa-10'].ecart_nom.jeu, 'Darren Westford');
+  // usa-10 : le studio a renommé Darius Westford en Darren Westford (V3.3), images inchangées.
+  assert.equal(registre.lutteurs['usa-10'].nom_studio, 'Darren Westford');
+  assert.equal(registre.lutteurs['usa-10'].historique_noms[0].avant, 'Darius Westford');
+  assert.equal(Object.keys(ILLUSTRATIONS_STUDIO).filter((i) => i.startsWith('usa')).length, 10);
   // Aucune image en double : chaque source a sa propre empreinte.
   const empreintes = Object.values(registre.lutteurs).flatMap((e) => Object.values((e as { sources: Record<string, { sha256: string }> }).sources).map((s) => s.sha256));
   assert.equal(new Set(empreintes).size, empreintes.length);
 });
 
-test('les autres personnages ne changent pas : Darius, Cocoach, le Champion USA, Tucker Holloway', () => {
-  for (const def of [DARIUS, COCOACH]) {
-    const a = apparenceDe(def);
-    assert.equal(a.studio, undefined);
-    assert.equal(a.vignette, undefined);
-    assert.doesNotMatch(portraitSVG(def, 't'), /lutteurs\/|loading=/);
-  }
+test('Darius Westrell : personnage spécial hors collection, carte Champion du Monde et 7 expressions', () => {
   assert.equal(DARIUS.nom, 'Darius Westrell');
-  assert.match(portraitSVG(DARIUS, 't'), /darius\/carte\.webp/);
+  assert.equal(DARIUS.rarete, 'champion');
+  assert.ok(!LUTTEURS.some((l) => l.id === 'darius'), 'pas dans la collection des 120');
+  assert.equal(ILLUSTRATIONS_STUDIO.darius, undefined);
+  const s = PERSONNAGES_STUDIO.darius;
+  assert.deepEqual(s.niveaux, ['champion'], 'seule la carte Champion du Monde est affichée');
+  assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), [1024, 1536]);
+  assert.deepEqual(tailleWebp(`public/${s.dossier}presentation-mini.webp`), [400, 600]);
+  assert.deepEqual(tailleWebp(`public/${s.dossier}visage.webp`), [200, 200]);
+  for (const n of ['commune', 'rare', 'epique', 'legendaire']) assert.ok(!existsSync(`public/${s.dossier}${n}.webp`), n);
+  for (const h of ['neutre', 'content', 'malin', 'vaincu', 'vainqueur', 'arrogant', 'mefiant']) {
+    assert.deepEqual(tailleWebp(`public/${s.dossier}expressions/${h}.webp`), [512, 512], h);
+    assert.match(portraitPersonnage('darius', h as 'neutre'), new RegExp(`darius/expressions/${h}\\.webp`));
+  }
+  assert.equal(registre.speciaux.darius.sources.champion.scenario, 'CH01');
+  assert.equal(APPARENCE.darius.pleine, APPARENCE.darius.image, 'carte et pleine illustration : un seul fichier');
+  assert.match(portraitSVG(DARIUS, 't', { scene: true }), /personnages\/darius\/champion\.webp/);
+  assert.match(portraitSVG(DARIUS, 't', { visage: true }), /darius\/visage\.webp/);
+  // Chaque réplique du mentor a une expression connue (les textes ne changent pas).
+  const repliques = Object.values(SCENES).flat().filter((r) => r.qui === 'darius');
+  assert.ok(repliques.length >= 80);
+  for (const r of repliques) assert.ok(['neutre', 'content', 'malin', 'vaincu', 'vainqueur', 'arrogant', 'mefiant'].includes(r.humeur ?? 'neutre'), r.texte);
+  // Plus aucun lien vers les anciennes images provisoires.
+  for (const f of ['src/page/portrait.ts', 'src/page/carte.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /darius\/(coach|carte)/);
+});
+
+test('les autres personnages ne changent pas : Cocoach, le Champion USA, les autres délégations', () => {
+  const a = apparenceDe(COCOACH);
+  assert.equal(a.studio, undefined);
+  assert.equal(a.vignette, undefined);
+  assert.doesNotMatch(portraitSVG(COCOACH, 't'), /lutteurs\/|personnages\/|loading=/);
   assert.match(portraitSVG(COCOACH, 't'), /cocoach\/cartes\/champion\.webp/);
+  assert.match(portraitPersonnage('cocoach', 'malin'), /cocoach\/expressions\/malin\.webp/);
   const champUsa = CHAMPIONS.find((c) => c.id === 'champion-usa')!;
   assert.equal(champUsa.nom, 'Brody Callahan');
-  assert.doesNotMatch(portraitSVG(champUsa, 't'), /<img/);
-  const tucker = trouverLutteur('usa-7')!;
-  assert.equal(tucker.nom, 'Tucker Holloway');
-  assert.doesNotMatch(portraitSVG(tucker, 't', { visage: true }), /<img/);
-  assert.equal(ILLUSTRATIONS_STUDIO['usa-7'], undefined);
-  assert.equal(ILLUSTRATIONS_STUDIO.darius, undefined);
+  assert.doesNotMatch(portraitSVG(champUsa, 't', { visage: true }), /<img/);
+  assert.equal(PERSONNAGES_STUDIO.cocoach, undefined);
   // Les autres délégations n'ont encore aucune illustration du studio.
   for (const l of LUTTEURS.filter((x) => x.nation !== 'usa')) assert.doesNotMatch(portraitSVG(l, 't', { visage: true }), /<img/, l.id);
 });

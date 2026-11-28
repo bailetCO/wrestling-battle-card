@@ -189,6 +189,8 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 
 #### USA (arène : 8e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/usa/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Marcus Stonewell (USA) | Légendaire | Lutteur de pression, très physique | 67 | 150 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
@@ -446,7 +448,7 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 - À chaque étape du mode histoire et à chaque palier de la saison, une petite scène façon BD (2 à 4 bulles) présente l'objectif. Elle s'affiche une fois, au menu ou dans l'écran du mode, et peut être revue (« Revoir la scène »).
 - Personnages : **Darius** (Darius Westrell), le mentor, ancien champion du monde poids lourd américain devenu directeur technique, et **Cocoach**, le coach rival qu'on recroise jusqu'aux Jeux Olympiques. Darius remplace Philippe depuis le 27/11/2026 (même histoire, nouveau personnage).
 - Ton de Darius : bienveillant et motivant ; chaque scène donne un objectif clair (« Objectif : … ») ; il raconte parfois une anecdote de sa carrière quand le dialogue s'y prête.
-- Portrait de Darius : provisoire, découpé dans les illustrations ChatGPT de sa carte (`public/darius/coach.webp`) ; à remplacer par des portraits de coach faits exprès (buste, tenue de coach, quelques expressions), au même nom de fichier.
+- Portrait de Darius : illustrations officielles WBC Studio (28/11/2026), 7 expressions comme Cocoach (`public/personnages/darius/expressions/`) ; chaque réplique du mentor a la sienne (textes inchangés).
 - Scènes : une par quête (33 depuis le 28/11/2026 : 2 à 4 bulles pour les quêtes principales, une phrase de Darius pour les secondaires), une quand le mode histoire est terminé (Darius offre sa carte), une à l'ouverture de la saison, une par palier de la saison (6) et une finale (champion olympique).
 
 ### Moments à partager (27/11/2026)
@@ -469,7 +471,7 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 
 ### Cartes secrètes : présentation (27/11/2026)
 
-- Cartes « pleine illustration » (style des cartes « full art ») : sur les cartes de Darius et de Cocoach, l'illustration couvre toute la carte ; le nom, les statistiques, les actions et les déblocages passent par-dessus, sur des pavés sombres translucides pour rester lisibles. Images : `public/darius/carte-pleine.webp` et `public/cocoach/cartes/champion-pleine.webp` (sans le bandeau de rareté, qui passait sous les boutons).
+- Cartes « pleine illustration » (style des cartes « full art ») : sur les cartes de Darius et de Cocoach, l'illustration couvre toute la carte ; le nom, les statistiques, les actions et les déblocages passent par-dessus, sur des pavés sombres translucides pour rester lisibles. Images : `public/personnages/darius/champion.webp` (le même fichier que la carte) et `public/cocoach/cartes/champion-pleine.webp` (sans le bandeau de rareté, qui passait sous les boutons).
 - Collection : le groupe Champions du Monde compte les 12 Champions à part et ajoute les cartes secrètes gagnées (« 2/12 · 2 secrètes ») ; une carte secrète non gagnée n'apparaît pas.
 - Emblème du style « Ceinture » (et des autres styles) des cartes Champion du Monde : plus transparent, pour ne plus cacher les chiffres.
 
@@ -488,8 +490,8 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 - Elle arrive avec **2 étoiles**, posées au hasard sur 2 de ses actions différentes (−1 au coût de chacune), tirées une fois pour toutes le jour où on la gagne.
 - Jouable partout (carrière, entraînement, tournois, Mon Club, combat entre amis). Elle n'apparaît dans la collection (groupe Champions du Monde) qu'une fois gagnée.
 - Équilibrage (simulation du 27/11/2026, sans ses étoiles) : 64,9 % de victoires, dans la fourchette des Champions du Monde (62,5 à 67,5 %) ; remesuré après la règle de priorité du combo et le rééquilibrage de l'étape 6 : 67,0 % (toujours dans la fourchette, près du haut).
-- Illustration provisoire : `public/darius/carte.webp`, recadrée dans son illustration Champion du Monde.
-- À faire lors de la fusion de la branche graphique (`integration-graphique-v1`) : la carte épique `usa-7` y porte le nom « Darius Westrell » et utilise ses images. Il faudra lui donner un autre nom et d'autres images, pour qu'il n'y ait qu'un seul Darius.
+- Illustrations officielles WBC Studio (28/11/2026) : l'illustration Champion originale CH01, sans bandeau (le jeu écrit lui-même la rareté), sa présentation et son visage pour les petits cadres. Ses illustrations Épique et Légendaire restent au studio : la carte est toujours Champion du Monde. Anciennes images provisoires gardées dans `direction-artistique/darius/ancien/`.
+- Un seul Darius : la carte épique `usa-7` est Tucker Holloway, avec ses propres illustrations.
 
 ### Outils de test (à retirer avant le lancement public)
 
