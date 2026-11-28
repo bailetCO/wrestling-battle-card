@@ -17,7 +17,7 @@ function tailleWebp(chemin: string): [number, number] {
 }
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
-  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-resul', 'createur-tengiz']);
+  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
     assert.equal(s.dossier, `createurs/${id.replace('createur-', '')}/`);
     assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), [1152, 768], id);
@@ -38,7 +38,7 @@ test('la carte d\'un créateur montre son illustration, même avec une image not
 });
 
 test('un créateur sans illustration garde son portrait dessiné', () => {
-  const a = apparenceDe(defCreateur({ code: 'QUENTIN', nom: 'Quentin', nation: 'europe', image: '' }));
+  const a = apparenceDe(defCreateur({ code: 'INCONNU', nom: 'Inconnu', nation: 'europe', image: '' }));
   assert.equal(a.studio, undefined);
   assert.equal(a.image, undefined);
 });
