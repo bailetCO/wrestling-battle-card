@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Challenge ton Créateur : touche la flèche d\'un créateur pour réduire ses défis à sa carte et son nom.',
       'Pratique quand tu suis plusieurs créateurs : la page reste lisible.',
+      'Le bouton 🃏 à côté d\'un créateur montre sa carte en grand.',
     ],
   },
   {

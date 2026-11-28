@@ -1812,3 +1812,4 @@ b.moi { color: #ff8a95; }
 .ch-nom small { color: var(--doux); }
 .ch-fleche { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--tapis-ligne); font-size: 20px; transition: transform .2s; transform: rotate(-90deg); }
 .createur-ch[open] .ch-fleche { transform: rotate(0deg); }
+.ch-voir { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--orange); background: rgba(242,163,58,.14); font-size: 19px; line-height: 1; cursor: pointer; }
