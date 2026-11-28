@@ -1,4 +1,5 @@
 import { dessinArbitre } from '../arbitre';
+import { niveauOrdiRecherche } from '../recherche';
 import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
 import { ETIQUETTE_RESULTAT, resultatAction, type ResultatAction } from '../resultats';
@@ -8,7 +9,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { seuilPrecision, ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
@@ -1055,6 +1056,13 @@ export function lancerDefi(idHumain: string, code: string) {
   S.defiCreateur = code;
 }
 
+// Recherche d'adversaire sans personne (28/11/2026) : combat complet contre l'ordinateur, adversaire au hasard.
+export function lancerOrdiEnLigne(idHumain: string) {
+  const autres = LUTTEURS.filter((l) => l.id !== idHumain);
+  lancer(idHumain, autres[Math.floor(Math.random() * autres.length)].id, nouvelleGraine(), false, niveauOrdiRecherche(S.collection.classement.division), false, null);
+  S.ordiEnLigne = true;
+}
+
 export function lancerArene(idHumain: string, auto = false) {
   if (S.bossChoisi) {
     const nation = S.bossChoisi;
@@ -1073,6 +1081,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   if (location.hash) history.replaceState(null, '', location.pathname);
   S.mode = 'solo';
   S.defiCreateur = null;
+  S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;
   // Mode Enchaînement : à l'essai, seulement en combat rapide (pas en interclub ni en arène).

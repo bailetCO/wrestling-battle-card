@@ -58,19 +58,19 @@ export function progresser(c: Collection, gain: number): { monte: boolean } {
 
 // Combat en ligne terminé : victoire +25, défaite −15 (jamais sous le début de la division).
 // Renvoie le changement de la barre et la nouvelle division si elle monte.
-export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.now()): { gain: number; monte: string | null } {
+export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.now(), gains: { victoire: number; defaite: number } = { victoire: R.victoireEnLigne, defaite: R.defaiteEnLigne }): { gain: number; monte: string | null } {
   majPeriode(c, maintenant);
   const k = c.classement;
   if (maintenant - k.derniereEnLigne < R.secondesParCombatEnLigne * 1000) return { gain: 0, monte: null }; // anti-triche
   k.enLigne++;
   k.derniereEnLigne = maintenant;
   if (gagne) {
-    const { monte } = progresser(c, R.victoireEnLigne);
+    const { monte } = progresser(c, gains.victoire);
     programmerPublication(c);
-    return { gain: R.victoireEnLigne, monte: monte ? DIVISIONS[k.division].nom : null };
+    return { gain: gains.victoire, monte: monte ? DIVISIONS[k.division].nom : null };
   }
   const avant = k.progression;
-  k.progression = Math.max(0, k.progression - R.defaiteEnLigne);
+  k.progression = Math.max(0, k.progression - gains.defaite);
   k.points = scoreEnLigne(k.division, k.progression);
   programmerPublication(c);
   return { gain: k.progression - avant, monte: null };

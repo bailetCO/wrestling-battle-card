@@ -1,0 +1,82 @@
+// Écran « Trouver un adversaire » (28/11/2026) : recherche d'un joueur en ligne pendant 30 secondes
+// (voir ../recherche.ts), puis, si personne n'est disponible, combat contre l'ordinateur, annoncé.
+
+import { REGLES } from '../../moteur';
+import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente } from '../firebase';
+import { nouveauCode } from '../enligne';
+import { RECHERCHE, decider } from '../recherche';
+import { connecter, ecranAmis } from './amis';
+import { ecranArene } from './carriere';
+import { S, app } from './commun';
+
+let enCours = 0; // numéro de la recherche en cours (0 : aucune)
+
+export function arreterRecherche() {
+  if (!enCours) return;
+  enCours = 0;
+  void effacerFicheAttente().catch(() => {});
+}
+
+export function ecranRecherche() {
+  const num = ++enCours;
+  const d = S.collection.classement.division;
+  app.innerHTML = `
+    <main class="amis recherche">
+      <header class="titre"><h1>Recherche d'un adversaire…</h1>
+        <p>On cherche un joueur de ta division, puis de plus en plus large. Après ${RECHERCHE.dureeMs / 1000} secondes sans personne, tu affrontes l'ordinateur.</p></header>
+      <section class="bloc recherche-bloc">
+        <div class="radar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="recherche-etat" role="status">Connexion…</p>
+        <div class="recherche-jauge" aria-hidden="true"><i style="animation-duration:${RECHERCHE.dureeMs}ms"></i></div>
+        <button class="lien" data-annuler-recherche>Annuler</button>
+      </section>
+    </main>`;
+  const etat = app.querySelector<HTMLElement>('.recherche-etat')!;
+  app.querySelector('[data-annuler-recherche]')!.addEventListener('click', () => { arreterRecherche(); ecranAmis(); });
+  let fiche: { d: number; avec?: string; code?: string } = { d };
+  let debut: number | null = null;
+  let proposeA: number | null = null;
+  const actif = () => enCours === num && !!document.querySelector('.recherche');
+  const tour = async () => {
+    if (!actif()) return;
+    try {
+      await ecrireFicheAttente(fiche);
+      const { file, maintenant, uid } = await lireFileAttente();
+      if (!actif()) return;
+      debut ??= maintenant;
+      const ecoule = maintenant - debut;
+      etat.textContent = `Recherche en cours… ${Math.max(0, Math.ceil((RECHERCHE.dureeMs - ecoule) / 1000))} s`;
+      const dec = decider(uid, file, maintenant, debut, proposeA, nouveauCode);
+      if (dec.action === 'proposer') { fiche = { d, avec: dec.avec, code: dec.code }; proposeA = maintenant; etat.textContent = 'Un joueur est disponible…'; }
+      else if (dec.action === 'annuler') { fiche = { d }; proposeA = null; }
+      else if (dec.action === 'rejoindre') {
+        enCours = 0;
+        S.adversaireInconnu = true;
+        if (dec.role === 'invite') {
+          // J'accepte : ma fiche le dit à l'autre, puis elle disparaît un peu plus tard.
+          await ecrireFicheAttente({ d, avec: dec.avec, code: dec.code });
+          setTimeout(() => void effacerFicheAttente().catch(() => {}), 12_000);
+          return connecter(dec.code, 'invite');
+        }
+        void effacerFicheAttente().catch(() => {});
+        return connecter(dec.code, 'hote', 'collection');
+      }
+      if (ecoule >= RECHERCHE.dureeMs && !fiche.avec) {
+        // Personne : combat contre l'ordinateur, annoncé clairement.
+        arreterRecherche();
+        S.ordiEnLigne = true;
+        return ecranArene(false);
+      }
+    } catch {
+      etat.textContent = 'Connexion difficile… on réessaie.';
+    }
+    setTimeout(tour, 2000);
+  };
+  void tour();
+}
+
+// Texte du bandeau du choix du lutteur quand personne n'a été trouvé.
+export const texteOrdiEnLigne = () => {
+  const O = REGLES.classement.ordiSiPersonne;
+  return `Aucun joueur disponible pour l'instant : tu affrontes l'ordinateur. Ce combat compte à moitié pour ta division en ligne (victoire +${O.victoire}, défaite −${O.defaite}).`;
+};

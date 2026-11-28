@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.24.0';
+export const VERSION = '0.25.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.25.0',
+    date: '2026-11-28',
+    lignes: [
+      'Nouveau : « ⚡ Trouver un adversaire » dans Combat entre amis. Affronte un joueur en ligne de ta division, sans code !',
+      'Personne après 30 secondes ? Tu affrontes l\'ordinateur, et ça compte à moitié pour ta division en ligne.',
+      'Un adversaire t\'a plu ? Ajoute-le en ami à la fin du combat.',
+    ],
+  },
   {
     version: '0.24.0',
     date: '2026-11-28',

@@ -42,6 +42,6 @@ export function route() {
   if (h === '#combat') return ecranCombatMenu();
   if (h === '#regles') return ecranRegles();
   if (h === '#tutoriel') return ecranTutoriel();
-  if (h === '#arene') { S.defiChoisi = null; return ecranArene(); }
+  if (h === '#arene') { S.defiChoisi = null; S.ordiEnLigne = false; return ecranArene(); }
   if (!S.partie) ecranMenu();
 }
