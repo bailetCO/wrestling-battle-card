@@ -11,5 +11,6 @@ const createur = (code: string, cadrage: string, cadrageVignette: string): Illus
 export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-tengiz': createur('tengiz', '50% 15%', '50% 0%'),
   'createur-resul': createur('resul', '50% 15%', '55% 0%'),
-  'createur-christophe': createur('christophe', '50% 45%', '50% 40%'),
+  'createur-christophe': createur('christophe', '50% 45%', '50% 0%'),
+  'createur-quentin': createur('quentin', '50% 15%', '50% 0%'),
 };
