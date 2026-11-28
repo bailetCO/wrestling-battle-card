@@ -309,6 +309,15 @@ export async function deposer(collection: string, donnees: Record<string, Valeur
   return r.ok;
 }
 
+// Heure (ms) du dernier envoi noté dans limites/<joueur> pour ce champ (« avis », « stats »), ou null.
+export async function dernierEnvoi(champ: string): Promise<number | null> {
+  const s = await connexion();
+  const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/limites/${s.uid}`, { headers: { authorization: `Bearer ${s.jeton}` } });
+  if (!r.ok) return null;
+  const t = ((await r.json()) as { fields?: Record<string, { timestampValue?: string }> }).fields?.[champ]?.timestampValue;
+  return t ? Date.parse(t) : null;
+}
+
 // Dépose plusieurs documents d'un coup (statistiques), avec la même fiche limites/<joueur>.
 export async function deposerLot(collection: string, docs: Record<string, Valeur | null | undefined>[], champLimite: string): Promise<boolean> {
   const s = await connexion();

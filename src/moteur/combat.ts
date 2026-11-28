@@ -143,6 +143,7 @@ export function comboPossible(etat: EtatCombat, j: Joueur, id: IdAction): string
   if (avant === C.enchainementJambes.avant && id === C.enchainementJambes.apres) return 'Enchaînement aux jambes';
   if (avant === C.contreTemps.avant && f === 'attaque') return 'Contre-temps';
   if (avant === C.esquiveContre.avant && f === 'contre') return 'Esquive et contre';
+  if (avant && ACTIONS[avant].famille === C.feinteContre.avantFamille && f === 'contre') return 'Feinte et contre';
   return null;
 }
 
@@ -288,7 +289,7 @@ export interface OptionsDuel {
 }
 
 // Pourquoi un duel de même famille a été gagné (pour le journal).
-export type RaisonMemeFamille = 'priorite' | 'precision' | 'force' | 'endurance';
+export type RaisonMemeFamille = 'priorite' | 'precision' | 'force' | 'endurance' | 'defenses';
 
 function duel(
   e: EtatCombat, f: [Famille, Famille], endDebut: [number, number], speciale: [boolean, boolean],
@@ -304,6 +305,7 @@ function duel(
       return { res };
     }
   }
+  if (f0 === f1 && f0 === 'defense') return { res: ['neutre', 'neutre'], raison: 'defenses' }; // 28/11/2026 : personne n'attaque
   if (f0 === f1) {
     const gagne = (j: Joueur, raison: RaisonMemeFamille): { res: [Resultat, Resultat]; raison: RaisonMemeFamille } =>
       ({ res: j === 0 ? ['gagne', 'perd'] : ['perd', 'gagne'], raison });
@@ -358,7 +360,7 @@ function expliquerDuel(
     if (raison === 'priorite') return `Même famille, mais ${nomG} enchaîne ${quoi} : pas de blocage, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'precision') return `Priorité des deux côtés : ${nomG} a la meilleure chance de réussite, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'force') return `Priorité des deux côtés et même chance de réussite : ${nomG} est plus fort, ${LIBELLE[f[g]]} l'emporte.`;
-    return `${nomG} a au moins le double d'endurance : ${LIBELLE[f[g]]} l'emporte.`;
+    return `${nomG} est plus frais (2 fois plus d'endurance) : ${LIBELLE[f[g]]} l'emporte.`;
   }
   if (f[g] === 'contre' && f[p] === 'attaque') return `Le contre de ${nomG} prend l'attaque de ${nomP} et la renvoie.`;
   if (f[g] === 'attaque' && f[p] === 'contre' && opts.incontrable?.[g]) {
@@ -597,7 +599,8 @@ export function jouerTour(
     };
     const d = duel(e, [fam[0]!, fam[1]!], endDebut, spe, opts);
     res = d.res;
-    if (res[0] === 'neutre') log(e, 'Même famille et pas le double d\'endurance : personne ne marque.');
+    if (d.raison === 'defenses') log(e, 'Deux défenses : personne n\'attaque, personne ne marque.');
+    else if (res[0] === 'neutre') log(e, 'Même famille et personne n\'est plus frais (2 fois plus d\'endurance) : personne ne marque.');
     else log(e, expliquerDuel(e, [fam[0]!, fam[1]!], res, spe, opts, d.raison));
     // Sortie de zone : un contre normal ne la prend qu'une fois sur 2.
     for (const c of LES_DEUX) {
@@ -712,9 +715,12 @@ export function jouerTour(
           const v = valeurAttaque(e, o, opposee.id, endDebut);
           // La Relance (non spéciale) ne renvoie que la moitié des points (arrondie au-dessus).
           const moitie = a.id === 'relance' && !c.speciale;
-          const EC = REGLES.combos.esquiveContre;
-          const combo = l.derniereReussie === EC.avant ? EC.points : 0;
-          if (combo) log(e, `Combo « Esquive et contre » : ${l.def.nom} prend l'attaque à contretemps (+${combo}).`);
+          const EC = REGLES.combos.esquiveContre, FC = REGLES.combos.feinteContre;
+          const avant = l.derniereReussie;
+          const feinteAvant = !!avant && ACTIONS[avant].famille === FC.avantFamille;
+          const combo = avant === EC.avant ? EC.points : feinteAvant ? FC.points : 0;
+          if (avant === EC.avant) log(e, `Combo « Esquive et contre » : ${l.def.nom} prend l'attaque à contretemps (+${combo}).`);
+          else if (combo) log(e, `Combo « Feinte et contre » : ${l.def.nom} a trompé son adversaire, puis prend son attaque (+${combo}).`);
           const renvoi = (moitie ? Math.ceil(v * REGLES.relance.partRenvoyee) : v) + combo;
           marquer(e, j, renvoi + ench + bf, `${a.nom} : ${moitie ? 'la moitié des points' : 'points'} de l'attaque renvoyés${extras}`);
           const perte = perteDesequilibre(v);

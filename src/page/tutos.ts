@@ -54,7 +54,8 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
         <li><b>Passage dans le dos</b> : ${nomA('matraquage')} puis ${nomA('ceinture_arriere')}, +${R.combos.passageDansLeDos.points} points.</li>
         <li><b>Contre-temps</b> : ${nomA('sprawl')} puis n'importe quelle attaque, qui ne peut pas rater.</li>
         <li><b>Enchaînement aux jambes</b> : ${nomA('simple_jambe')} puis ${nomA('double_jambe')}, +${R.combos.enchainementJambes.points} point et ${R.combos.enchainementJambes.reductionCout} d'endurance en moins.</li>
-        <li><b>Esquive et contre</b> : ${nomA('esquive')} puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li></ul>` },
+        <li><b>Esquive et contre</b> : ${nomA('esquive')} puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li>
+        <li><b>Feinte et contre</b> : une feinte réussie puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li></ul>` },
       { titre: 'Stratégie', html: `<p>Le Matraquage use l'adversaire et prépare la Ceinture arrière. Le Contre-temps est précieux quand ton endurance baisse : ton attaque ne peut plus rater. Et 3 actions réussies d'affilée, dont 2 attaques, donnent une tentative de <b>tombé</b>.</p>
         <p>Partie d'essai : entraînement avec ${nomA('matraquage')}, ${nomA('ceinture_arriere')}, ${nomA('sprawl')} et ${nomA('simple_jambe')}. Le coach te guide sur les premiers tours, puis tu joues seul. Un booster si tu gagnes (une fois).</p>` },
     ],

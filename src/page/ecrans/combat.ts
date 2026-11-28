@@ -94,7 +94,7 @@ export function badges(e: EtatCombat, j: Joueur): string {
 
 // Jauge d'endurance façon jeu de combat : la barre se vide vers l'extérieur, une trace claire
 // montre ce qui vient d'être perdu, un repère marque le seuil de 50 (précision en baisse).
-export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquette: string): string {
+export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquette: string, adverse: number | null = null): string {
   const max = l.def.enduranceMax;
   const cible = Math.max(0, (l.endurance / max) * 100);
   const depart = S.endurancesAvant ? Math.max(0, (S.endurancesAvant[j] / max) * 100) : cible;
@@ -113,7 +113,8 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
         <div class="endu-rempli ${l.endurance < seuil ? 'bas' : ''}" style="width:${depart}%" data-cible="${cible}"></div>
         ${repere < 100 ? `<div class="endu-repere" style="${coin === 'bleu' ? 'right' : 'left'}:${repere}%" title="Sous ${fmt(seuil)} (la moitié de l'endurance max), la précision baisse"></div>` : ''}
       </div>
-      <span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>
+      <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= 2 * adverse
+        ? '<span class="endu-frais" title="2 fois plus d\'endurance que l\'adversaire : dans un duel de même famille, son action passe, et ses attaques valent +2">💨 Plus frais</span>' : ''}</span>
     </div>`;
 }
 
@@ -274,12 +275,28 @@ export function onomatopee(t: TourJoue, e: EtatCombat): { texte: string; cote: C
   if ((l = trouve(/La défense de .* l'emporte/))) return { texte: 'BLOQUÉ !', cote: de(l), fort: false };
   if ((l = trouve(/La feinte de .* l'emporte/))) return { texte: 'FEINTE !', cote: de(l), fort: false };
   if ((l = trouve(/Le contre de .* l'emporte/))) return { texte: 'CONTRE !', cote: de(l), fort: false };
-  if ((l = trouve(/a au moins le double d'endurance/))) return { texte: 'PLUS FORT !', cote: de(l), fort: false };
+  if ((l = trouve(/est plus frais/))) return { texte: 'PLUS FRAIS !', cote: de(l), fort: false };
   if ((l = trouve(/tente un tombé, sans succès/))) return { texte: 'RATÉ !', cote: inverse(de(l)), fort: false };
+  if (trouve(/Deux défenses/)) return null; // deux défenses : rien ne se passe, pas d'annonce
   if (trouve(/personne ne marque/)) return { texte: 'BLOCAGE', cote: 'neutre', fort: false };
   if (L.filter((x) => /rate son action/.test(x)).length >= 1) return { texte: 'DANS LE VENT…', cote: 'neutre', fort: false };
   if (trouve(/lutte sans résultat/)) return { texte: 'LUTTE…', cote: 'neutre', fort: false };
   return null;
+}
+
+// Pourquoi des points ont été marqués, en mots simples (raison donnée par le moteur entre parenthèses).
+export function pourquoi(raison: string): string {
+  if (raison === 'Lutte') return 'à bout de forces, il se débat, lutte et renverse son adversaire';
+  if (raison === 'passivité adverse') return 'l\'adversaire est resté passif trop longtemps';
+  if (/souffle pendant l'attaque/.test(raison)) return 'l\'adversaire reprenait son souffle pendant l\'attaque';
+  if (/l'adversaire glisse/.test(raison)) return 'sa feinte fait glisser l\'adversaire';
+  if (/renversement/.test(raison)) return 'il renverse son adversaire';
+  if (/de l'attaque renvoyés/.test(raison)) return 'son contre prend l\'attaque et la retourne';
+  if (/la défense est surprise/.test(raison)) return 'sa relance surprend la défense';
+  if (/^Sprawl/.test(raison)) return 'son sprawl écrase l\'attaque';
+  if (/bonus de feinte|enchaînement/.test(raison)) return 'il profite de sa feinte précédente';
+  const a = Object.values(ACTIONS).find((x) => raison.startsWith(x.nom));
+  return a ? `${a.famille === 'attaque' ? 'son attaque passe' : 'son action réussit'} (${a.nom})` : '';
 }
 
 export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', delai: number, resultat: ResultatAction | null = null): string {
@@ -289,7 +306,7 @@ export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', del
     <div class="mini ${coin} ${c.speciale ? 'speciale' : ''} ${resultat ? `r-${resultat}` : ''}" style="--delai:${delai}ms">
       <span class="mini-ico f-${f}">${ICONE[f]}</span>
       <b>${c.speciale ? '★ ' : ''}${echap(lib.local)}</b>
-      <small>${echap(lib.fr)}${legendeFamille(f)}</small>
+      <small>${c.action === 'lutte' ? 'À bout de forces : 1 chance sur 10 de marquer' : `${echap(lib.fr)}${legendeFamille(f)}`}</small>
       ${resultat && ETIQUETTE_RESULTAT[resultat] ? `<span class="mini-resultat">${ETIQUETTE_RESULTAT[resultat]}</span>` : ''}
     </div>`;
 }
@@ -634,15 +651,21 @@ export function caseDernierTour(e: EtatCombat): string {
       </section>`;
   }
   const ono = onomatopee(t, e);
-  // Le détail du tour est dans le récapitulatif (chat) ; ici, seulement les points marqués.
-  const pts = t.lignes.filter((l) => / marque \d/.test(l)).map((l) => `<li class="${classeLigne(l, e)}">${echap(l.replace(/ \(.*\)\.$/, ''))}</li>`).join('');
+  // Le détail du tour est dans le récapitulatif (chat) ; ici, les points marqués, avec pourquoi
+  // (28/11/2026 : quand les deux lutteurs marquent au même tour, on comprend qui a fait quoi).
+  const lignesPts = t.lignes.filter((l) => / marque \d/.test(l));
+  const pts = lignesPts.map((l) => {
+    const m = l.match(/^(.+) marque (\d+) points? \((.+)\)\.$/);
+    const raison = m ? pourquoi(m[3]) : '';
+    return `<li class="${classeLigne(l, e)}">${echap(l.replace(/ \(.*\)\.$/, ''))}${raison ? `<small> · ${echap(raison)}</small>` : ''}</li>`;
+  }).join('');
   return `
     <section class="case ${ono?.fort ? 'secoue' : ''}" aria-live="polite">
       ${ono?.fort ? '<div class="rayons" aria-hidden="true"></div>' : ''}
       <div class="case-tete"><h3>${echap(titreTour(t))}</h3>${boutonChat()}</div>
       ${htmlDuel(t.choixHumain, t.choixOrdi, e, t.lignes)}
       ${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
-      ${pts ? `<ul class="case-points">${pts}</ul>` : ''}
+      ${pts ? `<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>` : ''}
     </section>`;
 }
 
@@ -788,9 +811,9 @@ export function ecranCombat() {
       <div class="haut-combat">
         ${tableau(e)}
         <section class="jauges" aria-label="Endurance">
-          ${barre(h, S.HUMAIN, 'rouge', 'Toi')}
+          ${barre(h, S.HUMAIN, 'rouge', 'Toi', o.endurance)}
           <span class="jauges-vs" aria-hidden="true">VS</span>
-          ${barre(o, S.ORDI, 'bleu', adv())}
+          ${barre(o, S.ORDI, 'bleu', adv(), h.endurance)}
         </section>
       </div>
       <section class="badges-ligne">

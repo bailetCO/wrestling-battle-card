@@ -1,11 +1,12 @@
 // Écrans des avis et des signalements de bug (bêta).
 
+import { CONTACT } from './stats';
 import { LUTTEURS } from '../../moteur';
 import {
   QUESTIONS, avisEnvoye, avisInvite, compterCombat, construireAvis, construireBug, contact, envoyer, garderContact, inviterAvis, viderFile,
   type ContexteBug, type Donnees, type Pratique,
 } from '../avis';
-import { deposer } from '../firebase';
+import { dernierEnvoi, deposer } from '../firebase';
 import { garderPratique } from '../stats';
 import type { Partie, RapportCombat } from '../partie';
 import { ouvrirFenetre } from './combat';
@@ -69,7 +70,12 @@ async function envoyerEtConclure(f: HTMLElement, d: Donnees | string, merci: str
   const r = await envoi(d);
   if (r === 'refuse') {
     bouton.disabled = false;
-    zone.innerHTML = '<p class="erreur">Envoi refusé : attends une minute entre deux envois, puis réessaie.</p>';
+    // La vraie raison (28/11/2026) : envoi trop rapproché du précédent, ou refus du serveur.
+    const t = await dernierEnvoi('avis').catch(() => null);
+    const reste = t ? Math.ceil((t + 61_000 - Date.now()) / 1000) : 0;
+    zone.innerHTML = reste > 0
+      ? `<p class="erreur">Ton message précédent vient de partir : attends encore ${reste} seconde${reste > 1 ? 's' : ''}, puis réessaie.</p>`
+      : `<p class="erreur">Le serveur a refusé l'envoi. Réessaie dans un instant ; si ça continue, écris-nous à ${CONTACT}.</p>`;
     return;
   }
   garderContact(String(d.email ?? ''), d.age15 === true);
