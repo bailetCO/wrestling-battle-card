@@ -21,7 +21,7 @@ const noterSynchro = (code: string) => { try { localStorage.setItem(CLE_SYNCHRO,
 const VICTOIRES_PROPOSITION = 3; // le compte est proposé après ce nombre de victoires
 const MARQUE_PROPOSITION = 'proposition-compte';
 
-const texteResume = (r: Resume) => `${r.cartes} cartes · ${r.medailles} médaille${r.medailles > 1 ? 's' : ''} · ${r.victoires} victoire${r.victoires > 1 ? 's' : ''} · mode histoire étape ${Math.min(r.etape + 1, 18)}${r.etape >= 18 ? ' (fini)' : ''}`;
+const texteResume = (r: Resume) => `${r.cartes} cartes · ${r.medailles} médaille${r.medailles > 1 ? 's' : ''} · ${r.victoires} victoire${r.victoires > 1 ? 's' : ''} · mode histoire quête ${Math.min(r.etape + 1, 33)}${r.etape >= 33 ? ' (fini)' : ''}`;
 
 // Au démarrage : l'enregistrement automatique, et la synchronisation avec le compte.
 export function demarrerCompte() {

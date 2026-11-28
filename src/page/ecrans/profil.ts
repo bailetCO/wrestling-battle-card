@@ -1,0 +1,71 @@
+// Profil du joueur (28/11/2026) : en touchant son pseudo dans l'accueil. Compte (sauvegarde en
+// ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
+
+import { LUTTEURS } from '../../moteur';
+import { DIVISIONS, scoreSaison, texteSaison } from '../classement';
+import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collection';
+import { compteActuel } from '../compte';
+import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
+import { fenetreCompte } from './compte';
+import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
+
+const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+export function ecranProfil() {
+  const c = S.collection;
+  const compte = compteActuel();
+  const div = DIVISIONS[c.classement.division];
+  const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
+  app.innerHTML = `
+    <main class="sous-menu profil">
+      ${enTete('Mon profil', 'Ton compte, ton pseudo et tes chiffres.', '#')}
+      <section class="bloc pf-tete">
+        <span class="avatar" aria-hidden="true">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
+        <div><small>Coach</small><b class="pf-nom">${echap(c.coach ?? '')}</b>
+          <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span></div>
+      </section>
+      <section class="bloc">
+        <h2>Compte</h2>
+        ${compte
+          ? `<p>☁ Connecté avec ${compte.fournisseur === 'google.com' ? 'Google' : 'ton e-mail'} : <b>${echap(compte.email)}</b></p>
+             <p class="note">Ta collection est sauvegardée en ligne automatiquement. Sur un autre appareil, connecte-toi avec ce compte pour tout retrouver.</p>`
+          : `<p class="alerte">⚠ Ta collection n'est enregistrée que sur cet appareil.</p>
+             <p class="note">Sur iPhone, Safari peut effacer les données d'un site après quelques jours sans visite. Crée un compte gratuit pour ne jamais perdre ta collection.</p>`}
+        <button class="${compte ? 'secondaire' : 'principal'}" data-pf-compte>${compte ? 'Gérer mon compte' : 'Créer un compte ou me connecter'}</button>
+      </section>
+      <section class="bloc">
+        <h2>Pseudo</h2>
+        <p>Tes amis et les classements te voient sous le nom <b>${echap(c.coach ?? '')}</b>.</p>
+        <a class="secondaire lien-bouton" href="#pseudo">Changer de pseudo</a>
+      </section>
+      <section class="bloc">
+        <h2>Statistiques</h2>
+        <div class="pf-stats">
+          ${ligne('Niveau de compte', String(niveauCompte(c)))}
+          ${ligne('Cartes', `${cartesPossedees(c)}/${LUTTEURS.length} · ${pluriel(nbDoubles(c), 'double')}`)}
+          ${ligne('Victoires', String(c.victoires))}
+          ${ligne('Médailles', String(c.medailles))}
+          ${ligne('Mon Club', `niveau ${niveauClub(c)}`)}
+          ${ligne('Division en ligne', `${ICONE_DIVISION[div?.id ?? ''] ?? ''} ${echap(div?.nom ?? '')} · ${c.classement.points} pts ce mois`)}
+          ${ligne('Victoires contre l\'ordinateur fort', String(c.palmares.fort))}
+          ${ligne('Saison sportive', texteSaison(scoreSaison(c)))}
+          ${ligne('Challenges ce mois', pluriel(c.challenges.points, 'point'))}
+          ${ligne('Mode histoire', `quête ${Math.min(c.histoire.etape + 1, 33)} sur 33`)}
+        </div>
+      </section>
+      <section class="bloc">
+        <h2>Pays</h2>
+        <div data-pf-pays>${choixPays()}</div>
+        <p class="note">Pour le classement par pays.</p>
+      </section>
+      <section class="bloc">
+        <h2>Créateur soutenu</h2>
+        <p>${soutenu ? `🎯 Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
+        <a class="secondaire lien-bouton" href="#challenges">${soutenu ? 'Voir ses défis' : 'Entrer un code créateur'}</a>
+      </section>
+    </main>`;
+  brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
+  app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
+  window.scrollTo(0, 0);
+}
