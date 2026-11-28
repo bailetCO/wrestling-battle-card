@@ -1,7 +1,7 @@
 # Cartes des créateurs de contenu : fiches et prompts pour WBC Studio (ChatGPT)
 
 Document de travail (28/11/2026). Les photos de référence restent chez Corentin (jamais dans le dépôt).
-À vérifier avant de publier une carte : le créateur a donné son accord pour sa carte et son image.
+Accord des 4 créateurs pour leur pseudo et leur image : confirmé par Corentin le 28/11/2026.
 
 ## Ce qu'il faut créer pour chaque créateur
 
@@ -25,61 +25,79 @@ au niveau Champion du Monde, et les 4 défis de « Challenge ton Créateur ».
 - Plus une **présentation** (même format, le lutteur de face, buste) qui sert aux petits portraits.
 - Jamais de logo de marque ni de club réel (vêtements unis), pas de texte sur l'image.
 
-## Prompts (à coller dans WBC Studio, un créateur à la fois, avec sa photo de référence)
+## Prompts (version 2, 28/11/2026 : reproduction fidèle des photos)
 
-### Tengiz
+Corentin a l'accord des 4 créateurs pour utiliser leur pseudo et leur image. Chaque prompt se colle dans
+WBC Studio **avec la photo correspondante jointe**. Les logos de marques et de clubs visibles sur les photos
+sont remplacés par des vêtements unis (droits des marques) ; tout le reste est reproduit.
 
-> Crée la carte Champion du Monde d'un lutteur créateur de contenu pour Wrestling Battle Card, dans le style
-> habituel du studio (cartoon BD, contours noirs épais, couleurs franches), format horizontal 1536 × 1024,
-> sans texte, sans cadre, sans logo.
-> Personnage d'après la photo jointe : jeune homme adulte, carrure athlétique large, cheveux bruns foncés
-> courts coiffés vers l'avant, barbe brune courte et bien taillée, sourcils marqués, regard assuré.
-> Signe distinctif : lunettes de soleil fines à verres miroir, relevées sur le front.
-> Tenue : maillot de lutte blanc et rouge aux couleurs de la Géorgie, sans logo.
-> Scène « Champion du Monde » : il est sur la plus haute marche du podium d'un grand championnat, médaille
-> d'or au cou, confettis dorés, projecteurs, pose fière et calme, une main sur la médaille.
-> Fais aussi l'image « présentation » : même personnage, buste de face, fond de salle de lutte flou,
-> expression confiante.
+### Consignes communes (à coller en premier, une seule fois)
 
-### Resul
+> Tu vas créer des cartes « créateur de contenu » pour Wrestling Battle Card, à partir de photos réelles que
+> je te joins une par une. Pour chaque carte :
+> - Reproduis la photo **à l'identique** : même personne (visage, coiffure, barbe, carrure, expression),
+>   même pose, même tenue, mêmes accessoires, même décor et même lumière. La personne doit être
+>   immédiatement reconnaissable par quelqu'un qui la connaît.
+> - Seul le rendu change : le **style manga / anime du jeu**, contours noirs nets, aplats de couleurs franches,
+>   ombrages en cel-shading, yeux et expressions légèrement stylisés, rendu propre et lumineux, comme les
+>   autres cartes de Wrestling Battle Card.
+> - Format **horizontal 1536 × 1024**. La photo est verticale : garde le personnage entier ou en plan
+>   américain au centre, et prolonge le décor sur les côtés dans le même style (ne déforme pas le personnage).
+> - Aucun texte, aucun cadre, aucun bandeau, aucune signature. Remplace tout logo de marque, de club ou de
+>   fédération par un tissu uni de la même couleur.
+> - Pour chaque personne, fais **2 images** : 1) la carte Champion du Monde (la scène de la photo) ;
+>   2) la « présentation » : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor.
 
-> Crée la carte Champion du Monde d'un lutteur créateur de contenu pour Wrestling Battle Card, dans le style
-> habituel du studio (cartoon BD, contours noirs épais, couleurs franches), format horizontal 1536 × 1024,
-> sans texte, sans cadre, sans logo.
-> Personnage d'après la photo jointe : jeune homme adulte, silhouette fine et athlétique, cheveux bruns
-> ondulés mi-courts, collier de barbe léger le long de la mâchoire et fine moustache, grand sourire franc
-> et chaleureux.
-> Tenue : maillot de lutte rouge et noir aux couleurs de l'Albanie, sans logo.
-> Scène « Champion du Monde » : il brandit une grande coupe argentée d'une main et montre sa médaille d'or
-> de l'autre, sur le tapis de lutte bleu d'une finale, projecteurs et confettis, joie communicative.
-> Fais aussi l'image « présentation » : même personnage, buste de face, grand sourire, fond de salle flou.
+### 1. Tengiz (photo 1)
 
-### Christophe
+> Carte de Tengiz. Reproduis fidèlement la photo jointe, en style manga Wrestling Battle Card, format 1536 × 1024.
+> - Personne : jeune homme adulte, carrure athlétique large, cheveux brun foncé courts avec une frange
+>   courte vers l'avant, barbe brune fournie bien taillée, visage sérieux et sûr de lui.
+> - Accessoires : lunettes de soleil fines rectangulaires à verres miroir argentés, montre dorée au poignet gauche.
+> - Tenue : sweat col polo kaki / vert olive à manches longues avec trois boutons (sans logo), pantalon noir
+>   ample, baskets blanches et noires ; il tient une veste marron sur l'épaule droite, main levée près de l'épaule.
+> - Pose : debout de face, en haut d'un escalier en bois, regard droit vers nous, attitude calme et confiante.
+> - Décor : grande galerie couverte du XIXe siècle, façades crème, balcons en fer forgé, statues de pierre,
+>   lampadaires ronds allumés en lumière chaude, horloge au sommet en arrière-plan.
+> - Touche « Champion du Monde » : une médaille d'or autour du cou, petits reflets dorés dans la lumière.
 
-> Crée la carte Champion du Monde d'un lutteur créateur de contenu pour Wrestling Battle Card, dans le style
-> habituel du studio (cartoon BD, contours noirs épais, couleurs franches), format horizontal 1536 × 1024,
-> sans texte, sans cadre, sans logo.
-> Personnage d'après la photo jointe : homme adulte d'environ 40 ans, cheveux bruns foncés courts bien
-> coupés, barbe courte de quelques jours, mâchoire carrée, regard concentré d'entraîneur exigeant,
-> carrure solide de lutteur.
-> Tenue : maillot de lutte bleu, blanc et rouge aux couleurs de la France, sans logo.
-> Scène « Champion du Monde » : coach-champion au centre du tapis, il guide deux lutteurs à l'entraînement
-> (silhouettes en arrière-plan, sans visage détaillé), puis porte la médaille d'or ; ambiance de salle
-> d'entraînement de haut niveau, lumière blanche, poings serrés devant lui.
-> Fais aussi l'image « présentation » : même personnage, buste de face, regard concentré, fond de salle flou.
+### 2. Resul (photo 2)
 
-### Quentin
+> Carte de Resul. Reproduis fidèlement la photo jointe, en style manga Wrestling Battle Card, format 1536 × 1024.
+> - Personne : jeune homme adulte, silhouette fine et athlétique, cheveux châtain foncé un peu ondulés avec
+>   une mèche sur le front, collier de barbe sur la mâchoire et le menton, fine moustache, grand sourire
+>   franc qui montre les dents, yeux rieurs.
+> - Tenue : veste de survêtement bleu roi zippée jusqu'au col (sans logo), un badge de compétition au cou
+>   avec un cordon bleu clair.
+> - Pose : de face, buste et taille ; il tient de la main droite une grande coupe argentée à deux anses sur un
+>   socle noir, et montre de la main gauche une médaille d'or ronde accrochée à son cou.
+> - Décor : salle de compétition de lutte, tapis bleu-violet au sol, rampes lumineuses bleues et violettes,
+>   bâches de couleurs floues derrière.
+> - Touche « Champion du Monde » : la médaille brille, quelques confettis dorés dans l'air.
 
-> Crée la carte Champion du Monde d'un lutteur créateur de contenu pour Wrestling Battle Card, dans le style
-> habituel du studio (cartoon BD, contours noirs épais, couleurs franches), format horizontal 1536 × 1024,
-> sans texte, sans cadre, sans logo.
-> Personnage d'après la photo jointe : homme adulte, très musclé et sec, épaules et bras puissants, cheveux
-> châtain clair courts, côtés courts, légère barbe de quelques jours, expression de joie explosive.
-> Tenue : maillot de lutte bleu marine de l'équipe de France, petit drapeau français sur la poitrine, sans
-> autre logo.
-> Scène « Champion du Monde » : il hurle de joie, poing levé vers le ciel, au bord du tapis juste après sa
-> victoire en finale, médaille d'or, projecteurs et foule floue derrière.
-> Fais aussi l'image « présentation » : même personnage, buste de face, sourire déterminé, fond de salle flou.
+### 3. Christophe (photo 3)
+
+> Carte de Christophe. Reproduis fidèlement la photo jointe, en style manga Wrestling Battle Card, format 1536 × 1024.
+> - Personne : homme adulte d'une quarantaine d'années, cheveux brun foncé courts bien coupés, barbe courte
+>   de quelques jours, mâchoire carrée, regard concentré levé vers le haut, expression d'entraîneur exigeant.
+> - Tenue : t-shirt technique moulant bleu marine (sans logo ni texte).
+> - Pose : vue en contre-plongée ; il est au centre, entre deux lutteurs en maillot (un rouge et blanc à gauche,
+>   un orange à droite) qui se tiennent les bras au-dessus de lui ; il serre ses deux poings devant sa poitrine
+>   et observe leur prise. Les deux lutteurs sont coupés par le cadre, on voit surtout leurs bras et leurs épaules.
+> - Décor : salle d'entraînement moderne, plafond clair, néons blancs.
+> - Touche « Champion du Monde » : une médaille d'or autour de son cou, lumière un peu plus dorée sur lui.
+
+### 4. Quentin (photo 4)
+
+> Carte de Quentin. Reproduis fidèlement la photo jointe, en style manga Wrestling Battle Card, format 1536 × 1024.
+> - Personne : homme adulte très musclé et sec (épaules, bras et avant-bras puissants), cheveux châtain clair
+>   courts coiffés vers le haut, côtés courts, barbe très courte, bouche grande ouverte dans un cri de victoire,
+>   yeux plissés par la joie.
+> - Tenue : maillot de lutte bleu marine de l'équipe de France, avec le petit drapeau français sur la poitrine
+>   (garde le drapeau, enlève les autres logos et le texte).
+> - Pose : de face, buste ; poing droit levé au-dessus de l'épaule, biceps contracté, main gauche sur la hanche.
+> - Décor : grande salle de compétition aux murs clairs, grandes baies vitrées, lumière douce, arrière-plan flou.
+> - Touche « Champion du Monde » : une médaille d'or autour du cou, éclats de lumière derrière lui.
 
 ## Ensuite
 
