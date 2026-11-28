@@ -96,7 +96,7 @@ export function ecranAccueil(message = '') {
           <p class="erreur" role="alert">${echap(message)}</p>
           <button class="principal" type="submit">${S.collection.coach ? 'Enregistrer' : 'Entrer dans le jeu'}</button>
         </form>
-        ${S.collection.coach ? '<a class="lien" href="#">Annuler</a>' : compteActuel() ? '' : lienCompteExistant()}
+        ${S.collection.coach ? '<a class="lien" href="#profil">Annuler</a>' : compteActuel() ? '' : lienCompteExistant()}
       </section>
     </main>`;
   brancherCompteExistant(app);
@@ -105,10 +105,12 @@ export function ecranAccueil(message = '') {
     const v = app.querySelector<HTMLInputElement>('#pseudo')!.value.trim();
     const erreur = verifierPseudo(v);
     if (erreur) return ecranAccueil(erreur);
+    const changement = !!S.collection.coach; // depuis le profil : on y revient
     S.collection.coach = v;
     const bonus = bonusDeTest(S.collection, v);
     sauver(S.collection);
     programmerPublication(S.collection); // nouveau pseudo dans le classement
+    if (changement) { location.hash = '#profil'; return; }
     if (location.hash) history.replaceState(null, '', location.pathname);
     ecranMenu();
     if (bonus) afficherBandeauTest(bonus);
@@ -143,10 +145,13 @@ export function ecranMenu() {
   app.innerHTML = `
     <main class="menu">
       <header class="menu-tete">
-        <span class="avatar" aria-hidden="true">${echap((S.collection.coach ?? '?').slice(0, 1).toUpperCase())}</span>
-        <span class="menu-coach"><small>Coach · niveau de compte</small><b>${echap(S.collection.coach ?? '')} ${pastilleNiveau(niveauCompte(S.collection))}${pastilleSaisons(S.collection.saison.terminees)}${pastilleMonBadge()}</b>${indicateurCompte()}</span>
-        <a class="lien petit" href="#pseudo">Modifier</a>
+        <a class="lien-profil" href="#profil" aria-label="Mon profil">
+          <span class="avatar" aria-hidden="true">${echap((S.collection.coach ?? '?').slice(0, 1).toUpperCase())}</span>
+          <span class="menu-coach"><small>Coach · niveau de compte</small><b>${echap(S.collection.coach ?? '')} ${pastilleNiveau(niveauCompte(S.collection))}${pastilleSaisons(S.collection.saison.terminees)}${pastilleMonBadge()}</b></span>
+          <span class="fleche" aria-hidden="true">›</span>
+        </a>
       </header>
+      <div class="marge-compte">${indicateurCompte()}</div>
       ${porteMonnaie()}
       <p class="compteur menu-stats">${compteur()}</p>
       ${DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : ''}

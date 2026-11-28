@@ -10,10 +10,11 @@ import { ecranMonClub, ecranSocial, quitterEchange } from './club';
 import { ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
 import { S } from './commun';
-import { ecranInvitation, invitationOk } from './beta';
+import { doitChoisirDepart, ecranBienvenue, ecranInvitation, invitationOk } from './beta';
 import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './progression';
 import { ecranTournois } from './tournois';
 import { ecranTableau } from './tableau';
+import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 
@@ -22,6 +23,7 @@ import { ecranRegles, ecranTutoriel } from './tutoriel';
 export function route() {
   fermerFenetre();
   const h = location.hash;
+  if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
@@ -35,6 +37,7 @@ export function route() {
   if (h === '#saison') return ecranSaison();
   if (h === '#quetes') return ecranQuetes();
   if (h === '#tableau') return ecranTableau();
+  if (h === '#profil') return ecranProfil();
   if (h === '#challenges') return ecranChallenges();
   if (h === '#recompenses') return ecranRecompenses();
   if (h === '#tournois') return ecranTournois();

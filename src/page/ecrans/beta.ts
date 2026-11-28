@@ -40,6 +40,8 @@ export function demarrerBeta() {
   invitationAccordee = DEV || lire(CLE_INVITATION) === '1' || !!S.collection.coach;
   // Nouveau joueur : il découvre le jeu, pas besoin de lui montrer les nouveautés.
   if (!lire(CLE_VERSION) && !S.collection.coach) ecrire(CLE_VERSION, VERSION);
+  // Demande au navigateur de ne pas effacer les données du jeu (Safari peut le faire après 7 jours).
+  try { void navigator.storage?.persist?.().catch(() => false); } catch { /* pas pris en charge */ }
   window.addEventListener('beforeinstallprompt', (ev) => {
     ev.preventDefault(); // on propose l'installation depuis notre bouton
     demandeInstallation = ev as typeof demandeInstallation;
@@ -55,6 +57,38 @@ export const invitationOk = () => invitationAccordee;
 export function accorderInvitation() {
   ecrire(CLE_INVITATION, '1');
   invitationAccordee = true;
+}
+
+// ---------- Premier écran d'un appareil neuf (28/11/2026) ----------
+// Sur iPhone, Safari et l'icône de l'écran d'accueil ont chacun leur mémoire, et Safari efface celle
+// d'un site après 7 jours sans visite : un joueur qui a un compte doit pouvoir tout retrouver d'un geste.
+
+let nouveauJoueur = false; // « Nouveau joueur » touché : code d'invitation puis pseudo
+export const doitChoisirDepart = () => !nouveauJoueur && !S.collection.coach && !compteActuel();
+const estIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const installe = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+
+export function ecranBienvenue() {
+  app.innerHTML = `
+    <main class="accueil">
+      <div class="rayons" aria-hidden="true"></div>
+      <section class="accueil-centre">
+        <h1 class="logo">Wrestling<br>Battle Card</h1>
+        <span class="badge-beta">Bêta</span>
+        <p>Bienvenue sur le tapis, Coach !</p>
+        <div class="bienvenue-choix">
+          <button class="principal" data-nouveau>Nouveau joueur<small>Je découvre le jeu</small></button>
+          <button class="secondaire" data-deja>J'ai déjà un compte<small>Je retrouve ma collection et ma progression</small></button>
+        </div>
+        ${estIphone() && !installe() ? '<p class="conseil-iphone">📱 Sur iPhone : ajoute le jeu à ton écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil ») et joue toujours depuis l\'icône.</p>' : ''}
+      </section>
+    </main>`;
+  app.querySelector('[data-nouveau]')!.addEventListener('click', () => {
+    nouveauJoueur = true;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  app.querySelector('[data-deja]')!.addEventListener('click', () => fenetreCompte('', true));
+  window.scrollTo(0, 0);
 }
 
 // ---------- Code d'invitation ----------
