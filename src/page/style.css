@@ -1801,3 +1801,15 @@ b.moi { color: #ff8a95; }
 .bienvenue-choix small { display: block; font: 500 13px var(--police); opacity: .85; margin-top: 2px; }
 .conseil-iphone { font-size: 14px; color: var(--doux); max-width: 340px; margin: 14px auto 0; }
 .marge-compte { margin: 2px 0 0 62px; }
+
+/* Challenges : chaque créateur se réduit à sa présentation et son nom (flèche) (28/11/2026). */
+.createur-ch > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.createur-ch > summary::-webkit-details-marker { display: none; }
+.ch-presentation { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 2px solid var(--orange); background: var(--nuit); }
+.ch-presentation svg { width: 100%; height: 100%; display: block; }
+.ch-nom { display: grid; flex: 1; min-width: 0; }
+.ch-nom b { font: 800 22px/1.1 var(--police); }
+.ch-nom small { color: var(--doux); }
+.ch-fleche { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--tapis-ligne); font-size: 20px; transition: transform .2s; transform: rotate(-90deg); }
+.createur-ch[open] .ch-fleche { transform: rotate(0deg); }
+.ch-voir { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--orange); background: rgba(242,163,58,.14); font-size: 19px; line-height: 1; cursor: pointer; }
