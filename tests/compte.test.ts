@@ -86,3 +86,30 @@ test('deux sauvegardes : envoyer, reprendre, identiques ou demander au joueur', 
   local.victoires = 3;
   assert.equal(await decision(local, enLigne(await exporterSauvegarde(autre))), 'choisir');
 });
+
+test('Google sur un nouvel appareil : « déjà lié » arrive sans erreur HTTP, on se connecte quand même au compte', async () => {
+  // Réponse réelle de Firebase avec returnIdpCredential : statut 200, errorMessage, pas de jeton.
+  simuler([jetons('anon-3', 't0'), { errorMessage: 'FEDERATED_USER_ID_ALREADY_LINKED', email: 'coach@gmail.com', oauthIdToken: 'x' }, { ...jetons('vrai-compte', 'g2'), email: 'coach@gmail.com' }]);
+  const s = await connexionGoogle('jeton-google', 'https://bailetco.github.io/wrestling-battle-card/');
+  assert.equal(appels.length, 3);
+  assert.equal(appels[2].corps?.idToken, undefined);
+  assert.equal(s.uid, 'vrai-compte');
+  assert.equal(s.jeton, 'g2');
+});
+
+test('Google : une réponse sans jeton n\'est jamais prise pour une connexion réussie', async () => {
+  simuler([jetons('anon-4', 't0'), { errorMessage: 'INVALID_IDP_RESPONSE' }]);
+  await assert.rejects(connexionGoogle('jeton-google', 'https://x/'), /INVALID_IDP_RESPONSE/);
+  assert.equal(sessionActuelle()?.compte, undefined);
+});
+
+test('une session abîmée (jetons « undefined ») est oubliée au lancement', () => {
+  const memoire = new Map<string, string>();
+  (globalThis as Record<string, unknown>).localStorage = { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) };
+  changerSession(null); // oublie la session en mémoire
+  memoire.set('wbc-firebase', JSON.stringify({ uid: 'undefined', jeton: 'undefined', renouvellement: 'undefined', expire: 0, compte: { email: 'a@b.c', fournisseur: 'google.com' } }));
+  assert.equal(sessionActuelle(), null);
+  memoire.set('wbc-firebase', JSON.stringify({ uid: 'u1', jeton: 't', renouvellement: 'r', expire: 0 }));
+  assert.equal(sessionActuelle()?.uid, 'u1');
+  delete (globalThis as Record<string, unknown>).localStorage;
+});

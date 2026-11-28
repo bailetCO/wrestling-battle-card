@@ -81,13 +81,14 @@ function fenetreChoix(enLigne: SauvegardeEnLigne) {
 // `retour` : le joueur ouvre le jeu sur un nouvel appareil et a déjà un compte (écran du code
 // d'invitation ou du pseudo) : seulement « se connecter », pas de création de compte.
 let modeRetour = false;
-export function fenetreCompte(message = '', retour = false) {
+export function fenetreCompte(message = '', retour = false, erreur = false) {
   modeRetour = retour;
   const compte = compteActuel();
   if (compte) {
     const f = ouvrirFenetre(`
       <h2>${retour ? 'Retrouver mon compte' : 'Mon compte'}</h2>
-      ${message ? `<p class="succes">${echap(message)}</p>` : ''}
+      ${message ? `<p class="${erreur ? 'erreur' : 'succes'}">${echap(message)}</p>` : ''}
+      ${erreur && retour ? '<button class="principal" data-reessayer>Réessayer</button>' : ''}
       <p>Connecté avec ${compte.fournisseur === 'google.com' ? 'Google' : 'ton e-mail'} : <b>${echap(compte.email)}</b></p>
       <p class="etat-cloud">☁ Ta collection est sauvegardée en ligne automatiquement.</p>
       <p class="note">Sur un autre téléphone ou un ordinateur, connecte-toi avec le même compte pour retrouver ta collection.</p>
@@ -95,6 +96,7 @@ export function fenetreCompte(message = '', retour = false) {
       <button class="secondaire" data-deconnexion>Se déconnecter</button>
       <button class="lien" data-fermer>Fermer</button>`, true);
     brancherPays(f, () => {});
+    f.querySelector('[data-reessayer]')?.addEventListener('click', () => { modeRetour = true; void retrouverCollection(); });
     f.querySelector('[data-deconnexion]')!.addEventListener('click', () => {
       deconnexion();
       fenetreCompte('');
@@ -169,7 +171,10 @@ async function apresConnexion(message: string) {
 // sauvegarde prouve que le joueur a déjà été invité : plus besoin du code d'invitation.
 async function retrouverCollection() {
   let enLigne: SauvegardeEnLigne | null;
-  try { enLigne = await lireEnLigne(); } catch { return fenetreCompte('Connexion impossible pour le moment. Vérifie ta connexion internet et réessaie.', true); }
+  try { enLigne = await lireEnLigne(); } catch (err) {
+    fermerFenetre();
+    return fenetreCompte(`Ta collection n'a pas pu être chargée. Vérifie ta connexion internet et réessaie. (${err instanceof Error ? err.message : 'erreur'})`, true, true);
+  }
   if (!enLigne?.code) {
     // Compte sans sauvegarde : on n'y envoie rien de ce téléphone vide.
     const suite = invitationOk() ? 'Choisis ton pseudo pour commencer : ta collection y sera sauvegardée.' : 'Entre ton code d\'invitation pour commencer.';

@@ -67,13 +67,20 @@ export async function motDePasseOublie(email: string): Promise<void> {
 // appareil), on s'y connecte simplement.
 export async function connexionGoogle(jetonGoogle: string, adresse: string): Promise<Session> {
   const corps = { postBody: `id_token=${encodeURIComponent(jetonGoogle)}&providerId=google.com`, requestUri: adresse, returnSecureToken: true, returnIdpCredential: true };
+  // Avec returnIdpCredential, Firebase répond « déjà lié » SANS erreur HTTP : un champ errorMessage
+  // et pas de jeton (28/11/2026 : c'était le bug « Connexion impossible » sur un nouvel iPhone).
+  const appelIdp = async (extra: object) => {
+    const r = await appelFirebase(`${AUTH}:signInWithIdp?key=${FIREBASE.apiKey}`, { ...corps, ...extra });
+    if (!r.idToken || !r.localId) throw new Error(`Firebase : ${String(r.errorMessage ?? (r.needConfirmation ? 'NEED_CONFIRMATION' : 'NO_ID_TOKEN'))}`);
+    return r;
+  };
   let d: Record<string, unknown>;
   try {
     const anonyme = await connexion();
-    d = await appelFirebase(`${AUTH}:signInWithIdp?key=${FIREBASE.apiKey}`, { ...corps, idToken: anonyme.jeton });
+    d = await appelIdp({ idToken: anonyme.jeton });
   } catch (err) {
-    if (!/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(String(err))) throw err;
-    d = await appelFirebase(`${AUTH}:signInWithIdp?key=${FIREBASE.apiKey}`, corps);
+    if (!/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE|NEED_CONFIRMATION/.test(String(err))) throw err;
+    d = await appelIdp({});
   }
   const s = sessionDe(d, { email: String(d.email ?? ''), fournisseur: 'google.com' });
   changerSession(s);
