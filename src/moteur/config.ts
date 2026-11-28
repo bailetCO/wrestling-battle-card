@@ -76,7 +76,7 @@ export const NATIONS: DefNation[] = [
 type Ligne = [string, string, string, Nation, string, number, number, number, Rarete, Famille, string, string, boolean];
 const LIGNES: Ligne[] = [
   // ----- USA -----
-  ['usa', 'Tanner Briggs', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
+  ['usa', 'Marcus Stonewell', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
   ['usa-7', 'Tucker Holloway', 'USA', 'usa', 'Lutteur de pression, très physique', 64, 165, 0.31, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
   ['usa-6', 'Jace Dunbar', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 54, 145, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
   ['usa-9', 'Wyatt Pruitt', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 57, 145, 0.36, 'rare', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],

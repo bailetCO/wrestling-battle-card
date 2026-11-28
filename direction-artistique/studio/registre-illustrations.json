@@ -1,0 +1,37 @@
+{
+  "lutteurs": {
+    "usa": {
+      "archive": "usa_Marcus_Stonewell.zip",
+      "archive_sha256": "e72cc4636ee466ed4c277b144a0586065ec6030ae7f73de656b01f2c506766fb",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_studio": "Marcus Stonewell",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "b5cf5d7ce4a0a26902cada9519b02f14765be0aeb74473eaf7bdddb5006c797a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "209689d563f6496bb4645195da70b53e4d46e4880ab4746a83eecb51b29e869a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "2f4b5645b09b3681cf0572baaae518c20350b40d73938d379e047cb76ef4c848"
+        }
+      },
+      "version_studio": "3.1"
+    }
+  },
+  "version": 1
+}

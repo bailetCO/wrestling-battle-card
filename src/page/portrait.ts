@@ -3,6 +3,7 @@
 // (chemin d'une image), elle remplacera le dessin.
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
+import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
 
 type Coiffure = 'ras' | 'pics' | 'crete' | 'meche' | 'chauve' | 'boucles' | 'tresses';
 type Pilosite = 'aucune' | 'barbe' | 'bouc' | 'moustache';
@@ -19,6 +20,9 @@ export interface Apparence {
   images?: Partial<Record<NiveauCarte, string>>; // une illustration par niveau de carte (passe devant `image`)
   cadrage?: string; // partie de l'image à garder quand elle est recadrée (object-position CSS)
   pleine?: string; // carte « pleine illustration » (cartes secrètes) : l'image couvre toute la carte
+  vignette?: string; // petits cadres (collection, vignettes, face-à-face) : image légère à part
+  cadrageVignette?: string; // partie de la vignette à garder dans les cadres carrés et ronds
+  studio?: boolean; // illustrations WBC Studio : chargées seulement quand elles s'affichent
 }
 
 const PEAU = { claire: '#f2cfae', mate: '#dcaa82', doree: '#c98f62', brune: '#91603f', foncee: '#64402a' };
@@ -105,7 +109,26 @@ const TEINTES: Record<string, (keyof typeof PEAU)[]> = {
 const COIFFURES: Coiffure[] = ['ras', 'pics', 'crete', 'meche', 'chauve', 'boucles', 'tresses'];
 const PILOSITES: Pilosite[] = ['aucune', 'aucune', 'barbe', 'bouc', 'moustache'];
 export function apparenceDe(def: DefLutteur): Apparence {
-  if (APPARENCE[def.id]) return APPARENCE[def.id];
+  const base = APPARENCE[def.id] ?? apparenceDessinee(def);
+  const studio = ILLUSTRATIONS_STUDIO[def.id];
+  return studio ? { ...base, ...illustrationsStudio(studio) } : base;
+}
+
+// Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par
+// niveau atteignable (dès la rareté de départ) et la présentation en petit pour les vignettes.
+function illustrationsStudio(s: (typeof ILLUSTRATIONS_STUDIO)[string]): Partial<Apparence> {
+  const dossier = `${IMAGES}${s.dossier}`;
+  return {
+    images: Object.fromEntries(s.niveaux.map((n) => [n, `${dossier}${n}.webp`])),
+    cadrage: s.cadrage,
+    vignette: `${dossier}presentation-mini.webp`,
+    cadrageVignette: s.cadrageVignette,
+    studio: true,
+  };
+}
+
+// Portrait dessiné en code, tiré de l'identifiant (toujours le même pour un lutteur).
+function apparenceDessinee(def: DefLutteur): Apparence {
   let x = 0;
   for (const c of def.id) x = (x * 31 + c.charCodeAt(0)) >>> 0;
   const tire = <T,>(liste: T[]) => { x = (x * 1103515245 + 12345) >>> 0; return liste[(x >>> 8) % liste.length]; };
@@ -549,11 +572,15 @@ function decorBuste(def: DefLutteur, niveau: NiveauCarte, uid: string): string {
 // Dessin complet. `uid` rend les identifiants SVG uniques quand plusieurs portraits sont affichés.
 // `niveau` : la rareté atteinte (décor et scène). `scene` : la grande scène de la carte ;
 // sinon, le buste sur le décor du niveau (petits portraits, vignettes).
-export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean } = {}): string {
+// `grand` : l'illustration du niveau même hors de la carte (image de partage).
+export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean } = {}): string {
   const a = apparenceDe(def);
-  const src = a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
+  const petit = a?.vignette && !opts.scene && !opts.grand;
+  const src = petit ? a.vignette : a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
   if (src) {
-    return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${a?.cadrage ? ` style="object-position: ${a.cadrage}"` : ''}>`;
+    const cadrage = petit ? a.cadrageVignette : a?.cadrage;
+    const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
+    return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
   }
   if (!a) return '';
   const niveau = opts.niveau ?? def.niveau ?? def.rarete;
