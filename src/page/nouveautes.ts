@@ -12,6 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-11-28',
     lignes: [
       'Si tu as accepté les statistiques anonymes, elles nous aident maintenant aussi à repérer les quêtes où les joueurs bloquent, pour les améliorer.',
+      'Rien de personnel n\'est envoyé : tout est décrit dans « Plus » → « Confidentialité », et tu peux changer d\'avis à tout moment.',
     ],
   },
   {
