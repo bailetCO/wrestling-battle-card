@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.27.0';
+export const VERSION = '0.28.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.28.0',
+    date: '2026-11-28',
+    lignes: [
+      'Les cartes des créateurs Tengiz, Resul et Christophe ont leur illustration manga officielle.',
+      'Leur visage apparaît aussi dans les petits portraits ronds et les face-à-face.',
+    ],
+  },
   {
     version: '0.27.0',
     date: '2026-11-28',

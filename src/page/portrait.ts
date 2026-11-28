@@ -4,6 +4,7 @@
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
+import { ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
 
 type Coiffure = 'ras' | 'pics' | 'crete' | 'meche' | 'chauve' | 'boucles' | 'tresses';
 type Pilosite = 'aucune' | 'barbe' | 'bouc' | 'moustache';
@@ -122,7 +123,11 @@ const PILOSITES: Pilosite[] = ['aucune', 'aucune', 'barbe', 'bouc', 'moustache']
 export function apparenceDe(def: DefLutteur): Apparence {
   const base = APPARENCE[def.id] ?? apparenceDessinee(def);
   const studio = ILLUSTRATIONS_STUDIO[def.id];
-  return studio ? { ...base, ...illustrationsStudio(studio) } : base;
+  if (studio) return { ...base, ...illustrationsStudio(studio) };
+  // Créateurs : une seule illustration, montrée quel que soit le niveau affiché.
+  const createur = ILLUSTRATIONS_CREATEURS[def.id];
+  if (createur) { const a = illustrationsStudio(createur); return { ...base, ...a, image: Object.values(a.images ?? {})[0] }; }
+  return base;
 }
 
 // Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par
