@@ -231,3 +231,13 @@ test('histoire gardée dans la sauvegarde', () => {
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).histoire.etape, 4);
   assert.equal(depuisSauvegarde({ histoire: { etape: 99 }, scenesVues: ['histoire33'] }).histoire.etape, 33);
 });
+
+test('quête « Réussir une quête du jour » : validée tout de suite si une quête du jour est déjà réussie (sinon blocage jusqu\'au lendemain)', () => {
+  const c = a('quete-jour');
+  c.quetes.liste = [{ id: 'x', param: '', progres: 1, faite: false }];
+  assert.deepEqual(noter(c, etat), []); // aucune réussie : on attend
+  c.quetes.liste = [{ id: 'x', param: '', progres: 1, faite: true }, { id: 'y', param: '', progres: 1, faite: true }, { id: 'z', param: '', progres: 1, faite: true }];
+  const r = noter(c, etat); // les 3 déjà réussies avant d'arriver à cette quête
+  assert.equal(ETAPES[r[0].etape].id, 'quete-jour');
+  assert.equal(r[0].boosters.length, 1);
+});

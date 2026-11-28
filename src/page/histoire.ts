@@ -182,6 +182,9 @@ export function progression(c: Collection): [number, number] | null {
 function dejaFait(c: Collection, id: string): boolean {
   switch (id) {
     case 'club': return niveauClub(c) > 0;
+    // Quêtes du jour déjà réussies avant d'arriver à cette étape (28/11/2026) : sinon le joueur
+    // restait bloqué jusqu'au lendemain.
+    case 'quete-jour': return c.quetes.liste.some((q) => q.faite);
     case 'recrutement': return c.club.length > 0;
     case 'argent': return c.classement.division >= 1;
     case 'or': return c.classement.division >= 2;
