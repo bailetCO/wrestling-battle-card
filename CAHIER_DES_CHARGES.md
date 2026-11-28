@@ -334,6 +334,12 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 - En ligne : Firestore `parrainages/<filleul>` (créé une seule fois, avec un vrai compte) et `amities/<joueur>_<ami>`. Le parrain ne cherche ces fiches que s'il a déjà partagé son lien.
 - Chiffres dans `REGLES.parrainage`.
 
+### Tableau de bord des abandons (point 18, 28/11/2026)
+
+- Nouvelles fiches de parcours anonymes (seulement si le joueur a accepté les statistiques et a 15 ans ou plus) : « ouverture » une fois par jour (jours depuis l'arrivée, quête en cours, niveau de compte, jours passés sur cette quête) ; « depart » quand le jeu passe en arrière-plan ou se ferme (écran affiché, secondes de jeu) ; « quete_passee » (quête passée avec ⏭). La page de confidentialité le dit.
+- Écran caché `#tableau` (adresse du jeu suivie de #tableau), lisible seulement par un administrateur : document `admins/<identifiant>` créé à la main dans la console Firebase (l'écran affiche l'identifiant à utiliser). Il montre : joueurs suivis, retours après 1, 7 et 30 jours, joueurs arrêtés (7 jours sans jouer) et la quête où ils se sont arrêtés, quêtes les plus longues (jours en moyenne), quêtes passées, dernier écran avant de partir, quête en cours de tous les joueurs, durée moyenne d'une session.
+- Calculs dans `src/page/tableau.ts` (sans affichage, testés).
+
 ### Codes créateurs (28/11/2026)
 
 - Pour les créateurs de contenu lutte (YouTube, TikTok, Instagram, clubs, athlètes). Champ « Code créateur » en bas de Social (sous « Inviter un ami ») et sous « Plus » → « Code créateur ».

@@ -13,6 +13,7 @@ import { S } from './commun';
 import { ecranInvitation, invitationOk } from './beta';
 import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './progression';
 import { ecranTournois } from './tournois';
+import { ecranTableau } from './tableau';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 
 // ---------- Navigation ----------
@@ -32,6 +33,7 @@ export function route() {
   if (h === '#histoire') return ecranHistoire();
   if (h === '#saison') return ecranSaison();
   if (h === '#quetes') return ecranQuetes();
+  if (h === '#tableau') return ecranTableau();
   if (h === '#recompenses') return ecranRecompenses();
   if (h === '#tournois') return ecranTournois();
   if (h === '#classement') return ecranClassement();

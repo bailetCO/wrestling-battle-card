@@ -4,6 +4,9 @@
 import { deposerLot, supprimerMesDonnees } from '../firebase';
 import { accord, accordDemande, choisirAccord, enAttente, enregistrer, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
 import { ouvrirFenetre } from './combat';
+import { S } from './commun';
+import { niveauCompte } from '../collection';
+import { valeurOuverture } from '../tableau';
 
 export const CONTACT = 'cocoachwrestling@gmail.com';
 
@@ -21,6 +24,47 @@ function planifierEnvoi(delai = 3000) {
 
 export function demarrerStats() {
   if (enAttente()) planifierEnvoi(5000);
+  noterOuverture();
+  // Point 18 : jeu mis en arrière-plan ou fermé → « depart » (écran et durée) ; retour → « ouverture » du jour.
+  let debut = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      const secondes = Math.round((Date.now() - debut) / 1000);
+      if (secondes >= 5) noterParcours('depart', `${ecranActuel()}|${Math.min(secondes, 36_000)}`);
+    } else {
+      debut = Date.now();
+      noterOuverture();
+    }
+  });
+}
+
+// ---------- Abandons (point 18, 28/11/2026) ----------
+
+const lireLocal = <T>(k: string, defaut: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? defaut; } catch { return defaut; } };
+const ecrireLocal = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navigation privée */ } };
+const aujourdhui = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const ecart = (a: string, b: string) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86_400_000);
+
+// Une fiche « ouverture » par jour : jour depuis l'arrivée, quête en cours, niveau, jours passés sur la quête.
+function noterOuverture() {
+  const jour = aujourdhui();
+  if (lireLocal('wbc-ouverture-jour', '') === jour) return;
+  ecrireLocal('wbc-ouverture-jour', jour);
+  const arrivee = lireLocal('wbc-arrivee', '') || jour;
+  ecrireLocal('wbc-arrivee', arrivee);
+  const etape = S.collection.histoire.etape;
+  const depuis = lireLocal<{ etape: number; jour: string } | null>('wbc-quete-depuis', null);
+  const debutQuete = depuis && depuis.etape === etape ? depuis.jour : jour;
+  ecrireLocal('wbc-quete-depuis', { etape, jour: debutQuete });
+  noterParcours('ouverture', valeurOuverture({ j: Math.max(0, ecart(arrivee, jour)), q: etape + 1, n: niveauCompte(S.collection), s: Math.max(0, ecart(debutQuete, jour)) }));
+}
+
+// L'écran affiché : l'adresse (#collection…), ou le type d'écran (combat, fin…), sinon le menu.
+function ecranActuel(): string {
+  const h = location.hash.replace('#', '');
+  if (h) return h.slice(0, 20);
+  const m = document.querySelector('main')?.className.split(' ')[0];
+  return (m || 'menu').slice(0, 20);
 }
 
 // Fin d'un combat contre l'ordinateur ou entre amis. Pas de fiche pour le tutoriel ni les parties d'essai.
@@ -84,7 +128,7 @@ export function fenetreConfidentialite(depuisAccord = false) {
       <p><b>Ce que le jeu garde sur ton téléphone</b> : ta collection, ta progression et tes réglages. Rien ne quitte le téléphone sans ton action.</p>
       <p><b>Ce qui est envoyé, et quand</b></p>
       <ul class="nv-liste">
-        <li><b>Statistiques anonymes</b> (si tu as dit oui et que tu as 15 ans ou plus) : pour chaque combat, le mode, les lutteurs et leur rareté, le résultat, le score, le nombre de tours, la durée et les actions jouées ; et quelques étapes de ton parcours (tutoriel terminé, étape d'histoire validée, premier booster). Elles servent à équilibrer le jeu.</li>
+        <li><b>Statistiques anonymes</b> (si tu as dit oui et que tu as 15 ans ou plus) : pour chaque combat, le mode, les lutteurs et leur rareté, le résultat, le score, le nombre de tours, la durée et les actions jouées ; et quelques étapes de ton parcours (tutoriel terminé, quête d'histoire validée ou passée, premier booster, et une fois par jour : depuis combien de jours tu joues, ta quête en cours et ton niveau ; quand tu quittes le jeu : l'écran affiché et la durée de jeu). Elles servent à équilibrer le jeu et à voir où les joueurs bloquent.</li>
         <li><b>Tes avis et signalements de bug</b>, seulement quand tu les envoies : tes réponses, ton pseudo de coach et ton adresse e-mail (15 ans et plus) pour qu'on puisse te répondre. Un signalement joint aussi le type de téléphone et ton dernier combat contre l'ordinateur.</li>
         <li><b>Les combats entre amis</b> : les choix de chaque tour passent par le serveur, le temps du combat.</li>
         <li><b>Ton compte</b> (seulement si tu en crées un) : ton adresse e-mail (ou ton compte Google) pour te connecter, et la sauvegarde de ta collection, pour la retrouver sur tes appareils. Ton e-mail n'est jamais montré aux autres joueurs. Pour supprimer ton compte, écris-nous à l'adresse ci-dessous.</li>
