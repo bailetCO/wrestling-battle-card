@@ -1,6 +1,7 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
 import { programmerPublication } from '../classement';
+import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 import { ACTIONS, LUTTEURS, LUTTEUR_TEST, REGLES, ID_COCOACH, ID_RIVAL, trouverLutteur, REGLES as R_, type DefLutteur, type EtatCombat, type Niveau } from '../../moteur';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { recompensesClub, noterBattuMain, adversaireAuto, nbExemplaires, niveauClub, possede, sauver, type Booster, type RecompenseAOuvrir, type SourceRecompense } from '../collection';
@@ -471,9 +472,10 @@ export function ecranChoixSaison(quoi: 'interclub' | 'competition', message = ''
       ${enTete(p.nom, quoi === 'interclub' ? 'Combat rapide (1 période) contre un autre club' : `Inscription ${R_.tournoi.individuel.inscription} $ (tu as ${S.collection.dollars} $)`, '#saison')}
       ${message}
       ${quoi === 'interclub' && autoDispo() && S.collection.battusMain.length ? '<section class="bloc"><label class="case"><input type="checkbox" data-auto-saison> ⚡ Combat auto</label><p class="note">En auto, l\'adversaire est tiré parmi les lutteurs que tu as déjà battus à la main.</p></section>' : ''}
-      <section class="bloc"><h2>Choisis ton lutteur</h2></section>
-      <div class="liste-recrues marge">${miens.map((l) => `<button data-choisir="${l.id}" aria-label="Choisir ${echap(l.nom)}">${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
+      <section class="bloc"><h2>Choisis ton lutteur</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
+      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-choisir="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Choisir ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
     </main>`;
+  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
   app.querySelectorAll<HTMLButtonElement>('[data-choisir]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.choisir!;

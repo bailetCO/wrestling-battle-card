@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Combat entre amis (en ligne).
 
 import { ecranRecherche } from './recherche';
@@ -286,12 +287,14 @@ export function majStatutLigne() {
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
   const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : LUTTEURS;
-  const liste = dispo.map((l) => {
-    const g = enCollection ? gradeDe(S.collection, l.id) : 1;
+  const niveaux = dispo.map((l) => niveauCarte(l, enCollection ? gradeDe(S.collection, l.id) : 1));
+  const liste = dispo.map((l, i) => {
+    const niv = niveaux[i];
     return `
-    <button class="choix-l ${v.monLutteur === l.id ? 'pris' : ''}" data-l="${l.id}" aria-pressed="${v.monLutteur === l.id}">
+    <button class="choix-l ${v.monLutteur === l.id ? 'pris' : ''}" data-l="${l.id}" ${attrsFiltre(l, niv, i)} aria-pressed="${v.monLutteur === l.id}">
       <span class="vignette">${vignette(l)}</span>
-      <span><b>${echap(l.nom)}</b><small>${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, g)]}</small></span>
+      <span><b>${echap(l.nom)}</b><small>${echap(l.origine)} · ${NOM_RARETE[niv]}</small></span>
+      ${badgePuissance(puissanceDe(l, niv))}
     </button>`;
   }).join('');
   const modeTexte = (v.enchainement ? `Mode Enchaînement (séquences de ${TAILLE_SEQUENCE} actions) · ` : '') + (v.modeSalle === null ? 'Connexion à la salle…'
@@ -319,10 +322,12 @@ export function ecranSalle(v: Vue) {
           : v.autoAmi ? 'Ton ami l\'a coché : coche-le aussi pour un combat automatique.'
           : 'Il faut que vous le cochiez tous les deux, avant de choisir vos lutteurs.'}</p>
       </section>` : ''}
+      <div class="marge">${barreFiltres(niveaux)}</div>
       <div class="liste-l">${liste}</div>
       <p class="note">Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
       <button class="lien" data-sortir>Quitter la salle</button>
     </main>`;
+  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) =>
     b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0)),
   );

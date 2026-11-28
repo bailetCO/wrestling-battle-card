@@ -1766,3 +1766,19 @@ b.moi { color: #ff8a95; }
 .defi-ch small { display: block; color: #d6b4ff; font-weight: 700; }
 .defi-ch b { display: block; }
 .defi-ch .note { display: block; margin: 2px 0 6px; }
+
+/* Filtres du choix du lutteur (28/11/2026) : rareté et tri par puissance. */
+.barre-filtres { display: grid; gap: 2px; margin-bottom: 4px; }
+.barre-filtres .puces { padding: 0 0 8px; }
+.barre-filtres .filtres-vide { margin: 0 0 8px; }
+[data-filtre][hidden] { display: none !important; }
+.badge-puissance {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px;
+  background: #1d1300; color: var(--orange); border: 1.5px solid var(--orange); font: 700 14px var(--police); white-space: nowrap;
+}
+.emplacement { position: relative; }
+.emplacement > .badge-puissance { position: absolute; top: 2px; right: 6px; z-index: 3; }
+.liste-recrues button[data-filtre] { position: relative; }
+.liste-recrues button[data-filtre] > .badge-puissance { position: absolute; top: -6px; right: -4px; z-index: 2; font-size: 12px; padding: 1px 6px; }
+.choix-l .badge-puissance { margin-left: auto; }
+.choix-l[data-filtre] { grid-template-columns: auto 1fr auto; }
