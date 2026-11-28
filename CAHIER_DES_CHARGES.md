@@ -359,6 +359,13 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - Les récompenses en boosters restent (arène, en ligne, consolation, bonus du tutoriel).
 - Médailles et $ s'affichent en haut du menu et de Social. Au départ : 0 médaille, 0 $.
 
+### Trouver un adversaire (28/11/2026)
+
+- Dans « Combat entre amis », en haut : « ⚡ Trouver un adversaire » (en plus des salles avec code). La recherche met en relation avec un joueur qui cherche aussi : d'abord de la même division en ligne, puis ±1 division après 10 secondes, puis n'importe qui après 20 secondes. Le combat se joue avec les collections, en 3 périodes, et compte pour la division en ligne (+25 / −15) avec les récompenses habituelles en ligne.
+- L'adversaire trouvé ne devient pas ami automatiquement : bouton « Ajouter en ami » à la fin du combat.
+- Personne après 30 secondes : c'est annoncé clairement (« Aucun joueur disponible : tu affrontes l'ordinateur »), puis combat contre l'ordinateur en 3 périodes (normal jusqu'à Or, fort à partir de Platine), adversaire au hasard. Il compte **à moitié** pour la division en ligne (victoire +12, défaite −7), avec la récompense d'une victoire de Carrière (sans avancer dans la Carrière) ou le booster de consolation. À la fin : « Chercher un joueur en ligne » pour relancer la recherche.
+- Technique : file d'attente dans la base en direct de Firebase (`attente/<identifiant>` : heure, division, proposition et code de salle). Le plus petit identifiant propose, l'autre accepte ; une proposition sans réponse expire au bout de 6 secondes. Calculs dans `src/page/recherche.ts` (testés).
+
 ### Classements (28/11/2026, 2e version)
 
 - Trois classements au lieu d'un (avant : un seul classement par points de tous les combats ; la simulation de 4 profils montrait que même un joueur occasionnel finissait Maître dès le premier mois, et que tout le monde restait Maître ensuite) :

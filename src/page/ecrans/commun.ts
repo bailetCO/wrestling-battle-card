@@ -39,6 +39,8 @@ export const S = {
   tuto: (false) as boolean, // combat guidé du tutoriel en cours
   areneCtx: (null) as { type: 'progression' } | { type: 'boss'; nation: string } | null,
   bossChoisi: (null) as string | null, // nation dont on va réaffronter le boss (choix du lutteur)
+  ordiEnLigne: (false) as boolean, // recherche d'adversaire sans personne : combat contre l'ordinateur (compte à moitié en ligne)
+  adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur
   enTournoi: (null) as CleMatch | number | null,

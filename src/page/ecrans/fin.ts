@@ -1,4 +1,5 @@
 import { jouer, sonCarte, sonFin } from '../son';
+import { ecranRecherche } from './recherche';
 import { niveauCompte } from '../collection';
 import { combatEnLigne, moisUTC, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
@@ -6,7 +7,7 @@ import { combatEnLigne, moisUTC, victoireFort } from '../classement';
 import { tuileVisible } from '../menu';
 import { ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
-import { gagnerMedailles, joindreGains, consoler, sauver, type Booster } from '../collection';
+import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
 import { gagnerDefiCreateur, ouvrirBooster } from '../collection';
 import { etapeArene, victoireArene, victoireBossRejoue } from '../arene';
 import { rivalBattu } from '../rival';
@@ -254,8 +255,8 @@ function momentFin(): Moment | null {
 // Division en ligne (28/11/2026, 2e version) : la barre bouge après chaque combat en ligne.
 // Fanfare si la division monte ; la ligne sous le verdict montre le changement.
 let divisionFin: { gain: number; monte: string | null } | null = null;
-export function combatEnLigneClassement(gagne: boolean) {
-  divisionFin = combatEnLigne(S.collection, gagne);
+export function combatEnLigneClassement(gagne: boolean, demi = false) {
+  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), demi ? REGLES.classement.ordiSiPersonne : undefined);
   S.pointsFin = divisionFin.gain;
   if (divisionFin.monte) jouer('palier', 1.4);
   histoire({ type: 'etat' }); // quêtes « division Argent / Or »
@@ -324,6 +325,12 @@ export function ecranFin() {
         }
         S.paquetSolo = { titre: S.rivalFin?.monte ? 'Victoire contre Cocoach' : 'Victoire', boosters: joindreGains(boostersRival, gagnerMedailles(S.collection, R_.economie.medaillesParVictoire.arene)), ouvert: false };
       }
+    } else if (S.ordiEnLigne) {
+      // Recherche d'adversaire sans personne : récompense d'une victoire de Carrière (sans avancer),
+      // et la moitié d'un combat en ligne pour la division.
+      if (gagne) S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters: recompenser(S.collection, 'arene', Math.random), ouvert: false };
+      else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false }; }
+      combatEnLigneClassement(gagne, true);
     } else if (S.defiCreateur) {
       // Défi du créateur : une récompense par créateur et par mois. Ni Carrière ni consolation.
       const code = S.defiCreateur;
@@ -353,7 +360,7 @@ export function ecranFin() {
       if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false };
       else S.messageSolo = 'Encore une défaite d\'affilée et tu reçois un booster de consolation.';
     }
-    queteCombat(e, e.rapide || S.defiCreateur ? 'rapide' : 'arene', S.partie.niveau, championBattu);
+    queteCombat(e, e.rapide || S.defiCreateur || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
   }
   // Partie d'essai d'un tutoriel court gagnée : un booster classique, une seule fois par tutoriel.
@@ -386,6 +393,7 @@ export function ecranFin() {
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}
         ${enArene && gagne && S.areneCtx?.type === 'progression'
           ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', etapeArene(S.collection).adversaire ?? '')}` : ''}`
+          : S.ordiEnLigne ? '<button class="principal" data-rechercher>Chercher un joueur en ligne</button>'
           : S.defiCreateur ? `<button class="principal" data-revanche>${gagne ? 'Rejouer le défi' : `Retenter avec ${echap(h.def.nom)}`}</button>`
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${boutonAuto('data-revanche-auto', '', S.interclubEnCours ? null : idOrdi)}`}
         <button class="secondaire" data-changer>${enArene ? 'Retour à la Carrière' : 'Changer de lutteur'}</button>
@@ -406,6 +414,7 @@ export function ecranFin() {
     lancerArene(idHumain, auto);
   };
   app.querySelector('[data-revanche]')?.addEventListener('click', () => revanche(false));
+  app.querySelector('[data-rechercher]')?.addEventListener('click', () => { S.partie = null; ecranRecherche(); });
   app.querySelector('[data-revanche-auto]')?.addEventListener('click', () => revanche(true));
   app.querySelector('[data-suivant-arene]')?.addEventListener('click', () => { S.bossChoisi = null; lancerArene(idHumain); });
   app.querySelector('[data-suivant-arene-auto]')?.addEventListener('click', () => { S.bossChoisi = null; lancerArene(idHumain, true); });

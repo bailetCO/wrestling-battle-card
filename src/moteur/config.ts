@@ -438,6 +438,8 @@ export const REGLES = {
     barres: [100, 150, 200, 300, 400], // longueur de la barre de chaque division, de Bronze (vers Argent) à Diamant (vers Maître)
     victoireEnLigne: 25,
     defaiteEnLigne: 15,
+    // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
+    ordiSiPersonne: { victoire: 12, defaite: 7 },
     // Anti-triche (vérifié aussi par les règles de Firebase) : temps minimum entre deux combats comptés.
     // Un combat trop rapproché du précédent n'est pas compté (même règle côté Firebase).
     secondesParCombatEnLigne: 60,

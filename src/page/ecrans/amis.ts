@@ -1,6 +1,7 @@
 import { sonFin } from '../son';
 // Combat entre amis (en ligne).
 
+import { ecranRecherche } from './recherche';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -84,6 +85,11 @@ export function ecranAmis(message = '') {
         <p>Toi et ton ami ouvrez ce même lien sur vos téléphones. L'un crée une salle, l'autre tape son code. Toutes les cartes sont permises entre amis.</p>
       </header>
       ${message ? `<p class="alerte" role="alert">${message}</p>` : ''}
+      <section class="bloc trouver">
+        <h2>⚡ Trouver un adversaire</h2>
+        <p>Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Compte pour ta division en ligne. Personne après 30 secondes ? Tu affrontes l'ordinateur.</p>
+        <button class="principal" data-chercher>Lancer la recherche</button>
+      </section>
       <section class="bloc">
         <h2>Créer une salle</h2>
         <p>Choisis comment vous jouez :</p>
@@ -105,8 +111,10 @@ export function ecranAmis(message = '') {
   brancherTutos();
   brancherStyle('ligne', () => undefined);
   tutoAuto('amis');
+  app.querySelector('[data-chercher]')?.addEventListener('click', () => ecranRecherche());
   app.querySelectorAll<HTMLButtonElement>('[data-creer]').forEach((b) =>
     b.addEventListener('click', () => {
+      S.adversaireInconnu = false;
       const duree = app.querySelector<HTMLInputElement>('input[name="ligne-duree"]:checked')?.value;
       const format = app.querySelector<HTMLInputElement>('input[name="ligne-format"]:checked')?.value;
       connecter(nouveauCode(), 'hote', b.dataset.creer === 'collection' ? 'collection' : 'base', duree === 'rapide', format === 'enchainement', duree === 'infinie');
@@ -116,6 +124,7 @@ export function ecranAmis(message = '') {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').trim().toLowerCase();
     if (!codeValide(code)) return ecranAmis('Le code fait 4 lettres, sans chiffres.');
+    S.adversaireInconnu = false;
     connecter(code, 'invite');
   });
   window.scrollTo(0, 0);
@@ -423,7 +432,8 @@ export function ecranFinLigne() {
     S.combatEnAuto = false;
   }
   // Liste d'amis : le combat compte une fois (victoire ou défaite).
-  if (v.amiIdCoach && (!v.abandon || e.tourGlobal >= 5)) {
+  // Adversaire trouvé par la recherche : il ne devient ami que si le joueur le demande.
+  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= 5)) {
     noterAmi(S.collection, v.amiIdCoach, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);
   }
@@ -445,12 +455,20 @@ export function ecranFinLigne() {
       <div class="fin-boutons">
         ${revanche ? `<p class="statut">${revanche}</p>` : ''}
         <button class="principal" data-revanche ${v.revancheMoi ? 'disabled' : ''}>Revanche</button>
+        ${S.adversaireInconnu && v.amiIdCoach && !S.collection.amis[v.amiIdCoach] ? '<button class="secondaire" data-ajouter-ami>Ajouter en ami</button>' : ''}
         <button class="secondaire" data-sortir>Quitter la salle</button>
       </div>
       <section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>
     </main>`;
   activerReflets(app);
   app.querySelector('[data-revanche]')!.addEventListener('click', () => S.duel?.revanche());
+  app.querySelector('[data-ajouter-ami]')?.addEventListener('click', (ev) => {
+    noterAmi(S.collection, v.amiIdCoach!, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
+    sauver(S.collection);
+    const b = ev.currentTarget as HTMLButtonElement;
+    b.textContent = '✓ Ajouté en ami';
+    b.disabled = true;
+  });
   app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => S.paquetLigne && revelerPaquet(S.paquetLigne.paquet, ecranFinLigne));
   app.querySelector('[data-sortir]')!.addEventListener('click', () => {
     oublierSession();

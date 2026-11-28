@@ -8,9 +8,37 @@
         "$joueur": {
           ".write": "auth != null && auth.uid === $joueur && $code.matches(/^x?[a-z]{4}$/)",
           ".validate": "newData.hasChildren(['t'])",
-          "p": { ".validate": "newData.isString() && newData.val().length <= 30000" },
-          "t": { ".validate": "newData.isNumber() && newData.val() === now" },
-          "$autre": { ".validate": false }
+          "p": {
+            ".validate": "newData.isString() && newData.val().length <= 30000"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$autre": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "attente": {
+      ".read": "auth != null",
+      "$joueur": {
+        ".write": "auth != null && auth.uid === $joueur",
+        ".validate": "newData.hasChildren(['t', 'd'])",
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "avec": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4}$/)"
+        },
+        "$autre": {
+          ".validate": false
         }
       }
     }
