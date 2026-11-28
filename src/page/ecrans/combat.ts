@@ -1,4 +1,5 @@
 import { dessinArbitre } from '../arbitre';
+import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
 import { ETIQUETTE_RESULTAT, resultatAction, type ResultatAction } from '../resultats';
 import { boutonSon, brancherBoutonSon } from './reglages-son';
@@ -639,6 +640,17 @@ export function caseDernierTour(e: EtatCombat): string {
   const t = S.tours[S.tours.length - 1];
   const h = e.joueurs[S.HUMAIN];
   const o = e.joueurs[S.ORDI];
+  // Nouvelle période (28/11/2026) : plus le résultat du dernier duel de la période d'avant, mais
+  // l'arbitre qui lance la période.
+  if (t && !e.termine && !e.rapide && !e.infini && t.avant.periode !== e.periode) {
+    return `
+      <section class="case lancement-periode" aria-live="polite">
+        <div class="case-tete"><h3>${e.mortSubite ? 'Mort subite' : `Période ${e.periode}`}</h3>${boutonChat()}</div>
+        ${dessinLancement(e.periode)}
+        <p class="onomato neutre">${e.mortSubite ? 'MORT SUBITE !' : `PÉRIODE ${e.periode} !`}</p>
+        <p class="case-aide">L'arbitre siffle le début de la période ${e.periode}, le score repart de zéro. Périodes gagnées : <b>toi ${e.joueurs[S.HUMAIN].periodesGagnees}</b>, <b>${echap(adv())} ${e.joueurs[S.ORDI].periodesGagnees}</b>. Choisis ton action en bas.</p>
+      </section>`;
+  }
   if (!t) {
     return `
       <section class="case face-a-face">

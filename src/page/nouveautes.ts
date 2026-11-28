@@ -11,8 +11,8 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.24.0',
     date: '2026-11-28',
     lignes: [
-      'Nouveau combo « Feinte et contre » : une feinte réussie, puis un contre qui prend l\'attaque, +2 points.',
-      'Deux défenses face à face : rien ne se passe.',
+      'Nouveau combo « Feinte et contre » (+2 points) ; deux défenses face à face : rien ne se passe.',
+      'À chaque nouvelle période, l\'arbitre siffle le départ entre les deux lutteurs.',
       '« 💨 Plus frais » : quand tu as 2 fois plus d\'endurance que ton adversaire, un badge l\'annonce (ton action passe dans un duel de même famille).',
       'Sous chaque duel, on comprend qui a marqué et pourquoi, même quand les deux lutteurs marquent.',
       'Donner ton avis : le message dit maintenant la vraie raison si l\'envoi est refusé.',

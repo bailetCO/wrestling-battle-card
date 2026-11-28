@@ -1735,3 +1735,9 @@ b.moi { color: #ff8a95; }
 /* Points du tour expliqués (28/11/2026) */
 .case-points small { font-weight: 500; opacity: .85; }
 .case-points .les-deux { color: var(--encre); font-weight: 700; font-size: 13px; }
+/* Lancement de période par l'arbitre (28/11/2026) */
+.case.lancement-periode { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
+.lancement-periode .arbitre-svg { width: min(70vw, 260px); }
+.lancement-periode .sifflet { animation: sifflet .6s ease-in-out 3; }
+@keyframes sifflet { 50% { opacity: .2; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet { animation: none; } }

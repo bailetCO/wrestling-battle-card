@@ -745,6 +745,7 @@ Le coût est payé même si l'action échoue. Un jeu varié coûte environ 50 d'
 - Chaque lutteur a deux statistiques d'endurance : la taille de sa barre et sa vitesse de récupération entre les périodes.
 - Chaque action coûte plus ou moins d'endurance selon sa puissance, ce qui évite de répéter les grosses attaques.
 - À 0 d'endurance, la seule action possible est « Lutte » : 1 chance sur 10 de marquer 1 ou 2 points (tirés au hasard), ou « Souffler » si le second souffle n'a pas encore servi. Sa carte dans le duel dit « À bout de forces : 1 chance sur 10 de marquer ».
+- Début d'une nouvelle période (combat en 3 périodes, 28/11/2026) : la case du combat ne montre plus le dernier duel de la période d'avant, mais l'arbitre qui siffle le départ entre les deux lutteurs (rouge et bleu), « PÉRIODE 2 ! » et les périodes gagnées, jusqu'au premier tour joué.
 - Sous le duel, chaque ligne de points dit pourquoi (« sa feinte fait glisser l'adversaire », « à bout de forces, il se débat, lutte et renverse son adversaire »…), et « Les deux lutteurs marquent ce tour-ci » quand c'est le cas (28/11/2026).
 - Après 3 tours sans endurance, le lutteur a 100 % de chance de se faire tomber.
 
