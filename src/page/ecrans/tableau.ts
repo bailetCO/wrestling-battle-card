@@ -1,0 +1,45 @@
+// Écran du tableau de bord des abandons (point 18, 28/11/2026) : adresse #tableau, lisible seulement
+// par un administrateur (document admins/<identifiant> dans Firebase). Sinon, l'écran explique comment
+// s'ajouter, avec l'identifiant du compte connecté.
+
+import { ETAPES } from '../histoire';
+import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
+import { S, app, echap, enTete } from './commun';
+
+const nomQuete = (q: number) => `${q}. ${ETAPES[q - 1]?.titre ?? '?'}`;
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—');
+const barre = (n: number, max: number) => `<span class="tb-barre"><i style="width:${max ? (n / max) * 100 : 0}%"></i></span>`;
+function liste<T>(titre: string, note: string, lignes: [T, number][], nom: (k: T) => string): string {
+  const max = Math.max(1, ...lignes.map((l) => l[1]));
+  return `<section class="bloc tb-bloc"><h2>${titre}</h2><p class="note">${note}</p>${lignes.length
+    ? `<ul class="tb-liste">${lignes.slice(0, 15).map(([k, n]) => `<li><span>${echap(nom(k))}</span>${barre(n, max)}<b>${n}</b></li>`).join('')}</ul>`
+    : '<p class="note">Pas encore de données.</p>'}</section>`;
+}
+
+function rendu(t: Tableau): string {
+  const jour = (n: number) => `${Math.floor(n / 60)} min ${n % 60} s`;
+  return `
+    <section class="bloc tb-bloc"><h2>Vue d'ensemble</h2>
+      <p><b>${t.joueurs}</b> joueurs suivis · <b>${t.arretes}</b> sans jouer depuis 7 jours ou plus · session moyenne <b>${jour(t.sessionMoyenne)}</b></p>
+      <ul class="tb-liste">${t.retours.map((r) => `<li><span>Revenus après ${r.jours} jour${r.jours > 1 ? 's' : ''}</span>${barre(r.revenus, r.possibles)}<b>${pct(r.revenus, r.possibles)}</b> <small>(${r.revenus}/${r.possibles})</small></li>`).join('')}</ul>
+      <p class="note">Seuls les joueurs qui ont accepté les statistiques (15 ans ou plus) sont comptés.</p></section>
+    ${liste('Où les joueurs s\'arrêtent', 'Quête en cours lors du dernier passage des joueurs qui ne jouent plus depuis 7 jours.', t.quetesArret, nomQuete)}
+    <section class="bloc tb-bloc"><h2>Quêtes les plus longues</h2><p class="note">Jours passés en moyenne sur chaque quête (avant de la réussir ou d'arrêter).</p>
+      <ul class="tb-liste">${t.quetesLentes.slice(0, 10).map((x) => `<li><span>${echap(nomQuete(x.q))}</span><b>${x.jours} j</b> <small>(${x.joueurs} joueur${x.joueurs > 1 ? 's' : ''})</small></li>`).join('') || '<li>Pas encore de données.</li>'}</ul></section>
+    ${liste('Quêtes passées', 'Quêtes passées avec le bouton ⏭ (amis, en ligne).', t.quetesPassees, (id) => ETAPES.find((e) => e.id === id)?.titre ?? id)}
+    ${liste('Dernier écran avant de partir', 'Écran affiché quand le joueur ferme le jeu ou le met en arrière-plan.', t.ecransDepart, (e) => e)}
+    ${liste('Tous les joueurs : quête en cours', 'Où en est chaque joueur à son dernier passage.', t.quetesActuelles, nomQuete)}`;
+}
+
+export function ecranTableau() {
+  S.partie = null;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  lireFiches().then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
+    if (!zone.isConnected) return;
+    zone.innerHTML = e instanceof PasAdmin
+      ? `<section class="bloc"><p>🔒 Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">(aucun champ n'est nécessaire), puis recharge cette page.</p></section>`
+      : '<section class="bloc"><p>Lecture impossible pour le moment. Vérifie ta connexion internet.</p></section>';
+  });
+}

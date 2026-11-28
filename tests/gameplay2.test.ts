@@ -76,6 +76,16 @@ describe('Combos', () => {
     assert.equal(e.joueurs[0].score, ACTIONS.double_jambe.points + REGLES.combos.esquiveContre.points);
     assert.ok(e.journal.some((l) => l.startsWith('Combo « Esquive et contre »')));
   });
+
+  it('Feinte et contre (28/11/2026) : après une feinte réussie, le contre qui prend l\'attaque rapporte +2 (en plus du bonus de feinte)', () => {
+    let e = tour(combatTest(), c('feinte'), c('defense'));
+    e.joueurs[0].initiative = false;
+    e.joueurs[0].endurance = 60;
+    e.joueurs[1].endurance = 60;
+    e = tour(e, c('contre'), c('double_jambe'));
+    assert.equal(e.joueurs[0].score, ACTIONS.double_jambe.points + REGLES.combos.feinteContre.points + REGLES.bonusFeinte);
+    assert.ok(e.journal.some((l) => l.startsWith('Combo « Feinte et contre »')));
+  });
 });
 
 describe('Nouvelles actions', () => {

@@ -377,6 +377,7 @@ export function ecranHistoire() {
   activerReflets(app);
   app.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => montrerScene([b.dataset.scene!])));
   app.querySelector('[data-passer-quete]')?.addEventListener('click', () => {
+    noterParcours('quete_passee', ETAPES[S.collection.histoire.etape]?.id ?? '');
     const r = passerQuete(S.collection, Math.random);
     sauver(S.collection);
     if (r) etapesValidees(r);

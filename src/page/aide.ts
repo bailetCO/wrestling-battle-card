@@ -59,7 +59,7 @@ export function reglesHTML(): string {
         <li><b>Défense</b> (coût ${ACTIONS.defense.cout}) : bloque l'attaque et fait récupérer de l'endurance.</li>
         <li><b>Feinte</b> (coût ${ACTIONS.feinte.cout}) : bat la défense et le contre. Contre une défense, l'adversaire perd ${pct(R.feinteSurDefense.perteEndurance)} d'endurance, et tu peux prendre l'<b>initiative</b>. Ta prochaine attaque ou ton prochain contre réussi vaut +${R.bonusFeinte}, pendant ${R.toursBonusFeinte} tours.</li>
         <li><b>Contre</b> (coût ${ACTIONS.contre.cout}) : bat la défense. Face à une attaque, il la prend et renvoie ses points : seule la précision compte (un contre raté laisse passer l'attaque).</li>
-        <li>Deux actions de la même famille s'annulent, sauf si l'un a au moins le double d'endurance de l'autre.</li>
+        <li>Deux actions de la même famille s'annulent, sauf si l'un est <b>💨 plus frais</b> (2 fois plus d'endurance que l'autre) : son action passe. Deux défenses : rien ne se passe.</li>
         <li>Exception : l'action qui termine un combo, ou une attaque spéciale, n'est pas bloquée par la même famille (elle peut quand même rater). Si les deux en ont une, la meilleure chance de réussite l'emporte, puis le plus fort.</li>
       </ul>
     </section>
@@ -88,6 +88,7 @@ export function reglesHTML(): string {
         <li><b>Contre-temps</b> : Sprawl puis n'importe quelle attaque, qui ne peut pas rater.</li>
         <li><b>Enchaînement aux jambes</b> : Simple jambe puis Double jambe, +${R.combos.enchainementJambes.points} point et ${R.combos.enchainementJambes.reductionCout} d'endurance en moins.</li>
         <li><b>Esquive et contre</b> : Esquive puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li>
+        <li><b>Feinte et contre</b> : une feinte réussie (Feinte, Matraquage…) puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li>
       </ul>
     </section>
     <section class="regle">

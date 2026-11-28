@@ -350,6 +350,7 @@ export const REGLES = {
     contreTemps: { avant: 'sprawl' }, // puis n'importe quelle attaque : elle ne peut pas rater
     enchainementJambes: { avant: 'simple_jambe', apres: 'double_jambe', points: 1, reductionCout: 2 },
     esquiveContre: { avant: 'esquive', points: 2 }, // puis un contre qui prend l'attaque : +2 points
+    feinteContre: { avantFamille: 'feinte', points: 2 }, // 28/11/2026 : une feinte (Feinte, Matraquage, Changement de niveau), puis un contre qui prend l'attaque : +2 points
   },
 
   // Second souffle : une fois par combat, sous `seuil` d'endurance, l'action « Souffler » (gratuite,

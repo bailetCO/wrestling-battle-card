@@ -1721,3 +1721,23 @@ b.moi { color: #ff8a95; }
 .objectif-fin { margin: 0 16px 14px; }
 .objectif-fin .bouton-objectif { justify-self: end; font-weight: 800; font-size: 13px; }
 .bulle-histoire small { font-size: 12px; opacity: .85; }
+/* Tableau de bord des abandons (28/11/2026) */
+.tb-bloc h2 { margin: 0 0 4px; }
+.tb-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tb-liste li { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: 8px; align-items: center; font-size: 14px; }
+.tb-liste li small { grid-column: 3; opacity: .7; }
+.tb-barre { height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.tb-barre i { display: block; height: 100%; background: var(--orange); }
+/* « Plus frais » (28/11/2026) : 2 fois plus d'endurance que l'adversaire */
+.endu-pastilles { display: flex; gap: 6px; flex-wrap: wrap; }
+.endu.bleu .endu-pastilles { justify-self: end; justify-content: flex-end; }
+.endu-frais { font: 700 11px var(--police); padding: 1px 7px; border-radius: 999px; background: rgba(120, 190, 255, .2); color: #a9d6ff; }
+/* Points du tour expliqués (28/11/2026) */
+.case-points small { font-weight: 500; opacity: .85; }
+.case-points .les-deux { color: var(--encre); font-weight: 700; font-size: 13px; }
+/* Lancement de période par l'arbitre (28/11/2026) */
+.case.lancement-periode { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
+.lancement-periode .arbitre-svg { width: min(70vw, 260px); }
+.lancement-periode .sifflet { animation: sifflet .6s ease-in-out 3; }
+@keyframes sifflet { 50% { opacity: .2; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet { animation: none; } }
