@@ -212,6 +212,19 @@ async function requete(s: Session, parent: string, collection: string, q: Record
 const filtre = (champ: string, op: string, valeur: Record<string, unknown>) => ({ fieldFilter: { field: { fieldPath: champ }, op, value: valeur } });
 const parPoints = (a: Ligne, b: Ligne) => b.points - a.points || a.pseudo.localeCompare(b.pseudo);
 
+// Un seul joueur par coach (28/11/2026) : en liant son compte (ex. Google), un joueur change
+// d'identifiant de connexion ; son ancienne ligne restait, avec l'ancien ou le nouveau pseudo. On garde
+// la ligne du compte actuel, sinon la meilleure. Triées par points.
+export function unParCoach(lignes: Ligne[]): Ligne[] {
+  const parCoach = new Map<string, Ligne>();
+  const sansId: Ligne[] = [];
+  for (const l of [...lignes].sort((a, b) => Number(b.moi) - Number(a.moi) || parPoints(a, b))) {
+    if (!l.idCoach) { sansId.push(l); continue; }
+    if (!parCoach.has(l.idCoach)) parCoach.set(l.idCoach, l);
+  }
+  return [...parCoach.values(), ...sansId].sort(parPoints);
+}
+
 export type Vue = 'monde' | 'amis' | 'pays';
 export interface Resultat { lignes: Ligne[]; maPlace: number | null }
 
@@ -233,8 +246,7 @@ export async function lireClassement(c: Collection, vue: Vue, type: TypeClasseme
     const ids = [c.idCoach, ...Object.entries(c.amis).sort((a, b) => b[1].vu - a[1].vu).map(([id]) => id)].slice(0, R.taille.amis + 1);
     lignes = await lire({ where: filtre('idCoach', 'IN', { arrayValue: { values: ids.map((id) => ({ stringValue: id })) } }) });
   }
-  lignes = lignes.filter((l) => l.points > 0 || l.moi);
-  lignes.sort(parPoints);
+  lignes = unParCoach(lignes.filter((l) => l.points > 0 || l.moi));
   const i = lignes.findIndex((l) => l.moi);
   if (i >= 0 || vue !== 'monde') return { lignes, maPlace: i >= 0 ? i + 1 : null };
   // Pas dans les 50 premiers : on compte les joueurs devant.

@@ -988,15 +988,21 @@ export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, 
 export function ouvrirFenetre(html: string, fermable = false): HTMLElement {
   fermerFenetre();
   const f = document.createElement('div');
-  f.className = 'voile';
-  f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">${html}</div>`;
+  // Fenêtre d'une carte en grand : centrée à l'écran, avec une croix toujours visible en haut
+  // (retours de Corentin du 28/11/2026 : carte trop haute, on restait coincé sur une carte grisée).
+  const carte = fermable && html.includes('fenetre-carte');
+  f.className = carte ? 'voile voile-carte' : 'voile';
+  f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">${carte ? '<button class="fermer-croix" data-fermer aria-label="Fermer">✕</button>' : ''}${html}</div>`;
   document.body.appendChild(f);
   if (fermable) {
     f.addEventListener('click', (ev) => {
       if (ev.target === f || (ev.target as HTMLElement).closest('[data-fermer]')) fermerFenetre();
     });
   }
-  f.querySelector<HTMLElement>('button')?.focus();
+  // Sans « preventScroll », le focus sur le premier bouton (souvent « Fermer », en bas) faisait défiler
+  // la fenêtre jusqu'en bas : le haut de la carte était caché.
+  f.querySelector<HTMLElement>(carte ? '.fermer-croix' : 'button')?.focus({ preventScroll: true });
+  f.querySelector<HTMLElement>('.fenetre')!.scrollTop = 0;
   return f;
 }
 

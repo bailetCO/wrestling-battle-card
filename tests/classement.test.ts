@@ -117,3 +117,12 @@ test('classements à vie : ordinateur fort et saison sportive, lus dans palmares
   const s = await lireClassement(c, 'monde', 'saison');
   assert.deepEqual(s.lignes.map((l) => l.pseudo), ['Bo', 'Ana']);
 });
+
+test('classement : une seule ligne par coach, même après avoir lié son compte (retour du 28/11/2026)', async () => {
+  const { unParCoach } = await import('../src/page/classement');
+  const l = (uid: string, idCoach: string, pseudo: string, points: number, moi = false) => ({ uid, idCoach, pseudo, pays: 'FR', points, badge: '', moi });
+  const r = unParCoach([l('ancien', 'coach-1', 'Coco AppWeb', 50), l('google', 'coach-1', 'CocoachWrestling', 41, true), l('x', 'coach-2', 'Autre', 10)]);
+  assert.deepEqual(r.map((x) => x.uid), ['google', 'x']);
+  const r2 = unParCoach([l('a', 'coach-1', 'A', 1), l('b', 'coach-1', 'A', 41)]);
+  assert.deepEqual(r2.map((x) => x.uid), ['b']);
+});
