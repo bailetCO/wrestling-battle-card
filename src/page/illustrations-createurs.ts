@@ -14,5 +14,5 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-resul': createur('resul', '50% 15%', '55% 0%'),
   'createur-christophe': createur('christophe', '50% 45%', '50% 0%'),
   'createur-quentin': createur('quentin', '50% 15%', '50% 0%'),
-  'createur-cocoach': createur('cocoach', '50% 12%', '50% 0%'), // images verticales (28/11/2026)
+  'createur-cocoach': createur('cocoach', '50% 2%', '50% 0%'), // images verticales (28/11/2026)
 };
