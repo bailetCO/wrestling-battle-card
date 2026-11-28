@@ -1,0 +1,93 @@
+{
+  "noms": {},
+  "cadrages": {
+    "usa": {
+      "visage": {
+        "x": 0.43,
+        "y": 0.21,
+        "taille": 0.42
+      }
+    },
+    "usa-6": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.24,
+        "taille": 0.42
+      }
+    },
+    "usa-9": {
+      "visage": {
+        "x": 0.47,
+        "y": 0.25,
+        "taille": 0.42
+      }
+    },
+    "usa-5": {
+      "visage": {
+        "x": 0.49,
+        "y": 0.14,
+        "taille": 0.42
+      }
+    },
+    "usa-4": {
+      "visage": {
+        "x": 0.48,
+        "y": 0.21,
+        "taille": 0.42
+      }
+    },
+    "usa-defenseur": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.21,
+        "taille": 0.42
+      }
+    },
+    "usa-explosif": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.22,
+        "taille": 0.42
+      }
+    },
+    "usa-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.24,
+        "taille": 0.42
+      }
+    },
+    "usa-10": {
+      "visage": {
+        "x": 0.47,
+        "y": 0.19,
+        "taille": 0.42
+      }
+    },
+    "usa-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.21,
+        "taille": 0.42
+      }
+    },
+    "darius": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.19,
+        "taille": 0.34
+      },
+      "scene": "50% 8%"
+    }
+  },
+  "speciaux": {
+    "darius": {
+      "nom": "Darius Westrell",
+      "niveaux_jeu": [
+        "champion"
+      ],
+      "dossier": "personnages/darius/",
+      "note": "mentor du mode histoire, carte secrète Champion du Monde (hors collection) ; Épique et Légendaire restent au studio (décision de Corentin du 28/11/2026)"
+    }
+  }
+}

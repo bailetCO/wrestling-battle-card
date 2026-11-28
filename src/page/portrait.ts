@@ -3,6 +3,7 @@
 // (chemin d'une image), elle remplacera le dessin.
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
+import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 
 type Coiffure = 'ras' | 'pics' | 'crete' | 'meche' | 'chauve' | 'boucles' | 'tresses';
 type Pilosite = 'aucune' | 'barbe' | 'bouc' | 'moustache';
@@ -19,6 +20,10 @@ export interface Apparence {
   images?: Partial<Record<NiveauCarte, string>>; // une illustration par niveau de carte (passe devant `image`)
   cadrage?: string; // partie de l'image à garder quand elle est recadrée (object-position CSS)
   pleine?: string; // carte « pleine illustration » (cartes secrètes) : l'image couvre toute la carte
+  vignette?: string; // petits cadres (collection, vignettes, face-à-face) : image légère à part
+  cadrageVignette?: string; // partie de la vignette à garder dans les cadres carrés et ronds
+  visage?: string; // visage et épaules seulement : les plus petites vignettes (34 à 52 px)
+  studio?: boolean; // illustrations WBC Studio : chargées seulement quand elles s'affichent
 }
 
 const PEAU = { claire: '#f2cfae', mate: '#dcaa82', doree: '#c98f62', brune: '#91603f', foncee: '#64402a' };
@@ -36,17 +41,22 @@ const CARTES_COCOACH: Partial<Record<NiveauCarte, string>> = Object.fromEntries(
 type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant';
 export const PRESENTATION_COCOACH = `${IMAGES}cocoach/cartes/presentation.webp`;
 
-// Portrait d'un personnage des dialogues : Cocoach selon son expression ; Darius (une seule image
-// pour l'instant : ses expressions viendront avec les prochaines illustrations).
+// Darius Westrell, le mentor : illustrations officielles WBC Studio (personnage actif hors collection,
+// public/personnages/darius/, importées par outils/importer_studio.py) : carte Champion du Monde
+// verticale (aussi en pleine illustration), présentation, visage et 7 expressions.
+const DARIUS_STUDIO = PERSONNAGES_STUDIO.darius;
+const DOSSIER_DARIUS = `${IMAGES}${DARIUS_STUDIO?.dossier ?? 'personnages/darius/'}`;
+
+// Portrait d'un personnage des dialogues, selon son expression (Cocoach ou Darius).
 export function portraitPersonnage(qui: 'darius' | 'cocoach', humeur: Humeur = 'neutre'): string {
-  const src = qui === 'cocoach' ? `${IMAGES}cocoach/expressions/${humeur}.webp` : `${IMAGES}darius/coach.webp`;
+  const src = qui === 'cocoach' ? `${IMAGES}cocoach/expressions/${humeur}.webp` : `${DOSSIER_DARIUS}expressions/${humeur}.webp`;
   return `<img class="portrait-img" src="${src}" alt="${qui === 'cocoach' ? 'Cocoach' : 'Darius'}">`;
 }
 
 export const APPARENCE: Record<string, Apparence> = {
   // Personnages des modes histoire : Philippe (le mentor, ancien champion) et Cocoach (le rival).
-  // Darius (le mentor) et sa carte secrète : illustrations provisoires tirées du pack ChatGPT
-  // (public/darius/ ; pour les changer, remplacer les fichiers, même nom).
+  // Darius (le mentor) et sa carte secrète Champion du Monde : voir DARIUS_STUDIO plus haut. La carte
+  // prend l'illustration Champion originale (sans bandeau : le jeu écrit lui-même la rareté).
   // Cocoach : illustrations définitives (public/cocoach/ ; pour les changer, remplacer les fichiers,
   // même nom, mêmes proportions ; fiche et planche de contrôle dans direction-artistique/cocoach/).
   // Le rival prend l'illustration de son niveau ; la carte secrète, celle du Champion en pleine
@@ -56,8 +66,13 @@ export const APPARENCE: Record<string, Apparence> = {
   'cocoach-rival': { ...COCOACH_BASE, images: CARTES_COCOACH, cadrage: '50% 10%' },
   cocoach: { ...COCOACH_BASE, image: `${IMAGES}cocoach/cartes/champion.webp`, cadrage: '50% 10%', pleine: `${IMAGES}cocoach/cartes/champion-pleine.webp` },
   'cocoach-test': { ...COCOACH_BASE, image: `${IMAGES}cocoach/cartes/presentation.webp`, cadrage: '50% 10%' },
-  'perso-darius': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}darius/coach.webp` },
-  darius: { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}darius/carte.webp`, pleine: `${IMAGES}darius/carte-pleine.webp` },
+  'perso-darius': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false, image: `${DOSSIER_DARIUS}expressions/neutre.webp` },
+  darius: {
+    peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'chauve', pilosite: 'barbe', casque: false, oreille: true, cicatrice: false,
+    image: `${DOSSIER_DARIUS}champion.webp`, pleine: `${DOSSIER_DARIUS}champion.webp`, cadrage: DARIUS_STUDIO?.cadrage,
+    vignette: `${DOSSIER_DARIUS}presentation-mini.webp`, cadrageVignette: DARIUS_STUDIO?.cadrageVignette,
+    visage: `${DOSSIER_DARIUS}visage.webp`, studio: true,
+  },
   'perso-cocoach': { peau: PEAU.claire, cheveux: CHEVEUX.brun, coiffure: 'crete', pilosite: 'bouc', casque: false, oreille: true, cicatrice: false, image: `${IMAGES}cocoach/expressions/neutre.webp` },
   usa: { peau: PEAU.claire, cheveux: CHEVEUX.blond, coiffure: 'ras', pilosite: 'aucune', casque: false, oreille: true, cicatrice: false },
   'usa-explosif': { peau: PEAU.brune, cheveux: CHEVEUX.noir, coiffure: 'crete', pilosite: 'aucune', casque: true, oreille: false, cicatrice: false },
@@ -105,7 +120,27 @@ const TEINTES: Record<string, (keyof typeof PEAU)[]> = {
 const COIFFURES: Coiffure[] = ['ras', 'pics', 'crete', 'meche', 'chauve', 'boucles', 'tresses'];
 const PILOSITES: Pilosite[] = ['aucune', 'aucune', 'barbe', 'bouc', 'moustache'];
 export function apparenceDe(def: DefLutteur): Apparence {
-  if (APPARENCE[def.id]) return APPARENCE[def.id];
+  const base = APPARENCE[def.id] ?? apparenceDessinee(def);
+  const studio = ILLUSTRATIONS_STUDIO[def.id];
+  return studio ? { ...base, ...illustrationsStudio(studio) } : base;
+}
+
+// Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par
+// niveau atteignable (dès la rareté de départ) et la présentation en petit pour les vignettes.
+function illustrationsStudio(s: (typeof ILLUSTRATIONS_STUDIO)[string]): Partial<Apparence> {
+  const dossier = `${IMAGES}${s.dossier}`;
+  return {
+    images: Object.fromEntries(s.niveaux.map((n) => [n, `${dossier}${n}.webp`])),
+    cadrage: s.cadrage,
+    vignette: `${dossier}presentation-mini.webp`,
+    cadrageVignette: s.cadrageVignette,
+    visage: `${dossier}visage.webp`,
+    studio: true,
+  };
+}
+
+// Portrait dessiné en code, tiré de l'identifiant (toujours le même pour un lutteur).
+function apparenceDessinee(def: DefLutteur): Apparence {
   let x = 0;
   for (const c of def.id) x = (x * 31 + c.charCodeAt(0)) >>> 0;
   const tire = <T,>(liste: T[]) => { x = (x * 1103515245 + 12345) >>> 0; return liste[(x >>> 8) % liste.length]; };
@@ -549,11 +584,17 @@ function decorBuste(def: DefLutteur, niveau: NiveauCarte, uid: string): string {
 // Dessin complet. `uid` rend les identifiants SVG uniques quand plusieurs portraits sont affichés.
 // `niveau` : la rareté atteinte (décor et scène). `scene` : la grande scène de la carte ;
 // sinon, le buste sur le décor du niveau (petits portraits, vignettes).
-export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean } = {}): string {
+// `grand` : l'illustration du niveau même hors de la carte (image de partage).
+// `visage` : les plus petites vignettes (le visage seul, quand le lutteur en a un).
+export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean; visage?: boolean } = {}): string {
   const a = apparenceDe(def);
-  const src = a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
+  const petit = a?.vignette && !opts.scene && !opts.grand;
+  const visage = petit && opts.visage && a.visage;
+  const src = visage ? a.visage : petit ? a.vignette : a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
   if (src) {
-    return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${a?.cadrage ? ` style="object-position: ${a.cadrage}"` : ''}>`;
+    const cadrage = visage ? undefined : petit ? a.cadrageVignette : a?.cadrage;
+    const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
+    return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
   }
   if (!a) return '';
   const niveau = opts.niveau ?? def.niveau ?? def.rarete;

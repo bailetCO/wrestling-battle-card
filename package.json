@@ -1,6 +1,6 @@
 {
   "name": "wrestling-battle-card",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "description": "Jeu de cartes de lutte olympique jouable dans le navigateur",
@@ -14,7 +14,9 @@
     "niveaux": "tsx scripts/niveaux.ts",
     "captures": "node scripts/captures.mjs",
     "verifier-cahier": "tsx scripts/verifier-cahier.ts",
-    "fusion": "tsx scripts/fusion.ts"
+    "fusion": "tsx scripts/fusion.ts",
+    "importer": "python3 outils/importer_studio.py",
+    "tester-import": "python3 -W ignore outils/test_importer_studio.py"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

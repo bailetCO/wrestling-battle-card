@@ -5,3 +5,5 @@ dist/
 .captures/
 .equilibrage/
 dist-test/
+.importations/
+__pycache__/

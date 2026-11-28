@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.25.0';
+export const VERSION = '0.26.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.26.0',
+    date: '2026-11-28',
+    lignes: [
+      'Les 10 lutteurs des USA ont leurs illustrations officielles : une image différente pour chaque niveau de rareté, de la Commune au Champion du Monde.',
+      'Les lutteurs américains prennent leurs noms définitifs (Marcus Stonewell, Tucker Holloway, Darren Westford…). Tes cartes, fusions et étoiles restent les mêmes.',
+      'Darius, ton mentor, a un nouveau visage et 7 expressions dans les dialogues. Sa carte secrète Champion du Monde a sa nouvelle illustration.',
+      'Les petits portraits ronds montrent maintenant le visage des lutteurs illustrés, plus lisible sur téléphone.',
+    ],
+  },
   {
     version: '0.25.0',
     date: '2026-11-28',

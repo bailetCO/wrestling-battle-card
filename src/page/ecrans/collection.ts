@@ -10,7 +10,7 @@ import { DEV } from '../dev';
 import { afficherBandeauTest, bonusDeTest } from '../test';
 import { carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete, portrait } from './commun';
+import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { revelerPaquet } from './fin';
 import { route } from './navigation';
 import { histoire, quete } from './progression';
@@ -368,7 +368,7 @@ export function sectionFragments(): string {
       .sort((a, b) => nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id))[0];
     if (!frag && !double) return '';
     return `<li class="fragment-ligne">
-      <span class="vignette">${portrait(leg, 'legendaire')}</span>
+      <span class="vignette">${vignette(leg, 'legendaire')}</span>
       <span class="fusion-info"><b>${echap(n.nom)} · ${echap(leg.nom)}</b>
         <small>${frag}/${N} fragments${possede(S.collection, leg.id) ? ' · déjà dans ta collection (un exemplaire de plus)' : ''}</small>
         <span class="jauge"><i style="width:${Math.min(100, (frag / N) * 100)}%"></i></span></span>
@@ -400,7 +400,7 @@ export function ecranFusion(message = '') {
     const prog = f ? Math.min(100, (f.doublesDispo / f.doublesNecessaires) * 100) : 100;
     return `
       <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}">
-        <span class="vignette">${portrait(l, niv)}</span>
+        <span class="vignette">${vignette(l, niv)}</span>
         <span class="fusion-info">
           <b>${echap(l.nom)}</b>
           <span class="grades" aria-label="${NOM_RARETE[niv]}, niveau ${rangAtteint + 1} sur ${NIVEAUX.length}">${etoiles}<em>${NOM_RARETE[niv]}</em></span>
