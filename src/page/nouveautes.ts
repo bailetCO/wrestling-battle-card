@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.31.1';
+export const VERSION = '0.31.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.31.2',
+    date: '2026-11-28',
+    lignes: [
+      'La carte créateur de Cocoach a son illustration officielle, en tenue de l\'équipe de France.',
+      'Son visage apparaît aussi dans les petits portraits ronds et les face-à-face.',
+    ],
+  },
   {
     version: '0.31.1',
     date: '2026-11-28',

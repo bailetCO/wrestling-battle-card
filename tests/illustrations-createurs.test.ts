@@ -17,10 +17,11 @@ function tailleWebp(chemin: string): [number, number] {
 }
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
-  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
+  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-cocoach', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
     assert.equal(s.dossier, `createurs/${id.replace('createur-', '')}/`);
-    assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), [1152, 768], id);
+    const vertical = tailleWebp(`public/${s.dossier}champion.webp`)[0] < tailleWebp(`public/${s.dossier}champion.webp`)[1];
+    assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), vertical ? [1024, 1536] : [1152, 768], id);
     assert.deepEqual(tailleWebp(`public/${s.dossier}presentation-mini.webp`), [600, 400], id);
     assert.deepEqual(tailleWebp(`public/${s.dossier}visage.webp`), [200, 200], id);
   }
