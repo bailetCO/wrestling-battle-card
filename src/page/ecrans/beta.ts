@@ -1,4 +1,3 @@
-import { fenetreCodeCreateur } from './createurs';
 import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
 import { fenetreInvitation } from './parrainage';
@@ -120,7 +119,7 @@ export function brancherPiedMenu() {
   app.querySelector('[data-sauvegarde]')?.addEventListener('click', () => fenetreSauvegarde());
   app.querySelector('[data-compte]')?.addEventListener('click', () => fenetreCompte());
   app.querySelector('[data-inviter-ami]')?.addEventListener('click', () => fenetreInvitation());
-  app.querySelector('[data-code-createur]')?.addEventListener('click', () => fenetreCodeCreateur());
+  app.querySelector('[data-code-createur]')?.addEventListener('click', () => { location.hash = '#challenges'; });
   app.querySelector('[data-reglages-son]')?.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-notifications]')?.addEventListener('click', () => fenetreNotifications());
   app.querySelector('[data-installer]')?.addEventListener('click', () => fenetreInstaller());

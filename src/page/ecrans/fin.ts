@@ -1,14 +1,15 @@
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { niveauCompte } from '../collection';
-import { combatEnLigne, moisUTC, victoireFort } from '../classement';
+import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
 
 import { tuileVisible } from '../menu';
 import { ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
-import { gagnerDefiCreateur, ouvrirBooster } from '../collection';
+import { ouvrirBooster } from '../collection';
+import { DEFIS, prochainDefi, releverDefi } from '../challenges';
 import { etapeArene, victoireArene, victoireBossRejoue } from '../arene';
 import { rivalBattu } from '../rival';
 import { ICONE_MEDAILLE, compteur } from './accueil';
@@ -332,14 +333,19 @@ export function ecranFin() {
       else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false }; }
       combatEnLigneClassement(gagne, true);
     } else if (S.defiCreateur) {
-      // Défi du créateur : une récompense par créateur et par mois. Ni Carrière ni consolation.
+      // Challenge ton Créateur : le défi en cours de ce créateur, ce mois-ci. Ni Carrière ni consolation.
       const code = S.defiCreateur;
       const nom = S.collection.createurs.find((x) => x.code === code)?.nom ?? code;
-      const r = gagne ? gagnerDefiCreateur(S.collection, code, moisUTC(Date.now()), Math.random) : null;
-      if (r) {
-        S.paquetSolo = { titre: `Défi de ${nom} réussi${r.cadre ? ' · cadre « Créateur » gagné' : ''}`, boosters: r.boosters, ouvert: false };
-        S.exploitFin = { titre: 'DÉFI RÉUSSI !', sousTitre: `J'ai battu la carte de ${nom}`, texte: `J'ai relevé le défi de ${nom} dans Wrestling Battle Card !` };
-      } else if (gagne) S.messageSolo = `Défi de ${nom} déjà réussi ce mois-ci : nouvelle récompense le 1er du mois.`;
+      const mois = moisUTC(Date.now());
+      const i = prochainDefi(S.collection, code, mois);
+      const res = { gagne: gagne && !S.combatEnAuto, tombe: e.finPar === 'tombe', periodesPerdues: o.periodesGagnees, niveauCarte: h.def.niveau ?? h.def.rarete };
+      const r = i !== null ? releverDefi(S.collection, code, i, res, mois, Math.random) : null;
+      if (r && i !== null) {
+        S.paquetSolo = { titre: `Défi ${i + 1} de ${nom} relevé : +${r.points} point${r.points > 1 ? 's' : ''}${r.carte ? ' · sa carte !' : ''}${r.cadre ? ' · cadre « Créateur »' : ''}`, boosters: r.boosters, ouvert: false };
+        S.exploitFin = { titre: 'DÉFI RELEVÉ !', sousTitre: `Défi ${i + 1} de ${nom} : ${DEFIS[i].titre.toLowerCase()}`, texte: `J'ai relevé le défi ${i + 1} de ${nom} dans Wrestling Battle Card !` };
+        programmerPublicationChallenge(S.collection);
+      } else if (i === null) S.messageSolo = `Tous les défis de ${nom} sont relevés ce mois-ci : nouveaux défis le 1er du mois.`;
+      else if (gagne) S.messageSolo = `Victoire, mais le défi ${i + 1} demande : ${DEFIS[i].titre.toLowerCase()}. Retente ta chance !`;
       else S.messageSolo = `La carte de ${nom} t'a battu. Règle tes actions et retente ta chance !`;
     } else if (gagne && S.areneCtx?.type === 'boss') {
       const r = victoireBossRejoue(S.collection, S.areneCtx.nation, Math.random);
@@ -394,7 +400,7 @@ export function ecranFin() {
         ${enArene && gagne && S.areneCtx?.type === 'progression'
           ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', etapeArene(S.collection).adversaire ?? '')}` : ''}`
           : S.ordiEnLigne ? '<button class="principal" data-rechercher>Chercher un joueur en ligne</button>'
-          : S.defiCreateur ? `<button class="principal" data-revanche>${gagne ? 'Rejouer le défi' : `Retenter avec ${echap(h.def.nom)}`}</button>`
+          : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${boutonAuto('data-revanche-auto', '', S.interclubEnCours ? null : idOrdi)}`}
         <button class="secondaire" data-changer>${enArene ? 'Retour à la Carrière' : 'Changer de lutteur'}</button>
         <button class="lien" data-menu>Retour au menu</button>

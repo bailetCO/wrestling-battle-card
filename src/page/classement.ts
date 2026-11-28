@@ -13,6 +13,7 @@
 
 import { CARTES_SPECIALES, LUTTEURS, REGLES } from '../moteur';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { majChallenges } from './challenges';
 import { compteActuel } from './compte';
 import { FIREBASE, connexion, type Session } from './firebase';
 
@@ -149,7 +150,7 @@ export const joursRestants = (maintenant = Date.now()) => {
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
-export type TypeClassement = 'enLigne' | 'fort' | 'saison';
+export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge';
 export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean }
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
@@ -169,9 +170,15 @@ export async function publier(c: Collection): Promise<boolean> {
   // Deux envois séparés : si l'un est refusé (anti-triche), l'autre passe quand même.
   const envoyer = (w: ReturnType<typeof ecrire>) => fetch(`${BASE}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify({ writes: [w] }) }).then((r) => r.ok);
   const ok = await envoyer(ecrire(`palmares/${s.uid}`, { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } }));
-  if (k.enLigne === 0) return ok;
+  // Division Challenge du mois (28/11/2026) : publiée dès le premier défi relevé.
+  majChallenges(c, k.mois);
+  const ch = c.challenges;
+  const okCh = ch.points > 0 ? await envoyer(ecrire(`challenges/${ch.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(ch.points) } })) : true;
+  if (k.enLigne === 0) return ok && okCh;
   return (await envoyer(ecrire(`classements/${k.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(k.points) }, enLigne: { integerValue: String(k.enLigne) } }))) && ok;
 }
+
+export const programmerPublicationChallenge = (c: Collection) => programmerPublication(c, 1500);
 
 let minuteur: ReturnType<typeof setTimeout> | null = null;
 export function programmerPublication(c: Collection, delai = 3000) {
@@ -192,6 +199,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
 
 // Où lire chaque classement : document parent, collection et champ qui classe.
 function source(type: TypeClassement, mois: string) {
+  if (type === 'challenge') return { parent: `/challenges/${mois}`, collection: 'joueurs', champ: 'points' };
   return type === 'enLigne' ? { parent: `/classements/${mois}`, collection: 'joueurs', champ: 'points' } : { parent: '', collection: 'palmares', champ: type };
 }
 
@@ -208,7 +216,7 @@ export type Vue = 'monde' | 'amis' | 'pays';
 export interface Resultat { lignes: Ligne[]; maPlace: number | null }
 
 // Ma valeur dans un classement (pour « ta place »).
-export const maValeur = (c: Collection, type: TypeClassement) => (type === 'enLigne' ? c.classement.points : type === 'fort' ? c.palmares.fort : scoreSaison(c));
+export const maValeur = (c: Collection, type: TypeClassement) => (type === 'enLigne' ? c.classement.points : type === 'fort' ? c.palmares.fort : type === 'challenge' ? c.challenges.points : scoreSaison(c));
 
 // Lit un classement. `maPlace` : rang du joueur (même s'il n'est pas dans la liste, pour « monde »).
 export async function lireClassement(c: Collection, vue: Vue, type: TypeClassement = 'enLigne', mois = moisUTC(Date.now())): Promise<Resultat> {
@@ -230,7 +238,7 @@ export async function lireClassement(c: Collection, vue: Vue, type: TypeClasseme
   const i = lignes.findIndex((l) => l.moi);
   if (i >= 0 || vue !== 'monde') return { lignes, maPlace: i >= 0 ? i + 1 : null };
   // Pas dans les 50 premiers : on compte les joueurs devant.
-  const mien = type !== 'enLigne' || mois === c.classement.mois ? maValeur(c, type) : 0;
+  const mien = type === 'enLigne' ? (mois === c.classement.mois ? maValeur(c, type) : 0) : type === 'challenge' ? (mois === c.challenges.mois ? maValeur(c, type) : 0) : maValeur(c, type);
   if (!mien) return { lignes, maPlace: null };
   const r = await fetch(`${BASE}${parent}:runAggregationQuery`, {
     method: 'POST', headers: entete(s),
@@ -242,10 +250,10 @@ export async function lireClassement(c: Collection, vue: Vue, type: TypeClasseme
 }
 
 // Le joueur est-il dans le Top 10 (division en ligne) d'un mois terminé ? null : impossible de vérifier (hors ligne).
-export async function dansLeTop(mois: string): Promise<boolean | null> {
+export async function dansLeTop(mois: string, ou: 'classements' | 'challenges' = 'classements'): Promise<boolean | null> {
   try {
     const s = await connexion();
-    const docs = await requete(s, `/classements/${mois}`, 'joueurs', { orderBy: [{ field: { fieldPath: 'points' }, direction: 'DESCENDING' }], limit: R.top.places });
+    const docs = await requete(s, `/${ou}/${mois}`, 'joueurs', { orderBy: [{ field: { fieldPath: 'points' }, direction: 'DESCENDING' }], limit: R.top.places });
     return docs.some((d) => d.name.endsWith(`/${s.uid}`));
   } catch {
     return null;
