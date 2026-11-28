@@ -13,7 +13,7 @@ import { carteJoueur, niveauDe, porteMonnaie } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete, portrait } from './commun';
+import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 
@@ -187,7 +187,7 @@ export function ecranSocial(message = '') {
         <ul class="liste-champions">${CHAMPIONS.map((l) => {
           const n = nbExemplaires(S.collection, l.id);
           const ok = S.collection.dollars >= R_.saison.prixChampion;
-          return `<li><span class="vignette">${portrait(l, 'champion')}</span>
+          return `<li><span class="vignette">${vignette(l, 'champion')}</span>
             <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '🔒 verrouillée'}</small></span>
             <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-champion="${l.id}" ${ok ? '' : 'disabled'}>${R_.saison.prixChampion} $</button></li>`;
         }).join('')}</ul>

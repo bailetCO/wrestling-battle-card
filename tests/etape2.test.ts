@@ -31,7 +31,7 @@ test('initiative de l\'ordinateur : il change pour une autre action jouable sino
 test('le journal explique pourquoi un duel est gagné', () => {
   let e = creerCombat('europe', 'usa');
   e = jouerTour(e, c('defense'), c('double_jambe'), toujours(0));
-  assert.ok(e.journal.some((l) => l.includes('La défense de Hugo Delmas l\'emporte sur l\'attaque de Tanner Briggs')));
+  assert.ok(e.journal.some((l) => l.includes('La défense de Hugo Delmas l\'emporte sur l\'attaque de Marcus Stonewell')));
 });
 
 test('feinte contre attaque ratée : la feinte est dissipée, sans bonus ni initiative', () => {

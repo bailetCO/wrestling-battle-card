@@ -1,0 +1,703 @@
+{
+  "lutteurs": {
+    "usa": {
+      "archive": "usa_Marcus_Stonewell.zip",
+      "archive_sha256": "e72cc4636ee466ed4c277b144a0586065ec6030ae7f73de656b01f2c506766fb",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "29% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa/",
+      "fichiers_jeu": {
+        "champion.webp": 187836,
+        "legendaire.webp": 158360,
+        "presentation-mini.webp": 39416,
+        "visage.webp": 13254
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Marcus Stonewell",
+      "nom_studio": "Marcus Stonewell",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "b5cf5d7ce4a0a26902cada9519b02f14765be0aeb74473eaf7bdddb5006c797a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "209689d563f6496bb4645195da70b53e4d46e4880ab4746a83eecb51b29e869a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "2f4b5645b09b3681cf0572baaae518c20350b40d73938d379e047cb76ef4c848"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.43,
+        "y": 0.21
+      }
+    },
+    "usa-10": {
+      "archive": "usa-10_Darren_Westford.zip",
+      "archive_sha256": "12e37715ae91af46d787712fc7622cd6b850970a20932e10f4247ce22a047a4a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "41% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-10/",
+      "fichiers_jeu": {
+        "champion.webp": 219994,
+        "commune.webp": 197246,
+        "epique.webp": 183900,
+        "legendaire.webp": 156148,
+        "presentation-mini.webp": 42476,
+        "rare.webp": 161324,
+        "visage.webp": 13980
+      },
+      "historique_noms": [
+        {
+          "apres": "Darren Westford",
+          "avant": "Darius Westford",
+          "date": "2026-11-28"
+        }
+      ],
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Darren Westford",
+      "nom_studio": "Darren Westford",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "f8e6e46e04ec5e770297faf9a6d0cd56477c4afe9cb0d8dccc8ac2772cb6cf16"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "f9468e57447367300e1280f601b736b8f130c99ed755c68fbe3584bdcb4febfe"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "d2b6aa3245f2e7108d5945f07643e52a99db53dbd8d4981b601ba825b9a89309"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "3149a2b279f281c025d72fbc1ae4e93a584d8f3e816c71db3a06137fa5b7aa1d"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "80c57bbe914925c54799427df4e05c7d25f00b5ad8bccad69092603dc3ec5f3b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "93a31168ddb22784e837b4d90a221e31ba7f7130a46ef939be7daf7130bb5294"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.47,
+        "y": 0.19
+      }
+    },
+    "usa-4": {
+      "archive": "usa-4_Cameron_Ashfield.zip",
+      "archive_sha256": "a3a40751f40a3e6f59c82f9fef86964c331b7f221f013ff7dbfbe28d4423a087",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "44% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-4/",
+      "fichiers_jeu": {
+        "champion.webp": 192286,
+        "epique.webp": 172180,
+        "legendaire.webp": 157742,
+        "presentation-mini.webp": 44890,
+        "rare.webp": 162024,
+        "visage.webp": 14322
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Cameron Ashfield",
+      "nom_studio": "Cameron Ashfield",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "cb84a81e878b30a31f99e8636167250bcafcd5f91bce66ddfd93438b5475e222"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "c3a359d84b7700bbdfb1595536f94e4bfbc12b15e944456328ee136e8e9e83db"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "6d3af880b30f06e545e449db3f2298bc692d82e5257684aabb76c811fd4a9458"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "082177e7b8fe797bd9fda19f0be93d0957ed70e6daae31e0b2a9eae949bb1a6d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "f6b0430bc27875a8f01eac2d3fb6f658a431d70662677d25374d01a2555e53fb"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.48,
+        "y": 0.21
+      }
+    },
+    "usa-5": {
+      "archive": "usa-5_Caleb_Ashford.zip",
+      "archive_sha256": "26e9825a7eadc980e49e772da845834deae9d44eb8045b07c28be9dfca6cb695",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "47% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-5/",
+      "fichiers_jeu": {
+        "champion.webp": 207798,
+        "epique.webp": 184886,
+        "legendaire.webp": 134210,
+        "presentation-mini.webp": 39956,
+        "rare.webp": 146174,
+        "visage.webp": 11352
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Caleb Ashford",
+      "nom_studio": "Caleb Ashford",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "53be85f1c33c3606fe2de16d5340dcd2013d41086ca005809fb2ade0d154d91f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "10f808c24788a7b8903e2397eb215e391e4b0e32a2481a6e67032282f49290d0"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "bf27476f149d700ededece21b9c00f685183146b14a0f224be0dc1187b8dc4ff"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "fe4fb2efbf7f7de434a41d2dc602a90efcb7bbd5153de3e9bbfb310e7796d1ec"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "4db8fb8e5948a7e9e70a6ed5b8d00bd2cf0a72a718eac249a026099b58a230ab"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.49,
+        "y": 0.14
+      }
+    },
+    "usa-6": {
+      "archive": "usa-6_Mason_Blackridge.zip",
+      "archive_sha256": "5091cbfd5e0503887114ca092c2a7bf4e461be641a58d5c247e6671928e99088",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-6/",
+      "fichiers_jeu": {
+        "champion.webp": 240246,
+        "epique.webp": 182576,
+        "legendaire.webp": 167706,
+        "presentation-mini.webp": 49078,
+        "visage.webp": 13716
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Mason Blackridge",
+      "nom_studio": "Mason Blackridge",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "e591a04c53df0b6e6a899813729f3ac317c3dc43c6a023575a52935147152b84"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "0a392251d8619fe96feaf89832ea8bddc69f5d233259a6b1af36e4ebeb31cc7f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "b538c92acfc3300bcbfe8a77ec602fe33ecae997f57e1dfa8c611f7c5717ef4c"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "e525ead3263c4a350cabe01845f1cadb9eda496e385a09d585ed83823c09bf66"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.45,
+        "y": 0.24
+      }
+    },
+    "usa-7": {
+      "archive": "usa-7_Tucker_Holloway.zip",
+      "archive_sha256": "70b11b0e55fe8184a9175639fc374dbf2609e0a14101817b6d7f93c8432b8336",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-7/",
+      "fichiers_jeu": {
+        "champion.webp": 174406,
+        "epique.webp": 181912,
+        "legendaire.webp": 168302,
+        "presentation-mini.webp": 41248,
+        "visage.webp": 12624
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Tucker Holloway",
+      "nom_studio": "Tucker Holloway",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "acc9d2752708940f32976723e4f39f575c59edc365ece04cac4b873f97b6c9a8"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "bd4ea8eb5f925b4a82767c36f4cee599987775b6bc34138cb6f57b33daabd28a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "ed43b266443902103e1352647c8e8e6083afc2d93c70334560b86b1db1c66267"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "d5fbf486d06de33698b6015d46af4132b0ce4c2004203c850bff0579c182c21d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.21
+      }
+    },
+    "usa-8": {
+      "archive": "usa-8_Jayden_Crosswell.zip",
+      "archive_sha256": "3c36c7467bb0b6b777535e0c61e8b3d48acfee2a9920da9829441739767f7952",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-8/",
+      "fichiers_jeu": {
+        "champion.webp": 184582,
+        "commune.webp": 185064,
+        "epique.webp": 178016,
+        "legendaire.webp": 162192,
+        "presentation-mini.webp": 44128,
+        "rare.webp": 170026,
+        "visage.webp": 14282
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Jayden Crosswell",
+      "nom_studio": "Jayden Crosswell",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "1f32fc7f35cd498a5fe0c17218bafa9ada95e6d44e0b0829ef72e8a927425eb6"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "e0773c1b57c5dfe83bcdc374f3829ed228fa4bcb1b21d7779a7082d26d36b164"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "d31c368030254f524f23587e97df77437c7a7a10e1b52a805e10e6e3a1afd4ae"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "b1521d950f118cb871b84636ced30c0116c660486639e66b2d154477e720f5b6"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "61c10c7645ac1901e21a57e462b86d0137be8a4c961656a8650e732a79f47139"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "a8668aaa3cc57f6e62161b75638e7df7e9e7bb2eaae483b3e9f109f9994fa34e"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.24
+      }
+    },
+    "usa-9": {
+      "archive": "usa-9_Jaylen_Brooks.zip",
+      "archive_sha256": "630194ef84fda5c60208f87544dbb4715a82a4418bd6956ded9750f6ce2d48fd",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "41% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-9/",
+      "fichiers_jeu": {
+        "champion.webp": 229664,
+        "epique.webp": 194558,
+        "legendaire.webp": 163210,
+        "presentation-mini.webp": 42230,
+        "rare.webp": 158918,
+        "visage.webp": 13684
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Jaylen Brooks",
+      "nom_studio": "Jaylen Brooks",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "314161f0b6e83db65e01d6d45b558775526cdac8ff688d94f3c5e14546807d95"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "b011876357ae89293769ce33f9d5976890e5ecdc2f3c4a6b380fc52be7063fb1"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "1a2c1da4dc3dd2a88c7871ba185b6d51d327988009f4071eb588a368d65fa6f4"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "07123c6364ab940bd266855d030de10bb82e3ae5f45350e199b91031f475e40f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "83016ea48d8f3c194fc09dcccadb6d497cba790a771cd580ead1fcbb83f56013"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.47,
+        "y": 0.25
+      }
+    },
+    "usa-defenseur": {
+      "archive": "usa-defenseur_Tyler_Monroe.zip",
+      "archive_sha256": "4b9106f7ae4e69721ec384ca3c1388560694c4b73d05069f9d50dbca511243b3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "35% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-defenseur/",
+      "fichiers_jeu": {
+        "champion.webp": 177816,
+        "commune.webp": 187130,
+        "epique.webp": 186060,
+        "legendaire.webp": 151884,
+        "presentation-mini.webp": 41222,
+        "rare.webp": 154412,
+        "visage.webp": 13200
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Tyler Monroe",
+      "nom_studio": "Tyler Monroe",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "b5624cd41229939a5e59f71e12edb26cd21764d98e3ce92dd2e82c4d97096e4a"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "bf4bc0d660c8e01016f70e3eac0aa597b0c90fb21ab1e4e4be339db3e186d7f2"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "b3d73e913126f9a10315d46911ae804a6875b68b9fc4d1dac3617e26ed5ddd09"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "9ed17f83c79e8cd49ff970dc2e6a2ed66035107b3e6444dcd7e36a3581112923"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3d5a69dc81492ba0044ebfc3d4c649866b5fe628f1aa55a37ebf35c27cb95f4b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "60512fa59c7352ba3bf491c063d47f070ed9124d0f84c71ef51b79b73f1e2df3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.45,
+        "y": 0.21
+      }
+    },
+    "usa-explosif": {
+      "archive": "usa-explosif_Logan_Steelvern.zip",
+      "archive_sha256": "f5edb358c21112becfca1ada91f0fde4a2ee2d707fe264273ea230047bc575b5",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "lutteurs/usa/usa-explosif/",
+      "fichiers_jeu": {
+        "champion.webp": 217452,
+        "commune.webp": 177936,
+        "epique.webp": 173436,
+        "legendaire.webp": 151984,
+        "presentation-mini.webp": 45586,
+        "rare.webp": 159008,
+        "visage.webp": 11962
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Logan Steelvern",
+      "nom_studio": "Logan Steelvern",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "ce46cb1e0bcaf55513638e6b82ab48d53f9ffb62eaaec2a681917178cb87486c"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "698570024949f5fd8c8074db5a9b853f9722ef41555ff119d5afbed54c317870"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "e0385f1517e42b3382a5d98d62b085c858d8d704fae211a461f8f27ae195c064"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "2bdd88980458ecb348c3dd2bdcbcbc8a0ca203527a089ae92c172398b44111bd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "b107c2b9716eaecb0651f4143c1391472e420d9b02792821bfc4fde86fb9534f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "313af7adc4bf142cbe239e4bc35b49c2b33f04f93ad919e12439b3445d1633ce"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.22
+      }
+    }
+  },
+  "speciaux": {
+    "darius": {
+      "archive": "darius_Darius_Westrell_actif.zip",
+      "archive_sha256": "f08452cc32c40f199a383077ab1a4c91fc5dbad268a2d8879a6f854cba0ab13b",
+      "cadrage": "50% 8%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-28",
+      "delegation": "USA",
+      "dossier": "personnages/darius/",
+      "expressions": [
+        "neutre",
+        "content",
+        "malin",
+        "vaincu",
+        "vainqueur",
+        "arrogant",
+        "mefiant"
+      ],
+      "fichiers_jeu": {
+        "champion.webp": 232634,
+        "expressions/arrogant.webp": 40142,
+        "expressions/content.webp": 40538,
+        "expressions/malin.webp": 39504,
+        "expressions/mefiant.webp": 39798,
+        "expressions/neutre.webp": 40000,
+        "expressions/vaincu.webp": 37774,
+        "expressions/vainqueur.webp": 48736,
+        "presentation-mini.webp": 39846,
+        "visage.webp": 7884
+      },
+      "niveaux": [
+        "champion"
+      ],
+      "nom_jeu": "Darius Westrell",
+      "nom_studio": "Darius Westrell",
+      "sources": {
+        "champion": {
+          "fichier": "illustrations/champion.png",
+          "scenario": "CH01",
+          "sha256": "76ee8ff040e5a54fb64c3faa12bd6407e95b19dc4a7d21e0951a98f06bba0877"
+        },
+        "expression-arrogant": {
+          "fichier": "expressions/arrogant.png",
+          "scenario": "arrogant",
+          "sha256": "0faab313fd3d829059c4fc7fb51b230a06b05400d2c9306e9b0d24bc81e6168f"
+        },
+        "expression-content": {
+          "fichier": "expressions/content.png",
+          "scenario": "content",
+          "sha256": "88dc129862c556aac2727e0ed8ddb38aff2de2317a64efcc0f45274686830db9"
+        },
+        "expression-malin": {
+          "fichier": "expressions/malin.png",
+          "scenario": "malin",
+          "sha256": "0518e8c03f64dc608b11f5f8c54d5c51eb1e0f27811c2de5f07a2b99f0095ce2"
+        },
+        "expression-mefiant": {
+          "fichier": "expressions/mefiant.png",
+          "scenario": "mefiant",
+          "sha256": "7a62e9c3fd7578c6471e870a4215ce05236a8a7db7fc20241a272b27dc79393d"
+        },
+        "expression-neutre": {
+          "fichier": "expressions/neutre.png",
+          "scenario": "neutre",
+          "sha256": "071e29a2c458a46d6c0868ff87cf3f362e80a32865056b7a28ab66be6e21b067"
+        },
+        "expression-vaincu": {
+          "fichier": "expressions/vaincu.png",
+          "scenario": "vaincu",
+          "sha256": "a34ce9f9908ca3911c140bd85f67d4e0f383cf50948ea9e1252ac0992766cf5b"
+        },
+        "expression-vainqueur": {
+          "fichier": "expressions/vainqueur.png",
+          "scenario": "vainqueur",
+          "sha256": "df0b43bcf9de815eb790ff1062b3f5e80f9b61e5d371a5c08c2211ba83b78b09"
+        },
+        "presentation": {
+          "fichier": "illustrations/presentation.png",
+          "scenario": "PRE",
+          "sha256": "91e1061308dd4cd3f452b28882cc4f2eb48cbd49c5495dcffc0a05b57b6472c1"
+        }
+      },
+      "type": "special",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.34,
+        "x": 0.5,
+        "y": 0.19
+      }
+    }
+  },
+  "version": 2
+}

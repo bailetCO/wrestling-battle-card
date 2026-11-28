@@ -15,7 +15,7 @@ import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
-import { S, adv, app, echap, famille, legendeFamille, libelleAction, moiNom, pastilleNiveau, portrait } from './commun';
+import { S, adv, app, echap, famille, legendeFamille, libelleAction, moiNom, pastilleNiveau, portrait, vignette } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { histoire, queteCombat } from './progression';
 import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
@@ -290,7 +290,7 @@ export function ecranSalle(v: Vue) {
     const g = enCollection ? gradeDe(S.collection, l.id) : 1;
     return `
     <button class="choix-l ${v.monLutteur === l.id ? 'pris' : ''}" data-l="${l.id}" aria-pressed="${v.monLutteur === l.id}">
-      <span class="vignette">${portrait(l)}</span>
+      <span class="vignette">${vignette(l)}</span>
       <span><b>${echap(l.nom)}</b><small>${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, g)]}</small></span>
     </button>`;
   }).join('');

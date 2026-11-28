@@ -35,7 +35,7 @@ function chargerImage(src: string): Promise<HTMLImageElement> {
 
 // L'illustration du lutteur : son image (Darius, Cocoach…) ou son portrait dessiné en code.
 async function imageLutteur(def: DefLutteur, niveau: NiveauCarte): Promise<{ im: HTMLImageElement; liberer?: () => void }> {
-  const html = portraitSVG(def, 'partage', { niveau });
+  const html = portraitSVG(def, 'partage', { niveau, grand: true });
   const src = /<img[^>]*src="([^"]+)"/.exec(html)?.[1];
   if (src) return { im: await chargerImage(src) };
   const svg = html.trim().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" ');
