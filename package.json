@@ -1,6 +1,6 @@
 {
   "name": "wrestling-battle-card",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "private": true,
   "type": "module",
   "description": "Jeu de cartes de lutte olympique jouable dans le navigateur",
@@ -10,6 +10,7 @@
     "apercu": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "simuler": "tsx scripts/simuler.ts",
+    "puissance": "tsx scripts/puissance.ts",
     "verifier-types": "tsc --noEmit",
     "niveaux": "tsx scripts/niveaux.ts",
     "captures": "node scripts/captures.mjs",

@@ -7,7 +7,8 @@ import { drapeauSVG } from '../portrait';
 import { PAR_NATION, adversairesDe, areneTerminee, etapeArene, nationsArene } from '../arene';
 import { TUTOS, type IdTuto } from '../tutos';
 import { DEV } from '../dev';
-import { carteJoueur } from './accueil';
+import { carteJoueur, niveauDe } from './accueil';
+import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 import { cartes as toutesLesCartes, fenetreDeck } from './collection';
 import { boutonAuto, brancherStyle, encartRival, lancer, lancerArene, lancerDefi, lancerOrdiEnLigne, reglagesStyle } from './combat';
 import { texteOrdiEnLigne } from './recherche';
@@ -110,12 +111,13 @@ export function ecranArene(rapide = false) {
   const advListe: string | null = rapide ? (S.infiniChoisi ? ID_RIVAL : null) : S.bossChoisi ? adversairesDe(S.bossChoisi)[PAR_NATION - 1] : etapeArene(S.collection).adversaire ?? '';
   const defi = !rapide && S.defiChoisi ? S.collection.createurs.find((x) => x.code === S.defiChoisi) ?? null : null;
   const ordiLigne = !rapide && !defi && S.ordiEnLigne;
-  const cartes = miens.map((l) => {
+  const cartes = miens.map((l, i) => {
+    const niv = niveauDe(l.id);
     const boutons = `
       <button class="principal cl-choisir" data-lutteur="${l.id}">Lutter avec ${echap(l.nom)}</button>
       ${defi || ordiLigne ? '' : boutonAuto('data-lutteur-auto', l.id, advListe)}
       <button class="secondaire cl-deck" data-deck="${l.id}">Régler les actions${deckDe(S.collection, l.id) ? ' (perso)' : ''}</button>`;
-    return `<div class="emplacement" data-nation="${l.nation}">${carteJoueur(l, boutons)}</div>`;
+    return `<div class="emplacement" data-nation="${l.nation}" ${attrsFiltre(l, niv, i)}>${badgePuissance(puissanceDe(l, niv))}${carteJoueur(l, boutons)}</div>`;
   }).join('');
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
@@ -131,15 +133,17 @@ export function ecranArene(rapide = false) {
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#social')}<div class="marge">${blocDefi(defi.code)}</div>`
         : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
+      <div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
       <div class="defile" tabindex="0" aria-label="Tes lutteurs">${cartes}</div>
       <div class="defile-nav">
         <button class="rond" data-pas="-1" aria-label="Carte précédente">‹</button>
-        <span class="compteur">${miens.length} lutteur${miens.length > 1 ? 's' : ''}</span>
+        <span class="compteur" data-compte-filtre>${miens.length} lutteur${miens.length > 1 ? 's' : ''}</span>
         <button class="rond" data-pas="1" aria-label="Carte suivante">›</button>
       </div>
     </main>`;
   const defile = app.querySelector<HTMLElement>('.defile')!;
+  brancherFiltres(app, defile, () => defile.scrollTo({ left: 0 }));
   const pas = (sens: number) => {
     const e = defile.querySelector<HTMLElement>('.emplacement');
     if (e) defile.scrollBy({ left: sens * (e.offsetWidth + 14), behavior: 'smooth' });
@@ -151,7 +155,7 @@ export function ecranArene(rapide = false) {
   });
   app.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) =>
     b.addEventListener('click', () => {
-      const cible = defile.querySelector<HTMLElement>(`[data-nation="${b.dataset.aller}"]`);
+      const cible = defile.querySelector<HTMLElement>(`[data-nation="${b.dataset.aller}"]:not([hidden])`);
       if (cible) defile.scrollTo({ left: cible.offsetLeft - defile.offsetLeft - 16, behavior: 'smooth' });
     }),
   );

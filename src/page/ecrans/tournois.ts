@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Tournois (individuel, par équipe, compétitions de la saison).
 
 import { victoireFort } from '../classement';
@@ -110,9 +111,10 @@ export function ecranInscriptionIndividuel(nombre: number) {
         </div>
         <p class="note">Toi et ${n - 1} lutteurs de l'ordinateur, de ${C.minimum} à ${C.maximum}. ${n === 8 ? 'Pas d\'exemption.' : `${(n <= 8 ? 8 : 16) - n} lutteur${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} tiré${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} au sort passe${(n <= 8 ? 8 : 16) - n > 1 ? 'nt' : ''} directement au tour suivant (exemption).`}</p>
       </section>
-      <section class="bloc"><h2>Choisis ton lutteur</h2></section>
-      <div class="liste-recrues marge">${miens.map((l) => `<button data-inscrire="${l.id}" aria-label="Inscrire ${echap(l.nom)}">${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
+      <section class="bloc"><h2>Choisis ton lutteur</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
+      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-inscrire="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Inscrire ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
     </main>`;
+  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
   app.querySelector('[data-moins]')?.addEventListener('click', () => ecranInscriptionIndividuel(n - 1));
   app.querySelector('[data-plus]')?.addEventListener('click', () => ecranInscriptionIndividuel(n + 1));
   app.querySelectorAll<HTMLButtonElement>('[data-inscrire]').forEach((b) =>
