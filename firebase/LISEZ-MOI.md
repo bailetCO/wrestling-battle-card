@@ -4,7 +4,7 @@ Ces fichiers disent à Firebase qui a le droit de lire et d'écrire quoi. Ils ne
 pas tout seuls : il faut les coller dans la console Firebase (projet `wrestling-battle-card`)
 après chaque modification.
 
-- `database.rules.json` → Realtime Database, onglet **Règles** : remplacer tout le texte, puis **Publier**.
+- `database.rules.json` → Realtime Database, onglet **Règles** : remplacer tout le texte, puis **Publier**. (28/11/2026 : ajout de la file d'attente `attente` pour « Trouver un adversaire ».)
   Salles des combats et échanges entre amis : `salles/<code>/<joueur>`. Chaque joueur (connexion
   anonyme) n'écrit que sa propre place, avec son état (30 000 caractères au plus) et l'heure
   donnée par le serveur. On ne peut lire une salle qu'en connaissant son code ; la liste des

@@ -106,3 +106,11 @@ test('sauvegarde de novembre 2026 (anciens points) : division gardée et récomp
   const e = depuisSauvegarde(JSON.parse(JSON.stringify(d)));
   assert.deepEqual(e.classement.cadreCartes, { usa: '2026-10:or' });
 });
+
+test('combat contre l\'ordinateur après une recherche sans personne : compte à moitié (+12 / −7)', () => {
+  const c = nouvelleCollection();
+  const O = { victoire: 12, defaite: 7 };
+  assert.equal(combatEnLigne(c, true, t0, O).gain, 12);
+  assert.equal(combatEnLigne(c, false, t0 + 2 * MIN, O).gain, -7);
+  assert.deepEqual([c.classement.progression, c.classement.enLigne], [5, 2]);
+});

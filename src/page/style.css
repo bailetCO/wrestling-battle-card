@@ -1741,3 +1741,15 @@ b.moi { color: #ff8a95; }
 .lancement-periode .sifflet { animation: sifflet .6s ease-in-out 3; }
 @keyframes sifflet { 50% { opacity: .2; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet { animation: none; } }
+/* Recherche d'un adversaire (28/11/2026) */
+.recherche-bloc { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.radar { position: relative; width: 120px; height: 120px; }
+.radar::after { content: '⚡'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 36px; }
+.radar i { position: absolute; inset: 0; border: 3px solid var(--orange); border-radius: 50%; opacity: 0; animation: radar 2.4s ease-out infinite; }
+.radar i:nth-child(2) { animation-delay: .8s; } .radar i:nth-child(3) { animation-delay: 1.6s; }
+@keyframes radar { from { transform: scale(.2); opacity: .9; } to { transform: scale(1); opacity: 0; } }
+.recherche-jauge { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.recherche-jauge i { display: block; height: 100%; width: 0; background: var(--orange); animation: remplir linear forwards; }
+@keyframes remplir { to { width: 100%; } }
+.trouver { border: 2px solid var(--orange); }
+@media (prefers-reduced-motion: reduce) { .radar i { animation: none; opacity: .4; } }
