@@ -35,7 +35,9 @@ let enCours: Promise<Session> | null = null;
 const lire = (): Session | null => {
   try {
     const s = JSON.parse(localStorage.getItem(CLE) ?? 'null');
-    return s && typeof s.uid === 'string' && typeof s.renouvellement === 'string' ? s : null;
+    // Une session abîmée (jetons « undefined », ancien bug de la connexion Google) est oubliée.
+    const ok = (v: unknown) => typeof v === 'string' && v !== '' && v !== 'undefined';
+    return s && ok(s.uid) && ok(s.renouvellement) ? s : null;
   } catch {
     return null;
   }
