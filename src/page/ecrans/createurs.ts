@@ -1,59 +1,82 @@
-// Code créateur, à l'écran (28/11/2026) : un champ dans Social et sous « Plus ». Chaque code une fois :
-// la carte du créateur (Champion du Monde) et un booster épique, révélés comme un booster.
+// Zone « Challenge ton Créateur » (28/11/2026) : tuile du menu (#challenges). En haut, le champ du code
+// créateur (il débloque le créateur, avec un booster épique) ; dessous, un bloc par créateur débloqué,
+// avec sa série de 4 défis du mois (voir ../challenges.ts). Cocoach (code COCOACH) est intégré au jeu.
 
-import { REGLES } from '../../moteur';
 import { moisUTC } from '../classement';
-import { cadreCreateur, defiDisponible, recevoirCodeCreateur, sauver } from '../collection';
-import { enregistrerCreateur } from '../createurs';
+import { COCOACH_CREATEUR, DEFIS, cadreCreateur, debloquerCreateur, majChallenges, prochainDefi } from '../challenges';
+import { sauver } from '../collection';
+import { codeValide, enregistrerCreateur, lireCode, noterSoutien, normaliserCode } from '../createurs';
 import { carteJoueur } from './accueil';
 import { ecranArene } from './carriere';
-import { codeValide, lireCode, noterSoutien, normaliserCode } from '../createurs';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, echap } from './commun';
+import { S, app, echap, enTete } from './commun';
 import { revelerPaquet } from './fin';
-import { route } from './navigation';
 
-const soutenu = () => S.collection.createurs.find((x) => x.code === S.collection.createurSoutenu);
+const R = (d: (typeof DEFIS)[number]) => [
+  d.exemplaires ? `${d.exemplaires} exemplaire${d.exemplaires > 1 ? 's' : ''} de sa carte` : '',
+  d.boosters ? `${d.boosters} booster` : '', d.rares ? `${d.rares} booster rare` : '', d.epiques ? `${d.epiques} booster${d.epiques > 1 ? 's' : ''} épique${d.epiques > 1 ? 's' : ''}` : '',
+].filter(Boolean).join(' + ');
 
 export function blocCodeCreateur(): string {
-  const cr = soutenu();
   return `
     <section class="bloc code-createur">
       <h2>Code créateur</h2>
-      <p>Tu suis un créateur de contenu lutte ? Entre son code : tu reçois <b>sa carte Champion du Monde</b> et <b>un booster épique</b>.</p>
+      <p>Tu suis un créateur de contenu lutte ? Entre son code : tu débloques <b>ses défis</b> et tu reçois <b>un booster épique</b>. Bats-le pour gagner <b>sa carte Champion du Monde</b> !</p>
       <form class="form-code-createur" novalidate>
         <input name="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code créateur">
         <button class="principal" type="submit">Valider</button>
       </form>
-      <p class="etat-code note" role="status">${cr ? `Tu soutiens <b>${echap(cr.nom)}</b>. ${S.collection.createurs.length} code${S.collection.createurs.length > 1 ? 's' : ''} entré${S.collection.createurs.length > 1 ? 's' : ''}.` : ''}</p>
-      ${listeDefis()}
+      <p class="etat-code note" role="status">Essaie avec le code <b>COCOACH</b> !</p>
     </section>`;
 }
 
-// ---------- Défi du créateur (28/11/2026) ----------
-
-const D = REGLES.defiCreateur;
-const texteGain = () => `${D.exemplaires} exemplaire${D.exemplaires > 1 ? 's' : ''} de sa carte + ${D.boostersEpiques} booster${D.boostersEpiques > 1 ? 's' : ''} épique${D.boostersEpiques > 1 ? 's' : ''}`;
-
-// Un défi par créateur dont le joueur a entré le code : récompense disponible ce mois-ci, ou déjà gagnée.
-function listeDefis(): string {
-  if (!S.collection.createurs.length) return '';
+// Le bloc d'un créateur : ses 4 défis du mois, faits, en cours ou verrouillés.
+function blocCreateur(code: string): string {
+  const cr = S.collection.createurs.find((x) => x.code === code)!;
   const mois = moisUTC(Date.now());
-  return `<h3>⚔️ Défis des créateurs</h3>
-    <p class="note">Bats la carte d'un créateur (ordinateur fort, à la main) : ${texteGain()} une fois par mois, et son cadre « Créateur » la première fois.</p>
-    <ul class="defis-createurs">${S.collection.createurs.map((x) => `
-      <li><span><b>${echap(x.nom)}</b><span class="etat-defi">${defiDisponible(S.collection, x.code, mois) ? '🎁 Récompense disponible ce mois-ci' : '✓ Réussi ce mois-ci · nouvelle récompense le 1er du mois'}</span></span>
-        <button class="principal petit" data-defi="${x.code}">Défier</button></li>`).join('')}</ul>`;
+  const suivant = prochainDefi(S.collection, code, mois);
+  const faits = S.collection.challenges.faits[code] ?? 0;
+  const lignes = DEFIS.map((d, i) => {
+    const etat = i < faits ? 'fait' : i === suivant ? 'en-cours' : 'verrouille';
+    return `<li class="defi-ch ${etat}">
+      <span class="defi-n">${i < faits ? '✓' : i + 1}</span>
+      <div><small>${d.difficulte} · +${d.points} point${d.points > 1 ? 's' : ''}</small><b>${echap(d.titre)}</b>
+        <span class="note">🎁 ${i === 0 ? 'Sa carte la 1re fois (sinon 1 exemplaire)' : R(d)}${d.boosters && i === 0 ? ` + ${d.boosters} booster` : ''}${i === DEFIS.length - 1 && !S.collection.classement.cadres.includes(cadreCreateur(code)) ? ' + son cadre « Créateur »' : ''}</span>
+        ${i === suivant ? `<button class="principal petit" data-defi="${code}">Relever le défi</button>` : ''}</div></li>`;
+  }).join('');
+  return `<section class="bloc createur-ch">
+      <h2>${echap(cr.nom)} <small>${faits}/${DEFIS.length} ce mois-ci</small></h2>
+      <ol class="defis-ch">${lignes}</ol>
+      ${suivant === null ? '<p class="note">✓ Tous ses défis sont relevés ce mois-ci. Nouveaux défis le 1er du mois !</p>' : ''}
+    </section>`;
 }
 
-// En haut du choix du lutteur : la carte du créateur à battre et la récompense.
+export function ecranChallenges(message = '') {
+  S.partie = null;
+  majChallenges(S.collection, moisUTC(Date.now()));
+  const k = S.collection.challenges;
+  app.innerHTML = `
+    <main class="sous-menu challenges">
+      ${enTete('Challenge ton Créateur', 'Relève les défis de tes créateurs de contenu préférés. Nouveaux défis chaque mois !')}
+      ${message}
+      <section class="bloc"><p>🎯 Ce mois-ci : <b>${k.points} point${k.points > 1 ? 's' : ''}</b> de challenge. <a href="#classement">Voir la division Challenge</a></p></section>
+      ${blocCodeCreateur()}
+      ${S.collection.createurs.map((x) => blocCreateur(x.code)).join('')}
+    </main>`;
+  brancherCodeCreateur(app);
+  window.scrollTo(0, 0);
+}
+
+// En haut du choix du lutteur : la carte du créateur et le défi en cours.
 export function blocDefi(code: string): string {
   const cr = S.collection.createurs.find((x) => x.code === code);
-  if (!cr) return '';
-  const dispo = defiDisponible(S.collection, code, moisUTC(Date.now()));
+  const i = prochainDefi(S.collection, code, moisUTC(Date.now()));
+  if (!cr || i === null) return '';
+  const d = DEFIS[i];
   return `<section class="bloc defi-createur">
       <div class="fenetre-carte">${carteJoueur(enregistrerCreateur(cr))}</div>
-      <p class="note">${dispo ? `🎁 Si tu gagnes : ${texteGain()}${S.collection.classement.cadres.includes(cadreCreateur(code)) ? '' : `, et le cadre « Créateur · ${echap(cr.nom)} »`}.` : '✓ Défi déjà réussi ce mois-ci : tu peux rejouer pour le plaisir, nouvelle récompense le 1er du mois.'} Choisis ton lutteur ci-dessous.</p>
+      <p><b>Défi ${i + 1} · ${d.difficulte}</b> : ${echap(d.titre)}.</p>
+      <p class="note">Combat classique en 3 périodes, ordinateur ${d.niveau === 'fort' ? 'fort' : 'normal'}, à jouer toi-même. Choisis ton lutteur ci-dessous.</p>
     </section>`;
 }
 
@@ -70,19 +93,19 @@ export function brancherCodeCreateur(racine: ParentNode) {
     ev.preventDefault();
     const code = normaliserCode(form.querySelector<HTMLInputElement>('[name=code]')!.value);
     if (!codeValide(code)) { etat.textContent = 'Ce code n\'est pas valide : 3 à 20 lettres ou chiffres.'; return; }
-    if (S.collection.createurs.some((x) => x.code === code)) { etat.textContent = 'Tu as déjà utilisé ce code.'; return; }
+    if (S.collection.createurs.some((x) => x.code === code)) { etat.textContent = 'Tu as déjà débloqué ce créateur : ses défis sont plus bas.'; return; }
     const bouton = form.querySelector<HTMLButtonElement>('button')!;
     bouton.disabled = true;
     etat.textContent = 'Vérification…';
     try {
-      const cr = await lireCode(code);
+      const cr = code === COCOACH_CREATEUR.code ? COCOACH_CREATEUR : await lireCode(code);
       if (!cr) { etat.textContent = 'Code inconnu. Vérifie-le auprès de ton créateur.'; bouton.disabled = false; return; }
-      const boosters = recevoirCodeCreateur(S.collection, cr, Math.random);
-      if (!boosters) { etat.textContent = 'Tu as déjà utilisé ce code.'; bouton.disabled = false; return; }
+      const boosters = debloquerCreateur(S.collection, cr, Math.random);
+      if (!boosters) { etat.textContent = 'Tu as déjà débloqué ce créateur.'; bouton.disabled = false; return; }
       sauver(S.collection);
-      void noterSoutien(code, S.collection.idCoach).catch(() => false);
+      if (cr !== COCOACH_CREATEUR) void noterSoutien(code, S.collection.idCoach).catch(() => false);
       fermerFenetre();
-      revelerPaquet({ titre: `Code ${code} · ${cr.nom}`, boosters, ouvert: false }, () => route());
+      revelerPaquet({ titre: `${cr.nom} débloqué : à toi ses défis !`, boosters, ouvert: false }, () => ecranChallenges());
     } catch {
       etat.textContent = 'Vérification impossible pour le moment. Vérifie ta connexion internet et réessaie.';
       bouton.disabled = false;

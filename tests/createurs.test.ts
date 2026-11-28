@@ -3,7 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAMPIONS, trouverLutteur } from '../src/moteur';
-import { depuisSauvegarde, nouvelleCollection, recevoirCodeCreateur } from '../src/page/collection';
+import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
+import { COCOACH_CREATEUR, cloturerChallenges, debloquerCreateur, prochainDefi, releverDefi } from '../src/page/challenges';
+import { texteCadre } from '../src/page/classement';
+import { creerHasard } from '../src/moteur/hasard';
 import { changerSession } from '../src/page/firebase';
 import { createurValide, defCreateur, lireCode, normaliserCode } from '../src/page/createurs';
 
@@ -26,24 +29,22 @@ test('carte du créateur : le Champion du Monde de sa nation, avec son nom', () 
   assert.deepEqual([d.enduranceMax, d.force, d.actions], [ch.enduranceMax, ch.force, ch.actions]);
 });
 
-test('entrer un code : carte + booster épique, une seule fois', () => {
+test('entrer un code : le créateur est débloqué avec un booster épique, une seule fois (sa carte se gagne au défi 1)', () => {
   const c = nouvelleCollection();
-  const r = recevoirCodeCreateur(c, lutteMag, Math.random)!;
-  assert.deepEqual(r.map((b) => b.type), ['recompense', 'epique']);
-  assert.equal(c.exemplaires['createur-luttemag'], 1);
+  const r = debloquerCreateur(c, lutteMag, Math.random)!;
+  assert.deepEqual(r.map((b) => b.type), ['epique']);
+  assert.equal(c.exemplaires['createur-luttemag'], undefined);
   assert.equal(c.createurSoutenu, 'LUTTEMAG');
   assert.equal(trouverLutteur('createur-luttemag').nom, 'Lutte Mag'); // connue du jeu
-  assert.equal(recevoirCodeCreateur(c, lutteMag, Math.random), null);
-  const autre = recevoirCodeCreateur(c, { ...lutteMag, code: 'TAPIS', nom: 'Le Tapis', nation: 'iran' }, Math.random);
-  assert.ok(autre);
+  assert.equal(debloquerCreateur(c, lutteMag, Math.random), null);
+  assert.ok(debloquerCreateur(c, { ...lutteMag, code: 'TAPIS', nom: 'Le Tapis', nation: 'iran' }, Math.random));
   assert.equal(c.createurSoutenu, 'TAPIS');
 });
 
-test('la carte du créateur reste dans la sauvegarde', () => {
+test('le créateur débloqué reste dans la sauvegarde', () => {
   const c = nouvelleCollection();
-  recevoirCodeCreateur(c, lutteMag, Math.random);
+  debloquerCreateur(c, lutteMag, Math.random);
   const d = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
-  assert.equal(d.exemplaires['createur-luttemag'], 1);
   assert.deepEqual(d.createurs, [lutteMag]);
 });
 
@@ -59,30 +60,40 @@ test('lecture d\'un code en ligne : actif, inconnu, désactivé', async () => {
   changerSession(null);
 });
 
-test('défi du créateur : une récompense par mois, cadre « Créateur » la première fois, seulement avec son code', async () => {
-  const { gagnerDefiCreateur, defiDisponible, cadreCreateur } = await import('../src/page/collection');
-  const { texteCadre } = await import('../src/page/classement');
-  const { creerHasard } = await import('../src/moteur/hasard');
+test('Challenge ton Créateur : 4 défis dans l\'ordre, sa carte au 1er, points du mois, cadre au 4e, remise à zéro', () => {
   const h = creerHasard(3);
   const c = nouvelleCollection();
-  assert.equal(gagnerDefiCreateur(c, 'LUTTEMAG', '2026-12', h), null); // code jamais entré
-  recevoirCodeCreateur(c, lutteMag, h);
-  const id = 'createur-luttemag';
+  const mois = '2026-12';
+  const ok = { gagne: true, tombe: false, periodesPerdues: 1, niveauCarte: 'epique' };
+  let t = Date.UTC(2026, 11, 3);
+  assert.equal(releverDefi(c, 'COCOACH', 0, ok, mois, h, t), null); // code pas entré
+  debloquerCreateur(c, COCOACH_CREATEUR, h);
+  const id = 'createur-cocoach';
+  assert.notEqual(id, 'cocoach'); // carte à part de la carte secrète des JO
+  assert.equal(prochainDefi(c, 'COCOACH', mois), 0);
+  assert.equal(releverDefi(c, 'COCOACH', 1, ok, mois, h, t), null); // pas dans l'ordre
+  const r0 = releverDefi(c, 'COCOACH', 0, ok, mois, h, (t += 120_000))!;
+  assert.ok(r0.carte);
+  assert.deepEqual(r0.boosters.map((b) => b.type), ['recompense', 'classique']);
   assert.equal(c.exemplaires[id], 1);
-  assert.ok(defiDisponible(c, 'LUTTEMAG', '2026-12'));
-  const r = gagnerDefiCreateur(c, 'LUTTEMAG', '2026-12', h)!;
-  assert.deepEqual(r.boosters.map((b) => b.type), ['recompense', 'epique']);
-  assert.ok(r.cadre);
-  assert.equal(c.exemplaires[id], 2);
-  assert.deepEqual(c.classement.cadres, [cadreCreateur('LUTTEMAG')]);
-  assert.equal(texteCadre('createur:LUTTEMAG'), 'Créateur · Lutte Mag');
-  assert.equal(gagnerDefiCreateur(c, 'LUTTEMAG', '2026-12', h), null); // même mois : rien
-  const r2 = gagnerDefiCreateur(c, 'LUTTEMAG', '2027-01', h)!; // mois suivant : de nouveau
-  assert.ok(!r2.cadre); // le cadre, une seule fois
-  assert.equal(c.exemplaires[id], 3);
-  // Sauvegarde : défi du mois et cadre gardés ; le cadre peut être posé sur une carte.
-  c.classement.cadreCartes.usa = 'createur:LUTTEMAG';
+  assert.equal(releverDefi(c, 'COCOACH', 1, ok, mois, h, t + 10_000), null); // trop rapproché
+  assert.ok(releverDefi(c, 'COCOACH', 1, ok, mois, h, (t += 120_000)));
+  assert.equal(releverDefi(c, 'COCOACH', 2, ok, mois, h, (t += 120_000)), null); // il faut un tombé
+  assert.ok(releverDefi(c, 'COCOACH', 2, { ...ok, tombe: true }, mois, h, (t += 120_000)));
+  assert.equal(releverDefi(c, 'COCOACH', 3, { ...ok, periodesPerdues: 0 }, mois, h, (t += 120_000)), null); // carte épique : trop forte
+  const r3 = releverDefi(c, 'COCOACH', 3, { ...ok, periodesPerdues: 0, niveauCarte: 'rare' }, mois, h, (t += 120_000))!;
+  assert.ok(r3.cadre);
+  assert.equal(prochainDefi(c, 'COCOACH', mois), null);
+  assert.equal(c.challenges.points, 1 + 2 + 3 + 5);
+  assert.equal(c.exemplaires[id], 1 + 1 + 1 + 2);
+  assert.equal(texteCadre('createur:COCOACH'), 'Créateur · Cocoach');
+  // Sauvegarde, puis nouveau mois : tout repart, le mois terminé attend sa récompense.
   const d = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
-  assert.equal(d.defisCreateurs.LUTTEMAG, '2027-01');
-  assert.deepEqual(d.classement.cadreCartes, { usa: 'createur:LUTTEMAG' });
+  assert.deepEqual([d.challenges.points, d.challenges.faits.COCOACH], [11, 4]);
+  assert.equal(prochainDefi(d, 'COCOACH', '2027-01'), 0);
+  assert.deepEqual(d.challenges.enAttente, [{ mois: '2026-12', points: 11 }]);
+  const fin = cloturerChallenges(d, '2026-12', true, h)!;
+  assert.deepEqual(fin.boosters.filter((b) => b.cartes.length).map((b) => b.type), ['rare', 'epique']); // 5 pts : rare ; Top 10 : épique (11 < 15)
+  assert.equal(d.challenges.badge, '2026-12');
+  assert.equal(cloturerChallenges(d, '2026-12', true, h), null);
 });

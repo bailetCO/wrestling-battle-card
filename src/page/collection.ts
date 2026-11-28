@@ -2,6 +2,7 @@ import { createurValide, enregistrerCreateur, type Createur } from './createurs'
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
+import { challengesVides, type EtatChallenges } from './challenges';
 import type { Rarete } from '../moteur';
 import {
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
@@ -49,7 +50,7 @@ export interface Collection {
   rival: { grade: number; etoiles: Partial<Record<IdAction, number>>; victoires: number; bonus: number }; // Cocoach, rival du mode infini
   classement: Classement; // classement mensuel : points du mois, plafond du jour, badge, fins de mois à récompenser
   createurs: Createur[]; // codes créateurs entrés (chacun une fois) : leurs cartes sont connues du jeu
-  defisCreateurs: Record<string, string>; // défi du créateur : code → dernier mois (« 2026-12 ») où il a été récompensé
+  challenges: EtatChallenges; // Challenge ton Créateur (28/11/2026) : défis du mois, points, récompenses de fin de mois
   createurSoutenu: string; // dernier code créateur entré
   quotidien: { jour: string; rang: number; visite: string; retour: string }; // dernier jour réclamé, prochaine case (0 à 6), dernière visite, dernier bonus de retour (jours AAAA-MM-JJ)
   parrain: { id: string; pseudo: string; declare: boolean } | null; // coach qui m'a invité (nouveau joueur) ; declare : signalé en ligne
@@ -146,7 +147,7 @@ export function nouvelleCollection(): Collection {
     ouverts: [],
     palmares: { fort: 0, derniereFort: 0 },
     combosVus: [],
-    classement: classementVide(), pays: '', parrain: null, parrainage: { vus: [], recompenses: 0, partage: false }, quotidien: { jour: '', rang: 0, visite: '', retour: '' }, createurs: [], createurSoutenu: '', defisCreateurs: {},
+    classement: classementVide(), pays: '', parrain: null, parrainage: { vus: [], recompenses: 0, partage: false }, quotidien: { jour: '', rang: 0, visite: '', retour: '' }, createurs: [], createurSoutenu: '', challenges: challengesVides(),
     rival: { grade: 1, etoiles: {}, victoires: 0, bonus: 0 },
     quetes: { jour: '', liste: [], change: false, bonus: false, uniques: [] },
   };
@@ -382,37 +383,6 @@ export function acheterChampion(c: Collection, id: string): Booster | string {
 // Victoire : 1 booster en arène, 2 en ligne (mode collection), plus les médailles (+1 en arène,
 // +2 en ligne) et les $ des paliers franchis. `multiplicateur` : 2 pour le combat d'arène qui suit
 // le tutoriel (boosters doublés). `boosters` : false en ligne avec les cartes de base (médailles seules).
-// Code créateur (28/11/2026) : la carte du créateur (Champion du Monde) et un booster épique.
-// null : code déjà utilisé par ce joueur.
-export function recevoirCodeCreateur(c: Collection, cr: Createur, hasard: Hasard): Booster[] | null {
-  if (c.createurs.some((x) => x.code === cr.code)) return null;
-  const def = enregistrerCreateur(cr);
-  c.createurs.push(cr);
-  c.createurSoutenu = cr.code;
-  const nouvelle = nbExemplaires(c, def.id) === 0;
-  c.exemplaires[def.id] = nbExemplaires(c, def.id) + 1;
-  return [{ type: 'recompense', cartes: [def.id], nouvelles: nouvelle ? [def.id] : [] }, ouvrirBooster(c, hasard, 'epique')];
-}
-
-// Défi du créateur (28/11/2026) : récompense possible ce mois-ci ?
-export const cadreCreateur = (code: string) => `createur:${code}`;
-export const defiDisponible = (c: Collection, code: string, mois: string) => c.createurs.some((x) => x.code === code) && c.defisCreateurs[code] !== mois;
-// Défi réussi : exemplaires de la carte, boosters épiques et (la première fois) le cadre « Créateur ».
-// null : déjà récompensé ce mois-ci, ou code jamais entré.
-export function gagnerDefiCreateur(c: Collection, code: string, mois: string, hasard: Hasard): { boosters: Booster[]; cadre: boolean } | null {
-  const cr = c.createurs.find((x) => x.code === code);
-  if (!cr || !defiDisponible(c, code, mois)) return null;
-  const D = REGLES.defiCreateur;
-  c.defisCreateurs[code] = mois;
-  const def = enregistrerCreateur(cr);
-  c.exemplaires[def.id] = nbExemplaires(c, def.id) + D.exemplaires;
-  const boosters: Booster[] = [{ type: 'recompense', cartes: Array<string>(D.exemplaires).fill(def.id), nouvelles: [] }];
-  for (let k = 0; k < D.boostersEpiques; k++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
-  const cadre = !c.classement.cadres.includes(cadreCreateur(code));
-  if (cadre) c.classement.cadres.push(cadreCreateur(code));
-  return { boosters, cadre };
-}
-
 export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasard, multiplicateur = 1, boosters = true): Booster[] {
   c.victoires++;
   if (ou === 'arene') c.defaitesDeSuite = 0;
@@ -600,8 +570,16 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   const pm = b.palmares as { fort?: unknown; derniereFort?: unknown } | undefined;
   if (pm && typeof pm === 'object') c.palmares = { fort: entier(pm.fort), derniereFort: entier(pm.derniereFort) };
-  if (b.defisCreateurs && typeof b.defisCreateurs === 'object') {
-    for (const [code, mois] of Object.entries(b.defisCreateurs as Record<string, unknown>)) if (/^[A-Z0-9]{3,20}$/.test(code) && typeof mois === 'string' && /^\d{4}-\d{2}$/.test(mois)) c.defisCreateurs[code] = mois;
+  const ch = b.challenges as Partial<EtatChallenges> | undefined;
+  if (ch && typeof ch === 'object') {
+    const mois = (m: unknown) => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m);
+    c.challenges = {
+      mois: mois(ch.mois) ? ch.mois! : '',
+      faits: Object.fromEntries(Object.entries(ch.faits ?? {}).filter(([k, v]) => /^[A-Z0-9]{3,20}$/.test(k) && typeof v === 'number').map(([k, v]) => [k, Math.max(0, Math.min(4, Math.floor(v as number)))])),
+      points: entier(ch.points), derniere: entier(ch.derniere),
+      enAttente: Array.isArray(ch.enAttente) ? ch.enAttente.filter((e) => e && mois(e.mois) && typeof e.points === 'number').slice(-3) : [],
+      badge: mois(ch.badge) ? ch.badge! : '',
+    };
   }
   if (Array.isArray(b.ouverts)) c.ouverts = [...new Set(b.ouverts.filter((x): x is string => typeof x === 'string'))].slice(0, 30);
   if (!c.scenesVues.includes('histoire33')) migrerHistoire33(c);

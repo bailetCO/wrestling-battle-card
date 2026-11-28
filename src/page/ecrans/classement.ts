@@ -6,9 +6,10 @@ import { blocInvitation, brancherInvitation } from './parrainage';
 import { REGLES } from '../../moteur';
 import {
   DIVISIONS, PAYS, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois,
-  numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
+  moisUTC, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
 } from '../classement';
 import { tuileVisible } from '../menu';
+import { cloturerChallenges, majChallenges } from '../challenges';
 import { sauver } from '../collection';
 import { compteActuel } from '../compte';
 import { S, app, echap, enTete } from './commun';
@@ -25,7 +26,10 @@ export function pastilleBadge(badge: string): string {
   const titre = badge === 'top' ? 'Top 10 de la saison dernière' : `Division ${nomDivision(badge)} la saison dernière`;
   return `<span class="badge-classement" title="${titre}" aria-label="${titre}">${ICONE_DIVISION[badge]}</span>`;
 }
-export const pastilleMonBadge = () => pastilleBadge(badgeDe(S.collection));
+// Badge « Challenger » : Top 10 de la division Challenge du mois dernier (28/11/2026).
+const moisPrecedent = () => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
+export const pastilleMonBadge = () => pastilleBadge(badgeDe(S.collection))
+  + (S.collection.challenges.badge && S.collection.challenges.badge >= moisPrecedent() ? '<span class="badge-classement" title="Top 10 Challenge le mois dernier" aria-label="Challenger">🎯</span>' : '');
 
 // Au lancement : nouvelle saison ? Récompense des saisons terminées (Top 10 vérifié en ligne avec un compte).
 export async function demarrerClassement() {
@@ -37,6 +41,17 @@ export async function demarrerClassement() {
     if (r) {
       if (r.boosters.length) mettreEnBoite(r.titre, 'classement', r.boosters);
       annoncer(r.titre, '#recompenses', 'Récompenses et cadre de saison : pose le cadre sur une carte dans ta Collection.');
+    }
+  }
+  // Division Challenge : récompense des mois terminés (Top 10 vérifié en ligne avec un compte).
+  majChallenges(S.collection, moisUTC(Date.now()));
+  for (const { mois } of [...S.collection.challenges.enAttente]) {
+    const top = compteActuel() ? await dansLeTop(mois, 'challenges') : false;
+    if (top === null) continue;
+    const r = cloturerChallenges(S.collection, mois, top, Math.random);
+    if (r) {
+      if (r.boosters.length) mettreEnBoite(r.titre, 'classement', r.boosters);
+      annoncer(r.titre);
     }
   }
   sauver(S.collection);
@@ -58,7 +73,7 @@ export function blocDivision(compact = false): string {
 }
 
 const ONGLETS: { type: TypeClassement; titre: string }[] = [
-  { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
+  { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
 ];
 let type: TypeClassement = 'enLigne';
 
@@ -70,6 +85,13 @@ function blocMoi(): string {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
       <p class="mc-points"><b>${n}</b> victoire${n > 1 ? 's' : ''} contre l'ordinateur fort</p>
       <p class="note">Seules comptent les victoires en jouant toi-même (pas en mode auto) : Carrière, entraînement et tournois.</p></section>`;
+  }
+  if (type === 'challenge') {
+    const ch = S.collection.challenges;
+    const F = REGLES.challenges.finDeMois;
+    return `<section class="bloc mon-classement"><p class="mc-mois">Division Challenge · ${nomMois(moisUTC(Date.now()))} · encore ${jours} jour${jours > 1 ? 's' : ''}</p>
+      <p class="mc-points"><b>${ch.points}</b> point${ch.points > 1 ? 's' : ''} de challenge ce mois-ci</p>
+      <p class="note">Défis relevés avec tes créateurs (<a href="#challenges">Challenge ton Créateur</a>) : facile 1 point, moyen 2, difficile 3, expert 5. Fin du mois : ${F.seuils.map((x) => `dès ${x.points} points, ${x.rares ? `${x.rares} booster rare` : `${x.epiques} booster épique`}`).join(' ; ')} ; Top ${F.top.places} : +${F.top.epiques} booster épique et le badge 🎯 Challenger.</p></section>`;
   }
   if (type === 'saison') {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>

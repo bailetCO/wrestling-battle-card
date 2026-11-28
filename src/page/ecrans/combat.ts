@@ -1,4 +1,6 @@
 import { dessinArbitre } from '../arbitre';
+import { DEFIS, prochainDefi } from '../challenges';
+import { moisUTC } from '../classement';
 import { niveauOrdiRecherche } from '../recherche';
 import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
@@ -1052,7 +1054,8 @@ export function fenetrePileOuFace(choixHumain: Choix, choixOrdi: Choix, change: 
 // (ou du boss choisi pour une revanche).
 // Défi du créateur (28/11/2026) : combat complet contre la carte du créateur, ordinateur fort, à la main.
 export function lancerDefi(idHumain: string, code: string) {
-  lancer(idHumain, idCarteCreateur(code), nouvelleGraine(), false, 'fort', false, null);
+  const i = prochainDefi(S.collection, code, moisUTC(Date.now())) ?? DEFIS.length - 1;
+  lancer(idHumain, idCarteCreateur(code), nouvelleGraine(), false, DEFIS[i].niveau, false, null);
   S.defiCreateur = code;
 }
 

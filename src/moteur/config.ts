@@ -410,7 +410,7 @@ export const REGLES = {
     // Depuis le 28/11/2026 (Histoire en 33 quêtes) : la tuile ou le mode apparaît quand la quête qui
     // s'en sert devient la quête en cours. Récompenses : après la 1re victoire en Carrière, ou dès qu'il y a
     // quelque chose à ouvrir (point 16 : un menu très simple au tout début).
-    etapeTuile: { combat: 0, collection: 0, tournois: 7, club: 4, saison: 23, social: 8, classement: 9, fusion: 11, recompenses: 1 },
+    etapeTuile: { combat: 0, collection: 0, tournois: 7, club: 4, saison: 23, social: 8, classement: 9, challenges: 8, fusion: 11, recompenses: 1 },
     etapeFonction: { fort: 20, amis: 9, combos: 12, enchainement: 16, infini: 19, equipe: 17 },
   },
 
@@ -471,6 +471,21 @@ export const REGLES = {
   // récompense par créateur et par mois (heure universelle) : des exemplaires de sa carte, des boosters
   // épiques, et la première fois, le cadre « Créateur » à poser sur une carte.
   defiCreateur: { exemplaires: 1, boostersEpiques: 1 },
+
+  // Challenge ton Créateur (28/11/2026, remplace le défi du créateur) : la même série de 4 défis pour
+  // chaque créateur, à relever dans l'ordre, contre sa carte (combat classique en 3 périodes, à la main).
+  // Tout repart de zéro le 1er du mois. Points : division Challenge du mois (4e onglet du Classement).
+  challenges: {
+    defis: [
+      { titre: 'Le battre', difficulte: 'Facile', niveau: 'normal', points: 1, exemplaires: 1, boosters: 1, rares: 0, epiques: 0, tombe: false, sansPeriodePerdue: false, carteMax: null },
+      { titre: 'Le battre contre l\'ordinateur fort', difficulte: 'Moyen', niveau: 'fort', points: 2, exemplaires: 1, boosters: 0, rares: 1, epiques: 0, tombe: false, sansPeriodePerdue: false, carteMax: null },
+      { titre: 'Le battre par tombé (ordinateur fort)', difficulte: 'Difficile', niveau: 'fort', points: 3, exemplaires: 1, boosters: 0, rares: 0, epiques: 1, tombe: true, sansPeriodePerdue: false, carteMax: null },
+      { titre: 'Le battre sans perdre une période, avec une carte commune ou rare (ordinateur fort)', difficulte: 'Expert', niveau: 'fort', points: 5, exemplaires: 2, boosters: 0, rares: 0, epiques: 2, tombe: false, sansPeriodePerdue: true, carteMax: 'rare' },
+    ] as { titre: string; difficulte: string; niveau: 'normal' | 'fort'; points: number; exemplaires: number; boosters: number; rares: number; epiques: number; tombe: boolean; sansPeriodePerdue: boolean; carteMax: 'rare' | null }[],
+    boostersEpiquesCode: 1, // en entrant un code
+    finDeMois: { seuils: [{ points: 5, rares: 1, epiques: 0 }, { points: 15, rares: 0, epiques: 1 }], top: { places: 10, epiques: 1 } },
+    secondesParDefi: 60, // anti-triche (aussi dans les règles de Firebase)
+  },
 
   // Mon Club : ouvre à 10 médailles, puis 1 niveau (et 1 place) toutes les 5 médailles, jusqu'au niveau 10.
   // Chaque niveau à partir du 6e donne aussi 1 booster rare. La saison sportive s'ouvre au niveau 10.

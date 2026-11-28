@@ -1,4 +1,3 @@
-import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club et Social (boutique, transferts, amis).
 
@@ -168,7 +167,6 @@ export function ecranSocial(message = '') {
       ${porteMonnaie()}
       ${message}
       ${S.collection.coach ? blocInvitation() : ''}
-      ${S.collection.coach ? blocCodeCreateur() : ''}
       <section class="bloc boutique">
         <h2>Boutique</h2>
         <p>Achète des boosters avec tes $. Tu gagnes 10 $ toutes les 5 médailles.</p>
@@ -217,7 +215,6 @@ export function ecranSocial(message = '') {
       </section>
     </main>`;
   brancherInvitation(app);
-  brancherCodeCreateur(app);
   // Amis arrivés par mon lien depuis la dernière visite : récompenses, puis compteur à jour.
   if (S.collection.parrainage.partage) {
     void verifierParrainage().then(() => {

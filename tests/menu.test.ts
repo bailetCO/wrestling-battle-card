@@ -22,22 +22,22 @@ test('les tuiles arrivent avec les quêtes (33 quêtes) : Mon Club (5), Tournois
   assert.deepEqual(vues(0), ['combat', 'collection']);
   assert.deepEqual(vues(4), ['combat', 'collection', 'club', 'recompenses']);
   assert.deepEqual(vues(7), ['combat', 'tournois', 'collection', 'club', 'recompenses']);
-  assert.deepEqual(vues(8), ['combat', 'tournois', 'collection', 'club', 'social', 'recompenses']);
-  assert.deepEqual(vues(9), ['combat', 'tournois', 'collection', 'club', 'social', 'classement', 'recompenses']);
-  assert.deepEqual(vues(11), ['combat', 'tournois', 'collection', 'fusion', 'club', 'social', 'classement', 'recompenses']);
-  assert.deepEqual(vues(23), ['combat', 'tournois', 'saison', 'collection', 'fusion', 'club', 'social', 'classement', 'recompenses']);
+  assert.deepEqual(vues(8), ['combat', 'tournois', 'collection', 'club', 'social', 'challenges', 'recompenses']);
+  assert.deepEqual(vues(9), ['combat', 'tournois', 'collection', 'club', 'social', 'classement', 'challenges', 'recompenses']);
+  assert.deepEqual(vues(11), ['combat', 'tournois', 'collection', 'fusion', 'club', 'social', 'classement', 'challenges', 'recompenses']);
+  assert.deepEqual(vues(23), ['combat', 'tournois', 'saison', 'collection', 'fusion', 'club', 'social', 'classement', 'challenges', 'recompenses']);
   assert.equal(tuileNouvelle(c, 'fusion'), true);
   assert.equal(noterVisite(c, '#fusion'), true);
   assert.equal(noterVisite(c, '#fusion'), false);
   assert.equal(tuileNouvelle(c, 'fusion'), false);
 });
 
-test('ancienne sauvegarde : rien de « Nouveau », sauf le Classement (ajouté le 27/11/2026)', () => {
+test('ancienne sauvegarde : rien de « Nouveau », sauf le Classement (27/11/2026) et les Challenges (28/11/2026)', () => {
   const c = nouvelleCollection();
   c.histoire.etape = 10;
   const brut = JSON.parse(JSON.stringify(c));
   delete brut.menusVus;
   const d = depuisSauvegarde(brut);
-  assert.ok(tuilesVisibles(d).every((t) => !tuileNouvelle(d, t) || t === 'classement'));
+  assert.ok(tuilesVisibles(d).every((t) => !tuileNouvelle(d, t) || t === 'classement' || t === 'challenges'));
   assert.ok(tuileNouvelle(d, 'classement'));
 });

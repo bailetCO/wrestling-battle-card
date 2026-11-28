@@ -1753,3 +1753,16 @@ b.moi { color: #ff8a95; }
 @keyframes remplir { to { width: 100%; } }
 .trouver { border: 2px solid var(--orange); }
 @media (prefers-reduced-motion: reduce) { .radar i { animation: none; opacity: .4; } }
+
+/* Challenge ton Créateur (28/11/2026) */
+.t-challenges { --t: #b06bff; }
+.createur-ch h2 small { font-size: .7em; opacity: .75; margin-left: 6px; }
+.defis-ch { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.defi-ch { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.defi-ch .defi-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: rgba(255,255,255,.12); }
+.defi-ch.fait .defi-n { background: var(--defense); color: var(--encre); }
+.defi-ch.en-cours { border: 2px solid #b06bff; }
+.defi-ch.verrouille { opacity: .55; }
+.defi-ch small { display: block; color: #d6b4ff; font-weight: 700; }
+.defi-ch b { display: block; }
+.defi-ch .note { display: block; margin: 2px 0 6px; }
