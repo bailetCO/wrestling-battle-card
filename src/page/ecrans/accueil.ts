@@ -1,5 +1,6 @@
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
+import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
@@ -183,10 +184,17 @@ export function heroLobby(): string {
         <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
         <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
       </div>
-      <a class="lb-joueur" href="#profil" aria-label="Mon profil">
+      <div class="lb-joueur-ligne">
+  <a class="lb-joueur" href="#profil" aria-label="Mon profil">
         <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
       </a>
+        <a class="lb-pass${passActif(c) ? ' actif' : ''}" href="#pass" aria-label="${R_.pass.nom} : palier ${palierDe(passDuMois(c, jourDe()).points)}">
+          ${icone(passActif(c) ? 'pass' : 'pass-bronze', 'lb-pass-ico')}
+          <span class="lb-pass-palier wbc-o">${palierDe(passDuMois(c, jourDe()).points)}</span>
+          ${(() => { const a = aPrendre(c, jourDe()); const n = a.gratuit.length + a.premium.length; return n ? `<span class="lb-pastille">${n}</span>` : ''; })()}
+        </a>
+      </div>
       <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetes.length && faites < quetes.length ? '!' : '' })}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}

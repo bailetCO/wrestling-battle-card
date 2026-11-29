@@ -5,6 +5,7 @@
 import { compteActuel } from '../compte';
 import { sauver } from '../collection';
 import { appliquerPortefeuille } from '../portefeuille';
+import { passPaye, passPieces } from '../pass';
 import { crediterJoueur, lirePortefeuille } from '../portefeuille-en-ligne';
 import { S, echap } from './commun';
 import { annoncer } from './progression';
@@ -34,6 +35,7 @@ export async function verifierPortefeuille(forcer = false) {
 
 // Ligne du profil : état du pass mensuel.
 export function textePass(): string {
+  if (passPieces(S.collection) && !passPaye(S.collection)) return 'Pass Lutteur actif jusqu\'à la fin de la saison (acheté avec des pièces)';
   const fin = S.collection.passJusqua ? new Date(S.collection.passJusqua) : null;
   if (!fin || Number.isNaN(fin.getTime()) || fin <= new Date()) return '';
   return `Pass mensuel actif jusqu'au ${fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;

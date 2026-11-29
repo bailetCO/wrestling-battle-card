@@ -2,6 +2,7 @@ import { createurValide, enregistrerCreateur, type Createur } from './createurs'
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
+import { passDepuis, passVide, type EtatPass } from './pass-etat';
 import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import type { Rarete } from '../moteur';
@@ -31,6 +32,7 @@ export interface Collection {
   boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
   creditsAppliques: string[]; // crédits du portefeuille en ligne déjà ajoutés (achats, cadeaux : une seule fois chacun)
   passJusqua: string; // fin du pass mensuel (date ISO, '' : pas de pass), recopiée du portefeuille en ligne
+  pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
@@ -94,7 +96,7 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien';
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass';
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[] }
 
 export interface Booster {
@@ -146,7 +148,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', bonusTutoriel: false,
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false,
     styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -252,7 +254,7 @@ function lireClassement(x: unknown): Classement {
 function recompenseValide(r: unknown): r is RecompenseAOuvrir {
   const x = r as RecompenseAOuvrir;
   const ids = (l: unknown) => Array.isArray(l) && l.every((id) => typeof id === 'string' && trouverLutteurOuNull(id));
-  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien'].includes(x.source)
+  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien', 'pass'].includes(x.source)
     && Array.isArray(x.boosters) && x.boosters.length > 0 && x.boosters.length <= 10
     && x.boosters.every((b) => b && ['classique', 'rare', 'epique', 'recompense'].includes(b.type) && ids(b.cartes) && ids(b.nouvelles));
 }
@@ -631,6 +633,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (bq && typeof bq.jour === 'string') c.boutique = { jour: bq.jour, offre: bq.offre === true, cartes: Array.isArray(bq.cartes) ? bq.cartes.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] };
   if (Array.isArray(b.creditsAppliques)) c.creditsAppliques = (b.creditsAppliques as unknown[]).filter((x): x is string => typeof x === 'string').slice(-500);
   if (typeof b.passJusqua === 'string') c.passJusqua = b.passJusqua;
+  c.pass = passDepuis(b.pass);
   // Nettoyage : cartes inconnues, decks invalides
   for (const id of Object.keys(c.exemplaires)) {
     if (!carteConnue(id) || !(c.exemplaires[id] > 0)) delete c.exemplaires[id];

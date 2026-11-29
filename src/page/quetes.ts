@@ -254,7 +254,7 @@ export function changerQuete(c: Collection, jour: string, i: number): string | n
 
 export interface QueteReussie { titre: string; boosters: Booster[]; dollars: number; medailles: number }
 
-function donner(c: Collection, r: NonNullable<DefQuete['recompense']>, hasard: Hasard): Omit<QueteReussie, 'titre'> {
+export function donner(c: Collection, r: NonNullable<DefQuete['recompense']>, hasard: Hasard): Omit<QueteReussie, 'titre'> {
   const boosters: Booster[] = [];
   for (let k = 0; k < (r.boosters ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'classique'));
   for (let k = 0; k < (r.boostersRares ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'rare'));
@@ -268,6 +268,33 @@ function donner(c: Collection, r: NonNullable<DefQuete['recompense']>, hasard: H
   c.dollars += r.dollars ?? 0;
   if (r.medailles) gagnerMedailles(c, r.medailles);
   return { boosters, dollars: r.dollars ?? 0, medailles: r.medailles ?? 0 };
+}
+
+// Pass Lutteur (29/11/2026) : 3 quêtes du jour en plus (une facile, une moyenne, une difficile), tirées
+// comme les quêtes du jour mais différentes d'elles ; elles ne rapportent que des points de pass.
+export function quetesPassDuJour(c: Collection, jour: string, exclus: string[]): QueteDuJour[] {
+  const h = hasardDuJour(c, jour, 101);
+  const liste: QueteDuJour[] = [];
+  for (const d of ['facile', 'moyenne', 'difficile'] as const) {
+    const pris = [...exclus, ...liste.map((x) => x.id)];
+    const q = tirer(c, d, pris, h) ?? tirer(c, 'facile', pris, h);
+    if (q) liste.push(q);
+  }
+  return liste;
+}
+
+// Fait avancer une quête avec un événement ; vrai si elle vient d'être réussie.
+export function avancerQuete(c: Collection, q: QueteDuJour, ev: EvenementQuete): boolean {
+  if (q.faite) return false;
+  const def = queteDe(q.id);
+  if (!def) return false;
+  const a = def.avance ? def.avance(ev, q.param) : 0;
+  if (a === 'remise') q.progres = 0;
+  else q.progres = Math.min(def.but, q.progres + a);
+  if (def.etat?.(c)) q.progres = def.but;
+  if (q.progres < def.but) return false;
+  q.faite = true;
+  return true;
 }
 
 // Note un événement : fait avancer les quêtes du jour ; renvoie les quêtes réussies (et le bonus).
