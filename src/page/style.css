@@ -2423,3 +2423,9 @@ body.avec-onglets .bulle-histoire { bottom: calc(96px + env(safe-area-inset-bott
 .ps-affiche h2 { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 30px 12px 12px; text-align: center; color: #ffd76a; font: 900 24px/1.1 var(--police);
   text-shadow: 0 3px 0 #061127, 0 0 4px #061127; background: linear-gradient(180deg, rgba(14, 8, 40, 0), rgba(14, 8, 40, .92)); }
 .pass .ps-banniere { aspect-ratio: 1942 / 809; min-height: 0; }
+/* Achats en euros (étape 8b) */
+button.pieces-offre { opacity: 1; border: 0; color: #fff; font: inherit; cursor: pointer; }
+button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; font: 900 17px var(--police); }
+.pieces-offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.achat-bonus { color: #6fe08a; font-weight: 800; }
+.achat-prix { font: 900 28px var(--police); color: #ffd76a; margin: 4px 0 8px; }

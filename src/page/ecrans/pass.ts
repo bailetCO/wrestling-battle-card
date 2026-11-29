@@ -7,6 +7,7 @@
 // « Débloquer le pass » : fenêtre de présentation ; le paiement arrive à l'étape 8b (en attendant,
 // l'administrateur peut offrir des jours de pass avec « Créditer un joueur »).
 
+import { fenetreAchat } from './achat';
 import { REGLES, type RecompensePass } from '../../moteur';
 import { sauver } from '../collection';
 import { jourDe } from '../club';
@@ -166,10 +167,7 @@ function fenetreDebloquer() {
     <p class="note">Avec des pièces, le pass est valable jusqu'à la fin de la saison en cours : mieux vaut l'acheter en début de mois.</p>
     <p class="etat-compte" role="status"></p>
     <button class="lien" data-fermer>Plus tard</button>`, true);
-  f.querySelector('[data-acheter]')!.addEventListener('click', () => {
-    const p = f.querySelector('.etat-compte')!;
-    p.textContent = 'Le paiement par carte arrive très bientôt. Merci de ta patience !';
-  });
+  f.querySelector('[data-acheter]')!.addEventListener('click', () => { fermerFenetre(); fenetreAchat('pass'); });
   f.querySelector('[data-pieces]')!.addEventListener('click', () => {
     const p = f.querySelector('.etat-compte')!;
     const erreur = acheterPassPieces(S.collection, jourDe());

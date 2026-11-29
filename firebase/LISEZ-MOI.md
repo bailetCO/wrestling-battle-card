@@ -97,3 +97,35 @@ Ce qui est en ligne :
 - **Portefeuille** `portefeuilles/<joueur>` : `{ credits: [{ id, pieces, passJours, motif, date }], passJusqua, maj }`,
   écrit seulement par le serveur ; le joueur le lit. Le jeu ajoute chaque crédit une seule fois
   (liste `creditsAppliques` de la collection) et recopie la fin du pass.
+
+## Paiements par carte avec Stripe : étape 8b (29/11/2026)
+
+Deux programmes du serveur : `creerPaiement` (le jeu demande une page de paiement ; le prix est fixé par
+le serveur, `functions/src/regles.ts`, `PRODUITS`) et `stripeWebhook` (Stripe confirme un paiement ;
+le message est vérifié, le paiement noté dans `paiements/<session>` une seule fois, et le portefeuille
+du joueur crédité). Tant que la clé Stripe n'est pas dans GitHub, seuls `crediter` et les règles sont
+mis en ligne.
+
+Réglages, d'abord en **mode test** (fausses cartes, pas d'argent réel) :
+
+1. **Compte Stripe** : https://dashboard.stripe.com/register → pays France, type « Entrepreneur
+   individuel », SIRET, pièce d'identité, IBAN (pour recevoir l'argent ; pas besoin pour le mode test).
+2. **Clé secrète de test** : Stripe → interrupteur « Mode test » en haut à droite activé → Développeurs →
+   Clés API → « Clé secrète » (commence par `sk_test_`) → Révéler → copier. GitHub → Settings → Secrets
+   and variables → Actions → New repository secret : nom `STRIPE_SECRET_KEY`, coller.
+3. **Relancer la mise en ligne du serveur** : GitHub → Actions → « Mettre en ligne le serveur » →
+   « Run workflow ». Les paiements sont alors en ligne (mais les confirmations de Stripe seront refusées
+   tant que l'étape 4 n'est pas faite).
+4. **Adresse de confirmation (webhook)** : Stripe (mode test) → Développeurs → Webhooks → « Ajouter une
+   destination » → événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`
+   → type « Point de terminaison webhook » → adresse :
+   `https://europe-west1-wrestling-battle-card.cloudfunctions.net/stripeWebhook` → créer. Ouvrir la
+   destination → « Secret de signature » → Révéler (commence par `whsec_`) → copier. GitHub → nouveau
+   secret `STRIPE_WEBHOOK_SECRET`, coller. Relancer « Mettre en ligne le serveur » (étape 3).
+5. **Essayer** : dans le jeu, Boutique → Pièces → 100 pièces → cocher les deux cases → Payer → carte
+   `4242 4242 4242 4242`, date future, code 123 → retour au jeu, la bulle « 🎁 Tu as reçu 100 pièces ! »
+   arrive en quelques secondes.
+
+**Passer en vrai** (après les essais, et une fois les mentions légales complétées,
+`src/page/ecrans/legal.ts`) : refaire les étapes 2 et 4 avec le mode test **désactivé** (clé `sk_live_…`,
+nouveau webhook et nouveau `whsec_…`), remplacer les deux secrets GitHub, relancer l'étape 3.
