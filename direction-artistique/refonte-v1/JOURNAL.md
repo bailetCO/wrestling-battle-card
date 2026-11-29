@@ -118,3 +118,33 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 - Social : les amis n'ont pas encore les boutons « Défier » et « Transfert » sur leur ligne (les transferts restent dans leur bloc).
 - Tournois : pas de « double tableau illustré » ; le tableau des matchs garde sa présentation en listes.
 - Classement : les filtres Monde / Pays / Amis gardent leurs boutons actuels (ils ne s'affichent qu'avec un compte).
+
+## Étape 7 : règles, tutoriel, compte et passe finale
+
+### Plan
+- Règles : 3 panneaux inclinés (gagne 2 périodes sur 3, choisis en secret, gère ton endurance), schéma « Qui bat qui » (les 4 familles en pastilles, flèches ; le contre qui prend l'attaque en pointillé violet), tiré mot pour mot des règles actuelles ; toutes les règles détaillées gardées dans un accordéon.
+- Tutoriel : Darius en bulle de dialogue, points de progression, bouton SUIVANT.
+- Compte (écran « Mon profil ») : statistiques en tuiles, encadré de sauvegarde, réglages (son et vibrations, notifications), langue, version, contact.
+- Passe finale : captures de tous les écrans, zones à toucher d'au moins 44 px, poids des images, aucune image cassée, mode développeur et outils de test présents.
+
+### Fait (étape 7)
+- `tutoriel.ts` : `resumeRegles()` (panneaux et schéma), Darius dans le tutoriel ; `profil.ts` : bloc Réglages (son, notifications, langue, version, contact = « Donner mon avis ») ; statistiques en tuiles.
+- Passe finale : un audit automatique sur 19 écrans (pseudo Coco) a trouvé une centaine de zones à toucher trop petites (boutons « lien », pastilles de tri, en-têtes d'accordéon, petits boutons de fusion, barre du haut de l'accueil) : toutes portées à 44 px. Il reste un seul lien dans une phrase (« Voir la division Challenge », 41 px), laissé tel quel. Aucune image cassée, aucune erreur dans la console. Images de l'interface : 1,7 Mo au total, la plus lourde 145 Ko (cadre Champion du Monde).
+- Mode développeur (`?dev`), bonus Coco et « Passer le combat et gagner (test) » vérifiés dans le navigateur.
+- Version 0.35.0 avec « Quoi de neuf » (4 lignes), cahier des charges mis à jour (section Style graphique).
+- Vérifications : 430 tests, types, construction, cahier, 21 captures sans problème signalé.
+
+### Diffère encore de la maquette
+- Compte : pas de vrais « interrupteurs » à bascule ; chaque réglage ouvre sa fenêtre actuelle (son, notifications), qui contient déjà ses cases à cocher.
+- Tutoriel : pas de visuel propre à chaque étape (le texte de chaque écran reste celui du tutoriel actuel).
+- Langue : seulement « Français » (la traduction est un autre chantier, point 9).
+
+## Bilan de la série (étapes 2 à 7)
+- Les 6 étapes sont faites, chacune dans son commit, sur la branche `refonte-visuelle` (pas fusionnée dans main).
+- Moteur intact : aucun fichier de `src/moteur/` ni aucun test du moteur modifié ; 430 tests réussis à chaque étape.
+- Questions en attente (détail dans chaque étape ci-dessus) :
+  1. Styles de carte du Champion du Monde : un cadre peint par style, ou l'emblème suffit ?
+  2. LUTTER : ouvrir le choix du mode (actuel) ou lancer directement la Carrière ?
+  3. Bannière du joueur sur l'accueil : profil (actuel) ou classement (maquette) ?
+  4. Image peinte de l'arbitre qui lance la période ?
+  5. Boutique : « offre du jour » et « cartes du jour » (quels prix ?) ?

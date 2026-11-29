@@ -1,6 +1,6 @@
 // Règles et grand tutoriel.
 
-import { trouverLutteur, NIVEAUX } from '../../moteur';
+import { trouverLutteur, NIVEAUX, REGLES } from '../../moteur';
 import { Partie } from '../partie';
 import { activerReflets } from '../carte';
 import { possede, sauver } from '../collection';
@@ -12,17 +12,47 @@ import { cartes } from './collection';
 import { ecranCombat, lancerArene } from './combat';
 import { tourGuideEssai } from './tutos-courts';
 import { S, app, echap, enTete } from './commun';
+import { portraitPersonnage } from '../portrait';
 import { quete } from './progression';
 import { noterParcours } from './stats';
 
 // ---------- Règles et tutoriel ----------
+
+// Refonte v1 (étape 7, 29/11/2026) : l'essentiel en 3 panneaux inclinés, puis « Qui bat qui » en
+// schéma (les 4 familles en pastilles et des flèches), tiré des règles actuelles (src/page/aide.ts).
+// Le détail complet reste en dessous, dans un accordéon.
+function resumeRegles(): string {
+  const R = REGLES;
+  const fam = (f: 'attaque' | 'defense' | 'contre' | 'feinte', t: string) => `<span class="qbq-fam f-${f}">${t}</span>`;
+  const lien = (a: string, verbe: string, b: string, pointille = false) => `<li${pointille ? ' class="pointille"' : ''}>${a}<span class="qbq-fleche"><small>${verbe}</small></span>${b}</li>`;
+  return `
+    <div class="regles-panneaux">
+      <section class="rp rp-1"><b class="wbc-o">Gagne ${R.periodesPourGagner} périodes sur 3</b><p>${R.toursParPeriode} tours par période. Le plus de points gagne la période ; un tombé gagne tout le combat.</p></section>
+      <section class="rp rp-2"><b class="wbc-o">Choisis en secret</b><p>Toi et l'adversaire choisissez une action en même temps, puis on les dévoile.</p></section>
+      <section class="rp rp-3"><b class="wbc-o">Gère ton endurance</b><p>Chaque action coûte de l'endurance. Sous la moitié, tes actions peuvent rater.</p></section>
+    </div>
+    <section class="bloc qui-bat-qui">
+      <h2 class="ruban or">Qui bat qui</h2>
+      <ul>
+        ${lien(fam('defense', 'Défense'), 'bloque', fam('attaque', 'Attaque'))}
+        ${lien(fam('feinte', 'Feinte'), 'bat', fam('defense', 'Défense'))}
+        ${lien(fam('feinte', 'Feinte'), 'bat', fam('contre', 'Contre'))}
+        ${lien(fam('contre', 'Contre'), 'bat', fam('defense', 'Défense'))}
+        ${lien(fam('contre', 'Contre'), 'prend', fam('attaque', 'Attaque'), true)}
+      </ul>
+      <p class="note">Deux actions de la même famille s'annulent (sauf si l'un des deux lutteurs est bien plus frais). Le contre qui prend une attaque renvoie ses points.</p>
+    </section>`;
+}
 
 export function ecranRegles() {
   S.partie = null;
   app.innerHTML = `
     <main class="sous-menu regles">
       ${enTete('Règles', 'Le combat en quelques minutes', '#combat')}
-      <div class="regles-corps">${reglesHTML()}</div>
+      ${resumeRegles()}
+      <details class="bloc regles-detail"><summary>Toutes les règles en détail</summary>
+        <div class="regles-corps">${reglesHTML()}</div>
+      </details>
       <a class="principal lien-bouton marge" href="#tutoriel">Essayer avec le tutoriel</a>
     </main>`;
   window.scrollTo(0, 0);
@@ -38,6 +68,10 @@ export function ecranTutoriel(i = 0) {
   app.innerHTML = `
     <main class="sous-menu tuto">
       ${enTete('Tutoriel', `Étape ${i + 1} sur ${n + 1}`, '#combat')}
+      <section class="darius-bulle">
+        <span class="db-medaillon">${portraitPersonnage('darius', i === 0 ? 'content' : 'neutre')}</span>
+        <p class="db-texte"><b>Darius</b>${i === 0 ? 'Je vais t\'apprendre l\'essentiel en quelques écrans. Ensuite, un combat express !' : `Étape ${i + 1} : ${echap(ec.titre.replace(/<[^>]+>/g, ''))}.`}</p>
+      </section>
       <section class="bloc tuto-ecran">
         <h2>${ec.titre}</h2>
         ${ec.html}
@@ -46,7 +80,7 @@ export function ecranTutoriel(i = 0) {
       <div class="tuto-nav marge">
         ${i > 0 ? '<button class="secondaire" data-precedent>Précédent</button>' : '<span></span>'}
         ${i < n - 1
-          ? '<button class="principal" data-suivant>Suivant</button>'
+          ? '<button class="principal" data-suivant>SUIVANT</button>'
           : '<button class="principal" data-combat-guide>Jouer le combat express</button>'}
       </div>
     </main>`;
