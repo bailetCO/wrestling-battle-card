@@ -11,6 +11,7 @@ import { ecranArene } from './carriere';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait } from './commun';
 import { revelerPaquet } from './fin';
+import { icone } from './icones';
 
 const R = (d: (typeof DEFIS)[number]) => [
   d.exemplaires ? `${d.exemplaires} exemplaire${d.exemplaires > 1 ? 's' : ''} de sa carte` : '',
@@ -41,7 +42,7 @@ function blocCreateur(code: string): string {
     return `<li class="defi-ch ${etat}">
       <span class="defi-n">${i < faits ? '✓' : i + 1}</span>
       <div><small>${d.difficulte} · +${d.points} point${d.points > 1 ? 's' : ''}</small><b>${echap(d.titre)}</b>
-        <span class="note">🎁 ${i === 0 ? 'Sa carte la 1re fois (sinon 1 exemplaire)' : R(d)}${d.boosters && i === 0 ? ` + ${d.boosters} booster` : ''}${i === DEFIS.length - 1 && !S.collection.classement.cadres.includes(cadreCreateur(code)) ? ' + son cadre « Créateur »' : ''}</span>
+        <span class="note">${icone('cadeau')} ${i === 0 ? 'Sa carte la 1re fois (sinon 1 exemplaire)' : R(d)}${d.boosters && i === 0 ? ` + ${d.boosters} booster` : ''}${i === DEFIS.length - 1 && !S.collection.classement.cadres.includes(cadreCreateur(code)) ? ' + son cadre « Créateur »' : ''}</span>
         ${i === suivant ? `<button class="principal petit" data-defi="${code}">Relever le défi</button>` : ''}</div></li>`;
   }).join('');
   // Dépliable (28/11/2026) : la flèche cache ou montre les défis ; toujours déplié à l'ouverture.

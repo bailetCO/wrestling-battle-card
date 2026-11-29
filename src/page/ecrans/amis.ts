@@ -20,6 +20,7 @@ import { S, adv, app, echap, famille, legendeFamille, libelleAction, moiNom, pas
 import { revelerPaquet, sectionPaquet } from './fin';
 import { histoire, queteCombat } from './progression';
 import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
+import { icone } from './icones';
 
 // ---------- Combat entre amis ----------
 
@@ -87,7 +88,7 @@ export function ecranAmis(message = '') {
       </header>
       ${message ? `<p class="alerte" role="alert">${message}</p>` : ''}
       <section class="bloc trouver">
-        <h2>⚡ Trouver un adversaire</h2>
+        <h2>${icone('puissance')} Trouver un adversaire</h2>
         <p>Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Compte pour ta division en ligne. Personne après 30 secondes ? Tu affrontes l'ordinateur.</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>
@@ -315,7 +316,7 @@ export function ecranSalle(v: Vue) {
            ${v.attente ? echap(v.attente) : ''}</p>
       </header>
       ${autoDispo() || v.autoAmi ? `<section class="bloc auto-ligne">
-        <label class="case"><input type="checkbox" data-auto-ligne ${v.autoMoi ? 'checked' : ''} ${v.monLutteur || !autoDispo() ? 'disabled' : ''}> ⚡ Combat automatique</label>
+        <label class="case"><input type="checkbox" data-auto-ligne ${v.autoMoi ? 'checked' : ''} ${v.monLutteur || !autoDispo() ? 'disabled' : ''}> ${icone('puissance')} Combat automatique</label>
         <p class="note">${!autoDispo() ? `Ton ami propose le combat automatique, ouvert à partir du niveau de compte ${R_.auto.niveauCompteMin}.`
           : v.autoMoi && v.autoAmi ? 'Vous l\'avez choisi tous les deux : le combat se jouera tout seul, vous verrez directement le résultat.'
           : v.autoMoi ? 'En attente de ton ami : il doit aussi le cocher, sinon le combat se joue normalement.'
@@ -405,7 +406,7 @@ export function ecranFinLigne() {
   }
   const vainqueur = gagne ? h : o;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
-  // Récompense : +2 médailles (et les $ des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
+  // Récompense : +2 médailles (et les pièces des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
   // Une victoire par abandon ne compte qu'après 5 tours joués.
   const cle = `${S.codeSalle}-${v.graine}`;
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
@@ -453,7 +454,7 @@ export function ecranFinLigne() {
         <h1 class="onomato ${gagne ? 'rouge' : 'bleu'}">${gagne ? 'VICTOIRE !' : 'DÉFAITE…'}</h1>
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · ${echap(adv())} : ${echap(o.def.nom)} · ${e.tourGlobal} tours · salle ${echap(S.codeSalle.toUpperCase())}</p>
-        ${v.auto ? '<p class="hist">⚡ Combat joué en automatique : l\'ordinateur a joué pour vous deux, selon vos niveaux de compte.</p>' : ''}
+        ${v.auto ? '<p class="hist">' + icone('puissance') + ' Combat joué en automatique : l\'ordinateur a joué pour vous deux, selon vos niveaux de compte.</p>' : ''}
         ${S.paquetLigne?.cle === cle || defaiteVue === clePerte ? lignePointsFin() : ''}
       </section>
       ${booster}

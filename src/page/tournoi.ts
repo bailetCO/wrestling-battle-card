@@ -51,7 +51,7 @@ export interface Competition {
   tableaux: [number[], number[]]; // [exempté, puis les deux du 1/4] dans chaque tableau
   matchs: Record<CleMatch, Match>;
   graine: number;
-  gainsCombats: { medailles: number; dollars: number }; // médailles des combats gagnés (et $ des paliers)
+  gainsCombats: { medailles: number; dollars: number }; // médailles des combats gagnés (et pièces des paliers)
   recompense: Booster[] | null; // donnée une seule fois, à la fin
 }
 
@@ -421,19 +421,19 @@ export type Tournoi = Competition | TournoiEquipe | Individuel;
 
 export function payerInscription(c: Collection, type: 'individuel' | 'competition' | 'equipe'): string | null {
   const prix = T[type].inscription;
-  if (c.dollars < prix) return `L'inscription coûte ${prix} $ (tu as ${c.dollars} $).`;
+  if (c.dollars < prix) return `L'inscription coûte ${prix} pièces (tu as ${c.dollars} pièces).`;
   c.dollars -= prix;
   return null;
 }
 
-// Combat du joueur gagné dans un tournoi : +1 médaille (et les $ d'un palier franchi).
+// Combat du joueur gagné dans un tournoi : +1 médaille (et les pièces d'un palier franchi).
 export function gagnerCombatTournoi(c: Collection, t: Tournoi) {
   const g = gagnerMedailles(c, T.medaillesParCombatGagne);
   t.gainsCombats.medailles += g.medailles;
   t.gainsCombats.dollars += g.dollars;
 }
 
-// Gains de fin (une seule fois) : médailles et $ de la place, booster rare au vainqueur.
+// Gains de fin (une seule fois) : médailles et pièces de la place, booster rare au vainqueur.
 // Le booster montre aussi les médailles déjà gagnées pendant les combats.
 export function recompenserTournoi(c: Collection, t: Tournoi, hasard: Hasard): Booster[] {
   if (t.recompense) return t.recompense;

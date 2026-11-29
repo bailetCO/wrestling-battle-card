@@ -14,6 +14,7 @@ import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { annoncer } from './progression';
 import { route } from './navigation';
+import { icone } from './icones';
 
 const CLE_SYNCHRO = 'wbc-compte-synchro'; // code de la dernière sauvegarde envoyée ou reprise
 const lireSynchro = () => { try { return localStorage.getItem(CLE_SYNCHRO); } catch { return null; } };
@@ -229,7 +230,7 @@ function brancherGoogle(zone: HTMLElement, erreur: (t: string) => void) {
 export function bandeauCompte(): string {
   if (compteActuel()) return '';
   if (S.collection.victoires < VICTOIRES_PROPOSITION || S.collection.menusVus.includes(MARQUE_PROPOSITION)) return '';
-  return `<div class="bandeau-compte"><p>🔒 <b>Ne perds jamais ta collection.</b> Crée un compte gratuit : elle sera sauvegardée en ligne et tu la retrouveras sur tous tes appareils.</p>
+  return `<div class="bandeau-compte"><p>${icone('cadenas')} <b>Ne perds jamais ta collection.</b> Crée un compte gratuit : elle sera sauvegardée en ligne et tu la retrouveras sur tous tes appareils.</p>
     <div class="bc-boutons"><button class="principal" data-compte-oui>Créer mon compte</button><button class="lien" data-compte-non>Plus tard</button></div></div>`;
 }
 

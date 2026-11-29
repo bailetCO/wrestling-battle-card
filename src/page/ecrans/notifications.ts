@@ -5,6 +5,7 @@ import { activerNotifications, desactiverNotifications, etatNotifs, iphoneNonIns
 import { DEV } from '../dev';
 import { fenetreInstaller } from './beta';
 import { fermerFenetre, ouvrirFenetre } from './combat';
+import { icone } from './icones';
 
 const MESSAGE_REFUS = 'Les notifications sont bloquées pour ce jeu. Pour les autoriser : réglages du téléphone (ou du navigateur) → Notifications → Wrestling Battle Card.';
 
@@ -35,12 +36,12 @@ export function fenetreNotifications(proposition = false) {
   } else if (p === 'denied') {
     corps = `<p class="note">${MESSAGE_REFUS}</p>`;
   } else if (etat === 'oui' && p === 'granted') {
-    corps = `<p>🔔 Notifications activées : tu recevras le rappel de ta récompense du jour et les grandes nouveautés.</p>
+    corps = `<p>${icone('notification')} Notifications activées : tu recevras le rappel de ta récompense du jour et les grandes nouveautés.</p>
       ${DEV && jetonNotifs() ? `<p class="note">🛠 Jeton de ce téléphone (pour « Envoyer un message test ») :</p><textarea class="jeton-notifs" readonly rows="4">${jetonNotifs()}</textarea>` : ''}
       <button class="secondaire" data-notifs-non>Ne plus recevoir de notifications</button>`;
   } else {
-    corps = `<p>${proposition ? '🎁 Bravo pour ta première récompense du jour ! ' : ''}Veux-tu un <b>rappel quand ta récompense du jour est prête</b> ? Tu recevras aussi les grandes nouveautés du jeu (pas plus d'une notification par jour).</p>
-      <button class="principal" data-notifs-oui>🔔 Oui, me prévenir</button>`;
+    corps = `<p>${proposition ? `${icone('cadeau')} Bravo pour ta première récompense du jour ! ` : ''}Veux-tu un <b>rappel quand ta récompense du jour est prête</b> ? Tu recevras aussi les grandes nouveautés du jeu (pas plus d'une notification par jour).</p>
+      <button class="principal" data-notifs-oui>${icone('notification')} Oui, me prévenir</button>`;
   }
   const f = ouvrirFenetre(`
     <h2>Notifications</h2>

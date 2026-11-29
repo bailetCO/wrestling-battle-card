@@ -27,11 +27,20 @@ const ECRANS = [
   ['recompenses', '#recompenses'], ['regles', '#regles'], ['tutoriel', '#tutoriel'], ['amis', '#amis'],
 ];
 
-// Petit serveur pour le jeu construit (un seul fichier HTML).
+// Petit serveur pour le jeu construit : la page et ses images (public/ copié dans dist/).
+const TYPES = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', json: 'application/json', js: 'text/javascript', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 async function servir() {
   const html = await readFile(join(DIST, 'index.html')).catch(() => null);
   if (!html) throw new Error('dist/index.html introuvable : lance d\'abord « npm run build ».');
-  const serveur = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
+  const serveur = createServer(async (req, res) => {
+    const chemin = decodeURIComponent((req.url ?? '/').split(/[?#]/)[0]);
+    const fichier = chemin === '/' ? null : resolve(DIST, `.${chemin}`);
+    if (fichier && fichier.startsWith(DIST)) {
+      const contenu = await readFile(fichier).catch(() => null);
+      if (contenu) { res.writeHead(200, { 'content-type': TYPES[fichier.split('.').pop()] ?? 'application/octet-stream' }); return res.end(contenu); }
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html);
+  });
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   return { serveur, adresse: `http://127.0.0.1:${serveur.address().port}/` };
 }

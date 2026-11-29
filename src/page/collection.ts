@@ -88,8 +88,8 @@ export interface Ami {
 }
 
 export type TypeBooster = 'classique' | 'rare' | 'epique';
-// Un booster : des cartes, et parfois les médailles et les $ de la récompense.
-// Type « recompense » : sans cartes, seulement médailles et $.
+// Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
+// Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
 export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien';
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[] }
@@ -257,9 +257,9 @@ function trouverLutteurOuNull(id: string) {
   try { return trouverLutteur(id); } catch { return null; }
 }
 
-// ---------- Médailles et $ ----------
+// ---------- Médailles et pièces ----------
 
-// Ajoute des médailles ; chaque palier de 5 médailles franchi rapporte 10 $.
+// Ajoute des médailles ; chaque palier de 5 médailles franchi rapporte 10 pièces.
 export function gagnerMedailles(c: Collection, n: number): { medailles: number; dollars: number } {
   const E = REGLES.economie;
   const avant = Math.floor(c.medailles / E.medaillesParPalier);
@@ -270,7 +270,7 @@ export function gagnerMedailles(c: Collection, n: number): { medailles: number; 
 }
 
 // Range les gains dans le premier booster de la récompense ; sans booster de cartes,
-// un booster « récompense » qui ne contient que les médailles et les $.
+// un booster « récompense » qui ne contient que les médailles et les pièces.
 export function joindreGains(boosters: Booster[], g: { medailles: number; dollars: number }): Booster[] {
   if (!g.medailles && !g.dollars) return boosters;
   if (!boosters.length) return [{ type: 'recompense', cartes: [], nouvelles: [], medailles: g.medailles, dollars: g.dollars }];
@@ -365,19 +365,19 @@ export function libererPlace(c: Collection, id: string) {
   c.club = c.club.filter((x) => x !== id);
 }
 
-// Boutique (Social) : acheter un booster avec des $. Renvoie le booster, ou la raison.
+// Boutique (Social) : acheter un booster avec des pièces. Renvoie le booster, ou la raison.
 export function acheterBooster(c: Collection, type: TypeBooster, hasard: Hasard): Booster | string {
   const prix = REGLES.economie.prixBooster[type];
-  if (c.dollars < prix) return `Il te faut ${prix} $ (tu as ${c.dollars} $).`;
+  if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
   c.dollars -= prix;
   return ouvrirBooster(c, hasard, type);
 }
 
-// Achat d'un exemplaire d'une carte Champion du Monde (200 $, autant de fois qu'on veut).
+// Achat d'un exemplaire d'une carte Champion du Monde (200 pièces, autant de fois qu'on veut).
 export function acheterChampion(c: Collection, id: string): Booster | string {
   const prix = REGLES.saison.prixChampion;
   if (!CHAMPIONS.some((l) => l.id === id)) return 'Carte inconnue.';
-  if (c.dollars < prix) return `Il te faut ${prix} $ (tu as ${c.dollars} $).`;
+  if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
   c.dollars -= prix;
   const nouvelle = nbExemplaires(c, id) === 0;
   c.exemplaires[id] = nbExemplaires(c, id) + 1;
@@ -385,7 +385,7 @@ export function acheterChampion(c: Collection, id: string): Booster | string {
 }
 
 // Victoire : 1 booster en arène, 2 en ligne (mode collection), plus les médailles (+1 en arène,
-// +2 en ligne) et les $ des paliers franchis. `multiplicateur` : 2 pour le combat d'arène qui suit
+// +2 en ligne) et les pièces des paliers franchis. `multiplicateur` : 2 pour le combat d'arène qui suit
 // le tutoriel (boosters doublés). `boosters` : false en ligne avec les cartes de base (médailles seules).
 export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasard, multiplicateur = 1, boosters = true): Booster[] {
   c.victoires++;

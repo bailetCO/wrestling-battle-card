@@ -7,6 +7,7 @@
 import { CHAMPIONS, NIVEAUX, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { PUISSANCES } from '../puissances';
+import { icone } from './icones';
 
 export type Tri = 'nation' | 'puissance';
 // Gardés pendant la partie : en revenant sur un écran de choix, on retrouve ses filtres.
@@ -19,7 +20,7 @@ export function puissanceDe(def: DefLutteur, niveau: NiveauCarte): number | null
   return PUISSANCES[id]?.[niveau] ?? null;
 }
 
-export const badgePuissance = (p: number | null) => (p === null ? '' : `<span class="badge-puissance" title="Puissance calculée par l'ordinateur : ${p} % de victoires en combats simulés">⚡ ${p}</span>`);
+export const badgePuissance = (p: number | null) => (p === null ? '' : `<span class="badge-puissance" title="Puissance calculée par l'ordinateur : ${p} % de victoires en combats simulés">${icone('puissance')} ${p}</span>`);
 
 // Attributs à poser sur chaque lutteur de la liste.
 export const attrsFiltre = (def: DefLutteur, niveau: NiveauCarte, ordre: number) =>
@@ -36,7 +37,7 @@ export function barreFiltres(niveaux: NiveauCarte[]): string {
     : '';
   return `<div class="barre-filtres">
     ${raretes}
-    <div class="puces filtres-tri" role="group" aria-label="Trier">${puce('nation', 'Par nation', FILTRES.tri === 'nation', 'data-f-tri')}${puce('puissance', '⚡ Les plus puissants d\'abord', FILTRES.tri === 'puissance', 'data-f-tri')}</div>
+    <div class="puces filtres-tri" role="group" aria-label="Trier">${puce('nation', 'Par nation', FILTRES.tri === 'nation', 'data-f-tri')}${puce('puissance', '' + icone('puissance') + ' Les plus puissants d\'abord', FILTRES.tri === 'puissance', 'data-f-tri')}</div>
     <p class="note filtres-vide" hidden>Aucun lutteur de cette rareté.</p>
   </div>`;
 }

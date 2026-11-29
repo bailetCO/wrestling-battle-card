@@ -13,6 +13,7 @@ import { S, echap } from './commun';
 import { revelerPaquet } from './fin';
 import { mettreEnBoite } from './progression';
 import { route } from './navigation';
+import { icone } from './icones';
 
 const Q = REGLES.quotidien;
 let retourAMontrer = false;
@@ -32,11 +33,11 @@ export function bandeauQuotidien(): string {
   const rang = S.collection.quotidien.rang;
   const cases = Q.calendrier.map((r, k) => `
     <li class="${k < rang ? 'fait' : k === rang ? 'aujourdhui' : ''}" title="Jour ${k + 1} : ${texteCase(r)}">
-      <small>J${k + 1}</small><span>${r.boostersRares ? '🎴' : r.boosters ? '🃏' : '💵'}</span>
+      <small>J${k + 1}</small><span>${r.boostersRares ? '🎴' : r.boosters ? '🃏' : '' + icone('piece') + ''}</span>
     </li>`).join('');
   return `
     <section class="bloc quotidien">
-      <h2>🎁 Récompense du jour</h2>
+      <h2>${icone('cadeau')} Récompense du jour</h2>
       <ol class="calendrier">${cases}</ol>
       <p class="note">Jour ${rang + 1}/${CASES} : <b>${texteCase(Q.calendrier[rang])}</b>. Reviens chaque jour : le 7e jour, un booster rare !</p>
       <button class="principal" data-quotidien>Récupérer</button>

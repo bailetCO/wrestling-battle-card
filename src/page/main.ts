@@ -14,6 +14,7 @@ import { demarrerClassement } from './ecrans/classement';
 import { demarrerMisesAJour } from './mise-a-jour';
 import { brancherClics } from './son';
 import { rafraichirNotifications } from './notifications';
+import { demarrerOnglets } from './ecrans/onglets';
 
 // Démarrage : tournoi en cours relu, puis premier écran.
 demarrerBeta(); // code d'invitation, nouveautés, installation
@@ -24,6 +25,7 @@ demarrerStats(); // statistiques anonymes en attente d'envoi
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();
+demarrerOnglets(); // barre d'onglets du bas (refonte visuelle v1)
 window.addEventListener('hashchange', route);
 // Un lien vers l'écran dont l'adresse est déjà affichée ne déclenche pas « hashchange » : sans ceci,
 // un écran ouvert sans changer d'adresse (ex. combat contre l'ordinateur après une recherche en ligne,

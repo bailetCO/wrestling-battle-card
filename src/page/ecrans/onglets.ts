@@ -1,0 +1,69 @@
+// Refonte visuelle v1 (29/11/2026), étape 1 : barre d'onglets du bas (Boutique, Collection, Combat
+// agrandi, Club, Social) avec les icônes de public/ui/icones/. Elle est posée hors de #app (les écrans
+// remplacent le contenu de #app), et ne s'affiche que sur l'accueil et les écrans de rubrique : jamais
+// pendant un combat, en fin de combat, au choix du lutteur ni sur les écrans de départ.
+// Un onglet pas encore ouvert par le mode histoire porte un cadenas et dit quand il s'ouvre.
+
+import { REGLES } from '../../moteur';
+import { tuileVisible, type IdTuile } from '../menu';
+import { S, app } from './commun';
+import { icone } from './icones';
+
+
+interface Onglet { id: string; nom: string; icone: string; adresse: string; tuile: IdTuile; actifSur: string[] }
+const ONGLETS: Onglet[] = [
+  { id: 'boutique', nom: 'Boutique', icone: 'boutique', adresse: '#boutique', tuile: 'social', actifSur: ['#boutique'] },
+  { id: 'collection', nom: 'Collection', icone: 'collection', adresse: '#collection', tuile: 'collection', actifSur: ['#collection', '#galerie', '#fusion'] },
+  { id: 'combat', nom: 'Combat', icone: 'combat', adresse: '#', tuile: 'combat', actifSur: ['', '#', '#menu', '#combat'] },
+  { id: 'club', nom: 'Club', icone: 'club', adresse: '#club', tuile: 'club', actifSur: ['#club'] },
+  { id: 'social', nom: 'Social', icone: 'social', adresse: '#social', tuile: 'social', actifSur: ['#social', '#amis'] },
+];
+
+// Écrans qui portent la barre (classe de leur <main>).
+const AVEC_ONGLETS = ['menu', 'sous-menu', 'galerie'];
+export const ecranAvecOnglets = (classes: string[]) => classes.some((c) => AVEC_ONGLETS.includes(c));
+
+export function barreOnglets(hash: string): string {
+  return ONGLETS.map((o) => {
+    const ouvert = tuileVisible(S.collection, o.tuile);
+    const actif = o.actifSur.includes(hash);
+    const quete = REGLES.menu.etapeTuile[o.tuile] + 1;
+    return ouvert
+      ? `<a class="onglet${o.id === 'combat' ? ' onglet-combat' : ''}${actif ? ' actif' : ''}" href="${o.adresse}"${actif ? ' aria-current="page"' : ''}>${icone(o.icone, 'onglet-ico')}<span>${o.nom}</span></a>`
+      : `<button type="button" class="onglet verrouille" data-verrou="${quete}" aria-label="${o.nom} : s'ouvre à la quête ${quete} du mode histoire">${icone(o.icone, 'onglet-ico')}${icone('cadenas', 'onglet-cadenas')}<span>${o.nom}</span></button>`;
+  }).join('');
+}
+
+let nav: HTMLElement | null = null;
+function maj() {
+  const main = app.querySelector('main');
+  const visible = !!main && ecranAvecOnglets([...main.classList]) && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
+  document.body.classList.toggle('avec-onglets', visible);
+  if (!visible) { nav?.remove(); nav = null; return; }
+  if (!nav) {
+    nav = document.createElement('nav');
+    nav.className = 'barre-onglets';
+    nav.setAttribute('aria-label', 'Rubriques');
+    nav.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-verrou]');
+      if (!b) return;
+      const bulle = document.createElement('p');
+      bulle.className = 'onglet-bulle';
+      bulle.setAttribute('role', 'status');
+      bulle.textContent = `S'ouvre à la quête ${b.dataset.verrou} du mode histoire.`;
+      nav?.querySelector('.onglet-bulle')?.remove();
+      nav?.append(bulle);
+      setTimeout(() => bulle.remove(), 2500);
+    });
+    document.body.append(nav);
+  }
+  const html = barreOnglets(location.hash);
+  if (nav.dataset.html !== html) { nav.innerHTML = html; nav.dataset.html = html; }
+}
+
+// Suit chaque changement d'écran (les écrans réécrivent #app) et chaque changement d'adresse.
+export function demarrerOnglets() {
+  new MutationObserver(() => maj()).observe(app, { childList: true });
+  window.addEventListener('hashchange', () => maj());
+  maj();
+}

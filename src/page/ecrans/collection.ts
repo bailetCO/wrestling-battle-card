@@ -14,6 +14,7 @@ import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { revelerPaquet } from './fin';
 import { route } from './navigation';
 import { histoire, quete } from './progression';
+import { icone } from './icones';
 
 // ---------- Choix du deck ----------
 
@@ -174,10 +175,10 @@ export function ecranCollection() {
       ${groupes}
       <section class="groupe reglages">
         <h2>Réglages</h2>
-        ${DEV ? `<p class="note">Mode développeur · tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} $.</p>
+        ${DEV ? `<p class="note">Mode développeur · tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces.</p>
         <div class="boutons-test">
           <button class="secondaire" data-medailles-test>+10 médailles (test)</button>
-          <button class="secondaire" data-dollars-test>+50 $ (test)</button>
+          <button class="secondaire" data-dollars-test>+50 pièces (test)</button>
         </div>
         <button class="secondaire" data-booster-test>Ouvrir un booster (test)</button>
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
@@ -204,19 +205,19 @@ export function ecranCollection() {
       ecranCollection();
     }),
   );
-  // Test : des médailles comme si on les avait gagnées (10 $ par palier de 5, niveau de compte, Mon Club).
+  // Test : des médailles comme si on les avait gagnées (10 pièces par palier de 5, niveau de compte, Mon Club).
   app.querySelector('[data-medailles-test]')?.addEventListener('click', () => {
     const g = gagnerMedailles(S.collection, 10);
     sauver(S.collection);
     histoire({ type: 'etat' });
     ecranCollection();
-    ouvrirFenetre(`<h2>+10 médailles</h2><p>Tu as maintenant ${S.collection.medailles} médailles${g.dollars ? `, et ${g.dollars} $ de paliers en plus` : ''} (niveau de compte ${niveauCompte(S.collection)}).</p><button class="principal" data-fermer>OK</button>`, true);
+    ouvrirFenetre(`<h2>+10 médailles</h2><p>Tu as maintenant ${S.collection.medailles} médailles${g.dollars ? `, et ${g.dollars} pièces de paliers en plus` : ''} (niveau de compte ${niveauCompte(S.collection)}).</p><button class="principal" data-fermer>OK</button>`, true);
   });
   app.querySelector('[data-dollars-test]')?.addEventListener('click', () => {
     S.collection.dollars += 50;
     sauver(S.collection);
     ecranCollection();
-    ouvrirFenetre(`<h2>+50 $</h2><p>Tu as maintenant ${S.collection.dollars} $.</p><button class="principal" data-fermer>OK</button>`, true);
+    ouvrirFenetre(`<h2>+50 pièces</h2><p>Tu as maintenant ${S.collection.dollars} pièces.</p><button class="principal" data-fermer>OK</button>`, true);
   });
   app.querySelector('[data-test]')?.addEventListener('click', () => {
     S.collection.toutDebloque = !S.collection.toutDebloque;
@@ -267,7 +268,7 @@ export function miniCarteCollection(l: DefLutteur): string {
       <button class="mini-carte verrouillee" data-rarete="${l.rarete}" data-verrou="${l.id}" aria-label="${echap(l.nom)}, carte ${NOM_RARETE[l.rarete].toLowerCase()} à gagner : voir la carte">
         <span class="mc-portrait">${portrait(l)}</span>
         <span class="mc-nom">${echap(l.nom)}</span>
-        <span class="mc-bas">🔒 À gagner</span>
+        <span class="mc-bas">${icone('cadenas')} À gagner</span>
       </button>`;
   }
   return `
@@ -291,7 +292,7 @@ export function blocStyles(def: DefLutteur): string {
     : 'Tous les styles sont débloqués.';
   const boutons = STYLES_CARTE.map((nom, i) => i <= n
     ? `<button class="puce ${i === choisi ? 'actif' : ''}" data-style="${i}" aria-pressed="${i === choisi}">${nom}</button>`
-    : `<button class="puce" disabled>🔒 ${nom}</button>`).join('');
+    : `<button class="puce" disabled>${icone('cadenas')} ${nom}</button>`).join('');
   return `<div class="styles-carte"><p class="note">Style de la carte · ${n}/${R_.fusion.stylesCarte} débloqués. ${suite}</p><div class="puces">${boutons}</div></div>`;
 }
 
@@ -307,7 +308,7 @@ function blocCadres(def: DefLutteur): string {
 
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
-  if (CHAMPIONS.includes(def)) return `Récompense de fin de saison, ou à acheter dans la boutique de Mon Club (${R_.saison.prixChampion} $).`;
+  if (CHAMPIONS.includes(def)) return `Récompense de fin de saison, ou à acheter dans la boutique de Mon Club (${R_.saison.prixChampion} pièces).`;
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';
   const nation = NATIONS.find((n) => n.id === def.nation)?.nom ?? '';
   switch (def.rarete) {
@@ -321,7 +322,7 @@ export function ouObtenir(def: DefLutteur): string {
 // Carte pas encore gagnée : on la voit en entier, grisée, avec l'endroit où l'obtenir.
 export function fenetreCarteVerrouillee(def: DefLutteur) {
   const f = ouvrirFenetre(`
-    <div class="fenetre-carte carte-grisee"><span class="cadenas" aria-hidden="true">🔒</span>${carteJoueur(def)}</div>
+    <div class="fenetre-carte carte-grisee"><span class="cadenas" aria-hidden="true">${icone('cadenas')}</span>${carteJoueur(def)}</div>
     <p class="note"><b>Pas encore dans ta collection</b> · ${NOM_RARETE[def.rarete]}</p>
     <p class="note"><b>Où l'obtenir :</b> ${ouObtenir(def)}</p>
     <div class="deck-boutons"><button class="lien" data-fermer>Fermer</button></div>`, true);

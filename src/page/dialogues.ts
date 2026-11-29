@@ -35,7 +35,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', texte: 'À l\'entraînement, il n\'y a qu\'une période : parfait pour essayer une action ou un lutteur. Gagne un combat d\'entraînement.' },
   ],
   h3: [
-    { qui: 'darius', humeur: 'malin', texte: 'Chaque jour, trois quêtes t\'attendent, avec des $ et des boosters à la clé. Réussis-en une : c\'est la meilleure habitude à prendre.' },
+    { qui: 'darius', humeur: 'malin', texte: 'Chaque jour, trois quêtes t\'attendent, avec des pièces et des boosters à la clé. Réussis-en une : c\'est la meilleure habitude à prendre.' },
   ],
   h4: [
     { qui: 'darius', humeur: 'content', texte: 'Tu prends le rythme, Coach. Un coach a besoin d\'une maison : il est temps de bâtir ton club.' },
@@ -57,7 +57,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', humeur: 'vaincu', texte: 'Moi, j\'ai perdu mon premier tournoi au premier tour. Ce qui compte, c\'est le prochain combat.' },
   ],
   h8: [
-    { qui: 'darius', humeur: 'content', texte: 'Sur le podium ! Tes $ servent aussi à acheter des boosters : la boutique est dans Social. Offre-toi un booster.' },
+    { qui: 'darius', humeur: 'content', texte: 'Sur le podium ! Tes pièces servent aussi à acheter des boosters : la boutique est dans Social. Offre-toi un booster.' },
   ],
   h9: [
     { qui: 'darius', texte: 'Place au jeu en ligne ! Chaque victoire contre un coach fait monter ta division, de Bronze à Maître. Chaque mois, tout le monde repart en Bronze.' },
@@ -116,7 +116,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', texte: 'Choisis un lutteur que tu aimes jouer et fusionne-le jusqu\'au niveau Épique. C\'est lui qui te le rendra le mieux.' },
   ],
   h23: [
-    { qui: 'darius', humeur: 'content', texte: 'Ton club grandit. Au niveau 10, une vraie saison sportive s\'ouvre : interclub, championnats… et au bout, les Jeux Olympiques.' },
+    { qui: 'darius', humeur: 'content', texte: 'Ton club grandit. Au niveau 10, une vraie saison sportive s\'ouvre : interclub, championnats… et au bout, les Jeux.' },
     { qui: 'darius', texte: 'Objectif : monter Mon Club au niveau 10. Chaque médaille compte.' },
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Les Jeux ? On s\'y retrouvera. Sur le podium, il n\'y a qu\'une seule marche tout en haut.' },
   ],
@@ -159,7 +159,7 @@ export const SCENES: Record<string, Replique[]> = {
   ],
   hfin: [
     { qui: 'darius', humeur: 'content', texte: 'Coach, ton club a atteint le niveau 10 : tu as fait tes preuves. Place aux choses sérieuses, une vraie saison sportive !' },
-    { qui: 'darius', humeur: 'content', texte: 'Interclub, régional, national, international, championnats du monde… et au bout, les Jeux Olympiques. Je serai à tes côtés à chaque étape.' },
+    { qui: 'darius', humeur: 'content', texte: 'Interclub, régional, national, international, championnats du monde… et au bout, les Jeux. Je serai à tes côtés à chaque étape.' },
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Les Jeux ? On s\'y retrouvera. Sur le podium, il n\'y a qu\'une seule marche tout en haut.' },
   ],
   hdarius: [
@@ -169,7 +169,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Attends… Darius t\'a donné SA carte ? Il ne l\'avait jamais donnée à personne.' },
   ],
   hcocoach: [
-    { qui: 'cocoach', humeur: 'vaincu', texte: '… L\'or olympique. Pour toi. Je n\'arrive pas à y croire.' },
+    { qui: 'cocoach', humeur: 'vaincu', texte: '… L\'or des Jeux. Pour toi. Je n\'arrive pas à y croire.' },
     { qui: 'darius', texte: 'Cocoach, viens. Ça fait des années que tu cours après ce coach. Dis-lui ce que tu as sur le cœur.' },
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Depuis ton premier jour, j\'ai tout fait pour te battre. Et toi, tu n\'as jamais lâché.' },
     { qui: 'cocoach', humeur: 'content', ami: true, texte: 'Alors voilà : ma carte. Cocoach, Champion du Monde, avec quatre étoiles. Tu l\'as méritée, Coach.' },
@@ -197,7 +197,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'cocoach', humeur: 'vainqueur', ami: true, texte: 'Les Mondiaux ! Toi et moi sur le même podium, ça aurait de la gueule, non ?' },
   ],
   s5_ami: [
-    { qui: 'darius', humeur: 'arrogant', texte: 'Les Jeux Olympiques, encore une fois. Objectif : l\'or. Rien que l\'or.' },
+    { qui: 'darius', humeur: 'arrogant', texte: 'Les Jeux, encore une fois. Objectif : l\'or. Rien que l\'or.' },
     { qui: 'cocoach', humeur: 'malin', ami: true, texte: 'La dernière fois, tu m\'as eu. Cette fois, je suis prêt. Que le meilleur gagne, mon ami.' },
   ],
   s4b_ami: [
@@ -209,7 +209,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'cocoach', humeur: 'content', ami: true, texte: 'Joli travail, Coach. Repose-toi bien… parce que la saison prochaine, je reviens avec de nouvelles idées.' },
   ],
   s6_ami: [
-    { qui: 'darius', humeur: 'vainqueur', texte: 'Encore l\'or olympique ! Tu entres dans la légende, Coach.' },
+    { qui: 'darius', humeur: 'vainqueur', texte: 'Encore l\'or des Jeux ! Tu entres dans la légende, Coach.' },
     { qui: 'cocoach', humeur: 'vaincu', ami: true, texte: 'Deux fois que tu me prives de l\'or… Tiens, un autre exemplaire de ma carte. Fusionne-le, il te donnera des étoiles.' },
     { qui: 'cocoach', humeur: 'vainqueur', ami: true, texte: 'Et dans quatre ans, c\'est mon tour. Promis !' },
   ],
@@ -233,11 +233,11 @@ export const SCENES: Record<string, Replique[]> = {
   ],
   s4: [
     { qui: 'darius', humeur: 'content', texte: 'Les championnats du monde. Quarante lutteurs, les meilleurs de chaque nation, et l\'ordinateur au niveau fort. J\'en garde mes plus beaux souvenirs.' },
-    { qui: 'darius', texte: 'Objectif : un podium, et tu décroches ton billet pour les Jeux Olympiques.' },
+    { qui: 'darius', texte: 'Objectif : un podium, et tu décroches ton billet pour les Jeux.' },
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Cette fois, je ne te laisserai rien.' },
   ],
   s5: [
-    { qui: 'darius', texte: 'Les Jeux Olympiques. Tous les quatre ans, une vie de travail pour quelques combats. Profite de chaque seconde.' },
+    { qui: 'darius', texte: 'Les Jeux. Tous les quatre ans, une vie de travail pour quelques combats. Profite de chaque seconde.' },
     { qui: 'cocoach', humeur: 'malin', texte: 'Toi et moi, en finale. C\'est écrit.' },
     { qui: 'darius', humeur: 'arrogant', texte: 'Objectif : la médaille d\'or. Tu as tout ce qu\'il faut, Coach. Va la chercher.' },
   ],
@@ -252,7 +252,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', humeur: 'content', texte: 'Repose-toi, Coach. Une nouvelle saison commence quand tu veux. Les Jeux reviennent tous les quatre ans.' },
   ],
   s6: [
-    { qui: 'darius', humeur: 'vainqueur', texte: 'Champion olympique ! Je savais que ce jour viendrait. Ce que j\'ai vécu sur le podium, tu le vis aujourd\'hui. Savoure.' },
+    { qui: 'darius', humeur: 'vainqueur', texte: 'Champion des Jeux ! Je savais que ce jour viendrait. Ce que j\'ai vécu sur le podium, tu le vis aujourd\'hui. Savoure.' },
     { qui: 'cocoach', humeur: 'vaincu', texte: '… Bien joué, Coach. Mais la prochaine fois, c\'est moi.' },
     { qui: 'darius', humeur: 'malin', texte: 'Profite bien. Demain, on retourne à l\'entraînement. Ensemble.' },
   ],

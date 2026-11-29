@@ -87,7 +87,7 @@ test('quêtes : série « 3 d\'affilée contre le fort » remise à zéro par un
   assert.equal(c.quetes.liste[0].progres, 0);
 });
 
-test('changer une quête : une fois par jour, 5 $, jamais une quête unique', () => {
+test('changer une quête : une fois par jour, 5 pièces, jamais une quête unique', () => {
   const c = avecNiveau(60);
   c.bonusTutoriel = false;
   const l = quetesDuJour(c, '2026-11-25');
@@ -103,7 +103,7 @@ test('changer une quête : une fois par jour, 5 $, jamais une quête unique', ()
   const d = avecNiveau(60);
   quetesDuJour(d, '2026-11-25');
   d.dollars = 4;
-  assert.match(changerQuete(d, '2026-11-25', 2)!, /5 \$/);
+  assert.match(changerQuete(d, '2026-11-25', 2)!, /5 pièces/);
 });
 
 test('quêtes gardées dans la sauvegarde', () => {

@@ -30,6 +30,7 @@ import { gagnerTout, outilsTestVisibles } from '../test';
 import { finCombatTournoi } from './tournois';
 import { bulleCoach, ecranFinTutoriel, etapeGuidee, guiderBoutons } from './tutoriel';
 import { bulleConseil, tourGuideEssai } from './tutos-courts';
+import { icone } from './icones';
 
 // ---------- Combat automatique ----------
 
@@ -40,11 +41,11 @@ export const autoDispo = () => autoOuvert(niveauCompte(S.collection));
 // actif à partir du niveau de compte 3, contre un adversaire déjà battu à la main dans ce mode, pas
 // bloqué par une défaite en auto, et dans la limite de 5 combats auto par jour pour ce duo.
 export function boutonAuto(attribut: string, valeur: string, mode: ModeAuto, moi: string, adversaire: string): string {
-  if (!autoDispo()) return `<button class="secondaire bouton-auto" disabled>🔒 Combat auto · niveau ${R_.auto.niveauCompteMin}</button>`;
+  if (!autoDispo()) return `<button class="secondaire bouton-auto" disabled>${icone('cadenas')} Combat auto · niveau ${R_.auto.niveauCompteMin}</button>`;
   const refus = refusAuto(S.collection, mode, moi, adversaire, jourDe());
   return refus
-    ? `<button class="secondaire bouton-auto" disabled>🔒 Auto : ${refus}</button>`
-    : `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>⚡ Combat auto</button>`;
+    ? `<button class="secondaire bouton-auto" disabled>${icone('cadenas')} Auto : ${refus}</button>`
+    : `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>${icone('puissance')} Combat auto</button>`;
 }
 
 // Mode du combat en cours pour l'auto : Carrière, tournoi, ou aucun (pas d'auto).
@@ -53,7 +54,7 @@ export const modeAutoEnCours = (): ModeAuto | null => (S.enTournoi !== null ? 't
 export function texteAuto(): string {
   const p = Math.round(chanceFortAuto(niveauCompte(S.collection)) * 100);
   const expert = S.partie && bonusAutoExpert(niveauCompte(S.collection), S.partie.niveau) ? ', avec le bonus de niveau 10+' : '';
-  return `⚡ Combat joué en automatique${expert} (${p === 0 ? 'comme l\'ordinateur normal' : p === 100 ? 'comme l\'ordinateur fort' : `fort ${p} % du temps, normal sinon`}).`;
+  return `${icone('puissance')} Combat joué en automatique${expert} (${p === 0 ? 'comme l\'ordinateur normal' : p === 100 ? 'comme l\'ordinateur fort' : `fort ${p} % du temps, normal sinon`}).`;
 }
 
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.

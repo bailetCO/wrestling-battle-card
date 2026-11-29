@@ -21,6 +21,7 @@ import { bandeauAvis, brancherAvis } from './avis';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleNiveau, pastilleSaisons } from './commun';
+import { icone } from './icones';
 import { bandeauHistoire, blocQuetes, histoire, quete, recompenseClub, scenesAuto } from './progression';
 
 // ---------- Accueil, menu principal ----------
@@ -30,14 +31,15 @@ export function compteur(): string {
   return `<b>${n}/${LUTTEURS.length}</b> cartes${S.collection.toutDebloque ? ' (mode test)' : ''} · ${nbDoubles(S.collection)} double${nbDoubles(S.collection) > 1 ? 's' : ''} · ${S.collection.victoires} victoire${S.collection.victoires > 1 ? 's' : ''}`;
 }
 
-// Médailles (progression) et $ (à dépenser), en haut du menu et de Social.
+// Médailles (progression) et pièces (à dépenser), en haut du menu et de Social.
 export function porteMonnaie(): string {
   const E = R_.economie;
   const reste = E.medaillesParPalier - (S.collection.medailles % E.medaillesParPalier);
+  // Barre du haut (refonte v1) : médailles et pièces, avec les icônes du jeu.
   return `
-    <div class="porte-monnaie" aria-label="${S.collection.medailles} médailles, ${S.collection.dollars} dollars">
-      <span class="pm-medailles">${ICONE_MEDAILLE}<b>${S.collection.medailles}</b><small>médaille${S.collection.medailles > 1 ? 's' : ''}</small></span>
-      <span class="pm-dollars"><i aria-hidden="true">$</i><b>${S.collection.dollars}</b><small>+${E.dollarsParPalier} $ dans ${reste} médaille${reste > 1 ? 's' : ''}</small></span>
+    <div class="porte-monnaie barre-haut" aria-label="${S.collection.medailles} médailles, ${S.collection.dollars} pièces">
+      <span class="pm-medailles">${icone('medaille', 'pm-ico')}<b>${S.collection.medailles}</b><small>médaille${S.collection.medailles > 1 ? 's' : ''}</small></span>
+      <span class="pm-dollars">${icone('piece', 'pm-ico')}<b>${S.collection.dollars}</b><small>+${E.dollarsParPalier} pièces dans ${reste} médaille${reste > 1 ? 's' : ''}</small></span>
     </div>`;
 }
 
@@ -138,7 +140,7 @@ export function ecranMenu() {
       <span class="tuile-titre">${titre}</span>
       <span class="tuile-sous">${sous}</span>
       ${alerte ? `<span class="tuile-alerte">${alerte}</span>` : ''}
-      ${cadenas ? `<span class="tuile-cadenas">🔒 ${cadenas}</span>` : ''}
+      ${cadenas ? `<span class="tuile-cadenas">${icone('cadenas')} ${cadenas}</span>` : ''}
     </a>`);
   const nivClub = niveauClub(S.collection);
   const tournoiActif = !!S.tournoi && !S.tournoi.recompense;
@@ -164,14 +166,14 @@ export function ecranMenu() {
       <nav class="tuiles" aria-label="Menu principal">
         ${tuile('combat', 'Combat', 'Carrière et entraînement contre l\'ordinateur, ou en ligne contre un ami', '#combat')}
         ${tuile('tournois', 'Tournois', 'Individuel et par équipe', '#tournois', tournoiActif ? 'En cours' : '')}
-        ${tuile('saison', 'Saison sportive', saisonOuverte(S.collection) ? `Saison ${S.collection.saison.numero} · ${saisonFinie(S.collection) ? 'terminée' : PALIERS[S.collection.saison.palier].nom}` : 'Interclub, championnats, Jeux Olympiques', '#saison', '', saisonOuverte(S.collection) ? '' : `Club niveau ${R_.club.niveauSaison}`)}
+        ${tuile('saison', 'Saison sportive', saisonOuverte(S.collection) ? `Saison ${S.collection.saison.numero} · ${saisonFinie(S.collection) ? 'terminée' : PALIERS[S.collection.saison.palier].nom}` : 'Interclub, championnats, les Jeux', '#saison', '', saisonOuverte(S.collection) ? '' : `Club niveau ${R_.club.niveauSaison}`)}
         ${tuile('collection', 'Collection', `${S.collection.toutDebloque ? LUTTEURS.length : cartesPossedees(S.collection)}/${LUTTEURS.length} cartes · régler les actions`, '#collection')}
         ${tuile('fusion', 'Fusion', 'Fusionne tes doubles pour monter en rareté', '#fusion', fusions ? `${fusions} prête${fusions > 1 ? 's' : ''}` : '')}
         ${tuile('club', 'Mon Club', nivClub ? `Niveau ${nivClub} · ${S.collection.club.length}/${placesClub(S.collection)} lutteurs` : 'Recrute tes lutteurs dans ton club', '#club', '', nivClub ? '' : `${R_.club.medaillesOuverture} médailles`)}
         ${tuile('social', 'Social', 'Boutique, transferts de lutteurs et amis', '#social')}
         ${tuile('classement', 'Classement', `${ICONE_DIVISION[DIVISIONS[S.collection.classement.division].id]} ${DIVISIONS[S.collection.classement.division].nom} en ligne · ordinateur fort · saison`, '#classement', '', compteActuel() ? '' : 'Compte')}
         ${tuile('challenges', 'Challenge ton Créateur', `${S.collection.createurs.length ? `${S.collection.createurs.length} créateur${S.collection.createurs.length > 1 ? 's' : ''} · ${S.collection.challenges.points} pt${S.collection.challenges.points > 1 ? 's' : ''} ce mois-ci` : 'Entre un code créateur et relève ses défis'}`, '#challenges')}
-        ${tuile('recompenses', 'Récompenses', S.collection.aOuvrir.length ? `${S.collection.aOuvrir.length} à ouvrir` : 'Rien à ouvrir pour l\'instant', '#recompenses', S.collection.aOuvrir.length ? `🎁 ${S.collection.aOuvrir.length}` : '')}
+        ${tuile('recompenses', 'Récompenses', S.collection.aOuvrir.length ? `${S.collection.aOuvrir.length} à ouvrir` : 'Rien à ouvrir pour l\'instant', '#recompenses', S.collection.aOuvrir.length ? `${icone('cadeau')} ${S.collection.aOuvrir.length}` : '')}
       </nav>
       ${piedMenu()}
     </main>`;

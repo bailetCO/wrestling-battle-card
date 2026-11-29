@@ -16,6 +16,7 @@ import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
+import { icone } from './icones';
 
 // ---------- Mon Club ----------
 
@@ -32,7 +33,7 @@ export function ecranMonClub(message = '') {
         ${enTete('Mon Club', 'Recrute tes lutteurs et forme ton équipe.')}
         ${porteMonnaie()}
         <section class="bloc">
-          <h2>🔒 Club fermé</h2>
+          <h2>${icone('cadenas')} Club fermé</h2>
           <p>Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Tu en as ${S.collection.medailles}.</p>
           <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="${K.medaillesOuverture}" aria-valuenow="${S.collection.medailles}"><i style="width:${pct2}%"></i></div>
           <p>Gagne des combats : +1 médaille contre l'ordinateur, +2 en ligne.</p>
@@ -55,7 +56,7 @@ export function ecranMonClub(message = '') {
     }
     if (i < places) return '<button class="place-vide" data-recruter>+ Recruter</button>';
     const nivPlace = Math.floor(i / K.placesParNiveau) + 1;
-    return `<div class="place-vide place-verrou">🔒 Niveau ${nivPlace}</div>`;
+    return `<div class="place-vide place-verrou">${icone('cadenas')} Niveau ${nivPlace}</div>`;
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
@@ -169,27 +170,27 @@ export function ecranSocial(message = '') {
       ${S.collection.coach ? blocInvitation() : ''}
       <section class="bloc boutique">
         <h2>Boutique</h2>
-        <p>Achète des boosters avec tes $. Tu gagnes 10 $ toutes les 5 médailles.</p>
+        <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
         <div class="boutique-offres">
           ${(['classique', 'rare', 'epique'] as const).map((t) => {
             const prix = R_.economie.prixBooster[t];
             const ok = S.collection.dollars >= prix;
-            return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} dollars">
+            return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} pièces">
               ${visuelPaquet({ type: t, cartes: Array(R_.collection.boosters[t].cartes).fill(''), nouvelles: [] })}
-              <span class="prix">${prix} $</span>
+              <span class="prix">${prix} pièces</span>
             </button>`;
           }).join('')}
         </div>
       </section>
       <section class="bloc boutique-champions">
-        <h2>Champions du Monde <small>${R_.saison.prixChampion} $</small></h2>
-        <p>Ces cartes ne sortent jamais des boosters : gagne-les en fin de saison sportive, ou achète-les ici (${R_.saison.prixChampion} $ l'exemplaire). Les doubles servent à leur donner des étoiles et des styles de carte.</p>
+        <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>
+        <p>Ces cartes ne sortent jamais des boosters : gagne-les en fin de saison sportive, ou achète-les ici (${R_.saison.prixChampion} pièces l'exemplaire). Les doubles servent à leur donner des étoiles et des styles de carte.</p>
         <ul class="liste-champions">${CHAMPIONS.map((l) => {
           const n = nbExemplaires(S.collection, l.id);
           const ok = S.collection.dollars >= R_.saison.prixChampion;
           return `<li><span class="vignette">${vignette(l, 'champion')}</span>
-            <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '🔒 verrouillée'}</small></span>
-            <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-champion="${l.id}" ${ok ? '' : 'disabled'}>${R_.saison.prixChampion} $</button></li>`;
+            <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '' + icone('cadenas') + ' verrouillée'}</small></span>
+            <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-champion="${l.id}" ${ok ? '' : 'disabled'}>${R_.saison.prixChampion} pièces</button></li>`;
         }).join('')}</ul>
       </section>
       <section class="bloc">

@@ -22,6 +22,7 @@ import { S, app, echap, enTete, nouvelleGraine } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
+import { icone } from './icones';
 
 // ---------- Modes histoire (histoire et saison) ----------
 
@@ -40,7 +41,7 @@ export function mettreEnBoite(titre: string, source: SourceRecompense, boosters:
 // Petit lien vers la boîte, en haut des écrans qui donnent des récompenses.
 export function lienBoite(): string {
   const n = S.collection.aOuvrir.length;
-  return n ? `<a class="lien-boite" href="#recompenses">🎁 ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '';
+  return n ? `<a class="lien-boite" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '';
 }
 
 export function ecranRecompenses() {
@@ -84,7 +85,7 @@ export function etapesValidees(r: ReturnType<typeof noterHistoire>) {
   const der = r[r.length - 1].etape;
   const gains = r.reduce((n, x) => n + x.dollars, 0);
   const suite = objectifEnCours();
-  annoncer(`Quête ${der + 1} réussie : ${ETAPES[der].titre} !`, r.some((x) => x.boosters.length) ? '#recompenses' : '#histoire', r.some((x) => x.boosters.length) ? 'Touche ici pour ta récompense' : `+${gains} $`,
+  annoncer(`Quête ${der + 1} réussie : ${ETAPES[der].titre} !`, r.some((x) => x.boosters.length) ? '#recompenses' : '#histoire', r.some((x) => x.boosters.length) ? 'Touche ici pour ta récompense' : `+${gains} pièces`,
     suite ? `Prochain objectif : ${suite.texte}` : '');
 }
 
@@ -162,7 +163,7 @@ export const jauge = (p: [number, number]) => `<span class="jauge-histoire" styl
 export function bandeauHistoire(): string {
   const n = S.collection.aOuvrir.length;
   if (n) {
-    return `<a class="bandeau-histoire pret" href="#recompenses"><small>Boîte à récompenses</small><b>🎁 ${n} récompense${n > 1 ? 's' : ''} à ouvrir</b><span>${echap(S.collection.aOuvrir[0].titre)}</span></a>`;
+    return `<a class="bandeau-histoire pret" href="#recompenses"><small>Boîte à récompenses</small><b>${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</b><span>${echap(S.collection.aOuvrir[0].titre)}</span></a>`;
   }
   // Saison ouverte et mode histoire pas fini : un petit rappel du mode histoire en dessous.
   const reste = saisonOuverte(S.collection) && !histoireFinie(S.collection)
@@ -261,9 +262,9 @@ export function ecranQuetes(message = '') {
       <span class="etape-n">${q.faite ? '✓' : d.difficulte === 'unique' ? '★' : i + 1}</span>
       <div><small class="q-diff">${NOM_DIFFICULTE[d.difficulte]}</small><b>${echap(d.texte(q.param))}</b>
         ${d.but > 1 ? `<p class="progres">${jauge([q.progres, d.but])} ${q.progres}/${d.but}</p>` : ''}
-        <small class="gain">🎁 ${texteRecompense(d)}</small>
+        <small class="gain">${icone('cadeau')} ${texteRecompense(d)}</small>
         ${!q.faite && destinationQuete(q.id) ? `<button class="principal bouton-aller" data-aller-quete="${q.id}">${echap(destinationQuete(q.id)!.bouton)} →</button>` : ''}
-        ${peutChanger ? `<button class="secondaire bouton-changer" data-changer="${i}" ${S.collection.dollars >= P ? '' : 'disabled'}>Changer cette quête (${P} $)</button>` : ''}
+        ${peutChanger ? `<button class="secondaire bouton-changer" data-changer="${i}" ${S.collection.dollars >= P ? '' : 'disabled'}>Changer cette quête (${P} pièces)</button>` : ''}
       </div></li>`;
   }).join('');
   app.innerHTML = `
@@ -272,8 +273,8 @@ export function ecranQuetes(message = '') {
       ${message}
       ${lienBoite()}
       <ol class="etapes-histoire">${lignes}</ol>
-      <section class="bloc"><p class="note">🎁 Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : '1 booster épique en bonus'}.
-        ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} $), sauf une quête unique.`}
+      <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : '1 booster épique en bonus'}.
+        ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
         Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>
     </main>`;
   activerReflets(app);
@@ -367,7 +368,7 @@ export function ecranHistoire() {
         ${passee ? `<p class="guide">⏭ Quête passée : réussis-la quand tu veux, sa récompense t'attend.</p><a class="secondaire lien-bouton" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
         ${i === cours && e.passable ? '<button class="lien" data-passer-quete>Passer cette quête (tu pourras la réussir plus tard)</button>' : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-etape>⏭ Passer à l\'étape suivante (test)</button>' : ''}
-        <small class="gain">🎁 ${recompense}</small></div></li>`;
+        <small class="gain">${icone('cadeau')} ${recompense}</small></div></li>`;
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
@@ -402,7 +403,7 @@ export function ecranSaison() {
   document.querySelector('.bulle-histoire')?.remove();
   if (!saisonOuverte(S.collection)) {
     app.innerHTML = `<main class="sous-menu">${enTete('Saison sportive', 'Verrouillée')}
-      <section class="bloc"><p>🔒 La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b> (niveau actuel : ${niveauClub(S.collection) || 'fermé'}). Gagne des médailles en combat pour faire monter ton club.</p>
+      <section class="bloc"><p>${icone('cadenas')} La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b> (niveau actuel : ${niveauClub(S.collection) || 'fermé'}). Gagne des médailles en combat pour faire monter ton club.</p>
       ${S.collection.saison.palier > 0 || S.collection.saison.terminees > 0 ? `<p class="note">Ta progression est gardée : saison ${S.collection.saison.numero}, palier ${Math.min(S.collection.saison.palier + 1, nbPaliers(S.collection))}. Tu la retrouves dès que ton club atteint le niveau ${R_.club.niveauSaison}.</p>` : ''}
       <a class="principal lien-bouton" href="#club">Voir Mon Club</a></section></main>`;
     return;
@@ -423,10 +424,10 @@ export function ecranSaison() {
         action = '<button class="principal" data-reprendre-competition>Reprendre la compétition</button>';
       } else if (palierBloque(S.collection)) {
         // Dernier palier (JO, ou championnats du monde) : la Carrière de la saison doit être finie (28/11/2026).
-        action = `<p class="alerte-douce">🔒 Termine d'abord ta Carrière de cette saison (${etapeArene(S.collection).nationsBattues.length}/${nationsArene(S.collection).length} nations battues).</p>
+        action = `<p class="alerte-douce">${icone('cadenas')} Termine d'abord ta Carrière de cette saison (${etapeArene(S.collection).nationsBattues.length}/${nationsArene(S.collection).length} nations battues).</p>
           <a class="principal lien-bouton" href="#arene">Aller à la Carrière</a>`;
       } else {
-        action = `<p class="note">Inscription ${C.inscription} $ (tu as ${S.collection.dollars} $). Gains habituels du tournoi individuel, plus la récompense du palier.</p>
+        action = `<p class="note">Inscription ${C.inscription} pièces (tu as ${S.collection.dollars} pièces). Gains habituels du tournoi individuel, plus la récompense du palier.</p>
           <button class="principal" data-competition ${enCours ? 'disabled' : ''}>S'inscrire</button>
           ${enCours ? '<p class="note">Un autre tournoi est en cours : termine-le d\'abord.</p>' : ''}`;
       }
@@ -436,18 +437,18 @@ export function ecranSaison() {
       <div><b>${echap(p.nom)}</b><p>${echap(objectifPalier(i))}</p>${action}
         ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">💬 Revoir la scène</button>` : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-palier>⏭ Passer au palier suivant (test)</button>' : ''}
-        <small class="gain">🎁 ${recompensePalier(i)}</small></div></li>`;
+        <small class="gain">${icone('cadeau')} ${recompensePalier(i)}</small></div></li>`;
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete(`Saison ${num}`, saisonFinie(S.collection) ? 'Saison terminée !' : `Palier ${cours + 1} sur ${nbPaliers(S.collection)} · ${PALIERS[cours].nom}`)}
       ${lienBoite()}
-      ${saisonFinie(S.collection) ? `<section class="bloc saison-ouverte"><h2>Saison ${num} terminée 🏆</h2>
-        <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux Olympiques' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
-        <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux Olympiques' : 'aux championnats du monde'}.</p>
+      ${saisonFinie(S.collection) ? `<section class="bloc saison-ouverte"><h2>Saison ${num} terminée ${icone('tournois')}</h2>
+        <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
+        <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux' : 'aux championnats du monde'}.</p>
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
         <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
-      <section class="bloc"><p class="note">${olympique ? 'Saison olympique : elle se termine aux Jeux Olympiques' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes)${olympique ? ', deux fois' : ''}.</p></section>
+      <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes)${olympique ? ', deux fois' : ''}.</p></section>
       <ol class="etapes-histoire">${lignes}</ol>
     </main>`;
   activerReflets(app);
@@ -477,7 +478,7 @@ export function ecranChoixSaison(quoi: 'interclub' | 'competition', message = ''
   if (quoi === 'competition' && palierBloque(S.collection)) return ecranSaison();
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete(p.nom, quoi === 'interclub' ? 'Combat rapide (1 période) contre un autre club' : `Inscription ${R_.tournoi.individuel.inscription} $ (tu as ${S.collection.dollars} $)`, '#saison')}
+      ${enTete(p.nom, quoi === 'interclub' ? 'Combat rapide (1 période) contre un autre club' : `Inscription ${R_.tournoi.individuel.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#saison')}
       ${message}
       ${miens.length ? '' : `<section class="bloc"><p class="alerte-douce">Ajoute des cartes à ton club pour jouer en tournoi.</p><a class="principal lien-bouton" href="#club">Aller à Mon Club</a></section>`}
       ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur${quoi === 'competition' ? ' de Mon Club' : ''}</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>

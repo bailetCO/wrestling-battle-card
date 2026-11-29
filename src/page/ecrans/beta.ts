@@ -191,7 +191,7 @@ function fenetreNouveautes(liste: Nouveautes[], titre: string, message = '') {
 
 // ---------- Sauvegarde : exporter, importer ----------
 
-const resume = (c: Collection) => `coach ${echap(c.coach ?? 'sans nom')}, ${cartesPossedees(c)} cartes, ${c.medailles} médailles, ${c.dollars} $`;
+const resume = (c: Collection) => `coach ${echap(c.coach ?? 'sans nom')}, ${cartesPossedees(c)} cartes, ${c.medailles} médailles, ${c.dollars} pièces`;
 
 function fenetreSauvegarde() {
   const f = ouvrirFenetre(`

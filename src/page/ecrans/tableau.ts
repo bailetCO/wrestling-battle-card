@@ -5,6 +5,7 @@
 import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
+import { icone } from './icones';
 
 const nomQuete = (q: number) => `${q}. ${ETAPES[q - 1]?.titre ?? '?'}`;
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—');
@@ -39,7 +40,7 @@ export function ecranTableau() {
   lireFiches().then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
     if (!zone.isConnected) return;
     zone.innerHTML = e instanceof PasAdmin
-      ? `<section class="bloc"><p>🔒 Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">(aucun champ n'est nécessaire), puis recharge cette page.</p></section>`
+      ? `<section class="bloc"><p>${icone('cadenas')} Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">(aucun champ n'est nécessaire), puis recharge cette page.</p></section>`
       : '<section class="bloc"><p>Lecture impossible pour le moment. Vérifie ta connexion internet.</p></section>';
   });
 }

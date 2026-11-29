@@ -147,7 +147,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
     id: 'individuel', titre: 'Le tournoi individuel',
     ecrans: [
       { titre: 'Le double tableau', html: `<p>Toi et des lutteurs de l'ordinateur, en double tableau. Une défaite avant les 1/2 finales t'envoie dans le <b>tableau des perdants</b> ; une deuxième t'élimine. Les perdants des 1/2 finales affrontent les vainqueurs du tableau des perdants, pour la petite finale.</p>` },
-      { titre: 'Les gains', html: `<p>Un vrai tournoi coûte ${R.tournoi.individuel.inscription} $ : médailles et $ pour le podium, un booster épique au vainqueur.</p>
+      { titre: 'Les gains', html: `<p>Un vrai tournoi coûte ${R.tournoi.individuel.inscription} pièces : médailles et pièces pour le podium, un booster épique au vainqueur.</p>
         <p>Tournoi d'essai : ${R.tournoi.individuel.minimum} lutteurs, gratuit, sans gain.</p>` },
     ],
     essai: { type: 'individuel' },
