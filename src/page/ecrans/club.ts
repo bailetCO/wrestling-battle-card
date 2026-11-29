@@ -1,6 +1,7 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club et Social (boutique, transferts, amis).
 
+import { fenetreAchat, prixTexte } from './achat';
 import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
@@ -229,9 +230,12 @@ export function ecranSocial(message = '') {
         ${tableauChances()}
       </section>
       <section class="bloc boutique-pieces">
-        <h2>Pièces <span class="bientot">BIENTÔT</span></h2>
-        <p class="note">Des pièces à acheter arriveront après la bêta. Pour l'instant, tu gagnes 10 pièces toutes les 5 médailles.</p>
-        <div class="pieces-offres">${(['bourse', 'sac-pieces', 'malle-pieces'] as const).map((ic, k) => `<span class="pieces-offre">${icone(ic, 'pieces-ico')}<b>${['Bourse', 'Sac', 'Malle'][k]}</b><span class="prix-bouton indispo">Bientôt</span></span>`).join('')}</div>
+        <h2>Pièces</h2>
+        <p class="note">Tu gagnes aussi 10 pièces toutes les 5 médailles. Paiement sécurisé, pièces ajoutées à ton compte.</p>
+        <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre" data-achat="${p.id}">
+          ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
+          <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}
+          <span class="prix-bouton achat">${prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
         <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>
@@ -319,6 +323,7 @@ export function ecranSocial(message = '') {
       revelerPaquet({ titre: 'Carte du jour', boosters: [{ type: 'recompense', cartes: [id], nouvelles: r.nouvelle ? [id] : [] }], ouvert: false }, () => ecranSocial());
     }),
   );
+  app.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
   app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
     b.addEventListener('click', () => {
       const r = acheterChampion(S.collection, b.dataset.champion!);

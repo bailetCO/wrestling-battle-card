@@ -100,6 +100,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Paiements Stripe (étape 8b) : notés par le serveur seulement (comptabilité, une fois par paiement).
+    match /paiements/{session} {
+      allow read, write: if false;
+    }
+
     match /comptes/{joueur} {
       function proprietaire() {
         return connecte() && request.auth.uid == joueur && request.auth.token.firebase.sign_in_provider != 'anonymous';

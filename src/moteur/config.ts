@@ -1,6 +1,7 @@
 // TOUS les chiffres du jeu sont ici. Pour rééquilibrer, on modifie ce fichier,
 // sans toucher aux règles.
 
+import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, Rarete } from './types';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
@@ -416,6 +417,11 @@ export const REGLES = {
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
   chargement: { ouvertureMs: 4000, avantCombatMs: 3000, defilementMs: 5000 },
 
+  // Boutique en euros (étape 8b) : les paquets et leurs prix sont décidés par le serveur, dans
+  // functions/src/regles.ts (PRODUITS), pour qu'on ne puisse pas payer moins cher en modifiant le jeu.
+  // On les reprend ici pour l'affichage.
+  boutiqueEuros: PRODUITS,
+
   // Pass Lutteur (étape 8c, 29/11/2026, choix de Corentin : tout le monde progresse, 4,99 €) : une saison
   // par mois. Les points de pass font monter 30 paliers. Rangée gratuite (tous les joueurs) et rangée
   // du pass (acheteurs, avec rattrapage des paliers déjà atteints). Les acheteurs ont aussi 3 quêtes
@@ -423,7 +429,7 @@ export const REGLES = {
   // les quêtes (dollars = pièces, boosters, boostersRares, boostersEpiques).
   pass: {
     nom: 'Pass Lutteur',
-    prixEuros: 4.99,
+    prixEuros: PRODUITS.pass.centimes / 100, // prix décidé par le serveur (functions/src/regles.ts)
     // Achat avec des pièces (29/11/2026, choix de Corentin) : 100 pièces = 1 € (même taux que les
     // futurs paquets de pièces de l'étape 8b), donc 500 pièces. Valable jusqu'à la fin de la saison.
     piecesParEuro: 100,

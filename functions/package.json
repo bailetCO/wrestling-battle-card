@@ -4,13 +4,16 @@
   "description": "Programmes du serveur de Wrestling Battle Card (Firebase Cloud Functions), mis en ligne par GitHub.",
   "type": "module",
   "main": "lib/index.js",
-  "engines": { "node": "22" },
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
     "build": "tsc"
   },
   "dependencies": {
     "firebase-admin": "^13.6.0",
-    "firebase-functions": "^7.4.0"
+    "firebase-functions": "^7.4.0",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

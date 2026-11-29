@@ -38,6 +38,8 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: |
           if [ -z "$CLE" ]; then
             echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : mise en ligne du serveur sautée (voir firebase/LISEZ-MOI.md)."
@@ -45,5 +47,18 @@ jobs:
           fi
           printf '%s' "$CLE" > "$RUNNER_TEMP/cle.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cle.json"
-          npx --yes firebase-tools@15 deploy --only functions,firestore:rules --project wrestling-battle-card --non-interactive --force
+          FB="npx --yes firebase-tools@15"
+          CIBLES="functions:crediter,firestore:rules"
+          # Paiements Stripe (étape 8b) : seulement quand la clé secrète Stripe est dans les secrets GitHub.
+          # La clé de signature (whsec_…) n'existe qu'une fois l'adresse de stripeWebhook déclarée dans
+          # Stripe : en attendant, une valeur provisoire (les messages de Stripe seront refusés).
+          if [ -n "$STRIPE_SECRET_KEY" ]; then
+            printf '%s' "$STRIPE_SECRET_KEY" | $FB functions:secrets:set STRIPE_SECRET_KEY --data-file=- --project wrestling-battle-card --non-interactive --force
+            printf '%s' "${STRIPE_WEBHOOK_SECRET:-a-definir}" | $FB functions:secrets:set STRIPE_WEBHOOK_SECRET --data-file=- --project wrestling-battle-card --non-interactive --force
+            CIBLES="functions,firestore:rules"
+            [ -z "$STRIPE_WEBHOOK_SECRET" ] && echo "::warning::STRIPE_WEBHOOK_SECRET absent : déclare l'adresse de stripeWebhook dans Stripe, range la clé whsec_… dans GitHub, puis relance ce programme."
+          else
+            echo "::warning::STRIPE_SECRET_KEY absent : paiements Stripe pas encore mis en ligne (voir firebase/LISEZ-MOI.md)."
+          fi
+          $FB deploy --only "$CIBLES" --project wrestling-battle-card --non-interactive --force
           rm -f "$RUNNER_TEMP/cle.json"

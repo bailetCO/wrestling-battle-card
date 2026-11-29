@@ -17,6 +17,7 @@ import { rafraichirNotifications } from './notifications';
 import { demarrerOnglets } from './ecrans/onglets';
 import { demarrerCartes } from './carte';
 import { finirChargement } from './chargement';
+import { retourPaiement } from './ecrans/achat';
 
 // Démarrage : tournoi en cours relu, puis premier écran.
 demarrerBeta(); // code d'invitation, nouveautés, installation
@@ -42,6 +43,7 @@ document.addEventListener('click', (ev) => {
 });
 route();
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
+retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)
 // Nouvelle version en ligne : rechargement (un combat contre l'ordinateur est annulé, pas un combat en ligne).

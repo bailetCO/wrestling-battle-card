@@ -5,7 +5,7 @@
 //   { credits: Credit[], passJusqua: string (date ISO, '' si pas de pass) }
 // Chaque crédit a un identifiant unique ; le jeu l'ajoute une seule fois à la collection.
 
-export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string }
+export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string }
 export interface DemandeCredit { pieces: number; passJours: number; motif: string }
 
 export const LIMITES = { pieces: 100_000, passJours: 366, motif: 100, credits: 500 } as const;
@@ -36,10 +36,67 @@ export function nouvelleFinPass(actuelle: string, jours: number, maintenant: Dat
 
 // Ajoute un crédit au portefeuille (sans le modifier) : les plus anciens sont oubliés au-delà de la limite
 // (le jeu garde de son côté la liste des crédits déjà appliqués).
-export function ajouterCredit(p: { credits?: Credit[]; passJusqua?: string } | null, d: DemandeCredit, id: string, maintenant: Date) {
-  const credits = [...(p?.credits ?? []), { id, ...d, date: maintenant.toISOString() }].slice(-LIMITES.credits);
-  return { credits, passJusqua: nouvelleFinPass(p?.passJusqua ?? '', d.passJours, maintenant) };
+// Un crédit déjà présent (même identifiant : un paiement Stripe signalé deux fois) n'est pas ajouté.
+// passFin (achat du pass en euros) : le pass court au moins jusqu'à cette date.
+export function ajouterCredit(p: { credits?: Credit[]; passJusqua?: string } | null, d: DemandeCredit & { passFin?: string }, id: string, maintenant: Date) {
+  const existants = p?.credits ?? [];
+  if (existants.some((x) => x.id === id)) return { credits: existants, passJusqua: p?.passJusqua ?? '' };
+  const { passFin, ...reste } = d;
+  const credit: Credit = { id, ...reste, date: maintenant.toISOString(), ...(passFin ? { passFin } : {}) };
+  const credits = [...existants, credit].slice(-LIMITES.credits);
+  let passJusqua = nouvelleFinPass(p?.passJusqua ?? '', d.passJours, maintenant);
+  if (passFin && (!passJusqua || new Date(passFin) > new Date(passJusqua))) passJusqua = passFin;
+  return { credits, passJusqua };
 }
+
+// ---------- Boutique en euros (étape 8b, 29/11/2026, choix de Corentin) ----------
+// Les prix sont décidés ICI, par le serveur : le jeu ne fait qu'envoyer l'identifiant du produit.
+// Taux de base : 100 pièces = 1 € ; bonus sur les gros paquets. Le pass en euros dure jusqu'à la fin
+// de la saison (le mois, heure de Paris), comme le pass acheté avec des pièces.
+export interface Produit { id: string; nom: string; centimes: number; pieces: number; pass: boolean; bonus: number }
+export const PRODUITS: Record<string, Produit> = {
+  'pieces-100': { id: 'pieces-100', nom: '100 pièces', centimes: 99, pieces: 100, pass: false, bonus: 0 },
+  'pieces-550': { id: 'pieces-550', nom: '550 pièces', centimes: 499, pieces: 550, pass: false, bonus: 10 },
+  'pieces-1200': { id: 'pieces-1200', nom: '1 200 pièces', centimes: 999, pieces: 1200, pass: false, bonus: 20 },
+  'pieces-2600': { id: 'pieces-2600', nom: '2 600 pièces', centimes: 1999, pieces: 2600, pass: false, bonus: 30 },
+  pass: { id: 'pass', nom: 'Pass Lutteur (saison en cours)', centimes: 499, pieces: 0, pass: true, bonus: 0 },
+};
+export const FUSEAU = 'Europe/Paris';
+
+// Fin de la saison en cours : le 1er du mois suivant à minuit, heure de Paris (date ISO).
+export function finDeSaison(maintenant: Date, fuseau = FUSEAU): string {
+  const parties = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: fuseau, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+    .formatToParts(d).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
+  const ici = parties(maintenant);
+  const annee = ici.month === 12 ? ici.year + 1 : ici.year;
+  const mois = ici.month === 12 ? 1 : ici.month + 1;
+  // Minuit local : on part de minuit UTC et on retire l'écart du fuseau à cet instant.
+  const approx = new Date(Date.UTC(annee, mois - 1, 1));
+  const p = parties(approx);
+  const ecart = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - approx.getTime();
+  return new Date(approx.getTime() - ecart).toISOString();
+}
+
+// Ce qu'un produit payé crédite au portefeuille.
+export function creditProduit(produit: Produit, maintenant: Date): DemandeCredit & { passFin?: string } {
+  return produit.pass
+    ? { pieces: 0, passJours: 0, motif: 'Achat : Pass Lutteur', passFin: finDeSaison(maintenant) }
+    : { pieces: produit.pieces, passJours: 0, motif: `Achat : ${produit.nom}` };
+}
+
+// Lit une session de paiement Stripe confirmée (« checkout.session.completed ») : à qui créditer, quoi.
+// null si la session n'est pas payée ou ne vient pas du jeu.
+export function lireSession(s: { id?: string; payment_status?: string; client_reference_id?: string | null; metadata?: Record<string, string> | null } | null | undefined): { id: string; uid: string; produit: Produit } | null {
+  if (!s?.id || s.payment_status !== 'paid') return null;
+  const uid = s.client_reference_id || s.metadata?.uid || '';
+  const produit = PRODUITS[s.metadata?.produit ?? ''];
+  if (!uid || !produit) return null;
+  return { id: s.id, uid, produit };
+}
+
+// Adresse de retour autorisée après le paiement (jamais une adresse choisie librement par un tricheur).
+export const RETOURS_AUTORISES = ['https://bailetco.github.io/wrestling-battle-card/', 'http://localhost:5173/', 'http://localhost:4173/'];
+export const retourValide = (u: unknown) => typeof u === 'string' && RETOURS_AUTORISES.some((r) => u.startsWith(r)) && u.length < 300;
 
 // ---------- Administrateurs ----------
 // Empreinte courte d'une adresse e-mail (cyrb53) : on ne peut pas retrouver l'adresse à partir d'elle.

@@ -1,6 +1,7 @@
 import { ecranClassement } from './classement';
 // Navigation entre les écrans (adresse après le #).
 
+import { ecranLegal } from './legal';
 import { ecranPass } from './pass';
 import { sauver } from '../collection';
 import { noterVisite } from '../menu';
@@ -38,6 +39,7 @@ export function route() {
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#saison') return ecranSaison();
+  if (h === '#legal') return ecranLegal();
   if (h === '#pass') return ecranPass();
   if (h === '#quetes') return ecranQuetes();
   if (h === '#tableau') return ecranTableau();

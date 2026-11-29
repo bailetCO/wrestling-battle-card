@@ -144,6 +144,7 @@ export const piedMenu = () => `
         <button class="lien" data-donner-avis>Donner mon avis</button>
         <button class="lien" data-signaler>Signaler un bug</button>
         <button class="lien" data-confidentialite>Confidentialité</button>
+        <a class="lien" href="#legal">Mentions légales et CGV</a>
       </div>
     </details>
   </footer>`;
