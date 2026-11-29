@@ -8,7 +8,7 @@ import { brancherPays, choixPays } from './classement';
 import { collectionEnLigne, compteActuel, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
 import { exporterSauvegarde } from '../beta';
 import { accorderInvitation, invitationOk } from './beta';
-import { sauver, surSauvegarde } from '../collection';
+import { nouvelleCollection, sauver, surSauvegarde } from '../collection';
 import { FIREBASE } from '../firebase';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
@@ -34,13 +34,25 @@ export function demarrerCompte() {
   if (compteActuel()) void synchroniser(false);
 }
 
+// État du chargement de la collection du compte (29/11/2026) : 'echec' si elle n'a pas pu être lue
+// (pas de réseau, session expirée…) ; l'accueil et le profil proposent alors « Recharger ma progression ».
+export let etatSynchro: 'attente' | 'ok' | 'echec' = 'attente';
+
 // Compare la sauvegarde du téléphone et celle du compte. `connexion` : juste après s'être connecté.
-async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | null) {
+// `changement` : « Changer de compte » (on prend toujours la collection du nouveau compte).
+async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | null, changement = false) {
   let enLigne: SauvegardeEnLigne | null;
   if (dejaLu !== undefined) enLigne = dejaLu;
-  else try { enLigne = await lireEnLigne(); } catch { return; } // hors ligne : on réessaiera au prochain lancement
+  else try { enLigne = await lireEnLigne(); } catch {
+    // Hors ligne ou session expirée : l'accueil et le profil proposent « Recharger ma progression ».
+    etatSynchro = 'echec';
+    if (['', '#', '#menu', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
+    return;
+  }
+  etatSynchro = 'ok';
   const local = await exporterSauvegarde(S.collection);
-  const d = await decision(S.collection, enLigne);
+  const d = await decision(S.collection, enLigne, changement);
+  if (d === 'neuf') { S.collection = nouvelleCollection(); sauver(S.collection); noterSynchro(''); return route(); }
   if (d === 'identiques') return noterSynchro(local);
   if (d === 'envoyer') { if (await ecrireEnLigne(S.collection).catch(() => false)) noterSynchro(local); return; }
   if (d === 'reprendre') return reprendre(enLigne!);
@@ -54,7 +66,7 @@ async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | nul
 
 async function reprendre(enLigne: SauvegardeEnLigne) {
   const c = await collectionEnLigne(enLigne);
-  if (typeof c === 'string') return;
+  if (typeof c === 'string') { etatSynchro = 'echec'; return; }
   S.collection = c;
   sauver(S.collection);
   noterSynchro(enLigne.code);
@@ -93,10 +105,20 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
       <p>Connecté avec ${compte.fournisseur === 'google.com' ? 'Google' : 'ton e-mail'} : <b>${echap(compte.email)}</b></p>
       <p class="etat-cloud">☁ Ta collection est sauvegardée en ligne automatiquement.</p>
       <p class="note">Sur un autre téléphone ou un ordinateur, connecte-toi avec le même compte pour retrouver ta collection.</p>
+      ${etatSynchro === 'echec' ? '<p class="alerte">Ta collection en ligne n\'a pas pu être chargée.</p><button class="principal" data-recharger>Recharger ma progression</button>' : ''}
       ${choixPays()}
+      <button class="secondaire" data-changer>Changer de compte</button>
+      ${compte.fournisseur === 'google.com' ? '<button class="lien" data-mot-de-passe>Ajouter un mot de passe (si Google bloque un jour)</button>' : ''}
+      <p class="etat-compte" role="status"></p>
       <button class="secondaire" data-deconnexion>Se déconnecter</button>
       <button class="lien" data-fermer>Fermer</button>`, true);
     brancherPays(f, () => {});
+    const etat = (t: string, err = false) => { const p = f.querySelector('.etat-compte')!; p.textContent = t; p.className = `etat-compte ${err ? 'erreur' : ''}`; };
+    f.querySelector('[data-recharger]')?.addEventListener('click', () => { fermerFenetre(); void rechargerProgression(); });
+    f.querySelector('[data-changer]')!.addEventListener('click', () => void changerDeCompte(etat));
+    f.querySelector('[data-mot-de-passe]')?.addEventListener('click', async () => {
+      try { await motDePasseOublie(compte.email); etat(`Un e-mail vient d'être envoyé à ${compte.email} pour choisir un mot de passe. Ensuite, tu pourras aussi te connecter avec « J'ai déjà un compte » et ton e-mail.`); } catch (err) { etat(messageErreur(err), true); }
+    });
     f.querySelector('[data-reessayer]')?.addEventListener('click', () => { modeRetour = true; void retrouverCollection(); });
     f.querySelector('[data-deconnexion]')!.addEventListener('click', () => {
       deconnexion();
@@ -109,7 +131,7 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     ${message ? `<p class="erreur">${echap(message)}</p>` : ''}
     ${retour ? '<p>Connecte-toi avec ton compte pour <b>retrouver ta collection</b>, ton pseudo et ta progression.</p>' : '<p>Crée un compte gratuit pour <b>ne jamais perdre ta collection</b> et la retrouver sur tous tes appareils. Elle sera sauvegardée en ligne automatiquement.</p>'}
     ${retour ? '' : '<label class="case-age" data-zone-age><input type="checkbox" data-age> J\'ai 15 ans ou plus, ou un de mes parents est d\'accord pour que je crée ce compte.</label>'}
-    ${FIREBASE.googleClientId ? '<div class="bouton-google" aria-label="Continuer avec Google"></div><p class="separateur"><span>ou</span></p>' : ''}
+    ${FIREBASE.googleClientId ? `<div class="bouton-google" aria-label="Continuer avec Google"></div>${GUIDE_GOOGLE}<p class="separateur"><span>ou</span></p>` : ''}
     <form class="form-compte" novalidate>
       ${retour ? '' : `<div class="onglets-compte" role="tablist">
         <button type="button" class="actif" data-mode="creer" role="tab" aria-selected="true">Créer un compte</button>
@@ -184,6 +206,14 @@ async function retrouverCollection() {
     fermerFenetre();
     return fenetreCompte(`Ta collection n'a pas pu être chargée. Vérifie ta connexion internet et réessaie. (${err instanceof Error ? err.message : 'erreur'})`, true, true);
   }
+  if (!enLigne?.code && changementEnCours) {
+    // Changement de compte vers un compte sans collection : on repart d'une collection neuve.
+    changementEnCours = false;
+    fermerFenetre();
+    accorderInvitation();
+    await synchroniser(true, null, true);
+    return annoncer('Compte connecté', '#', 'Ce compte n\'a pas encore de collection : choisis ton pseudo pour commencer.');
+  }
   if (!enLigne?.code) {
     // Compte sans sauvegarde : on n'y envoie rien de ce téléphone vide.
     const suite = invitationOk() ? 'Choisis ton pseudo pour commencer : ta collection y sera sauvegardée.' : 'Entre ton code d\'invitation pour commencer.';
@@ -192,12 +222,61 @@ async function retrouverCollection() {
   }
   fermerFenetre();
   accorderInvitation();
-  await synchroniser(true, enLigne);
+  await synchroniser(true, enLigne, changementEnCours);
+  changementEnCours = false;
   if (document.querySelector('.voile')) return; // deux sauvegardes : le joueur choisit
   route();
   programmerPublication(S.collection, 500);
   void verifierParrainage();
   if (S.collection.coach) annoncer(`Bon retour, Coach ${S.collection.coach} !`, '#', 'Ta collection est de retour sur cet appareil.');
+}
+
+// ---------- Aide à la connexion Google, recharger, changer de compte (29/11/2026) ----------
+
+// Petit guide : sur iPhone, Google propose parfois une « clé d'accès » qui échoue, puis « Réessayer »
+// mène à une page « 400 » sans issue (vécu par Corentin le 29/11/2026).
+const GUIDE_GOOGLE = `<details class="guide-connexion">
+  <summary>Un souci pour te connecter avec Google ?</summary>
+  <ol>
+    <li>Si Google affiche « Cette clé d'accès ne peut pas encore être utilisée », ne touche pas « Réessayer » : choisis <b>« Essayer une autre méthode »</b> (ou saisis ton adresse), puis entre le <b>mot de passe de ton compte Google</b>.</li>
+    <li>Si une page « 400 » ou une erreur s'affiche, ferme-la avec la croix, puis touche à nouveau « Continuer avec Google ».</li>
+    <li>Toujours bloqué ? Ouvre le jeu dans Safari (ou Chrome) plutôt que depuis l'icône, et connecte-toi là.</li>
+    <li>Une fois connecté, dans « Mon compte », touche « Ajouter un mot de passe » : tu pourras ensuite te connecter aussi avec ton e-mail et ce mot de passe.</li>
+  </ol>
+</details>`;
+
+// Relit la collection du compte (après un échec au lancement).
+export async function rechargerProgression() {
+  annoncer('Chargement de ta progression…', '#', 'Un instant.');
+  await synchroniser(false);
+  if (etatSynchro === 'echec') return fenetreCompte('Ta collection n\'a pas pu être chargée. Vérifie ta connexion internet et réessaie.', false, true);
+  route();
+  annoncer('Progression chargée', '#profil', 'Ta collection est à jour.');
+}
+
+// Changer de compte : la collection actuelle est d'abord enregistrée sur le compte connecté ; puis le
+// joueur se connecte à l'autre compte, dont la collection est reprise sans rien demander.
+let changementEnCours = false;
+export async function changerDeCompte(etat: (t: string, erreur?: boolean) => void = () => {}) {
+  if (compteActuel()) {
+    etat('Enregistrement de ta collection sur ce compte…');
+    const ok = await ecrireEnLigne(S.collection).catch(() => false);
+    if (!ok) return etat('Ta collection n\'a pas pu être enregistrée en ligne (pas de réseau ?). Réessaie avant de changer de compte, pour ne rien perdre.', true);
+    deconnexion();
+    changementEnCours = true;
+    fermerFenetre();
+    return fenetreCompte('Ta collection est bien enregistrée sur ton ancien compte. Connecte-toi au compte que tu veux utiliser.', true);
+  }
+  // Sans compte : la collection de ce téléphone serait remplacée.
+  const f = ouvrirFenetre(`
+    <h2>Changer de compte</h2>
+    <p class="alerte">Ta collection actuelle n'est enregistrée que sur ce téléphone : elle sera remplacée par celle du compte auquel tu te connectes.</p>
+    <p>Pour la garder, crée d'abord un compte : elle y sera sauvegardée.</p>
+    <button class="principal" data-creer>Créer un compte pour la garder</button>
+    <button class="secondaire" data-remplacer>Me connecter quand même</button>
+    <button class="lien" data-fermer>Annuler</button>`, true);
+  f.querySelector('[data-creer]')!.addEventListener('click', () => { fermerFenetre(); fenetreCompte(); });
+  f.querySelector('[data-remplacer]')!.addEventListener('click', () => { changementEnCours = true; fermerFenetre(); fenetreCompte('', true); });
 }
 
 // ---------- Bouton « Continuer avec Google » (Google Identity Services) ----------

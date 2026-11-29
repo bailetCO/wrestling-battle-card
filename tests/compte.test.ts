@@ -87,6 +87,17 @@ test('deux sauvegardes : envoyer, reprendre, identiques ou demander au joueur', 
   assert.equal(await decision(local, enLigne(await exporterSauvegarde(autre))), 'choisir');
 });
 
+test('changer de compte : on prend toujours la collection du nouveau compte, ou une neuve s\'il n\'en a pas', async () => {
+  const local = nouvelleCollection();
+  local.victoires = 40; // la collection du téléphone appartient à l'ancien compte
+  const autre = nouvelleCollection();
+  autre.victoires = 2;
+  const enLigne = { code: await exporterSauvegarde(autre), maj: '', resume: resumeDe(autre) };
+  assert.equal(await decision(local, enLigne, true), 'reprendre'); // jamais « choisir »
+  assert.equal(await decision(local, null, true), 'neuf'); // compte sans collection : on ne lui envoie pas celle de l'ancien
+  assert.equal(await decision(local, { ...enLigne, code: '' }, true), 'neuf');
+});
+
 test('Google sur un nouvel appareil : « déjà lié » arrive sans erreur HTTP, on se connecte quand même au compte', async () => {
   // Réponse réelle de Firebase avec returnIdpCredential : statut 200, errorMessage, pas de jeton.
   simuler([jetons('anon-3', 't0'), { errorMessage: 'FEDERATED_USER_ID_ALREADY_LINKED', email: 'coach@gmail.com', oauthIdToken: 'x' }, { ...jetons('vrai-compte', 'g2'), email: 'coach@gmail.com' }]);
