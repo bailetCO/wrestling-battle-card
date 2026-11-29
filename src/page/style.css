@@ -773,13 +773,15 @@ button.mini-carte.verrouillee { cursor: pointer; }
 
 .revelation {
   position: fixed; inset: 0; z-index: 40; overflow-y: auto; outline: none;
-  display: grid; grid-template-rows: auto 1fr auto; gap: 6px;
+  /* L'aide « Touche l'écran… » est en haut, sous le titre : elle ne recouvre plus le bas des grandes
+     cartes (28/11/2026). Une carte plus haute que l'écran se fait défiler. */
+  display: grid; grid-template-rows: auto auto 1fr; gap: 6px;
   padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
   background: radial-gradient(circle at 50% 45%, #1d4a96, var(--nuit) 70%);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .rev-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 700 15px var(--police); color: var(--doux); }
-.rev-scene { display: grid; place-items: center; min-height: 0; }
+.rev-scene { display: grid; place-items: center; padding: 14px 0 4px; }
 .rev-paquet .paquet { width: 200px; height: 280px; animation: paquet-balance 1.6s ease-in-out infinite; }
 .rev-paquet .paquet-logo { font-size: 30px; }
 .rev-carte { position: relative; display: grid; place-items: center; width: min(80vw, 300px, 46dvh); animation: rev-entree .55s cubic-bezier(.2, 1.3, .4, 1) both; }

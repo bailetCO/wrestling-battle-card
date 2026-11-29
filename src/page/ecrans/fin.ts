@@ -210,8 +210,8 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     }
     el.innerHTML = `
       <header class="rev-tete"><span>${info}</span><button class="lien" data-tout>Tout voir</button></header>
-      <div class="rev-scene">${scene}</div>
-      <p class="rev-aide">${aide}</p>`;
+      <p class="rev-aide">${aide}</p>
+      <div class="rev-scene">${scene}</div>`;
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
       ev.stopPropagation();
       i = etapes.length - 1;

@@ -15,7 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Chaque adversaire battu revient plus fort : +2 % d\'endurance et de force par victoire, jusqu\'à +40 %. Sa carte et ses stats sont affichées avant le combat.',
       'Ta Carrière recommence à chaque nouvelle saison, nations remélangées. Il faut la finir pour accéder aux Jeux Olympiques (ou aux championnats du monde).',
       'En tournoi, tu joues avec les lutteurs de Mon Club. Fusion plus compacte avec « Tout fusionner », et la dernière action reste visible avant la fin d\'une période.',
-      'Corrections : retour bloqué après une recherche en ligne, cartes mal centrées, ancien pseudo en double au classement, étoile de fusion à confirmer.',
+      'Corrections : retour bloqué après une recherche en ligne, cartes mal centrées, ancien pseudo en double au classement, étoile de fusion à confirmer, texte « Touche l\'écran » qui cachait le bas des cartes à l\'ouverture des boosters.',
     ],
   },
   {
