@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Les outils de test réservés à l\'équipe du jeu ne sont plus accessibles aux joueurs.',
       'Les classements en ligne sont ainsi mieux protégés contre la triche.',
+      'Nouveau logo : « Wrestling Battle Card » en toutes lettres sur l\'écusson de champion.',
     ],
   },
   {
