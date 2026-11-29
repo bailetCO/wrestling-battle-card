@@ -26,6 +26,30 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- Écran de chargement (29/11/2026) : une des deux illustrations de Quentin, tirée au hasard à
+         chaque ouverture (hasard d'affichage seulement, sans lien avec les combats). Retiré par
+         finirChargement() (src/page/chargement.ts) après au moins 1,5 seconde. -->
+    <div id="chargement" aria-label="Chargement du jeu" role="status">
+      <img id="chargement-img" alt="" />
+      <div class="ch-titre"><b>WRESTLING</b><b>BATTLE CARD</b></div>
+      <div class="ch-bas"><div class="ch-barre"><i></i></div><small>Chargement…</small></div>
+    </div>
+    <script>
+      document.getElementById('chargement-img').src = './ui/chargement/quentin-' + (Math.random() < 0.5 ? 'bleu' : 'rouge') + '.webp';
+    </script>
+    <style>
+      #chargement { position: fixed; inset: 0; z-index: 9999; background: #061127; overflow: hidden; transition: opacity .4s ease; }
+      #chargement.fini { opacity: 0; pointer-events: none; }
+      #chargement-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+      #chargement::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,17,39,.85) 0%, rgba(6,17,39,0) 24%, rgba(6,17,39,0) 76%, rgba(6,17,39,.9) 100%); pointer-events: none; }
+      .ch-titre { position: absolute; z-index: 1; top: max(24px, env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; font: 900 clamp(30px, 10vw, 52px)/0.95 "Roboto Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .02em; color: #fff; text-shadow: 0 3px 0 #061127, 0 0 4px #061127, 0 0 4px #061127, 0 6px 18px rgba(0,0,0,.7); }
+      .ch-titre b:last-child { color: #ffd76a; }
+      .ch-logo { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: 50%; width: min(42vw, 190px); transform: translateX(-50%); filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
+      .ch-bas { position: absolute; z-index: 1; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; color: #fff; font: 700 15px "Roboto Condensed", Arial, sans-serif; text-shadow: 0 2px 4px #000; }
+      .ch-barre { width: min(70vw, 320px); height: 12px; border-radius: 6px; background: rgba(3,8,22,.8); box-shadow: inset 0 0 0 2px #2a4a86; overflow: hidden; }
+      .ch-barre i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #f2a33a, #ffd76a); animation: ch-barre 1.5s ease-out forwards; }
+      @keyframes ch-barre { to { width: 100%; } }
+    </style>
     <div id="app"></div>
     <script type="module" src="/src/page/main.ts"></script>
   </body>
