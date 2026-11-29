@@ -1,0 +1,175 @@
+// Fonction du serveur « clan » (étape C1, 29/11/2026) : toutes les actions qui modifient un clan passent
+// par ici, dans une transaction (deux personnes ne peuvent pas changer le même clan en même temps). Les
+// joueurs ne font que lire (voir firebase/firestore.rules). Règles dans clans-regles.ts.
+//
+// Documents :
+//   clans/<id>                    le clan : nom, clé du nom, code d'invitation, membres (par uid), date
+//   clans/<id>/demandes/<uid>     demande pour entrer (pseudo, identifiant de coach, fiche du lutteur)
+//   clanNoms/<clé du nom>         { id } : un nom n'existe qu'une fois
+//   clanCodes/<code>              { id } : code du lien d'invitation
+//   joueursClan/<uid>             { clan } : le clan du joueur (un seul à la fois)
+
+import { randomInt } from 'node:crypto';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { getFirestore, type Transaction } from 'firebase-admin/firestore';
+import {
+  ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
+  verifierNom, verifierProfil, MAX_MEMBRES, type Clan, type Demande,
+} from './clans-regles.js';
+
+const db = () => getFirestore();
+const erreur = (message: string): never => { throw new HttpsError('failed-precondition', message); };
+const hasard = () => randomInt(0, 1_000_000) / 1_000_000;
+
+async function clanDe(tx: Transaction, id: string): Promise<Clan> {
+  const s = await tx.get(db().doc(`clans/${id}`));
+  if (!s.exists) erreur('Ce clan n\'existe plus.');
+  return s.data() as Clan;
+}
+async function monClan(tx: Transaction, uid: string): Promise<string | null> {
+  const s = await tx.get(db().doc(`joueursClan/${uid}`));
+  return s.exists ? ((s.data() as { clan?: string }).clan ?? null) : null;
+}
+const texte = (x: unknown) => (typeof x === 'string' ? x : '');
+
+export const clan = onCall(async (requete) => {
+  const jeton = requete.auth?.token;
+  const uid = requete.auth?.uid;
+  if (!uid || !jeton || jeton.firebase?.sign_in_provider === 'anonymous') {
+    throw new HttpsError('unauthenticated', 'Connecte-toi à ton compte pour rejoindre ou créer un clan.');
+  }
+  const d = (requete.data ?? {}) as Record<string, unknown>;
+  const action = texte(d.action);
+  const maintenant = Date.now();
+  const profil = () => {
+    const p = verifierProfil(d.profil);
+    if (typeof p === 'string') erreur(p);
+    return p as Exclude<ReturnType<typeof verifierProfil>, string>;
+  };
+
+  return db().runTransaction(async (tx) => {
+    switch (action) {
+      case 'creer': {
+        const p = profil();
+        const nom = texte(d.nom);
+        const pb = verifierNom(nom);
+        if (pb) erreur(pb);
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan : quitte-le d\'abord.');
+        const refNom = db().doc(`clanNoms/${cleNom(nom)}`);
+        if ((await tx.get(refNom)).exists) erreur('Ce nom de clan est déjà pris.');
+        let code = nouveauCode(hasard);
+        for (let i = 0; i < 5 && (await tx.get(db().doc(`clanCodes/${code}`))).exists; i++) code = nouveauCode(hasard);
+        const ref = db().collection('clans').doc();
+        const c = nouveauClan(uid, nom, p, code, maintenant);
+        tx.set(ref, c);
+        tx.set(refNom, { id: ref.id });
+        tx.set(db().doc(`clanCodes/${code}`), { id: ref.id });
+        tx.set(db().doc(`joueursClan/${uid}`), { clan: ref.id });
+        return { ok: true, id: ref.id };
+      }
+      case 'demander': {
+        const p = profil();
+        const id = texte(d.id);
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan.');
+        const c = await clanDe(tx, id);
+        if (nbMembres(c) >= MAX_MEMBRES) erreur(`Ce clan est complet (${MAX_MEMBRES} membres).`);
+        const dem: Demande = { ...p, quand: maintenant };
+        tx.set(db().doc(`clans/${id}/demandes/${uid}`), dem);
+        return { ok: true, id };
+      }
+      case 'annulerDemande': {
+        tx.delete(db().doc(`clans/${texte(d.id)}/demandes/${uid}`));
+        return { ok: true };
+      }
+      case 'accepter':
+      case 'refuser': {
+        const id = texte(d.id);
+        const cible = texte(d.uid);
+        const c = await clanDe(tx, id);
+        if (!peutGerer(c, uid)) erreur('Seuls le Coach et ses adjoints gèrent les demandes.');
+        const refDem = db().doc(`clans/${id}/demandes/${cible}`);
+        const dem = await tx.get(refDem);
+        if (!dem.exists) erreur('Cette demande n\'existe plus.');
+        if (action === 'accepter') {
+          if (await monClan(tx, cible)) { tx.delete(refDem); erreur('Ce joueur a déjà rejoint un autre clan.'); }
+          const { quand: _q, ...p } = dem.data() as Demande;
+          const pb = ajouterMembre(c, cible, p, maintenant);
+          if (pb) erreur(pb);
+          tx.set(db().doc(`clans/${id}`), c);
+          tx.set(db().doc(`joueursClan/${cible}`), { clan: id });
+        }
+        tx.delete(refDem);
+        return { ok: true };
+      }
+      case 'rejoindre': {
+        const p = profil();
+        const code = texte(d.code).toUpperCase();
+        if (!codeValide(code)) erreur('Ce lien d\'invitation n\'est pas valide.');
+        const lien = await tx.get(db().doc(`clanCodes/${code}`));
+        if (!lien.exists) erreur('Ce lien d\'invitation n\'est plus valide : demande-en un nouveau.');
+        const id = (lien.data() as { id: string }).id;
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan : quitte-le d\'abord.');
+        const c = await clanDe(tx, id);
+        const pb = ajouterMembre(c, uid, p, maintenant);
+        if (pb) erreur(pb);
+        tx.set(db().doc(`clans/${id}`), c);
+        tx.set(db().doc(`joueursClan/${uid}`), { clan: id });
+        tx.delete(db().doc(`clans/${id}/demandes/${uid}`));
+        return { ok: true, id };
+      }
+      case 'quitter':
+      case 'exclure': {
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        const cible = action === 'quitter' ? uid : texte(d.uid);
+        if (action === 'exclure') { const pb = peutExclure(c, uid, cible); if (pb) erreur(pb); }
+        if (!c.membres[cible]) erreur('Ce joueur ne fait pas partie du clan.');
+        const reste = retirerMembre(c, cible);
+        tx.delete(db().doc(`joueursClan/${cible}`));
+        if (reste) tx.set(db().doc(`clans/${id}`), c);
+        else {
+          tx.delete(db().doc(`clans/${id}`));
+          tx.delete(db().doc(`clanNoms/${c.nomCle}`));
+          tx.delete(db().doc(`clanCodes/${c.code}`));
+        }
+        return { ok: true, dissous: !reste };
+      }
+      case 'promouvoir': {
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        const pb = promouvoir(c, uid, texte(d.uid), d.adjoint === true);
+        if (pb) erreur(pb);
+        tx.set(db().doc(`clans/${id}`), c);
+        return { ok: true };
+      }
+      case 'changerCode': {
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        if (!peutGerer(c, uid)) erreur('Seuls le Coach et ses adjoints changent le lien d\'invitation.');
+        let code = nouveauCode(hasard);
+        for (let i = 0; i < 5 && (await tx.get(db().doc(`clanCodes/${code}`))).exists; i++) code = nouveauCode(hasard);
+        tx.delete(db().doc(`clanCodes/${c.code}`));
+        c.code = code;
+        tx.set(db().doc(`clanCodes/${code}`), { id });
+        tx.set(db().doc(`clans/${id}`), c);
+        return { ok: true, code };
+      }
+      case 'profil': {
+        // Pseudo ou carte Personnage changés : mis à jour dans la liste des membres.
+        const p = profil();
+        const id = await monClan(tx, uid);
+        if (!id) return { ok: true };
+        const c = await clanDe(tx, id);
+        if (!c.membres[uid]) return { ok: true };
+        c.membres[uid] = { ...c.membres[uid], ...p };
+        tx.set(db().doc(`clans/${id}`), c);
+        return { ok: true };
+      }
+      default:
+        throw new HttpsError('invalid-argument', 'Action inconnue.');
+    }
+  });
+});

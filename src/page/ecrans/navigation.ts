@@ -20,6 +20,7 @@ import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage } from './personnage';
+import { ecranClan } from './clan';
 
 // ---------- Navigation ----------
 
@@ -42,6 +43,7 @@ export function route() {
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#personnage') return ecranPersonnage();
+  if (h === '#clan') return void ecranClan();
   if (h === '#saison') return ecranSaison();
   if (h === '#legal') return ecranLegal();
   if (h === '#pass') return ecranPass();

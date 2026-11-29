@@ -21,6 +21,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { acheterBuff } from '../buffs';
+import { blocClanSocial, remplirClanSocial } from './clan';
 
 // ---------- Mon Club ----------
 
@@ -221,6 +222,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       ${page === 'boutique' ? `<div class="monnaie-collante">${porteMonnaie()}</div>` : ''}
       ${message}
       ${page === 'social' && S.collection.coach ? blocInvitation() : ''}
+      ${page === 'social' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `${blocBoutiqueDuJour()}
       <section class="bloc boutique">
         <h2>Boutique</h2>
@@ -290,6 +292,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>` : ''}
     </main>`;
   brancherInvitation(app);
+  if (page === 'social') void remplirClanSocial(app);
   // Amis arrivés par mon lien depuis la dernière visite : récompenses, puis compteur à jour.
   if (S.collection.parrainage.partage) {
     void verifierParrainage().then(() => {

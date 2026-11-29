@@ -2618,3 +2618,23 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .emb-div { width: 1.5em; height: 1.5em; vertical-align: -0.4em; object-fit: contain; display: inline-block; }
 .div-ico .emb-div { width: 56px; height: 56px; vertical-align: middle; }
 .badge-classement .emb-div { width: 1.3em; height: 1.3em; }
+
+/* ---------- Clans (étape C1, 29/11/2026) ---------- */
+.form-clan { display: grid; gap: 6px; margin: 10px 0; }
+.form-clan label { font-weight: 700; }
+.ligne-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.ligne-form input { min-width: 0; }
+.liste-clans, .membres-clan { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.liste-clans li, .membre-clan { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); }
+.liste-clans li > span:first-child, .mc-infos { flex: 1; min-width: 0; display: grid; }
+.liste-clans small, .mc-infos small { color: var(--doux); font-size: 12px; }
+.membre-clan .vignette { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; border: 2px solid var(--encre); background: var(--nuit); }
+.membre-clan .vignette img, .membre-clan .vignette svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-infos .role-coach { color: var(--or, #e8b64c); font-weight: 700; }
+.mc-infos .role-adjoint { color: var(--orange); font-weight: 700; }
+.mc-actions { display: grid; gap: 2px; justify-items: end; }
+.mc-actions .lien { font-size: 12px; min-height: 28px; }
+.lien.danger { color: #ff8a8a; }
+.nom-clan { margin-top: 0; font-size: 18px; }
+.onglets-clan { grid-template-columns: repeat(3, 1fr); }
+.bloc-lien-clan { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--orange); margin: 8px 0; }

@@ -238,6 +238,28 @@ service cloud.firestore {
         && request.resource.data.cree == request.time;
     }
 
+    // Clans (étape C1, 29/11/2026) : écrits seulement par le serveur (fonction « clan », functions/src/clans.ts).
+    // Les joueurs connectés lisent les clans (liste, recherche par nom) ; une demande d'entrée n'est lue
+    // que par son auteur et par le Coach et les Coachs adjoints du clan ; chacun lit seulement son
+    // propre lien vers son clan. Les codes d'invitation ne se lisent pas (le serveur les vérifie).
+    match /clans/{id} {
+      allow read: if connecte();
+      allow write: if false;
+      match /demandes/{joueur} {
+        allow read: if connecte() && (request.auth.uid == joueur
+          || get(/databases/$(database)/documents/clans/$(id)).data.membres.get(request.auth.uid, {}).get('role', '') in ['coach', 'adjoint']);
+        allow write: if false;
+      }
+    }
+    match /clanNoms/{cle} {
+      allow read: if connecte();
+      allow write: if false;
+    }
+    match /joueursClan/{joueur} {
+      allow read: if connecte() && request.auth.uid == joueur;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
