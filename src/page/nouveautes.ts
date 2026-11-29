@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.44.0';
+export const VERSION = '0.45.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.45.0',
+    date: '2026-11-30',
+    lignes: [
+      'Chat du clan (15 ans et plus) : discute avec ton clan, propose tes doubles en transfert, signale un message gênant.',
+      'Les clans fonctionnent maintenant pour de vrai : crée le tien ou rejoins celui de tes amis depuis Social.',
+    ],
+  },
   {
     version: '0.44.0',
     date: '2026-11-29',
