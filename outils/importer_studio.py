@@ -121,7 +121,7 @@ def lutteurs_du_jeu() -> dict[str, dict]:
     debut = texte.index('const LIGNES: Ligne[] = [')
     fin = texte.index('];', debut)
     res: dict[str, dict] = {}
-    motif = re.compile(r"^\s*\['([^']+)',\s*'((?:[^'\\]|\\.)*)',\s*'[^']*',\s*'([^']+)',.*?'(commune|rare|epique|legendaire)'", re.M)
+    motif = re.compile(r"^\s*\['([^']+)',\s*'((?:[^'\\]|\\.)*)',\s*'(?:[^'\\]|\\.)*',\s*'([^']+)',.*?'(commune|rare|epique|legendaire)'", re.M)
     for m in motif.finditer(texte[debut:fin]):
         if m.group(1) in res:
             raise SystemExit(f'Identifiant en double dans config.ts : {m.group(1)}')

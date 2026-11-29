@@ -1,5 +1,2405 @@
 {
   "lutteurs": {
+    "afrique": {
+      "archive": "afrique_Amadou_Kassare.zip",
+      "archive_sha256": "06297d824a08eeb88afa6488cae05ca8247baa67169b5a690b327697826359db",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique/",
+      "fichiers_jeu": {
+        "champion.webp": 171318,
+        "epique.webp": 196108,
+        "legendaire.webp": 170106,
+        "presentation-mini.webp": 48088,
+        "visage.webp": 14112
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Amadou Kassaré",
+      "nom_studio": "Amadou Kassaré",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "1e52855571990a2cb6be29189ba6d85e8bc13ff4dc798911ce6fa38eac81bee1"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "9ffa156aa52aefbcdcf5a67b086a387c905b5354480bdab6acc3a20cf5c9cbd3"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "77304861e3ebe48c7624e8a516774232109695f7a7c9179e7c3c70eb3858f059"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "ee7987d3483e7f594fdf2a502ff54a18d7b0b7a87602c30a685a3c2f9d24c8a0"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-10": {
+      "archive": "afrique-10_Amadou_Darsane.zip",
+      "archive_sha256": "77c2d7eb8f6c7476aeb29f76bac1026c77600a0ef5e733179e5da634252bd4ba",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-10/",
+      "fichiers_jeu": {
+        "champion.webp": 239450,
+        "commune.webp": 202592,
+        "epique.webp": 180400,
+        "legendaire.webp": 155824,
+        "presentation-mini.webp": 49034,
+        "rare.webp": 154440,
+        "visage.webp": 13902
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Amadou Darsané",
+      "nom_studio": "Amadou Darsané",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "aa39b2efe1c8f090fb8b80d88548f417b46062c757f5c8cfea43ad418c1c33b7"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "bc6dfe917885f593bc359d50435b9872a35cb903a01cc3681b681850de2082a0"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "a8ac6fd0a7a4330ea2df569206af2d2360da4c802c7c52f43a75a4c0a2b4af25"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "ffc63136f96d4ccf447fded06e7e0d157ce48a33649b83cc7f506be29f6fe459"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "5cfaf3fb0c89bfbcaf336a139978bb89eebd5927e3f9e276482da499a184a68e"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "712e1afba8fb07725243bcf4942e673d883fd4c2e794b9812cb85d78cf989338"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-4": {
+      "archive": "afrique-4_Bakary_NDale.zip",
+      "archive_sha256": "8d97810dfd513b405119a332fd19b860861b6113e342ff65b6b172092b8bc9f3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-4/",
+      "fichiers_jeu": {
+        "champion.webp": 195846,
+        "legendaire.webp": 156558,
+        "presentation-mini.webp": 42390,
+        "visage.webp": 12714
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Bakary N’Dale",
+      "nom_studio": "Bakary N’Dale",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "93b5cea02133539189dfafc603d86e9448096737617846a379606e39032b961a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "d7a9d446530c69f9e79edec9507998a358b51537f312c12ca4d4cf4fe17f5408"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "b06ba9abbb6c8a0008d22ad7c055343b1f63f561c034fcc6664d0629503a2277"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-5": {
+      "archive": "afrique-5_Idriss_Kevare.zip",
+      "archive_sha256": "2eaa468e5e42b364ddab93857c1941919c003769ad6b95c90ebd2efd32cac4ec",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-5/",
+      "fichiers_jeu": {
+        "champion.webp": 243612,
+        "epique.webp": 178840,
+        "legendaire.webp": 152166,
+        "presentation-mini.webp": 45290,
+        "rare.webp": 172774,
+        "visage.webp": 12826
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Idriss Kévaré",
+      "nom_studio": "Idriss Kévaré",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "02e8ffdaae2b887136c0cf08b5df3d113a6ee674abc67c00371cae1e1c46fdf6"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "96fb08bb1de5ded35456b6e575eea4fe484436c56b040538a876daff227efc28"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "140ce1811886f2af90ab12fdf70ba562cbdbe324978f231076ef794ef3f3a2fd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "bfd7c64d58bf4ca340df5a9976a105e9817cb9a5076fdad26b12d763ccc35b3b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "a2f15e018f1a4fb49d5e28402bfac5e3d26f50e42ee8e7844f04a6442c07965b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-6": {
+      "archive": "afrique-6_Bakary_NDarven.zip",
+      "archive_sha256": "5182a534b6652501f05cc66c5cdd4ad36096e63fec8b448fea19bbff7d4470a0",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-6/",
+      "fichiers_jeu": {
+        "champion.webp": 185904,
+        "commune.webp": 190902,
+        "epique.webp": 205664,
+        "legendaire.webp": 168612,
+        "presentation-mini.webp": 44944,
+        "rare.webp": 164606,
+        "visage.webp": 13450
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Bakary N’Darven",
+      "nom_studio": "Bakary N’Darven",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "9403caaa8a98ab55f420d4f25c638dc12b6b848b4cd10fd8e36cdd26ca7ca544"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "ae222b84e21fa520ade5816008e48d83e0d3e06d55d652ff5a2300e4028946ee"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "968b2867a380e70295ce0a786c80c54e92806f5918da263a4471abc924281220"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "ad298aad185f20e60ea0407320a2a112d486660c33ea88b3c264479aff235129"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "8a5351cc3d9bf34e88faf11415256f10108373f960afdf3af51c33d3114ef1e0"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "ac7480d2c92c91ebaabc2f513492bd0a06dc4f6da1a29c4f7a0b4c34f57f9af3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-7": {
+      "archive": "afrique-7_Malick_Sombare.zip",
+      "archive_sha256": "ad1710aceda7d461ea3d84937cfddfdada4f83da2f8d6ac7708c6fa42acd3d3d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-7/",
+      "fichiers_jeu": {
+        "champion.webp": 228360,
+        "commune.webp": 171522,
+        "epique.webp": 178210,
+        "legendaire.webp": 142892,
+        "presentation-mini.webp": 42610,
+        "rare.webp": 167176,
+        "visage.webp": 13476
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Malick Sombaré",
+      "nom_studio": "Malick Sombaré",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "f9e746ff37695ae3e776037a852e1806e792551834b60becbff396d608e1031f"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "1fe7db4e28bd902fbbbe3a9ac3d724b1dda7eb27b060beead8818a69d82c463b"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "4d7382717141ad53ec98dcd57e423bf8a5f6738950d47b1ab61e689ad2e91ee6"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "149bea884f289f937afd3504bf8b9fbf092a2ded58386ad5060fdad1b92f6086"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "5d61e314e290973bbb77e3cd0d29bc00027d96e39050a5da14ac524eb808b604"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "d590be8aa7e88bed029f4acad55abfc0df1f17ebede948f7a7e50bc228c75ab6"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-8": {
+      "archive": "afrique-8_Koffi_Banzare.zip",
+      "archive_sha256": "99fef0b8e5972c32e971a67b8e5360c0598bf56f5f34fd591286ab5fb051c15a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-8/",
+      "fichiers_jeu": {
+        "champion.webp": 224598,
+        "commune.webp": 211054,
+        "epique.webp": 170958,
+        "legendaire.webp": 172562,
+        "presentation-mini.webp": 43650,
+        "rare.webp": 158704,
+        "visage.webp": 13086
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Koffi Banzaré",
+      "nom_studio": "Koffi Banzaré",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "e487fd0cebb47899b0530adc3bb439cc5a586f070af1d9241518d0a101e4bb83"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "b5b67a114782dc75ecc7f6259cb3a256f2881acf0d65b2837ab70bdf6688596b"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "b86465529ba7ed44501a1711f8f7a006e7efda234ea3201cefacbc7402174843"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "00269cd8b2cf91d8f207c7bddac4db0626ad3493fbea2aee59547974f89244ac"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "0a848b16307922951e8734385c3b1ab8abc375d95084a497bd8d990ecf1c7b5f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "81f0bc10bf662e4881a7bef4c19ce977f8d3495450a3074ab9044555c7edbd01"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-9": {
+      "archive": "afrique-9_Amadou_Diallo.zip",
+      "archive_sha256": "dcb95006467c6a3c395e12afbcbe9cfa046a851e3da11a661ef8d458c02db768",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-9/",
+      "fichiers_jeu": {
+        "champion.webp": 192182,
+        "epique.webp": 202328,
+        "legendaire.webp": 157956,
+        "presentation-mini.webp": 44596,
+        "rare.webp": 177410,
+        "visage.webp": 13520
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Amadou Diallo",
+      "nom_studio": "Amadou Diallo",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "3ab6e4b925b825a9f583f799c6cf88410135987e80e69549c495114e26bd4906"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "a1f2120ecc237e565d415e74116c02f08b3c407e0039904cb7ec20af896f0edf"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "1b7d9b72b0ff30c131882253a8849b197f47e6724a4e0b7d89c434b3b32f9d69"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "745cf8b3772e4a841188814b7b28dbf69a9b3bf7bb86b17d2cb8c06c8c0a6578"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "f4b58c136b67daba3ce862d41395270ab3add0d73dbb97cb320c71ccdc5a2939"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-defenseur": {
+      "archive": "afrique-defenseur_Issa_Dambare.zip",
+      "archive_sha256": "d134632694d6c3b32f0bf7895c52798b102a278dc6e072ce45d55a5ad0dcb578",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-defenseur/",
+      "fichiers_jeu": {
+        "champion.webp": 194944,
+        "epique.webp": 193538,
+        "legendaire.webp": 178326,
+        "presentation-mini.webp": 41570,
+        "rare.webp": 174974,
+        "visage.webp": 11588
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Issa Dambaré",
+      "nom_studio": "Issa Dambaré",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "3cfcbd20575acc7076d03dfca35cc66d7760de779a55938c6944eae0edf6d245"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "89b8b9c7c708f4e808a54ae3334b84fb8bc9f0f2c054214f2abe30459c875a6f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "7608344c43e0159c193d17f27a26c2e7256e12abf0e9d2f231fcf998be12911c"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "5fc465c92956a0926cf07ad259da32631e91f3d7ddabd4d489a55e17ff9cdd5b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "6400a37244dc4c7283f4e38dd1b2363b9c260a8196fbbf29dbf62628723160ac"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "afrique-explosif": {
+      "archive": "afrique-explosif_Sekou_Damare.zip",
+      "archive_sha256": "a48ce95fe91d9f03e2aeb93adc0410bb996a6715f5eb7bfca03a1574759915d5",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Afrique",
+      "dossier": "lutteurs/afrique/afrique-explosif/",
+      "fichiers_jeu": {
+        "champion.webp": 175466,
+        "epique.webp": 172270,
+        "legendaire.webp": 165898,
+        "presentation-mini.webp": 49970,
+        "visage.webp": 15186
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Sékou Damaré",
+      "nom_studio": "Sékou Damaré",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "4890ba7a9f5eb024df234a3c326fba47403cc50c72993de9cea8611edbcfb1ce"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "bc154b7558957a782a150a4334ab4f171f1bc0424da54469115107c184f58ea3"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "81e0152498df9bef846623952ab3eb792fb4eb549c832c2c348a222c30a09e90"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "7dd9064c095a29d8e3ee109b9d8b233a4599a2d5c9bb09eac4e113420cec06e2"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-1": {
+      "archive": "azerbaidjan-1_Elvin_Narzade.zip",
+      "archive_sha256": "605c2fc9b8a57fc771cfd7e4d44ee041919f3a6af186030da8b5826d3a3f36ec",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-1/",
+      "fichiers_jeu": {
+        "champion.webp": 185714,
+        "legendaire.webp": 169628,
+        "presentation-mini.webp": 45612,
+        "visage.webp": 13350
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Elvin Narzade",
+      "nom_studio": "Elvin Narzade",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "a4399b0389baaac3084f1955d7da40035692e5c232a7f97093d3577a2518166d"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "7e1983b4f0998e43a111c8402174dd8c95b574a2607f96731af15175d3ad90bd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "264e719f4aa3b4bc12e6dc6e7e2106010073853d8cccd82891249b16be3f9d75"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-10": {
+      "archive": "azerbaidjan-10_Emin_Zardanel.zip",
+      "archive_sha256": "6efd810bbc41772a8ab3783ca802ee0dc0b656065347b3f4309ee23577c8ff7d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-10/",
+      "fichiers_jeu": {
+        "champion.webp": 172882,
+        "epique.webp": 169878,
+        "legendaire.webp": 155728,
+        "presentation-mini.webp": 42756,
+        "visage.webp": 13444
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Emin Zardanel",
+      "nom_studio": "Emin Zardanel",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "ba9c7e7d14bb3df5e6f19c14c7edb18d9fe1d35c77fb9ff0833b3ac2dae90108"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "75a447808ecc6997f152653ec16ff113e9a9649f695a90be4c12f7af425cc800"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "9ab12ad1b9ea000660295446c34979cf95c79a3b54b7a74d775b96b70f88bb5e"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "b72e20e9bc963f3fadbaa514270f4a79b40c57b835fefd9bd750760ff3fc97da"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-2": {
+      "archive": "azerbaidjan-2_Kamran_Vezari.zip",
+      "archive_sha256": "53267a151a1876529ce896ffbc282339b0e8e66106331182d0687bfded8a0593",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-2/",
+      "fichiers_jeu": {
+        "champion.webp": 200122,
+        "commune.webp": 187962,
+        "epique.webp": 184214,
+        "legendaire.webp": 178304,
+        "presentation-mini.webp": 43752,
+        "rare.webp": 174610,
+        "visage.webp": 13350
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kamran Vezari",
+      "nom_studio": "Kamran Vezari",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "1ad4655ef1f58763d779846dd6db08af772198a579739d49a2ec7aceefe4763a"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "838c00f2c337acd4f09f94045a86b354bf1d74c94db80a6a875cd7ec1988edd2"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "d3e4116f5225dfc57a632d6fe9ea5ad1d309f95416a90ff122df357138a593c0"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "a2584103c8ae573c372130c091217c793c36d4edcaabc354a736dc47dcb59fec"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "6559a939f30ff076d874858b045ad591c1c657e251f0f4b69709f71ed0711c51"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "073737343ffe2e8c1f120d8c929e5e1b3f9220b05dbc5ce2040582511569de2a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-3": {
+      "archive": "azerbaidjan-3_Tural_Kazveri.zip",
+      "archive_sha256": "f8811c381d87053b26552e0e3fbe5988efd5eb1ca8a73a7cfa07b8d95881eff9",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-3/",
+      "fichiers_jeu": {
+        "champion.webp": 242336,
+        "epique.webp": 214988,
+        "legendaire.webp": 164814,
+        "presentation-mini.webp": 45556,
+        "rare.webp": 187874,
+        "visage.webp": 12872
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Tural Kazveri",
+      "nom_studio": "Tural Kazveri",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "fe639e2bcdaae9fe0b4cd627bbd2f612695e10163dcecb9012f4ded2ad9f565c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "7a90bb87079dda93ffcda2eea3a9aaef0124b5bd6fd41c205a5241d3e27fb733"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "1ceeac05e28971d10ad2af181e211b4a043c08873cd45196408f7979728173f2"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "9cc65391a93e1cfcbae8d26e6a34c1607e62569bf13cfcbce62e5c7ff41aaea6"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "f1b45a143a6117699c7b46606dfda6cad009a1fd310bd35d590c939990930ffb"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-4": {
+      "archive": "azerbaidjan-4_Tural_Arazli.zip",
+      "archive_sha256": "3eb7ab9b93d932687707e135a5089612902a2d0bf2ff754b5899e82f2db50a8b",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-4/",
+      "fichiers_jeu": {
+        "champion.webp": 224836,
+        "epique.webp": 178966,
+        "legendaire.webp": 149012,
+        "presentation-mini.webp": 44676,
+        "visage.webp": 14784
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Tural Arazli",
+      "nom_studio": "Tural Arazli",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "a503308854d94391e8defeea6f783db7292150669a6a44430f0f9725b4e06526"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "6b9afddde8f5c2bd7a38f581a6e69bceb582db44af30be654e37fe7673834bc9"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "e5010bad4787208e7ec703d8a95438124d991b20ab88d04166b2e278b0bcd2a0"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "0f3baf9dc787427df81f4976d1d19006d59b970786410ccd2a21500ecc211286"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-5": {
+      "archive": "azerbaidjan-5_Rashad_Velzari.zip",
+      "archive_sha256": "fcdee40060745637d349ecf4b1f67c54838af71e288a28a7e4c3e846f02705d8",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-5/",
+      "fichiers_jeu": {
+        "champion.webp": 197028,
+        "commune.webp": 183038,
+        "epique.webp": 198912,
+        "legendaire.webp": 151072,
+        "presentation-mini.webp": 47500,
+        "rare.webp": 163420,
+        "visage.webp": 14598
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Rashad Velzari",
+      "nom_studio": "Rashad Velzari",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "4316d3531b58c6134f91748a88c4cf6b5351592053bb25c7214bb8265061be8e"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "62ea32972a5b11b28404e7a48700891edaf01e8b3f0a1a428638967ece59ac47"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "374fdc2810003e50f50329fc8366d19f0ab4df10a6ea8692c9f99a341ffe05e6"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "fb88a97a5c6b24dc636eed1907af2d3d7417382a4c30dd2024c7dd2f0a124300"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "d6152dbdfa29f9396b6e5512d65e20abe5ecacddc825fc94ff4ef1fa6224469a"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "47641e2ee61be1654cda71d58feaeb155a0b941f34e48ec33f8ece0e8ece7e58"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-6": {
+      "archive": "azerbaidjan-6_Azad_Mammadov.zip",
+      "archive_sha256": "3ce309fb7ff014289607b68260baa7983215d918aacbe20e383ff1e20da3cdd4",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-6/",
+      "fichiers_jeu": {
+        "champion.webp": 227708,
+        "epique.webp": 196310,
+        "legendaire.webp": 171164,
+        "presentation-mini.webp": 44370,
+        "rare.webp": 167352,
+        "visage.webp": 13060
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Azad Mammadov",
+      "nom_studio": "Azad Mammadov",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "e6faff855c95e3cd6cf21f8de594549e7d86d0dd899b410564abff8d8b5712f1"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "62e0174fc45488fd0423639495dd654f3fe03fd8f6f889fd0a9a1abfe8efbca1"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "c1b20292eca4b2af89e9cf1abdbeac18c21c6da114ba2ab179e8577201f31357"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "b6a98257177ee3393309eb00263ad900e8e1f26ab13f95a9f1312f9860f6e1b7"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "9eaeaff634fe83ec97b2fc245606f2850158c5cbc40ac97681bd845f5df10230"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-7": {
+      "archive": "azerbaidjan-7_Rashad_Alverzan.zip",
+      "archive_sha256": "c84748f4feb45053e3fee62f53d16c78fe2575360b514ed0e4ca38dcfc25c691",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-7/",
+      "fichiers_jeu": {
+        "champion.webp": 229210,
+        "commune.webp": 193176,
+        "epique.webp": 198032,
+        "legendaire.webp": 151872,
+        "presentation-mini.webp": 42684,
+        "rare.webp": 166020,
+        "visage.webp": 12208
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Rashad Alverzan",
+      "nom_studio": "Rashad Alverzan",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "26366426ac122a0d4b446a463b82873a6069c45f1c49e65609b239b05bc4d75a"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "5673fd2d72e809b292ab87d218361d4043d7111b8f92d1828b9320c14843f01c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "a39a950d9538705cb07fea233cec1962b2b973cbeb4b64afcd02a56cf04c73e2"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "037647c76c40e6fcdc2cbb4ed3a2144f3b24d9ac0661ecfd344cbd05860e6084"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "27c8a982a326c67c592c58042478d62c53ef7e2f9d765da856c4949d93b7f70b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "67071019c842f0b1611de0ae66446e02d9436518cd2b68808afd3e00bf065f24"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-8": {
+      "archive": "azerbaidjan-8_Farid_Zeyran.zip",
+      "archive_sha256": "04ceb78172b300f709e6d4809c565d6824dff47bb79172ee3ca92e93fd4d9fc5",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-8/",
+      "fichiers_jeu": {
+        "champion.webp": 178594,
+        "commune.webp": 198380,
+        "epique.webp": 198724,
+        "legendaire.webp": 166090,
+        "presentation-mini.webp": 45062,
+        "rare.webp": 163746,
+        "visage.webp": 12442
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Farid Zeyran",
+      "nom_studio": "Farid Zeyran",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "4e085974d02a9b4e4f10ae5a5cf88e81ddd7425ab13ae465ebda41338acad2c3"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "37c8f84d88b2f0ad17f1acae486f67aef77cfa7ba84f12eefa91cedbb51a134f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "728e8c732956f1928d68e44d90ae28945998d4eab3cbd9774707adb53a484222"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "e8796a5b4eb0f97ac3912d7063a5d81432ca98311d0b8ccd0d95d2df793e7972"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a48375dbb13f759439faa2d2dabb5a5800c9bdbed5e003bab17b5ee7f417c675"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "70bb346dac1ccabb272a86a533cdd03355db28932ecc08b6ce00e6f693a25fa8"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "azerbaidjan-9": {
+      "archive": "azerbaidjan-9_Murad_Zervanel.zip",
+      "archive_sha256": "adb6051b7a6794fa9878ea42073a05c2c49a8a1382dbd91f5da6cc83d28bb003",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Azerbaïdjan",
+      "dossier": "lutteurs/azerbaidjan/azerbaidjan-9/",
+      "fichiers_jeu": {
+        "champion.webp": 192662,
+        "epique.webp": 184054,
+        "legendaire.webp": 158792,
+        "presentation-mini.webp": 44944,
+        "rare.webp": 154336,
+        "visage.webp": 15324
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Murad Zervanel",
+      "nom_studio": "Murad Zervanel",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "6df3d52e09450afc7334ce634215d143be2d3483d8ec710b09fd81215fc7a906"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "36f07e30d1a414867cc31108e853aabc02d320ce42db39fcdda33a20bc65be87"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "f504dd6892df2eac6bc81157f1c36cda60261768d22f6847456ffc309a81a28e"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "714468b9195f30d76c0da61a7dcfd6f82987544909487037e6bbbfec08fd6e2b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "f4a053c35187abb1466722654895becfb3c6f06efd6d9a1510c5913cd8ef7ecd"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe": {
+      "archive": "europe_Lukas_Muller.zip",
+      "archive_sha256": "1a093c10167807ca42bc3e3313f7ab4b236987c4c95874a1d5ac74ff437fa957",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe/",
+      "fichiers_jeu": {
+        "champion.webp": 171816,
+        "epique.webp": 193518,
+        "legendaire.webp": 167190,
+        "presentation-mini.webp": 39974,
+        "rare.webp": 157508,
+        "visage.webp": 11848
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Lukas Müller",
+      "nom_studio": "Lukas Müller",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "4efb32614d08a38c5b8ebf00f0aa4ed0df19c0f10cc7b509691e3ff8025b1182"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "8c92f71bdb526d81570cc967dd6776b6002914ae1efe9da151b41170d2cfa422"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "f42e3b1f5fa52f208d11f8c91c52f424be6cfd58779fbbbdd2e751e1136c76b1"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "695f60ab52ebabb0d05be43fb49ad7683c590628f575aacd17d1aedd96dac50f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "7a51a3ee8cd4dcdbf13f91f224014d6c734475e71c469f7a52150b2d2d249057"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-10": {
+      "archive": "europe-10_Viktor_Arden.zip",
+      "archive_sha256": "3bd0bb5c37297ac901ed6a59e9ec153616178e87eea17f03d042d29d264e7701",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-10/",
+      "fichiers_jeu": {
+        "champion.webp": 219964,
+        "commune.webp": 193696,
+        "epique.webp": 175058,
+        "legendaire.webp": 165644,
+        "presentation-mini.webp": 42312,
+        "rare.webp": 162218,
+        "visage.webp": 13924
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Viktor Arden",
+      "nom_studio": "Viktor Arden",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "fced8e6bd69f2eefb581f43fbc0454be94b3cf92498a3f4ff3bd0bac26ba0275"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "258777ff4ef377cc658a1d7620b121666439e47bc7e1655cf8e5f255dc41bd6d"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "60ff3c1d441a561847d4fc80a804cb05d3ff33514454a94ac2a6a2f9eac261f8"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "0d93c54b79d84c41f5eae4001d96f830b91705b40fa202b0b56100e13eda1548"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "b1b86f9fb6dd53d36e12d4696e76d2383d17abfd4102f2da265d4a06ded16584"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "6372763a398bd1bb5a852b66baefc142d24cf4a339e74fdecde28bc712a3d2b4"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-4": {
+      "archive": "europe-4_Adrian_Valdoren.zip",
+      "archive_sha256": "e1c78f510d34f9dc56af9f637726206596809ad224e236e5ebf113175bb7234d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-4/",
+      "fichiers_jeu": {
+        "champion.webp": 181050,
+        "epique.webp": 199854,
+        "legendaire.webp": 160370,
+        "presentation-mini.webp": 40514,
+        "visage.webp": 12318
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Adrian Valdoren",
+      "nom_studio": "Adrian Valdoren",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "7c01f365f739b0f9862ee201149a414a31954d5457ff8d70b5c44431d959b53b"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "f374728daf5ddfbe0d4cdb99c7854eeddb2a47cc470be6cf3a48c9a0e01a2ef6"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "03da1e2995bba6169066b127bb1ec39d97ade3dca8334b0d5da28fad6b677527"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "e1a92099333346206c677c2f1ef79b5e16cecce713b5377befb21a76f9ba5da4"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-5": {
+      "archive": "europe-5_Leon_Vossner.zip",
+      "archive_sha256": "bcf6b55bee06ed05040e8963971d450a4283178a11fb5e4b20d314c45395005a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-5/",
+      "fichiers_jeu": {
+        "champion.webp": 226642,
+        "epique.webp": 175872,
+        "legendaire.webp": 154310,
+        "presentation-mini.webp": 45632,
+        "rare.webp": 164236,
+        "visage.webp": 14138
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Leon Vossner",
+      "nom_studio": "Leon Vossner",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "920ba3ea872c49fe68c99d533c883ad6039e8fadf949e5b5a98885feddafcb3c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "c3f049db6775f68eda0e3f50ffe77dc1f4a4c21a3c691a57cf208df6b76b54a3"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "d6a572fe780ba4e301710e8852ce2b8610a46501ba4b26d2b91bb935572ee260"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "579db2c7474ffeedea774f965266bfadc47db920e5f95c6198657b6a4423b87d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "f5abcfb39c02ecbcc9d863567ad6e7f424978683b007bcdab5465895ea4c9b45"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-6": {
+      "archive": "europe-6_Armand_Valtoren.zip",
+      "archive_sha256": "b3df270dc67c42d3d385ebb1d08e6ae3b12ccd2fab2d448d9491a9acea96d09d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-6/",
+      "fichiers_jeu": {
+        "champion.webp": 191990,
+        "epique.webp": 191226,
+        "legendaire.webp": 162946,
+        "presentation-mini.webp": 48780,
+        "rare.webp": 155296,
+        "visage.webp": 13918
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Armand Valtoren",
+      "nom_studio": "Armand Valtoren",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "a84ae28c41f08f938fae337022feac9c550739e73d0c5cb1a3ce96b5b785c7b0"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "e38f6e427f23542d0f3588f772305be9769e51c333e92abac565c443ca300836"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "af695d8c7796527496431409998d49be171f17dd7f8630dadefabb265474d499"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3a7aaebf83fbdf9117664800ae4e5c29440ae5c97bbed6bca764d7758dcb9994"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "5431756dd14f16d7f5b3ac10b3c98fb8895b7514da21484013f06dacde87496a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-7": {
+      "archive": "europe-7_Lukas_Reinhardt.zip",
+      "archive_sha256": "eaa174ed0e3c44f8873e201e41f4bb9f83e401572e358bb264824fde2339ecb2",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-7/",
+      "fichiers_jeu": {
+        "champion.webp": 187616,
+        "commune.webp": 184318,
+        "epique.webp": 192864,
+        "legendaire.webp": 161822,
+        "presentation-mini.webp": 44160,
+        "rare.webp": 149120,
+        "visage.webp": 14190
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Lukas Reinhardt",
+      "nom_studio": "Lukas Reinhardt",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "0e40b9967a6231c44b6c52796c237353702f587e04ce67eb4008b99c479aef84"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "f7aba231a20dc4fbfe371f27ad032cccfeb1d4c673b08c9842173240221edfe7"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "acf2f2e141da0881ec4aa6d0a365c5c54d5f1100be27d4ade3bf2cd0cb34e595"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "56bcf16a878ddbd3302cbc4419b009feb4122c4a5e687ad98b9200a7176f95a2"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a994a692d2094f5cb339c544d5b5cc058ce356fb312e8812689eb9c3c952d2b9"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "eb9633d795490a4719a4c8aee8e986734d0e746b4e6e4b945d3377ca097e6c3a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-8": {
+      "archive": "europe-8_Elias_Varden.zip",
+      "archive_sha256": "dec5cb56b451132b5603521624b7445b474efe7a3f9d78d1bde988c415fe9349",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-8/",
+      "fichiers_jeu": {
+        "champion.webp": 189366,
+        "commune.webp": 184566,
+        "epique.webp": 185780,
+        "legendaire.webp": 157158,
+        "presentation-mini.webp": 47340,
+        "rare.webp": 149028,
+        "visage.webp": 13206
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Elias Varden",
+      "nom_studio": "Elias Varden",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "797411723ff3fabea81e0a4336bb06b76e7838f1a8581ce62cdde85eb7c8ade7"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "33bf85f235b899c2384cfa890d03d2fce82321e5fbf0524cea29853544a76899"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "d30a67ce904b4cef712fecddd50628f6b6b6da147aee7197e3ecfa352bfd84a9"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "bac1978e4a5e1bcf201d4bd668b3cdffa543b880279960f99a47ec6dfe04508d"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "8a3d541566f7606a4494b890f74025baa28102e22783d63cf1617e791293f735"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "7f0ab67c02334c131ea2dbf3080d8c9caa06fd0c21bc2479a9aa9bb22421355a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-9": {
+      "archive": "europe-9_Erik_Nordvahl.zip",
+      "archive_sha256": "6ed01bd0742d87b9fa71c4a433148a114f0eccaca180cf1ea3a5076b45e6011a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-9/",
+      "fichiers_jeu": {
+        "champion.webp": 227134,
+        "commune.webp": 186250,
+        "epique.webp": 180058,
+        "legendaire.webp": 168538,
+        "presentation-mini.webp": 44598,
+        "rare.webp": 156930,
+        "visage.webp": 12840
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Erik Nordvahl",
+      "nom_studio": "Erik Nordvahl",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "42d15790908e1a2e13e3a30ea607066b5652fc47b5f224432587e3643cebedf2"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "9cccb60dfd19fa9b2af70a603a17b84713875da415a1f9990160481680e9f43e"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "5f41090515d4e99dcc141e5ab42be256455948205da0c866286a2412ddfa6637"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "a500af36b35e7f633be8b1ec00aa4a3807abdd8e40f9eab84cab12a6d59666af"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "12c1088ede6654f78afacd9407d15bb68f2e53667295ef67479049c8a084b859"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "4a7e8f880bbda86bca92f7c859a8d8decc97380676854735bcea9ecb8a1d50ce"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-puissant": {
+      "archive": "europe-puissant_Viktor_Eisenvar.zip",
+      "archive_sha256": "e834edc91439fe7fadfc9d698ba876bdd2d965440944ee87b2bb0ecbdb599288",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-puissant/",
+      "fichiers_jeu": {
+        "champion.webp": 223816,
+        "epique.webp": 198228,
+        "legendaire.webp": 163688,
+        "presentation-mini.webp": 45116,
+        "visage.webp": 13676
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Viktor Eisenvar",
+      "nom_studio": "Viktor Eisenvar",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "76582744beac8217f91ae41c3913ea626a4c6ba509f9b09a8ffe2240c2046bb8"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "e4d2df2e0b98add40406e4f415564164803095f0ea72687605bb60bab1d0136c"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "544cddff9b6f7228a8a1ad9d314488d08294ef08d4f0f1dc82e99e4be4e35b33"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "1033e9f9d3c3dd3684957beba4c105a4b2ecda3153f5000b73b8d8da162f25a5"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "europe-technicien": {
+      "archive": "europe-technicien_Mathis_Valcourt.zip",
+      "archive_sha256": "6111a8a99c23ccb1cb4e37b7c1a8ff65a0c505115632669bfbf99991800dee02",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Europe",
+      "dossier": "lutteurs/europe/europe-technicien/",
+      "fichiers_jeu": {
+        "champion.webp": 183808,
+        "legendaire.webp": 144218,
+        "presentation-mini.webp": 43586,
+        "visage.webp": 13614
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Mathis Valcourt",
+      "nom_studio": "Mathis Valcourt",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "b105a889eaf2e003846b9a969b503e27239589b68076093000efdcddd1b46f96"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "638af158bd0f1d899b7a6f04c02359a8c0b4efd350995ca4a8090e29622b1d57"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "e713a0344103b26cf07e1e849c8c88d228d3c3a02bb7c6a551bdb3875effe994"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-1": {
+      "archive": "georgie-1_Luka_Meskari.zip",
+      "archive_sha256": "e6bf6db56c8847e42c4840af5e1c1d06e4868e949961b4b268b1cfe270636970",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-1/",
+      "fichiers_jeu": {
+        "champion.webp": 188122,
+        "epique.webp": 182466,
+        "legendaire.webp": 160026,
+        "presentation-mini.webp": 46912,
+        "visage.webp": 13438
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Luka Meskari",
+      "nom_studio": "Luka Meskari",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "d986ad96de1c6693e792f028b88a207992131b4138566e2e741f853e94f2df19"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "ded6bd0a0a6e1a2f7bad40cec3f53fe90a25f6104b24e25d98ef809aaf2a18b5"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "7c6e871a7db40e6b6127d1eec50b01be31b927830ed183aa0194ffc3ed7a16a4"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a79eee3d88ea764234f8ac8093ed4347fd08a74e0b6d74fada0a2343c0235184"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-10": {
+      "archive": "georgie-10_Luka_Makhareli.zip",
+      "archive_sha256": "8f59512f8fe74f1a34b921198f3fea53d1fe3f3a0ee3d95b2c3ca338005f3b63",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-10/",
+      "fichiers_jeu": {
+        "champion.webp": 175136,
+        "commune.webp": 166982,
+        "epique.webp": 205148,
+        "legendaire.webp": 158440,
+        "presentation-mini.webp": 45856,
+        "rare.webp": 158326,
+        "visage.webp": 13848
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Luka Makhareli",
+      "nom_studio": "Luka Makhareli",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "8ec9b44b203ae0b88ea3f05a57a405d6b123dc2af36793b127ace2ba533a031d"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "02dcc537dd4bf8d44e6c1f4efb0071035530371770e0d8aae4b199ec4f0bc605"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "1ed46248c43f1276a4627b86368edcba5e5ad1978805781c70a65bb194fe75d3"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "9b529131d16ba09c6aa1d265645ab37e06754ac91196c02028168e140b5bd87f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3eb0a1270138e45d667810a6a8b864d0982fd7771938262549c2afb53ddd2c43"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "5827faf66b20f89e9deb529778b7e6bb57e1d3ed26555f7e5123a6f087b709f7"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-2": {
+      "archive": "georgie-2_Levan_Kvaratskhelia.zip",
+      "archive_sha256": "38e5bad6d262c0b94c71666ac19aceb0fa1e8bbf0a2b67e8ddf6b32e70b3f57d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-2/",
+      "fichiers_jeu": {
+        "champion.webp": 211770,
+        "legendaire.webp": 146560,
+        "presentation-mini.webp": 39396,
+        "visage.webp": 11540
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Levan Kvaratskhelia",
+      "nom_studio": "Levan Kvaratskhelia",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "360ce81a89fdd642f26527f3fe3f8fe61544fc34e2172148d795ff3344475467"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "58795e6714ad0108d6af4155b1fb48996be957c7e5af3abb545c1a42eb3cad01"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "1793ba429494af77d6b45c20e2c1b47dc625ff0128b8deb1530126bec101388a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-3": {
+      "archive": "georgie-3_Giorgi_Kvaratskheli.zip",
+      "archive_sha256": "6c296a14555c42a0f781e05e83d202b6165f43e6f3af01422fec524575a7d67b",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-3/",
+      "fichiers_jeu": {
+        "champion.webp": 180284,
+        "commune.webp": 174914,
+        "epique.webp": 188888,
+        "legendaire.webp": 170030,
+        "presentation-mini.webp": 45348,
+        "rare.webp": 155170,
+        "visage.webp": 15108
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Giorgi Kvaratskheli",
+      "nom_studio": "Giorgi Kvaratskheli",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "ed0fd82aedc5df66ce86f9990d30cbb4a9841b699ebb7f288f0fcb9802b51060"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "a458b62aed1e4a7caf4a9f3d19f0a45effc945841743271bc504abc7512dd5ca"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "9ad79ce1cd72f297bd521ebd984e3373d4b79f16e78a98cc41ddbd246ae5369b"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "11a06f4988431362ca19ab29e58e03ba1817e32270411f99153df55dd06c26fd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "76da28ae17c8061d9147184f048b8f99d06b90f34fd4cfd110524ecc6617f22f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "ed521dc8dc03e3ef36ece6f6d95025a7aa848b48734683cf8c3864b5b84e3ff9"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-4": {
+      "archive": "georgie-4_Lasha_Bakurveli.zip",
+      "archive_sha256": "ca4b8a4d859dfe9d45fcf39914dddd4508750c7f5664e1d44d38bf1ca0f44eb7",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-4/",
+      "fichiers_jeu": {
+        "champion.webp": 180116,
+        "commune.webp": 206014,
+        "epique.webp": 196106,
+        "legendaire.webp": 164720,
+        "presentation-mini.webp": 48196,
+        "rare.webp": 164796,
+        "visage.webp": 13400
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Lasha Bakurveli",
+      "nom_studio": "Lasha Bakurveli",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "903d988b33b0a6647ab78d7ead592e54ebfac103e3437d4135e0f055cdcb18aa"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "88fdc5973257808438a9b668ac463339b21acfeb20044976efd911ec7507dcc9"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "cee24a03163da3609367ff0b0ca877dbf3c54fd888aa26a184ce6f75fa8e169b"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "e47f1b4f1853de423407da4e39db45134b4f34b5ee25b01e7dfcf9b9cd0811da"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "1df2ced55d6fdf2b9df7bfcdf8c841c643df6bff8eea75b7221da4710d737dd8"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "fb9903170cf89ad2ece385e5fec76f28b8e08c4a4cc5aa465dc1b83c7d2b82a0"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-5": {
+      "archive": "georgie-5_Davit_Kordaneli.zip",
+      "archive_sha256": "653c99098aa9f810b42552935cdf7f2ae67ef1fc58c39cb323b8d48a65eb523e",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-5/",
+      "fichiers_jeu": {
+        "champion.webp": 180686,
+        "epique.webp": 180850,
+        "legendaire.webp": 151992,
+        "presentation-mini.webp": 47394,
+        "visage.webp": 15528
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Davit Kordaneli",
+      "nom_studio": "Davit Kordaneli",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "93797cec3f689585b4c1f5673ed2daef2ef66abb7edab10eb7688896f66f2beb"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "2ced4d265385c76ba421fbfba7f9cc5925deefdfdfb5145a64dd8cc3b1cb92ca"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "29c5cfdbe71f65112f39a7bff5648cfdf4e5e058bba51be7571b5b4bbb36d70f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3f1d81f7e2619d06a2bae9c061f390840e0eb09fd78e644a3faef960b5f96be1"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-6": {
+      "archive": "georgie-6_Giorgi_Vardaneli.zip",
+      "archive_sha256": "461ed31358605e9a821f0cd0363340dd4012adae2a314196be99a65a8b0357c0",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-6/",
+      "fichiers_jeu": {
+        "champion.webp": 183368,
+        "epique.webp": 187520,
+        "legendaire.webp": 165310,
+        "presentation-mini.webp": 45712,
+        "rare.webp": 146194,
+        "visage.webp": 11640
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Giorgi Vardaneli",
+      "nom_studio": "Giorgi Vardaneli",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "9e13a450df4bf228c32bdea9376472be3d52e3b1c02fe70061a02db2e1d48a75"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "fccae7037639beba4593ac23c896039e9ed7922160a76146cc792a8ad1ea78c8"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "8c3d00085ac7e7d6a54009908c09e59aff4bc9b44c899e0c600fb72c8bce738e"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "abf76bd9827bb3f22f255a24e717b3822f78e053a3c5dda23faf53d6f0bd9bd8"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "7f12230957fd2157f85a9069a5519c477fb14c21c91aa6d6a2a9551922f7002b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-7": {
+      "archive": "georgie-7_Nika_Darsveli.zip",
+      "archive_sha256": "761037a8b17cddde28d4855366f5fb23b996e47e2643621701bd08331e44cfd2",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-7/",
+      "fichiers_jeu": {
+        "champion.webp": 200140,
+        "commune.webp": 199196,
+        "epique.webp": 214514,
+        "legendaire.webp": 162832,
+        "presentation-mini.webp": 44280,
+        "rare.webp": 157922,
+        "visage.webp": 11698
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nika Darsveli",
+      "nom_studio": "Nika Darsveli",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "cb4da91d1a14ebcb4b79dda7e1feea7c89c45d8c74b876495c8509366e820977"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "20ea972ebaafead6bb15de4b879ab90268dec409bd6a61c31b3c9f4cfb1cf901"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "4da3fffb4189ba6c41d624c9ea6bb22d154b357dbae58758628c6a78aa249149"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "073f04b0504caed6abae54c4b2154be1ecc99e1fdccf73f976c92d24091bbd35"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "5d65a7e4fd372a817622a05895a4457f6dc618217043435f1c6d35575a6df49b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "318f0e430bb8aee7aa2b654878dfc22af54f5d8a23c3034e5415aad33a1bdf97"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-8": {
+      "archive": "georgie-8_Davit_Karsheli.zip",
+      "archive_sha256": "ba6441f7411fc682f5b5fc4feff8acbae66ca6392416734859adba45078ed088",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-8/",
+      "fichiers_jeu": {
+        "champion.webp": 193244,
+        "epique.webp": 202482,
+        "legendaire.webp": 162330,
+        "presentation-mini.webp": 43462,
+        "rare.webp": 176172,
+        "visage.webp": 13634
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Davit Karsheli",
+      "nom_studio": "Davit Karsheli",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "b0003a86983c0d507e7ff112a195441e0fdab241faab4996dd10a361fe77684b"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "4c30f27a0dc6f250077fa67e646826a974b4fad4fb44e112fd3790f4047c1341"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "9f0d412b30a5bd7379c93a7f145d0c6d9850bf8d65f7fae8937897543996110b"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "d9cf6728f05efb31be219a4a23775ca69f4b410c6f12c35556a4642b02b30b37"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "535698d7d277f6ceb205f178da18f8a9bb4e55e3286202463c0e2ee7f5297b7c"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "georgie-9": {
+      "archive": "georgie-9_Levan_Tseradeli.zip",
+      "archive_sha256": "a6baaa16fdc9c41840f1d612e2b81d2d2aa9aeeb49a6426d2ee91152cf26c7fb",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Géorgie",
+      "dossier": "lutteurs/georgie/georgie-9/",
+      "fichiers_jeu": {
+        "champion.webp": 181712,
+        "epique.webp": 199754,
+        "legendaire.webp": 167396,
+        "presentation-mini.webp": 40286,
+        "rare.webp": 133854,
+        "visage.webp": 11198
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Levan Tseradeli",
+      "nom_studio": "Levan Tseradeli",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "987f8fec876d6c3c66283d655c458c1774574e9c189bcdb34814d339544c5535"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "9baa42262a4702272ffb5ed5808bea37d5a4baa57767f4d29aff35a199c0e6b7"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "b3fcad1067114760bdafe7aec41b1257aba44f328206fe9485bc3e45b5f04d08"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "eaefd7463d45af8d4a77b5800c84c2815f1a0d65281e7037793dd8b3998fbb24"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "3824c54eedeb921abf96d1177dd37a6306c2734f76c2a6c30e157bf8eb63332a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
     "iran-1": {
       "archive": "iran-1_Farhad_Zandavar.zip",
       "archive_sha256": "03318378a032023d5f80f51d945b21e385b63962d2cee2b2cd66ac9a5ac3e683",
@@ -1200,6 +3600,1806 @@
         "y": 0.27
       }
     },
+    "kazakhstan-1": {
+      "archive": "kazakhstan-1_Askar_Nurzhanek.zip",
+      "archive_sha256": "53fcb75831e1b05a805b93a2c64507289e09e26c6960abfd339c850e5ff2eca8",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-1/",
+      "fichiers_jeu": {
+        "champion.webp": 202564,
+        "epique.webp": 210386,
+        "legendaire.webp": 185970,
+        "presentation-mini.webp": 53308,
+        "rare.webp": 179592,
+        "visage.webp": 14536
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Askar Nurzhanek",
+      "nom_studio": "Askar Nurzhanek",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "9e37aa6634fd4a47bc6e488180dd494b62c7b5c014ac405b8c3eafa4d7486f3b"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "e4714f0f43db2f3485852673c4a5f58af771a34f4de8775ffa2bd6dbd4b96a07"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "f9e5e5486ed3fbdc3b052e081451b61a807614da4a9d8544dc6bf6f8fcf29c2a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "ebe9ba5f81e8b6b8cf21e724749d9655d56ba722c394e8de03c2042fd79229ae"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "2a36d1a1804171d08afb09ae8456406b176ff8d60b4ba8379e2955fe5ba090bc"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-10": {
+      "archive": "kazakhstan-10_Bauran_Temirbek.zip",
+      "archive_sha256": "6e73d40a69fae37c34cb3de2ded3287a9940e546b3c909268ec029ce3128b41a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-10/",
+      "fichiers_jeu": {
+        "champion.webp": 195742,
+        "commune.webp": 200200,
+        "epique.webp": 200152,
+        "legendaire.webp": 148952,
+        "presentation-mini.webp": 51572,
+        "rare.webp": 176154,
+        "visage.webp": 12872
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Bauran Temirbek",
+      "nom_studio": "Bauran Temirbek",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "65f99314caf420be3de1305fb90a3d994408daccc5dcbe1a07220f2f4962aa45"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "5d10a4d38f002a5c2fa594b16ffda056cefaf064cac76ba66cf25c8b2c23952f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "cc4006622b589900607276c2d6b2aded9486951eb3381af12f38503d03d3b387"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "b8c0e32c31c95ed378553e4a293422e57eef2899016ce9726d3b4bbfdd9a9717"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "37b900dfac411cc936c458e84aecb8798dd508b20f54b3e6e4b992629da06d6d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "06ac7cc8291ef80ad488cb5c44cc30bc5d938a29cdf254fd3944e1864ba8770e"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-2": {
+      "archive": "kazakhstan-2_Arlan_Sarybek.zip",
+      "archive_sha256": "be1eb4ad4d0b460f4783856c18ffb8b38d1cfe031e16224b0918b7694262f5e3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-2/",
+      "fichiers_jeu": {
+        "champion.webp": 246424,
+        "legendaire.webp": 166342,
+        "presentation-mini.webp": 46886,
+        "visage.webp": 14266
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Arlan Sarybek",
+      "nom_studio": "Arlan Sarybek",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "aaa5ffd083f55b5d02c18ff7e56315b5e9765f7b2125bd17f60c4382df061625"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "3139bf2b2f44971e7b8ef12e4a21a472c32327938989f1d2a2dec0d64580cb01"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "db6c178f79fcaed29a833e2dbc62357721820bc1ebae26cde984cef793ad3eaf"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-3": {
+      "archive": "kazakhstan-3_Arsen_Zhetarov.zip",
+      "archive_sha256": "bc4673ced2a0dfd22b1e24699132772fea789ac714307744a80512b4d1b720ba",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-3/",
+      "fichiers_jeu": {
+        "champion.webp": 204210,
+        "epique.webp": 191912,
+        "legendaire.webp": 174432,
+        "presentation-mini.webp": 52166,
+        "visage.webp": 14718
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Arsen Zhetarov",
+      "nom_studio": "Arsen Zhetarov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "1d65d52391e0aee6efeef86dcd44b0f7a505aba81ed49dbf57398d03960104e4"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "3d153b82cdda6f71190cf36b89f573be67c80e82c193369213ada278bdcc338c"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "9ef2aee41a17f9ce5ff09f72ddfdb802d550a87345e46a440cefb19bd3afa68a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "f8a8c54a34643979457670e3519dc4183f09a5ebdc745dbabd98ea0bb8543759"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-4": {
+      "archive": "kazakhstan-4_Aldar_Bektemir.zip",
+      "archive_sha256": "ff188dfda207a13164677080765ac271ea8c60a787be8db61249e43c58a93d50",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-4/",
+      "fichiers_jeu": {
+        "champion.webp": 188058,
+        "epique.webp": 210764,
+        "legendaire.webp": 156182,
+        "presentation-mini.webp": 51690,
+        "rare.webp": 161154,
+        "visage.webp": 14176
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Aldar Bektemir",
+      "nom_studio": "Aldar Bektemir",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "9e51c3f713f989b37633d90d2bf821ee77a9013945af9443e70f27e1825895f5"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "cc3cb9227036890c6b805be81b196dbc9ceed4c0190569ff9f8499d8d9dff508"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "36a03ea02bba15c3479c3a5c872a36db3239198dce9e7cc07719b391bc27c733"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "29495168052202a31de1b940d2e16f392019df88cf16c7c751550007f6df3c1d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "c62e1b1280306667c946ce9587bf83e5cf367510b1bdc9a1d324ff5b12746565"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-5": {
+      "archive": "kazakhstan-5_Nurlan_Bekzaren.zip",
+      "archive_sha256": "f2f84711c64c27d56ddf541ee466dc8da05f32e2153dd80f828c63f91aaa9828",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-5/",
+      "fichiers_jeu": {
+        "champion.webp": 202326,
+        "epique.webp": 182202,
+        "legendaire.webp": 158864,
+        "presentation-mini.webp": 48002,
+        "visage.webp": 13978
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nurlan Bekzaren",
+      "nom_studio": "Nurlan Bekzaren",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "d2615c83479daa82b9ea242f2a6ecd4485cd3eaaaad18529daf9edba64acfd28"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "945c256f3103c7360ed8c2c6a443ec403a934ecfa2de7743e7ffaf42853311f6"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "e7c07d9e24c0a8b4ddea76b6e8a116cac8767713a9d3c5e70ce9620968936bb8"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "61e2d26a954f5c38e782cdc4a667a58aef4b82ae75993342f9a85bafe25a6aa9"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-6": {
+      "archive": "kazakhstan-6_Alikhan_Tursanek.zip",
+      "archive_sha256": "bbf7d88b51a9242f1b1e3b7ca6f7d14a1951e2446653c32285faf05065e8fac9",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-6/",
+      "fichiers_jeu": {
+        "champion.webp": 179326,
+        "epique.webp": 176406,
+        "legendaire.webp": 149878,
+        "presentation-mini.webp": 48834,
+        "rare.webp": 166264,
+        "visage.webp": 11572
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Alikhan Tursanek",
+      "nom_studio": "Alikhan Tursanek",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "898cedc605434f9075da5dcc736f87b8d8082ac439aa36f19aa0b7504967f3a4"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "04092c470fdbce60a14672a70060629a7ad5395146920fee925ebc02b8fcc180"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "bd6342a096f179b45ae63fd22425c151b8c15aa3257f0d46ffd6b8cf43a866ce"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3d212d294a946b032fd181bba014a8214860f7da0a691f28eaa4d93e6481e407"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "fe7ba3fdd80943a8d98f2ef3b41e2dba47af597de93a0d03aa6f2fcf26233edb"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-7": {
+      "archive": "kazakhstan-7_Barys_Tulegen.zip",
+      "archive_sha256": "13eff5363e4f354ac98d3b72d109b3b712e30715d46a285ef67838afdb8743fe",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-7/",
+      "fichiers_jeu": {
+        "champion.webp": 206900,
+        "commune.webp": 183666,
+        "epique.webp": 200842,
+        "legendaire.webp": 155978,
+        "presentation-mini.webp": 48824,
+        "rare.webp": 174866,
+        "visage.webp": 14436
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Barys Tulegen",
+      "nom_studio": "Barys Tulegen",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "865141d262b7ea294dd3fa2986e759d1e59250bd03977c64d87f7197a291704f"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "4b909219bab163fd4673b3e1d9e6ec4ff6fd2fa77c31823157ba19373f68e36f"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "c3efb5a5579d4ac8be53168beb71ac47ecb6ac5e25b42ced96ad6f3e2c11f7cc"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "035eacaf9abdd426dc99f0145e47ddb1a96ea891ef821ed92719908a581378bd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "59b9ce2b435f575ea9061dbefe38a252b82f8265930a320fa7a05cc3bf18eb97"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "d90d15c4febbeea43312a412671be32a5e51d8e367db4e10ce0653df07be872d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-8": {
+      "archive": "kazakhstan-8_Damir_Altayven.zip",
+      "archive_sha256": "90963249d380f71b3ab9a2996ad8af4b93364e21b34f6507212380e19c00fb64",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-8/",
+      "fichiers_jeu": {
+        "champion.webp": 187786,
+        "commune.webp": 179774,
+        "epique.webp": 181212,
+        "legendaire.webp": 153532,
+        "presentation-mini.webp": 44606,
+        "rare.webp": 134400,
+        "visage.webp": 12526
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Damir Altayven",
+      "nom_studio": "Damir Altayven",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "8cae0d0febeaa8a19535deaea8c16b47458c9ae532ef6bcadd39843bb27cdfe5"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "68a5e2dcb46746bcd31afde87f51e5ada88e4a29494f784baa06651b4da5c4ac"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "23c2517595072597a92602e129ddbe2d14ec4423016002160d4fcd5cc97e3951"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "ce6f683cb48c5fd484203cd7e3a6bf5c1daa1b7b181358b4677646b182086f9a"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "f4c6845de094505489decc8011d82bc7b2fc3be9218030a4f1dd59767012366f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "717e0243220238208058ce1200e99f036e01acdce06ec0a3185fbaab292879fd"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kazakhstan-9": {
+      "archive": "kazakhstan-9_Nurlan_Zhaksylyk.zip",
+      "archive_sha256": "96ae6ff76bc242c46430080f82df640c5dbba04ec3f44115d0530c1b8572c153",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kazakhstan",
+      "dossier": "lutteurs/kazakhstan/kazakhstan-9/",
+      "fichiers_jeu": {
+        "champion.webp": 195284,
+        "commune.webp": 217366,
+        "epique.webp": 222814,
+        "legendaire.webp": 186966,
+        "presentation-mini.webp": 48768,
+        "rare.webp": 197866,
+        "visage.webp": 13842
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nurlan Zhaksylyk",
+      "nom_studio": "Nurlan Zhaksylyk",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "d4a635912d43aa7b0f824558ee877adf30755b72d33a6a50d05e07d2aedd3b73"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "88d5149845584a62131f07b4eab45a8181465038cd5f7031fb57729ba4a16f57"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "dabc4c1bba41d085f3a25acc9c1c6046d836f735a2ac76630c3225fedbafe6fe"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "d995a88a902a241c3141915b1ed9fe9bb55f672a2338ac2ef0282efe2df2d56d"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "e6328b5ba7db948ac1499988bea08414abd4921c2b1b6b8d822505789fe2fe26"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "184b597a49dd2704401fbd01544166d8cf253653527bed0f447e4671a984d606"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-1": {
+      "archive": "kirghizistan-1_Almaz_Terekov.zip",
+      "archive_sha256": "3089e7620aa66a17ac7278c52dfd7984af5c167f11296354bfc9be60c9c826e1",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-1/",
+      "fichiers_jeu": {
+        "champion.webp": 239538,
+        "legendaire.webp": 165420,
+        "presentation-mini.webp": 42088,
+        "visage.webp": 12566
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Almaz Terekov",
+      "nom_studio": "Almaz Terekov",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "ffd01881fa69b87f71462fa2a8a937d25d9f4b73e79da299bc2174b29f1e7470"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "295194d69c3c0e450ea3e7f3c6c4b7683adade15e0f5260853fd344d500a8db7"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a225c5e065f0bd815cb3b8adda902e7882bccdb7ffa9475f4bfd7750243e6ba3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-10": {
+      "archive": "kirghizistan-10_Azamat_Kervan.zip",
+      "archive_sha256": "5327e30bba92403187e3051096195cce2202f9d325563e306015dd721a9f2f14",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-10/",
+      "fichiers_jeu": {
+        "champion.webp": 208096,
+        "commune.webp": 187830,
+        "epique.webp": 186336,
+        "legendaire.webp": 163784,
+        "presentation-mini.webp": 41964,
+        "rare.webp": 160152,
+        "visage.webp": 12220
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Azamat Kervan",
+      "nom_studio": "Azamat Kervan",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "b21dc3ca98aab55650001072e6f7c6048d0a426952578bd0bbb5759cfef8f5ee"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "c375149496c569b1656988cab36e420f5259463462d8a864e4e953c66bdf8186"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "9d9028ecbca115c9c267000d10e932cad644227e654eb44216b6086357cf6118"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "bb176e1f87c6cc2e5e45eb5a38e1f96c213d4d0cf9ca0d81f314e44f6c38207f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "00ed88ccf4d75436fe59f606026104a399a08d54c48bdd134940bb9ba0efe2fb"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "e743ce5481933319130510717448e88aaa27ee1c66cf5d6474b315f79300f6a7"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-2": {
+      "archive": "kirghizistan-2_Nursultan_Akverek.zip",
+      "archive_sha256": "a7a9b37a081192c23868cea39a8a70be7bd6472700747bbb933a13d4f6ae25cb",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-2/",
+      "fichiers_jeu": {
+        "champion.webp": 203694,
+        "epique.webp": 201822,
+        "legendaire.webp": 184354,
+        "presentation-mini.webp": 44888,
+        "rare.webp": 173262,
+        "visage.webp": 14096
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nursultan Akverek",
+      "nom_studio": "Nursultan Akverek",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "2bf29ecc71b49821fe37daca5c9c2c7903785c7bae078456467b53c97298aadf"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "bf770cad3f4839277167375da73490b60c16b67b981ef39cd73991ff0d442d9c"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "7f8b178729a1e652354851b74e1b33b301dadc9fcfbc6fd66b45cd8b52ce4081"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "fa1b7af8ccccd69ebc0631c38b971890478e108e8c893f66850a7e883a6a0f0d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "43b4a45bc266c5a6bd5f2bfb41968816433c7e2854bb643724ee1d85ec992326"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-3": {
+      "archive": "kirghizistan-3_Kubat_Arkenov.zip",
+      "archive_sha256": "6dc9d00fecf41352970b25f7c346ee7429bb9e852321a8f126af8f5a9c40740d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-3/",
+      "fichiers_jeu": {
+        "champion.webp": 179258,
+        "commune.webp": 218224,
+        "epique.webp": 191820,
+        "legendaire.webp": 161314,
+        "presentation-mini.webp": 48616,
+        "rare.webp": 170380,
+        "visage.webp": 13760
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kubat Arkenov",
+      "nom_studio": "Kubat Arkenov",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "852ec9ee2d7756d82245d877f5e7b0276b7fec35b3eb1d9cf84254bb49552d89"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "b8fecf625c287806459a6aacf87033e6887d7f52616f43aa2404dd39f876c4d3"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "31d81138421b5b79be971032f9717fb5331d1b885baded154726fc32a309095a"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "ebf9da0ebd154594091a4bf105b65ab4eb0821191569443476070859df81d533"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "cee8487c007a5190b4883229cf0f8a9ac54ff15c486faf49e4d0c7fa4b555b7b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "d6dc142c6e2059ee99ce7aaecf73beb7574092de8864f2874b1e718585c2a67d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-4": {
+      "archive": "kirghizistan-4_Aibek_Tashven.zip",
+      "archive_sha256": "049eba5c056a5fbb2b634be7b10cc95023878d51549643e7d847303c52506d92",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-4/",
+      "fichiers_jeu": {
+        "champion.webp": 173900,
+        "epique.webp": 212500,
+        "legendaire.webp": 151196,
+        "presentation-mini.webp": 43380,
+        "rare.webp": 171122,
+        "visage.webp": 13952
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Aibek Tashven",
+      "nom_studio": "Aibek Tashven",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "69e009bfbd611c03a50fae1c5db05ebcf19b43b442ca1b189bb5ea52bd9d3f46"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "19a7e40941158c6c9b770d5b9949a60e782bff828f441b8ed8aa1d3aea00550d"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "31abd8f578bcf39ec3758315f0d41ce198050f516ef87a5c4e66a7d3d16640aa"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "7ce91cfdfb2b149215048c181058f0a9d409e3da2a7a620511fe7fd1001451c0"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "9b376f564d95f16572c1c2f9db9cef63cec8cecd44b1e214dff5b2cc2260ce21"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-5": {
+      "archive": "kirghizistan-5_Erlan_Toktosunov.zip",
+      "archive_sha256": "b2ca834a35bee6afb3bf60a0d31d294e97fe4d55b85c4934cc93d6465b459465",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-5/",
+      "fichiers_jeu": {
+        "champion.webp": 172818,
+        "epique.webp": 189890,
+        "legendaire.webp": 157696,
+        "presentation-mini.webp": 42426,
+        "visage.webp": 12468
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Erlan Toktosunov",
+      "nom_studio": "Erlan Toktosunov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "e4827a461a18c7c93f8555bdd246d6f310a59d86f4479585e06d8c01ecd059ce"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "0a6aba4107fc472d73931a9c99bfb5b1a4b0c31d570af8dd6ac7f2bf9b3c7d49"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "1014f8c4ea55f8635d8b97f846afee1e21b21e3f0398b5b00e6987f2d4a64db1"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "ce920a1a0012ea076eb0dbcdfa337aea58dd609092173bbb2af5fe2748bc3b5c"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-6": {
+      "archive": "kirghizistan-6_Nurlan_Temirbek.zip",
+      "archive_sha256": "df982b85ba01467a97a39093c16f47acb5f25fe744bd5de94e39b867768c029e",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-6/",
+      "fichiers_jeu": {
+        "champion.webp": 179040,
+        "epique.webp": 200396,
+        "legendaire.webp": 163144,
+        "presentation-mini.webp": 48758,
+        "rare.webp": 172446,
+        "visage.webp": 13684
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Nurlan Temirbek",
+      "nom_studio": "Nurlan Temirbek",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "ab5644209601ad9ee5145cf02d5716ab5acf4a11f4203713df637717faa2427d"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "1d697eb1ba35f82f4a8cf730d698db77ed806078f06ae00ee360887b5934016d"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "5048a8e442ae1ab7bb03c21c0399c8256053aeb5bfa026b30a6d0e698aec43e2"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3ba83d36530223052114979a97e3174616829bf6f2f291034c69063f0a42a544"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "1ad704ab86c0aed60200a51aebd4ef26eca25f69603c80ce5b6cc0c43ab7874e"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-7": {
+      "archive": "kirghizistan-7_Aibek_Saryven.zip",
+      "archive_sha256": "69027d92321edd18b947d1ff17c756bf9cf3cbdd3d4d92807dbb4b2ff158768e",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-7/",
+      "fichiers_jeu": {
+        "champion.webp": 171896,
+        "commune.webp": 175262,
+        "epique.webp": 188978,
+        "legendaire.webp": 155146,
+        "presentation-mini.webp": 42422,
+        "rare.webp": 168146,
+        "visage.webp": 13002
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Aibek Saryven",
+      "nom_studio": "Aibek Saryven",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "a9891c26230d880400ed913cd335d7c6cb73c4dd451bd3402fac28def5fcb914"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "21d76cbab22f7c5343dd6771a9de633d3a3ecf392ce48e0f355e2351e23f11df"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "3fd1bb1a4dbba95de4a884ae48a4640db311026858b66a0d4f40da2f0ea5dbee"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "d958009663918373f6d80816fb92d3f0ed94b748f44947cfd54a481e3a62aa1f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "cee0993369e1725aebcc6c414af2333dc98ac6b29b2e8ee7fda3bc4af766e412"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "7a8c64ef492bf3cb19031ef8187e443aa99bfc510ed29a925fc9be6df2bb6dcd"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-8": {
+      "archive": "kirghizistan-8_Ermek_Ak-Toren.zip",
+      "archive_sha256": "60f5eb2913d6f7e7d093c1f4a5b3df63c17437ac4f4860026c731d8264659b48",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-8/",
+      "fichiers_jeu": {
+        "champion.webp": 182126,
+        "epique.webp": 185836,
+        "legendaire.webp": 150354,
+        "presentation-mini.webp": 49808,
+        "visage.webp": 12546
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Ermek Ak-Toren",
+      "nom_studio": "Ermek Ak-Toren",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "866b1162e232d6bd0078f85f79a97b0a0da7d842b0110c8e79943e7242aa1441"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "5d3c2a5e7736777418cd11cfcd785418ccb9e37e3f06b1af3e0e834c5c0f8d85"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "411dd9420d02fbea83b3fb74088eb7696894952b3945e6b81078bc7a751514e5"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "4589c719d8a836e7a5d89bf4c20a16c7c7fca29b6065b9d1d4d0a3bed629206a"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "kirghizistan-9": {
+      "archive": "kirghizistan-9_Temirlan_Arzakev.zip",
+      "archive_sha256": "b15ef7457ef233d9f54926a19db005ab03125a21bb807f0a402527a12039bf54",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Kirghizistan",
+      "dossier": "lutteurs/kirghizistan/kirghizistan-9/",
+      "fichiers_jeu": {
+        "champion.webp": 184036,
+        "commune.webp": 172200,
+        "epique.webp": 185950,
+        "legendaire.webp": 155904,
+        "presentation-mini.webp": 42964,
+        "rare.webp": 153374,
+        "visage.webp": 12820
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Temirlan Arzakev",
+      "nom_studio": "Temirlan Arzakev",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "a04a2d8e789a1ed319ed967c6e81e9f383f4f9ced9d7aab35dd9cbe2f025e850"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "a504c29ca78e28242036dcf4b0f56ff385649783aa98539b09ac99a24f0290e1"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "c088fd9190138e2684418e68150b55d8b36f2834e4df9c3b138250fee43eb034"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "9eaf67bba33bb2ba61407e7f630971f0c8373422ca1547550ef787723762d488"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "bb1138019ec7c644f5aeba7289111ec67ca59efca004bcf96cbea3be23f7475f"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "75a7e0c80116801763bfa5a78ca99ba5fc4f85f85fd20bbc7e24b937811f4c7e"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-1": {
+      "archive": "ouzbekistan-1_Javokhir_Rashidov.zip",
+      "archive_sha256": "d80fb9a16cd3c990ae92b56a8e4527bcf31a8b8cceef11d2385e3bc68e1db0ef",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-1/",
+      "fichiers_jeu": {
+        "champion.webp": 196666,
+        "epique.webp": 191014,
+        "legendaire.webp": 153854,
+        "presentation-mini.webp": 48248,
+        "visage.webp": 13554
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Javokhir Rashidov",
+      "nom_studio": "Javokhir Rashidov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "379a4ff53be72bdc7fe96b4518c51d6ccb235636d2e1229e4840f72182020464"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "e39061ff479968b22a644d0c837d71cfa6556f51b40b93d1a853451377c8b791"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "93a5eaf807d2b9bb1e4ec8d0e244e5041b980da2967eed83707296ea415122c8"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a571025eba8c9c5ff6d4ca344bf4fa559b265b9631eacec1a3e3e613bc4ac645"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-10": {
+      "archive": "ouzbekistan-10_Rustam_Bekzarel.zip",
+      "archive_sha256": "6dc4f240a158dbde71cddee56994fd65d2f4e7a639172e1f6ee369e9f51eaea3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-10/",
+      "fichiers_jeu": {
+        "champion.webp": 204618,
+        "epique.webp": 184656,
+        "legendaire.webp": 145714,
+        "presentation-mini.webp": 45568,
+        "rare.webp": 169952,
+        "visage.webp": 13628
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Rustam Bekzarel",
+      "nom_studio": "Rustam Bekzarel",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "51f25d8c67a9323ddd12c8a02355e32af9b49129444656a953917f08642d53c3"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "10f028fda00932fb06d8bfa96d92d4f149c34f02f84bf920d55165fcde6a2b38"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "09229651c411415c1405dcb0d5528dc0f3e03e363998e0b78b2c49c096dfde1b"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "9d2e43ad512f93f48f472154a4b06f706bfbb750a2961dbb24c7fdef424bf670"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "f6a47ad2102983ebd0acb2d31f916cfb497d8204eabb6009e5df30127bd516eb"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-2": {
+      "archive": "ouzbekistan-2_Timur_Zarvani.zip",
+      "archive_sha256": "2d74f998f081cfeac305c0106bfd6ce04bc9e6c193eea5a33dcd8095fe273207",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-2/",
+      "fichiers_jeu": {
+        "champion.webp": 180376,
+        "epique.webp": 180612,
+        "legendaire.webp": 152550,
+        "presentation-mini.webp": 44280,
+        "rare.webp": 138692,
+        "visage.webp": 13726
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Timur Zarvani",
+      "nom_studio": "Timur Zarvani",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "9f217772d012ef3da96b61f4addbe2e29388392cb5472935340dffb0a28071b3"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "2f5a31f905d74522db816907501d4eaab34730fd235e64c904c51b3abbf2f51e"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "4c18eae1b3a1382526220f7e642f95197738e9e37f3aa49890b0cc8d11d469cd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "f3ffc6d1a0757763badf1eed0532d16af3ef3864731aba01ffd34a30322fed43"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "a2354d4e4eddd79ebaf5807fa6e43b3b9cad54de089f9b41e451c7f702a6f258"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-3": {
+      "archive": "ouzbekistan-3_Jasur_Rakhimel.zip",
+      "archive_sha256": "0a8f208af74e898813140c81ab29ac517652428cdd22979ba096f90c784121de",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-3/",
+      "fichiers_jeu": {
+        "champion.webp": 238254,
+        "legendaire.webp": 165440,
+        "presentation-mini.webp": 46936,
+        "visage.webp": 16202
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Jasur Rakhimel",
+      "nom_studio": "Jasur Rakhimel",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "724c8ca67f0955c3300b8bec98dbc5acfa4ff327fd6e113b1a80b8442684e1a7"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "57c9c5a1233add91d79a2276cc96e45af3ceb4a569d27d13db15522ac31bd1ff"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "dedb7002d610349d7799a8e2f46a8e33d0f899607c6ac7fe2fa08531ab7aebf3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-4": {
+      "archive": "ouzbekistan-4_Sardor_Mirzavel.zip",
+      "archive_sha256": "aaa2f547a5885fdef21871f2ae4e02c9c5572066509afc67d8977ef41f4580f3",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-4/",
+      "fichiers_jeu": {
+        "champion.webp": 202768,
+        "commune.webp": 190470,
+        "epique.webp": 204350,
+        "legendaire.webp": 164202,
+        "presentation-mini.webp": 46050,
+        "rare.webp": 158408,
+        "visage.webp": 14612
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Sardor Mirzavel",
+      "nom_studio": "Sardor Mirzavel",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "1af85f399934987d38859ade2b1830dfacd3678f8c7f254d6577307396908c24"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "a48f91048296d8ae26206ac4480d7a8b48ab04852bb8c0a04ba513e471ffaacc"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "0dcbac315692b4a000436d9d226d53ea02f435af738242f07157b3d075a88a8c"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "c7fda2994dd963e798689a60c19ea621848981f10ef42a584e6ec16266b91a10"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "bbe3a76cad41f7dd813bf85fcc7fc4b9087abd38f71ba8cab959e444fb56d393"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "32c8ae1124f45560f4ee060359f8ff3670a0e235b3e7199ce69652a047d0f78d"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-5": {
+      "archive": "ouzbekistan-5_Sardor_Mirzanel.zip",
+      "archive_sha256": "5cdd0a8e709ea678bce07a6505921a6c1de4460b1455b7bc515aaac0628ed316",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-5/",
+      "fichiers_jeu": {
+        "champion.webp": 179340,
+        "commune.webp": 210500,
+        "epique.webp": 209286,
+        "legendaire.webp": 148554,
+        "presentation-mini.webp": 47652,
+        "rare.webp": 165962,
+        "visage.webp": 13850
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Sardor Mirzanel",
+      "nom_studio": "Sardor Mirzanel",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "894f1fa7064b06694672ad059e50a456017accd250d2bca7c817faa492a91b32"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "fc7bbaecbdfd4313dcd302dc4fa1f3a216a0313df4708d473efb523351cb2501"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "dde81135fef7da027373467117c69fed42b41309b20fe1515e1b75a6c202c9a8"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "2344c70b0bad630ce145386fadf6766be53381115751bdd3421b2180c950a416"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "52250174356417a579c2852f78d26e9251efa488dc2a76a56eef4238a5545370"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "b2e571acd08f472381c6244bb74caad2477065b9d346c94d7a95a98dcff6c506"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-6": {
+      "archive": "ouzbekistan-6_Rustam_Akhmedov.zip",
+      "archive_sha256": "a6716461e4e4d51928428349a2fc918ff2a47f3fb86f130b70ef7e2db6c218e1",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-6/",
+      "fichiers_jeu": {
+        "champion.webp": 195790,
+        "epique.webp": 194724,
+        "legendaire.webp": 162130,
+        "presentation-mini.webp": 47022,
+        "visage.webp": 14012
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Rustam Akhmedov",
+      "nom_studio": "Rustam Akhmedov",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "6571fc45fc569b1ab16746b0b57a35868021ca31724ad26a006b1602037389bb"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "3a5ac4443f585381ca43083784cf0a514394afac73bbd3c5da9e4b8a14a05b21"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "03314610ecdcc24a980e6ae65b14c02ee375fd5563c47f0f85763f41ae4e3ff3"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "62ad2b31650d85712e7f50eb74be6056ddeb815142176a1e80d11f20e955a802"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-7": {
+      "archive": "ouzbekistan-7_Bakhrom_Tavren.zip",
+      "archive_sha256": "cbb767b9d4df4119f94efce48ec10d5c32db8537e25cfe461efa1ddba97abaa8",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-7/",
+      "fichiers_jeu": {
+        "champion.webp": 206938,
+        "epique.webp": 206544,
+        "legendaire.webp": 165854,
+        "presentation-mini.webp": 49950,
+        "rare.webp": 176546,
+        "visage.webp": 15530
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Bakhrom Tavren",
+      "nom_studio": "Bakhrom Tavren",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "69cf395593f391c25f9ae5bcb5f0ca6917951ce29778d5ac0973589a362d7b7c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "eb48a4374914310b16d82d30748a7c6eb65f6ce943bbad3d48c847f653a54b55"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "04c50b01600a581f04d21acb22af8d63f1a83faec1362aa4755aa4a962ba165f"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "3a524473226970438be3a675ebe03d6f2683839b2c57a82e9d1f3cda979c9884"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "83e5e225dae17695d0093bc1658f2df2964be7388f7838573b2263aa775303af"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-8": {
+      "archive": "ouzbekistan-8_Ulugbek_Ravzani.zip",
+      "archive_sha256": "e1ef18131ddd898360c946def1ccf255abb3d0a47ce690e31d4bedf15cdc9322",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-8/",
+      "fichiers_jeu": {
+        "champion.webp": 180564,
+        "commune.webp": 175728,
+        "epique.webp": 203576,
+        "legendaire.webp": 164936,
+        "presentation-mini.webp": 48162,
+        "rare.webp": 147698,
+        "visage.webp": 14092
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Ulugbek Ravzani",
+      "nom_studio": "Ulugbek Ravzani",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "3af441bb4e9862620cb80846d38f69b95020b2a678634b9958b29b96b0f11def"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "8c8f5847a3cc0de3296901f8563a1188204ed6e85acbb624450651246c70cf61"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "f9e8e5aafd12a4a8c37fd20c6d3afa26debeaab9eb346fe3c8de4297a6421b1f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "d183698987f72239a4ac61ac6d085887e06303aa606e5b5e5e9e32b61020d926"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a7f26c08c3df5890a3063199dcb611e6ad1c4c611b7355fbaf832d7f758fdc9b"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "57b51514311934a1085b32d71a3e06959d5d99eea7a249abbd4d33b0bf78d3b0"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ouzbekistan-9": {
+      "archive": "ouzbekistan-9_Bekzod_Nurakov.zip",
+      "archive_sha256": "de1372669e859a0c85a0c2d7120f30aa4d83a5b279675f8f0dd255ec10f3102a",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Ouzbékistan",
+      "dossier": "lutteurs/ouzbekistan/ouzbekistan-9/",
+      "fichiers_jeu": {
+        "champion.webp": 205764,
+        "commune.webp": 199284,
+        "epique.webp": 195504,
+        "legendaire.webp": 149412,
+        "presentation-mini.webp": 47010,
+        "rare.webp": 186524,
+        "visage.webp": 13642
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Bekzod Nurakov",
+      "nom_studio": "Bekzod Nurakov",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "78571dfe522537089900287cacda1d6951f657d343e24b3938ad9489a6f8a566"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "bd0a490ade06b2b64141499800d64a1deec64db095985bf2c979225ed7e70f99"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "f457c553812eabbeaf92d71555b10b8e92a8d9efd7608cf3b4efe0230b0a9d6f"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "d4e1f96df21353c5ea607443ff282339a31cf2fcb2f715a96ee133bfe31ab94b"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "c6b8d74c6a486a6e8648ba6bf0684a5662318378be5057584f81a7030218f01d"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "eb20048e2e7ef8856b54f5a89e5000089093f2da9330587b296749e4e085be08"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
     "russie": {
       "archive": "russie_Alexei_Volzaren.zip",
       "archive_sha256": "05f9d727ce0f3cf769b32b39c0fad4d4e08ff00f17591c9a4d0de6fd05da670b",
@@ -1798,6 +5998,606 @@
         "taille": 0.55,
         "x": 0.48,
         "y": 0.24
+      }
+    },
+    "turquie-1": {
+      "archive": "turquie-1_Ozan_Karaberen.zip",
+      "archive_sha256": "c5cf922231030053743b0ffccea5435d4840aeb94d4afc5e5b6401a748cef84f",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-1/",
+      "fichiers_jeu": {
+        "champion.webp": 163088,
+        "legendaire.webp": 165930,
+        "presentation-mini.webp": 45232,
+        "visage.webp": 12856
+      },
+      "niveaux": [
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Ozan Karaberen",
+      "nom_studio": "Ozan Karaberen",
+      "rarete_de_depart": "legendaire",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH01",
+          "sha256": "2a97c92b5c04a31656c1befcc635c21ae18caf50128b9e84ae9ee50482024877"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L03",
+          "sha256": "e38bfe6d08cb68f6f8b3649acaa3852882f2b9d7ab15d35e0587ed7f6a4ac9dd"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "cba3add9a6394cc59b1ab1679bdb867f9f47c71ab98773311f18b020d5993205"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-10": {
+      "archive": "turquie-10_Kerem_Aydorel.zip",
+      "archive_sha256": "16a6bb08eb5963e0bbc2280d0b0b15dd0baaffb9cfb65583a1233fcc208d33c4",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-10/",
+      "fichiers_jeu": {
+        "champion.webp": 249220,
+        "epique.webp": 192168,
+        "legendaire.webp": 162386,
+        "presentation-mini.webp": 47262,
+        "rare.webp": 166874,
+        "visage.webp": 14216
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Kerem Aydorel",
+      "nom_studio": "Kerem Aydorel",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "b083993041d728c7679e70ace1d491e3f36b9d978bd4483c5e4908d4b0f07eeb"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "0ec7a5a90e8af6b7e6a549519fd327fd1a2df54bd6e30298b25de9d8e45423cf"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "6c64fb393b67e484e46be70ffdea651d2fe77154a6d99f90148361c244308238"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "aad639663eeb28dc09a56f8ffa0abcb56bf564f215010a87ba0850a883f9e9da"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "6a5c33529331186303d819b99e6243764120fad55cd1ba0173469661d8b593fa"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-2": {
+      "archive": "turquie-2_Emir_Karatay.zip",
+      "archive_sha256": "5b294aa9e134ecf62c3aa5a70fc32803769ce49ba01b8c6db2c91d5165394eda",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-2/",
+      "fichiers_jeu": {
+        "champion.webp": 180842,
+        "commune.webp": 227278,
+        "epique.webp": 192996,
+        "legendaire.webp": 159064,
+        "presentation-mini.webp": 41442,
+        "rare.webp": 175816,
+        "visage.webp": 11456
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Emir Karatay",
+      "nom_studio": "Emir Karatay",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "2f66a2f276a0757af60f964d6d404ba928b5be0a4a67dfda7383f9c285655099"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C03",
+          "sha256": "3892ad85489cb4b058677e92d97968b75eb688e9ccdd0c2122dfd4ca98ba8f8c"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "9efc2e9510a012708c5129560e0ee4fb7a8e369876c6d2b7ac0d82cb507aed44"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "1e134bcd5882300a5b5588fdaeb9b1baedc9339ceb3a5e833f1d808c017fa8f6"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "42df0a3347fa78e648844d5b0a01661c4258be95c24109fd3594a65d535865c7"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "5f2ba7c19715a84a17785c515598eefca871f644f595b1a7482224cbb635df6c"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-3": {
+      "archive": "turquie-3_Emre_Yildizhan.zip",
+      "archive_sha256": "b04c9fcd11f6f9a009965dde867719337e360651b0abe5d3135ef0f3e8fe6752",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-3/",
+      "fichiers_jeu": {
+        "champion.webp": 231822,
+        "epique.webp": 205222,
+        "legendaire.webp": 157942,
+        "presentation-mini.webp": 42066,
+        "visage.webp": 11756
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Emre Yildizhan",
+      "nom_studio": "Emre Yildizhan",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "2adadc60abd84ad235deb6f63011de8c7f5cdf3beeb3de52984e914b75de4dde"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "f1294d130706e6e720e44db92664c3c2410654a0b2c03d6384fc6d6a6e403ce5"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "af082bc262c5c37a803faa72516913eca139f329377e13ea42774c7fc30f9986"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "7ba05c79fe0ef54536be0bce539d86f784b522df6dcdae990ff13b0b996997bb"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-4": {
+      "archive": "turquie-4_Burak_Demirven.zip",
+      "archive_sha256": "b7fd2e758c94ff5be345a61536869c05d79541b1df1844ada3bca1541352d498",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-4/",
+      "fichiers_jeu": {
+        "champion.webp": 242960,
+        "epique.webp": 215350,
+        "legendaire.webp": 159752,
+        "presentation-mini.webp": 44578,
+        "visage.webp": 14002
+      },
+      "niveaux": [
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Burak Demirven",
+      "nom_studio": "Burak Demirven",
+      "rarete_de_depart": "epique",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "0615be3e079bdcfb927439eff4b583318fcb6934f7c12824c4811225bb293a49"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E03",
+          "sha256": "5623ab5af32ff2b96e9171da870f36e012bad83acedfbe55bdc08a48ea2e2f20"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "4040e71b66237f8a862038b25e2c489bcd12afe798a71017bc5f3728a5292778"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "137f736aa493a68c947eb2483a0d906701965f92ab2a86a50025af4ea9673190"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-5": {
+      "archive": "turquie-5_Mert_Yalderen.zip",
+      "archive_sha256": "8289404a55ea2b10b6a4a22b383b252fa6ebbee3b7317e11ed94c51c6705bca9",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-5/",
+      "fichiers_jeu": {
+        "champion.webp": 171336,
+        "epique.webp": 193334,
+        "legendaire.webp": 132750,
+        "presentation-mini.webp": 40718,
+        "rare.webp": 152766,
+        "visage.webp": 13952
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Mert Yalderen",
+      "nom_studio": "Mert Yalderen",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "3f18a78005a63f33526f83552b373d9de726fefa288d9a63e67fa49e243b4bc3"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "4477eff3cde1ac4b669d37c9d39aacae4df1aeca5c5e66fa60f5e471a98d8e52"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "ba212f28481972d67793934c1c7e9baf097c62f6155077d464e12a9e82990477"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "659605bb3a55706c1a7c6fc9cdc62db1286ae69269c68b1c5882363320e8bc8a"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "97a38cbeadc103ee5533c3227f18b89dec6f13cf48f3044a9de5f92fe5f7979f"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-6": {
+      "archive": "turquie-6_Cem_Yilmaz.zip",
+      "archive_sha256": "b890ae59164c28b2b338928b85d47ba2ad7e7834a2c88250a0163f1f31b68506",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-6/",
+      "fichiers_jeu": {
+        "champion.webp": 181484,
+        "epique.webp": 177088,
+        "legendaire.webp": 142098,
+        "presentation-mini.webp": 41726,
+        "rare.webp": 170260,
+        "visage.webp": 12990
+      },
+      "niveaux": [
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Cem Yilmaz",
+      "nom_studio": "Cem Yilmaz",
+      "rarete_de_depart": "rare",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "43df382b80d4a390da174288c6e2212bfe8310f0b894f70e2b4741c96443a1dd"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "bfe22514c02c350bf2ee475b6acc06133148570734fa4c056b8d650215cbab86"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "7af811bf39c94d05625ae4c36b211b3db8861dc120fa47262456f055690fe5ac"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "cc95844eca861f6878205b1900cd1f8fbae8ba7020895c952db5a9fe576d8927"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "4d34bb9f3a444b327d2f367bd09d32a608c4f2869fc009eadf6c7497e997b97b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-7": {
+      "archive": "turquie-7_Emre_Yildarven.zip",
+      "archive_sha256": "c617c224c20c3e3a6262bac38d4858f562f0244be819bd377ad92cec56adaa42",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-7/",
+      "fichiers_jeu": {
+        "champion.webp": 221562,
+        "commune.webp": 172254,
+        "epique.webp": 172902,
+        "legendaire.webp": 150208,
+        "presentation-mini.webp": 44078,
+        "rare.webp": 167240,
+        "visage.webp": 11740
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Emre Yildarven",
+      "nom_studio": "Emre Yildarven",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "4ce332f8c88e224484f483971310490f3a227d0d31700f3fd2811ed82561f9da"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "9381db73adf7dc0607253b9284467b0e1333bbc786a94ad861842fe570d0b96d"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "ca0e76cd1819ae27de12849e37635a43624ee6bce83aaa5743f460632e352398"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "4ec4445b6ba7724dc33bf96c0c800018a179708941c60c155258ca036297454d"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "a6d8e3b5baf1a29842f56e4bf323645ab2e5d6eacfaddd4d11920f9569b97fda"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R02",
+          "sha256": "a1267d17ac3375b94a235b9046bd3ec80a941f02e17e9be738ffd0cf7e06fb9b"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-8": {
+      "archive": "turquie-8_Selim_Karaveren.zip",
+      "archive_sha256": "94c1a32de3ec745257b482f667ee626f16146ca3e66fd8d55aa190a8b5a23f7d",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-8/",
+      "fichiers_jeu": {
+        "champion.webp": 177468,
+        "commune.webp": 184970,
+        "epique.webp": 208792,
+        "legendaire.webp": 152912,
+        "presentation-mini.webp": 41544,
+        "rare.webp": 171360,
+        "visage.webp": 13438
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Selim Karaveren",
+      "nom_studio": "Selim Karaveren",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH03",
+          "sha256": "b6d2b55dfa62d18b46232a051f9e046aafadc2260ff9f6b0c4585735fb052d4f"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C02",
+          "sha256": "66bb7fca600b96b95b0618fccf2d2519a510d6d3a41b4f6519f099af22748382"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E01",
+          "sha256": "90510eca52c814cdaf560d164afe32e53ee5b2a946ee449ec42d9cb85facdbdb"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L01",
+          "sha256": "508a18a238ac180d7136254788b1426edf3a841ccaae150c392bea9664b2ed77"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "96fa6fff1bd67a2e8e0c91b074c635ff16bda4b4e956c755e9ae343cc4c6fba5"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R01",
+          "sha256": "56e611712f2843cdb5fa5433570bbca472733950c28a2722b000af372926d3d3"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "turquie-9": {
+      "archive": "turquie-9_Deniz_Akveren.zip",
+      "archive_sha256": "e311dc17e254a09eb1641cf5602564852d2b1f154e112d4e3f2403ea627b4635",
+      "cadrage": "50% 25%",
+      "cadrage_vignette": "50% 0%",
+      "date_import": "2026-11-29",
+      "delegation": "Turquie",
+      "dossier": "lutteurs/turquie/turquie-9/",
+      "fichiers_jeu": {
+        "champion.webp": 241870,
+        "commune.webp": 203170,
+        "epique.webp": 170030,
+        "legendaire.webp": 152708,
+        "presentation-mini.webp": 39886,
+        "rare.webp": 158210,
+        "visage.webp": 12992
+      },
+      "niveaux": [
+        "commune",
+        "rare",
+        "epique",
+        "legendaire",
+        "champion"
+      ],
+      "nom_jeu": "Deniz Akveren",
+      "nom_studio": "Deniz Akveren",
+      "rarete_de_depart": "commune",
+      "sources": {
+        "champion": {
+          "fichier": "champion.png",
+          "scenario": "CH02",
+          "sha256": "2df93da58281d254bfe875629dca45247dc401d9bb63f8e35864906bc50607cf"
+        },
+        "commune": {
+          "fichier": "commune.png",
+          "scenario": "C01",
+          "sha256": "b6aa6dfc1112fd6f68fdf17843b9b6126272f9cb1501ea1fe4c3504303636a90"
+        },
+        "epique": {
+          "fichier": "epique.png",
+          "scenario": "E02",
+          "sha256": "ed0544d7b6309b86968e488a4d61d3dfa9e20b3e1510c3bff7474f41017d8d17"
+        },
+        "legendaire": {
+          "fichier": "legendaire.png",
+          "scenario": "L02",
+          "sha256": "91a7c0e59de97d881f9a8f8eecc98306222b3e1d33c7d479e653cfe17dc44ac9"
+        },
+        "presentation": {
+          "fichier": "presentation.png",
+          "scenario": "PRE",
+          "sha256": "5b004e242e03898156cb243b262332d1a17ebeed556b6c5d4dc50d06cf2114ae"
+        },
+        "rare": {
+          "fichier": "rare.png",
+          "scenario": "R03",
+          "sha256": "f5de6fbd55b3316a1c0d94696cf96c61435810a8a0381d284375f8039c253da9"
+        }
+      },
+      "type": "collection",
+      "version_studio": "3.1",
+      "visage": {
+        "taille": 0.42,
+        "x": 0.5,
+        "y": 0.2
       }
     },
     "usa": {
