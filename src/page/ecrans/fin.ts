@@ -123,7 +123,7 @@ export function recapPaquet(p: Paquet): string {
   const ligneGains = gains.medailles || gains.dollars
     ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>${texteGains(gains)}</b> <small>· tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces</small></p>`
     : '';
-  if (!cartes.length) return `${ligneGains}<p class="note">Dépense tes pièces en boosters dans Social.</p>`;
+  if (!cartes.length) return `${ligneGains}<p class="note">Dépense tes pièces en boosters dans la Boutique.</p>`;
   return `
     ${ligneGains}
     <p class="recap-resume"><b>${nouvelles}</b> nouvelle${nouvelles > 1 ? 's' : ''} carte${nouvelles > 1 ? 's' : ''} · <b>${cartes.length - nouvelles}</b> double${cartes.length - nouvelles > 1 ? 's' : ''}</p>

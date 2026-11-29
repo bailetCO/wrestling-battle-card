@@ -418,6 +418,21 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - Pays : choisi par le joueur (liste de pays avec drapeaux) dans « Mon compte » ou dans l'onglet Pays.
 - Tous les chiffres sont dans `REGLES.classement` (fichier de configuration).
 
+### Boutique et Social (29/11/2026, demandes de Corentin)
+
+- **Boutique** (onglet Boutique, `#boutique`) : sa propre page, avec offre et cartes du jour, boosters, buffs, pièces, Champions du Monde et le marchand « Transfert de lutteur ». Pièces et médailles restent visibles en haut pendant le défilement.
+- **Social** (`#social`) : seulement ce qui concerne les amis : inviter un ami, transfert entre amis, liste d'amis (bientôt : les clans).
+- **Transfert entre amis** : les doubles proposés se trient (puissance, rareté, nation, nombre de doubles), en grille de 3 colonnes comme la Collection ; le bouton « Accepter le transfert » est fixé en bas de l'écran, au-dessus des onglets ; avant l'accord, une page montre les deux cartes et leurs statistiques (« Tu donnes » / « Tu reçois »).
+- **Collection** : un buff posé se voit sur la carte (pastille « +x % » en haut à gauche, sous la puissance).
+
+### Clans (étape C1, 29/11/2026)
+
+- **Entrer dans un clan** : il faut un compte (connexion Google) et avoir créé son lutteur (sa carte s'affiche à côté du joueur dans la liste des membres). Un seul clan à la fois. Section « Clan » dans Social : créer un clan (nom unique de 3 à 20 caractères, lettres, chiffres, espaces, apostrophes et tirets, gros mots refusés) ; chercher un clan par le début de son nom et **demander à entrer** (annulable) ; ou ouvrir le **lien d'invitation** du clan (`?clan=CODE`, 6 caractères) : on entre directement. Une bulle « Invitation dans un clan » mène à Social quand on arrive par ce lien.
+- **30 membres au plus.** Rôles : **Coach** (le créateur), **Coach adjoint** (nommé ou retiré par le Coach), **Élève** (membre depuis plus d'un jour), **Stagiaire** (nouveau). Le Coach et les adjoints acceptent ou refusent les demandes et changent le lien d'invitation ; le Coach exclut n'importe quel membre, un adjoint seulement les Élèves et Stagiaires (exclure et quitter : second appui). Si le Coach part, le rôle passe au plus ancien adjoint, sinon au plus ancien membre ; un clan vide disparaît (son nom redevient libre).
+- **Écran du clan** (`#clan`) : nom du clan et mon rôle, onglets **Chat** (étape C2), **Clan** (demandes, membres avec rôle et lutteur, lien d'invitation, quitter) et **Interclub** (étape C3). Ma fiche (pseudo, lutteur) est mise à jour quand je l'ouvre.
+- **Technique** : tout ce qui modifie un clan passe par la fonction du serveur `clan` (functions/src/clans.ts, une transaction par action) ; les règles sont dans functions/src/clans-regles.ts (testées). Les joueurs lisent seulement (firebase/firestore.rules) : clans/<id> (connectés), clans/<id>/demandes/<uid> (l'auteur, le Coach et les adjoints), clanNoms/<clé> (connectés), joueursClan/<uid> (soi-même) ; clanCodes/<code> n'est lu que par le serveur. La fonction est mise en ligne par GitHub avec les autres (.github/workflows/firebase.yml).
+- À venir : chat (C2 : messages de 300 caractères, 100 derniers gardés, Signaler, suppression par le Coach et les adjoints, filtre de gros mots, ni liens ni numéros, réglage « Masquer le chat », transferts de cartes par la salle de transfert), Interclub et guerre de clan (C3), classement des clans (C4).
+
 ### Mon Club
 
 - Tuile du menu, verrouillée jusqu'à 10 médailles. Ensuite, un niveau de plus toutes les 5 médailles : niveau 1 à 10, 2 à 15, 3 à 20, 4 à 25, 5 à 30… jusqu'au niveau 10 à 55 médailles (maximum ; jusqu'au 26/11/2026, le maximum était le niveau 5). Les médailles ne sont jamais dépensées.
@@ -910,6 +925,13 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
   - Points du tour en couleur, en haut de la case : +N en rouge pour le joueur, en bleu pour l'adversaire.
   - En tournoi, l'étape est écrite à côté de la période : 1/8, 1/4, 1/2, Finale, tour du tableau des perdants, ou « Duel N » en équipe.
   - Fin de période et fin du combat : la dernière action reste visible environ 2,5 secondes (« Touche l'écran pour continuer ») avant le panneau « PAUSE » ou l'arbitre.
+
+### Écran de combat allégé (29/11/2026, demandes de Corentin)
+
+- **Bonus et états** (Vision de jeu, feinte, enchaînement, matraqué, attaque incontrable, bras tiré, combo en vue, passif, épuisé, fatigue, bonus de nation) : petites pastilles rondes (👁, +2, ⛓, −5%, ⚡, C2/3, ⏳, !1…) posées dans la ligne « Période X, tour Y … Récap » de la zone d'illustration, rouges pour le joueur, bleues pour l'adversaire ; elles ne prennent plus de place. Un appui affiche l'effet en clair quelques secondes.
+- **Insignes** (attaque spéciale, ratée, combos) : plus petits, dans le coin de l'illustration ; apparition éclair, puis légèrement transparents, pour ne pas cacher les lutteurs.
+- **Zone de choix** resserrée (mêmes boutons d'action) : la Vision de jeu tient sur une ligne courte, les petits liens (Détails, Abandonner, son) sont moins hauts ; l'illustration gagne la place.
+- **« Plus frais »** : sans point marqué, l'illustration de l'arbitre bras à l'horizontale (n° 22) ; si l'action du plus frais marque, l'illustration de cette action. « Personne n'est plus frais » s'affiche comme un blocage (avant, à tort, « Plus frais »).
 
 ### Combat rapide
 

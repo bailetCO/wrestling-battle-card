@@ -18,7 +18,12 @@ import { annoncer, mettreEnBoite } from './progression';
 
 const R = REGLES.classement;
 let vue: Vue = 'monde';
-export const ICONE_DIVISION: Record<string, string> = { bronze: '🥉', argent: '🥈', or: '🥇', platine: '💠', diamant: '💎', maitre: '👑', top: '🏆' };
+// Emblèmes des divisions (29/11/2026, images de Corentin : public/ui/divisions/<id>.webp), à la taille du
+// texte. Avant : des emojis (🥉🥈🥇💠💎👑🏆), encore utilisés dans les phrases des notifications.
+const IMG_DIV = import.meta.env?.BASE_URL ?? './';
+export const NOMS_EMBLEMES = ['bronze', 'argent', 'or', 'platine', 'diamant', 'maitre', 'top'] as const;
+export const emblemeDivision = (id: string, classe = 'emb-div') => `<img class="${classe}" src="${IMG_DIV}ui/divisions/${id}.webp" alt="" aria-hidden="true" decoding="async">`;
+export const ICONE_DIVISION: Record<string, string> = Object.fromEntries(NOMS_EMBLEMES.map((id) => [id, emblemeDivision(id)]));
 
 // Petit badge à côté d'un pseudo : 🏆 Top 10, ou la division de la saison dernière.
 export function pastilleBadge(badge: string): string {

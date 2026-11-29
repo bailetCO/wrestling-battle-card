@@ -94,3 +94,17 @@ test('combats simulés : chaque point marqué est montré par un événement, ch
   }
   assert.ok(tours > 500);
 });
+
+test('« plus frais » sans point : l\'arbitre bras à l\'horizontale (22) ; s\'il marque, l\'illustration de son action', () => {
+  const sans = evenementsDuTour([tete, `${R} est plus frais (2 fois plus d'endurance) : la défense l'emporte.`], R, B, c('defense'), c('parade'));
+  assert.deepEqual(sans.map((x) => [x.texte, x.cote, x.image]), [['PLUS FRAIS !', 'rouge', '22']]);
+  const avec = evenementsDuTour([tete,
+    `${B} est plus frais (2 fois plus d'endurance) : l'attaque l'emporte.`,
+    `${B} marque 4 points (Double jambe).`,
+  ], R, B, c('double_jambe'), c('double_jambe'));
+  assert.deepEqual(avec.map((x) => [x.texte, x.cote, x.points, x.image]), [['AMENÉE !', 'bleu', 4, '02-bleu']]);
+  assert.match(avec[0].detail, /plus frais/);
+  // « Personne n'est plus frais » : un blocage, pas un « plus frais ».
+  const personne = evenementsDuTour([tete, 'Même famille et personne n\'est plus frais (2 fois plus d\'endurance) : personne ne marque.'], R, B, c('feinte'), c('feinte'));
+  assert.deepEqual(personne.map((x) => [x.texte, x.image]), [['BLOCAGE', '22']]);
+});

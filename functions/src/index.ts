@@ -43,3 +43,4 @@ export const crediter = onCall(async (requete) => {
   return { ok: true, pieces: demande.pieces, passJours: demande.passJours, passJusqua: p.passJusqua };
 });
 export { creerPaiement, stripeWebhook } from './paiements.js';
+export { clan } from './clans.js';

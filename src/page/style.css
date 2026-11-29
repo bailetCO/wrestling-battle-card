@@ -2568,3 +2568,73 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .buff-offre small { color: var(--doux); font-size: 12px; }
 .buff-offre-ico { width: 64px; height: 64px; object-fit: contain; }
 .buff-offre:disabled { opacity: .6; }
+
+/* Boutique (29/11/2026) : pièces et médailles restent visibles en haut pendant le défilement. */
+.monnaie-collante { position: sticky; top: 0; z-index: 6; padding: calc(6px + env(safe-area-inset-top)) 0 8px; background: linear-gradient(var(--nuit) 80%, transparent); }
+/* Collection : buff posé visible en haut à gauche de la carte, sous le badge de puissance (29/11/2026). */
+.mini-carte .mc-buff { position: absolute; top: 22%; left: -6px; z-index: 3; font-size: 11px; padding: 1px 6px; box-shadow: 1px 1px 0 var(--encre); }
+.groupe h2 a.lien { font: 600 14px var(--police-texte); margin-left: 6px; vertical-align: middle; }
+/* Transfert entre amis (29/11/2026) : tri, bouton fixé au-dessus de la barre d'onglets, comparaison. */
+.tris-echange { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ecran-echange { padding-bottom: 120px; }
+.barre-bas.barre-fixe { position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; max-width: 560px; margin: 0 auto; }
+body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
+.compare-echange { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+.compare-echange h3 { margin: 0 0 4px; font: 700 15px var(--police); color: var(--orange); }
+.compare-echange .fenetre-carte { transform-origin: top center; }
+.compare-echange .note { font-size: 12px; }
+
+/* ---------- Combat allégé (29/11/2026, demandes de Corentin) ---------- */
+/* Bonus : petites pastilles posées sur le haut de la zone d'illustration, sans prendre de place. */
+.combat .badges-ligne { position: relative; height: 0; padding: 0 12px; z-index: 6; overflow: visible; display: block; }
+.combat .badges-ligne .badges { position: absolute; top: 14px; display: flex; flex-wrap: nowrap; gap: 3px; max-width: 30%; }
+/* Dans l'espace libre de la ligne « Période X, tour Y … Récap » de la zone d'illustration. */
+.combat .badges-ligne .badges.rouge { left: 37%; }
+.combat .badges-ligne .badges.bleu { right: calc(12px + 96px); justify-content: flex-end; }
+.pastille-bonus { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .7); font: 800 12px/1 var(--police); color: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.badges.rouge .pastille-bonus { background: color-mix(in srgb, #e5394a 85%, #000); }
+.badges.bleu .pastille-bonus { background: color-mix(in srgb, #2f7fd6 85%, #000); }
+.pastille-bonus.fatigue { background: #5a3d8a; }
+.bonus-texte { position: absolute; left: 12px; right: 12px; top: 44px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(6, 17, 39, .92); border: 2px solid var(--orange); font-size: 13px; text-align: center; }
+/* Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, dans le coin. */
+.combat .insigne { width: clamp(38px, 6.5dvh, 54px); animation: eclair-insigne 1.4s ease-out .2s both; }
+.combat .insigne b { font-size: 9px; padding: 1px 5px; }
+.combat .evt-insignes { top: 4px; right: 4px; gap: 2px; }
+@keyframes eclair-insigne {
+  0% { transform: scale(1.8); opacity: 0; filter: brightness(2.2); }
+  18% { transform: scale(1); opacity: 1; filter: brightness(1.6); }
+  40% { filter: brightness(1); opacity: 1; }
+  100% { transform: scale(1); opacity: .6; }
+}
+@media (prefers-reduced-motion: reduce) { .combat .insigne { animation: none; opacity: .6; } }
+/* Zone de choix des actions resserrée (mêmes boutons d'action). */
+.combat .pave { gap: 4px; padding-top: 4px; }
+.combat .spe-info.init { font-size: 11px; line-height: 1.2; }
+.combat .barre-details { margin: 0; min-height: 0; font-size: 12px; }
+.combat .graine { margin: 2px 0 0; }
+.combat .barre-details .lien, .combat .graine button, .combat .graine .lien { min-height: 28px; padding-top: 0; padding-bottom: 0; }
+.combat .barre-details, .combat .graine { line-height: 1.2; }
+/* Emblèmes des divisions (29/11/2026) : à la taille du texte, plus grands dans le Classement. */
+.emb-div { width: 1.5em; height: 1.5em; vertical-align: -0.4em; object-fit: contain; display: inline-block; }
+.div-ico .emb-div { width: 56px; height: 56px; vertical-align: middle; }
+.badge-classement .emb-div { width: 1.3em; height: 1.3em; }
+
+/* ---------- Clans (étape C1, 29/11/2026) ---------- */
+.form-clan { display: grid; gap: 6px; margin: 10px 0; }
+.form-clan label { font-weight: 700; }
+.ligne-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.ligne-form input { min-width: 0; }
+.liste-clans, .membres-clan { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.liste-clans li, .membre-clan { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); }
+.liste-clans li > span:first-child, .mc-infos { flex: 1; min-width: 0; display: grid; }
+.liste-clans small, .mc-infos small { color: var(--doux); font-size: 12px; }
+.membre-clan .vignette { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; border: 2px solid var(--encre); background: var(--nuit); }
+.membre-clan .vignette img, .membre-clan .vignette svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-infos .role-coach { color: var(--or, #e8b64c); font-weight: 700; }
+.mc-infos .role-adjoint { color: var(--orange); font-weight: 700; }
+.mc-actions { display: grid; gap: 2px; justify-items: end; }
+.mc-actions .lien { font-size: 12px; min-height: 28px; }
+.lien.danger { color: #ff8a8a; }
+.nom-clan { margin-top: 0; font-size: 18px; }
+.onglets-clan { grid-template-columns: repeat(3, 1fr); }
+.bloc-lien-clan { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--orange); margin: 8px 0; }

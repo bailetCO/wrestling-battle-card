@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.43.1';
+export const VERSION = '0.44.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.44.0',
+    date: '2026-11-29',
+    lignes: [
+      'Nouveaux clans (dans Social) : crée le tien ou rejoins celui de tes amis, jusqu\'à 30 coachs. Il faut un compte et ton lutteur.',
+      'La Boutique a sa propre page, et Social ne garde que tes amis. Tes pièces restent visibles en haut quand tu fais défiler.',
+      'Transfert entre amis : tes doubles se trient, le bouton reste en bas, et une page compare les deux cartes avant d\'accepter.',
+      'Combat plus clair : bonus en petites pastilles (touche-les pour leur effet), insignes plus discrets, illustration plus grande.',
+      'Nouveaux emblèmes des divisions, et tes buffs se voient directement sur tes cartes dans la Collection.',
+    ],
+  },
   {
     version: '0.43.1',
     date: '2026-11-29',

@@ -1,0 +1,41 @@
+# À faire (liste de Corentin, mise à jour le 29/11/2026)
+
+Liste de travail entre les sessions. Une ligne cochée = fait et publié.
+
+## Demandes du 29/11/2026 (soir)
+
+### Corrections d'affichage
+- [x] (fait sur amelioration-personnage, pas encore publié) Collection : un buff posé se voit sur la carte, en haut à gauche, sans l'ouvrir.
+- [x] (fait sur amelioration-personnage, pas encore publié) Boutique : pièces et médailles restent affichées en haut pendant le défilement.
+- [x] (fait sur amelioration-personnage, pas encore publié) Social : garder seulement ce qui concerne les amis (la boutique et le marchand « Transfert de lutteur » partent dans l'onglet Boutique) ; proposer d'inviter dans son clan (pas Mon Club, qui reste local).
+
+### Transfert entre amis
+- [x] (fait sur amelioration-personnage, pas encore publié) Cartes proposées triables, en grille de 3 colonnes comme la Collection.
+- [x] (fait sur amelioration-personnage, pas encore publié) Bouton « Accepter le transfert » fixé en bas de l'écran (reste visible au défilement).
+- [x] (fait sur amelioration-personnage, pas encore publié) Avant validation : page qui montre les deux cartes et leurs statistiques.
+
+### Combat (fait par la session « Intégration mondiale WBC » ; Corentin prévient l'autre session de ne pas y toucher)
+- [ ] ~~Deux illustrations dans le même tour~~ : annulé pour l'instant (Corentin, 29/11/2026).
+- [x] (fait sur amelioration-personnage, pas encore publié) « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
+- [x] (fait sur amelioration-personnage, pas encore publié) Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
+- [x] (fait sur amelioration-personnage, pas encore publié) Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
+- [x] (fait sur amelioration-personnage, pas encore publié) Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
+
+### Clans (gros chantier en ligne)
+- [x] (C1 fait sur amelioration-personnage, pas encore publié ni mis en ligne côté serveur) Section Clan dans Social : créer, rejoindre (recherche par nom + demande, ou invitation), inviter, afficher son clan. Condition : avoir créé son personnage (il s'affiche à côté du joueur dans la liste des membres).
+- [ ] Onglets : Chat (discussion et échanges) · Clan (membres et rôles : Coach = créateur, Élève = membre depuis plus d'un jour, Stagiaire = nouveau) · Interclub (les 0 à 10 lutteurs du clan, la guerre en cours, y participer).
+- [ ] Lutteurs du clan : seulement des cartes Personnage, ajoutées par les membres, 10 au plus, 5 nécessaires pour lancer.
+- [ ] Guerre de clan chaque semaine = tournoi par équipe ; 1 participation par membre ; tournoi gagné = combats gagnés + 2 points ; perdu = combats gagnés.
+- [ ] Classement : onglet « Interclub / Guerre de clan », clans classés par points (semaine en cours / mois en cours).
+- Choix de Corentin (29/11/2026) : 30 membres au plus ; le Coach et les Coachs adjoints (promus par le Coach) acceptent, invitent, excluent ; chat = messages et transferts de cartes, avec « Signaler », suppression d'un message par le Coach, 100 derniers messages gardés ; guerre contre des équipes de l'ordinateur (au hasard, ou 5 lutteurs piochés dans un autre clan existant) ; chaque membre choisit ses 5 lutteurs parmi ceux du clan au début de son tournoi ; récompenses en fin de semaine (au choix de Claude) ; chaque membre ajoute son propre personnage (un par membre). Plan validé le 29/11/2026 (C1 fondations, C2 chat, C3 guerre de clan, C4 classement). Récompenses de fin de semaine : chaque participant 50 pièces + 1 booster rare ; top 10 des clans + 1 booster épique ; 1er clan + 1 booster épique de plus. Compte obligatoire. Chat : filtre de gros mots, ni liens ni numéros, réglage « Masquer le chat » ; chat réservé aux 15 ans et plus (Corentin, 29/11/2026).
+
+### Images
+- [x] (fait sur amelioration-personnage, pas encore publié) Emblèmes des divisions de Corentin (public/ui/divisions/*.webp) à la place des emojis dans le Classement, le profil et l'accueil ; les emojis restent dans les phrases des notifications.
+
+## En attente avant ces demandes
+1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
+2. Essai du personnage en ligne avec deux vrais téléphones.
+3. Lot E : buffs en euros (2,99 / 4,99 / 9,99 €) par Stripe (serveur à modifier ; présenter le plan d'abord). Avant les vrais paiements : compléter mentions légales et CGV (SIRET, adresse, TVA, médiateur).
+4. Anomalies de l'intégration mondiale (direction-artistique/studio/anomalies-integration-mondiale.md) : noms à revoir (Cem Yilmaz, noms réels possibles, paires presque identiques), 55 images à recompresser, 80 cadrages de visage, maquette « Hugo Delmas ».
+5. Avant une ouverture plus large : liste /avant-lancement (achats, triche, sauvegarde, vie privée).
+6. Côté Corentin : révoquer l'accès « OAuth 2.0 Playground » du compte Google ; garder ou supprimer la branche restauration-avant-mondiale-0.35.1.

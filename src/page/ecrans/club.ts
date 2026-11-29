@@ -1,11 +1,11 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
-// Mon Club et Social (boutique, transferts, amis).
+// Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
 import { fenetreAchat, prixTexte } from './achat';
 import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
-import { NOM_RARETE, activerReflets } from '../carte';
+import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
@@ -21,6 +21,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { acheterBuff } from '../buffs';
+import { blocClanSocial, remplirClanSocial } from './clan';
 
 // ---------- Mon Club ----------
 
@@ -174,7 +175,14 @@ export function quitterEchange() {
   S.echange = null;
 }
 
-export function ecranSocial(message = '') {
+// Boutique et Social (29/11/2026, demande de Corentin) : la Boutique a sa page (offres, boosters, buffs,
+// pièces, Champions du Monde, marchand), pièces et médailles fixées en haut ; Social ne garde que les
+// amis (invitation, transfert entre amis, liste d'amis).
+export const ecranSocial = (message = '') => ecranSocialOuBoutique('social', message);
+export const ecranBoutique = (message = '') => ecranSocialOuBoutique('boutique', message);
+
+function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
+  const refaire = (m = '') => ecranSocialOuBoutique(page, m);
   S.partie = null;
   quitterEchange();
   const jour = jourDe();
@@ -210,11 +218,12 @@ export function ecranSocial(message = '') {
   const enLigne = acces() !== 'ailleurs';
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Social', 'Boutique de boosters, transferts de lutteurs et tes amis.')}
-      ${porteMonnaie()}
+      ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis : invitations, transferts entre amis.')}
+      ${page === 'boutique' ? `<div class="monnaie-collante">${porteMonnaie()}</div>` : ''}
       ${message}
-      ${S.collection.coach ? blocInvitation() : ''}
-      ${blocBoutiqueDuJour()}
+      ${page === 'social' && S.collection.coach ? blocInvitation() : ''}
+      ${page === 'social' ? blocClanSocial() : ''}
+      ${page === 'boutique' ? `${blocBoutiqueDuJour()}
       <section class="bloc boutique">
         <h2>Boutique</h2>
         <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
@@ -264,8 +273,8 @@ export function ecranSocial(message = '') {
         <h2>Transfert de lutteur</h2>
         <p>3 offres par jour, chacune une fois : on te transfère un lutteur contre un de tes doubles de même rareté. Nouvelles offres demain.</p>
         <ul class="offres">${offres}</ul>
-      </section>
-      <section class="bloc">
+      </section>` : ''}
+      ${page === 'social' ? `<section class="bloc">
         <h2>Transfert entre amis</h2>
         ${enLigne ? `
           <p>Ouvrez une salle de transfert : chacun propose un de ses doubles, le transfert se fait quand vous acceptez tous les deux.</p>
@@ -280,9 +289,10 @@ export function ecranSocial(message = '') {
       <section class="bloc">
         <h2>Mes amis <small>${amis.length}</small></h2>
         ${listeA}
-      </section>
+      </section>` : ''}
     </main>`;
   brancherInvitation(app);
+  if (page === 'social') void remplirClanSocial(app);
   // Amis arrivés par mon lien depuis la dernière visite : récompenses, puis compteur à jour.
   if (S.collection.parrainage.partage) {
     void verifierParrainage().then(() => {
@@ -297,9 +307,9 @@ export function ecranSocial(message = '') {
       const i = Number(b.dataset.offre);
       const o = offresDuJour(jour)[i];
       const erreur = accepterOffre(S.collection, jour, i);
-      if (erreur) return ecranSocial(`<p class="alerte">${echap(erreur)}</p>`);
+      if (erreur) return refaire(`<p class="alerte">${echap(erreur)}</p>`);
       sauver(S.collection);
-      ecranSocial();
+      refaire();
       const f = ouvrirFenetre(`
         <h2 class="onomato rouge">TRANSFERT !</h2>
         <div class="fenetre-carte eclat-fusion">${carteJoueur(trouverLutteur(o.donne))}</div>
@@ -312,53 +322,53 @@ export function ecranSocial(message = '') {
     b.addEventListener('click', () => {
       const t = Number(b.dataset.acheterBuff);
       const erreur = acheterBuff(S.collection, t);
-      if (erreur) return ecranSocial(`<p class="alerte">${echap(erreur)}</p>`);
+      if (erreur) return refaire(`<p class="alerte">${echap(erreur)}</p>`);
       sauver(S.collection);
-      ecranSocial(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`);
+      refaire(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`);
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-acheter]').forEach((b) =>
     b.addEventListener('click', () => {
       const r = acheterBooster(S.collection, b.dataset.acheter as 'classique' | 'rare', Math.random);
-      if (typeof r === 'string') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+      if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => ecranSocial());
+      revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-offre-jour]')?.addEventListener('click', () => {
     const r = acheterOffre(S.collection, jourDe());
-    if (r !== 'classique' && r !== 'rare' && r !== 'epique') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+    if (r !== 'classique' && r !== 'rare' && r !== 'epique') return refaire(`<p class="alerte">${echap(r)}</p>`);
     const booster = ouvrirBooster(S.collection, Math.random, r);
     sauver(S.collection);
     histoire({ type: 'achat' });
-    revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => ecranSocial());
+    revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => refaire());
   });
   app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carteDuJour!;
       const r = acheterCarteDuJour(S.collection, jourDe(), id);
-      if (typeof r === 'string') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+      if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Carte du jour', boosters: [{ type: 'recompense', cartes: [id], nouvelles: r.nouvelle ? [id] : [] }], ouvert: false }, () => ecranSocial());
+      revelerPaquet({ titre: 'Carte du jour', boosters: [{ type: 'recompense', cartes: [id], nouvelles: r.nouvelle ? [id] : [] }], ouvert: false }, () => refaire());
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
   app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
     b.addEventListener('click', () => {
       const r = acheterChampion(S.collection, b.dataset.champion!);
-      if (typeof r === 'string') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+      if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Champion du Monde acheté', boosters: [r], ouvert: false }, () => ecranSocial());
+      revelerPaquet({ titre: 'Champion du Monde acheté', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));
   app.querySelector('[data-rejoindre-echange]')?.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code-echange')!.value || '').trim().toLowerCase();
-    if (!codeValide(code)) return ecranSocial('<p class="alerte">Le code fait 4 lettres, sans chiffres.</p>');
+    if (!codeValide(code)) return refaire('<p class="alerte">Le code fait 4 lettres, sans chiffres.</p>');
     ouvrirEchange(code);
   });
   window.scrollTo(0, 0);
@@ -379,14 +389,26 @@ export function ouvrirEchange(code: string) {
   });
 }
 
+// Transfert entre amis (29/11/2026, demandes de Corentin) : doubles triables, grille de 3 colonnes comme
+// la Collection, bouton « Accepter » fixé en bas, et page qui compare les deux cartes avant l'accord.
+type TriEchange = 'puissance' | 'rarete' | 'nation' | 'doubles';
+const TRIS_ECHANGE: { id: TriEchange; nom: string }[] = [
+  { id: 'puissance', nom: 'Puissance' }, { id: 'rarete', nom: 'Rareté' }, { id: 'nation', nom: 'Nation' }, { id: 'doubles', nom: 'Doubles' },
+];
+let triEchange: TriEchange = 'puissance';
+const ORDRE_RARETES = ['legendaire', 'epique', 'rare', 'commune'];
+
 export function ecranEchange(v: VueEchange, connecte: boolean) {
   if (!S.echange) return;
-  const mes = Object.entries(v.mesDoubles);
+  const mes = Object.entries(v.mesDoubles).map(([id, n]) => ({ l: trouverLutteur(id), n }));
+  const nationRang = (x: string) => NATIONS.findIndex((nn) => nn.id === x);
+  mes.sort((a, b) => triEchange === 'rarete' ? ORDRE_RARETES.indexOf(a.l.rarete) - ORDRE_RARETES.indexOf(b.l.rarete) || a.l.nom.localeCompare(b.l.nom)
+    : triEchange === 'nation' ? nationRang(a.l.nation) - nationRang(b.l.nation) || ORDRE_RARETES.indexOf(a.l.rarete) - ORDRE_RARETES.indexOf(b.l.rarete)
+    : triEchange === 'doubles' ? b.n - a.n || a.l.nom.localeCompare(b.l.nom)
+    : (puissanceDe(b.l, b.l.rarete) ?? 0) - (puissanceDe(a.l, a.l.rarete) ?? 0));
+  const tris = `<div class="tris-echange" role="group" aria-label="Trier tes doubles">${TRIS_ECHANGE.map((x) => `<button class="puce ${triEchange === x.id ? 'actif' : ''}" data-tri-echange="${x.id}" aria-pressed="${triEchange === x.id}">${x.nom}</button>`).join('')}</div>`;
   const choix = mes.length
-    ? mes.map(([id, n]) => {
-        const l = trouverLutteur(id);
-        return `<button class="choix-double ${v.monOffre === id ? 'pris' : ''}" data-proposer="${id}" aria-pressed="${v.monOffre === id}">${miniCarteLutteur(l, `${n} en trop`)}</button>`;
-      }).join('')
+    ? mes.map(({ l, n }) => `<button class="choix-double ${v.monOffre === l.id ? 'pris' : ''}" data-proposer="${l.id}" aria-pressed="${v.monOffre === l.id}">${miniCarteLutteur(l, `${n} en trop`)}</button>`).join('')
     : '<p class="note">Tu n\'as aucun double pour l\'instant.</p>';
   const son = v.sonOffre ? trouverLutteur(v.sonOffre) : null;
   const ami = v.amiCoach ? `Coach ${v.amiCoach}` : 'Ton ami';
@@ -394,13 +416,13 @@ export function ecranEchange(v: VueEchange, connecte: boolean) {
   if (v.monOffre && son) {
     bouton = v.jaiAccepte
       ? `<button class="secondaire" data-annuler>${v.ilAccepte ? 'Échange en cours…' : `En attente de l'accord de ${echap(ami)} (annuler)`}</button>`
-      : `<button class="principal" data-accepter>Accepter : ${echap(trouverLutteur(v.monOffre).nom)} contre ${echap(son.nom)}</button>`;
+      : `<button class="principal" data-accepter aria-label="Accepter le transfert : ${echap(trouverLutteur(v.monOffre).nom)} contre ${echap(son.nom)}">Accepter le transfert</button>`;
   }
   const dernier = v.dernier
     ? `<p class="succes">Échange réussi : tu as donné ${echap(trouverLutteur(v.dernier.donne).nom)} et reçu <b>${echap(trouverLutteur(v.dernier.recoit).nom)}</b>.</p>`
     : '';
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu ecran-echange">
       ${enTete(`Transfert ${echap(S.codeEchange.toUpperCase())}`, '', '#social')}
       <p class="code-grand marge" aria-label="Code de la salle d'échange">${echap(S.codeEchange.toUpperCase())}</p>
       <p class="marge">${!connecte ? 'Connexion…' : v.amiPresent ? `<b class="ok">${echap(ami)} est dans la salle.</b>` : 'Envoie ce code à ton ami : dans Social, il touche « Rejoindre » et tape le code.'}</p>
@@ -411,14 +433,31 @@ export function ecranEchange(v: VueEchange, connecte: boolean) {
       </section>
       <section class="bloc">
         <h2>Tu proposes</h2>
-        <div class="grille-mini">${choix}</div>
+        ${mes.length > 1 ? tris : ''}
+        <div class="grille-mini miniatures">${choix}</div>
       </section>
-      <div class="barre-bas">${bouton || `<p class="note">${v.monOffre ? 'En attente de la proposition de ton ami.' : 'Choisis le double que tu proposes.'}</p>`}<button class="lien" data-quitter-echange>Quitter la salle de transfert</button></div>
+      <div class="barre-bas barre-fixe">${bouton || `<p class="note">${v.monOffre ? 'En attente de la proposition de ton ami.' : 'Choisis le double que tu proposes.'}</p>`}<button class="lien" data-quitter-echange>Quitter la salle de transfert</button></div>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-proposer]').forEach((b) =>
     b.addEventListener('click', () => S.echange?.proposer(v.monOffre === b.dataset.proposer ? null : b.dataset.proposer!)),
   );
-  app.querySelector('[data-accepter]')?.addEventListener('click', () => S.echange?.accepter());
+  app.querySelectorAll<HTMLButtonElement>('[data-tri-echange]').forEach((b) =>
+    b.addEventListener('click', () => { triEchange = b.dataset.triEchange as TriEchange; ecranEchange(v, connecte); }));
+  // Avant l'accord : les deux cartes et leurs statistiques, côte à côte.
+  app.querySelector('[data-accepter]')?.addEventListener('click', () => {
+    if (!v.monOffre || !son) return;
+    const moi = trouverLutteur(v.monOffre);
+    const f = ouvrirFenetre(`
+      <h2>Confirmer le transfert</h2>
+      <div class="compare-echange">
+        <div><h3>Tu donnes</h3><div class="fenetre-carte">${carteHTML(moi)}</div><p class="note">Un de tes doubles (il t'en reste ${Math.max(0, nbExemplaires(S.collection, moi.id) - 1)}).</p></div>
+        <div><h3>Tu reçois</h3><div class="fenetre-carte">${carteHTML(son)}</div><p class="note">${possede(S.collection, son.id) ? `Tu l'as déjà (${nbExemplaires(S.collection, son.id)} exemplaire${nbExemplaires(S.collection, son.id) > 1 ? 's' : ''}).` : 'Nouvelle carte pour toi !'}</p></div>
+      </div>
+      <p class="note">Cartes à leur rareté de départ. Le transfert se fait quand vous avez accepté tous les deux.</p>
+      <div class="deck-boutons"><button class="principal" data-confirmer-echange>Accepter le transfert</button><button class="lien" data-fermer>Annuler</button></div>`, true);
+    activerReflets(f);
+    f.querySelector('[data-confirmer-echange]')!.addEventListener('click', () => { fermerFenetre(); S.echange?.accepter(); });
+  });
   app.querySelector('[data-annuler]')?.addEventListener('click', () => S.echange?.annulerAccord());
   const sortir = (ev?: Event) => {
     ev?.preventDefault();

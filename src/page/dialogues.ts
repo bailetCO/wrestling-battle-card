@@ -57,7 +57,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', humeur: 'vaincu', texte: 'Moi, j\'ai perdu mon premier tournoi au premier tour. Ce qui compte, c\'est le prochain combat.' },
   ],
   h8: [
-    { qui: 'darius', humeur: 'content', texte: 'Sur le podium ! Tes pièces servent aussi à acheter des boosters : la boutique est dans Social. Offre-toi un booster.' },
+    { qui: 'darius', humeur: 'content', texte: 'Sur le podium ! Tes pièces servent aussi à acheter des boosters : la boutique est dans l\'onglet Boutique, en bas de l\'écran. Offre-toi un booster.' },
   ],
   h9: [
     { qui: 'darius', texte: 'Place au jeu en ligne ! Chaque victoire contre un coach fait monter ta division, de Bronze à Maître. Chaque mois, tout le monde repart en Bronze.' },

@@ -1,0 +1,213 @@
+// Écrans des clans (étape C1, 29/11/2026) : section « Clan » de Social (créer, chercher, demander,
+// rejoindre par lien, inviter) et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
+// (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
+
+import { niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
+import { NOM_RARETE } from '../carte';
+import {
+  actionClan, chercherClans, conditionClan, lienClan, lireDemandes, lireLienClan, lireMonClan, maDemande, monUid, oublierLienClan,
+  profilClan, type ClanLu,
+} from '../clan';
+import { MAX_MEMBRES, nbMembres, peutGerer, roleAffiche, verifierNom, type Membre } from '../../../functions/src/clans-regles';
+import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
+import { S, app, echap, enTete, vignette } from './commun';
+
+// Le portrait d'un membre : l'illustration de la commune d'origine de son lutteur, avec son nom.
+function lutteurDe(m: Membre): DefLutteur | null {
+  const d = defDepuisFiche(m.perso, ID_PERSONNAGE, Number((m.perso as { gr?: unknown } | null)?.gr) || 1);
+  if (!d) return null;
+  const s = trouverLutteur(String((m.perso as { s: string }).s));
+  return { ...d, id: s.id, nom: d.nom };
+}
+
+const MESSAGE_CONDITION = {
+  compte: '<p>Pour entrer dans un clan, connecte-toi à ton compte : ton clan te suivra sur tous tes appareils.</p><a class="principal lien-bouton" href="#profil">Me connecter</a>',
+  personnage: '<p>Pour entrer dans un clan, crée d\'abord ton lutteur : c\'est lui qui te représente auprès des autres membres.</p><a class="principal lien-bouton" href="#personnage">Créer mon lutteur</a>',
+};
+
+// ---------- Section « Clan » de Social ----------
+
+export const blocClanSocial = () => '<section class="bloc clan-social" data-clan-social><h2>Clan</h2><p class="note">Chargement…</p></section>';
+
+export async function remplirClanSocial(racine: ParentNode, message = '') {
+  const bloc = racine.querySelector<HTMLElement>('[data-clan-social]');
+  if (!bloc) return;
+  const cond = conditionClan(S.collection);
+  if (cond) { bloc.innerHTML = `<h2>Clan</h2>${MESSAGE_CONDITION[cond]}`; return; }
+  let mien: ClanLu | null = null;
+  try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Clan</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
+  if (!racine.contains(bloc)) return;
+  if (mien) {
+    bloc.innerHTML = `<h2>Clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
+      ${message}
+      <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
+      <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan="${echap(mien.code)}">Inviter dans mon clan</button></div>
+      <p class="note etat-clan" role="status"></p>`;
+    brancherInviterClan(bloc);
+    return;
+  }
+  const lien = lireLienClan();
+  bloc.innerHTML = `<h2>Clan</h2>
+    ${message}
+    <p>Un clan regroupe jusqu'à ${MAX_MEMBRES} coachs : on discute, on échange, et chaque semaine on part en guerre de clan.</p>
+    ${lien ? `<div class="bloc-lien-clan"><p>Tu as reçu une invitation dans un clan.</p><button class="principal" data-rejoindre-code="${lien}">Rejoindre ce clan</button></div>` : ''}
+    <form class="form-clan" data-chercher-clan>
+      <label for="cherche-clan">Rejoindre un clan : cherche son nom</label>
+      <div class="ligne-form"><input id="cherche-clan" maxlength="20" autocomplete="off" placeholder="Nom du clan"><button class="secondaire" type="submit">Chercher</button></div>
+    </form>
+    <div class="resultats-clans" aria-live="polite"></div>
+    <form class="form-clan" data-creer-clan>
+      <label for="nom-clan">Ou crée le tien (tu en seras le Coach)</label>
+      <div class="ligne-form"><input id="nom-clan" maxlength="20" autocomplete="off" placeholder="Nom du clan"><button class="principal" type="submit">Créer</button></div>
+    </form>
+    <p class="erreur etat-clan" role="alert"></p>`;
+  const etat = bloc.querySelector<HTMLElement>('.etat-clan')!;
+  const occupe = async (f: () => Promise<void>) => {
+    bloc.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try { await f(); } catch (e) { etat.textContent = (e as Error).message; bloc.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+  };
+  bloc.querySelector('[data-rejoindre-code]')?.addEventListener('click', (ev) => occupe(async () => {
+    await actionClan('rejoindre', { code: (ev.currentTarget as HTMLElement).dataset.rejoindreCode, profil: profilClan(S.collection) });
+    oublierLienClan();
+    location.hash = '#clan';
+  }));
+  bloc.querySelector('[data-creer-clan]')!.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const nom = bloc.querySelector<HTMLInputElement>('#nom-clan')!.value;
+    const pb = verifierNom(nom);
+    if (pb) { etat.textContent = pb; return; }
+    void occupe(async () => {
+      await actionClan('creer', { nom, profil: profilClan(S.collection) });
+      location.hash = '#clan';
+    });
+  });
+  bloc.querySelector('[data-chercher-clan]')!.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const zone = bloc.querySelector<HTMLElement>('.resultats-clans')!;
+    zone.innerHTML = '<p class="note">Recherche…</p>';
+    void (async () => {
+      try {
+        const clans = await chercherClans(bloc.querySelector<HTMLInputElement>('#cherche-clan')!.value);
+        const demandes = await Promise.all(clans.map((c) => maDemande(c.id).catch(() => false)));
+        zone.innerHTML = clans.length ? `<ul class="liste-clans">${clans.map((c, i) => `<li>
+          <span><strong>${echap(c.nom)}</strong><small>${nbMembres(c)}/${MAX_MEMBRES} membres</small></span>
+          ${demandes[i] ? `<button class="secondaire petit-bouton" data-annuler-demande="${c.id}">Demande envoyée (annuler)</button>`
+            : nbMembres(c) >= MAX_MEMBRES ? '<button class="secondaire petit-bouton" disabled>Complet</button>'
+            : `<button class="principal petit-bouton" data-demander="${c.id}">Demander à entrer</button>`}
+          </li>`).join('')}</ul>` : '<p class="note">Aucun clan trouvé (tape au moins 2 lettres du début du nom).</p>';
+        zone.querySelectorAll<HTMLButtonElement>('[data-demander]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
+          await actionClan('demander', { id: b.dataset.demander, profil: profilClan(S.collection) });
+          await remplirClanSocial(racine, '<p class="succes">Demande envoyée : le Coach ou un adjoint du clan va te répondre.</p>');
+        })));
+        zone.querySelectorAll<HTMLButtonElement>('[data-annuler-demande]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
+          await actionClan('annulerDemande', { id: b.dataset.annulerDemande });
+          await remplirClanSocial(racine, '<p class="succes">Demande annulée.</p>');
+        })));
+      } catch (e) { zone.innerHTML = `<p class="erreur">${echap((e as Error).message)}</p>`; }
+    })();
+  });
+}
+
+function brancherInviterClan(racine: ParentNode) {
+  racine.querySelectorAll<HTMLButtonElement>('[data-inviter-clan]').forEach((b) => b.addEventListener('click', async () => {
+    const lien = lienClan(b.dataset.inviterClan!);
+    const texte = 'Rejoins mon clan dans Wrestling Battle Card !';
+    const etat = racine.querySelector('.etat-clan');
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Wrestling Battle Card', text: texte, url: lien }); return; } catch { /* fermé : on copie */ }
+    }
+    try { await navigator.clipboard.writeText(`${texte} ${lien}`); if (etat) etat.textContent = 'Lien copié : colle-le dans un message.'; } catch { if (etat) etat.textContent = `Ton lien : ${lien}`; }
+  }));
+}
+
+// ---------- Écran du clan (#clan) ----------
+
+type Onglet = 'chat' | 'clan' | 'interclub';
+let onglet: Onglet = 'clan';
+const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Clan' }, { id: 'interclub', nom: 'Interclub' }];
+const ORDRE_ROLE = { coach: 0, adjoint: 1, membre: 2 };
+
+export async function ecranClan(message = '') {
+  S.partie = null;
+  const cond = conditionClan(S.collection);
+  const cadre = (corps: string, sous = '') => {
+    app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Clan', sous, '#social')}${message}${corps}</main>`;
+  };
+  if (cond) return cadre(`<section class="bloc marge">${MESSAGE_CONDITION[cond]}</section>`);
+  cadre('<p class="note marge">Chargement du clan…</p>');
+  let c: ClanLu | null; let uid: string;
+  try { [c, uid] = await Promise.all([lireMonClan(), monUid()]); } catch { return cadre('<p class="note marge">Pas de connexion : réessaie plus tard.</p>'); }
+  if (location.hash !== '#clan') return;
+  if (!c) {
+    cadre(`<section class="bloc marge">${blocClanSocial()}</section>`);
+    return remplirClanSocial(app);
+  }
+  const clan = c;
+  const gere = peutGerer(clan, uid);
+  const coach = clan.membres[uid]?.role === 'coach';
+  const maintenant = Date.now();
+  const membres = Object.entries(clan.membres).sort(([, a], [, b]) => ORDRE_ROLE[a.role] - ORDRE_ROLE[b.role] || a.depuis - b.depuis);
+  const demandes = gere ? await lireDemandes(clan.id).catch(() => []) : [];
+  if (location.hash !== '#clan') return;
+  const lignes = membres.map(([u, m]) => {
+    const l = lutteurDe(m);
+    const actions = u === uid ? '' : [
+      coach && m.role !== 'coach' ? `<button class="lien" data-promouvoir="${u}" data-adjoint="${m.role === 'adjoint' ? '0' : '1'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button>` : '',
+      (coach && m.role !== 'coach') || (gere && m.role === 'membre') ? `<button class="lien danger" data-exclure="${u}">Exclure</button>` : '',
+    ].join('');
+    return `<li class="membre-clan">
+      <span class="vignette">${l ? vignette(l, niveauCarte(l, Number((m.perso as { gr?: unknown } | null)?.gr) || 1)) : ''}</span>
+      <span class="mc-infos"><strong>${echap(m.pseudo)}${u === uid ? ' (toi)' : ''}</strong><small class="role-${m.role}">${roleAffiche(m, maintenant)}</small>
+        <small>${l ? `${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, Number((m.perso as { gr?: unknown } | null)?.gr) || 1)]}` : ''}</small></span>
+      ${actions ? `<span class="mc-actions">${actions}</span>` : ''}
+    </li>`;
+  }).join('');
+  const corpsClan = `
+    ${gere && demandes.length ? `<section class="bloc marge"><h2>Demandes <small>${demandes.length}</small></h2><ul class="liste-clans">${demandes.map((d) => `<li>
+      <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le clan</small></span>
+      <span class="mc-actions"><button class="principal petit-bouton" data-accepter-dem="${d.uid}">Accepter</button><button class="secondaire petit-bouton" data-refuser-dem="${d.uid}">Refuser</button></span>
+    </li>`).join('')}</ul></section>` : ''}
+    <section class="bloc marge">
+      <h2>Membres <small>${nbMembres(clan)}/${MAX_MEMBRES}</small></h2>
+      <p class="note">Coach : le créateur · Coach adjoint : nommé par le Coach · Élève : membre depuis plus d'un jour · Stagiaire : nouveau.</p>
+      <ul class="membres-clan">${lignes}</ul>
+    </section>
+    <section class="bloc marge">
+      <h2>Lien d'invitation</h2>
+      <p class="note">Celui qui ouvre ce lien entre directement dans le clan (avec un compte et son lutteur créé).</p>
+      <p class="code-grand">${echap(clan.code)}</p>
+      <div class="deck-boutons"><button class="principal" data-inviter-clan="${echap(clan.code)}">Inviter dans mon clan</button>${gere ? '<button class="secondaire" data-changer-code>Changer le lien</button>' : ''}</div>
+      <p class="note etat-clan" role="status"></p>
+    </section>
+    <div class="deck-boutons marge"><button class="lien danger" data-quitter-clan>Quitter le clan</button></div>`;
+  const bientot = (t: string) => `<section class="bloc marge"><p>${t}</p></section>`;
+  cadre(`
+    <p class="nom-clan marge"><strong>${echap(clan.nom)}</strong> · ${roleAffiche(clan.membres[uid], maintenant)}</p>
+    <nav class="onglets-classement onglets-clan marge" role="tablist">${ONGLETS.map((o) => `<button class="${onglet === o.id ? 'actif' : ''}" role="tab" aria-selected="${onglet === o.id}" data-onglet-clan="${o.id}">${o.nom}</button>`).join('')}</nav>
+    ${onglet === 'clan' ? corpsClan
+      : onglet === 'chat' ? bientot('Le chat du clan arrive bientôt : discussions et transferts de cartes entre membres.')
+      : bientot('L\'Interclub arrive bientôt : les lutteurs du clan et la guerre de clan de la semaine.')}`, `${nbMembres(clan)} membre${nbMembres(clan) > 1 ? 's' : ''}`);
+  app.querySelectorAll<HTMLButtonElement>('[data-onglet-clan]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.ongletClan as Onglet; void ecranClan(); }));
+  brancherInviterClan(app);
+  const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
+    b.disabled = true;
+    actionClan(action, donnees).then(() => ecranClan(apres)).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
+  };
+  // Deux appuis pour ce qui ne se défait pas (exclure, quitter).
+  const confirmer = (b: HTMLButtonElement, texte: string) => { if (b.dataset.confirme) return true; b.dataset.confirme = '1'; b.textContent = texte; return false; };
+  app.querySelectorAll<HTMLButtonElement>('[data-accepter-dem]').forEach((b) => b.addEventListener('click', () => agir(b, 'accepter', { id: clan.id, uid: b.dataset.accepterDem }, '<p class="succes marge">Nouveau membre accepté !</p>')));
+  app.querySelectorAll<HTMLButtonElement>('[data-refuser-dem]').forEach((b) => b.addEventListener('click', () => agir(b, 'refuser', { id: clan.id, uid: b.dataset.refuserDem })));
+  app.querySelectorAll<HTMLButtonElement>('[data-promouvoir]').forEach((b) => b.addEventListener('click', () => agir(b, 'promouvoir', { uid: b.dataset.promouvoir, adjoint: b.dataset.adjoint === '1' })));
+  app.querySelectorAll<HTMLButtonElement>('[data-exclure]').forEach((b) => b.addEventListener('click', () => { if (confirmer(b, 'Exclure ? Touche encore')) agir(b, 'exclure', { uid: b.dataset.exclure }); }));
+  app.querySelector<HTMLButtonElement>('[data-changer-code]')?.addEventListener('click', (ev) => agir(ev.currentTarget as HTMLButtonElement, 'changerCode', {}, '<p class="succes marge">Nouveau lien : l\'ancien ne marche plus.</p>'));
+  app.querySelector<HTMLButtonElement>('[data-quitter-clan]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (!confirmer(b, coach ? 'Quitter ? Le rôle de Coach passera à un autre membre. Touche encore' : 'Quitter le clan ? Touche encore')) return;
+    b.disabled = true;
+    actionClan('quitter').then(() => { location.hash = '#social'; }).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
+  });
+  // Pseudo ou lutteur changés depuis l'entrée dans le clan : la fiche du membre est mise à jour.
+  const p = profilClan(S.collection);
+  const moi = clan.membres[uid];
+  if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso))) void actionClan('profil', { profil: p }).catch(() => undefined);
+}
