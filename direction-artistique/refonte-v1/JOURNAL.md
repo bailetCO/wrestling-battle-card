@@ -30,3 +30,25 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 
 ### Questions pour Corentin
 - Styles de carte du Champion du Monde : faut-il un cadre peint différent par style (5 images à produire dans ChatGPT), ou l'emblème suffit-il ?
+
+## Étape 3 : l'accueil et la navigation
+
+### Plan
+- En haut de l'accueil, un « lobby » sur le fond `ui/fonds/arene.webp` : barre du haut (blason du niveau de compte et sa jauge, médailles, pièces avec un « + » vers la boutique), bannière du joueur (avatar, pseudo, division et points du mois), boutons ronds à gauche (quêtes du jour avec pastille, récompense du jour) et à droite (mode histoire, saison sportive verrouillée tant que le club n'est pas au niveau 10), la carte vedette (la plus puissante du joueur) au centre du tapis avec un halo doré qui respire, le ticket du mode en cours (Carrière · nation · adversaire n/5), puis le gros bouton jaune LUTTER entre « Équipe » (bleu) et « Tournois » (rouge). La barre d'onglets du bas (étape 1) reste.
+- Tout le reste du menu actuel reste dessous : objectif du mode histoire, récompense du jour, quêtes, compte, avis, autres rubriques et le pied de page (réglages, aide, mode développeur). Les rubriques pas encore ouvertes restent verrouillées comme avant.
+
+### Fait (étape 3)
+- `heroLobby()` dans `src/page/ecrans/accueil.ts` et ses styles `.lb-*`. Le bouton rond « Récompense du jour » descend jusqu'au calendrier (bouton Récupérer) ; s'il n'y a rien à récupérer, il affiche « Déjà reçue ! ».
+- Les tuiles Combat et Tournois du menu sont remplacées par LUTTER et Tournois du lobby (la tuile Tournois revient seulement si un tournoi est en cours, avec « En cours »).
+- Correction au passage : la mini carte prenait un fond blanc (la classe `mini` existait déjà pour les boutons d'action du combat) ; renommée `cf-mini`.
+- Vérifications : 430 tests, types, construction, 20 captures sans problème signalé.
+
+### Diffère encore de la maquette
+- LUTTER ouvre l'écran « Combat » (choix du mode : Carrière, Entraînement, en ligne…), pas directement la Carrière ; le ticket violet, lui, ouvre directement la Carrière. Choix prudent : aucun mode ne devient plus difficile d'accès.
+- La bannière du joueur ouvre le profil (demandé par Corentin le 28/11), pas le classement comme dans la maquette.
+- « Équipe » ouvre Mon Club (verrouillé avec un cadenas tant que Mon Club n'est pas ouvert).
+- Les réglages et l'aide restent dans « Plus », en bas de l'accueil, après les rubriques.
+
+### Questions pour Corentin
+- LUTTER : ouvrir le choix du mode (actuel) ou lancer directement la Carrière ?
+- Bannière du joueur : garder le profil, ou ouvrir le classement comme dans la maquette (le profil resterait accessible ailleurs) ?

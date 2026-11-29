@@ -123,13 +123,13 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
       </div>
       <ul class="cf-actions">${def.actions.map((a) => `<li><i style="background:${COULEUR_FAMILLE[ACTIONS[a].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, a))}</li>`).join('')}</ul>`;
   return `
-    <div class="cf-face${opts.mini ? ' mini' : ''}" data-rarete="${niveau}" style="--n1:${col.fond};--n2:${col.fond2}">
+    <div class="cf-face${opts.mini ? ' cf-mini' : ''}" data-rarete="${niveau}" style="--n1:${col.fond};--n2:${col.fond2}">
       <div class="cf-fenetre" style="${boite(g.win)}">${portraitSVG(def, uid, { niveau, scene: true })}</div>
       ${niveau === 'commune' ? '' : `<div class="cf-reflet" style="${boite(g.win)}" aria-hidden="true"></div>`}
       <img class="cf-cadre" src="${IMAGES_UI}ui/cadres/${niveau}.webp" alt="" aria-hidden="true" decoding="async">
       <div class="cf-nom" style="${boite(g.nom)};font-size:${r(opts.mini ? 8.4 : 6.2)}">${echap(def.nom)}</div>
       <div class="cf-med" style="${med};font-size:${r(8.6)}"><img src="${IMAGES_UI}ui/icones/puissance.webp" alt="" aria-hidden="true">${opts.puissance ?? '·'}</div>
-      <div class="cf-info${opts.mini ? ' mini' : ''}" style="${boite(g.info)}">
+      <div class="cf-info${opts.mini ? ' cf-mini' : ''}" style="${boite(g.info)}">
         <div class="cf-ligne"><span class="cf-pays">${echap(def.origine)}</span>${opts.mini ? '' : `<span class="cf-style">${echap(def.style)}</span>`}</div>
         ${stats}
       </div>
@@ -189,7 +189,7 @@ export function demarrerCartes() {
   if (calme) return;
   let derniere: HTMLElement | null = null;
   document.addEventListener('pointermove', (ev) => {
-    const c = (ev.target as HTMLElement).closest?.<HTMLElement>('.cf-face:not(.mini)') ?? null;
+    const c = (ev.target as HTMLElement).closest?.<HTMLElement>('.cf-face:not(.cf-mini)') ?? null;
     if (derniere && derniere !== c) derniere.style.transform = '';
     derniere = c;
     if (!c) return;

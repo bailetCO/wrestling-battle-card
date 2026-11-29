@@ -7,7 +7,12 @@ import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
 import { LUTTEURS, trouverLutteur, niveauCarte, avecDeck, REGLES as R_, type DefLutteur } from '../../moteur';
-import { carteHTML } from '../carte';
+import { carteHTML, faceCarte } from '../carte';
+import { etapeArene, PAR_NATION } from '../arene';
+import { recompenseDisponible } from '../quotidien';
+import { jourDe } from '../club';
+import { puissanceDe } from './filtres';
+import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
 import { cartesPossedees, niveauCompte, niveauClub, placesClub, deckDe, defPossede, etoilesDe, fusionPrete, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
 import { PALIERS, saisonFinie, saisonOuverte } from '../saison';
@@ -20,7 +25,7 @@ import { brancherPiedMenu, montrerNouveautes, piedMenu } from './beta';
 import { bandeauAvis, brancherAvis } from './avis';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
-import { S, app, echap, pastilleNiveau, pastilleSaisons } from './commun';
+import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
 import { bandeauHistoire, blocQuetes, histoire, quete, recompenseClub, scenesAuto } from './progression';
 
@@ -124,6 +129,87 @@ export function ecranAccueil(message = '') {
 
 
 
+// ---------- Accueil « lobby » (refonte visuelle v1, étape 3, 29/11/2026) ----------
+// Fond d'arène, barre du haut (niveau de compte, médailles, pièces), bannière du joueur, boutons ronds
+// (quêtes du jour, récompense du jour, mode histoire, saison), carte vedette au centre du tapis, ticket
+// du mode en cours, gros bouton LUTTER entre Équipe et Tournois. Le reste du menu suit en dessous.
+const IMG = import.meta.env?.BASE_URL ?? './';
+
+// La meilleure carte du joueur (la plus puissante à son niveau actuel).
+function carteVedette(): { def: DefLutteur; niveau: ReturnType<typeof niveauDe> } | null {
+  let mieux: { def: DefLutteur; niveau: ReturnType<typeof niveauDe>; p: number } | null = null;
+  for (const l of cartes()) {
+    if (nbExemplaires(S.collection, l.id) === 0) continue;
+    const n = niveauDe(l.id);
+    const p = puissanceDe(l, n) ?? 0;
+    if (!mieux || p > mieux.p) mieux = { def: l, niveau: n, p };
+  }
+  return mieux;
+}
+
+function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string } = {}): string {
+  return `
+    <div class="lb-rond-boite">
+      <a class="lb-rond ${teinte}${opts.verrou ? ' verrouille' : ''}" href="${href}" aria-label="${titre}${opts.verrou ? ` (${opts.verrou})` : ''}" ${opts.attrs ?? ''}>
+        ${icone(ico, 'lb-rond-ico')}
+        ${opts.pastille ? `<span class="lb-pastille">${opts.pastille}</span>` : ''}
+        ${opts.verrou ? icone('cadenas', 'lb-cadenas') : ''}
+      </a>
+      <span class="lb-legende wbc-o">${legende}</span>
+    </div>`;
+}
+
+export function heroLobby(): string {
+  const c = S.collection;
+  const parNiveau = R_.compte.medaillesParNiveau;
+  const div = DIVISIONS[c.classement.division];
+  const quetes = c.quetes.liste;
+  const faites = quetes.filter((q) => q.faite).length;
+  const cadeau = recompenseDisponible(c, jourDe());
+  const vedette = carteVedette();
+  const e = etapeArene(c);
+  const ticket = e.nation
+    ? `<a class="lb-ticket" href="#arene"><small>CARRIÈRE</small><b class="wbc-o">${echap(e.nation.nom)} · adversaire ${e.rang + 1}/${PAR_NATION}</b></a>`
+    : '<a class="lb-ticket" href="#combat"><small>CARRIÈRE</small><b class="wbc-o">Terminée : choisis ton mode</b></a>';
+  const saisonOk = saisonOuverte(c);
+  const equipeOk = tuileVisible(c, 'club');
+  const tournoisOk = tuileVisible(c, 'tournois');
+  return `
+    <section class="lobby" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
+      <div class="lb-haut">
+        <a class="lb-niveau" href="#profil" aria-label="Niveau de compte ${niveauCompte(c)}">
+          <span class="lb-blason wbc-o">${niveauCompte(c)}</span>
+          <span class="lb-jauge"><i style="width:${Math.round(((c.medailles % parNiveau) / parNiveau) * 100)}%"></i></span>
+        </a>
+        <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
+        <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
+      </div>
+      <a class="lb-joueur lien-profil" href="#profil" aria-label="Mon profil">
+        <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
+        <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
+      </a>
+      <div class="lb-cotes gauche">
+        ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetes.length && faites < quetes.length ? '!' : '' })}
+        ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
+      </div>
+      <div class="lb-cotes droite">
+        ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
+        ${rond('#saison', 'Saison sportive', 'saison', 'rouge', 'Saison', { verrou: saisonOk ? '' : `Club niveau ${R_.club.niveauSaison}` })}
+      </div>
+      <div class="lb-vedette">
+        <div class="lb-halo" aria-hidden="true"></div>
+        ${vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(vedette.def, vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
+        <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
+      </div>
+      ${ticket}
+      <div class="lb-actions">
+        <a class="lb-cote bleu${equipeOk ? '' : ' verrouille'}" href="${equipeOk ? '#club' : '#'}" aria-label="Mon équipe${equipeOk ? '' : ' (pas encore ouvert)'}">${icone(equipeOk ? 'club' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Équipe</span></a>
+        <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>+1 médaille par victoire</small></a>
+        <a class="lb-cote rouge${tournoisOk ? '' : ' verrouille'}" href="${tournoisOk ? '#tournois' : '#'}" aria-label="Tournois${tournoisOk ? '' : ' (pas encore ouvert)'}">${icone(tournoisOk ? 'tournois' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Tournois</span></a>
+      </div>
+    </section>`;
+}
+
 export function ecranMenu() {
   S.partie = null;
   void verifierMiseAJour(() => (S.mode === 'ligne' ? 'enLigne' : 'libre'));
@@ -146,15 +232,8 @@ export function ecranMenu() {
   const tournoiActif = !!S.tournoi && !S.tournoi.recompense;
   app.innerHTML = `
     <main class="menu">
-      <header class="menu-tete">
-        <a class="lien-profil" href="#profil" aria-label="Mon profil">
-          <span class="avatar" aria-hidden="true">${echap((S.collection.coach ?? '?').slice(0, 1).toUpperCase())}</span>
-          <span class="menu-coach"><small>Coach · niveau de compte</small><b>${echap(S.collection.coach ?? '')} ${pastilleNiveau(niveauCompte(S.collection))}${pastilleSaisons(S.collection.saison.terminees)}${pastilleMonBadge()}</b></span>
-          <span class="fleche" aria-hidden="true">›</span>
-        </a>
-      </header>
+      ${heroLobby()}
       <div class="marge-compte">${indicateurCompte()}</div>
-      ${porteMonnaie()}
       <p class="compteur menu-stats">${compteur()}</p>
       ${DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : ''}
       ${session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : ''}
@@ -164,8 +243,7 @@ export function ecranMenu() {
       ${bandeauCompte()}
       ${bandeauAvis()}
       <nav class="tuiles" aria-label="Menu principal">
-        ${tuile('combat', 'Combat', 'Carrière et entraînement contre l\'ordinateur, ou en ligne contre un ami', '#combat')}
-        ${tuile('tournois', 'Tournois', 'Individuel et par équipe', '#tournois', tournoiActif ? 'En cours' : '')}
+        ${tournoiActif ? tuile('tournois', 'Tournois', 'Individuel et par équipe', '#tournois', 'En cours') : ''}
         ${tuile('saison', 'Saison sportive', saisonOuverte(S.collection) ? `Saison ${S.collection.saison.numero} · ${saisonFinie(S.collection) ? 'terminée' : PALIERS[S.collection.saison.palier].nom}` : 'Interclub, championnats, les Jeux', '#saison', '', saisonOuverte(S.collection) ? '' : `Club niveau ${R_.club.niveauSaison}`)}
         ${tuile('collection', 'Collection', `${S.collection.toutDebloque ? LUTTEURS.length : cartesPossedees(S.collection)}/${LUTTEURS.length} cartes · régler les actions`, '#collection')}
         ${tuile('fusion', 'Fusion', 'Fusionne tes doubles pour monter en rareté', '#fusion', fusions ? `${fusions} prête${fusions > 1 ? 's' : ''}` : '')}
@@ -190,6 +268,13 @@ export function ecranMenu() {
   brancherBandeauCompte(app);
   brancherQuotidien(app);
   app.querySelector('[data-mon-compte]')?.addEventListener('click', () => fenetreCompte());
+  // Bouton rond « Récompense du jour » : descend jusqu'au calendrier (bouton Récupérer).
+  app.querySelector('[data-lobby-cadeau]')?.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const q = app.querySelector('.quotidien');
+    if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else (ev.currentTarget as HTMLElement).closest('.lb-rond-boite')?.querySelector('.lb-legende')?.replaceChildren('Déjà reçue !');
+  });
   window.scrollTo(0, 0);
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;
