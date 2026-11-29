@@ -27,7 +27,7 @@ export function route() {
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
-  if (h === '#amis') return ecranAmis();
+  if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
   if (S.mode === 'ligne') return; // un combat en ligne est en cours : on n'y touche pas
   if (h === '#collection' || h === '#galerie') return ecranCollection();
   if (h === '#fusion') return ecranFusion();

@@ -1,6 +1,7 @@
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { niveauCompte } from '../collection';
+import { noterCombatAuto } from '../auto';
 import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
 
@@ -209,8 +210,8 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     }
     el.innerHTML = `
       <header class="rev-tete"><span>${info}</span><button class="lien" data-tout>Tout voir</button></header>
-      <div class="rev-scene">${scene}</div>
-      <p class="rev-aide">${aide}</p>`;
+      <p class="rev-aide">${aide}</p>
+      <div class="rev-scene">${scene}</div>`;
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
       ev.stopPropagation();
       i = etapes.length - 1;
@@ -307,6 +308,8 @@ export function ecranFin() {
     if (gagne && !S.tuto && !S.essaiSolo && S.partie.niveau === 'fort' && !S.combatEnAuto) victoireFort(S.collection);
     queueMicrotask(() => { if (niveauCompte(S.collection) > niveauAvant) jouer('niveau', 1.2); });
     let championBattu = gagne && S.areneCtx?.type === 'boss'; // champion d'une nation battu en Carrière
+    // Carrière : suivi du combat auto et renforcement de l'adversaire (28/11/2026).
+    if (enArene && !S.tuto && !S.essaiSolo && !S.defiCreateur) noterCombatAuto(S.collection, 'carriere', idOrdi, gagne, S.combatEnAuto);
     if (e.rapide) {
       // Combat rapide : +1 médaille par victoire, sans booster ni consolation.
       if (gagne) {
@@ -398,10 +401,10 @@ export function ecranFin() {
       <div class="fin-boutons">
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}
         ${enArene && gagne && S.areneCtx?.type === 'progression'
-          ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', etapeArene(S.collection).adversaire ?? '')}` : ''}`
+          ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', 'carriere', idHumain, etapeArene(S.collection).adversaire ?? '')}` : ''}`
           : S.ordiEnLigne ? '<button class="principal" data-rechercher>Chercher un joueur en ligne</button>'
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
-          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${boutonAuto('data-revanche-auto', '', S.interclubEnCours ? null : idOrdi)}`}
+          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
         <button class="secondaire" data-changer>${enArene ? 'Retour à la Carrière' : 'Changer de lutteur'}</button>
         <button class="lien" data-menu>Retour au menu</button>
       </div>

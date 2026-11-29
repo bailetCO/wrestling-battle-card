@@ -1,10 +1,11 @@
+import { NOM_MATCH, type CleMatch } from '../tournoi';
 import { dessinArbitre } from '../arbitre';
 import { DEFIS, prochainDefi } from '../challenges';
 import { moisUTC } from '../classement';
 import { niveauOrdiRecherche } from '../recherche';
 import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
-import { ETIQUETTE_RESULTAT, resultatAction, type ResultatAction } from '../resultats';
+import { ETIQUETTE_RESULTAT, resultatsDuTour, type ResultatAction } from '../resultats';
 import { boutonSon, brancherBoutonSon } from './reglages-son';
 import { jouer, vibrer } from '../son';
 // Écran de combat : boutons, récapitulatif, mode Enchaînement, déroulé d'un tour et fenêtres.
@@ -15,7 +16,9 @@ import { seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, aut
 import { Partie, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
-import { niveauCompte, autoPermis, deckDe, defPossede, styleDe } from '../collection';
+import { niveauCompte, deckDe, defPossede, styleDe } from '../collection';
+import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
+import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
 import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
@@ -33,16 +36,19 @@ import { bulleConseil, tourGuideEssai } from './tutos-courts';
 export const quetesLigneComptees = new Set<string>(); // combats en ligne déjà comptés pour les quêtes // combat interclub de la saison sportive // le combat en cours (ou qui vient de finir) a été joué en automatique
 export const autoDispo = () => autoOuvert(niveauCompte(S.collection));
 
-// Bouton « Combat auto » à côté d'un bouton de combat : actif à partir du niveau de compte 3.
-// `adversaire` : l'adversaire connu (l'auto n'est permis que s'il a déjà été battu à la main),
-// ou null quand il sera tiré au hasard parmi les lutteurs déjà battus à la main.
-export function boutonAuto(attribut: string, valeur: string, adversaire: string | null): string {
+// Bouton « Combat auto » à côté d'un bouton de combat (Carrière et tournois seulement, 28/11/2026) :
+// actif à partir du niveau de compte 3, contre un adversaire déjà battu à la main dans ce mode, pas
+// bloqué par une défaite en auto, et dans la limite de 5 combats auto par jour pour ce duo.
+export function boutonAuto(attribut: string, valeur: string, mode: ModeAuto, moi: string, adversaire: string): string {
   if (!autoDispo()) return `<button class="secondaire bouton-auto" disabled>🔒 Combat auto · niveau ${R_.auto.niveauCompteMin}</button>`;
-  const ok = adversaire === null ? S.collection.battusMain.length > 0 : autoPermis(S.collection, adversaire);
-  return ok
-    ? `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>⚡ Combat auto</button>`
-    : `<button class="secondaire bouton-auto" disabled>🔒 Auto : ${adversaire === null ? 'bats d\'abord un lutteur à la main' : 'bats-le d\'abord à la main'}</button>`;
+  const refus = refusAuto(S.collection, mode, moi, adversaire, jourDe());
+  return refus
+    ? `<button class="secondaire bouton-auto" disabled>🔒 Auto : ${refus}</button>`
+    : `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>⚡ Combat auto</button>`;
 }
+
+// Mode du combat en cours pour l'auto : Carrière, tournoi, ou aucun (pas d'auto).
+export const modeAutoEnCours = (): ModeAuto | null => (S.enTournoi !== null ? 'tournoi' : S.areneCtx && S.partie && !S.partie.etat.rapide ? 'carriere' : null);
 
 export function texteAuto(): string {
   const p = Math.round(chanceFortAuto(niveauCompte(S.collection)) * 100);
@@ -52,9 +58,13 @@ export function texteAuto(): string {
 
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.
 export function demarrer(auto: boolean) {
-  // Le combat auto n'est permis que contre un lutteur déjà battu à la main.
-  S.combatEnAuto = auto && autoDispo() && !!S.partie && autoPermis(S.collection, S.partie.etat.joueurs[S.HUMAIN === 0 ? 1 : 0].def.id);
+  // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
+  const mode = modeAutoEnCours();
+  const moi = S.partie?.idHumain ?? '';
+  const lui = S.partie?.idOrdi ?? '';
+  S.combatEnAuto = auto && autoDispo() && !!S.partie && !!mode && !refusAuto(S.collection, mode, moi, lui, jourDe());
   if (!S.combatEnAuto || !S.partie) return ecranCombat();
+  compterAuto(S.collection, moi, lui, jourDe());
   // Au-dessus du niveau 10, l'auto gagne environ 3 fois sur 4 contre l'ordinateur.
   const bonus = bonusAutoExpert(niveauCompte(S.collection), S.partie.niveau);
   if (bonus) {
@@ -318,8 +328,7 @@ export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', del
 // `lignes` : le récit du tour, pour colorer chaque case selon son résultat (absent : pas de couleur).
 export function htmlDuel(choixH: Choix, choixO: Choix, e: EtatCombat, lignes?: string[]): string {
   const nh = e.joueurs[S.HUMAIN].def.nom, no = e.joueurs[S.ORDI].def.nom;
-  const rh = lignes ? resultatAction(lignes, nh, no) : null;
-  const ro = lignes ? resultatAction(lignes, no, nh) : null;
+  const [rh, ro] = lignes ? resultatsDuTour(lignes, nh, no) : [null, null];
   return `<div class="duel-mini">${miniCarte(choixH, e.joueurs[S.HUMAIN].def, 'rouge', 0, rh)}<span class="contre-mot">contre</span>${miniCarte(choixO, e.joueurs[S.ORDI].def, 'bleu', 140, ro)}</div>`;
 }
 
@@ -645,7 +654,7 @@ export function caseDernierTour(e: EtatCombat): string {
   const o = e.joueurs[S.ORDI];
   // Nouvelle période (28/11/2026) : plus le résultat du dernier duel de la période d'avant, mais
   // l'arbitre qui lance la période.
-  if (t && !e.termine && !e.rapide && !e.infini && t.avant.periode !== e.periode) {
+  if (t && !voirDernier && !e.termine && !e.rapide && !e.infini && t.avant.periode !== e.periode) {
     return `
       <section class="case lancement-periode" aria-live="polite">
         <div class="case-tete"><h3>${e.mortSubite ? 'Mort subite' : `Période ${e.periode}`}</h3>${boutonChat()}</div>
@@ -680,8 +689,30 @@ export function caseDernierTour(e: EtatCombat): string {
       <div class="case-tete"><h3>${echap(titreTour(t))}</h3>${boutonChat()}</div>
       ${htmlDuel(t.choixHumain, t.choixOrdi, e, t.lignes)}
       ${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
+      ${gainsDuTour(lignesPts, e)}
       ${pts ? `<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>` : ''}
     </section>`;
+}
+
+// Les points marqués pendant l'action, en grand, dans la couleur de celui qui marque (retour de
+// Corentin du 28/11/2026) : rouge pour toi, bleu pour l'adversaire.
+export function gainsDuTour(lignesPts: string[], e: EtatCombat): string {
+  const total = (nom: string) => lignesPts.filter((l) => l.startsWith(`${nom} marque `))
+    .reduce((n, l) => n + Number(l.match(/ marque (\d+)/)?.[1] ?? 0), 0);
+  const h = total(e.joueurs[S.HUMAIN].def.nom), o = total(e.joueurs[S.ORDI].def.nom);
+  if (!h && !o) return '';
+  return `<p class="gains-tour" aria-hidden="true">${h ? `<b class="rouge">+${h}</b>` : ''}${o ? `<b class="bleu">+${o}</b>` : ''}</p>`;
+}
+
+// Étape du tournoi en cours (1/8, 1/4, 1/2 finale, Finale, repêchage…), affichée pendant le combat
+// (retour de Corentin du 28/11/2026). Tournoi par équipes : le numéro du duel.
+export function etapeTournoi(): string {
+  const t = S.tournoi, k = S.enTournoi;
+  if (!t || k === null) return '';
+  if (t.type === 'individuel' && typeof k === 'number') return echap(t.matchs[k]?.nom ?? '');
+  if (t.type === 'competition' && typeof k === 'string') return NOM_MATCH[k as CleMatch] ?? '';
+  if (t.type === 'equipe' && typeof k === 'number') return `Duel ${k + 1}`;
+  return '';
 }
 
 export function tableau(e: EtatCombat): string {
@@ -708,7 +739,7 @@ export function tableau(e: EtatCombat): string {
           : e.rapide
           ? `<span class="per">${e.mortSubite ? '<b class="mort-subite">Mort subite</b>' : 'Combat <b>rapide</b>'}</span>
              <span class="trn">Tour <b>${e.tour}</b>${e.mortSubite ? '' : `/${toursPeriode(e)}`}</span>`
-          : `<span class="per">Période <b>${e.periode}</b>/3</span>
+          : `${etapeTournoi() ? `<span class="etape-tournoi">${etapeTournoi()}</span>` : ''}<span class="per">Période <b>${e.periode}</b>/3</span>
              <span class="trn">Tour <b>${e.tour}</b>/${toursPeriode(e)}</span>`}
         ${historique}
         <span class="niv">${S.mode === 'ligne' ? 'Entre amis' : `Ordi ${niveauOrdi(S.partie?.niveau)}`}</span>
@@ -803,14 +834,28 @@ export function ecranCombat() {
   const premierNouveau = S.tours[Math.max(0, S.toursAnimes)]; // début du combat : aucun tour joué
   if (animer && premierNouveau && S.tours.length > S.toursAnimes) {
     reagirAuTour(premierNouveau, S.tours[S.tours.length - 1], e);
-    if (premierNouveau.avant.periode !== e.periode && !e.termine && !e.rapide && !S.tuto) montrerPause(e, premierNouveau.avant.periode);
   }
+  // Dernière action d'une période ou du combat (retour de Corentin du 28/11/2026) : elle reste visible
+  // un moment avant la pause de période ou l'arbitre, au lieu d'être aussitôt recouverte.
+  const finPeriode = animer && !!premierNouveau && !S.tuto && !e.termine && !e.rapide && premierNouveau.avant.periode !== e.periode;
   S.toursAnimes = S.tours.length;
   if (S.tuto && (e.termine || e.periode > 1 || (S.partie?.toursJoues ?? 0) >= R_.tutoriel.toursCombat)) return ecranFinTutoriel();
+  if (finPeriode) {
+    voirDernier = true;
+    const periodeFinie = premierNouveau.avant.periode;
+    attendreAvant(() => { voirDernier = false; montrerPause(e, periodeFinie); ecranCombat(); });
+  }
   // Fin du combat : d'abord l'arbitre lève le bras du vainqueur (une fois par combat), puis l'écran de fin.
   if (e.termine && e.vainqueur !== null) {
     const cle = S.mode === 'ligne' ? `ligne-${S.codeSalle}-${S.vueLigne?.graine ?? ''}` : `solo-${S.partie?.debut ?? ''}`;
     if (cle !== arbitreMontre) {
+      if (cle !== finMontree && S.tours.length && !S.tuto) {
+        // La dernière action d'abord, puis l'arbitre.
+        finMontree = cle;
+        voirDernier = true;
+        afficherCombat(e, animer);
+        return attendreAvant(() => { voirDernier = false; ecranCombat(); });
+      }
       arbitreMontre = cle;
       return montrerArbitre(e, () => ecranCombat());
     }
@@ -818,6 +863,25 @@ export function ecranCombat() {
   }
   if (S.enTournoi !== null && e.termine) return finCombatTournoi(false);
   if (e.termine) return S.mode === 'ligne' ? ecranFinLigne() : ecranFin();
+  afficherCombat(e, animer);
+}
+
+// Pause sur la dernière action : un voile transparent bloque le pavé, un appui ou 2,6 s passent à la suite.
+let voirDernier = false;
+let finMontree = '';
+function attendreAvant(suite: () => void) {
+  document.querySelector('.voile-dernier')?.remove();
+  const el = document.createElement('div');
+  el.className = 'voile-dernier';
+  el.innerHTML = '<p>Touche l\'écran pour continuer</p>';
+  let fait = false;
+  const go = () => { if (fait) return; fait = true; clearTimeout(t); el.remove(); suite(); };
+  const t = setTimeout(go, 2600);
+  el.addEventListener('click', go);
+  document.body.append(el);
+}
+
+function afficherCombat(e: EtatCombat, animer: boolean) {
   const h = e.joueurs[S.HUMAIN];
   const o = e.joueurs[S.ORDI];
 
@@ -988,15 +1052,21 @@ export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, 
 export function ouvrirFenetre(html: string, fermable = false): HTMLElement {
   fermerFenetre();
   const f = document.createElement('div');
-  f.className = 'voile';
-  f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">${html}</div>`;
+  // Fenêtre d'une carte en grand : centrée à l'écran, avec une croix toujours visible en haut
+  // (retours de Corentin du 28/11/2026 : carte trop haute, on restait coincé sur une carte grisée).
+  const carte = fermable && html.includes('fenetre-carte');
+  f.className = carte ? 'voile voile-carte' : 'voile';
+  f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">${carte ? '<button class="fermer-croix" data-fermer aria-label="Fermer">✕</button>' : ''}${html}</div>`;
   document.body.appendChild(f);
   if (fermable) {
     f.addEventListener('click', (ev) => {
       if (ev.target === f || (ev.target as HTMLElement).closest('[data-fermer]')) fermerFenetre();
     });
   }
-  f.querySelector<HTMLElement>('button')?.focus();
+  // Sans « preventScroll », le focus sur le premier bouton (souvent « Fermer », en bas) faisait défiler
+  // la fenêtre jusqu'en bas : le haut de la carte était caché.
+  f.querySelector<HTMLElement>(carte ? '.fermer-croix' : 'button')?.focus({ preventScroll: true });
+  f.querySelector<HTMLElement>('.fenetre')!.scrollTop = 0;
   return f;
 }
 
@@ -1099,7 +1169,10 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
     niveau = essai ? 'normal' : niveauOrdiRival(S.collection); // partie d'essai : Cocoach Rare, ordinateur normal
   }
   // Partie d'essai guidée : actions (ou séquences) imposées à l'ordinateur sur les premiers tours.
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, essai?.defOrdi ?? (rival ? defRival(S.collection) : undefined), ench, inf);
+  // Carrière : l'adversaire revient plus fort à chaque fois qu'il a été battu (28/11/2026).
+  const renfort = ctx && !rapide && !essai ? renfortDe(S.collection, 'carriere', idOrdi) : 0;
+  const defOrdi = essai?.defOrdi ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;
   S.sequenceHumain = [];
   S.areneCtx = ctx;

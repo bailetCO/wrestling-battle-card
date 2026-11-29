@@ -3,9 +3,10 @@ import { createurValide, enregistrerCreateur, type Createur } from './createurs'
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
 import { challengesVides, type EtatChallenges } from './challenges';
+import { autoVide, lireAuto, type EtatAuto } from './auto';
 import type { Rarete } from '../moteur';
 import {
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
@@ -46,6 +47,9 @@ export interface Collection {
   tutosVus: string[]; // tutoriels courts déjà vus (ouverts tout seuls à la première visite d'un mode)
   essaisGagnes: string[]; // tutoriels courts dont la partie d'essai a été gagnée (booster déjà donné)
   menusVus: string[]; // tuiles du menu déjà visitées (les autres portent « Nouveau »)
+  auto: EtatAuto; // combat auto en Carrière et en tournoi (28/11/2026) : voir auto.ts
+  carrieres: number; // carrières terminées (2e critère du classement de saison)
+  ordreCarriere: string[]; // ordre des nations de la carrière en cours (vide : ordre d'origine)
   battusMain: string[]; // lutteurs adverses battus au moins une fois en jouant soi-même (le combat auto n'est permis que contre eux)
   rival: { grade: number; etoiles: Partial<Record<IdAction, number>>; victoires: number; bonus: number }; // Cocoach, rival du mode infini
   classement: Classement; // classement mensuel : points du mois, plafond du jour, badge, fins de mois à récompenser
@@ -140,7 +144,7 @@ export function nouvelleCollection(): Collection {
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
     amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, bonusTutoriel: false,
-    styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
+    styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
     scenesVues: ['histoire15', 'histoire33'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
@@ -555,6 +559,10 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.essaisGagnes = Array.isArray(b.essaisGagnes) ? b.essaisGagnes.filter((x): x is string => typeof x === 'string').slice(0, 20) : [];
   c.tutosVus = Array.isArray(b.tutosVus) ? b.tutosVus.filter((x): x is string => typeof x === 'string').slice(0, 20) : ['combos', 'enchainement', 'infini', 'arene', 'individuel', 'equipe', 'amis'];
   if (Array.isArray(b.battusMain)) c.battusMain = [...new Set(b.battusMain.filter((x): x is string => typeof x === 'string'))].slice(0, 500);
+  c.auto = lireAuto(b.auto, c.battusMain);
+  c.carrieres = entier(b.carrieres);
+  if (!c.carrieres && c.arene >= NATIONS.length * REGLES.arene.niveaux.length) c.carrieres = 1; // carrière finie avant le 28/11/2026
+  c.ordreCarriere = Array.isArray(b.ordreCarriere) ? b.ordreCarriere.filter((x): x is string => typeof x === 'string').slice(0, 30) : [];
   if (Array.isArray(b.combosVus)) c.combosVus = [...new Set(b.combosVus.filter((x): x is string => typeof x === 'string'))].slice(0, 10);
   // 26/11/2026 : la scène d'ouverture de la saison s'appelait h12 ; h12 est maintenant l'étape 13.
   if (!c.scenesVues.includes('histoire15')) {

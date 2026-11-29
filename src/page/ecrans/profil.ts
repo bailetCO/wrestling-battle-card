@@ -50,6 +50,7 @@ export function ecranProfil() {
           ${ligne('Division en ligne', `${ICONE_DIVISION[div?.id ?? ''] ?? ''} ${echap(div?.nom ?? '')} · ${c.classement.points} pts ce mois`)}
           ${ligne('Victoires contre l\'ordinateur fort', String(c.palmares.fort))}
           ${ligne('Saison sportive', texteSaison(scoreSaison(c)))}
+          ${ligne('Carrières terminées', String(c.carrieres))}
           ${ligne('Challenges ce mois', pluriel(c.challenges.points, 'point'))}
           ${ligne('Mode histoire', `quête ${Math.min(c.histoire.etape + 1, 33)} sur 33`)}
         </div>

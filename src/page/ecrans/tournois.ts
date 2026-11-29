@@ -12,6 +12,7 @@ import { DEV } from '../dev';
 import { ICONE_MEDAILLE, defJoueur, niveauDe, porteMonnaie } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
+import { noterCombatAuto, renfortDe, defRenforcee } from '../auto';
 import { boutonAuto, demarrer, htmlTourAncien, texteAuto } from './combat';
 import { S, app, echap, enTete, nouvelleGraine, portrait, vignette } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
@@ -98,7 +99,8 @@ export const NOM_TOURNOI: Record<Tournoi['type'], string> = { individuel: 'Tourn
 export function ecranInscriptionIndividuel(nombre: number) {
   const C = R_.tournoi.individuel;
   const n = nombreParticipants(nombre);
-  const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
+  // En tournoi, seulement les lutteurs de Mon Club (retours de Corentin du 28/11/2026).
+  const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => S.collection.club.includes(l.id) && possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Tournoi individuel', `Inscription ${C.inscription} $ (tu as ${S.collection.dollars} $)`, '#tournois')}
@@ -111,8 +113,9 @@ export function ecranInscriptionIndividuel(nombre: number) {
         </div>
         <p class="note">Toi et ${n - 1} lutteurs de l'ordinateur, de ${C.minimum} à ${C.maximum}. ${n === 8 ? 'Pas d\'exemption.' : `${(n <= 8 ? 8 : 16) - n} lutteur${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} tiré${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} au sort passe${(n <= 8 ? 8 : 16) - n > 1 ? 'nt' : ''} directement au tour suivant (exemption).`}</p>
       </section>
-      <section class="bloc"><h2>Choisis ton lutteur</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
-      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-inscrire="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Inscrire ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
+      ${miens.length ? '' : `<section class="bloc"><p class="alerte-douce">Ajoute des cartes à ton club pour jouer en tournoi.</p><a class="principal lien-bouton" href="#club">Aller à Mon Club</a></section>`}
+      ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur de Mon Club</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
+      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-inscrire="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Inscrire ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>` : ''}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
   app.querySelector('[data-moins]')?.addEventListener('click', () => ecranInscriptionIndividuel(n - 1));
@@ -239,7 +242,7 @@ export function ecranIndividuel(t: Individuel) {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete(t.nom ?? 'Tournoi individuel', fin ? `Terminé : tu finis ${maPlace === 1 ? '1er' : `${maPlace}e`}` : `${t.lutteurs.length} lutteurs · ton lutteur : ${echap(trouverLutteur(t.lutteurs[0]).nom)}`, '#tournois')}
-      ${m ? `<section class="bloc prochain-combat"><h2>${echap(nomMatch(m))}</h2><p>${nom(0)} contre ${nom(adversaire)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', t.lutteurs[adversaire!])}</section>` : ''}
+      ${m ? `<section class="bloc prochain-combat"><h2>${echap(nomMatch(m))}</h2><p>${nom(0)} contre ${nom(adversaire)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', 'tournoi', t.lutteurs[0], t.lutteurs[adversaire!])}</section>` : ''}
       ${fin ? sectionFinTournoi(t, maPlace === 1 ? 'Tournoi individuel gagné' : 'Tournoi individuel') : ''}
       ${fin && momentTournoi(t, maPlace) ? `<div class="marge">${boutonPartage('Partager ce moment')}</div>` : ''}
       ${classement}
@@ -283,7 +286,7 @@ export function ecranCompetition(c: Competition) {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Compétition', fin ? `Terminé : tu finis ${maPlace === 1 ? '1er' : `${maPlace}e`}` : `Ton lutteur : ${echap(trouverLutteur(c.lutteurs[0]).nom)}`, '#tournois')}
-      ${prochain ? `<section class="bloc prochain-combat"><h2>${NOM_MATCH[prochain]}</h2><p>${nom(0)} contre ${nom(adversaire)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', c.lutteurs[adversaire!])}</section>` : ''}
+      ${prochain ? `<section class="bloc prochain-combat"><h2>${NOM_MATCH[prochain]}</h2><p>${nom(0)} contre ${nom(adversaire)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', 'tournoi', c.lutteurs[0], c.lutteurs[adversaire!])}</section>` : ''}
       ${fin ? sectionFinTournoi(c, maPlace === 1 ? 'Compétition gagnée' : 'Compétition') : ''}
       ${classement}
       ${tableau(0)}${tableau(1)}
@@ -320,7 +323,7 @@ export function ecranEquipe(t: TournoiEquipe) {
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
       <section class="bloc"><p class="bonus-nation">🚩 Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
         <p class="bonus-nation adverse">🚩 ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
-      ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', t.leurs[prochain])}</section>` : ''}
+      ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
       ${fin ? sectionFinTournoi(t, gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
       <section class="bloc"><h2>Les duels</h2><ul class="matchs">${duels}</ul></section>
       ${fin ? '<button class="principal marge" data-terminer>Terminer</button>' : '<button class="lien marge" data-abandonner-tournoi>Abandonner le tournoi</button>'}
@@ -370,7 +373,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   const bLui = equipe ? bonusNation(equipe.leurs).bonus : 0;
   S.bonusEnCours = equipe ? { moi: bMoi, lui: bLui } : null;
   const niveau = S.tournoi?.type === 'individuel' && typeof cle === 'number' ? niveauMatchI(S.tournoi, cle, S.collection.niveau) : S.collection.niveau;
-  S.partie = new Partie(idMoi, idLui, nouvelleGraine(), niveau, avecBonus(defTournoi(idMoi, true), bMoi), [], false, avecBonus(defTournoi(idLui, false), bLui));
+  S.partie = new Partie(idMoi, idLui, nouvelleGraine(), niveau, avecBonus(defTournoi(idMoi, true), bMoi), [], false, avecBonus(defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)), bLui)); // renforcé à chaque victoire (28/11/2026)
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -392,6 +395,7 @@ export function finCombatTournoi(abandon: boolean) {
   const gagne = !abandon && e.vainqueur === S.HUMAIN;
   if (!abandon) sonFin(`tournoi-${S.partie.debut}`, gagne, e.finPar === 'tombe');
   const essaiT = 'essai' in S.tournoi && !!S.tournoi.essai;
+  if (!abandon && !essaiT) noterCombatAuto(S.collection, 'tournoi', S.partie.idOrdi, gagne, S.combatEnAuto);
   if (!abandon && !essaiT) queteCombat(e, S.tournoi.type === 'equipe' ? 'equipe' : 'tournoi', S.partie.niveau);
   const detail = abandon ? 'par abandon' : e.finPar === 'tombe' ? 'par tombé'
     : `${Math.max(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)} périodes à ${Math.min(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)}`;
