@@ -84,7 +84,8 @@ Réglages à faire **une fois** (sans eux, GitHub saute la mise en ligne du serv
    créer un compte de facturation (type Entreprise, carte bancaire) → budget d'alerte **5 €**.
 2. **Droits du robot Firebase** : https://console.cloud.google.com/iam-admin/iam?project=wrestling-battle-card
    → ligne `firebase-adminsdk-…@wrestling-battle-card.iam.gserviceaccount.com` → crayon → ajouter les
-   rôles **Éditeur**, **Administrateur Cloud Functions**, **Utilisateur du compte de service** → Enregistrer.
+   rôles **Éditeur**, **Administrateur Cloud Functions**, **Utilisateur du compte de service** et
+   **Administrateur de Secret Manager** (clés Stripe ; sans lui, toute la mise en ligne des fonctions échoue) → Enregistrer.
 3. **Clé secrète dans GitHub** : console Firebase → ⚙ Paramètres du projet → Comptes de service →
    « Générer une nouvelle clé privée » → ouvrir le fichier `.json`, tout copier → GitHub → Settings →
    Secrets and variables → Actions → New repository secret : nom `FIREBASE_SERVICE_ACCOUNT`, coller.

@@ -17,6 +17,7 @@ import {
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
   type Clan, type Demande, type MessageClan,
 } from './clans-regles.js';
+import { OPTIONS } from './options.js';
 
 const db = () => getFirestore();
 const erreur = (message: string): never => { throw new HttpsError('failed-precondition', message); };
@@ -42,7 +43,7 @@ async function nettoyerChat(id: string) {
   await lot.commit();
 }
 
-export const clan = onCall(async (requete) => {
+export const clan = onCall(OPTIONS, async (requete) => {
   const jeton = requete.auth?.token;
   const uid = requete.auth?.uid;
   if (!uid || !jeton || jeton.firebase?.sign_in_provider === 'anonymous') {

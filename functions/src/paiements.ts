@@ -18,6 +18,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { PRODUITS, ajouterCredit, creditProduit, lireSession, retourValide, type Credit } from './regles.js';
+import { OPTIONS } from './options.js';
 
 const CLE_STRIPE = defineSecret('STRIPE_SECRET_KEY');
 const CLE_WEBHOOK = defineSecret('STRIPE_WEBHOOK_SECRET');
@@ -25,7 +26,7 @@ const stripe = () => new Stripe(CLE_STRIPE.value());
 
 const RENONCIATION = 'Contenu numérique livré immédiatement après le paiement : en payant, tu demandes cette livraison immédiate et tu renonces à ton droit de rétractation (article L221-28 du Code de la consommation).';
 
-export const creerPaiement = onCall({ secrets: [CLE_STRIPE] }, async (requete) => {
+export const creerPaiement = onCall({ ...OPTIONS, secrets: [CLE_STRIPE] }, async (requete) => {
   const jeton = requete.auth?.token;
   if (!requete.auth || !jeton || jeton.firebase?.sign_in_provider === 'anonymous') {
     throw new HttpsError('unauthenticated', 'Connecte-toi à ton compte pour acheter : ton achat sera ainsi toujours retrouvé.');
@@ -60,7 +61,7 @@ export const creerPaiement = onCall({ secrets: [CLE_STRIPE] }, async (requete) =
   return { url: session.url };
 });
 
-export const stripeWebhook = onRequest({ secrets: [CLE_STRIPE, CLE_WEBHOOK] }, async (req, res) => {
+export const stripeWebhook = onRequest({ ...OPTIONS, secrets: [CLE_STRIPE, CLE_WEBHOOK] }, async (req, res) => {
   let evenement: Stripe.Event;
   try {
     evenement = stripe().webhooks.constructEvent(req.rawBody, String(req.headers['stripe-signature'] ?? ''), CLE_WEBHOOK.value());
