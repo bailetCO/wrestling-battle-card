@@ -4,33 +4,18 @@
 // être connecté à ce compte (e-mail vérifié), PUIS ajouter ?dev à l'adresse du jeu une fois (le
 // téléphone s'en souvient) ; ?nodev les retire. Avant, ?dev suffisait à n'importe qui.
 //
-// L'adresse de l'administrateur n'est pas écrite en clair : seule son empreinte (calculée par
-// empreinte() ci-dessous) est dans le code. Pour ajouter un administrateur : calculer l'empreinte
-// de son adresse en minuscules et l'ajouter à ADMINS.
+// L'adresse de l'administrateur n'est pas écrite en clair : seule son empreinte est dans le code,
+// dans functions/src/regles.ts (ADMINS), partagé avec le serveur (Cloud Functions).
 //
 // Limite à connaître : ce contrôle se fait dans le téléphone. Il empêche qu'un joueur ouvre les
 // outils de test en tapant ?dev, mais pas qu'un tricheur décidé modifie le jeu chez lui : la vraie
 // protection des classements et des achats demandera des vérifications sur le serveur.
 
 import { sessionActuelle } from './firebase';
+import { estAdmin as adminParEmail } from '../../functions/src/regles';
 
 const CLE = 'wbc-dev';
-const ADMINS = ['27wbeykkv85']; // Corentin
-
-// Empreinte courte d'un texte (cyrb53) : on ne peut pas retrouver l'adresse à partir d'elle.
-export function empreinte(texte: string): string {
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for (let i = 0; i < texte.length; i++) {
-    const c = texte.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 2654435761);
-    h2 = Math.imul(h2 ^ c, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
-  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
-  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-}
+export { empreinte } from '../../functions/src/regles';
 
 // Le contenu du jeton de connexion Firebase (e-mail et e-mail vérifié), ou null.
 function contenuJeton(jeton: string): { email?: string; email_verified?: boolean } | null {
@@ -47,8 +32,7 @@ export function estAdmin(): boolean {
   const s = sessionActuelle();
   if (!s?.compte) return false;
   const j = contenuJeton(s.jeton);
-  const email = String(j?.email ?? '').trim().toLowerCase();
-  return !!email && j?.email_verified === true && ADMINS.includes(empreinte(email));
+  return adminParEmail(j?.email, j?.email_verified);
 }
 
 function lireModeDev(): boolean {

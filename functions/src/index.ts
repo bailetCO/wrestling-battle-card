@@ -1,0 +1,44 @@
+// Programmes du serveur (Firebase Cloud Functions), étape 8a (29/11/2026).
+// Mis en ligne par GitHub (.github/workflows/firebase.yml) à chaque fusion dans main.
+//
+// crediter : réservé à l'administrateur (compte de Corentin, e-mail vérifié). Ajoute des pièces et/ou
+// des jours de pass au portefeuille d'un joueur, retrouvé par son e-mail. Sert à tout tester avant les
+// vrais paiements (étape 8b), puis à dépanner ou offrir des cadeaux. Le portefeuille (Firestore
+// portefeuilles/<uid>) n'est écrit que par le serveur ; le jeu le lit et ajoute chaque crédit une fois.
+
+import { randomUUID } from 'node:crypto';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { ajouterCredit, estAdmin, validerDemande, type Credit } from './regles.js';
+
+setGlobalOptions({ region: 'europe-west1', maxInstances: 5 });
+initializeApp();
+
+export const crediter = onCall(async (requete) => {
+  const jeton = requete.auth?.token;
+  if (!jeton || !estAdmin(jeton.email, jeton.email_verified)) {
+    throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');
+  }
+  const data = (requete.data ?? {}) as Record<string, unknown>;
+  const demande = validerDemande(data);
+  if (typeof demande === 'string') throw new HttpsError('invalid-argument', demande);
+  const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+  if (!email) throw new HttpsError('invalid-argument', 'Indique l\'e-mail du compte du joueur.');
+  let uid: string;
+  try {
+    uid = (await getAuth().getUserByEmail(email)).uid;
+  } catch {
+    throw new HttpsError('not-found', 'Aucun compte avec cet e-mail.');
+  }
+  const ref = getFirestore().doc(`portefeuilles/${uid}`);
+  const p = await getFirestore().runTransaction(async (tx) => {
+    const avant = await tx.get(ref);
+    const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null, demande, randomUUID(), new Date());
+    tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
+    return apres;
+  });
+  return { ok: true, pieces: demande.pieces, passJours: demande.passJours, passJusqua: p.passJusqua };
+});

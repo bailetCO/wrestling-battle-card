@@ -70,3 +70,30 @@ Un code donne au joueur la carte Champion du Monde du créateur (avec son nom et
 Combien de joueurs chaque code a amenés : collection `soutiens` (une fiche par joueur et par code, avec le champ `code`) ; dans l'onglet Données, filtrer sur `code` (« Ajouter un filtre », `code` == `LUTTEMAG`) pour compter.
 Penser aussi à coller les nouvelles règles `firestore.rules`.
 
+
+## Serveur (Cloud Functions) et portefeuille : étape 8a (29/11/2026)
+
+Depuis l'étape 8a, **GitHub met en ligne tout seul** les programmes du serveur (dossier `functions/`)
+et les **règles Firestore** (`firebase/firestore.rules`) à chaque fusion dans `main` qui les touche
+(`.github/workflows/firebase.yml`). Plus besoin de coller les règles Firestore à la main.
+Les règles de la Realtime Database (`database.rules.json`) se collent toujours à la main.
+
+Réglages à faire **une fois** (sans eux, GitHub saute la mise en ligne du serveur, sans erreur) :
+
+1. **Formule Blaze** : console Firebase → en bas à gauche « Spark » → « Mettre à niveau » → Blaze →
+   créer un compte de facturation (type Entreprise, carte bancaire) → budget d'alerte **5 €**.
+2. **Droits du robot Firebase** : https://console.cloud.google.com/iam-admin/iam?project=wrestling-battle-card
+   → ligne `firebase-adminsdk-…@wrestling-battle-card.iam.gserviceaccount.com` → crayon → ajouter les
+   rôles **Éditeur**, **Administrateur Cloud Functions**, **Utilisateur du compte de service** → Enregistrer.
+3. **Clé secrète dans GitHub** : console Firebase → ⚙ Paramètres du projet → Comptes de service →
+   « Générer une nouvelle clé privée » → ouvrir le fichier `.json`, tout copier → GitHub → Settings →
+   Secrets and variables → Actions → New repository secret : nom `FIREBASE_SERVICE_ACCOUNT`, coller.
+   Puis **supprimer le fichier**. Ne jamais envoyer cette clé à personne.
+
+Ce qui est en ligne :
+- **Fonction `crediter`** (région europe-west1) : réservée à l'administrateur (compte de Corentin,
+  e-mail vérifié, empreinte dans `functions/src/regles.ts`). Ajoute des pièces et/ou des jours de pass
+  au portefeuille d'un joueur retrouvé par son e-mail. Formulaire dans le profil de l'administrateur.
+- **Portefeuille** `portefeuilles/<joueur>` : `{ credits: [{ id, pieces, passJours, motif, date }], passJusqua, maj }`,
+  écrit seulement par le serveur ; le joueur le lit. Le jeu ajoute chaque crédit une seule fois
+  (liste `creditsAppliques` de la collection) et recopie la fin du pass.

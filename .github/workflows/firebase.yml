@@ -1,0 +1,49 @@
+# Met en ligne les programmes du serveur (Cloud Functions, dossier functions/) et les règles Firestore
+# (firebase/firestore.rules) à chaque modification de main qui les touche. Étape 8a (29/11/2026).
+# Pour une demande de fusion : vérifie seulement que les programmes du serveur se construisent.
+# Besoin du secret FIREBASE_SERVICE_ACCOUNT (clé du compte de service Firebase, voir
+# firebase/LISEZ-MOI.md). Sans lui, la mise en ligne est sautée (avec un message), sans erreur.
+name: Mettre en ligne le serveur
+
+on:
+  push:
+    branches: [main]
+    paths: ['functions/**', 'firebase/firestore.rules', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml']
+  pull_request:
+    branches: [main]
+    paths: ['functions/**', 'firebase/firestore.rules', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: serveur-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  serveur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - name: Construction des programmes du serveur
+        working-directory: functions
+        run: npm ci && npm run build
+      - name: Mise en ligne (Cloud Functions et règles Firestore)
+        if: github.event_name != 'pull_request'
+        env:
+          CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CLE" ]; then
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : mise en ligne du serveur sautée (voir firebase/LISEZ-MOI.md)."
+            exit 0
+          fi
+          printf '%s' "$CLE" > "$RUNNER_TEMP/cle.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cle.json"
+          npx --yes firebase-tools@15 deploy --only functions,firestore:rules --project wrestling-battle-card --non-interactive --force
+          rm -f "$RUNNER_TEMP/cle.json"
