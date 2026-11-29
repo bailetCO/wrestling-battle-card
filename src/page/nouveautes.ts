@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.37.0';
+export const VERSION = '0.37.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.37.1',
+    date: '2026-11-29',
+    lignes: [
+      'Les outils de test réservés à l\'équipe du jeu ne sont plus accessibles aux joueurs.',
+      'Les classements en ligne sont ainsi mieux protégés contre la triche.',
+      'Nouveau logo : « Wrestling Battle Card » en toutes lettres sur l\'écusson de champion.',
+    ],
+  },
   {
     version: '0.37.0',
     date: '2026-11-29',
