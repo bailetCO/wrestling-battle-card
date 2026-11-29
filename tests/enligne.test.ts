@@ -97,7 +97,12 @@ test('codage des choix aller-retour', () => {
   }
 });
 
-test('deux amis jouent des combats complets et voient exactement le même combat', async () => {
+test('deux amis jouent des combats complets et voient exactement le même combat', async (t) => {
+  // Le numéro de combat est tiré par l'hôte avec Math.random : on le rend rejouable ici, sinon
+  // une série de combats sans aucun pile ou face fait échouer le test au hasard (vu sur GitHub
+  // le 29/11/2026, mise en ligne de la 0.35.1).
+  const hasardNumeros = creerHasard(2026);
+  t.mock.method(Math, 'random', () => hasardNumeros());
   let initiatives = 0, faces = 0;
   // Au moins 12 combats, et on continue (40 au plus) tant qu'on n'a pas vu de pile ou face et
   // d'initiative : ils dépendent du hasard du combat.
@@ -353,7 +358,10 @@ test('codage d\'une séquence aller-retour', () => {
   assert.deepEqual(decoderSequence(coderSequence(seq)), seq);
 });
 
-test('mode Enchaînement entre amis : combats complets, même combat des deux côtés, initiative et pile ou face', async () => {
+test('mode Enchaînement entre amis : combats complets, même combat des deux côtés, initiative et pile ou face', async (t) => {
+  // Numéros de combat rejouables (voir le test des combats complets ci-dessus).
+  const hasardNumeros = creerHasard(2027);
+  t.mock.method(Math, 'random', () => hasardNumeros());
   let initiatives = 0, faces = 0;
   for (let partie = 0; partie < 40 && (partie < 8 || faces === 0 || initiatives === 0); partie++) {
     const salle = salleMemoire();
