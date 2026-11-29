@@ -17,7 +17,7 @@ import { afficherBandeauTest, bonusDeTest } from '../test';
 import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
-import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, lienCompteExistant } from './compte';
+import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
 import { connecter, oublierSession, sessionLigne } from './amis';
@@ -225,8 +225,10 @@ export function ecranMenu() {
       ${DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : ''}
       ${session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : ''}
       ${S.collection.aOuvrir.length ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${S.collection.aOuvrir.length} récompense${S.collection.aOuvrir.length > 1 ? 's' : ''} à ouvrir</a>` : ''}
+      ${compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : ''}
       ${bandeauCompte()}
       ${bandeauAvis()}
+      ${compteActuel() ? '' : '<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>☁ Déjà un compte ? Récupérer ma progression</button></p>'}
       ${piedMenu()}
     </main>`;
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
@@ -240,6 +242,8 @@ export function ecranMenu() {
   brancherPiedMenu();
   brancherAvis();
   brancherBandeauCompte(app);
+  app.querySelector('[data-recharger-progression]')?.addEventListener('click', () => void rechargerProgression());
+  app.querySelector('[data-deja-compte]')?.addEventListener('click', () => fenetreCompte('', true));
   // Bouton rond « Récompense du jour » (29/11/2026) : récupère directement la récompense.
   app.querySelector('[data-lobby-cadeau]')?.addEventListener('click', (ev) => {
     ev.preventDefault();

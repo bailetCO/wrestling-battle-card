@@ -6,7 +6,7 @@ import { DIVISIONS, scoreSaison, texteSaison } from '../classement';
 import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collection';
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
-import { fenetreCompte, indicateurCompte } from './compte';
+import { changerDeCompte, etatSynchro, fenetreCompte, indicateurCompte, rechargerProgression } from './compte';
 import { fenetreReglagesSon } from './reglages-son';
 import { fenetreNotifications } from './notifications';
 import { fenetreAvis } from './avis';
@@ -40,7 +40,11 @@ export function ecranProfil() {
           : `<p class="alerte">⚠ Ta collection n'est enregistrée que sur cet appareil.</p>
              <p class="note">Sur iPhone, Safari peut effacer les données d'un site après quelques jours sans visite. Crée un compte gratuit pour ne jamais perdre ta collection.</p>`}
         ${estAdmin() ? `<p class="note">🛠 Compte administrateur · outils de test ${DEV ? '<b>activés</b> (pour les retirer : ajoute ?nodev à l\'adresse du jeu)' : 'désactivés (pour les activer : ajoute ?dev à l\'adresse du jeu)'}.</p>` : ''}
-        <button class="${compte ? 'secondaire' : 'principal'}" data-pf-compte>${compte ? 'Gérer mon compte' : 'Créer un compte ou me connecter'}</button>
+        ${compte && etatSynchro === 'echec' ? '<p class="alerte">Ta collection en ligne n\'a pas pu être chargée.</p><button class="principal" data-pf-recharger>Recharger ma progression</button>' : ''}
+        <button class="${compte ? 'secondaire' : 'principal'}" data-pf-compte>${compte ? 'Gérer mon compte' : 'Créer un compte'}</button>
+        ${compte
+          ? '<button class="secondaire" data-pf-changer>Changer de compte</button>'
+          : '<button class="secondaire" data-pf-retour>J\'ai déjà un compte : récupérer ma progression</button>'}
       </section>
       <section class="bloc">
         <h2>Pseudo</h2>
@@ -85,6 +89,9 @@ export function ecranProfil() {
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
   app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
   app.querySelector('[data-mon-compte]')?.addEventListener('click', () => fenetreCompte());
+  app.querySelector('[data-pf-recharger]')?.addEventListener('click', () => void rechargerProgression());
+  app.querySelector('[data-pf-changer]')?.addEventListener('click', () => void changerDeCompte());
+  app.querySelector('[data-pf-retour]')?.addEventListener('click', () => fenetreCompte('', true));
   app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
   app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());

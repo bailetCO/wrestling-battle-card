@@ -139,7 +139,12 @@ export const collectionNeuve = (c: Collection) => c.victoires === 0 && c.medaill
 //   - 'reprendre' : le téléphone est neuf, on prend celle du compte ;
 //   - 'identiques' : rien à faire ;
 //   - 'choisir' : deux sauvegardes différentes, le joueur choisit.
-export async function decision(local: Collection, enLigne: SauvegardeEnLigne | null): Promise<'envoyer' | 'reprendre' | 'identiques' | 'choisir'> {
+//   - 'neuf' (changement de compte seulement) : le compte choisi n'a pas encore de collection, on
+//     repart d'une collection neuve (celle du téléphone appartient à l'ancien compte).
+// changement (29/11/2026) : « Changer de compte » ; la collection du téléphone a été enregistrée sur
+// l'ancien compte, on prend donc toujours celle du nouveau, sans rien demander.
+export async function decision(local: Collection, enLigne: SauvegardeEnLigne | null, changement = false): Promise<'envoyer' | 'reprendre' | 'identiques' | 'choisir' | 'neuf'> {
+  if (changement) return enLigne?.code ? 'reprendre' : 'neuf';
   if (!enLigne || !enLigne.code) return 'envoyer';
   if (enLigne.code === await exporterSauvegarde(local)) return 'identiques';
   if (collectionNeuve(local)) return 'reprendre';
