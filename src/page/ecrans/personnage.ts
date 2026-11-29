@@ -277,8 +277,8 @@ export function ecranPersonnage() {
       </section>
       <section class="bloc marge">
         <h2>Tes buffs</h2>
-        <div class="perso-buffs">${P.buffs.map((t) => `<span class="pb"><b>+${t} %</b> × ${c.buffs[String(t)] ?? 0}</span>`).join('')}</div>
-        <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +15,5 % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations ; tu pourras bientôt les poser sur tes cartes.</p>
+        <div class="perso-buffs">${REGLES.buffs.tailles.map((t) => `<span class="pb"><b>+${t} %</b> × ${c.buffs[String(t)] ?? 0}</span>`).join('')}</div>
+        <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +15,5 % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations, ou s'achètent dans la boutique (Social). Pour en poser un, touche une carte dans la Collection. Ils comptent contre l'ordinateur, jamais en ligne.</p>
       </section>
       <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
     </main>`;

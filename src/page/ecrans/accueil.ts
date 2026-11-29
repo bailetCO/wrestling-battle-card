@@ -19,7 +19,7 @@ import { jourDe } from '../club';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -72,7 +72,8 @@ export const niveauDe = (id: string) => niveauCarte(trouverLutteur(id), gradeDe(
 export function etiquettesCarte(def: DefLutteur): string {
   const n = nbExemplaires(S.collection, def.id);
   const et = nbEtoiles(S.collection, def.id);
-  return `${et ? `<span class="pastille grade" title="${et} étoile${et > 1 ? 's' : ''}">★${et}</span>` : ''}${n > 1 ? `<span class="pastille nombre" title="${n} exemplaires">×${n}</span>` : ''}`;
+  const bf = buffDe(S.collection, def.id);
+  return `${bf ? `<span class="pastille buff" title="Buff +${bf} % (contre l'ordinateur)">+${String(bf).replace('.', ',')} %</span>` : ''}${et ? `<span class="pastille grade" title="${et} étoile${et > 1 ? 's' : ''}">★${et}</span>` : ''}${n > 1 ? `<span class="pastille nombre" title="${n} exemplaires">×${n}</span>` : ''}`;
 }
 
 export function carteJoueur(def: DefLutteur, bouton = ''): string {

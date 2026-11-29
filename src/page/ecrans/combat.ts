@@ -1196,8 +1196,11 @@ export function lancerDefi(idHumain: string, code: string) {
 }
 
 // Recherche d'adversaire sans personne (28/11/2026) : combat complet contre l'ordinateur, adversaire au hasard.
+// L'ordinateur en ligne compte pour le classement : sans les buffs (29/11/2026).
+let sansBuff = false;
 export function lancerOrdiEnLigne(idHumain: string) {
   const autres = LUTTEURS.filter((l) => l.id !== idHumain);
+  sansBuff = true;
   lancer(idHumain, autres[Math.floor(Math.random() * autres.length)].id, nouvelleGraine(), false, niveauOrdiRecherche(S.collection.classement.division), false, null);
   S.ordiEnLigne = true;
 }
@@ -1244,7 +1247,8 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   // Carrière : l'adversaire revient plus fort à chaque fois qu'il a été battu (28/11/2026).
   const renfort = ctx && !rapide && !essai ? renfortDe(S.collection, 'carriere', idOrdi) : 0;
   const defOrdi = essai?.defOrdi ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  sansBuff = false;
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;
   S.sequenceHumain = [];
   S.areneCtx = ctx;

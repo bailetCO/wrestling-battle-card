@@ -8,7 +8,8 @@ import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
-import { ouvrirBooster } from '../collection';
+import { buffDe, ouvrirBooster } from '../collection';
+import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
 import { afficherBandeauTest, bonusDeTest } from '../test';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
@@ -366,6 +367,20 @@ export function fenetreCarteVerrouillee(def: DefLutteur) {
   activerReflets(f);
 }
 
+// Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
+function blocBuffs(def: DefLutteur): string {
+  if (!(S.collection.exemplaires[def.id] > 0)) return '';
+  const pose = buffDe(S.collection, def.id);
+  const posables = buffsPosables(S.collection, def.id);
+  const stock = R_.buffs.tailles.reduce((n, t) => n + (S.collection.buffs[String(t)] ?? 0), 0);
+  if (!pose && !stock) return '';
+  return `<section class="bloc-buffs">
+    <h3>Buffs ${pose ? `<span class="pastille buff">+${String(pose).replace('.', ',')} %</span>` : ''}</h3>
+    <p class="note">${pose ? `Cette carte a +${String(pose).replace('.', ',')} % (endurance, force, récupération), en plus de sa fusion. ` : ''}Maximum +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Les buffs comptent contre l'ordinateur, jamais en ligne.</p>
+    ${posables.length ? `<div class="buffs-choix">${posables.map((t) => `<button class="secondaire" data-buff="${t}">${icone(`buff-${t}`, 'buff-ico')} Poser +${t} % (×${S.collection.buffs[String(t)]})</button>`).join('')}</div>` : stock ? '<p class="note">Tes buffs ne tiennent plus sous le maximum de cette carte.</p>' : ''}
+  </section>`;
+}
+
 export function fenetreCarteCollection(def: DefLutteur) {
   const f = prochaineFusion(S.collection, def.id);
   const n = nbExemplaires(S.collection, def.id);
@@ -375,6 +390,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocIllustrations(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
+    ${blocBuffs(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
       ${f ? `<a class="secondaire lien-bouton" href="#fusion" data-fermer>Aller à la fusion</a>` : ''}
@@ -382,6 +398,22 @@ export function fenetreCarteCollection(def: DefLutteur) {
     </div>`, true);
   activerReflets(f2);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  // Buffs : le premier appui prévient (c'est définitif), le second pose le buff.
+  f2.querySelectorAll<HTMLButtonElement>('button[data-buff]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const t = Number(b.dataset.buff);
+      if (!b.dataset.confirme) {
+        b.dataset.confirme = '1';
+        b.textContent = `Poser +${t} % pour toujours ? Touche encore`;
+        return;
+      }
+      const erreur = poserBuff(S.collection, def.id, t);
+      if (erreur) { b.textContent = erreur; return; }
+      sauver(S.collection);
+      ecranCollection();
+      fenetreCarteCollection(def);
+    }),
+  );
   f2.querySelectorAll<HTMLButtonElement>('button[data-cadre]').forEach((b) =>
     b.addEventListener('click', () => {
       const cd = b.dataset.cadre ?? '';

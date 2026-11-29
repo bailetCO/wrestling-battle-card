@@ -155,3 +155,42 @@ function terminer(c: CollectionPerso) {
   const def = enregistrerPersonnage(c.personnage, c.coach);
   if (def) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
 }
+
+// ---------- En ligne (29/11/2026) ----------
+// L'autre téléphone ne connaît pas la carte Personnage : on lui envoie sa fiche avec le choix du
+// lutteur. Il la vérifie et la reconstruit (chiffres de la commune d'origine : rien à gonfler), sous
+// un identifiant à part (les deux joueurs peuvent avoir chacun leur personnage).
+
+export const ID_ADVERSE = 'personnage-ami';
+
+export interface FichePerso { s: string; n: string; a: IdAction[]; d: IdAction[]; no: string }
+
+export function fichePersonnage(p: EtatPersonnage | null, coach: string | null): FichePerso | null {
+  if (!personnageComplet(p)) return null;
+  return { s: p.source, n: p.nation, a: [...p.actions], d: [...p.deblocages], no: coach || 'Mon lutteur' };
+}
+
+// La carte décrite par une fiche reçue (vérifiée), avec cet identifiant ; null si la fiche n'est pas
+// valide. `grade` : celui annoncé (les actions débloquées en plus sont ignorées).
+export function defDepuisFiche(f: unknown, id: string, grade = 1): DefLutteur | null {
+  if (!f || typeof f !== 'object') return null;
+  const x = f as Record<string, unknown>;
+  const p = personnageValide({ source: x.s, nation: x.n, actions: x.a, deblocages: x.d });
+  if (!personnageComplet(p)) return null;
+  p.deblocages = p.deblocages.slice(0, Math.max(0, Math.floor(grade) - 1));
+  const nom = typeof x.no === 'string' && x.no.trim() ? x.no.trim().slice(0, 16) : 'Lutteur';
+  return { ...defPersonnage(p, nom)!, id };
+}
+
+// Rend connue la carte du personnage de l'adversaire (son illustration comprise). null si la fiche
+// n'est pas valide.
+export function enregistrerAdverse(f: unknown): DefLutteur | null {
+  const i = CARTES_SPECIALES.findIndex((l) => l.id === ID_ADVERSE);
+  if (i >= 0) CARTES_SPECIALES.splice(i, 1);
+  const def = defDepuisFiche(f, ID_ADVERSE, 5);
+  if (!def) return null;
+  CARTES_SPECIALES.push(def);
+  const studio = ILLUSTRATIONS_STUDIO[(f as FichePerso).s];
+  if (studio) ILLUSTRATIONS_STUDIO[ID_ADVERSE] = studio;
+  return def;
+}

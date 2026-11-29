@@ -19,6 +19,7 @@ import {
   type Choix, type EtatCombat, type Face, type IdAction, type Joueur, type NiveauCarte,
 } from '../moteur';
 import mqtt from 'mqtt';
+import { ID_ADVERSE, ID_PERSONNAGE, defDepuisFiche, enregistrerAdverse, type FichePerso } from './personnage';
 import { HasardRejouable, type TourJoue } from './partie';
 
 // ---------- Transport : la salle ----------
@@ -100,6 +101,7 @@ export interface Presence {
   sy?: number; // style de carte choisi (Champion du Monde, mode collection), pour l'affichage
   il?: string; // illustration choisie (une rareté déjà atteinte, mode collection), pour l'affichage
   lu: string | null; // lutteur choisi
+  pe?: FichePerso | null; // fiche de la carte Personnage, quand lu est le personnage (29/11/2026)
   dk: number[] | null; // deck (codes d'actions)
   g: number | null; // numéro de combat (graine), publié par l'hôte
   t: number; // tour en cours (= nombre de tours joués)
@@ -276,10 +278,13 @@ export class Duel {
     this.maj({ au: oui });
   }
 
-  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0, illustration?: NiveauCarte) {
+  // fiche : celle de la carte Personnage, si c'est elle (l'autre téléphone ne la connaît pas). Jamais de buff en ligne.
+  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0, illustration?: NiveauCarte, fiche: FichePerso | null = null) {
     if (id === ID_LUTTEUR_TEST) return; // le lutteur de test ne se joue pas en ligne
-    const def = avecDeck(avecGrade(trouverLutteur(id), grade, etoiles), deck);
-    this.maj({ lu: id, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}) });
+    const carte = id === ID_PERSONNAGE ? defDepuisFiche(fiche, ID_PERSONNAGE, grade) : trouverLutteur(id);
+    if (!carte) return;
+    const def = avecDeck(avecGrade(carte, grade, etoiles), deck);
+    this.maj({ lu: id, pe: id === ID_PERSONNAGE ? fiche : null, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}) });
   }
 
   async jouer(choix: Choix) {
@@ -438,7 +443,8 @@ export class Duel {
     v.autoMoi = !!moi.au;
     v.autoAmi = !!ami?.au;
     v.monLutteur = moi.lu;
-    v.amiLutteur = ami?.lu ?? null;
+    // Personnage de l'ami : sa carte est reconstruite d'après sa fiche, sous un identifiant à part.
+    v.amiLutteur = ami?.lu === ID_PERSONNAGE ? (enregistrerAdverse(ami.pe) ? ID_ADVERSE : null) : ami?.lu ?? null;
     v.monStyle = moi.sy ?? 0;
     v.amiStyle = ami?.sy ?? 0;
     v.revancheAmi = !!ami?.rv;
@@ -469,8 +475,11 @@ export class Duel {
     const graine = hote.g;
     v.graine = graine;
     const enCollection = (hote.mo ?? 'base') === 'collection';
+    // Carte Personnage : reconstruite d'après sa fiche, des deux côtés (le mien garde son identifiant).
+    const carte = (p: Presence) => (p.lu === ID_PERSONNAGE ? defDepuisFiche(p.pe, p === moi ? ID_PERSONNAGE : ID_ADVERSE, enCollection ? p.gr ?? 1 : 1) : trouverLutteur(p.lu!));
+    if (!carte(hote) || !carte(invite)) { v.phase = 'choix-lutteur'; v.attente = 'La carte choisie n\'est pas valide.'; return this.emettre(v); }
     const def = (p: Presence) => {
-      const base = enCollection ? avecGrade(trouverLutteur(p.lu!), p.gr ?? 1, (p.et ?? {}) as Partial<Record<IdAction, number>>) : trouverLutteur(p.lu!);
+      const base = enCollection ? avecGrade(carte(p)!, p.gr ?? 1, (p.et ?? {}) as Partial<Record<IdAction, number>>) : { ...carte(p)! };
       // Illustration choisie par le joueur : seulement une rareté que sa carte a atteinte.
       if (enCollection && p.il && NIVEAUX.indexOf(p.il as NiveauCarte) >= NIVEAUX.indexOf(base.rarete) && NIVEAUX.indexOf(p.il as NiveauCarte) <= NIVEAUX.indexOf(base.niveau ?? base.rarete)) base.illustration = p.il as NiveauCarte;
       return avecDeck(base, p.dk!.map(actionDuCode).filter((a): a is IdAction => a !== 'lutte' && a !== 'souffle'));

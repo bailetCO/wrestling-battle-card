@@ -2554,3 +2554,17 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .perso-jour li.faite { opacity: .7; }
 .perso-buffs { display: flex; flex-wrap: wrap; gap: 8px; }
 .perso-buffs .pb { padding: 6px 10px; border-radius: 999px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); }
+
+/* ---------- Buffs (lot D, 29/11/2026) ---------- */
+.pastille.buff { background: linear-gradient(135deg, #2fbf71, #f2c14e); color: #0b1020; font-weight: 800; }
+.bloc-buffs { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); text-align: left; }
+.bloc-buffs h3 { margin: 0 0 4px; font: 700 16px var(--police); display: flex; align-items: center; gap: 8px; }
+.buffs-choix { display: grid; gap: 6px; }
+.buffs-choix button { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.buff-ico { width: 28px; height: 28px; }
+.buffs-offres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.buff-offre { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); color: var(--texte); }
+.buff-offre b { font: 800 18px var(--police); }
+.buff-offre small { color: var(--doux); font-size: 12px; }
+.buff-offre-ico { width: 64px; height: 64px; object-fit: contain; }
+.buff-offre:disabled { opacity: .6; }

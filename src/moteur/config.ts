@@ -650,7 +650,16 @@ export const REGLES = {
       { id: 'j-points', but: 15, recompense: { dollars: 10 } },
     ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number } }[],
     semaine: { id: 's-victoires', but: 10, recompense: { rares: 1 } },
-    buffs: [3, 6, 15] as const, // tailles de buff (%)
+  },
+  // Buffs (lot D, 29/11/2026, choix de Corentin) : améliorent une carte d'un pourcentage (endurance,
+  // force, récupération), pour toujours. Le pourcentage s'ajoute à celui de la fusion (une commune
+  // Champion du Monde +15 % avec un buff de 15 % : +30 % sur ses chiffres de base). Plafond par carte.
+  // Ils comptent dans tous les combats contre l'ordinateur, jamais en ligne (ni l'ordinateur en ligne).
+  // Gagnés avec les quêtes du personnage et ses nations ; achetés dans la boutique (100 pièces = 1 €).
+  buffs: {
+    tailles: [3, 6, 15] as const, // %
+    plafond: 15.5, // % de buffs au plus sur une même carte
+    prixPieces: { 3: 300, 6: 500, 15: 1000 } as Record<number, number>,
   },
   histoire: {
     nbEtapes: 33,
@@ -901,10 +910,11 @@ export function stylesDebloques(def: DefLutteur, grade: number, nbEtoiles: numbe
 // Copie du lutteur à son grade (1 = carte de base) : statistiques augmentées, actions débloquées
 // (au coût de leur famille − 1), et étoiles (−1 par étoile sur une action, coût minimum 1).
 // À appliquer sur la carte de base, avant de choisir le deck.
-export function avecGrade(def: DefLutteur, grade: number, etoiles: Partial<Record<IdAction, number>> = {}): DefLutteur {
+// `buff` : buffs posés sur la carte (%), ajoutés au bonus de fusion (jamais en ligne).
+export function avecGrade(def: DefLutteur, grade: number, etoiles: Partial<Record<IdAction, number>> = {}, buff = 0): DefLutteur {
   const F = REGLES.fusion;
   const g = borner(def, grade);
-  const b = F.bonus[g];
+  const b = F.bonus[g] + buff / 100;
   const debloquees = actionsDebloquees(def, g);
   // Les actions du deck, celles débloquées, puis les actions en plus propres à la carte (nouvelle
   // action d'un Champion du Monde, toutes les actions pour le lutteur de test).
