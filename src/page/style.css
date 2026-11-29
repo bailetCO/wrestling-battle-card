@@ -2614,3 +2614,7 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .combat .graine { margin: 2px 0 0; }
 .combat .barre-details .lien, .combat .graine button, .combat .graine .lien { min-height: 28px; padding-top: 0; padding-bottom: 0; }
 .combat .barre-details, .combat .graine { line-height: 1.2; }
+/* Emblèmes des divisions (29/11/2026) : à la taille du texte, plus grands dans le Classement. */
+.emb-div { width: 1.5em; height: 1.5em; vertical-align: -0.4em; object-fit: contain; display: inline-block; }
+.div-ico .emb-div { width: 56px; height: 56px; vertical-align: middle; }
+.badge-classement .emb-div { width: 1.3em; height: 1.3em; }

@@ -30,7 +30,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - Choix de Corentin (29/11/2026) : 30 membres au plus ; le Coach et les Coachs adjoints (promus par le Coach) acceptent, invitent, excluent ; chat = messages et transferts de cartes, avec « Signaler », suppression d'un message par le Coach, 100 derniers messages gardés ; guerre contre des équipes de l'ordinateur (au hasard, ou 5 lutteurs piochés dans un autre clan existant) ; chaque membre choisit ses 5 lutteurs parmi ceux du clan au début de son tournoi ; récompenses en fin de semaine (au choix de Claude) ; chaque membre ajoute son propre personnage (un par membre). Plan détaillé à présenter avant de coder.
 
 ### Images
-- [ ] Prompts ChatGPT des emblèmes de divisions (donnés le 29/11/2026) ; images reçues et converties (public/ui/divisions/*.webp) : à brancher à la place des emojis 🥉🥈🥇💠💎👑🏆.
+- [x] (fait sur amelioration-personnage, pas encore publié) Emblèmes des divisions de Corentin (public/ui/divisions/*.webp) à la place des emojis dans le Classement, le profil et l'accueil ; les emojis restent dans les phrases des notifications.
 
 ## En attente avant ces demandes
 1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
