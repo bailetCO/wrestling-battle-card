@@ -441,13 +441,15 @@ export const REGLES = {
       3: { dollars: 20 }, 6: { boosters: 1 }, 9: { dollars: 30 }, 12: { boosters: 1 }, 15: { boostersRares: 1 },
       18: { dollars: 40 }, 21: { boosters: 2 }, 24: { dollars: 50 }, 27: { boostersRares: 1 }, 30: { boostersEpiques: 1 },
     } as Record<number, RecompensePass>,
+    // Rééquilibré le 29/11/2026 (choix de Corentin) : surtout des boosters, 250 pièces au total, pour
+    // qu'acheter le pass avec 500 pièces ne rapporte pas plus de pièces qu'il n'en coûte.
     premium: {
-      1: { dollars: 20 }, 2: { boosters: 1 }, 3: { dollars: 25 }, 4: { boosters: 1 }, 5: { boostersRares: 1 },
-      6: { dollars: 30 }, 7: { boosters: 1 }, 8: { dollars: 30 }, 9: { boosters: 2 }, 10: { boostersEpiques: 1 },
-      11: { dollars: 35 }, 12: { boosters: 1 }, 13: { dollars: 35 }, 14: { boosters: 2 }, 15: { boostersRares: 2 },
-      16: { dollars: 40 }, 17: { boosters: 2 }, 18: { dollars: 40 }, 19: { boostersRares: 1 }, 20: { boostersEpiques: 1 },
-      21: { dollars: 50 }, 22: { boosters: 2 }, 23: { dollars: 50 }, 24: { boostersRares: 1 }, 25: { boostersRares: 2 },
-      26: { dollars: 60 }, 27: { boosters: 3 }, 28: { dollars: 75 }, 29: { boostersRares: 2 }, 30: { boostersEpiques: 2, dollars: 200 },
+      1: { dollars: 10 }, 2: { boosters: 1 }, 3: { dollars: 10 }, 4: { boosters: 1 }, 5: { boostersRares: 1 },
+      6: { dollars: 15 }, 7: { boosters: 1 }, 8: { dollars: 15 }, 9: { boosters: 2 }, 10: { boostersEpiques: 1 },
+      11: { dollars: 15 }, 12: { boosters: 1 }, 13: { dollars: 20 }, 14: { boosters: 2 }, 15: { boostersRares: 2 },
+      16: { dollars: 20 }, 17: { boosters: 2 }, 18: { dollars: 20 }, 19: { boostersRares: 1 }, 20: { boostersEpiques: 1 },
+      21: { dollars: 25 }, 22: { boosters: 2 }, 23: { dollars: 25 }, 24: { boostersRares: 1 }, 25: { boostersRares: 2 },
+      26: { dollars: 25 }, 27: { boosters: 3 }, 28: { dollars: 30 }, 29: { boostersRares: 2 }, 30: { boostersEpiques: 2, dollars: 20 },
     } as Record<number, RecompensePass>,
   },
 

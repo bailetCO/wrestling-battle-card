@@ -103,3 +103,9 @@ test('pass acheté avec des pièces : 500 pièces, valable jusqu\'à la fin de l
   passDuMois(c, '2027-01-01'); // nouvelle saison : il faut le racheter
   assert.ok(!passActif(c, new Date('2027-01-01T10:00:00')));
 });
+
+test('pass : la rangée du pass rapporte moins de pièces que le prix du pass en pièces', () => {
+  const pieces = Object.values(P.premium).reduce((t, r) => t + (r.dollars ?? 0), 0);
+  assert.ok(pieces < P.prixPieces, `${pieces} pièces pour un pass à ${P.prixPieces}`);
+  assert.equal(pieces, 250);
+});
