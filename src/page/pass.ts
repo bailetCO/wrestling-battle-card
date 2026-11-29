@@ -26,7 +26,22 @@ export function semaineDe(jour: string): string {
   return `${d.getUTCFullYear()}-S${String(n).padStart(2, '0')}`;
 }
 
-export const passActif = (c: Collection, maintenant = new Date()) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
+const jourLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Pass actif : acheté en euros (passJusqua, écrit par le serveur dans le portefeuille) ou acheté avec
+// des pièces pour la saison en cours.
+export const passPaye = (c: Collection, maintenant = new Date()) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
+export const passPieces = (c: Collection, maintenant = new Date()) => !!c.pass?.achete && c.pass.mois === moisDe(jourLocal(maintenant));
+export const passActif = (c: Collection, maintenant = new Date()) => passPaye(c, maintenant) || passPieces(c, maintenant);
+
+// Achète le pass de la saison en cours avec des pièces (REGLES.pass.prixPieces). Renvoie un message d'erreur ou null.
+export function acheterPassPieces(c: Collection, jour: string, maintenant = new Date()): string | null {
+  passDuMois(c, jour);
+  if (passActif(c, maintenant)) return 'Ton pass est déjà actif.';
+  if (c.dollars < P().prixPieces) return `Il te manque ${P().prixPieces - c.dollars} pièces (il en faut ${P().prixPieces}).`;
+  c.dollars -= P().prixPieces;
+  c.pass.achete = true;
+  return null;
+}
 export const palierDe = (points: number) => Math.min(P().paliers, Math.floor(points / P().pointsParPalier));
 
 // Le pass du mois en cours : nouvelle saison au changement de mois ; nouvelles quêtes chaque jour et chaque semaine.

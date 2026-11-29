@@ -13,7 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Nouveau : le Pass Lutteur ! Chaque mois, gagne des points en combattant et monte les 30 paliers.',
       'Une rangée de récompenses gratuites pour tout le monde : pièces, boosters, et un booster épique au palier 30.',
-      'Avec le pass : une récompense à chaque palier, 3 quêtes du jour en plus et 3 quêtes de la semaine.',
+      'Avec le pass : une récompense à chaque palier, 3 quêtes du jour en plus et 3 quêtes de la semaine. Il s\'achète aussi avec 500 pièces !',
       'Touche l\'icône du pass à côté de ton pseudo sur l\'accueil pour voir ta progression.',
     ],
   },

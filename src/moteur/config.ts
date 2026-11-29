@@ -424,6 +424,10 @@ export const REGLES = {
   pass: {
     nom: 'Pass Lutteur',
     prixEuros: 4.99,
+    // Achat avec des pièces (29/11/2026, choix de Corentin) : 100 pièces = 1 € (même taux que les
+    // futurs paquets de pièces de l'étape 8b), donc 500 pièces. Valable jusqu'à la fin de la saison.
+    piecesParEuro: 100,
+    prixPieces: 500,
     paliers: 30,
     pointsParPalier: 25,
     points: { victoire: 3, defaite: 1, queteJour: 5, quetePass: 10, queteSemaine: 30 },

@@ -2414,3 +2414,7 @@ body.avec-onglets .bulle-histoire { bottom: calc(96px + env(safe-area-inset-bott
 @media (prefers-reduced-motion: reduce) { .ps-case.prete { animation: none; } }
 .ps-palier b, .ps-numero b { transform: rotate(-45deg); font: inherit; }
 .ps-case.vide { background: none; box-shadow: none; }
+.ps-mini-piece { width: 18px; height: 18px; vertical-align: -3px; }
+.ps-achat-pieces { display: block; width: 100%; }
+.ps-achat-pieces small { font-weight: 600; opacity: .8; }
+.ps-achat-pieces[aria-disabled="true"] { opacity: .55; }

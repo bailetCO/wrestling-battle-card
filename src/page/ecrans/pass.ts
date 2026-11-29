@@ -10,7 +10,7 @@
 import { REGLES, type RecompensePass } from '../../moteur';
 import { sauver } from '../collection';
 import { jourDe } from '../club';
-import { aPrendre, defSemaine, palierDe, passActif, passDuMois, reclamer, recompenseGratuite, recompensePremium, tempsRestant, texteRecompensePass, type QuetePass } from '../pass';
+import { acheterPassPieces, aPrendre, defSemaine, palierDe, passActif, passDuMois, passPaye, reclamer, recompenseGratuite, recompensePremium, tempsRestant, texteRecompensePass, type QuetePass } from '../pass';
 import { queteDe } from '../quetes';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete } from './commun';
@@ -63,7 +63,7 @@ export function ecranPass() {
   const dispo = aPrendre(c, jour);
   const nbDispo = dispo.gratuit.length + dispo.premium.length;
   const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' });
-  const finPass = actif ? new Date(c.passJusqua).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+  const finPass = !actif ? '' : passPaye(c) ? `jusqu'au ${new Date(c.passJusqua).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : 'jusqu\'à la fin de la saison';
   const paliers = Array.from({ length: P().paliers }, (_, i) => i + 1);
   app.innerHTML = `
     <main class="sous-menu pass">
@@ -82,8 +82,8 @@ export function ecranPass() {
           <small>${atteint >= P().paliers ? 'Dernier palier atteint !' : `${dansPalier}/${P().pointsParPalier} points avant le palier ${atteint + 1}`}</small>
         </div>
         ${actif
-          ? `<span class="ps-actif">${icone('ceinture', 'ps-ico')} Pass actif<br><small>jusqu'au ${finPass}</small></span>`
-          : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${P().prixEuros.toFixed(2).replace('.', ',')} €</small></button>`}
+          ? `<span class="ps-actif">${icone('ceinture', 'ps-ico')} Pass actif<br><small>${finPass}</small></span>`
+          : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${P().prixEuros.toFixed(2).replace('.', ',')} € ou ${P().prixPieces} ${icone('piece', 'ps-mini-piece')}</small></button>`}
       </section>
       <div class="puces ps-onglets" role="tablist">
         <button class="puce${onglet === 'recompenses' ? ' actif' : ''}" data-onglet="recompenses" role="tab" aria-selected="${onglet === 'recompenses'}">Récompenses${nbDispo ? ` <b class="ps-pastille">${nbDispo}</b>` : ''}</button>
@@ -161,11 +161,23 @@ function fenetreDebloquer() {
     </ul>
     <p class="note">Le pass ne rend pas les lutteurs plus forts : la rangée gratuite reste ouverte à tous.</p>
     <button class="principal" data-acheter>Acheter · ${P().prixEuros.toFixed(2).replace('.', ',')} €</button>
+    <p class="separateur"><span>ou</span></p>
+    <button class="secondaire ps-achat-pieces" data-pieces ${S.collection.dollars < P().prixPieces ? 'aria-disabled="true"' : ''}>Échanger ${P().prixPieces} ${icone('piece', 'ps-mini-piece')} pièces <small>(tu en as ${S.collection.dollars})</small></button>
+    <p class="note">Avec des pièces, le pass est valable jusqu'à la fin de la saison en cours : mieux vaut l'acheter en début de mois.</p>
     <p class="etat-compte" role="status"></p>
     <button class="lien" data-fermer>Plus tard</button>`, true);
   f.querySelector('[data-acheter]')!.addEventListener('click', () => {
     const p = f.querySelector('.etat-compte')!;
     p.textContent = 'Le paiement par carte arrive très bientôt. Merci de ta patience !';
+  });
+  f.querySelector('[data-pieces]')!.addEventListener('click', () => {
+    const p = f.querySelector('.etat-compte')!;
+    const erreur = acheterPassPieces(S.collection, jourDe());
+    if (erreur) { p.textContent = erreur; p.className = 'etat-compte erreur'; return; }
+    sauver(S.collection);
+    fermerFenetre();
+    ecranPass();
+    annoncer(`${P().nom} débloqué !`, '#pass', 'Prends tes récompenses et fais les quêtes du pass');
   });
   f.querySelector('[data-fermer]')?.addEventListener('click', () => fermerFenetre());
 }
