@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.34.0';
+export const VERSION = '0.35.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.35.0',
+    date: '2026-11-29',
+    lignes: [
+      'Nouveau look complet : des cartes peintes avec cadre de rareté et médaillon de puissance ; les Champions du Monde gagnent 4 styles décorés à débloquer.',
+      'Un nouvel accueil façon arène : ta carte vedette au centre et un gros bouton LUTTER.',
+      'Combats façon télé : tableau de marque, cartes d\'action en couleur, et l\'arbitre qui siffle chaque période et lève le bras du vainqueur.',
+      'Boosters en vrais sachets, ouverture carte par carte, et une barre de fusion sous chaque carte de ta collection.',
+      'Dans la boutique : une offre du jour à −20 % et 3 cartes du jour à acheter à l\'unité.',
+    ],
+  },
   {
     version: '0.34.0',
     date: '2026-11-29',

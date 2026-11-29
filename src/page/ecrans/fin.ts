@@ -7,7 +7,9 @@ import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } 
 
 import { tuileVisible } from '../menu';
 import { ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
-import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
+import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
+import { imageArbitre } from '../arbitre';
+import { puissanceDe } from './filtres';
 import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, releverDefi } from '../challenges';
@@ -17,7 +19,7 @@ import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, texteAuto } from './combat';
-import { S, app, echap, moiNom, nouvelleGraine, portrait } from './commun';
+import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
 import { blocObjectif, histoire, lancerInterclub, quete, queteCombat, saison } from './progression';
 import { lancerEssai } from './tutos-courts';
@@ -77,10 +79,23 @@ export function texteGains(g: { medailles?: number; dollars?: number }): string 
   return t.join(' · ');
 }
 
+const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
 export function visuelPaquet(b: Booster, extra = ''): string {
   const contenu = b.type === 'recompense' && !b.cartes.length
     ? texteGains(b)
     : `${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}${b.medailles || b.dollars ? ` · ${texteGains(b)}` : ''}`;
+  // Refonte v1 (étape 5) : vrais sachets peints (public/ui/boosters/), le nom du jeu et du booster
+  // écrits en code dans les bandes vides. Les récompenses gardent le paquet dessiné.
+  if (b.type !== 'recompense') {
+    return `
+    <span class="sachet s-${b.type}">
+      <img src="${IMAGES_UI}ui/boosters/${b.type}.webp" alt="" aria-hidden="true" decoding="async">
+      <span class="sachet-logo">WRESTLING BATTLE CARD</span>
+      <span class="sachet-type">${b.type === 'epique' ? 'ÉPIQUE' : b.type === 'rare' ? 'RARE' : 'CLASSIQUE'}</span>
+      <span class="sachet-nb">${contenu}</span>
+      ${extra}
+    </span>`;
+  }
   return `
     <span class="paquet p-${b.type}">
       <span class="paquet-logo">Wrestling<br>Battle Card</span>
@@ -200,13 +215,18 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const c = cartes[e.k];
       const def = trouverLutteur(c.id);
       sonCarte(def.rarete);
+      // Refonte v1 (étape 5) : la face seule (toucher l'écran passe à la suite), halo et rayons de la
+      // couleur de la rareté, « LÉGENDAIRE ! » à l'encre, pile des cartes restantes en dos de carte.
+      const restantes = dansBooster.length - rang;
       scene = `
-        <div class="rev-carte r-${def.rarete}">
+        <div class="rev-carte r-${def.rarete} rev-retourne">
           <div class="rev-eclat" aria-hidden="true"></div>
+          ${def.rarete === 'legendaire' ? '<p class="onomato rev-legende">LÉGENDAIRE !</p>' : ''}
           <span class="pastille ${c.nouvelle ? 'nouvelle' : 'nombre'}">${c.nouvelle ? 'Nouvelle !' : 'Double'}</span>
-          ${carteHTML(def)}
+          <div class="rev-face">${faceCarte(def, def.niveau ?? def.rarete, { puissance: puissanceDe(def, def.niveau ?? def.rarete) })}</div>
           ${momentCarte(c.id, c.nouvelle) ? boutonPartage() : ''}
-        </div>`;
+        </div>
+        ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${Array.from({ length: Math.min(restantes, 5) }, (_, k) => `<img src="${IMAGES_UI}ui/cadres/dos.webp" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
       aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
@@ -386,8 +406,11 @@ export function ecranFin() {
     <main class="fin">
       <section class="verdict ${gagne ? 'rouge' : 'bleu'}">
         <div class="rayons" aria-hidden="true"></div>
-        <div class="verdict-portrait">${portrait(vainqueur.def)}</div>
-        <h1 class="onomato ${gagne ? 'rouge' : 'bleu'}">${gagne ? 'VICTOIRE !' : 'DÉFAITE…'}</h1>
+        <h1 class="ruban fin-ruban ${gagne ? 'or' : ''}">${gagne ? (e.finPar === 'tombe' ? 'VICTOIRE PAR TOMBÉ' : 'VICTOIRE AUX POINTS') : 'DÉFAITE'}</h1>
+        <div class="verdict-scene">
+          <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
+          ${imageArbitre(gagne ? 'rouge' : 'bleu', 'verdict-arbitre')}
+        </div>
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
         ${S.scoresPeriodes.length ? `<p class="hist">${S.scoresPeriodes.map(([a, b], i) => `Période ${i + 1} : ${a} - ${b}`).join('<br>')}</p>` : ''}
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tours</p>

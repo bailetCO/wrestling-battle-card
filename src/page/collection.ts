@@ -28,6 +28,7 @@ export interface Collection {
   combatsComptes: string[]; // combats en ligne déjà comptés dans la liste d'amis
   echangesFaits: string[]; // échanges déjà appliqués (pas de double application)
   marchand: { jour: string; faits: number[] }; // offres du marchand utilisées aujourd'hui
+  boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
@@ -143,7 +144,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, bonusTutoriel: false,
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, bonusTutoriel: false,
     styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -624,6 +625,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.echangesFaits)) c.echangesFaits = (b.echangesFaits as string[]).slice(-100);
   const m = b.marchand as { jour?: unknown; faits?: unknown } | undefined;
   if (m && typeof m.jour === 'string' && Array.isArray(m.faits)) c.marchand = { jour: m.jour, faits: m.faits.filter((x): x is number => typeof x === 'number') };
+  const bq = b.boutique as { jour?: unknown; offre?: unknown; cartes?: unknown } | undefined;
+  if (bq && typeof bq.jour === 'string') c.boutique = { jour: bq.jour, offre: bq.offre === true, cartes: Array.isArray(bq.cartes) ? bq.cartes.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] };
   // Nettoyage : cartes inconnues, decks invalides
   for (const id of Object.keys(c.exemplaires)) {
     if (!carteConnue(id) || !(c.exemplaires[id] > 0)) delete c.exemplaires[id];

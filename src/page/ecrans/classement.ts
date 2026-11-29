@@ -102,6 +102,7 @@ function blocMoi(): string {
     <section class="bloc mon-classement">
       <p class="mc-mois">Saison ${numeroSaison(k.mois)} · ${nomMois(k.mois)} · encore ${jours} jour${jours > 1 ? 's' : ''}</p>
       ${blocDivision()}
+      <ol class="echelle-divisions" aria-label="Les divisions">${DIVISIONS.map((d, i) => `<li class="ed-${d.id}${i === k.division ? ' actuelle' : i < k.division ? ' passee' : ''}"><span class="ed-blason">${ICONE_DIVISION[d.id]}</span><small>${d.nom}</small></li>`).join('')}</ol>
       <p class="mc-points">${k.enLigne} combat${k.enLigne > 1 ? 's' : ''} en ligne ce mois-ci${k.enLigne ? '' : ' : joue au moins un combat en ligne pour recevoir la récompense de fin de saison'}</p>
     </section>`;
 }

@@ -392,6 +392,12 @@ export const REGLES = {
     medaillesParPalier: 5, // toutes les 5 médailles gagnées…
     dollarsParPalier: 10, // … +10 $
     prixBooster: { classique: 10, rare: 25, epique: 63 }, // épique : 2,5 × le booster rare (62,5 $, arrondi)
+    // Boutique (29/11/2026, refonte v1) : chaque jour, une offre (un booster à −20 %, une fois) et
+    // 3 cartes du jour (une commune, une rare, une épique), chacune achetable une fois. Prix d'une carte
+    // choisie : plus cher qu'une carte au hasard (booster classique : 10 pour 3 cartes), et toujours
+    // moins qu'un Champion du Monde (200). Pas de légendaire à l'unité (fragments et Carrière).
+    offreDuJour: { reduction: 0.2 },
+    cartesDuJour: { commune: 15, rare: 40, epique: 100 },
   },
 
   // Mon Club : s'ouvre à 10 médailles, puis +1 niveau toutes les 5 médailles de plus (niveau 5 au

@@ -7,6 +7,11 @@ import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collect
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
 import { fenetreCompte } from './compte';
+import { fenetreReglagesSon } from './reglages-son';
+import { fenetreNotifications } from './notifications';
+import { fenetreAvis } from './avis';
+import { icone } from './icones';
+import { VERSION } from '../nouveautes';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 
 const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
@@ -60,6 +65,14 @@ export function ecranProfil() {
         <div data-pf-pays>${choixPays()}</div>
         <p class="note">Pour le classement par pays.</p>
       </section>
+      <section class="bloc pf-reglages">
+        <h2>Réglages</h2>
+        <button type="button" class="pf-interrupteur" data-pf-son><span>${icone('son', 'pf-ico')} Son et vibrations</span><i aria-hidden="true">›</i></button>
+        <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
+        <div class="pf-interrupteur fixe"><span>Langue</span><b>Français</b></div>
+        <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
+        <button type="button" class="pf-interrupteur" data-pf-avis><span>${icone('parrainage', 'pf-ico')} Contact : donner mon avis</span><i aria-hidden="true">›</i></button>
+      </section>
       <section class="bloc">
         <h2>Créateur soutenu</h2>
         <p>${soutenu ? `🎯 Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
@@ -68,5 +81,8 @@ export function ecranProfil() {
     </main>`;
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
   app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
+  app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
+  app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
+  app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());
   window.scrollTo(0, 0);
 }

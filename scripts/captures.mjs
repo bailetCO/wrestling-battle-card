@@ -134,6 +134,14 @@ if (await lutter.isVisible().catch(() => false)) {
   if (await jouer()) await photo('combat-apres-un-tour');
   for (let t = 0; t < 40 && await jouer(); t++);
   await photo('fin-de-combat');
+  // Puis l'écran des résultats (on touche l'écran de l'arbitre).
+  const arbitre = page.locator('[data-passer-arbitre]');
+  if (await arbitre.isVisible().catch(() => false)) {
+    await arbitre.click({ timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    await fermerFenetres();
+    await photo('resultats-du-combat');
+  }
 } else rapport.push({ fichier: '(combat)', d: ['aucun bouton « Lutter avec… » trouvé'] });
 
 await navigateur.close();

@@ -33,7 +33,7 @@ export function route() {
   if (h === '#fusion') return ecranFusion();
   if (h === '#social') return ecranSocial();
   // Onglet Boutique (refonte v1) : la boutique est encore dans Social, on y va directement.
-  if (h === '#boutique') { ecranSocial(); app.querySelector('.boutique')?.scrollIntoView({ block: 'start' }); return; }
+  if (h === '#boutique') { ecranSocial(); app.querySelector('.boutique-jour, .boutique')?.scrollIntoView({ block: 'start' }); return; }
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#saison') return ecranSaison();

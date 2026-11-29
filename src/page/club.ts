@@ -2,7 +2,7 @@
 // Sans affichage : les écrans sont dans main.ts.
 
 import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
-import { nbExemplaires, type Collection } from './collection';
+import { nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
 
 // ---------- Amis ----------
@@ -68,6 +68,52 @@ export function offresDuJour(jour: string): Offre[] {
     offres.push({ donne: a.id, demande: b.id });
   }
   return offres;
+}
+
+// ---------- Boutique du jour (29/11/2026, refonte v1) ----------
+// Les mêmes pour tout le monde ce jour-là : le booster en offre (−20 %) et les 3 cartes du jour.
+const TYPES_OFFRE: TypeBooster[] = ['classique', 'rare', 'epique'];
+export function offreDuJour(jour: string): { type: TypeBooster; prix: number; avant: number } {
+  const h = creerHasard(graineDuJour(`offre-${jour}`));
+  const type = TYPES_OFFRE[Math.floor(h() * TYPES_OFFRE.length)];
+  const avant = REGLES.economie.prixBooster[type];
+  return { type, avant, prix: Math.round(avant * (1 - REGLES.economie.offreDuJour.reduction)) };
+}
+export function cartesDuJour(jour: string): { id: string; prix: number }[] {
+  const h = creerHasard(graineDuJour(`cartes-${jour}`));
+  const P = REGLES.economie.cartesDuJour;
+  return (Object.keys(P) as (keyof typeof P)[]).map((r) => {
+    const liste = LUTTEURS.filter((l) => l.rarete === r);
+    return { id: liste[Math.floor(h() * liste.length)].id, prix: P[r] };
+  });
+}
+const boutiqueDuJour = (c: Collection, jour: string) => {
+  if (c.boutique.jour !== jour) c.boutique = { jour, offre: false, cartes: [] };
+  return c.boutique;
+};
+export const offrePrise = (c: Collection, jour: string) => c.boutique.jour === jour && c.boutique.offre;
+export const carteDuJourPrise = (c: Collection, jour: string, id: string) => c.boutique.jour === jour && c.boutique.cartes.includes(id);
+
+// Achat de l'offre du jour : renvoie le type de booster à ouvrir et retire les pièces, ou la raison.
+export function acheterOffre(c: Collection, jour: string): TypeBooster | string {
+  const o = offreDuJour(jour);
+  if (offrePrise(c, jour)) return 'Offre déjà prise aujourd\'hui : reviens demain !';
+  if (c.dollars < o.prix) return `Il te faut ${o.prix} pièces (tu as ${c.dollars} pièces).`;
+  c.dollars -= o.prix;
+  boutiqueDuJour(c, jour).offre = true;
+  return o.type;
+}
+// Achat d'une carte du jour (un exemplaire, une fois par jour et par carte).
+export function acheterCarteDuJour(c: Collection, jour: string, id: string): { nouvelle: boolean } | string {
+  const k = cartesDuJour(jour).find((x) => x.id === id);
+  if (!k) return 'Cette carte n\'est pas en vente aujourd\'hui.';
+  if (carteDuJourPrise(c, jour, id)) return 'Déjà achetée aujourd\'hui.';
+  if (c.dollars < k.prix) return `Il te faut ${k.prix} pièces (tu as ${c.dollars} pièces).`;
+  c.dollars -= k.prix;
+  const nouvelle = nbExemplaires(c, id) === 0;
+  c.exemplaires[id] = nbExemplaires(c, id) + 1;
+  boutiqueDuJour(c, jour).cartes.push(id);
+  return { nouvelle };
 }
 
 export function offreFaite(c: Collection, jour: string, i: number): boolean {

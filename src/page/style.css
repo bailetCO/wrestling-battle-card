@@ -1586,7 +1586,7 @@ b.moi { color: #ff8a95; }
 /* Pied du menu : liens regroupés derrière « Plus ». */
 .pied-plus { flex-basis: 100%; text-align: center; }
 .pied-plus summary {
-  list-style: none; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 14px; border: 2px solid var(--tapis-ligne); border-radius: 999px; font: 700 14px var(--police); color: var(--texte);
 }
 .pied-plus summary::-webkit-details-marker { display: none; }
@@ -1794,10 +1794,16 @@ b.moi { color: #ff8a95; }
 .case-points .les-deux { color: var(--encre); font-weight: 700; font-size: 13px; }
 /* Lancement de période par l'arbitre (28/11/2026) */
 .case.lancement-periode { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
-.lancement-periode .arbitre-svg { width: min(70vw, 260px); }
+.combat .case.lancement-periode { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 10px; text-align: left; justify-items: start; }
+.lancement-periode .case-tete { grid-column: 1 / -1; justify-self: stretch; }
+.lancement-periode .arbitre-depart { grid-row: 2 / 4; align-self: end; }
+.lancement-periode .onomato { align-self: end; }
+.lancement-periode .case-aide { grid-column: 2; }
+.lancement-periode .arbitre-depart { height: min(26dvh, 210px); width: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); animation: arbitre-depart .45s ease-out both; }
+@keyframes arbitre-depart { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .lancement-periode .sifflet { animation: sifflet .6s ease-in-out 3; }
 @keyframes sifflet { 50% { opacity: .2; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet, .lancement-periode .arbitre-depart { animation: none; } }
 /* Recherche d'un adversaire (28/11/2026) */
 .recherche-bloc { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .radar { position: relative; width: 120px; height: 120px; }
@@ -1885,7 +1891,7 @@ b.moi { color: #ff8a95; }
 .fusion-grille .fusion-info small { font-size: 11px; line-height: 1.2; }
 .fusion-grille .grades { justify-content: center; }
 .fusion-grille .grades em { display: none; }
-.fusion-grille .petit-bouton { width: 100%; min-height: 34px; font-size: 14px; padding: 4px; }
+.fusion-grille .petit-bouton { width: 100%; min-height: 44px; font-size: 14px; padding: 4px; }
 .liste-fusions { margin: 0 0 12px; padding-left: 18px; }
 
 /* Carrière : présentation de l'adversaire et des boss (retours de Corentin du 28/11/2026). */
@@ -1928,3 +1934,381 @@ body.avec-onglets { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; margin: 0; white-space: nowrap;
   padding: 8px 14px; border-radius: 12px; background: var(--panneau); border: 2px solid var(--orange); color: #fff; font-size: 14px;
 }
+
+/* ---------- Carte de lutteur, refonte v1 étape 2 (29/11/2026) ---------- */
+/* Face peinte : cadre de rareté (public/ui/cadres/) posé sur l'illustration. Les tailles de texte
+   suivent la largeur de la carte (unités cqw du conteneur), en grand comme en mini. */
+.carte-l.nouvelle { padding: 0; background: none; box-shadow: none; border-radius: 0; max-width: 330px; display: grid; gap: 10px; transition: none; }
+.carte-l.nouvelle > .cl-interieur { display: none; }
+.cf-toucher { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.cf-face {
+  position: relative; width: 100%; aspect-ratio: 1060 / 1484; container-type: inline-size;
+  transition: transform .18s ease-out; filter: drop-shadow(0 3cqw 5cqw rgba(0, 0, 0, .55));
+  font-family: var(--police); font-stretch: condensed; color: #fff; text-align: left;
+}
+.cf-fenetre { position: absolute; overflow: hidden; background: linear-gradient(160deg, var(--n1, #17396f), var(--n2, #0e2a5a)); }
+.cf-fenetre > img, .cf-fenetre > svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cf-cadre { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cf-nom, .cf-med, .cf-etiquette { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; white-space: nowrap; overflow: hidden; }
+.cf-nom, .cf-med { text-shadow: 0 .4cqw 0 var(--contour), .3cqw .3cqw 0 var(--contour), -.3cqw -.3cqw 0 var(--contour), .3cqw -.3cqw 0 var(--contour), -.3cqw .3cqw 0 var(--contour); }
+.cf-nom { padding: 0 2cqw; letter-spacing: .1cqw; }
+.cf-face.cf-mini .cf-nom { justify-content: flex-start; padding: 0 1.5cqw; }
+.cf-face.cf-mini .cf-nom, .cf-face .cf-nom { text-overflow: ellipsis; }
+.cf-med { flex-direction: column; line-height: .9; }
+.cf-med img { width: 7.5cqw; height: 7.5cqw; margin-bottom: -.3cqw; }
+.cf-etiquette { letter-spacing: .3cqw; }
+.cf-etiquette { text-shadow: 0 .25cqw 0 rgba(255, 255, 255, .45); }
+.cf-face[data-rarete="epique"] .cf-etiquette { text-shadow: 0 .25cqw 0 #2a0a3d, 0 0 1.5cqw #b06cff; }
+.cf-info { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 1.6cqw; padding: 2cqw 2.5cqw; color: #e8eefb; border-radius: 2.5cqw; background: rgba(6, 14, 34, .88); box-shadow: inset 0 0 0 .4cqw rgba(255, 255, 255, .08); }
+.cf-info.cf-mini { justify-content: center; align-items: center; }
+.cf-ligne { display: flex; align-items: center; gap: 1.8cqw; min-width: 0; }
+.cf-pays { flex: none; padding: .3cqw 1.8cqw; border-radius: 1.2cqw; background: #b8283a; font-weight: 800; font-size: 4cqw; letter-spacing: .15cqw; text-transform: uppercase; }
+.cf-info.cf-mini .cf-pays { font-size: 7cqw; padding: 0 1.6cqw; }
+.cf-style { font-size: 3.6cqw; color: #b9c6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--police-texte); }
+.cf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8cqw; }
+.cf-stats span { display: flex; flex-direction: column; align-items: center; padding: .9cqw 0; border-radius: 1.8cqw; background: rgba(255, 255, 255, .06); }
+.cf-stats small { font-size: 3.4cqw; color: #9fb0cf; letter-spacing: .15cqw; }
+.cf-stats b { font-size: 6.2cqw; font-weight: 900; line-height: 1; }
+.cf-actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2cqw; }
+.cf-actions li { display: flex; align-items: center; gap: 1.5cqw; padding: .6cqw 1.8cqw; border-radius: 1.5cqw; background: rgba(0, 0, 0, .28); font-size: 3.6cqw; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.cf-actions i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; flex: none; }
+/* Reflet qui passe en boucle dès Rare ; holographique pour le Champion du Monde. */
+.cf-reflet {
+  position: absolute; pointer-events: none; mix-blend-mode: screen; background-size: 260% 100%;
+  background-image: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .30) 50%, transparent 65%);
+  animation: cf-reflet 4.5s ease-in-out infinite;
+}
+.cf-face[data-rarete="champion"] .cf-reflet {
+  background-image: linear-gradient(115deg, transparent 30%, rgba(255, 80, 120, .30) 42%, rgba(255, 230, 90, .34) 50%, rgba(80, 220, 255, .30) 58%, transparent 70%);
+  opacity: .85;
+}
+@keyframes cf-reflet { 0% { background-position: 100% 0; } 60%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-reflet { animation: none; opacity: .35; } .cf-face { transition: none; } }
+/* Fiche détaillée, sous la carte. */
+.cl-fiche { border-radius: 12px; background: var(--panneau); border: 2px solid var(--panneau-bord); padding: 0 12px; }
+.cl-fiche[open] { padding-bottom: 12px; }
+.cl-fiche > summary { cursor: pointer; padding: 10px 0; font: 800 15px var(--police); color: var(--orange); list-style: none; }
+.cl-fiche > summary::-webkit-details-marker { display: none; }
+.cl-fiche > summary::before { content: "▸ "; }
+.cl-fiche[open] > summary::before { content: "▾ "; }
+.cl-fiche .cl-actions { margin: 6px 0; }
+.cl-fiche p { margin: 6px 0 0; }
+.cl-boutons { display: grid; gap: 8px; }
+/* Champion du Monde : l'emblème du style de carte reste par-dessus, discret. */
+.carte-l.nouvelle { position: relative; }
+.carte-l.nouvelle .cl-filigrane { top: 22%; left: auto; right: 8%; width: 20%; height: auto; transform: none; opacity: .75; z-index: 2; pointer-events: none; }
+/* Mini carte (refonte v1, étape 2) : la face peinte en petit, sans le cadre de couleur d'avant. */
+.mini-carte.nouvelle { --cadre: none; background: none; box-shadow: none; padding: 0; gap: 3px; }
+.mini-carte.nouvelle .mc-bas { background: none; padding: 0 2px; justify-content: center; text-align: center; }
+.mini-carte.nouvelle.verrouillee .cf-face { filter: grayscale(1) brightness(.55); }
+.mini-carte.nouvelle .mc-nombre { top: 4%; right: 2%; z-index: 3; }
+/* La puissance est dans le médaillon des nouvelles cartes : plus besoin de la pastille ⚡ par-dessus. */
+.liste-recrues button[data-filtre] > .badge-puissance, .emplacement > .badge-puissance { display: none; }
+
+/* ---------- Accueil « lobby » (refonte v1, étape 3, 29/11/2026) ---------- */
+.menu .lobby {
+  position: relative; margin: calc(-18px - env(safe-area-inset-top)) -14px 6px; padding: calc(12px + env(safe-area-inset-top)) 10px 16px; min-height: 640px;
+  display: grid; grid-template-columns: 76px 1fr 76px; grid-template-rows: auto auto 1fr auto auto; gap: 8px 0;
+  background: linear-gradient(180deg, rgba(4, 10, 26, .55) 0%, rgba(4, 10, 26, 0) 22%, rgba(4, 10, 26, 0) 55%, rgba(4, 10, 26, .85) 84%, var(--arene) 100%), var(--fond-arene) center 30% / cover no-repeat, var(--arene);
+  font-family: var(--police); font-stretch: condensed; color: #fff;
+}
+.lb-haut { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lb-niveau, .lb-monnaie { position: relative; display: flex; align-items: center; gap: 4px; height: 34px; border-radius: 17px; background: rgba(3, 8, 22, .78); box-shadow: inset 0 0 0 2px var(--panneau-bord); color: #fff; text-decoration: none; }
+.lb-niveau { padding: 0 10px 0 36px; }
+.lb-blason { position: absolute; left: -4px; top: -5px; width: 40px; height: 44px; display: grid; place-items: center; font-size: 18px; font-weight: 900; background: linear-gradient(180deg, #5fa8ff, #1f56b8); clip-path: polygon(50% 0, 100% 18%, 100% 70%, 50% 100%, 0 70%, 0 18%); }
+.lb-jauge { flex: 1; height: 10px; border-radius: 5px; background: #0a1430; overflow: hidden; }
+.lb-jauge i { display: block; height: 100%; background: linear-gradient(180deg, #8cc4ff, #2f74d6); }
+.lb-monnaie { padding: 0 4px 0 2px; }
+.lb-monnaie-ico { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.lb-monnaie b { flex: 1; text-align: right; font-size: 18px; font-weight: 900; padding-right: 4px; font-variant-numeric: tabular-nums; }
+.lb-plus { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: linear-gradient(180deg, #6fe08a, #2fae55); font-weight: 900; font-size: 19px; line-height: 1; }
+.lb-joueur { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 10px; margin-left: -10px; padding: 8px 26px 8px 10px; color: #fff; text-decoration: none; background: linear-gradient(90deg, rgba(3, 8, 22, .88), rgba(3, 8, 22, .55)); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+.lb-avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 900; background: radial-gradient(circle at 35% 30%, #ffd76a, #d38d12); box-shadow: 0 0 0 3px var(--contour); }
+.lb-qui { display: grid; min-width: 0; }
+.lb-qui b { font-size: 21px; font-weight: 900; line-height: 1.05; }
+.lb-qui small { font: 600 13px var(--police-texte); color: #c9d6ee; }
+.lb-cotes { grid-row: 3; display: flex; flex-direction: column; gap: 16px; align-items: center; padding-top: 6px; z-index: 2; }
+.lb-cotes.gauche { grid-column: 1; }
+.lb-cotes.droite { grid-column: 3; }
+.lb-rond-boite { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.lb-rond { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), 0 0 0 3px var(--contour), 0 6px 12px rgba(0, 0, 0, .5); }
+.lb-rond:active { transform: translateY(3px); }
+.lb-rond.bleu { background: radial-gradient(circle at 35% 30%, #5fa8ff, #1f56b8); }
+.lb-rond.vert { background: radial-gradient(circle at 35% 30%, #6fe08a, #2f8f48); }
+.lb-rond.or { background: radial-gradient(circle at 35% 30%, #ffd76a, #d38d12); }
+.lb-rond.rouge { background: radial-gradient(circle at 35% 30%, #f0505f, #b8283a); }
+.lb-rond.verrouille { filter: grayscale(.85) brightness(.7); }
+.lb-rond-ico { width: 44px; height: 44px; object-fit: contain; }
+.lb-cadenas { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; }
+.lb-pastille { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--rouge); font-size: 14px; font-weight: 900; box-shadow: 0 0 0 2px #fff; }
+.lb-legende { font-size: 13px; font-weight: 900; white-space: nowrap; }
+.lb-vedette { grid-column: 2; grid-row: 3; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 40px 0 6px; }
+.lb-halo { position: absolute; top: 30px; width: 240px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 209, 102, .45), rgba(255, 209, 102, 0) 65%); animation: lb-halo 3s ease-in-out infinite; }
+.lb-carte { position: relative; width: 140px; animation: lb-respire 2.4s ease-in-out infinite; }
+.lb-vedette-titre { position: relative; margin-top: 8px; font-size: 14px; font-weight: 900; color: #ffd166; letter-spacing: 1px; }
+@keyframes lb-halo { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+@keyframes lb-respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.lb-ticket { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 12px; color: #fff; text-decoration: none; background: linear-gradient(180deg, rgba(122, 53, 201, .92), rgba(80, 28, 140, .92)); box-shadow: inset 0 -4px 0 #3d1470, 0 0 0 2px #c08bff, 0 6px 14px rgba(0, 0, 0, .5); }
+.lb-ticket small { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #e6d4ff; }
+.lb-ticket b { font-size: 18px; font-weight: 900; }
+.lb-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 72px 1fr 72px; gap: 10px; padding: 0 4px; }
+.lb-cote, .lb-lutter { height: 92px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; text-decoration: none; font-weight: 900; }
+.lb-cote { font-size: 13px; }
+.lb-cote.bleu { background: linear-gradient(180deg, #5fa8ff, #2f6fd6); box-shadow: inset 0 -6px 0 #1c4a9c, inset 0 2px 0 rgba(255, 255, 255, .45), 0 6px 14px rgba(0, 0, 0, .5); }
+.lb-cote.rouge { background: linear-gradient(180deg, #f0505f, #b8283a); box-shadow: inset 0 -6px 0 #7d1422, inset 0 2px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(0, 0, 0, .5); }
+.lb-cote.verrouille { filter: grayscale(.9) brightness(.7); }
+.lb-cote-ico { width: 42px; height: 42px; object-fit: contain; }
+.lb-lutter { background: linear-gradient(180deg, #ffe38a 0%, #f6b52c 50%, #e99a12 100%); box-shadow: inset 0 -7px 0 #b86d06, inset 0 3px 0 rgba(255, 255, 255, .65), 0 0 0 3px var(--contour), 0 8px 18px rgba(0, 0, 0, .55); animation: lb-respire 2.4s ease-in-out infinite; }
+.lb-lutter span { font-size: 40px; letter-spacing: 1.5px; line-height: 1; }
+.lb-lutter small { font: 800 13px var(--police); color: #5a3300; }
+.lb-cote:active, .lb-lutter:active { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) { .lb-halo, .lb-carte, .lb-lutter { animation: none; } }
+
+/* ---------- Combat et fin de combat (refonte v1, étape 4, 29/11/2026) ---------- */
+/* Fond : le tapis vu de dessus, assombri (l'orange de la zone de passivité est atténué). */
+main.combat {
+  background: radial-gradient(70% 45% at 50% 46%, rgba(6, 17, 39, 0) 0%, rgba(6, 17, 39, .6) 100%), linear-gradient(rgba(6, 17, 39, .4), rgba(6, 17, 39, .4)), var(--fond-tapis, none) center 40% / cover no-repeat, var(--arene);
+}
+/* Tableau de marque façon télé : cartouche rouge « Toi », emblème central cerclé d'orange, cartouche bleu. */
+.combat .tableau { background: none; border-bottom: 0; grid-template-columns: 1fr 96px 1fr; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.combat .coin { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 6px 12px 6px 8px; color: #fff; }
+.combat .coin.rouge { background: linear-gradient(180deg, #f0505f, #b8283a); box-shadow: inset 0 -5px 0 #7d1422; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+.combat .coin.bleu { flex-direction: row-reverse; padding: 6px 8px 6px 12px; background: linear-gradient(180deg, #5fa8ff, #2a62c4); box-shadow: inset 0 -5px 0 #173f86; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); }
+.combat .coin .score { font-size: 44px; font-weight: 900; }
+.combat .coin .score, .combat .coin .qui { text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.combat .coin .periodes { width: 100%; justify-content: center; }
+.combat .tableau .centre { background: linear-gradient(180deg, #14284f, #0a1530); box-shadow: inset 0 0 0 2px var(--orange), inset 0 -5px 0 #050b1c; }
+.combat .tableau .per { font-size: 11px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; }
+.combat .tableau .trn b { font-size: 26px; }
+/* Barres d'endurance rouge et bleue. */
+.combat .endu.rouge .endu-rempli { background: linear-gradient(180deg, #ff6f7d, #d22f42); }
+.combat .endu.bleu .endu-rempli { background: linear-gradient(180deg, #8cc4ff, #2f74d6); }
+/* Face à face au début : les deux cartes mini, liseré rouge et bleu, l'icône VS entre elles. */
+.combat .case.cartes-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 0; background: none; border: 0; box-shadow: none; }
+.cartes-vs .vs-carte { display: grid; justify-items: center; gap: 4px; width: min(132px, 30vw, 19dvh); font: 900 15px var(--police); }
+.cartes-vs .vs-carte .cf-face { border-radius: 10px; }
+.cartes-vs .vs-carte.rouge .cf-face { filter: drop-shadow(0 0 3px #e5394a) drop-shadow(0 0 14px rgba(229, 57, 74, .7)); }
+.cartes-vs .vs-carte.bleu .cf-face { filter: drop-shadow(0 0 3px #5fb0ff) drop-shadow(0 0 14px rgba(95, 176, 255, .7)); }
+.cartes-vs .vs-ico { width: 66px; height: 66px; margin: 0 -10px; z-index: 2; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
+.cartes-vs .case-aide { grid-column: 1 / -1; }
+.combat .case { background: rgba(3, 8, 22, .62); border: 2px solid rgba(242, 163, 58, .45); border-radius: 14px; }
+/* Cartes d'action en volume : couleur de la famille, gemme bleue du coût, effet en pastille. */
+.combat .action {
+  --fam: #6c7b96; color: #fff; border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fam) 92%, #fff), color-mix(in srgb, var(--fam) 70%, #000));
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(0, 0, 0, .45);
+}
+.combat .action.fam-attaque { --fam: #e8683c; }
+.combat .action.fam-defense { --fam: #3fa65a; }
+.combat .action.fam-contre { --fam: #8e5fd6; }
+.combat .action.fam-feinte { --fam: #d9a521; }
+.combat .action .a-nom { font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .45), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.combat .action .a-fr { color: #fff; opacity: .92; }
+.combat .action .a-effet { color: #0b1020; background: rgba(255, 255, 255, .85); border-radius: 6px; padding: 0 5px; font-weight: 800; }
+.combat .action .ico { color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.combat .action .a-cout { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 15px; background: radial-gradient(circle at 35% 30%, #8cc4ff, #1f56b8); box-shadow: 0 0 0 2px var(--contour); }
+.combat .action:active:not(:disabled) { transform: translateY(-4px); }
+.combat .action.peut-speciale { box-shadow: 0 0 0 3px var(--orange), 0 0 16px rgba(242, 163, 58, .7), inset 0 -5px 0 rgba(0, 0, 0, .3); }
+/* Révélation : les deux actions côte à côte, liseré rouge et bleu. */
+.combat .mini.rouge, .combat .mini.bleu { color: #fff; background: linear-gradient(180deg, #24427d, #142a52); }
+.combat .mini.rouge { box-shadow: 0 0 0 3px var(--rouge), 0 8px 16px rgba(0, 0, 0, .5); }
+.combat .mini.bleu { box-shadow: 0 0 0 3px var(--bleu), 0 8px 16px rgba(0, 0, 0, .5); }
+.combat .mini small { color: #c9d6ee; }
+/* Points ordinaires : bandeau télé sobre, avec l'arbitre au bras de la couleur de celui qui marque. */
+.bandeau-tele { position: relative; display: flex; align-items: center; justify-content: center; margin: 6px auto 0; height: 44px; padding-left: 56px; animation: monte .3s ease-out both; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.arbitre-tele { position: absolute; left: -6px; bottom: -10px; height: 92px; width: auto; }
+.bt-pts { display: flex; align-items: center; height: 100%; padding: 0 14px; font: 900 28px var(--police); color: #fff; background: linear-gradient(180deg, #f0505f, #b8283a); text-shadow: 0 2px 0 var(--contour); }
+.bandeau-tele.bleu .bt-pts { background: linear-gradient(180deg, #5fa8ff, #2a62c4); }
+.bt-nom { display: flex; align-items: center; height: 100%; padding: 0 16px; background: #f3f6fb; color: #0b1020; font: 900 17px var(--police); letter-spacing: .5px; white-space: nowrap; }
+.bt-autre { display: flex; align-items: center; height: 100%; padding: 0 10px; font: 900 20px var(--police); color: #fff; }
+.bt-autre.rouge { background: #b8283a; }
+.bt-autre.bleu { background: #2a62c4; }
+@media (prefers-reduced-motion: reduce) { .bandeau-tele { animation: none; } }
+/* Arbitre peint (fin de combat et moment de l'arbitre). */
+.arbitre-img { display: block; height: min(46dvh, 360px); width: auto; margin: 0 auto; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .6)); }
+/* Fin de combat : ruban, carte du vainqueur avec l'arbitre. */
+.fin-ruban { width: min(330px, 90%); font-size: 24px; padding: 10px 18px 11px; margin: 4px auto 10px; }
+.verdict-scene { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.verdict-carte { width: 132px; }
+.verdict-carte.rouge .cf-face { filter: drop-shadow(0 0 3px #e5394a) drop-shadow(0 0 16px rgba(229, 57, 74, .7)); }
+.verdict-carte.bleu .cf-face { filter: drop-shadow(0 0 3px #5fb0ff) drop-shadow(0 0 16px rgba(95, 176, 255, .7)); }
+.verdict-arbitre { height: 200px; width: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .6)); }
+.cartes-vs .case-aide { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(3, 8, 22, .82); color: #dfe7f6; }
+
+/* ---------- Collection, boosters, boutique (refonte v1, étape 5, 29/11/2026) ---------- */
+/* Barre vers la prochaine fusion, sous chaque carte de la collection. */
+.mc-fusion { position: relative; display: block; height: 14px; border-radius: 7px; background: #0a1430; box-shadow: inset 0 0 0 2px var(--panneau-bord); overflow: hidden; }
+.mc-fusion i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #8cc4ff, #2f74d6); }
+.mc-fusion b { position: relative; display: block; text-align: center; font: 900 10.5px/14px var(--police); color: #fff; text-shadow: 0 1px 0 var(--contour); }
+.mc-fusion.prete i { background: linear-gradient(180deg, #6fe08a, #2fae55); }
+.mc-fusion.prete { box-shadow: inset 0 0 0 2px #6fe08a, 0 0 8px rgba(111, 224, 138, .6); }
+.mc-fusion.max i { background: linear-gradient(180deg, #ffd76a, #d38d12); }
+/* Tri de la collection en boutons en volume. */
+.puces.tri .puce { background: linear-gradient(180deg, #5fa8ff, #2f6fd6); border: 0; box-shadow: inset 0 -4px 0 #1c4a9c, 0 3px 8px rgba(0, 0, 0, .4); color: #fff; font-weight: 900; text-shadow: 0 1px 0 var(--contour); }
+.puces.tri .puce.actif { background: linear-gradient(180deg, #ffd76a, #e99a12); box-shadow: inset 0 -4px 0 #b86d06, 0 3px 8px rgba(0, 0, 0, .4); }
+/* Sachets de boosters peints, nom du jeu et du booster écrits en code. */
+.sachet { position: relative; display: block; width: 120px; aspect-ratio: 512 / 768; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); font-family: var(--police); font-stretch: condensed; color: #fff; }
+.sachet img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sachet-logo { position: absolute; left: 0; right: 0; top: 10%; text-align: center; font: 900 8.5px/1 var(--police); letter-spacing: .5px; text-shadow: 0 1px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.sachet-type { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font: 900 17px/1 var(--police); letter-spacing: 1px; text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.sachet-nb { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font: 700 10px var(--police); text-shadow: 0 1px 0 var(--contour); }
+.s-rare { filter: drop-shadow(0 0 10px rgba(220, 235, 255, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.s-epique { filter: drop-shadow(0 0 14px rgba(176, 108, 255, .8)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.rev-paquet .sachet { width: min(56vw, 230px); }
+.rev-paquet .sachet-logo { font-size: 15px; }
+.rev-paquet .sachet-type { font-size: 30px; }
+.rev-paquet .sachet-nb { font-size: 15px; }
+.boutique-offre { background: none; border: 0; }
+.prix-bouton { display: inline-flex; align-items: center; gap: 4px; min-width: 96px; height: 40px; justify-content: center; border-radius: 10px; font: 900 18px var(--police); color: #fff; text-shadow: 0 2px 0 var(--contour); }
+.prix-bouton.achat { background: linear-gradient(180deg, #6fe08a, #2fae55); box-shadow: inset 0 -4px 0 #1d7a3a, inset 0 2px 0 rgba(255, 255, 255, .45); }
+.prix-bouton.indispo { background: linear-gradient(180deg, #8a93a6, #5d6578); box-shadow: inset 0 -4px 0 #3c4252; font-size: 15px; }
+.prix-ico { width: 22px; height: 22px; }
+.chances h3 { font: 800 15px var(--police); color: #c9d6ee; margin: 6px 0; }
+.chances ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.chances li { display: grid; justify-items: center; padding: 6px 2px; border-radius: 10px; background: rgba(255, 255, 255, .06); font: 700 12px var(--police); }
+.chances li b { font-size: 17px; }
+.chances .ch-commune b { color: #e3a06e; } .chances .ch-rare b { color: #cfe3ff; } .chances .ch-epique b { color: #c08bff; } .chances .ch-legendaire b { color: #ffd76a; }
+.bientot { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--orange); color: #1d1300; font: 900 12px var(--police); vertical-align: middle; text-shadow: none; }
+.pieces-offres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pieces-offre { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, .05); opacity: .75; }
+.pieces-ico { width: 56px; height: 56px; }
+.pieces-offre .prix-bouton { min-width: 0; width: 100%; height: 32px; }
+/* Ouverture : la carte se retourne avec halo et rayons de la couleur de sa rareté, pile de dos à côté. */
+.rev-face { position: relative; z-index: 1; width: 100%; }
+.rev-retourne .rev-face { animation: rev-retourne .6s ease-out both; }
+@keyframes rev-retourne { 0% { transform: perspective(900px) rotateY(90deg) scale(.8); } 100% { transform: none; } }
+.rev-legende { position: absolute; top: -14%; z-index: 4; margin: 0; color: #ffd76a; font-size: 42px; transform: rotate(-6deg); }
+.rev-pile { position: absolute; right: 10px; bottom: 90px; width: 64px; height: 90px; }
+.rev-pile img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; transform: translate(calc(var(--k) * -3px), calc(var(--k) * -3px)); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.rev-pile b { position: absolute; right: -6px; top: -10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--rouge); font: 900 14px var(--police); box-shadow: 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: reduce) { .rev-retourne .rev-face { animation: none; } }
+.boutique-offres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.boutique-offre .sachet { width: 100%; max-width: 120px; }
+.boutique-offre .prix-bouton { min-width: 0; width: 100%; }
+.boutique-offre .sachet-logo { font-size: 7px; white-space: nowrap; letter-spacing: 0; }
+
+/* ---------- Club, social, histoire, quêtes, tournois, saison, classement (refonte v1, étape 6) ---------- */
+/* Panneaux de quêtes en panneaux sombres bordés ; route verticale reliant les étapes. */
+.etape-histoire { background: var(--panneau); border: 2px solid var(--panneau-bord); position: relative; }
+.etape-histoire .etape-n { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 900 17px var(--police); background: radial-gradient(circle at 35% 30%, #5fa8ff, #1f56b8); box-shadow: 0 0 0 3px var(--contour); color: #fff; }
+.etape-histoire.faite .etape-n { background: radial-gradient(circle at 35% 30%, #6fe08a, #2f8f48); }
+.etape-histoire.verrouillee { opacity: .55; }
+.etape-histoire.en-cours { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(242, 163, 58, .35), 0 6px 16px rgba(0, 0, 0, .4); }
+.route-histoire .q-principale .etape-n, .route-saison .etape-histoire:last-child .etape-n { background: radial-gradient(circle at 35% 30%, #ffd76a, #d38d12); }
+.route-histoire .q-principale { border-color: rgba(232, 182, 76, .75); }
+.route-histoire .q-secondaire { border-color: rgba(95, 176, 255, .55); }
+.route-histoire .etape-histoire:not(:last-child)::after, .route-saison .etape-histoire:not(:last-child)::after {
+  content: ""; position: absolute; left: 30px; top: calc(100% + 2px); width: 4px; height: 8px; background: var(--panneau-bord);
+}
+/* Saison sportive : la route se lit de bas en haut, jusqu'au palier « Les Jeux ». */
+.route-saison { display: flex; flex-direction: column-reverse; }
+.route-saison .etape-histoire:not(:last-child)::after { top: auto; bottom: calc(100% + 2px); }
+/* Darius en médaillon avec sa bulle. */
+.darius-bulle { display: flex; align-items: flex-start; gap: 10px; margin: 0 16px; }
+.db-medaillon { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--or), 0 6px 14px rgba(0, 0, 0, .5); background: var(--panneau); }
+.db-medaillon img, .db-medaillon svg { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
+.db-texte { position: relative; margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; background: #f3f6fb; color: #0b1020; font-size: 14px; line-height: 1.35; }
+.db-texte::before { content: ""; position: absolute; left: -8px; top: 18px; border: 8px solid transparent; border-left: 0; border-right-color: #f3f6fb; }
+.db-texte b { display: block; font: 900 15px var(--police); color: #b86d06; }
+/* Quêtes du jour : calendrier de 7 jours. */
+.calendrier-semaine .ruban { width: 80%; }
+.cal-7 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-7 li { display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: rgba(255, 255, 255, .06); font: 800 11px var(--police); color: #9fb0cf; }
+.cal-7 li.fait { opacity: .5; }
+.cal-7 li.aujourdhui { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; box-shadow: 0 0 0 2px #fff; }
+.cal-ico { width: 30px; height: 30px; object-fit: contain; }
+/* Tournois : podium en tuiles or, argent, bronze. */
+.podium-tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.podium-tuiles li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; color: #fff; text-shadow: 0 1px 0 var(--contour); font: 800 15px var(--police); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), 0 4px 10px rgba(0, 0, 0, .4); }
+.podium-tuiles li b { font-size: 22px; font-weight: 900; }
+.podium-tuiles li small { font-size: 11px; text-align: center; }
+.podium-tuiles span { display: inline-flex; align-items: center; gap: 3px; }
+.pt-ico { width: 20px; height: 20px; }
+.pt-or { order: 2; min-height: 132px; background: linear-gradient(180deg, #ffd76a, #c98a12); }
+.pt-argent { order: 1; min-height: 112px; background: linear-gradient(180deg, #e3ebf5, #8f9fb5); }
+.pt-bronze { order: 3; min-height: 100px; background: linear-gradient(180deg, #e3a06e, #9a5a2a); }
+/* Classement : échelle des 6 divisions en blasons de métal. */
+.echelle-divisions { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.echelle-divisions li { display: grid; justify-items: center; gap: 2px; font: 800 11px var(--police); color: #9fb0cf; opacity: .55; }
+.echelle-divisions li.passee { opacity: .8; }
+.echelle-divisions li.actuelle { opacity: 1; color: #fff; }
+.ed-blason { width: 40px; height: 44px; display: grid; place-items: center; font-size: 20px; clip-path: polygon(50% 0, 100% 18%, 100% 70%, 50% 100%, 0 70%, 0 18%); background: linear-gradient(180deg, #5d6b85, #2c3650); }
+.ed-bronze .ed-blason { background: linear-gradient(180deg, #e3a06e, #8a4f22); }
+.ed-argent .ed-blason { background: linear-gradient(180deg, #e3ebf5, #7d8ba0); }
+.ed-or .ed-blason { background: linear-gradient(180deg, #ffd76a, #b87c0e); }
+.ed-platine .ed-blason { background: linear-gradient(180deg, #b9fff0, #3f9e8f); }
+.ed-diamant .ed-blason { background: linear-gradient(180deg, #a8d8ff, #3d6fd6); }
+.ed-maitre .ed-blason { background: linear-gradient(180deg, #ff9ab0, #a8203f); }
+.echelle-divisions li.actuelle .ed-blason { box-shadow: 0 0 0 2px #fff; transform: scale(1.12); }
+.onglets-classement button.actif { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; }
+.liste-classement li.moi { background: linear-gradient(90deg, rgba(242, 163, 58, .35), rgba(242, 163, 58, .1)); box-shadow: inset 0 0 0 2px var(--orange); }
+/* Mon Club : place libre qui pulse, amis en lignes claires. */
+.place-vide:not(.place-verrou) { animation: place-pulse 1.8s ease-in-out infinite; }
+@keyframes place-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 163, 58, .0); } 50% { box-shadow: 0 0 0 4px rgba(242, 163, 58, .45); } }
+.amis-liste li { background: rgba(255, 255, 255, .06); border: 1px solid var(--panneau-bord); }
+.offres > li { background: rgba(255, 255, 255, .05); border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .place-vide { animation: none !important; } }
+
+/* ---------- Règles, tutoriel, compte (refonte v1, étape 7, 29/11/2026) ---------- */
+.regles-panneaux { display: grid; gap: 12px; margin: 0 16px; }
+.rp { padding: 12px 14px; border-radius: 14px; color: #fff; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), 0 6px 14px rgba(0, 0, 0, .45); }
+.rp b { display: block; font: 900 21px/1.1 var(--police); font-stretch: condensed; }
+.rp p { margin: 4px 0 0; color: #f3f6fb; font-size: 14px; }
+.rp-1 { background: linear-gradient(180deg, #f0505f, #b8283a); transform: rotate(-1.5deg); }
+.rp-2 { background: linear-gradient(180deg, #5fa8ff, #2a62c4); transform: rotate(1.2deg); }
+.rp-3 { background: linear-gradient(180deg, #ffb04d, #d9771a); transform: rotate(-1deg); }
+.qui-bat-qui ul { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.qui-bat-qui li { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.qbq-fam { justify-self: center; padding: 6px 12px; border-radius: 999px; font: 900 15px var(--police); color: #0b1020; }
+.qbq-fam.f-attaque { background: var(--attaque); } .qbq-fam.f-defense { background: var(--defense); } .qbq-fam.f-contre { background: var(--contre); } .qbq-fam.f-feinte { background: var(--feinte); }
+.qbq-fleche { position: relative; display: grid; place-items: center; width: 72px; height: 22px; }
+.qbq-fleche::before { content: ""; position: absolute; left: 0; right: 8px; top: 50%; border-top: 3px solid #f3f6fb; }
+.qbq-fleche::after { content: ""; position: absolute; right: 0; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-right: 0; border-left: 10px solid #f3f6fb; }
+.qbq-fleche small { position: relative; top: -12px; font: 800 12px var(--police); color: #c9d6ee; }
+.qui-bat-qui li.pointille .qbq-fleche::before { border-top: 3px dashed var(--contre); }
+.qui-bat-qui li.pointille .qbq-fleche::after { border-left-color: var(--contre); }
+.regles-detail > summary { cursor: pointer; font: 900 17px var(--police); color: var(--orange); }
+.tuto .darius-bulle { margin-bottom: 4px; }
+.tuto-points span.actif { background: var(--orange); }
+/* Compte : statistiques en tuiles, encadré de sauvegarde, réglages en lignes à toucher. */
+.pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pf-ligne { flex-direction: column; justify-content: center; gap: 2px; padding: 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.pf-ligne span { font-size: 12px; }
+.pf-ligne b { text-align: left; font: 900 18px var(--police); }
+.profil .alerte { border-radius: 12px; }
+.pf-reglages { gap: 6px; }
+.pf-interrupteur { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(255, 255, 255, .05); color: var(--texte); font: 700 15px var(--police-texte); text-align: left; }
+.pf-interrupteur span { display: inline-flex; align-items: center; gap: 8px; }
+.pf-interrupteur i { font-style: normal; color: var(--doux); font-size: 22px; }
+.pf-interrupteur.fixe b { color: var(--doux); font-weight: 600; }
+.pf-ico { width: 26px; height: 26px; object-fit: contain; }
+
+/* ---------- Passe finale (refonte v1, étape 7) : zones à toucher d'au moins 44 px ---------- */
+button.principal, button.secondaire, button.achat, a.principal, a.secondaire { min-height: 44px; }
+.puce { min-height: 44px; }
+button.lien { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+details > summary { min-height: 44px; display: flex; align-items: center; }
+select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+.lb-niveau, .lb-monnaie { height: 44px; border-radius: 22px; }
+.lb-blason { top: 0; }
+.lb-ticket, .bouton-compte { min-height: 44px; }
+.pied-liens .lien { min-height: 44px; }
+
+/* Boutique du jour (29/11/2026) : offre à −20 % et 3 cartes du jour. */
+.boutique-jour .ruban { width: 80%; margin-bottom: 6px; }
+.offre-jour { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; background: linear-gradient(180deg, rgba(192, 139, 255, .25), rgba(106, 47, 176, .25)); box-shadow: inset 0 0 0 2px #c08bff; }
+.offre-jour .sachet { width: 100%; }
+.offre-jour .sachet-logo { font-size: 7px; white-space: nowrap; letter-spacing: 0; }
+.oj-info { display: grid; gap: 6px; justify-items: start; }
+.oj-info b { font: 900 20px var(--police); }
+.oj-remise { padding: 2px 10px; border-radius: 999px; background: var(--rouge); font: 900 16px var(--police); }
+.oj-info .prix-bouton s { opacity: .7; font-size: 14px; margin-right: 2px; }
+.cartes-jour { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.carte-du-jour { display: grid; gap: 6px; }
+.carte-du-jour .prix-bouton { min-width: 0; width: 100%; min-height: 44px; }
+.lb-rond.violet { background: radial-gradient(circle at 35% 30%, #c08bff, #6a2fb0); }
+.lb-cotes.droite { gap: 10px; }
+/* Styles du Champion du Monde : coins sur le haut du cadre, tampon en bas à droite de l'illustration. */
+.cf-coins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cf-tampon { position: absolute; right: 9%; top: 47%; width: 20%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 1cqw 1.5cqw rgba(0, 0, 0, .55)); }
+.cf-teinte { display: block; background: var(--teinte); mix-blend-mode: color; opacity: .85; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; filter: none; }

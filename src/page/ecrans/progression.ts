@@ -7,6 +7,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { recompensesClub, noterBattuMain, adversaireAuto, nbExemplaires, niveauClub, possede, sauver, type Booster, type RecompenseAOuvrir, type SourceRecompense } from '../collection';
 import { portraitPersonnage } from '../portrait';
 import { jourDe } from '../club';
+import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, texteRecompense, type EvenementQuete } from '../quetes';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
@@ -248,6 +249,17 @@ export function blocQuetes(): string {
 
 export const NOM_DIFFICULTE: Record<string, string> = { facile: 'Facile', moyenne: 'Moyenne', difficile: 'Difficile', unique: 'Unique' };
 
+// Refonte v1 (étape 6) : le calendrier de la récompense du jour sur 7 jours (lecture seule ; le
+// bouton « Récupérer » reste sur l'accueil).
+function calendrierSemaine(): string {
+  const Q = R_.quotidien;
+  const rang = S.collection.quotidien.rang;
+  const dispo = recompenseDisponible(S.collection, jourDe());
+  return `<section class="bloc calendrier-semaine"><h2 class="ruban or">Récompense du jour</h2><ol class="cal-7">${Q.calendrier.map((r, k) => `
+    <li class="${k < rang || (k === rang && !dispo) ? 'fait' : k === rang ? 'aujourdhui' : ''}"><small>J${k + 1}</small>${icone(r.boostersRares ? 'cadeau' : r.boosters ? 'collection' : 'piece', 'cal-ico')}</li>`).join('')}</ol>
+    <p class="note">${dispo ? `Jour ${rang + 1} : à récupérer sur l'accueil.` : 'Reçue aujourd\'hui : reviens demain !'} Le 7e jour, un booster rare.</p></section>`;
+}
+
 export function ecranQuetes(message = '') {
   S.partie = null;
   document.querySelector('.bulle-histoire')?.remove();
@@ -271,6 +283,7 @@ export function ecranQuetes(message = '') {
     <main class="sous-menu">
       ${enTete('Quêtes du jour', 'Trois nouvelles quêtes chaque jour à minuit. Celles qui ne sont pas finies disparaissent.')}
       ${message}
+      ${calendrierSemaine()}
       ${lienBoite()}
       <ol class="etapes-histoire">${lignes}</ol>
       <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : '1 booster épique en bonus'}.
@@ -373,9 +386,13 @@ export function ecranHistoire() {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`)}
+      <section class="darius-bulle">
+        <span class="db-medaillon">${portraitPersonnage('darius', histoireFinie(S.collection) ? 'vainqueur' : 'content')}</span>
+        <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>
+      </section>
       ${lienBoite()}
       <section class="bloc"><p class="note">★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p></section>
-      <ol class="etapes-histoire">${lignes}</ol>
+      <ol class="etapes-histoire route-histoire">${lignes}</ol>
     </main>`;
   activerReflets(app);
   app.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => montrerScene([b.dataset.scene!])));
@@ -449,7 +466,7 @@ export function ecranSaison() {
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
         <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
       <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes)${olympique ? ', deux fois' : ''}.</p></section>
-      <ol class="etapes-histoire">${lignes}</ol>
+      <ol class="etapes-histoire route-saison">${lignes}</ol>
     </main>`;
   activerReflets(app);
   app.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => montrerScene([b.dataset.scene!])));
