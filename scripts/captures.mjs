@@ -80,6 +80,9 @@ page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); })
 const rapport = [];
 let num = 0;
 async function photo(nom) {
+  // Écran de chargement (ouverture du jeu, avant un combat) : attendre qu'il s'efface, sauf pour la
+  // toute première photo (l'accueil, où on veut justement le voir).
+  if (num > 0) await page.waitForSelector('#chargement', { state: 'detached', timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(400); // laisser finir les animations
   const fichier = `${String(++num).padStart(2, '0')}-${nom}.png`;
   await page.screenshot({ path: join(DOSSIER, fichier), fullPage: true });

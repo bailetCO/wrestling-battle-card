@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Tournois (individuel, par équipe, compétitions de la saison).
 
@@ -129,6 +130,7 @@ export function ecranInscriptionIndividuel(nombre: number) {
       S.paquetTournoi = null;
       sauver(S.collection);
       sauverTournoi();
+      chargementAvantCombat('Le tournoi va commencer…');
       ecranTournoiEnCours();
     }),
   );
@@ -167,6 +169,7 @@ export function ecranInscriptionEquipe(ordre: string[]) {
     S.paquetTournoi = null;
     sauver(S.collection);
     sauverTournoi();
+    chargementAvantCombat('Le tournoi va commencer…');
     ecranTournoiEnCours();
   });
   window.scrollTo(0, 0);

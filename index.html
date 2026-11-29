@@ -28,7 +28,7 @@
   <body>
     <!-- Écran de chargement (29/11/2026) : une des deux illustrations de Quentin, tirée au hasard à
          chaque ouverture (hasard d'affichage seulement, sans lien avec les combats). Retiré par
-         finirChargement() (src/page/chargement.ts) après au moins 1,5 seconde. -->
+         finirChargement() (src/page/chargement.ts) après REGLES.chargement.ouvertureMs (config.ts). -->
     <div id="chargement" aria-label="Chargement du jeu" role="status">
       <img id="chargement-img" alt="" />
       <img class="ch-titre" src="./ui/titre.webp" alt="Wrestling Battle Card" />
@@ -46,7 +46,7 @@
       .ch-logo { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: 50%; width: min(42vw, 190px); transform: translateX(-50%); filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
       .ch-bas { position: absolute; z-index: 1; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; color: #fff; font: 700 15px "Roboto Condensed", Arial, sans-serif; text-shadow: 0 2px 4px #000; }
       .ch-barre { width: min(70vw, 320px); height: 12px; border-radius: 6px; background: rgba(3,8,22,.8); box-shadow: inset 0 0 0 2px #2a4a86; overflow: hidden; }
-      .ch-barre i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #f2a33a, #ffd76a); animation: ch-barre 1.5s ease-out forwards; }
+      .ch-barre i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #f2a33a, #ffd76a); animation: ch-barre 4s ease-out forwards; }
       @keyframes ch-barre { to { width: 100%; } }
     </style>
     <div id="app"></div>

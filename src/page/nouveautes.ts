@@ -14,6 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Ta sauvegarde est mieux protégée : si elle est abîmée, une copie est gardée et le jeu tente de la reprendre.',
       'Créer un compte demande d\'avoir 15 ans ou plus, ou l\'accord d\'un parent.',
       'L\'écran Confidentialité explique mieux par où passent les combats entre amis.',
+      'L\'écran de chargement s\'affiche aussi avant chaque combat, au lancement d\'un tournoi et pendant la recherche d\'un adversaire en ligne.',
     ],
   },
   {

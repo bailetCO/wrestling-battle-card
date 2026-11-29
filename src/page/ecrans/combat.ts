@@ -28,6 +28,7 @@ import { ecranArene } from './carriere';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
 import { ecranFin } from './fin';
 import { gagnerTout, outilsTestVisibles } from '../test';
+import { chargementAvantCombat } from '../chargement';
 import { finCombatTournoi } from './tournois';
 import { bulleCoach, ecranFinTutoriel, etapeGuidee, guiderBoutons } from './tutoriel';
 import { bulleConseil, tourGuideEssai } from './tutos-courts';
@@ -1210,5 +1211,6 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
     S.recompenseDonnee = true; // partie d'essai : ni progression, ni quête ; un booster si elle est gagnée (voir ecranFin)
     S.messageSolo = '';
   }
+  if (!essai) chargementAvantCombat(); // écran de chargement juste avant le combat (29/11/2026)
   demarrer(auto);
 }
