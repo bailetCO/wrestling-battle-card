@@ -45,13 +45,16 @@ export function bandeauQuotidien(): string {
 }
 
 export function brancherQuotidien(racine: ParentNode) {
-  racine.querySelector('[data-quotidien]')?.addEventListener('click', () => {
-    const r = reclamer(S.collection, jourDe());
-    if (!r) return route();
-    sauver(S.collection);
-    jouer('gain');
-    revelerPaquet({ titre: `Récompense du jour · jour ${r.rang + 1}`, boosters: r.boosters, ouvert: false }, () => { prevoirPropositionNotifications(); route(); });
-  });
+  racine.querySelector('[data-quotidien]')?.addEventListener('click', () => reclamerQuotidien());
+}
+
+// Récupère la récompense du jour (bouton « Récupérer », ou le bouton rond Cadeau de l'accueil).
+export function reclamerQuotidien() {
+  const r = reclamer(S.collection, jourDe());
+  if (!r) return route();
+  sauver(S.collection);
+  jouer('gain');
+  revelerPaquet({ titre: `Récompense du jour · jour ${r.rang + 1}`, boosters: r.boosters, ouvert: false }, () => { prevoirPropositionNotifications(); route(); });
 }
 
 // Mot de Darius au retour d'une longue absence (une fois, à l'arrivée sur le menu).

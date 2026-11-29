@@ -1629,10 +1629,10 @@ b.moi { color: #ff8a95; }
 .compte-existant { margin-top: 18px; font-size: .9rem; opacity: .9; text-align: center; }
 .compte-existant .lien { display: inline; font-weight: 700; }
 /* Bouton « Mon compte » sous le pseudo */
-.marge-compte .bouton-compte { justify-self: start; display: inline-block; margin-top: 6px; padding: 5px 12px; border: 1.5px solid #f2a33a; border-radius: 999px; background: rgba(242,163,58,.14); color: #fff; font: 800 13px/1.3 var(--police); cursor: pointer; white-space: nowrap; }
-.marge-compte .bouton-compte span { font-weight: 600; color: #ffd08a; }
-.marge-compte .bouton-compte.connecte { border-color: #6fd08a; background: rgba(111,208,138,.14); }
-.marge-compte .bouton-compte .etat-cloud { display: inline; margin: 0; color: #9be3a6; }
+.marge-compte .bouton-compte, .pf-tete .bouton-compte { justify-self: start; display: inline-block; margin-top: 6px; padding: 5px 12px; border: 1.5px solid #f2a33a; border-radius: 999px; background: rgba(242,163,58,.14); color: #fff; font: 800 13px/1.3 var(--police); cursor: pointer; white-space: nowrap; }
+.marge-compte .bouton-compte, .pf-tete .bouton-compte span { font-weight: 600; color: #ffd08a; }
+.marge-compte .bouton-compte, .pf-tete .bouton-compte.connecte { border-color: #6fd08a; background: rgba(111,208,138,.14); }
+.marge-compte .bouton-compte, .pf-tete .bouton-compte .etat-cloud { display: inline; margin: 0; color: #9be3a6; }
 /* Classement (27/11/2026) */
 .t-classement { --t: #ffb86b; }
 .points-fin { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(255,215,106,.15); color: #ffd76a; font: 700 15px var(--police); text-decoration: none; }
@@ -2312,3 +2312,11 @@ select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 .cf-coins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cf-tampon { position: absolute; right: 9%; top: 47%; width: 20%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 1cqw 1.5cqw rgba(0, 0, 0, .55)); }
 .cf-teinte { display: block; background: var(--teinte); mix-blend-mode: color; opacity: .85; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; filter: none; }
+/* Accueil (29/11/2026) : le niveau est un bouton qui montre une bulle ; bouton « récompenses à ouvrir ». */
+button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
+.lb-haut { position: relative; }
+.lb-bulle { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(3, 8, 22, .95); box-shadow: inset 0 0 0 2px var(--panneau-bord), 0 6px 14px rgba(0, 0, 0, .5); color: #fff; font-size: 14px; white-space: nowrap; animation: lb-bulle .2s ease-out; }
+.lb-bulle b { color: #ffd76a; }
+@keyframes lb-bulle { from { opacity: 0; transform: translateY(-4px); } }
+.lb-a-ouvrir { display: block; box-sizing: border-box; width: auto; margin: 12px 16px; text-align: center; }
+.pf-tete .bouton-compte { margin-top: 8px; }

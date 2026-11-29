@@ -1,5 +1,5 @@
 import { proposerNotifications } from './notifications';
-import { bandeauQuotidien, brancherQuotidien, montrerRetour } from './quotidien';
+import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
 import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../classement';
@@ -14,12 +14,12 @@ import { jourDe } from '../club';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { cartesPossedees, niveauCompte, niveauClub, placesClub, deckDe, defPossede, etoilesDe, fusionPrete, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
-import { PALIERS, saisonFinie, saisonOuverte } from '../saison';
+import { cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
+import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
-import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, fenetreCompte, indicateurCompte, lienCompteExistant } from './compte';
+import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, lienCompteExistant } from './compte';
 import { compteActuel } from '../compte';
-import { tuileNouvelle, tuileVisible, type IdTuile } from '../menu';
+import { tuileVisible } from '../menu';
 import { connecter, oublierSession, sessionLigne } from './amis';
 import { brancherPiedMenu, montrerNouveautes, piedMenu } from './beta';
 import { bandeauAvis, brancherAvis } from './avis';
@@ -27,7 +27,7 @@ import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
-import { bandeauHistoire, blocQuetes, histoire, quete, recompenseClub, scenesAuto } from './progression';
+import { histoire, quete, recompenseClub, scenesAuto } from './progression';
 
 // ---------- Accueil, menu principal ----------
 
@@ -171,23 +171,26 @@ export function heroLobby(): string {
   const saisonOk = saisonOuverte(c);
   const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
+  const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
   return `
     <section class="lobby" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
       <div class="lb-haut">
-        <a class="lb-niveau" href="#profil" aria-label="Niveau de compte ${niveauCompte(c)}">
+        <button type="button" class="lb-niveau" data-lb-niveau aria-label="Niveau de compte ${niveauCompte(c)} : encore ${parNiveau - (c.medailles % parNiveau)} médailles pour le niveau ${niveauCompte(c) + 1}">
           <span class="lb-blason wbc-o">${niveauCompte(c)}</span>
           <span class="lb-jauge"><i style="width:${Math.round(((c.medailles % parNiveau) / parNiveau) * 100)}%"></i></span>
-        </a>
+        </button>
         <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
         <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
       </div>
-      <a class="lb-joueur" href="#classement" aria-label="Classement : ta division">
+      <a class="lb-joueur" href="#profil" aria-label="Mon profil">
         <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
       </a>
       <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetes.length && faites < quetes.length ? '!' : '' })}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
+        ${rond('#classement', 'Classement', 'classement', 'or', `${ICONE_DIVISION[div.id] ?? ''} ${div.nom}`, { verrou: tuileVisible(c, 'classement') ? '' : `Quête ${R_.menu.etapeTuile.classement + 1}` })}
+        ${rond('#challenges', 'Challenge ton Créateur', 'createur', 'bleu', soutenu ? echap(soutenu.nom) : 'Créateur', { verrou: tuileVisible(c, 'challenges') ? '' : `Quête ${R_.menu.etapeTuile.challenges + 1}` })}
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
@@ -215,41 +218,14 @@ export function ecranMenu() {
   histoire({ type: 'etat' });
   quete({ type: 'etat' });
   const session = sessionLigne();
-  const fusions = cartes().filter((l) => fusionPrete(S.collection, l.id)).length;
-  // Tuiles ouvertes pas à pas selon le mode histoire ; « Nouveau » jusqu'à la première visite.
-  const tuile = (id: IdTuile, titre: string, sous: string, href: string, alerte = '', cadenas = '') => !tuileVisible(S.collection, id) ? '' : (alerte = alerte || (tuileNouvelle(S.collection, id) ? 'Nouveau' : ''), `
-    <a class="tuile t-${id} ${cadenas ? 'verrouillee' : ''}" href="${href}">
-      <span class="tuile-ico">${ICONES_MENU[id]}</span>
-      <span class="tuile-titre">${titre}</span>
-      <span class="tuile-sous">${sous}</span>
-      ${alerte ? `<span class="tuile-alerte">${alerte}</span>` : ''}
-      ${cadenas ? `<span class="tuile-cadenas">${icone('cadenas')} ${cadenas}</span>` : ''}
-    </a>`);
-  const nivClub = niveauClub(S.collection);
-  const tournoiActif = !!S.tournoi && !S.tournoi.recompense;
   app.innerHTML = `
     <main class="menu">
       ${heroLobby()}
-      <div class="marge-compte">${indicateurCompte()}</div>
-      <p class="compteur menu-stats">${compteur()}</p>
       ${DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : ''}
       ${session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : ''}
-      ${bandeauHistoire()}
-      ${bandeauQuotidien()}
-      ${blocQuetes()}
+      ${S.collection.aOuvrir.length ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${S.collection.aOuvrir.length} récompense${S.collection.aOuvrir.length > 1 ? 's' : ''} à ouvrir</a>` : ''}
       ${bandeauCompte()}
       ${bandeauAvis()}
-      <nav class="tuiles" aria-label="Menu principal">
-        ${tournoiActif ? tuile('tournois', 'Tournois', 'Individuel et par équipe', '#tournois', 'En cours') : ''}
-        ${tuile('saison', 'Saison sportive', saisonOuverte(S.collection) ? `Saison ${S.collection.saison.numero} · ${saisonFinie(S.collection) ? 'terminée' : PALIERS[S.collection.saison.palier].nom}` : 'Interclub, championnats, les Jeux', '#saison', '', saisonOuverte(S.collection) ? '' : `Club niveau ${R_.club.niveauSaison}`)}
-        ${tuile('collection', 'Collection', `${S.collection.toutDebloque ? LUTTEURS.length : cartesPossedees(S.collection)}/${LUTTEURS.length} cartes · régler les actions`, '#collection')}
-        ${tuile('fusion', 'Fusion', 'Fusionne tes doubles pour monter en rareté', '#fusion', fusions ? `${fusions} prête${fusions > 1 ? 's' : ''}` : '')}
-        ${tuile('club', 'Mon Club', nivClub ? `Niveau ${nivClub} · ${S.collection.club.length}/${placesClub(S.collection)} lutteurs` : 'Recrute tes lutteurs dans ton club', '#club', '', nivClub ? '' : `${R_.club.medaillesOuverture} médailles`)}
-        ${tuile('social', 'Social', 'Boutique, transferts de lutteurs et amis', '#social')}
-        ${tuile('classement', 'Classement', `${ICONE_DIVISION[DIVISIONS[S.collection.classement.division].id]} ${DIVISIONS[S.collection.classement.division].nom} en ligne · ordinateur fort · saison`, '#classement', '', compteActuel() ? '' : 'Compte')}
-        ${tuile('challenges', 'Challenge ton Créateur', `${S.collection.createurs.length ? `${S.collection.createurs.length} créateur${S.collection.createurs.length > 1 ? 's' : ''} · ${S.collection.challenges.points} pt${S.collection.challenges.points > 1 ? 's' : ''} ce mois-ci` : 'Entre un code créateur et relève ses défis'}`, '#challenges')}
-        ${tuile('recompenses', 'Récompenses', S.collection.aOuvrir.length ? `${S.collection.aOuvrir.length} à ouvrir` : 'Rien à ouvrir pour l\'instant', '#recompenses', S.collection.aOuvrir.length ? `${icone('cadeau')} ${S.collection.aOuvrir.length}` : '')}
-      </nav>
       ${piedMenu()}
     </main>`;
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
@@ -263,14 +239,23 @@ export function ecranMenu() {
   brancherPiedMenu();
   brancherAvis();
   brancherBandeauCompte(app);
-  brancherQuotidien(app);
-  app.querySelector('[data-mon-compte]')?.addEventListener('click', () => fenetreCompte());
-  // Bouton rond « Récompense du jour » : descend jusqu'au calendrier (bouton Récupérer).
+  // Bouton rond « Récompense du jour » (29/11/2026) : récupère directement la récompense.
   app.querySelector('[data-lobby-cadeau]')?.addEventListener('click', (ev) => {
     ev.preventDefault();
-    const q = app.querySelector('.quotidien');
-    if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (recompenseDisponible(S.collection, jourDe())) reclamerQuotidien();
     else (ev.currentTarget as HTMLElement).closest('.lb-rond-boite')?.querySelector('.lb-legende')?.replaceChildren('Déjà reçue !');
+  });
+  // Niveau de compte (29/11/2026) : une bulle dit combien de médailles manquent pour le niveau suivant.
+  app.querySelector('[data-lb-niveau]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLElement;
+    const par = R_.compte.medaillesParNiveau, n = niveauCompte(S.collection), reste = par - (S.collection.medailles % par);
+    b.parentElement?.querySelector('.lb-bulle')?.remove();
+    const bulle = document.createElement('p');
+    bulle.className = 'lb-bulle';
+    bulle.setAttribute('role', 'status');
+    bulle.innerHTML = `Niveau ${n} · encore <b>${reste} médaille${reste > 1 ? 's' : ''}</b> pour le niveau ${n + 1}`;
+    b.after(bulle);
+    setTimeout(() => bulle.remove(), 3000);
   });
   window.scrollTo(0, 0);
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).

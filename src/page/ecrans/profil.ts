@@ -6,7 +6,7 @@ import { DIVISIONS, scoreSaison, texteSaison } from '../classement';
 import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collection';
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
-import { fenetreCompte } from './compte';
+import { fenetreCompte, indicateurCompte } from './compte';
 import { fenetreReglagesSon } from './reglages-son';
 import { fenetreNotifications } from './notifications';
 import { fenetreAvis } from './avis';
@@ -28,7 +28,8 @@ export function ecranProfil() {
       <section class="bloc pf-tete">
         <span class="avatar" aria-hidden="true">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <div><small>Coach</small><b class="pf-nom">${echap(c.coach ?? '')}</b>
-          <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span></div>
+          <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
+          ${indicateurCompte()}</div>
       </section>
       <section class="bloc">
         <h2>Compte</h2>
@@ -81,6 +82,7 @@ export function ecranProfil() {
     </main>`;
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
   app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
+  app.querySelector('[data-mon-compte]')?.addEventListener('click', () => fenetreCompte());
   app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
   app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());

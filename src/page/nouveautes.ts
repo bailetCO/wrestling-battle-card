@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.35.0';
+export const VERSION = '0.35.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.35.1',
+    date: '2026-11-29',
+    lignes: [
+      'Accueil : touche ton niveau pour voir combien de médailles il te manque, et ton pseudo pour ouvrir ton profil.',
+      'Deux nouveaux boutons sur l\'accueil : ton Classement par division et Challenge ton Créateur.',
+      'Le bouton Cadeau récupère directement ta récompense du jour, et l\'ancien menu sous l\'accueil disparaît.',
+      'L\'état de la sauvegarde de ton compte est maintenant dans ton profil.',
+    ],
+  },
   {
     version: '0.35.0',
     date: '2026-11-29',
