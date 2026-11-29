@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { noterPass } from '../pass';
 import { chargementAvantCombat } from '../chargement';
 import { programmerPublication } from '../classement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
@@ -34,7 +35,7 @@ import { icone } from './icones';
 // une seule boîte, gardée dans la sauvegarde. Les cartes sont déjà dans la collection : la boîte
 // sert à les découvrir.
 
-export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu' };
+export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur' };
 
 export function mettreEnBoite(titre: string, source: SourceRecompense, boosters: Booster[]) {
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
@@ -195,6 +196,12 @@ export function bandeauHistoire(): string {
 // Note un événement pour les quêtes du jour ; une quête réussie est annoncée par une bulle.
 export function quete(ev: EvenementQuete) {
   const r = noterQuete(S.collection, ev, jourDe(), Math.random);
+  // Pass Lutteur (29/11/2026) : points pour tous (combat, quêtes du jour), quêtes du pass pour les acheteurs.
+  if (S.collection.coach && ev.type !== 'etat') {
+    const g = noterPass(S.collection, ev, jourDe(), r.filter((x) => !x.titre.startsWith('Bonus')).length);
+    if (g.palierApres > g.palierAvant) annoncer(`${REGLES.pass.nom} : palier ${g.palierApres} atteint !`, '#pass', 'Touche ici pour prendre tes récompenses');
+    else if (g.quetes.length) annoncer(`${REGLES.pass.nom} : quête réussie ! +${g.points} points`, '#pass', 'Touche ici pour voir ta progression');
+  }
   sauver(S.collection);
   if (!r.length) return;
   histoire({ type: 'queteDuJour' });

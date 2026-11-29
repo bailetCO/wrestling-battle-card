@@ -303,6 +303,8 @@ export const BAT: Record<Famille, Famille[]> = {
   feinte: ['contre', 'defense'],
 };
 
+export type RecompensePass = { dollars?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number };
+
 export const REGLES = {
   toursParPeriode: 10,
   periodesPourGagner: 2,
@@ -413,6 +415,37 @@ export const REGLES = {
   // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
   chargement: { ouvertureMs: 4000, avantCombatMs: 3000, defilementMs: 5000 },
+
+  // Pass Lutteur (étape 8c, 29/11/2026, choix de Corentin : tout le monde progresse, 4,99 €) : une saison
+  // par mois. Les points de pass font monter 30 paliers. Rangée gratuite (tous les joueurs) et rangée
+  // du pass (acheteurs, avec rattrapage des paliers déjà atteints). Les acheteurs ont aussi 3 quêtes
+  // du jour en plus et 3 quêtes de la semaine (seulement des points). Récompenses : mêmes clés que
+  // les quêtes (dollars = pièces, boosters, boostersRares, boostersEpiques).
+  pass: {
+    nom: 'Pass Lutteur',
+    prixEuros: 4.99,
+    paliers: 30,
+    pointsParPalier: 25,
+    points: { victoire: 3, defaite: 1, queteJour: 5, quetePass: 10, queteSemaine: 30 },
+    quetesJour: 3,
+    semaine: [
+      { id: 'semaine-victoires', but: 15, texte: 'Gagner 15 combats' },
+      { id: 'semaine-points', but: 150, texte: 'Marquer 150 points en combat' },
+      { id: 'semaine-boosters', but: 5, texte: 'Ouvrir 5 boosters' },
+    ],
+    gratuit: {
+      3: { dollars: 20 }, 6: { boosters: 1 }, 9: { dollars: 30 }, 12: { boosters: 1 }, 15: { boostersRares: 1 },
+      18: { dollars: 40 }, 21: { boosters: 2 }, 24: { dollars: 50 }, 27: { boostersRares: 1 }, 30: { boostersEpiques: 1 },
+    } as Record<number, RecompensePass>,
+    premium: {
+      1: { dollars: 20 }, 2: { boosters: 1 }, 3: { dollars: 25 }, 4: { boosters: 1 }, 5: { boostersRares: 1 },
+      6: { dollars: 30 }, 7: { boosters: 1 }, 8: { dollars: 30 }, 9: { boosters: 2 }, 10: { boostersEpiques: 1 },
+      11: { dollars: 35 }, 12: { boosters: 1 }, 13: { dollars: 35 }, 14: { boosters: 2 }, 15: { boostersRares: 2 },
+      16: { dollars: 40 }, 17: { boosters: 2 }, 18: { dollars: 40 }, 19: { boostersRares: 1 }, 20: { boostersEpiques: 1 },
+      21: { dollars: 50 }, 22: { boosters: 2 }, 23: { dollars: 50 }, 24: { boostersRares: 1 }, 25: { boostersRares: 2 },
+      26: { dollars: 60 }, 27: { boosters: 3 }, 28: { dollars: 75 }, 29: { boostersRares: 2 }, 30: { boostersEpiques: 2, dollars: 200 },
+    } as Record<number, RecompensePass>,
+  },
 
   // etapeFonction (27/11/2026) : les réglages et modes avancés apparaissent aussi à l'étape du mode
   // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (10),
