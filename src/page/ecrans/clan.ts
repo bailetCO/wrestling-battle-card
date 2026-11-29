@@ -8,7 +8,12 @@ import {
   actionClan, chercherClans, conditionClan, lienClan, lireDemandes, lireLienClan, lireMonClan, maDemande, monUid, oublierLienClan,
   profilClan, type ClanLu,
 } from '../clan';
-import { MAX_MEMBRES, nbMembres, peutGerer, roleAffiche, verifierNom, type Membre } from '../../../functions/src/clans-regles';
+import { MAX_MEMBRES, TAILLE_MESSAGE, nbMembres, peutGerer, peutSupprimer, roleAffiche, verifierMessage, verifierNom, type Membre } from '../../../functions/src/clans-regles';
+import { ageChat, chatMasque, declarerAgeChat, lireMessages, masquerChat } from '../clan';
+import { accord } from '../stats';
+import { ouvrirEchange } from './club';
+import { doublesDe } from '../club';
+import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete, vignette } from './commun';
 
@@ -185,9 +190,10 @@ export async function ecranClan(message = '') {
     <p class="nom-clan marge"><strong>${echap(clan.nom)}</strong> · ${roleAffiche(clan.membres[uid], maintenant)}</p>
     <nav class="onglets-classement onglets-clan marge" role="tablist">${ONGLETS.map((o) => `<button class="${onglet === o.id ? 'actif' : ''}" role="tab" aria-selected="${onglet === o.id}" data-onglet-clan="${o.id}">${o.nom}</button>`).join('')}</nav>
     ${onglet === 'clan' ? corpsClan
-      : onglet === 'chat' ? bientot('Le chat du clan arrive bientôt : discussions et transferts de cartes entre membres.')
+      : onglet === 'chat' ? '<section class="bloc marge chat-clan" data-chat><p class="note">Chargement du chat…</p></section>'
       : bientot('L\'Interclub arrive bientôt : les lutteurs du clan et la guerre de clan de la semaine.')}`, `${nbMembres(clan)} membre${nbMembres(clan) > 1 ? 's' : ''}`);
   app.querySelectorAll<HTMLButtonElement>('[data-onglet-clan]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.ongletClan as Onglet; void ecranClan(); }));
+  if (onglet === 'chat') demarrerChat(clan, uid);
   brancherInviterClan(app);
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
@@ -210,4 +216,107 @@ export async function ecranClan(message = '') {
   const p = profilClan(S.collection);
   const moi = clan.membres[uid];
   if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso))) void actionClan('profil', { profil: p }).catch(() => undefined);
+}
+
+// ---------- Onglet Chat (étape C2, 29/11/2026) ----------
+// Réservé aux 15 ans et plus (déclaré une fois sur ce téléphone), masquable. Messages relus toutes les
+// 5 secondes tant que l'onglet est ouvert ; le champ de saisie n'est jamais effacé par la relecture.
+
+let minuteurChat = 0;
+
+function demarrerChat(clan: ClanLu, uid: string) {
+  clearInterval(minuteurChat);
+  const zone = app.querySelector<HTMLElement>('[data-chat]');
+  if (!zone) return;
+  // L'accord des statistiques dit déjà « 15 ans ou plus » : inutile de redemander.
+  if (ageChat() === null && accord().age15) declarerAgeChat(true);
+  const age = ageChat();
+  if (age === null) {
+    zone.innerHTML = `<h2>Chat du clan</h2><p>Le chat est réservé aux joueurs de <strong>15 ans ou plus</strong>. As-tu 15 ans ou plus ?</p>
+      <div class="deck-boutons"><button class="principal" data-age="oui">Oui, j'ai 15 ans ou plus</button><button class="secondaire" data-age="non">Non</button></div>`;
+    zone.querySelectorAll<HTMLButtonElement>('[data-age]').forEach((b) => b.addEventListener('click', () => { declarerAgeChat(b.dataset.age === 'oui'); demarrerChat(clan, uid); }));
+    return;
+  }
+  if (age === 'non') { zone.innerHTML = '<h2>Chat du clan</h2><p>Le chat est réservé aux joueurs de 15 ans ou plus. Tu profites de tout le reste du clan : membres, Interclub, guerre de clan.</p>'; return; }
+  if (chatMasque()) {
+    zone.innerHTML = '<h2>Chat du clan</h2><p class="note">Tu as masqué le chat.</p><button class="secondaire" data-afficher-chat>Afficher le chat</button>';
+    zone.querySelector('[data-afficher-chat]')!.addEventListener('click', () => { masquerChat(false); demarrerChat(clan, uid); });
+    return;
+  }
+  zone.innerHTML = `<h2>Chat du clan</h2>
+    <p class="note">Sois respectueux. Les liens, réseaux sociaux et numéros de téléphone ne sont pas permis. Touche « Signaler » sous un message qui pose problème.</p>
+    <ol class="messages-clan" aria-live="polite"></ol>
+    <form class="form-chat" data-form-chat>
+      <label class="visuellement-cache" for="message-clan">Ton message</label>
+      <textarea id="message-clan" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à ton clan…"></textarea>
+      <button class="principal" type="submit">Envoyer</button>
+    </form>
+    <p class="erreur etat-chat" role="alert"></p>
+    <details class="proposer-double"><summary>Proposer un double en transfert</summary><div class="liste-doubles"></div></details>
+    <button class="lien" data-masquer-chat>Masquer le chat</button>`;
+  const liste = zone.querySelector<HTMLElement>('.messages-clan')!;
+  const etat = zone.querySelector<HTMLElement>('.etat-chat')!;
+  const heure = (q: number) => new Date(q).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  let dernier = '';
+  const relire = async () => {
+    if (location.hash !== '#clan' || onglet !== 'chat' || !document.body.contains(liste)) { clearInterval(minuteurChat); return; }
+    if (document.hidden) return;
+    let msgs;
+    try { msgs = await lireMessages(clan.id); } catch { etat.textContent = 'Pas de connexion au chat : nouvel essai dans quelques secondes.'; return; }
+    const cle = msgs.map((m) => m.id).join(',');
+    if (cle === dernier) return;
+    dernier = cle;
+    const enBas = liste.scrollHeight - liste.scrollTop - liste.clientHeight < 40;
+    liste.innerHTML = msgs.length ? msgs.map((m) => {
+      const moi = m.uid === uid;
+      const carte = m.type === 'transfert' && m.carte ? (() => { try { return trouverLutteur(m.carte); } catch { return null; } })() : null;
+      return `<li class="message-clan ${moi ? 'moi' : ''} ${m.type === 'transfert' ? 'transfert' : ''}">
+        <span class="mc-tete"><strong>${echap(m.pseudo)}</strong><small>${heure(m.quand)}</small></span>
+        ${m.type === 'transfert'
+          ? `<p>propose un double : <strong>${echap(carte?.nom ?? m.carte ?? '')}</strong>${carte ? ` (${NOM_RARETE[carte.rarete].toLowerCase()})` : ''}.</p>${moi ? `<button class="secondaire petit-bouton" data-salle="${echap(m.code ?? '')}">Retourner dans la salle</button>` : `<button class="principal petit-bouton" data-salle="${echap(m.code ?? '')}">Je prends : ouvrir le transfert</button>`}`
+          : `<p>${echap(m.texte)}</p>`}
+        <span class="mc-liens">${moi ? '' : `<button class="lien" data-signaler="${m.id}">Signaler</button>`}${peutSupprimer(clan, uid, m) ? `<button class="lien danger" data-supprimer-msg="${m.id}">Supprimer</button>` : ''}</span>
+      </li>`;
+    }).join('') : '<li class="note">Aucun message pour l\'instant : lance la discussion !</li>';
+    if (enBas || !liste.dataset.vu) { liste.scrollTop = liste.scrollHeight; liste.dataset.vu = '1'; }
+    liste.querySelectorAll<HTMLButtonElement>('[data-salle]').forEach((b) => b.addEventListener('click', () => { clearInterval(minuteurChat); ouvrirEchange(b.dataset.salle!); }));
+    liste.querySelectorAll<HTMLButtonElement>('[data-signaler]').forEach((b) => b.addEventListener('click', () => {
+      if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Signaler ? Touche encore'; return; }
+      b.disabled = true;
+      actionClan('signaler', { message: b.dataset.signaler }).then(() => { b.textContent = 'Signalé, merci'; }).catch((e) => { etat.textContent = (e as Error).message; });
+    }));
+    liste.querySelectorAll<HTMLButtonElement>('[data-supprimer-msg]').forEach((b) => b.addEventListener('click', () => {
+      if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Supprimer ? Touche encore'; return; }
+      b.disabled = true;
+      actionClan('supprimerMessage', { message: b.dataset.supprimerMsg }).then(() => { dernier = ''; return relire(); }).catch((e) => { etat.textContent = (e as Error).message; });
+    }));
+  };
+  zone.querySelector('[data-form-chat]')!.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const champ = zone.querySelector<HTMLTextAreaElement>('#message-clan')!;
+    const v = verifierMessage(champ.value);
+    if (typeof v === 'string') { etat.textContent = v; return; }
+    const bouton = zone.querySelector<HTMLButtonElement>('[data-form-chat] button')!;
+    bouton.disabled = true;
+    actionClan('message', { texte: v.texte, age15: true })
+      .then(() => { champ.value = ''; etat.textContent = ''; dernier = ''; return relire(); })
+      .catch((e) => { etat.textContent = (e as Error).message; })
+      .finally(() => { bouton.disabled = false; });
+  });
+  // Proposer un double : le message part avec le code d'une salle de transfert, que j'ouvre aussitôt.
+  const doubles = Object.entries(doublesDe(S.collection));
+  const zoneDoubles = zone.querySelector<HTMLElement>('.liste-doubles')!;
+  zoneDoubles.innerHTML = doubles.length
+    ? doubles.map(([id, n]) => `<button class="secondaire petit-bouton" data-proposer-double="${id}">${echap(trouverLutteur(id).nom)} ×${n}</button>`).join('')
+    : '<p class="note">Tu n\'as aucun double pour l\'instant.</p>';
+  zoneDoubles.querySelectorAll<HTMLButtonElement>('[data-proposer-double]').forEach((b) => b.addEventListener('click', () => {
+    const code = nouveauCode();
+    b.disabled = true;
+    actionClan('message', { type: 'transfert', carte: b.dataset.proposerDouble, code, age15: true })
+      .then(() => { clearInterval(minuteurChat); ouvrirEchange(code); })
+      .catch((e) => { etat.textContent = (e as Error).message; b.disabled = false; });
+  }));
+  zone.querySelector('[data-masquer-chat]')!.addEventListener('click', () => { masquerChat(true); demarrerChat(clan, uid); });
+  void relire();
+  minuteurChat = window.setInterval(() => void relire(), 5000);
 }

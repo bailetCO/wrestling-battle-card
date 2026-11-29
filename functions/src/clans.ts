@@ -14,7 +14,8 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
-  verifierNom, verifierProfil, MAX_MEMBRES, type Clan, type Demande,
+  verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
+  type Clan, type Demande, type MessageClan,
 } from './clans-regles.js';
 
 const db = () => getFirestore();
@@ -32,6 +33,15 @@ async function monClan(tx: Transaction, uid: string): Promise<string | null> {
 }
 const texte = (x: unknown) => (typeof x === 'string' ? x : '');
 
+// Ne garde que les MAX_MESSAGES derniers messages du clan (après chaque envoi).
+async function nettoyerChat(id: string) {
+  const vieux = await db().collection(`clans/${id}/messages`).orderBy('quand', 'desc').offset(MAX_MESSAGES).limit(50).get();
+  if (vieux.empty) return;
+  const lot = db().batch();
+  vieux.docs.forEach((d) => lot.delete(d.ref));
+  await lot.commit();
+}
+
 export const clan = onCall(async (requete) => {
   const jeton = requete.auth?.token;
   const uid = requete.auth?.uid;
@@ -47,7 +57,7 @@ export const clan = onCall(async (requete) => {
     return p as Exclude<ReturnType<typeof verifierProfil>, string>;
   };
 
-  return db().runTransaction(async (tx) => {
+  const resultat = await db().runTransaction(async (tx) => {
     switch (action) {
       case 'creer': {
         const p = profil();
@@ -168,8 +178,54 @@ export const clan = onCall(async (requete) => {
         tx.set(db().doc(`clans/${id}`), c);
         return { ok: true };
       }
+      // ----- Chat (étape C2) : réservé aux 15 ans et plus (déclaré dans le jeu) -----
+      case 'message': {
+        if (d.age15 !== true) erreur('Le chat du clan est réservé aux 15 ans et plus.');
+        const refLien = db().doc(`joueursClan/${uid}`);
+        const lien = await tx.get(refLien);
+        const id = lien.exists ? ((lien.data() as { clan?: string }).clan ?? null) : null;
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        const moi = c.membres[uid];
+        if (!moi) erreur('Tu ne fais partie d\'aucun clan.');
+        const dernier = Number((lien.data() as { dernierMessage?: number }).dernierMessage ?? 0);
+        if (maintenant - dernier < DELAI_MESSAGE) erreur('Doucement : attends quelques secondes entre deux messages.');
+        let msg: MessageClan;
+        if (d.type === 'transfert') {
+          const tr = verifierTransfert(d.carte, d.code);
+          if (typeof tr === 'string') erreur(tr);
+          msg = { uid, pseudo: moi.pseudo, texte: 'propose un transfert', quand: maintenant, type: 'transfert', ...(tr as { carte: string; code: string }) };
+        } else {
+          const m = verifierMessage(d.texte);
+          if (typeof m === 'string') erreur(m);
+          msg = { uid, pseudo: moi.pseudo, texte: (m as { texte: string }).texte, quand: maintenant, type: 'texte' };
+        }
+        tx.set(db().collection(`clans/${id}/messages`).doc(), msg);
+        tx.set(refLien, { dernierMessage: maintenant }, { merge: true });
+        return { ok: true, id };
+      }
+      case 'supprimerMessage':
+      case 'signaler': {
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        const ref = db().doc(`clans/${id}/messages/${texte(d.message)}`);
+        const s = await tx.get(ref);
+        if (!s.exists) erreur('Ce message n\'existe plus.');
+        const m = s.data() as MessageClan;
+        if (action === 'supprimerMessage') {
+          if (!peutSupprimer(c, uid, m)) erreur('Seuls son auteur, le Coach et les adjoints suppriment un message.');
+          tx.delete(ref);
+        } else {
+          // Signalement : lu par l'administrateur dans la console Firebase (collection signalements).
+          tx.set(db().collection('signalements').doc(), { type: 'chat-clan', clan: id, nomClan: c.nom, message: s.id, auteur: m.uid, pseudoAuteur: m.pseudo, texte: m.texte, par: uid, quand: maintenant });
+        }
+        return { ok: true };
+      }
       default:
         throw new HttpsError('invalid-argument', 'Action inconnue.');
     }
   });
+  if (action === 'message' && typeof resultat.id === 'string') await nettoyerChat(resultat.id).catch(() => undefined);
+  return resultat;
 });

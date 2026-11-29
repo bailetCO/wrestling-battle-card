@@ -90,3 +90,25 @@ test('le Coach part : le rôle passe au plus ancien adjoint, sinon au plus ancie
   const seul = clanDe(1);
   assert.equal(retirerMembre(seul, 'u0'), false);
 });
+
+test('chat : messages de 300 caractères, sans gros mots, liens, réseaux sociaux ni numéros', async () => {
+  const { verifierMessage, verifierTransfert, contientNumero, peutSupprimer, TAILLE_MESSAGE } = await import('../functions/src/clans-regles');
+  assert.deepEqual(verifierMessage('  Salut   le clan !  '), { texte: 'Salut le clan !' });
+  assert.equal(verifierMessage('   '), 'Écris un message.');
+  assert.match(verifierMessage('x'.repeat(TAILLE_MESSAGE + 1)) as string, /300/);
+  assert.match(verifierMessage('quel connard') as string, /interdit/);
+  for (const lien of ['va sur https://site.fr', 'www.exemple.com', 'mon-site.com', 'monsite point fr', 'ajoute moi sur snap', 'discord : abc', 'mon insta @lutteur_12']) {
+    assert.match(verifierMessage(lien) as string, /liens/, lien);
+  }
+  for (const num of ['appelle 06 12 34 56 78', '+33612345678', '06.12.34.56.78']) assert.match(verifierMessage(num) as string, /numéros/, num);
+  assert.ok(!contientNumero('On a gagné 3 combats sur 5, score 12 à 4'));
+  assert.deepEqual(verifierMessage('On a gagné 3 combats sur 5 !'), { texte: 'On a gagné 3 combats sur 5 !' });
+  assert.deepEqual(verifierTransfert('georgie-3', 'abcd'), { carte: 'georgie-3', code: 'abcd' });
+  assert.equal(verifierTransfert('<b>', 'abcd'), 'Carte invalide.');
+  assert.equal(verifierTransfert('usa', 'AB1'), 'Code de salle invalide.');
+  const c = clanDe(3);
+  promouvoir(c, 'u0', 'u1', true);
+  assert.ok(peutSupprimer(c, 'u2', { uid: 'u2' })); // son propre message
+  assert.ok(peutSupprimer(c, 'u1', { uid: 'u2' })); // un adjoint
+  assert.ok(!peutSupprimer(c, 'u2', { uid: 'u1' }));
+});
