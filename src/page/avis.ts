@@ -6,7 +6,7 @@ import { VERSION } from './nouveautes';
 export const QUESTIONS = {
   note: 'As-tu envie de rejouer ?',
   prefere: { titre: 'Qu\'as-tu préféré ?', choix: ['Les combats', 'La collection', 'Le mode histoire', 'Les tournois', 'Les combats entre amis', 'Le combat automatique', 'La fusion des cartes', 'Mon Club'] },
-  difficile: { titre: 'Qu\'est-ce qui était difficile à comprendre ?', choix: ['L\'initiative', 'Le pile ou face', 'Les enchaînements et combos', 'L\'endurance et le souffle', 'La fusion', 'Les boosters et la boutique', 'Le mode histoire', 'Les tournois', 'Rien, tout était clair'] },
+  difficile: { titre: 'Qu\'est-ce qui était difficile à comprendre ?', choix: ['La Vision de jeu', 'Le pile ou face', 'Les enchaînements et combos', 'L\'endurance et le souffle', 'La fusion', 'Les boosters et la boutique', 'Le mode histoire', 'Les tournois', 'Rien, tout était clair'] },
   difficileTexte: 'Tu peux préciser (facultatif)',
   lutteur: 'Un lutteur t\'a paru trop fort ou trop faible ?',
   pratique: { titre: 'Pratiques-tu la lutte ?', choix: { jamais: 'Jamais', loisir: 'En loisir', competition: 'En compétition', entraineur: 'Je suis entraîneur' } },

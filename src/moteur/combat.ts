@@ -695,7 +695,7 @@ export function jouerTour(
           // L'esquive ne fait pas récupérer, mais peut donner l'initiative quand elle évite une attaque.
           if (bloque && reussit(hasard, REGLES.esquive.chanceInitiative)) {
             initiativeSuivante[j] = true;
-            log(e, `${l.def.nom} esquive et prend l'initiative pour le prochain tour.`);
+            log(e, `${l.def.nom} esquive et gagne la Vision de jeu pour le prochain tour.`);
           }
         } else {
           const R = REGLES.recuperationDefense;
@@ -765,7 +765,7 @@ export function jouerTour(
           log(e, `${adv.def.nom} perd 10 % d'endurance sur la feinte.`);
           if (reussit(hasard, REGLES.feinteSurDefense.chanceInitiative)) {
             initiativeSuivante[j] = true;
-            log(e, `${l.def.nom} prend l'initiative pour le prochain tour.`);
+            log(e, `${l.def.nom} gagne la Vision de jeu pour le prochain tour.`);
           }
         }
         break;

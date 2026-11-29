@@ -148,7 +148,7 @@ export function jouerSequence(
     // Les deux lutteurs ont gagné l'initiative pendant la séquence : elles s'annulent.
     if (initiative[0] && initiative[1]) {
       initiative[0] = initiative[1] = false;
-      e.journal.push('Les deux lutteurs ont pris l\'initiative : elles s\'annulent.');
+      e.journal.push('Les deux lutteurs ont gagné la Vision de jeu : elles s\'annulent.');
       duels[duels.length - 1].lignes = e.journal.slice(duels[duels.length - 1].avant.journal.length);
     }
     for (const j of [0, 1] as Joueur[]) e.joueurs[j].initiative = initiative[j];

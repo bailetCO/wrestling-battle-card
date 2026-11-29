@@ -417,6 +417,10 @@ export const REGLES = {
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
   chargement: { ouvertureMs: 4000, avantCombatMs: 3000, defilementMs: 5000 },
 
+  // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
+  // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
+  affichageCombat: { evenementMs: 1800 },
+
   // Boutique en euros (étape 8b) : les paquets et leurs prix sont décidés par le serveur, dans
   // functions/src/regles.ts (PRODUITS), pour qu'on ne puisse pas payer moins cher en modifiant le jeu.
   // On les reprend ici pour l'affichage.
