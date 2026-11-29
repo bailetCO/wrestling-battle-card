@@ -591,11 +591,12 @@ function decorBuste(def: DefLutteur, niveau: NiveauCarte, uid: string): string {
 // sinon, le buste sur le décor du niveau (petits portraits, vignettes).
 // `grand` : l'illustration du niveau même hors de la carte (image de partage).
 // `visage` : les plus petites vignettes (le visage seul, quand le lutteur en a un).
-export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean; visage?: boolean } = {}): string {
+export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: NiveauCarte; scene?: boolean; grand?: boolean; visage?: boolean; illustration?: NiveauCarte } = {}): string {
   const a = apparenceDe(def);
   const petit = a?.vignette && !opts.scene && !opts.grand;
   const visage = petit && opts.visage && a.visage;
-  const src = visage ? a.visage : petit ? a.vignette : a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] ?? a?.image;
+  const ill = opts.illustration ?? def.illustration;
+  const src = visage ? a.visage : petit ? a.vignette : (ill && a?.images?.[ill]) || a?.images?.[opts.niveau ?? def.niveau ?? def.rarete] || a?.image;
   if (src) {
     const cadrage = visage ? undefined : petit ? a.cadrageVignette : a?.cadrage;
     const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
@@ -605,7 +606,7 @@ export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: Nivea
   const niveau = opts.niveau ?? def.niveau ?? def.rarete;
   if (opts.scene) {
     const scenes = { commune: sceneCommune, rare: sceneRare, epique: sceneEpique, legendaire: sceneLegendaire, champion: sceneChampion };
-    return `<svg class="portrait-svg scene" viewBox="0 0 200 137.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${def.nom}">${scenes[niveau](def, a, uid)}</svg>`;
+    return `<svg class="portrait-svg scene" viewBox="0 0 200 137.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${def.nom}">${scenes[ill ?? niveau](def, a, uid)}</svg>`;
   }
   return `
   <svg class="portrait-svg" viewBox="16 22 168 178" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Portrait de ${def.nom}">

@@ -15,8 +15,8 @@
 // Tout l'historique est dans la présence : après un rechargement, le combat reprend.
 
 import {
-  ACTIONS, ID_LUTTEUR_TEST, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
-  type Choix, type EtatCombat, type Face, type IdAction, type Joueur,
+  ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
+  type Choix, type EtatCombat, type Face, type IdAction, type Joueur, type NiveauCarte,
 } from '../moteur';
 import mqtt from 'mqtt';
 import { HasardRejouable, type TourJoue } from './partie';
@@ -98,6 +98,7 @@ export interface Presence {
   gr: number; // grade du lutteur choisi (mode collection)
   et: Record<string, number>; // étoiles par action (mode collection, Champion du Monde)
   sy?: number; // style de carte choisi (Champion du Monde, mode collection), pour l'affichage
+  il?: string; // illustration choisie (une rareté déjà atteinte, mode collection), pour l'affichage
   lu: string | null; // lutteur choisi
   dk: number[] | null; // deck (codes d'actions)
   g: number | null; // numéro de combat (graine), publié par l'hôte
@@ -275,10 +276,10 @@ export class Duel {
     this.maj({ au: oui });
   }
 
-  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0) {
+  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0, illustration?: NiveauCarte) {
     if (id === ID_LUTTEUR_TEST) return; // le lutteur de test ne se joue pas en ligne
     const def = avecDeck(avecGrade(trouverLutteur(id), grade, etoiles), deck);
-    this.maj({ lu: id, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style });
+    this.maj({ lu: id, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}) });
   }
 
   async jouer(choix: Choix) {
@@ -470,6 +471,8 @@ export class Duel {
     const enCollection = (hote.mo ?? 'base') === 'collection';
     const def = (p: Presence) => {
       const base = enCollection ? avecGrade(trouverLutteur(p.lu!), p.gr ?? 1, (p.et ?? {}) as Partial<Record<IdAction, number>>) : trouverLutteur(p.lu!);
+      // Illustration choisie par le joueur : seulement une rareté que sa carte a atteinte.
+      if (enCollection && p.il && NIVEAUX.indexOf(p.il as NiveauCarte) >= NIVEAUX.indexOf(base.rarete) && NIVEAUX.indexOf(p.il as NiveauCarte) <= NIVEAUX.indexOf(base.niveau ?? base.rarete)) base.illustration = p.il as NiveauCarte;
       return avecDeck(base, p.dk!.map(actionDuCode).filter((a): a is IdAction => a !== 'lutte' && a !== 'souffle'));
     };
     const defHote = def(hote);
@@ -613,7 +616,7 @@ export class Duel {
       return;
     }
     if (initAmi && !moi.rev && !amiRev) {
-      v.attente = 'Ton ami a l\'initiative : il décide de garder ou de changer son action…';
+      v.attente = 'Ton ami a la Vision de jeu : il décide de garder ou de changer son action…';
       return this.emettre(v);
     }
     if (!moi.rev) {
@@ -625,7 +628,7 @@ export class Duel {
       return this.emettre(v);
     }
 
-    // Vérification de l'empreinte de l'ami (sauf s'il avait l'initiative : il pouvait changer).
+    // Vérification de l'empreinte de l'ami (sauf s'il avait la Vision de jeu : il pouvait changer).
     // Le calcul est asynchrone : pendant ce temps, l'ami peut publier du nouveau (pile ou face,
     // tour enregistré) que ce joueur ne voit pas. On garde donc seulement le résultat du contrôle,
     // puis on reprend tout depuis le début avec les présences à jour (sinon : blocage possible).

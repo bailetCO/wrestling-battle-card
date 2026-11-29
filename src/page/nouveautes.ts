@@ -2,11 +2,31 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.40.0';
+export const VERSION = '0.42.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.42.0',
+    date: '2026-11-29',
+    lignes: [
+      'Fusion animée : ta carte s\'illumine et se transforme sous tes yeux, avec sa nouvelle illustration.',
+      'Personnalise tes cartes : dans la collection, touche une carte et choisis son illustration parmi celles que tu as débloquées en fusionnant.',
+      'Ton adversaire voit aussi l\'illustration que tu as choisie en combat entre amis.',
+      'Collection mieux rangée : dans chaque section, tes cartes vont de la plus puissante à la moins puissante.',
+    ],
+  },
+  {
+    version: '0.41.0',
+    date: '2026-11-29',
+    lignes: [
+      'Les combats sont illustrés : chaque action, tombé, sprawl ou passivité a son image, avec l\'arbitre.',
+      'Un tour se raconte étape par étape : l\'attaque réussie et ses points, puis la tentative de tombé. Touche l\'image pour passer à la suite.',
+      'Des insignes s\'affichent sur l\'image : attaque spéciale (réussie ou ratée), combos et Vision de jeu.',
+      'L\'initiative s\'appelle maintenant la Vision de jeu.',
+    ],
+  },
   {
     version: '0.40.0',
     date: '2026-11-29',

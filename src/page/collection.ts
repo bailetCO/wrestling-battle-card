@@ -8,7 +8,7 @@ import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import type { Rarete } from '../moteur';
 import {
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
@@ -38,6 +38,7 @@ export interface Collection {
   tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
   personnage: EtatPersonnage | null; // carte Personnage créée avec Darius (src/page/personnage.ts), null : pas encore créée
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
+  illustrations: Record<string, NiveauCarte>; // illustration choisie par carte (une rareté déjà atteinte ; absente : la rareté actuelle)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
   club: string[]; // lutteurs recrutés dans Mon Club (une place, la carte reste utilisable partout)
   clubRecompense: number; // dernier niveau de Mon Club dont le booster rare a été donné (niveaux 6 à 10)
@@ -153,7 +154,7 @@ export function nouvelleCollection(): Collection {
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
     amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null,
-    styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
+    styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
     scenesVues: ['histoire15', 'histoire33'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
@@ -177,7 +178,35 @@ export const nbEtoiles = (c: Collection, id: string) => Object.values(etoilesDe(
 
 // La carte telle que le joueur la possède : grade, actions débloquées, étoiles (deck non appliqué).
 export function defPossede(c: Collection, id: string): DefLutteur {
-  return avecGrade(trouverLutteur(id), gradeDe(c, id), etoilesDe(c, id));
+  const def = avecGrade(trouverLutteur(id), gradeDe(c, id), etoilesDe(c, id));
+  const ill = illustrationDe(c, id);
+  return ill ? { ...def, illustration: ill } : def;
+}
+
+// Ordre des cartes dans une section de la collection (29/11/2026) : possédées d'abord, puis de la plus
+// puissante à la moins puissante (puissance inconnue : à la fin), puis par nom.
+export function trierCartes(liste: DefLutteur[], possedee: (l: DefLutteur) => boolean, puissance: (l: DefLutteur) => number | null): DefLutteur[] {
+  const p = (l: DefLutteur) => puissance(l) ?? -1;
+  return [...liste].sort((x, y) => Number(possedee(y)) - Number(possedee(x)) || p(y) - p(x) || x.nom.localeCompare(y.nom));
+}
+
+// Illustrations débloquées d'une carte (29/11/2026) : une par rareté atteinte, de la rareté de départ
+// à la rareté actuelle. Le joueur choisit celle qui s'affiche (collection, deck, combat, en ligne).
+export function illustrationsDebloquees(c: Collection, id: string): NiveauCarte[] {
+  if (nbExemplaires(c, id) === 0) return [];
+  const def = trouverLutteur(id);
+  const de = NIVEAUX.indexOf(def.rarete), a = NIVEAUX.indexOf(niveauCarte(def, gradeDe(c, id)));
+  return NIVEAUX.slice(de, a + 1);
+}
+// Illustration choisie, si elle est bien débloquée (sinon : celle de la rareté actuelle).
+export function illustrationDe(c: Collection, id: string): NiveauCarte | undefined {
+  const ch = c.illustrations?.[id];
+  return ch && illustrationsDebloquees(c, id).includes(ch) ? ch : undefined;
+}
+export function choisirIllustration(c: Collection, id: string, niveau: NiveauCarte): boolean {
+  if (!illustrationsDebloquees(c, id).includes(niveau)) return false;
+  c.illustrations[id] = niveau;
+  return true;
 }
 
 export function possede(c: Collection, id: string): boolean {
@@ -487,6 +516,7 @@ export function fusionner(c: Collection, id: string, action?: IdAction): string 
   }
   c.exemplaires[id] -= f.doublesNecessaires;
   c.grades[id] = f.grade;
+  delete c.illustrations[id]; // nouvelle rareté : sa nouvelle illustration s'affiche
   return null;
 }
 
@@ -612,6 +642,10 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   c.dollars = entier(b.dollars);
   if (b.styles && typeof b.styles === 'object') c.styles = { ...(b.styles as Record<string, number>) };
+  if (b.illustrations && typeof b.illustrations === 'object') {
+    c.illustrations = Object.fromEntries(Object.entries(b.illustrations as Record<string, unknown>)
+      .filter((e): e is [string, NiveauCarte] => carteConnue(e[0]) && NIVEAUX.includes(e[1] as NiveauCarte)));
+  }
   if (['rarete', 'nation', 'fusions', 'niveau'].includes(b.tri as string)) c.tri = b.tri as TriCollection;
   if (typeof b.victoires === 'number') c.victoires = b.victoires;
   if (typeof b.defaitesDeSuite === 'number') c.defaitesDeSuite = b.defaitesDeSuite;

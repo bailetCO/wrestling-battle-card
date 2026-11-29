@@ -52,6 +52,7 @@ export interface DefLutteur {
   style: string; // style de jeu, en clair
   rarete: Rarete; // rareté de départ, fixée d'après les simulations (taux de victoire)
   niveau?: NiveauCarte; // rareté atteinte par fusion (posée par avecGrade)
+  illustration?: NiveauCarte; // affichage seulement : illustration choisie par le joueur (une rareté déjà atteinte)
   depart?: boolean; // fait partie des cartes débloquées dès le départ (4 communes et 1 rare par nation)
   enduranceMax: number; // 0 à 100
   force: number; // 10 à 250

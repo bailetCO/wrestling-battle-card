@@ -2,14 +2,15 @@ import { ID_PERSONNAGE } from '../personnage';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, type DefLutteur, type IdAction } from '../../moteur';
+import { ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
-import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets } from '../carte';
-import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, type TriCollection } from '../collection';
+import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
+import { apparenceDe } from '../portrait';
+import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEV } from '../dev';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
+import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { revelerPaquet } from './fin';
@@ -130,11 +131,16 @@ export function groupesCollection(): { titre: string; liste: DefLutteur[]; repli
     groupes = [{ titre: 'Champions du Monde', liste: [...fusionnes, ...CHAMPIONS] }, ...createurs, ...base.filter((g) => g.titre !== NOM_RARETE.champion)];
   } else if (tri === 'rarete') groupes = [champions, ...createurs, ...groupesBase()];
   else groupes = [...groupesBase(), champions, ...createurs];
-  // Dans chaque section, les cartes possédées les plus fortes d'abord (rareté actuelle, puis de départ).
-  const rang = (l: DefLutteur) => (possede(S.collection, l.id) ? NIVEAUX.indexOf(niveauDe(l.id)) : -1);
-  if (tri !== 'fusions') for (const g of groupes) g.liste = [...g.liste].sort((x, y) => rang(y) - rang(x));
+  // Dans chaque section (retour de Corentin du 29/11/2026) : les cartes possédées d'abord, de la plus
+  // puissante à la moins puissante (puissance à leur rareté actuelle), puis les cartes à gagner, aussi
+  // par puissance. Une carte fusionnée reste dans la section de sa rareté de départ.
+  if (tri !== 'fusions') for (const g of groupes) g.liste = trierParPuissance(g.liste);
   groupes = [...monLutteur, ...groupes];
   return groupes.map((g) => ({ ...g, replie: g.titre !== 'À gagner' && !groupesDeplies.has(g.titre) }));
+}
+
+export function trierParPuissance(liste: DefLutteur[]): DefLutteur[] {
+  return trierCartes(liste, (l) => possede(S.collection, l.id), (l) => puissanceDe(l, possede(S.collection, l.id) ? niveauDe(l.id) : l.rarete));
 }
 
 export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
@@ -291,7 +297,7 @@ export function miniCarteCollection(l: DefLutteur): string {
   }
   return `
     <button class="mini-carte${S.collection.classement.cadreCartes[l.id] ? ` cadre-saison d-${S.collection.classement.cadreCartes[l.id].startsWith('createur:') ? 'createur' : S.collection.classement.cadreCartes[l.id].split(':')[1]}` : ''}" data-rarete="${niv}" data-carte="${l.id}" aria-label="${echap(l.nom)}, ${NOM_RARETE[niv].toLowerCase()}${g > 1 ? ' (fusionnée)' : ''}, ${n} exemplaire${n > 1 ? 's' : ''} : voir et régler">
-      ${faceCarte(l, niv, { mini: true, puissance: puissanceDe(l, niv) })}
+      ${faceCarte(avecIllustration(l), niv, { mini: true, puissance: puissanceDe(l, niv) })}
       ${n > 1 ? `<span class="pastille nombre mc-nombre">×${n}</span>` : ''}
       ${barreFusion(l.id)}
       <span class="mc-bas">${n} exemplaire${n > 1 ? 's' : ''} ${etoiles}</span>
@@ -312,6 +318,18 @@ export function blocStyles(def: DefLutteur): string {
     ? `<button class="puce ${i === choisi ? 'actif' : ''}" data-style="${i}" aria-pressed="${i === choisi}">${nom}</button>`
     : `<button class="puce" disabled>${icone('cadenas')} ${nom}</button>`).join('');
   return `<div class="styles-carte"><p class="note">Style de la carte · ${n}/${R_.fusion.stylesCarte} débloqués. ${suite}</p><div class="puces">${boutons}</div></div>`;
+}
+
+// Illustration de la carte (29/11/2026) : une par rareté atteinte par fusion ; le joueur choisit
+// celle qui s'affiche partout (collection, deck, combat, et chez l'adversaire en combat entre amis).
+function blocIllustrations(def: DefLutteur): string {
+  const images = apparenceDe(def).images ?? {};
+  const dispo = illustrationsDebloquees(S.collection, def.id).filter((n) => images[n]);
+  if (dispo.length < 2) return '';
+  const choisie = illustrationDe(S.collection, def.id) ?? niveauDe(def.id);
+  const boutons = dispo.map((n) => `<button class="ill-choix ${n === choisie ? 'actif' : ''}" data-illustration="${n}" aria-pressed="${n === choisie}" aria-label="Illustration ${NOM_RARETE[n]}">
+      <img src="${images[n]}" alt="" loading="lazy" decoding="async"><span>${NOM_RARETE[n]}</span></button>`).join('');
+  return `<div class="styles-carte"><p class="note">Illustration de la carte · ${dispo.length} débloquée${dispo.length > 1 ? 's' : ''}. Fusionne pour en gagner d'autres.</p><div class="ill-choix-liste">${boutons}</div></div>`;
 }
 
 // Cadres de saison (28/11/2026) : gagnés en fin de saison, posés sur une carte au choix.
@@ -353,6 +371,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   const f2 = ouvrirFenetre(`
     <div class="fenetre-carte">${carteJoueur(def)}</div>
     <p class="note">${n > 0 ? `${n} exemplaire${n > 1 ? 's' : ''} · ${NOM_RARETE[niveauDe(def.id)]}${niveauDe(def.id) !== def.rarete ? ` (au départ ${NOM_RARETE[def.rarete].toLowerCase()})` : ''}` : 'Carte du mode test'}${f ? (f.doublesDispo >= f.doublesNecessaires ? ` · fusion possible (${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'})` : ` · ${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'} : ${f.doublesDispo}/${f.doublesNecessaires} doubles`) : ''}</p>
+    ${blocIllustrations(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
     <div class="deck-boutons">
@@ -370,6 +389,14 @@ export function fenetreCarteCollection(def: DefLutteur) {
       ecranCollection();
       fenetreCarteCollection(def);
     }));
+  f2.querySelectorAll<HTMLButtonElement>('button[data-illustration]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!choisirIllustration(S.collection, def.id, b.dataset.illustration as NiveauCarte)) return;
+      sauver(S.collection);
+      ecranCollection();
+      fenetreCarteCollection(def);
+    }),
+  );
   f2.querySelectorAll<HTMLButtonElement>('button[data-style]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.styles[def.id] = Number(b.dataset.style);
@@ -499,6 +526,7 @@ export function ecranFusion(message = '') {
       if (prochaineFusion(S.collection, id)?.type === 'etoile') return fenetreEtoile(id);
       const def = trouverLutteur(id);
       const avant = defJoueur(def);
+      const carteAvant = carteHTML(avant, '', { grade: gradeDe(S.collection, id), etoiles: etoilesDe(S.collection, id), style: styleDe(S.collection, id) });
       const erreur = fusionner(S.collection, id);
       if (erreur) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
       sauver(S.collection);
@@ -507,12 +535,23 @@ export function ecranFusion(message = '') {
       const apres = defJoueur(def);
       ecranFusion();
       const f = ouvrirFenetre(`
-        <h2 class="onomato rouge">FUSION !</h2>
-        <div class="fenetre-carte eclat-fusion">${carteJoueur(def)}</div>
-        <p><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>
-        <p class="note">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
-        <button class="principal" data-fermer>Continuer</button>`, true);
+        <h2 class="onomato rouge fusion-titre">FUSION !</h2>
+        <div class="fusion-anim" data-anim-fusion role="button" tabindex="0" aria-label="Passer l'animation">
+          <div class="fenetre-carte fa-avant" aria-hidden="true">${carteAvant}</div>
+          <div class="fa-eclair" aria-hidden="true"></div>
+          <div class="fenetre-carte fa-apres">${carteJoueur(def)}</div>
+        </div>
+        <p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>
+        <p class="note fa-texte">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
+        <button class="principal fa-texte" data-fermer>Continuer</button>`, true);
       activerReflets(f);
+      // Animation de fusion (29/11/2026) : l'ancienne carte s'illumine, éclair, la nouvelle illustration
+      // apparaît. Un appui la termine tout de suite.
+      const anim = f.querySelector<HTMLElement>('[data-anim-fusion]')!;
+      f.classList.add('fusion-en-cours');
+      const finir = () => { f.classList.remove('fusion-en-cours'); anim.classList.add('finie'); };
+      const t = setTimeout(finir, 2600);
+      anim.addEventListener('click', () => { clearTimeout(t); finir(); });
     }),
   );
   window.scrollTo(0, 0);

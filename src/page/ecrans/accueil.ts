@@ -18,7 +18,7 @@ import { jourDe } from '../club';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
+import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -57,6 +57,12 @@ export const ICONE_MEDAILLE = '<svg class="ico-medaille" viewBox="0 0 24 24" ari
 // La carte telle que le joueur la possède : son deck, son grade, ses exemplaires.
 export function defJoueur(def: DefLutteur): DefLutteur {
   return avecDeck(defPossede(S.collection, def.id), deckDe(S.collection, def.id));
+}
+
+// La carte du joueur avec l'illustration qu'il a choisie (29/11/2026), pour les petites faces de carte.
+export function avecIllustration(def: DefLutteur): DefLutteur {
+  const ill = illustrationDe(S.collection, def.id);
+  return ill ? { ...def, illustration: ill } : def;
 }
 
 // Rareté atteinte par la carte du joueur (sa rareté de départ, montée par fusion).
@@ -212,7 +218,7 @@ export function heroLobby(): string {
       </div>
       <div class="lb-vedette">
         <div class="lb-halo" aria-hidden="true"></div>
-        ${vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(vedette.def, vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
+        ${vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
       <div class="lb-actions">

@@ -81,7 +81,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
       { titre: 'Briser la chaîne', html: `<ul class="liste-regles">
         <li>Un <b>contre réussi en 1re action</b> arrête les deux séquences ; l'adversaire paie quand même ses actions annulées.</li>
         <li>Un <b>Matraquage réussi en 2e action</b> annule la dernière action adverse (2 fois sur 3).</li>
-        <li>Avec l'<b>initiative</b>, tu vois la dernière action adverse et tu peux changer la tienne.</li></ul>` },
+        <li>Avec la <b>Vision de jeu</b>, tu vois la dernière action adverse et tu peux changer la tienne.</li></ul>` },
       { titre: 'Stratégie', html: `<p>Contre un adversaire qui attaque d'entrée, ouvre par un contre. Glisse un combo dans ta séquence (Matraquage puis Ceinture arrière). Garde de l'endurance : une séquence doit pouvoir être payée en entier.</p>
         <p>Partie d'essai : entraînement en format Enchaînement. Le coach te guide sur les 2 premières séquences, puis tu joues seul. Un booster si tu gagnes (une fois).</p>` },
     ],
@@ -113,7 +113,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
     guide: [
       { joueur: 'parade', ordi: 'simple_jambe', texte: 'Pas de chrono : garde tes forces. Commence par une <b>Parade</b> : réussie, elle fatigue Cocoach et te rend de l\'endurance.' },
       { joueur: 'simple_jambe', ordi: 'feinte', texte: 'Bien bloqué ! Cocoach adore les feintes, et l\'<b>attaque bat la feinte</b>. Joue la <b>Simple jambe</b>.' },
-      { joueur: 'feinte', ordi: 'parade', texte: 'Des points ! S\'il se met en défense, la <b>feinte bat la défense</b> : il perd de l\'endurance et tu prends l\'initiative. Joue la <b>Feinte</b>.' },
+      { joueur: 'feinte', ordi: 'parade', texte: 'Des points ! S\'il se met en défense, la <b>feinte bat la défense</b> : il perd de l\'endurance et tu gagnes la Vision de jeu. Joue la <b>Feinte</b>.' },
     ],
     conseils: [
       'À toi de jouer seul ! Varie tes actions : Cocoach apprend vite.',
