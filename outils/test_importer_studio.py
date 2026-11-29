@@ -23,6 +23,7 @@ CONFIG = """// faux config
 const LIGNES: Ligne[] = [
   ['ru-1', 'Ivan Test', 'Russie', 'russie', 'Style', 50, 150, 0.3, 'rare', 'attaque', 'a b c d', 'e f g h', true],
   ['ru-2', 'Oleg Test', 'Russie', 'russie', 'Style', 50, 150, 0.3, 'legendaire', 'attaque', 'a b c d', 'e f g h', false],
+  ['ru-3', 'Kwame Test', 'Côte d\\'Ivoire', 'russie', 'Défenseur, réserve d\\'énergie', 50, 150, 0.3, 'commune', 'defense', 'a b c d', 'e f g h', true],
 ];
 """
 
@@ -206,6 +207,16 @@ class Importateur(unittest.TestCase):
         code, out = self.lancer(liv)
         self.assertEqual(code, 1)  # L02 au registre, L01 dans les métadonnées
         self.assertIn('registre de répartition', out)
+
+    def test_apostrophe_dans_le_pays(self):
+        # Non-régression : « Côte d'Ivoire » (afrique-10) faisait disparaître le lutteur de la liste du jeu.
+        jeu = self.m.lutteurs_du_jeu()
+        self.assertEqual(sorted(jeu), ['ru-1', 'ru-2', 'ru-3'])
+        self.assertEqual(jeu['ru-3'], {'nom': 'Kwame Test', 'nation': 'russie', 'rarete': 'commune'})
+        a = self.archive('ru-3_Kwame.zip', export('ru-3', 'Kwame Test', 'Commune', ['commune', 'rare', 'epique', 'legendaire', 'champion']))
+        code, out = self.lancer(a)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('identifiant inconnu', out)
 
     def test_annuler_revient_a_l_etat_precedent(self):
         a = self.archive('a.zip', export('ru-1', 'Ivan Test', 'Rare', ['rare', 'epique', 'legendaire', 'champion']))

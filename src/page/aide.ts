@@ -154,7 +154,7 @@ export function ecransTutoriel(): EcranTuto[] {
     {
       titre: 'Bienvenue, coach !',
       html: `<p>Ton rôle : réunir des lutteurs, régler leurs actions et les mener à la victoire.</p>
-        <p>Commence par un combat express de ${R.tutoriel.toursCombat} tours avec Hugo Delmas : le coach te guide. Le reste (collection, fusion, ton club, les tournois) se découvre ensuite, pas à pas, avec le mode histoire.</p>`,
+        <p>Commence par un combat express de ${R.tutoriel.toursCombat} tours avec Lukas Müller : le coach te guide. Le reste (collection, fusion, ton club, les tournois) se découvre ensuite, pas à pas, avec le mode histoire.</p>`,
     },
     {
       titre: 'Le combat',
@@ -164,7 +164,7 @@ export function ecransTutoriel(): EcranTuto[] {
   ];
 }
 
-// Combat guidé : Hugo Delmas (toi) contre Logan Steelvern, sur une période.
+// Combat guidé : Lukas Müller (toi) contre Logan Steelvern, sur une période.
 export const TUTO_COMBAT = { moi: 'europe', adversaire: 'usa-explosif', graine: 2026 };
 
 export interface EtapeGuidee {
