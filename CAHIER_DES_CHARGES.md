@@ -418,6 +418,13 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - Pays : choisi par le joueur (liste de pays avec drapeaux) dans « Mon compte » ou dans l'onglet Pays.
 - Tous les chiffres sont dans `REGLES.classement` (fichier de configuration).
 
+### Boutique et Social (29/11/2026, demandes de Corentin)
+
+- **Boutique** (onglet Boutique, `#boutique`) : sa propre page, avec offre et cartes du jour, boosters, buffs, pièces, Champions du Monde et le marchand « Transfert de lutteur ». Pièces et médailles restent visibles en haut pendant le défilement.
+- **Social** (`#social`) : seulement ce qui concerne les amis : inviter un ami, transfert entre amis, liste d'amis (bientôt : les clans).
+- **Transfert entre amis** : les doubles proposés se trient (puissance, rareté, nation, nombre de doubles), en grille de 3 colonnes comme la Collection ; le bouton « Accepter le transfert » est fixé en bas de l'écran, au-dessus des onglets ; avant l'accord, une page montre les deux cartes et leurs statistiques (« Tu donnes » / « Tu reçois »).
+- **Collection** : un buff posé se voit sur la carte (pastille « +x % » en haut à gauche, sous la puissance).
+
 ### Mon Club
 
 - Tuile du menu, verrouillée jusqu'à 10 médailles. Ensuite, un niveau de plus toutes les 5 médailles : niveau 1 à 10, 2 à 15, 3 à 20, 4 à 25, 5 à 30… jusqu'au niveau 10 à 55 médailles (maximum ; jusqu'au 26/11/2026, le maximum était le niveau 5). Les médailles ne sont jamais dépensées.

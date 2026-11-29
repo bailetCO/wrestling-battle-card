@@ -5,18 +5,18 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 ## Demandes du 29/11/2026 (soir)
 
 ### Corrections d'affichage
-- [ ] Collection : un buff posé se voit sur la carte, en haut à gauche, sans l'ouvrir.
-- [ ] Boutique : pièces et médailles restent affichées en haut pendant le défilement.
-- [ ] Social : garder seulement ce qui concerne les amis (la boutique part dans l'onglet Boutique) ; proposer d'inviter dans son clan (pas Mon Club, qui reste local).
+- [x] (fait sur amelioration-personnage, pas encore publié) Collection : un buff posé se voit sur la carte, en haut à gauche, sans l'ouvrir.
+- [x] (fait sur amelioration-personnage, pas encore publié) Boutique : pièces et médailles restent affichées en haut pendant le défilement.
+- [x] (fait sur amelioration-personnage, pas encore publié) Social : garder seulement ce qui concerne les amis (la boutique et le marchand « Transfert de lutteur » partent dans l'onglet Boutique) ; proposer d'inviter dans son clan (pas Mon Club, qui reste local).
 
 ### Transfert entre amis
-- [ ] Cartes proposées triables, en grille de 3 colonnes comme la Collection.
-- [ ] Bouton « Accepter le transfert » fixé en bas de l'écran (reste visible au défilement).
-- [ ] Avant validation : page qui montre les deux cartes et leurs statistiques.
+- [x] (fait sur amelioration-personnage, pas encore publié) Cartes proposées triables, en grille de 3 colonnes comme la Collection.
+- [x] (fait sur amelioration-personnage, pas encore publié) Bouton « Accepter le transfert » fixé en bas de l'écran (reste visible au défilement).
+- [x] (fait sur amelioration-personnage, pas encore publié) Avant validation : page qui montre les deux cartes et leurs statistiques.
 
-### Combat (zone de l'autre session « refonte-visuelle » : se coordonner)
-- [ ] Deux actions qui ont un effet dans le même tour : deux illustrations de scène, dans l'ordre ; si l'une manque, prendre celle qui existe.
-- [ ] « Plus frais » sans point marqué : montrer l'illustration de l'arbitre bras à l'horizontale.
+### Combat (fait par la session « Intégration mondiale WBC » ; Corentin prévient l'autre session de ne pas y toucher)
+- [ ] ~~Deux illustrations dans le même tour~~ : annulé pour l'instant (Corentin, 29/11/2026).
+- [ ] « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
 - [ ] Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
 - [ ] Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
 - [ ] Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
@@ -27,6 +27,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - [ ] Lutteurs du clan : seulement des cartes Personnage, ajoutées par les membres, 10 au plus, 5 nécessaires pour lancer.
 - [ ] Guerre de clan chaque semaine = tournoi par équipe ; 1 participation par membre ; tournoi gagné = combats gagnés + 2 points ; perdu = combats gagnés.
 - [ ] Classement : onglet « Interclub / Guerre de clan », clans classés par points (semaine en cours / mois en cours).
+- Choix de Corentin (29/11/2026) : 30 membres au plus ; le Coach et les Coachs adjoints (promus par le Coach) acceptent, invitent, excluent ; chat = messages et transferts de cartes, avec « Signaler », suppression d'un message par le Coach, 100 derniers messages gardés ; guerre contre des équipes de l'ordinateur (au hasard, ou 5 lutteurs piochés dans un autre clan existant) ; chaque membre choisit ses 5 lutteurs parmi ceux du clan au début de son tournoi ; récompenses en fin de semaine (au choix de Claude) ; chaque membre ajoute son propre personnage (un par membre). Plan détaillé à présenter avant de coder.
 
 ### Images
 - [ ] Prompts ChatGPT des emblèmes de divisions (donnés le 29/11/2026), puis intégration des images.

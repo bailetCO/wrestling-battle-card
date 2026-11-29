@@ -8,10 +8,10 @@ import { noterVisite } from '../menu';
 import { ecranAccueil, ecranMenu } from './accueil';
 import { ecranAmis } from './amis';
 import { ecranArene, ecranCombatMenu } from './carriere';
-import { ecranMonClub, ecranSocial, quitterEchange } from './club';
+import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club';
 import { ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
-import { S, app } from './commun';
+import { S } from './commun';
 import { doitChoisirDepart, ecranBienvenue, ecranInvitation, invitationOk } from './beta';
 import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './progression';
 import { ecranTournois } from './tournois';
@@ -37,8 +37,8 @@ export function route() {
   if (h === '#collection' || h === '#galerie') return ecranCollection();
   if (h === '#fusion') return ecranFusion();
   if (h === '#social') return ecranSocial();
-  // Onglet Boutique (refonte v1) : la boutique est encore dans Social, on y va directement.
-  if (h === '#boutique') { ecranSocial(); app.querySelector('.boutique-jour, .boutique')?.scrollIntoView({ block: 'start' }); return; }
+  // Onglet Boutique : sa propre page depuis le 29/11/2026 (avant, une partie de Social).
+  if (h === '#boutique') return ecranBoutique();
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#personnage') return ecranPersonnage();

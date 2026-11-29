@@ -301,6 +301,7 @@ export function miniCarteCollection(l: DefLutteur): string {
     <button class="mini-carte${S.collection.classement.cadreCartes[l.id] ? ` cadre-saison d-${S.collection.classement.cadreCartes[l.id].startsWith('createur:') ? 'createur' : S.collection.classement.cadreCartes[l.id].split(':')[1]}` : ''}" data-rarete="${niv}" data-carte="${l.id}" aria-label="${echap(l.nom)}, ${NOM_RARETE[niv].toLowerCase()}${g > 1 ? ' (fusionnée)' : ''}, ${n} exemplaire${n > 1 ? 's' : ''} : voir et régler">
       ${faceCarte(avecIllustration(l), niv, { mini: true, puissance: puissanceDe(l, niv) })}
       ${n > 1 ? `<span class="pastille nombre mc-nombre">×${n}</span>` : ''}
+      ${buffDe(S.collection, l.id) ? `<span class="pastille buff mc-buff" title="Buff +${buffDe(S.collection, l.id)} % (contre l'ordinateur)">+${String(buffDe(S.collection, l.id)).replace('.', ',')} %</span>` : ''}
       ${barreFusion(l.id)}
       <span class="mc-bas">${n} exemplaire${n > 1 ? 's' : ''} ${etoiles}</span>
     </button>`;
