@@ -57,7 +57,7 @@ export function reglesHTML(): string {
       <ul class="liste-regles">
         <li><b>Attaque</b> : marque des points (1 à 5 selon la prise). Plus elle rapporte, plus elle coûte : ${ACTIONS.sortie_zone.cout} pour 1 point, ${ACTIONS.simple_jambe.cout} pour 2, ${ACTIONS.double_jambe.cout} pour 4, ${ACTIONS.grande_projection.cout} pour 5.</li>
         <li><b>Défense</b> (coût ${ACTIONS.defense.cout}) : bloque l'attaque et fait récupérer de l'endurance.</li>
-        <li><b>Feinte</b> (coût ${ACTIONS.feinte.cout}) : bat la défense et le contre. Contre une défense, l'adversaire perd ${pct(R.feinteSurDefense.perteEndurance)} d'endurance, et tu peux prendre l'<b>initiative</b>. Ta prochaine attaque ou ton prochain contre réussi vaut +${R.bonusFeinte}, pendant ${R.toursBonusFeinte} tours.</li>
+        <li><b>Feinte</b> (coût ${ACTIONS.feinte.cout}) : bat la défense et le contre. Contre une défense, l'adversaire perd ${pct(R.feinteSurDefense.perteEndurance)} d'endurance, et tu peux gagner la <b>Vision de jeu</b>. Ta prochaine attaque ou ton prochain contre réussi vaut +${R.bonusFeinte}, pendant ${R.toursBonusFeinte} tours.</li>
         <li><b>Contre</b> (coût ${ACTIONS.contre.cout}) : bat la défense. Face à une attaque, il la prend et renvoie ses points : seule la précision compte (un contre raté laisse passer l'attaque).</li>
         <li>Deux actions de la même famille s'annulent, sauf si l'un est <b>💨 plus frais</b> (2 fois plus d'endurance que l'autre) : son action passe. Deux défenses : rien ne se passe.</li>
         <li>Exception : l'action qui termine un combo, ou une attaque spéciale, n'est pas bloquée par la même famille (elle peut quand même rater). Si les deux en ont une, la meilleure chance de réussite l'emporte, puis le plus fort.</li>
@@ -69,7 +69,7 @@ export function reglesHTML(): string {
         <li><b>Simple jambe</b> (2 pts) : pas chère, et le Matraquage ne baisse pas sa précision.</li>
         <li><b>Grosses attaques</b> (5 pts) : bloquées par une défense, elles coûtent ${R.grosseAttaqueBloquee.perte} d'endurance de plus.</li>
         <li><b>Parade</b> : bloque l'attaque et fait perdre ${R.parade.perteAttaquant} d'endurance à l'attaquant.</li>
-        <li><b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne l'initiative 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}.</li>
+        <li><b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne la Vision de jeu 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}.</li>
         <li><b>Sprawl</b> (coût ${ACTIONS.sprawl.cout}) : bloque et marque ${ACTIONS.sprawl.points} points, ${ACTIONS.sprawl.points + R.sprawlSurDoubleJambe} sur une Double jambe.</li>
         <li><b>Relance</b> : face à une défense, marque ${R.relance.pointsSurDefense} points ; face à une attaque, ne renvoie que la moitié des points.</li>
         <li><b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours.</li>
@@ -121,7 +121,7 @@ export function reglesHTML(): string {
       <h2>À ne pas oublier</h2>
       <ul class="liste-regles">
         <li><b>Passivité</b> : ${R.pression.tours} tours sans attaque ni contre donnent 1 point à l'adversaire.</li>
-        <li><b>Initiative</b> : tu vois 2 actions possibles de l'adversaire (dont la vraie) et tu peux changer la tienne.</li>
+        <li><b>Vision de jeu</b> : tu vois 2 actions possibles de l'adversaire (dont la vraie) et tu peux changer la tienne.</li>
         <li>À égalité en fin de période, c'est la plus grosse prise qui départage.</li>
       </ul>
     </section>
@@ -130,7 +130,7 @@ export function reglesHTML(): string {
       <ul class="liste-regles">
         <li><b>Entraînement</b> : une seule période. Victoire par tombé, à ${R.ecartSuperiorite} points d'écart, ou aux points à la fin. Égalité : mort subite, le premier qui marque gagne.</li>
         <li><b>Style de combat</b> (entraînement et entre amis) : le <b>format</b> (Normal ou Enchaînement) et la <b>durée</b> (normale, ou <b>infinie</b> : pas de périodes ni d'écart, le combat ne s'arrête que sur un tombé ou un abandon). En durée infinie, la fatigue monte : dès le tour ${R.infini.debutFatigue}, on récupère tous les 3 tours, puis tous les 4 tours au tour ${R.infini.debutFatigue + R.infini.palier}, etc. ; dès le tour ${R.infini.debutSurcout}, chaque action coûte +1, puis +1 de plus tous les ${R.infini.palier} tours. Ne plus pouvoir payer aucune action pendant ${R.toursSansEnduranceAvantTombe} tours, c'est le tombé.</li>
-        <li><b>Format Enchaînement</b> (à l'essai) : chacun compose en secret une séquence de ${R.enchainement.actions} actions, comparées une à une ; ${R.enchainement.toursParPeriode} tours, soit 4 séquences. Un contre réussi à la 1re action brise la chaîne : les deux séquences s'arrêtent, mais l'adversaire paie l'endurance de ses actions annulées. Un Matraquage réussi à la 2e action (2 fois sur 3) annule la dernière action adverse, qui est payée quand même ; celle du lutteur qui a matraqué se joue. L'action spéciale suit les règles normales : dès le 2e tour, puis 3 actions de recharge. L'initiative montre la dernière action de l'adversaire et permet de changer la sienne.</li>
+        <li><b>Format Enchaînement</b> (à l'essai) : chacun compose en secret une séquence de ${R.enchainement.actions} actions, comparées une à une ; ${R.enchainement.toursParPeriode} tours, soit 4 séquences. Un contre réussi à la 1re action brise la chaîne : les deux séquences s'arrêtent, mais l'adversaire paie l'endurance de ses actions annulées. Un Matraquage réussi à la 2e action (2 fois sur 3) annule la dernière action adverse, qui est payée quand même ; celle du lutteur qui a matraqué se joue. L'action spéciale suit les règles normales : dès le 2e tour, puis 3 actions de recharge. La Vision de jeu montre la dernière action de l'adversaire et permet de changer la sienne.</li>
         <li><b>Carrière</b> : ${R.arene.niveaux.length} lutteurs par nation, de plus en plus forts, le dernier étant son champion (ordinateur fort). Une défaite ? Tu réaffrontes le même lutteur. Chaque nation battue : ${R.arene.boostersParNation[0]} ou ${R.arene.boostersParNation[1]} boosters, 1 booster épique, ${R.arene.medaillesParNation} médailles, et 1 chance sur ${Math.round(1 / R.arene.chanceCarteBoss)} de gagner la carte du champion (on peut le réaffronter).</li>
         <li><b>Tournoi individuel</b> (${R.tournoi.individuel.inscription} pièces) : de ${R.tournoi.individuel.minimum} à ${R.tournoi.individuel.maximum} lutteurs, en double tableau. Tu avances tant que tu gagnes ; une défaite avant les 1/2 finales t'envoie dans le tableau des perdants, une deuxième t'élimine. Chaque perdant de 1/2 finale affronte le vainqueur du tableau des perdants du côté opposé ; les deux gagnants jouent la petite finale (3e place). Gains : ${R.tournoi.individuel.medailles[1]}, ${R.tournoi.individuel.medailles[2]} et ${R.tournoi.individuel.medailles[3]} médailles, ${R.tournoi.individuel.dollars[1]}, ${R.tournoi.individuel.dollars[2]} et ${R.tournoi.individuel.dollars[3]} pièces, booster épique au vainqueur.</li>
         <li><b>Tournoi par équipe</b> (${R.tournoi.equipe.inscription} pièces) : tes ${R.tournoi.equipe.duels} lutteurs de Mon Club, un duel chacun ; la première équipe à ${R.tournoi.equipe.victoiresPourGagner} victoires gagne. <b>Bonus de nation</b> : 3 lutteurs d'une même nation donnent ${pct(R.tournoi.equipe.bonusNation[3])} à toute l'équipe, 4 : ${pct(R.tournoi.equipe.bonusNation[4])}, 5 : ${pct(R.tournoi.equipe.bonusNation[5])}.</li>
@@ -182,7 +182,7 @@ export const ETAPES_GUIDEES: EtapeGuidee[] = [
   {
     ordi: { action: 'sprawl' },
     conseil: { action: 'feinte', speciale: false },
-    texte: 'Bien joué : ta défense a bloqué son attaque et t\'a fait récupérer de l\'endurance. Maintenant, il se met en défense. La <b>Feinte bat la Défense</b> : il perd de l\'endurance et tu peux gagner l\'initiative. Choisis Feinte.',
+    texte: 'Bien joué : ta défense a bloqué son attaque et t\'a fait récupérer de l\'endurance. Maintenant, il se met en défense. La <b>Feinte bat la Défense</b> : il perd de l\'endurance et tu peux gagner la Vision de jeu. Choisis Feinte.',
   },
   {
     ordi: { action: 'feinte' },

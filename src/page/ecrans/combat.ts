@@ -1,5 +1,6 @@
 import { NOM_MATCH, type CleMatch } from '../tournoi';
 import { dessinArbitre, imageArbitre } from '../arbitre';
+import { evenementsDuTour, type EvenementTour } from '../evenements';
 import { DEFIS, prochainDefi } from '../challenges';
 import { moisUTC } from '../classement';
 import { niveauOrdiRecherche } from '../recherche';
@@ -90,7 +91,7 @@ export function demarrer(auto: boolean) {
 export function badges(e: EtatCombat, j: Joueur): string {
   const l = e.joueurs[j];
   const b: string[] = [];
-  if (l.initiative) b.push('Initiative');
+  if (l.initiative) b.push('Vision de jeu');
   if (l.bonusFeinte > 0) b.push(`Feinte : +${REGLES.bonusFeinte} (${l.bonusFeinte} tour${l.bonusFeinte > 1 ? 's' : ''})`);
   if (l.bonusEnchainement) b.push(`Enchaînement : +${REGLES.speciale.bonusEnchainementFeinte}`);
   if (l.malusPrecisionTours > 0) b.push(`Matraqué : −5 % (${l.malusPrecisionTours} tour${l.malusPrecisionTours > 1 ? 's' : ''})`);
@@ -338,7 +339,7 @@ export function htmlDuel(choixH: Choix, choixO: Choix, e: EtatCombat, lignes?: s
 export function lignesTour(t: TourJoue, e: EtatCombat): string {
   const [, ...reste] = t.lignes;
   return `
-    ${t.ordiAChange ? '<li>L\'ordinateur avait l\'initiative : il a vu deux de tes actions possibles et a changé la sienne.</li>' : ''}
+    ${t.ordiAChange ? '<li>L\'ordinateur avait la Vision de jeu : il a vu deux de tes actions possibles et a changé la sienne.</li>' : ''}
     ${reste.map((l) => `<li class="${classeLigne(l, e)}">${echap(l)}</li>`).join('')}`;
 }
 
@@ -382,7 +383,7 @@ export function filChat(e: EtatCombat): string {
     const h = libelleAction(e.joueurs[S.HUMAIN].def.nation, t.choixHumain.action);
     const o = libelleAction(e.joueurs[S.ORDI].def.nation, t.choixOrdi.action);
     const lignes = [
-      ...(t.ordiAChange ? [`${no} avait l'initiative : il a vu deux de tes actions possibles et a changé la sienne.`] : []),
+      ...(t.ordiAChange ? [`${no} avait la Vision de jeu : il a vu deux de tes actions possibles et a changé la sienne.`] : []),
       ...t.lignes.slice(1),
     ];
     return `${entete}
@@ -573,7 +574,7 @@ export function fenetreDerniereAction(e: EtatCombat, maSeq: Choix[], vue: Choix,
       <span class="a-fr"><b class="a-effet">${effetAction(a)}</b></span><span class="a-cout">−${fmt(coutALaPlace(e, S.HUMAIN, debut, { action: a }))}</span></button>`;
   }).join('');
   const f = ouvrirFenetre(`
-    <h2>Initiative</h2>
+    <h2>Vision de jeu</h2>
     <p>La dernière action de ${qui} sera :</p>
     <ul class="apercu"><li class="bleu"><span class="ico f-${fO}">${ICONE[fO]}</span><b>${vue.speciale ? '★ ' : ''}${echap(libO.local)}</b> <small>${echap(libO.fr)}${legendeFamille(fO)}</small></li></ul>
     <button class="principal" data-garder>Garder ma dernière action : ${mien.speciale ? '★ ' : ''}${echap(libM.local)}</button>
@@ -650,6 +651,7 @@ export function caseSequence(e: EtatCombat, s: SequenceJouee): string {
 
 // La case du dernier tour : les deux actions se révèlent, puis le mot du résultat.
 export function caseDernierTour(e: EtatCombat): string {
+  nbEvenements = 0;
   const seqVue = e.enchainement ? sequenceAffichee() : null;
   if (seqVue) return caseSequence(e, seqVue);
   const t = S.tours[S.tours.length - 1];
@@ -686,16 +688,59 @@ export function caseDernierTour(e: EtatCombat): string {
     const raison = m ? pourquoi(m[3]) : '';
     return `<li class="${classeLigne(l, e)}">${echap(l.replace(/ \(.*\)\.$/, ''))}${raison ? `<small> · ${echap(raison)}</small>` : ''}</li>`;
   }).join('');
+  const evts = evenementsDuTour(t.lignes, h.def.nom, o.def.nom, t.choixHumain, t.choixOrdi);
+  nbEvenements = evts.length;
   return `
-    <section class="case ${ono?.fort ? 'secoue' : ''}" aria-live="polite">
-      ${ono?.fort ? '<div class="rayons" aria-hidden="true"></div>' : ''}
+    <section class="case ${ono?.fort && !evts.length ? 'secoue' : ''}" aria-live="polite">
+      ${ono?.fort && !evts.length ? '<div class="rayons" aria-hidden="true"></div>' : ''}
       <div class="case-tete"><h3>${echap(titreTour(t))}</h3>${boutonChat()}</div>
       ${htmlDuel(t.choixHumain, t.choixOrdi, e, t.lignes)}
-      ${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
-      ${ono?.fort ? gainsDuTour(lignesPts, e) : bandeauTele(lignesPts, e, t)}
+      ${evts.length ? filmEvenements(evts) : `${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
+      ${ono?.fort ? gainsDuTour(lignesPts, e) : bandeauTele(lignesPts, e, t)}`}
       ${pts ? `<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>` : ''}
     </section>`;
 }
+
+// Les événements du tour, l'un après l'autre (29/11/2026) : illustration, insignes, mot et points.
+const IMG = import.meta.env?.BASE_URL ?? './';
+let nbEvenements = 0;
+let minuterieFilm: ReturnType<typeof setTimeout> | undefined;
+function htmlInsigne(i: EvenementTour['insignes'][number]): string {
+  return `<span class="insigne ${i.image ? '' : 'sans-image'} i-${i.id === 'vision' ? 'vision' : i.id === 'ratee' ? 'ratee' : i.id === 'speciale' ? 'speciale' : 'combo'}">
+    ${i.image ? `<img src="${IMG}ui/insignes/${i.image}.webp" alt="" decoding="async">` : ''}<b>${echap(i.texte)}</b></span>`;
+}
+function filmEvenements(evts: EvenementTour[]): string {
+  const vues = evts.map((v, k) => `
+    <figure class="evt ${v.cote} ${v.image ? '' : 'sans-image'} ${v.fort ? 'fort' : ''}" data-evt="${k}" ${k ? 'hidden' : ''}>
+      ${v.image ? `<img class="evt-img" src="${IMG}ui/combat/${v.image}.webp" alt="" decoding="async">` : ''}
+      ${v.insignes.length ? `<div class="evt-insignes">${v.insignes.map(htmlInsigne).join('')}</div>` : ''}
+      <figcaption>
+        <b class="onomato ${v.cote}">${echap(v.texte)}</b>${v.points ? `<span class="evt-pts ${v.cote}">+${v.points}</span>` : ''}
+        ${v.detail ? `<small>${echap(v.detail)}</small>` : ''}
+      </figcaption>
+    </figure>`).join('');
+  const points = evts.length > 1 ? `<div class="film-points" aria-hidden="true">${evts.map((_, k) => `<i data-point="${k}" class="${k ? '' : 'actif'}"></i>`).join('')}</div>` : '';
+  return `<div class="film" data-film role="button" tabindex="0" aria-label="Événement suivant">${vues}${points}</div>`;
+}
+// Montre les événements un par un ; un appui passe au suivant. Sans animation : le dernier.
+function lancerFilm(racine: ParentNode, animer: boolean) {
+  clearTimeout(minuterieFilm);
+  const film = racine.querySelector<HTMLElement>('[data-film]');
+  if (!film) return;
+  const vues = [...film.querySelectorAll<HTMLElement>('[data-evt]')];
+  let k = 0;
+  const montrer = (n: number) => {
+    k = n;
+    vues.forEach((v, i) => { v.hidden = i !== n; });
+    film.querySelectorAll<HTMLElement>('[data-point]').forEach((p, i) => p.classList.toggle('actif', i === n));
+    clearTimeout(minuterieFilm);
+    if (n < vues.length - 1) minuterieFilm = setTimeout(() => montrer(n + 1), R_.affichageCombat.evenementMs);
+  };
+  film.addEventListener('click', () => montrer(k < vues.length - 1 ? k + 1 : 0));
+  montrer(animer ? 0 : vues.length - 1);
+}
+// Temps pour voir tous les événements du dernier tour (pause de fin de période ou de combat).
+const dureeFilm = () => Math.max(2600, nbEvenements * R_.affichageCombat.evenementMs + 800);
 
 // Refonte v1 (étape 4) : points ordinaires = bandeau télé sobre (« +2 · SIMPLE JAMBE ») avec l'arbitre
 // qui lève le bras de la couleur de celui qui marque. Les gros moments gardent la touche manga.
@@ -894,7 +939,7 @@ function attendreAvant(suite: () => void) {
   el.innerHTML = '<p>Touche l\'écran pour continuer</p>';
   let fait = false;
   const go = () => { if (fait) return; fait = true; clearTimeout(t); el.remove(); suite(); };
-  const t = setTimeout(go, 2600);
+  const t = setTimeout(go, dureeFilm());
   el.addEventListener('click', go);
   document.body.append(el);
 }
@@ -920,8 +965,8 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
       ${caseDernierTour(e)}
       <footer class="pave">
         ${h.initiative ? `<p class="spe-info init">${e.enchainement
-          ? `Tu as l'initiative : après ta séquence, tu verras la dernière action ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'} et pourras changer la tienne.`
-          : `Tu as l'initiative : après ton choix, tu verras deux actions possibles ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'}.`}</p>` : ''}
+          ? `Tu as la Vision de jeu : après ta séquence, tu verras la dernière action ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'} et pourras changer la tienne.`
+          : `Tu as la Vision de jeu : après ton choix, tu verras deux actions possibles ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'}.`}</p>` : ''}
         ${S.mode === 'ligne' ? '<p class="statut" aria-live="polite"></p>' : ''}
         ${bulleCoach()}${bulleConseil(e)}
 
@@ -942,6 +987,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   );
   S.endurancesAvant = [e.joueurs[0].endurance, e.joueurs[1].endurance];
   if (!animer) app.querySelector('.case')?.classList.add('fige');
+  lancerFilm(app, animer);
   guiderBoutons(app);
   brancherAppuiLong(app);
 
@@ -1108,7 +1154,7 @@ export function fenetreInitiative(choixHumain: Choix, choixOrdi: Choix, apercu: 
     return `<li class="bleu"><span class="ico f-${f}">${ICONE[f]}</span><b>${echap(lib.local)}</b> <small>${echap(lib.fr)}${legendeFamille(f)}</small></li>`;
   }).join('');
   const f = ouvrirFenetre(`
-    <h2>Initiative</h2>
+    <h2>Vision de jeu</h2>
     <p>L'ordinateur a choisi une de ces deux actions :</p>
     <ul class="apercu">${options}</ul>
     <button class="principal" data-garder>Garder ${choixHumain.speciale ? '★ ' : ''}${echap(mien.local)}</button>

@@ -613,7 +613,7 @@ export class Duel {
       return;
     }
     if (initAmi && !moi.rev && !amiRev) {
-      v.attente = 'Ton ami a l\'initiative : il décide de garder ou de changer son action…';
+      v.attente = 'Ton ami a la Vision de jeu : il décide de garder ou de changer son action…';
       return this.emettre(v);
     }
     if (!moi.rev) {
@@ -625,7 +625,7 @@ export class Duel {
       return this.emettre(v);
     }
 
-    // Vérification de l'empreinte de l'ami (sauf s'il avait l'initiative : il pouvait changer).
+    // Vérification de l'empreinte de l'ami (sauf s'il avait la Vision de jeu : il pouvait changer).
     // Le calcul est asynchrone : pendant ce temps, l'ami peut publier du nouveau (pile ou face,
     // tour enregistré) que ce joueur ne voit pas. On garde donc seulement le résultat du contrôle,
     // puis on reprend tout depuis le début avec les présences à jour (sinon : blocage possible).

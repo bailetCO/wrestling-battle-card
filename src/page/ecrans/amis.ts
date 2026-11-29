@@ -362,7 +362,7 @@ export function fenetreInitiativeLigne(v: Vue) {
   }).join('');
   const mien = choix ? libelleAction(e.joueurs[S.HUMAIN].def.nation, choix.action) : null;
   const f = ouvrirFenetre(`
-    <h2>Initiative</h2>
+    <h2>Vision de jeu</h2>
     <p>Ton ami a choisi une de ces deux actions :</p>
     <ul class="apercu">${options}</ul>
     ${choix && mien ? `<button class="principal" data-garder>Garder ${choix.speciale ? '★ ' : ''}${echap(mien.local)}</button>` : ''}

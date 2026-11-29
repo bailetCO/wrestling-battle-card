@@ -2429,3 +2429,54 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .pieces-offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .achat-bonus { color: #6fe08a; font-weight: 800; }
 .achat-prix { font: 900 28px var(--police); color: #ffd76a; margin: 4px 0 8px; }
+
+/* Combat : les événements du tour, l'un après l'autre (29/11/2026). L'illustration remplit la place
+   libre de la case ; insignes posés dessus, mot manga et points en bas. Un appui passe au suivant. */
+.combat .case:has(.film) { justify-content: flex-start; }
+.case:has(.film) .duel-mini { margin: 2px 0 4px; }
+.case:has(.film) .mini small, .case:has(.film) .mini-ico { display: none; }
+.combat .case:has(.film) .mini { padding: 3px 6px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; }
+.combat .case:has(.film) .mini b { font-size: 13px; }
+.case:has(.film) .mini-resultat { margin: 0; font-size: 10px; padding: 0 6px; }
+.combat .case:has(.film) { padding: 6px 8px 8px; gap: 0; }
+.case:has(.film) .case-tete h3 { font-size: 12px; }
+.case:has(.film) .case-points { display: none; }
+.film { position: relative; flex: 1 1 auto; min-height: 90px; display: flex; flex-direction: column; cursor: pointer; }
+.evt { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; display: flex; flex-direction: column; justify-content: center; animation: evt-entre .35s ease-out both; }
+.evt[hidden] { display: none; }
+@keyframes evt-entre { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.evt-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
+  border: 3px solid var(--encre); border-radius: 8px; background: #0b1636;
+}
+.evt.rouge .evt-img { box-shadow: 0 0 0 2px var(--rouge, #d8262f); }
+.evt.bleu .evt-img { box-shadow: 0 0 0 2px var(--bleu, #1f5fd6); }
+.evt figcaption { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; text-align: center; }
+.evt:not(.sans-image) figcaption {
+  margin-top: auto; padding: 18px 8px 8px; border-radius: 0 0 8px 8px;
+  background: linear-gradient(transparent, rgba(3, 8, 22, .85) 45%);
+}
+.evt figcaption small { flex-basis: 100%; color: #c9d6ee; font-size: 12px; }
+.evt .onomato { margin: 0; animation-delay: .1s; }
+.evt:not(.sans-image) .onomato { font-size: clamp(22px, 4.2dvh, 34px); }
+.evt-pts { font: 900 italic 28px/1 var(--police); color: var(--coin); -webkit-text-stroke: 1.5px var(--encre); paint-order: stroke fill; }
+.evt-pts.rouge { --coin: var(--rouge, #d8262f); }
+.evt-pts.bleu { --coin: var(--bleu, #1f5fd6); }
+.evt-insignes { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 1; }
+.evt.sans-image .evt-insignes { position: static; flex-direction: row; justify-content: center; margin-bottom: 4px; }
+.insigne { position: relative; display: grid; justify-items: center; width: clamp(64px, 11dvh, 92px); animation: boum .45s cubic-bezier(.2, 1.6, .4, 1) .25s both; }
+.insigne img { width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)); }
+.insigne b {
+  position: absolute; bottom: 19%; left: 10%; right: 10%;
+  font: 800 8.5px/1.05 var(--police); color: #fff; text-align: center; text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+.insigne.sans-image { width: auto; }
+.insigne.sans-image b {
+  position: static; padding: 4px 10px; border-radius: 999px; font-size: 11px;
+  border: 2px solid #f3cd5b; box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+.insigne.i-vision.sans-image b { background: linear-gradient(#22c3c9, #0f7f8c); }
+.film-points { position: absolute; left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 6px; z-index: 2; }
+.film-points i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
+.film-points i.actif { background: #fff; }

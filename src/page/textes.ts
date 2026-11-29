@@ -22,7 +22,7 @@ export function effetAction(id: IdAction, bonus: { feinte?: boolean; enchainemen
     case 'sortie_zone': return `${a.points + extra} pt${a.points + extra > 1 ? 's' : ''}${plus ? ' avec bonus' : ''} · dure à contrer`;
     case 'tour_hanche': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · sûr si plus fort`;
     case 'parade': return `Bloque · fatigue l'attaquant (−${REGLES.parade.perteAttaquant})`;
-    case 'esquive': return 'Bloque · peut donner l\'initiative';
+    case 'esquive': return 'Bloque · peut donner la Vision de jeu';
     case 'sprawl': return `Bloque · ${a.points} pts (${a.points + REGLES.sprawlSurDoubleJambe} sur double jambe)`;
     case 'relance': return `Moitié des pts · ${REGLES.relance.pointsSurDefense} pts sur défense${plus}`;
     case 'cravate': return `Renvoie les pts${plus} · use les jambes`;
@@ -34,7 +34,7 @@ export function effetAction(id: IdAction, bonus: { feinte?: boolean; enchainemen
     case 'attaque': return `${a.points + extra} pts${plus ? ' avec bonus' : ''}${a.points >= REGLES.grosseAttaqueBloquee.pointsMin ? ' · épuise si bloquée' : ''}`;
     case 'defense': return 'Bloque · récupère';
     case 'contre': return `Renvoie les pts${plus}`;
-    case 'feinte': return `+${REGLES.bonusFeinte} · initiative`;
+    case 'feinte': return `+${REGLES.bonusFeinte} · Vision de jeu`;
   }
 }
 
