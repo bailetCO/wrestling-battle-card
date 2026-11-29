@@ -631,7 +631,9 @@ export const REGLES = {
     etoilesMaxParAction: 3,
     coutMinimum: 1,
     stylesCarte: 4, // Champion du Monde : un nouveau style de carte par quart des étoiles obtenues
-    bonus: [0, 0, 0.05, 0.1, 0.15, 0.25], // indice = grade (grade 1 = carte de base, +1 par niveau gagné)
+    // Bonus de stats, indice = grade (grade 1 = carte de base, +1 par niveau gagné). Réduit le 28/11/2026
+    // (avant : +5, +10, +15, +25 %) : les cartes montées gagnaient 54 à 59 % contre les cartes de base.
+    bonus: [0, 0, 0.03, 0.06, 0.09, 0.15],
   },
 
   // Ordinateur.

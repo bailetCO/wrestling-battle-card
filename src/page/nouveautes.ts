@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.33.0';
+export const VERSION = '0.33.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.33.1',
+    date: '2026-11-28',
+    lignes: [
+      'Équilibrage de la fusion : chaque niveau gagné donne maintenant +3 % aux stats (+6 % pour le 4e), au lieu de +5 % (+10 %).',
+      'Une carte montée par fusion reste récompensée (actions débloquées, stats en plus), sans écraser les cartes qui ont ce niveau de base.',
+    ],
+  },
   {
     version: '0.33.0',
     date: '2026-11-28',
