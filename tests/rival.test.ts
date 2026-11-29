@@ -58,7 +58,7 @@ test('la nouvelle saison sportive remet Cocoach à Rare', async () => {
   rivalBattu(c);
   const h = creerHasard(2);
   for (let i = 0; i < nbPaliers(c); i++) passerPalier(c, h);
-  assert.ok(nouvelleSaison(c));
+  assert.ok(nouvelleSaison(c, () => 0));
   assert.equal(c.rival.grade, 1);
   assert.equal(c.rival.bonus, 0.02);
 });

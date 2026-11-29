@@ -10,6 +10,7 @@ après chaque modification.
   donnée par le serveur. On ne peut lire une salle qu'en connaissant son code ; la liste des
   salles n'est lisible par personne.
 - `firestore.rules` → Firestore Database, onglet **Règles** : remplacer tout le texte, puis **Publier**.
+  (28/11/2026 : palmarès, champ facultatif `carrieres` = carrières terminées, pour départager le classement de saison. Tant que ces règles ne sont pas publiées, le jeu envoie la ligne sans ce champ.)
   Avis et signalements de bug (`avis`) : dépôt seulement, champs et tailles contrôlés, un envoi
   par minute et par joueur (fiche `limites/<joueur>`, heure du serveur). Personne ne lit depuis le jeu :
   Corentin les lit dans la console (Firestore Database, onglet Données).

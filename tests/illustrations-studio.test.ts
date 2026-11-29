@@ -129,8 +129,9 @@ test('les autres personnages ne changent pas : Cocoach, le Champion USA, les aut
   assert.equal(champUsa.nom, 'Brody Callahan');
   assert.doesNotMatch(portraitSVG(champUsa, 't', { visage: true }), /<img/);
   assert.equal(PERSONNAGES_STUDIO.cocoach, undefined);
-  // Les autres délégations n'ont encore aucune illustration du studio.
-  for (const l of LUTTEURS.filter((x) => x.nation !== 'usa')) assert.doesNotMatch(portraitSVG(l, 't', { visage: true }), /<img/, l.id);
+  // Les délégations pas encore livrées n'ont aucune illustration du studio.
+  const livrees = ['usa', 'russie', 'japon', 'iran'];
+  for (const l of LUTTEURS.filter((x) => !livrees.includes(x.nation))) assert.doesNotMatch(portraitSVG(l, 't', { visage: true }), /<img/, l.id);
 });
 
 test('une vraie sauvegarde de la version publique 0.22.0 se relit : Marcus garde sa fusion Champion', () => {
@@ -142,4 +143,26 @@ test('une vraie sauvegarde de la version publique 0.22.0 se relit : Marcus garde
   assert.equal(niveauCarte(trouverLutteur('usa')!, gradeDe(c, 'usa')), 'champion');
   assert.equal(nbExemplaires(c, 'usa-4'), 1);
   assert.deepEqual(Object.keys(c.exemplaires).sort(), Object.keys(collection.exemplaires).sort());
+});
+
+test('Russie, Japon, Iran : les 30 lutteurs illustrés, noms du studio, 40 lutteurs de collection au total', () => {
+  for (const nation of ['russie', 'japon', 'iran']) {
+    const ls = LUTTEURS.filter((l) => l.nation === nation);
+    assert.equal(ls.length, 10, nation);
+    for (const l of ls) {
+      const s = ILLUSTRATIONS_STUDIO[l.id];
+      assert.ok(s, `${l.id} illustré`);
+      assert.equal(s.dossier, `lutteurs/${nation}/${l.id}/`);
+      assert.equal(registre.lutteurs[l.id].nom_studio, l.nom, `${l.id} : nom du studio`);
+      assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
+      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
+      assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/visage\\.webp`));
+    }
+  }
+  assert.equal(Object.keys(ILLUSTRATIONS_STUDIO).length, 40);
+  // Les Champions du Monde des nations restent dessinés (protégés).
+  for (const id of ['champion-russie', 'champion-japon', 'champion-iran']) {
+    const c = CHAMPIONS.find((x) => x.id === id);
+    if (c) assert.doesNotMatch(portraitSVG(c, 't', { visage: true }), /<img/, id);
+  }
 });

@@ -10,13 +10,14 @@ import { jourDe } from '../club';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, texteRecompense, type EvenementQuete } from '../quetes';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
-import { PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
+import { etapeArene, nationsArene } from '../arene';
+import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
 import { PERSONNAGES, SCENES, scenesEnCours, varianteScene, type Personnage } from '../dialogues';
 import { DEV } from '../dev';
 import { niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
-import { autoDispo, lancer } from './combat';
+import { lancer } from './combat';
 import { S, app, echap, enTete, nouvelleGraine } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
@@ -420,6 +421,10 @@ export function ecranSaison() {
           <button class="principal" data-interclub>Combat interclub</button>`;
       } else if (enCours && S.tournoi?.type === 'individuel' && S.tournoi.saison === i) {
         action = '<button class="principal" data-reprendre-competition>Reprendre la compétition</button>';
+      } else if (palierBloque(S.collection)) {
+        // Dernier palier (JO, ou championnats du monde) : la Carrière de la saison doit être finie (28/11/2026).
+        action = `<p class="alerte-douce">🔒 Termine d'abord ta Carrière de cette saison (${etapeArene(S.collection).nationsBattues.length}/${nationsArene(S.collection).length} nations battues).</p>
+          <a class="principal lien-bouton" href="#arene">Aller à la Carrière</a>`;
       } else {
         action = `<p class="note">Inscription ${C.inscription} $ (tu as ${S.collection.dollars} $). Gains habituels du tournoi individuel, plus la récompense du palier.</p>
           <button class="principal" data-competition ${enCours ? 'disabled' : ''}>S'inscrire</button>
@@ -439,6 +444,7 @@ export function ecranSaison() {
       ${lienBoite()}
       ${saisonFinie(S.collection) ? `<section class="bloc saison-ouverte"><h2>Saison ${num} terminée 🏆</h2>
         <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux Olympiques' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
+        <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux Olympiques' : 'aux championnats du monde'}.</p>
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
         <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
       <section class="bloc"><p class="note">${olympique ? 'Saison olympique : elle se termine aux Jeux Olympiques' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes)${olympique ? ', deux fois' : ''}.</p></section>
@@ -450,7 +456,7 @@ export function ecranSaison() {
   app.querySelector('[data-competition]')?.addEventListener('click', () => ecranChoixSaison('competition'));
   app.querySelector('[data-reprendre-competition]')?.addEventListener('click', ecranTournoiEnCours);
   app.querySelector('[data-nouvelle-saison]')?.addEventListener('click', () => {
-    if (nouvelleSaison(S.collection)) sauver(S.collection);
+    if (nouvelleSaison(S.collection, Math.random)) sauver(S.collection);
     ecranSaison();
   });
   app.querySelector('[data-passer-palier]')?.addEventListener('click', () => {
@@ -466,20 +472,22 @@ export function ecranSaison() {
 export function ecranChoixSaison(quoi: 'interclub' | 'competition', message = '') {
   const p = PALIERS[S.collection.saison.palier];
   if (!p) return ecranSaison();
-  const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
+  // Compétitions (des tournois) : seulement les lutteurs de Mon Club (28/11/2026). Interclub : toutes les cartes.
+  const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => possede(S.collection, l.id) && (quoi === 'interclub' || S.collection.club.includes(l.id)))]; // + Cocoach, lutteur de test (mode développeur)
+  if (quoi === 'competition' && palierBloque(S.collection)) return ecranSaison();
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete(p.nom, quoi === 'interclub' ? 'Combat rapide (1 période) contre un autre club' : `Inscription ${R_.tournoi.individuel.inscription} $ (tu as ${S.collection.dollars} $)`, '#saison')}
       ${message}
-      ${quoi === 'interclub' && autoDispo() && S.collection.battusMain.length ? '<section class="bloc"><label class="case"><input type="checkbox" data-auto-saison> ⚡ Combat auto</label><p class="note">En auto, l\'adversaire est tiré parmi les lutteurs que tu as déjà battus à la main.</p></section>' : ''}
-      <section class="bloc"><h2>Choisis ton lutteur</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
-      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-choisir="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Choisir ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>
+      ${miens.length ? '' : `<section class="bloc"><p class="alerte-douce">Ajoute des cartes à ton club pour jouer en tournoi.</p><a class="principal lien-bouton" href="#club">Aller à Mon Club</a></section>`}
+      ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur${quoi === 'competition' ? ' de Mon Club' : ''}</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
+      <div class="liste-recrues marge">${miens.map((l, i) => `<button data-choisir="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Choisir ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>` : ''}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
   app.querySelectorAll<HTMLButtonElement>('[data-choisir]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.choisir!;
-      if (quoi === 'interclub') return lancerInterclub(id, !!app.querySelector<HTMLInputElement>('[data-auto-saison]')?.checked);
+      if (quoi === 'interclub') return lancerInterclub(id, false); // plus d'auto en interclub (28/11/2026)
       const erreur = payerInscription(S.collection, 'individuel');
       if (erreur) return ecranChoixSaison(quoi, `<p class="alerte">${echap(erreur)}</p>`);
       S.tournoi = creerCompetitionSaison(S.collection, id, nouvelleGraine());

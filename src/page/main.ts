@@ -25,6 +25,16 @@ demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();
 window.addEventListener('hashchange', route);
+// Un lien vers l'écran dont l'adresse est déjà affichée ne déclenche pas « hashchange » : sans ceci,
+// un écran ouvert sans changer d'adresse (ex. combat contre l'ordinateur après une recherche en ligne,
+// ouvert depuis #amis) gardait ses boutons Retour sans effet (retour de Corentin, 28/11/2026).
+document.addEventListener('click', (ev) => {
+  const a = (ev.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+  if (!a || ev.defaultPrevented) return;
+  const cible = a.getAttribute('href') ?? '#';
+  const ici = location.hash || '#';
+  if (cible === ici || (cible === '#' && ici === '#menu')) { ev.preventDefault(); route(); }
+});
 route();
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)

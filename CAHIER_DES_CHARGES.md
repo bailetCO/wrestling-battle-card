@@ -66,7 +66,7 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
 12 nations de 10 lutteurs : USA, Russie, Japon, Iran, Géorgie, Azerbaïdjan, Turquie, Ouzbékistan, Kazakhstan, Kirghizistan (sélection inspirée des championnats du monde 2025, à confirmer), plus l'Afrique et l'Europe, gardées. Noms inventés (jamais ceux de vrais lutteurs) et portraits dessinés en code : provisoires, à remplacer par Corentin.
 
 - Par nation : 4 communes, 3 rares, 2 épiques, 1 légendaire (au total 48, 36, 24 et 12). 3 styles de jeu par nation, répartis à chaque rareté.
-- Rareté fixée par simulation (`npm run simuler`) : chaque lutteur affronte des adversaires tirés au hasard parmi les 120, avec l'ordinateur au hasard puis l'ordinateur fort (des deux côtés). Dans chaque nation, le classement par taux de victoire moyen donne la rareté ; l'endurance est ajustée pour que chacun tombe dans sa fourchette : légendaire 57,5 à 62,5 %, épique 52,5 à 57,5 %, rare 47,5 à 52,5 %, commune 42,5 à 47,5 %. Ces fourchettes ont été relevées de 2,5 points (avant : 55 à 60, etc.) pour que leur moyenne pondérée fasse 50 %, sinon l'équilibrage ne peut pas aboutir. Mesure du 25/11/2026 (432 000 combats) : 104 lutteurs dans leur fourchette, 15 à 1 point près, 1 à 1,2 point (Riku Okabe). Mesure du 26/11/2026, après les changements de règles suivants (90 000 combats, `npm run simuler`) : 74 dans leur fourchette, 19 à 1 point près, 17 trop forts, 10 trop faibles ; moyennes par rareté : commune 45,9 %, rare 50,2 %, épique 55,3 %, légendaire 59,6 %. 18 lutteurs dépendent trop du niveau de jeu (plus de 25 points d'écart entre l'ordinateur au hasard et l'ordinateur fort), surtout les styles « Défenseur, immense réserve d'énergie » (70 % contre le hasard, 23 % contre le fort) et « Explosif, enchaîne les attaques aux jambes » (36 % et 65 %). Rééquilibrage du 26/11/2026 (soir), après la règle de priorité du combo et de l'attaque spéciale (qui avait fait tomber à 51 lutteurs dans leur fourchette, 32 trop forts, 20 trop faibles) : endurance seule, réglée par petites étapes sur 1 500 combats par lutteur (87 cartes modifiées, presque toutes de 1 à 3 points ; force, récupération, decks et raretés inchangés). Contrôle sur d'autres combats (2 500 par lutteur, 300 000 combats) : 96 dans leur fourchette, 15 à 1 point près, 9 un peu plus loin (au plus 2,9 points) ; moyennes par rareté : commune 44,8 %, rare 50,2 %, épique 55,0 %, légendaire 59,1 %, Champions du Monde 65,5 % (tous entre 61,3 et 68,4 %). Toujours 21 lutteurs qui dépendent trop du niveau de jeu (à traiter par le deck, pas par l'endurance).
+- Rareté fixée par simulation (`npm run simuler`) : chaque lutteur affronte des adversaires tirés au hasard parmi les 120, avec l'ordinateur au hasard puis l'ordinateur fort (des deux côtés). Dans chaque nation, le classement par taux de victoire moyen donne la rareté ; l'endurance est ajustée pour que chacun tombe dans sa fourchette : légendaire 57,5 à 62,5 %, épique 52,5 à 57,5 %, rare 47,5 à 52,5 %, commune 42,5 à 47,5 %. Ces fourchettes ont été relevées de 2,5 points (avant : 55 à 60, etc.) pour que leur moyenne pondérée fasse 50 %, sinon l'équilibrage ne peut pas aboutir. Mesure du 25/11/2026 (432 000 combats) : 104 lutteurs dans leur fourchette, 15 à 1 point près, 1 à 1,2 point (Ren Kazemori). Mesure du 26/11/2026, après les changements de règles suivants (90 000 combats, `npm run simuler`) : 74 dans leur fourchette, 19 à 1 point près, 17 trop forts, 10 trop faibles ; moyennes par rareté : commune 45,9 %, rare 50,2 %, épique 55,3 %, légendaire 59,6 %. 18 lutteurs dépendent trop du niveau de jeu (plus de 25 points d'écart entre l'ordinateur au hasard et l'ordinateur fort), surtout les styles « Défenseur, immense réserve d'énergie » (70 % contre le hasard, 23 % contre le fort) et « Explosif, enchaîne les attaques aux jambes » (36 % et 65 %). Rééquilibrage du 26/11/2026 (soir), après la règle de priorité du combo et de l'attaque spéciale (qui avait fait tomber à 51 lutteurs dans leur fourchette, 32 trop forts, 20 trop faibles) : endurance seule, réglée par petites étapes sur 1 500 combats par lutteur (87 cartes modifiées, presque toutes de 1 à 3 points ; force, récupération, decks et raretés inchangés). Contrôle sur d'autres combats (2 500 par lutteur, 300 000 combats) : 96 dans leur fourchette, 15 à 1 point près, 9 un peu plus loin (au plus 2,9 points) ; moyennes par rareté : commune 44,8 %, rare 50,2 %, épique 55,0 %, légendaire 59,1 %, Champions du Monde 65,5 % (tous entre 61,3 et 68,4 %). Toujours 21 lutteurs qui dépendent trop du niveau de jeu (à traiter par le deck, pas par l'endurance).
 - Rééquilibrage du 28/11/2026 (point faible n° 10). Mesure de départ (100 500 combats : 600 au hasard et 150 contre l'ordinateur fort par lutteur) : 84 dans leur fourchette, 17 à 1 point près, 12 trop forts, 7 trop faibles, **22 dépendent trop du niveau de jeu**, presque tous de 4 styles, chaque fois à cause d'une action de leur deck de base. Décision : changer le deck de ces styles (31 cartes), l'action retirée devenant un déblocage quand la nouvelle en était un :
   - « Défenseur, immense réserve d'énergie » (9 cartes) : Attaque → Feinte, endurance −14 (ils gagnaient grâce à l'endurance contre un débutant, mais un bon joueur les lisait) ;
   - « Explosif, enchaîne les attaques aux jambes » (10) : Double jambe → Attaque (la Double jambe devient leur 1er déblocage), endurance −1 (ils s'épuisaient avec la Double jambe en jouant au hasard) ;
@@ -75,6 +75,7 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
   Ces changements déplacent les autres cartes (elles les affrontent) : quatre tours de petites retouches d'endurance (cartes à plus de 2,5 points de leur fourchette seulement ; Darius inchangé, à la demande de Corentin ; les petits écarts restent, pour garder des cartes plus fortes ou plus faibles à découvrir). Résultat (mesure finale, 100 500 combats) : 88 dans leur fourchette, 15 à 1 point près, 13 trop forts, 4 trop faibles, **0 carte qui dépend trop du niveau** ; 2 cartes seulement à plus de 2,5 points de leur fourchette (8 avant), aucune à plus de 5 (3 avant) ; moyennes par rareté : commune 44,8 %, rare 50,5 %, épique 55,7 %, légendaire 61,2 % ; Champions du Monde entre 63 et 70 % (11 sur 14 à 1 point près de leur fourchette ; à cette précision, la mesure elle-même varie d'environ 2 points). Conséquence : le niveau de jeu compte un peu moins (en combat automatique, un compte niveau 10 gagne 46 % contre l'ordinateur fort, contre 34 % au niveau 3).
 - Rééquilibrage du 28/11/2026 (2e), après la nouvelle règle de précision (seuil à la moitié de l'endurance max au lieu de 50 pour tous) : elle avantageait les petites endurances (+5 points en moyenne sous 52) et pénalisait les grosses (−7 points à 60 et plus) ; seulement 38 cartes restaient dans leur fourchette. Sept tours de retouches d'endurance (Darius inchangé), et un 5e style au deck changé, « Contre-attaquant insaisissable » (2 cartes du Japon : Relance → Feinte, la Relance devient un déblocage, endurance −3 puis retouchée). Résultat (100 500 combats) : 83 dans leur fourchette, 25 à 1 point près, aucune à plus de 2,5 points (3 entre 1,5 et 2,5) ; moyennes par rareté : commune 45,6 %, rare 50,2 %, épique 55,9 %, légendaire 60,4 % ; Champions du Monde entre 61,1 et 68,8 % (Darius 65,6 %). 3 cartes dépendent encore un peu trop du niveau (Emre Aydınoğlu, Moussa Ba, Lucas Ferrand : 26 à 28 points d'écart) et Cocoach (carte secrète « exigeante », qui récompense les bons joueurs) : laissées telles quelles, à la demande de Corentin.
 - Cartes de base contre cartes montées par fusion (outil `npm run fusion`, 26/11/2026) : chaque carte de base d'un niveau affronte des cartes plus faibles montées à ce même niveau ; les deux camps ont leurs actions débloquées et un deck optimisé (l'ordinateur essaie toutes les compositions de 4 actions et garde la meilleure), ordinateur fort des deux côtés. Résultat après rééquilibrage : les cartes montées gagnent un peu plus souvent (58,7 % au niveau légendaire, 55,8 % en épique, 51,4 % en rare), grâce au bonus de fusion (+5 à +15 % de statistiques) et à leurs actions débloquées moins chères. Quelques cartes de base restent nettement au-dessus des cartes montées (Garrett Kessler 71 %, Zurab Gvaramadze et Lamine Sarr 68 %).
+  - Mesure du 28/11/2026 (après la Carrière renforcée et la priorité du combo), % de victoires des cartes montées en Rare / Épique / Légendaire : 54 / 55 / 59 % avec l'ancien bonus ; 49 / 46 / 56,5 % avec +3 % par niveau ; 44 / 40 / 42 % sans bonus. Corentin choisit le bonus réduit (+3 % par niveau, +6 % pour le 4e).
 - Débloqués dès le départ : les 4 communes et la rare la moins forte de chaque nation (60 cartes). Un nouveau joueur en reçoit 20, tirées au hasard ; une ancienne sauvegarde est complétée jusqu'à 20 cartes différentes.
 - À débloquer : les 2 autres rares, les 2 épiques et la légendaire, par les boosters, l'arène et le mode histoire.
 - Ajouter une nation ou un lutteur : une ligne dans NATIONS et une ligne par lutteur dans config.ts (et, si on veut, ses couleurs et son drapeau dans page/portrait.ts ; sans cela, des couleurs neutres et un drapeau en trois bandes). Le portrait est tiré automatiquement de l'identifiant. Les modes de jeu n'ont pas à changer.
@@ -129,18 +130,20 @@ Légendaires (cartes « championnes ») : dans les boosters avec une chance trè
 
 #### Iran (arène : 4e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/iran/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kian Jafarzadeh (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Navid Tavakolian (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
-| Arash Moradian (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
-| Omid Rahbari (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Behnam Nourbakhsh (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Saeed Sadeghpour (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
-| Mehdi Ebrahimian (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Farid Golzari (Iran) | Commune | Technicien précis | 57 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Pouya Karimpour (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
-| Reza Farahmand (Iran) | Commune | Technicien précis | 56 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Kian Rostavari (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
+| Farhad Zandavar (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
+| Reza Navzaren (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Arman Navid (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Reza Mehradin (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Zandivar (Iran) | Commune | Technicien précis | 57 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Mehravan (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
+| Reza Kaviranel (Iran) | Commune | Technicien précis | 56 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Géorgie (arène : 5e)
 
@@ -206,18 +209,20 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 #### Russie (arène : 9e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/russie/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rustam Kazbekov (Russie) | Légendaire | Lutteur de pression, infatigable | 68 | 175 | 29 % | Double jambe, Matraquage, Sprawl, Relance |  |
-| Ilya Belov (Russie) | Épique | Lutteur de pression, infatigable | 66 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Sergueï Teplov (Russie) | Épique | Lutteur de pression, infatigable | 63 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Pavel Zorine (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
-| Dmitri Gromov (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
-| Timur Kostine (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Mikhaïl Orlov (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Artyom Sorokine (Russie) | Commune | Contre-attaquant patient | 48 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Ruslan Vlassov (Russie) | Commune | Technicien précis | 54 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Nikita Panine (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Ivan Kotov (Russie) | Légendaire | Lutteur de pression, infatigable | 68 | 175 | 29 % | Double jambe, Matraquage, Sprawl, Relance |  |
+| Sergei Volkov (Russie) | Épique | Lutteur de pression, infatigable | 66 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Boris Velkarov (Russie) | Épique | Lutteur de pression, infatigable | 63 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Pavel Zoravin (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
+| Anton Zarev (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
+| Dmitri Karsenov (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Volzaren (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 48 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Timur Velkanov (Russie) | Commune | Technicien précis | 54 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Voranek (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Azerbaïdjan (arène : 10e)
 
@@ -251,18 +256,20 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 #### Japon (arène : 12e)
 
+Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une illustration par niveau dès la rareté de départ, une présentation et un visage pour les petits cadres (`public/lutteurs/japon/`). Noms définitifs du studio. Import et registre : `outils/importer_studio.py`, `direction-artistique/studio/`.
+
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sōta Sugawara (Japon) | Légendaire | Technicien, ceinture et relances | 53 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Hayato Kurokawa (Japon) | Épique | Technicien, ceinture et relances | 51 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Daichi Morikawa (Japon) | Épique | Contre-attaquant insaisissable | 51 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
-| Riku Okabe (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
-| Haruto Hanazawa (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
-| Ryō Takamine (Japon) | Rare | Technicien, ceinture et relances | 48 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Ren Minegishi (Japon) | Commune | Rapide et explosif | 42 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Yūto Tsukada (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Kaito Shimura (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Kenji Arata (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 53 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 51 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 51 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
+| Ren Kazemori (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
+| Renji Kurozane (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
+| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 48 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Sora Takemori (Japon) | Commune | Rapide et explosif | 42 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Riku Moriyama (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Daichi Kazehara (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Haruto Mizunari (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
 
 ### Decks
 
@@ -301,9 +308,11 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Collection
 
+- Ordre des sections (28/11/2026) : en tri par niveau ou par rareté, « Champions du Monde » en premier (les 12 cartes, les cartes montées Champion par fusion comprises), puis « Créateurs » (cartes des codes créateurs), puis les autres niveaux. Dans chaque section, les cartes possédées sont rangées de la plus haute rareté actuelle à la plus basse. Une carte ouverte ou verrouillée s'affiche centrée, avec une croix pour fermer.
+- Carrière (28/11/2026) : avant le combat, présentation de l'adversaire (illustration de présentation WBC Studio, avec ses stats et « Voir sa carte » ; sinon sa carte). Boss à réaffronter : vignette, rareté et stats ; boss choisi : sa carte complète.
 - Au départ, le joueur possède 5 cartes : la moins rare de chaque nation. La collection compte les exemplaires de chaque carte et son niveau de fusion.
 - Boosters : classique (3 cartes, 75 % des boosters) ou rare (5 cartes, 25 %). Les cartes sont tirées parmi les 120, doublons possibles, avec des chances relatives de 50 (commune), 30 (rare), 15 (épique) et 1 (légendaire).
-- Ouverture d'un booster : le paquet fermé s'affiche, puis chaque appui sur l'écran révèle une carte (avec « Nouvelle ! » ou « Double » et un éclat aux couleurs de sa rareté) ; à la fin, un récapitulatif montre toutes les cartes obtenues. Un bouton « Tout voir » passe directement au récapitulatif.
+- Ouverture d'un booster : le paquet fermé s'affiche, puis chaque appui sur l'écran révèle une carte (avec « Nouvelle ! » ou « Double » et un éclat aux couleurs de sa rareté) ; à la fin, un récapitulatif montre toutes les cartes obtenues. Un bouton « Tout voir » passe directement au récapitulatif. L'aide « Touche l'écran pour la carte suivante » est en haut, sous le titre, pour ne jamais cacher le bas d'une carte (28/11/2026) ; une carte plus haute que l'écran se fait défiler.
 - Arène : 1 booster par victoire ; toutes les 2 défaites d'affilée, un booster de consolation. En ligne (mode collection) : 2 boosters par victoire (une victoire par abandon ne compte qu'après 5 tours).
 - **Choix du lutteur avant un combat** (depuis le 28/11/2026, version 0.30.0), sur tous les écrans de choix (Carrière, Entraînement, défis des créateurs, ordinateur en ligne, tournoi individuel, saison, combats en ligne et entre amis) : filtre par rareté (niveau actuel de la carte, fusion comprise : Toutes, Commune, Rare, Épique, Légendaire, Champion ; seulement les raretés présentes) et tri « Par nation » ou « Les plus puissants d'abord ». Les boutons de nation restent. Les choix sont gardés jusqu'à la fermeture du jeu.
 - **Puissance** d'une carte (badge ⚡ sur chaque lutteur du choix) : son pourcentage de victoires en combats simulés, à son niveau actuel, contre des adversaires tirés au hasard parmi les 120 lutteurs (400 combats par niveau, moitié ordinateur au hasard, moitié ordinateur fort ; actions par défaut, sans étoiles). Calculée à l'avance par `npm run puissance` (fichier généré `src/page/puissances.ts`), à relancer après un changement de règles ou de chiffres. Une carte créateur a la puissance du Champion du Monde de sa nation.
@@ -400,6 +409,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 ### Tournois
 
 - Tuile « Tournois » du menu. Contre l'ordinateur pour l'instant ; en ligne plus tard (avec Firebase).
+- Depuis le 28/11/2026 : en tournoi (individuel et compétitions de la saison sportive), on ne choisit que parmi les lutteurs de **Mon Club**. Club vide : « Ajoute des cartes à ton club pour jouer en tournoi », avec un bouton vers Mon Club. (Le tournoi par équipe utilisait déjà Mon Club ; l'interclub garde toutes les cartes.)
 - Chaque combat gagné dans un tournoi rapporte +1 médaille, même si le tournoi est perdu ; les médailles de fin s'ajoutent.
 - Tournoi individuel à double tableau (inscription 5 $) : le joueur choisit un de ses lutteurs et le nombre de participants, de 6 à 15 (en dessous de 6, on complète avec des lutteurs de l'ordinateur). Les adversaires sont tirés au hasard, les places aussi.
   - Tableau principal de 8, 16, 32 ou 64 places selon le nombre de lutteurs : tant qu'un lutteur gagne, il avance jusqu'à la finale. Les places vides sont des exemptions : le lutteur tiré au sort en face passe directement au tour suivant (jamais deux places vides face à face).
@@ -418,6 +428,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 ### Saison sportive (mode à part)
 
 - Depuis le 26/11/2026, c'est un mode à part : tuile « Saison sportive » du menu, sur toute la largeur, verrouillée avec la raison tant que Mon Club n'est pas au niveau 10. Elle se joue en même temps que le mode histoire (avant, elle s'ouvrait après l'étape 12 du mode histoire). Un joueur qui l'avait déjà ouverte garde sa progression, mais doit atteindre le niveau 10 pour y rejouer ; l'écran verrouillé lui rappelle où il en est. Mode histoire fini et club pas encore au niveau 10 : le bandeau du menu invite à faire monter Mon Club.
+- **Carrière et saison (28/11/2026)** : la Carrière recommence à chaque nouvelle saison sportive, à la 1re nation, dans un ordre de nations remélangé (la 1re carrière garde l'ordre d'origine). Chaque nouvelle carrière redonne les mêmes récompenses (boosters de nation, médailles). Les cartes et le renforcement des adversaires sont gardés. Le **dernier palier** de la saison (Jeux Olympiques, ou championnats du monde hors saison olympique) demande d'avoir fini la Carrière de la saison : sinon « Termine d'abord ta Carrière de cette saison (X/12 nations battues) ». Un joueur sans saison ouverte (Mon Club avant le niveau 10) garde sa carrière en cours. Carrières terminées : 2e critère du classement « Saison sportive » (à égalité de saison, le plus de carrières passe devant), affichées dans le profil ; envoyées dans Firestore `palmares` (champ `carrieres`, après publication des nouvelles règles). Les quêtes du mode histoire sur les nations restent validées quand la Carrière recommence.
 - 6 paliers, à valider dans l'ordre (écran « Saison sportive », bandeau du menu) :
 
 | Palier | Format | Ordinateur | Objectif | Récompense du palier |
@@ -529,6 +540,12 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - En ligne : chaque joueur peut cocher « Combat automatique » avant de choisir son lutteur. Le combat se joue en automatique seulement si les deux l'ont coché (sinon, combat normal). Les deux téléphones calculent le même combat, l'ordinateur jouant pour chacun selon son niveau de compte.
 - Depuis le 26/11/2026, l'auto n'est permis que contre un lutteur déjà battu au moins une fois en jouant soi-même (liste gardée dans la sauvegarde ; les combats en ligne ne comptent pas). Partout contre l'ordinateur : Carrière, Entraînement, tournois, interclub, revanche, adversaire suivant. Sinon, le bouton est grisé : « Auto : bats-le d'abord à la main ». À l'Entraînement et en interclub, où l'adversaire est tiré au hasard, l'auto le tire parmi les lutteurs déjà battus à la main ; contre Cocoach, il faut l'avoir battu à la main. Exception : le combat auto entre amis reste comme avant (l'adversaire n'est pas connu avant le choix).
 - Une victoire en automatique compte pour tout (médailles, boosters, mode histoire), sauf l'étape 9 du mode histoire (« Battre l'ordinateur fort »), à gagner à la main.
+- **Depuis le 28/11/2026 (version 0.33.0), l'auto a un but** (remplace la règle du 26/11/2026 ci-dessus, sauf entre amis) :
+  - Il n'existe plus qu'en **Carrière** (adversaire en cours, adversaire suivant, revanche, boss à réaffronter) et en **tournoi** (individuel, compétitions de la saison, par équipe). Plus d'auto à l'Entraînement ni en interclub.
+  - Carrière et tournois sont suivis **à part**. En Carrière : il faut avoir battu cet adversaire à la main en Carrière. En tournoi : à la main dans n'importe quel tournoi. Les anciennes sauvegardes gardent leurs adversaires déjà battus à la main, dans les deux modes.
+  - Une **défaite en auto** bloque l'auto contre cet adversaire (dans ce mode) jusqu'à la prochaine victoire à la main contre lui. Bouton : « Auto : perdu en auto : rebats-le à la main ».
+  - Au plus **5 combats auto par jour pour un même duo** (mon lutteur + l'adversaire), remis à zéro à minuit.
+  - **Renforcement** : chaque victoire contre un adversaire (à la main ou en auto) le rend plus fort la fois suivante dans ce mode : +2 % d'endurance et de force (pas la récupération), au plus +40 % (20 victoires). Compteurs séparés Carrière / tournoi, gardés d'une carrière à l'autre. Les stats affichées avant le combat (présentation, carte, boss) sont les stats renforcées, avec « 💪 Renforcé : +X % ».
 
 ### Mode histoire
 
@@ -581,9 +598,10 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 - Une carte a une rareté de départ (celle du booster) et un niveau, qui monte par fusion : Commune → Rare → Épique → Légendaire → Champion du Monde. Champion du Monde ne s'obtient que par fusion. Une commune peut donc monter 4 fois, une rare 3, une épique 2, une légendaire 1.
 - Monter d'un niveau demande des exemplaires identiques (l'original compris ; les doubles sont consommés), selon le niveau d'où part la carte (28/11/2026) : Commune → Rare 5, Rare → Épique 4, Épique → Légendaire 3, Légendaire → Champion du Monde 2. Plus une carte est commune, plus il en faut. (Avant : l'inverse, 2, 3, 4 puis 5 ; la simulation de 200 nouveaux joueurs donnait une 1re fusion dès le 1er booster ; avec les nouveaux chiffres, vers 23 boosters, 1re épique par fusion vers 33, 1er Champion du Monde par fusion vers 72.)
-- Bonus de statistiques compté par niveau gagné : +5 % pour chacun des 3 premiers niveaux gagnés, +10 % pour le 4e (+25 % au total pour une commune devenue Champion du Monde ; +5 % pour une légendaire).
+- Bonus de statistiques compté par niveau gagné (réglage du 28/11/2026, avant : +5 % par niveau et +10 % pour le 4e) : +3 % pour chacun des 3 premiers niveaux gagnés, +6 % pour le 4e (+15 % au total pour une commune devenue Champion du Monde ; +3 % pour une légendaire devenue Champion du Monde).
 - Actions : le niveau de la carte fixe le nombre d'actions débloquées, dans un ordre fixe propre à la carte et affiché sur la carte : Commune 0, Rare 1, Épique 2, Légendaire 3, Champion du Monde 4 (toutes). Une carte rare ou plus a donc déjà des actions débloquées dès le booster, et tout Champion du Monde a accès à toutes ses actions. Une action débloquée coûte 1 d'endurance de moins que le coût de sa famille. En combat, on joue toujours avec 4 actions choisies parmi celles débloquées (au moins une de la famille spéciale).
 - La carte prend le cadre de son niveau ; Champion du Monde a un cadre rouge et or façon ceinture de champion.
+- Écran Fusion (28/11/2026) : grille compacte de 3 colonnes, comme la collection. Bouton « Tout fusionner (N cartes) » : fait d'un coup toutes les fusions de rareté possibles (pas les étoiles, qui se choisissent une par une), puis montre la liste. Étoile : toucher une action la choisit seulement (avertissement si l'action n'est pas dans les 4 actions réglées) ; un bouton « Confirmer l'étoile sur X » fait la fusion.
 - Le marchand et les échanges comparent la rareté de départ.
 - Étoiles (une fois Champion du Monde) : chaque fusion de 2 doubles (3 exemplaires) donne une étoile (5 doubles avant le 28/11/2026), qui baisse de 1 le coût d'une action choisie (coût minimum 1). 3 étoiles maximum par action ; on peut continuer jusqu'à ce que toutes les actions débloquées aient 3 étoiles.
 - Styles de carte : un Champion du Monde débloque un nouveau style de carte à chaque quart des étoiles possibles (8 actions × 3 = 24 étoiles, soit un style toutes les 6 étoiles), jusqu'à 4 quand toutes les étoiles sont obtenues : Or massif, Nuit étoilée, Couleurs de la nation, Panthéon. Le dernier style débloqué s'affiche ; le joueur peut revenir à n'importe quel style débloqué (ou au cadre classique) depuis la Collection.
@@ -818,6 +836,11 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 - Case de l'action dévoilée : sa couleur dit le résultat de l'action, avec une étiquette dessous : réussie (vert, « RÉUSSIE »), ratée par manque de précision (gris, nom barré, « RATÉE »), combo (or brillant, « COMBO ! »), contrée, points renvoyés (rouge, « CONTRÉE »), défendue, bloquée par la défense (bleu, « DÉFENDUE »), battue par l'attaque ou la feinte adverse (orange, « BATTUE »), sans résultat (neutre). L'action spéciale prend les mêmes couleurs, en plus vif.
 - Fin de période (combats en périodes, pas le tutoriel) : un panneau « PAUSE » avec le score de la période, les périodes gagnées par chacun et la meilleure prise de la période (nom de la prise, points, lutteur qui l'a marquée). Il disparaît tout seul après 5 secondes (barre qui se vide) ; bouton « Période 2 → » pour reprendre tout de suite.
 - Fin du combat : avant l'écran de fin, un moment de 2,5 secondes (toucher l'écran pour passer) où l'arbitre lève le bras du vainqueur. Le même dessin pour tous : le vainqueur à gauche, avec le maillot rouge si c'est le joueur, bleu si c'est l'adversaire ; le bras se lève en petite animation ; « VICTOIRE ! » ou « DÉFAITE… » et le nom du vainqueur (« par tombé » s'il y a lieu). Contre l'ordinateur, en tournoi et en ligne.
+- Retours de Corentin (28/11/2026, version 0.33.0) :
+  - Combo contre défense : quand l'une des deux actions fait un combo, l'autre ne peut pas être « réussie » : elle devient **« PARTIELLE »** (vert olive), la défense a seulement limité les dégâts.
+  - Points du tour en couleur, en haut de la case : +N en rouge pour le joueur, en bleu pour l'adversaire.
+  - En tournoi, l'étape est écrite à côté de la période : 1/8, 1/4, 1/2, Finale, tour du tableau des perdants, ou « Duel N » en équipe.
+  - Fin de période et fin du combat : la dernière action reste visible environ 2,5 secondes (« Touche l'écran pour continuer ») avant le panneau « PAUSE » ou l'arbitre.
 
 ### Combat rapide
 

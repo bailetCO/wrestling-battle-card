@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { LUTTEURS } from '../src/moteur/config';
 import { creerHasard } from '../src/moteur/hasard';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
-import { NB_PALIERS, PALIERS, creerCompetitionSaison, noterSaison, saisonFinie, saisonOuverte } from '../src/page/saison';
+import { NB_PALIERS, PALIERS, creerCompetitionSaison, noterSaison, palierBloque, saisonFinie, saisonOuverte } from '../src/page/saison';
 
 const h = creerHasard(3);
 // Saison ouverte : Mon Club au niveau 10 (10 + 9 × 5 = 55 médailles).
@@ -45,6 +45,11 @@ test('saison : interclub = 3 victoires, puis compétitions dans l\'ordre', () =>
   assert.equal(noterSaison(c, { type: 'competition', palier: 3, place: 4 }, h), null);
   assert.equal(noterSaison(c, { type: 'competition', palier: 3, place: 3 }, h)!.boosters.length, 3);
   assert.equal(noterSaison(c, { type: 'competition', palier: 4, place: 2 }, h)!.boosters.length, 4);
+  // JO : il faut d'abord avoir fini la Carrière (28/11/2026).
+  assert.ok(palierBloque(c));
+  assert.equal(noterSaison(c, { type: 'competition', palier: 5, place: 1 }, h), null);
+  c.arene = 60;
+  assert.ok(!palierBloque(c));
   // JO : seulement l'or ; légendaire + 3 boosters rares.
   assert.equal(noterSaison(c, { type: 'competition', palier: 5, place: 2 }, h), null);
   const jo = noterSaison(c, { type: 'competition', palier: 5, place: 1 }, h)!;
@@ -110,7 +115,7 @@ test('saisons suivantes : fin aux Mondiaux, JO toutes les 4 saisons, cartes Cham
   const { nbPaliers, nouvelleSaison, saisonOlympique, passerPalier } = await import('../src/page/saison');
   assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map(saisonOlympique), [true, false, false, false, true, false, true]);
   const c = ouverte();
-  assert.ok(!nouvelleSaison(c)); // saison pas finie
+  assert.ok(!nouvelleSaison(c, () => 0)); // saison pas finie
   for (let s = 1; s <= 5; s++) {
     assert.equal(c.saison.numero, s);
     assert.equal(nbPaliers(c), s === 1 || s === 5 ? 6 : 5);
@@ -128,7 +133,7 @@ test('saisons suivantes : fin aux Mondiaux, JO toutes les 4 saisons, cartes Cham
     assert.ok(saisonFinie(c));
     assert.equal(c.saison.terminees, s);
     c.scenesVues = ['s0', 's3', 'h12'];
-    assert.ok(nouvelleSaison(c));
+    assert.ok(nouvelleSaison(c, () => 0));
     assert.deepEqual(c.scenesVues, ['h12']);
     assert.equal(c.saison.palier, 0);
   }

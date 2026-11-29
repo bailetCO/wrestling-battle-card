@@ -26,3 +26,12 @@ test('ratée, combo, rien', () => {
   assert.equal(r(["Même famille et personne n'est plus frais (2 fois plus d'endurance) : personne ne marque."]), 'neutre');
   assert.equal(r(['Ana marque 2 points (Simple jambe).']), 'reussie');
 });
+
+test('défense réussie face à un combo qui passe aussi : PARTIELLE (retour du 28/11/2026)', async () => {
+  const { resultatsDuTour, ETIQUETTE_RESULTAT } = await import('../src/page/resultats');
+  const lignes = ['La défense de Bo l\'emporte sur l\'attaque de Ana.', 'Combo « Double jambe » pour Ana : Ana marque 2 points.'];
+  assert.deepEqual(resultatsDuTour(lignes, 'Ana', 'Bo'), ['combo', 'partielle']);
+  assert.deepEqual(resultatsDuTour(lignes, 'Bo', 'Ana'), ['partielle', 'combo']);
+  assert.equal(ETIQUETTE_RESULTAT.partielle, 'PARTIELLE');
+  assert.deepEqual(resultatsDuTour(['La défense de Bo l\'emporte sur l\'attaque de Ana.'], 'Ana', 'Bo'), ['defendue', 'reussie']);
+});

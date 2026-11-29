@@ -8,7 +8,7 @@
 // Avant le 28/11/2026 : 18 étapes ; les sauvegardes sont converties par migrerEtape.
 
 import { DARIUS, ETOILES_DARIUS, ID_DARIUS, LUTTEURS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
-import { PAR_NATION, areneTerminee } from './arene';
+import { PAR_NATION, areneTerminee, nationsArene } from './arene';
 import { gradeDe, nbExemplaires, nbEtoiles, niveauClub, ouvrirBooster, type Booster, type Collection } from './collection';
 
 const H = REGLES.histoire;
@@ -157,7 +157,8 @@ export const histoireFinie = (c: Collection) => c.histoire.etape >= NB_ETAPES;
 const etapeEnCours = (c: Collection): DefEtape | null => ETAPES[c.histoire.etape] ?? null;
 
 // Nations battues en Carrière.
-export const nationsBattues = (c: Collection) => Math.floor(c.arene / PAR_NATION);
+// Une carrière déjà terminée compte toutes les nations (la Carrière recommence à chaque saison, 28/11/2026).
+export const nationsBattues = (c: Collection) => (c.carrieres > 0 ? nationsArene(c).length : Math.floor(c.arene / PAR_NATION));
 // Plus haut niveau atteint par fusion (−1 : aucune fusion).
 function meilleureFusion(c: Collection): number {
   let m = -1;
@@ -194,7 +195,7 @@ function dejaFait(c: Collection, id: string): boolean {
     case 'champion': return meilleureFusion(c) >= NIVEAUX.indexOf('champion');
     case 'etoile': return Object.keys(c.etoiles).some((x) => x !== ID_DARIUS && nbEtoiles(c, x) > 0);
     case 'club-10': return niveauClub(c) >= REGLES.club.niveauSaison;
-    case 'nations-12': return areneTerminee(c);
+    case 'nations-12': return c.carrieres > 0 || areneTerminee(c);
     default: return id.startsWith('nations-') && nationsBattues(c) >= nbNations(id);
   }
 }

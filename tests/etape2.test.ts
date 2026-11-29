@@ -42,7 +42,7 @@ test('feinte contre attaque ratée : la feinte est dissipée, sans bonus ni init
   const apres = jouerTour(e, c('feinte'), c('double_jambe'), () => tirages[i++] ?? 0.5);
   assert.equal(apres.joueurs[0].bonusFeinte, 0);
   assert.equal(apres.joueurs[0].initiative, false);
-  assert.ok(apres.journal.some((l) => l.includes('la feinte de Kenji Arata est dissipée')));
+  assert.ok(apres.journal.some((l) => l.includes('la feinte de Haruto Mizunari est dissipée')));
 });
 
 test('feinte sur défense : seul le feinteur peut prendre l\'initiative', () => {
