@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.35.1';
+export const VERSION = '0.36.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.36.0',
+    date: '2026-11-29',
+    lignes: [
+      'La collection mondiale est illustrée : les 120 lutteurs des 12 délégations ont maintenant leurs vraies illustrations.',
+      'Nouvelles illustrations pour la Géorgie, l\'Azerbaïdjan, la Turquie, l\'Ouzbékistan, le Kazakhstan, le Kirghizistan, l\'Afrique et l\'Europe.',
+      'Ces 80 lutteurs changent de nom, mais restent les mêmes cartes : ta collection, tes niveaux et tes fusions sont gardés.',
+    ],
+  },
   {
     version: '0.35.1',
     date: '2026-11-29',
