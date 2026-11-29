@@ -347,7 +347,7 @@ test('mode Enchaînement entre amis : combats complets, même combat des deux c�
     await attendre();
     a.choisirLutteur(['usa', 'japon', 'europe-technicien', 'russie-contre'][partie % 4], undefined);
     b.choisirLutteur(['afrique', 'europe', 'japon-contre', 'usa-defenseur'][partie % 4], undefined);
-    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin');
+    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin', 180000); // combat jusqu'au tombé : parfois plus d'une minute sur GitHub
     assert.equal(a.vue.phase, 'fin', `partie ${partie} : l'hôte n'a pas fini`);
     assert.equal(b.vue.phase, 'fin', `partie ${partie} : l'invité n'a pas fini`);
     assert.equal(a.vue.enchainement && b.vue.enchainement, true);
@@ -412,7 +412,7 @@ test('durée infinie entre amis : le combat va jusqu\'au tombé, même combat de
     await attendre();
     a.choisirLutteur('usa', undefined);
     b.choisirLutteur('japon', undefined);
-    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin');
+    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin', 180000); // combat jusqu'au tombé : parfois plus d'une minute sur GitHub
     assert.equal(a.vue.phase, 'fin');
     assert.equal(b.vue.infini, true);
     assert.equal(b.vue.epuisement, 30);
