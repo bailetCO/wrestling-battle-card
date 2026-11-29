@@ -38,6 +38,12 @@
   --defense: #7fd18b;
   --contre: #c79bff;
   --feinte: #ffd166;
+  /* Refonte visuelle v1 (29/11/2026) : « Finale olympique en prime time ». */
+  --arene: #061127;
+  --or: #e8b64c;
+  --panneau: rgba(6, 17, 39, .88);
+  --panneau-bord: #24457f;
+  --contour: #0b1020;
   --police: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --police-texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -49,14 +55,35 @@ body {
   min-height: 100dvh;
   overflow-x: clip;
   background:
-    radial-gradient(circle at 50% 38%, transparent 0 46vmax, rgba(242, 163, 58, .10) 46vmax 50vmax, transparent 50vmax),
-    var(--tapis);
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(95, 176, 255, .16), transparent 60%),
+    radial-gradient(circle at 50% 38%, transparent 0 46vmax, rgba(242, 163, 58, .06) 46vmax 50vmax, transparent 50vmax),
+    linear-gradient(180deg, #0b1d42 0%, var(--arene) 70%) fixed,
+    var(--arene);
   color: var(--texte);
   font: 15px/1.45 var(--police-texte);
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible, .defile:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
+/* Titres très gras avec contour sombre (classe wbc-o de la maquette). */
+.wbc-o, .titre h1, .bloc > h2, .fenetre h2 {
+  text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour), 1px -1px 0 var(--contour), -1px 1px 0 var(--contour);
+}
+.titre h1 { font-weight: 900; }
+.bloc > h2 { font-weight: 900; }
+/* Icônes d'interface (public/ui/icones/). */
+.icone { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; object-fit: contain; flex: none; }
+.icone.grande { width: 28px; height: 28px; }
+/* Ruban : bandeau à bouts découpés pour les titres de section. */
+.ruban {
+  display: block; margin: 0 auto; padding: 8px 18px 9px; text-align: center; color: #fff;
+  font: 900 19px/1.1 var(--police); font-stretch: condensed; letter-spacing: .5px;
+  background: linear-gradient(180deg, #3d86f0, #1f56b8); box-shadow: inset 0 -4px 0 #143d86;
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+  text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour);
+}
+.ruban.or { background: linear-gradient(180deg, #f2b13a, #d98a16); box-shadow: inset 0 -4px 0 #9c5d0a; }
+.ruban.rouge { background: linear-gradient(180deg, #f0566a, #b8283a); box-shadow: inset 0 -4px 0 #7d1422; }
 
 .rouge { --coin: var(--rouge); }
 .bleu { --coin: var(--bleu); }
@@ -438,7 +465,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 }
 .fenetre {
   width: 100%; max-width: 560px; max-height: 92dvh; overflow: auto;
-  background: var(--tapis); border-top: 3px solid var(--orange); border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, #10275a 0%, var(--arene) 85%); border-top: 3px solid var(--orange); border-radius: 18px 18px 0 0;
   padding: 18px 14px calc(14px + env(safe-area-inset-bottom));
   animation: monte .2s ease-out;
 }
@@ -457,11 +484,22 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 .apercu small { color: var(--doux); }
 .ou { color: var(--doux); text-align: center; }
 .pave-fenetre { display: grid; gap: 8px; }
-.principal, .secondaire {
-  width: 100%; min-height: 50px; border-radius: 12px; font: 700 18px var(--police); font-stretch: condensed;
+.principal, .secondaire, .achat {
+  width: 100%; min-height: 50px; border-radius: 14px; font: 900 19px var(--police); font-stretch: condensed;
+  color: #fff; border: 0; letter-spacing: .3px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour), 1px -1px 0 var(--contour), -1px 1px 0 var(--contour);
+  transition: transform .06s, box-shadow .06s;
 }
-.principal { background: var(--orange); color: #1d1300; border: 0; }
-.secondaire { background: transparent; border: 2px solid var(--doux); }
+/* Boutons en volume (façon jeux mobiles) : jaune = principal, bleu = secondaire, vert = achat,
+   gris = indisponible. Tranche foncée en bas ; au toucher, le bouton s'enfonce. */
+.principal { background: linear-gradient(180deg, #ffd76a 0%, #f6b52c 55%, #e99a12 100%); box-shadow: inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255, 255, 255, .6), 0 5px 12px rgba(0, 0, 0, .45); }
+.secondaire { background: linear-gradient(180deg, #5fa8ff, #2f6fd6); box-shadow: inset 0 -5px 0 #1c4a9c, inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 12px rgba(0, 0, 0, .4); }
+.achat { background: linear-gradient(180deg, #6fe08a, #2fae55); box-shadow: inset 0 -5px 0 #1d7a3a, inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 12px rgba(0, 0, 0, .4); }
+.principal:active:not(:disabled), .secondaire:active:not(:disabled), .achat:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .4); }
+.principal:disabled, .secondaire:disabled, .achat:disabled, .principal.indispo, .secondaire.indispo {
+  background: linear-gradient(180deg, #8a93a6, #5d6578); box-shadow: inset 0 -5px 0 #3c4252, 0 3px 8px rgba(0, 0, 0, .35); color: #e3e7ef; cursor: not-allowed;
+}
+a.principal, a.secondaire, a.achat { display: grid; place-items: center; text-decoration: none; }
 .pile-face { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pile-face .principal { min-height: 72px; font-size: 24px; }
 
@@ -532,7 +570,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 .reprise p { margin: 0; }
 .amis { max-width: 560px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 0 40px; display: grid; gap: 14px; }
 .amis > .lien, .amis > .note { margin: 0 16px; }
-.bloc { margin: 0 16px; padding: 14px; border-radius: 14px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); display: grid; gap: 10px; }
+.bloc { margin: 0 16px; padding: 14px; border-radius: 14px; background: var(--panneau); border: 2px solid var(--panneau-bord); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06); display: grid; gap: 10px; }
 .bloc h2 { font-size: 22px; }
 .rejoindre { display: grid; gap: 8px; }
 .rejoindre label { color: var(--doux); }
@@ -989,13 +1027,15 @@ button.mini-carte.verrouillee { cursor: pointer; }
   .etoiles-filantes i { animation: none; opacity: .7; }
 }
 
-/* ---------- Médailles et $ ---------- */
+/* ---------- Médailles et pièces ---------- */
 .ico-medaille { width: 22px; height: 22px; flex: none; }
 .porte-monnaie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px; }
 .porte-monnaie > span {
   display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 6px;
-  padding: 8px 10px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne);
+  padding: 6px 10px; border-radius: 16px; background: rgba(3, 8, 22, .78); box-shadow: inset 0 0 0 2px var(--panneau-bord);
 }
+.pm-ico { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.porte-monnaie b { text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
 .porte-monnaie b { font: 800 24px/1 var(--police); color: var(--texte); font-variant-numeric: tabular-nums; }
 .porte-monnaie small { grid-column: 1 / -1; font-size: 11.5px; color: var(--doux); }
 .pm-medailles small { grid-column: 3; grid-row: 1; align-self: center; }
@@ -1031,10 +1071,7 @@ button.mini-carte.verrouillee { cursor: pointer; }
 .jeton-medaille { background: radial-gradient(circle at 35% 25%, #fff7cf, #ffd76a 45%, #c99a2e); box-shadow: 0 0 40px rgba(255, 215, 106, .7); }
 .jeton-medaille .ico-medaille { width: 96px; height: 96px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); }
 .jeton-dollars { background: linear-gradient(160deg, #c9f7d6, #5fcf86 55%, #2f9e57); box-shadow: 0 0 40px rgba(95, 207, 134, .6); }
-.jeton-dollars i {
-  display: grid; place-items: center; width: 90px; height: 90px; border-radius: 50%;
-  border: 4px dashed rgba(0, 0, 0, .35); font: 900 54px var(--police); font-style: normal;
-}
+.jeton-dollars .jeton-ico { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); }
 .rev-gain .rev-eclat { --e: rgba(255, 215, 106, .8); }
 .recap-gains { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; font-size: 15px; }
 .recap-gains b { color: #ffd76a; font: 800 18px var(--police); }
@@ -1862,3 +1899,32 @@ b.moi { color: #ff8a95; }
 .boss small svg { width: 16px; height: 11px; vertical-align: -1px; }
 .boss .stats-boss { display: block; opacity: .8; }
 .renfort-adv { text-align: center; font-size: 13px; margin: 2px 0 6px; color: #ffd76a; }
+
+/* ---------- Barre d'onglets du bas (refonte v1, 29/11/2026) ---------- */
+body.avec-onglets { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.barre-onglets {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(10, 24, 56, .96), rgba(4, 10, 26, .99));
+  border-top: 2px solid var(--panneau-bord); box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
+}
+.onglet {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  min-height: 56px; padding: 2px 0; border: 0; background: none; color: #c9d6ee; text-decoration: none;
+  font: 700 12px/1.1 var(--police); font-stretch: condensed;
+}
+.onglet-ico { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.onglet.actif { color: #fff; }
+.onglet.actif .onglet-ico { transform: scale(1.12); }
+.onglet.actif::after { content: ""; position: absolute; bottom: -4px; width: 26px; height: 3px; border-radius: 2px; background: var(--orange); }
+/* Combat : l'onglet central, agrandi, qui dépasse de la barre. */
+.onglet-combat .onglet-ico { width: 58px; height: 58px; margin-top: -26px; }
+.onglet-combat span { font-weight: 900; color: #fff; }
+.onglet.verrouille { color: #6f7f9c; cursor: pointer; }
+.onglet.verrouille .onglet-ico { filter: grayscale(1) brightness(.55); }
+.onglet-cadenas { position: absolute; top: 8px; width: 20px; height: 20px; }
+.onglet-bulle {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; margin: 0; white-space: nowrap;
+  padding: 8px 14px; border-radius: 12px; background: var(--panneau); border: 2px solid var(--orange); color: #fff; font-size: 14px;
+}

@@ -602,7 +602,7 @@ export const REGLES = {
   // l'ordre. Les compétitions sont des tournois individuels à double tableau : inscription et gains
   // habituels du tournoi individuel, plus la récompense du palier quand l'objectif est atteint.
   saison: {
-    // La 1re saison finit aux Jeux Olympiques ; les suivantes aux championnats du monde, et les JO
+    // La 1re saison finit aux Jeux ; les suivantes aux championnats du monde, et les JO
     // reviennent toutes les 4 saisons (saisons 1, 5, 9…). Fin de saison : des cartes Champion du
     // Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes) ; deux fois avec les JO.
     joTousLes: 4,
@@ -614,7 +614,7 @@ export const REGLES = {
       { nom: 'Championnat national', victoires: 0, participants: 15, niveau: 'normal', placeMax: 1, boosters: 3, boostersRares: 0, legendaire: false },
       { nom: 'Tournoi international', victoires: 0, participants: 30, niveau: 'mixte', placeMax: 3, boosters: 3, boostersRares: 0, legendaire: false },
       { nom: 'Championnats du monde', victoires: 0, participants: 40, niveau: 'fort', placeMax: 3, boosters: 4, boostersRares: 0, legendaire: false },
-      { nom: 'Jeux Olympiques', victoires: 0, participants: 40, niveau: 'fort', placeMax: 1, boosters: 0, boostersRares: 3, legendaire: true },
+      { nom: 'Les Jeux', victoires: 0, participants: 40, niveau: 'fort', placeMax: 1, boosters: 0, boostersRares: 3, legendaire: true },
     ] as { nom: string; victoires: number; participants: number; niveau: 'facile' | 'normal' | 'fort' | 'mixte'; placeMax: number; boosters: number; boostersRares: number; legendaire: boolean }[],
   },
 

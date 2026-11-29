@@ -1,6 +1,6 @@
 // Quêtes journalières, sans affichage. Chaque jour, 3 quêtes tirées parmi celles du niveau de compte :
 // une facile, une moyenne, une difficile ; tant qu'il reste des quêtes uniques à faire, l'une d'elles
-// remplace la quête facile. Une quête (pas unique) peut être changée une fois par jour pour 5 $.
+// remplace la quête facile. Une quête (pas unique) peut être changée une fois par jour pour 5 pièces.
 // Une quête non finie disparaît à minuit.
 
 import { CHAMPIONS, LUTTEURS, NATIONS, REGLES, creerHasard, niveauCarte, trouverLutteur, type Hasard, type Niveau } from '../moteur';
@@ -180,7 +180,7 @@ export function texteRecompense(q: DefQuete): string {
   if (r.boostersRares) parts.push(`${r.boostersRares} booster${r.boostersRares > 1 ? 's' : ''} rare${r.boostersRares > 1 ? 's' : ''}`);
   if (r.boostersEpiques) parts.push(`${r.boostersEpiques} booster${r.boostersEpiques > 1 ? 's' : ''} épique${r.boostersEpiques > 1 ? 's' : ''}`);
   if (r.boosters) parts.push(`${r.boosters} booster${r.boosters > 1 ? 's' : ''}`);
-  if (r.dollars) parts.push(`${r.dollars} $`);
+  if (r.dollars) parts.push(`${r.dollars} pièces`);
   if (r.medailles) parts.push(`${r.medailles} médaille${r.medailles > 1 ? 's' : ''}`);
   return parts.join(' + ');
 }
@@ -235,7 +235,7 @@ export function quetesDuJour(c: Collection, jour: string): QueteDuJour[] {
   return liste;
 }
 
-// Change une quête (pas unique) contre une autre de même difficulté : une fois par jour, 5 $.
+// Change une quête (pas unique) contre une autre de même difficulté : une fois par jour, 5 pièces.
 export function changerQuete(c: Collection, jour: string, i: number): string | null {
   const liste = quetesDuJour(c, jour);
   const q = liste[i];
@@ -243,7 +243,7 @@ export function changerQuete(c: Collection, jour: string, i: number): string | n
   if (q.faite) return 'Cette quête est déjà réussie.';
   if (queteDe(q.id).difficulte === 'unique') return 'Une quête unique ne peut pas être changée.';
   if (c.quetes.change) return 'Tu as déjà changé une quête aujourd\'hui.';
-  if (c.dollars < Q().prixChangement) return `Il te faut ${Q().prixChangement} $ (tu as ${c.dollars} $).`;
+  if (c.dollars < Q().prixChangement) return `Il te faut ${Q().prixChangement} pièces (tu as ${c.dollars} pièces).`;
   const nouvelle = tirer(c, queteDe(q.id).difficulte, liste.map((x) => x.id), hasardDuJour(c, jour, 7 + i));
   if (!nouvelle) return 'Pas d\'autre quête disponible pour l\'instant.';
   c.dollars -= Q().prixChangement;

@@ -20,6 +20,7 @@ import { histoire, quete, queteCombat, saison } from './progression';
 import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { PALIERS } from '../saison';
+import { icone } from './icones';
 
 // ---------- Tournois ----------
 
@@ -61,26 +62,26 @@ export function ecranTournois(message = '') {
   const enCours = S.tournoi && !S.tournoi.recompense;
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Tournois', 'Inscription en $, médailles à chaque combat gagné.')}
+      ${enTete('Tournois', 'Inscription en pièces, médailles à chaque combat gagné.')}
       ${porteMonnaie()}
       ${message}
       ${enCours ? `<section class="bloc reprise-tournoi"><h2>Tournoi en cours</h2><p>${NOM_TOURNOI[S.tournoi!.type]} : reprends là où tu t'es arrêté.</p><button class="principal" data-reprendre-tournoi>Reprendre</button></section>` : ''}
       <section class="bloc">
-        <h2>Tournoi individuel <small>${C.inscription} $</small></h2>
+        <h2>Tournoi individuel <small>${C.inscription} pièces</small></h2>
         <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>
         <ul class="liste-regles gains">
-          <li>🥇 1er : ${C.medailles[1]} médailles, ${C.dollars[1]} $ et un booster épique</li>
-          <li>🥈 2e : ${C.medailles[2]} médailles et ${C.dollars[2]} $</li>
-          <li>🥉 3e : ${C.medailles[3]} médailles et ${C.dollars[3]} $</li>
+          <li>🥇 1er : ${C.medailles[1]} médailles, ${C.dollars[1]} pièces et un booster épique</li>
+          <li>🥈 2e : ${C.medailles[2]} médailles et ${C.dollars[2]} pièces</li>
+          <li>🥉 3e : ${C.medailles[3]} médailles et ${C.dollars[3]} pièces</li>
         </ul>
         <button class="principal" data-individuel ${enCours ? 'disabled' : ''}>Contre l'ordinateur</button>
         <button class="secondaire" disabled>En ligne · bientôt</button>
         ${boutonTuto('individuel')}
       </section>
       <section class="bloc">
-        <h2>Tournoi par équipe <small>${Q.inscription} $</small></h2>
-        <p>Tes 5 lutteurs de Mon Club contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} $ et un booster épique.</p>
-        ${equipeOk ? '' : `<p class="alerte-douce">🔒 Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} avec ${Q.duels} lutteurs (niveau actuel : ${niv || 'fermé'}, ${S.collection.club.length} lutteur${S.collection.club.length > 1 ? 's' : ''}).</p>`}
+        <h2>Tournoi par équipe <small>${Q.inscription} pièces</small></h2>
+        <p>Tes 5 lutteurs de Mon Club contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>
+        ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} avec ${Q.duels} lutteurs (niveau actuel : ${niv || 'fermé'}, ${S.collection.club.length} lutteur${S.collection.club.length > 1 ? 's' : ''}).</p>`}
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
         <button class="secondaire" disabled>En ligne · bientôt</button>
         ${boutonTuto('equipe', false)}
@@ -103,7 +104,7 @@ export function ecranInscriptionIndividuel(nombre: number) {
   const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => S.collection.club.includes(l.id) && possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Tournoi individuel', `Inscription ${C.inscription} $ (tu as ${S.collection.dollars} $)`, '#tournois')}
+      ${enTete('Tournoi individuel', `Inscription ${C.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#tournois')}
       <section class="bloc nombre-participants">
         <h2>Participants</h2>
         <div class="compteur">
@@ -145,7 +146,7 @@ export function ecranInscriptionEquipe(ordre: string[]) {
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Tournoi par équipe', `Ordre des duels · inscription ${R_.tournoi.equipe.inscription} $ (tu as ${S.collection.dollars} $)`, '#tournois')}
+      ${enTete('Tournoi par équipe', `Ordre des duels · inscription ${R_.tournoi.equipe.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#tournois')}
       <section class="bloc"><p>Ton lutteur n°1 affronte leur n°1, etc. Place tes meilleurs où tu veux.</p>
         <p class="bonus-nation">🚩 Bonus de nation : ${texteBonusNation(ordre.slice(0, n))}</p>
         <p class="note">3 lutteurs d'une même nation : +5 % · 4 : +7 % · 5 : +10 %, pour toute l'équipe. Compose ton équipe dans Mon Club.</p>
@@ -206,13 +207,13 @@ export const textePlace = (pl: number) => (pl === 1 ? '🥇' : pl === 2 ? '🥈'
 function momentTournoi(t: Individuel, place: number | undefined): Moment | null {
   if (!place || place > 3 || ('essai' in t && t.essai)) return null;
   const nom = t.nom ?? 'Tournoi individuel';
-  const jo = t.saison !== undefined && PALIERS[t.saison]?.nom === 'Jeux Olympiques';
+  const jo = t.saison !== undefined && PALIERS[t.saison]?.nom === 'Les Jeux';
   const titre = jo && place === 1 ? 'OR OLYMPIQUE !' : place === 1 ? 'CHAMPION !' : 'PODIUM !';
   const rang = place === 1 ? '1er' : `${place}e`;
   const def = defJoueur(trouverLutteur(t.lutteurs[0]));
   return {
     titre, sousTitre: `${rang} : ${nom}`, def, coach: S.collection.coach || 'Toi',
-    texte: `${jo && place === 1 ? 'Médaille d\'or aux Jeux Olympiques' : `${rang} au ${nom}`} avec ${def.nom} ! Viens jouer à Wrestling Battle Card :`,
+    texte: `${jo && place === 1 ? 'Médaille d\'or aux Jeux' : `${rang} ${jo ? 'aux Jeux' : `au ${nom}`}`} avec ${def.nom} ! Viens jouer à Wrestling Battle Card :`,
   };
 }
 

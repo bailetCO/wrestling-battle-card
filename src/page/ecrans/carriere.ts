@@ -18,6 +18,7 @@ import { blocDefi } from './createurs';
 import { fonctionVisible } from '../menu';
 import { S, app, choixNiveau, echap, enTete, niveauOrdi, nouvelleGraine, vignette } from './commun';
 import { NOM_NIVEAU, boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
+import { icone } from './icones';
 
 export function ecranCombatMenu() {
   S.partie = null;
@@ -104,7 +105,7 @@ export function blocArene(): string {
         }).join('')}</div></section>`
     : '';
   if (!e.nation) {
-    return `<section class="bloc arene-nation"><h2>🏆 Carrière terminée !</h2><p>Tu as battu les ${nationsArene(S.collection).length} nations. Réaffronte leurs boss pour gagner leur carte.</p></section>${boss}`;
+    return `<section class="bloc arene-nation"><h2>${icone('tournois')} Carrière terminée !</h2><p>Tu as battu les ${nationsArene(S.collection).length} nations. Réaffronte leurs boss pour gagner leur carte.</p></section>${boss}`;
   }
   const ids = adversairesDe(e.nation.id);
   const etapes = ids.map((id, i) => {

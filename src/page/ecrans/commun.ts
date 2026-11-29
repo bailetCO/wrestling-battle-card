@@ -12,6 +12,7 @@ import { type MonteeRival } from '../rival';
 import { type IdTuto } from '../tutos';
 import { DEV } from '../dev';
 import { Paquet } from './fin';
+import { icone } from './icones';
 
 export const app = document.getElementById('app')!;
 
@@ -83,7 +84,7 @@ export const adv = () => (S.mode === 'ligne' ? S.vueLigne?.amiCoach || 'Ami' : '
 export const moiNom = () => S.collection.coach || 'Toi';
 // Pastille du niveau de compte, à côté du nom d'un coach.
 export const pastilleNiveau = (n: number | null | undefined) => (n ? `<span class="niv-compte" title="Niveau de compte ${n}">Niv. ${n}</span>` : '');
-export const pastilleSaisons = (n: number) => (n ? `<span class="niv-compte saisons" title="${n} saison${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}">🏆 ${n}</span>` : '');
+export const pastilleSaisons = (n: number) => (n ? `<span class="niv-compte saisons" title="${n} saison${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}">${icone('tournois')} ${n}</span>` : '');
 export const niveauOrdi = (n: Niveau | undefined) => (n === 'fort' ? 'fort' : n === 'facile' ? 'facile' : 'normal');
 export const etatEnCours = (): EtatCombat | null => (S.mode === 'ligne' ? S.vueLigne?.etat ?? null : S.partie?.etat ?? null);
 

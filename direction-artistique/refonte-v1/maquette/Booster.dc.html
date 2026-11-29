@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Boosters et ouverture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond3{background:radial-gradient(90% 50% at 50% 42%, rgba(60,110,220,.35), transparent 70%), linear-gradient(180deg,#0c2350,#040a1a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-flotte{animation:wbcFlotte 3s ease-in-out infinite}
+@keyframes wbcFlotte{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.wbc-sort{animation:wbcSort .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes wbcSort{0%{transform:rotateY(90deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.wbc-rayons{animation:wbcTourne 9s linear infinite}
+@keyframes wbcTourne{to{transform:rotate(360deg)}}
+.wbc-pop{animation:wbcPop .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wbcPop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+</style>
+</helmet>
+<div class="wbc-fond3" style="width:390px; height:844px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+
+  <sc-if value="{{enChoix}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex; flex-direction:column; align-items:center; padding-top:22px">
+      <div class="wbc-ruban" style="width:320px; padding:9px 0 10px; text-align:center; background:linear-gradient(180deg,#3d86f0,#1f56b8); box-shadow:inset 0 -4px 0 #143d86; font-size:22px; font-weight:900"><span class="wbc-o">BOOSTERS</span></div>
+      <p style="margin:12px 28px 0; font-size:14px; color:#c9d6ee; text-align:center; line-height:1.35">Touche un booster pour l'ouvrir. Le Champion du Monde ne sort jamais d'un booster.</p>
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; padding:26px 12px 0; width:100%; box-sizing:border-box">
+        <sc-for list="{{paquets}}" as="p" hint-placeholder-count="3">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px">
+            <button class="wbc-btn wbc-flotte" type="button" onClick="{{p.ouvrir}}" aria-label="{{p.aria}}" style="position:relative; width:112px; height:168px; background:none; filter:{{p.lueur}}">
+              <img src="{{p.img}}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block">
+              <span class="wbc-o" style="position:absolute; left:10%; right:10%; top:11%; font-size:9px; font-weight:900; letter-spacing:0.6px; text-align:center; line-height:1">WRESTLING BATTLE CARD</span>
+              <span class="wbc-o" style="position:absolute; left:8%; right:8%; top:76.5%; font-size:16px; font-weight:900; letter-spacing:0.5px; text-align:center">{{p.nomMaj}}</span>
+              <span style="position:absolute; right:-6px; top:-8px; font-size:12px; font-weight:900; background:#e5394a; border-radius:9px; padding:1px 7px; box-shadow:0 0 0 2px #0b1020" class="wbc-o">{{p.cartes}} cartes</span>
+            </button>
+            <span style="font-size:12px; color:#c9d6ee; text-align:center; min-height:30px; line-height:1.2">{{p.garantie}}</span>
+            <span style="display:flex; align-items:center; gap:4px; height:36px; padding:0 14px; border-radius:10px; background:linear-gradient(180deg,#6fe08a,#2fae55); box-shadow:inset 0 -4px 0 #1d7a3a, inset 0 2px 0 rgba(255,255,255,.45); font-size:18px; font-weight:900" class="wbc-o">{{p.prix}}
+              <img src="/ui/icones/piece.webp" alt="" width="22" height="22" style="display:block; flex:none">
+            </span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:28px; display:flex; flex-direction:column; gap:6px; width:330px; padding:12px 14px; box-sizing:border-box; border-radius:12px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+        <span class="wbc-o" style="font-size:15px; font-weight:900">Chances d'obtention (par carte)</span>
+        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; font-size:13px; font-weight:800; text-align:center">
+          <span style="background:#7a4a24; border-radius:6px; padding:3px 0">Commune 52 %</span>
+          <span style="background:#3f6fa8; border-radius:6px; padding:3px 0">Rare 31 %</span>
+          <span style="background:#6a2fb0; border-radius:6px; padding:3px 0">Épique 16 %</span>
+          <span style="background:#a87410; border-radius:6px; padding:3px 0">Légend. 1 %</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{enOuverture}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding-top:26px">
+      <span class="wbc-o" style="font-size:16px; font-weight:900; color:#c9d6ee; letter-spacing:1px">{{titreOuverture}}</span>
+      <div style="position:relative; margin-top:20px; width:390px; height:470px; display:flex; align-items:center; justify-content:center">
+        <div class="wbc-rayons" style="{{rayons}}; position:absolute; width:620px; height:620px; border-radius:50%; -webkit-mask-image:radial-gradient(circle, #000 18%, transparent 62%); mask-image:radial-gradient(circle, #000 18%, transparent 62%)"></div>
+        <sc-if value="{{pair}}" hint-placeholder-val="{{ true }}">
+          <div class="wbc-sort" style="position:relative; filter:drop-shadow(0 0 22px {{lueur}})">
+            <dc-import name="Carte" lutteur="{{carte.lutteur}}" rarete="{{carte.rarete}}" largeur="{{ 260 }}" hint-size="260px,364px"></dc-import>
+          </div>
+        </sc-if>
+        <sc-if value="{{impair}}" hint-placeholder-val="{{ false }}">
+          <div class="wbc-sort" style="position:relative; filter:drop-shadow(0 0 22px {{lueur}})">
+            <dc-import name="Carte" lutteur="{{carte.lutteur}}" rarete="{{carte.rarete}}" largeur="{{ 260 }}" hint-size="260px,364px"></dc-import>
+          </div>
+        </sc-if>
+        <sc-if value="{{legendaire}}" hint-placeholder-val="{{ false }}">
+          <div class="wbc-pop" style="position:absolute; top:6px; font-size:54px; font-weight:900; font-style:italic; letter-spacing:-1px; color:#ffd166; -webkit-text-stroke:3px #0b1020; text-shadow:5px 5px 0 #e5394a">LÉGENDAIRE !</div>
+        </sc-if>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:18px; height:58px; align-items:flex-end">
+        <sc-for list="{{reste}}" as="r" hint-placeholder-count="3">
+          <img src="/ui/cadres/dos.webp" alt="" style="width:40px; height:56px; display:block; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))">
+        </sc-for>
+      </div>
+      <button class="wbc-btn" type="button" onClick="{{suivante}}" style="margin-top:22px; width:300px; height:60px; border-radius:14px; font-size:24px; letter-spacing:1px; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><span class="wbc-o">{{libSuivante}}</span></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{enFin}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding-top:24px">
+      <div class="wbc-ruban" style="width:300px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#f2b13a,#d98a16); box-shadow:inset 0 -4px 0 #9c5d0a; font-size:20px; font-weight:900"><span class="wbc-o">{{titreFin}}</span></div>
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px 8px; padding:22px 12px 0; justify-items:center">
+        <sc-for list="{{tirage}}" as="t" hint-placeholder-count="5">
+          <dc-import name="Carte" lutteur="{{t.lutteur}}" rarete="{{t.rarete}}" largeur="{{ 84 }}" mini="{{ true }}" hint-size="84px,118px"></dc-import>
+        </sc-for>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:26px">
+        <button class="wbc-btn" type="button" onClick="{{retour}}" style="width:160px; height:54px; border-radius:12px; font-size:17px; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -5px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Autre booster</span></button>
+        <a class="wbc-btn" href="Collection.dc.html" style="width:160px; height:54px; border-radius:12px; font-size:17px; display:flex; align-items:center; justify-content:center; text-decoration:none; background:linear-gradient(180deg,#6fe08a,#2fae55); box-shadow:inset 0 -5px 0 #1d7a3a, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Ma collection</span></a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { paquet: null, i: 0 }; }
+  renderVals() {
+    var self = this, B = '';
+    function C(nom, nation, rar, p, img) { var im = {}; im[rar] = B + img; var pu = {}; pu[rar] = p; return { rarete: rar, lutteur: { nom: nom, nation: nation, style: 'Lutteur', end: 50, force: 180, rec: 38, puissances: pu, images: im, actions: [['Attaque', '#ff8a5c'], ['Défense', '#7fd18b'], ['Contre', '#c79bff'], ['Feinte', '#ffd166']] } }; }
+    var K = {
+      tyler: C('Tyler Monroe', 'USA', 'commune', 45, '/lutteurs/usa/usa-defenseur/commune.webp'),
+      jayden: C('Jayden Crosswell', 'USA', 'commune', 50, '/lutteurs/usa/usa-8/commune.webp'),
+      darren: C('Darren Westford', 'USA', 'commune', 43, '/lutteurs/usa/usa-10/commune.webp'),
+      arashZ: C('Arash Zandivar', 'Iran', 'commune', 51, '/lutteurs/iran/iran-3/commune.webp'),
+      arashM: C('Arash Mehravan', 'Iran', 'commune', 41, '/lutteurs/iran/iran-4/commune.webp'),
+      reza: C('Reza Kaviranel', 'Iran', 'commune', 45, '/lutteurs/iran/iran-6/commune.webp'),
+      caleb: C('Caleb Ashford', 'USA', 'rare', 45, '/lutteurs/usa/usa-5/rare.webp'),
+      cameronR: C('Cameron Ashfield', 'USA', 'rare', 49, '/lutteurs/usa/usa-4/rare.webp'),
+      loganR: C('Logan Steelvern', 'USA', 'rare', 57, '/lutteurs/usa/usa-explosif/rare.webp'),
+      cameronE: C('Cameron Ashfield', 'USA', 'epique', 61, '/lutteurs/usa/usa-4/epique.webp'),
+      loganL: C('Logan Steelvern', 'USA', 'legendaire', 69, '/lutteurs/usa/usa-explosif/legendaire.webp')
+    };
+    var P = {
+      classique: { nom: 'Classique', prix: 10, contenu: [K.tyler, K.jayden, K.caleb], garantie: 'Tout au hasard', img: '/ui/boosters/classique.webp', lueur: 'drop-shadow(0 8px 12px rgba(0,0,0,.6))' },
+      rare: { nom: 'Rare', prix: 25, contenu: [K.darren, K.arashZ, K.reza, K.cameronR, K.caleb], garantie: '1 fois sur 4 à la place du classique', img: '/ui/boosters/rare.webp', lueur: 'drop-shadow(0 0 10px rgba(220,235,255,.55)) drop-shadow(0 8px 12px rgba(0,0,0,.6))' },
+      epique: { nom: 'Épique', prix: 63, contenu: [K.arashM, K.reza, K.jayden, K.caleb, K.cameronR, K.loganR, K.cameronE, K.loganL], garantie: '1 épique et 3 rares garanties', img: '/ui/boosters/epique.webp', lueur: 'drop-shadow(0 0 16px rgba(176,108,255,.8)) drop-shadow(0 8px 12px rgba(0,0,0,.6))' }
+    };
+    var lueurs = { commune: 'rgba(192,138,90,.7)', rare: 'rgba(200,225,255,.9)', epique: 'rgba(176,108,255,.95)', legendaire: 'rgba(255,209,102,1)', champion: 'rgba(255,90,90,1)' };
+    var rayonsC = { commune: 'rgba(192,138,90,.25)', rare: 'rgba(200,225,255,.35)', epique: 'rgba(176,108,255,.5)', legendaire: 'rgba(255,209,102,.65)', champion: 'rgba(255,90,90,.6)' };
+    var paquets = ['classique', 'rare', 'epique'].map(function (k) {
+      var p = P[k];
+      return { nom: p.nom, nomMaj: p.nom.toUpperCase(), prix: p.prix, cartes: p.contenu.length, garantie: p.garantie, img: p.img, lueur: p.lueur, aria: 'Ouvrir un booster ' + p.nom + ', ' + p.prix + ' pièces', ouvrir: function () { self.setState({ paquet: k, i: 0 }); } };
+    });
+    var pq = this.state.paquet ? P[this.state.paquet] : null;
+    var n = pq ? pq.contenu.length : 0, i = this.state.i;
+    var carte = pq && i < n ? pq.contenu[i] : K.tyler;
+    return {
+      enChoix: !pq, enOuverture: !!pq && i < n, enFin: !!pq && i >= n,
+      paquets: paquets,
+      titreOuverture: pq ? 'BOOSTER ' + pq.nom.toUpperCase() + ' · CARTE ' + (i + 1) + '/' + n : '',
+      carte: carte, pair: i % 2 === 0, impair: i % 2 === 1,
+      lueur: lueurs[carte.rarete], legendaire: carte.rarete === 'legendaire',
+      rayons: 'background:repeating-conic-gradient(' + rayonsC[carte.rarete] + ' 0deg 8deg, transparent 8deg 20deg)',
+      reste: pq ? pq.contenu.slice(i + 1).map(function () { return 1; }) : [],
+      libSuivante: i + 1 < n ? 'CARTE SUIVANTE' : 'VOIR MON TIRAGE',
+      suivante: function () { self.setState({ i: i + 1 }); },
+      titreFin: pq ? 'TIRAGE · ' + n + ' CARTES' : '',
+      tirage: pq ? pq.contenu : [],
+      retour: function () { self.setState({ paquet: null, i: 0 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

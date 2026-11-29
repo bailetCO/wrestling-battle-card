@@ -27,7 +27,7 @@ export function reclamer(c: Collection, jour: string, hasard: () => number = Mat
 }
 
 export const texteCase = (r: (typeof Q.calendrier)[number]) =>
-  [r.boostersRares ? `${r.boostersRares} booster rare` : '', r.boosters ? `${r.boosters} booster` : '', r.dollars ? `${r.dollars} $` : ''].filter(Boolean).join(' + ');
+  [r.boostersRares ? `${r.boostersRares} booster rare` : '', r.boosters ? `${r.boosters} booster` : '', r.dollars ? `${r.dollars} pièces` : ''].filter(Boolean).join(' + ');
 
 // À chaque lancement : bonus de retour après une longue absence ? (note la visite du jour)
 export function visite(c: Collection, jour: string, hasard: () => number = Math.random): Booster[] | null {

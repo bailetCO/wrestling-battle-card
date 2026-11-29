@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Social</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:900px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding:12px 12px 0"><div style="display:flex; align-items:center; gap:4px; height:34px; padding:0 10px 0 2px; border-radius:17px; background:rgba(3,8,22,.78); box-shadow:inset 0 0 0 2px #24457f"><img src="/ui/icones/medaille.webp" alt="" width="30" height="30" style="display:block; flex:none"><span class="wbc-o" style="flex:1; text-align:right; font-size:18px; font-weight:900">21</span></div><div style="display:flex; align-items:center; gap:4px; height:34px; padding:0 10px 0 2px; border-radius:17px; background:rgba(3,8,22,.78); box-shadow:inset 0 0 0 2px #24457f"><img src="/ui/icones/piece.webp" alt="" width="30" height="30" style="display:block; flex:none"><span class="wbc-o" style="flex:1; text-align:right; font-size:18px; font-weight:900">1 250</span></div></div>
+<div class="wbc-ruban" style="margin:16px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#6fe08a,#2f8f48); box-shadow:inset 0 -4px 0 #1d6a33; font-size:22px; font-weight:900"><span class="wbc-o">INVITE TES AMIS</span></div>
+<div style="display:flex; align-items:center; gap:12px; margin:12px 14px 0; padding:12px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+  <img src="/ui/icones/parrainage.webp" alt="" width="70" height="70" style="display:block; flex:none">
+  <div style="flex:1; display:flex; flex-direction:column; gap:6px">
+    <span style="font-size:14px; color:#e8eefb; line-height:1.3">Ton ami reçoit un <b style="color:#cfe3ff">booster rare</b>. Toi aussi, quand il crée son compte. Au 3e ami : une <b style="color:#ffd166">légendaire</b> !</span>
+    <div style="display:flex; gap:6px">
+      <sc-for list="{{parrains}}" as="a" hint-placeholder-count="3"><span class="wbc-o" style="{{a.style}}; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; box-shadow:0 0 0 2px #0b1020">{{a.txt}}</span></sc-for>
+    </div>
+  </div>
+</div>
+<button class="wbc-btn" type="button" style="display:block; margin:12px auto 0; width:330px; height:52px; border-radius:12px; font-size:20px; background:linear-gradient(180deg,#6fe08a,#2fae55); box-shadow:inset 0 -4px 0 #1d7a3a, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Envoyer mon lien</span></button>
+<div class="wbc-ruban" style="margin:22px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#3d86f0,#1f56b8); box-shadow:inset 0 -4px 0 #143d86; font-size:22px; font-weight:900"><span class="wbc-o">MES AMIS</span></div>
+<div style="display:flex; flex-direction:column; gap:8px; margin:12px 12px 0">
+  <sc-for list="{{amis}}" as="m" hint-placeholder-count="3">
+    <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px; background:linear-gradient(180deg,#c9d8f2,#8fa6cf); box-shadow:inset 0 -4px 0 #5f77a3">
+      <div style="position:relative; flex:none"><span class="wbc-o" style="{{m.avatar}}; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; box-shadow:0 0 0 2px #0b1020">{{m.init}}</span><span style="{{m.point}}; position:absolute; right:-2px; top:-2px; width:13px; height:13px; border-radius:50%; box-shadow:0 0 0 2px #fff"></span></div>
+      <div style="flex:1; display:flex; flex-direction:column; min-width:0"><span class="wbc-o" style="font-size:17px; font-weight:900">{{m.pseudo}}</span><span style="font-size:12px; color:#1d2a44; font-weight:700">{{m.bilan}}</span></div>
+      <a class="wbc-btn" href="Combat.dc.html" aria-label="Défier" style="width:46px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; text-decoration:none; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><img src="/ui/icones/combat.webp" alt="" width="34" height="34" style="display:block; flex:none"></a>
+      <button class="wbc-btn" type="button" aria-label="Transfert de doubles" style="width:46px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><img src="/ui/icones/fusion.webp" alt="" width="32" height="32" style="display:block; flex:none"></button>
+    </div>
+  </sc-for>
+</div>
+<div class="wbc-ruban" style="margin:22px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#c08bff,#6a2fb0); box-shadow:inset 0 -4px 0 #3d1470; font-size:22px; font-weight:900"><span class="wbc-o">MARCHAND DU JOUR</span></div>
+<div style="display:flex; align-items:center; gap:10px; margin:12px 12px 0; padding:10px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:4px"><span style="font-size:12px; color:#ffb3bb; font-weight:800">Tu donnes</span><dc-import name="Carte" lutteur="{{donne}}" rarete="commune" largeur="{{ 76 }}" mini="{{ true }}" hint-size="76px,106px"></dc-import><span style="font-size:11px; color:#c9d6ee">1 double</span></div>
+  <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"></path></svg>
+  <div style="display:flex; flex-direction:column; align-items:center; gap:4px"><span style="font-size:12px; color:#9fe3b0; font-weight:800">Tu reçois</span><dc-import name="Carte" lutteur="{{recoit}}" rarete="rare" largeur="{{ 76 }}" mini="{{ true }}" hint-size="76px,106px"></dc-import><span style="font-size:11px; color:#c9d6ee">1 exemplaire</span></div>
+  <button class="wbc-btn" type="button" style="flex:1; height:56px; border-radius:12px; font-size:18px; background:linear-gradient(180deg,#6fe08a,#2fae55); box-shadow:inset 0 -4px 0 #1d7a3a, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Échanger</span></button>
+</div>
+<nav aria-label="Navigation principale" style="position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1.3fr; height:80px; background:linear-gradient(180deg,#2a4f8c,#183566); box-shadow:inset 0 3px 0 #3d6bb3, 0 -6px 16px rgba(0,0,0,.4)"><a href="Boutique.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/boutique.webp" alt="" width="34" height="34" style="display:block; flex:none">Boutique</a><a href="Collection.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/collection.webp" alt="" width="34" height="34" style="display:block; flex:none">Collection</a><a href="Accueil.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/combat.webp" alt="" width="34" height="34" style="display:block; flex:none">Combat</a><a href="Club.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/club.webp" alt="" width="34" height="34" style="display:block; flex:none">Club</a><a href="#" aria-current="page" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:8px; gap:2px; text-decoration:none; color:#fff; font-size:14px; font-weight:900; background:linear-gradient(180deg,#3d6bb3,#24457f); box-shadow:inset 0 3px 0 #6f9be0"><img src="/ui/icones/social.webp" alt="" width="50" height="50" style="display:block; flex:none; margin-top:-20px"><span class="wbc-o">Social</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var B = '';
+    function L(nom, nation, rar, p, im) { var i = {}; i[rar] = B + im; var u = {}; u[rar] = p; return { nom: nom, nation: nation, style: '', end: 50, force: 180, rec: 38, puissances: u, images: i, actions: [] }; }
+    var vert = 'background:radial-gradient(circle at 35% 30%,#6fe08a,#2f8f48)', vide = 'background:rgba(3,8,22,.6)';
+    return {
+      parrains: [{ txt: '✓', style: vert }, { txt: '2', style: vide }, { txt: '3', style: 'background:radial-gradient(circle at 35% 30%,#ffd76a,#d38d12)' }],
+      amis: [
+        { pseudo: 'Hugo', init: 'H', bilan: '3 victoires · 2 défaites · 1 transfert', avatar: 'background:radial-gradient(circle at 35% 30%,#ff6f7d,#b8283a)', point: 'background:#2fd15b' },
+        { pseudo: 'Manon', init: 'M', bilan: '1 victoire · 4 défaites · 3 transferts', avatar: 'background:radial-gradient(circle at 35% 30%,#c08bff,#6a2fb0)', point: 'background:#2fd15b' },
+        { pseudo: 'Karim', init: 'K', bilan: '0 victoire · 1 défaite', avatar: 'background:radial-gradient(circle at 35% 30%,#5fa8ff,#1f56b8)', point: 'background:#7d8796' }
+      ],
+      donne: L('Tyler Monroe', 'USA', 'commune', 45, '/lutteurs/usa/usa-defenseur/commune.webp'),
+      recoit: L('Caleb Ashford', 'USA', 'rare', 45, '/lutteurs/usa/usa-5/rare.webp')
+    };
+  }
+}
+</script>
+</body>
+</html>

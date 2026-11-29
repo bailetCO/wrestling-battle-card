@@ -25,6 +25,7 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { CARTES_SPECIALES } from '../../moteur';
+import { icone } from './icones';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -68,11 +69,11 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
 export const nomBooster = (b: Booster) =>
   b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
 
-// Ce que contient le booster en plus des cartes : médailles et $.
+// Ce que contient le booster en plus des cartes : médailles et pièces.
 export function texteGains(g: { medailles?: number; dollars?: number }): string {
   const t: string[] = [];
   if (g.medailles) t.push(`+${g.medailles} médaille${g.medailles > 1 ? 's' : ''}`);
-  if (g.dollars) t.push(`+${g.dollars} $`);
+  if (g.dollars) t.push(`+${g.dollars} pièces`);
   return t.join(' · ');
 }
 
@@ -93,7 +94,7 @@ export function visuelPaquet(b: Booster, extra = ''): string {
 export function jetonGain(type: 'medailles' | 'dollars', n: number): string {
   return type === 'medailles'
     ? `<div class="jeton jeton-medaille">${ICONE_MEDAILLE}<b>+${n}</b><span>médaille${n > 1 ? 's' : ''}</span><small>Total : ${S.collection.medailles}</small></div>`
-    : `<div class="jeton jeton-dollars"><i aria-hidden="true">$</i><b>+${n} $</b><span>Palier de ${R_.economie.medaillesParPalier} médailles atteint</span><small>Total : ${S.collection.dollars} $</small></div>`;
+    : `<div class="jeton jeton-dollars">${icone('piece', 'jeton-ico')}<b>+${n} pièces</b><span>Palier de ${R_.economie.medaillesParPalier} médailles atteint</span><small>Total : ${S.collection.dollars} pièces</small></div>`;
 }
 
 export function recapPaquet(p: Paquet): string {
@@ -104,9 +105,9 @@ export function recapPaquet(p: Paquet): string {
     dollars: p.boosters.reduce((n, b) => n + (b.dollars ?? 0), 0),
   };
   const ligneGains = gains.medailles || gains.dollars
-    ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>${texteGains(gains)}</b> <small>· tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} $</small></p>`
+    ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>${texteGains(gains)}</b> <small>· tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces</small></p>`
     : '';
-  if (!cartes.length) return `${ligneGains}<p class="note">Dépense tes $ en boosters dans Social.</p>`;
+  if (!cartes.length) return `${ligneGains}<p class="note">Dépense tes pièces en boosters dans Social.</p>`;
   return `
     ${ligneGains}
     <p class="recap-resume"><b>${nouvelles}</b> nouvelle${nouvelles > 1 ? 's' : ''} carte${nouvelles > 1 ? 's' : ''} · <b>${cartes.length - nouvelles}</b> double${cartes.length - nouvelles > 1 ? 's' : ''}</p>
@@ -270,7 +271,7 @@ export function lignePointsFin(): string {
   if (S.pointsFin === null || !d || !tuileVisible(S.collection, 'classement')) return '';
   if (d.monte) return `<a class="points-fin" href="#classement">🎉 Division en ligne ${d.monte} atteinte !</a>`;
   if (d.gain < 0) return `<a class="points-fin perte" href="#classement">Division en ligne −${-d.gain}</a>`;
-  return d.gain > 0 ? `<a class="points-fin" href="#classement">🏆 Division en ligne +${d.gain}</a>` : '';
+  return d.gain > 0 ? `<a class="points-fin" href="#classement">${icone('tournois')} Division en ligne +${d.gain}</a>` : '';
 }
 
 export function ecranFin() {

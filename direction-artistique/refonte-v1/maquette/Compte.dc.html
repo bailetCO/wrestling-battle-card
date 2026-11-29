@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:1000px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+<div style="display:flex; align-items:center; gap:12px; padding:14px 14px 0">
+  <a class="wbc-btn" href="Accueil.dc.html" aria-label="Retour à l'accueil" style="width:44px; height:44px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center; text-decoration:none; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+  <div style="display:flex; flex-direction:column; min-width:0"><span class="wbc-o" style="font-size:28px; font-weight:900; line-height:1">Mon compte</span><span style="font-size:13px; color:#9fb0cf">Profil, sauvegarde et réglages</span></div>
+</div>
+<div style="display:flex; align-items:center; gap:14px; margin:16px 12px 0; padding:14px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+  <span class="wbc-o" style="width:72px; height:72px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:900; background:radial-gradient(circle at 35% 30%,#ffd76a,#d38d12); box-shadow:0 0 0 3px #0b1020, 0 0 0 6px #ffd166">C</span>
+  <div style="flex:1; display:flex; flex-direction:column; gap:4px">
+    <span class="wbc-o" style="font-size:26px; font-weight:900; line-height:1">Coco</span>
+    <span style="font-size:14px; color:#c9d6ee">Niveau de compte <b style="color:#ffd166">7</b> · Division Argent</span>
+    <button class="wbc-btn" type="button" style="align-self:flex-start; height:30px; padding:0 12px; border-radius:8px; font-size:13px; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Changer de pseudo</span></button>
+  </div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin:10px 12px 0">
+  <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f"><img src="{{s.img}}" alt="" width="34" height="34" style="display:block"><span class="wbc-o" style="font-size:18px; font-weight:900">{{s.val}}</span><span style="font-size:11px; color:#c9d6ee">{{s.lib}}</span></div>
+  </sc-for>
+</div>
+<div style="margin:12px 12px 0; padding:12px; border-radius:14px; background:linear-gradient(180deg, rgba(242,163,58,.25), rgba(3,8,22,.6)); box-shadow:inset 0 0 0 2px #f2a33a">
+  <span class="wbc-o" style="display:block; font-size:18px; font-weight:900">{{sauvTitre}}</span>
+  <span style="display:block; margin-top:4px; font-size:13px; color:#e8eefb; line-height:1.35">{{sauvTexte}}</span>
+  <sc-if value="{{nonSauve}}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:10px">
+      <button class="wbc-btn" type="button" onClick="{{sauver}}" style="height:48px; border-radius:10px; font-size:15px; background:#f3f6fb; color:#0b1020; box-shadow:inset 0 -4px 0 #b9c6de">Avec Google</button>
+      <button class="wbc-btn" type="button" onClick="{{sauver}}" style="height:48px; border-radius:10px; font-size:15px; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><span class="wbc-o">Avec mon e-mail</span></button>
+    </div>
+  </sc-if>
+</div>
+<div class="wbc-ruban" style="margin:20px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#3d86f0,#1f56b8); box-shadow:inset 0 -4px 0 #143d86; font-size:22px; font-weight:900"><span class="wbc-o">RÉGLAGES</span></div>
+<div style="display:flex; flex-direction:column; gap:6px; margin:12px 12px 0">
+  <sc-for list="{{reglages}}" as="r" hint-placeholder-count="4">
+    <div style="display:flex; align-items:center; gap:10px; height:52px; padding:0 12px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+      <img src="{{r.img}}" alt="" width="30" height="30" style="display:block"><span class="wbc-o" style="flex:1; font-size:16px; font-weight:900">{{r.lib}}</span><button class="wbc-btn" type="button" role="switch" aria-checked="{{r.etat}}" onClick="{{r.basculer}}" aria-label="{{r.lib}}" style="{{r.fond}}; width:58px; height:32px; border-radius:16px; position:relative; flex:none; box-shadow:inset 0 0 0 2px #0b1020"><span style="{{r.bouton}}; position:absolute; top:3px; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:0 2px 0 rgba(0,0,0,.35)"></span></button>
+    </div>
+  </sc-for>
+  <div style="display:flex; align-items:center; gap:10px; height:52px; padding:0 12px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+    <span class="wbc-o" style="flex:1; font-size:16px; font-weight:900">Langue</span>
+    <span style="height:32px; padding:0 12px; border-radius:8px; display:flex; align-items:center; font-size:14px; font-weight:900; background:linear-gradient(180deg,#ffd76a,#d38d12); color:#3a2200">Français</span>
+    <span style="height:32px; padding:0 10px; border-radius:8px; display:flex; align-items:center; font-size:13px; font-weight:800; background:rgba(255,255,255,.08); color:#9fb0cf">English · bientôt</span>
+  </div>
+</div>
+<div style="display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:16px">
+  <span style="font-size:13px; font-weight:900; color:#0b1020; background:#ffd166; border-radius:8px; padding:2px 10px">Bêta 0.32</span>
+  <span style="font-size:13px; color:#9fb0cf">Une idée, un bug ? cocoachwrestling@gmail.com</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { son: true, musique: false, notif: true, vibr: true, sauve: false }; }
+  renderVals() {
+    var self = this, s = this.state, B = '';
+    var R = [['son', 'Son', '/ui/icones/son.webp'], ['musique', 'Musique', '/ui/icones/son.webp'], ['notif', 'Notifications', '/ui/icones/notification.webp'], ['vibr', 'Vibrations', '/ui/icones/puissance.webp']];
+    return {
+      stats: [
+        { img: B + '/ui/icones/tournois.webp', val: 23, lib: 'Victoires' },
+        { img: B + '/ui/icones/combat.webp', val: 6, lib: 'Tombés' },
+        { img: B + '/ui/icones/collection.webp', val: '20/120', lib: 'Cartes' },
+        { img: B + '/ui/icones/medaille.webp', val: 21, lib: 'Médailles' }
+      ],
+      nonSauve: !s.sauve,
+      sauvTitre: s.sauve ? 'Progression sauvegardée ✓' : 'Ta progression n’est pas sauvegardée',
+      sauvTexte: s.sauve ? 'Tu retrouveras ta collection sur n’importe quel téléphone.' : 'Crée ton compte pour ne jamais perdre ta collection, même si tu changes de téléphone.',
+      sauver: function () { self.setState({ sauve: true }); },
+      reglages: R.map(function (r) {
+        var on = !!s[r[0]];
+        return { lib: r[1], img: B + r[2], etat: on ? 'true' : 'false',
+          fond: on ? 'background:linear-gradient(180deg,#6fe08a,#2fae55)' : 'background:#3a4558',
+          bouton: on ? 'left:29px' : 'left:3px',
+          basculer: function () { var o = {}; o[r[0]] = !s[r[0]]; self.setState(o); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

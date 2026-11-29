@@ -4,7 +4,7 @@
 // Le 1er du mois, tout repart de zéro ; les points du mois (division Challenge) attendent leur
 // récompense de fin de mois (seuils de points, Top 10 et badge « Challenger »).
 // Cocoach est le premier créateur : code COCOACH, intégré au jeu (pas de fiche Firebase), avec une
-// carte « créateur » à part de sa carte secrète des Jeux Olympiques.
+// carte « créateur » à part de sa carte secrète des Jeux.
 
 import { NIVEAUX, REGLES, type Hasard } from '../moteur';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';

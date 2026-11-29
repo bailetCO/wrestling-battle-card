@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Collection et fusion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond2{background:radial-gradient(120% 60% at 50% 0%, rgba(40,90,190,.35), transparent 60%), repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 22px, rgba(0,0,0,.05) 22px 44px), linear-gradient(180deg,#0c2350,#061127)}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),1px 1px 0 #10162a,-1px -1px 0 #10162a;border-radius:10px}
+.wbc-ombre{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+</style>
+</helmet>
+<div class="wbc-fond2" style="width:390px; height:1000px; box-sizing:border-box; display:flex; flex-direction:column; font-family:RC,'Arial Narrow',sans-serif; color:#fff; overflow:hidden">
+  <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; padding:14px 12px 0">
+    <div style="display:flex; align-items:center; gap:6px; height:34px; padding:0 10px 0 4px; border-radius:17px; background:rgba(3,8,22,.75); box-shadow:inset 0 0 0 2px #24457f">
+      <img src="/ui/icones/medaille.webp" alt="" width="30" height="30" style="display:block; flex:none">
+      <span class="wbc-ombre" style="font-size:18px; font-weight:900; margin-left:auto">14</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; height:34px; padding:0 10px 0 4px; border-radius:17px; background:rgba(3,8,22,.75); box-shadow:inset 0 0 0 2px #24457f">
+      <img src="/ui/icones/piece.webp" alt="" width="28" height="28" style="display:block; flex:none">
+      <span class="wbc-ombre" style="font-size:18px; font-weight:900; margin-left:auto">1 250</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; height:34px; padding:0 10px 0 4px; border-radius:17px; background:rgba(3,8,22,.75); box-shadow:inset 0 0 0 2px #24457f">
+      <img src="/ui/icones/collection.webp" alt="" width="28" height="28" style="display:block; flex:none">
+      <span class="wbc-ombre" style="font-size:18px; font-weight:900; margin-left:auto">3</span>
+    </div>
+  </div>
+
+  <div class="wbc-ruban" style="align-self:center; width:330px; margin-top:16px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#3d86f0,#1f56b8); box-shadow:inset 0 -4px 0 #143d86; font-size:22px; font-weight:900" >
+    <span class="wbc-ombre">COLLECTION  </span><span class="wbc-ombre" style="color:#ffd166">12/120</span>
+  </div>
+
+  <div style="display:flex; gap:8px; justify-content:center; margin-top:14px">
+    <button class="wbc-btn" type="button" style="height:44px; padding:0 16px; font-size:15px; background:linear-gradient(180deg,#ffd76a,#e99a12); box-shadow:inset 0 -4px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.55)">Par rareté</button>
+    <button class="wbc-btn" type="button" style="height:44px; padding:0 16px; font-size:15px; background:linear-gradient(180deg,#4b78c4,#2a4f8c); box-shadow:inset 0 -4px 0 #1a3466, inset 0 2px 0 rgba(255,255,255,.3)">Par nation</button>
+    <button class="wbc-btn" type="button" style="height:44px; padding:0 16px; font-size:15px; background:linear-gradient(180deg,#4b78c4,#2a4f8c); box-shadow:inset 0 -4px 0 #1a3466, inset 0 2px 0 rgba(255,255,255,.3)">Fusions</button>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 10px; padding:18px 14px 0; justify-items:center">
+    <sc-for list="{{cartes}}" as="c" hint-placeholder-count="9">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:7px">
+        <dc-import name="Carte" lutteur="{{c.lutteur}}" rarete="{{c.rarete}}" largeur="{{ 108 }}" mini="{{ true }}" hint-size="108px,170px"></dc-import>
+        <div style="position:relative; width:104px; height:20px; border-radius:10px; background:#0a1430; box-shadow:inset 0 0 0 2px #22406f; overflow:hidden">
+          <div style="{{c.barre}}; position:absolute; left:0; top:0; bottom:0; border-radius:10px"></div>
+          <span class="wbc-ombre" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900">{{c.texte}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Navigation principale" style="margin-top:auto; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); height:78px; background:linear-gradient(180deg,#2a4f8c,#183566); box-shadow:inset 0 3px 0 #3d6bb3">
+    <a href="Boutique.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700; gap:2px">
+      <img src="/ui/icones/boutique.webp" alt="" width="34" height="34" style="display:block; flex:none">Boutique</a>
+    <a href="#" aria-current="page" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; color:#fff; font-size:13px; font-weight:900; gap:2px; background:linear-gradient(180deg,#3d6bb3,#24457f); box-shadow:inset 0 3px 0 #6f9be0">
+      <img src="/ui/icones/collection.webp" alt="" width="42" height="42" style="display:block; flex:none"><span class="wbc-ombre">Collection</span></a>
+    <a href="Accueil.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700; gap:2px">
+      <img src="/ui/icones/combat.webp" alt="" width="34" height="34" style="display:block; flex:none">Combat</a>
+    <a href="Club.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700; gap:2px">
+      <img src="/ui/icones/club.webp" alt="" width="34" height="34" style="display:block; flex:none">Club</a>
+    <a href="Social.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700; gap:2px">
+      <img src="/ui/icones/social.webp" alt="" width="34" height="34" style="display:block; flex:none">Social</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var A = { att: '#ff8a5c', def: '#7fd18b', con: '#c79bff', fei: '#ffd166' };
+    function L(nom, nation, rar, p, img, nb, max) {
+      var im = {}; im[rar] = '' + img;
+      var pu = {}; pu[rar] = p;
+      var plein = nb >= max;
+      return {
+        rarete: rar,
+        lutteur: { nom: nom, nation: nation, style: '', end: 50, force: 180, rec: 38, puissances: pu, images: im, actions: [['Attaque', A.att], ['Défense', A.def], ['Contre', A.con], ['Feinte', A.fei]] },
+        texte: rar === 'champion' ? 'MAX' : (plein ? 'Fusion ! ' : '') + nb + '/' + max,
+        barre: 'width:' + Math.min(100, Math.round(nb / max * 100)) + '%; background:' + (plein ? 'linear-gradient(180deg,#6fe08a,#2fae55)' : 'linear-gradient(180deg,#5fa8ff,#2f6fd6)')
+      };
+    }
+    return {
+      cartes: [
+        L('Logan Steelvern', 'USA', 'legendaire', 69, '/lutteurs/usa/usa-explosif/legendaire.webp', 1, 2),
+        L('Cameron Ashfield', 'USA', 'epique', 61, '/lutteurs/usa/usa-4/epique.webp', 3, 3),
+        L('Caleb Ashford', 'USA', 'rare', 45, '/lutteurs/usa/usa-5/rare.webp', 2, 4),
+        L('Tyler Monroe', 'USA', 'commune', 45, '/lutteurs/usa/usa-defenseur/commune.webp', 5, 5),
+        L('Jayden Crosswell', 'USA', 'commune', 50, '/lutteurs/usa/usa-8/commune.webp', 3, 5),
+        L('Darren Westford', 'USA', 'commune', 43, '/lutteurs/usa/usa-10/commune.webp', 1, 5),
+        L('Arash Zandivar', 'Iran', 'commune', 51, '/lutteurs/iran/iran-3/commune.webp', 4, 5),
+        L('Arash Mehravan', 'Iran', 'commune', 41, '/lutteurs/iran/iran-4/commune.webp', 2, 5),
+        L('Reza Kaviranel', 'Iran', 'commune', 45, '/lutteurs/iran/iran-6/commune.webp', 0, 5)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

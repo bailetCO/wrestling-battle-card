@@ -614,6 +614,15 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Style graphique
 
+- **Refonte visuelle v1, « Finale olympique en prime time »** (décidée le 28/11/2026, intégrée en 7 étapes ; référence : `direction-artistique/refonte-v1/`, images dans `public/ui/`). Seul l'affichage change : règles, chiffres et tests du moteur restent intacts.
+  - Étape 1, les fondations (version 0.34.0) :
+    - **Style commun :** fond nuit d'arène (#061127) ; titres Roboto Condensed très gras avec contour sombre ; boutons en volume (jaune = action principale, bleu = secondaire, vert = achat, gris = indisponible ; tranche foncée, le bouton s'enfonce au toucher) ; panneaux sombres bordés ; rubans (bandeaux à bouts découpés).
+    - **Barre du haut :** médailles et pièces, avec leurs icônes.
+    - **Barre d'onglets du bas :** Boutique, Collection, Combat (au centre, agrandi : l'accueil), Club, Social, avec les icônes de `public/ui/icones/`. Elle s'affiche sur l'accueil et les écrans de rubrique, jamais pendant un combat, en fin de combat, au choix du lutteur ni sur les écrans de départ. Un onglet pas encore ouvert par le mode histoire porte un cadenas et dit à quelle quête il s'ouvre. L'onglet Boutique ouvre la boutique de Social (en attendant l'étape 5).
+    - **Icônes :** les emojis d'interface (cadenas, cadeau, éclair, coupe, cloche, pièce, médaille) sont remplacés par les icônes du jeu.
+  - **La monnaie « $ » s'appelle désormais « pièces »** dans tout ce qui s'affiche. Ce cahier garde l'écriture « $ » pour la monnaie. Les anciennes notes de « Quoi de neuf » restent telles quelles.
+  - **« Jeux Olympiques » devient « Les Jeux »** (marque protégée, aucun anneau olympique), y compris le dernier palier de la saison sportive.
+
 - Style manga semi-réaliste, entre réalisme et anime (esprit Baki, Hajime no Ippo).
 - Visuel propre à chaque rareté : cadre simple (commune), reflets brillants (rare), effet holographique (épique), illustration animée (légendaire).
 - Cartes spéciales possibles en éditions limitées.

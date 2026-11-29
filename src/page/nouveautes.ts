@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.33.1';
+export const VERSION = '0.34.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.34.0',
+    date: '2026-11-29',
+    lignes: [
+      'Nouveau look, première étape : couleurs d\'arène, gros boutons en relief et nouvelles icônes.',
+      'Une barre d\'onglets en bas de l\'écran : Boutique, Collection, Combat, Club et Social, toujours à portée de pouce.',
+      'La monnaie s\'appelle maintenant les pièces, et le dernier palier de la saison s\'appelle Les Jeux.',
+    ],
+  },
   {
     version: '0.33.1',
     date: '2026-11-28',

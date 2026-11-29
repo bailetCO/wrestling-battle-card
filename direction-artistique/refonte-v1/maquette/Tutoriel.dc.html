@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tutoriel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:844px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+
+<div style="position:absolute; inset:0; background:radial-gradient(90% 50% at 50% 30%, rgba(242,163,58,.18), transparent 70%)"></div>
+<div style="position:relative; display:flex; justify-content:space-between; align-items:center; padding:16px 16px 0">
+  <span class="wbc-o" style="font-size:16px; font-weight:900; color:#9fb0cf; letter-spacing:1px">TUTORIEL · {{etape}}/3</span>
+  <a href="Accueil.dc.html" style="color:#9fb0cf; font-size:14px; text-decoration:underline; padding:8px">Passer</a>
+</div>
+<div style="position:relative; height:290px; margin-top:10px; display:flex; align-items:center; justify-content:center">
+  <sc-if value="{{e1}}" hint-placeholder-val="{{ true }}">
+    <div style="position:relative; width:330px; height:270px">
+      <div style="position:absolute; left:20px; top:40px; transform:rotate(-12deg)"><dc-import name="Carte" lutteur="{{l1}}" rarete="commune" largeur="{{ 130 }}" mini="{{ true }}" hint-size="130px,182px"></dc-import></div>
+      <div style="position:absolute; right:20px; top:40px; transform:rotate(12deg)"><dc-import name="Carte" lutteur="{{l2}}" rarete="epique" largeur="{{ 130 }}" mini="{{ true }}" hint-size="130px,182px"></dc-import></div>
+      <div style="position:absolute; left:92px; top:6px; filter:drop-shadow(0 0 22px rgba(255,209,102,.8))"><dc-import name="Carte" lutteur="{{l3}}" rarete="legendaire" largeur="{{ 146 }}" mini="{{ true }}" hint-size="146px,204px"></dc-import></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{e2}}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; width:300px">
+      <sc-for list="{{familles}}" as="f" hint-placeholder-count="4">
+        <div style="{{f.fond}}; height:118px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:inset 0 -6px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.45), 0 6px 12px rgba(0,0,0,.45)">
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icone}}"></path></svg>
+          <span class="wbc-o" style="font-size:20px; font-weight:900">{{f.nom}}</span><span style="font-size:12px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.85); border-radius:6px; padding:0 6px">bat : {{f.bat}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{e3}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex; align-items:center">
+      <div style="box-shadow:0 0 0 3px #e5394a, 0 0 22px rgba(229,57,74,.7); border-radius:12px"><dc-import name="Carte" lutteur="{{l3}}" rarete="legendaire" largeur="{{ 130 }}" mini="{{ true }}" hint-size="130px,182px"></dc-import></div>
+      <img src="/ui/icones/combat.webp" alt="contre" width="76" height="76" style="display:block; position:relative; z-index:2; margin:0 -12px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))">
+      <div style="box-shadow:0 0 0 3px #5fb0ff, 0 0 22px rgba(95,176,255,.7); border-radius:12px"><dc-import name="Carte" lutteur="{{l1}}" rarete="commune" largeur="{{ 130 }}" mini="{{ true }}" hint-size="130px,182px"></dc-import></div>
+    </div>
+  </sc-if>
+</div>
+<div style="position:relative; display:flex; align-items:flex-start; gap:10px; margin:14px 14px 0">
+  <img src="/personnages/darius/expressions/content.webp" alt="Darius, ton mentor" width="78" height="78" style="display:block; flex:none; border-radius:50%; box-shadow:0 0 0 3px #ffd166, 0 0 0 6px #0b1020">
+  <div style="flex:1; padding:12px 14px; border-radius:4px 14px 14px 14px; background:#f3f6fb; color:#0b1020">
+    <span style="display:block; font-size:21px; font-weight:900; line-height:1.1">{{titre}}</span>
+    <span style="display:block; margin-top:6px; font-size:15px; line-height:1.35; font-weight:600">{{texte}}</span>
+  </div>
+</div>
+<div style="position:relative; display:flex; justify-content:center; gap:8px; margin-top:20px">
+  <sc-for list="{{points}}" as="p" hint-placeholder-count="3"><span style="{{p}}; height:12px; border-radius:6px"></span></sc-for>
+</div>
+<div style="position:absolute; left:30px; right:30px; bottom:30px">
+  <sc-if value="{{pasFin}}" hint-placeholder-val="{{ true }}">
+    <button class="wbc-btn" type="button" onClick="{{suivant}}" style="width:100%; height:62px; border-radius:14px; font-size:26px; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><span class="wbc-o">SUIVANT</span></button>
+  </sc-if>
+  <sc-if value="{{fin}}" hint-placeholder-val="{{ false }}">
+    <a class="wbc-btn" href="Combat.dc.html" style="width:100%; height:62px; border-radius:14px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:22px; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><span class="wbc-o">LANCER LE COMBAT EXPRESS</span></a>
+  </sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { e: 1 }; }
+  renderVals() {
+    var self = this, e = this.state.e, B = '';
+    function L(nom, nation, rar, p, im) { var i = {}; i[rar] = B + im; var u = {}; u[rar] = p; return { nom: nom, nation: nation, style: '', end: 50, force: 180, rec: 38, puissances: u, images: i, actions: [] }; }
+    var T = {
+      1: ['Bienvenue, coach !', 'Ton rôle : réunir des lutteurs, régler leurs actions et les mener à la victoire. Les plus rares sont les plus forts.'],
+      2: ['Un tour, c’est un duel secret', 'Choisis 1 action sur 4. L’adversaire choisit en même temps. Chaque famille en bat une autre : à toi de deviner.'],
+      3: ['Ton premier combat', 'Un combat express de 6 tours contre Hugo Delmas. Je te guide à chaque tour : vas-y !']
+    };
+    var fam = [['Attaque', '#ff8a5c', '#c94a1f', 'M4 12h14M13 6l6 6-6 6', 'feinte'], ['Défense', '#7fd18b', '#2f8f48', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z', 'attaque'], ['Contre', '#c79bff', '#7a35c9', 'M4 9h11a4 4 0 0 1 0 8H8M8 13l-4 4 4 4', 'défense'], ['Feinte', '#ffd166', '#c8901a', 'M3 15l4-6 4 6 4-6 4 6', 'défense, contre']];
+    return {
+      etape: e, e1: e === 1, e2: e === 2, e3: e === 3, pasFin: e < 3, fin: e === 3,
+      titre: T[e][0], texte: T[e][1],
+      points: [1, 2, 3].map(function (i) { return 'width:' + (i === e ? 34 : 12) + 'px; background:' + (i === e ? '#ffd166' : '#3d6bb3'); }),
+      suivant: function () { self.setState({ e: Math.min(3, e + 1) }); },
+      familles: fam.map(function (f) { return { nom: f[0], fond: 'background:linear-gradient(180deg,' + f[1] + ',' + f[2] + ')', icone: f[3], bat: f[4] }; }),
+      l1: L('Arash Mehravan', 'Iran', 'commune', 41, '/lutteurs/iran/iran-4/commune.webp'),
+      l2: L('Cameron Ashfield', 'USA', 'epique', 61, '/lutteurs/usa/usa-4/epique.webp'),
+      l3: L('Logan Steelvern', 'USA', 'legendaire', 69, '/lutteurs/usa/usa-explosif/legendaire.webp')
+    };
+  }
+}
+</script>
+</body>
+</html>

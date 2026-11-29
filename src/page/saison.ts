@@ -1,7 +1,7 @@
 // Saison sportive, sans affichage : un mode à part, ouvert au niveau 10 de Mon Club (avant le 26/11/2026,
 // elle s'ouvrait après l'étape 12 du mode histoire ; la progression d'un ancien joueur est gardée).
 // Paliers dans l'ordre : interclub (combats rapides), puis compétitions individuelles de plus en plus
-// grandes : régional, national, international, championnats du monde, et Jeux Olympiques une saison
+// grandes : régional, national, international, championnats du monde, et les Jeux une saison
 // sur 4 (la 1re, puis la 5e, la 9e…). Une saison finie, on peut en commencer une nouvelle.
 
 import { CHAMPIONS, COCOACH, ETOILES_COCOACH, ID_COCOACH, REGLES, type Hasard, type IdAction } from '../moteur';
@@ -13,7 +13,7 @@ import { creerIndividuel, type Individuel } from './tournoi';
 
 const S = REGLES.saison;
 export const PALIERS = S.paliers;
-export const NB_PALIERS = PALIERS.length; // avec les Jeux Olympiques
+export const NB_PALIERS = PALIERS.length; // avec les Jeux
 
 export const saisonOlympique = (numero: number) => (numero - 1) % S.joTousLes === 0;
 // Nombre de paliers de la saison en cours : 6 avec les JO, 5 sinon (fin aux championnats du monde).
@@ -72,7 +72,7 @@ export function nouvelleSaison(c: Collection, hasard: Hasard): boolean {
   return true;
 }
 
-// Carte secrète de Cocoach, à chaque médaille d'or aux Jeux Olympiques : la 1re fois, la carte avec
+// Carte secrète de Cocoach, à chaque médaille d'or aux Jeux : la 1re fois, la carte avec
 // 4 étoiles sur 4 actions différentes tirées au hasard ; les fois suivantes, un exemplaire de plus
 // (un double pour la fusion).
 export function carteCocoach(c: Collection, hasard: Hasard): Booster {
@@ -90,7 +90,7 @@ export function carteCocoach(c: Collection, hasard: Hasard): Booster {
   return { type: 'recompense', cartes: [ID_COCOACH], nouvelles: nouvelle ? [ID_COCOACH] : [] };
 }
 
-const estJO = (i: number) => PALIERS[i]?.nom === 'Jeux Olympiques';
+const estJO = (i: number) => PALIERS[i]?.nom === 'Les Jeux';
 
 function recompense(c: Collection, i: number, hasard: Hasard): Booster[] {
   const p = PALIERS[i];

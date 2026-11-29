@@ -8,6 +8,7 @@ import { accorderInvitation } from './beta';
 import { ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { annoncer, histoire, mettreEnBoite } from './progression';
+import { icone } from './icones';
 
 const P = REGLES.parrainage;
 
@@ -55,7 +56,7 @@ export async function verifierParrainage() {
 export function accueilFilleul(): string {
   const p = S.collection.parrain;
   if (!p || S.collection.coach) return '';
-  return `<p class="accueil-parrain">🎁 <b>Coach ${echap(p.pseudo)} t'invite !</b> Un booster rare de bienvenue t'attend. Crée ensuite ton compte pour que Coach ${echap(p.pseudo)} reçoive aussi son cadeau.</p>`;
+  return `<p class="accueil-parrain">${icone('cadeau')} <b>Coach ${echap(p.pseudo)} t'invite !</b> Un booster rare de bienvenue t'attend. Crée ensuite ton compte pour que Coach ${echap(p.pseudo)} reçoive aussi son cadeau.</p>`;
 }
 
 export function blocInvitation(titre = true): string {

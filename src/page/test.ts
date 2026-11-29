@@ -23,7 +23,7 @@ export function bonusDeTest(c: Collection, pseudo: string): string | null {
   c.dollars += b.dollars;
   const t: string[] = [];
   if (b.medailles) t.push(`+${b.medailles} médailles`);
-  if (b.dollars) t.push(`+${b.dollars} $`);
+  if (b.dollars) t.push(`+${b.dollars} pièces`);
   return `Bonus de test : ${t.join(' et ')}`;
 }
 
