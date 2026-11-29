@@ -530,7 +530,16 @@ export const REGLES = {
   // Au-dessus du niveau `niveauCompteFort`, contre l'ordinateur seulement, l'auto gagne environ 3 fois
   // sur 4 : il joue déjà « fort » et gagne ~80 % contre l'ordinateur normal et ~92 % contre le facile ;
   // contre le fort, son lutteur reçoit un bonus de statistiques (mesuré : +14 % ≈ 75 % de victoires).
-  auto: { niveauCompteMin: 3, niveauCompteFort: 10, bonusExpert: { facile: 0, normal: 0, fort: 0.15 } as Record<'facile' | 'normal' | 'fort', number> },
+  auto: {
+    niveauCompteMin: 3, niveauCompteFort: 10, bonusExpert: { facile: 0, normal: 0, fort: 0.15 } as Record<'facile' | 'normal' | 'fort', number>,
+    // Retours de Corentin du 28/11/2026 : l'auto seulement en Carrière et en tournoi (suivis à part).
+    // Chaque fois qu'un adversaire est battu, il revient plus fort : +2 % d'endurance et de force,
+    // jusqu'à +40 % (20 victoires). Compteurs séparés Carrière / tournoi.
+    renfortParVictoire: 0.02,
+    renfortMax: 0.4,
+    // Au plus 5 combats auto par jour pour un même duo (mon lutteur + l'adversaire) ; remis à zéro à minuit.
+    parJourParDuo: 5,
+  },
 
   // Mode histoire (28/11/2026) : 33 quêtes dans l'ordre de progression d'un nouveau joueur (simulation de
   // 4 profils : occasionnel, social, collectionneur, passionné). Les 5 premières sont faciles, puis on

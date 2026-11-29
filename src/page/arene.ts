@@ -6,7 +6,24 @@ import { gagnerMedailles, joindreGains, ouvrirBooster, type Booster, type Collec
 const A = REGLES.arene;
 export const PAR_NATION = A.niveaux.length;
 
-export const nationsArene = (): DefNation[] => [...NATIONS].sort((a, b) => a.ordreArene - b.ordreArene);
+const ordreOrigine = (): DefNation[] => [...NATIONS].sort((a, b) => a.ordreArene - b.ordreArene);
+// Ordre des nations de la carrière en cours : remélangé à chaque nouvelle carrière (28/11/2026) ;
+// la 1re carrière garde l'ordre d'origine.
+export function nationsArene(c?: Collection): DefNation[] {
+  const base = ordreOrigine();
+  if (!c?.ordreCarriere.length) return base;
+  const rang = (n: DefNation) => { const i = c.ordreCarriere.indexOf(n.id); return i < 0 ? 999 + n.ordreArene : i; };
+  return base.sort((a, b) => rang(a) - rang(b));
+}
+
+// Nouvelle carrière (à chaque nouvelle saison sportive) : on repart de la 1re nation, dans un ordre
+// remélangé. Les cartes et le renforcement des adversaires sont gardés.
+export function nouvelleCarriere(c: Collection, hasard: Hasard) {
+  const ids = ordreOrigine().map((n) => n.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  c.ordreCarriere = ids;
+  c.arene = 0;
+}
 
 // Les 5 adversaires d'une nation, du plus abordable au boss : la commune la plus faible, la commune
 // la plus forte, la meilleure rare, la meilleure épique, puis la légendaire. (Dans config.ts, les
@@ -27,7 +44,7 @@ export interface EtapeArene {
 }
 
 export function etapeArene(c: Collection): EtapeArene {
-  const ordre = nationsArene();
+  const ordre = nationsArene(c);
   const i = Math.floor(c.arene / PAR_NATION);
   const rang = c.arene % PAR_NATION;
   const nation = ordre[i] ?? null;
@@ -39,7 +56,7 @@ export function etapeArene(c: Collection): EtapeArene {
   };
 }
 
-export const areneTerminee = (c: Collection) => c.arene >= nationsArene().length * PAR_NATION;
+export const areneTerminee = (c: Collection) => c.arene >= nationsArene(c).length * PAR_NATION;
 
 // La carte du boss : 1 chance sur 3. Rangée dans un booster « récompense » pour être révélée.
 function tenterCarteBoss(c: Collection, nation: string, hasard: Hasard): Booster[] {
@@ -70,6 +87,7 @@ export function victoireArene(c: Collection, hasard: Hasard, bonus = 0): { boost
     boosters.push(ouvrirBooster(c, hasard, 'epique')); // nation battue : 1 booster épique en plus (28/11/2026)
     medailles += A.medaillesParNation;
     carte = tenterCarteBoss(c, e.nation.id, hasard);
+    if (areneTerminee(c)) c.carrieres++; // dernière nation battue : carrière terminée
   }
   const g = gagnerMedailles(c, medailles);
   return { boosters: [...carte, ...joindreGains(boosters, g)], nationBattue: battue ? e.nation : null, carteBoss: carte.length > 0 };

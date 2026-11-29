@@ -1859,3 +1859,4 @@ b.moi { color: #ff8a95; }
 .boss .vignette { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; }
 .boss small svg { width: 16px; height: 11px; vertical-align: -1px; }
 .boss .stats-boss { display: block; opacity: .8; }
+.renfort-adv { text-align: center; font-size: 13px; margin: 2px 0 6px; color: #ffd76a; }

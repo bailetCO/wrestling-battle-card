@@ -126,3 +126,10 @@ test('classement : une seule ligne par coach, même après avoir lié son compte
   const r2 = unParCoach([l('a', 'coach-1', 'A', 1), l('b', 'coach-1', 'A', 41)]);
   assert.deepEqual(r2.map((x) => x.uid), ['b']);
 });
+
+test('classement de saison : à égalité, le plus de carrières terminées passe devant', async () => {
+  const { unParCoach } = await import('../src/page/classement');
+  const l = (id: string, pseudo: string, points: number, departage: number) => ({ uid: id, idCoach: id, pseudo, pays: '', points, badge: '', moi: false, departage });
+  const r = unParCoach([l('a', 'Alice', 12, 1), l('b', 'Bob', 12, 3), l('c', 'Chloé', 20, 0)]);
+  assert.deepEqual(r.map((x) => x.pseudo), ['Chloé', 'Bob', 'Alice']);
+});

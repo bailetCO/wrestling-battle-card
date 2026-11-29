@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.32.0';
+export const VERSION = '0.33.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.33.0',
+    date: '2026-11-28',
+    lignes: [
+      'Combat auto repensé : seulement en Carrière et en tournoi, contre un lutteur déjà battu à la main. Une défaite en auto le bloque jusqu\'à ta prochaine victoire à la main, et 5 combats auto par jour au plus avec le même duo.',
+      'Chaque adversaire battu revient plus fort : +2 % d\'endurance et de force par victoire, jusqu\'à +40 %. Sa carte et ses stats sont affichées avant le combat.',
+      'Ta Carrière recommence à chaque nouvelle saison, nations remélangées. Il faut la finir pour accéder aux Jeux Olympiques (ou aux championnats du monde).',
+      'En tournoi, tu joues avec les lutteurs de Mon Club. Fusion plus compacte avec « Tout fusionner », et la dernière action reste visible avant la fin d\'une période.',
+      'Corrections : retour bloqué après une recherche en ligne, cartes mal centrées, ancien pseudo en double au classement, étoile de fusion à confirmer.',
+    ],
+  },
   {
     version: '0.32.0',
     date: '2026-11-28',

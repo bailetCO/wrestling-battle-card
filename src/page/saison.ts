@@ -7,6 +7,7 @@
 import { CHAMPIONS, COCOACH, ETOILES_COCOACH, ID_COCOACH, REGLES, type Hasard, type IdAction } from '../moteur';
 import { nbExemplaires, niveauClub, ouvrirBooster, type Booster, type Collection } from './collection';
 import { legendaireOfferte } from './histoire';
+import { areneTerminee, nouvelleCarriere } from './arene';
 import { rivalNouvelleSaison } from './rival';
 import { creerIndividuel, type Individuel } from './tournoi';
 
@@ -62,8 +63,9 @@ export function cartesFinSaison(c: Collection, hasard: Hasard): Booster {
 }
 
 // Commence la saison suivante (seulement quand la saison en cours est finie).
-export function nouvelleSaison(c: Collection): boolean {
+export function nouvelleSaison(c: Collection, hasard: Hasard): boolean {
   if (!saisonOuverte(c) || !saisonFinie(c)) return false;
+  nouvelleCarriere(c, hasard); // la Carrière recommence, nations remélangées (28/11/2026)
   c.saison = { palier: 0, victoires: 0, numero: c.saison.numero + 1, terminees: c.saison.terminees };
   rivalNouvelleSaison(c); // Cocoach repart de Rare, un peu plus fort
   c.scenesVues = c.scenesVues.filter((k) => !k.startsWith('s')); // les scènes de la saison reviennent
@@ -100,9 +102,14 @@ function recompense(c: Collection, i: number, hasard: Hasard): Booster[] {
   return out;
 }
 
+// Le dernier palier de la saison (Jeux Olympiques, ou championnats du monde hors saison olympique)
+// demande d'avoir fini la Carrière en cours (28/11/2026).
+export const dernierPalier = (c: Collection) => c.saison.palier === nbPaliers(c) - 1;
+export const palierBloque = (c: Collection) => saisonOuverte(c) && !saisonFinie(c) && dernierPalier(c) && !areneTerminee(c);
+
 // Note un événement ; renvoie le palier validé (avec sa récompense), ou null.
 export function noterSaison(c: Collection, ev: EvenementSaison, hasard: Hasard): PalierValide | null {
-  if (!saisonOuverte(c) || saisonFinie(c)) return null;
+  if (!saisonOuverte(c) || saisonFinie(c) || palierBloque(c)) return null;
   const i = c.saison.palier;
   const p = PALIERS[i];
   let ok = false;

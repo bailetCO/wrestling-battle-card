@@ -151,7 +151,7 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
 export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge';
-export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean }
+export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number } // departage : carrières terminées (classement de saison)
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
 export const badgeDe = (c: Collection) => (c.classement.badge ? (c.classement.badge.top ? 'top' : c.classement.badge.palier ?? '') : '');
@@ -169,7 +169,11 @@ export async function publier(c: Collection): Promise<boolean> {
   const ecrire = (nom: string, fields: Record<string, unknown>) => ({ update: { name: `${CHEMIN}/${nom}`, fields }, updateTransforms: [{ fieldPath: 'maj', setToServerValue: 'REQUEST_TIME' }] });
   // Deux envois séparés : si l'un est refusé (anti-triche), l'autre passe quand même.
   const envoyer = (w: ReturnType<typeof ecrire>) => fetch(`${BASE}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify({ writes: [w] }) }).then((r) => r.ok);
-  const ok = await envoyer(ecrire(`palmares/${s.uid}`, { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } }));
+  // Carrières terminées (2e critère de la saison, 28/11/2026). Si les règles Firebase ne connaissent pas
+  // encore ce champ, on renvoie la ligne sans lui.
+  const palmares = { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } };
+  const ok = (c.carrieres > 0 && await envoyer(ecrire(`palmares/${s.uid}`, { ...palmares, carrieres: { integerValue: String(c.carrieres) } })))
+    || await envoyer(ecrire(`palmares/${s.uid}`, palmares));
   // Division Challenge du mois (28/11/2026) : publiée dès le premier défi relevé.
   majChallenges(c, k.mois);
   const ch = c.challenges;
@@ -194,6 +198,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
   return {
     uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: f.pseudo?.stringValue ?? 'Coach', pays: f.pays?.stringValue ?? '',
     points: Number(f[champ]?.integerValue ?? 0), badge: f.badge?.stringValue ?? '', moi: uid === monUid,
+    ...(champ === 'saison' ? { departage: Number(f.carrieres?.integerValue ?? 0) } : {}),
   };
 }
 
@@ -210,7 +215,8 @@ async function requete(s: Session, parent: string, collection: string, q: Record
 }
 
 const filtre = (champ: string, op: string, valeur: Record<string, unknown>) => ({ fieldFilter: { field: { fieldPath: champ }, op, value: valeur } });
-const parPoints = (a: Ligne, b: Ligne) => b.points - a.points || a.pseudo.localeCompare(b.pseudo);
+// À égalité de saison, le plus de carrières terminées passe devant (28/11/2026).
+const parPoints = (a: Ligne, b: Ligne) => b.points - a.points || (b.departage ?? 0) - (a.departage ?? 0) || a.pseudo.localeCompare(b.pseudo);
 
 // Un seul joueur par coach (28/11/2026) : en liant son compte (ex. Google), un joueur change
 // d'identifiant de connexion ; son ancienne ligne restait, avec l'ancien ou le nouveau pseudo. On garde

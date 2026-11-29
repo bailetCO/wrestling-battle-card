@@ -16,7 +16,9 @@ import { seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, aut
 import { Partie, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
-import { niveauCompte, autoPermis, deckDe, defPossede, styleDe } from '../collection';
+import { niveauCompte, deckDe, defPossede, styleDe } from '../collection';
+import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
+import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
 import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
@@ -34,16 +36,19 @@ import { bulleConseil, tourGuideEssai } from './tutos-courts';
 export const quetesLigneComptees = new Set<string>(); // combats en ligne déjà comptés pour les quêtes // combat interclub de la saison sportive // le combat en cours (ou qui vient de finir) a été joué en automatique
 export const autoDispo = () => autoOuvert(niveauCompte(S.collection));
 
-// Bouton « Combat auto » à côté d'un bouton de combat : actif à partir du niveau de compte 3.
-// `adversaire` : l'adversaire connu (l'auto n'est permis que s'il a déjà été battu à la main),
-// ou null quand il sera tiré au hasard parmi les lutteurs déjà battus à la main.
-export function boutonAuto(attribut: string, valeur: string, adversaire: string | null): string {
+// Bouton « Combat auto » à côté d'un bouton de combat (Carrière et tournois seulement, 28/11/2026) :
+// actif à partir du niveau de compte 3, contre un adversaire déjà battu à la main dans ce mode, pas
+// bloqué par une défaite en auto, et dans la limite de 5 combats auto par jour pour ce duo.
+export function boutonAuto(attribut: string, valeur: string, mode: ModeAuto, moi: string, adversaire: string): string {
   if (!autoDispo()) return `<button class="secondaire bouton-auto" disabled>🔒 Combat auto · niveau ${R_.auto.niveauCompteMin}</button>`;
-  const ok = adversaire === null ? S.collection.battusMain.length > 0 : autoPermis(S.collection, adversaire);
-  return ok
-    ? `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>⚡ Combat auto</button>`
-    : `<button class="secondaire bouton-auto" disabled>🔒 Auto : ${adversaire === null ? 'bats d\'abord un lutteur à la main' : 'bats-le d\'abord à la main'}</button>`;
+  const refus = refusAuto(S.collection, mode, moi, adversaire, jourDe());
+  return refus
+    ? `<button class="secondaire bouton-auto" disabled>🔒 Auto : ${refus}</button>`
+    : `<button class="secondaire bouton-auto" ${attribut}${valeur ? `="${valeur}"` : ''}>⚡ Combat auto</button>`;
 }
+
+// Mode du combat en cours pour l'auto : Carrière, tournoi, ou aucun (pas d'auto).
+export const modeAutoEnCours = (): ModeAuto | null => (S.enTournoi !== null ? 'tournoi' : S.areneCtx && S.partie && !S.partie.etat.rapide ? 'carriere' : null);
 
 export function texteAuto(): string {
   const p = Math.round(chanceFortAuto(niveauCompte(S.collection)) * 100);
@@ -53,9 +58,13 @@ export function texteAuto(): string {
 
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.
 export function demarrer(auto: boolean) {
-  // Le combat auto n'est permis que contre un lutteur déjà battu à la main.
-  S.combatEnAuto = auto && autoDispo() && !!S.partie && autoPermis(S.collection, S.partie.etat.joueurs[S.HUMAIN === 0 ? 1 : 0].def.id);
+  // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
+  const mode = modeAutoEnCours();
+  const moi = S.partie?.idHumain ?? '';
+  const lui = S.partie?.idOrdi ?? '';
+  S.combatEnAuto = auto && autoDispo() && !!S.partie && !!mode && !refusAuto(S.collection, mode, moi, lui, jourDe());
   if (!S.combatEnAuto || !S.partie) return ecranCombat();
+  compterAuto(S.collection, moi, lui, jourDe());
   // Au-dessus du niveau 10, l'auto gagne environ 3 fois sur 4 contre l'ordinateur.
   const bonus = bonusAutoExpert(niveauCompte(S.collection), S.partie.niveau);
   if (bonus) {
@@ -1160,7 +1169,10 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
     niveau = essai ? 'normal' : niveauOrdiRival(S.collection); // partie d'essai : Cocoach Rare, ordinateur normal
   }
   // Partie d'essai guidée : actions (ou séquences) imposées à l'ordinateur sur les premiers tours.
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, essai?.defOrdi ?? (rival ? defRival(S.collection) : undefined), ench, inf);
+  // Carrière : l'adversaire revient plus fort à chaque fois qu'il a été battu (28/11/2026).
+  const renfort = ctx && !rapide && !essai ? renfortDe(S.collection, 'carriere', idOrdi) : 0;
+  const defOrdi = essai?.defOrdi ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;
   S.sequenceHumain = [];
   S.areneCtx = ctx;

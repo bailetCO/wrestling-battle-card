@@ -163,7 +163,8 @@ service cloud.firestore {
     }
 
     // 2. Palmarès à vie : palmares/<identifiant>. `fort` = victoires contre l'ordinateur fort (au moins
-    //    20 secondes chacune), `saison` = saisons terminées × 10 + palier (au moins 10 secondes par point).
+    //    20 secondes chacune), `saison` = saisons terminées × 10 + palier (au moins 10 secondes par point),
+    //    `carrieres` (facultatif, 28/11/2026) = carrières terminées, au plus une par saison terminée + 1.
     //    Les deux ne font que monter.
     match /palmares/{joueur} {
       function vraiCompte() {
@@ -171,16 +172,18 @@ service cloud.firestore {
       }
       function nouveau() { return request.resource.data; }
       function ligneValide() {
-        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'fort', 'saison', 'maj'])
+        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'fort', 'saison', 'carrieres', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'fort', 'saison', 'maj'])
           && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
           && nouveau().fort is int && nouveau().fort >= 0
           && nouveau().saison is int && nouveau().saison >= 0
+          && (!('carrieres' in nouveau()) || (nouveau().carrieres is int && nouveau().carrieres >= 0 && nouveau().carrieres <= nouveau().saison / 10 + 1))
           && nouveau().maj == request.time;
       }
       allow read: if connecte();
       allow create: if vraiCompte() && ligneValide() && nouveau().fort <= 200 && nouveau().saison <= 1000;
       allow update: if vraiCompte() && ligneValide()
+        && (!('carrieres' in resource.data) || nouveau().get('carrieres', 0) >= resource.data.carrieres)
         && nouveau().fort >= resource.data.fort
         && nouveau().saison >= resource.data.saison
         && request.time >= resource.data.maj + duration.value(20 * (nouveau().fort - resource.data.fort) + 10 * (nouveau().saison - resource.data.saison), 's');
