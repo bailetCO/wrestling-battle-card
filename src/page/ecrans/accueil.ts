@@ -190,7 +190,7 @@ export function heroLobby(): string {
         <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
       </a>
         <a class="lb-pass${passActif(c) ? ' actif' : ''}" href="#pass" aria-label="${R_.pass.nom} : palier ${palierDe(passDuMois(c, jourDe()).points)}">
-          ${icone('pass', 'lb-pass-ico')}
+          ${icone(passActif(c) ? 'pass' : 'pass-bronze', 'lb-pass-ico')}
           <span class="lb-pass-palier wbc-o">${palierDe(passDuMois(c, jourDe()).points)}</span>
           ${(() => { const a = aPrendre(c, jourDe()); const n = a.gratuit.length + a.premium.length; return n ? `<span class="lb-pastille">${n}</span>` : ''; })()}
         </a>
