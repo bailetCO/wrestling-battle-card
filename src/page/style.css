@@ -2320,3 +2320,7 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
 @keyframes lb-bulle { from { opacity: 0; transform: translateY(-4px); } }
 .lb-a-ouvrir { display: block; box-sizing: border-box; width: auto; margin: 12px 16px; text-align: center; }
 .pf-tete .bouton-compte { margin-top: 8px; }
+/* Création de compte : case des 15 ans (29/11/2026). */
+.case-age { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; }
+.case-age input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--orange, #f2a33a); }
+.case-age[hidden] { display: none; }

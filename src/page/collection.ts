@@ -637,13 +637,44 @@ export function depuisSauvegarde(brut: unknown): Collection {
   return c;
 }
 
-export function charger(): Collection {
+// Sauvegarde abîmée (29/11/2026) : avant de repartir d'une collection neuve, on garde une copie de
+// l'ancienne sous CLE_SECOURS (sinon la prochaine sauvegarde l'écraserait pour toujours) et on
+// prévient le joueur (sauvegardeAbimee). Avec un compte, la collection en ligne est reprise.
+export const CLE_SECOURS = 'wbc-collection-secours';
+export let sauvegardeAbimee = false;
+export function chargerDepuis(brut: string | null, garderSecours: (copie: string) => void): Collection {
   try {
-    const brut = localStorage.getItem(CLE);
     return depuisSauvegarde(brut ? JSON.parse(brut) : null);
   } catch {
+    if (brut) {
+      sauvegardeAbimee = true;
+      garderSecours(brut);
+    }
     return nouvelleCollection();
   }
+}
+
+// Reprise de la copie de secours : tant que la collection est neuve (pas de pseudo), on réessaie de
+// relire la copie gardée lors d'un lancement précédent ; si le jeu a été corrigé entre-temps, elle
+// revient toute seule (et la copie est effacée).
+export let sauvegardeReprise = false;
+export function reprendreSecours(c: Collection, secours: string | null): Collection | null {
+  if (c.coach || !secours) return null;
+  try { return depuisSauvegarde(JSON.parse(secours)); } catch { return null; }
+}
+
+export function charger(): Collection {
+  const lire = (cle: string) => { try { return localStorage.getItem(cle); } catch { return null; } };
+  const c = chargerDepuis(lire(CLE), (copie) => {
+    try { localStorage.setItem(CLE_SECOURS, copie); } catch { /* plus de place : tant pis */ }
+  });
+  const repris = sauvegardeAbimee ? null : reprendreSecours(c, lire(CLE_SECOURS));
+  if (repris) {
+    sauvegardeReprise = true;
+    try { localStorage.setItem(CLE, JSON.stringify(repris)); localStorage.removeItem(CLE_SECOURS); } catch { /* navigation privée */ }
+    return repris;
+  }
+  return c;
 }
 
 // Après chaque sauvegarde dans le navigateur (par exemple : l'enregistrement en ligne du compte).
