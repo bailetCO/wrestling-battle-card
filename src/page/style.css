@@ -2057,3 +2057,74 @@ body.avec-onglets { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .lb-lutter small { font: 800 13px var(--police); color: #5a3300; }
 .lb-cote:active, .lb-lutter:active { transform: translateY(3px); }
 @media (prefers-reduced-motion: reduce) { .lb-halo, .lb-carte, .lb-lutter { animation: none; } }
+
+/* ---------- Combat et fin de combat (refonte v1, étape 4, 29/11/2026) ---------- */
+/* Fond : le tapis vu de dessus, assombri (l'orange de la zone de passivité est atténué). */
+main.combat {
+  background: radial-gradient(70% 45% at 50% 46%, rgba(6, 17, 39, 0) 0%, rgba(6, 17, 39, .6) 100%), linear-gradient(rgba(6, 17, 39, .4), rgba(6, 17, 39, .4)), var(--fond-tapis, none) center 40% / cover no-repeat, var(--arene);
+}
+/* Tableau de marque façon télé : cartouche rouge « Toi », emblème central cerclé d'orange, cartouche bleu. */
+.combat .tableau { background: none; border-bottom: 0; grid-template-columns: 1fr 96px 1fr; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.combat .coin { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 6px 12px 6px 8px; color: #fff; }
+.combat .coin.rouge { background: linear-gradient(180deg, #f0505f, #b8283a); box-shadow: inset 0 -5px 0 #7d1422; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+.combat .coin.bleu { flex-direction: row-reverse; padding: 6px 8px 6px 12px; background: linear-gradient(180deg, #5fa8ff, #2a62c4); box-shadow: inset 0 -5px 0 #173f86; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); }
+.combat .coin .score { font-size: 44px; font-weight: 900; }
+.combat .coin .score, .combat .coin .qui { text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.combat .coin .periodes { width: 100%; justify-content: center; }
+.combat .tableau .centre { background: linear-gradient(180deg, #14284f, #0a1530); box-shadow: inset 0 0 0 2px var(--orange), inset 0 -5px 0 #050b1c; }
+.combat .tableau .per { font-size: 11px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; }
+.combat .tableau .trn b { font-size: 26px; }
+/* Barres d'endurance rouge et bleue. */
+.combat .endu.rouge .endu-rempli { background: linear-gradient(180deg, #ff6f7d, #d22f42); }
+.combat .endu.bleu .endu-rempli { background: linear-gradient(180deg, #8cc4ff, #2f74d6); }
+/* Face à face au début : les deux cartes mini, liseré rouge et bleu, l'icône VS entre elles. */
+.combat .case.cartes-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 0; background: none; border: 0; box-shadow: none; }
+.cartes-vs .vs-carte { display: grid; justify-items: center; gap: 4px; width: min(132px, 30vw, 19dvh); font: 900 15px var(--police); }
+.cartes-vs .vs-carte .cf-face { border-radius: 10px; }
+.cartes-vs .vs-carte.rouge .cf-face { filter: drop-shadow(0 0 3px #e5394a) drop-shadow(0 0 14px rgba(229, 57, 74, .7)); }
+.cartes-vs .vs-carte.bleu .cf-face { filter: drop-shadow(0 0 3px #5fb0ff) drop-shadow(0 0 14px rgba(95, 176, 255, .7)); }
+.cartes-vs .vs-ico { width: 66px; height: 66px; margin: 0 -10px; z-index: 2; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
+.cartes-vs .case-aide { grid-column: 1 / -1; }
+.combat .case { background: rgba(3, 8, 22, .62); border: 2px solid rgba(242, 163, 58, .45); border-radius: 14px; }
+/* Cartes d'action en volume : couleur de la famille, gemme bleue du coût, effet en pastille. */
+.combat .action {
+  --fam: #6c7b96; color: #fff; border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fam) 92%, #fff), color-mix(in srgb, var(--fam) 70%, #000));
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(0, 0, 0, .45);
+}
+.combat .action.fam-attaque { --fam: #e8683c; }
+.combat .action.fam-defense { --fam: #3fa65a; }
+.combat .action.fam-contre { --fam: #8e5fd6; }
+.combat .action.fam-feinte { --fam: #d9a521; }
+.combat .action .a-nom { font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .45), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.combat .action .a-fr { color: #fff; opacity: .92; }
+.combat .action .a-effet { color: #0b1020; background: rgba(255, 255, 255, .85); border-radius: 6px; padding: 0 5px; font-weight: 800; }
+.combat .action .ico { color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.combat .action .a-cout { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 15px; background: radial-gradient(circle at 35% 30%, #8cc4ff, #1f56b8); box-shadow: 0 0 0 2px var(--contour); }
+.combat .action:active:not(:disabled) { transform: translateY(-4px); }
+.combat .action.peut-speciale { box-shadow: 0 0 0 3px var(--orange), 0 0 16px rgba(242, 163, 58, .7), inset 0 -5px 0 rgba(0, 0, 0, .3); }
+/* Révélation : les deux actions côte à côte, liseré rouge et bleu. */
+.combat .mini.rouge, .combat .mini.bleu { color: #fff; background: linear-gradient(180deg, #24427d, #142a52); }
+.combat .mini.rouge { box-shadow: 0 0 0 3px var(--rouge), 0 8px 16px rgba(0, 0, 0, .5); }
+.combat .mini.bleu { box-shadow: 0 0 0 3px var(--bleu), 0 8px 16px rgba(0, 0, 0, .5); }
+.combat .mini small { color: #c9d6ee; }
+/* Points ordinaires : bandeau télé sobre, avec l'arbitre au bras de la couleur de celui qui marque. */
+.bandeau-tele { position: relative; display: flex; align-items: center; justify-content: center; margin: 6px auto 0; height: 44px; padding-left: 56px; animation: monte .3s ease-out both; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.arbitre-tele { position: absolute; left: -6px; bottom: -10px; height: 92px; width: auto; }
+.bt-pts { display: flex; align-items: center; height: 100%; padding: 0 14px; font: 900 28px var(--police); color: #fff; background: linear-gradient(180deg, #f0505f, #b8283a); text-shadow: 0 2px 0 var(--contour); }
+.bandeau-tele.bleu .bt-pts { background: linear-gradient(180deg, #5fa8ff, #2a62c4); }
+.bt-nom { display: flex; align-items: center; height: 100%; padding: 0 16px; background: #f3f6fb; color: #0b1020; font: 900 17px var(--police); letter-spacing: .5px; white-space: nowrap; }
+.bt-autre { display: flex; align-items: center; height: 100%; padding: 0 10px; font: 900 20px var(--police); color: #fff; }
+.bt-autre.rouge { background: #b8283a; }
+.bt-autre.bleu { background: #2a62c4; }
+@media (prefers-reduced-motion: reduce) { .bandeau-tele { animation: none; } }
+/* Arbitre peint (fin de combat et moment de l'arbitre). */
+.arbitre-img { display: block; height: min(46dvh, 360px); width: auto; margin: 0 auto; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .6)); }
+/* Fin de combat : ruban, carte du vainqueur avec l'arbitre. */
+.fin-ruban { width: min(330px, 90%); font-size: 24px; padding: 10px 18px 11px; margin: 4px auto 10px; }
+.verdict-scene { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.verdict-carte { width: 132px; }
+.verdict-carte.rouge .cf-face { filter: drop-shadow(0 0 3px #e5394a) drop-shadow(0 0 16px rgba(229, 57, 74, .7)); }
+.verdict-carte.bleu .cf-face { filter: drop-shadow(0 0 3px #5fb0ff) drop-shadow(0 0 16px rgba(95, 176, 255, .7)); }
+.verdict-arbitre { height: 200px; width: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .6)); }
+.cartes-vs .case-aide { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(3, 8, 22, .82); color: #dfe7f6; }

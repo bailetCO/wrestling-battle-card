@@ -52,3 +52,27 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 ### Questions pour Corentin
 - LUTTER : ouvrir le choix du mode (actuel) ou lancer directement la Carrière ?
 - Bannière du joueur : garder le profil, ou ouvrir le classement comme dans la maquette (le profil resterait accessible ailleurs) ?
+
+## Étape 4 : le combat et sa fin
+
+### Plan
+- Fond du combat : `ui/fonds/tapis.webp` assombri. Tableau de marque façon télé : cartouche rouge (toi, score), emblème central (période, tour) cerclé d'orange, cartouche bleu (adversaire). Barres d'endurance rouge et bleue (repère de la moitié et réussite en % gardés).
+- Début du combat : les deux cartes mini face à face (liseré rouge et bleu) avec l'icône VS.
+- Actions du joueur en cartes d'action en volume : couleur de la famille, icône, gemme bleue du coût, effet en pastille ; l'action spéciale disponible brille en orange avec son étoile.
+- Révélation : les deux actions côte à côte (liseré rouge et bleu). Points ordinaires : bandeau télé sobre « +2 · NOM DE L'ACTION » avec l'arbitre au bras rouge ou bleu. Gros moments (projection à 4-5 points, combo, tombé, contre…) : la touche manga actuelle (onomatopée à l'encre, rayons, secousse).
+- Fin de combat : ruban VICTOIRE PAR TOMBÉ / VICTOIRE AUX POINTS / DÉFAITE, carte du vainqueur avec l'arbitre peint qui lève le bras de sa couleur ; l'arbitre dessiné en code est remplacé par l'image peinte.
+
+### Fait (étape 4)
+- `combat.ts` : fond, face-à-face en cartes, familles sur les boutons d'action, `bandeauTele()` pour les points ordinaires. `arbitre.ts` : `imageArbitre()` (images peintes) ; le dessin de début de période reste dessiné (pas d'image peinte pour ce moment). `fin.ts` : ruban, carte du vainqueur et arbitre.
+- `npm run captures` photographie maintenant aussi l'écran des résultats après l'arbitre (21 photos).
+- Vérifications : 430 tests, types, construction, 21 captures sans problème signalé.
+- Aucune règle touchée ; mode développeur, « Passer le combat » et le bonus Coco sont toujours là.
+
+### Diffère encore de la maquette
+- La carte d'action ne « se soulève » qu'au toucher (le choix lance le tour aussitôt, comme avant).
+- Pas de flash blanc ajouté pour le tombé : la secousse et les rayons existants restent.
+- Les récompenses de fin de combat gardent leur présentation actuelle (boosters à ouvrir, médailles) ; le détail des points reste dans « Le combat tour par tour ».
+- Le début de période garde l'arbitre dessiné en code (il n'existe pas d'image peinte de l'arbitre qui siffle le départ).
+
+### Questions pour Corentin
+- Faut-il une image peinte de l'arbitre qui lance la période (entre les deux lutteurs) pour remplacer le dernier dessin en code ?

@@ -7,7 +7,9 @@ import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } 
 
 import { tuileVisible } from '../menu';
 import { ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
-import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
+import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
+import { imageArbitre } from '../arbitre';
+import { puissanceDe } from './filtres';
 import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, releverDefi } from '../challenges';
@@ -17,7 +19,7 @@ import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, texteAuto } from './combat';
-import { S, app, echap, moiNom, nouvelleGraine, portrait } from './commun';
+import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
 import { blocObjectif, histoire, lancerInterclub, quete, queteCombat, saison } from './progression';
 import { lancerEssai } from './tutos-courts';
@@ -386,8 +388,11 @@ export function ecranFin() {
     <main class="fin">
       <section class="verdict ${gagne ? 'rouge' : 'bleu'}">
         <div class="rayons" aria-hidden="true"></div>
-        <div class="verdict-portrait">${portrait(vainqueur.def)}</div>
-        <h1 class="onomato ${gagne ? 'rouge' : 'bleu'}">${gagne ? 'VICTOIRE !' : 'DÉFAITE…'}</h1>
+        <h1 class="ruban fin-ruban ${gagne ? 'or' : ''}">${gagne ? (e.finPar === 'tombe' ? 'VICTOIRE PAR TOMBÉ' : 'VICTOIRE AUX POINTS') : 'DÉFAITE'}</h1>
+        <div class="verdict-scene">
+          <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
+          ${imageArbitre(gagne ? 'rouge' : 'bleu', 'verdict-arbitre')}
+        </div>
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
         ${S.scoresPeriodes.length ? `<p class="hist">${S.scoresPeriodes.map(([a, b], i) => `Période ${i + 1} : ${a} - ${b}`).join('<br>')}</p>` : ''}
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tours</p>

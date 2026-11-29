@@ -1,5 +1,5 @@
 import { NOM_MATCH, type CleMatch } from '../tournoi';
-import { dessinArbitre } from '../arbitre';
+import { dessinArbitre, imageArbitre } from '../arbitre';
 import { DEFIS, prochainDefi } from '../challenges';
 import { moisUTC } from '../classement';
 import { niveauOrdiRecherche } from '../recherche';
@@ -15,7 +15,8 @@ import { fonctionVisible } from '../menu';
 import { seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
-import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
+import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
+import { puissanceDe } from './filtres';
 import { niveauCompte, deckDe, defPossede, styleDe } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
@@ -24,7 +25,7 @@ import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
-import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, portrait, vignette } from './commun';
+import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
 import { ecranFin } from './fin';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { finCombatTournoi } from './tournois';
@@ -174,7 +175,7 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
     const cout = coutDuTour(e, S.HUMAIN, a);
     const moinsCher = cout < coutAction(l.def, a);
     return `
-      <button class="action ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
+      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
         ${spe ? '<span class="badge-spe" aria-label="Action spéciale possible">★</span>' : ''}
         ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
         ${chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
@@ -666,10 +667,10 @@ export function caseDernierTour(e: EtatCombat): string {
   }
   if (!t) {
     return `
-      <section class="case face-a-face">
-        <div class="vs-portrait rouge">${portrait(h.def)}<span>Toi</span></div>
-        <span class="vs">VS</span>
-        <div class="vs-portrait bleu">${portrait(o.def)}<span>${adv()}</span></div>
+      <section class="case face-a-face cartes-vs">
+        <div class="vs-carte rouge">${faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
+        ${icone('combat', 'vs-ico')}
+        <div class="vs-carte bleu">${faceCarte(o.def, o.def.niveau ?? o.def.rarete, { mini: true, puissance: puissanceDe(o.def, o.def.niveau ?? o.def.rarete) })}<span>${adv()}</span></div>
         <p class="case-aide">${e.enchainement
           ? `Compose en bas ta séquence de ${TAILLE_SEQUENCE} actions, dans l'ordre. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} fait de même en secret ; les actions sont comparées une à une. Un contre réussi à la 1re action brise la chaîne ; un matraquage réussi à la 2e action peut annuler la dernière action adverse. L'action spéciale est possible dès le 2e tour, puis après 3 actions de recharge.`
           : `Choisis ton action en bas. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} choisit en même temps que toi, en secret. Sous la moitié de ton endurance (le repère sur la barre), tes actions peuvent rater.`}${e.infini ? ' Durée infinie : le combat ne s\'arrête que sur un tombé ou un abandon.' : ''}</p>
@@ -690,9 +691,24 @@ export function caseDernierTour(e: EtatCombat): string {
       <div class="case-tete"><h3>${echap(titreTour(t))}</h3>${boutonChat()}</div>
       ${htmlDuel(t.choixHumain, t.choixOrdi, e, t.lignes)}
       ${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
-      ${gainsDuTour(lignesPts, e)}
+      ${ono?.fort ? gainsDuTour(lignesPts, e) : bandeauTele(lignesPts, e, t)}
       ${pts ? `<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>` : ''}
     </section>`;
+}
+
+// Refonte v1 (étape 4) : points ordinaires = bandeau télé sobre (« +2 · SIMPLE JAMBE ») avec l'arbitre
+// qui lève le bras de la couleur de celui qui marque. Les gros moments gardent la touche manga.
+function bandeauTele(lignesPts: string[], e: EtatCombat, t: TourJoue): string {
+  const total = (nom: string) => lignesPts.filter((l) => l.startsWith(`${nom} marque `))
+    .reduce((n, l) => n + Number(l.match(/ marque (\d+)/)?.[1] ?? 0), 0);
+  const h = total(e.joueurs[S.HUMAIN].def.nom), o = total(e.joueurs[S.ORDI].def.nom);
+  if (!h && !o) return '';
+  const cote: 'rouge' | 'bleu' = h >= o ? 'rouge' : 'bleu';
+  const choix = cote === 'rouge' ? t.choixHumain : t.choixOrdi;
+  const def = e.joueurs[cote === 'rouge' ? S.HUMAIN : S.ORDI].def;
+  const nom = choix.action === 'lutte' ? 'LUTTE' : libelleAction(def.nation, choix.action).local.toUpperCase();
+  return `<div class="bandeau-tele ${cote}" aria-hidden="true">${imageArbitre(cote, 'arbitre-tele')}
+    <span class="bt-pts">+${cote === 'rouge' ? h : o}</span><span class="bt-nom">${echap(nom)}</span>${h && o ? `<span class="bt-autre ${cote === 'rouge' ? 'bleu' : 'rouge'}">+${cote === 'rouge' ? o : h}</span>` : ''}</div>`;
 }
 
 // Les points marqués pendant l'action, en grand, dans la couleur de celui qui marque (retour de
@@ -887,7 +903,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   const o = e.joueurs[S.ORDI];
 
   app.innerHTML = `
-    <main class="combat">
+    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp)">
       <div class="haut-combat">
         ${tableau(e)}
         <section class="jauges" aria-label="Endurance">
