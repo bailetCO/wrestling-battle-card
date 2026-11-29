@@ -1,16 +1,17 @@
 // Menu Combat, Carrière et Entraînement (choix du lutteur et de l'adversaire).
 
 import { LUTTEURS, LUTTEUR_TEST, NATIONS, ID_RIVAL, trouverLutteur, REGLES as R_ } from '../../moteur';
-import { NOM_RARETE, activerReflets } from '../carte';
+import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { adversaireAuto, deckDe, possede, sauver } from '../collection';
-import { drapeauSVG } from '../portrait';
+import { apparenceDe, drapeauSVG } from '../portrait';
+import type { DefLutteur } from '../../moteur';
 import { PAR_NATION, adversairesDe, areneTerminee, etapeArene, nationsArene } from '../arene';
 import { TUTOS, type IdTuto } from '../tutos';
 import { DEV } from '../dev';
 import { carteJoueur, niveauDe } from './accueil';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 import { cartes as toutesLesCartes, fenetreDeck } from './collection';
-import { boutonAuto, brancherStyle, encartRival, lancer, lancerArene, lancerDefi, lancerOrdiEnLigne, reglagesStyle } from './combat';
+import { ouvrirFenetre, boutonAuto, brancherStyle, encartRival, lancer, lancerArene, lancerDefi, lancerOrdiEnLigne, reglagesStyle } from './combat';
 import { texteOrdiEnLigne } from './recherche';
 import { blocDefi } from './createurs';
 import { fonctionVisible } from '../menu';
@@ -61,6 +62,18 @@ export function ecranCombatMenu() {
 }
 
 
+// Présentation de l'adversaire (retours de Corentin du 28/11/2026, points 12 et 13) :
+// l'illustration de présentation WBC Studio si elle existe, sinon sa carte. Bouton pour voir la carte.
+function presentationAdversaire(def: DefLutteur, toujoursCarte = false): string {
+  const a = apparenceDe(def);
+  const stats = `<p class="stats-adv"><span>Endurance <b>${def.enduranceMax}</b></span><span>Force <b>${def.force}</b></span><span>Récupération <b>${Math.round(def.recuperation * 100)} %</b></span></p>`;
+  if (a.studio && a.vignette && !toujoursCarte) {
+    return `<figure class="presentation-adv"><img src="${a.vignette}" alt="${echap(def.nom)}" loading="lazy" style="object-position:${a.cadrageVignette ?? '50% 0%'}"></figure>
+      ${stats}<button class="lien" data-voir-carte-adv="${def.id}">Voir sa carte</button>`;
+  }
+  return `<div class="carte-adv">${carteHTML(def)}</div>`;
+}
+
 // En-tête de l'arène : la nation en cours, ses 5 adversaires et l'adversaire à battre.
 export function blocArene(): string {
   if (S.bossChoisi) {
@@ -68,6 +81,7 @@ export function blocArene(): string {
     const boss = trouverLutteur(adversairesDe(n.id)[PAR_NATION - 1]);
     return `<section class="bloc arene-nation">${drapeauSVG(n.id)}<h2>Revanche : ${echap(boss.nom)}</h2>
       <p>Boss de ${echap(n.nom)}, ordinateur fort. Victoire : +1 médaille et 1 chance sur 3 de gagner sa carte.</p>
+      ${presentationAdversaire(boss, true)}
       <button class="lien" data-annuler-boss>Revenir à la Carrière</button></section>`;
   }
   const e = etapeArene(S.collection);
@@ -76,7 +90,7 @@ export function blocArene(): string {
     ? `<section class="bloc"><h2>Boss à réaffronter</h2><p>1 chance sur 3 de gagner sa carte à chaque victoire.</p>
         <div class="boss-liste">${battues.map((n) => {
           const b = trouverLutteur(adversairesDe(n.id)[PAR_NATION - 1]);
-          return `<button class="boss" data-boss="${n.id}">${drapeauSVG(n.id)}<span><b>${echap(b.nom)}</b><small>${echap(n.nom)}${possede(S.collection, b.id) ? ' · carte obtenue' : ''}</small></span></button>`;
+          return `<button class="boss" data-boss="${n.id}"><span class="vignette">${vignette(b)}</span><span><b>${echap(b.nom)}</b><small>${drapeauSVG(n.id)} ${echap(n.nom)} · ${NOM_RARETE[b.niveau ?? b.rarete]}${possede(S.collection, b.id) ? ' · carte obtenue' : ''}</small><small class="stats-boss">End. ${b.enduranceMax} · Force ${b.force} · Récup. ${Math.round(b.recuperation * 100)} %</small></span></button>`;
         }).join('')}</div></section>`
     : '';
   if (!e.nation) {
@@ -95,6 +109,7 @@ export function blocArene(): string {
       <div class="arene-titre">${drapeauSVG(e.nation.id)}<h2>${echap(e.nation.nom)}</h2><small>Nation ${nationsArene().indexOf(e.nation) + 1}/${nationsArene().length}</small></div>
       <ol class="etapes-arene">${etapes}</ol>
       <p class="prochain">${e.rang === PAR_NATION - 1 ? '👑 Boss : ' : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
+      ${presentationAdversaire(adv)}
       <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire). Le boss : 1 chance sur 3 de gagner sa carte. Choisis ton lutteur ci-dessous.</p>
     </section>
     ${boss}`;
@@ -189,6 +204,9 @@ export function ecranArene(rapide = false) {
     else { S.infiniChoisi = v === 'infinie'; ecranArene(true); if (S.infiniChoisi) tutoAuto('infini'); } // l'adversaire change (Cocoach) : boutons auto à jour
   });
   brancherTutos();
+  app.querySelectorAll<HTMLButtonElement>('[data-voir-carte-adv]').forEach((b) =>
+    b.addEventListener('click', () => { ouvrirFenetre(`<div class="fenetre-carte">${carteHTML(trouverLutteur(b.dataset.voirCarteAdv!))}</div>`, true); activerReflets(document.body); }),
+  );
   app.querySelector('[data-annuler-boss]')?.addEventListener('click', () => { S.bossChoisi = null; ecranArene(); });
   if (areneTerminee(S.collection) && !S.bossChoisi && !rapide && !defi && !ordiLigne) app.querySelector('.defile')?.closest('main')?.classList.add('arene-finie');
   activerReflets(app);

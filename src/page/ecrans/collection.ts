@@ -107,12 +107,24 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
-  const aucun = !CHAMPIONS.some((l) => possede(S.collection, l.id));
-  // La carte secrète de Darius n'apparaît qu'une fois gagnée (surprise de fin du mode histoire).
-  const champions = { titre: 'Champions du Monde', liste: [...CARTES_SPECIALES.filter((l) => possede(S.collection, l.id)), ...CHAMPIONS] };
-  // En haut seulement dans les tris par rareté (de base ou actuelle) ; ailleurs, tout en bas.
-  const enHaut = !aucun && (S.collection.tri === 'rarete' || S.collection.tri === 'niveau');
-  const groupes = enHaut ? [champions, ...groupesBase()] : [...groupesBase(), champions];
+  // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
+  // dans les tris par rareté (même sans en posséder) ; les cartes de créateurs et la carte secrète de
+  // Darius (n'apparaît qu'une fois gagnée) ont leur propre section, « Créateurs ».
+  const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id));
+  const createurs = speciales.length ? [{ titre: 'Créateurs', liste: speciales }] : [];
+  const champions = { titre: 'Champions du Monde', liste: [...CHAMPIONS] };
+  const tri = S.collection.tri;
+  let groupes: { titre: string; liste: DefLutteur[] }[];
+  if (tri === 'niveau') {
+    // Rareté actuelle : les cartes montées en Champion du Monde rejoignent les 12 Champions, en tête.
+    const base = groupesBase();
+    const fusionnes = base.find((g) => g.titre === NOM_RARETE.champion)?.liste ?? [];
+    groupes = [{ titre: 'Champions du Monde', liste: [...fusionnes, ...CHAMPIONS] }, ...createurs, ...base.filter((g) => g.titre !== NOM_RARETE.champion)];
+  } else if (tri === 'rarete') groupes = [champions, ...createurs, ...groupesBase()];
+  else groupes = [...groupesBase(), champions, ...createurs];
+  // Dans chaque section, les cartes possédées les plus fortes d'abord (rareté actuelle, puis de départ).
+  const rang = (l: DefLutteur) => (possede(S.collection, l.id) ? NIVEAUX.indexOf(niveauDe(l.id)) : -1);
+  if (tri !== 'fusions') for (const g of groupes) g.liste = [...g.liste].sort((x, y) => rang(y) - rang(x));
   return groupes.map((g) => ({ ...g, replie: g.titre !== 'À gagner' && !groupesDeplies.has(g.titre) }));
 }
 
@@ -400,7 +412,7 @@ export function ecranFusion(message = '') {
     const prog = f ? Math.min(100, (f.doublesDispo / f.doublesNecessaires) * 100) : 100;
     return `
       <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}">
-        <span class="vignette">${vignette(l, niv)}</span>
+        <span class="fusion-image">${portrait(l, niv)}</span>
         <span class="fusion-info">
           <b>${echap(l.nom)}</b>
           <span class="grades" aria-label="${NOM_RARETE[niv]}, niveau ${rangAtteint + 1} sur ${NIVEAUX.length}">${etoiles}<em>${NOM_RARETE[niv]}</em></span>
@@ -410,13 +422,37 @@ export function ecranFusion(message = '') {
         <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}</button>
       </li>`;
   }).join('');
+  // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté.
+  const pretesGrade = () => miens.filter((l) => { const f = prochaineFusion(S.collection, l.id); return f?.type === 'grade' && f.doublesDispo >= f.doublesNecessaires; });
+  const nbPretes = pretesGrade().length;
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +5 % sur les stats (+10 % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte.`)}
       ${message}
-      ${miens.length ? `<ul class="fusion-liste">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
+      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''})</button><p class="note">Fait toutes les fusions de rareté possibles. Les étoiles se choisissent une par une.</p></div>` : ''}
+      ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
       ${sectionFragments()}
     </main>`;
+  app.querySelector('[data-tout-fusionner]')?.addEventListener('click', () => {
+    const faites: string[] = [];
+    for (let tour = 0; tour < 10; tour++) {
+      const lot = pretesGrade();
+      if (!lot.length) break;
+      for (const l of lot) {
+        if (fusionner(S.collection, l.id)) continue;
+        faites.push(l.id);
+        quete({ type: 'fusion', etoile: false });
+        histoire({ type: 'fusion', id: l.id });
+      }
+    }
+    sauver(S.collection);
+    ecranFusion();
+    const uniques = [...new Set(faites)];
+    ouvrirFenetre(`<h2 class="onomato rouge">FUSION !</h2>
+      <p>${faites.length} fusion${faites.length > 1 ? 's' : ''} faite${faites.length > 1 ? 's' : ''} :</p>
+      <ul class="liste-fusions">${uniques.map((id) => `<li><b>${echap(trouverLutteur(id).nom)}</b> → ${NOM_RARETE[niveauDe(id)]}</li>`).join('')}</ul>
+      <button class="principal" data-fermer>Continuer</button>`, true);
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-fragment]').forEach((b) =>
     b.addEventListener('click', () => {
       const erreur = enFragment(S.collection, b.dataset.fragment!);
