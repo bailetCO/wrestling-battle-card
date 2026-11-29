@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.43.0';
+export const VERSION = '0.43.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.43.1',
+    date: '2026-11-29',
+    lignes: [
+      'Nouvelle icône pour ton lutteur sur l\'accueil : elle passe du bleu au rouge quand tu as réussi les trois quarts de ses quêtes.',
+      'Nouvelles icônes pour les buffs +3, +6 et +15 %, dans la boutique et sur tes cartes.',
+    ],
+  },
   {
     version: '0.43.0',
     date: '2026-11-29',
