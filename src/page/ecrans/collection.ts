@@ -484,10 +484,24 @@ export function fenetreEtoile(id: string) {
           <span class="a-cout">${c}</span>
         </button>`;
     }).join('')}</div>
+    <p class="note" data-choix-etoile>Touche une action, puis confirme.</p>
+    <button class="principal" data-confirmer-etoile disabled>Confirmer l'étoile</button>
     <button class="lien" data-fermer>Annuler</button>`, true);
+  // Deux temps (retour de Corentin du 28/11/2026) : l'action touchée est d'abord seulement choisie,
+  // l'étoile n'est donnée qu'avec « Confirmer » (une étoile était partie sur une action touchée trop vite).
+  let choisie: IdAction | null = null;
+  const confirmer = fe.querySelector<HTMLButtonElement>('[data-confirmer-etoile]')!;
   fe.querySelectorAll<HTMLButtonElement>('[data-etoile]').forEach((b) =>
     b.addEventListener('click', () => {
-      const a = b.dataset.etoile as IdAction;
+      choisie = b.dataset.etoile as IdAction;
+      fe.querySelectorAll('[data-etoile]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      fe.querySelector('[data-choix-etoile]')!.innerHTML = `Étoile sur <b>${echap(nomLocal(def.nation, choisie))}</b>${(deckDe(S.collection, id) ?? def.actions).includes(choisie) ? '' : ' · <b>attention</b> : cette action n\'est pas dans tes 4 actions de combat'}.`;
+      confirmer.disabled = false;
+      confirmer.textContent = `Confirmer l'étoile sur ${nomLocal(def.nation, choisie)}`;
+    }));
+  confirmer.addEventListener('click', () => {
+      if (!choisie) return;
+      const a = choisie;
       const stylesAvant = nbStyles(S.collection, id);
       const erreur = fusionner(S.collection, id, a);
       if (erreur) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
@@ -502,6 +516,5 @@ export function fenetreEtoile(id: string) {
         ${nouveau ? `<p>Style débloqué : <b>${STYLES_CARTE[nbStyles(S.collection, id)]}</b>. Tu peux changer de style dans la Collection.</p>` : ''}
         <button class="principal" data-fermer>Continuer</button>`, true);
       activerReflets(ok);
-    }),
-  );
+  });
 }

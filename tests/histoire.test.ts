@@ -121,12 +121,16 @@ test('quêtes qui demandent un ami ou le jeu en ligne : passées, elles restent 
   assert.equal(r[0].boosters.length, 1);
   assert.deepEqual(d.histoire.passees, []);
   assert.equal(ETAPES[d.histoire.etape].id, 'or'); // la quête en cours n'a pas bougé
+  // Récompense une seule fois (retour de Corentin du 28/11/2026) : rejouer en ligne ne la redonne pas.
+  assert.deepEqual(noter(d, { type: 'enLigne' }).map((x) => ETAPES[x.etape].id), []);
+  assert.deepEqual(noter(d, etat), []);
   // Division Argent passée, atteinte plus tard (état du jeu).
   const e = a('argent');
   passerQuete(e, h);
   assert.deepEqual(noter(e, etat), []);
   e.classement.division = 1;
   assert.deepEqual(noter(e, etat).map((x) => ETAPES[x.etape].id), ['argent']);
+  assert.deepEqual(noter(e, etat), []); // déjà validée : plus rien
 });
 
 test('fusions : première fusion, Épique, Champion du Monde, étoile (déjà fait = validé)', () => {
