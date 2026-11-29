@@ -5,8 +5,8 @@ import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, placesClub, recruter, nbExemplaires, possede, sauver } from '../collection';
-import { Echange, accepterOffre, jourDe, listeAmis, offreFaite, offresDuJour, type VueEchange } from '../club';
+import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
+import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
 import { carteJoueur, niveauDe, porteMonnaie } from './accueil';
@@ -115,6 +115,38 @@ export function fenetreRecruter() {
 
 // ---------- Social ----------
 
+// Boutique du jour (29/11/2026) : l'offre (un booster à −20 %, une fois par jour) et les 3 cartes du
+// jour (une commune, une rare, une épique), avec la barre de fusion de chaque carte.
+function blocBoutiqueDuJour(): string {
+  const jour = jourDe();
+  const o = offreDuJour(jour);
+  const prise = offrePrise(S.collection, jour);
+  const okOffre = !prise && S.collection.dollars >= o.prix;
+  const cartes = cartesDuJour(jour).map((k) => {
+    const def = trouverLutteur(k.id);
+    const pris = carteDuJourPrise(S.collection, jour, k.id);
+    const ok = !pris && S.collection.dollars >= k.prix;
+    const f = prochaineFusion(S.collection, k.id);
+    const bas = f ? `${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} doubles → fusion` : nbExemplaires(S.collection, k.id) ? 'Max' : 'Nouvelle carte';
+    return `<li class="carte-du-jour">${miniCarteLutteur(def, bas, '', def.rarete)}
+      <button class="prix-bouton ${pris ? 'indispo' : ok ? 'achat' : 'indispo'}" data-carte-du-jour="${k.id}" ${ok ? '' : 'disabled'} aria-label="Acheter ${echap(def.nom)} pour ${k.prix} pièces">${pris ? 'Achetée' : `${k.prix} ${icone('piece', 'prix-ico')}`}</button></li>`;
+  }).join('');
+  return `
+    <section class="bloc boutique-jour">
+      <h2 class="ruban or">Offre du jour</h2>
+      <div class="offre-jour">
+        ${visuelPaquet({ type: o.type, cartes: Array(R_.collection.boosters[o.type].cartes).fill(''), nouvelles: [] })}
+        <div class="oj-info"><b>Booster ${o.type === 'epique' ? 'épique' : o.type === 'rare' ? 'rare' : 'classique'}</b><span class="oj-remise">−${Math.round(R_.economie.offreDuJour.reduction * 100)} %</span>
+          <p class="note">Une fois aujourd'hui. Nouvelle offre demain.</p>
+          <button class="prix-bouton ${okOffre ? 'achat' : 'indispo'}" data-offre-jour ${okOffre ? '' : 'disabled'}>${prise ? 'Acheté !' : `<s>${o.avant}</s> ${o.prix} ${icone('piece', 'prix-ico')}`}</button>
+        </div>
+      </div>
+      <h2 class="ruban">Cartes du jour</h2>
+      <ul class="cartes-jour">${cartes}</ul>
+      <p class="note">Chaque carte s'achète une fois aujourd'hui. De nouvelles cartes demain.</p>
+    </section>`;
+}
+
 // Chances d'obtention par carte, calculées depuis la configuration (poids des raretés en booster).
 function tableauChances(): string {
   const P = R_.collection.poidsRarete;
@@ -180,6 +212,7 @@ export function ecranSocial(message = '') {
       ${porteMonnaie()}
       ${message}
       ${S.collection.coach ? blocInvitation() : ''}
+      ${blocBoutiqueDuJour()}
       <section class="bloc boutique">
         <h2>Boutique</h2>
         <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
@@ -266,6 +299,24 @@ export function ecranSocial(message = '') {
       sauver(S.collection);
       histoire({ type: 'achat' });
       revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => ecranSocial());
+    }),
+  );
+  app.querySelector('[data-offre-jour]')?.addEventListener('click', () => {
+    const r = acheterOffre(S.collection, jourDe());
+    if (r !== 'classique' && r !== 'rare' && r !== 'epique') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+    const booster = ouvrirBooster(S.collection, Math.random, r);
+    sauver(S.collection);
+    histoire({ type: 'achat' });
+    revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => ecranSocial());
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const id = b.dataset.carteDuJour!;
+      const r = acheterCarteDuJour(S.collection, jourDe(), id);
+      if (typeof r === 'string') return ecranSocial(`<p class="alerte">${echap(r)}</p>`);
+      sauver(S.collection);
+      histoire({ type: 'achat' });
+      revelerPaquet({ titre: 'Carte du jour', boosters: [{ type: 'recompense', cartes: [id], nouvelles: r.nouvelle ? [id] : [] }], ouvert: false }, () => ecranSocial());
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>

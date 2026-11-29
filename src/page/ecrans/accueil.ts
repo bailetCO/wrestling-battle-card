@@ -168,9 +168,6 @@ export function heroLobby(): string {
   const cadeau = recompenseDisponible(c, jourDe());
   const vedette = carteVedette();
   const e = etapeArene(c);
-  const ticket = e.nation
-    ? `<a class="lb-ticket" href="#arene"><small>CARRIÈRE</small><b class="wbc-o">${echap(e.nation.nom)} · adversaire ${e.rang + 1}/${PAR_NATION}</b></a>`
-    : '<a class="lb-ticket" href="#combat"><small>CARRIÈRE</small><b class="wbc-o">Terminée : choisis ton mode</b></a>';
   const saisonOk = saisonOuverte(c);
   const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
@@ -184,7 +181,7 @@ export function heroLobby(): string {
         <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
         <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
       </div>
-      <a class="lb-joueur lien-profil" href="#profil" aria-label="Mon profil">
+      <a class="lb-joueur" href="#classement" aria-label="Classement : ta division">
         <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
       </a>
@@ -194,6 +191,7 @@ export function heroLobby(): string {
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
+        ${rond('#arene', 'Carrière', 'ceinture', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
         ${rond('#saison', 'Saison sportive', 'saison', 'rouge', 'Saison', { verrou: saisonOk ? '' : `Club niveau ${R_.club.niveauSaison}` })}
       </div>
       <div class="lb-vedette">
@@ -201,10 +199,9 @@ export function heroLobby(): string {
         ${vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(vedette.def, vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
-      ${ticket}
       <div class="lb-actions">
         <a class="lb-cote bleu${equipeOk ? '' : ' verrouille'}" href="${equipeOk ? '#club' : '#'}" aria-label="Mon équipe${equipeOk ? '' : ' (pas encore ouvert)'}">${icone(equipeOk ? 'club' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Équipe</span></a>
-        <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>+1 médaille par victoire</small></a>
+        <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>
         <a class="lb-cote rouge${tournoisOk ? '' : ' verrouille'}" href="${tournoisOk ? '#tournois' : '#'}" aria-label="Tournois${tournoisOk ? '' : ' (pas encore ouvert)'}">${icone(tournoisOk ? 'tournois' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Tournois</span></a>
       </div>
     </section>`;

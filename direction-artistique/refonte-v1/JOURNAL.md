@@ -148,3 +148,10 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
   3. Bannière du joueur sur l'accueil : profil (actuel) ou classement (maquette) ?
   4. Image peinte de l'arbitre qui lance la période ?
   5. Boutique : « offre du jour » et « cartes du jour » (quels prix ?) ?
+
+## Après la série : réponses de Corentin (29/11/2026)
+1. Styles du Champion du Monde : le cadre reste le même ; il faut des tampons et des éléments de style à produire dans ChatGPT → prompts dans `PROMPTS-COMPLEMENTS.md` (section 1). À brancher quand les images arriveront.
+2. Carrière : bouton rond sur l'accueil, comme la Saison sportive (icône ceinture en attendant l'icône dédiée, prompt section 2) ; le ticket violet est retiré. LUTTER ouvre l'écran Combat (Entraînement, en ligne…) ; la Carrière y reste aussi, par prudence.
+3. Bannière du joueur : ouvre le classement, comme la maquette ; le profil s'ouvre par le blason du niveau de compte (en haut à gauche).
+4. Arbitre du début de période : prompt dans `PROMPTS-COMPLEMENTS.md` (section 3).
+5. Boutique : offre du jour (booster tiré selon le jour, −20 %, une fois par jour) et 3 cartes du jour (commune 15, rare 40, épique 100 pièces, une fois chacune par jour). Chiffres dans `REGLES.economie`, logique dans `src/page/club.ts`, 4 tests (`tests/boutique-du-jour.test.ts`), ajouté au « Quoi de neuf » de la 0.35.0.

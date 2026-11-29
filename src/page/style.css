@@ -2287,3 +2287,18 @@ select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 .lb-blason { top: 0; }
 .lb-ticket, .bouton-compte { min-height: 44px; }
 .pied-liens .lien { min-height: 44px; }
+
+/* Boutique du jour (29/11/2026) : offre à −20 % et 3 cartes du jour. */
+.boutique-jour .ruban { width: 80%; margin-bottom: 6px; }
+.offre-jour { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; background: linear-gradient(180deg, rgba(192, 139, 255, .25), rgba(106, 47, 176, .25)); box-shadow: inset 0 0 0 2px #c08bff; }
+.offre-jour .sachet { width: 100%; }
+.offre-jour .sachet-logo { font-size: 7px; white-space: nowrap; letter-spacing: 0; }
+.oj-info { display: grid; gap: 6px; justify-items: start; }
+.oj-info b { font: 900 20px var(--police); }
+.oj-remise { padding: 2px 10px; border-radius: 999px; background: var(--rouge); font: 900 16px var(--police); }
+.oj-info .prix-bouton s { opacity: .7; font-size: 14px; margin-right: 2px; }
+.cartes-jour { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.carte-du-jour { display: grid; gap: 6px; }
+.carte-du-jour .prix-bouton { min-width: 0; width: 100%; min-height: 44px; }
+.lb-rond.violet { background: radial-gradient(circle at 35% 30%, #c08bff, #6a2fb0); }
+.lb-cotes.droite { gap: 10px; }

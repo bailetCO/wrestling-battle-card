@@ -15,6 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Un nouvel accueil façon arène : ta carte vedette au centre et un gros bouton LUTTER.',
       'Combats façon télé : tableau de marque, cartes d\'action en couleur et l\'arbitre qui lève le bras.',
       'Boosters en vrais sachets, ouverture carte par carte, et une barre de fusion sous chaque carte de ta collection.',
+      'Dans la boutique : une offre du jour à −20 % et 3 cartes du jour à acheter à l\'unité.',
     ],
   },
   {
