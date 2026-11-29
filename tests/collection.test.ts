@@ -81,7 +81,7 @@ test('fusion : une légendaire n\'a qu\'une montée, vers Champion du Monde, ave
   assert.equal(prochaineFusion(c, 'usa')?.type, 'etoile');
   // Bonus d'un seul niveau gagné ; Champion du Monde : toutes les actions débloquées.
   const d = defPossede(c, 'usa');
-  assert.equal(d.force, Math.round(usa.force * 1.05));
+  assert.equal(d.force, Math.round(usa.force * 1.03));
   assert.equal(d.actionsPossibles.length, usa.actions.length + usa.deblocages.length + 1); // + action de Champion
   assert.equal(d.niveau, 'champion');
   // Ancienne sauvegarde au-delà du maximum : ramenée au maximum.
@@ -114,15 +114,15 @@ test('étoiles (Champion du Monde) : 2 doubles, −1 au coût de l\'action chois
   assert.equal(nbEtoiles(c, 'usa'), 3);
 });
 
-test('grades : +5 % par niveau gagné, +10 % pour le 4e (+25 % en tout)', () => {
+test('grades : +3 % par niveau gagné, +6 % pour le 4e (+15 % en tout, réglage du 28/11/2026)', () => {
   const base = trouverLutteur('europe-7'); // commune : 4 niveaux à gagner
   assert.equal(avecGrade(base, 1).force, base.force);
   assert.deepEqual(avecGrade(base, 1).actionsPossibles, base.actions);
   const g2 = avecGrade(base, 2);
-  assert.equal(g2.force, Math.round(base.force * 1.05));
+  assert.equal(g2.force, Math.round(base.force * 1.03));
   const g5 = avecGrade(base, 5);
-  assert.equal(g5.enduranceMax, Math.round(base.enduranceMax * 1.25));
-  assert.equal(g5.force, Math.round(base.force * 1.25));
+  assert.equal(g5.enduranceMax, Math.round(base.enduranceMax * 1.15));
+  assert.equal(g5.force, Math.round(base.force * 1.15));
   assert.equal(avecGrade(base, 9).force, g5.force);
 });
 
