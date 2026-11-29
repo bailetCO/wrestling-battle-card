@@ -6,13 +6,13 @@ import { FIREBASE, connexion } from './firebase';
 import { compteActuel } from './compte';
 import { gradeDe, type Collection } from './collection';
 import { ID_PERSONNAGE, fichePersonnage, personnageComplet } from './personnage';
-import type { Clan, Demande } from '../../functions/src/clans-regles';
+import type { Clan, Demande, MessageClan } from '../../functions/src/clans-regles';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const BASE = `https://firestore.googleapis.com/v1/${DOCS}`;
 const FONCTIONS = `https://europe-west1-${FIREBASE.projectId}.cloudfunctions.net`;
 
-export type { Clan, Demande };
+export type { Clan, Demande, MessageClan };
 export interface ClanLu extends Clan { id: string }
 
 // Peut entrer dans un clan : un vrai compte (pas anonyme) et un personnage créé. null si oui, sinon la raison.
@@ -136,3 +136,25 @@ export function lireLienClan(): string | null {
   } catch { return null; }
 }
 export const oublierLienClan = () => { try { sessionStorage.removeItem(CLE_LIEN); } catch { /* rien */ } };
+
+// ---------- Chat (étape C2) ----------
+
+// Les 100 derniers messages, du plus ancien au plus récent.
+export async function lireMessages(id: string): Promise<(MessageClan & { id: string })[]> {
+  const s = await connexion();
+  const q = { structuredQuery: { from: [{ collectionId: 'messages' }], orderBy: [{ field: { fieldPath: 'quand' }, direction: 'DESCENDING' }], limit: 100 } };
+  const r = await fetch(`${BASE}/clans/${id}:runQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Lecture du chat refusée (${r.status})`);
+  const lignes = (await r.json()) as { document?: { name: string; fields?: Record<string, Valeur> } }[];
+  return lignes.filter((l) => l.document).map((l) => ({ ...(depuisChamps(l.document!.fields ?? {}) as unknown as MessageClan), id: l.document!.name.split('/').pop()! })).reverse();
+}
+
+// Âge déclaré pour le chat (réservé aux 15 ans et plus) et chat masqué : réglages de ce téléphone.
+const CLE_AGE = 'wbc-chat-15ans';
+const CLE_MASQUE = 'wbc-chat-masque';
+const lireCle = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const ecrireCle = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* navigation privée */ } };
+export const ageChat = (): 'oui' | 'non' | null => { const v = lireCle(CLE_AGE); return v === 'oui' || v === 'non' ? v : null; };
+export const declarerAgeChat = (oui: boolean) => ecrireCle(CLE_AGE, oui ? 'oui' : 'non');
+export const chatMasque = () => lireCle(CLE_MASQUE) === '1';
+export const masquerChat = (oui: boolean) => ecrireCle(CLE_MASQUE, oui ? '1' : null);

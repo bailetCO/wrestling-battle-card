@@ -7,17 +7,16 @@
 // portefeuilles/<uid>) n'est écrit que par le serveur ; le jeu le lit et ajoute chaque crédit une fois.
 
 import { randomUUID } from 'node:crypto';
-import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { ajouterCredit, estAdmin, validerDemande, type Credit } from './regles.js';
+import { OPTIONS } from './options.js';
 
-setGlobalOptions({ region: 'europe-west1', maxInstances: 5 });
 initializeApp();
 
-export const crediter = onCall(async (requete) => {
+export const crediter = onCall(OPTIONS, async (requete) => {
   const jeton = requete.auth?.token;
   if (!jeton || !estAdmin(jeton.email, jeton.email_verified)) {
     throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');

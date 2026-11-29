@@ -245,6 +245,11 @@ service cloud.firestore {
     match /clans/{id} {
       allow read: if connecte();
       allow write: if false;
+      // Chat (étape C2) : lu seulement par les membres du clan ; écrit seulement par le serveur.
+      match /messages/{message} {
+        allow read: if connecte() && get(/databases/$(database)/documents/clans/$(id)).data.membres.get(request.auth.uid, null) != null;
+        allow write: if false;
+      }
       match /demandes/{joueur} {
         allow read: if connecte() && (request.auth.uid == joueur
           || get(/databases/$(database)/documents/clans/$(id)).data.membres.get(request.auth.uid, {}).get('role', '') in ['coach', 'adjoint']);

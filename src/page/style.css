@@ -2638,3 +2638,18 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .nom-clan { margin-top: 0; font-size: 18px; }
 .onglets-clan { grid-template-columns: repeat(3, 1fr); }
 .bloc-lien-clan { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--orange); margin: 8px 0; }
+/* Chat du clan (étape C2, 29/11/2026). */
+.messages-clan { list-style: none; margin: 8px 0; padding: 4px; display: grid; gap: 6px; max-height: 52dvh; overflow-y: auto; border-radius: 12px; background: rgba(0, 0, 0, .2); }
+.message-clan { max-width: 85%; padding: 6px 10px; border-radius: 12px 12px 12px 4px; background: var(--tapis-clair); border: 1px solid var(--tapis-ligne); }
+.message-clan.moi { justify-self: end; border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--orange) 25%, var(--tapis-clair)); }
+.message-clan.transfert { border: 2px solid var(--orange); }
+.message-clan p { margin: 2px 0; overflow-wrap: anywhere; }
+.mc-tete { display: flex; gap: 8px; align-items: baseline; }
+.mc-tete small { color: var(--doux); font-size: 11px; }
+.mc-liens { display: flex; gap: 10px; justify-content: flex-end; }
+.mc-liens .lien { font-size: 11px; min-height: 24px; padding: 0; }
+.form-chat { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
+.form-chat textarea { min-width: 0; resize: none; border-radius: 10px; padding: 8px; font: inherit; }
+.proposer-double summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.liste-doubles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

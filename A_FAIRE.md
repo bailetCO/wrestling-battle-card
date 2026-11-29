@@ -23,7 +23,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 
 ### Clans (gros chantier en ligne)
 - [x] (C1 fait sur amelioration-personnage, pas encore publié ni mis en ligne côté serveur) Section Clan dans Social : créer, rejoindre (recherche par nom + demande, ou invitation), inviter, afficher son clan. Condition : avoir créé son personnage (il s'affiche à côté du joueur dans la liste des membres).
-- [ ] Onglets : Chat (discussion et échanges) · Clan (membres et rôles : Coach = créateur, Élève = membre depuis plus d'un jour, Stagiaire = nouveau) · Interclub (les 0 à 10 lutteurs du clan, la guerre en cours, y participer).
+- [~] (Chat C2 fait sur amelioration-personnage, pas encore publié ; Interclub : C3) Onglets : Chat (discussion et échanges) · Clan (membres et rôles : Coach = créateur, Élève = membre depuis plus d'un jour, Stagiaire = nouveau) · Interclub (les 0 à 10 lutteurs du clan, la guerre en cours, y participer).
 - [ ] Lutteurs du clan : seulement des cartes Personnage, ajoutées par les membres, 10 au plus, 5 nécessaires pour lancer.
 - [ ] Guerre de clan chaque semaine = tournoi par équipe ; 1 participation par membre ; tournoi gagné = combats gagnés + 2 points ; perdu = combats gagnés.
 - [ ] Classement : onglet « Interclub / Guerre de clan », clans classés par points (semaine en cours / mois en cours).

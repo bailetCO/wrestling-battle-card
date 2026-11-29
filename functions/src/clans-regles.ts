@@ -137,3 +137,53 @@ export function promouvoir(c: Clan, par: string, cible: string, adjoint: boolean
   m.role = adjoint ? 'adjoint' : 'membre';
   return null;
 }
+
+// ---------- Chat du clan (étape C2, 29/11/2026) ----------
+// Réservé aux 15 ans et plus (déclaré par le joueur). Messages de 300 caractères au plus, les 100
+// derniers gardés, un message toutes les 3 secondes au plus. Refusés : gros mots, liens, numéros de
+// téléphone. Le Coach et les adjoints suppriment un message ; tout membre peut le signaler.
+// Proposition de transfert : un message spécial (carte proposée et code de la salle de transfert).
+
+export const TAILLE_MESSAGE = 300;
+export const MAX_MESSAGES = 100;
+export const DELAI_MESSAGE = 3000; // ms entre deux messages d'un même joueur
+
+export interface MessageClan {
+  uid: string;
+  pseudo: string;
+  texte: string;
+  quand: number;
+  type: 'texte' | 'transfert';
+  carte?: string; // transfert : identifiant de la carte proposée (un double)
+  code?: string; // transfert : code de la salle de transfert (4 lettres)
+}
+
+const LIEN = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\s?(\.|\(point\)|\bpoint\b)\s?(com|fr|net|org|io|gg|ly|be|ch|ca|me|tv|xyz|app|link|co)\b|@[a-z0-9_]{3,}|discord|snap(chat)?|insta(gram)?|whats ?app|telegram|tiktok)/i;
+
+// Un numéro de téléphone : au moins 8 chiffres à la suite, même séparés par des espaces, points ou tirets.
+export function contientNumero(t: string): boolean {
+  for (const m of t.match(/\+?\d[\d\s.\-]{6,}\d/g) ?? []) if (m.replace(/\D/g, '').length >= 8) return true;
+  return false;
+}
+
+// Le texte d'un message, nettoyé, ou la raison du refus.
+export function verifierMessage(x: unknown): { texte: string } | string {
+  if (typeof x !== 'string') return 'Écris un message.';
+  const texte = x.replace(/\s+/g, ' ').trim();
+  if (!texte) return 'Écris un message.';
+  if (texte.length > TAILLE_MESSAGE) return `Ton message fait plus de ${TAILLE_MESSAGE} caractères.`;
+  if (contientGrosMot(texte)) return 'Ce message contient un mot interdit.';
+  if (LIEN.test(texte)) return 'Les liens et les réseaux sociaux ne sont pas permis dans le chat.';
+  if (contientNumero(texte)) return 'Les numéros de téléphone ne sont pas permis dans le chat.';
+  return { texte };
+}
+
+// Proposition de transfert : carte (identifiant simple) et code de salle (4 lettres).
+export function verifierTransfert(carte: unknown, code: unknown): { carte: string; code: string } | string {
+  if (typeof carte !== 'string' || !/^[a-z0-9-]{2,40}$/.test(carte)) return 'Carte invalide.';
+  if (typeof code !== 'string' || !/^[a-z]{4}$/.test(code)) return 'Code de salle invalide.';
+  return { carte, code };
+}
+
+// Supprimer un message : son auteur, ou le Coach et les adjoints.
+export const peutSupprimer = (c: Clan, par: string, m: Pick<MessageClan, 'uid'>) => m.uid === par || peutGerer(c, par);
