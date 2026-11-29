@@ -2515,3 +2515,56 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
   .fa-avant, .fa-eclair { display: none; }
   .fa-apres { animation: none; opacity: 1; }
 }
+
+/* ---------- Carte Personnage : création avec Darius (29/11/2026) ---------- */
+.perso-creation .darius-bulle { margin-left: 0; margin-right: 0; }
+.perso-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.perso-illus { display: grid; gap: 4px; padding: 4px; border-radius: 10px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); color: var(--texte); text-align: center; }
+.perso-illus small { font-size: 11px; line-height: 1.2; color: var(--doux); }
+.perso-illus.pris { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 22%, var(--tapis-clair)); }
+.perso-illus .mc-portrait img, .perso-illus .mc-portrait svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perso-nations { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.pn-drapeau { display: block; width: 36px; height: 24px; border-radius: 3px; overflow: hidden; }
+.pn-drapeau svg { width: 100%; height: 100%; display: block; }
+.perso-famille { margin: 14px 0 6px; font: 700 15px var(--police); color: var(--orange); }
+.perso-actions { display: grid; gap: 6px; }
+.perso-action[data-plein] { opacity: .55; }
+.perso-action:disabled { opacity: .4; }
+.pa-cout { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--nuit); border: 2px solid var(--tapis-ligne); font: 700 14px var(--police); }
+
+/* ---------- Écran « Mon lutteur » (lots B et C, 29/11/2026) ---------- */
+.perso-ecran .bloc h2 small { color: var(--doux); font-size: 14px; }
+.perso-alerte { border: 2px solid var(--orange); }
+.perso-drapeaux { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+.perso-drapeaux .pd { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: 4px; overflow: hidden; opacity: .35; filter: grayscale(.8); }
+.perso-drapeaux .pd.faite { opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--or, #f2c14e); }
+.perso-drapeaux .pd svg { width: 100%; height: 100%; display: block; }
+.perso-drapeaux .pd i { position: absolute; right: 2px; bottom: 0; font: 900 13px var(--police); color: #fff; text-shadow: 0 0 3px #000; font-style: normal; }
+.perso-rejeux { display: flex; flex-wrap: wrap; gap: 6px; }
+.perso-quete-cours { padding: 10px 12px; border-radius: 10px; background: var(--tapis-clair); border: 2px solid var(--orange); margin-bottom: 10px; }
+.perso-quete-cours p { margin: 4px 0; }
+.perso-quetes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.perso-quetes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+.perso-quetes li span { min-width: 22px; font-weight: 700; color: var(--orange); }
+.perso-quetes li small, .perso-jour small { color: var(--doux); }
+.perso-quetes li.faite { opacity: .65; }
+.perso-quetes li.verrouillee { opacity: .45; }
+.perso-quetes li.en-cours { background: color-mix(in srgb, var(--orange) 18%, transparent); }
+.perso-jour { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.perso-jour li.faite { opacity: .7; }
+.perso-buffs { display: flex; flex-wrap: wrap; gap: 8px; }
+.perso-buffs .pb { padding: 6px 10px; border-radius: 999px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); }
+
+/* ---------- Buffs (lot D, 29/11/2026) ---------- */
+.pastille.buff { background: linear-gradient(135deg, #2fbf71, #f2c14e); color: #0b1020; font-weight: 800; }
+.bloc-buffs { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); text-align: left; }
+.bloc-buffs h3 { margin: 0 0 4px; font: 700 16px var(--police); display: flex; align-items: center; gap: 8px; }
+.buffs-choix { display: grid; gap: 6px; }
+.buffs-choix button { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.buff-ico { width: 28px; height: 28px; }
+.buffs-offres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.buff-offre { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); color: var(--texte); }
+.buff-offre b { font: 800 18px var(--police); }
+.buff-offre small { color: var(--doux); font-size: 12px; }
+.buff-offre-ico { width: 64px; height: 64px; object-fit: contain; }
+.buff-offre:disabled { opacity: .6; }

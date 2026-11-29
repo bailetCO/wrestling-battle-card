@@ -1,4 +1,5 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
+import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
@@ -34,6 +35,10 @@ export interface Collection {
   passJusqua: string; // fin du pass mensuel (date ISO, '' : pas de pass), recopiée du portefeuille en ligne
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
+  tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
+  buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
+  buffs: Record<string, number>; // buffs à poser (« 3 », « 6 », « 15 » : % de statistiques) : gagnés avec les quêtes du personnage
+  personnage: EtatPersonnage | null; // carte Personnage créée avec Darius (src/page/personnage.ts), null : pas encore créée
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
   illustrations: Record<string, NiveauCarte>; // illustration choisie par carte (une rareté déjà atteinte ; absente : la rareté actuelle)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
@@ -97,7 +102,7 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass';
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage';
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[] }
 
 export interface Booster {
@@ -145,11 +150,12 @@ function nouvelId(): string {
 }
 
 export function nouvelleCollection(): Collection {
+  enregistrerPersonnage(null, null); // nouvelle collection : pas de personnage (autre joueur sur ce téléphone)
   return {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false,
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 3: 0, 6: 0, 15: 0 }, buffsCartes: {},
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -170,11 +176,14 @@ export const gradeDe = (c: Collection, id: string) =>
   : nbExemplaires(c, id) > 0 ? Math.min(gradeMaxDe(trouverLutteur(id)), c.grades[id] ?? 1) : 1;
 
 export const etoilesDe = (c: Collection, id: string): Partial<Record<IdAction, number>> => c.etoiles[id] ?? {};
+// Buffs posés sur une carte (% en tout), 0 sans buff.
+export const buffDe = (c: Collection, id: string) => c.buffsCartes?.[id] ?? 0;
 export const nbEtoiles = (c: Collection, id: string) => Object.values(etoilesDe(c, id)).reduce((n: number, x) => n + (x ?? 0), 0);
 
 // La carte telle que le joueur la possède : grade, actions débloquées, étoiles (deck non appliqué).
-export function defPossede(c: Collection, id: string): DefLutteur {
-  const def = avecGrade(trouverLutteur(id), gradeDe(c, id), etoilesDe(c, id));
+// `avecBuff` : faux pour un combat qui compte en ligne (les buffs n'y comptent jamais).
+export function defPossede(c: Collection, id: string, avecBuff = true): DefLutteur {
+  const def = avecGrade(trouverLutteur(id), gradeDe(c, id), etoilesDe(c, id), avecBuff ? buffDe(c, id) : 0);
   const ill = illustrationDe(c, id);
   return ill ? { ...def, illustration: ill } : def;
 }
@@ -668,6 +677,20 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.creditsAppliques)) c.creditsAppliques = (b.creditsAppliques as unknown[]).filter((x): x is string => typeof x === 'string').slice(-500);
   if (typeof b.passJusqua === 'string') c.passJusqua = b.passJusqua;
   c.pass = passDepuis(b.pass);
+  // Carte Personnage. Tutoriel fini : noté depuis le 29/11/2026 ; avant, on le déduit des traces
+  // laissées (bonus du tutoriel, quête unique, mode histoire commencé, victoires).
+  c.tutorielFini = b.tutorielFini === true || c.bonusTutoriel || c.quetes.uniques.includes('u-tutoriel') || c.histoire.etape > 0 || c.victoires > 0;
+  c.personnage = personnageValide(b.personnage);
+  if (b.buffs && typeof b.buffs === 'object') for (const t of REGLES.buffs.tailles) c.buffs[String(t)] = entier((b.buffs as Record<string, unknown>)[String(t)]);
+  enregistrerPersonnage(c.personnage, c.coach);
+  // Buffs posés (après le personnage : sa carte doit être connue).
+  if (b.buffsCartes && typeof b.buffsCartes === 'object') {
+    for (const [id, v] of Object.entries(b.buffsCartes as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0 && carteConnue(id)) c.buffsCartes[id] = Math.min(REGLES.buffs.plafond, Math.round(v * 10) / 10);
+    }
+  }
+  if (personnageComplet(c.personnage)) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
+  else delete c.exemplaires[ID_PERSONNAGE];
   // Nettoyage : cartes inconnues, decks invalides
   for (const id of Object.keys(c.exemplaires)) {
     if (!carteConnue(id) || !(c.exemplaires[id] > 0)) delete c.exemplaires[id];

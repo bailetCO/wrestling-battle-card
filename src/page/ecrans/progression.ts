@@ -1,6 +1,7 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
 import { noterPass } from '../pass';
+import { noterPersonnage } from '../personnage-quetes';
 import { chargementAvantCombat } from '../chargement';
 import { programmerPublication } from '../classement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
@@ -35,7 +36,7 @@ import { icone } from './icones';
 // une seule boîte, gardée dans la sauvegarde. Les cartes sont déjà dans la collection : la boîte
 // sert à les découvrir.
 
-export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur' };
+export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur', personnage: 'Ton lutteur' };
 
 export function mettreEnBoite(titre: string, source: SourceRecompense, boosters: Booster[]) {
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
@@ -203,6 +204,13 @@ export function quete(ev: EvenementQuete) {
     else if (g.quetes.length) annoncer(`${REGLES.pass.nom} : quête réussie ! +${g.points} points`, '#pass', 'Touche ici pour voir ta progression');
   }
   sauver(S.collection);
+  // Quêtes du personnage (29/11/2026) : ses 25 quêtes, du jour et de la semaine.
+  const gp = noterPersonnage(S.collection, ev, Math.random);
+  if (gp.length) {
+    for (const x of gp) if (x.boosters.length) mettreEnBoite(`Ton lutteur : ${x.titre}`, 'personnage', x.boosters);
+    sauver(S.collection);
+    annoncer(gp.length > 1 ? `Ton lutteur : ${gp.length} quêtes réussies !` : `Ton lutteur : ${gp[0].titre} (${gp[0].texte})`, gp.some((x) => x.boosters.length) ? '#recompenses' : '#personnage', 'Touche ici pour voir');
+  }
   if (!r.length) return;
   histoire({ type: 'queteDuJour' });
   for (const x of r) mettreEnBoite(`Quête réussie : ${x.titre}`, 'quetes', x.boosters);
@@ -241,6 +249,7 @@ export function queteCombat(e: EtatCombat, mode: 'arene' | 'rapide' | 'tournoi' 
     niveauCarte: niveauDe(moi.def.id), feintes, contres, champion,
     combos, ruptures, souffle, enchainement: !!e.enchainement, infini: !!e.infini,
     rival: e.joueurs[S.HUMAIN === 0 ? 1 : 0].def.id === ID_RIVAL, tours: e.tourGlobal, epuisement: e.epuisementDes,
+    lutteur: moi.def.id, periodesPerdues: e.joueurs[S.HUMAIN === 0 ? 1 : 0].periodesGagnees,
   });
   histoire({ type: 'combat', gagne, combos, enchainement: !!e.enchainement, infini: !!e.infini, auto: S.combatEnAuto });
 }

@@ -1,3 +1,5 @@
+import { ID_PERSONNAGE, personnageComplet } from '../personnage';
+import { nationLanceeAvecLui } from '../personnage-quetes';
 // Menu Combat, Carrière et Entraînement (choix du lutteur et de l'adversaire).
 
 import { LUTTEURS, LUTTEUR_TEST, NATIONS, ID_RIVAL, trouverLutteur, REGLES as R_ } from '../../moteur';
@@ -127,6 +129,17 @@ export function blocArene(): string {
 }
 
 
+// Carte Personnage : rappel de la règle des nations (5 combats gagnés avec lui).
+function bandeauPerso(): string {
+  const p = S.collection.personnage;
+  if (!personnageComplet(p) || S.bossChoisi) return '';
+  const e = etapeArene(S.collection);
+  if (!e.nation || p.nations.includes(e.nation.id)) return '';
+  if (nationLanceeAvecLui(S.collection)) return `<p class="bandeau-bonus">Nation lancée avec ton lutteur (${e.rang}/5) : finis-la avec lui pour gagner un exemplaire de sa carte.</p>`;
+  if (e.rang === 0) return '<p class="bandeau-bonus">Gagne les 5 combats de cette nation avec ton lutteur : elle comptera pour lui (un exemplaire pour sa fusion).</p>';
+  return '';
+}
+
 export function ecranArene(rapide = false) {
   S.partie = null;
   // Format et durée pas encore ouverts par le mode histoire : on revient au réglage simple.
@@ -157,7 +170,7 @@ export function ecranArene(rapide = false) {
              <div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div></div>`
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#social')}<div class="marge">${blocDefi(defi.code)}</div>`
-        : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
+        : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       <div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
@@ -197,8 +210,16 @@ export function ecranArene(rapide = false) {
     const ordi = (auto && !S.infiniChoisi ? adversaireAuto(S.collection, Math.random, (x) => x === id) : null) ?? autres[Math.floor(Math.random() * autres.length)].id;
     lancer(id, ordi, nouvelleGraine(), rapide, S.collection.niveau, auto);
   };
-  app.querySelectorAll<HTMLButtonElement>('[data-lutteur]').forEach((b) => b.addEventListener('click', () => lutter(b.dataset.lutteur!, false)));
-  app.querySelectorAll<HTMLButtonElement>('[data-lutteur-auto]').forEach((b) => b.addEventListener('click', () => lutter(b.dataset.lutteurAuto!, true)));
+  // Carte Personnage : nation commencée avec lui, à finir avec lui pour qu'elle compte. Pas de fenêtre
+  // du navigateur : le premier appui avertit, le second confirme (comme pour l'abandon).
+  const avertir = (b: HTMLButtonElement, id: string) => {
+    if (rapide || defi || ordiLigne || S.bossChoisi || id === ID_PERSONNAGE || !nationLanceeAvecLui(S.collection) || b.dataset.confirme) return false;
+    b.dataset.confirme = '1';
+    b.textContent = 'Cette nation ne comptera plus pour ton lutteur : touche encore pour lutter quand même';
+    return true;
+  };
+  app.querySelectorAll<HTMLButtonElement>('[data-lutteur]').forEach((b) => b.addEventListener('click', () => { if (!avertir(b, b.dataset.lutteur!)) lutter(b.dataset.lutteur!, false); }));
+  app.querySelectorAll<HTMLButtonElement>('[data-lutteur-auto]').forEach((b) => b.addEventListener('click', () => { if (!avertir(b, b.dataset.lutteurAuto!)) lutter(b.dataset.lutteurAuto!, true); }));
   app.querySelectorAll<HTMLButtonElement>('[data-niveau]').forEach((b) =>
     b.addEventListener('click', () => {
       const n = b.dataset.niveau;

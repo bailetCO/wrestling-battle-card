@@ -20,6 +20,7 @@ import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
+import { acheterBuff } from '../buffs';
 
 // ---------- Mon Club ----------
 
@@ -229,6 +230,17 @@ export function ecranSocial(message = '') {
         </div>
         ${tableauChances()}
       </section>
+      <section class="bloc boutique-buffs">
+        <h2>Buffs</h2>
+        <p class="note">Un buff améliore une carte (endurance, force, récupération) pour toujours, jusqu'à +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Il compte contre l'ordinateur, jamais en ligne. Pose-le ensuite depuis la Collection.</p>
+        <div class="buffs-offres">${R_.buffs.tailles.map((t) => {
+          const prix = R_.buffs.prixPieces[t];
+          const ok = S.collection.dollars >= prix;
+          return `<button class="buff-offre" data-acheter-buff="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un buff de ${t} % pour ${prix} pièces">
+            ${icone(`buff-${t}`, 'buff-offre-ico')}<b>+${t} %</b><small>Tu en as ${S.collection.buffs[String(t)] ?? 0}</small>
+            <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span></button>`;
+        }).join('')}</div>
+      </section>
       <section class="bloc boutique-pieces">
         <h2>Pièces</h2>
         <p class="note">Tu gagnes aussi 10 pièces toutes les 5 médailles. Paiement sécurisé, pièces ajoutées à ton compte.</p>
@@ -294,6 +306,15 @@ export function ecranSocial(message = '') {
         <p>Tu as reçu <b>${echap(trouverLutteur(o.donne).nom)}</b> contre un double de ${echap(trouverLutteur(o.demande).nom)}.</p>
         <button class="principal" data-fermer>Continuer</button>`, true);
       activerReflets(f);
+    }),
+  );
+  app.querySelectorAll<HTMLButtonElement>('[data-acheter-buff]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const t = Number(b.dataset.acheterBuff);
+      const erreur = acheterBuff(S.collection, t);
+      if (erreur) return ecranSocial(`<p class="alerte">${echap(erreur)}</p>`);
+      sauver(S.collection);
+      ecranSocial(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`);
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-acheter]').forEach((b) =>

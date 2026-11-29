@@ -1,3 +1,6 @@
+import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
+import { enregistrerPersonnage } from '../personnage';
+import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
@@ -16,7 +19,7 @@ import { jourDe } from '../club';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -69,7 +72,8 @@ export const niveauDe = (id: string) => niveauCarte(trouverLutteur(id), gradeDe(
 export function etiquettesCarte(def: DefLutteur): string {
   const n = nbExemplaires(S.collection, def.id);
   const et = nbEtoiles(S.collection, def.id);
-  return `${et ? `<span class="pastille grade" title="${et} étoile${et > 1 ? 's' : ''}">★${et}</span>` : ''}${n > 1 ? `<span class="pastille nombre" title="${n} exemplaires">×${n}</span>` : ''}`;
+  const bf = buffDe(S.collection, def.id);
+  return `${bf ? `<span class="pastille buff" title="Buff +${bf} % (contre l'ordinateur)">+${String(bf).replace('.', ',')} %</span>` : ''}${et ? `<span class="pastille grade" title="${et} étoile${et > 1 ? 's' : ''}">★${et}</span>` : ''}${n > 1 ? `<span class="pastille nombre" title="${n} exemplaires">×${n}</span>` : ''}`;
 }
 
 export function carteJoueur(def: DefLutteur, bouton = ''): string {
@@ -122,12 +126,14 @@ export function ecranAccueil(message = '') {
     if (erreur) return ecranAccueil(erreur);
     const changement = !!S.collection.coach; // depuis le profil : on y revient
     S.collection.coach = v;
+    enregistrerPersonnage(S.collection.personnage, v); // la carte Personnage porte le pseudo
     const bonus = bonusDeTest(S.collection, v);
     sauver(S.collection);
     programmerPublication(S.collection); // nouveau pseudo dans le classement
     if (changement) { location.hash = '#profil'; return; }
     if (location.hash) history.replaceState(null, '', location.pathname);
-    ecranMenu();
+    if (doitCreerPersonnage()) ecranCreationPersonnage(); // nouveau joueur : il crée son lutteur avec Darius
+    else ecranMenu();
     if (bonus) afficherBandeauTest(bonus);
   });
   app.querySelector<HTMLInputElement>('#pseudo')!.focus();
@@ -211,6 +217,7 @@ export function heroLobby(): string {
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
         ${rond('#arene', 'Carrière', 'carriere', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
         ${rond('#saison', 'Saison sportive', 'saison', 'rouge', 'Saison', { verrou: saisonOk ? '' : `Club niveau ${R_.club.niveauSaison}` })}
+        ${c.personnage ? rond('#personnage', 'Mon lutteur', iconeRouge(c) ? 'personnage-rouge' : 'personnage-bleu', 'bleu', `Lutteur ${c.personnage.quete}/${NB_QUETES_PERSO}`, { pastille: actionsAChoisir(c) > 0 || c.personnage.actions.length < 4 ? '!' : '' }) : ''}
       </div>
       <div class="lb-vedette">
         <div class="lb-halo" aria-hidden="true"></div>

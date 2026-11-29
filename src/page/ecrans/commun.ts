@@ -38,7 +38,7 @@ export const S = {
   recompenseDonnee: (false) as boolean, // une seule récompense par combat
   pointsFin: (null) as number | null, // points de classement gagnés au dernier combat (null : défaite ou sans objet)
   tuto: (false) as boolean, // combat guidé du tutoriel en cours
-  areneCtx: (null) as { type: 'progression' } | { type: 'boss'; nation: string } | null,
+  areneCtx: (null) as { type: 'progression' } | { type: 'boss'; nation: string } | { type: 'perso'; nation: string } | null, // perso : nation rejouée avec le personnage
   bossChoisi: (null) as string | null, // nation dont on va réaffronter le boss (choix du lutteur)
   ordiEnLigne: (false) as boolean, // recherche d'adversaire sans personne : combat contre l'ordinateur (compte à moitié en ligne)
   adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami

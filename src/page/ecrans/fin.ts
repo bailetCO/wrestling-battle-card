@@ -6,7 +6,7 @@ import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } 
 // Fin du combat et ouverture des boosters.
 
 import { tuileVisible } from '../menu';
-import { ACTIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
+import { ACTIONS, NATIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, REGLES as R_ } from '../../moteur';
 import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
 import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
@@ -14,11 +14,12 @@ import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Boos
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, releverDefi } from '../challenges';
 import { etapeArene, victoireArene, victoireBossRejoue } from '../arene';
+import { suivreCarriere, victoireRejeu } from '../personnage-quetes';
 import { rivalBattu } from '../rival';
 import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
-import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, texteAuto } from './combat';
+import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerRejeuPerso, texteAuto } from './combat';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
 import { blocObjectif, histoire, lancerInterclub, quete, queteCombat, saison } from './progression';
@@ -371,6 +372,14 @@ export function ecranFin() {
       } else if (i === null) S.messageSolo = `Tous les défis de ${nom} sont relevés ce mois-ci : nouveaux défis le 1er du mois.`;
       else if (gagne) S.messageSolo = `Victoire, mais le défi ${i + 1} demande : ${DEFIS[i].titre.toLowerCase()}. Retente ta chance !`;
       else S.messageSolo = `La carte de ${nom} t'a battu. Règle tes actions et retente ta chance !`;
+    } else if (S.areneCtx?.type === 'perso') {
+      // Nation rejouée avec le personnage : une médaille par victoire ; au 5e combat, elle compte pour lui.
+      if (gagne) {
+        const r = victoireRejeu(S.collection, Math.random);
+        const n = NATIONS.find((x) => x.id === (S.areneCtx as { nation: string }).nation)?.nom ?? '';
+        S.paquetSolo = { titre: r.finie ? `${n} battue avec ton lutteur : +${r.nation?.exemplaires ?? 0} exemplaire${(r.nation?.exemplaires ?? 0) > 1 ? 's' : ''}${r.nation?.buff ? ` et un buff +${r.nation.buff} %` : ''}` : `Victoire · ${n} avec ton lutteur`, boosters: r.boosters, ouvert: false };
+        if (r.finie) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${n} battue avec ton lutteur`, texte: `Mon lutteur a battu toute la nation ${n} !` };
+      } else S.messageSolo = 'Défaite : retente ce combat, la nation continue là où tu en es.';
     } else if (gagne && S.areneCtx?.type === 'boss') {
       const r = victoireBossRejoue(S.collection, S.areneCtx.nation, Math.random);
       S.paquetSolo = { titre: r.carteBoss ? 'Victoire et carte du boss gagnée' : 'Victoire', boosters: r.boosters, ouvert: false };
@@ -378,12 +387,16 @@ export function ecranFin() {
       // Arène : +1 médaille ; nation battue : 2 ou 3 boosters, 3 médailles, peut-être la carte du boss.
       // Bonus du tutoriel : des boosters en plus sur cette victoire.
       const bonus = x > 1 ? R_.collection.boostersParVictoire.arene * x : 0;
+      const avant = etapeArene(S.collection);
       const r = victoireArene(S.collection, Math.random, bonus);
+      // Carte Personnage : la nation compte pour lui si ses 5 combats ont été gagnés avec lui.
+      const perso = avant.nation ? suivreCarriere(S.collection, avant.nation.id, avant.rang, idHumain) : null;
+      if (perso) r.boosters.unshift(...perso.boosters);
       if (r.nationBattue) histoire({ type: 'nationArene' });
       quete({ type: 'arene' });
       if (r.nationBattue) championBattu = true;
       if (r.nationBattue) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${r.nationBattue.nom} battue en Carrière, champion compris`, texte: `J'ai battu toute la nation ${r.nationBattue.nom} en Carrière !` };
-      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
+      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}${perso ? ` · ton lutteur gagne ${perso.exemplaires} exemplaire${perso.exemplaires > 1 ? 's' : ''}${perso.buff ? ` et un buff +${perso.buff} %` : ''}` : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
       S.paquetSolo = { titre, boosters: r.boosters, ouvert: false };
     } else {
       const conso = consoler(S.collection, Math.random);
@@ -426,6 +439,7 @@ export function ecranFin() {
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}
         ${enArene && gagne && S.areneCtx?.type === 'progression'
           ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', 'carriere', idHumain, etapeArene(S.collection).adversaire ?? '')}` : ''}`
+          : S.areneCtx?.type === 'perso' ? (S.collection.personnage?.rejeu ? `<button class="principal" data-revanche>${gagne ? 'Combat suivant' : 'Retenter'} avec ton lutteur</button>` : '<a class="principal lien-bouton" href="#personnage">Voir ton lutteur</a>')
           : S.ordiEnLigne ? '<button class="principal" data-rechercher>Chercher un joueur en ligne</button>'
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
@@ -444,6 +458,7 @@ export function ecranFin() {
     if (S.interclubEnCours) return lancerInterclub(idHumain, auto);
     if (!enArene) return lancer(idHumain, idOrdi, nouvelleGraine(), e.rapide, S.partie?.niveau ?? S.collection.niveau, auto);
     if (ctx?.type === 'boss') S.bossChoisi = ctx.nation;
+    if (ctx?.type === 'perso') return lancerRejeuPerso();
     lancerArene(idHumain, auto);
   };
   app.querySelector('[data-revanche]')?.addEventListener('click', () => revanche(false));

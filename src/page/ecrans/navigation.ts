@@ -19,6 +19,7 @@ import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
+import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage } from './personnage';
 
 // ---------- Navigation ----------
 
@@ -28,6 +29,8 @@ export function route() {
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
+  // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
+  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') return ecranCreationPersonnage();
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
   if (S.mode === 'ligne') return; // un combat en ligne est en cours : on n'y touche pas
@@ -38,6 +41,7 @@ export function route() {
   if (h === '#boutique') { ecranSocial(); app.querySelector('.boutique-jour, .boutique')?.scrollIntoView({ block: 'start' }); return; }
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
+  if (h === '#personnage') return ecranPersonnage();
   if (h === '#saison') return ecranSaison();
   if (h === '#legal') return ecranLegal();
   if (h === '#pass') return ecranPass();

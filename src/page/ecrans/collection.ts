@@ -1,3 +1,5 @@
+import { ID_PERSONNAGE } from '../personnage';
+import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
@@ -6,7 +8,8 @@ import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
-import { ouvrirBooster } from '../collection';
+import { buffDe, ouvrirBooster } from '../collection';
+import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
 import { afficherBandeauTest, bonusDeTest } from '../test';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
@@ -78,7 +81,7 @@ export function fenetreDeck(base: DefLutteur) {
   f.querySelector('[data-enregistrer]')!.addEventListener('click', () => {
     if (choisirDeck(S.collection, def.id, choix)) return;
     sauver(S.collection);
-    quete({ type: 'deck' });
+    quete({ type: 'deck', lutteur: def.id });
     histoire({ type: 'deck' });
     fermerFenetre();
     route();
@@ -110,12 +113,16 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // par rareté seulement). Dans chaque groupe, les cartes à gagner sont cachées derrière « Voir plus »
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
+const TITRE_PERSONNAGE = 'Mon lutteur';
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
   // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
   // dans les tris par rareté (même sans en posséder) ; les cartes de créateurs et la carte secrète de
   // Darius (n'apparaît qu'une fois gagnée) ont leur propre section, « Créateurs ».
-  const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id));
+  const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id) && l.id !== ID_PERSONNAGE);
   const createurs = speciales.length ? [{ titre: 'Créateurs', liste: speciales }] : [];
+  // La carte Personnage (29/11/2026) a sa section, tout en haut, quel que soit le tri.
+  const perso = CARTES_SPECIALES.filter((l) => l.id === ID_PERSONNAGE && possede(S.collection, l.id));
+  const monLutteur = perso.length ? [{ titre: TITRE_PERSONNAGE, liste: perso }] : [];
   const champions = { titre: 'Champions du Monde', liste: [...CHAMPIONS] };
   const tri = S.collection.tri;
   let groupes: { titre: string; liste: DefLutteur[] }[];
@@ -130,6 +137,7 @@ export function groupesCollection(): { titre: string; liste: DefLutteur[]; repli
   // puissante à la moins puissante (puissance à leur rareté actuelle), puis les cartes à gagner, aussi
   // par puissance. Une carte fusionnée reste dans la section de sa rareté de départ.
   if (tri !== 'fusions') for (const g of groupes) g.liste = trierParPuissance(g.liste);
+  groupes = [...monLutteur, ...groupes];
   return groupes.map((g) => ({ ...g, replie: g.titre !== 'À gagner' && !groupesDeplies.has(g.titre) }));
 }
 
@@ -172,6 +180,7 @@ export function ecranCollection() {
     const cartes = triees.map((l) => miniCarteCollection(l)).join('');
     const bouton = !aGagner.length || titre === 'À gagner' ? ''
       : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
+    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
@@ -358,6 +367,20 @@ export function fenetreCarteVerrouillee(def: DefLutteur) {
   activerReflets(f);
 }
 
+// Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
+function blocBuffs(def: DefLutteur): string {
+  if (!(S.collection.exemplaires[def.id] > 0)) return '';
+  const pose = buffDe(S.collection, def.id);
+  const posables = buffsPosables(S.collection, def.id);
+  const stock = R_.buffs.tailles.reduce((n, t) => n + (S.collection.buffs[String(t)] ?? 0), 0);
+  if (!pose && !stock) return '';
+  return `<section class="bloc-buffs">
+    <h3>Buffs ${pose ? `<span class="pastille buff">+${String(pose).replace('.', ',')} %</span>` : ''}</h3>
+    <p class="note">${pose ? `Cette carte a +${String(pose).replace('.', ',')} % (endurance, force, récupération), en plus de sa fusion. ` : ''}Maximum +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Les buffs comptent contre l'ordinateur, jamais en ligne.</p>
+    ${posables.length ? `<div class="buffs-choix">${posables.map((t) => `<button class="secondaire" data-buff="${t}">${icone(`buff-${t}`, 'buff-ico')} Poser +${t} % (×${S.collection.buffs[String(t)]})</button>`).join('')}</div>` : stock ? '<p class="note">Tes buffs ne tiennent plus sous le maximum de cette carte.</p>' : ''}
+  </section>`;
+}
+
 export function fenetreCarteCollection(def: DefLutteur) {
   const f = prochaineFusion(S.collection, def.id);
   const n = nbExemplaires(S.collection, def.id);
@@ -367,6 +390,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocIllustrations(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
+    ${blocBuffs(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
       ${f ? `<a class="secondaire lien-bouton" href="#fusion" data-fermer>Aller à la fusion</a>` : ''}
@@ -374,6 +398,22 @@ export function fenetreCarteCollection(def: DefLutteur) {
     </div>`, true);
   activerReflets(f2);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  // Buffs : le premier appui prévient (c'est définitif), le second pose le buff.
+  f2.querySelectorAll<HTMLButtonElement>('button[data-buff]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const t = Number(b.dataset.buff);
+      if (!b.dataset.confirme) {
+        b.dataset.confirme = '1';
+        b.textContent = `Poser +${t} % pour toujours ? Touche encore`;
+        return;
+      }
+      const erreur = poserBuff(S.collection, def.id, t);
+      if (erreur) { b.textContent = erreur; return; }
+      sauver(S.collection);
+      ecranCollection();
+      fenetreCarteCollection(def);
+    }),
+  );
   f2.querySelectorAll<HTMLButtonElement>('button[data-cadre]').forEach((b) =>
     b.addEventListener('click', () => {
       const cd = b.dataset.cadre ?? '';
@@ -490,6 +530,7 @@ export function ecranFusion(message = '') {
     ouvrirFenetre(`<h2 class="onomato rouge">FUSION !</h2>
       <p>${faites.length} fusion${faites.length > 1 ? 's' : ''} faite${faites.length > 1 ? 's' : ''} :</p>
       <ul class="liste-fusions">${uniques.map((id) => `<li><b>${echap(trouverLutteur(id).nom)}</b> → ${NOM_RARETE[niveauDe(id)]}</li>`).join('')}</ul>
+      ${actionsAChoisir(S.collection) > 0 ? '<a class="secondaire lien-bouton" href="#personnage" data-fermer>Choisir la nouvelle action de ton lutteur</a>' : ''}
       <button class="principal" data-fermer>Continuer</button>`, true);
   });
   app.querySelectorAll<HTMLButtonElement>('[data-fragment]').forEach((b) =>
@@ -534,7 +575,7 @@ export function ecranFusion(message = '') {
           <div class="fa-eclair" aria-hidden="true"></div>
           <div class="fenetre-carte fa-apres">${carteJoueur(def)}</div>
         </div>
-        <p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>
+        ${id === ID_PERSONNAGE && actionsAChoisir(S.collection) > 0 ? `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Il peut apprendre une nouvelle action : à toi de la choisir.</p><a class="principal lien-bouton" href="#personnage" data-fermer>Choisir sa nouvelle action</a>` : `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>`}
         <p class="note fa-texte">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
         <button class="principal fa-texte" data-fermer>Continuer</button>`, true);
       activerReflets(f);

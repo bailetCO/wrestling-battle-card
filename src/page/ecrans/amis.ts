@@ -1,3 +1,4 @@
+import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
@@ -294,7 +295,9 @@ export function majStatutLigne() {
 
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
-  const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : LUTTEURS;
+  // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
+  const perso = possede(S.collection, ID_PERSONNAGE) ? [trouverLutteur(ID_PERSONNAGE)] : [];
+  const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : [...perso, ...LUTTEURS];
   const niveaux = dispo.map((l) => niveauCarte(l, enCollection ? gradeDe(S.collection, l.id) : 1));
   const liste = dispo.map((l, i) => {
     const niv = niveaux[i];
@@ -337,7 +340,7 @@ export function ecranSalle(v: Vue) {
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) =>
-    b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0, enCollection ? illustrationDe(S.collection, b.dataset.l!) : undefined)),
+    b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0, enCollection ? illustrationDe(S.collection, b.dataset.l!) : undefined, b.dataset.l === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null)),
   );
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   app.querySelector('[data-sortir]')!.addEventListener('click', () => {

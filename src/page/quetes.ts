@@ -36,11 +36,13 @@ export type EvenementQuete =
       rival?: boolean; // contre Cocoach, le rival
       tours?: number; // nombre de tours joués
       epuisement?: number; // durée infinie : tour où commence l'épuisement
+      lutteur?: string; // identifiant de ma carte (quêtes du personnage)
+      periodesPerdues?: number; // périodes gagnées par l'adversaire
     }
   | { type: 'arene' } // un adversaire de la Carrière battu (progression)
-  | { type: 'tournoi'; place: number } // tournoi individuel terminé
+  | { type: 'tournoi'; place: number; lutteur?: string } // tournoi individuel terminé (lutteur : celui du joueur)
   | { type: 'booster'; n: number } // boosters ouverts
-  | { type: 'deck' }
+  | { type: 'deck'; lutteur?: string }
   | { type: 'fusion'; etoile: boolean }
   | { type: 'fragments' } // légendaire débloquée grâce aux fragments
   | { type: 'tutoriel' }

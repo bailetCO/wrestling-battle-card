@@ -15,6 +15,8 @@ import { S, app, echap, enTete } from './commun';
 import { portraitPersonnage } from '../portrait';
 import { quete } from './progression';
 import { noterParcours } from './stats';
+import { ecranQuatriemeAction } from './personnage';
+import { ID_PERSONNAGE, attendQuatriemeAction } from '../personnage';
 
 // ---------- Règles et tutoriel ----------
 
@@ -150,12 +152,20 @@ export function ecranFinTutoriel() {
   S.tuto = false;
   S.partie = null;
   S.collection.bonusTutoriel = true;
+  S.collection.tutorielFini = true;
   sauver(S.collection);
   quete({ type: 'tutoriel' });
   noterParcours('tutoriel_fini', '', true);
-  // Premier vrai combat : le meilleur lutteur du joueur contre le premier adversaire de la Carrière.
+  // Carte Personnage : sa 4e action d'abord, puis la fin du tutoriel.
+  if (attendQuatriemeAction(S.collection)) return ecranQuatriemeAction(() => finTutoriel(gagne, score));
+  finTutoriel(gagne, score);
+}
+
+function finTutoriel(gagne: boolean, score: number[]) {
+  // Premier vrai combat : le personnage du joueur (sinon son meilleur lutteur) contre le premier adversaire de la Carrière.
   const adv = etapeArene(S.collection).adversaire;
-  const premier = adv ? [...cartes()].filter((l) => possede(S.collection, l.id)).sort((x, y) => NIVEAUX.indexOf(niveauDe(y.id)) - NIVEAUX.indexOf(niveauDe(x.id)))[0] ?? null : null;
+  const meilleur = [...cartes()].filter((l) => possede(S.collection, l.id)).sort((x, y) => NIVEAUX.indexOf(niveauDe(y.id)) - NIVEAUX.indexOf(niveauDe(x.id)))[0] ?? null;
+  const premier = adv ? (possede(S.collection, ID_PERSONNAGE) ? trouverLutteur(ID_PERSONNAGE) : meilleur) : null;
   app.innerHTML = `
     <main class="sous-menu tuto">
       ${enTete('Tutoriel terminé', '', '#combat')}
