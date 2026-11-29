@@ -161,3 +161,4 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 - Le cadre Champion du Monde ne change pas : les coins se posent sur le haut du cadre, le tampon en bas à droite de l'illustration. L'ancien emblème dessiné en code est retiré.
 - « Couleurs de la nation » : l'image peinte reste visible et le jeu pose dessus la couleur de la nation de la carte (mélange « couleur », le relief est gardé).
 - Icône Carrière (29/11/2026) : globe à fanions et ceinture, générée par Corentin, remplace la ceinture sur le bouton rond Carrière de l'accueil (public/ui/icones/carriere.webp).
+- Arbitre du début de période (29/11/2026) : deux images peintes de Corentin (sifflet, main rouge levée / main bleue levée) remplacent le dessin en code ; main rouge aux périodes impaires, bleue aux paires ; arbitre à gauche, texte à droite pour tenir dans la case du combat. L'étape 6 des images complémentaires est terminée.

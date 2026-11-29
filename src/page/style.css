@@ -1794,10 +1794,16 @@ b.moi { color: #ff8a95; }
 .case-points .les-deux { color: var(--encre); font-weight: 700; font-size: 13px; }
 /* Lancement de période par l'arbitre (28/11/2026) */
 .case.lancement-periode { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
-.lancement-periode .arbitre-svg { width: min(70vw, 260px); }
+.combat .case.lancement-periode { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 10px; text-align: left; justify-items: start; }
+.lancement-periode .case-tete { grid-column: 1 / -1; justify-self: stretch; }
+.lancement-periode .arbitre-depart { grid-row: 2 / 4; align-self: end; }
+.lancement-periode .onomato { align-self: end; }
+.lancement-periode .case-aide { grid-column: 2; }
+.lancement-periode .arbitre-depart { height: min(26dvh, 210px); width: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); animation: arbitre-depart .45s ease-out both; }
+@keyframes arbitre-depart { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .lancement-periode .sifflet { animation: sifflet .6s ease-in-out 3; }
 @keyframes sifflet { 50% { opacity: .2; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lancement-periode .sifflet, .lancement-periode .arbitre-depart { animation: none; } }
 /* Recherche d'un adversaire (28/11/2026) */
 .recherche-bloc { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .radar { position: relative; width: 120px; height: 120px; }
