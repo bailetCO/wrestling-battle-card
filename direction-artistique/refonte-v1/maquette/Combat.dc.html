@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écran de combat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-tapis{background:radial-gradient(70% 45% at 50% 46%, rgba(6,17,39,0) 0%, rgba(6,17,39,.55) 100%), linear-gradient(rgba(6,17,39,.28), rgba(6,17,39,.28)), url(/ui/fonds/tapis.webp) center 40% / cover no-repeat, #061127}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-secoue{animation:wbcSecoue .45s ease-out}.wbc-secoue2{animation:wbcSecoue2 .45s ease-out}
+@keyframes wbcSecoue{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(2px,-1px)}}
+@keyframes wbcSecoue2{0%,100%{transform:none}20%{transform:translate(7px,-4px)}40%{transform:translate(-6px,5px)}60%{transform:translate(4px,-3px)}80%{transform:translate(-2px,1px)}}
+.wbc-flash{animation:wbcFlash .5s ease-out forwards}@keyframes wbcFlash{0%{opacity:.95}100%{opacity:0}}
+.wbc-pop{animation:wbcPop .35s cubic-bezier(.2,1.6,.4,1) both}@keyframes wbcPop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.wbc-monte{animation:wbcMonte .3s ease-out both}@keyframes wbcMonte{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+.wbc-rayons{animation:wbcTourne 10s linear infinite}@keyframes wbcTourne{to{transform:rotate(360deg)}}
+.wbc-action,.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-action:active,.wbc-btn:active{transform:translateY(3px)}
+</style>
+</helmet>
+<div class="{{classeRacine}}" style="width:390px; height:844px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+  <div class="wbc-tapis" style="position:absolute; inset:0"></div>
+
+  <div style="position:relative; display:grid; grid-template-columns:1fr 92px 1fr; height:96px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))">
+    <div style="display:flex; align-items:center; gap:8px; padding:0 14px 0 10px; background:linear-gradient(180deg,#f0505f,#b8283a); clip-path:polygon(0 0,100% 0,92% 100%,0 100%); box-shadow:inset 0 -5px 0 #7d1422">
+      <div style="display:flex; flex-direction:column; min-width:0">
+        <span class="wbc-o" style="font-size:15px; font-weight:900; white-space:nowrap">Toi</span>
+        <span style="font-size:12px; color:#ffd9dd; white-space:nowrap">Logan Steelvern</span>
+      </div>
+      <span class="wbc-o" style="margin-left:auto; font-size:46px; font-weight:900; line-height:1">{{scoreMoi}}</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:linear-gradient(180deg,#14284f,#0a1530); box-shadow:inset 0 0 0 2px #f2a33a, inset 0 -5px 0 #050b1c">
+      <span style="font-size:11px; letter-spacing:1.5px; color:#f2a33a; font-weight:800">PÉRIODE 1</span>
+      <span class="wbc-o" style="font-size:26px; font-weight:900; line-height:1">{{tour}}<span style="font-size:14px; color:#9fb0cf">/10</span></span>
+      <span style="font-size:11px; color:#9fb0cf">TOUR</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; padding:0 10px 0 14px; background:linear-gradient(180deg,#5fa8ff,#2a62c4); clip-path:polygon(8% 0,100% 0,100% 100%,0 100%); box-shadow:inset 0 -5px 0 #173f86">
+      <span class="wbc-o" style="font-size:46px; font-weight:900; line-height:1">{{scoreOrdi}}</span>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; margin-left:auto; min-width:0">
+        <span class="wbc-o" style="font-size:15px; font-weight:900; white-space:nowrap">Ordi</span>
+        <span style="font-size:12px; color:#dce9ff; white-space:nowrap">Arash Mehravan</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:relative; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; padding:10px 12px 0">
+    <div style="display:flex; flex-direction:column; gap:3px">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#c9d6ee"><span>Endurance</span><span class="wbc-o" style="font-weight:900; color:#fff">{{endMoi}}/69</span></div>
+      <div style="height:12px; border-radius:6px; background:rgba(3,8,22,.8); box-shadow:inset 0 0 0 2px #3a1520; overflow:hidden"><div style="{{barreMoi}}; height:100%; background:linear-gradient(180deg,#ff6f7d,#d22f42)"></div></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3px">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#c9d6ee"><span class="wbc-o" style="font-weight:900; color:#fff">{{endOrdi}}/57</span><span>Endurance</span></div>
+      <div style="height:12px; border-radius:6px; background:rgba(3,8,22,.8); box-shadow:inset 0 0 0 2px #142a52; overflow:hidden; display:flex; justify-content:flex-end"><div style="{{barreOrdi}}; height:100%; background:linear-gradient(180deg,#8cc4ff,#2f74d6)"></div></div>
+    </div>
+  </div>
+
+  <div style="position:relative; display:flex; justify-content:center; align-items:center; padding:12px 10px 0">
+    <div style="border-radius:12px; box-shadow:0 0 0 3px #e5394a, 0 0 22px rgba(229,57,74,.7)">
+      <dc-import name="Carte" lutteur="{{moi}}" rarete="legendaire" largeur="{{ 146 }}" mini="{{ true }}" hint-size="146px,204px"></dc-import>
+    </div>
+    <img src="/ui/icones/combat.webp" alt="contre" width="70" height="70" style="display:block; position:relative; z-index:2; margin:0 -12px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))">
+    <div style="border-radius:12px; box-shadow:0 0 0 3px #5fb0ff, 0 0 22px rgba(95,176,255,.7)">
+      <dc-import name="Carte" lutteur="{{ordi}}" rarete="commune" largeur="{{ 146 }}" mini="{{ true }}" hint-size="146px,204px"></dc-import>
+    </div>
+  </div>
+
+  <div style="position:relative; height:250px; margin-top:6px; display:flex; flex-direction:column; align-items:center; justify-content:center">
+    <sc-if value="{{enAttente}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 22px; border-radius:14px; background:rgba(3,8,22,.62); box-shadow:inset 0 0 0 2px rgba(242,163,58,.6)">
+        <span class="wbc-o" style="font-size:22px; font-weight:900">Choisis ton action</span>
+        <span style="font-size:13px; color:#c9d6ee; text-align:center">L'ordi choisit en même temps, en secret.</span>
+      </div>
+    </sc-if>
+    <sc-for list="{{revelationsA}}" as="v" hint-placeholder-count="1">
+      <div class="wbc-monte" style="position:absolute; top:14px; display:flex; align-items:center; gap:12px">
+        <div style="{{v.fondMoi}}; width:118px; height:104px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.3), 0 0 0 3px #e5394a, 0 8px 16px rgba(0,0,0,.5)">
+          <span class="wbc-o" style="font-size:16px; font-weight:900; text-align:center; padding:0 6px; line-height:1.05">{{v.actionMoi}}</span>
+          <span style="font-size:12px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.88); border-radius:8px; padding:1px 8px">{{v.issueMoi}}</span>
+        </div>
+        <span style="font-size:14px; color:#c9d6ee; font-weight:700">contre</span>
+        <div style="{{v.fondOrdi}}; width:118px; height:104px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.3), 0 0 0 3px #5fb0ff, 0 8px 16px rgba(0,0,0,.5)">
+          <span class="wbc-o" style="font-size:16px; font-weight:900; text-align:center; padding:0 6px; line-height:1.05">{{v.actionOrdi}}</span>
+          <span style="font-size:12px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.88); border-radius:8px; padding:1px 8px">{{v.issueOrdi}}</span>
+        </div>
+      </div>
+    </sc-for>
+    <sc-for list="{{revelationsB}}" as="v" hint-placeholder-count="1">
+      <div class="wbc-monte" style="position:absolute; top:14px; display:flex; align-items:center; gap:12px">
+        <div style="{{v.fondMoi}}; width:118px; height:104px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.3), 0 0 0 3px #e5394a, 0 8px 16px rgba(0,0,0,.5)">
+          <span class="wbc-o" style="font-size:16px; font-weight:900; text-align:center; padding:0 6px; line-height:1.05">{{v.actionMoi}}</span>
+          <span style="font-size:12px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.88); border-radius:8px; padding:1px 8px">{{v.issueMoi}}</span>
+        </div>
+        <span style="font-size:14px; color:#c9d6ee; font-weight:700">contre</span>
+        <div style="{{v.fondOrdi}}; width:118px; height:104px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.3), 0 0 0 3px #5fb0ff, 0 8px 16px rgba(0,0,0,.5)">
+          <span class="wbc-o" style="font-size:16px; font-weight:900; text-align:center; padding:0 6px; line-height:1.05">{{v.actionOrdi}}</span>
+          <span style="font-size:12px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.88); border-radius:8px; padding:1px 8px">{{v.issueOrdi}}</span>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{sobre}}" hint-placeholder-val="{{ false }}">
+      <img class="wbc-monte" src="/ui/arbitre/rouge.webp" alt="L’arbitre lève le bras rouge : points pour toi" style="position:absolute; left:4px; top:124px; height:126px; width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))">
+      <div class="wbc-monte" style="position:absolute; top:150px; margin-left:70px; display:flex; align-items:stretch; height:44px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))">
+        <span class="wbc-o" style="display:flex; align-items:center; padding:0 14px; background:linear-gradient(180deg,#f0505f,#b8283a); font-size:28px; font-weight:900">+2</span>
+        <span style="display:flex; align-items:center; padding:0 16px; background:#f3f6fb; color:#0b1020; font-size:17px; font-weight:900; letter-spacing:0.5px">SIMPLE JAMBE · AU SOL</span>
+      </div>
+    </sc-if>
+    <sc-for list="{{mangasA}}" as="m" hint-placeholder-count="0">
+      <div style="{{m.lignes}}; position:absolute; inset:-60px -10px -20px; pointer-events:none"></div>
+      <div class="wbc-pop" style="position:absolute; top:128px; display:flex; flex-direction:column; align-items:center">
+        <span style="font-size:{{m.taille}}px; font-weight:900; font-style:italic; letter-spacing:-2px; line-height:0.95; color:{{m.couleur}}; -webkit-text-stroke:3px #0b1020; text-shadow:6px 6px 0 {{m.ombre}}, 0 0 30px rgba(255,209,102,.5); white-space:nowrap">{{m.texte}}</span>
+        <span class="wbc-o" style="margin-top:2px; font-size:20px; font-weight:900; letter-spacing:1px; color:#fff">{{m.sous}}</span>
+      </div>
+    </sc-for>
+    <sc-for list="{{mangasB}}" as="m" hint-placeholder-count="0">
+      <div style="{{m.lignes}}; position:absolute; inset:-60px -10px -20px; pointer-events:none"></div>
+      <div class="wbc-pop" style="position:absolute; top:128px; display:flex; flex-direction:column; align-items:center">
+        <span style="font-size:{{m.taille}}px; font-weight:900; font-style:italic; letter-spacing:-2px; line-height:0.95; color:{{m.couleur}}; -webkit-text-stroke:3px #0b1020; text-shadow:6px 6px 0 {{m.ombre}}, 0 0 30px rgba(255,209,102,.5); white-space:nowrap">{{m.texte}}</span>
+        <span class="wbc-o" style="margin-top:2px; font-size:20px; font-weight:900; letter-spacing:1px; color:#fff">{{m.sous}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position:absolute; left:0; right:0; bottom:0; padding:12px 12px 16px; background:linear-gradient(180deg, rgba(4,10,26,0), rgba(4,10,26,.92) 30%)">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0 4px 8px">
+      <span class="wbc-o" style="font-size:16px; font-weight:900">Tes actions</span>
+      <span style="font-size:12px; color:#9fb0cf">{{aide}}</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px">
+      <sc-for list="{{main}}" as="a" hint-placeholder-count="4">
+        <button class="wbc-action" type="button" onClick="{{a.jouer}}" aria-label="{{a.aria}}" style="{{a.style}}">
+          <span style="position:absolute; top:-8px; left:-6px; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 35% 30%,#8cc4ff,#1f56b8); box-shadow:0 0 0 2px #0b1020; font-size:15px; font-weight:900" class="wbc-o">{{a.cout}}</span>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))"><path d="{{a.icone}}"></path></svg>
+          <span class="wbc-o" style="font-size:14px; font-weight:900; line-height:1.05; text-align:center; padding:0 4px">{{a.nom}}</span>
+          <span style="font-size:11px; font-weight:800; color:#0b1020; background:rgba(255,255,255,.85); border-radius:6px; padding:0 6px">{{a.effet}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
+    <div class="wbc-flash" style="position:absolute; inset:0; background:#fff; pointer-events:none"></div>
+  </sc-if>
+
+  <sc-if value="{{fin}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:rgba(3,8,22,.88); display:flex; flex-direction:column; align-items:center; padding-top:22px; overflow:hidden">
+      <div class="wbc-rayons" style="{{finRayons}}; position:absolute; top:-60px; width:640px; height:640px; border-radius:50%; -webkit-mask-image:radial-gradient(circle, #000 15%, transparent 60%); mask-image:radial-gradient(circle, #000 15%, transparent 60%)"></div>
+      <div style="{{finRuban}}; position:relative; width:330px; padding:9px 0 10px; text-align:center; clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%); font-size:26px; font-weight:900; letter-spacing:1px"><span class="wbc-o">{{finTitre}}</span></div>
+      <div style="position:relative; display:flex; align-items:center; gap:12px; margin-top:10px">
+        <span class="wbc-o" style="font-size:34px; font-weight:900; color:#ff8a95">{{finScoreMoi}}</span>
+        <span style="font-size:15px; color:#c9d6ee; text-align:center; line-height:1.2; white-space:pre-line">{{finDetailScore}}</span>
+        <span class="wbc-o" style="font-size:34px; font-weight:900; color:#9fd0ff">{{finScoreOrdi}}</span>
+      </div>
+      <div style="position:relative; margin-top:6px; display:flex; {{finOrdre}}; align-items:flex-end; justify-content:center; height:236px">
+        <img src="{{finArbitreImg}}" alt="{{finArbitre}}" style="display:block; height:236px; width:auto; position:relative; z-index:1; {{finArbitreMarge}}; filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))">
+        <div style="position:relative; z-index:2; margin-bottom:4px; filter:drop-shadow(0 0 24px {{finLueur}})">
+          <dc-import name="Carte" lutteur="{{finLutteur}}" rarete="{{finRarete}}" largeur="{{ 140 }}" mini="{{ true }}" hint-size="140px,196px"></dc-import>
+        </div>
+      </div>
+      <div style="position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:12px; width:350px">
+        <sc-for list="{{finPoints}}" as="pt" hint-placeholder-count="4">
+          <span style="{{pt.style}}; font-size:13px; font-weight:800; border-radius:8px; padding:3px 9px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)">{{pt.lib}}</span>
+        </sc-for>
+      </div>
+      <div style="position:relative; display:flex; gap:10px; margin-top:14px">
+        <sc-for list="{{recompenses}}" as="r" hint-placeholder-count="3">
+          <div style="width:92px; height:88px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:linear-gradient(180deg,#24457f,#14284f); box-shadow:inset 0 -4px 0 #0a1530, 0 0 0 2px #3d6bb3">
+            <img src="{{r.img}}" alt="" width="{{r.taille}}" height="{{r.taille}}" style="display:block; object-fit:contain">
+            <span class="wbc-o" style="font-size:17px; font-weight:900; line-height:1">{{r.val}}</span>
+            <span style="font-size:11px; color:#c9d6ee">{{r.lib}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="position:relative; margin-top:12px; width:300px; display:flex; flex-direction:column; gap:4px">
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:#c9d6ee"><span>{{progLib}}</span><span class="wbc-o" style="font-weight:900; color:#fff">{{progVal}}</span></div>
+        <div style="height:12px; border-radius:6px; background:#0a1430; box-shadow:inset 0 0 0 2px #22406f; overflow:hidden"><div style="{{progBarre}}; height:100%; background:linear-gradient(180deg,#6fe08a,#2fae55)"></div></div>
+      </div>
+      <button class="wbc-btn" type="button" onClick="{{continuer}}" style="position:relative; margin-top:16px; width:300px; height:56px; border-radius:14px; font-size:24px; letter-spacing:1px; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><span class="wbc-o">CONTINUER</span></button>
+      <button type="button" onClick="{{basculer}}" style="position:relative; margin-top:6px; background:none; border:0; color:#9fb0cf; font-family:RC,sans-serif; font-size:14px; text-decoration:underline; cursor:pointer; padding:8px">{{basculerLib}}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { phase: 0, choisi: -1, defaite: false }; }
+  renderVals() {
+    var self = this, ph = this.state.phase, d = this.state.defaite;
+    var fam = { att: ['#ff8a5c', '#c94a1f'], def: ['#7fd18b', '#2f8f48'], con: ['#c79bff', '#7a35c9'], fei: ['#ffd166', '#c8901a'], spe: ['#f2a33a', '#b8620a'] };
+    var ic = { att: 'M4 12h14M13 6l6 6-6 6', def: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z', con: 'M4 9h11a4 4 0 0 1 0 8H8M8 13l-4 4 4 4', fei: 'M3 15l4-6 4 6 4-6 4 6' };
+    var fond = function (f) { var c = fam[f]; return 'background:linear-gradient(180deg,' + c[0] + ',' + c[1] + ')'; };
+    // Une ligne par phase : tour, score, endurances, révélation, effet manga.
+    var P = [
+      { tour: 3, sm: 0, so: 1, em: 61, eo: 52 },
+      { tour: 4, sm: 2, so: 1, em: 57, eo: 49, rev: ['Simple jambe', 'att', 'RÉUSSIE', 'Feinte', 'fei', 'DISSIPÉE'] },
+      { tour: 5, sm: 6, so: 1, em: 51, eo: 44, rev: ['Ceinture arrière', 'att', 'RÉUSSIE', 'Esquive', 'def', 'TROP TARD'],
+        manga: { texte: '+4', sous: 'GRANDE PROJECTION !', taille: 96, couleur: '#ffffff', ombre: '#e5394a', lignes: 'background:repeating-linear-gradient(115deg, rgba(255,255,255,.5) 0 3px, transparent 3px 26px); -webkit-mask-image:linear-gradient(90deg,#000,transparent 35%,transparent 65%,#000); mask-image:linear-gradient(90deg,#000,transparent 35%,transparent 65%,#000)' } },
+      { tour: 6, sm: 8, so: 1, em: 45, eo: 40, rev: ['Relance', 'con', 'COMBO ×3', 'Attaque', 'att', 'CONTRÉE'],
+        manga: { texte: 'COMBO ×3 !', sous: '+2 · RELANCE', taille: 62, couleur: '#f2a33a', ombre: '#7a35c9', lignes: 'background:repeating-conic-gradient(from 0deg at 50% 62%, rgba(242,163,58,.5) 0deg 4deg, transparent 4deg 14deg); -webkit-mask-image:radial-gradient(circle at 50% 62%, transparent 22%, #000 58%); mask-image:radial-gradient(circle at 50% 62%, transparent 22%, #000 58%)' } },
+      { tour: 7, sm: 8, so: 1, em: 39, eo: 36, rev: ['Spéciale : bras tiré', 'spe', 'TOMBÉ', 'Parade', 'def', 'PERCÉE'],
+        manga: { texte: 'TOMBÉ !', sous: 'VICTOIRE IMMÉDIATE', taille: 80, couleur: '#ffd166', ombre: '#e5394a', lignes: 'background:repeating-conic-gradient(from 0deg at 50% 60%, rgba(255,255,255,.55) 0deg 2.5deg, transparent 2.5deg 9deg); -webkit-mask-image:radial-gradient(circle at 50% 60%, transparent 24%, #000 60%); mask-image:radial-gradient(circle at 50% 60%, transparent 24%, #000 60%)' } }
+    ];
+    var q = P[Math.min(ph, 4)];
+    var actions = [['Simple jambe', 'att', 4, '2 pts'], ['Ceinture arr.', 'att', 6, '4 pts'], ['Relance', 'con', 4, 'contre'], ['Sprawl', 'def', 4, 'bloque']];
+    var main = actions.map(function (a, i) {
+      var c = fam[a[1]], sel = self.state.choisi === i;
+      return {
+        nom: a[0], cout: a[2], effet: a[3], icone: ic[a[1]], aria: a[0] + ', coûte ' + a[2] + ' d’endurance',
+        jouer: function () { self.setState({ phase: Math.min(ph + 1, 5), choisi: i }); },
+        style: 'position:relative; height:118px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; background:linear-gradient(180deg,' + c[0] + ',' + c[1] + '); box-shadow:inset 0 -6px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.45)' + (sel ? ', 0 0 0 3px #fff, 0 0 18px ' + c[0] : ', 0 4px 10px rgba(0,0,0,.45)') + '; transform:translateY(' + (sel ? -8 : 0) + 'px)'
+      };
+    });
+    var moi = { nom: 'Logan Steelvern', nation: 'USA', style: '', end: 49, force: 200, rec: 40, puissances: { legendaire: 69 }, images: { legendaire: '/lutteurs/usa/usa-explosif/legendaire.webp' }, actions: [] };
+    var ordi = { nom: 'Arash Mehravan', nation: 'Iran', style: '', end: 57, force: 235, rec: 41, puissances: { commune: 41 }, images: { commune: '/lutteurs/iran/iran-4/commune.webp' }, actions: [] };
+    var r = q.rev;
+    var pt = function (lib, f) { var c = fam[f]; return { lib: lib, style: 'background:' + c[1] + '; color:#fff' }; };
+    return {
+      classeRacine: ph >= 2 && ph <= 4 ? (ph % 2 ? 'wbc-secoue2' : 'wbc-secoue') : '',
+      tour: q.tour, scoreMoi: q.sm, scoreOrdi: q.so, endMoi: q.em, endOrdi: q.eo,
+      barreMoi: 'width:' + Math.round(q.em / 69 * 100) + '%', barreOrdi: 'width:' + Math.round(q.eo / 57 * 100) + '%',
+      enAttente: ph === 0, sobre: ph === 1, flash: ph === 4, fin: ph === 5,
+      aide: ph === 0 ? 'Appui long : l’effet' : 'Touche une action pour continuer',
+      revelationsA: r && ph < 5 && ph % 2 === 0 ? [{ actionMoi: r[0], fondMoi: fond(r[1]), issueMoi: r[2], actionOrdi: r[3], fondOrdi: fond(r[4]), issueOrdi: r[5] }] : [],
+      revelationsB: r && ph < 5 && ph % 2 === 1 ? [{ actionMoi: r[0], fondMoi: fond(r[1]), issueMoi: r[2], actionOrdi: r[3], fondOrdi: fond(r[4]), issueOrdi: r[5] }] : [],
+      mangasA: q.manga && ph < 5 && ph % 2 === 0 ? [q.manga] : [],
+      mangasB: q.manga && ph < 5 && ph % 2 === 1 ? [q.manga] : [],
+      main: main, moi: moi, ordi: ordi,
+      finTitre: d ? 'DÉFAITE' : 'VICTOIRE PAR TOMBÉ',
+      finScoreMoi: d ? 2 : 8, finScoreOrdi: d ? 7 : 1,
+      finDetailScore: d ? 'Aux points\nfin de la 3e période' : 'Tombé · période 1\ntour 7',
+      finRuban: d ? 'background:linear-gradient(180deg,#5b6b86,#36425a); box-shadow:inset 0 -4px 0 #232b3c' : 'background:linear-gradient(180deg,#ffd76a,#d38d12); box-shadow:inset 0 -4px 0 #9c5d0a',
+      finRayons: 'background:repeating-conic-gradient(' + (d ? 'rgba(120,140,180,.18)' : 'rgba(255,209,102,.4)') + ' 0deg 8deg, transparent 8deg 20deg)',
+      finLueur: d ? 'rgba(95,176,255,.6)' : 'rgba(255,209,102,.95)',
+      finLutteur: d ? ordi : moi, finRarete: d ? 'commune' : 'legendaire',
+      finOrdre: d ? 'flex-direction:row-reverse' : 'flex-direction:row',
+      finArbitreImg: d ? '/ui/arbitre/bleu.webp' : '/ui/arbitre/rouge.webp',
+      finArbitreMarge: d ? 'margin-left:-34px' : 'margin-right:-34px',
+      finArbitre: d ? 'lève le bras d’Arash Mehravan' : 'lève le bras de Logan Steelvern',
+      finPoints: d ? [pt('Simple jambe +2', 'att'), pt('Adversaire : 2 projections +4', 'def'), pt('Endurance finie : 6/69', 'fei')]
+                   : [pt('Simple jambe +2', 'att'), pt('Ceinture arrière +4', 'att'), pt('Combo relance +2', 'con'), pt('Spéciale : tombé', 'spe'), pt('Endurance : 39/69', 'fei')],
+      recompenses: d ? [
+        { img: '/ui/icones/piece.webp', val: '+2', lib: 'Pièces', taille: 40 },
+        { img: '/ui/boosters/classique.webp', val: '1/2', lib: 'Consolation', taille: 46 }
+      ] : [
+        { img: '/ui/icones/medaille.webp', val: '+1', lib: 'Médaille', taille: 42 },
+        { img: '/ui/icones/pieces-pile.webp', val: '+10', lib: 'Pièces', taille: 42 },
+        { img: '/ui/boosters/classique.webp', val: '×1', lib: 'Booster', taille: 46 }
+      ],
+      progLib: d ? 'Booster de consolation' : 'Carrière · Afrique',
+      progVal: d ? '1 défaite sur 2' : 'adversaire 2/5',
+      progBarre: 'width:' + (d ? 50 : 40) + '%',
+      continuer: function () { self.setState({ phase: 0, choisi: -1 }); },
+      basculer: function () { self.setState({ defaite: !d }); },
+      basculerLib: d ? 'Voir la victoire' : 'Voir la défaite'
+    };
+  }
+}
+</script>
+</body>
+</html>

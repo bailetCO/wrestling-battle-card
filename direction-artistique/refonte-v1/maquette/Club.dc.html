@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon Club</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:844px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding:12px 12px 0"><div style="display:flex; align-items:center; gap:4px; height:34px; padding:0 10px 0 2px; border-radius:17px; background:rgba(3,8,22,.78); box-shadow:inset 0 0 0 2px #24457f"><img src="/ui/icones/medaille.webp" alt="" width="30" height="30" style="display:block; flex:none"><span class="wbc-o" style="flex:1; text-align:right; font-size:18px; font-weight:900">21</span></div><div style="display:flex; align-items:center; gap:4px; height:34px; padding:0 10px 0 2px; border-radius:17px; background:rgba(3,8,22,.78); box-shadow:inset 0 0 0 2px #24457f"><img src="/ui/icones/piece.webp" alt="" width="30" height="30" style="display:block; flex:none"><span class="wbc-o" style="flex:1; text-align:right; font-size:18px; font-weight:900">1 250</span></div></div>
+<div style="display:flex; align-items:center; gap:12px; margin:14px 14px 0; padding:12px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+  <img src="/ui/icones/club.webp" alt="" width="72" height="72" style="display:block; flex:none">
+  <div style="flex:1; display:flex; flex-direction:column; gap:4px; min-width:0">
+    <span class="wbc-o" style="font-size:24px; font-weight:900; line-height:1">Club de Coco</span>
+    <span style="font-size:13px; color:#c9d6ee">Niveau <b style="color:#ffd166">3</b> · 3 places sur 10</span>
+    <div style="position:relative; height:16px; border-radius:8px; background:#0a1430; box-shadow:inset 0 0 0 2px #22406f; overflow:hidden">
+      <div style="width:20%; height:100%; background:linear-gradient(180deg,#ffd76a,#d38d12)"></div>
+      <span class="wbc-o" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900">21/25 médailles → niveau 4</span>
+    </div>
+  </div>
+</div>
+<div class="wbc-ruban" style="margin:18px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#3d86f0,#1f56b8); box-shadow:inset 0 -4px 0 #143d86; font-size:22px; font-weight:900"><span class="wbc-o">MON ÉQUIPE</span></div>
+<div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; padding:14px 10px 0; justify-items:center">
+  <sc-for list="{{places}}" as="p" hint-placeholder-count="10">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:3px">
+      <sc-if value="{{p.pleine}}" hint-placeholder-val="{{ true }}">
+        <dc-import name="Carte" lutteur="{{p.lutteur}}" rarete="{{p.rarete}}" largeur="{{ 66 }}" mini="{{ true }}" hint-size="66px,92px"></dc-import>
+      </sc-if>
+      <sc-if value="{{p.libre}}" hint-placeholder-val="{{ false }}">
+        <a class="wbc-btn wbc-pulse" href="Collection.dc.html" aria-label="Recruter un lutteur" style="width:66px; height:92px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; background:linear-gradient(180deg,#ffd76a,#d38d12)"><span class="wbc-o" style="font-size:30px; line-height:1">+</span><span class="wbc-o" style="font-size:11px">Recruter</span></a>
+      </sc-if>
+      <sc-if value="{{p.verrou}}" hint-placeholder-val="{{ false }}">
+        <div style="width:66px; height:92px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:rgba(3,8,22,.55); box-shadow:inset 0 0 0 2px #24457f; opacity:.85"><img src="/ui/icones/cadenas.webp" alt="" width="30" height="30" style="display:block; flex:none"><span style="font-size:11px; color:#9fb0cf; font-weight:800">Niv. {{p.niv}}</span></div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div>
+<div class="wbc-ruban" style="margin:22px auto 0; width:330px; padding:8px 0 9px; text-align:center; background:linear-gradient(180deg,#ffd76a,#d38d12); box-shadow:inset 0 -4px 0 #9c5d0a; font-size:22px; font-weight:900"><span class="wbc-o">PALIERS DU CLUB</span></div>
+<div style="position:relative; margin:16px 20px 0; display:flex; flex-direction:column; gap:12px">
+  <div style="position:absolute; left:23px; top:20px; bottom:20px; width:6px; border-radius:3px; background:linear-gradient(180deg,#ffd166 0 30%,#24457f 30% 100%)"></div>
+  <sc-for list="{{paliers}}" as="q" hint-placeholder-count="4">
+    <div style="position:relative; display:flex; align-items:center; gap:12px">
+      <span class="wbc-o" style="{{q.rond}}; width:52px; height:52px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; box-shadow:0 0 0 3px #0b1020">{{q.niv}}</span>
+      <div style="flex:1; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f; opacity:{{q.opacite}}">
+        <img src="{{q.img}}" alt="" width="44" height="44" style="display:block; flex:none">
+        <div style="display:flex; flex-direction:column"><span class="wbc-o" style="font-size:16px; font-weight:900">{{q.titre}}</span><span style="font-size:12px; color:#c9d6ee">{{q.detail}}</span></div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+<nav aria-label="Navigation principale" style="position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:1fr 1fr 1fr 1.3fr 1fr; height:80px; background:linear-gradient(180deg,#2a4f8c,#183566); box-shadow:inset 0 3px 0 #3d6bb3, 0 -6px 16px rgba(0,0,0,.4)"><a href="Boutique.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/boutique.webp" alt="" width="34" height="34" style="display:block; flex:none">Boutique</a><a href="Collection.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/collection.webp" alt="" width="34" height="34" style="display:block; flex:none">Collection</a><a href="Accueil.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/combat.webp" alt="" width="34" height="34" style="display:block; flex:none">Combat</a><a href="#" aria-current="page" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:8px; gap:2px; text-decoration:none; color:#fff; font-size:14px; font-weight:900; background:linear-gradient(180deg,#3d6bb3,#24457f); box-shadow:inset 0 3px 0 #6f9be0"><img src="/ui/icones/club.webp" alt="" width="50" height="50" style="display:block; flex:none; margin-top:-20px"><span class="wbc-o">Club</span></a><a href="Social.dc.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#c9d6ee; font-size:12px; font-weight:700"><img src="/ui/icones/social.webp" alt="" width="34" height="34" style="display:block; flex:none">Social</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var B = '';
+    function L(nom, nation, rar, p, im) { var i = {}; i[rar] = B + im; var u = {}; u[rar] = p; return { nom: nom, nation: nation, style: '', end: 50, force: 180, rec: 38, puissances: u, images: i, actions: [] }; }
+    var equipe = [
+      [L('Logan Steelvern', 'USA', 'legendaire', 69, '/lutteurs/usa/usa-explosif/legendaire.webp'), 'legendaire'],
+      [L('Cameron Ashfield', 'USA', 'epique', 61, '/lutteurs/usa/usa-4/epique.webp'), 'epique'],
+      [L('Arash Zandivar', 'Iran', 'commune', 51, '/lutteurs/iran/iran-3/commune.webp'), 'commune']
+    ];
+    var places = [];
+    for (var i = 0; i < 10; i++) {
+      var e = equipe[i];
+      places.push({ pleine: !!e, libre: !e && i === 3, verrou: !e && i > 3, lutteur: e ? e[0] : null, rarete: e ? e[1] : 'commune', niv: i + 1 });
+    }
+    var or = 'background:radial-gradient(circle at 35% 30%,#ffd76a,#d38d12)', bleu = 'background:radial-gradient(circle at 35% 30%,#3d6bb3,#14284f)';
+    return {
+      places: places,
+      paliers: [
+        { niv: 3, titre: 'Niveau actuel', detail: '3 lutteurs dans ton équipe', img: B + '/ui/icones/club.webp', rond: or, opacite: 1 },
+        { niv: 4, titre: '+1 place', detail: 'à 25 médailles', img: B + '/ui/icones/collection.webp', rond: bleu, opacite: .9 },
+        { niv: 5, titre: 'Tournoi par équipe', detail: 'Tes 5 lutteurs contre un autre club', img: B + '/ui/icones/tournois.webp', rond: bleu, opacite: .9 },
+        { niv: 10, titre: 'Saison sportive', detail: 'Classement de saison et récompenses', img: B + '/ui/icones/saison.webp', rond: bleu, opacite: .9 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

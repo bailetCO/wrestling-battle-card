@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Saison sportive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:900px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+<div style="display:flex; align-items:center; gap:12px; padding:14px 14px 0">
+  <a class="wbc-btn" href="Accueil.dc.html" aria-label="Retour à l'accueil" style="width:44px; height:44px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center; text-decoration:none; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+  <div style="display:flex; flex-direction:column; min-width:0"><span class="wbc-o" style="font-size:28px; font-weight:900; line-height:1">Saison sportive</span><span style="font-size:13px; color:#9fb0cf">Saison 1 · la route des Jeux</span></div>
+</div>
+<div style="display:flex; align-items:center; gap:12px; margin:14px 12px 0; padding:12px; border-radius:14px; background:linear-gradient(90deg, rgba(184,40,58,.85), rgba(122,20,34,.85)); box-shadow:inset 0 0 0 2px #ffd166">
+  <img src="/ui/icones/ceinture.webp" alt="" width="76" height="76" style="display:block; flex:none">
+  <div style="display:flex; flex-direction:column; gap:3px"><span class="wbc-o" style="font-size:18px; font-weight:900">Fin de saison</span><span style="font-size:13px; color:#ffe3e6; line-height:1.3">5 cartes <b style="color:#ffd166">Champion du Monde</b>. La saison 1 se termine aux Jeux, les suivantes aux championnats du monde.</span></div>
+</div>
+<div style="position:relative; margin:16px 14px 0">
+  <div style="position:absolute; left:31px; top:24px; bottom:24px; width:8px; border-radius:4px; background:linear-gradient(180deg,#24457f 0 60%,#ffd166 60% 100%)"></div>
+  <div style="display:flex; flex-direction:column-reverse; gap:10px">
+    <sc-for list="{{paliers}}" as="p" hint-placeholder-count="6">
+      <div style="position:relative; display:flex; align-items:center; gap:12px">
+        <span class="wbc-o" style="{{p.rond}}; width:70px; height:70px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900">{{p.etat}}</span>
+        <div style="{{p.carte}}; flex:1; display:flex; flex-direction:column; gap:2px; padding:8px 12px; border-radius:14px">
+          <span class="wbc-o" style="font-size:17px; font-weight:900">{{p.nom}}</span>
+          <span style="font-size:12px; color:#c9d6ee">{{p.objectif}}</span>
+          <span class="wbc-o" style="font-size:13px; font-weight:900; color:#ffd166">{{p.rec}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+<a class="wbc-btn" href="Tournois.dc.html" style="position:absolute; left:30px; right:30px; bottom:22px; height:58px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; background:linear-gradient(180deg,#ffe38a 0%,#f6b52c 50%,#e99a12 100%); box-shadow:inset 0 -6px 0 #b86d06, inset 0 2px 0 rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.5)"><span class="wbc-o">JOUER LE PALIER 3</span></a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var fait = 'background:radial-gradient(circle at 35% 30%,#6fe08a,#2f8f48); box-shadow:0 0 0 3px #0b1020';
+    var encours = 'background:radial-gradient(circle at 35% 30%,#ffd76a,#d38d12); box-shadow:0 0 0 3px #0b1020, 0 0 18px rgba(255,209,102,.8)';
+    var verrou = 'background:radial-gradient(circle at 35% 30%,#3d6bb3,#14284f); box-shadow:0 0 0 3px #0b1020; opacity:.8';
+    var cA = 'background:linear-gradient(180deg,#2a4f8c,#183566); box-shadow:inset 0 0 0 3px #ffd166, 0 6px 14px rgba(0,0,0,.45)';
+    var cN = 'background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f';
+    function p(i, nom, obj, rec, etat) {
+      return { nom: nom, objectif: obj, rec: rec, etat: etat === 'fait' ? '✓' : i, rond: etat === 'fait' ? fait : (etat === 'encours' ? encours : verrou), carte: etat === 'encours' ? cA : cN };
+    }
+    return { paliers: [
+      p(1, 'Échanges interclub', '3 victoires contre des clubs (facile)', '2 boosters', 'fait'),
+      p(2, 'Championnat régional', 'Gagner un tournoi à 6 lutteurs', '2 boosters', 'fait'),
+      p(3, 'Championnat national', 'Gagner un tournoi à 15 lutteurs', '3 boosters', 'encours'),
+      p(4, 'Tournoi international', 'Podium d’un tournoi à 30 lutteurs', '3 boosters', 'verrou'),
+      p(5, 'Championnats du monde', 'Podium à 40 lutteurs (ordinateur fort)', '4 boosters', 'verrou'),
+      p(6, 'Les Jeux', 'Gagner le tournoi à 40 lutteurs', '3 boosters rares + 1 légendaire', 'verrou')
+    ] };
+  }
+}
+</script>
+</body>
+</html>

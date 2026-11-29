@@ -1,0 +1,168 @@
+{
+ "format": "Positions en % de la largeur (x) et de la hauteur (y) de l'image du cadre (1060 x 1484 a l'origine). win = fenetre de l'illustration (format 3:2, l'illustration en object-fit: cover), nom = bandeau du nom, med = medaillon de puissance [centre x %, centre y %, diametre en % de la largeur], info = zone des stats, lab = etiquette de rarete. Tous les textes sont ecrits en code par-dessus.",
+ "commune": {
+  "ratio": 1.4,
+  "win": [
+   10.2,
+   89.8,
+   19.2,
+   57.3
+  ],
+  "med": [
+   17,
+   11.8,
+   29
+  ],
+  "nom": [
+   32,
+   90,
+   7,
+   17
+  ],
+  "info": [
+   10,
+   90,
+   59,
+   85.5
+  ],
+  "lab": [
+   21,
+   79,
+   86.5,
+   95.5
+  ],
+  "texteEtiquette": "#2a1406"
+ },
+ "rare": {
+  "ratio": 1.4,
+  "win": [
+   9.6,
+   90.8,
+   19.5,
+   57.9
+  ],
+  "med": [
+   17.9,
+   12.1,
+   28
+  ],
+  "nom": [
+   33.5,
+   90.5,
+   6.4,
+   17.5
+  ],
+  "info": [
+   10,
+   90,
+   59.5,
+   85.5
+  ],
+  "lab": [
+   21,
+   79,
+   86.5,
+   95.5
+  ],
+  "texteEtiquette": "#1b2533"
+ },
+ "epique": {
+  "ratio": 1.4,
+  "win": [
+   9.4,
+   90.7,
+   18.9,
+   57.9
+  ],
+  "med": [
+   16.5,
+   11.1,
+   29
+  ],
+  "nom": [
+   33,
+   90.5,
+   7,
+   16.8
+  ],
+  "info": [
+   10,
+   90,
+   60,
+   84.5
+  ],
+  "lab": [
+   21,
+   79,
+   86,
+   95
+  ],
+  "texteEtiquette": "#ffffff"
+ },
+ "legendaire": {
+  "ratio": 1.4,
+  "win": [
+   9.2,
+   91,
+   18.5,
+   57.2
+  ],
+  "med": [
+   16,
+   11.1,
+   27.5
+  ],
+  "nom": [
+   31,
+   91,
+   7,
+   16.5
+  ],
+  "info": [
+   16,
+   84,
+   59.5,
+   85
+  ],
+  "lab": [
+   21,
+   79,
+   86.5,
+   95.5
+  ],
+  "texteEtiquette": "#3a2200"
+ },
+ "champion": {
+  "ratio": 1.4,
+  "win": [
+   11.2,
+   88.7,
+   27.3,
+   61.4
+  ],
+  "med": [
+   17.5,
+   19.5,
+   24.5
+  ],
+  "nom": [
+   31,
+   90,
+   16.2,
+   24.6
+  ],
+  "info": [
+   11,
+   89,
+   63,
+   85
+  ],
+  "lab": [
+   22.6,
+   78.3,
+   86.5,
+   95.5
+  ],
+  "texteEtiquette": "#3a2200"
+ }
+}

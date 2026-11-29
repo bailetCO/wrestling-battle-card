@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Classement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-fond{background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 26px, rgba(0,0,0,.06) 26px 52px), linear-gradient(180deg,#0c2350,#061127 60%,#0a1a3a)}
+.wbc-o{text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020}
+.wbc-ruban{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.wbc-btn{border:0;cursor:pointer;font-family:RC,sans-serif;font-weight:900;color:#fff;padding:0}
+.wbc-btn:active{transform:translateY(3px)}
+.wbc-pulse{animation:wbcPulse 1.8s ease-in-out infinite}@keyframes wbcPulse{0%,100%{box-shadow:0 0 0 3px #0b1020,0 0 0 0 rgba(255,209,102,.7)}50%{box-shadow:0 0 0 3px #0b1020,0 0 0 10px rgba(255,209,102,0)}}
+</style>
+</helmet>
+<div class="wbc-fond" style="width:390px; height:844px; position:relative; overflow:hidden; font-family:RC,'Arial Narrow',sans-serif; color:#fff">
+<div style="display:flex; align-items:center; gap:12px; padding:14px 14px 0">
+  <a class="wbc-btn" href="Accueil.dc.html" aria-label="Retour à l'accueil" style="width:44px; height:44px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center; text-decoration:none; background:linear-gradient(180deg,#5fa8ff,#2f6fd6); box-shadow:inset 0 -4px 0 #1c4a9c, inset 0 2px 0 rgba(255,255,255,.45)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+  <div style="display:flex; flex-direction:column; min-width:0"><span class="wbc-o" style="font-size:28px; font-weight:900; line-height:1">Classement</span><span style="font-size:13px; color:#9fb0cf">Saison classée de novembre · repart en Bronze le 1er</span></div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin:14px 10px 0">
+  <sc-for list="{{onglets}}" as="o" hint-placeholder-count="4">
+    <button class="wbc-btn" type="button" onClick="{{o.choisir}}" aria-pressed="{{o.actif}}" style="{{o.style}}; height:44px; border-radius:10px; font-size:13px; line-height:1.05"><span class="wbc-o">{{o.lib}}</span></button>
+  </sc-for>
+</div>
+<div style="display:flex; align-items:center; gap:12px; margin:12px 12px 0; padding:12px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f; box-shadow:inset 0 0 0 2px #cfe3ff">
+  <div style="{{badgeMoi}}; width:70px; height:78px; flex:none; display:flex; align-items:center; justify-content:center; clip-path:polygon(50% 0,100% 18%,100% 68%,50% 100%,0 68%,0 18%); box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)"><span class="wbc-o" style="font-size:15px; font-weight:900">{{divMoi}}</span></div>
+  <div style="flex:1; display:flex; flex-direction:column; gap:4px; min-width:0">
+    <span class="wbc-o" style="font-size:22px; font-weight:900">{{titreMoi}}</span>
+    <div style="position:relative; height:18px; border-radius:9px; background:#0a1430; box-shadow:inset 0 0 0 2px #22406f; overflow:hidden"><div style="{{barreMoi}}; height:100%; background:linear-gradient(180deg,#ffd76a,#d38d12)"></div><span class="wbc-o" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900">{{progMoi}}</span></div>
+    <span style="font-size:12px; color:#c9d6ee">{{regleMoi}}</span>
+  </div>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:flex-end; margin:12px 12px 0; padding:8px 6px; border-radius:14px; background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f">
+  <sc-for list="{{echelle}}" as="e" hint-placeholder-count="6">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:3px; opacity:{{e.op}}">
+      <div style="{{e.fond}}; width:40px; height:44px; flex:none; display:flex; align-items:center; justify-content:center; clip-path:polygon(50% 0,100% 18%,100% 68%,50% 100%,0 68%,0 18%); box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)"><span class="wbc-o" style="font-size:11px; font-weight:900">{{e.init}}</span></div>
+      <span style="font-size:10px; color:#c9d6ee; font-weight:800">{{e.nom}}</span>
+    </div>
+  </sc-for>
+</div>
+<div style="display:flex; gap:6px; justify-content:center; margin-top:12px">
+  <sc-for list="{{portees}}" as="p" hint-placeholder-count="3">
+    <button class="wbc-btn" type="button" onClick="{{p.choisir}}" aria-pressed="{{p.actif}}" style="{{p.style}}; height:36px; padding:0 16px; border-radius:18px; font-size:14px"><span class="wbc-o">{{p.lib}}</span></button>
+  </sc-for>
+</div>
+<div style="display:flex; flex-direction:column; gap:6px; margin:10px 12px 0">
+  <sc-for list="{{lignes}}" as="l" hint-placeholder-count="6">
+    <div style="{{l.fond}}; display:flex; align-items:center; gap:10px; height:48px; padding:0 10px; border-radius:12px">
+      <span class="wbc-o" style="width:30px; text-align:center; font-size:18px; font-weight:900; color:{{l.couleurRang}}">{{l.rang}}</span>
+      <span class="wbc-o" style="{{l.avatar}}; width:34px; height:34px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; box-shadow:0 0 0 2px #0b1020">{{l.init}}</span>
+      <span class="wbc-o" style="flex:1; font-size:16px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{l.pseudo}}</span>
+      <div style="{{l.badge}}; width:26px; height:29px; flex:none; display:flex; align-items:center; justify-content:center; clip-path:polygon(50% 0,100% 18%,100% 68%,50% 100%,0 68%,0 18%); box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)"><span class="wbc-o" style="font-size:9px; font-weight:900">{{l.div}}</span></div>
+      <span class="wbc-o" style="width:54px; text-align:right; font-size:16px; font-weight:900; color:#ffd166">{{l.pts}}</span>
+    </div>
+  </sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { onglet: 0, portee: 0 }; }
+  renderVals() {
+    var self = this, on = this.state.onglet, po = this.state.portee;
+    var M = {
+      bronze: 'background:linear-gradient(180deg,#e0a070,#8a4b24)', argent: 'background:linear-gradient(180deg,#f3f7ff,#8fa9cf)',
+      or: 'background:linear-gradient(180deg,#ffe38a,#d38d12)', platine: 'background:linear-gradient(180deg,#bff3ee,#3fa59a)',
+      diamant: 'background:linear-gradient(180deg,#bfe0ff,#3f6fd6)', maitre: 'background:linear-gradient(180deg,#e6d4ff,#6a2fb0)'
+    };
+    var divs = [['bronze', 'Bronze', 'B'], ['argent', 'Argent', 'A'], ['or', 'Or', 'O'], ['platine', 'Platine', 'P'], ['diamant', 'Diamant', 'D'], ['maitre', 'Maître', 'M']];
+    var actif = 'background:linear-gradient(180deg,#ffd76a,#d38d12); box-shadow:inset 0 -4px 0 #9c5d0a';
+    var inactif = 'background:linear-gradient(180deg,#4b78c4,#2a4f8c); box-shadow:inset 0 -4px 0 #1a3466';
+    var noms = ['Division en ligne', 'Ordi fort', 'Saison sportive', 'Challenge'];
+    var moi = [
+      { badge: M.argent, div: 'A', titre: 'Division Argent', prog: '62/150 pts → Or', pct: 41, regle: 'Victoire en ligne +25 · défaite −15' },
+      { badge: M.or, div: '★', titre: '14 victoires', prog: '14 victoires contre l’ordi fort', pct: 100, regle: 'En jouant toi-même, sans le mode auto' },
+      { badge: M.platine, div: '2', titre: 'Palier 3 sur 6', prog: '2 paliers terminés', pct: 33, regle: 'Saisons terminées, puis palier en cours' },
+      { badge: M.maitre, div: 'C', titre: 'Challenge : 4 points', prog: '4/10 points → palier Argent', pct: 40, regle: 'Défis contre les cartes des créateurs' }
+    ][on];
+    var joueurs = [
+      ['Amir', 'or', '1 240'], ['Lena', 'or', '1 180'], ['Tomás', 'argent', '1 060'], ['Yuki', 'argent', '985'], ['Coco', 'argent', '962'], ['Sam', 'bronze', '640']
+    ];
+    var couleurs = ['#ff6f7d', '#5fa8ff', '#6fe08a', '#c08bff', '#ffd76a', '#8fa9cf'];
+    var lignes = joueurs.map(function (j, i) {
+      var c = j[0] === 'Coco';
+      var d = divs.filter(function (x) { return x[0] === j[1]; })[0];
+      return { rang: (po === 2 ? i + 1 : i + 1 + po * 7), pseudo: j[0], init: j[0][0], pts: j[2], badge: M[j[1]], div: d[2],
+        couleurRang: i === 0 && po !== 0 ? '#ffd166' : '#fff',
+        avatar: 'background:radial-gradient(circle at 35% 30%,' + couleurs[i] + ',#14284f)',
+        fond: c ? 'background:linear-gradient(90deg,#d38d12,#8a5a08); box-shadow:inset 0 0 0 2px #ffd166' : 'background:rgba(3,8,22,.6); box-shadow:inset 0 0 0 2px #24457f' };
+    });
+    return {
+      onglets: noms.map(function (n, i) { return { lib: n, actif: i === on ? 'true' : 'false', style: i === on ? actif : inactif, choisir: function () { self.setState({ onglet: i }); } }; }),
+      badgeMoi: moi.badge, divMoi: moi.div, titreMoi: moi.titre, progMoi: moi.prog, barreMoi: 'width:' + moi.pct + '%', regleMoi: moi.regle,
+      echelle: divs.map(function (d, i) { return { nom: d[1], init: d[2], fond: M[d[0]], op: i <= 1 ? 1 : .55 }; }),
+      portees: ['Monde', 'Pays', 'Amis'].map(function (n, i) { return { lib: n, actif: i === po ? 'true' : 'false', style: i === po ? actif : inactif, choisir: function () { self.setState({ portee: i }); } }; }),
+      lignes: lignes
+    };
+  }
+}
+</script>
+</body>
+</html>

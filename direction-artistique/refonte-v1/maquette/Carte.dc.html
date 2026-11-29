@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte de lutteur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'RC';font-weight:100 900;src:url(/polices/roboto-condensed-latin-wght-normal.woff2) format('woff2')}
+body{margin:0}
+.wbc-holo{animation:wbcReflet 4.5s ease-in-out infinite;background-size:260% 100%}
+@keyframes wbcReflet{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
+</style>
+</helmet>
+<div style="{{racineStyle}}" onPointerMove="{{bouger}}" onPointerLeave="{{lacher}}">
+  <img src="{{illustration}}" alt="{{alt}}" style="{{fenetreStyle}}; position:absolute; object-fit:cover; object-position:50% 30%; display:block">
+  <sc-if value="{{holo}}" hint-placeholder-val="{{ false }}">
+    <div class="wbc-holo" style="{{fenetreStyle}}; position:absolute; pointer-events:none; mix-blend-mode:screen; {{holoFond}}"></div>
+  </sc-if>
+  <img src="{{cadre}}" alt="" style="position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; filter:{{cadreFiltre}}">
+  <div style="{{nomStyle}}; position:absolute; display:flex; align-items:center; justify-content:center; font-family:RC,'Arial Narrow',sans-serif; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020">{{nom}}</div>
+  <div style="{{medStyle}}; position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:RC,sans-serif; font-weight:900; color:#fff; line-height:0.9; text-shadow:0 2px 0 #0b1020,1px 1px 0 #0b1020,-1px -1px 0 #0b1020,1px -1px 0 #0b1020,-1px 1px 0 #0b1020">
+    <img src="/ui/icones/puissance.webp" alt="" style="{{eclairStyle}}; display:block">
+    <span>{{puissance}}</span>
+  </div>
+  <div style="{{infoStyle}}; position:absolute; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:{{ecart}}px; font-family:RC,sans-serif; color:#e8eefb">
+    <div style="display:flex; align-items:center; gap:6px; min-width:0">
+      <span style="{{paysStyle}}; background:{{paysFond}}; color:#fff; font-weight:800; border-radius:4px; letter-spacing:0.5px; flex:none">{{nation}}</span>
+      <sc-if value="{{complet}}" hint-placeholder-val="{{ true }}">
+        <span style="font-size:{{petit}}px; color:#b9c6de; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{style}}</span>
+      </sc-if>
+    </div>
+    <sc-if value="{{complet}}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px">
+        <sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+          <div style="display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,0.06); border-radius:6px; padding:3px 0">
+            <span style="font-size:{{petit}}px; color:#9fb0cf; letter-spacing:0.5px">{{s.lib}}</span>
+            <span style="font-size:{{grand}}px; font-weight:900; color:#fff; line-height:1">{{s.val}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px">
+        <sc-for list="{{actions}}" as="a" hint-placeholder-count="4">
+          <div style="display:flex; align-items:center; gap:5px; font-size:{{petit}}px; font-weight:700; color:#fff; background:rgba(0,0,0,0.28); border-radius:5px; padding:2px 6px; white-space:nowrap; overflow:hidden">
+            <span style="width:8px; height:8px; border-radius:50%; flex:none; background:{{a.couleur}}"></span>{{a.nom}}
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <div style="{{etiquetteStyle}}; position:absolute; display:flex; align-items:center; justify-content:center; font-family:RC,sans-serif; font-weight:900; letter-spacing:1px; white-space:nowrap; color:{{etiquetteCouleur}}; text-shadow:{{etiquetteOmbre}}">{{rareteNom}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lutteur":{"editor":null},"rarete":{"editor":"enum","options":["commune","rare","epique","legendaire","champion"],"default":"commune"},"largeur":{"editor":"int","min":90,"max":420,"default":300},"mini":{"editor":"boolean","default":false},"inclinable":{"editor":"boolean","default":true},"$preview":{"width":300,"height":470}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { rx: 0, ry: 0, gx: 50 }; }
+  renderVals() {
+    var G = {
+      commune:    { f: '/ui/cadres/commune.webp', r: 1484/1060, win: [10.2, 89.8, 19.2, 57.3], med: [17, 11.8, 29], nom: [32, 90, 7, 17], info: [10, 90, 59, 85.5], lab: [21, 79, 86.5, 95.5], nomRar: 'COMMUNE', c: '#2a1406', o: '0 1px 0 rgba(255,220,180,.6)' },
+      rare:       { f: '/ui/cadres/rare.webp', r: 1484/1060, win: [9.6, 90.8, 19.5, 57.9], med: [17.9, 12.1, 28], nom: [33.5, 90.5, 6.4, 17.5], info: [10, 90, 59.5, 85.5], lab: [21, 79, 86.5, 95.5], nomRar: 'RARE', c: '#1b2533', o: '0 1px 0 rgba(255,255,255,.7)' },
+      epique:     { f: '/ui/cadres/epique.webp', r: 1484/1060, win: [9.4, 90.7, 18.9, 57.9], med: [16.5, 11.1, 29], nom: [33, 90.5, 7, 16.8], info: [10, 90, 60, 84.5], lab: [21, 79, 86, 95], nomRar: 'ÉPIQUE', c: '#ffffff', o: '0 1px 0 #2a0a3d, 0 0 6px #b06cff' },
+      legendaire: { f: '/ui/cadres/legendaire.webp', r: 1484/1060, win: [9.2, 91, 18.5, 57.2], med: [16, 11.1, 27.5], nom: [31, 91, 7, 16.5], info: [16, 84, 59.5, 85], lab: [21, 79, 86.5, 95.5], nomRar: 'LÉGENDAIRE', c: '#3a2200', o: '0 1px 0 rgba(255,240,200,.8)' },
+      champion:   { f: '/ui/cadres/champion.webp', r: 1484/1060, win: [11.2, 88.7, 27.3, 61.4], med: [17.5, 19.5, 24.5], nom: [31, 90, 16.2, 24.6], info: [11, 89, 63, 85], lab: [22.6, 78.3, 86.5, 95.5], nomRar: 'CHAMPION DU MONDE', c: '#3a2200', o: '0 1px 0 rgba(255,240,200,.8)' }
+    };
+    var ordre = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
+    var L = this.props.lutteur || {
+      nom: 'Logan Steelvern', nation: 'USA', style: 'Explosif, enchaîne les attaques aux jambes',
+      end: 49, force: 200, rec: 40,
+      puissances: { commune: 46, rare: 57, epique: 63, legendaire: 69, champion: 84 },
+      images: { commune: '/lutteurs/usa/usa-explosif/commune.webp', rare: '/lutteurs/usa/usa-explosif/rare.webp', epique: '/lutteurs/usa/usa-explosif/epique.webp', legendaire: '/lutteurs/usa/usa-explosif/legendaire.webp', champion: '/lutteurs/usa/usa-explosif/champion.webp' },
+      actions: [['Simple jambe', '#ff8a5c'], ['Attaque', '#ff8a5c'], ['Feinte', '#ffd166'], ['Sprawl', '#7fd18b']]
+    };
+    var rar = G[this.props.rarete] ? this.props.rarete : 'commune';
+    var g = G[rar];
+    var k = ordre.indexOf(rar);
+    var w = this.props.largeur ?? 300;
+    var h = Math.round(w * g.r);
+    var mini = this.props.mini ?? false;
+    var incl = (this.props.inclinable ?? true) && !mini;
+    var box = function (b) { return 'left:' + b[0] + '%;top:' + b[2] + '%;width:' + (b[1] - b[0]) + '%;height:' + (b[3] - b[2]) + '%'; };
+    var mult = Math.pow(1.05, k);
+    var d = g.med[2] * w / 100;
+    var self = this;
+    var gx = this.state.gx;
+    var holoFond = rar === 'champion'
+      ? 'background-image:linear-gradient(115deg, transparent 30%, rgba(255,80,120,.30) 42%, rgba(255,230,90,.34) 50%, rgba(80,220,255,.30) 58%, transparent 70%); opacity:.85'
+      : 'background-image:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.30) 50%, transparent 65%)';
+    return {
+      racineStyle: 'position:relative; width:' + w + 'px; height:' + h + 'px; flex:none; transform:perspective(900px) rotateX(' + this.state.rx + 'deg) rotateY(' + this.state.ry + 'deg); transition:transform .18s ease-out; filter:drop-shadow(0 ' + Math.round(w * 0.03) + 'px ' + Math.round(w * 0.05) + 'px rgba(0,0,0,.55)); touch-action:pan-y',
+      fenetreStyle: box(g.win),
+      infoStyle: box(g.info) + ';padding:' + Math.round(w * 0.02) + 'px ' + Math.round(w * 0.025) + 'px',
+      nomStyle: box(g.nom) + ';font-size:' + (w * (mini ? 0.078 : 0.064)).toFixed(1) + 'px;letter-spacing:' + (mini ? 0 : 0.3) + 'px',
+      medStyle: 'left:' + (g.med[0] - g.med[2] / 2) + '%;top:calc(' + g.med[1] + '% - ' + (d / 2) + 'px);width:' + g.med[2] + '%;height:' + d + 'px;font-size:' + (w * 0.088).toFixed(1) + 'px',
+      eclairStyle: 'width:' + (w * 0.075).toFixed(1) + 'px;height:' + (w * 0.075).toFixed(1) + 'px;margin-bottom:-1px',
+      etiquetteStyle: box(g.lab) + ';font-size:' + (w * (mini ? 0.058 : (rar === 'champion' ? 0.036 : 0.044))).toFixed(1) + 'px',
+      etiquetteCouleur: g.c, etiquetteOmbre: g.o, rareteNom: g.nomRar,
+      paysStyle: 'font-size:' + (w * (mini ? 0.07 : 0.04)).toFixed(1) + 'px;padding:' + (mini ? '0 4px' : '1px 6px'),
+      paysFond: L.nation === 'Iran' ? '#1f8a4c' : '#b8283a',
+      ecart: Math.round(w * 0.016),
+      petit: Math.max(9, Math.round(w * 0.036)), grand: Math.round(w * 0.062),
+      complet: !mini,
+      holo: k > 0, holoFond: holoFond,
+      cadre: g.f, cadreFiltre: g.filtre || 'none', illustration: L.images[rar] || L.images.commune, alt: 'Illustration de ' + L.nom,
+      nom: L.nom, nation: L.nation.toUpperCase(), style: L.style,
+      puissance: L.puissances[rar] || L.puissances.commune,
+      stats: [
+        { lib: 'ENDURANCE', val: Math.round(L.end * mult) },
+        { lib: 'FORCE', val: Math.round(L.force * mult) },
+        { lib: 'RÉCUP.', val: Math.round(L.rec * mult) + ' %' }
+      ],
+      actions: L.actions.map(function (a) { return { nom: a[0], couleur: a[1] }; }),
+      bouger: function (e) {
+        if (!incl) return;
+        var r = e.currentTarget.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        self.setState({ rx: +(-py * 14).toFixed(1), ry: +(px * 16).toFixed(1), gx: Math.round((px + 0.5) * 100) });
+      },
+      lacher: function () { if (incl) self.setState({ rx: 0, ry: 0, gx: 50 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
