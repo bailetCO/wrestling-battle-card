@@ -2583,3 +2583,34 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .compare-echange h3 { margin: 0 0 4px; font: 700 15px var(--police); color: var(--orange); }
 .compare-echange .fenetre-carte { transform-origin: top center; }
 .compare-echange .note { font-size: 12px; }
+
+/* ---------- Combat allégé (29/11/2026, demandes de Corentin) ---------- */
+/* Bonus : petites pastilles posées sur le haut de la zone d'illustration, sans prendre de place. */
+.combat .badges-ligne { position: relative; height: 0; padding: 0 12px; z-index: 6; overflow: visible; display: block; }
+.combat .badges-ligne .badges { position: absolute; top: 14px; display: flex; flex-wrap: nowrap; gap: 3px; max-width: 30%; }
+/* Dans l'espace libre de la ligne « Période X, tour Y … Récap » de la zone d'illustration. */
+.combat .badges-ligne .badges.rouge { left: 37%; }
+.combat .badges-ligne .badges.bleu { right: calc(12px + 96px); justify-content: flex-end; }
+.pastille-bonus { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .7); font: 800 12px/1 var(--police); color: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.badges.rouge .pastille-bonus { background: color-mix(in srgb, #e5394a 85%, #000); }
+.badges.bleu .pastille-bonus { background: color-mix(in srgb, #2f7fd6 85%, #000); }
+.pastille-bonus.fatigue { background: #5a3d8a; }
+.bonus-texte { position: absolute; left: 12px; right: 12px; top: 44px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(6, 17, 39, .92); border: 2px solid var(--orange); font-size: 13px; text-align: center; }
+/* Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, dans le coin. */
+.combat .insigne { width: clamp(38px, 6.5dvh, 54px); animation: eclair-insigne 1.4s ease-out .2s both; }
+.combat .insigne b { font-size: 9px; padding: 1px 5px; }
+.combat .evt-insignes { top: 4px; right: 4px; gap: 2px; }
+@keyframes eclair-insigne {
+  0% { transform: scale(1.8); opacity: 0; filter: brightness(2.2); }
+  18% { transform: scale(1); opacity: 1; filter: brightness(1.6); }
+  40% { filter: brightness(1); opacity: 1; }
+  100% { transform: scale(1); opacity: .6; }
+}
+@media (prefers-reduced-motion: reduce) { .combat .insigne { animation: none; opacity: .6; } }
+/* Zone de choix des actions resserrée (mêmes boutons d'action). */
+.combat .pave { gap: 4px; padding-top: 4px; }
+.combat .spe-info.init { font-size: 11px; line-height: 1.2; }
+.combat .barre-details { margin: 0; min-height: 0; font-size: 12px; }
+.combat .graine { margin: 2px 0 0; }
+.combat .barre-details .lien, .combat .graine button, .combat .graine .lien { min-height: 28px; padding-top: 0; padding-bottom: 0; }
+.combat .barre-details, .combat .graine { line-height: 1.2; }

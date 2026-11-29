@@ -918,6 +918,13 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
   - En tournoi, l'étape est écrite à côté de la période : 1/8, 1/4, 1/2, Finale, tour du tableau des perdants, ou « Duel N » en équipe.
   - Fin de période et fin du combat : la dernière action reste visible environ 2,5 secondes (« Touche l'écran pour continuer ») avant le panneau « PAUSE » ou l'arbitre.
 
+### Écran de combat allégé (29/11/2026, demandes de Corentin)
+
+- **Bonus et états** (Vision de jeu, feinte, enchaînement, matraqué, attaque incontrable, bras tiré, combo en vue, passif, épuisé, fatigue, bonus de nation) : petites pastilles rondes (👁, +2, ⛓, −5%, ⚡, C2/3, ⏳, !1…) posées dans la ligne « Période X, tour Y … Récap » de la zone d'illustration, rouges pour le joueur, bleues pour l'adversaire ; elles ne prennent plus de place. Un appui affiche l'effet en clair quelques secondes.
+- **Insignes** (attaque spéciale, ratée, combos) : plus petits, dans le coin de l'illustration ; apparition éclair, puis légèrement transparents, pour ne pas cacher les lutteurs.
+- **Zone de choix** resserrée (mêmes boutons d'action) : la Vision de jeu tient sur une ligne courte, les petits liens (Détails, Abandonner, son) sont moins hauts ; l'illustration gagne la place.
+- **« Plus frais »** : sans point marqué, l'illustration de l'arbitre bras à l'horizontale (n° 22) ; si l'action du plus frais marque, l'illustration de cette action. « Personne n'est plus frais » s'affiche comme un blocage (avant, à tort, « Plus frais »).
+
 ### Combat rapide
 
 - Fin de combat (arène, combat rapide) : un bouton « Retour au menu » ramène directement à l'accueil, sans repasser par le choix du lutteur.

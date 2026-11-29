@@ -90,26 +90,31 @@ export function demarrer(auto: boolean) {
 
 // ---------- Écran 2 : le combat ----------
 
+// Bonus et états d'un lutteur (29/11/2026, demande de Corentin) : petites pastilles posées sur le haut de
+// la zone d'illustration (elles ne prennent pas de place) ; un appui affiche l'effet en clair.
+const pastilleBonus = (ico: string, texte: string, classe = '') =>
+  `<button type="button" class="pastille-bonus ${classe}" data-bonus="${echap(texte)}" aria-label="${echap(texte)}" title="${echap(texte)}">${ico}</button>`;
+
 export function badges(e: EtatCombat, j: Joueur): string {
   const l = e.joueurs[j];
-  const b: string[] = [];
-  if (l.initiative) b.push('Vision de jeu');
-  if (l.bonusFeinte > 0) b.push(`Feinte : +${REGLES.bonusFeinte} (${l.bonusFeinte} tour${l.bonusFeinte > 1 ? 's' : ''})`);
-  if (l.bonusEnchainement) b.push(`Enchaînement : +${REGLES.speciale.bonusEnchainementFeinte}`);
-  if (l.malusPrecisionTours > 0) b.push(`Matraqué : −5 % (${l.malusPrecisionTours} tour${l.malusPrecisionTours > 1 ? 's' : ''})`);
-  if (l.attaqueIncontrable) b.push('Attaque incontrable');
+  const b: [string, string][] = [];
+  if (l.initiative) b.push(['👁', 'Vision de jeu']);
+  if (l.bonusFeinte > 0) b.push([`+${REGLES.bonusFeinte}`, `Feinte : +${REGLES.bonusFeinte} sur la prochaine attaque ou le prochain contre réussi (${l.bonusFeinte} tour${l.bonusFeinte > 1 ? 's' : ''})`]);
+  if (l.bonusEnchainement) b.push(['⛓', `Enchaînement : +${REGLES.speciale.bonusEnchainementFeinte} si l'attaque ou le contre réussit`]);
+  if (l.malusPrecisionTours > 0) b.push(['−5%', `Matraqué : −5 % de précision sur les attaques (${l.malusPrecisionTours} tour${l.malusPrecisionTours > 1 ? 's' : ''})`]);
+  if (l.attaqueIncontrable) b.push(['⚡', 'Attaque incontrable : la prochaine attaque ne peut pas être contrée']);
 
-  if (l.derniereReussie === 'bras_tire') b.push(`Attaque −${REGLES.brasTire.reductionCout} d'endurance`);
+  if (l.derniereReussie === 'bras_tire') b.push([`−${REGLES.brasTire.reductionCout}`, `Bras tiré : la prochaine attaque coûte ${REGLES.brasTire.reductionCout} d'endurance de moins`]);
   let serie = 0;
   for (let i = l.historique.length - 1; i >= 0 && l.historique[i].reussie; i--) serie++;
   const attaques = l.historique.slice(l.historique.length - serie).filter((h) => h.attaque).length;
-  if (serie >= 2 && attaques >= 1) b.push(`Combo en vue (${serie}/3)`);
-  if (l.toursSansAttaque === REGLES.pression.tours - 1) b.push('Passif : attaque ou contre !');
-  if (l.toursSansEndurance > 0) b.push(`Épuisé : ${l.toursSansEndurance}/${REGLES.toursSansEnduranceAvantTombe}`);
+  if (serie >= 2 && attaques >= 1) b.push([`C${serie}/3`, `Combo en vue (${serie}/3) : encore une action réussie pour le combo`]);
+  if (l.toursSansAttaque === REGLES.pression.tours - 1) b.push(['⏳', 'Passif : attaque ou contre, sinon l\'adversaire marque']);
+  if (l.toursSansEndurance > 0) b.push([`!${l.toursSansEndurance}`, `Épuisé : ${l.toursSansEndurance}/${REGLES.toursSansEnduranceAvantTombe} tours sans endurance avant le tombé`]);
   // Durée infinie : l'étiquette Fatigue change de couleur à chaque nouvel effet (tours 20, 25, 30…).
   const nf = j === S.HUMAIN ? niveauFatigue(e) : 0;
-  const fatigue = nf ? `<span class="badge fatigue f${Math.min(5, nf)}">Fatigue : récupération tous les ${intervalleRecuperation(e)} tours${surcoutFatigue(e) ? ` · +${surcoutFatigue(e)} par action` : ''}</span>` : '';
-  return fatigue + b.map((t) => `<span class="badge">${echap(t)}</span>`).join('');
+  const fatigue = nf ? pastilleBonus('💤', `Fatigue : récupération tous les ${intervalleRecuperation(e)} tours${surcoutFatigue(e) ? ` · +${surcoutFatigue(e)} par action` : ''}`, `fatigue f${Math.min(5, nf)}`) : '';
+  return fatigue + b.map(([ico, texte]) => pastilleBonus(ico, texte)).join('');
 }
 
 // Jauge d'endurance façon jeu de combat : la barre se vide vers l'extérieur, une trace claire
@@ -961,14 +966,13 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         </section>
       </div>
       <section class="badges-ligne">
-        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? `<span class="badge">🚩 Nation +${Math.round(S.bonusEnCours.moi * 100)} %</span>` : ''}</div>
-        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? `<span class="badge">🚩 Nation +${Math.round(S.bonusEnCours.lui * 100)} %</span>` : ''}</div>
+        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
+        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
+        <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
       </section>
       ${caseDernierTour(e)}
       <footer class="pave">
-        ${h.initiative ? `<p class="spe-info init">${e.enchainement
-          ? `Tu as la Vision de jeu : après ta séquence, tu verras la dernière action ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'} et pourras changer la tienne.`
-          : `Tu as la Vision de jeu : après ton choix, tu verras deux actions possibles ${S.mode === 'ligne' ? 'de ton ami' : 'de l\'ordinateur'}.`}</p>` : ''}
+        ${h.initiative ? `<p class="spe-info init">👁 Vision de jeu : ${e.enchainement ? 'après ta séquence, tu vois sa dernière action' : 'après ton choix, tu vois 2 de ses actions possibles'}.</p>` : ''}
         ${S.mode === 'ligne' ? '<p class="statut" aria-live="polite"></p>' : ''}
         ${bulleCoach()}${bulleConseil(e)}
 
@@ -980,6 +984,16 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
     </main>`;
   brancherChat();
   brancherBoutonSon(app);
+  // Pastilles de bonus : un appui affiche l'effet quelques secondes.
+  const texteBonus = app.querySelector<HTMLElement>('.bonus-texte');
+  let minuteur = 0;
+  app.querySelectorAll<HTMLButtonElement>('[data-bonus]').forEach((b) => b.addEventListener('click', () => {
+    if (!texteBonus) return;
+    texteBonus.textContent = b.dataset.bonus ?? '';
+    texteBonus.hidden = false;
+    clearTimeout(minuteur);
+    minuteur = window.setTimeout(() => { texteBonus.hidden = true; }, 3500);
+  }));
 
   // Les barres partent de l'endurance d'avant le tour et glissent vers la nouvelle valeur.
   requestAnimationFrame(() =>

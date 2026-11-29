@@ -72,7 +72,15 @@ export function evenementsDuTour(lignes: string[], nomRouge: string, nomBleu: st
   let feinteDissipee = false;
 
   const dernier = (c: CoteEvt) => [...evts].reverse().find((x) => x.cote === c);
+  // « Plus frais » (29/11/2026, Corentin) : sans point marqué, l'illustration de l'arbitre bras à
+  // l'horizontale (n° 22) ; si son action marque ensuite, l'illustration de cette action la remplace.
+  let evFrais: EvenementTour | null = null;
   const ajouter = (num: number | null, cote: CoteEvt, texte: string, o: Partial<EvenementTour> = {}): EvenementTour => {
+    if (evFrais && cote === evFrais.cote && (o.points ?? 0) > 0) {
+      evts.splice(evts.indexOf(evFrais), 1);
+      o = { ...o, detail: o.detail ? `${o.detail} · plus frais` : 'Plus frais : son action l\'emporte' };
+      evFrais = null;
+    }
     const prec = evts[evts.length - 1];
     // Même illustration, même lutteur, à la suite (ex. « tente de percer, sans succès » puis
     // « la défense l'emporte ») : un seul événement.
@@ -140,7 +148,10 @@ export function evenementsDuTour(lignes: string[], nomRouge: string, nomBleu: st
       ajouter(10, g, 'CONTRE !', { fort: true, insignes: special(g) ? [insigne('speciale')] : [] });
     } else if ((m = l.match(/^La feinte de (.+) l'emporte/))) ajouter(12, m[1] === nomRouge ? 'rouge' : 'bleu', 'FEINTE !');
     else if (/est dissipée/.test(l)) feinteDissipee = true;
-    else if (/est plus frais/.test(l)) ajouter(21, c, 'PLUS FRAIS !', { detail: 'Deux fois plus d\'endurance : son action l\'emporte' });
+    else if (/est plus frais/.test(l) && !/n'est plus frais/.test(l)) { // « personne n'est plus frais » : blocage, plus bas
+      evFrais = ajouter(22, c, 'PLUS FRAIS !', { detail: 'Deux fois plus d\'endurance : son action l\'emporte' });
+      evFrais.image = imageDe(22, c, variante);
+    }
     else if (/personne ne marque/.test(l) && !/^Deux défenses/.test(l)) ajouter(22, 'neutre', 'BLOCAGE');
     else if (/reprend son souffle/.test(l)) ajouter(18, c, 'SECOND SOUFFLE', { detail: l.replace(/^.*: /, '') });
     else if (/tente un tombé, sans succès/.test(l)) ajouter(15, c, 'TOMBÉ RATÉ', { detail: `${nomDe(autre(c))} garde les épaules décollées` });

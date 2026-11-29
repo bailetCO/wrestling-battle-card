@@ -16,10 +16,10 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 
 ### Combat (fait par la session « Intégration mondiale WBC » ; Corentin prévient l'autre session de ne pas y toucher)
 - [ ] ~~Deux illustrations dans le même tour~~ : annulé pour l'instant (Corentin, 29/11/2026).
-- [ ] « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
-- [ ] Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
-- [ ] Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
-- [ ] Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
+- [x] (fait sur amelioration-personnage, pas encore publié) « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
+- [x] (fait sur amelioration-personnage, pas encore publié) Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
+- [x] (fait sur amelioration-personnage, pas encore publié) Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
+- [x] (fait sur amelioration-personnage, pas encore publié) Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
 
 ### Clans (gros chantier en ligne)
 - [ ] Section Clan dans Social : créer, rejoindre (recherche par nom + demande, ou invitation), inviter, afficher son clan. Condition : avoir créé son personnage (il s'affiche à côté du joueur dans la liste des membres).
@@ -30,7 +30,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - Choix de Corentin (29/11/2026) : 30 membres au plus ; le Coach et les Coachs adjoints (promus par le Coach) acceptent, invitent, excluent ; chat = messages et transferts de cartes, avec « Signaler », suppression d'un message par le Coach, 100 derniers messages gardés ; guerre contre des équipes de l'ordinateur (au hasard, ou 5 lutteurs piochés dans un autre clan existant) ; chaque membre choisit ses 5 lutteurs parmi ceux du clan au début de son tournoi ; récompenses en fin de semaine (au choix de Claude) ; chaque membre ajoute son propre personnage (un par membre). Plan détaillé à présenter avant de coder.
 
 ### Images
-- [ ] Prompts ChatGPT des emblèmes de divisions (donnés le 29/11/2026), puis intégration des images.
+- [ ] Prompts ChatGPT des emblèmes de divisions (donnés le 29/11/2026) ; images reçues et converties (public/ui/divisions/*.webp) : à brancher à la place des emojis 🥉🥈🥇💠💎👑🏆.
 
 ## En attente avant ces demandes
 1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
