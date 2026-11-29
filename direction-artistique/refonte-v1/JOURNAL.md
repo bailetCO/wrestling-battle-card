@@ -160,3 +160,4 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 - Corentin a généré les 8 images (tampon + coins) pour Or massif, Nuit étoilée, Couleurs de la nation et Panthéon (prompts : PROMPTS-COMPLEMENTS.md, originaux dans complements/).
 - Le cadre Champion du Monde ne change pas : les coins se posent sur le haut du cadre, le tampon en bas à droite de l'illustration. L'ancien emblème dessiné en code est retiré.
 - « Couleurs de la nation » : l'image peinte reste visible et le jeu pose dessus la couleur de la nation de la carte (mélange « couleur », le relief est gardé).
+- Icône Carrière (29/11/2026) : globe à fanions et ceinture, générée par Corentin, remplace la ceinture sur le bouton rond Carrière de l'accueil (public/ui/icones/carriere.webp).

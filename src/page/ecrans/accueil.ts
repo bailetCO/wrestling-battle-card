@@ -191,7 +191,7 @@ export function heroLobby(): string {
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
-        ${rond('#arene', 'Carrière', 'ceinture', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
+        ${rond('#arene', 'Carrière', 'carriere', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
         ${rond('#saison', 'Saison sportive', 'saison', 'rouge', 'Saison', { verrou: saisonOk ? '' : `Club niveau ${R_.club.niveauSaison}` })}
       </div>
       <div class="lb-vedette">
