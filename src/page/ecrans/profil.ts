@@ -12,6 +12,7 @@ import { fenetreNotifications } from './notifications';
 import { fenetreAvis } from './avis';
 import { icone } from './icones';
 import { VERSION } from '../nouveautes';
+import { DEV, estAdmin } from '../dev';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 
 const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
@@ -38,6 +39,7 @@ export function ecranProfil() {
              <p class="note">Ta collection est sauvegardée en ligne automatiquement. Sur un autre appareil, connecte-toi avec ce compte pour tout retrouver.</p>`
           : `<p class="alerte">⚠ Ta collection n'est enregistrée que sur cet appareil.</p>
              <p class="note">Sur iPhone, Safari peut effacer les données d'un site après quelques jours sans visite. Crée un compte gratuit pour ne jamais perdre ta collection.</p>`}
+        ${estAdmin() ? `<p class="note">🛠 Compte administrateur · outils de test ${DEV ? '<b>activés</b> (pour les retirer : ajoute ?nodev à l\'adresse du jeu)' : 'désactivés (pour les activer : ajoute ?dev à l\'adresse du jeu)'}.</p>` : ''}
         <button class="${compte ? 'secondaire' : 'principal'}" data-pf-compte>${compte ? 'Gérer mon compte' : 'Créer un compte ou me connecter'}</button>
       </section>
       <section class="bloc">
