@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { chargementAvantCombat } from '../chargement';
 import { programmerPublication } from '../classement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 import { ACTIONS, LUTTEURS, LUTTEUR_TEST, REGLES, ID_COCOACH, ID_RIVAL, trouverLutteur, REGLES as R_, type DefLutteur, type EtatCombat, type Niveau } from '../../moteur';
@@ -512,6 +513,7 @@ export function ecranChoixSaison(quoi: 'interclub' | 'competition', message = ''
       S.paquetTournoi = null;
       sauver(S.collection);
       sauverTournoi();
+      chargementAvantCombat('Le tournoi va commencer…');
       ecranTournoiEnCours();
     }),
   );

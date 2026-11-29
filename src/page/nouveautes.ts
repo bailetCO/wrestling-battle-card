@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.37.1';
+export const VERSION = '0.37.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.37.2',
+    date: '2026-11-29',
+    lignes: [
+      'Ta sauvegarde est mieux protégée : si elle est abîmée, une copie est gardée et le jeu tente de la reprendre.',
+      'Créer un compte demande d\'avoir 15 ans ou plus, ou l\'accord d\'un parent.',
+      'L\'écran Confidentialité explique mieux par où passent les combats entre amis.',
+      'L\'écran de chargement s\'affiche aussi avant chaque combat, au lancement d\'un tournoi et pendant la recherche d\'un adversaire en ligne.',
+    ],
+  },
   {
     version: '0.37.1',
     date: '2026-11-29',

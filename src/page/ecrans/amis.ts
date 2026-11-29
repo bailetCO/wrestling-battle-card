@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Combat entre amis (en ligne).
 
@@ -178,9 +179,15 @@ export function quitterLigne() {
   fermerFenetre();
 }
 
+// Écran de chargement au début d'un combat en ligne (29/11/2026) : une fois par manche, quand le
+// combat commence (pas à la reprise d'un combat déjà entamé, après un rechargement de la page).
+let enCombatLigne = false;
+
 export function rafraichirLigne(v: Vue) {
   S.vueLigne = v;
   if (S.mode !== 'ligne') return;
+  if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0) chargementAvantCombat();
+  enCombatLigne = v.phase === 'combat';
   // Le rôle peut changer (ami revenu dans la salle avec le code) : on suit le duel.
   if (S.duel && S.HUMAIN !== (S.duel.role === 'hote' ? 0 : 1)) {
     S.HUMAIN = S.duel.role === 'hote' ? 0 : 1;

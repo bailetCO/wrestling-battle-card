@@ -108,6 +108,7 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     <h2>${retour ? 'Retrouver mon compte' : 'Mon compte'}</h2>
     ${message ? `<p class="erreur">${echap(message)}</p>` : ''}
     ${retour ? '<p>Connecte-toi avec ton compte pour <b>retrouver ta collection</b>, ton pseudo et ta progression.</p>' : '<p>Crée un compte gratuit pour <b>ne jamais perdre ta collection</b> et la retrouver sur tous tes appareils. Elle sera sauvegardée en ligne automatiquement.</p>'}
+    ${retour ? '' : '<label class="case-age" data-zone-age><input type="checkbox" data-age> J\'ai 15 ans ou plus, ou un de mes parents est d\'accord pour que je crée ce compte.</label>'}
     ${FIREBASE.googleClientId ? '<div class="bouton-google" aria-label="Continuer avec Google"></div><p class="separateur"><span>ou</span></p>' : ''}
     <form class="form-compte" novalidate>
       ${retour ? '' : `<div class="onglets-compte" role="tablist">
@@ -123,6 +124,9 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     <p class="note">Ton e-mail sert seulement à te connecter. Il n'est jamais montré aux autres joueurs.</p>
     <button class="lien" data-fermer>Fermer</button>`, true);
   let mode: 'creer' | 'connexion' = retour ? 'connexion' : 'creer';
+  // Comptes et moins de 15 ans (29/11/2026) : en France, un compte qui garde un e-mail demande
+  // 15 ans ou l'accord d'un parent. La case est demandée pour créer un compte, pas pour se connecter.
+  const ageOk = () => !!f.querySelector<HTMLInputElement>('[data-age]')?.checked;
   const form = f.querySelector<HTMLFormElement>('.form-compte')!;
   const etat = (t: string, erreur = false) => { const p = f.querySelector('.etat-compte')!; p.textContent = t; p.className = `etat-compte ${erreur ? 'erreur' : ''}`; };
   f.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
@@ -130,6 +134,8 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     f.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => { x.classList.toggle('actif', x === b); x.setAttribute('aria-selected', String(x === b)); });
     f.querySelector<HTMLButtonElement>('[data-valider]')!.textContent = mode === 'creer' ? 'Créer mon compte' : 'Me connecter';
     f.querySelector<HTMLButtonElement>('[data-oubli]')!.hidden = mode === 'creer';
+    const zoneAge = f.querySelector<HTMLElement>('[data-zone-age]');
+    if (zoneAge) zoneAge.hidden = mode !== 'creer';
     form.querySelector<HTMLInputElement>('[name=mdp]')!.autocomplete = mode === 'creer' ? 'new-password' : 'current-password';
     etat('');
   }));
@@ -138,6 +144,7 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     const email = form.querySelector<HTMLInputElement>('[name=email]')!.value;
     const mdp = form.querySelector<HTMLInputElement>('[name=mdp]')!.value;
     const bouton = form.querySelector<HTMLButtonElement>('[data-valider]')!;
+    if (mode === 'creer' && !ageOk()) return etat(MESSAGE_AGE, true);
     bouton.disabled = true;
     etat(mode === 'creer' ? 'Création du compte…' : 'Connexion…');
     try {
@@ -154,7 +161,8 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     try { await motDePasseOublie(email); etat('Un e-mail pour choisir un nouveau mot de passe vient d\'être envoyé.'); } catch (err) { etat(messageErreur(err), true); }
   });
   const zone = f.querySelector<HTMLElement>('.bouton-google');
-  if (zone) brancherGoogle(zone, (err) => etat(err, true));
+  // Google crée le compte s'il n'existe pas : même condition d'âge, sauf dans l'onglet « J'ai déjà un compte ».
+  if (zone) brancherGoogle(zone, (err) => etat(err, true), () => mode !== 'creer' || ageOk());
 }
 
 async function apresConnexion(message: string) {
@@ -210,11 +218,14 @@ function chargerGoogle(): Promise<Google> {
   return chargement;
 }
 
-function brancherGoogle(zone: HTMLElement, erreur: (t: string) => void) {
+const MESSAGE_AGE = 'Coche d\'abord la case : il faut avoir 15 ans ou plus, ou l\'accord d\'un parent, pour créer un compte.';
+
+function brancherGoogle(zone: HTMLElement, erreur: (t: string) => void, autorise: () => boolean = () => true) {
   chargerGoogle().then((g) => {
     g.accounts.id.initialize({
       client_id: FIREBASE.googleClientId,
       callback: async (r: { credential: string }) => {
+        if (!autorise()) return erreur(MESSAGE_AGE);
         try {
           await connexionGoogle(r.credential, location.origin + location.pathname);
           await apresConnexion('Connecté avec Google ! Ta collection est sauvegardée en ligne.');

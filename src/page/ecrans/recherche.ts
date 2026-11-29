@@ -8,10 +8,17 @@ import { RECHERCHE, decider } from '../recherche';
 import { connecter, ecranAmis } from './amis';
 import { ecranArene } from './carriere';
 import { S, app } from './commun';
+import { afficherChargement, type Chargement } from '../chargement';
 
 let enCours = 0; // numéro de la recherche en cours (0 : aucune)
 
+// Écran de chargement pendant la recherche (29/11/2026) : les illustrations défilent jusqu'au
+// lancement du match (joueur trouvé, ou ordinateur si personne).
+let chargement: Chargement | null = null;
+const fermerChargement = () => { chargement?.fermer(); chargement = null; };
+
 export function arreterRecherche() {
+  fermerChargement();
   if (!enCours) return;
   enCours = 0;
   void effacerFicheAttente().catch(() => {});
@@ -31,14 +38,18 @@ export function ecranRecherche() {
         <button class="lien" data-annuler-recherche>Annuler</button>
       </section>
     </main>`;
-  const etat = app.querySelector<HTMLElement>('.recherche-etat')!;
+  const texteEtat = app.querySelector<HTMLElement>('.recherche-etat')!;
   app.querySelector('[data-annuler-recherche]')!.addEventListener('click', () => { arreterRecherche(); ecranAmis(); });
+  fermerChargement();
+  chargement = afficherChargement({ texte: 'Recherche d\'un adversaire…', barreMs: null, annuler: () => { chargement = null; arreterRecherche(); ecranAmis(); } });
+  // Le texte d'état s'affiche à la fois dans l'écran de recherche et sur l'écran de chargement.
+  const etat = { set textContent(t: string) { texteEtat.textContent = t; chargement?.texte(t); } };
   let fiche: { d: number; avec?: string; code?: string } = { d };
   let debut: number | null = null;
   let proposeA: number | null = null;
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
-    if (!actif()) return;
+    if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
     try {
       await ecrireFicheAttente(fiche);
       const { file, maintenant, uid } = await lireFileAttente();
@@ -51,6 +62,7 @@ export function ecranRecherche() {
       else if (dec.action === 'annuler') { fiche = { d }; proposeA = null; }
       else if (dec.action === 'rejoindre') {
         enCours = 0;
+        fermerChargement();
         S.adversaireInconnu = true;
         if (dec.role === 'invite') {
           // J'accepte : ma fiche le dit à l'autre, puis elle disparaît un peu plus tard.

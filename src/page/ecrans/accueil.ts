@@ -14,7 +14,7 @@ import { jourDe } from '../club';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
+import { sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, lienCompteExistant } from './compte';
@@ -27,7 +27,7 @@ import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
-import { histoire, quete, recompenseClub, scenesAuto } from './progression';
+import { annoncer, histoire, quete, recompenseClub, scenesAuto } from './progression';
 
 // ---------- Accueil, menu principal ----------
 
@@ -210,6 +210,7 @@ export function heroLobby(): string {
     </section>`;
 }
 
+let abimeeAnnoncee = false;
 export function ecranMenu() {
   S.partie = null;
   void verifierMiseAJour(() => (S.mode === 'ligne' ? 'enLigne' : 'libre'));
@@ -258,6 +259,16 @@ export function ecranMenu() {
     setTimeout(() => bulle.remove(), 3000);
   });
   window.scrollTo(0, 0);
+  // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
+  if (sauvegardeAbimee && !abimeeAnnoncee) {
+    abimeeAnnoncee = true;
+    annoncer('Ta sauvegarde était abîmée', '#profil', compteActuel()
+      ? 'Ta collection en ligne va être reprise. Touche ici pour voir ton compte.'
+      : 'Une copie est gardée sur ce téléphone et reviendra dès que le problème sera corrigé. Signale-le-nous : « Plus », puis « Signaler un bug ».');
+  } else if (sauvegardeReprise && !abimeeAnnoncee) {
+    abimeeAnnoncee = true;
+    annoncer('Ta collection est de retour !', '#collection', 'Ta sauvegarde abîmée a pu être reprise.');
+  }
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;
   if (montrerRetour()) return;

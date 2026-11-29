@@ -409,6 +409,11 @@ export const REGLES = {
   // tours guidés) ; une partie d'essai gagnée rapporte un booster classique, une fois par tutoriel.
   tutoriel: { toursCombat: 6, enduranceEssai: 70 },
 
+  // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :
+  // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
+  // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
+  chargement: { ouvertureMs: 4000, avantCombatMs: 3000, defilementMs: 5000 },
+
   // etapeFonction (27/11/2026) : les réglages et modes avancés apparaissent aussi à l'étape du mode
   // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (10),
   // tutoriel des combos (13), format Enchaînement (14), durée infinie (15). Tutoriels et quêtes suivent.
