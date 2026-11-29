@@ -33,6 +33,19 @@ async function attendreQue(cond: () => boolean, max = 60000) {
   while (!cond() && Date.now() < fin) await attendre(1);
 }
 
+// Diagnostic (28/11/2026) : sur GitHub, un combat entre amis simulé reste parfois bloqué (rare, jamais
+// reproduit sur une autre machine). Quand ça arrive, on écrit l'état des deux joueurs dans le journal.
+function etatDuel(nom: string, d: Duel): string {
+  const v = d.vue as unknown as Record<string, unknown>;
+  const e = d.vue.etat;
+  const champs = ['phase', 'aChoisir', 'monChoix', 'maSequence', 'initiative', 'pileOuFace', 'amiPresent', 'enchainement', 'infini', 'rapide'];
+  return `${nom} : ${JSON.stringify(Object.fromEntries(champs.map((k) => [k, v[k] ?? null])))} tour=${e?.tourGlobal ?? '-'} periode=${e?.periode ?? '-'} tours=${d.vue.tours.length}`;
+}
+async function attendreFin(a: Duel, b: Duel, partie: number | string) {
+  await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin');
+  if (a.vue.phase !== 'fin' || b.vue.phase !== 'fin') console.log(`BLOCAGE partie ${partie}\n${etatDuel('hôte', a)}\n${etatDuel('invité', b)}`);
+}
+
 // Un joueur automatique : choisit au hasard, garde ou change avec l'initiative, annonce au hasard.
 // Il réagit à chaque changement, et vérifie aussi régulièrement s'il doit jouer : ainsi, même si
 // un changement passe inaperçu quand l'ordinateur est chargé, la partie ne reste jamais bloquée.
@@ -347,7 +360,7 @@ test('mode Enchaînement entre amis : combats complets, même combat des deux c�
     await attendre();
     a.choisirLutteur(['usa', 'japon', 'europe-technicien', 'russie-contre'][partie % 4], undefined);
     b.choisirLutteur(['afrique', 'europe', 'japon-contre', 'usa-defenseur'][partie % 4], undefined);
-    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin', 180000); // combat jusqu'au tombé : parfois plus d'une minute sur GitHub
+    await attendreFin(a, b, partie);
     assert.equal(a.vue.phase, 'fin', `partie ${partie} : l'hôte n'a pas fini`);
     assert.equal(b.vue.phase, 'fin', `partie ${partie} : l'invité n'a pas fini`);
     assert.equal(a.vue.enchainement && b.vue.enchainement, true);
@@ -412,7 +425,7 @@ test('durée infinie entre amis : le combat va jusqu\'au tombé, même combat de
     await attendre();
     a.choisirLutteur('usa', undefined);
     b.choisirLutteur('japon', undefined);
-    await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin', 180000); // combat jusqu'au tombé : parfois plus d'une minute sur GitHub
+    await attendreFin(a, b, `infini ${partie}`);
     assert.equal(a.vue.phase, 'fin');
     assert.equal(b.vue.infini, true);
     assert.equal(b.vue.epuisement, 30);
