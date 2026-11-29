@@ -36,6 +36,7 @@ export interface Collection {
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
+  buffs: Record<string, number>; // buffs à poser (« 3 », « 6 », « 15 » : % de statistiques) : gagnés avec les quêtes du personnage
   personnage: EtatPersonnage | null; // carte Personnage créée avec Darius (src/page/personnage.ts), null : pas encore créée
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
   illustrations: Record<string, NiveauCarte>; // illustration choisie par carte (une rareté déjà atteinte ; absente : la rareté actuelle)
@@ -100,7 +101,7 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass';
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage';
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[] }
 
 export interface Booster {
@@ -153,7 +154,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null,
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 3: 0, 6: 0, 15: 0 },
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -676,6 +677,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // laissées (bonus du tutoriel, quête unique, mode histoire commencé, victoires).
   c.tutorielFini = b.tutorielFini === true || c.bonusTutoriel || c.quetes.uniques.includes('u-tutoriel') || c.histoire.etape > 0 || c.victoires > 0;
   c.personnage = personnageValide(b.personnage);
+  if (b.buffs && typeof b.buffs === 'object') for (const t of REGLES.personnage.buffs) c.buffs[String(t)] = entier((b.buffs as Record<string, unknown>)[String(t)]);
   enregistrerPersonnage(c.personnage, c.coach);
   if (personnageComplet(c.personnage)) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
   else delete c.exemplaires[ID_PERSONNAGE];

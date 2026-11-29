@@ -19,7 +19,7 @@ import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
-import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
+import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage } from './personnage';
 
 // ---------- Navigation ----------
 
@@ -41,6 +41,7 @@ export function route() {
   if (h === '#boutique') { ecranSocial(); app.querySelector('.boutique-jour, .boutique')?.scrollIntoView({ block: 'start' }); return; }
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
+  if (h === '#personnage') return ecranPersonnage();
   if (h === '#saison') return ecranSaison();
   if (h === '#legal') return ecranLegal();
   if (h === '#pass') return ecranPass();

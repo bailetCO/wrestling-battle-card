@@ -606,6 +606,52 @@ export const REGLES = {
   // alterne quêtes secondaires (découvrir une fonction) et principales (avancer dans le jeu).
   // Récompenses de chaque quête, par identifiant (voir ETAPES dans src/page/histoire.ts) : $ ou boosters
   // (classiques, rares, épiques) ; carte légendaire ; la dernière donne aussi la carte de Darius.
+  // Carte Personnage (29/11/2026, choix de Corentin) : le lutteur du joueur (src/page/personnage.ts).
+  // Une nation « compte » pour lui quand ses 5 combats de Carrière sont tous gagnés avec lui (ou
+  // rejoués avec lui) : exemplaires pour la fusion (13 en tout : de quoi monter Champion du Monde) et
+  // buffs à certaines nations. Ses 25 quêtes (mini mode histoire, dans l'ordre), ses quêtes du jour et
+  // de la semaine. Récompenses : pièces ($), boosters classiques, rares, épiques, buffs (+3, +6, +15 %).
+  personnage: {
+    exemplairesParNation: 1,
+    exemplairesDerniereNation: 2, // la 12e nation
+    buffsNations: { 2: 3, 5: 3, 8: 6, 11: 6, 12: 15 } as Record<number, number>, // n-ième nation comptée → buff (%)
+    seuilIconeRouge: 0.75, // part des 25 quêtes réussies pour que l'icône passe du bleu au rouge
+    // Les 25 quêtes, dans l'ordre : but à atteindre et récompense (textes dans src/page/personnage-quetes.ts).
+    quetes: [
+      { id: 'victoire', but: 1, recompense: { dollars: 20 } },
+      { id: 'deck', but: 1, recompense: { dollars: 10 } },
+      { id: 'carriere', but: 1, recompense: { boosters: 1 } },
+      { id: 'points-10', but: 10, recompense: { dollars: 20 } },
+      { id: 'entrainement-3', but: 3, recompense: { boosters: 1 } },
+      { id: 'combo', but: 1, recompense: { dollars: 30 } },
+      { id: 'nations-1', but: 1, recompense: { rares: 1 } },
+      { id: 'sans-periode', but: 1, recompense: { boosters: 1 } },
+      { id: 'fort', but: 1, recompense: { rares: 1 } },
+      { id: 'victoires-10', but: 10, recompense: { dollars: 50 } },
+      { id: 'nations-2', but: 2, recompense: { rares: 1 } },
+      { id: 'podium', but: 1, recompense: { rares: 1 } },
+      { id: 'rival', but: 1, recompense: { buff: 3 } },
+      { id: 'nations-4', but: 4, recompense: { epiques: 1 } },
+      { id: 'rare', but: 1, recompense: { rares: 1 } },
+      { id: 'enchainement', but: 1, recompense: { boosters: 1 } },
+      { id: 'tombe', but: 1, recompense: { rares: 1 } },
+      { id: 'victoires-25', but: 25, recompense: { buff: 6 } },
+      { id: 'nations-6', but: 6, recompense: { epiques: 1 } },
+      { id: 'tournoi', but: 1, recompense: { rares: 2 } },
+      { id: 'epique', but: 1, recompense: { epiques: 1 } },
+      { id: 'victoires-50', but: 50, recompense: { dollars: 100 } },
+      { id: 'legendaire', but: 1, recompense: { epiques: 2 } },
+      { id: 'nations-12', but: 12, recompense: { epiques: 2 } },
+      { id: 'champion', but: 1, recompense: { buff: 15 } },
+    ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number } }[],
+    // Quêtes du jour (2) et de la semaine (1, nouvelle chaque lundi), toujours avec le personnage.
+    jour: [
+      { id: 'j-victoires', but: 2, recompense: { dollars: 10 } },
+      { id: 'j-points', but: 15, recompense: { dollars: 10 } },
+    ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number } }[],
+    semaine: { id: 's-victoires', but: 10, recompense: { rares: 1 } },
+    buffs: [3, 6, 15] as const, // tailles de buff (%)
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat

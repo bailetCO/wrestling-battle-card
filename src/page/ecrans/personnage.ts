@@ -1,14 +1,23 @@
 // Écrans de la carte Personnage (29/11/2026) : création guidée par Darius (illustration, nation,
 // actions) et choix de la 4e action à la fin du tutoriel. La logique est dans ../personnage.ts.
 
-import { ACTIONS, NATIONS, TAILLE_DECK, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
-import { sauver } from '../collection';
-import { carteHTML } from '../carte';
+import { ACTIONS, NATIONS, REGLES, TAILLE_DECK, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
+import { nbExemplaires, prochaineFusion, sauver } from '../collection';
+import { jourDe } from '../club';
+import { semaineDe } from '../pass';
+import { NOM_RARETE, carteHTML } from '../carte';
 import { drapeauSVG, portraitPersonnage } from '../portrait';
 import { NOM_FAMILLE, effetAction } from '../textes';
 import {
-  TOUTES_ACTIONS, actionsACreer, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, actionsACreer, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
 } from '../personnage';
+import {
+  NB_QUETES_PERSO, QUETES_PERSO, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
+} from '../personnage-quetes';
+import { carteJoueur, niveauDe } from './accueil';
+import { jauge } from './progression';
+import { lancerRejeuPerso } from './combat';
+import { icone } from './icones';
 import { S, app, echap, enTete, vignette } from './commun';
 
 type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
@@ -191,6 +200,119 @@ export function ecranQuatriemeAction(suite: () => void, choisie: IdAction | null
     if (erreur) return ecranQuatriemeAction(suite, choisie, erreur);
     sauver(c);
     suite();
+  });
+  window.scrollTo(0, 0);
+}
+
+// ---------- Écran « Mon lutteur » (lots B et C, 29/11/2026) ----------
+// La carte, sa progression (niveau, exemplaires), ses nations, ses 25 quêtes, ses quêtes du jour et de
+// la semaine, les buffs gagnés, et le rejeu des nations déjà battues.
+
+export function ecranPersonnage() {
+  S.partie = null;
+  const c = S.collection;
+  const p = c.personnage;
+  if (!p) {
+    app.innerHTML = `
+      <main class="sous-menu perso-ecran">
+        ${enTete('Mon lutteur')}
+        ${darius('Tu n\'as pas encore créé ton lutteur. Il porte ton nom et grandit avec toi : on s\'y met ?', 'content')}
+        <div class="fin-boutons marge"><button class="principal gros" data-creer-perso>Créer mon lutteur</button></div>
+      </main>`;
+    app.querySelector('[data-creer-perso]')!.addEventListener('click', () => { creationRemise = false; etat.etape = 'accueil'; ecranCreationPersonnage(); });
+    return;
+  }
+  if (!personnageComplet(p)) {
+    app.innerHTML = `
+      <main class="sous-menu perso-ecran">
+        ${enTete('Mon lutteur')}
+        ${darius(c.tutorielFini ? 'Il manque une action à ton lutteur : choisis-la, et il pourra combattre.' : 'Il manque une action à ton lutteur : finis le tutoriel et je te l\'apprends.', 'malin')}
+        <div class="fin-boutons marge">${c.tutorielFini ? '<button class="principal gros" data-quatrieme>Choisir sa 4e action</button>' : '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>'}</div>
+      </main>`;
+    app.querySelector('[data-quatrieme]')?.addEventListener('click', () => ecranQuatriemeAction(() => ecranPersonnage()));
+    return;
+  }
+  const def = trouverLutteur(ID_PERSONNAGE);
+  const niv = niveauDe(ID_PERSONNAGE);
+  const f = prochaineFusion(c, ID_PERSONNAGE);
+  const aChoisir = actionsAChoisir(c);
+  const a = avanceePerso(c);
+  const q = QUETES_PERSO[p.quete];
+  const rejouables = nationsARejouer(c);
+  const rej = adversaireRejeu(c);
+  const nomNation = (id: string) => NATIONS.find((n) => n.id === id)?.nom ?? id;
+  const P = REGLES.personnage;
+  const jourOk = p.jour.jour === jourDe();
+  const semaineOk = p.semaine.semaine === semaineDe(jourDe());
+  app.innerHTML = `
+    <main class="sous-menu perso-ecran">
+      ${enTete('Mon lutteur', `${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}`)}
+      ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur est monté ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
+      <div class="fenetre-carte marge">${carteJoueur(def)}</div>
+      <section class="bloc marge">
+        <h2>Progression</h2>
+        <p>Niveau <strong>${NOM_RARETE[niv]}</strong> · ${nbExemplaires(c, ID_PERSONNAGE)} exemplaire${nbExemplaires(c, ID_PERSONNAGE) > 1 ? 's' : ''}</p>
+        ${f ? `<p class="progres">${jauge([Math.min(f.doublesDispo, f.doublesNecessaires), f.doublesNecessaires])} ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} doubles pour ${f.type === 'grade' ? `passer ${NOM_RARETE[f.niveau]}` : 'une étoile'}</p>${f.doublesDispo >= f.doublesNecessaires ? '<a class="secondaire lien-bouton" href="#fusion">Fusionner</a>' : ''}` : '<p>Ton lutteur est au sommet.</p>'}
+        <p class="note">Chaque nation battue avec lui en Carrière (ses 5 combats gagnés avec lui) lui donne un exemplaire (2 pour la 12e).</p>
+      </section>
+      <section class="bloc marge">
+        <h2>Ses nations <small>${p.nations.length}/${NATIONS.length}</small></h2>
+        <div class="perso-drapeaux">${NATIONS.map((n) => `<span class="pd ${p.nations.includes(n.id) ? 'faite' : ''}" title="${echap(n.nom)}${p.nations.includes(n.id) ? ' : battue avec lui' : ''}">${drapeauSVG(n.id)}${p.nations.includes(n.id) ? '<i aria-hidden="true">✓</i>' : ''}</span>`).join('')}</div>
+        <p class="note">Buffs en fin de nation : ${Object.entries(P.buffsNations).map(([k, v]) => `${k}e nation +${v} %`).join(' · ')}.</p>
+        ${rej ? `<p>Rejeu en cours : <strong>${echap(nomNation(rej.nation))}</strong>, combat ${rej.rang + 1}/5 contre ${echap(trouverLutteur(rej.id).nom)}.</p><button class="principal" data-rejeu-suite>Continuer avec ton lutteur</button>`
+        : rejouables.length ? `<p>Nations déjà battues à rejouer avec lui (5 combats, une médaille par victoire) :</p><div class="perso-rejeux">${rejouables.map((n) => `<button class="secondaire" data-rejouer="${n}">${echap(nomNation(n))}</button>`).join('')}</div>`
+        : '<p class="note">Les nations déjà battues en Carrière pourront être rejouées ici avec lui.</p>'}
+      </section>
+      <section class="bloc marge">
+        <h2>Ses quêtes <small>${p.quete}/${NB_QUETES_PERSO}</small></h2>
+        ${q && a ? `<div class="perso-quete-cours"><b>${echap(q.titre)}</b><p>${echap(q.objectif)}</p>${q.but > 1 ? `<p class="progres">${jauge([a.valeur, a.but])} ${a.valeur}/${a.but}</p>` : ''}<small class="gain">${icone('cadeau')} ${texteRecompensePerso(q.recompense)}</small></div>` : '<p><strong>Toutes les quêtes de ton lutteur sont réussies. Bravo, coach !</strong></p>'}
+        <ol class="perso-quetes">${QUETES_PERSO.map((x, i) => `<li class="${i < p.quete ? 'faite' : i === p.quete ? 'en-cours' : 'verrouillee'}"><span>${i < p.quete ? '✓' : i + 1}</span> ${echap(x.titre)} <small>${texteRecompensePerso(x.recompense)}</small></li>`).join('')}</ol>
+      </section>
+      <section class="bloc marge">
+        <h2>Du jour et de la semaine</h2>
+        <ul class="perso-jour">
+          ${P.jour.map((x, i) => { const v = jourOk ? Math.min(p.jour.progres[i] ?? 0, x.but) : 0; const fait = jourOk && p.jour.faites[i]; return `<li class="${fait ? 'faite' : ''}">${fait ? '✓ ' : ''}${x.id === 'j-victoires' ? `Gagner ${x.but} combats avec lui` : `Marquer ${x.but} points avec lui`} <span class="progres">${jauge([v, x.but])} ${v}/${x.but}</span> <small>${texteRecompensePerso(x.recompense)}</small></li>`; }).join('')}
+          ${(() => { const v = semaineOk ? Math.min(p.semaine.progres, P.semaine.but) : 0; const fait = semaineOk && p.semaine.faite; return `<li class="${fait ? 'faite' : ''}">${fait ? '✓ ' : ''}Semaine : gagner ${P.semaine.but} combats avec lui <span class="progres">${jauge([v, P.semaine.but])} ${v}/${P.semaine.but}</span> <small>${texteRecompensePerso(P.semaine.recompense)}</small></li>`; })()}
+        </ul>
+      </section>
+      <section class="bloc marge">
+        <h2>Tes buffs</h2>
+        <div class="perso-buffs">${P.buffs.map((t) => `<span class="pb"><b>+${t} %</b> × ${c.buffs[String(t)] ?? 0}</span>`).join('')}</div>
+        <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +15,5 % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations ; tu pourras bientôt les poser sur tes cartes.</p>
+      </section>
+      <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
+    </main>`;
+  app.querySelector('[data-nouvelle-action]')?.addEventListener('click', () => ecranNouvelleAction());
+  app.querySelector('[data-rejeu-suite]')?.addEventListener('click', () => lancerRejeuPerso());
+  app.querySelectorAll<HTMLButtonElement>('[data-rejouer]').forEach((b) => b.addEventListener('click', () => {
+    if (commencerRejeu(c, b.dataset.rejouer!)) return;
+    sauver(c);
+    lancerRejeuPerso();
+  }));
+  window.scrollTo(0, 0);
+}
+
+// Après une fusion : l'action que le personnage débloque, au choix.
+function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
+  const c = S.collection;
+  const p = c.personnage!;
+  app.innerHTML = `
+    <main class="sous-menu perso-creation">
+      ${enTete('Nouvelle action', `Niveau ${NOM_RARETE[niveauDe(ID_PERSONNAGE)]}`, '#personnage')}
+      ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
+      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, [...p.actions, ...p.deblocages])}</div>
+      <p class="erreur marge" role="alert">${echap(message)}</p>
+      <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
+    </main>`;
+  app.querySelectorAll<HTMLButtonElement>('.perso-action[data-action]:not([disabled])').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.action as IdAction;
+    ecranNouvelleAction(choisie === a ? null : a);
+  }));
+  app.querySelector('[data-valider]')?.addEventListener('click', () => {
+    const erreur = choisie ? choisirDeblocage(c, choisie) : 'Choisis une action.';
+    if (erreur) return ecranNouvelleAction(choisie, erreur);
+    sauver(c);
+    ecranPersonnage();
   });
   window.scrollTo(0, 0);
 }

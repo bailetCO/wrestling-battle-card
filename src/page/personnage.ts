@@ -19,6 +19,23 @@ export interface EtatPersonnage {
   nation: string; // nation choisie
   actions: IdAction[]; // 3 actions, puis 4 (le deck de départ)
   deblocages: IdAction[]; // actions débloquées par fusion, dans l'ordre (choisies au moment de la fusion)
+  // Lots B et C (29/11/2026) :
+  nations: string[]; // nations qui comptent pour lui (5 combats gagnés avec lui), dans l'ordre
+  carriere: { nation: string; propre: boolean } | null; // nation de la Carrière en cours : tous ses combats gagnés avec lui jusqu'ici ?
+  rejeu: { nation: string; rang: number } | null; // nation déjà battue rejouée avec lui : prochain adversaire (0 à 4)
+  quete: number; // quête en cours parmi les 25 (25 : toutes réussies)
+  progres: number; // avancée de la quête en cours (quêtes à compteur)
+  victoires: number; // combats gagnés avec lui (tous modes)
+  jour: { jour: string; progres: number[]; faites: boolean[] }; // quêtes du jour du personnage
+  semaine: { semaine: string; progres: number; faite: boolean }; // quête de la semaine
+}
+
+// L'état de départ (sans quêtes ni nations).
+export function etatPersonnage(source: string, nation: string, actions: IdAction[]): EtatPersonnage {
+  return {
+    source, nation, actions: [...actions], deblocages: [], nations: [], carriere: null, rejeu: null, quete: 0, progres: 0, victoires: 0,
+    jour: { jour: '', progres: [], faites: [] }, semaine: { semaine: '', progres: 0, faite: false },
+  };
 }
 
 // Les cartes communes dont l'illustration peut être choisie.
@@ -51,7 +68,23 @@ export function personnageValide(x: unknown): EtatPersonnage | null {
   if (actions.length < TAILLE_DECK - 1 || actions.length > TAILLE_DECK) return null;
   if (verifierActionsPersonnage(p.source, actions, actions.length)) return null;
   const deblocages = [...new Set(liste(p.deblocages).filter((a) => !actions.includes(a)))].slice(0, 4);
-  return { source: p.source, nation: p.nation, actions, deblocages };
+  const e = etatPersonnage(p.source, p.nation, actions);
+  e.deblocages = deblocages;
+  const entier = (v: unknown, max = 1e9) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
+  const nation = (v: unknown): v is string => typeof v === 'string' && NATIONS.some((n) => n.id === v);
+  e.nations = [...new Set(Array.isArray(p.nations) ? p.nations.filter(nation) : [])];
+  const ca = p.carriere as { nation?: unknown; propre?: unknown } | null;
+  if (ca && nation(ca.nation)) e.carriere = { nation: ca.nation, propre: ca.propre === true };
+  const re = p.rejeu as { nation?: unknown; rang?: unknown } | null;
+  if (re && nation(re.nation)) e.rejeu = { nation: re.nation, rang: entier(re.rang, 4) };
+  e.quete = entier(p.quete, 25);
+  e.progres = entier(p.progres);
+  e.victoires = entier(p.victoires);
+  const j = p.jour as { jour?: unknown; progres?: unknown; faites?: unknown } | null;
+  if (j && typeof j.jour === 'string') e.jour = { jour: j.jour, progres: Array.isArray(j.progres) ? j.progres.map((x) => entier(x)) : [], faites: Array.isArray(j.faites) ? j.faites.map((x) => x === true) : [] };
+  const s = p.semaine as { semaine?: unknown; progres?: unknown; faite?: unknown } | null;
+  if (s && typeof s.semaine === 'string') e.semaine = { semaine: s.semaine, progres: entier(s.progres), faite: s.faite === true };
+  return e;
 }
 
 export const personnageComplet = (p: EtatPersonnage | null): p is EtatPersonnage => !!p && p.actions.length === TAILLE_DECK;
@@ -98,7 +131,7 @@ export function creerPersonnage(c: CollectionPerso, source: string, nation: stri
   if (!NATIONS.some((n) => n.id === nation)) return 'Choisis ta nation.';
   const erreur = verifierActionsPersonnage(source, actions, actionsACreer(c.tutorielFini));
   if (erreur) return erreur;
-  c.personnage = { source, nation, actions: [...actions], deblocages: [] };
+  c.personnage = etatPersonnage(source, nation, actions);
   terminer(c);
   return null;
 }

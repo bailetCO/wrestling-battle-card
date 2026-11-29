@@ -1,3 +1,5 @@
+import { adversaireRejeu } from '../personnage-quetes';
+import { ID_PERSONNAGE } from '../personnage';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
 import { dessinArbitre, imageArbitre } from '../arbitre';
 import { evenementsDuTour, type EvenementTour } from '../evenements';
@@ -1211,6 +1213,12 @@ export function lancerArene(idHumain: string, auto = false) {
   lancer(idHumain, e.adversaire, nouvelleGraine(), false, e.niveau, auto, { type: 'progression' });
 }
 
+// Nation rejouée avec la carte Personnage (29/11/2026) : son prochain adversaire, au niveau de la Carrière.
+export function lancerRejeuPerso(auto = false) {
+  const a = adversaireRejeu(S.collection);
+  if (!a) { location.hash = '#personnage'; return; }
+  lancer(ID_PERSONNAGE, a.id, nouvelleGraine(), false, a.niveau, auto, { type: 'perso', nation: a.nation });
+}
 
 // `essai` : partie d'essai d'un tutoriel court (format, durée et lutteur imposés ; pas de récompense).
 export function lancer(idHumain: string, idOrdi: string, graine: number, rapide = false, niveau: Niveau = S.collection.niveau, auto = false, ctx: typeof S.areneCtx = null, interclub = false,

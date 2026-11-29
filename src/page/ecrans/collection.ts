@@ -1,4 +1,5 @@
 import { ID_PERSONNAGE } from '../personnage';
+import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
@@ -79,7 +80,7 @@ export function fenetreDeck(base: DefLutteur) {
   f.querySelector('[data-enregistrer]')!.addEventListener('click', () => {
     if (choisirDeck(S.collection, def.id, choix)) return;
     sauver(S.collection);
-    quete({ type: 'deck' });
+    quete({ type: 'deck', lutteur: def.id });
     histoire({ type: 'deck' });
     fermerFenetre();
     route();
@@ -178,7 +179,7 @@ export function ecranCollection() {
     const cartes = triees.map((l) => miniCarteCollection(l)).join('');
     const bouton = !aGagner.length || titre === 'À gagner' ? ''
       : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
-    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre}</h2><div class="grille-mini miniatures">${cartes}</div></section>`;
+    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
@@ -497,6 +498,7 @@ export function ecranFusion(message = '') {
     ouvrirFenetre(`<h2 class="onomato rouge">FUSION !</h2>
       <p>${faites.length} fusion${faites.length > 1 ? 's' : ''} faite${faites.length > 1 ? 's' : ''} :</p>
       <ul class="liste-fusions">${uniques.map((id) => `<li><b>${echap(trouverLutteur(id).nom)}</b> → ${NOM_RARETE[niveauDe(id)]}</li>`).join('')}</ul>
+      ${actionsAChoisir(S.collection) > 0 ? '<a class="secondaire lien-bouton" href="#personnage" data-fermer>Choisir la nouvelle action de ton lutteur</a>' : ''}
       <button class="principal" data-fermer>Continuer</button>`, true);
   });
   app.querySelectorAll<HTMLButtonElement>('[data-fragment]').forEach((b) =>
@@ -541,7 +543,7 @@ export function ecranFusion(message = '') {
           <div class="fa-eclair" aria-hidden="true"></div>
           <div class="fenetre-carte fa-apres">${carteJoueur(def)}</div>
         </div>
-        <p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>
+        ${id === ID_PERSONNAGE && actionsAChoisir(S.collection) > 0 ? `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Il peut apprendre une nouvelle action : à toi de la choisir.</p><a class="principal lien-bouton" href="#personnage" data-fermer>Choisir sa nouvelle action</a>` : `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>`}
         <p class="note fa-texte">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
         <button class="principal fa-texte" data-fermer>Continuer</button>`, true);
       activerReflets(f);
