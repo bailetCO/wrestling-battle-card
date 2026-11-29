@@ -2128,3 +2128,55 @@ main.combat {
 .verdict-carte.bleu .cf-face { filter: drop-shadow(0 0 3px #5fb0ff) drop-shadow(0 0 16px rgba(95, 176, 255, .7)); }
 .verdict-arbitre { height: 200px; width: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .6)); }
 .cartes-vs .case-aide { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(3, 8, 22, .82); color: #dfe7f6; }
+
+/* ---------- Collection, boosters, boutique (refonte v1, étape 5, 29/11/2026) ---------- */
+/* Barre vers la prochaine fusion, sous chaque carte de la collection. */
+.mc-fusion { position: relative; display: block; height: 14px; border-radius: 7px; background: #0a1430; box-shadow: inset 0 0 0 2px var(--panneau-bord); overflow: hidden; }
+.mc-fusion i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #8cc4ff, #2f74d6); }
+.mc-fusion b { position: relative; display: block; text-align: center; font: 900 10.5px/14px var(--police); color: #fff; text-shadow: 0 1px 0 var(--contour); }
+.mc-fusion.prete i { background: linear-gradient(180deg, #6fe08a, #2fae55); }
+.mc-fusion.prete { box-shadow: inset 0 0 0 2px #6fe08a, 0 0 8px rgba(111, 224, 138, .6); }
+.mc-fusion.max i { background: linear-gradient(180deg, #ffd76a, #d38d12); }
+/* Tri de la collection en boutons en volume. */
+.puces.tri .puce { background: linear-gradient(180deg, #5fa8ff, #2f6fd6); border: 0; box-shadow: inset 0 -4px 0 #1c4a9c, 0 3px 8px rgba(0, 0, 0, .4); color: #fff; font-weight: 900; text-shadow: 0 1px 0 var(--contour); }
+.puces.tri .puce.actif { background: linear-gradient(180deg, #ffd76a, #e99a12); box-shadow: inset 0 -4px 0 #b86d06, 0 3px 8px rgba(0, 0, 0, .4); }
+/* Sachets de boosters peints, nom du jeu et du booster écrits en code. */
+.sachet { position: relative; display: block; width: 120px; aspect-ratio: 512 / 768; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); font-family: var(--police); font-stretch: condensed; color: #fff; }
+.sachet img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sachet-logo { position: absolute; left: 0; right: 0; top: 10%; text-align: center; font: 900 8.5px/1 var(--police); letter-spacing: .5px; text-shadow: 0 1px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.sachet-type { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font: 900 17px/1 var(--police); letter-spacing: 1px; text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.sachet-nb { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font: 700 10px var(--police); text-shadow: 0 1px 0 var(--contour); }
+.s-rare { filter: drop-shadow(0 0 10px rgba(220, 235, 255, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.s-epique { filter: drop-shadow(0 0 14px rgba(176, 108, 255, .8)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.rev-paquet .sachet { width: min(56vw, 230px); }
+.rev-paquet .sachet-logo { font-size: 15px; }
+.rev-paquet .sachet-type { font-size: 30px; }
+.rev-paquet .sachet-nb { font-size: 15px; }
+.boutique-offre { background: none; border: 0; }
+.prix-bouton { display: inline-flex; align-items: center; gap: 4px; min-width: 96px; height: 40px; justify-content: center; border-radius: 10px; font: 900 18px var(--police); color: #fff; text-shadow: 0 2px 0 var(--contour); }
+.prix-bouton.achat { background: linear-gradient(180deg, #6fe08a, #2fae55); box-shadow: inset 0 -4px 0 #1d7a3a, inset 0 2px 0 rgba(255, 255, 255, .45); }
+.prix-bouton.indispo { background: linear-gradient(180deg, #8a93a6, #5d6578); box-shadow: inset 0 -4px 0 #3c4252; font-size: 15px; }
+.prix-ico { width: 22px; height: 22px; }
+.chances h3 { font: 800 15px var(--police); color: #c9d6ee; margin: 6px 0; }
+.chances ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.chances li { display: grid; justify-items: center; padding: 6px 2px; border-radius: 10px; background: rgba(255, 255, 255, .06); font: 700 12px var(--police); }
+.chances li b { font-size: 17px; }
+.chances .ch-commune b { color: #e3a06e; } .chances .ch-rare b { color: #cfe3ff; } .chances .ch-epique b { color: #c08bff; } .chances .ch-legendaire b { color: #ffd76a; }
+.bientot { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--orange); color: #1d1300; font: 900 12px var(--police); vertical-align: middle; text-shadow: none; }
+.pieces-offres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pieces-offre { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, .05); opacity: .75; }
+.pieces-ico { width: 56px; height: 56px; }
+.pieces-offre .prix-bouton { min-width: 0; width: 100%; height: 32px; }
+/* Ouverture : la carte se retourne avec halo et rayons de la couleur de sa rareté, pile de dos à côté. */
+.rev-face { position: relative; z-index: 1; width: 100%; }
+.rev-retourne .rev-face { animation: rev-retourne .6s ease-out both; }
+@keyframes rev-retourne { 0% { transform: perspective(900px) rotateY(90deg) scale(.8); } 100% { transform: none; } }
+.rev-legende { position: absolute; top: -14%; z-index: 4; margin: 0; color: #ffd76a; font-size: 42px; transform: rotate(-6deg); }
+.rev-pile { position: absolute; right: 10px; bottom: 90px; width: 64px; height: 90px; }
+.rev-pile img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; transform: translate(calc(var(--k) * -3px), calc(var(--k) * -3px)); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.rev-pile b { position: absolute; right: -6px; top: -10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--rouge); font: 900 14px var(--police); box-shadow: 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: reduce) { .rev-retourne .rev-face { animation: none; } }
+.boutique-offres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.boutique-offre .sachet { width: 100%; max-width: 120px; }
+.boutique-offre .prix-bouton { min-width: 0; width: 100%; }
+.boutique-offre .sachet-logo { font-size: 7px; white-space: nowrap; letter-spacing: 0; }

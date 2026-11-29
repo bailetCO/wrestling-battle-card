@@ -115,6 +115,16 @@ export function fenetreRecruter() {
 
 // ---------- Social ----------
 
+// Chances d'obtention par carte, calculées depuis la configuration (poids des raretés en booster).
+function tableauChances(): string {
+  const P = R_.collection.poidsRarete;
+  const raretes = (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => P[r] > 0);
+  const total = raretes.reduce((n, r) => n + P[r], 0);
+  const nom = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
+  return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${Math.round((P[r] / total) * 100)} %</b></li>`).join('')}</ul>
+    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p></div>`;
+}
+
 // Petite carte simple (portrait, nom, rareté) avec une ligne en dessous.
 // Refonte v1 (étape 2) : la mini face de carte (nom, puissance, nation, rareté) et la ligne dessous.
 export function miniCarteLutteur(l: DefLutteur, bas: string, attrs = '', niveau: NiveauCarte = l.rarete): string {
@@ -179,10 +189,16 @@ export function ecranSocial(message = '') {
             const ok = S.collection.dollars >= prix;
             return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} pièces">
               ${visuelPaquet({ type: t, cartes: Array(R_.collection.boosters[t].cartes).fill(''), nouvelles: [] })}
-              <span class="prix">${prix} pièces</span>
+              <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span>
             </button>`;
           }).join('')}
         </div>
+        ${tableauChances()}
+      </section>
+      <section class="bloc boutique-pieces">
+        <h2>Pièces <span class="bientot">BIENTÔT</span></h2>
+        <p class="note">Des pièces à acheter arriveront après la bêta. Pour l'instant, tu gagnes 10 pièces toutes les 5 médailles.</p>
+        <div class="pieces-offres">${(['bourse', 'sac-pieces', 'malle-pieces'] as const).map((ic, k) => `<span class="pieces-offre">${icone(ic, 'pieces-ico')}<b>${['Bourse', 'Sac', 'Malle'][k]}</b><span class="prix-bouton indispo">Bientôt</span></span>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
         <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>

@@ -76,3 +76,23 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 
 ### Questions pour Corentin
 - Faut-il une image peinte de l'arbitre qui lance la période (entre les deux lutteurs) pour remplacer le dernier dessin en code ?
+
+## Étape 5 : collection, fusion, boosters et boutique
+
+### Plan
+- Collection : sous chaque carte mini, une barre de progression vers la prochaine fusion (doubles disponibles / nécessaires), verte avec « Fusion ! » quand c'est possible, dorée « Max » quand il n'y a plus rien à fusionner ; tri en boutons en volume.
+- Boosters : les vrais sachets peints (`ui/boosters/`), « WRESTLING BATTLE CARD » et le nom du booster écrits en code ; tableau des chances par carte calculé depuis la configuration (`poidsRarete`).
+- Ouverture : la carte apparaît en se retournant, halo et rayons de sa rareté, « LÉGENDAIRE ! » à l'encre pour une légendaire, pile des cartes restantes en dos de carte (`ui/cadres/dos.webp`) avec leur nombre, récapitulatif inchangé.
+- Boutique : boosters en sachets avec prix en bouton vert (icône pièce) ou gris si pas assez de pièces ; section « Pièces » (bourse, sac, malle) marquée BIENTÔT, sans rien de branché. Prix actuels inchangés (10, 25, 63 pièces ; Champions du Monde 200).
+
+### Fait (étape 5)
+- `collection.ts` : `barreFusion()` ; `club.ts` : sachets, `tableauChances()`, section Pièces ; `fin.ts` : `visuelPaquet()` en sachets peints (les paquets de récompense gardent le dessin), ouverture avec la face seule (toucher l'écran passe bien à la carte suivante : la face n'est plus un bouton dans l'ouverture), « LÉGENDAIRE ! », pile de dos.
+- Vérifié à la main dans le navigateur : achat d'un booster rare puis ouverture carte par carte (photos).
+- Vérifications : 430 tests, types, construction, 21 captures sans problème signalé.
+
+### Diffère encore de la maquette
+- Pas d'« offre du jour » (−20 %) ni de « cartes du jour » à 30 et 80 pièces : ces prix n'existent pas dans la configuration du jeu (règle : ne pas inventer de prix). La boutique garde ses boosters, ses Champions du Monde et les transferts.
+- Les transferts restent dans Social, comme avant.
+
+### Questions pour Corentin
+- Veux-tu une « offre du jour » (quel booster, quelle réduction ?) et des « cartes du jour » à acheter à l'unité (quels prix par rareté ?) ? La maquette propose −20 % sur le booster épique (63 → 50) et des cartes à 30 (commune) et 80 pièces (rare).
