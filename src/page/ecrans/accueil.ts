@@ -1,4 +1,5 @@
 import { proposerNotifications } from './notifications';
+import { verifierPortefeuille } from './portefeuille';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
@@ -263,6 +264,7 @@ export function ecranMenu() {
     setTimeout(() => bulle.remove(), 3000);
   });
   window.scrollTo(0, 0);
+  void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;
