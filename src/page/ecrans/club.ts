@@ -13,7 +13,9 @@ import { carteJoueur, niveauDe, porteMonnaie } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete, portrait, vignette } from './commun';
+import { S, app, echap, enTete, vignette } from './commun';
+import { faceCarte } from '../carte';
+import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
@@ -114,11 +116,11 @@ export function fenetreRecruter() {
 // ---------- Social ----------
 
 // Petite carte simple (portrait, nom, rareté) avec une ligne en dessous.
+// Refonte v1 (étape 2) : la mini face de carte (nom, puissance, nation, rareté) et la ligne dessous.
 export function miniCarteLutteur(l: DefLutteur, bas: string, attrs = '', niveau: NiveauCarte = l.rarete): string {
   return `
-    <span class="mini-carte" data-rarete="${niveau}" ${attrs}>
-      <span class="mc-portrait">${portrait(l)}</span>
-      <span class="mc-nom">${echap(l.nom)}</span>
+    <span class="mini-carte nouvelle" data-rarete="${niveau}" ${attrs}>
+      ${faceCarte(l, niveau, { mini: true, puissance: puissanceDe(l, niveau) })}
       <span class="mc-bas">${bas}</span>
     </span>`;
 }

@@ -1928,3 +1928,73 @@ body.avec-onglets { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; margin: 0; white-space: nowrap;
   padding: 8px 14px; border-radius: 12px; background: var(--panneau); border: 2px solid var(--orange); color: #fff; font-size: 14px;
 }
+
+/* ---------- Carte de lutteur, refonte v1 étape 2 (29/11/2026) ---------- */
+/* Face peinte : cadre de rareté (public/ui/cadres/) posé sur l'illustration. Les tailles de texte
+   suivent la largeur de la carte (unités cqw du conteneur), en grand comme en mini. */
+.carte-l.nouvelle { padding: 0; background: none; box-shadow: none; border-radius: 0; max-width: 330px; display: grid; gap: 10px; transition: none; }
+.carte-l.nouvelle > .cl-interieur { display: none; }
+.cf-toucher { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.cf-face {
+  position: relative; width: 100%; aspect-ratio: 1060 / 1484; container-type: inline-size;
+  transition: transform .18s ease-out; filter: drop-shadow(0 3cqw 5cqw rgba(0, 0, 0, .55));
+  font-family: var(--police); font-stretch: condensed; color: #fff; text-align: left;
+}
+.cf-fenetre { position: absolute; overflow: hidden; background: linear-gradient(160deg, var(--n1, #17396f), var(--n2, #0e2a5a)); }
+.cf-fenetre > img, .cf-fenetre > svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cf-cadre { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cf-nom, .cf-med, .cf-etiquette { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; white-space: nowrap; overflow: hidden; }
+.cf-nom, .cf-med { text-shadow: 0 .4cqw 0 var(--contour), .3cqw .3cqw 0 var(--contour), -.3cqw -.3cqw 0 var(--contour), .3cqw -.3cqw 0 var(--contour), -.3cqw .3cqw 0 var(--contour); }
+.cf-nom { padding: 0 2cqw; letter-spacing: .1cqw; }
+.cf-face.mini .cf-nom { justify-content: flex-start; padding: 0 1.5cqw; }
+.cf-face.mini .cf-nom, .cf-face .cf-nom { text-overflow: ellipsis; }
+.cf-med { flex-direction: column; line-height: .9; }
+.cf-med img { width: 7.5cqw; height: 7.5cqw; margin-bottom: -.3cqw; }
+.cf-etiquette { letter-spacing: .3cqw; }
+.cf-etiquette { text-shadow: 0 .25cqw 0 rgba(255, 255, 255, .45); }
+.cf-face[data-rarete="epique"] .cf-etiquette { text-shadow: 0 .25cqw 0 #2a0a3d, 0 0 1.5cqw #b06cff; }
+.cf-info { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 1.6cqw; padding: 2cqw 2.5cqw; color: #e8eefb; border-radius: 2.5cqw; background: rgba(6, 14, 34, .88); box-shadow: inset 0 0 0 .4cqw rgba(255, 255, 255, .08); }
+.cf-info.mini { justify-content: center; align-items: center; }
+.cf-ligne { display: flex; align-items: center; gap: 1.8cqw; min-width: 0; }
+.cf-pays { flex: none; padding: .3cqw 1.8cqw; border-radius: 1.2cqw; background: #b8283a; font-weight: 800; font-size: 4cqw; letter-spacing: .15cqw; text-transform: uppercase; }
+.cf-info.mini .cf-pays { font-size: 7cqw; padding: 0 1.6cqw; }
+.cf-style { font-size: 3.6cqw; color: #b9c6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--police-texte); }
+.cf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8cqw; }
+.cf-stats span { display: flex; flex-direction: column; align-items: center; padding: .9cqw 0; border-radius: 1.8cqw; background: rgba(255, 255, 255, .06); }
+.cf-stats small { font-size: 3.4cqw; color: #9fb0cf; letter-spacing: .15cqw; }
+.cf-stats b { font-size: 6.2cqw; font-weight: 900; line-height: 1; }
+.cf-actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2cqw; }
+.cf-actions li { display: flex; align-items: center; gap: 1.5cqw; padding: .6cqw 1.8cqw; border-radius: 1.5cqw; background: rgba(0, 0, 0, .28); font-size: 3.6cqw; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.cf-actions i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; flex: none; }
+/* Reflet qui passe en boucle dès Rare ; holographique pour le Champion du Monde. */
+.cf-reflet {
+  position: absolute; pointer-events: none; mix-blend-mode: screen; background-size: 260% 100%;
+  background-image: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .30) 50%, transparent 65%);
+  animation: cf-reflet 4.5s ease-in-out infinite;
+}
+.cf-face[data-rarete="champion"] .cf-reflet {
+  background-image: linear-gradient(115deg, transparent 30%, rgba(255, 80, 120, .30) 42%, rgba(255, 230, 90, .34) 50%, rgba(80, 220, 255, .30) 58%, transparent 70%);
+  opacity: .85;
+}
+@keyframes cf-reflet { 0% { background-position: 100% 0; } 60%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-reflet { animation: none; opacity: .35; } .cf-face { transition: none; } }
+/* Fiche détaillée, sous la carte. */
+.cl-fiche { border-radius: 12px; background: var(--panneau); border: 2px solid var(--panneau-bord); padding: 0 12px; }
+.cl-fiche[open] { padding-bottom: 12px; }
+.cl-fiche > summary { cursor: pointer; padding: 10px 0; font: 800 15px var(--police); color: var(--orange); list-style: none; }
+.cl-fiche > summary::-webkit-details-marker { display: none; }
+.cl-fiche > summary::before { content: "▸ "; }
+.cl-fiche[open] > summary::before { content: "▾ "; }
+.cl-fiche .cl-actions { margin: 6px 0; }
+.cl-fiche p { margin: 6px 0 0; }
+.cl-boutons { display: grid; gap: 8px; }
+/* Champion du Monde : l'emblème du style de carte reste par-dessus, discret. */
+.carte-l.nouvelle { position: relative; }
+.carte-l.nouvelle .cl-filigrane { top: 22%; left: auto; right: 8%; width: 20%; height: auto; transform: none; opacity: .75; z-index: 2; pointer-events: none; }
+/* Mini carte (refonte v1, étape 2) : la face peinte en petit, sans le cadre de couleur d'avant. */
+.mini-carte.nouvelle { --cadre: none; background: none; box-shadow: none; padding: 0; gap: 3px; }
+.mini-carte.nouvelle .mc-bas { background: none; padding: 0 2px; justify-content: center; text-align: center; }
+.mini-carte.nouvelle.verrouillee .cf-face { filter: grayscale(1) brightness(.55); }
+.mini-carte.nouvelle .mc-nombre { top: 4%; right: 2%; z-index: 3; }
+/* La puissance est dans le médaillon des nouvelles cartes : plus besoin de la pastille ⚡ par-dessus. */
+.liste-recrues button[data-filtre] > .badge-puissance, .emplacement > .badge-puissance { display: none; }

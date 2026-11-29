@@ -15,6 +15,8 @@ import { revelerPaquet } from './fin';
 import { route } from './navigation';
 import { histoire, quete } from './progression';
 import { icone } from './icones';
+import { faceCarte } from '../carte';
+import { puissanceDe } from './filtres';
 
 // ---------- Choix du deck ----------
 
@@ -265,18 +267,16 @@ export function miniCarteCollection(l: DefLutteur): string {
   const niv = niveauDe(l.id);
   if (!a) {
     return `
-      <button class="mini-carte verrouillee" data-rarete="${l.rarete}" data-verrou="${l.id}" aria-label="${echap(l.nom)}, carte ${NOM_RARETE[l.rarete].toLowerCase()} à gagner : voir la carte">
-        <span class="mc-portrait">${portrait(l)}</span>
-        <span class="mc-nom">${echap(l.nom)}</span>
+      <button class="mini-carte nouvelle verrouillee" data-rarete="${l.rarete}" data-verrou="${l.id}" aria-label="${echap(l.nom)}, carte ${NOM_RARETE[l.rarete].toLowerCase()} à gagner : voir la carte">
+        ${faceCarte(l, l.rarete, { mini: true, puissance: puissanceDe(l, l.rarete) })}
         <span class="mc-bas">${icone('cadenas')} À gagner</span>
       </button>`;
   }
   return `
     <button class="mini-carte${S.collection.classement.cadreCartes[l.id] ? ` cadre-saison d-${S.collection.classement.cadreCartes[l.id].startsWith('createur:') ? 'createur' : S.collection.classement.cadreCartes[l.id].split(':')[1]}` : ''}" data-rarete="${niv}" data-carte="${l.id}" aria-label="${echap(l.nom)}, ${NOM_RARETE[niv].toLowerCase()}${g > 1 ? ' (fusionnée)' : ''}, ${n} exemplaire${n > 1 ? 's' : ''} : voir et régler">
-      <span class="mc-portrait">${portrait(l, niv)}</span>
+      ${faceCarte(l, niv, { mini: true, puissance: puissanceDe(l, niv) })}
       ${n > 1 ? `<span class="pastille nombre mc-nombre">×${n}</span>` : ''}
-      <span class="mc-nom">${echap(l.nom)}</span>
-      <span class="mc-bas">${echap(l.origine)} ${etoiles}</span>
+      <span class="mc-bas">${n} exemplaire${n > 1 ? 's' : ''} ${etoiles}</span>
     </button>`;
 }
 
