@@ -460,7 +460,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 /* ---------- Fenêtres ---------- */
 
 .voile {
-  position: fixed; inset: 0; z-index: 20; background: rgba(4, 12, 30, .8);
+  position: fixed; inset: 0; z-index: 45; background: rgba(4, 12, 30, .8);
   display: flex; align-items: flex-end; justify-content: center;
 }
 .fenetre {
@@ -810,7 +810,7 @@ button.mini-carte.verrouillee { cursor: pointer; }
 @keyframes paquet-balance { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-4px); } }
 
 .revelation {
-  position: fixed; inset: 0; z-index: 40; overflow-y: auto; outline: none;
+  position: fixed; inset: 0; z-index: 45; overflow-y: auto; outline: none;
   /* L'aide « Touche l'écran… » est en haut, sous le titre : elle ne recouvre plus le bas des grandes
      cartes (28/11/2026). Une carte plus haute que l'écran se fait défiler. */
   display: grid; grid-template-rows: auto auto 1fr; gap: 6px;
@@ -1208,7 +1208,7 @@ b.moi { color: #ff8a95; }
 
 /* Scènes de dialogue des modes histoire (Philippe, Cocoach) : façon planche de BD. */
 .scene-dialogue {
-  position: fixed; inset: 0; z-index: 30; display: grid; align-items: end; justify-items: center;
+  position: fixed; inset: 0; z-index: 50; display: grid; align-items: end; justify-items: center;
   background: rgba(8, 25, 58, .82); padding: 12px 12px max(12px, env(safe-area-inset-bottom));
 }
 .scene-cadre { width: min(100%, 460px); max-height: 92vh; display: grid; grid-template-rows: 1fr auto; gap: 10px; }
@@ -2332,3 +2332,9 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
 @keyframes ch-va-vient { from { transform: translateX(-10%); } to { transform: translateX(195%); } }
 #chargement .ch-annuler { margin-top: 4px; padding: 8px 22px; min-height: 44px; border: 2px solid rgba(255, 255, 255, .7); border-radius: 22px; background: rgba(3, 8, 22, .7); color: #fff; font: 700 15px var(--police); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #chargement .ch-fond { transition: none; } #chargement .ch-barre.ch-continue i { animation: none; width: 100%; } }
+
+/* 29/11/2026 : la barre d'onglets du bas (z-index 40) cachait les boutons « Suite / Passer » des
+   scènes de dialogue (bloquant au premier lancement), le bas des fenêtres et la bulle d'annonce.
+   Scènes (50), fenêtres et révélation des boosters (45) passent au-dessus ; la bulle d'annonce se
+   pose au-dessus de la barre. */
+body.avec-onglets .bulle-histoire { bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 41; }

@@ -61,6 +61,14 @@ async function defauts(page) {
       }
     }
     if (n > 5) res.push(`… et ${n - 5} autres éléments qui dépassent`);
+    // Boutons des fenêtres et des scènes recouverts par autre chose (29/11/2026 : la barre d'onglets
+    // cachait « Suite » dans la première scène de dialogue, et le joueur restait bloqué).
+    for (const bt of document.querySelectorAll('[role=dialog] button, .voile button, .scene-dialogue button')) {
+      const r = bt.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+      const dessus = document.elementFromPoint(r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 1));
+      if (dessus && !bt.contains(dessus)) res.push(`bouton caché : « ${(bt.textContent ?? '').trim().slice(0, 30)} » est recouvert par <${dessus.tagName.toLowerCase()} class="${dessus.className}">`);
+    }
     return res;
   });
 }
@@ -91,6 +99,8 @@ async function photo(nom) {
 }
 // Ferme une scène de dialogue ou une fenêtre qui s'ouvrirait toute seule.
 async function fermerFenetres() {
+  // Avant de fermer : un bouton de fenêtre ou de scène recouvert est un défaut (le joueur serait bloqué).
+  for (const d of await defauts(page)) if (d.startsWith('bouton caché')) erreurs.push(d);
   for (let i = 0; i < 30; i++) {
     const b = page.locator('[role=dialog] button[data-suite], [role=dialog] button, .fenetre button, dialog[open] button').first();
     if (!(await b.isVisible().catch(() => false))) return;
