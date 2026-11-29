@@ -82,7 +82,7 @@ export function ecranPass() {
           <small>${atteint >= P().paliers ? 'Dernier palier atteint !' : `${dansPalier}/${P().pointsParPalier} points avant le palier ${atteint + 1}`}</small>
         </div>
         ${actif
-          ? `<span class="ps-actif">${icone('ceinture', 'ps-ico')} Pass actif<br><small>${finPass}</small></span>`
+          ? `<span class="ps-actif">${icone('pass', 'ps-ico')} Pass actif<br><small>${finPass}</small></span>`
           : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${P().prixEuros.toFixed(2).replace('.', ',')} € ou ${P().prixPieces} ${icone('piece', 'ps-mini-piece')}</small></button>`}
       </section>
       <div class="puces ps-onglets" role="tablist">
@@ -152,7 +152,7 @@ function fenetreDebloquer() {
   const premium = Object.values(P().premium);
   const total = (k: keyof RecompensePass) => premium.reduce((t, r) => t + (r[k] ?? 0), 0);
   const f = ouvrirFenetre(`
-    <h2>${icone('ceinture', 'ps-ico')} Débloquer le ${P().nom}</h2>
+    <div class="ps-affiche"><img src="${IMG}ui/pass/affiche.webp" alt="" aria-hidden="true"><h2>Débloquer le ${P().nom}</h2></div>
     <p>Pour toute la saison du mois, le pass te donne :</p>
     <ul class="nv-liste">
       <li>une <b>récompense à chaque palier</b> (${P().paliers} au total) : ${total('dollars')} pièces, ${total('boosters')} boosters, ${total('boostersRares')} boosters rares et ${total('boostersEpiques')} boosters épiques ;</li>
