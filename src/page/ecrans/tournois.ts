@@ -69,10 +69,10 @@ export function ecranTournois(message = '') {
       <section class="bloc">
         <h2>Tournoi individuel <small>${C.inscription} pièces</small></h2>
         <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>
-        <ul class="liste-regles gains">
-          <li>🥇 1er : ${C.medailles[1]} médailles, ${C.dollars[1]} pièces et un booster épique</li>
-          <li>🥈 2e : ${C.medailles[2]} médailles et ${C.dollars[2]} pièces</li>
-          <li>🥉 3e : ${C.medailles[3]} médailles et ${C.dollars[3]} pièces</li>
+        <ul class="podium-tuiles" aria-label="Gains du podium">
+          <li class="pt-or"><b>1er</b><span>${C.medailles[1]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[1]} ${icone('piece', 'pt-ico')}</span><small>+ booster épique</small></li>
+          <li class="pt-argent"><b>2e</b><span>${C.medailles[2]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[2]} ${icone('piece', 'pt-ico')}</span></li>
+          <li class="pt-bronze"><b>3e</b><span>${C.medailles[3]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[3]} ${icone('piece', 'pt-ico')}</span></li>
         </ul>
         <button class="principal" data-individuel ${enCours ? 'disabled' : ''}>Contre l'ordinateur</button>
         <button class="secondaire" disabled>En ligne · bientôt</button>

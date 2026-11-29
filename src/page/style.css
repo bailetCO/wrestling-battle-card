@@ -2180,3 +2180,65 @@ main.combat {
 .boutique-offre .sachet { width: 100%; max-width: 120px; }
 .boutique-offre .prix-bouton { min-width: 0; width: 100%; }
 .boutique-offre .sachet-logo { font-size: 7px; white-space: nowrap; letter-spacing: 0; }
+
+/* ---------- Club, social, histoire, quêtes, tournois, saison, classement (refonte v1, étape 6) ---------- */
+/* Panneaux de quêtes en panneaux sombres bordés ; route verticale reliant les étapes. */
+.etape-histoire { background: var(--panneau); border: 2px solid var(--panneau-bord); position: relative; }
+.etape-histoire .etape-n { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 900 17px var(--police); background: radial-gradient(circle at 35% 30%, #5fa8ff, #1f56b8); box-shadow: 0 0 0 3px var(--contour); color: #fff; }
+.etape-histoire.faite .etape-n { background: radial-gradient(circle at 35% 30%, #6fe08a, #2f8f48); }
+.etape-histoire.verrouillee { opacity: .55; }
+.etape-histoire.en-cours { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(242, 163, 58, .35), 0 6px 16px rgba(0, 0, 0, .4); }
+.route-histoire .q-principale .etape-n, .route-saison .etape-histoire:last-child .etape-n { background: radial-gradient(circle at 35% 30%, #ffd76a, #d38d12); }
+.route-histoire .q-principale { border-color: rgba(232, 182, 76, .75); }
+.route-histoire .q-secondaire { border-color: rgba(95, 176, 255, .55); }
+.route-histoire .etape-histoire:not(:last-child)::after, .route-saison .etape-histoire:not(:last-child)::after {
+  content: ""; position: absolute; left: 30px; top: calc(100% + 2px); width: 4px; height: 8px; background: var(--panneau-bord);
+}
+/* Saison sportive : la route se lit de bas en haut, jusqu'au palier « Les Jeux ». */
+.route-saison { display: flex; flex-direction: column-reverse; }
+.route-saison .etape-histoire:not(:last-child)::after { top: auto; bottom: calc(100% + 2px); }
+/* Darius en médaillon avec sa bulle. */
+.darius-bulle { display: flex; align-items: flex-start; gap: 10px; margin: 0 16px; }
+.db-medaillon { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--or), 0 6px 14px rgba(0, 0, 0, .5); background: var(--panneau); }
+.db-medaillon img, .db-medaillon svg { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
+.db-texte { position: relative; margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; background: #f3f6fb; color: #0b1020; font-size: 14px; line-height: 1.35; }
+.db-texte::before { content: ""; position: absolute; left: -8px; top: 18px; border: 8px solid transparent; border-left: 0; border-right-color: #f3f6fb; }
+.db-texte b { display: block; font: 900 15px var(--police); color: #b86d06; }
+/* Quêtes du jour : calendrier de 7 jours. */
+.calendrier-semaine .ruban { width: 80%; }
+.cal-7 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-7 li { display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: rgba(255, 255, 255, .06); font: 800 11px var(--police); color: #9fb0cf; }
+.cal-7 li.fait { opacity: .5; }
+.cal-7 li.aujourdhui { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; box-shadow: 0 0 0 2px #fff; }
+.cal-ico { width: 30px; height: 30px; object-fit: contain; }
+/* Tournois : podium en tuiles or, argent, bronze. */
+.podium-tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.podium-tuiles li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; color: #fff; text-shadow: 0 1px 0 var(--contour); font: 800 15px var(--police); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), 0 4px 10px rgba(0, 0, 0, .4); }
+.podium-tuiles li b { font-size: 22px; font-weight: 900; }
+.podium-tuiles li small { font-size: 11px; text-align: center; }
+.podium-tuiles span { display: inline-flex; align-items: center; gap: 3px; }
+.pt-ico { width: 20px; height: 20px; }
+.pt-or { order: 2; min-height: 132px; background: linear-gradient(180deg, #ffd76a, #c98a12); }
+.pt-argent { order: 1; min-height: 112px; background: linear-gradient(180deg, #e3ebf5, #8f9fb5); }
+.pt-bronze { order: 3; min-height: 100px; background: linear-gradient(180deg, #e3a06e, #9a5a2a); }
+/* Classement : échelle des 6 divisions en blasons de métal. */
+.echelle-divisions { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.echelle-divisions li { display: grid; justify-items: center; gap: 2px; font: 800 11px var(--police); color: #9fb0cf; opacity: .55; }
+.echelle-divisions li.passee { opacity: .8; }
+.echelle-divisions li.actuelle { opacity: 1; color: #fff; }
+.ed-blason { width: 40px; height: 44px; display: grid; place-items: center; font-size: 20px; clip-path: polygon(50% 0, 100% 18%, 100% 70%, 50% 100%, 0 70%, 0 18%); background: linear-gradient(180deg, #5d6b85, #2c3650); }
+.ed-bronze .ed-blason { background: linear-gradient(180deg, #e3a06e, #8a4f22); }
+.ed-argent .ed-blason { background: linear-gradient(180deg, #e3ebf5, #7d8ba0); }
+.ed-or .ed-blason { background: linear-gradient(180deg, #ffd76a, #b87c0e); }
+.ed-platine .ed-blason { background: linear-gradient(180deg, #b9fff0, #3f9e8f); }
+.ed-diamant .ed-blason { background: linear-gradient(180deg, #a8d8ff, #3d6fd6); }
+.ed-maitre .ed-blason { background: linear-gradient(180deg, #ff9ab0, #a8203f); }
+.echelle-divisions li.actuelle .ed-blason { box-shadow: 0 0 0 2px #fff; transform: scale(1.12); }
+.onglets-classement button.actif { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; }
+.liste-classement li.moi { background: linear-gradient(90deg, rgba(242, 163, 58, .35), rgba(242, 163, 58, .1)); box-shadow: inset 0 0 0 2px var(--orange); }
+/* Mon Club : place libre qui pulse, amis en lignes claires. */
+.place-vide:not(.place-verrou) { animation: place-pulse 1.8s ease-in-out infinite; }
+@keyframes place-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 163, 58, .0); } 50% { box-shadow: 0 0 0 4px rgba(242, 163, 58, .45); } }
+.amis-liste li { background: rgba(255, 255, 255, .06); border: 1px solid var(--panneau-bord); }
+.offres > li { background: rgba(255, 255, 255, .05); border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .place-vide { animation: none !important; } }

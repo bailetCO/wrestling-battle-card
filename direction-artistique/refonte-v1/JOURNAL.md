@@ -96,3 +96,25 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 
 ### Questions pour Corentin
 - Veux-tu une « offre du jour » (quel booster, quelle réduction ?) et des « cartes du jour » à acheter à l'unité (quels prix par rareté ?) ? La maquette propose −20 % sur le booster épique (63 → 50) et des cartes à 30 (commune) et 80 pièces (rare).
+
+## Étape 6 : club, social, histoire, quêtes, tournois, saison, classement
+
+### Plan
+- Éléments communs partout (panneaux sombres bordés, rubans, boutons en volume, icônes), et pour chaque écran le changement le plus visible de la maquette :
+  - Mode histoire : Darius en médaillon avec sa bulle (le guide de la quête en cours) ; route verticale des quêtes reliées par un trait, principales dorées, secondaires bleues, quête en cours surlignée en orange.
+  - Quêtes du jour : calendrier de la récompense sur 7 jours en haut (lecture seule, le bouton « Récupérer » reste sur l'accueil) ; quêtes en panneaux avec barre, récompense, changer (5 pièces), bonus des 3.
+  - Tournois : podium en tuiles or / argent / bronze avec icônes médaille et pièce.
+  - Saison sportive : la route des paliers se lit de bas en haut, le dernier palier (Les Jeux) en or.
+  - Classement : échelle des 6 divisions en blasons de métal (division actuelle mise en avant), onglet actif en jaune, ligne du joueur surlignée.
+  - Mon Club : place libre qui pulse ; Social : amis et offres du marchand en lignes claires.
+- Aucune donnée ni règle ne change.
+
+### Fait (étape 6)
+- `progression.ts` (Darius, `calendrierSemaine()`, routes `route-histoire` et `route-saison`), `tournois.ts` (tuiles du podium), `classement.ts` (échelle des divisions), styles de l'étape 6 dans `style.css`.
+- Vérifications : 430 tests, types, construction, 21 captures sans problème signalé ; photos de Mon Club, Mode histoire, Quêtes du jour, Tournois et Classement comparées à la maquette.
+
+### Diffère encore de la maquette
+- Mon Club : pas encore de blason dessiné ni de « paliers du club en route verticale » ; le blason reste le bouclier chiffré actuel.
+- Social : les amis n'ont pas encore les boutons « Défier » et « Transfert » sur leur ligne (les transferts restent dans leur bloc).
+- Tournois : pas de « double tableau illustré » ; le tableau des matchs garde sa présentation en listes.
+- Classement : les filtres Monde / Pays / Amis gardent leurs boutons actuels (ils ne s'affichent qu'avec un compte).
