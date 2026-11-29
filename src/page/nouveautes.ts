@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.42.0';
+export const VERSION = '0.43.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.43.0',
+    date: '2026-11-29',
+    lignes: [
+      'Crée ton propre lutteur avec Darius : son apparence, sa nation et ses actions. Il porte ton nom !',
+      'Nouvel écran « Mon lutteur » : 25 quêtes rien qu\'à lui, des quêtes du jour et de la semaine.',
+      'Bats une nation entière avec lui en Carrière pour gagner des exemplaires de sa carte et le faire monter jusqu\'à Champion du Monde.',
+      'Nouveaux buffs (+3, +6, +15 %) : gagne-les avec ton lutteur ou achète-les dans la boutique, puis pose-les sur tes cartes (contre l\'ordinateur seulement).',
+      'Ton lutteur se joue aussi en ligne, contre tes amis et en classement.',
+    ],
+  },
   {
     version: '0.42.0',
     date: '2026-11-29',

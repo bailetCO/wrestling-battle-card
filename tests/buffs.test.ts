@@ -26,6 +26,7 @@ test('chiffres : +3, +6, +15 % pour 300, 500, 1 000 pièces, plafond 15,5 %', ()
 
 test('poser un buff : définitif, pris dans l\'inventaire, plafond de 15,5 % par carte', () => {
   const c = collection();
+  delete c.exemplaires.japon; // les cartes de départ sont tirées au hasard : on s'assure qu'elle n'y est pas
   assert.equal(poserBuff(c, 'japon', 3), 'Tu ne possèdes pas cette carte.');
   assert.equal(poserBuff(c, 'usa', 4), 'Buff inconnu.');
   assert.equal(poserBuff(c, 'usa', 6), null);
