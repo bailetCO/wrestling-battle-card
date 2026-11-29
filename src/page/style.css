@@ -2302,3 +2302,7 @@ select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 .carte-du-jour .prix-bouton { min-width: 0; width: 100%; min-height: 44px; }
 .lb-rond.violet { background: radial-gradient(circle at 35% 30%, #c08bff, #6a2fb0); }
 .lb-cotes.droite { gap: 10px; }
+/* Styles du Champion du Monde : coins sur le haut du cadre, tampon en bas à droite de l'illustration. */
+.cf-coins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cf-tampon { position: absolute; right: 9%; top: 47%; width: 20%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 1cqw 1.5cqw rgba(0, 0, 0, .55)); }
+.cf-teinte { display: block; background: var(--teinte); mix-blend-mode: color; opacity: .85; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; filter: none; }

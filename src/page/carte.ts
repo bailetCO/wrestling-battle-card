@@ -11,74 +11,7 @@ export const NOM_RARETE: Record<NiveauCarte, string> = {
 // Styles de carte d'un Champion du Monde (0 = cadre classique, puis 4 styles à débloquer).
 export const STYLES_CARTE = ['Ceinture', 'Or massif', 'Nuit étoilée', 'Couleurs de la nation', 'Panthéon'];
 
-// Emblème de chaque style, au premier plan d'une carte Champion du Monde : dessiné avec des
-// dégradés métalliques, semi-transparent pour laisser voir la carte dessous.
-// `u` rend les identifiants de dégradés uniques pour chaque carte affichée.
-function emblemeSVG(style: number, u: string): string {
-  const or = `url(#${u}or)`, rouge = `url(#${u}rouge)`, lune = `url(#${u}lune)`, marbre = `url(#${u}marbre)`;
-  const defs = `<defs>
-    <linearGradient id="${u}or" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff7cf"/><stop offset=".35" stop-color="#ffd76a"/>
-      <stop offset=".6" stop-color="#b8860b"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient>
-    <linearGradient id="${u}rouge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#8e0a1e"/></linearGradient>
-    <radialGradient id="${u}lune" cx=".35" cy=".35" r=".8">
-      <stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe38a"/><stop offset="1" stop-color="#c99a2e"/></radialGradient>
-    <linearGradient id="${u}marbre" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e8e6f2"/><stop offset="1" stop-color="#b9b6cc"/></linearGradient>
-  </defs>`;
-  const etoile = (x: number, y: number, r: number, fill: string) => {
-    const pts = Array.from({ length: 10 }, (_, i) => {
-      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-      const rr = i % 2 ? r * 0.45 : r;
-      return `${(x + rr * Math.cos(ang)).toFixed(1)},${(y + rr * Math.sin(ang)).toFixed(1)}`;
-    }).join(' ');
-    return `<polygon points="${pts}" fill="${fill}"/>`;
-  };
-  const trait = 'stroke="#2a1a00" stroke-opacity=".55" stroke-width="1.5"';
-  const dessins = [
-    // Ceinture de champion : sangle de cuir, plaques dorées, pierre rouge et étoile.
-    `<rect x="2" y="41" width="96" height="18" rx="5" fill="#1b1b22" ${trait}/>
-     <path d="M2 45h96M2 55h96" stroke="#ffd76a" stroke-opacity=".5" stroke-dasharray="2 3"/>
-     <rect x="8" y="35" width="18" height="30" rx="5" fill="${or}" ${trait}/>
-     <rect x="74" y="35" width="18" height="30" rx="5" fill="${or}" ${trait}/>
-     <ellipse cx="50" cy="50" rx="26" ry="23" fill="${or}" ${trait}/>
-     <ellipse cx="50" cy="50" rx="18" ry="16" fill="${rouge}" ${trait}/>
-     ${etoile(50, 50, 11, or)}
-     <ellipse cx="42" cy="38" rx="8" ry="3" fill="#fff" opacity=".55"/>`,
-    // Or : médaille d'or, ruban rouge, couronne de laurier et « 1 ».
-    `<path d="M28 2h16l10 34H38z" fill="${rouge}" ${trait}/><path d="M72 2H56L46 36h16z" fill="${rouge}" ${trait}/>
-     <path d="M34 2h4l9 32h-4z M62 2h4l-9 32h-4z" fill="#fff" opacity=".7"/>
-     <circle cx="50" cy="64" r="32" fill="${or}" ${trait}/>
-     <circle cx="50" cy="64" r="24" fill="none" stroke="#7a5a00" stroke-opacity=".6" stroke-width="2"/>
-     ${[0, 1, 2, 3, 4].map((k) => `<ellipse cx="${33 + k * 0.5}" cy="${78 - k * 7}" rx="5" ry="2.4" transform="rotate(${-60 + k * 12} ${33 + k * 0.5} ${78 - k * 7})" fill="#7a5a00" opacity=".55"/>
-       <ellipse cx="${67 - k * 0.5}" cy="${78 - k * 7}" rx="5" ry="2.4" transform="rotate(${60 - k * 12} ${67 - k * 0.5} ${78 - k * 7})" fill="#7a5a00" opacity=".55"/>`).join('')}
-     <text x="50" y="74" text-anchor="middle" font-size="26" font-weight="800" fill="#7a5a00" fill-opacity=".75" font-family="Georgia, serif">1</text>
-     <path d="M30 50a24 24 0 0 1 22-14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>`,
-    // Nuit étoilée : lune dorée avec cratères, entourée d'étoiles.
-    `<path d="M60 12a38 38 0 1 0 30 60A32 32 0 1 1 60 12z" fill="${lune}" ${trait}/>
-     <circle cx="34" cy="48" r="4" fill="#c99a2e" opacity=".5"/><circle cx="44" cy="72" r="6" fill="#c99a2e" opacity=".45"/><circle cx="28" cy="66" r="2.5" fill="#c99a2e" opacity=".5"/>
-     ${etoile(80, 20, 8, or)}${etoile(92, 46, 5, '#fffbe6')}${etoile(70, 6, 4, '#fffbe6')}${etoile(86, 82, 4, or)}`,
-    // Couleurs de la nation : drapeau flottant sur un mât doré.
-    `<rect x="13" y="12" width="5" height="84" rx="2" fill="${or}" ${trait}/>
-     <circle cx="15.5" cy="9" r="5" fill="${or}" ${trait}/>
-     <path d="M18 16c14-8 26 8 40 0s24-6 36 0v44c-12-6-22-8-36 0s-26-8-40 0z" fill="var(--n1)" ${trait}/>
-     <path d="M18 31c14-8 26 8 40 0s24-6 36 0v14c-12-6-22-8-36 0s-26-8-40 0z" fill="var(--n2)"/>
-     <path d="M18 16c14-8 26 8 40 0s24-6 36 0v44c-12-6-22-8-36 0s-26-8-40 0z" fill="url(#${u}pli)" opacity=".5"/>
-     <defs><linearGradient id="${u}pli" x1="0" y1="0" x2="1" y2="0">
-       <stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".3" stop-color="#fff" stop-opacity=".5"/>
-       <stop offset=".5" stop-color="#000" stop-opacity=".3"/><stop offset=".75" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`,
-    // Panthéon : temple de marbre, fronton doré, colonnes cannelées, marches.
-    `<path d="M50 6L4 30h92z" fill="${or}" ${trait}/>
-     <path d="M50 13L20 27h60z" fill="#fff" opacity=".35"/>
-     <rect x="8" y="31" width="84" height="7" fill="${marbre}" ${trait}/>
-     ${[14, 31, 59, 76].map((x) => `<rect x="${x}" y="40" width="10" height="40" fill="${marbre}" ${trait}/>
-       <path d="M${x + 3} 42v36M${x + 7} 42v36" stroke="#9a96b0" stroke-width="1"/>`).join('')}
-     <rect x="6" y="81" width="88" height="6" fill="${marbre}" ${trait}/>
-     <rect x="2" y="88" width="96" height="7" rx="1.5" fill="${or}" ${trait}/>`,
-  ];
-  return `<svg class="cl-filigrane" viewBox="0 0 100 100" aria-hidden="true">${defs}${dessins[style] ?? dessins[0]}</svg>`;
-}
+// (29/11/2026) L'emblème dessiné de chaque style est remplacé par les coins et le tampon peints (ornementsStyle).
 
 export const ORDRE_RARETE: Rarete[] = ['legendaire', 'epique', 'rare', 'commune'];
 const GEMMES: Record<NiveauCarte, number> = { commune: 1, rare: 2, epique: 3, legendaire: 4, champion: 5 };
@@ -109,7 +42,21 @@ const COULEUR_FAMILLE: Record<string, string> = { attaque: '#ff8a5c', defense: '
 
 // La face de carte, grande (stats et actions) ou mini (nom, puissance, nation, rareté).
 // `puissance` : note sur 100 calculée par l'ordinateur (null : pas de médaillon chiffré).
-export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; uid?: string } = {}): string {
+// Styles du Champion du Monde (29/11/2026) : le cadre reste le même ; chaque style débloqué ajoute ses
+// coins (haut du cadre) et son tampon (bas droit de l'illustration), public/ui/styles/. « Couleurs de
+// la nation » est en émail blanc : le jeu le teinte aux couleurs de la nation de la carte.
+const FICHIER_STYLE = ['', 'or', 'nuit', 'nation', 'pantheon'];
+function ornementsStyle(style: number, teinte: string): string {
+  const f = FICHIER_STYLE[style];
+  if (!f) return '';
+  const img = (n: string, classe: string) => {
+    const src = `${IMAGES_UI}ui/styles/${n}-${f}.webp`;
+    return `<img class="${classe}" src="${src}" alt="" aria-hidden="true" decoding="async">${f === 'nation' ? `<span class="${classe} cf-teinte" style="--teinte:${teinte};-webkit-mask-image:url(${src});mask-image:url(${src})" aria-hidden="true"></span>` : ''}`;
+  };
+  return img('coins', 'cf-coins') + img('tampon', 'cf-tampon');
+}
+
+export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; uid?: string; style?: number } = {}): string {
   const g = GABARIT[niveau];
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];
@@ -127,6 +74,7 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
       <div class="cf-fenetre" style="${boite(g.win)}">${portraitSVG(def, uid, { niveau, scene: true })}</div>
       ${niveau === 'commune' ? '' : `<div class="cf-reflet" style="${boite(g.win)}" aria-hidden="true"></div>`}
       <img class="cf-cadre" src="${IMAGES_UI}ui/cadres/${niveau}.webp" alt="" aria-hidden="true" decoding="async">
+      ${niveau === 'champion' && opts.style ? ornementsStyle(opts.style, col.fond) : ''}
       <div class="cf-nom" style="${boite(g.nom)};font-size:${r(opts.mini ? 8.4 : 6.2)}">${echap(def.nom)}</div>
       <div class="cf-med" style="${med};font-size:${r(8.6)}"><img src="${IMAGES_UI}ui/icones/puissance.webp" alt="" aria-hidden="true">${opts.puissance ?? '·'}</div>
       <div class="cf-info${opts.mini ? ' cf-mini' : ''}" style="${boite(g.info)}">
@@ -157,7 +105,7 @@ export function carteHTML(def: DefLutteur, bouton = '', opts: { grade?: number; 
   return `
     <article class="carte-l nouvelle${opts.cadre ? ` cadre-saison d-${opts.cadre.division}` : ''}" data-rarete="${niveau}" ${niveau === 'champion' && opts.style ? `data-style="${opts.style}"` : ''}>
       ${opts.cadre ? `<span class="ruban-saison">${opts.cadre.texte}</span>` : ''}
-      <button type="button" class="cf-toucher" aria-label="${echap(def.nom)} : voir la fiche détaillée" data-fiche="${uid}">${faceCarte(def, niveau, { puissance: puissanceDe(def, niveau), uid: pleine ? `${uid}p` : uid })}</button>
+      <button type="button" class="cf-toucher" aria-label="${echap(def.nom)} : voir la fiche détaillée" data-fiche="${uid}">${faceCarte(def, niveau, { puissance: puissanceDe(def, niveau), uid: pleine ? `${uid}p` : uid, style: opts.style })}</button>
       <details class="cl-fiche" id="fiche-${uid}">
         <summary>Fiche détaillée · ${NOM_RARETE[niveau]} ${'◆'.repeat(GEMMES[niveau])}</summary>
         <p class="cl-style">${echap(def.style)}</p>
@@ -167,7 +115,6 @@ export function carteHTML(def: DefLutteur, bouton = '', opts: { grade?: number; 
           Dès le tour ${REGLES.speciale.premierTour}, recharge ${REGLES.speciale.toursRecharge} tours.</p>
       </details>
       ${bouton ? `<div class="cl-boutons">${bouton}</div>` : ''}
-      ${niveau === 'champion' ? emblemeSVG(opts.style ?? 0, uid) : ''}
     </article>`;
 }
 

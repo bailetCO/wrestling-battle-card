@@ -155,3 +155,8 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 3. Bannière du joueur : ouvre le classement, comme la maquette ; le profil s'ouvre par le blason du niveau de compte (en haut à gauche).
 4. Arbitre du début de période : prompt dans `PROMPTS-COMPLEMENTS.md` (section 3).
 5. Boutique : offre du jour (booster tiré selon le jour, −20 %, une fois par jour) et 3 cartes du jour (commune 15, rare 40, épique 100 pièces, une fois chacune par jour). Chiffres dans `REGLES.economie`, logique dans `src/page/club.ts`, 4 tests (`tests/boutique-du-jour.test.ts`), ajouté au « Quoi de neuf » de la 0.35.0.
+
+## Styles du Champion du Monde : images peintes (29/11/2026)
+- Corentin a généré les 8 images (tampon + coins) pour Or massif, Nuit étoilée, Couleurs de la nation et Panthéon (prompts : PROMPTS-COMPLEMENTS.md, originaux dans complements/).
+- Le cadre Champion du Monde ne change pas : les coins se posent sur le haut du cadre, le tampon en bas à droite de l'illustration. L'ancien emblème dessiné en code est retiré.
+- « Couleurs de la nation » : l'image peinte reste visible et le jeu pose dessus la couleur de la nation de la carte (mélange « couleur », le relief est gardé).
