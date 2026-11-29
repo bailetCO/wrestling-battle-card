@@ -321,7 +321,11 @@ function joueurAutoSeq(d: Duel, graine: number) {
   const agir = () => {
     const vv = d.vue;
     if (vv.phase !== 'combat' || !vv.etat) return;
-    const cle = `${vv.etat.tourGlobal}:${vv.aChoisir}:${!!vv.initiative}:${vv.pileOuFace}:${vv.tours.length}`;
+    // En Enchaînement, une même séquence peut demander pile ou face plusieurs fois au même joueur
+    // (clés « t.0 », « t.1 »…) : la clé de l'annonce attendue entre dans la clé de réponse, sinon
+    // la 2e demande ressemble à la 1re, reste sans réponse et la partie se bloque (vu sur GitHub).
+    const face = vv.pileOuFace ? (d as unknown as { faceCle: string }).faceCle : '';
+    const cle = `${vv.etat.tourGlobal}:${vv.aChoisir}:${!!vv.initiative}:${vv.pileOuFace}:${face}:${vv.tours.length}`;
     if (cle === dernier) return;
     if (vv.aChoisir || vv.initiative || vv.pileOuFace) dernier = cle;
     if (vv.aChoisir) void d.jouerSequence(sequenceOrdinateur(vv.etat, vv.moi, h, 'normal'));
