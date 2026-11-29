@@ -11,7 +11,8 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.43.1',
     date: '2026-11-29',
     lignes: [
-      'Nouvelles icônes pour ton lutteur (elle passe au rouge quand tu as réussi les trois quarts de ses quêtes) et pour les buffs.',
+      'Nouvelle icône pour ton lutteur sur l\'accueil : elle passe du bleu au rouge quand tu as réussi les trois quarts de ses quêtes.',
+      'Nouvelles icônes pour les buffs +3, +6 et +15 %, dans la boutique et sur tes cartes.',
     ],
   },
   {
