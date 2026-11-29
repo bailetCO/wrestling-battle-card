@@ -564,6 +564,19 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   - Au plus **5 combats auto par jour pour un même duo** (mon lutteur + l'adversaire), remis à zéro à minuit.
   - **Renforcement** : chaque victoire contre un adversaire (à la main ou en auto) le rend plus fort la fois suivante dans ce mode : +2 % d'endurance et de force (pas la récupération), au plus +40 % (20 victoires). Compteurs séparés Carrière / tournoi, gardés d'une carrière à l'autre. Les stats affichées avant le combat (présentation, carte, boss) sont les stats renforcées, avec « 💪 Renforcé : +X % ».
 
+### Carte Personnage (lot A, 29/11/2026)
+
+Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (écran « Ton lutteur », juste après le choix du pseudo).
+- **Apparence** : au choix parmi les 48 cartes communes illustrées. Les niveaux gagnés par fusion gardent les illustrations de cette carte.
+- **Chiffres et style** : ceux de la commune choisie (endurance, force, récupération, famille spéciale). Rareté de départ : Commune.
+- **Nom** : le pseudo du coach (il suit les changements de pseudo). **Nation** : au choix parmi les 12 (noms locaux des actions, bonus de nation des tournois par équipe).
+- **Actions** : 3 au choix parmi les 20 actions du jeu, dont au moins une de la famille de l'action spéciale. La **4e action** se débloque à la fin du grand tutoriel (combat guidé avec Lukas Müller) : Darius la fait choisir, puis le « premier vrai combat » se joue avec le personnage. Si le tutoriel est déjà fini au moment de la création, les 4 actions se choisissent tout de suite.
+- Tant qu'il n'a pas ses 4 actions, le personnage n'est pas encore dans la collection (il ne peut pas combattre). Ensuite, il a sa section « Mon lutteur » en haut de la Collection et se règle comme les autres cartes.
+- Jamais dans les boosters, les échanges, le marchand ni les fragments. **Pas encore jouable en ligne** (l'autre téléphone ne connaît pas la carte) : prévu dans une étape suivante.
+- Anciens joueurs : Darius propose la création à l'ouverture du jeu (bouton « Plus tard », reproposé à l'ouverture suivante). Leur tutoriel est considéré comme fini s'ils ont déjà une trace de jeu (victoire, mode histoire commencé, bonus ou quête du tutoriel) : ils choisissent donc directement 4 actions.
+- Sauvegarde : `personnage` (carte commune d'origine, nation, actions, déblocages) et `tutorielFini`. Logique dans `src/page/personnage.ts`, écrans dans `src/page/ecrans/personnage.ts`.
+- À venir : lot B (mode Personnage et ses 25 quêtes), lot C (exemplaires gagnés en Carrière et fusions, avec une nouvelle action au choix à chaque niveau), lots D et E (buffs).
+
 ### Mode histoire
 
 - Depuis le 28/11/2026 : un parcours de **33 quêtes** (avant : 18 étapes), dans l'ordre où un nouveau joueur découvre le jeu. L'ordre vient d'une simulation de 4 profils de nouveaux joueurs sur 60 jours (occasionnel : 5 combats par jour, 5 jours sur 7 ; social : 6 combats et 4 combats en ligne ; collectionneur : 10 combats et achats de boosters ; passionné : 25 combats). Repères pour l'occasionnel : 1re victoire en Carrière J1, Mon Club J3, 1re nation J3, 1re fusion J10, 3 nations J10, Mon Club niveau 10 J14, 1er tournoi gagné J18, 6 nations J21, Carrière finie J36.

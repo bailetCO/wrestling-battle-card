@@ -116,6 +116,23 @@ await photo('accueil');
 if (await page.$('[data-nouveau]')) { await page.click('[data-nouveau]'); await page.waitForTimeout(400); }
 await page.fill('#pseudo', 'Photographe');
 await page.click('form.form-pseudo button[type=submit]');
+// Carte Personnage (29/11/2026) : création avec Darius (illustration, nation, 3 actions), photo de chaque étape.
+if (await page.$('[data-etape=illustration]')) {
+  await photo('perso-darius');
+  await page.click('[data-etape=illustration]'); await page.click('[data-source]'); await photo('perso-illustration');
+  await page.click('[data-etape=nation]'); await page.click('[data-nation]'); await photo('perso-nation');
+  await page.click('[data-etape=actions]');
+  // Une action de chaque famille jusqu'à 3 : on essaie jusqu'à ce que la famille spéciale soit prise.
+  for (const a of ['attaque_base', 'defense', 'contre', 'feinte']) {
+    if (await page.isEnabled('[data-etape=fin]')) break;
+    if ((await page.$$('.perso-action.pris')).length >= 3) await page.click('.perso-action.pris');
+    await page.click(`.perso-action[data-action=${a}]`);
+  }
+  await photo('perso-actions');
+  await page.click('[data-etape=fin]'); await photo('perso-apercu');
+  await page.click('[data-creer]'); await photo('perso-cree');
+  await page.evaluate(() => { location.hash = '#menu'; });
+}
 await fermerFenetres();
 
 // 2. Chaque écran.

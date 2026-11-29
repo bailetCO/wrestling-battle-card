@@ -1,3 +1,4 @@
+import { ID_PERSONNAGE } from '../personnage';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
@@ -109,12 +110,16 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // par rareté seulement). Dans chaque groupe, les cartes à gagner sont cachées derrière « Voir plus »
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
+const TITRE_PERSONNAGE = 'Mon lutteur';
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
   // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
   // dans les tris par rareté (même sans en posséder) ; les cartes de créateurs et la carte secrète de
   // Darius (n'apparaît qu'une fois gagnée) ont leur propre section, « Créateurs ».
-  const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id));
+  const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id) && l.id !== ID_PERSONNAGE);
   const createurs = speciales.length ? [{ titre: 'Créateurs', liste: speciales }] : [];
+  // La carte Personnage (29/11/2026) a sa section, tout en haut, quel que soit le tri.
+  const perso = CARTES_SPECIALES.filter((l) => l.id === ID_PERSONNAGE && possede(S.collection, l.id));
+  const monLutteur = perso.length ? [{ titre: TITRE_PERSONNAGE, liste: perso }] : [];
   const champions = { titre: 'Champions du Monde', liste: [...CHAMPIONS] };
   const tri = S.collection.tri;
   let groupes: { titre: string; liste: DefLutteur[] }[];
@@ -128,6 +133,7 @@ export function groupesCollection(): { titre: string; liste: DefLutteur[]; repli
   // Dans chaque section, les cartes possédées les plus fortes d'abord (rareté actuelle, puis de départ).
   const rang = (l: DefLutteur) => (possede(S.collection, l.id) ? NIVEAUX.indexOf(niveauDe(l.id)) : -1);
   if (tri !== 'fusions') for (const g of groupes) g.liste = [...g.liste].sort((x, y) => rang(y) - rang(x));
+  groupes = [...monLutteur, ...groupes];
   return groupes.map((g) => ({ ...g, replie: g.titre !== 'À gagner' && !groupesDeplies.has(g.titre) }));
 }
 
@@ -166,6 +172,7 @@ export function ecranCollection() {
     const cartes = triees.map((l) => miniCarteCollection(l)).join('');
     const bouton = !aGagner.length || titre === 'À gagner' ? ''
       : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
+    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre}</h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');

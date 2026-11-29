@@ -1,0 +1,124 @@
+// Carte Personnage (29/11/2026) : le lutteur du joueur, créé au début du jeu avec Darius.
+// - Illustration : celle d'une carte commune, au choix (les niveaux gagnés par fusion gardent les
+//   illustrations de cette carte).
+// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie.
+// - Nom : le pseudo du coach. Nation : au choix du joueur (noms locaux des actions, bonus de nation).
+// - Actions : 3 au choix parmi toutes celles du jeu (au moins une de la famille spéciale de la carte),
+//   la 4e se débloque à la fin du tutoriel (tout de suite si le tutoriel est déjà fini).
+// Tant qu'elle n'a pas ses 4 actions, la carte n'est pas encore dans la collection (elle ne peut pas
+// combattre). Elle ne se joue pas en ligne pour l'instant : l'adversaire ne la connaît pas.
+// Aucune règle de combat ici : le moteur la traite comme les autres cartes.
+
+import { ACTIONS, CARTES_SPECIALES, LUTTEURS, NATIONS, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
+import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
+
+export const ID_PERSONNAGE = 'personnage';
+
+export interface EtatPersonnage {
+  source: string; // identifiant de la carte commune dont il prend l'illustration et les chiffres
+  nation: string; // nation choisie
+  actions: IdAction[]; // 3 actions, puis 4 (le deck de départ)
+  deblocages: IdAction[]; // actions débloquées par fusion, dans l'ordre (choisies au moment de la fusion)
+}
+
+// Les cartes communes dont l'illustration peut être choisie.
+export const communesIllustrees = (): DefLutteur[] => LUTTEURS.filter((l) => l.rarete === 'commune' && !!ILLUSTRATIONS_STUDIO[l.id]);
+
+export const TOUTES_ACTIONS = Object.keys(ACTIONS) as IdAction[];
+
+// Nombre d'actions à choisir à la création : 3, ou 4 si le tutoriel est déjà fini.
+export const actionsACreer = (tutorielFini: boolean) => (tutorielFini ? TAILLE_DECK : TAILLE_DECK - 1);
+
+// Le choix des actions est-il permis ? (null si oui, sinon la raison)
+export function verifierActionsPersonnage(source: string, actions: IdAction[], nombre: number): string | null {
+  const s = LUTTEURS.find((l) => l.id === source);
+  if (!s) return 'Carte inconnue.';
+  if (actions.length !== nombre) return `Choisis exactement ${nombre} actions.`;
+  if (new Set(actions).size !== actions.length) return 'Chaque action ne peut être prise qu\'une fois.';
+  if (actions.some((a) => !ACTIONS[a])) return 'Action inconnue.';
+  if (!actions.some((a) => ACTIONS[a].famille === s.familleSpeciale)) return 'Il faut au moins une action de la famille de l\'action spéciale.';
+  return null;
+}
+
+// Un état de personnage lu dans une sauvegarde, ou null s'il n'est pas valide.
+export function personnageValide(x: unknown): EtatPersonnage | null {
+  if (!x || typeof x !== 'object') return null;
+  const p = x as Record<string, unknown>;
+  if (typeof p.source !== 'string' || !communesIllustrees().some((l) => l.id === p.source)) return null;
+  if (typeof p.nation !== 'string' || !NATIONS.some((n) => n.id === p.nation)) return null;
+  const liste = (v: unknown) => (Array.isArray(v) ? v.filter((a): a is IdAction => typeof a === 'string' && a in ACTIONS) : []);
+  const actions = liste(p.actions);
+  if (actions.length < TAILLE_DECK - 1 || actions.length > TAILLE_DECK) return null;
+  if (verifierActionsPersonnage(p.source, actions, actions.length)) return null;
+  const deblocages = [...new Set(liste(p.deblocages).filter((a) => !actions.includes(a)))].slice(0, 4);
+  return { source: p.source, nation: p.nation, actions, deblocages };
+}
+
+export const personnageComplet = (p: EtatPersonnage | null): p is EtatPersonnage => !!p && p.actions.length === TAILLE_DECK;
+
+// La carte du personnage (null tant qu'il n'a pas ses 4 actions).
+export function defPersonnage(p: EtatPersonnage | null, coach: string | null): DefLutteur | null {
+  if (!personnageComplet(p)) return null;
+  const s = LUTTEURS.find((l) => l.id === p.source)!;
+  const n = NATIONS.find((x) => x.id === p.nation)!;
+  return {
+    ...s, id: ID_PERSONNAGE, nom: coach || 'Mon lutteur', origine: n.nom, nation: n.id, rarete: 'commune', depart: false,
+    actions: [...p.actions], actionsPossibles: [...p.actions], deblocages: [...p.deblocages], actionChampion: undefined,
+  };
+}
+
+// Rend la carte connue du jeu (collection, combats, sauvegarde), ou l'oublie s'il n'y en a pas
+// (autre compte sur le même téléphone). À rappeler après chaque changement (pseudo, actions).
+export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | null): DefLutteur | null {
+  const i = CARTES_SPECIALES.findIndex((l) => l.id === ID_PERSONNAGE);
+  if (i >= 0) CARTES_SPECIALES.splice(i, 1);
+  delete ILLUSTRATIONS_STUDIO[ID_PERSONNAGE];
+  const def = defPersonnage(p, coach);
+  if (!def) return null;
+  CARTES_SPECIALES.push(def);
+  const studio = ILLUSTRATIONS_STUDIO[p!.source];
+  if (studio) ILLUSTRATIONS_STUDIO[ID_PERSONNAGE] = studio;
+  return def;
+}
+
+// ---------- Création et 4e action (modifient la collection) ----------
+
+// Ce qu'il faut savoir de la collection (type à part : pas d'import circulaire avec collection.ts).
+interface CollectionPerso {
+  coach: string | null;
+  tutorielFini: boolean;
+  personnage: EtatPersonnage | null;
+  exemplaires: Record<string, number>;
+}
+
+// Crée le personnage (3 actions, ou 4 si le tutoriel est déjà fini). null si c'est fait, sinon la raison.
+export function creerPersonnage(c: CollectionPerso, source: string, nation: string, actions: IdAction[]): string | null {
+  if (c.personnage) return 'Ton personnage est déjà créé.';
+  if (!communesIllustrees().some((l) => l.id === source)) return 'Choisis une illustration.';
+  if (!NATIONS.some((n) => n.id === nation)) return 'Choisis ta nation.';
+  const erreur = verifierActionsPersonnage(source, actions, actionsACreer(c.tutorielFini));
+  if (erreur) return erreur;
+  c.personnage = { source, nation, actions: [...actions], deblocages: [] };
+  terminer(c);
+  return null;
+}
+
+// La 4e action, à la fin du tutoriel. null si c'est fait, sinon la raison.
+export function choisirQuatriemeAction(c: CollectionPerso, action: IdAction): string | null {
+  const p = c.personnage;
+  if (!p) return 'Crée d\'abord ton personnage.';
+  if (p.actions.length >= TAILLE_DECK) return 'Ton personnage a déjà ses 4 actions.';
+  if (!c.tutorielFini) return 'Termine d\'abord le tutoriel.';
+  if (!(action in ACTIONS) || p.actions.includes(action)) return 'Choisis une autre action.';
+  p.actions = [...p.actions, action];
+  terminer(c);
+  return null;
+}
+
+// Le personnage attend sa 4e action (tutoriel fini, ou à finir).
+export const attendQuatriemeAction = (c: CollectionPerso) => !!c.personnage && c.personnage.actions.length < TAILLE_DECK;
+
+function terminer(c: CollectionPerso) {
+  const def = enregistrerPersonnage(c.personnage, c.coach);
+  if (def) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
+}

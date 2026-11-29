@@ -1,3 +1,4 @@
+import { ID_PERSONNAGE } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
@@ -294,7 +295,8 @@ export function majStatutLigne() {
 
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
-  const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : LUTTEURS;
+  // La carte Personnage ne se joue pas encore en ligne (l'autre téléphone ne la connaît pas).
+  const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id) && l.id !== ID_PERSONNAGE) : LUTTEURS;
   const niveaux = dispo.map((l) => niveauCarte(l, enCollection ? gradeDe(S.collection, l.id) : 1));
   const liste = dispo.map((l, i) => {
     const niv = niveaux[i];

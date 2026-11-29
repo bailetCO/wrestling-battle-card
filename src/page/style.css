@@ -2429,3 +2429,19 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .pieces-offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .achat-bonus { color: #6fe08a; font-weight: 800; }
 .achat-prix { font: 900 28px var(--police); color: #ffd76a; margin: 4px 0 8px; }
+
+/* ---------- Carte Personnage : création avec Darius (29/11/2026) ---------- */
+.perso-creation .darius-bulle { margin-left: 0; margin-right: 0; }
+.perso-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.perso-illus { display: grid; gap: 4px; padding: 4px; border-radius: 10px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); color: var(--texte); text-align: center; }
+.perso-illus small { font-size: 11px; line-height: 1.2; color: var(--doux); }
+.perso-illus.pris { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 22%, var(--tapis-clair)); }
+.perso-illus .mc-portrait img, .perso-illus .mc-portrait svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perso-nations { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.pn-drapeau { display: block; width: 36px; height: 24px; border-radius: 3px; overflow: hidden; }
+.pn-drapeau svg { width: 100%; height: 100%; display: block; }
+.perso-famille { margin: 14px 0 6px; font: 700 15px var(--police); color: var(--orange); }
+.perso-actions { display: grid; gap: 6px; }
+.perso-action[data-plein] { opacity: .55; }
+.perso-action:disabled { opacity: .4; }
+.pa-cout { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--nuit); border: 2px solid var(--tapis-ligne); font: 700 14px var(--police); }

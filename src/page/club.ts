@@ -160,7 +160,7 @@ export interface VueEchange {
   dernier: { donne: string; recoit: string } | null; // dernier échange réussi
 }
 
-const doublesDe = (c: Collection) =>
+export const doublesDe = (c: Collection) => // doubles proposés à l'échange (jamais une carte spéciale ni le personnage)
   Object.fromEntries(LUTTEURS.map((l) => [l.id, nbExemplaires(c, l.id) - 1]).filter(([, n]) => (n as number) > 0));
 
 export class Echange {

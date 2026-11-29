@@ -1,4 +1,5 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
+import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
@@ -34,6 +35,8 @@ export interface Collection {
   passJusqua: string; // fin du pass mensuel (date ISO, '' : pas de pass), recopiée du portefeuille en ligne
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
+  tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
+  personnage: EtatPersonnage | null; // carte Personnage créée avec Darius (src/page/personnage.ts), null : pas encore créée
   styles: Record<string, number>; // style de carte choisi (0 = cadre Champion du Monde classique)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
   club: string[]; // lutteurs recrutés dans Mon Club (une place, la carte reste utilisable partout)
@@ -144,11 +147,12 @@ function nouvelId(): string {
 }
 
 export function nouvelleCollection(): Collection {
+  enregistrerPersonnage(null, null); // nouvelle collection : pas de personnage (autre joueur sur ce téléphone)
   return {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false,
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null,
     styles: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -634,6 +638,13 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.creditsAppliques)) c.creditsAppliques = (b.creditsAppliques as unknown[]).filter((x): x is string => typeof x === 'string').slice(-500);
   if (typeof b.passJusqua === 'string') c.passJusqua = b.passJusqua;
   c.pass = passDepuis(b.pass);
+  // Carte Personnage. Tutoriel fini : noté depuis le 29/11/2026 ; avant, on le déduit des traces
+  // laissées (bonus du tutoriel, quête unique, mode histoire commencé, victoires).
+  c.tutorielFini = b.tutorielFini === true || c.bonusTutoriel || c.quetes.uniques.includes('u-tutoriel') || c.histoire.etape > 0 || c.victoires > 0;
+  c.personnage = personnageValide(b.personnage);
+  enregistrerPersonnage(c.personnage, c.coach);
+  if (personnageComplet(c.personnage)) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
+  else delete c.exemplaires[ID_PERSONNAGE];
   // Nettoyage : cartes inconnues, decks invalides
   for (const id of Object.keys(c.exemplaires)) {
     if (!carteConnue(id) || !(c.exemplaires[id] > 0)) delete c.exemplaires[id];

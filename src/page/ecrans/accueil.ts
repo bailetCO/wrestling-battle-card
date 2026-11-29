@@ -1,3 +1,5 @@
+import { enregistrerPersonnage } from '../personnage';
+import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
@@ -116,12 +118,14 @@ export function ecranAccueil(message = '') {
     if (erreur) return ecranAccueil(erreur);
     const changement = !!S.collection.coach; // depuis le profil : on y revient
     S.collection.coach = v;
+    enregistrerPersonnage(S.collection.personnage, v); // la carte Personnage porte le pseudo
     const bonus = bonusDeTest(S.collection, v);
     sauver(S.collection);
     programmerPublication(S.collection); // nouveau pseudo dans le classement
     if (changement) { location.hash = '#profil'; return; }
     if (location.hash) history.replaceState(null, '', location.pathname);
-    ecranMenu();
+    if (doitCreerPersonnage()) ecranCreationPersonnage(); // nouveau joueur : il crée son lutteur avec Darius
+    else ecranMenu();
     if (bonus) afficherBandeauTest(bonus);
   });
   app.querySelector<HTMLInputElement>('#pseudo')!.focus();
