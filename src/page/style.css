@@ -2480,3 +2480,38 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .film-points { position: absolute; left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 6px; z-index: 2; }
 .film-points i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
 .film-points i.actif { background: #fff; }
+
+/* Choix de l'illustration d'une carte (29/11/2026). */
+.ill-choix-liste { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; }
+.ill-choix {
+  flex: none; width: 84px; padding: 0; border: 2px solid rgba(255, 255, 255, .25); border-radius: 10px;
+  background: #0b1636; color: #fff; overflow: hidden; display: grid; cursor: pointer;
+}
+.ill-choix img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 20%; display: block; }
+.ill-choix span { font: 700 11px/1.6 var(--police); text-align: center; }
+.ill-choix.actif { border-color: var(--orange, #f2a33a); box-shadow: 0 0 0 2px var(--orange, #f2a33a), 0 0 12px rgba(242, 163, 58, .6); }
+
+/* Animation de fusion (29/11/2026) : l'ancienne carte s'illumine et tremble, éclair blanc, la nouvelle
+   carte (nouvelle illustration, nouveau cadre) apparaît. Un appui termine l'animation. */
+.fusion-anim { position: relative; display: grid; cursor: pointer; }
+.fusion-anim > * { grid-area: 1 / 1; }
+.fa-avant { animation: fa-charge 1.3s ease-in both, fa-part .35s ease-out 1.3s forwards; }
+@keyframes fa-charge {
+  0% { filter: brightness(1); transform: none; }
+  60% { filter: brightness(1.4) drop-shadow(0 0 12px #ffd76a); transform: rotate(-1.5deg) scale(1.01); }
+  80% { transform: rotate(1.5deg) scale(1.02); }
+  100% { filter: brightness(2.4) drop-shadow(0 0 30px #fff); transform: scale(1.03); }
+}
+@keyframes fa-part { to { opacity: 0; transform: scale(1.15); } }
+.fa-eclair { pointer-events: none; border-radius: 16px; background: radial-gradient(circle, #fff 0 30%, rgba(255, 215, 106, .8) 55%, transparent 75%); opacity: 0; animation: fa-eclair .7s ease-out 1.25s both; }
+@keyframes fa-eclair { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+.fa-apres { opacity: 0; animation: fa-arrive .7s cubic-bezier(.2, 1.4, .4, 1) 1.45s forwards; }
+@keyframes fa-arrive { from { opacity: 0; transform: scale(.6) rotate(-6deg); } to { opacity: 1; transform: none; } }
+.fusion-en-cours .fa-texte { opacity: 0; }
+.fa-texte { transition: opacity .4s; }
+.fusion-anim.finie .fa-avant, .fusion-anim.finie .fa-eclair { display: none; }
+.fusion-anim.finie .fa-apres { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .fa-avant, .fa-eclair { display: none; }
+  .fa-apres { animation: none; opacity: 1; }
+}

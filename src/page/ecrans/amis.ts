@@ -12,7 +12,7 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe } from '../collection';
+import { niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { cartes } from './collection';
@@ -337,7 +337,7 @@ export function ecranSalle(v: Vue) {
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) =>
-    b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0)),
+    b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0, enCollection ? illustrationDe(S.collection, b.dataset.l!) : undefined)),
   );
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   app.querySelector('[data-sortir]')!.addEventListener('click', () => {

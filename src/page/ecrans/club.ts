@@ -10,7 +10,7 @@ import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, 
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
-import { carteJoueur, niveauDe, porteMonnaie } from './accueil';
+import { avecIllustration, carteJoueur, niveauDe, porteMonnaie } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -163,7 +163,7 @@ function tableauChances(): string {
 export function miniCarteLutteur(l: DefLutteur, bas: string, attrs = '', niveau: NiveauCarte = l.rarete): string {
   return `
     <span class="mini-carte nouvelle" data-rarete="${niveau}" ${attrs}>
-      ${faceCarte(l, niveau, { mini: true, puissance: puissanceDe(l, niveau) })}
+      ${faceCarte(possede(S.collection, l.id) && niveau === niveauDe(l.id) ? avecIllustration(l) : l, niveau, { mini: true, puissance: puissanceDe(l, niveau) })}
       <span class="mc-bas">${bas}</span>
     </span>`;
 }
