@@ -1,7 +1,8 @@
 // Carte Personnage (29/11/2026) : le lutteur du joueur, créé au début du jeu avec Darius.
 // - Illustration : celle d'une carte commune, au choix (les niveaux gagnés par fusion gardent les
 //   illustrations de cette carte).
-// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie.
+// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie, moins 5 %
+//   (REGLES.personnage.malusStats, équilibrage du 30/11/2026).
 // - Nom : le pseudo du coach. Nation : au choix du joueur (noms locaux des actions, bonus de nation).
 // - Actions : 3 au choix (au moins une de la famille spéciale de la carte), la 4e se débloque à la fin
 //   du tutoriel (tout de suite si le tutoriel est déjà fini). Équilibrage (30/11/2026, choix de
@@ -132,8 +133,10 @@ export function defPersonnage(p: EtatPersonnage | null, coach: string | null): D
   if (!personnageComplet(p)) return null;
   const s = LUTTEURS.find((l) => l.id === p.source)!;
   const n = NATIONS.find((x) => x.id === p.nation)!;
+  const k = 1 - REGLES.personnage.malusStats;
   return {
-    ...s, id: ID_PERSONNAGE, nom: coach || 'Mon lutteur', origine: n.nom, nation: n.id, rarete: 'commune', depart: false,
+    ...s, enduranceMax: Math.round(s.enduranceMax * k), force: Math.round(s.force * k), recuperation: Math.round(s.recuperation * k * 100) / 100,
+    id: ID_PERSONNAGE, nom: coach || 'Mon lutteur', origine: n.nom, nation: n.id, rarete: 'commune', depart: false,
     actions: [...p.actions], actionsPossibles: [...p.actions], deblocages: [...p.deblocages], actionChampion: undefined,
   };
 }

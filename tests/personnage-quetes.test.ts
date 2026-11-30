@@ -171,7 +171,7 @@ test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les 
   assert.equal(d.couts?.matraquage, 3); // action débloquée : 1 d'endurance de moins
   // Bonus de fusion comme une commune devenue Champion du Monde.
   const s = trouverLutteur('usa-explosif');
-  assert.equal(d.force, avecGrade({ ...s }, 5).force);
+  assert.equal(d.force, avecGrade({ ...s, force: Math.round(s.force * 0.95) }, 5).force); // moins 5 %
 });
 
 test('les quêtes de niveau et de nations se valident d\'un coup quand c\'est déjà fait ; icône rouge à 75 %', () => {

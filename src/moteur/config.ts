@@ -616,6 +616,9 @@ export const REGLES = {
     // garde au moins 2 de sa carte d'origine ; jamais d'action de Champion du Monde ; les actions
     // débloquées par fusion viennent de sa carte d'origine (ses 8 actions).
     actionsDeLaCarte: 2,
+    // Statistiques (endurance, force, récupération) baissées de 5 % par rapport à sa carte d'origine
+    // (30/11/2026, choix de Corentin) : le choix de ses actions le rendait trop fort.
+    malusStats: 0.05,
     exemplairesParNation: 1,
     exemplairesDerniereNation: 2, // la 12e nation
     buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)

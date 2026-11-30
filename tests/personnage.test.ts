@@ -69,7 +69,8 @@ test('la carte : pseudo, nation choisie, chiffres et style de la commune, illust
   assert.equal(p.nation, 'japon');
   assert.equal(p.origine, 'Japon');
   assert.equal(p.rarete, 'commune');
-  assert.deepEqual([p.enduranceMax, p.force, p.recuperation, p.style, p.familleSpeciale], [s.enduranceMax, s.force, s.recuperation, s.style, s.familleSpeciale]);
+  // Chiffres de la commune moins 5 % (équilibrage du 30/11/2026).
+  assert.deepEqual([p.enduranceMax, p.force, p.recuperation, p.style, p.familleSpeciale], [Math.round(s.enduranceMax * 0.95), Math.round(s.force * 0.95), Math.round(s.recuperation * 95) / 100, s.style, s.familleSpeciale]);
   assert.deepEqual(p.actions, [...TROIS, 'contre']);
   assert.equal(verifierDeck(p, p.actions), null);
   // Même illustration que la commune, à chaque niveau (fusions comprises).
