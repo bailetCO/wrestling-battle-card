@@ -11,6 +11,8 @@ import { depuisSauvegarde, gradeDe, nbExemplaires } from '../src/page/collection
 
 const NIVEAUX = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
 const registre = JSON.parse(readFileSync('direction-artistique/studio/registre-illustrations.json', 'utf8'));
+// Écarts de nom validés par Corentin (studio → jeu), par exemple les renommages du 30/11/2026.
+const ecarts: Record<string, { studio: string; jeu: string }> = JSON.parse(readFileSync('direction-artistique/studio/reglages.json', 'utf8')).noms;
 
 // Dimensions d'un fichier WebP (en-tête VP8 / VP8L / VP8X), sans bibliothèque.
 function tailleWebp(chemin: string): [number, number] {
@@ -175,15 +177,18 @@ test('intégration mondiale (0.36.0) : les 80 lutteurs des 8 dernières déléga
       const s = ILLUSTRATIONS_STUDIO[l.id];
       assert.ok(s, `${l.id} illustré`);
       assert.equal(s.dossier, `lutteurs/${nation}/${l.id}/`);
-      assert.equal(registre.lutteurs[l.id].nom_studio, l.nom, `${l.id} : nom du studio`);
+      // Nom du studio, sauf écart validé (alors : nom du studio d'un côté, nom du jeu de l'autre).
+      const e = ecarts[l.id];
+      assert.equal(registre.lutteurs[l.id].nom_studio, e ? e.studio : l.nom, `${l.id} : nom du studio`);
       assert.equal(registre.lutteurs[l.id].nom_jeu, l.nom, `${l.id} : nom du jeu`);
+      if (e) assert.equal(e.jeu, l.nom, `${l.id} : écart validé`);
       assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
       assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
     }
   }
   // Non-régression : afrique-10 (origine « Côte d'Ivoire », avec apostrophe) est bien illustré.
   const a10 = LUTTEURS.find((l) => l.id === 'afrique-10')!;
-  assert.equal(a10.nom, 'Amadou Darsané');
+  assert.equal(a10.nom, 'Moussa Darsané'); // renommé le 30/11/2026 (3e « Amadou »)
   assert.equal(a10.origine, "Côte d'Ivoire");
   // Tous les noms restent différents.
   assert.equal(new Set(LUTTEURS.map((l) => l.nom)).size, LUTTEURS.length);

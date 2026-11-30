@@ -73,7 +73,7 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
   - « Technicien, feintes et ceintures » (6) : Ceinture arrière → Attaque, endurance −1 ;
   - « Contre-attaquant patient » (6) : Relance → Feinte (la Relance devient un déblocage), endurance −4.
   Ces changements déplacent les autres cartes (elles les affrontent) : quatre tours de petites retouches d'endurance (cartes à plus de 2,5 points de leur fourchette seulement ; Darius inchangé, à la demande de Corentin ; les petits écarts restent, pour garder des cartes plus fortes ou plus faibles à découvrir). Résultat (mesure finale, 100 500 combats) : 88 dans leur fourchette, 15 à 1 point près, 13 trop forts, 4 trop faibles, **0 carte qui dépend trop du niveau** ; 2 cartes seulement à plus de 2,5 points de leur fourchette (8 avant), aucune à plus de 5 (3 avant) ; moyennes par rareté : commune 44,8 %, rare 50,5 %, épique 55,7 %, légendaire 61,2 % ; Champions du Monde entre 63 et 70 % (11 sur 14 à 1 point près de leur fourchette ; à cette précision, la mesure elle-même varie d'environ 2 points). Conséquence : le niveau de jeu compte un peu moins (en combat automatique, un compte niveau 10 gagne 46 % contre l'ordinateur fort, contre 34 % au niveau 3).
-- Rééquilibrage du 28/11/2026 (2e), après la nouvelle règle de précision (seuil à la moitié de l'endurance max au lieu de 50 pour tous) : elle avantageait les petites endurances (+5 points en moyenne sous 52) et pénalisait les grosses (−7 points à 60 et plus) ; seulement 38 cartes restaient dans leur fourchette. Sept tours de retouches d'endurance (Darius inchangé), et un 5e style au deck changé, « Contre-attaquant insaisissable » (2 cartes du Japon : Relance → Feinte, la Relance devient un déblocage, endurance −3 puis retouchée). Résultat (100 500 combats) : 83 dans leur fourchette, 25 à 1 point près, aucune à plus de 2,5 points (3 entre 1,5 et 2,5) ; moyennes par rareté : commune 45,6 %, rare 50,2 %, épique 55,9 %, légendaire 60,4 % ; Champions du Monde entre 61,1 et 68,8 % (Darius 65,6 %). 3 cartes dépendent encore un peu trop du niveau (Cem Yilmaz, Koffi Banzaré, Mathis Valcourt : 26 à 28 points d'écart) et Cocoach (carte secrète « exigeante », qui récompense les bons joueurs) : laissées telles quelles, à la demande de Corentin.
+- Rééquilibrage du 28/11/2026 (2e), après la nouvelle règle de précision (seuil à la moitié de l'endurance max au lieu de 50 pour tous) : elle avantageait les petites endurances (+5 points en moyenne sous 52) et pénalisait les grosses (−7 points à 60 et plus) ; seulement 38 cartes restaient dans leur fourchette. Sept tours de retouches d'endurance (Darius inchangé), et un 5e style au deck changé, « Contre-attaquant insaisissable » (2 cartes du Japon : Relance → Feinte, la Relance devient un déblocage, endurance −3 puis retouchée). Résultat (100 500 combats) : 83 dans leur fourchette, 25 à 1 point près, aucune à plus de 2,5 points (3 entre 1,5 et 2,5) ; moyennes par rareté : commune 45,6 %, rare 50,2 %, épique 55,9 %, légendaire 60,4 % ; Champions du Monde entre 61,1 et 68,8 % (Darius 65,6 %). 3 cartes dépendent encore un peu trop du niveau (Cem Toprakel, Koffi Banzaré, Mathis Valcourt : 26 à 28 points d'écart) et Cocoach (carte secrète « exigeante », qui récompense les bons joueurs) : laissées telles quelles, à la demande de Corentin.
 - Cartes de base contre cartes montées par fusion (outil `npm run fusion`, 26/11/2026) : chaque carte de base d'un niveau affronte des cartes plus faibles montées à ce même niveau ; les deux camps ont leurs actions débloquées et un deck optimisé (l'ordinateur essaie toutes les compositions de 4 actions et garde la meilleure), ordinateur fort des deux côtés. Résultat après rééquilibrage : les cartes montées gagnent un peu plus souvent (58,7 % au niveau légendaire, 55,8 % en épique, 51,4 % en rare), grâce au bonus de fusion (+5 à +15 % de statistiques) et à leurs actions débloquées moins chères. Quelques cartes de base restent nettement au-dessus des cartes montées (Garrett Kessler 71 %, Luka Meskari et Amadou Kassaré 68 %).
   - Mesure du 28/11/2026 (après la Carrière renforcée et la priorité du combo), % de victoires des cartes montées en Rare / Épique / Légendaire : 54 / 55 / 59 % avec l'ancien bonus ; 49 / 46 / 56,5 % avec +3 % par niveau ; 44 / 40 / 42 % sans bonus. Corentin choisit le bonus réduit (+3 % par niveau, +6 % pour le 4e).
 - Débloqués dès le départ : les 4 communes et la rare la moins forte de chaque nation (60 cartes). Un nouveau joueur en reçoit 20, tirées au hasard ; une ancienne sauvegarde est complétée jusqu'à 20 cartes différentes.
@@ -94,10 +94,10 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Sékou Damaré (Afrique) | Épique | Explosif, feintes et bras roulés | 60 | 180 | 51 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
 | Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 56 | 175 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
 | Issa Dambaré (Afrique) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 37 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Amadou Diallo (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 63 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Ousmane Tiraré (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 63 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 51 | 185 | 53 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Amadou Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 66 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Bakary N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 66 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
+| Lamine N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 67 | 240 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 
 #### Ouzbékistan (arène : 2e)
@@ -107,14 +107,14 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 66 | 180 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Rustam Akhmedov (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 60 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
+| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 60 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
 | Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 71 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
 | Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 68 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
 | Timur Zarvani (Ouzbékistan) | Rare | Technicien précis | 58 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte |  |
 | Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 68 | 240 | 50 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 | Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 56 | 175 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
 | Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 68 | 230 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Sardor Mirzanel (Ouzbékistan) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Otabek Mirzanel (Ouzbékistan) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 | Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 56 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Kirghizistan (arène : 3e)
@@ -179,8 +179,8 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 66 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 62 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Cem Yilmaz (Turquie) | Rare | Technicien, feintes et ceintures | 49 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Emre Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 62 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 49 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 62 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 | Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 48 | 155 | 46 % | Simple jambe, Attaque, Parade, Feinte | oui |
 | Emir Karatay (Turquie) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Selim Karaveren (Turquie) | Commune | Défenseur, immense réserve d'énergie | 60 | 160 | 38 % | Bras roulé, Sprawl, Contre, Feinte | oui |
@@ -246,11 +246,11 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 190 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
 | Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 53 | 195 | 39 % | Simple jambe, Attaque, Feinte, Sprawl |  |
 | Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 48 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
-| Azad Mammadov (Azerbaïdjan) | Rare | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
-| Tural Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 49 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
+| Azad Kerimzal (Azerbaïdjan) | Rare | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
+| Nijat Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 49 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
 | Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
 | Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 39 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Rashad Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 48 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 48 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
 | Farid Zeyran (Azerbaïdjan) | Commune | Contre-attaquant patient | 50 | 150 | 49 % | Attaque, Esquive, Contre, Feinte | oui |
 
 #### Kazakhstan (arène : 11e)
@@ -268,7 +268,7 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 | Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
 | Damir Altayven (Kazakhstan) | Commune | Défenseur, un mur qui use l'adversaire | 53 | 145 | 38 % | Attaque, Sprawl, Contre, Matraquage | oui |
-| Bauran Temirbek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Bauran Sarybek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 
 #### Japon (arène : 12e)
 

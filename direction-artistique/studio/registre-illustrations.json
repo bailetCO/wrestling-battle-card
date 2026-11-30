@@ -77,7 +77,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Amadou Darsané",
+      "nom_jeu": "Moussa Darsané",
       "nom_studio": "Amadou Darsané",
       "rarete_de_depart": "commune",
       "sources": {
@@ -118,7 +118,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Amadou Darsané",
+        "jeu": "Moussa Darsané",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Amadou Darsané",
+          "apres": "Moussa Darsané",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "afrique-4": {
       "archive": "afrique-4_Bakary_NDale.zip",
@@ -250,7 +263,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Bakary N’Darven",
+      "nom_jeu": "Lamine N’Darven",
       "nom_studio": "Bakary N’Darven",
       "rarete_de_depart": "commune",
       "sources": {
@@ -291,7 +304,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Bakary N’Darven",
+        "jeu": "Lamine N’Darven",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Bakary N’Darven",
+          "apres": "Lamine N’Darven",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "afrique-7": {
       "archive": "afrique-7_Malick_Sombare.zip",
@@ -449,7 +475,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Amadou Diallo",
+      "nom_jeu": "Ousmane Tiraré",
       "nom_studio": "Amadou Diallo",
       "rarete_de_depart": "rare",
       "sources": {
@@ -485,7 +511,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Amadou Diallo",
+        "jeu": "Ousmane Tiraré",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Amadou Diallo",
+          "apres": "Ousmane Tiraré",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "afrique-defenseur": {
       "archive": "afrique-defenseur_Issa_Dambare.zip",
@@ -788,7 +827,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Tural Kazveri",
+      "nom_jeu": "Nijat Kazveri",
       "nom_studio": "Tural Kazveri",
       "rarete_de_depart": "rare",
       "sources": {
@@ -824,7 +863,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Tural Kazveri",
+        "jeu": "Nijat Kazveri",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Tural Kazveri",
+          "apres": "Nijat Kazveri",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "azerbaidjan-4": {
       "archive": "azerbaidjan-4_Tural_Arazli.zip",
@@ -903,7 +955,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Rashad Velzari",
+      "nom_jeu": "Orkhan Velzari",
       "nom_studio": "Rashad Velzari",
       "rarete_de_depart": "commune",
       "sources": {
@@ -944,7 +996,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Rashad Velzari",
+        "jeu": "Orkhan Velzari",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Rashad Velzari",
+          "apres": "Orkhan Velzari",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "azerbaidjan-6": {
       "archive": "azerbaidjan-6_Azad_Mammadov.zip",
@@ -968,7 +1033,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Azad Mammadov",
+      "nom_jeu": "Azad Kerimzal",
       "nom_studio": "Azad Mammadov",
       "rarete_de_depart": "rare",
       "sources": {
@@ -1004,7 +1069,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Azad Mammadov",
+        "jeu": "Azad Kerimzal",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Azad Mammadov",
+          "apres": "Azad Kerimzal",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "azerbaidjan-7": {
       "archive": "azerbaidjan-7_Rashad_Alverzan.zip",
@@ -3684,7 +3762,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Bauran Temirbek",
+      "nom_jeu": "Bauran Sarybek",
       "nom_studio": "Bauran Temirbek",
       "rarete_de_depart": "commune",
       "sources": {
@@ -3725,7 +3803,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Bauran Temirbek",
+        "jeu": "Bauran Sarybek",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Bauran Temirbek",
+          "apres": "Bauran Sarybek",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "kazakhstan-2": {
       "archive": "kazakhstan-2_Arlan_Sarybek.zip",
@@ -5110,7 +5201,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Sardor Mirzanel",
+      "nom_jeu": "Otabek Mirzanel",
       "nom_studio": "Sardor Mirzanel",
       "rarete_de_depart": "commune",
       "sources": {
@@ -5151,7 +5242,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Sardor Mirzanel",
+        "jeu": "Otabek Mirzanel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Sardor Mirzanel",
+          "apres": "Otabek Mirzanel",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "ouzbekistan-6": {
       "archive": "ouzbekistan-6_Rustam_Akhmedov.zip",
@@ -5173,7 +5277,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Rustam Akhmedov",
+      "nom_jeu": "Dilshod Akhvarel",
       "nom_studio": "Rustam Akhmedov",
       "rarete_de_depart": "epique",
       "sources": {
@@ -5204,7 +5308,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Rustam Akhmedov",
+        "jeu": "Dilshod Akhvarel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Rustam Akhmedov",
+          "apres": "Dilshod Akhvarel",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "ouzbekistan-7": {
       "archive": "ouzbekistan-7_Bakhrom_Tavren.zip",
@@ -6361,7 +6478,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Cem Yilmaz",
+      "nom_jeu": "Cem Toprakel",
       "nom_studio": "Cem Yilmaz",
       "rarete_de_depart": "rare",
       "sources": {
@@ -6397,7 +6514,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Cem Yilmaz",
+        "jeu": "Cem Toprakel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Cem Yilmaz",
+          "apres": "Cem Toprakel",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "turquie-7": {
       "archive": "turquie-7_Emre_Yildarven.zip",
@@ -6423,7 +6553,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Emre Yildarven",
+      "nom_jeu": "Tolga Yildarven",
       "nom_studio": "Emre Yildarven",
       "rarete_de_depart": "commune",
       "sources": {
@@ -6464,7 +6594,20 @@
         "taille": 0.42,
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "ecart_nom": {
+        "studio": "Emre Yildarven",
+        "jeu": "Tolga Yildarven",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+      },
+      "historique_noms": [
+        {
+          "avant": "Emre Yildarven",
+          "apres": "Tolga Yildarven",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ]
     },
     "turquie-8": {
       "archive": "turquie-8_Selim_Karaveren.zip",
