@@ -428,3 +428,15 @@ export function ajouterAuMois(l: MoisClan | null, mois: string, clan: string, no
 // le premier créateur, est intégré au jeu (pas de fiche en ligne) ; les autres viennent de la collection
 // « createurs » (5 cartes en tout, tirées au hasard s'il y en a plus).
 export const COCOACH = { code: 'COCOACH', nom: 'Cocoach', nation: 'europe', image: '' };
+
+// L'équipe des créateurs d'une semaine : Cocoach et 4 autres créateurs actifs, toujours les mêmes pour
+// une semaine donnée (le serveur et le jeu font le même choix : le jeu peut les montrer à l'avance).
+// null s'il n'y a pas assez de créateurs.
+type CreateurEquipe = { code: string; nom: string; nation: string; image: string };
+export function equipeCreateurs(autres: CreateurEquipe[], semaine: string): CreateurEquipe[] | null {
+  const empreinte = (t: string) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
+  const choisis = autres.filter((x) => x.code !== COCOACH.code)
+    .sort((a, b) => empreinte(`${a.code}|${semaine}`) - empreinte(`${b.code}|${semaine}`) || (a.code < b.code ? -1 : 1))
+    .slice(0, DUELS_GUERRE - 1);
+  return choisis.length === DUELS_GUERRE - 1 ? [COCOACH, ...choisis] : null;
+}

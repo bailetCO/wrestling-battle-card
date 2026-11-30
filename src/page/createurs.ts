@@ -67,3 +67,16 @@ export async function noterSoutien(code: string, idCoach: string): Promise<boole
   const r = await fetch(`${BASE}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify(corps) });
   return r.ok;
 }
+
+// Les créateurs actifs (fiches en ligne, sans Cocoach qui est intégré au jeu) : pour montrer l'équipe des
+// créateurs de la guerre de clan (dernière semaine du mois).
+export async function lireCreateursActifs(): Promise<Createur[]> {
+  const s = await connexion();
+  const r = await fetch(`${BASE}/createurs?pageSize=100`, { headers: entete(s) });
+  if (!r.ok) throw new Error(`Lecture des créateurs impossible (${r.status})`);
+  const docs = ((await r.json()) as { documents?: { name: string; fields?: Record<string, Champ> }[] }).documents ?? [];
+  return docs.filter((d) => d.fields?.actif?.booleanValue !== false).map((d) => {
+    const f = d.fields ?? {};
+    return { code: d.name.split('/').pop()!, nom: f.nom?.stringValue ?? '', nation: (f.nation?.stringValue ?? '').trim().toLowerCase(), image: (f.image?.stringValue ?? '').trim() };
+  }).filter(createurValide);
+}

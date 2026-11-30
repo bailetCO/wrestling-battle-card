@@ -17,7 +17,7 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, COCOACH,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
@@ -71,11 +71,10 @@ export const clan = onCall(OPTIONS, async (requete) => {
     if (dernierDimancheDuMois(maintenant2)) {
       const fiches = (await db().collection('createurs').get()).docs
         .map((x) => ({ code: x.id, ...(x.data() as { nom?: string; nation?: string; image?: string; actif?: boolean }) }))
-        .filter((x) => x.actif !== false && x.code !== COCOACH.code && x.nom && x.nation)
+        .filter((x) => x.actif !== false && x.nom && x.nation)
         .map((x) => ({ code: x.code, nom: String(x.nom), nation: String(x.nation).trim().toLowerCase(), image: String(x.image ?? '').trim() }));
-      const equipe = [COCOACH];
-      while (equipe.length < DUELS_GUERRE && fiches.length) equipe.push(fiches.splice(randomInt(0, fiches.length), 1)[0]);
-      if (equipe.length === DUELS_GUERRE) return { ok: true, adversaire: null, createurs: equipe };
+      const equipe = equipeCreateurs(fiches, semaine);
+      if (equipe) return { ok: true, adversaire: null, createurs: equipe };
     }
     const lien = await db().doc(`joueursClan/${uid}`).get();
     const monId = lien.exists ? ((lien.data() as { clan?: string }).clan ?? '') : '';

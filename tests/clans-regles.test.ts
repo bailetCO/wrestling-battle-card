@@ -239,3 +239,16 @@ test('onglet Infos du clan : reprend les vrais chiffres des règles', async () =
   const t = corpsInfosClan();
   for (const morceau of ['30 membres', '15 ans', 'mardi', 'dimanche midi', 'équipe des créateurs', '2 cartes Champion du Monde', '1 carte légendaire', '50 pièces']) assert.ok(t.includes(morceau), morceau);
 });
+
+test('équipe des créateurs : Cocoach + 4 créateurs, le même choix toute la semaine', async () => {
+  const { equipeCreateurs, COCOACH } = await import('../functions/src/clans-regles');
+  const cr = (code: string) => ({ code, nom: code, nation: 'europe', image: '' });
+  const quatre = ['TENGIZ', 'RESUL', 'CHRISTOPHE', 'QUENTIN'].map(cr);
+  const e = equipeCreateurs(quatre, '2026-S52')!;
+  assert.equal(e.length, 5);
+  assert.equal(e[0].code, COCOACH.code);
+  assert.deepEqual(e.slice(1).map((x) => x.code).sort(), ['CHRISTOPHE', 'QUENTIN', 'RESUL', 'TENGIZ']);
+  const six = [...quatre, cr('ALPHA'), cr('BETA')];
+  assert.deepEqual(equipeCreateurs(six, '2026-S52'), equipeCreateurs([...six].reverse(), '2026-S52')); // ordre de lecture sans effet
+  assert.equal(equipeCreateurs(quatre.slice(0, 3), '2026-S52'), null); // pas assez de créateurs
+});
