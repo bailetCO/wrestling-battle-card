@@ -48,7 +48,7 @@ test('consolation : un booster toutes les 2 défaites d\'affilée, remis à zér
   assert.equal(consoler(c, creerHasard(5)), null);
 });
 
-test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, plus il faut d\'exemplaires (5, 4, 3, 2)', () => {
+test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, plus il faut d\'exemplaires (5, 4, 3, 3)', () => {
   const c = nouvelleCollection();
   c.exemplaires = {};
   c.exemplaires['europe-7'] = 1; // commune
@@ -60,7 +60,7 @@ test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, p
   assert.equal(fusionner(c, 'europe-7'), null);
   assert.equal(niveauCarte(trouverLutteur('europe-7'), gradeDe(c, 'europe-7')), 'rare');
   assert.equal(nbExemplaires(c, 'europe-7'), 1);
-  c.exemplaires['europe-7'] = 1 + 3 + 2 + 1; // Épique (3 doubles), Légendaire (2), Champion du Monde (1)
+  c.exemplaires['europe-7'] = 1 + 3 + 2 + 2; // Épique (3 doubles), Légendaire (2), Champion du Monde (2 depuis le 30/11/2026)
   for (let i = 0; i < 3; i++) assert.equal(fusionner(c, 'europe-7'), null);
   assert.equal(gradeDe(c, 'europe-7'), 5);
   assert.equal(niveauCarte(trouverLutteur('europe-7'), 5), 'champion');
@@ -68,14 +68,16 @@ test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, p
   assert.equal(prochaineFusion(c, 'europe-7')?.type, 'etoile');
 });
 
-test('fusion : une légendaire n\'a qu\'une montée, vers Champion du Monde, avec 2 exemplaires', () => {
+test('fusion : une légendaire n\'a qu\'une montée, vers Champion du Monde, avec 3 exemplaires', () => {
   const c = nouvelleCollection();
   const usa = trouverLutteur('usa'); // légendaire
   assert.equal(gradeMaxDe(usa), 2);
   c.exemplaires.usa = 1;
-  assert.deepEqual(prochaineFusion(c, 'usa'), { type: 'grade', grade: 2, niveau: 'champion', doublesNecessaires: 1, doublesDispo: 0 });
+  assert.deepEqual(prochaineFusion(c, 'usa'), { type: 'grade', grade: 2, niveau: 'champion', doublesNecessaires: 2, doublesDispo: 0 });
   assert.ok(fusionner(c, 'usa'));
   c.exemplaires.usa = 2;
+  assert.ok(fusionner(c, 'usa')); // 2 exemplaires ne suffisent plus (30/11/2026, audit P4)
+  c.exemplaires.usa = 3;
   assert.equal(fusionner(c, 'usa'), null);
   assert.equal(niveauCarte(usa, gradeDe(c, 'usa')), 'champion');
   assert.equal(prochaineFusion(c, 'usa')?.type, 'etoile');
@@ -95,7 +97,7 @@ test('fusion : nombre de montées selon la rareté de départ', () => {
   const rare = LUTTEURS.find((l) => l.rarete === 'rare')!;
   assert.equal(exemplairesPourGrade(rare, 2), 4); // Rare → Épique : 4 exemplaires
   const commune = LUTTEURS.find((l) => l.rarete === 'commune')!;
-  assert.deepEqual([2, 3, 4, 5].map((g) => exemplairesPourGrade(commune, g)), [5, 4, 3, 2]); // une commune jusqu'à Champion du Monde
+  assert.deepEqual([2, 3, 4, 5].map((g) => exemplairesPourGrade(commune, g)), [5, 4, 3, 3]); // une commune jusqu'à Champion du Monde
 });
 
 test('étoiles (Champion du Monde) : 2 doubles, −1 au coût de l\'action choisie, 3 maximum par action', () => {

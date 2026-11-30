@@ -48,7 +48,7 @@ test('arène : +1 médaille par victoire ; nation battue : 2 ou 3 boosters, 1 é
   assert.equal(etapeArene(c).nation!.id, nationsArene()[1].id);
 });
 
-test('arène : la carte du boss tombe environ 1 fois sur 3 ; le boss se réaffronte', () => {
+test('arène : la carte du boss tombe environ 1 fois sur 5 ; le boss se réaffronte', () => {
   const h = creerHasard(11);
   let cartes = 0;
   for (let i = 0; i < 900; i++) {
@@ -56,7 +56,7 @@ test('arène : la carte du boss tombe environ 1 fois sur 3 ; le boss se réaffro
     c.arene = PAR_NATION - 1;
     if (victoireArene(c, h).carteBoss) cartes++;
   }
-  assert.ok(Math.abs(cartes / 900 - 1 / 3) < 0.05, `${cartes}/900`);
+  assert.ok(Math.abs(cartes / 900 - REGLES.arene.chanceCarteBoss) < 0.05, `${cartes}/900`);
   const c = nouvelleCollection();
   const boss = adversairesDe('afrique')[PAR_NATION - 1];
   let n = 0;

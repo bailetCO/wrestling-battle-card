@@ -382,7 +382,7 @@ export const REGLES = {
     cartesDeDepart: 20, // tirées au hasard parmi les cartes débloquées dès le départ
     // Fragments : un double d'une nation se transforme en 1 fragment de sa légendaire ;
     // assez de fragments débloquent la légendaire (même un joueur malchanceux finit par l'avoir).
-    fragmentsPourLegendaire: 10,
+    fragmentsPourLegendaire: 20, // 10 → 20 (30/11/2026, audit P3)
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
     offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.
@@ -394,7 +394,8 @@ export const REGLES = {
     medaillesParVictoire: { arene: 1, enLigne: 2 },
     medaillesParPalier: 5, // toutes les 5 médailles gagnées…
     dollarsParPalier: 10, // … +10 $
-    prixBooster: { classique: 10, rare: 25, epique: 63 }, // épique : 2,5 × le booster rare (62,5 $, arrondi)
+    // Économie resserrée (30/11/2026, audit P1, choix de Corentin) : booster classique 10 → 15.
+    prixBooster: { classique: 15, rare: 25, epique: 63 }, // épique : 2,5 × le booster rare (62,5 $, arrondi)
     // Boutique (29/11/2026, refonte v1) : chaque jour, une offre (un booster à −20 %, une fois) et
     // 3 cartes du jour (une commune, une rare, une épique), chacune achetable une fois. Prix d'une carte
     // choisie : plus cher qu'une carte au hasard (booster classique : 10 pour 3 cartes), et toujours
@@ -403,7 +404,7 @@ export const REGLES = {
     cartesDuJour: { commune: 15, rare: 40, epique: 100 },
   },
 
-  // Mon Club : s'ouvre à 10 médailles, puis +1 niveau toutes les 5 médailles de plus (niveau 5 au
+  // Mon Club : s'ouvre à 10 médailles, puis +1 niveau toutes les 10 médailles de plus (niveau 10 au
   // maximum). Le niveau donne le nombre de places pour les lutteurs recrutés (1 place par niveau).
   // Menu principal ouvert pas à pas : étape du mode histoire (0 = étape 1) où chaque tuile apparaît.
   // Tournois à l'étape 2, Mon Club et la saison sportive à la 3, Social à la 4, Fusion à la 8.
@@ -434,12 +435,12 @@ export const REGLES = {
   pass: {
     nom: 'Pass Lutteur',
     prixEuros: PRODUITS.pass.centimes / 100, // prix décidé par le serveur (functions/src/regles.ts)
-    // Achat avec des pièces (29/11/2026, choix de Corentin) : 100 pièces = 1 € (même taux que les
-    // futurs paquets de pièces de l'étape 8b), donc 500 pièces. Valable jusqu'à la fin de la saison.
+    // Achat avec des pièces (29/11/2026, choix de Corentin) : 100 pièces = 1 €, donc 500 pièces au départ ;
+    // 1 000 pièces depuis le 30/11/2026 (audit P8). Valable jusqu'à la fin de la saison.
     piecesParEuro: 100,
-    prixPieces: 500,
+    prixPieces: 1000, // 500 → 1 000 (30/11/2026, audit P8) : le pass en euros redevient intéressant
     paliers: 30,
-    pointsParPalier: 25,
+    pointsParPalier: 35, // 25 → 35 (30/11/2026, audit P8)
     points: { victoire: 3, defaite: 1, queteJour: 5, quetePass: 10, queteSemaine: 30 },
     quetesJour: 3,
     semaine: [
@@ -547,9 +548,10 @@ export const REGLES = {
     secondesParDefi: 60, // anti-triche (aussi dans les règles de Firebase)
   },
 
-  // Mon Club : ouvre à 10 médailles, puis 1 niveau (et 1 place) toutes les 5 médailles, jusqu'au niveau 10.
+  // Mon Club : ouvre à 10 médailles, puis 1 niveau (et 1 place) toutes les 10 médailles, jusqu'au niveau 10.
   // Chaque niveau à partir du 6e donne aussi 1 booster rare. La saison sportive s'ouvre au niveau 10.
-  club: { medaillesOuverture: 10, medaillesParNiveau: 5, niveauMax: 10, placesParNiveau: 1, niveauTournoiEquipe: 5,
+  // 30/11/2026 (audit P7) : 1 niveau toutes les 10 médailles au lieu de 5 (niveau 10 à 100 médailles).
+  club: { medaillesOuverture: 10, medaillesParNiveau: 10, niveauMax: 10, placesParNiveau: 1, niveauTournoiEquipe: 5,
     niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10 },
 
   // Tournois contre l'ordinateur. +1 médaille par combat gagné, en plus des gains de fin.
@@ -762,7 +764,8 @@ export const REGLES = {
     reductionDeblocage: 1, // une action débloquée coûte 1 de moins que le coût de sa famille
     // Exemplaires identiques (l'original compris) pour monter d'un niveau, selon le niveau actuel de la
     // carte (28/11/2026) : plus la carte est commune, plus il en faut (avant : 2, 3, 4, 5, à l'inverse).
-    exemplairesParNiveau: { commune: 5, rare: 4, epique: 3, legendaire: 2 },
+    // 30/11/2026 (audit P4) : légendaire → Champion du Monde avec 3 exemplaires au lieu de 2.
+    exemplairesParNiveau: { commune: 5, rare: 4, epique: 3, legendaire: 3 },
     doublesParEtoile: 2, // une fois Champion du Monde : 3 exemplaires (2 doubles) pour une étoile, −1 au coût d'une action (avant : 5 doubles)
     etoilesMaxParAction: 3,
     coutMinimum: 1,
@@ -806,7 +809,7 @@ export const REGLES = {
     niveaux: ['facile', 'facile', 'normal', 'normal', 'fort'] as const,
     boostersParNation: [2, 3], // tirés au hasard entre ces deux nombres
     medaillesParNation: 3,
-    chanceCarteBoss: 1 / 3,
+    chanceCarteBoss: 1 / 5, // 1/3 → 1/5 (30/11/2026, audit P3)
   },
 
   // Combat rapide : une seule période ; victoire à 10 points d'écart, par tombé, ou aux points à la

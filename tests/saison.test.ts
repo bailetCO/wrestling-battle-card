@@ -8,8 +8,8 @@ import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { NB_PALIERS, PALIERS, creerCompetitionSaison, noterSaison, palierBloque, saisonFinie, saisonOuverte } from '../src/page/saison';
 
 const h = creerHasard(3);
-// Saison ouverte : Mon Club au niveau 10 (10 + 9 × 5 = 55 médailles).
-const ouverte = () => { const c = nouvelleCollection(); c.medailles = 55; return c; };
+// Saison ouverte : Mon Club au niveau 10 (10 + 9 × 10 = 100 médailles).
+const ouverte = () => { const c = nouvelleCollection(); c.medailles = 100; return c; };
 
 test('saison : 6 paliers, tailles et objectifs du cahier des charges', () => {
   assert.equal(NB_PALIERS, 6);

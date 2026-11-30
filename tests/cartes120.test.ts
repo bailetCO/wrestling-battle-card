@@ -52,16 +52,16 @@ test('boosters : légendaires très rares (environ 1 carte sur 100)', () => {
   assert.ok(leg / total > 0.003 && leg / total < 0.02, `${leg}/${total}`);
 });
 
-test('fragments : un double devient un fragment ; 10 fragments débloquent la légendaire', () => {
+test('fragments : un double devient un fragment ; 20 fragments débloquent la légendaire', () => {
   const c = nouvelleCollection();
   const nation = NATIONS[0].id;
   const commune = LUTTEURS.find((l) => l.nation === nation && l.rarete === 'commune')!;
   c.exemplaires = { [commune.id]: 1 };
   assert.ok(enFragment(c, commune.id)); // dernier exemplaire : refusé
-  c.exemplaires[commune.id] = 11;
-  for (let i = 0; i < 10; i++) assert.equal(enFragment(c, commune.id), null);
+  c.exemplaires[commune.id] = 21;
+  for (let i = 0; i < 20; i++) assert.equal(enFragment(c, commune.id), null);
   assert.equal(c.exemplaires[commune.id], 1);
-  assert.equal(c.fragments[nation], 10);
+  assert.equal(c.fragments[nation], 20);
   const leg = legendaireDe(nation)!;
   assert.equal(debloquerLegendaire(c, nation), null);
   assert.equal(c.exemplaires[leg.id], 1);
