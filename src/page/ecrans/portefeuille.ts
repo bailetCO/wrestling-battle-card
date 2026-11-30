@@ -4,7 +4,8 @@
 
 import { compteActuel } from '../compte';
 import { sauver } from '../collection';
-import { appliquerPortefeuille } from '../portefeuille';
+import { achatDe, appliquerPortefeuille } from '../portefeuille';
+import { fenetreAchatReussi } from './achat';
 import { passPaye, passPieces } from '../pass';
 import { crediterJoueur, lirePortefeuille } from '../portefeuille-en-ligne';
 import { S, echap } from './commun';
@@ -22,11 +23,15 @@ export async function verifierPortefeuille(forcer = false) {
   try { p = await lirePortefeuille(); } catch { return; } // pas de réseau : on réessaiera plus tard
   if (!p) return;
   const passAvant = S.collection.passJusqua;
+  const soldeAvant = S.collection.dollars;
   const nouveaux = appliquerPortefeuille(S.collection, p);
   if (!nouveaux.length && passAvant === S.collection.passJusqua) return;
   sauver(S.collection);
   if (['', '#', '#menu', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
   if (!nouveaux.length) return;
+  // Achats en euros (30/11/2026) : la fenêtre « ACHAT RÉUSSI ! » avec le résumé ; les cadeaux gardent l'annonce.
+  const achats = nouveaux.map(achatDe).filter((x): x is NonNullable<typeof x> => !!x);
+  if (achats.length) return fenetreAchatReussi(achats, soldeAvant, S.collection.dollars, S.collection.passJusqua);
   const pieces = nouveaux.reduce((t, x) => t + x.pieces, 0);
   const jours = nouveaux.reduce((t, x) => t + x.passJours, 0);
   const boosters = nouveaux.reduce((t, x) => t + (x.rares ?? 0) + (x.epiques ?? 0), 0);

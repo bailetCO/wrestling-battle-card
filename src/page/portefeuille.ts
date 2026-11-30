@@ -2,12 +2,21 @@
 // (Firestore portefeuilles/<uid>, que le jeu ne peut que lire). Chaque crédit est ajouté une seule
 // fois à la collection ; la fin du pass mensuel est recopiée.
 
-import type { Credit } from '../../functions/src/regles';
+import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { CHAMPIONS, LUTTEURS, type DefLutteur } from '../moteur';
 import type { Hasard } from '../moteur';
 
 export interface Portefeuille { credits: Credit[]; passJusqua: string }
+
+// Le produit acheté en euros derrière un crédit (30/11/2026) : le serveur écrit « Achat : <nom du
+// produit> » (functions/src/regles.ts, creditProduit). null : cadeau, récompense de clan…
+export function achatDe(x: Credit): Produit | null {
+  const m = /^Achat : (.+)$/.exec(x.motif ?? '');
+  if (!m) return null;
+  if (m[1] === 'Pass Lutteur') return PRODUITS.pass; // le serveur écrit « Achat : Pass Lutteur »
+  return Object.values(PRODUITS).find((p) => p.nom === m[1]) ?? null;
+}
 
 // Ajoute à la collection les crédits pas encore appliqués. Renvoie ceux qui viennent d'être ajoutés.
 // Une carte offerte de cette liste : si possible une que le joueur n'a pas encore.

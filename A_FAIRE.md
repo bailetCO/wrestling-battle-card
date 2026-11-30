@@ -36,7 +36,10 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - [x] (publié en 0.44.0) Emblèmes des divisions de Corentin (public/ui/divisions/*.webp) à la place des emojis dans le Classement, le profil et l'accueil ; les emojis restent dans les phrases des notifications.
 
 ## Demandes du 30/11/2026
-- [x] (dans la demande de publication 0.48.1) Accueil verrouillé : plus de défilement, tout tient sur un écran ; messages du bas dans un seul bandeau.
+- [x] (publié en 0.48.1) Accueil verrouillé : plus de défilement, tout tient sur un écran ; messages du bas dans un seul bandeau.
+- [x] (dans la demande de publication 0.48.2) Paiement test Stripe réussi ; animation et résumé après un achat (fenêtre « Achat réussi ! »).
+- [x] (dans la demande de publication 0.48.2) « ! » des quêtes du jour seulement quand il y a du nouveau (quête réussie, quêtes renouvelées).
+- [ ] Avant les vrais paiements : compléter mentions légales et CGV (SIRET, adresse, TVA, médiateur), puis passer Stripe en mode réel.
 
 ## En attente avant ces demandes
 1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
