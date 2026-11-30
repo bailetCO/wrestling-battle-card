@@ -50,7 +50,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
     id: 'combos', titre: 'Les combos',
     ecrans: [
       { titre: 'Deux actions qui s\'enchaînent', html: `<p>Un <b>combo</b>, ce sont deux actions réussies à la suite. Quand une action peut déclencher un combo, son bouton s'allume en <b>vert</b> avec « Combo ! ».</p>` },
-      { titre: 'Les 4 combos', html: `<ul class="liste-regles">
+      { titre: 'Les 5 combos', html: `<ul class="liste-regles">
         <li><b>Passage dans le dos</b> : ${nomA('matraquage')} puis ${nomA('ceinture_arriere')}, +${R.combos.passageDansLeDos.points} points.</li>
         <li><b>Contre-temps</b> : ${nomA('sprawl')} puis n'importe quelle attaque, qui ne peut pas rater.</li>
         <li><b>Enchaînement aux jambes</b> : ${nomA('simple_jambe')} puis ${nomA('double_jambe')}, +${R.combos.enchainementJambes.points} point et ${R.combos.enchainementJambes.reductionCout} d'endurance en moins.</li>

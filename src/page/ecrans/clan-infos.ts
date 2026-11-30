@@ -39,7 +39,7 @@ export function corpsInfosClan(): string {
         <li><b>Combats, de mercredi à dimanche midi</b> : l'Interclub est verrouillé. Seuls ses ${MAX_INTERCLUB} membres jouent, <b>une guerre chacun</b> : ${DUELS_GUERRE} lutteurs de l'Interclub choisis dans l'ordre voulu, ${DUELS_GUERRE} duels toujours joués, sans buffs ni combat auto.</li>
         <li><b>Résultats, dimanche midi</b> : classement des clans et récompenses. Lundi, l'Interclub repart de zéro : chacun réinscrit son lutteur.</li>
       </ol>
-      <p><b>Adversaire</b> : en priorité ${DUELS_GUERRE} lutteurs de l'Interclub d'un <b>autre clan</b> (joués par l'ordinateur fort) ; s'il n'y en a pas, une équipe de l'ordinateur (normal). <b>La dernière semaine du mois</b>, tout le monde affronte <b>l'équipe des créateurs</b> (cartes Champion du Monde, ordinateur fort).</p>
+      <p><b>Adversaire</b> : en priorité ${DUELS_GUERRE} lutteurs de l'Interclub d'un <b>autre clan</b> (joués par l'ordinateur fort) ; s'il n'y en a pas, une équipe de l'ordinateur (normal), qui reçoit pour cette guerre seulement un bonus selon le niveau moyen de tes 5 lutteurs (affiché en haut de la guerre). <b>La dernière semaine du mois</b>, tout le monde affronte <b>l'équipe des créateurs</b> (cartes Champion du Monde, ordinateur fort).</p>
       <p><b>Points</b> : chaque duel gagné = 1 point ; guerre gagnée (${VICTOIRES_GUERRE} duels ou plus) = ${BONUS_VICTOIRE} points de plus. Une guerre commencée doit être finie avant dimanche midi ; abandonner compte les duels restants comme perdus.</p>
     </section>
     <section class="bloc marge infos-clan">
