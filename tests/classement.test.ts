@@ -123,8 +123,11 @@ test('classement : une seule ligne par coach, même après avoir lié son compte
   const l = (uid: string, idCoach: string, pseudo: string, points: number, moi = false) => ({ uid, idCoach, pseudo, pays: 'FR', points, badge: '', moi });
   const r = unParCoach([l('ancien', 'coach-1', 'Coco AppWeb', 50), l('google', 'coach-1', 'CocoachWrestling', 41, true), l('x', 'coach-2', 'Autre', 10)]);
   assert.deepEqual(r.map((x) => x.uid), ['google', 'x']);
-  const r2 = unParCoach([l('a', 'coach-1', 'A', 1), l('b', 'coach-1', 'A', 41)]);
-  assert.deepEqual(r2.map((x) => x.uid), ['b']);
+  // Audit S3 (30/11/2026) : un tricheur qui reprend l'idCoach d'un autre ne le fait plus disparaître.
+  const r2 = unParCoach([l('victime', 'coach-1', 'Vrai', 10), l('tricheur', 'coach-1', 'Faux', 900)]);
+  assert.deepEqual(r2.map((x) => x.uid), ['tricheur', 'victime']);
+  const r3 = unParCoach([l('victime', 'coach-1', 'Vrai', 10, true), l('tricheur', 'coach-1', 'Faux', 900)]);
+  assert.deepEqual(r3.map((x) => x.uid), ['victime']); // seul « moi » voit ses anciennes lignes cachées
 });
 
 test('classement de saison : à égalité, le plus de carrières terminées passe devant', async () => {
