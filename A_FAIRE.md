@@ -42,10 +42,36 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - [x] (dans la demande de publication 0.48.3) Adresse de contact du jeu : WrestlingBatleCard@gmail.com (un seul « t », choix de Corentin).
 - [ ] Avant les vrais paiements : Corentin crée sa micro-entreprise (prompt pas à pas donné le 30/11/2026), puis donne SIRET, adresse postale, mention de TVA et médiateur ; compléter mentions légales et CGV (test qui bloque s'il reste un « [À COMPLÉTER] ») ; puis passer Stripe en mode réel. D'ici là, Stripe reste en mode test.
 
+## Audit avant la bêta (30/11/2026) : détails dans AUDIT_AVANT_BETA.md
+Rapport fait, rien de corrigé. Corrections après validation de Corentin, une à une.
+
+### À décider par Corentin
+- [ ] Quelles corrections faire avant l'ouverture (proposition : partie 6 de l'audit).
+- [ ] Économie : resserrer ou non (P1 à P9 : pièces, booster épique quotidien, fragments, fusion légendaire → Champion, club, pass, saisons).
+- [ ] Mur de fin d'histoire contre Cocoach (P6) : ordinateur normal, chiffres plus bas, ou quête passable.
+- [ ] Ouverture de la saison sportive : fin du mode histoire ou niveau 10 du club (P10) ?
+- [ ] Prix des buffs (300 / 500 / 1 000 pièces) depuis qu'ils sont divisés par trois.
+- [ ] Personnage Champion du Monde à la 10e ou à la 12e nation (à vérifier, P5).
+
+### Corrections rapides proposées
+- [ ] S1 code d'invitation des clans lisible par tous · S2 classements sans plafond de combats · S3 classement regroupé par idCoach · S4 limite d'appels de la fonction clan · S5 nom du lutteur non échappé · S6 durée minimale de guerre.
+- [ ] B1 tournoi ou saison avec Mon Club vide (« Oups ») · B2 bulle de quête sur le booster · B3 4e action perdue au rechargement · B4 recherche en ligne sans bascule sur l'ordinateur · B6 bouton de quête vers Social au lieu de Boutique.
+- [ ] Textes T1 à T7 (Darius qui se présente deux fois, Cocoach « légendaire » trop tôt, quête Esprit d'équipe, 4/5 combos, mot combo, Quoi de neuf 0.50/0.51, bonus de l'ordinateur dans Infos du clan) et détails.
+- [ ] B7 retouches d'affichage (badge Niv., haut des cartes en combat, puissance « · » du personnage, noms coupés, retour du défi de Cocoach, ponctuation, recherche en ligne).
+
+### Après la bêta
+- [ ] S6 et S7 complets : hasard de la guerre gardé par le serveur ; grades des cartes contrôlés par le serveur.
+- [ ] S8 filtre des pseudos (classements, parrainages, amis) · S9 combats seulement par Firebase · S10 remboursements Stripe.
+- [ ] B5 combat quitté (retour, rechargement) : prévenir ; en tournoi, compté perdu.
+- [ ] Rééquilibrer 14 lutteurs trop forts, 7 trop faibles, 4 qui dépendent du niveau (mesure du 30/11/2026).
+
+## Demandes du 30/11/2026 (suite)
+- [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; fiche Firebase créée par Corentin, images intégrées, publication en 0.51.1.
+
 ## En attente avant ces demandes
-1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
+1. ~~Mesurer l'équilibrage du personnage et des buffs~~ : fait (0.50.0 et 0.51.0 ; personnage volontairement plus fort, buffs divisés par trois).
 2. Essai du personnage en ligne avec deux vrais téléphones.
 3. Lot E : buffs en euros (2,99 / 4,99 / 9,99 €) par Stripe (serveur à modifier ; présenter le plan d'abord). Avant les vrais paiements : compléter mentions légales et CGV (SIRET, adresse, TVA, médiateur).
 4. ~~Anomalies de l'intégration mondiale~~ : traitées le 30/11/2026 (11 noms changés, 66 images refaites plus nettes, 11 visages recadrés, maquette corrigée ; voir direction-artistique/studio/anomalies-integration-mondiale.md).
-5. Avant une ouverture plus large : liste /avant-lancement (achats, triche, sauvegarde, vie privée).
+5. ~~Avant une ouverture plus large : liste /avant-lancement~~ : faite le 30/11/2026 (AUDIT_AVANT_BETA.md).
 6. Côté Corentin : révoquer l'accès « OAuth 2.0 Playground » du compte Google ; garder ou supprimer la branche restauration-avant-mondiale-0.35.1.

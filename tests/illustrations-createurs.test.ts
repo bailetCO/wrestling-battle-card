@@ -17,7 +17,7 @@ function tailleWebp(chemin: string): [number, number] {
 }
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
-  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-cocoach', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
+  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-cocoach', 'createur-malik', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
     assert.equal(s.dossier, `createurs/${id.replace('createur-', '')}/`);
     const vertical = tailleWebp(`public/${s.dossier}champion.webp`)[0] < tailleWebp(`public/${s.dossier}champion.webp`)[1];

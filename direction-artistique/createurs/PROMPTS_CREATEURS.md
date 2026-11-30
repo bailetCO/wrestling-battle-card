@@ -99,6 +99,32 @@ sont remplacés par des vêtements unis (droits des marques) ; tout le reste est
 > - Décor : grande salle de compétition aux murs clairs, grandes baies vitrées, lumière douce, arrière-plan flou.
 > - Touche « Champion du Monde » : une médaille d'or autour du cou, éclats de lumière derrière lui.
 
+### 5. Malik (photo 5, ajouté le 30/11/2026)
+
+Code `MALIK`, carte `createur-malik`, nation `europe` (bannière « France Lutte » sur la photo : à confirmer
+par Corentin), maillot bleu roi à motifs camouflage et points jaune-orangé (France).
+
+> Carte de Malik. Reproduis fidèlement la photo jointe, en style manga Wrestling Battle Card, format 1536 × 1024.
+> - Personne : jeune homme adulte, très musclé et sec (épaules, bras, cuisses et mollets puissants), peau
+>   mate, cheveux brun foncé courts avec un dégradé sur les côtés et un peu de volume sur le dessus, barbe
+>   courte bien taillée, sourcils épais, regard concentré tourné vers sa droite, bouche entrouverte.
+> - Tenue : maillot de lutte bleu roi avec un motif camouflage bleu foncé et des petits points jaune-orangé
+>   en dégradé sur les côtés et le bas, bordures noires (aucun logo ni texte : enlève « GA » et « kdrv ») ;
+>   chaussettes noires unies (sans logo) ; chaussures de lutte noires à lacets violets.
+> - Pose : debout de face sur le tapis, jambes écartées et genoux légèrement fléchis, prêt au combat ; la
+>   main droite pince et tire le bas de son maillot sur le ventre, le bras gauche le long du corps, poing serré.
+> - Décor : salle de compétition de lutte, tapis bleu avec l'anneau jaune-orangé, gradins remplis de
+>   spectateurs flous derrière, panneaux bleu marine au bord du tapis **sans aucune écriture ni logo**
+>   (enlève « France Lutte » et « France »).
+> - Touche « Champion du Monde » : une médaille d'or autour du cou, petits reflets dorés dans la lumière.
+
+Présentation (à demander juste après, dans la même discussion) :
+
+> Maintenant l'image 2, la « présentation » : Malik, même tenue, même médaille, en buste de face, regard droit
+> vers nous, expression assurée, fond flou de la même salle de compétition. Même style manga Wrestling Battle
+> Card, format horizontal 1536 × 1024, visage et épaules bien centrés dans la moitié haute de l'image. Aucun
+> texte, aucun cadre, aucun logo.
+
 ## Ensuite
 
 1. Corentin crée les 4 fiches dans Firebase (tableau ci-dessus), `image` vide : les codes marchent tout de
