@@ -61,7 +61,8 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 
 ### Après la bêta
 - [ ] S6 et S7 complets : hasard de la guerre gardé par le serveur ; grades des cartes contrôlés par le serveur.
-- [ ] S8 filtre des pseudos (classements, parrainages, amis) · S9 combats seulement par Firebase · S10 remboursements Stripe.
+- [x] (30/11/2026) S8 filtre des pseudos : refusés à la saisie et par le serveur des clans, affichés « Coach » s'ils viennent d'un autre joueur (classements, amis, parrains, adversaire en ligne).
+- [ ] S9 combats seulement par Firebase · S10 remboursements Stripe.
 - [x] (étape B, 30/11/2026) B5 combat quitté (retour, rechargement) : « Quitter le combat ? » ; en tournoi, compté perdu.
 - [ ] Rééquilibrer 14 lutteurs trop forts, 7 trop faibles, 4 qui dépendent du niveau (mesure du 30/11/2026).
 

@@ -11,6 +11,7 @@
 // apparaître. Les combats sont calculés sur le téléphone : les règles de Firebase limitent seulement
 // la vitesse de progression (un combat en ligne toutes les 2 minutes, etc.), pas un tricheur décidé.
 
+import { pseudoAffichable } from '../../functions/src/clans-regles';
 import { CARTES_SPECIALES, LUTTEURS, REGLES } from '../moteur';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { majChallenges } from './challenges';
@@ -197,7 +198,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
   const f = d.fields ?? {};
   const uid = d.name.split('/').pop() ?? '';
   return {
-    uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: f.pseudo?.stringValue ?? 'Coach', pays: f.pays?.stringValue ?? '',
+    uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: pseudoAffichable(f.pseudo?.stringValue ?? 'Coach'), pays: f.pays?.stringValue ?? '',
     points: Number(f[champ]?.integerValue ?? 0), badge: f.badge?.stringValue ?? '', moi: uid === monUid,
     ...(champ === 'saison' ? { departage: Number(f.carrieres?.integerValue ?? 0) } : {}),
   };

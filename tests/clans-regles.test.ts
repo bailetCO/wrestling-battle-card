@@ -272,3 +272,15 @@ test('audit S6 : une guerre jouée plus vite qu\'un humain est refusée', async 
   assert.ok(!guerreTropRapide(T0, T0 + 50 * SECONDES_MIN_PAR_TOUR * 1000, rapports));
   assert.ok(!guerreTropRapide(T0, T0 + 1000, [null, null, null, null, null])); // tout abandonné
 });
+
+test('audit S8 : pseudos insultants refusés à la saisie, masqués quand ils viennent d\'un autre joueur', async () => {
+  const { pseudoAffichable, verifierProfil, contientGrosMot } = await import('../functions/src/clans-regles');
+  const { verifierPseudo } = await import('../src/page/collection');
+  const mot = ['con', 'nard'].join('');
+  assert.ok(contientGrosMot(mot));
+  assert.match(verifierPseudo(`Le${mot}`) ?? '', /pas permis/);
+  assert.equal(verifierPseudo('Corentin'), null);
+  assert.equal(pseudoAffichable(`${mot}74`), 'Coach');
+  assert.equal(pseudoAffichable('Malik'), 'Malik');
+  assert.match(verifierProfil({ pseudo: mot, idCoach: 'id-x', perso: { s: 'usa-explosif' } }) as string, /pas permis/);
+});
