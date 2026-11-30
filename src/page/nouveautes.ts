@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.50.0';
+export const VERSION = '0.51.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.51.0',
+    date: '2026-11-30',
+    lignes: [
+      'Ton lutteur redevient plus fort : choisis librement ses actions parmi les 15 actions ordinaires, sans baisse de ses chiffres.',
+      'Guerre de clan : face à l\'équipe de l\'ordinateur, tes adversaires reçoivent un bonus selon le niveau de ton équipe (affiché en haut). Les créateurs restent les boss du mois.',
+      'Nouveau fond d\'écran pour Mon lutteur : ton lutteur sous les drapeaux des 12 nations.',
+    ],
+  },
   {
     version: '0.50.0',
     date: '2026-11-30',

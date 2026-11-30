@@ -668,8 +668,8 @@ export const REGLES = {
   // que les autres. Quand l'adversaire est l'équipe de l'ordinateur, elle reçoit un buff temporaire
   // (seulement pour cette guerre) selon le niveau moyen des 5 lutteurs du joueur, pour que le clan
   // gagne environ 60 % des duels (mesuré : joueur moitié « hasard », moitié « fort », actions de la
-  // carte ou bien choisies). Les créateurs (ordinateur fort, Champions du Monde) gagnent déjà souvent :
-  // pas de buff. Le serveur fixe le buff au début de la guerre et le rejoue avec.
+  // carte ou bien choisies). Les créateurs (ordinateur fort, Champions du Monde) restent les boss du
+  // mois, plus durs à battre (choix de Corentin) : pas de buff, pas de malus. Le serveur fixe le buff au début de la guerre et le rejoue avec.
   guerre: {
     buffOrdinateur: [4, 7, 11, 12, 15], // % selon le niveau moyen : commune, rare, épique, légendaire, Champion du Monde
     buffCreateurs: 0, // %
