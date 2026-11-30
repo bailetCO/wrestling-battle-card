@@ -634,6 +634,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
       points: entier(ch.points), derniere: entier(ch.derniere),
       enAttente: Array.isArray(ch.enAttente) ? ch.enAttente.filter((e) => e && mois(e.mois) && typeof e.points === 'number').slice(-3) : [],
       badge: mois(ch.badge) ? ch.badge! : '',
+      ...(mois(ch.tous) ? { tous: ch.tous! } : {}),
     };
   }
   if (Array.isArray(b.ouverts)) c.ouverts = [...new Set(b.ouverts.filter((x): x is string => typeof x === 'string'))].slice(0, 30);

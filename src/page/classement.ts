@@ -101,6 +101,7 @@ export const numeroSaison = (mois: string) => {
 // Cadre de saison : « 2026-11:or » → « Saison 1 · Or ».
 export const texteCadre = (cadre: string) => {
   const [mois, div] = cadre.split(':');
+  if (mois === 'chasseur') return 'Chasseur de créateurs';
   if (mois === 'createur') return `Créateur · ${CARTES_SPECIALES.find((l) => l.id === `createur-${div.toLowerCase()}`)?.nom ?? div}`;
   return `Saison ${numeroSaison(mois)} · ${nomDivision(div)}`;
 };

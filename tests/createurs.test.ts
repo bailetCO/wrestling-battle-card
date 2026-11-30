@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAMPIONS, trouverLutteur } from '../src/moteur';
+import { CHAMPIONS, REGLES, trouverLutteur } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { COCOACH_CREATEUR, cloturerChallenges, debloquerCreateur, prochainDefi, releverDefi } from '../src/page/challenges';
 import { texteCadre } from '../src/page/classement';
@@ -105,4 +105,38 @@ test('Instagram des créateurs : un lien propre (sans paramètres de partage) po
   assert.equal(lienInstagram('COCOACH'), 'https://www.instagram.com/cocoach_wrestling/');
   assert.equal(lienInstagram('INCONNU'), null);
   for (const c of Object.values(INSTAGRAM_CREATEURS)) assert.match(c, /^[a-z0-9._]+$/);
+});
+
+test('chasse aux créateurs : compteur, et récompense du mois quand tous les défis de tous les créateurs sont relevés', async () => {
+  const { recompenseTousLesCreateurs, createursDebloques, CADRE_CHASSEUR, DEFIS } = await import('../src/page/challenges');
+  const { codesCreateursExistants } = await import('../src/page/createurs');
+  const existants = codesCreateursExistants([{ code: 'MALIK', nom: 'Malik', nation: 'europe', image: '' }, { code: 'TENGIZ', nom: 'Tengiz', nation: 'georgie', image: '' }]);
+  assert.deepEqual(existants, ['COCOACH', 'MALIK', 'TENGIZ']);
+  const c = nouvelleCollection();
+  const mois = '2026-12';
+  c.createurs = [COCOACH_CREATEUR, { code: 'MALIK', nom: 'Malik', nation: 'europe', image: '' }];
+  assert.equal(createursDebloques(c, existants), 2);
+  c.challenges.mois = mois;
+  c.challenges.faits = { COCOACH: DEFIS.length, MALIK: DEFIS.length };
+  const h = () => 0.1;
+  assert.equal(recompenseTousLesCreateurs(c, existants, mois, h), null); // Tengiz pas encore trouvé
+  c.createurs.push({ code: 'TENGIZ', nom: 'Tengiz', nation: 'georgie', image: '' });
+  c.challenges.faits.TENGIZ = DEFIS.length - 1;
+  assert.equal(recompenseTousLesCreateurs(c, existants, mois, h), null); // un défi manque
+  c.challenges.faits.TENGIZ = DEFIS.length;
+  const r = recompenseTousLesCreateurs(c, existants, mois, h)!;
+  assert.ok(r && r.cadre);
+  assert.ok(r.boosters[0].cartes[0].startsWith('champion-'));
+  assert.equal(r.boosters.length, 1 + REGLES.challenges.tousLesCreateurs.epiques);
+  assert.ok(c.classement.cadres.includes(CADRE_CHASSEUR));
+  assert.equal(recompenseTousLesCreateurs(c, existants, mois, h), null); // une fois par mois
+  assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).challenges.tous, mois);
+  // Mois suivant : tout repart de zéro.
+  assert.equal(recompenseTousLesCreateurs(c, existants, '2027-01', h), null);
+});
+
+test('codes secrets : le serveur donne le nom public d\'une fiche, jamais son code', async () => {
+  const { codePublic } = await import('../functions/src/createurs');
+  assert.equal(codePublic('MLK7XZ', { id: 'Malik' }), 'MALIK');
+  assert.equal(codePublic('TENGIZ', {}), 'TENGIZ'); // ancienne fiche sans nom public
 });

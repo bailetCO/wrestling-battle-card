@@ -43,6 +43,7 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}
 const NOM = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 type Champ = { stringValue?: string; booleanValue?: boolean };
+const FONCTIONS = `https://europe-west1-${FIREBASE.projectId}.cloudfunctions.net`;
 
 // Lit la fiche d'un code. null : code inconnu ou désactivé ; une erreur : hors ligne.
 export async function lireCode(code: string): Promise<Createur | null> {
@@ -52,7 +53,10 @@ export async function lireCode(code: string): Promise<Createur | null> {
   if (!r.ok) throw new Error(`Lecture du code impossible (${r.status})`);
   const f = ((await r.json()) as { fields?: Record<string, Champ> }).fields ?? {};
   if (f.actif?.booleanValue === false) return null;
-  const cr = { code, nom: f.nom?.stringValue ?? '', nation: (f.nation?.stringValue ?? '').trim().toLowerCase(), image: (f.image?.stringValue ?? '').trim() };
+  // Codes secrets (30/11/2026) : la carte, les défis et l'Instagram suivent le nom public de la fiche
+  // (champ `id`, ex. MALIK) ; le code secret entré par le joueur ne sert qu'à trouver la fiche.
+  const publicCode = normaliserCode(f.id?.stringValue ?? '') || code;
+  const cr = { code: publicCode, nom: f.nom?.stringValue ?? '', nation: (f.nation?.stringValue ?? '').trim().toLowerCase(), image: (f.image?.stringValue ?? '').trim() };
   return createurValide(cr) ? cr : null;
 }
 
@@ -64,18 +68,23 @@ export async function noterSoutien(code: string, idCoach: string): Promise<boole
   return r.ok;
 }
 
-// Les créateurs actifs (fiches en ligne, sans Cocoach qui est intégré au jeu) : pour montrer l'équipe des
-// créateurs de la guerre de clan (dernière semaine du mois).
-export async function lireCreateursActifs(): Promise<Createur[]> {
-  const s = await connexion();
-  const r = await fetch(`${BASE}/createurs?pageSize=100`, { headers: entete(s) });
-  if (!r.ok) throw new Error(`Lecture des créateurs impossible (${r.status})`);
-  const docs = ((await r.json()) as { documents?: { name: string; fields?: Record<string, Champ> }[] }).documents ?? [];
-  return docs.filter((d) => d.fields?.actif?.booleanValue !== false).map((d) => {
-    const f = d.fields ?? {};
-    return { code: d.name.split('/').pop()!, nom: f.nom?.stringValue ?? '', nation: (f.nation?.stringValue ?? '').trim().toLowerCase(), image: (f.image?.stringValue ?? '').trim() };
-  }).filter(createurValide);
+// Les créateurs actifs, sous leur nom public (jamais leur code secret) : demandés au serveur (fonction
+// « createurs », 30/11/2026), car le jeu ne peut plus lister les fiches. Pour l'équipe des créateurs de
+// la guerre de clan (dernière semaine du mois) et le compteur « créateurs débloqués ». Gardés en mémoire.
+let actifsEnCache: Promise<Createur[]> | null = null;
+export function lireCreateursActifs(): Promise<Createur[]> {
+  actifsEnCache ??= fetch(`${FONCTIONS}/createurs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: {} }) })
+    .then(async (r) => {
+      if (!r.ok) throw new Error(`Lecture des créateurs impossible (${r.status})`);
+      const rep = (await r.json()) as { result?: { createurs?: unknown[] } };
+      return (rep.result?.createurs ?? []).filter(createurValide);
+    })
+    .catch((e) => { actifsEnCache = null; throw e; });
+  return actifsEnCache;
 }
+
+// Les noms publics de tous les créateurs existants, Cocoach compris (intégré au jeu).
+export const codesCreateursExistants = (actifs: Createur[]) => [...new Set(['COCOACH', ...actifs.map((x) => x.code)])];
 
 // Compte Instagram de chaque créateur, par code (30/11/2026, liens donnés par Corentin). Adresses
 // nettoyées : sans les paramètres de partage (suivi), seulement le nom du compte.

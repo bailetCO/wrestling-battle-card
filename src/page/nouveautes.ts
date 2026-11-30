@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.55.0';
+export const VERSION = '0.56.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.56.0',
+    date: '2026-11-30',
+    lignes: [
+      'Chasse aux créateurs : combien en as-tu trouvé ? Suis les créateurs de lutte, ils partagent leur code !',
+      'Relève tous les défis de tous les créateurs dans le mois : une carte Champion du Monde, 2 boosters épiques et le cadre « Chasseur de créateurs ».',
+    ],
+  },
   {
     version: '0.55.0',
     date: '2026-11-30',

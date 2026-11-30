@@ -12,7 +12,8 @@ import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
 import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
 import { ouvrirBooster } from '../collection';
-import { DEFIS, prochainDefi, releverDefi } from '../challenges';
+import { DEFIS, prochainDefi, recompenseTousLesCreateurs, releverDefi } from '../challenges';
+import { codesCreateursExistants, lireCreateursActifs } from '../createurs';
 import { etapeArene, victoireArene, victoireBossRejoue } from '../arene';
 import { suivreCarriere, victoireRejeu } from '../personnage-quetes';
 import { rivalBattu } from '../rival';
@@ -22,7 +23,7 @@ import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerRejeuPerso, texteAuto } from './combat';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
-import { blocObjectif, histoire, lancerInterclub, quete, queteCombat, saison } from './progression';
+import { annoncer, blocObjectif, histoire, lancerInterclub, mettreEnBoite, quete, queteCombat, saison } from './progression';
 import { lancerEssai } from './tutos-courts';
 import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
@@ -369,6 +370,14 @@ export function ecranFin() {
         S.paquetSolo = { titre: `Défi ${i + 1} de ${nom} relevé : +${r.points} point${r.points > 1 ? 's' : ''}${r.carte ? ' et sa carte' : ''}${r.cadre ? ' et son cadre « Créateur »' : ''} !`, boosters: r.boosters, ouvert: false };
         S.exploitFin = { titre: 'DÉFI RELEVÉ !', sousTitre: `Défi ${i + 1} de ${nom} : ${DEFIS[i].titre.toLowerCase()}`, texte: `J'ai relevé le défi ${i + 1} de ${nom} dans Wrestling Battle Card !` };
         programmerPublicationChallenge(S.collection);
+        // Tous les défis de tous les créateurs relevés ce mois-ci : la récompense du mois (30/11/2026).
+        void lireCreateursActifs().then((actifs) => {
+          const t = recompenseTousLesCreateurs(S.collection, codesCreateursExistants(actifs), mois, Math.random);
+          if (!t) return;
+          mettreEnBoite('Tous les défis de tous les créateurs relevés ce mois-ci !', 'quetes', t.boosters);
+          sauver(S.collection);
+          annoncer('Chasseur de créateurs !', '#recompenses', `Tous les défis de tous les créateurs : ta récompense t'attend${t.cadre ? ' (et un cadre)' : ''}.`);
+        }).catch(() => {});
       } else if (i === null) S.messageSolo = `Tous les défis de ${nom} sont relevés ce mois-ci : nouveaux défis le 1er du mois.`;
       else if (gagne) S.messageSolo = `Victoire, mais le défi ${i + 1} demande : ${DEFIS[i].titre.toLowerCase()}. Retente ta chance !`;
       else S.messageSolo = `La carte de ${nom} t'a battu. Règle tes actions et retente ta chance !`;

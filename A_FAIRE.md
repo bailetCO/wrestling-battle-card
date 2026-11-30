@@ -68,6 +68,8 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 > Corrections du point 6 publiées en 0.52.0 (30/11/2026) ; code d'invitation du clan vérifié par Corentin dans son clan.
 
 ## Demandes du 30/11/2026 (suite)
+- [x] (0.56.0) Chasse aux créateurs : compteur x / n, récompense du mois (Champion du Monde + 2 épiques + cadre), codes secrets côté serveur.
+- [ ] Corentin : donner à chaque créateur un code secret dans Firebase (nouvelle fiche avec le champ `id`, puis supprimer l'ancienne) et le leur transmettre.
 - [x] (0.52.1) Bouton Instagram de chaque créateur dans Challenge ton Créateur.
 - [x] (0.53.0) « Bon retour » à l'ouverture : état de la connexion et de la sauvegarde ; inviter à se connecter si ce n'est pas le cas.
 - [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; fiche Firebase créée par Corentin, images intégrées, publication en 0.51.1.

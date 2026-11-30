@@ -546,6 +546,10 @@ export const REGLES = {
     boostersEpiquesCode: 1, // en entrant un code
     finDeMois: { seuils: [{ points: 5, rares: 1, epiques: 0 }, { points: 15, rares: 0, epiques: 1 }], top: { places: 10, epiques: 1 } },
     secondesParDefi: 60, // anti-triche (aussi dans les règles de Firebase)
+    // Tous les défis de tous les créateurs existants relevés dans le mois (30/11/2026, choix de Corentin) :
+    // une fois par mois, une carte Champion du Monde au hasard, 2 boosters épiques et (la 1re fois) le
+    // cadre « Chasseur de créateurs ». Les joueurs doivent trouver les codes partagés par les créateurs.
+    tousLesCreateurs: { champions: 1, epiques: 2 },
   },
 
   // Mon Club : ouvre à 10 médailles, puis 1 niveau (et 1 place) toutes les 10 médailles, jusqu'au niveau 10.

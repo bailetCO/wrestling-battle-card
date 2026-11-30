@@ -22,6 +22,7 @@ import {
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
+import { createursActifs } from './createurs.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { buffAdverseGuerre, equipeOrdinateur } from '../../src/moteur/index.js';
 import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
@@ -120,10 +121,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
     let adversaire: AdversaireGuerre | null = null;
     let niveau: 'normal' | 'fort' = 'fort';
     if (dernierDimancheDuMois(maintenant2)) {
-      const fiches = (await db().collection('createurs').get()).docs
-        .map((x) => ({ code: x.id, ...(x.data() as { nom?: string; nation?: string; image?: string; actif?: boolean }) }))
-        .filter((x) => x.actif !== false && x.nom && x.nation)
-        .map((x) => ({ code: x.code, nom: String(x.nom), nation: String(x.nation).trim().toLowerCase(), image: String(x.image ?? '').trim() }));
+      // Sous leur nom public : les codes secrets ne partent jamais vers le jeu (30/11/2026).
+      const fiches = await createursActifs();
       const equipe = equipeCreateurs(fiches, semaine);
       if (equipe) adversaire = { type: 'createurs', nom: 'l\'équipe des créateurs', createurs: equipe };
     }
