@@ -2690,6 +2690,6 @@ body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2p
 .lc-points { justify-self: end; font-family: var(--police); font-size: 1.3rem; color: var(--or); }
 .infos-clan ul, .infos-clan ol { margin: 6px 0; padding-left: 20px; display: grid; gap: 6px; }
 .onglets-clan { grid-template-columns: repeat(4, 1fr); }
-.cartes-createurs-guerre { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x mandatory; }
-.cartes-createurs-guerre .mini-carte { flex: 0 0 31%; scroll-snap-align: start; }
+.cartes-createurs-guerre { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 4px 0 8px; }
+.cartes-createurs-guerre .mini-carte { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; }
 .createurs-guerre { border-color: var(--or); }
