@@ -619,12 +619,14 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 
 ### Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026)
 - Écran « Mon lutteur » → bloc **Ma photo** → écran **Ma photo** (adresse #photo, même fond que « Mon lutteur »).
+- **Dès la création** (précision de Corentin, 30/11/2026) : Darius l'annonce au choix de l'apparence, puis l'écran « Ton lutteur est né » propose « Mettre ma photo » (ou « Me connecter pour mettre ma photo »). Le bloc « Ma photo » est aussi dans « Mon lutteur » avant la 4e action (tutoriel pas fini).
 - Réservé aux joueurs **connectés à un vrai compte** (Google ou e-mail) ; sinon le bouton ouvre « Mon compte ».
 - Le joueur envoie **1 ou 2 photos** : la carte, et en option une 2e pour les petits cadres (sans 2e photo, la première sert partout).
 - Le jeu **recadre** chaque photo au format des illustrations (3:2 ; toute la largeur, plutôt le haut d'une photo en hauteur pour garder la tête) et l'**allège** (960 × 640 pour la carte, 600 × 400 pour la 2e ; 180 Ko au plus chacune). Chiffres : `REGLES.photos`.
 - Cases obligatoires : « C'est moi sur la photo, et j'accepte qu'elle soit vue par les autres joueurs » ; « J'ai 15 ans ou plus », sinon « Un de mes parents est d'accord ».
 - La photo part **en attente** dans Firebase (`photos/<joueur>`). Elle n'est visible que par son propriétaire et les administrateurs ; seul un administrateur peut la passer « acceptée » ou « refusée » (étape 2). Un envoi par minute au plus ; un nouvel envoi remplace le précédent et repart en attente.
 - Le bloc « Ma photo » affiche l'état : pas de photo, en vérification, acceptée, pas retenue. Bouton « Retirer ma photo » : la photo est effacée de Firebase.
+- **Tableau de bord administrateur** (30/11/2026) : bouton « Tableau de bord » sur l'accueil, visible seulement par un compte administrateur (fiche `admins/<identifiant>` dans Firebase, que chacun peut lire pour lui seul), avec le nombre de photos en attente. Le tableau de bord montre aussi la **liste des joueurs qui ont créé un compte** : pseudo, cartes, victoires, étape de l'Histoire, dernière sauvegarde ; les plus récemment actifs d'abord ; recherche par pseudo. Seuls ces champs sont lus (jamais la sauvegarde complète ni l'e-mail).
 - **Vérification (étape 2)** : tableau de bord (#tableau, administrateurs seulement), bloc « Photos à vérifier » en haut : chaque photo en attente (la plus ancienne d'abord) avec le pseudo, la date, l'âge déclaré (moins de 15 ans : accord d'un parent coché).
   - **Accepter** : la photo passe « acceptée » et une copie part dans `photosPubliques/<joueur>`, lisible par tous les joueurs connectés (affichage sur les cartes : étape 4).
   - **Refuser** : un motif au choix parmi 4 (`MOTIFS_REFUS`) ; les images sont effacées, le motif reste.

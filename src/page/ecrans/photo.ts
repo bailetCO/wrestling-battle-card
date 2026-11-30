@@ -37,8 +37,21 @@ function darius(texte: string): string {
 export function blocPhoto(): string {
   return `<section class="bloc marge photo-bloc"><h2>Ma photo</h2>
     <div class="zone-ma-photo"><p class="note">${compteActuel() ? 'Chargement…' : 'Mets ta propre photo sur ta carte ! Il faut être connecté à ton compte.'}</p></div>
-    <button class="secondaire" data-ma-photo>${compteActuel() ? 'Mettre ma photo' : 'Se connecter pour mettre ma photo'}</button></section>`;
+    <button class="secondaire" data-ma-photo>${compteActuel() ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></section>`;
 }
+// À la création du lutteur (30/11/2026, demande de Corentin) : Darius propose tout de suite la photo.
+export function blocPhotoCreation(): string {
+  const compte = !!compteActuel();
+  return `${darius(compte
+    ? 'Tu veux mettre ta propre photo sur ta carte ? Une photo de toi en compétition : je la vérifie, puis elle remplace l\'illustration.'
+    : 'Tu pourras aussi mettre ta propre photo sur ta carte ! Il faut juste être connecté à ton compte.')}
+    <div class="fin-boutons marge"><button class="secondaire" data-photo-creation>${compte ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></div>
+    <p class="note marge">Tu peux aussi le faire plus tard, dans « Mon lutteur ».</p>`;
+}
+export function brancherBlocPhotoCreation() {
+  app.querySelector('[data-photo-creation]')?.addEventListener('click', () => (compteActuel() ? (location.hash = '#photo') : fenetreCompte()));
+}
+
 export function brancherBlocPhoto() {
   app.querySelector('[data-ma-photo]')?.addEventListener('click', () => (compteActuel() ? (location.hash = '#photo') : fenetreCompte()));
   const zone = app.querySelector<HTMLElement>('.zone-ma-photo');
