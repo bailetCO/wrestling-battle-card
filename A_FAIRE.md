@@ -50,14 +50,14 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [x] (0.54.0) Économie : toutes les recommandations P1 à P9 (Corentin, 30/11/2026). Levier suivant (booster par victoire) : pas encore.
 - [x] (0.54.0) Mur de fin d'histoire : Cocoach Légendaire joué par l'ordinateur normal.
 - [x] Ouverture de la saison sportive : niveau 10 du club (commentaire corrigé).
-- [ ] Prix des buffs (300 / 500 / 1 000 pièces) depuis qu'ils sont divisés par trois.
+- [x] Prix des buffs : 100 / 200 / 450 pièces (Corentin, 30/11/2026).
 - [ ] Personnage Champion du Monde à la 10e ou à la 12e nation (à vérifier, P5).
 
 ### Corrections rapides proposées
 - [x] (0.52.0) S1 code d'invitation des clans lisible par tous · S2 classements sans plafond de combats · S3 classement regroupé par idCoach · S4 limite d'appels de la fonction clan · S5 nom du lutteur non échappé · S6 durée minimale de guerre.
 - [x] (0.52.0) B1 tournoi ou saison avec Mon Club vide (« Oups ») · B2 bulle de quête sur le booster · B3 4e action perdue au rechargement · B4 recherche en ligne sans bascule sur l'ordinateur · B6 bouton de quête vers Social au lieu de Boutique.
 - [x] (0.52.0) Textes T1 à T7 (Darius qui se présente deux fois, Cocoach « légendaire » trop tôt, quête Esprit d'équipe, 4/5 combos, mot combo, Quoi de neuf 0.50/0.51, bonus de l'ordinateur dans Infos du clan) et détails.
-- [ ] B7 retouches d'affichage (badge Niv., haut des cartes en combat, puissance « · » du personnage, noms coupés, retour du défi de Cocoach, ponctuation, recherche en ligne).
+- [x] (étape A, 30/11/2026, à publier) B7 retouches d'affichage (badge Niv., haut des cartes en combat, puissance « · » du personnage, noms coupés, retour du défi de Cocoach, ponctuation, fondu de la recherche en ligne) ; prix des buffs 100 / 200 / 450.
 
 ### Après la bêta
 - [ ] S6 et S7 complets : hasard de la guerre gardé par le serveur ; grades des cartes contrôlés par le serveur.

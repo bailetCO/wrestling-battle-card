@@ -61,6 +61,8 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];
   const r = (n: number) => `${n.toFixed(2)}cqw`;
+  // Noms longs (audit B7, 30/11/2026) : la police rétrécit au lieu de couper le nom par « … ».
+  const tailleNom = (nom: string, base: number, seuil: number) => (nom.length > seuil ? Math.max(base * 0.68, base * seuil / nom.length) : base);
   const med = `left:${g.med[0] - g.med[2] / 2}%;top:${g.med[1] - g.med[2] / 2 / RATIO_CADRE}%;width:${g.med[2]}%;height:${g.med[2] / RATIO_CADRE}%`;
   const stats = opts.mini ? '' : `
       <div class="cf-stats">
@@ -75,10 +77,10 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
       ${niveau === 'commune' ? '' : `<div class="cf-reflet" style="${boite(g.win)}" aria-hidden="true"></div>`}
       <img class="cf-cadre" src="${IMAGES_UI}ui/cadres/${niveau}.webp" alt="" aria-hidden="true" decoding="async">
       ${niveau === 'champion' && opts.style ? ornementsStyle(opts.style, col.fond) : ''}
-      <div class="cf-nom" style="${boite(g.nom)};font-size:${r(opts.mini ? 8.4 : 6.2)}">${echap(def.nom)}</div>
+      <div class="cf-nom" style="${boite(g.nom)};font-size:${r(tailleNom(def.nom, opts.mini ? 8.4 : 6.2, opts.mini ? 13 : 20))}">${echap(def.nom)}</div>
       <div class="cf-med" style="${med};font-size:${r(8.6)}"><img src="${IMAGES_UI}ui/icones/puissance.webp" alt="" aria-hidden="true">${opts.puissance ?? '·'}</div>
       <div class="cf-info${opts.mini ? ' cf-mini' : ''}" style="${boite(g.info)}">
-        <div class="cf-ligne"><span class="cf-pays">${echap(def.origine)}</span>${opts.mini ? '' : `<span class="cf-style">${echap(def.style)}</span>`}</div>
+        <div class="cf-ligne"><span class="cf-pays">${echap(def.origine)}</span>${opts.mini ? '' : `<span class="cf-style" style="font-size:${r(tailleNom(def.style, 3.6, 32))}">${echap(def.style)}</span>`}</div>
         ${stats}
       </div>
       <div class="cf-etiquette" style="${boite(g.lab)};color:${g.etiquette};font-size:${r(opts.mini ? 5.8 : niveau === 'champion' ? 3.6 : 4.4)}">${NOM_RARETE[niveau].toUpperCase()}</div>

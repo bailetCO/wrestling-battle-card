@@ -141,7 +141,7 @@ export function sectionPaquet(p: Paquet | null, message = ''): string {
   if (!p.ouvert) {
     return `
       <section class="booster">
-        <h2>${echap(p.titre)} : ${p.boosters[0].type === 'recompense' ? 'ta récompense' : p.boosters.length > 1 ? `${p.boosters.length} boosters` : 'un booster'} !</h2>
+        <h2>${p.titre.endsWith('!') ? echap(p.titre) : `${echap(p.titre)} : ${p.boosters[0].type === 'recompense' ? 'ta récompense' : p.boosters.length > 1 ? `${p.boosters.length} boosters` : 'un booster'} !`}</h2>
         <button class="paquet-bouton" data-ouvrir-paquet aria-label="Ouvrir le booster">
           ${visuelPaquet(p.boosters[0], p.boosters.length > 1 ? `<span class="paquet-x">×${p.boosters.length}</span>` : '')}
         </button>
@@ -366,7 +366,7 @@ export function ecranFin() {
       const res = { gagne: gagne && !S.combatEnAuto, tombe: e.finPar === 'tombe', periodesPerdues: o.periodesGagnees, niveauCarte: h.def.niveau ?? h.def.rarete };
       const r = i !== null ? releverDefi(S.collection, code, i, res, mois, Math.random) : null;
       if (r && i !== null) {
-        S.paquetSolo = { titre: `Défi ${i + 1} de ${nom} relevé : +${r.points} point${r.points > 1 ? 's' : ''}${r.carte ? ' · sa carte !' : ''}${r.cadre ? ' · cadre « Créateur »' : ''}`, boosters: r.boosters, ouvert: false };
+        S.paquetSolo = { titre: `Défi ${i + 1} de ${nom} relevé : +${r.points} point${r.points > 1 ? 's' : ''}${r.carte ? ' et sa carte' : ''}${r.cadre ? ' et son cadre « Créateur »' : ''} !`, boosters: r.boosters, ouvert: false };
         S.exploitFin = { titre: 'DÉFI RELEVÉ !', sousTitre: `Défi ${i + 1} de ${nom} : ${DEFIS[i].titre.toLowerCase()}`, texte: `J'ai relevé le défi ${i + 1} de ${nom} dans Wrestling Battle Card !` };
         programmerPublicationChallenge(S.collection);
       } else if (i === null) S.messageSolo = `Tous les défis de ${nom} sont relevés ce mois-ci : nouveaux défis le 1er du mois.`;

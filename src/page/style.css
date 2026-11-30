@@ -2352,7 +2352,7 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
 .case-age[hidden] { display: none; }
 /* Écran de chargement (29/11/2026) : fondu entre les illustrations, barre continue, bouton Annuler.
    La base (#chargement, .ch-titre, .ch-bas, .ch-barre) est dans index.html. */
-#chargement .ch-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: opacity .9s ease; }
+#chargement .ch-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: opacity .6s ease; }
 #chargement .ch-fond.ch-cache { opacity: 0; }
 #chargement .ch-barre.ch-continue i { width: 35%; animation: ch-va-vient 1.4s ease-in-out infinite alternate; }
 @keyframes ch-va-vient { from { transform: translateX(-10%); } to { transform: translateX(195%); } }
