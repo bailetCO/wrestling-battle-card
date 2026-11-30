@@ -622,7 +622,7 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 - Le pourcentage **s'ajoute** au bonus de fusion (une commune Champion du Monde, +15 %, avec un buff de 5 % : +20 % sur ses chiffres de base).
 - Ils comptent dans tous les combats contre l'ordinateur (Carrière, entraînement, tournois, interclub, saison, défis des créateurs), **jamais en ligne** (ni contre l'« ordinateur en ligne », qui compte pour le classement). Le badge de puissance ne change pas ; un badge « +x % » montre le buff sur la carte.
 - Pose : dans la Collection, toucher une carte, rubrique « Buffs » (buff déjà posé, buffs de l'inventaire qui tiennent sous le plafond) ; le premier appui prévient que c'est définitif, le second pose.
-- Boutique (Social, rubrique « Buffs ») : +1 % 300 pièces, +2 % 500 pièces, +5 % 1 000 pièces (100 pièces = 1 €). Gagnés aussi avec les quêtes du personnage (+1, +2, +5 %) et ses nations (2e, 5e, 8e, 11e, 12e).
+- Boutique (Social, rubrique « Buffs ») : +1 % 100 pièces, +2 % 200 pièces, +5 % 450 pièces (depuis le 30/11/2026 ; avant 300, 500, 1 000 ; 100 pièces = 1 €). Gagnés aussi avec les quêtes du personnage (+1, +2, +5 %) et ses nations (2e, 5e, 8e, 11e, 12e).
 - Chiffres dans `REGLES.buffs` (`config.ts`), logique dans `src/page/buffs.ts`. Icônes de Corentin (0.43.1) : `public/ui/icones/buff-1|2|5.webp` (petit, moyen, grand buff), `personnage-bleu|rouge.webp`.
 
 ### Mode histoire

@@ -18,9 +18,9 @@ function collection() {
   return c;
 }
 
-test('chiffres (équilibrage du 30/11/2026) : +1, +2, +5 % pour 300, 500, 1 000 pièces, plafond 5 %', () => {
+test('chiffres (équilibrage du 30/11/2026) : +1, +2, +5 % pour 100, 200, 450 pièces, plafond 5 %', () => {
   assert.deepEqual([...B.tailles], [1, 2, 5]);
-  assert.deepEqual(B.prixPieces, { 1: 300, 2: 500, 5: 1000 });
+  assert.deepEqual(B.prixPieces, { 1: 100, 2: 200, 5: 450 });
   assert.equal(B.plafond, 5);
 });
 
@@ -64,13 +64,13 @@ test('le buff s\'ajoute au bonus de fusion (commune Champion du Monde +15 % et b
 
 test('acheter un buff avec des pièces', () => {
   const c = collection();
-  c.dollars = 1200;
+  c.dollars = 500;
   assert.equal(acheterBuff(c, 5), null);
-  assert.equal(c.dollars, 200);
+  assert.equal(c.dollars, 50);
   assert.equal(c.buffs['5'], 2);
-  assert.equal(acheterBuff(c, 2), 'Il te manque 300 pièces (il en faut 500).');
+  assert.equal(acheterBuff(c, 2), 'Il te manque 150 pièces (il en faut 200).');
   assert.equal(acheterBuff(c, 7), 'Buff inconnu.');
-  assert.equal(c.dollars, 200);
+  assert.equal(c.dollars, 50);
 });
 
 test('sauvegarde : buffs posés relus (personnage compris), valeurs trichées bornées ou ignorées', () => {

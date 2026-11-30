@@ -681,7 +681,8 @@ export const REGLES = {
   buffs: {
     tailles: [1, 2, 5] as const, // %
     plafond: 5, // % de buffs au plus sur une même carte
-    prixPieces: { 1: 300, 2: 500, 5: 1000 } as Record<number, number>,
+    // 30/11/2026 (choix de Corentin) : prix baissés avec la taille des buffs (avant : 300, 500, 1 000).
+    prixPieces: { 1: 100, 2: 200, 5: 450 } as Record<number, number>,
     // Anciennes tailles (avant le 30/11/2026) → nouvelles, pour convertir les sauvegardes.
     anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
     diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3
