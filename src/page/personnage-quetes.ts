@@ -3,7 +3,7 @@
 // lui (lot C) : exemplaires et buffs. Sans affichage ; chiffres dans REGLES.personnage (config.ts).
 
 import { ACTIONS, NATIONS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
-import { PAR_NATION, adversairesDe, etapeArene, nationsArene } from './arene';
+import { PAR_NATION, adversairesDe, etapeArene } from './arene';
 import { gagnerMedailles, gradeDe, joindreGains, ouvrirBooster, type Booster, type Collection } from './collection';
 import { ID_PERSONNAGE, deblocagesPossibles, enregistrerPersonnage, personnageComplet, type EtatPersonnage } from './personnage';
 import type { EvenementQuete } from './quetes';
@@ -42,7 +42,7 @@ const DEFS: Record<string, DefQuetePerso> = {
   'points-10': { titre: 'Tableau d\'affichage', objectif: 'Marque 10 points dans un même combat avec ton lutteur.', ev: (e) => (avecLui(e) ? e.points : 0) },
   'entrainement-3': { titre: 'À l\'entraînement', objectif: 'Gagne 3 combats d\'entraînement avec ton lutteur.', ev: (e) => (gagneAvecLui(e) && e.mode === 'rapide' ? 1 : 0), cumul: true },
   combo: { titre: 'Premier combo', objectif: 'Réussis un combo avec ton lutteur (en jouant toi-même).', ev: (e) => (avecLui(e) && !e.auto && (e.combos ?? 0) > 0 ? 1 : 0) },
-  'nations-1': { titre: '★ Une nation au tapis', objectif: 'Bats une nation entière avec ton lutteur (ses 5 combats de Carrière).', etat: (_c, p) => p.nations.length },
+  'nations-1': { titre: '★ Une nation au tapis', objectif: 'Bats une nation entière dans la Carrière de ton lutteur (« Mon lutteur », 5 combats).', etat: (_c, p) => p.nations.length },
   'sans-periode': { titre: 'Sans trembler', objectif: 'Gagne un combat en 3 périodes sans en perdre une, avec ton lutteur.', ev: (e) => (gagneAvecLui(e) && e.mode !== 'rapide' && !e.infini && e.periodesPerdues === 0 ? 1 : 0) },
   fort: { titre: 'Contre le meilleur', objectif: 'Bats l\'ordinateur fort avec ton lutteur, en jouant toi-même.', ev: (e) => (gagneAvecLui(e) && !e.auto && e.niveau === 'fort' ? 1 : 0) },
   'victoires-10': { titre: '10 victoires', objectif: 'Gagne 10 combats avec ton lutteur.', etat: (_c, p) => p.victoires },
@@ -200,19 +200,32 @@ export function nationLanceeAvecLui(c: Collection): string | null {
   return p?.carriere?.propre && e.nation && p.carriere.nation === e.nation.id && e.rang > 0 ? e.nation.id : null;
 }
 
-// Nations déjà battues en Carrière (celle en cours ou une carrière finie) qui ne comptent pas encore
-// pour le personnage : il peut les rejouer avec lui.
-export function nationsARejouer(c: Collection): string[] {
+// ---------- Carrière du Personnage (1er/12/2026, demande de Corentin) ----------
+// Une 2e Carrière, jouable seulement avec la carte Personnage, depuis « Mon lutteur » : les 12 nations
+// dans un ordre fixe, une à la fois, 5 combats chacune (mêmes adversaires et niveaux que la Carrière
+// classique). Une nation battue compte pour lui (exemplaires, buffs, quêtes). Une fois les 12 nations
+// battues (sa « mini-saison »), toutes se rejouent librement (une médaille par victoire).
+// Indépendante : ne compte ni pour la Carrière classique, ni pour la saison sportive, ni pour le
+// classement. (Avant le 1er/12/2026, une nation comptait si ses 5 combats de la Carrière classique
+// étaient gagnés avec lui : les nations déjà comptées restent acquises.)
+export const ordreCarrierePerso = (): string[] => [...NATIONS].sort((a, b) => a.ordreArene - b.ordreArene).map((n) => n.id);
+export const carrierePersoFinie = (c: Collection) => !!c.personnage && ordreCarrierePerso().every((n) => c.personnage!.nations.includes(n));
+// La prochaine nation de sa Carrière (null : les 12 sont battues).
+export function prochaineNationPerso(c: Collection): string | null {
   const p = c.personnage;
-  if (!personnageComplet(p)) return [];
-  const battues = c.carrieres > 0 ? nationsArene(c).map((n) => n.id) : etapeArene(c).nationsBattues.map((n) => n.id);
-  return battues.filter((n) => !p.nations.includes(n));
+  if (!personnageComplet(p)) return null;
+  return ordreCarrierePerso().find((n) => !p.nations.includes(n)) ?? null;
+}
+// Nations qu'il peut rejouer : toutes, une fois sa Carrière finie.
+export function nationsARejouer(c: Collection): string[] {
+  return personnageComplet(c.personnage) && carrierePersoFinie(c) ? ordreCarrierePerso() : [];
 }
 
+// Commence une nation : la prochaine de sa Carrière, ou (Carrière finie) n'importe laquelle.
 export function commencerRejeu(c: Collection, nation: string): string | null {
   const p = c.personnage;
   if (!personnageComplet(p)) return 'Crée d\'abord ton lutteur.';
-  if (!nationsARejouer(c).includes(nation)) return 'Cette nation ne peut pas être rejouée.';
+  if (nation !== prochaineNationPerso(c) && !nationsARejouer(c).includes(nation)) return 'Termine d\'abord les nations précédentes de sa Carrière.';
   p.rejeu = { nation, rang: 0 };
   return null;
 }

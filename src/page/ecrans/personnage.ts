@@ -12,7 +12,7 @@ import {
   ID_PERSONNAGE, TOUTES_ACTIONS, apercuPersonnage, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
 } from '../personnage';
 import {
-  NB_QUETES_PERSO, QUETES_PERSO, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
+  NB_QUETES_PERSO, QUETES_PERSO, prochaineNationPerso, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
 } from '../personnage-quetes';
 import { carteJoueur, niveauDe } from './accueil';
 import { jauge } from './progression';
@@ -249,6 +249,7 @@ export function ecranPersonnage() {
   const a = avanceePerso(c);
   const q = QUETES_PERSO[p.quete];
   const rejouables = nationsARejouer(c);
+  const prochaine = prochaineNationPerso(c);
   const rej = adversaireRejeu(c);
   const nomNation = (id: string) => NATIONS.find((n) => n.id === id)?.nom ?? id;
   const P = REGLES.personnage;
@@ -264,15 +265,16 @@ export function ecranPersonnage() {
         <h2>Progression</h2>
         <p>Niveau <strong>${NOM_RARETE[niv]}</strong> · ${nbExemplaires(c, ID_PERSONNAGE)} exemplaire${nbExemplaires(c, ID_PERSONNAGE) > 1 ? 's' : ''}</p>
         ${f ? `<p class="progres">${jauge([Math.min(f.doublesDispo, f.doublesNecessaires), f.doublesNecessaires])} ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} doubles pour ${f.type === 'grade' ? `passer ${NOM_RARETE[f.niveau]}` : 'une étoile'}</p>${f.doublesDispo >= f.doublesNecessaires ? '<a class="secondaire lien-bouton" href="#fusion">Fusionner</a>' : ''}` : '<p>Ton lutteur est au sommet.</p>'}
-        <p class="note">Chaque nation battue avec lui en Carrière (ses 5 combats gagnés avec lui) lui donne un exemplaire (2 pour la 12e).</p>
+        <p class="note">Chaque nation battue dans sa Carrière lui donne un exemplaire (2 pour la 12e).</p>
       </section>
       <section class="bloc marge">
-        <h2>Ses nations <small>${p.nations.length}/${NATIONS.length}</small></h2>
+        <h2>Sa Carrière <small>${p.nations.length}/${NATIONS.length} nations</small></h2>
+        <p class="note">Une Carrière rien qu'à lui : les ${NATIONS.length} nations, une à une, 5 combats chacune, toujours avec ton lutteur. Elle ne compte ni pour la Carrière classique, ni pour la saison sportive, ni pour le classement.</p>
         <div class="perso-drapeaux">${NATIONS.map((n) => `<span class="pd ${p.nations.includes(n.id) ? 'faite' : ''}" title="${echap(n.nom)}${p.nations.includes(n.id) ? ' : battue avec lui' : ''}">${drapeauSVG(n.id)}${p.nations.includes(n.id) ? '<i aria-hidden="true">✓</i>' : ''}</span>`).join('')}</div>
         <p class="note">Buffs en fin de nation : ${Object.entries(P.buffsNations).map(([k, v]) => `${k}e nation +${v} %`).join(' · ')}.</p>
-        ${rej ? `<p>Rejeu en cours : <strong>${echap(nomNation(rej.nation))}</strong>, combat ${rej.rang + 1}/5 contre ${echap(trouverLutteur(rej.id).nom)}.</p><button class="principal" data-rejeu-suite>Continuer avec ton lutteur</button>`
-        : rejouables.length ? `<p>Nations déjà battues à rejouer avec lui (5 combats, une médaille par victoire) :</p><div class="perso-rejeux">${rejouables.map((n) => `<button class="secondaire" data-rejouer="${n}">${echap(nomNation(n))}</button>`).join('')}</div>`
-        : '<p class="note">Les nations déjà battues en Carrière pourront être rejouées ici avec lui.</p>'}
+        ${rej ? `<p>En cours : <strong>${echap(nomNation(rej.nation))}</strong>, combat ${rej.rang + 1}/5 contre ${echap(trouverLutteur(rej.id).nom)}.</p><button class="principal" data-rejeu-suite>Continuer sa Carrière</button>`
+        : prochaine ? `<p>Prochaine nation : <strong>${echap(nomNation(prochaine))}</strong> (5 combats, une médaille par victoire).</p><button class="principal" data-rejouer="${prochaine}">${p.nations.length ? 'Continuer sa Carrière' : 'Commencer sa Carrière'}</button>`
+        : `<p><strong>Carrière terminée : les ${NATIONS.length} nations sont battues !</strong> Rejoue celle que tu veux (5 combats, une médaille par victoire) :</p><div class="perso-rejeux">${rejouables.map((n) => `<button class="secondaire" data-rejouer="${n}">${echap(nomNation(n))}</button>`).join('')}</div>`}
       </section>
       <section class="bloc marge">
         <h2>Ses quêtes <small>${p.quete}/${NB_QUETES_PERSO}</small></h2>

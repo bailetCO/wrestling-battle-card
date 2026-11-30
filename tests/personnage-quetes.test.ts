@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NATIONS, REGLES, avecGrade, trouverLutteur, type IdAction } from '../src/moteur';
 import { defPossede, depuisSauvegarde, fusionner, gradeDe, nbExemplaires, nouvelleCollection } from '../src/page/collection';
-import { PAR_NATION, etapeArene, nationsArene, victoireArene } from '../src/page/arene';
+import { PAR_NATION, victoireArene } from '../src/page/arene';
 import { ID_PERSONNAGE, creerPersonnage } from '../src/page/personnage';
 import {
   NB_QUETES_PERSO, QUETES_PERSO, actionsAChoisir, adversaireRejeu, choisirDeblocage, commencerRejeu, compterNation, iconeRouge,
-  nationLanceeAvecLui, nationsARejouer, noterPersonnage, suivreCarriere, victoireRejeu,
+  nationsARejouer, noterPersonnage,
 } from '../src/page/personnage-quetes';
 import type { EvenementQuete } from '../src/page/quetes';
 
@@ -103,52 +103,40 @@ test('quêtes du jour et de la semaine : remises à zéro, récompensées une fo
   assert.equal(c2.personnage!.semaine.faite, true);
 });
 
-test('Carrière : une nation compte si ses 5 combats sont gagnés avec lui ; changer de carte la fait sauter', () => {
+test('Carrière du Personnage (1er/12/2026) : les nations une à une, avec lui seulement ; la Carrière classique ne compte plus', async () => {
+  const { carrierePersoFinie, ordreCarrierePerso, prochaineNationPerso, victoireRejeu } = await import('../src/page/personnage-quetes');
   const c = avecPerso();
-  const n0 = nationsArene(c)[0].id;
-  // Les 5 combats avec lui.
-  for (let rang = 0; rang < PAR_NATION; rang++) {
-    const e = etapeArene(c);
-    victoireArene(c, h);
-    const r = suivreCarriere(c, e.nation!.id, e.rang, ID_PERSONNAGE);
-    if (rang < PAR_NATION - 1) { assert.equal(r, null); if (rang > 0) assert.equal(nationLanceeAvecLui(c), n0); }
-    else assert.equal(r!.exemplaires, 0); // 1re nation : sa carte de départ compte comme 1er exemplaire (Champion à la 12e)
-  }
-  assert.deepEqual(c.personnage!.nations, [n0]);
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1);
-  // Nation suivante : commencée avec lui, puis une autre carte : elle ne compte pas.
-  const n1 = etapeArene(c).nation!.id;
-  for (let rang = 0; rang < PAR_NATION; rang++) {
-    const e = etapeArene(c);
-    victoireArene(c, h);
-    assert.equal(suivreCarriere(c, e.nation!.id, e.rang, rang === 2 ? 'usa' : ID_PERSONNAGE), null);
-  }
-  assert.ok(!c.personnage!.nations.includes(n1));
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1);
-  // Elle peut être rejouée avec lui.
-  assert.deepEqual(nationsARejouer(c), [n1]);
-});
-
-test('rejeu d\'une nation déjà battue : 5 victoires avec lui, une médaille chacune, puis elle compte', () => {
-  const c = avecPerso();
-  for (let i = 0; i < PAR_NATION; i++) victoireArene(c, h); // nation battue avec d'autres cartes
-  const n = nationsARejouer(c)[0];
-  assert.ok(n);
-  assert.equal(commencerRejeu(c, 'mars'), 'Cette nation ne peut pas être rejouée.');
-  assert.equal(commencerRejeu(c, n), null);
-  const medailles = c.medailles;
-  for (let i = 0; i < PAR_NATION; i++) {
-    const a = adversaireRejeu(c)!;
-    assert.equal(a.rang, i);
-    assert.equal(a.niveau, REGLES.arene.niveaux[i]);
-    const r = victoireRejeu(c, h);
-    assert.equal(r.finie, i === PAR_NATION - 1);
-  }
-  assert.equal(c.medailles, medailles + PAR_NATION);
-  assert.deepEqual(c.personnage!.nations, [n]);
-  assert.equal(c.personnage!.rejeu, null);
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1);
+  const ordre = ordreCarrierePerso();
+  assert.equal(ordre.length, 12);
+  assert.equal(prochaineNationPerso(c), ordre[0]);
+  // Pas d'autre nation tant que les précédentes ne sont pas battues.
+  assert.match(commencerRejeu(c, ordre[3])!, /précédentes/);
   assert.deepEqual(nationsARejouer(c), []);
+  // 1re nation : 5 victoires, une médaille chacune, puis elle compte pour lui.
+  assert.equal(commencerRejeu(c, ordre[0]), null);
+  const medailles = c.medailles;
+  for (let rang = 0; rang < PAR_NATION; rang++) {
+    assert.equal(adversaireRejeu(c)!.rang, rang);
+    const r = victoireRejeu(c, h);
+    assert.equal(r.finie, rang === PAR_NATION - 1);
+  }
+  assert.ok(c.medailles > medailles);
+  assert.deepEqual(c.personnage!.nations, [ordre[0]]);
+  assert.equal(prochaineNationPerso(c), ordre[1]);
+  // La Carrière classique n'y touche pas.
+  const arene = c.arene;
+  victoireArene(c, h);
+  assert.equal(c.arene, arene + 1);
+  assert.deepEqual(c.personnage!.nations, [ordre[0]]);
+  // Les 12 nations battues : sa « mini-saison » est finie, toutes se rejouent (sans recompter).
+  c.personnage!.nations = [...ordre];
+  assert.ok(carrierePersoFinie(c));
+  assert.equal(prochaineNationPerso(c), null);
+  assert.deepEqual(nationsARejouer(c), ordre);
+  const ex = nbExemplaires(c, ID_PERSONNAGE);
+  assert.equal(commencerRejeu(c, ordre[5]), null);
+  for (let rang = 0; rang < PAR_NATION; rang++) victoireRejeu(c, h);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), ex); // déjà comptée : pas d'exemplaire en plus
 });
 
 test('les 12 nations : 13 exemplaires (Champion du Monde à la 12e) et les buffs 2, 5, 8, 11, 12', () => {
