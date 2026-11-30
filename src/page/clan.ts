@@ -6,7 +6,7 @@ import { FIREBASE, connexion } from './firebase';
 import { compteActuel } from './compte';
 import { gradeDe, type Collection } from './collection';
 import { ID_PERSONNAGE, fichePersonnage, personnageComplet } from './personnage';
-import type { Clan, Demande, GuerreClan, MessageClan } from '../../functions/src/clans-regles';
+import type { Clan, Demande, GuerreClan, MessageClan, MoisClan } from '../../functions/src/clans-regles';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const BASE = `https://firestore.googleapis.com/v1/${DOCS}`;
@@ -164,4 +164,40 @@ export const masquerChat = (oui: boolean) => ecrireCle(CLE_MASQUE, oui ? '1' : n
 // Points du clan pour la semaine (null : personne n'a encore joué).
 export async function lireGuerre(id: string, semaine: string): Promise<GuerreClan | null> {
   return (await lireDoc(`guerresClans/${semaine}_${id}`)) as GuerreClan | null;
+}
+
+// ---------- Classement des clans (étape C4) ----------
+
+export type PeriodeClans = { collection: 'guerresClans'; champ: 'semaine'; cle: string } | { collection: 'guerresClansMois'; champ: 'mois'; cle: string };
+export type LigneClan = (GuerreClan | MoisClan) & { place?: number };
+
+// Les meilleurs clans de la période (triés par points), `n` au plus.
+export async function lireClassementClans(p: PeriodeClans, n: number): Promise<LigneClan[]> {
+  const s = await connexion();
+  const q = { structuredQuery: { from: [{ collectionId: p.collection }],
+    where: { fieldFilter: { field: { fieldPath: p.champ }, op: 'EQUAL', value: { stringValue: p.cle } } },
+    orderBy: [{ field: { fieldPath: 'points' }, direction: 'DESCENDING' }], limit: n } };
+  const r = await fetch(`${BASE}:runQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Classement indisponible (${r.status})`);
+  const lignes = (await r.json()) as { document?: { fields?: Record<string, Valeur> } }[];
+  return lignes.filter((l) => l.document).map((l) => depuisChamps(l.document!.fields ?? {}) as unknown as LigneClan);
+}
+
+// La ligne d'un clan pour la période (null : il n'a pas joué).
+export async function lireLigneClan(p: PeriodeClans, id: string): Promise<LigneClan | null> {
+  return (await lireDoc(`${p.collection}/${p.cle}_${id}`)) as LigneClan | null;
+}
+
+// Combien de clans ont plus de points (pour donner le rang d'un clan hors du haut de la liste).
+export async function clansDevant(p: PeriodeClans, points: number): Promise<number> {
+  const s = await connexion();
+  const q = { structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: p.collection }],
+    where: { compositeFilter: { op: 'AND', filters: [
+      { fieldFilter: { field: { fieldPath: p.champ }, op: 'EQUAL', value: { stringValue: p.cle } } },
+      { fieldFilter: { field: { fieldPath: 'points' }, op: 'GREATER_THAN', value: { integerValue: String(points) } } },
+    ] } } } } };
+  const r = await fetch(`${BASE}:runAggregationQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Rang indisponible (${r.status})`);
+  const rep = (await r.json()) as { result?: { aggregateFields?: { n?: { integerValue?: string } } } }[];
+  return Number(rep[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
 }

@@ -370,7 +370,8 @@ export interface InfoGuerre {
   uids: string[]; // propriétaires de mes 5 lutteurs (membres du clan), dans l'ordre des duels
   fiches: Record<string, unknown>; // fiches des lutteurs (les miens et ceux d'un clan adverse), par identifiant de carte
   grades: Record<string, number>;
-  niveau: Niveau; // normal contre une équipe de l'ordinateur, fort contre un autre clan
+  niveau: Niveau; // normal contre une équipe de l'ordinateur, fort contre un autre clan ou les créateurs
+  createurs?: { code: string; nom: string; nation: string; image: string }[]; // dernière semaine du mois : l'équipe des créateurs
   envoye: boolean; // résultat accepté par le serveur
   points?: number;
 }

@@ -2636,7 +2636,6 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .mc-actions .lien { font-size: 12px; min-height: 28px; }
 .lien.danger { color: #ff8a8a; }
 .nom-clan { margin-top: 0; font-size: 18px; }
-.onglets-clan { grid-template-columns: repeat(3, 1fr); }
 .bloc-lien-clan { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--orange); margin: 8px 0; }
 /* Chat du clan (étape C2, 29/11/2026). */
 .messages-clan { list-style: none; margin: 8px 0; padding: 4px; display: grid; gap: 6px; max-height: 52dvh; overflow-y: auto; border-radius: 12px; background: rgba(0, 0, 0, .2); }
@@ -2679,3 +2678,28 @@ body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2p
 .phase-guerre.phase-resultats { border-color: var(--or); }
 .resultat-guerre { font-size: 1.05rem; }
 .resultat-guerre b { color: var(--or); }
+/* Classement des clans (étape C4, 30/11/2026). */
+.liste-classement-clans { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.classement li.ligne-clan, .ligne-clan { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid transparent; }
+.ligne-clan.top { border-color: rgba(232, 182, 76, .35); }
+.classement li.ligne-clan.moi, .ligne-clan.moi { outline: none; background: rgba(95, 176, 255, .16); border-color: var(--bleu-coin, #5fb0ff); }
+.lc-rang { font-family: var(--police); font-weight: 900; font-size: 1.05rem; }
+.ligne-clan.top .lc-rang { color: var(--or); }
+.lc-nom { display: grid; }
+.lc-nom small { opacity: .75; }
+.lc-points { justify-self: end; font-family: var(--police); font-size: 1.3rem; color: var(--or); }
+.infos-clan ul, .infos-clan ol { margin: 6px 0; padding-left: 20px; display: grid; gap: 6px; }
+.onglets-clan { grid-template-columns: repeat(4, 1fr); }
+.cartes-createurs-guerre { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 4px 0 8px; }
+.cartes-createurs-guerre .mini-carte { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; }
+.createurs-guerre { border-color: var(--or); }
+/* Fenêtre « Quoi de neuf ? » (30/11/2026) : au-dessus de la barre d'onglets, liste qui défile entre un
+   titre et un bouton « Super, merci ! » toujours visibles. */
+.voile:has(.nv-fenetre) { z-index: 60; align-items: center; padding: 12px; }
+.voile:has(.nv-fenetre) .fenetre { border-radius: 18px; border: 3px solid var(--orange); max-height: calc(100dvh - 24px); overflow: hidden; display: flex; padding-bottom: 14px; }
+.nv-fenetre { display: flex; flex-direction: column; min-height: 0; width: 100%; position: relative; }
+.nv-croix { position: absolute; top: -6px; right: -4px; margin: 0; float: none; }
+.nv-fenetre h2 { padding-right: 44px; }
+.nv-defile { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; min-height: 0; flex: 1 1 auto; margin: 4px 0 10px; }
+.nv-anciennes summary { cursor: pointer; color: var(--bleu-coin, #5fb0ff); text-decoration: underline; font-weight: 600; margin: 10px 0 4px; }
+.nv-merci { flex: none; width: 100%; }

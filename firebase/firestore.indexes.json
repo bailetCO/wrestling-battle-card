@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "guerresClans",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "semaine", "order": "ASCENDING" },
+        { "fieldPath": "points", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "guerresClansMois",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "mois", "order": "ASCENDING" },
+        { "fieldPath": "points", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

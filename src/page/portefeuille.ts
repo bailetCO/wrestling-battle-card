@@ -3,14 +3,26 @@
 // fois à la collection ; la fin du pass mensuel est recopiée.
 
 import type { Credit } from '../../functions/src/regles';
-import { ouvrirBooster, type Booster, type Collection } from './collection';
+import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { CHAMPIONS, LUTTEURS, type DefLutteur } from '../moteur';
 import type { Hasard } from '../moteur';
 
 export interface Portefeuille { credits: Credit[]; passJusqua: string }
 
 // Ajoute à la collection les crédits pas encore appliqués. Renvoie ceux qui viennent d'être ajoutés.
-// Boosters offerts (guerre de clan, étape C3) : ouverts tout de suite et rangés dans la boîte à
-// récompenses (5 au plus par crédit).
+// Une carte offerte de cette liste : si possible une que le joueur n'a pas encore.
+function carteOfferte(c: Collection, liste: DefLutteur[], hasard: Hasard): Booster {
+  const manquantes = liste.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : liste;
+  const id = pool[Math.floor(hasard() * pool.length)].id;
+  const nouvelle = nbExemplaires(c, id) === 0;
+  c.exemplaires[id] = nbExemplaires(c, id) + 1;
+  return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
+}
+
+// Boosters offerts (guerre de clan, étape C3) et cartes offertes (Champion du Monde, légendaire :
+// classement du mois, étape C4) : ouverts tout de suite et rangés dans la boîte à récompenses (5 au
+// plus de chaque par crédit).
 export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Hasard = Math.random): Credit[] {
   const nouveaux = p.credits.filter((x) => x && typeof x.id === 'string' && !c.creditsAppliques.includes(x.id));
   const combien = (n: unknown) => Math.max(0, Math.min(5, Math.floor(Number(n) || 0)));
@@ -19,6 +31,8 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     const boosters: Booster[] = [];
     for (let i = 0; i < combien(x.epiques); i++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
     for (let i = 0; i < combien(x.rares); i++) boosters.push(ouvrirBooster(c, hasard, 'rare'));
+    for (let i = 0; i < combien(x.champions); i++) boosters.push(carteOfferte(c, CHAMPIONS, hasard));
+    for (let i = 0; i < combien(x.legendaires); i++) boosters.push(carteOfferte(c, LUTTEURS.filter((l) => l.rarete === 'legendaire'), hasard));
     if (boosters.length) c.aOuvrir.push({ titre: x.motif || 'Cadeau', source: 'clan', boosters });
     c.creditsAppliques.push(x.id);
   }
@@ -41,6 +55,7 @@ export function depuisFirestore(fields: Record<string, ValeurFS> | undefined): P
   const credits: Credit[] = valeurs.map((v) => v.mapValue?.fields ?? {}).map((f) => ({
     id: texteFS(f.id), pieces: nombreFS(f.pieces), passJours: nombreFS(f.passJours), motif: texteFS(f.motif), date: texteFS(f.date),
     ...(nombreFS(f.rares) ? { rares: nombreFS(f.rares) } : {}), ...(nombreFS(f.epiques) ? { epiques: nombreFS(f.epiques) } : {}),
+    ...(nombreFS(f.champions) ? { champions: nombreFS(f.champions) } : {}), ...(nombreFS(f.legendaires) ? { legendaires: nombreFS(f.legendaires) } : {}),
   })).filter((x) => x.id);
   return { credits, passJusqua: texteFS(fields?.passJusqua) };
 }

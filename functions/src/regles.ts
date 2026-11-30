@@ -6,8 +6,9 @@
 // Chaque crédit a un identifiant unique ; le jeu l'ajoute une seule fois à la collection.
 
 // rares / epiques (étape C3, 30/11/2026) : boosters offerts (récompenses de la guerre de clan).
-export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string; rares?: number; epiques?: number }
-export interface DemandeCredit { pieces: number; passJours: number; motif: string; rares?: number; epiques?: number }
+// champions / legendaires (étape C4) : cartes offertes (récompenses du mois de la guerre de clan).
+export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string; rares?: number; epiques?: number; champions?: number; legendaires?: number }
+export interface DemandeCredit { pieces: number; passJours: number; motif: string; rares?: number; epiques?: number; champions?: number; legendaires?: number }
 
 export const LIMITES = { pieces: 100_000, passJours: 366, motif: 100, credits: 500 } as const;
 

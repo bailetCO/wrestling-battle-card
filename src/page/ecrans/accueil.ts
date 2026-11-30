@@ -26,8 +26,7 @@ import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynch
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
 import { connecter, oublierSession, sessionLigne } from './amis';
-import { brancherPiedMenu, montrerNouveautes, piedMenu } from './beta';
-import { bandeauAvis, brancherAvis } from './avis';
+import { montrerNouveautes } from './beta';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
@@ -249,9 +248,7 @@ export function ecranMenu() {
       ${S.collection.aOuvrir.length ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${S.collection.aOuvrir.length} récompense${S.collection.aOuvrir.length > 1 ? 's' : ''} à ouvrir</a>` : ''}
       ${compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : ''}
       ${bandeauCompte()}
-      ${bandeauAvis()}
       ${compteActuel() ? '' : '<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>☁ Déjà un compte ? Récupérer ma progression</button></p>'}
-      ${piedMenu()}
     </main>`;
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
@@ -261,8 +258,6 @@ export function ecranMenu() {
     oublierSession();
     ecranMenu();
   });
-  brancherPiedMenu();
-  brancherAvis();
   brancherBandeauCompte(app);
   app.querySelector('[data-recharger-progression]')?.addEventListener('click', () => void rechargerProgression());
   app.querySelector('[data-deja-compte]')?.addEventListener('click', () => fenetreCompte('', true));
@@ -291,7 +286,7 @@ export function ecranMenu() {
     abimeeAnnoncee = true;
     annoncer('Ta sauvegarde était abîmée', '#profil', compteActuel()
       ? 'Ta collection en ligne va être reprise. Touche ici pour voir ton compte.'
-      : 'Une copie est gardée sur ce téléphone et reviendra dès que le problème sera corrigé. Signale-le-nous : « Plus », puis « Signaler un bug ».');
+      : 'Une copie est gardée sur ce téléphone et reviendra dès que le problème sera corrigé. Signale-le-nous : « Mon profil », puis « Plus » et « Signaler un bug ».');
   } else if (sauvegardeReprise && !abimeeAnnoncee) {
     abimeeAnnoncee = true;
     annoncer('Ta collection est de retour !', '#collection', 'Ta sauvegarde abîmée a pu être reprise.');

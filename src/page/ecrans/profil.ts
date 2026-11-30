@@ -9,7 +9,8 @@ import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './cla
 import { changerDeCompte, etatSynchro, fenetreCompte, indicateurCompte, rechargerProgression } from './compte';
 import { fenetreReglagesSon } from './reglages-son';
 import { fenetreNotifications } from './notifications';
-import { fenetreAvis } from './avis';
+import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
+import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
@@ -27,6 +28,7 @@ export function ecranProfil() {
   app.innerHTML = `
     <main class="sous-menu profil">
       ${enTete('Mon profil', 'Ton compte, ton pseudo et tes chiffres.', '#')}
+      ${bandeauAvis()}
       <section class="bloc pf-tete">
         <span class="avatar" aria-hidden="true">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <div><small>Coach</small><b class="pf-nom">${echap(c.coach ?? '')}</b>
@@ -88,6 +90,7 @@ export function ecranProfil() {
         <p>${soutenu ? `🎯 Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
         <a class="secondaire lien-bouton" href="#challenges">${soutenu ? 'Voir ses défis' : 'Entrer un code créateur'}</a>
       </section>
+      ${piedMenu()}
     </main>`;
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
   app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
@@ -100,5 +103,8 @@ export function ecranProfil() {
   app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
   app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());
+  // Depuis le 30/11/2026, l'invitation « Donner mon avis » et le menu « Plus » sont ici (plus sur l'accueil).
+  brancherAvis();
+  brancherPiedMenu();
   window.scrollTo(0, 0);
 }

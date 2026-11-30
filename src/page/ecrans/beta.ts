@@ -180,14 +180,35 @@ export function montrerNouveautes(): boolean {
 // Typographie française : pas de retour à la ligne avant « ! ? : ; » ni après « .
 const insecables = (t: string) => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 
+// Fenêtre courte et toujours fermable (retour de Corentin du 30/11/2026 : après plusieurs mises à
+// jour, la liste prenait tout l'écran et on ne trouvait pas de quoi la fermer) : la dernière version
+// en entier, les précédentes repliées ; croix en haut, bouton « Super, merci ! » toujours visible en
+// bas ; un toucher à côté ferme aussi.
+// Après une grosse mise à jour (ou plusieurs manquées), seuls les POINTS_VISIBLES premiers points de
+// la dernière version s'affichent ; le reste (ses autres points, les versions d'avant) se déplie sur
+// demande, et la liste défile entre le titre et le bouton.
+export const POINTS_VISIBLES = 3;
 function fenetreNouveautes(liste: Nouveautes[], titre: string, message = '') {
   const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const points = (lignes: string[]) => `<ul class="nv-liste">${lignes.map((l) => `<li>${insecables(echap(l))}</li>`).join('')}</ul>`;
+  const entete = (n: Nouveautes) => `<h3 class="nv-version">Version ${echap(n.version)} <small>${date(n.date)}</small></h3>`;
+  const [derniere, ...anciennes] = liste;
+  const visibles = derniere ? derniere.lignes.slice(0, POINTS_VISIBLES) : [];
+  const restePoints = derniere ? derniere.lignes.slice(POINTS_VISIBLES) : [];
+  const enPlus = restePoints.length + anciennes.reduce((t, n) => t + n.lignes.length, 0);
   ouvrirFenetre(`
-    <h2>${titre}</h2>
-    ${message ? `<p class="maj-annulee">⚠️ ${insecables(echap(message))}</p>` : ''}
-    ${liste.map((n) => `<h3 class="nv-version">Version ${echap(n.version)} <small>${date(n.date)}</small></h3>
-      <ul class="nv-liste">${n.lignes.map((l) => `<li>${insecables(echap(l))}</li>`).join('')}</ul>`).join('')}
-    <button class="principal" data-fermer>C'est parti</button>`, true);
+    <div class="nv-fenetre">
+      <button class="fermer-croix nv-croix" data-fermer aria-label="Fermer">✕</button>
+      <h2>${titre}</h2>
+      <div class="nv-defile">
+        ${message ? `<p class="maj-annulee">⚠️ ${insecables(echap(message))}</p>` : ''}
+        ${derniere ? entete(derniere) + points(visibles) : ''}
+        ${enPlus ? `<details class="nv-anciennes"><summary>Voir toutes les nouveautés (${enPlus} de plus)</summary>
+          ${restePoints.length ? points(restePoints) : ''}
+          ${anciennes.map((n) => entete(n) + points(n.lignes)).join('')}</details>` : ''}
+      </div>
+      <button class="principal nv-merci" data-fermer>Super, merci !</button>
+    </div>`, true);
 }
 
 // ---------- Sauvegarde : exporter, importer ----------

@@ -6,13 +6,16 @@ import { niveauCarte, trouverLutteur, type Niveau } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { actionClan, lireGuerre, type ClanLu } from '../clan';
 import {
-  DUELS_GUERRE, MAX_INTERCLUB, RECOMPENSES_GUERRE, bornesSemaine, interclubDe, peutGerer, peutJouerGuerre, phaseGuerre, semaineDe, volontairesDe, type Membre,
+  DUELS_GUERRE, MAX_INTERCLUB, RECOMPENSES_GUERRE, bornesSemaine, dernierDimancheDuMois, equipeCreateurs, interclubDe, peutGerer, peutJouerGuerre, phaseGuerre, semaineDe, volontairesDe, type Membre,
 } from '../../../functions/src/clans-regles';
 import { creerTournoiEquipe, type TournoiEquipe } from '../tournoi';
 import { chargementAvantCombat } from '../chargement';
 import { S, app, echap, enTete, nouvelleGraine, vignette } from './commun';
 import { ecranTournoiEnCours, enregistrerGuerre, sauverTournoi } from './tournois';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
+import { createurValide, enregistrerCreateur, idCarteCreateur, lireCreateursActifs } from '../createurs';
+import { miniCarteLutteur } from './club';
+import { poserFond } from '../fonds';
 
 const grade = (m: Membre) => Number((m.perso as { gr?: unknown } | null)?.gr) || 1;
 const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -53,7 +56,8 @@ export function corpsInterclub(clan: ClanLu, uid: string): string {
     u === uid || gere ? `<button class="lien danger" data-retirer-lutteur="${u}">Retirer</button>` : '',
   ].join(''))).join('');
   return `
-    <section class="bloc marge phase-guerre phase-${phase}"><p>${TEXTE_PHASE[phase]}</p></section>
+    <section class="bloc marge phase-guerre phase-${phase}"><p>${TEXTE_PHASE[phase]}</p>${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<p>🎬 <b>Dernière semaine du mois</b> : cette semaine, tout le monde affronte <b>l\'équipe des créateurs</b> (cartes Champion du Monde) !</p>' : ''}</section>
+    ${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<section class="bloc marge createurs-guerre" data-createurs-guerre><h2>🎬 L\'équipe à affronter</h2><p class="note">Chargement des créateurs…</p></section>' : ''}
     <section class="bloc marge" data-guerre><h2>Guerre de la semaine</h2><p class="note">Chargement…</p></section>
     <section class="bloc marge">
       <h2>Lutteurs de l'Interclub <small>${ic.length}/${MAX_INTERCLUB}</small>${ouvert ? '' : ' 🔒'}</h2>
@@ -73,6 +77,22 @@ export function brancherInterclub(clan: ClanLu, uid: string, reafficher: (messag
   app.querySelectorAll<HTMLButtonElement>('[data-retirer-lutteur]').forEach((b) => b.addEventListener('click', () => agir(b, 'retirerLutteur', { uid: b.dataset.retirerLutteur })));
   app.querySelectorAll<HTMLButtonElement>('[data-choisir-lutteur]').forEach((b) => b.addEventListener('click', () => agir(b, 'choisirLutteur', { uid: b.dataset.choisirLutteur })));
   void remplirGuerre(clan, uid);
+  void remplirCreateurs();
+}
+
+// Dernière semaine du mois : les 5 cartes créateur à affronter, mises en avant au-dessus de la guerre
+// (le même choix que le serveur pour cette semaine).
+async function remplirCreateurs() {
+  const zone = app.querySelector<HTMLElement>('[data-createurs-guerre]');
+  if (!zone) return;
+  let equipe;
+  try { equipe = equipeCreateurs(await lireCreateursActifs(), semaineDe(Date.now())); } catch { zone.remove(); return; }
+  if (!app.contains(zone)) return;
+  if (!equipe) { zone.remove(); return; }
+  const cartes = equipe.map((cr) => { const d = enregistrerCreateur(cr); return miniCarteLutteur(d, echap(d.nom), '', d.rarete); }).join('');
+  zone.innerHTML = `<h2>🎬 L'équipe à affronter</h2>
+    <p>Dernière semaine du mois : chaque guerre se joue contre <b>l'équipe des créateurs</b>, en cartes Champion du Monde (ordinateur fort).</p>
+    <div class="cartes-createurs-guerre">${cartes}</div>`;
 }
 
 async function remplirGuerre(clan: ClanLu, uid: string) {
@@ -116,6 +136,7 @@ async function remplirGuerre(clan: ClanLu, uid: string) {
 
 // Choix et ordre des 5 lutteurs (les autres de l'Interclub sont remplaçants).
 function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous: string[]) {
+  poserFond('clan'); // pages du clan : fond du clan
   const ordre = [...choisis, ...tous.filter((u) => !choisis.includes(u))];
   const dernier = ordre.length - 1;
   const liste = ordre.map((u, i) => {
@@ -157,6 +178,7 @@ function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous
 export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string[]) {
   const rep = await actionClan('adversaire');
   const adv = rep.adversaire as { nom: string; fiches: unknown[] } | null;
+  const createurs = Array.isArray(rep.createurs) ? (rep.createurs as unknown[]).filter(createurValide) : [];
   const fiches: Record<string, unknown> = {};
   const grades: Record<string, number> = {};
   const mes = uids.map((u, i) => {
@@ -168,7 +190,12 @@ export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string
   const graine = nouvelleGraine();
   const t: TournoiEquipe = creerTournoiEquipe(mes, graine);
   let niveau: Niveau = 'normal';
-  if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
+  if (createurs.length === DUELS_GUERRE) {
+    // Dernière semaine du mois : l'équipe des créateurs (cartes Champion du Monde), ordinateur fort.
+    t.leurs = createurs.map((cr) => idCarteCreateur(cr.code));
+    t.nomAdverse = 'l\'équipe des créateurs';
+    niveau = 'fort';
+  } else if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
     t.leurs = adv.fiches.map((f, i) => {
       const id = `guerre-eux-${i}`;
       fiches[id] = f;
@@ -178,7 +205,7 @@ export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string
     t.nomAdverse = `Clan ${adv.nom}`;
     niveau = 'fort';
   }
-  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false };
+  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false, ...(createurs.length === DUELS_GUERRE ? { createurs } : {}) };
   if (!enregistrerGuerre(t)) throw new Error('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
   S.tournoi = t;
   S.paquetTournoi = null;

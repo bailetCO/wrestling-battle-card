@@ -23,6 +23,8 @@ import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { PALIERS } from '../saison';
 import { icone } from './icones';
 import { enregistrerFiche } from '../personnage';
+import { poserFond } from '../fonds';
+import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
 
 // ---------- Tournois ----------
@@ -49,6 +51,7 @@ export function sauverTournoi() {
 // Guerre de clan (étape C3) : les lutteurs viennent des fiches des personnages (Interclub, clan adverse).
 // false si une fiche n'est pas valide.
 export function enregistrerGuerre(t: TournoiEquipe): boolean {
+  if (!(t.guerre?.createurs ?? []).every((cr) => createurValide(cr) && !!enregistrerCreateur(cr))) return false;
   return Object.entries(t.guerre?.fiches ?? {}).every(([id, f]) => !!enregistrerFiche(f, id, t.guerre!.grades[id] ?? 1));
 }
 
@@ -342,6 +345,7 @@ export function ecranEquipe(t: TournoiEquipe) {
       ${t.details[i] ? `<small class="detail">${echap(t.details[i])}</small>` : r === null && fin ? '<small class="detail">Pas joué</small>' : ''}</li>`;
   }).join('');
   const g = t.guerre;
+  poserFond(g ? 'clan' : 'tournois'); // la guerre de clan garde le fond du clan (même après un combat)
   const blocGuerre = g && fin ? `<section class="bloc fin-guerre">${g.envoye
     ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${moi} duel${moi > 1 ? 's' : ''} gagné${moi > 1 ? 's' : ''}${moi >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}). Résultats et récompenses dimanche midi, selon la place du clan.</p>`
     : '<div data-envoi-guerre><p class="note">Envoi du résultat au clan…</p></div>'}</section>` : '';

@@ -5,7 +5,7 @@
 
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { classerGuerre, recompenseGuerre, semaineDe, FUSEAU_CLANS, type GuerreClan } from './clans-regles.js';
+import { classerGuerre, recompenseGuerre, recompenseMois, semaineDe, moisGuerre, dernierDimancheDuMois, FUSEAU_CLANS, type GuerreClan, type MoisClan } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
 
@@ -31,6 +31,34 @@ export async function recompenser(semaine: string) {
   }
 }
 
+// Fin du mois (étape C4) : le dernier dimanche du mois, après la semaine, les membres des 10 meilleurs
+// clans du mois qui ont joué au moins une guerre reçoivent la récompense de la place.
+export async function recompenserMois(mois: string) {
+  const db = getFirestore();
+  const docs = (await db.collection('guerresClansMois').where('mois', '==', mois).get()).docs;
+  const lignes = new Map(docs.map((d) => [(d.data() as MoisClan).clan, { ref: d.ref, l: d.data() as MoisClan }]));
+  for (const { clan, place } of classerGuerre(docs.map((d) => d.data() as MoisClan))) {
+    const x = lignes.get(clan)!;
+    if (x.l.recompense) continue;
+    const r = recompenseMois(place);
+    if (r) {
+      for (const uid of Object.keys(x.l.participants)) {
+        const ref = db.doc(`portefeuilles/${uid}`);
+        await db.runTransaction(async (tx) => {
+          const avant = await tx.get(ref);
+          const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null,
+            { pieces: r.pieces, passJours: 0, epiques: r.epiques, champions: r.champions, legendaires: r.legendaires, motif: `Guerre de clan, mois : ${x.l.nom}, ${place === 1 ? '1er' : `${place}e`}` },
+            `guerre-mois-${mois}`, new Date());
+          tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
+        });
+      }
+    }
+    await x.ref.update({ recompense: true, place });
+  }
+}
+
 export const recompenserGuerres = onSchedule({ ...OPTIONS, schedule: '5 12 * * 0', timeZone: FUSEAU_CLANS }, async () => {
-  await recompenser(semaineDe(Date.now()));
+  const maintenant = Date.now();
+  await recompenser(semaineDe(maintenant));
+  if (dernierDimancheDuMois(maintenant)) await recompenserMois(moisGuerre(maintenant));
 });

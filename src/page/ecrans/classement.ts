@@ -15,6 +15,7 @@ import { compteActuel } from '../compte';
 import { S, app, echap, enTete } from './commun';
 import { fenetreCompte } from './compte';
 import { annoncer, mettreEnBoite } from './progression';
+import { remplirClassementClans } from './classement-clans';
 
 const R = REGLES.classement;
 let vue: Vue = 'monde';
@@ -81,6 +82,7 @@ const ONGLETS: { type: TypeClassement; titre: string }[] = [
   { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
 ];
 let type: TypeClassement = 'enLigne';
+let clansActif = false; // onglet « Clans » (étape C4) : classement des clans par points de guerre
 
 function blocMoi(): string {
   const k = S.collection.classement;
@@ -197,10 +199,27 @@ export function ecranClassement() {
   majPeriode(S.collection);
   const compte = compteActuel();
   const onglet = (v: Vue, t: string) => `<button type="button" role="tab" data-vue="${v}" class="${vue === v ? 'actif' : ''}" aria-selected="${vue === v}">${t}</button>`;
+  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">🛡 Clans</button></div>`;
+  const brancherTypes = () => {
+    app.querySelector('[data-type-clans]')?.addEventListener('click', () => { clansActif = true; ecranClassement(); });
+    app.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((b) => b.addEventListener('click', () => { if (clansActif) { clansActif = false; type = b.dataset.type as TypeClassement; ecranClassement(); } }));
+  };
+  if (clansActif) {
+    app.innerHTML = `
+    <main class="sous-menu classement">
+      ${enTete('Classement', 'Les clans classés par points de guerre de clan.')}
+      ${types}
+      <div data-classement-clans></div>
+    </main>`;
+    brancherTypes();
+    void remplirClassementClans(app.querySelector<HTMLElement>('[data-classement-clans]')!);
+    window.scrollTo(0, 0);
+    return;
+  }
   app.innerHTML = `
     <main class="sous-menu classement">
       ${enTete('Classement', 'Trois classements : ta division en ligne du mois, tes victoires contre l\'ordinateur fort, et ta saison sportive.')}
-      <div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${type === o.type ? 'actif' : ''}" aria-selected="${type === o.type}">${o.titre}</button>`).join('')}</div>
+      ${types}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
         <div class="onglets-classement" role="tablist">${onglet('monde', '🌍 Tous')}${onglet('amis', '🤝 Amis')}${onglet('pays', `${drapeau(S.collection.pays) || '🏳️'} Pays`)}</div>
@@ -223,6 +242,7 @@ export function ecranClassement() {
     if (compteActuel()) void chargerListe();
   }));
   app.querySelector('[data-creer-compte]')?.addEventListener('click', () => fenetreCompte());
+  brancherTypes();
   if (compte) void chargerListe();
   window.scrollTo(0, 0);
 }
