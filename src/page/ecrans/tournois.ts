@@ -343,14 +343,15 @@ export function ecranEquipe(t: TournoiEquipe) {
   }).join('');
   const g = t.guerre;
   const blocGuerre = g && fin ? `<section class="bloc fin-guerre">${g.envoye
-    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${moi} duel${moi > 1 ? 's' : ''} gagné${moi > 1 ? 's' : ''}${moi >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}). Récompenses lundi, selon la place du clan.</p>`
+    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${moi} duel${moi > 1 ? 's' : ''} gagné${moi > 1 ? 's' : ''}${moi >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}). Résultats et récompenses dimanche midi, selon la place du clan.</p>`
     : '<div data-envoi-guerre><p class="note">Envoi du résultat au clan…</p></div>'}</section>` : '';
+  const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la guerre ne compte plus.</p>' : '';
   app.innerHTML = `
     <main class="sous-menu">
       ${g ? enTete('Guerre de clan', `Ton clan contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}`, '#clan')
         : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
-      ${blocGuerre}
+      ${avisFin}${blocGuerre}
       <section class="bloc"><p class="bonus-nation">🚩 Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
         <p class="bonus-nation adverse">🚩 ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
       ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${g ? '' : boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}

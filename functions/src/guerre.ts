@@ -1,11 +1,11 @@
-// Fin de la guerre de clan (étape C3, 30/11/2026) : chaque lundi à 0 h 05 (heure de Paris), le serveur
-// classe les clans de la semaine passée et crédite les récompenses de chaque participant dans son
+// Fin de la guerre de clan (étape C3, 30/11/2026) : chaque dimanche à 12 h 05 (heure de Paris), juste
+// après la fin des combats (dimanche midi), le serveur classe les clans de la semaine et crédite les récompenses de chaque participant dans son
 // portefeuille (le jeu les ajoute à sa prochaine visite de l'accueil) : 50 pièces et un booster rare,
 // un booster épique en plus pour les 10 meilleurs clans, un autre pour le 1er. Règles : clans-regles.ts.
 
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { classerGuerre, recompenseGuerre, semaineDe, JOUR, FUSEAU_CLANS, type GuerreClan } from './clans-regles.js';
+import { classerGuerre, recompenseGuerre, semaineDe, FUSEAU_CLANS, type GuerreClan } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
 
@@ -31,6 +31,6 @@ export async function recompenser(semaine: string) {
   }
 }
 
-export const recompenserGuerres = onSchedule({ ...OPTIONS, schedule: '5 0 * * 1', timeZone: FUSEAU_CLANS }, async () => {
-  await recompenser(semaineDe(Date.now() - JOUR)); // le dimanche qui vient de finir
+export const recompenserGuerres = onSchedule({ ...OPTIONS, schedule: '5 12 * * 0', timeZone: FUSEAU_CLANS }, async () => {
+  await recompenser(semaineDe(Date.now()));
 });

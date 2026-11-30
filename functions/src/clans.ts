@@ -16,7 +16,7 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes,
   type Clan, type Demande, type MessageClan, type GuerreClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
@@ -69,11 +69,12 @@ export const clan = onCall(OPTIONS, async (requete) => {
     let docs = (await db().collection('clans').orderBy('nomCle').startAt(depart).limit(30).get()).docs;
     if (docs.length < 30) docs = [...docs, ...(await db().collection('clans').orderBy('nomCle').limit(30).get()).docs];
     const vus = new Set<string>();
-    const possibles = docs.filter((x) => !vus.has(x.id) && vus.add(x.id) && x.id !== monId && interclubDe(x.data() as Clan).length >= DUELS_GUERRE);
+    const semaine = semaineDe(Date.now());
+    const possibles = docs.filter((x) => !vus.has(x.id) && vus.add(x.id) && x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
     if (!possibles.length) return { ok: true, adversaire: null };
     const choisi = possibles[randomInt(0, possibles.length)];
     const c = choisi.data() as Clan;
-    const ic = [...interclubDe(c)];
+    const ic = [...interclubDe(c, semaine)];
     const pris: string[] = [];
     while (pris.length < DUELS_GUERRE) pris.push(ic.splice(randomInt(0, ic.length), 1)[0]);
     return { ok: true, adversaire: { nom: c.nom, fiches: pris.map((u) => c.membres[u].perso) } };
@@ -251,6 +252,9 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const id = await monClan(tx, uid);
         if (!id) erreur('Tu ne fais partie d\'aucun clan.');
         const c = await clanDe(tx, id!);
+        const ferme = inscriptionsOuvertes(maintenant); // lundi et mardi seulement
+        if (ferme) erreur(ferme);
+        semaineInterclub(c, semaineDe(maintenant)); // nouvelle semaine : l'Interclub repart de zéro
         let etat = '';
         if (action === 'proposerLutteur') {
           const r = proposerLutteur(c, uid);
@@ -283,7 +287,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
         const g = await tx.get(refG);
         const ligne: GuerreClan = g.exists ? (g.data() as GuerreClan) : { semaine, clan: id!, nom: c.nom, points: 0, participants: {} };
-        const interdit = peutJouerGuerre(c, uid, ligne.participants);
+        const interdit = peutJouerGuerre(c, uid, ligne.participants, semaine, phaseGuerre(maintenant));
         if (interdit) erreur(interdit);
         ligne.participants[uid] = { pseudo: c.membres[uid].pseudo, points: res.points, gagnes: res.gagnes, quand: maintenant };
         ligne.points += res.points;
