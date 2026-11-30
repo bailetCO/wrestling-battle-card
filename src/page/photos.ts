@@ -11,7 +11,7 @@
 // - Le joueur est prévenu une fois de la décision (fenêtre de Darius à l'ouverture du jeu).
 // Le traitement de l'image (recadrage, allègement) est dans photos-image.ts (il a besoin du navigateur).
 
-import { REGLES } from '../moteur';
+import { REGLES, type NiveauCarte } from '../moteur';
 import { FIREBASE, connexion } from './firebase';
 
 export type FormatPhoto = 'webp' | 'jpeg';
@@ -140,6 +140,15 @@ export function lirePhoto(f: Champs): MaPhoto | null {
     verifie: Date.parse(f.verifie?.timestampValue ?? '') || 0,
   };
 }
+
+// ---------- Darius propose une nouvelle photo à chaque montée de rareté (étape 3) ----------
+// Textes validés par Corentin le 30/11/2026. Montrés juste après le choix de la nouvelle action.
+export const PROPOSITIONS_RARETE: Partial<Record<NiveauCarte, string>> = {
+  rare: 'Mon premier vrai combat, j\'avais tellement le trac que j\'ai salué l\'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de ta dernière compétition pour fêter ça ?',
+  epique: 'À ton âge, je m\'entraînais à 6 h du matin avant l\'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo.',
+  legendaire: 'Ma première médaille internationale, je l\'ai gagnée sur une prise que je ratais toujours à l\'entraînement. Rien n\'est impossible ! Une photo de toi en compétition pour marquer le coup ?',
+  champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi !',
+};
 
 // ---------- Prévenir le joueur de la décision (une seule fois) ----------
 

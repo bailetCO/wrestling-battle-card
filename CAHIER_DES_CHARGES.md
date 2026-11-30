@@ -631,7 +631,12 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
   - **Le joueur est prévenu une fois**, à l'ouverture du jeu, par une fenêtre de Darius : acceptée (« Voir mon lutteur ») ou refusée avec le motif (« Envoyer une autre photo » / « Plus tard »).
   - **Après un refus, le joueur peut renvoyer une nouvelle photo** (précision de Corentin, 30/11/2026), une minute au moins après la précédente ; le bouton du bloc devient « Envoyer une autre photo ». Elle repart en vérification.
   - « Retirer ma photo » efface aussi la copie publique.
-- Étapes suivantes : proposition par Darius à chaque montée de rareté (3), affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
+- **Darius à chaque montée de rareté (étape 3)** : juste après le choix de la nouvelle action (rare, épique, légendaire, Champion du Monde ; pas tant qu'une autre action reste à choisir), un écran « Niveau <rareté> ! » où Darius raconte une anecdote et propose une nouvelle photo : « Envoyer une photo » (ou « Me connecter » sans compte) / « Plus tard ». Textes validés par Corentin (`PROPOSITIONS_RARETE`, src/page/photos.ts) :
+  - Rare : « Mon premier vrai combat, j'avais tellement le trac que j'ai salué l'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de ta dernière compétition pour fêter ça ? »
+  - Épique : « À ton âge, je m'entraînais à 6 h du matin avant l'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo. »
+  - Légendaire : « Ma première médaille internationale, je l'ai gagnée sur une prise que je ratais toujours à l'entraînement. Rien n'est impossible ! Une photo de toi en compétition pour marquer le coup ? »
+  - Champion du Monde : « Champion du Monde ! J'en ai eu les larmes aux yeux le jour où c'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi ! »
+- Étape suivante : affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
 
 ### Buffs (lot D, 29/11/2026)
 

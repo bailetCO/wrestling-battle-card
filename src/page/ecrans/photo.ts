@@ -6,12 +6,14 @@
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { preparerImage } from '../photos-image';
 import { portraitPersonnage } from '../portrait';
 import { fenetreCompte } from './compte';
 import { S, app, echap, enTete } from './commun';
+import type { NiveauCarte } from '../../moteur';
+import { NOM_RARETE } from '../carte';
 
 const etat: { carte: ImagePhoto | null; presentation: ImagePhoto | null; accord: boolean; age15: boolean; parent: boolean; message: string; envoi: boolean } = {
   carte: null, presentation: null, accord: false, age15: accord().age15, parent: false, message: '', envoi: false,
@@ -150,4 +152,27 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
     : ouvrirFenetre(`${darius(`Ta photo n'a pas été retenue${p.motif ? ` : ${echap(p.motif)}` : '.'} Pas de souci, envoie-m'en une autre !`)}
       <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Envoyer une autre photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);
   f.querySelectorAll('[data-fermer-photo]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
+}
+
+// Étape 3 : après une montée de rareté (nouvelle action choisie), Darius raconte une anecdote et propose
+// une nouvelle photo. `suite` : « Plus tard » (retour à « Mon lutteur »). Rend faux s'il n'y a rien à dire.
+export function proposerPhotoRarete(niveau: NiveauCarte, suite: () => void): boolean {
+  const texte = PROPOSITIONS_RARETE[niveau];
+  if (!texte) return false;
+  S.partie = null;
+  const compte = !!compteActuel();
+  app.innerHTML = `
+    <main class="sous-menu photo-ecran">
+      ${enTete(`Niveau ${NOM_RARETE[niveau]} !`, 'Ton lutteur monte de rareté.', '#personnage')}
+      ${darius(echap(texte))}
+      ${compte ? '' : '<p class="note marge">Pour mettre ta photo sur ta carte, connecte-toi à ton compte.</p>'}
+      <div class="fin-boutons marge">
+        <button class="principal gros" data-envoyer-photo>${compte ? 'Envoyer une photo' : 'Me connecter'}</button>
+        <button class="lien" data-plus-tard>Plus tard</button>
+      </div>
+    </main>`;
+  app.querySelector('[data-envoyer-photo]')!.addEventListener('click', () => (compteActuel() ? (location.hash = '#photo') : fenetreCompte()));
+  app.querySelector('[data-plus-tard]')!.addEventListener('click', () => suite());
+  window.scrollTo(0, 0);
+  return true;
 }

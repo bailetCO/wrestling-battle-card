@@ -19,7 +19,7 @@ import { jauge } from './progression';
 import { lancerRejeuPerso } from './combat';
 import { icone } from './icones';
 import { S, app, echap, enTete, vignette } from './commun';
-import { blocPhoto, brancherBlocPhoto } from './photo';
+import { blocPhoto, brancherBlocPhoto, proposerPhotoRarete } from './photo';
 
 type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
 const etat: { etape: Etape; source: string | null; nation: string | null; actions: IdAction[]; message: string } = {
@@ -320,7 +320,8 @@ function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
     const erreur = choisie ? choisirDeblocage(c, choisie) : 'Choisis une action.';
     if (erreur) return ecranNouvelleAction(choisie, erreur);
     sauver(c);
-    ecranPersonnage();
+    // Ma photo (étape 3) : Darius propose une nouvelle photo pour ce niveau (sauf s'il reste une action à choisir).
+    if (actionsAChoisir(c) > 0 || !proposerPhotoRarete(niveauDe(ID_PERSONNAGE), () => ecranPersonnage())) ecranPersonnage();
   });
   window.scrollTo(0, 0);
 }

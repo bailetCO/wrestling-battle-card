@@ -76,3 +76,9 @@ test('Photo : fiches à vérifier pour le tableau de bord', () => {
   assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'AAA' } }), null);
   assert.ok(MOTIFS_REFUS.every((m) => m.length <= 120)); // limite des règles Firebase
 });
+
+test('Photo : Darius a un texte pour chaque montée de rareté (rare, épique, légendaire, Champion du Monde)', async () => {
+  const { PROPOSITIONS_RARETE } = await import('../src/page/photos');
+  assert.deepEqual(Object.keys(PROPOSITIONS_RARETE), ['rare', 'epique', 'legendaire', 'champion']);
+  assert.equal(PROPOSITIONS_RARETE.commune, undefined);
+});
