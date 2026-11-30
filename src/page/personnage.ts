@@ -147,7 +147,8 @@ export function defPersonnage(p: EtatPersonnage | null, coach: string | null): D
 function prechargerIllustrations(source: string) {
   const s = ILLUSTRATIONS_STUDIO[source];
   if (!s) return;
-  const dossier = `${import.meta.env?.BASE_URL ?? './'}${s.dossier}`;
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'; // même adresse que portrait.ts
+  const dossier = `${base}${s.dossier}`;
   prechargerStyle([...s.niveaux.map((n) => `${dossier}${n}.webp`), `${dossier}presentation-mini.webp`, `${dossier}visage.webp`]);
 }
 
