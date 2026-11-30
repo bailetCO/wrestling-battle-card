@@ -14,7 +14,7 @@
 
 import { ACTIONS, ACTION_CHAMPION, CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
 import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
-import { CARTES_STYLE_CARTE } from './style-carte-affichage';
+import { CARTES_STYLE_CARTE, prechargerStyle } from './style-carte-affichage';
 
 export const ID_PERSONNAGE = 'personnage';
 
@@ -142,6 +142,16 @@ export function defPersonnage(p: EtatPersonnage | null, coach: string | null): D
 
 // Rend la carte connue du jeu (collection, combats, sauvegarde), ou l'oublie s'il n'y en a pas
 // (autre compte sur le même téléphone). À rappeler après chaque changement (pseudo, actions).
+// Toutes les illustrations d'une carte Personnage (chaque rareté, présentation, visage), préparées au
+// style dessiné à l'avance (30/11/2026) : au lancement pour ma carte, avant le combat pour un adversaire.
+function prechargerIllustrations(source: string) {
+  const s = ILLUSTRATIONS_STUDIO[source];
+  if (!s) return;
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'; // même adresse que portrait.ts
+  const dossier = `${base}${s.dossier}`;
+  prechargerStyle([...s.niveaux.map((n) => `${dossier}${n}.webp`), `${dossier}presentation-mini.webp`, `${dossier}visage.webp`]);
+}
+
 // La commune d'origine de chaque carte Personnage connue du jeu (la mienne, adversaire en ligne, lutteurs
 // d'un clan), par identifiant de carte : sa puissance affichée est celle de cette commune (30/11/2026).
 export const SOURCES_PERSONNAGE: Record<string, string> = {};
@@ -154,6 +164,7 @@ export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | 
   const def = defPersonnage(p, coach);
   if (!def) return null;
   CARTES_STYLE_CARTE.add(ID_PERSONNAGE); // filtre « style carte » sur ses illustrations
+  prechargerIllustrations(p!.source);
   CARTES_SPECIALES.push(def);
   SOURCES_PERSONNAGE[ID_PERSONNAGE] = p!.source;
   const studio = ILLUSTRATIONS_STUDIO[p!.source];
@@ -242,6 +253,7 @@ export function enregistrerFiche(f: unknown, id: string, grade: number): DefLutt
   if (!def) return null;
   CARTES_SPECIALES.push(def);
   CARTES_STYLE_CARTE.add(id); // filtre « style carte » sur ses illustrations
+  prechargerIllustrations((f as FichePerso).s);
   SOURCES_PERSONNAGE[id] = (f as FichePerso).s;
   const studio = ILLUSTRATIONS_STUDIO[(f as FichePerso).s];
   if (studio) ILLUSTRATIONS_STUDIO[id] = studio;

@@ -25,6 +25,27 @@ export function illustrationStylisee(url: string): string | null {
   return null;
 }
 
+// Préparation à l'avance (30/11/2026, demande de Corentin) : au lancement du jeu (pendant l'écran de
+// chargement) pour ma carte, et dès qu'une carte adverse est connue (avant le combat), toutes ses
+// illustrations sont stylisées une par une : elles s'affichent ensuite directement au style dessiné.
+const file: string[] = [];
+let occupe = false;
+export function prechargerStyle(urls: (string | undefined)[]) {
+  if (typeof document === 'undefined') return;
+  for (const u of urls) if (u && !pretes.has(u) && !file.includes(u)) file.push(u);
+  void suivant();
+}
+async function suivant() {
+  if (occupe) return;
+  occupe = true;
+  while (file.length) {
+    const u = file.shift()!;
+    if (!pretes.has(u) && !enCours.has(u)) { enCours.add(u); await fabriquer(u); }
+    await new Promise((ok) => setTimeout(ok, 30)); // laisse l'écran respirer entre deux images
+  }
+  occupe = false;
+}
+
 // Attribut à poser sur l'image : elle sera remplacée dès que la version stylisée est prête.
 export const marqueStyle = (url: string) => ` data-style-carte="${url.replace(/"/g, '&quot;')}"`;
 

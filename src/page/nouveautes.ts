@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.58.3';
+export const VERSION = '0.58.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.58.4',
+    date: '2026-11-30',
+    lignes: [
+      'Ta carte Personnage s\'affiche directement au style dessiné : ses illustrations sont préparées pendant l\'écran de chargement.',
+      'Même chose pour la carte de ton adversaire en ligne ou en guerre de clan, préparée avant le combat.',
+    ],
+  },
   {
     version: '0.58.3',
     date: '2026-11-30',
