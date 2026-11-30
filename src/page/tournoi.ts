@@ -362,8 +362,22 @@ export function placesI(t: Individuel): Map<number, number> {
 
 // ---------- Tournoi par équipe ----------
 
+// Guerre de clan (étape C3, 30/11/2026) : un tournoi par équipe avec les lutteurs de l'Interclub, contre
+// une équipe de l'ordinateur ; les 5 duels sont toujours joués, puis le résultat part au serveur.
+export interface InfoGuerre {
+  semaine: string;
+  clan: string;
+  uids: string[]; // propriétaires de mes 5 lutteurs (membres du clan), dans l'ordre des duels
+  fiches: Record<string, unknown>; // fiches des lutteurs (les miens et ceux d'un clan adverse), par identifiant de carte
+  grades: Record<string, number>;
+  niveau: Niveau; // normal contre une équipe de l'ordinateur, fort contre un autre clan
+  envoye: boolean; // résultat accepté par le serveur
+  points?: number;
+}
+
 export interface TournoiEquipe {
   essai?: boolean; // tournoi d'essai (tutoriel) : gratuit, sans gain
+  guerre?: InfoGuerre;
   type: 'equipe';
   mes: string[]; // mes 5 lutteurs, dans l'ordre des duels
   leurs: string[]; // les 5 lutteurs du club adverse
@@ -405,8 +419,8 @@ export function creerTournoiEquipe(mes: string[], graine: number): TournoiEquipe
 export const scoreEquipe = (t: TournoiEquipe): [number, number] =>
   [t.resultats.filter((r) => r === true).length, t.resultats.filter((r) => r === false).length];
 
-// Fini dès qu'une équipe a 3 victoires.
-export const equipeFinie = (t: TournoiEquipe) => Math.max(...scoreEquipe(t)) >= T.equipe.victoiresPourGagner;
+// Fini dès qu'une équipe a 3 victoires (guerre de clan : quand les 5 duels sont joués).
+export const equipeFinie = (t: TournoiEquipe) => (t.guerre ? !t.resultats.includes(null) : Math.max(...scoreEquipe(t)) >= T.equipe.victoiresPourGagner);
 export const prochainDuel = (t: TournoiEquipe) => (equipeFinie(t) ? null : t.resultats.indexOf(null));
 
 export function enregistrerDuel(t: TournoiEquipe, i: number, gagne: boolean, detail: string) {
@@ -448,7 +462,7 @@ export function recompenserTournoi(c: Collection, t: Tournoi, hasard: Hasard): B
     medailles = T.competition.medailles[place] ?? 0;
     dollars = T.competition.dollars[place] ?? 0;
     premier = place === 1;
-  } else {
+  } else if (!t.guerre) { // guerre de clan : récompenses le lundi (serveur), seulement les médailles des duels ici
     premier = scoreEquipe(t)[0] >= T.equipe.victoiresPourGagner;
     if (premier) { medailles = T.equipe.medailles; dollars = T.equipe.dollars; }
   }

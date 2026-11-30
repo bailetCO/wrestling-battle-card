@@ -7,7 +7,8 @@
 //   clans/<id>/demandes/<uid>     demande pour entrer (pseudo, identifiant de coach, fiche du lutteur)
 //   clanNoms/<clé du nom>         { id } : un nom n'existe qu'une fois
 //   clanCodes/<code>              { id } : code du lien d'invitation
-//   joueursClan/<uid>             { clan } : le clan du joueur (un seul à la fois)
+//   joueursClan/<uid>             { clan, guerre } : le clan du joueur (un seul à la fois), sa dernière semaine de guerre
+//   guerresClans/<semaine>_<id>   points du clan pour la guerre de la semaine (étape C3) et ses participants
 
 import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -15,7 +16,8 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  type Clan, type Demande, type MessageClan,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes,
+  type Clan, type Demande, type MessageClan, type GuerreClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
 
@@ -57,6 +59,26 @@ export const clan = onCall(OPTIONS, async (requete) => {
     if (typeof p === 'string') erreur(p);
     return p as Exclude<ReturnType<typeof verifierProfil>, string>;
   };
+
+  // Adversaire de la guerre (étape C3) : 5 lutteurs de l'Interclub d'un autre clan, pris au hasard,
+  // joués par l'ordinateur. null s'il n'y en a pas (le jeu tire alors une équipe de l'ordinateur).
+  if (action === 'adversaire') {
+    const lien = await db().doc(`joueursClan/${uid}`).get();
+    const monId = lien.exists ? ((lien.data() as { clan?: string }).clan ?? '') : '';
+    const depart = 'abcdefghijklmnopqrstuvwxyz0123456789'[randomInt(0, 36)];
+    let docs = (await db().collection('clans').orderBy('nomCle').startAt(depart).limit(30).get()).docs;
+    if (docs.length < 30) docs = [...docs, ...(await db().collection('clans').orderBy('nomCle').limit(30).get()).docs];
+    const vus = new Set<string>();
+    const semaine = semaineDe(Date.now());
+    const possibles = docs.filter((x) => !vus.has(x.id) && vus.add(x.id) && x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
+    if (!possibles.length) return { ok: true, adversaire: null };
+    const choisi = possibles[randomInt(0, possibles.length)];
+    const c = choisi.data() as Clan;
+    const ic = [...interclubDe(c, semaine)];
+    const pris: string[] = [];
+    while (pris.length < DUELS_GUERRE) pris.push(ic.splice(randomInt(0, ic.length), 1)[0]);
+    return { ok: true, adversaire: { nom: c.nom, fiches: pris.map((u) => c.membres[u].perso) } };
+  }
 
   const resultat = await db().runTransaction(async (tx) => {
     switch (action) {
@@ -222,6 +244,57 @@ export const clan = onCall(OPTIONS, async (requete) => {
           tx.set(db().collection('signalements').doc(), { type: 'chat-clan', clan: id, nomClan: c.nom, message: s.id, auteur: m.uid, pseudoAuteur: m.pseudo, texte: m.texte, par: uid, quand: maintenant });
         }
         return { ok: true };
+      }
+      // ----- Interclub et guerre de clan (étape C3) -----
+      case 'proposerLutteur':
+      case 'retirerLutteur':
+      case 'choisirLutteur': {
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        const ferme = inscriptionsOuvertes(maintenant); // lundi et mardi seulement
+        if (ferme) erreur(ferme);
+        semaineInterclub(c, semaineDe(maintenant)); // nouvelle semaine : l'Interclub repart de zéro
+        let etat = '';
+        if (action === 'proposerLutteur') {
+          const r = proposerLutteur(c, uid);
+          if (r !== 'interclub' && r !== 'volontaire') erreur(r);
+          etat = r;
+        } else if (action === 'retirerLutteur') {
+          const cible = texte(d.uid) || uid;
+          const pb = peutRetirerLutteur(c, uid, cible);
+          if (pb) erreur(pb);
+          retirerDeLInterclub(c, cible);
+        } else {
+          const pb = choisirVolontaire(c, uid, texte(d.uid));
+          if (pb) erreur(pb);
+        }
+        tx.set(db().doc(`clans/${id}`), c);
+        return { ok: true, etat };
+      }
+      case 'guerre': {
+        const refLien = db().doc(`joueursClan/${uid}`);
+        const lien = await tx.get(refLien);
+        const id = lien.exists ? ((lien.data() as { clan?: string }).clan ?? null) : null;
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const semaine = semaineDe(maintenant);
+        if ((lien.data() as { guerre?: string }).guerre === semaine) erreur('Tu as déjà joué ta guerre cette semaine.');
+        const c = await clanDe(tx, id!);
+        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun clan.');
+        const r = verifierResultat(d.resultat, c, semaine);
+        if (typeof r === 'string') erreur(r);
+        const res = r as Exclude<typeof r, string>;
+        const refG = db().doc(`guerresClans/${semaine}_${id}`);
+        const g = await tx.get(refG);
+        const ligne: GuerreClan = g.exists ? (g.data() as GuerreClan) : { semaine, clan: id!, nom: c.nom, points: 0, participants: {} };
+        const interdit = peutJouerGuerre(c, uid, ligne.participants, semaine, phaseGuerre(maintenant));
+        if (interdit) erreur(interdit);
+        ligne.participants[uid] = { pseudo: c.membres[uid].pseudo, points: res.points, gagnes: res.gagnes, quand: maintenant };
+        ligne.points += res.points;
+        ligne.nom = c.nom;
+        tx.set(refG, ligne);
+        tx.set(refLien, { guerre: semaine }, { merge: true });
+        return { ok: true, points: res.points, total: ligne.points };
       }
       default:
         throw new HttpsError('invalid-argument', 'Action inconnue.');

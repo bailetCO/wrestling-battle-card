@@ -21,6 +21,9 @@ export interface Clan {
   code: string; // code du lien d'invitation (6 caractères)
   membres: Record<string, Membre>; // par identifiant de joueur (uid)
   cree: number;
+  interclub?: string[]; // étape C3 : membres dont le lutteur est dans l'Interclub (10 au plus), dans l'ordre d'entrée
+  interclubSemaine?: string; // semaine de ces inscriptions (l'Interclub repart de zéro chaque semaine)
+  volontaires?: string[]; // étape C3 : membres qui proposent leur lutteur alors que l'Interclub est plein
 }
 export interface Demande { pseudo: string; idCoach: string; perso: Record<string, unknown> | null; quand: number }
 
@@ -109,6 +112,7 @@ function plusAncien(c: Clan, uids: string[]): string | null {
 export function retirerMembre(c: Clan, uid: string): boolean {
   const etait = c.membres[uid]?.role;
   delete c.membres[uid];
+  retirerDeLInterclub(c, uid, false); // pas de remplaçant automatique (l'Interclub peut être verrouillé)
   const restants = Object.keys(c.membres);
   if (!restants.length) return false;
   if (etait === 'coach') {
@@ -187,3 +191,184 @@ export function verifierTransfert(carte: unknown, code: unknown): { carte: strin
 
 // Supprimer un message : son auteur, ou le Coach et les adjoints.
 export const peutSupprimer = (c: Clan, par: string, m: Pick<MessageClan, 'uid'>) => m.uid === par || peutGerer(c, par);
+
+// ---------- Interclub et guerre de clan (étape C3, 30/11/2026) ----------
+// Choix de Corentin : l'Interclub réunit au plus 10 lutteurs (le personnage d'un membre chacun) ;
+// tant qu'il y a de la place, le lutteur d'un membre volontaire entre tout seul, sinon le Coach et
+// les adjoints choisissent parmi les volontaires. Chaque semaine (lundi 0 h à dimanche 24 h, heure de
+// Paris), chaque membre de l'Interclub joue une guerre : 5 lutteurs de l'Interclub contre une équipe de
+// l'ordinateur, les 5 duels sont toujours joués ; victoire (3 duels gagnés ou plus) = duels gagnés + 2
+// points, défaite = duels gagnés. Inscriptions lundi et mardi, combats de mercredi à dimanche midi,
+// résultats ensuite (voir phaseGuerre). Le dimanche à 12 h 05, chaque participant reçoit 50 pièces et un booster rare, les 10
+// meilleurs clans un booster épique en plus, le 1er un autre booster épique.
+
+export const MAX_INTERCLUB = 10;
+export const DUELS_GUERRE = 5;
+export const VICTOIRES_GUERRE = 3; // duels gagnés pour gagner la guerre
+export const BONUS_VICTOIRE = 2;
+export const RECOMPENSES_GUERRE = { pieces: 50, rares: 1, top: 10, epiquesTop: 1, epiquesPremier: 1 };
+export const FUSEAU_CLANS = 'Europe/Paris';
+
+// Date et heure à Paris (année, mois, jour, heure).
+function jourParis(ms: number): { a: number; m: number; j: number; h: number } {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: FUSEAU_CLANS, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' })
+    .formatToParts(new Date(ms)).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
+  return { a: p.year, m: p.month, j: p.day, h: p.hour };
+}
+
+// Les trois temps de la semaine (Corentin, 30/11/2026), heure de Paris :
+//   préparation : lundi 0 h à mardi minuit, les membres inscrivent (ou retirent) leur lutteur ;
+//   combats : mercredi 0 h à dimanche midi, l'Interclub est verrouillé, ses membres jouent leur guerre ;
+//   résultats : dimanche midi à lundi 0 h, le classement de la semaine s'affiche (récompenses données).
+export type PhaseGuerre = 'preparation' | 'combats' | 'resultats';
+export function phaseGuerre(ms: number): PhaseGuerre {
+  const { a, m, j, h } = jourParis(ms);
+  const jour = (new Date(Date.UTC(a, m - 1, j)).getUTCDay() + 6) % 7; // lundi = 0 … dimanche = 6
+  if (jour <= 1) return 'preparation';
+  if (jour < 6 || h < 12) return 'combats';
+  return 'resultats';
+}
+
+// Semaine de la guerre (semaine ISO, heure de Paris) : « 2026-S49 ».
+export function semaineDe(ms: number): string {
+  const { a, m, j } = jourParis(ms);
+  const d = new Date(Date.UTC(a, m - 1, j));
+  const jourSemaine = (d.getUTCDay() + 6) % 7; // lundi = 0
+  d.setUTCDate(d.getUTCDate() - jourSemaine + 3); // le jeudi de la semaine donne l'année
+  const annee = d.getUTCFullYear();
+  const premierJeudi = new Date(Date.UTC(annee, 0, 4));
+  premierJeudi.setUTCDate(premierJeudi.getUTCDate() - ((premierJeudi.getUTCDay() + 6) % 7) + 3);
+  const n = 1 + Math.round((d.getTime() - premierJeudi.getTime()) / (7 * JOUR));
+  return `${annee}-S${String(n).padStart(2, '0')}`;
+}
+export const semaineValide = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-S\d{2}$/.test(x);
+
+// Lundi et dimanche de la semaine de cet instant (dates de Paris, pour l'affichage : « 2026-11-30 »).
+export function bornesSemaine(ms: number): { lundi: string; dimanche: string } {
+  const { a, m, j } = jourParis(ms);
+  const d = new Date(Date.UTC(a, m - 1, j));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const lundi = d.toISOString().slice(0, 10);
+  d.setUTCDate(d.getUTCDate() + 6);
+  return { lundi, dimanche: d.toISOString().slice(0, 10) };
+}
+
+// ----- Lutteurs de l'Interclub -----
+
+const liste = (x: string[] | undefined) => (Array.isArray(x) ? x : []);
+// Les lutteurs inscrits (avec `semaine` : seulement s'ils sont inscrits pour cette semaine-là).
+export const interclubDe = (c: Clan, semaine?: string) =>
+  (semaine && c.interclubSemaine !== semaine ? [] : liste(c.interclub).filter((u) => c.membres[u]?.perso));
+export const volontairesDe = (c: Clan, semaine?: string) =>
+  (semaine && c.interclubSemaine !== semaine ? [] : liste(c.volontaires).filter((u) => c.membres[u]));
+
+// Nouvelle semaine : l'Interclub repart de zéro (chacun réinscrit son lutteur).
+export function semaineInterclub(c: Clan, semaine: string) {
+  if (c.interclubSemaine === semaine) return;
+  c.interclub = [];
+  c.volontaires = [];
+  c.interclubSemaine = semaine;
+}
+
+// Inscriptions ouvertes (préparation) : null, sinon la raison.
+export const inscriptionsOuvertes = (ms: number): string | null =>
+  (phaseGuerre(ms) === 'preparation' ? null : 'Les inscriptions à l\'Interclub sont fermées : elles rouvrent lundi (jusqu\'à mardi minuit).');
+
+// Un membre propose son lutteur : il entre s'il reste de la place, sinon il devient volontaire.
+export function proposerLutteur(c: Clan, uid: string): 'interclub' | 'volontaire' | string {
+  if (!c.membres[uid]) return 'Tu ne fais pas partie de ce clan.';
+  if (!c.membres[uid].perso) return 'Il faut avoir créé ton lutteur.';
+  const ic = liste(c.interclub), vo = liste(c.volontaires);
+  if (ic.includes(uid)) return 'Ton lutteur est déjà dans l\'Interclub.';
+  if (vo.includes(uid)) return 'Ton lutteur est déjà proposé.';
+  if (ic.length < MAX_INTERCLUB) { c.interclub = [...ic, uid]; return 'interclub'; }
+  c.volontaires = [...vo, uid];
+  return 'volontaire';
+}
+
+// Retire un lutteur de l'Interclub (ou des volontaires) ; le plus ancien volontaire prend la place
+// (sauf `remplacer` faux : membre qui quitte le clan pendant que l'Interclub est verrouillé).
+export function retirerDeLInterclub(c: Clan, uid: string, remplacer = true) {
+  const etait = liste(c.interclub).includes(uid);
+  c.interclub = liste(c.interclub).filter((u) => u !== uid);
+  c.volontaires = liste(c.volontaires).filter((u) => u !== uid && c.membres[u]);
+  if (remplacer && etait && c.volontaires.length && c.interclub.length < MAX_INTERCLUB) {
+    c.interclub.push(c.volontaires[0]);
+    c.volontaires = c.volontaires.slice(1);
+  }
+}
+
+// Retirer un lutteur : son propriétaire, ou le Coach et les adjoints. null si permis, sinon la raison.
+export function peutRetirerLutteur(c: Clan, par: string, cible: string): string | null {
+  if (!liste(c.interclub).includes(cible) && !liste(c.volontaires).includes(cible)) return 'Ce lutteur n\'est pas dans l\'Interclub.';
+  if (par === cible || peutGerer(c, par)) return null;
+  return 'Seuls le Coach et les adjoints retirent le lutteur d\'un autre membre.';
+}
+
+// Le Coach ou un adjoint fait entrer un volontaire (il faut une place libre).
+export function choisirVolontaire(c: Clan, par: string, cible: string): string | null {
+  if (!peutGerer(c, par)) return 'Seuls le Coach et les adjoints choisissent les lutteurs de l\'Interclub.';
+  if (!liste(c.volontaires).includes(cible) || !c.membres[cible]) return 'Ce lutteur n\'est pas proposé.';
+  if (liste(c.interclub).length >= MAX_INTERCLUB) return `L'Interclub est complet (${MAX_INTERCLUB} lutteurs) : retire d'abord un lutteur.`;
+  c.interclub = [...liste(c.interclub), cible];
+  c.volontaires = liste(c.volontaires).filter((u) => u !== cible);
+  return null;
+}
+
+// ----- Guerre de la semaine -----
+
+// Seuls les membres dont le lutteur est dans l'Interclub jouent la guerre (10 au plus : choix de
+// Corentin, 30/11/2026), et au plus 10 guerres par clan et par semaine. null si permis.
+export function peutJouerGuerre(c: Clan, uid: string, participants: Record<string, unknown> = {}, semaine?: string, phase: PhaseGuerre = 'combats'): string | null {
+  if (participants[uid]) return 'Tu as déjà joué ta guerre cette semaine.';
+  if (phase === 'preparation') return 'Les combats commencent mercredi : d\'ici là, inscris ton lutteur dans l\'Interclub.';
+  if (phase === 'resultats') return 'Les combats sont finis (dimanche midi) : la prochaine guerre se prépare lundi.';
+  if (!interclubDe(c, semaine).includes(uid)) return 'Seuls les membres de l\'Interclub jouent la guerre : mets ton lutteur dans l\'Interclub (ou demande au Coach de le choisir).';
+  if (Object.keys(participants).length >= MAX_INTERCLUB) return `Les ${MAX_INTERCLUB} guerres du clan ont déjà été jouées cette semaine.`;
+  return null;
+}
+
+export const pointsGuerre = (gagnes: number) => gagnes + (gagnes >= VICTOIRES_GUERRE ? BONUS_VICTOIRE : 0);
+
+export interface ResultatGuerre { semaine: string; gagnes: number; points: number; adversaire: string; lutteurs: string[] }
+
+// Résultat envoyé par le jeu : vérifié (semaine en cours, 0 à 5 duels gagnés, 5 lutteurs de
+// l'Interclub tous différents). Le serveur recalcule les points.
+export function verifierResultat(x: unknown, c: Clan, semaine: string): ResultatGuerre | string {
+  if (!x || typeof x !== 'object') return 'Résultat manquant.';
+  const r = x as Record<string, unknown>;
+  if (r.semaine !== semaine) return 'La guerre de cette semaine est terminée : rejoue celle de la nouvelle semaine.';
+  const g = r.gagnes;
+  if (typeof g !== 'number' || !Number.isInteger(g) || g < 0 || g > DUELS_GUERRE) return 'Résultat invalide.';
+  const lutteurs = r.lutteurs;
+  const ic = interclubDe(c, semaine);
+  if (!Array.isArray(lutteurs) || lutteurs.length !== DUELS_GUERRE || new Set(lutteurs).size !== DUELS_GUERRE
+    || !lutteurs.every((u) => typeof u === 'string' && ic.includes(u))) return 'Il faut 5 lutteurs différents de l\'Interclub.';
+  const adversaire = typeof r.adversaire === 'string' ? r.adversaire.slice(0, 40) : '';
+  return { semaine, gagnes: g, points: pointsGuerre(g), adversaire, lutteurs: lutteurs as string[] };
+}
+
+// Ligne d'un clan pour la semaine (un document par clan et par semaine).
+export interface GuerreClan {
+  semaine: string;
+  clan: string;
+  nom: string;
+  points: number;
+  participants: Record<string, { pseudo: string; points: number; gagnes: number; quand: number }>;
+  recompense?: boolean; // récompenses du lundi déjà données
+}
+
+// Classement de la semaine : plus de points d'abord ; à égalité, moins de participants (plus efficace),
+// puis le premier à avoir marqué. Rend les places (1 = premier).
+export function classerGuerre(lignes: GuerreClan[]): { clan: string; place: number }[] {
+  const premier = (l: GuerreClan) => Math.min(...Object.values(l.participants).map((p) => p.quand), Infinity);
+  const tri = [...lignes].filter((l) => Object.keys(l.participants).length > 0).sort((a, b) =>
+    b.points - a.points || Object.keys(a.participants).length - Object.keys(b.participants).length || premier(a) - premier(b) || (a.clan < b.clan ? -1 : 1));
+  return tri.map((l, i) => ({ clan: l.clan, place: i + 1 }));
+}
+
+// Récompense de chaque participant selon la place de son clan.
+export function recompenseGuerre(place: number): { pieces: number; rares: number; epiques: number } {
+  const R = RECOMPENSES_GUERRE;
+  return { pieces: R.pieces, rares: R.rares, epiques: (place <= R.top ? R.epiquesTop : 0) + (place === 1 ? R.epiquesPremier : 0) };
+}

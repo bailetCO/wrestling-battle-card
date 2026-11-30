@@ -2669,3 +2669,13 @@ body[data-fond="leger"]::before {
 body[data-fond]:has(main.combat, main.fin, main.moment-arbitre, main.accueil, main.menu)::before { display: none; }
 /* Textes posés directement sur l'illustration (sous-titres) : ombre sombre pour rester lisibles. */
 body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, .9); }
+/* Guerre de clan (étape C3, 30/11/2026). */
+.points-guerre { font-size: 1.05rem; margin: 4px 0 8px; }
+.points-guerre b { font-family: var(--police); font-size: 1.6rem; color: var(--or); }
+.fin-guerre h2 { color: var(--or); }
+.phase-guerre p { margin: 0; }
+.phase-guerre.phase-preparation { border-color: var(--bleu-coin, #5fb0ff); }
+.phase-guerre.phase-combats { border-color: var(--rouge-coin, #e5394a); }
+.phase-guerre.phase-resultats { border-color: var(--or); }
+.resultat-guerre { font-size: 1.05rem; }
+.resultat-guerre b { color: var(--or); }

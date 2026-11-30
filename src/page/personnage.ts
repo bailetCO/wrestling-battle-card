@@ -182,15 +182,17 @@ export function defDepuisFiche(f: unknown, id: string, grade = 1): DefLutteur | 
   return { ...defPersonnage(p, nom)!, id };
 }
 
-// Rend connue la carte du personnage de l'adversaire (son illustration comprise). null si la fiche
-// n'est pas valide.
-export function enregistrerAdverse(f: unknown): DefLutteur | null {
-  const i = CARTES_SPECIALES.findIndex((l) => l.id === ID_ADVERSE);
+// Rend connue la carte décrite par une fiche, sous cet identifiant (son illustration comprise).
+// null si la fiche n'est pas valide. Sert à l'adversaire en ligne et aux lutteurs de la guerre de clan.
+export function enregistrerFiche(f: unknown, id: string, grade: number): DefLutteur | null {
+  const i = CARTES_SPECIALES.findIndex((l) => l.id === id);
   if (i >= 0) CARTES_SPECIALES.splice(i, 1);
-  const def = defDepuisFiche(f, ID_ADVERSE, 5);
+  delete ILLUSTRATIONS_STUDIO[id];
+  const def = defDepuisFiche(f, id, grade);
   if (!def) return null;
   CARTES_SPECIALES.push(def);
   const studio = ILLUSTRATIONS_STUDIO[(f as FichePerso).s];
-  if (studio) ILLUSTRATIONS_STUDIO[ID_ADVERSE] = studio;
+  if (studio) ILLUSTRATIONS_STUDIO[id] = studio;
   return def;
 }
+export const enregistrerAdverse = (f: unknown) => enregistrerFiche(f, ID_ADVERSE, 5);

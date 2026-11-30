@@ -264,6 +264,12 @@ service cloud.firestore {
       allow read: if connecte() && request.auth.uid == joueur;
       allow write: if false;
     }
+    // Guerre de clan (étape C3) : points de chaque clan par semaine, lus par tous les joueurs connectés
+    // (onglet Interclub, classement des clans) ; écrits seulement par le serveur.
+    match /guerresClans/{ligne} {
+      allow read: if connecte();
+      allow write: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;

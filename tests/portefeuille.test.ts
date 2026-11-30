@@ -61,3 +61,17 @@ test('portefeuille : lecture du document Firestore (format REST)', async () => {
   assert.deepEqual(p, { passJusqua: '2027-01-01T00:00:00.000Z', credits: [{ id: 'k1', pieces: 120, passJours: 0, motif: 'Cadeau', date: 'd' }] });
   assert.deepEqual(depuisFirestore(undefined), { credits: [], passJusqua: '' });
 });
+
+test('portefeuille : boosters offerts (guerre de clan) ouverts une fois et rangés dans la boîte à récompenses', () => {
+  const c = nouvelleCollection();
+  const p = ajouterCredit(null, { pieces: 50, passJours: 0, rares: 1, epiques: 2, motif: 'Guerre de clan : Les Lutteurs, 1er' }, 'guerre-2026-S49', new Date('2026-12-07T00:05:00Z'));
+  const avant = c.dollars;
+  assert.equal(p.credits[0].epiques, 2);
+  assert.equal(appliquerPortefeuille(c, p, () => 0.5).length, 1);
+  assert.equal(c.dollars, avant + 50);
+  assert.equal(c.aOuvrir.length, 1);
+  assert.equal(c.aOuvrir[0].source, 'clan');
+  assert.deepEqual(c.aOuvrir[0].boosters.map((b) => b.type), ['epique', 'epique', 'rare']);
+  assert.equal(appliquerPortefeuille(c, p).length, 0); // pas deux fois
+  assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).aOuvrir.length, 1); // la boîte survit à la sauvegarde
+});

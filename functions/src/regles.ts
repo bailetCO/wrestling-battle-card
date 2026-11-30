@@ -5,8 +5,9 @@
 //   { credits: Credit[], passJusqua: string (date ISO, '' si pas de pass) }
 // Chaque crédit a un identifiant unique ; le jeu l'ajoute une seule fois à la collection.
 
-export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string }
-export interface DemandeCredit { pieces: number; passJours: number; motif: string }
+// rares / epiques (étape C3, 30/11/2026) : boosters offerts (récompenses de la guerre de clan).
+export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string; rares?: number; epiques?: number }
+export interface DemandeCredit { pieces: number; passJours: number; motif: string; rares?: number; epiques?: number }
 
 export const LIMITES = { pieces: 100_000, passJours: 366, motif: 100, credits: 500 } as const;
 

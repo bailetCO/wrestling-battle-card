@@ -138,3 +138,20 @@ test('tournoi par équipe : le club adverse est souvent une sélection nationale
   }
   assert.ok(nationales > 60 && nationales < 140, `${nationales}`);
 });
+
+test('guerre de clan : les 5 duels sont joués, pas de récompense de fin (elles arrivent lundi)', async () => {
+  const { creerTournoiEquipe, enregistrerDuel, equipeFinie, prochainDuel, recompenserTournoi } = await import('../src/page/tournoi');
+  const t = creerTournoiEquipe(['usa', 'japon', 'iran', 'russie', 'georgie'], 7);
+  t.guerre = { semaine: '2026-S49', clan: 'c1', uids: ['a', 'b', 'c', 'd', 'e'], fiches: {}, grades: {}, niveau: 'normal', envoye: false };
+  for (let i = 0; i < 3; i++) enregistrerDuel(t, i, true, 'x');
+  assert.ok(!equipeFinie(t)); // 3 victoires : la guerre continue
+  assert.equal(prochainDuel(t), 3);
+  enregistrerDuel(t, 3, false, 'x');
+  enregistrerDuel(t, 4, true, 'x');
+  assert.ok(equipeFinie(t));
+  const c = nouvelleCollection();
+  const avant = { dollars: c.dollars };
+  const b = recompenserTournoi(c, t, creerHasard(1));
+  assert.equal(c.dollars, avant.dollars);
+  assert.ok(b.every((x) => x.type !== 'epique'));
+});

@@ -112,3 +112,104 @@ test('chat : messages de 300 caractères, sans gros mots, liens, réseaux sociau
   assert.ok(peutSupprimer(c, 'u1', { uid: 'u2' })); // un adjoint
   assert.ok(!peutSupprimer(c, 'u2', { uid: 'u1' }));
 });
+
+test('guerre de clan : semaine du lundi au dimanche, heure de Paris', async () => {
+  const { semaineDe, bornesSemaine, semaineValide } = await import('../functions/src/clans-regles');
+  // Lundi 30/11/2026 à 0 h 30 à Paris = dimanche 29/11 23 h 30 UTC : déjà la nouvelle semaine.
+  assert.equal(semaineDe(Date.UTC(2026, 10, 29, 23, 30)), '2026-S49');
+  assert.equal(semaineDe(Date.UTC(2026, 10, 29, 22, 30)), '2026-S48'); // dimanche 23 h 30 à Paris
+  assert.equal(semaineDe(Date.UTC(2026, 11, 6, 12)), '2026-S49');
+  assert.equal(semaineDe(Date.UTC(2027, 0, 1, 12)), '2026-S53'); // vendredi 1er janvier 2027 : dernière semaine de 2026
+  assert.equal(semaineDe(Date.UTC(2027, 0, 4, 12)), '2027-S01');
+  assert.deepEqual(bornesSemaine(Date.UTC(2026, 11, 3, 12)), { lundi: '2026-11-30', dimanche: '2026-12-06' });
+  assert.ok(semaineValide('2026-S49') && !semaineValide('2026-49'));
+});
+
+test('Interclub : 10 lutteurs au plus, puis volontaires choisis par le Coach ; un lutteur retiré libère la place', async () => {
+  const { proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, MAX_INTERCLUB } = await import('../functions/src/clans-regles');
+  const c = clanDe(13);
+  for (let i = 0; i < MAX_INTERCLUB; i++) assert.equal(proposerLutteur(c, `u${i}`), 'interclub');
+  assert.equal(proposerLutteur(c, 'u10'), 'volontaire');
+  assert.equal(proposerLutteur(c, 'u11'), 'volontaire');
+  assert.match(proposerLutteur(c, 'u0'), /déjà/);
+  assert.match(proposerLutteur(c, 'inconnu'), /partie/);
+  assert.match(choisirVolontaire(c, 'u0', 'u11')!, /complet/);
+  assert.match(choisirVolontaire(c, 'u5', 'u11')!, /Coach/);
+  assert.match(peutRetirerLutteur(c, 'u5', 'u3')!, /Coach/);
+  assert.equal(peutRetirerLutteur(c, 'u3', 'u3'), null);
+  retirerDeLInterclub(c, 'u3');
+  assert.ok(interclubDe(c).includes('u10')); // le plus ancien volontaire prend la place
+  assert.deepEqual(c.volontaires, ['u11']);
+  retirerMembre(c, 'u4'); // un membre qui quitte le clan sort de l'Interclub, sans remplaçant automatique
+  assert.ok(!c.interclub!.includes('u4') && !c.interclub!.includes('u11'));
+  assert.equal(interclubDe(c).length, MAX_INTERCLUB - 1);
+  assert.equal(choisirVolontaire(c, 'u0', 'u11'), null); // le Coach choisit le remplaçant
+  assert.equal(interclubDe(c).length, MAX_INTERCLUB);
+  const sansPerso = clanDe(2);
+  sansPerso.membres.u1.perso = null;
+  assert.match(proposerLutteur(sansPerso, 'u1'), /créé/);
+});
+
+test('guerre : points = duels gagnés (+2 si 3 duels gagnés ou plus), résultat vérifié', async () => {
+  const { pointsGuerre, verifierResultat, proposerLutteur, semaineInterclub } = await import('../functions/src/clans-regles');
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(pointsGuerre), [0, 1, 2, 5, 6, 7]);
+  const c = clanDe(6);
+  semaineInterclub(c, '2026-S49');
+  for (let i = 0; i < 6; i++) proposerLutteur(c, `u${i}`);
+  const ok = { semaine: '2026-S49', gagnes: 3, adversaire: 'Sélection Japon', lutteurs: ['u0', 'u1', 'u2', 'u3', 'u4'] };
+  assert.deepEqual(verifierResultat(ok, c, '2026-S49'), { ...ok, points: 5 });
+  assert.match(verifierResultat(ok, c, '2026-S50') as string, /terminée/);
+  assert.match(verifierResultat({ ...ok, gagnes: 6 }, c, '2026-S49') as string, /invalide/);
+  assert.match(verifierResultat({ ...ok, lutteurs: ['u0', 'u0', 'u2', 'u3', 'u4'] }, c, '2026-S49') as string, /5 lutteurs/);
+  assert.match(verifierResultat({ ...ok, lutteurs: ['u0', 'u1', 'u2', 'u3', 'x'] }, c, '2026-S49') as string, /5 lutteurs/);
+});
+
+test('fin de semaine : classement des clans et récompenses (50 pièces + rare, épique au top 10, une de plus au 1er)', async () => {
+  const { classerGuerre, recompenseGuerre } = await import('../functions/src/clans-regles');
+  type G = import('../functions/src/clans-regles').GuerreClan;
+  const p = (n: number, quand = 1) => ({ pseudo: 'x', points: n, gagnes: n, quand });
+  const lignes: G[] = [
+    { semaine: 's', clan: 'A', nom: 'A', points: 12, participants: { a: p(7), b: p(5) } },
+    { semaine: 's', clan: 'B', nom: 'B', points: 12, participants: { c: p(7), d: p(5), e: p(0) } },
+    { semaine: 's', clan: 'C', nom: 'C', points: 14, participants: { f: p(7), g: p(7) } },
+    { semaine: 's', clan: 'D', nom: 'D', points: 0, participants: {} },
+  ];
+  assert.deepEqual(classerGuerre(lignes), [{ clan: 'C', place: 1 }, { clan: 'A', place: 2 }, { clan: 'B', place: 3 }]);
+  assert.deepEqual(recompenseGuerre(1), { pieces: 50, rares: 1, epiques: 2 });
+  assert.deepEqual(recompenseGuerre(10), { pieces: 50, rares: 1, epiques: 1 });
+  assert.deepEqual(recompenseGuerre(11), { pieces: 50, rares: 1, epiques: 0 });
+});
+
+test('guerre : seuls les membres de l\'Interclub la jouent, 10 guerres au plus par clan et par semaine', async () => {
+  const { proposerLutteur, peutJouerGuerre, MAX_INTERCLUB } = await import('../functions/src/clans-regles');
+  const c = clanDe(12);
+  for (let i = 0; i < 12; i++) proposerLutteur(c, `u${i}`); // u10 et u11 : volontaires
+  assert.equal(peutJouerGuerre(c, 'u0'), null);
+  assert.match(peutJouerGuerre(c, 'u10')!, /Interclub/);
+  assert.match(peutJouerGuerre(c, 'u0', { u0: {} })!, /déjà joué/);
+  const dix = Object.fromEntries(Array.from({ length: MAX_INTERCLUB }, (_, i) => [`x${i}`, {}]));
+  assert.match(peutJouerGuerre(c, 'u1', dix)!, /10 guerres/);
+});
+
+test('semaine de guerre : préparation lundi-mardi, combats mercredi-dimanche midi, puis résultats ; Interclub remis à zéro', async () => {
+  const { phaseGuerre, semaineInterclub, interclubDe, inscriptionsOuvertes, proposerLutteur, peutJouerGuerre } = await import('../functions/src/clans-regles');
+  const paris = (j: number, h: number, mn = 0) => Date.UTC(2026, 10, 30 + j, h - 1, mn); // hiver : Paris = UTC + 1 ; j = 0 : lundi 30/11
+  assert.equal(phaseGuerre(paris(0, 0, 1)), 'preparation');
+  assert.equal(phaseGuerre(paris(1, 23, 59)), 'preparation'); // mardi 23 h 59
+  assert.equal(phaseGuerre(paris(2, 0, 1)), 'combats'); // mercredi 0 h 01
+  assert.equal(phaseGuerre(paris(6, 11, 59)), 'combats'); // dimanche 11 h 59
+  assert.equal(phaseGuerre(paris(6, 12, 0)), 'resultats');
+  assert.equal(inscriptionsOuvertes(paris(1, 20)), null);
+  assert.match(inscriptionsOuvertes(paris(3, 20))!, /fermées/);
+  const c = clanDe(6);
+  semaineInterclub(c, '2026-S49');
+  for (let i = 0; i < 6; i++) proposerLutteur(c, `u${i}`);
+  assert.equal(interclubDe(c, '2026-S49').length, 6);
+  assert.equal(interclubDe(c, '2026-S50').length, 0); // semaine suivante : plus personne d'inscrit
+  assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'preparation')!, /mercredi/);
+  assert.equal(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'combats'), null);
+  assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'resultats')!, /finis/);
+  assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S50', 'combats')!, /Interclub/);
+  semaineInterclub(c, '2026-S50');
+  assert.deepEqual([c.interclub, c.volontaires], [[], []]);
+});

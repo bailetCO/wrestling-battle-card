@@ -22,6 +22,8 @@ import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { PALIERS } from '../saison';
 import { icone } from './icones';
+import { enregistrerFiche } from '../personnage';
+import { actionClan } from '../clan';
 
 // ---------- Tournois ----------
 
@@ -30,6 +32,7 @@ export const CLE_TOURNOI = 'wbc-tournoi-v1';
 export function chargerTournoi(): Tournoi | null {
   try {
     const t = JSON.parse(localStorage.getItem(CLE_TOURNOI) ?? 'null');
+    if (t?.type === 'equipe' && t.guerre && !enregistrerGuerre(t)) return null; // fiche illisible : guerre oubliée
     return t && (t.type === 'individuel' || t.type === 'competition' || t.type === 'equipe') ? t : null;
   } catch {
     return null;
@@ -41,6 +44,22 @@ export function sauverTournoi() {
     if (S.tournoi) localStorage.setItem(CLE_TOURNOI, JSON.stringify(S.tournoi));
     else localStorage.removeItem(CLE_TOURNOI);
   } catch { /* stockage indisponible : le tournoi vit seulement dans cette page */ }
+}
+
+// Guerre de clan (étape C3) : les lutteurs viennent des fiches des personnages (Interclub, clan adverse).
+// false si une fiche n'est pas valide.
+export function enregistrerGuerre(t: TournoiEquipe): boolean {
+  return Object.entries(t.guerre?.fiches ?? {}).every(([id, f]) => !!enregistrerFiche(f, id, t.guerre!.grades[id] ?? 1));
+}
+
+// Envoie le résultat de la guerre au serveur (une seule fois), puis réaffiche.
+function envoyerGuerre(t: TournoiEquipe, zone: HTMLElement | null) {
+  const g = t.guerre!;
+  if (g.envoye || !zone) return;
+  zone.innerHTML = '<p class="note">Envoi du résultat au clan…</p>';
+  actionClan('guerre', { resultat: { semaine: g.semaine, gagnes: scoreEquipe(t)[0], adversaire: t.nomAdverse, lutteurs: g.uids } })
+    .then((r) => { g.envoye = true; g.points = Number(r.points) || 0; sauverTournoi(); if (S.tournoi === t) ecranEquipe(t); })
+    .catch((e) => { zone.innerHTML = `<p class="alerte">${echap((e as Error).message)}</p><button class="secondaire" data-renvoyer>Réessayer</button>`; zone.querySelector('[data-renvoyer]')?.addEventListener('click', () => envoyerGuerre(t, zone)); });
 }
 
 // Bonus de nation d'une équipe, en clair.
@@ -200,6 +219,7 @@ export function sectionFinTournoi(t: Tournoi, titre: string): string {
     sauverTournoi();
     S.paquetTournoi = boosters.length ? { titre, boosters, ouvert: false } : null;
   }
+  if (!S.paquetTournoi && t.type === 'equipe' && t.guerre) return ''; // guerre de clan : les récompenses arrivent lundi
   return S.paquetTournoi ? sectionPaquet(S.paquetTournoi) : '<section class="booster"><p>Pas de gain cette fois. Retente ta chance !</p></section>';
 }
 
@@ -321,25 +341,34 @@ export function ecranEquipe(t: TournoiEquipe) {
       <span class="${r === false ? 'gagnant' : r === true ? 'perdant' : ''}">${echap(b.nom)}</span>
       ${t.details[i] ? `<small class="detail">${echap(t.details[i])}</small>` : r === null && fin ? '<small class="detail">Pas joué</small>' : ''}</li>`;
   }).join('');
+  const g = t.guerre;
+  const blocGuerre = g && fin ? `<section class="bloc fin-guerre">${g.envoye
+    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${moi} duel${moi > 1 ? 's' : ''} gagné${moi > 1 ? 's' : ''}${moi >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}). Résultats et récompenses dimanche midi, selon la place du clan.</p>`
+    : '<div data-envoi-guerre><p class="note">Envoi du résultat au clan…</p></div>'}</section>` : '';
+  const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la guerre ne compte plus.</p>' : '';
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
+      ${g ? enTete('Guerre de clan', `Ton clan contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}`, '#clan')
+        : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
+      ${avisFin}${blocGuerre}
       <section class="bloc"><p class="bonus-nation">🚩 Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
         <p class="bonus-nation adverse">🚩 ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
-      ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
-      ${fin ? sectionFinTournoi(t, gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
+      ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${g ? '' : boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
+      ${fin ? sectionFinTournoi(t, g ? 'Guerre de clan' : gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
       <section class="bloc"><h2>Les duels</h2><ul class="matchs">${duels}</ul></section>
-      ${fin ? '<button class="principal marge" data-terminer>Terminer</button>' : '<button class="lien marge" data-abandonner-tournoi>Abandonner le tournoi</button>'}
+      ${fin ? (g && !g.envoye ? '' : '<button class="principal marge" data-terminer>Terminer</button>') : `<button class="lien marge" data-abandonner-tournoi>${g ? 'Abandonner (les duels restants sont perdus)' : 'Abandonner le tournoi'}</button>`}
     </main>`;
   activerReflets(app);
+  if (g && fin && !g.envoye) envoyerGuerre(t, app.querySelector('[data-envoi-guerre]'));
   app.querySelector('[data-combattre]')?.addEventListener('click', () => lancerCombatTournoi(prochain!, t.mes[prochain!], t.leurs[prochain!]));
   app.querySelector('[data-combattre-auto]')?.addEventListener('click', () => lancerCombatTournoi(prochain!, t.mes[prochain!], t.leurs[prochain!], true));
   brancherFinTournoi();
   window.scrollTo(0, 0);
 }
 
-export function allerAuxTournois() {
+export function allerAuxTournois(guerre = false) {
+  if (guerre) { location.hash = '#clan'; return; }
   if (location.hash === '#tournois') ecranTournois();
   else location.hash = '#tournois';
 }
@@ -347,17 +376,26 @@ export function allerAuxTournois() {
 export function brancherFinTournoi() {
   app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => S.paquetTournoi && revelerPaquet(S.paquetTournoi, ecranTournoiEnCours));
   app.querySelector('[data-terminer]')?.addEventListener('click', () => {
+    const guerre = S.tournoi?.type === 'equipe' && !!S.tournoi.guerre;
     S.tournoi = null;
     S.paquetTournoi = null;
     sauverTournoi();
-    allerAuxTournois();
+    allerAuxTournois(guerre);
   });
   const ab = app.querySelector<HTMLButtonElement>('[data-abandonner-tournoi]');
   ab?.addEventListener('click', () => {
     if (!ab.dataset.confirme) {
       ab.dataset.confirme = '1';
-      ab.textContent = 'Appuie encore : l\'inscription est perdue (les médailles gagnées restent)';
+      ab.textContent = S.tournoi?.type === 'equipe' && S.tournoi.guerre ? 'Appuie encore : les duels restants comptent comme perdus' : 'Appuie encore : l\'inscription est perdue (les médailles gagnées restent)';
       return;
+    }
+    // Guerre de clan : abandonner termine la guerre (duels restants perdus) et envoie le résultat.
+    if (S.tournoi?.type === 'equipe' && S.tournoi.guerre) {
+      const t = S.tournoi;
+      t.resultats = t.resultats.map((r) => r ?? false);
+      t.details = t.details.map((d, i) => d || (t.resultats[i] === false ? 'par abandon' : d));
+      sauverTournoi();
+      return ecranEquipe(t);
     }
     S.tournoi = null;
     S.paquetTournoi = null;
@@ -376,8 +414,12 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   const bMoi = equipe ? bonusNation(equipe.mes).bonus : 0;
   const bLui = equipe ? bonusNation(equipe.leurs).bonus : 0;
   S.bonusEnCours = equipe ? { moi: bMoi, lui: bLui } : null;
-  const niveau = S.tournoi?.type === 'individuel' && typeof cle === 'number' ? niveauMatchI(S.tournoi, cle, S.collection.niveau) : S.collection.niveau;
-  S.partie = new Partie(idMoi, idLui, nouvelleGraine(), niveau, avecBonus(defTournoi(idMoi, true), bMoi), [], false, avecBonus(defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)), bLui)); // renforcé à chaque victoire (28/11/2026)
+  const guerre = equipe?.guerre;
+  const niveau = guerre ? guerre.niveau : S.tournoi?.type === 'individuel' && typeof cle === 'number' ? niveauMatchI(S.tournoi, cle, S.collection.niveau) : S.collection.niveau;
+  // Guerre de clan : les lutteurs des fiches tels quels (pas de buff, pas de renfort).
+  const defMoi = guerre ? trouverLutteur(idMoi) : defTournoi(idMoi, true);
+  const defLui = guerre ? trouverLutteur(idLui) : defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)); // renforcé à chaque victoire (28/11/2026)
+  S.partie = new Partie(idMoi, idLui, nouvelleGraine(), niveau, avecBonus(defMoi, bMoi), [], false, avecBonus(defLui, bLui));
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -399,7 +441,8 @@ export function finCombatTournoi(abandon: boolean) {
   const gagne = !abandon && e.vainqueur === S.HUMAIN;
   if (!abandon) sonFin(`tournoi-${S.partie.debut}`, gagne, e.finPar === 'tombe');
   const essaiT = 'essai' in S.tournoi && !!S.tournoi.essai;
-  if (!abandon && !essaiT) noterCombatAuto(S.collection, 'tournoi', S.partie.idOrdi, gagne, S.combatEnAuto);
+  const enGuerre = S.tournoi.type === 'equipe' && !!S.tournoi.guerre;
+  if (!abandon && !essaiT && !enGuerre) noterCombatAuto(S.collection, 'tournoi', S.partie.idOrdi, gagne, S.combatEnAuto);
   if (!abandon && !essaiT) queteCombat(e, S.tournoi.type === 'equipe' ? 'equipe' : 'tournoi', S.partie.niveau);
   const detail = abandon ? 'par abandon' : e.finPar === 'tombe' ? 'par tombé'
     : `${Math.max(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)} périodes à ${Math.min(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)}`;
@@ -433,7 +476,7 @@ export function finCombatTournoi(abandon: boolean) {
         ${S.combatEnAuto ? `<p class="hist">${texteAuto()}</p>` : ''}
         ${gagne ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>+${R_.tournoi.medaillesParCombatGagne} médaille</b></p>` : ''}
       </section>
-      <div class="fin-boutons"><button class="principal" data-suite-tournoi>Voir le tournoi</button></div>
+      <div class="fin-boutons"><button class="principal" data-suite-tournoi>${enGuerre ? 'Voir la guerre' : 'Voir le tournoi'}</button></div>
       ${anciens ? `<section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>` : ''}
     </main>`;
   app.querySelector('[data-suite-tournoi]')!.addEventListener('click', ecranTournoiEnCours);

@@ -16,6 +16,7 @@ import { doublesDe } from '../club';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete, vignette } from './commun';
+import { brancherInterclub, corpsInterclub } from './interclub';
 
 // Le portrait d'un membre : l'illustration de la commune d'origine de son lutteur, avec son nom.
 function lutteurDe(m: Membre): DefLutteur | null {
@@ -185,15 +186,15 @@ export async function ecranClan(message = '') {
       <p class="note etat-clan" role="status"></p>
     </section>
     <div class="deck-boutons marge"><button class="lien danger" data-quitter-clan>Quitter le clan</button></div>`;
-  const bientot = (t: string) => `<section class="bloc marge"><p>${t}</p></section>`;
   cadre(`
     <p class="nom-clan marge"><strong>${echap(clan.nom)}</strong> · ${roleAffiche(clan.membres[uid], maintenant)}</p>
     <nav class="onglets-classement onglets-clan marge" role="tablist">${ONGLETS.map((o) => `<button class="${onglet === o.id ? 'actif' : ''}" role="tab" aria-selected="${onglet === o.id}" data-onglet-clan="${o.id}">${o.nom}</button>`).join('')}</nav>
     ${onglet === 'clan' ? corpsClan
       : onglet === 'chat' ? '<section class="bloc marge chat-clan" data-chat><p class="note">Chargement du chat…</p></section>'
-      : bientot('L\'Interclub arrive bientôt : les lutteurs du clan et la guerre de clan de la semaine.')}`, `${nbMembres(clan)} membre${nbMembres(clan) > 1 ? 's' : ''}`);
+      : corpsInterclub(clan, uid)}`, `${nbMembres(clan)} membre${nbMembres(clan) > 1 ? 's' : ''}`);
   app.querySelectorAll<HTMLButtonElement>('[data-onglet-clan]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.ongletClan as Onglet; void ecranClan(); }));
   if (onglet === 'chat') demarrerChat(clan, uid);
+  if (onglet === 'interclub') brancherInterclub(clan, uid, (m) => void ecranClan(m));
   brancherInviterClan(app);
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
