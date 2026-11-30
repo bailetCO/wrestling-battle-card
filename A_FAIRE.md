@@ -51,7 +51,7 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [x] (0.54.0) Mur de fin d'histoire : Cocoach Légendaire joué par l'ordinateur normal.
 - [x] Ouverture de la saison sportive : niveau 10 du club (commentaire corrigé).
 - [x] Prix des buffs : 100 / 200 / 450 pièces (Corentin, 30/11/2026).
-- [ ] Personnage Champion du Monde à la 10e ou à la 12e nation (à vérifier, P5).
+- [x] Personnage Champion du Monde à la 12e nation (vérifié : c'était la 10e ; réglé le 30/11/2026, choix de Corentin).
 
 ### Corrections rapides proposées
 - [x] (0.52.0) S1 code d'invitation des clans lisible par tous · S2 classements sans plafond de combats · S3 classement regroupé par idCoach · S4 limite d'appels de la fonction clan · S5 nom du lutteur non échappé · S6 durée minimale de guerre.
@@ -68,6 +68,7 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 > Corrections du point 6 publiées en 0.52.0 (30/11/2026) ; code d'invitation du clan vérifié par Corentin dans son clan.
 
 ## Demandes du 30/11/2026 (suite)
+- [ ] **Illustrations personnalisées de la carte Personnage** (demande de Corentin, 30/11/2026, à planifier) : le joueur propose 1 ou 2 images pour sa carte (envoi d'images depuis le jeu) ; elles sont **vérifiées** avant d'apparaître (modération par Corentin) ; avec une seule image, elle sert pour les deux illustrations (carte et présentation). Une carte personnalisée **garde son illustration** quand elle monte de rareté ; à chaque fusion vers un niveau supérieur, le jeu lui **propose d'envoyer une nouvelle image**. À prévoir : stockage des images (Firebase Storage), file de modération, cadrage automatique, règles (taille, format, contenu), affichage chez les autres joueurs (en ligne, clans).
 - [x] (0.56.0) Chasse aux créateurs : compteur x / n, récompense du mois (Champion du Monde + 2 épiques + cadre), codes secrets côté serveur.
 - [ ] Corentin (plus tard, choix du 30/11/2026 : on garde les anciens codes pour l'instant) : donner à chaque créateur un code secret dans Firebase (nouvelle fiche avec l'ID = code secret, mêmes champs + `id` = nom public, ex. MALIK ; puis supprimer l'ancienne) et le leur transmettre. Guide pas à pas : `CAHIER_DES_CHARGES.md`, « Chasse aux créateurs et codes secrets ».
 - [x] (0.52.1) Bouton Instagram de chaque créateur dans Challenge ton Créateur.

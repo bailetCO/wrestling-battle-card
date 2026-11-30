@@ -139,7 +139,10 @@ export function noterPersonnage(c: Collection, ev: EvenementQuete, hasard: Hasar
     p.semaine.progres++;
     if (p.semaine.progres >= P.semaine.but) {
       p.semaine.faite = true;
-      gains.push({ titre: `De la semaine : gagner ${P.semaine.but} combats avec ton lutteur`, texte: texteRecompensePerso(P.semaine.recompense), boosters: donnerPerso(c, P.semaine.recompense, hasard) });
+      // L'exemplaire de la semaine : seulement une fois Champion du Monde (pour ses étoiles), pour qu'il
+      // monte de niveau avec les 12 nations (30/11/2026).
+      const r = gradeDe(c, ID_PERSONNAGE) >= 5 ? P.semaine.recompense : { ...P.semaine.recompense, exemplaires: 0 };
+      gains.push({ titre: `De la semaine : gagner ${P.semaine.but} combats avec ton lutteur`, texte: texteRecompensePerso(r), boosters: donnerPerso(c, r, hasard) });
     }
   }
   // Les 25 quêtes, dans l'ordre (plusieurs peuvent se valider d'un coup : nations, victoires, niveau).
@@ -172,7 +175,7 @@ export function compterNation(c: Collection, nation: string): { boosters: Booste
   c.exemplaires[ID_PERSONNAGE] = (c.exemplaires[ID_PERSONNAGE] ?? 0) + exemplaires;
   const buff = P.buffsNations[n] ?? 0;
   if (buff) c.buffs[String(buff)] = (c.buffs[String(buff)] ?? 0) + 1;
-  return { boosters: [{ type: 'recompense', cartes: Array.from({ length: exemplaires }, () => ID_PERSONNAGE), nouvelles: [] }], buff, exemplaires };
+  return { boosters: exemplaires ? [{ type: 'recompense', cartes: Array.from({ length: exemplaires }, () => ID_PERSONNAGE), nouvelles: [] }] : [], buff, exemplaires };
 }
 
 // Victoire en Carrière (progression) contre l'adversaire n° `rang` (0 à 4) de `nation`, avec la carte

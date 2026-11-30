@@ -30,7 +30,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Économie rééquilibrée pour que l\'aventure dure : booster classique à 15 pièces, Mon Club monte toutes les 10 médailles, pass à 1 000 pièces.',
       'Quêtes du jour : un booster rare chaque jour, et un épique la 1re fois de la semaine.',
-      'Ton lutteur progresse plus vite : 2 exemplaires à sa 1re nation, et 1 de plus avec la quête de la semaine.',
+      'Ton lutteur : la quête de la semaine lui donne aussi un exemplaire (une fois Champion du Monde, pour ses étoiles).',
       'Cocoach Légendaire est un peu moins redoutable en fin d\'histoire. Ce que tu as déjà gagné est gardé.',
     ],
   },
