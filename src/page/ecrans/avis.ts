@@ -5,6 +5,7 @@ import { LUTTEURS } from '../../moteur';
 import {
   QUESTIONS, avisEnvoye, avisInvite, compterCombat, construireAvis, construireBug, contact, envoyer, garderContact, inviterAvis, viderFile,
   type ContexteBug, type Donnees, type Pratique,
+  erreurExterieure,
 } from '../avis';
 import { dernierEnvoi, deposer } from '../firebase';
 import { garderPratique } from '../stats';
@@ -187,6 +188,9 @@ export function demarrerAvis() {
     f.querySelector('[data-rapport]')!.addEventListener('click', () => fenetreBug(`Erreur du jeu : ${message.slice(0, 300)}\n\nCe que je faisais : `));
     f.querySelector('[data-recharger]')!.addEventListener('click', () => location.reload());
   };
-  window.addEventListener('error', (ev) => { if (ev.error) surErreur(String(ev.error?.message ?? ev.message)); });
+  window.addEventListener('error', (ev) => {
+    const message = String(ev.error?.message ?? ev.message);
+    if (ev.error && !erreurExterieure(message, ev.filename ?? '')) surErreur(message);
+  });
 }
 

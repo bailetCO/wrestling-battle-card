@@ -154,3 +154,15 @@ test('règles Firestore : dépôt seulement, champs contrôlés, un avis par min
   assert.match(r, /hasOnly\(\['type', 'version', 'uid', 'envoye', 'pseudo', 'email'/);
   assert.match(r, /allow read, write: if false;/);
 });
+
+test('Erreurs qui ne viennent pas du jeu : pas de fenêtre « Oups »', async () => {
+  const { erreurExterieure } = await import('../src/page/avis');
+  // Signalement du 30/11/2026 (portefeuille de cryptomonnaie d'un navigateur sur iPhone).
+  assert.equal(erreurExterieure("undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')"), true);
+  assert.equal(erreurExterieure("undefined is not an object (evaluating 'window.webkit.messageHandlers.foo')"), true);
+  assert.equal(erreurExterieure('Script error.'), true);
+  assert.equal(erreurExterieure('x is not defined', 'safari-web-extension://abc/content.js'), true);
+  // Une vraie erreur du jeu reste signalée.
+  assert.equal(erreurExterieure("undefined is not an object (evaluating 'c.personnage.actions')", 'https://bailetco.github.io/wrestling-battle-card/'), false);
+  assert.equal(erreurExterieure('Cannot read properties of null'), false);
+});
