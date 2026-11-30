@@ -1120,4 +1120,5 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
 - **Saison sportive** : étape visible « Terminer la Carrière » (x/12 nations, bouton « Aller à la Carrière ») juste avant le dernier palier (les Jeux en saison olympique, les championnats du monde sinon) ; c'est elle qui ouvre ce dernier palier (règle inchangée, maintenant visible).
 - **Classement de saison sportive** : affiché « S1 · P2 · Nation 7/12 » (saison en cours, palier en cours, nations battues dans la Carrière en cours). À palier égal, départage par les nations de la Carrière en cours (champ `nations` du palmarès, 0 à 12).
 - **Haut de l'écran** : bande opaque fixe sous l'heure et la caméra frontale (zone protégée de l'écran) : rien ne passe plus dessous en faisant défiler.
+- **Portrait uniquement** : l'application installée reste en portrait (manifeste) ; Android verrouille le portrait quand il le peut ; sinon, téléphone tourné en paysage, un écran « Remets ton téléphone droit » recouvre le jeu (l'iPhone ne permet pas de bloquer la rotation d'une page).
 

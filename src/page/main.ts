@@ -52,6 +52,9 @@ document.addEventListener('click', (ev) => {
   const ici = location.hash || '#';
   if (cible === ici || (cible === '#' && ici === '#menu')) { ev.preventDefault(); route(); }
 });
+// Portrait uniquement (1er/12/2026) : verrouillage quand le navigateur le permet (Android, application
+// installée) ; sinon l'écran « Remets ton téléphone droit » prend le relais (style.css, #tourner).
+try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => {}); } catch { /* non permis */ }
 route();
 void chargerMaPhoto(redessinerSiPossible).then(() => noterGradePhoto(false)); // photo acceptée sur ma carte Personnage (30/11/2026)
 void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossible(); }); // bouton « Tableau de bord » (administrateur)
