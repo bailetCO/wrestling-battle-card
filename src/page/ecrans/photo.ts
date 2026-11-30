@@ -6,7 +6,7 @@
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { PROPOSITIONS_RARETE, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, imagesAEnvoyer, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, TEXTE_TYPE_PHOTO, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, imagesAEnvoyer, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
 import { route } from './navigation';
@@ -16,6 +16,26 @@ import { fenetreCompte } from './compte';
 import { S, app, echap, enTete } from './commun';
 import type { NiveauCarte } from '../../moteur';
 import { NOM_RARETE } from '../carte';
+import { gradeDe, sauver } from '../collection';
+import { ID_PERSONNAGE } from '../personnage';
+import { PHOTOS_CARTES } from '../portrait';
+import { niveauDe } from './accueil';
+
+// Photo verrouillée (1er/12/2026, choix de Corentin) : après acceptation, nouvelle photo seulement après
+// une montée de rareté. Darius demande une photo à l'entraînement (Commune, Rare) ou en compétition
+// (Épique, Légendaire, Champion du Monde).
+const verrouillee = () => photoVerrouillee(gradeDe(S.collection, ID_PERSONNAGE), S.collection.photoGrade);
+const photoDemandee = () => TEXTE_TYPE_PHOTO[typePhoto(niveauDe(ID_PERSONNAGE))];
+const TEXTE_VERROU = '🔒 Ta photo est validée. Tu pourras en mettre une nouvelle quand ta carte montera de rareté : je te le proposerai.';
+
+// Note le grade de la carte quand sa photo est acceptée (`force` : décision qui vient d'arriver ; sinon
+// seulement si rien n'est noté, pour les photos acceptées avant le 1er/12/2026).
+export function noterGradePhoto(force: boolean) {
+  const c = S.collection;
+  if (!c.personnage || (!force && (c.photoGrade > 0 || !PHOTOS_CARTES[ID_PERSONNAGE]))) return;
+  c.photoGrade = gradeDe(c, ID_PERSONNAGE);
+  sauver(c);
+}
 
 // Ordre des photos (30/11/2026, demande de Corentin) : la 1re est la photo de profil (présentation :
 // petits cadres, face-à-face, listes), la 2e (facultative) la photo de la carte. Avec une seule photo,
@@ -41,13 +61,13 @@ function darius(texte: string): string {
 export function blocPhoto(): string {
   return `<section class="bloc marge photo-bloc"><h2>Ma photo</h2>
     <div class="zone-ma-photo"><p class="note">${compteActuel() ? 'Chargement…' : 'Mets ta propre photo sur ta carte ! Il faut être connecté à ton compte.'}</p></div>
-    <button class="secondaire" data-ma-photo>${compteActuel() ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></section>`;
+    ${compteActuel() && verrouillee() ? `<p class="note">${TEXTE_VERROU}</p><a class="lien" href="#photo">Retirer ma photo</a>` : `<button class="secondaire" data-ma-photo>${compteActuel() ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button>`}</section>`;
 }
 // À la création du lutteur (30/11/2026, demande de Corentin) : Darius propose tout de suite la photo.
 export function blocPhotoCreation(): string {
   const compte = !!compteActuel();
   return `${darius(compte
-    ? 'Tu veux mettre ta propre photo sur ta carte ? Une photo de toi en compétition : je la vérifie, puis elle remplace l\'illustration.'
+    ? `Tu veux mettre ta propre photo sur ta carte ? Envoie-moi ${photoDemandee()} : je la vérifie, puis elle remplace l'illustration.`
     : 'Tu pourras aussi mettre ta propre photo sur ta carte ! Il faut juste être connecté à ton compte.')}
     <div class="fin-boutons marge"><button class="secondaire" data-photo-creation>${compte ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></div>
     <p class="note marge">Tu peux aussi le faire plus tard, dans « Mon lutteur ».</p>`;
@@ -73,11 +93,23 @@ export function brancherBlocPhoto() {
 export function ecranPhoto() {
   S.partie = null;
   if (!compteActuel()) { location.hash = '#personnage'; return; }
-  const erreurEnvoi = verifierEnvoi(envoi());
+  const corps = verrouillee()
+    ? `${darius(TEXTE_VERROU)}
+      ${etat.message ? `<p class="message marge" role="alert">${echap(etat.message)}</p>` : ''}
+      <div class="fin-boutons marge"><a class="principal lien-bouton" href="#personnage">Retour</a><button class="lien" data-retirer>Retirer ma photo actuelle</button></div>`
+    : contenuEnvoi(verifierEnvoi(envoi()));
   app.innerHTML = `
     <main class="sous-menu photo-ecran">
       ${enTete('Ma photo', 'Ta propre photo sur ta carte Personnage.')}
-      ${darius('Montre-nous le vrai lutteur ! Une photo de toi en compétition, ou de ta dernière compétition. Je la vérifie avant qu\'elle apparaisse sur ta carte.')}
+      ${corps}
+    </main>`;
+  brancher();
+  window.scrollTo(0, 0);
+}
+
+function contenuEnvoi(erreurEnvoi: string | null): string {
+  return `
+      ${darius(`Montre-nous le vrai lutteur ! Envoie-moi ${photoDemandee()}. Je la vérifie avant qu'elle apparaisse sur ta carte.`)}
       <section class="bloc marge">
         <h2>1. Ta photo de profil</h2>
         <p class="note">Elle sert dans les petits cadres (face-à-face, listes, clan). Seule, elle sert aussi pour la carte.</p>
@@ -106,10 +138,7 @@ export function ecranPhoto() {
         <a class="lien" href="#personnage">Retour</a>
       </div>
       ${erreurEnvoi && etat.premiere ? `<p class="note marge">${echap(erreurEnvoi)}</p>` : ''}
-      <p class="note marge">Taille maximale après allègement : ${Math.round(REGLES.photos.poidsMax / 1000)} Ko par photo.</p>
-    </main>`;
-  brancher();
-  window.scrollTo(0, 0);
+      <p class="note marge">Taille maximale après allègement : ${Math.round(REGLES.photos.poidsMax / 1000)} Ko par photo.</p>`;
 }
 
 function brancher() {
@@ -166,7 +195,7 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
   const p = decisionAAnnoncer(await lireMaPhoto().catch(() => null));
   if (!p || !(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
   noterDecisionVue(p);
-  if (p.statut === 'acceptee') await chargerMaPhoto(redessinerSiPossible);
+  if (p.statut === 'acceptee') { noterGradePhoto(true); await chargerMaPhoto(redessinerSiPossible); }
   const f = p.statut === 'acceptee'
     ? ouvrirFenetre(`${darius('Ta photo est validée ! Elle apparaît maintenant sur ta carte Personnage. Tes adversaires vont voir à qui ils ont affaire.')}
       ${p.carte ? `<div class="photo-apercu"><img src="${p.carte}" alt="Ta photo acceptée"></div>` : ''}

@@ -147,13 +147,24 @@ export function lirePhoto(f: Champs): MaPhoto | null {
   };
 }
 
+// ---------- Photo verrouillée après validation (1er/12/2026, choix de Corentin) ----------
+// Une fois la photo acceptée, le joueur n'en envoie une nouvelle qu'après une montée de rareté de sa
+// carte (grade plus haut que celui noté à l'acceptation). Après un refus, il peut toujours réessayer ;
+// « Retirer ma photo » reste possible à tout moment.
+export const photoVerrouillee = (gradeActuel: number, photoGrade: number) => photoGrade > 0 && gradeActuel <= photoGrade;
+
+// Type de photo demandé par Darius selon la rareté de la carte : à l'entraînement pour Commune et Rare,
+// en compétition pour Épique, Légendaire et Champion du Monde.
+export const typePhoto = (niveau: NiveauCarte): 'entrainement' | 'competition' => (niveau === 'commune' || niveau === 'rare' ? 'entrainement' : 'competition');
+export const TEXTE_TYPE_PHOTO = { entrainement: 'une photo de toi à l\'entraînement', competition: 'une photo de toi en compétition' } as const;
+
 // ---------- Darius propose une nouvelle photo à chaque montée de rareté (étape 3) ----------
 // Textes validés par Corentin le 30/11/2026. Montrés juste après le choix de la nouvelle action.
 export const PROPOSITIONS_RARETE: Partial<Record<NiveauCarte, string>> = {
-  rare: 'Mon premier vrai combat, j\'avais tellement le trac que j\'ai salué l\'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de ta dernière compétition pour fêter ça ?',
-  epique: 'À ton âge, je m\'entraînais à 6 h du matin avant l\'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo.',
+  rare: 'Mon premier vrai combat, j\'avais tellement le trac que j\'ai salué l\'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de toi à l\'entraînement pour fêter ça ?',
+  epique: 'À ton âge, je m\'entraînais à 6 h du matin avant l\'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière : envoie une photo de toi en compétition.',
   legendaire: 'Ma première médaille internationale, je l\'ai gagnée sur une prise que je ratais toujours à l\'entraînement. Rien n\'est impossible ! Une photo de toi en compétition pour marquer le coup ?',
-  champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi !',
+  champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo de compétition sur cette carte : envoie-la-moi !',
 };
 
 // ---------- Prévenir le joueur de la décision (une seule fois) ----------

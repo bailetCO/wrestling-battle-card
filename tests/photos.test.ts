@@ -141,3 +141,23 @@ test('ordre des photos : 1re = profil (présentation), 2e = carte ; seule, la 1r
   assert.deepEqual(imagesAEnvoyer(premiere, null), { carte: img(1), presentation: null });
   assert.deepEqual(imagesAEnvoyer(null, deuxieme), { carte: null, presentation: null });
 });
+
+test('Photo verrouillée après validation : nouvelle photo seulement après une montée de rareté (1er/12/2026)', async () => {
+  const { photoVerrouillee, typePhoto } = await import('../src/page/photos');
+  assert.equal(photoVerrouillee(1, 0), false); // aucune photo acceptée
+  assert.equal(photoVerrouillee(2, 2), true); // acceptée au grade 2, toujours grade 2
+  assert.equal(photoVerrouillee(3, 2), false); // la carte a monté de rareté
+  // Darius : entraînement pour Commune et Rare, compétition ensuite.
+  assert.equal(typePhoto('commune'), 'entrainement');
+  assert.equal(typePhoto('rare'), 'entrainement');
+  assert.equal(typePhoto('epique'), 'competition');
+  assert.equal(typePhoto('legendaire'), 'competition');
+  assert.equal(typePhoto('champion'), 'competition');
+});
+
+test('Photo : le grade de l\'acceptation est gardé dans la sauvegarde', async () => {
+  const { depuisSauvegarde, nouvelleCollection } = await import('../src/page/collection');
+  assert.equal(nouvelleCollection().photoGrade, 0);
+  assert.equal(depuisSauvegarde({ ...nouvelleCollection(), photoGrade: 3 }).photoGrade, 3);
+  assert.equal(depuisSauvegarde({ ...nouvelleCollection(), photoGrade: 'x' }).photoGrade, 0);
+});
