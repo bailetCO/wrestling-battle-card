@@ -100,7 +100,7 @@ export function ecranPhoto() {
         <p class="note">Pas de photo d'une autre personne, ni de texte, de logo ou de geste déplacé : elle serait refusée. Tu pourras la retirer quand tu veux.</p>
       </section>
       ${etat.message ? `<p class="message marge" role="alert">${echap(etat.message)}</p>` : ''}
-      <div class="fin-boutons marge">
+      <div class="fin-boutons marge validation">
         <button class="principal gros" data-envoyer ${erreurEnvoi || etat.envoi ? 'disabled' : ''}>${etat.envoi ? 'Envoi…' : 'Envoyer ma photo'}</button>
         <button class="lien" data-retirer>Retirer ma photo actuelle</button>
         <a class="lien" href="#personnage">Retour</a>

@@ -91,7 +91,7 @@ export function ecranCreationPersonnage() {
           <small>${echap(l.style)}</small>
         </button>`).join('')}</div>
       ${s ? `<p class="note marge">Style : <strong>${echap(s.style)}</strong> · endurance ${s.enduranceMax} · force ${s.force} · récupération ${Math.round(s.recuperation * 100)} % · famille spéciale : ${NOM_FAMILLE[s.familleSpeciale].toLowerCase()}</p>` : ''}
-      <div class="fin-boutons marge"><button class="principal" data-etape="nation" ${s ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="accueil">Retour</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal" data-etape="nation" ${s ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="accueil">Retour</button></div>`;
   } else if (etat.etape === 'nation') {
     corps = `
       ${darius('Pour quelle nation lutte-t-il ? Ses actions porteront les noms de lutte de ce pays.')}
@@ -99,7 +99,7 @@ export function ecranCreationPersonnage() {
         <button class="choix-l ${etat.nation === n.id ? 'pris' : ''}" data-nation="${n.id}" aria-pressed="${etat.nation === n.id}">
           <span class="pn-drapeau">${drapeauSVG(n.id)}</span><b>${echap(n.nom)}</b>
         </button>`).join('')}</div>
-      <div class="fin-boutons marge"><button class="principal" data-etape="actions" ${etat.nation ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="illustration">Retour</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal" data-etape="actions" ${etat.nation ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="illustration">Retour</button></div>`;
   } else if (etat.etape === 'actions') {
     const erreur = verifierActionsPersonnage(etat.source!, etat.actions, nombre);
     const carte = actionsDeLaCarte(etat.source!);
@@ -110,13 +110,13 @@ export function ecranCreationPersonnage() {
       <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies${min ? ` · ${gardees} de sa carte (au moins ${min})` : ''}</p>
       <div class="marge">${choixActions(etat.nation!, etat.actions, nombre, [], carte)}</div>
       <p class="erreur marge" role="alert">${echap(etat.message)}</p>
-      <div class="fin-boutons marge"><button class="principal" data-etape="fin" ${erreur ? 'disabled' : ''}>Voir ma carte</button><button class="lien" data-etape="nation">Retour</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal" data-etape="fin" ${erreur ? 'disabled' : ''}>Voir ma carte</button><button class="lien" data-etape="nation">Retour</button></div>`;
   } else {
     corps = `
       ${darius('Voilà ton lutteur. Vérifie bien : l\'apparence et la nation ne changeront plus. Ses actions, tu pourras les régler plus tard dans la Collection.', 'content')}
       <div class="fenetre-carte marge">${ap ? carteHTML(ap) : ''}</div>
       <p class="erreur marge" role="alert">${echap(etat.message)}</p>
-      <div class="fin-boutons marge"><button class="principal gros" data-creer>C'est mon lutteur !</button><button class="lien" data-etape="actions">Changer ses actions</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal gros" data-creer>C'est mon lutteur !</button><button class="lien" data-etape="actions">Changer ses actions</button></div>`;
   }
   app.innerHTML = `
     <main class="sous-menu perso-creation">
@@ -196,7 +196,7 @@ export function ecranQuatriemeAction(suite: () => void, choisie: IdAction | null
       ${darius(`Bien joué, Coach ! Comme promis, ton lutteur apprend une 4e action. Choisis-la : elle complète son deck, et il pourra enfin combattre.${p.actions.some((a) => ACTIONS[a].famille === s.familleSpeciale) ? '' : ` Il lui faut une action de la famille ${NOM_FAMILLE[s.familleSpeciale].toLowerCase()}.`}`, 'vainqueur')}
       <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, p.actions, actionsDeLaCarte(p.source))}</div>
       <p class="erreur marge" role="alert">${echap(message)}</p>
-      <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
+      <div class="fin-boutons marge validation"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
     </main>`;
   app.querySelector('.en-tete a, .retour')?.remove();
   app.querySelectorAll<HTMLButtonElement>('.perso-action[data-action]:not([disabled])').forEach((b) => b.addEventListener('click', () => {
@@ -314,7 +314,7 @@ function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
       ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
       <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, [], [], deblocagesPossibles(p))}</div>
       <p class="erreur marge" role="alert">${echap(message)}</p>
-      <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
+      <div class="fin-boutons marge validation"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('.perso-action[data-action]:not([disabled])').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.action as IdAction;
