@@ -2840,3 +2840,12 @@ main.menu {
 }
 .fin-boutons.validation:has(> .principal:not([disabled])) > .lien { padding: 4px; min-height: 0; }
 body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+/* Recadrage de la photo (1er/12/2026) : la photo glisse derrière un cadre fixe ; autour, voile sombre
+   semi-transparent (ce qui dépasse ne sera pas gardé). */
+.recadreur { position: relative; width: 100%; height: min(62vw, 320px); overflow: hidden; border-radius: 12px; background: #050b1c; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.recadreur:active { cursor: grabbing; }
+.rc-img { position: absolute; max-width: none; pointer-events: none; }
+.rc-cadre { position: absolute; border: 2px solid var(--orange); border-radius: 8px; box-shadow: 0 0 0 999px rgba(4, 10, 26, .62); pointer-events: none; }
+.rc-zoom { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
+.rc-zoom input { flex: 1; accent-color: var(--orange); }

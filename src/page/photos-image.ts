@@ -10,7 +10,8 @@ import { styliserCarte } from './photos-style';
 const enBlob = (c: HTMLCanvasElement, type: string, q: number) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, q));
 
 // Rend l'image prête à envoyer, ou une phrase d'erreur.
-export async function preparerImage(fichier: File, largeur: number, hauteur: number): Promise<ImagePhoto | string> {
+// `zone` : partie de la photo choisie par le joueur (recadrage à la main, 1er/12/2026) ; sinon automatique.
+export async function preparerImage(fichier: File, largeur: number, hauteur: number, zone?: { x: number; y: number; l: number; h: number }): Promise<ImagePhoto | string> {
   const P = REGLES.photos;
   if (!fichier.type.startsWith('image/')) return 'Ce fichier n\'est pas une photo.';
   if (fichier.size > P.poidsFichierMax) return 'Cette photo est trop lourde. Choisis-en une autre.';
@@ -20,7 +21,7 @@ export async function preparerImage(fichier: File, largeur: number, hauteur: num
   } catch {
     return 'Cette photo n\'a pas pu être lue (format non reconnu). Essaie une photo en JPEG ou PNG.';
   }
-  const z = cadrage(image.width, image.height, largeur, hauteur);
+  const z = zone && zone.l > 0 && zone.h > 0 ? zone : cadrage(image.width, image.height, largeur, hauteur);
   const toile = document.createElement('canvas');
   toile.width = largeur;
   toile.height = hauteur;

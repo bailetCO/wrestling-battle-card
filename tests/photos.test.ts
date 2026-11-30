@@ -161,3 +161,20 @@ test('Photo : le grade de l\'acceptation est gardé dans la sauvegarde', async (
   assert.equal(depuisSauvegarde({ ...nouvelleCollection(), photoGrade: 3 }).photoGrade, 3);
   assert.equal(depuisSauvegarde({ ...nouvelleCollection(), photoGrade: 'x' }).photoGrade, 0);
 });
+
+test('Photo : recadrage à la main (glisser et agrandir), la photo couvre toujours le cadre', async () => {
+  const { borner, placementDepart, rectSource } = await import('../src/page/photos');
+  // Photo en hauteur 3000 × 4000, cadre de 300 × 200 à l'écran.
+  const d = placementDepart(3000, 4000, 300, 200);
+  assert.deepEqual(rectSource(3000, 4000, 300, 200, d), { x: 0, y: 500, l: 3000, h: 2000 }); // = cadrage automatique
+  // Glissée trop loin vers le bas : bornée au haut de la photo.
+  assert.deepEqual(rectSource(3000, 4000, 300, 200, { zoom: 1, ox: 0, oy: 500 }), { x: 0, y: 0, l: 3000, h: 2000 });
+  // Glissée trop loin vers le haut : bornée au bas de la photo.
+  assert.equal(rectSource(3000, 4000, 300, 200, { zoom: 1, ox: 0, oy: -9999 }).y, 2000);
+  // Agrandie 2 fois : une zone 2 fois plus petite.
+  const z = rectSource(3000, 4000, 300, 200, { zoom: 2, ox: -150, oy: -100 });
+  assert.deepEqual([z.l, z.h], [1500, 1000]);
+  // Zoom borné entre 1 et 3.
+  assert.equal(borner(3000, 4000, 300, 200, { zoom: 9, ox: 0, oy: 0 }).zoom, 3);
+  assert.equal(borner(3000, 4000, 300, 200, { zoom: 0.2, ox: 0, oy: 0 }).zoom, 1);
+});

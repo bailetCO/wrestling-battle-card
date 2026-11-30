@@ -62,6 +62,38 @@ export function cadrage(largeur: number, hauteur: number, cibleL: number, cibleH
   return { x: 0, y: Math.round((hauteur - sh) * vertical), l: largeur, h: sh };
 }
 
+// ---------- Recadrage à la main (1er/12/2026, demande de Corentin) ----------
+// Le joueur fait glisser sa photo derrière un cadre fixe (format de la carte) et peut l'agrandir.
+// Tout se calcule à l'écran : cadre de cadreL × cadreH pixels, photo de imgL × imgH pixels, agrandie
+// `zoom` fois au-delà de la taille qui couvre juste le cadre, et placée à (ox, oy) : position de son coin
+// haut-gauche par rapport à celui du cadre (toujours ≤ 0 : la photo couvre tout le cadre).
+export interface Placement { zoom: number; ox: number; oy: number }
+export const ZOOM_MAX = 3;
+export const echelle = (imgL: number, imgH: number, cadreL: number, cadreH: number, zoom: number) =>
+  Math.max(cadreL / imgL, cadreH / imgH) * Math.min(ZOOM_MAX, Math.max(1, zoom));
+
+// Garde la photo sur tout le cadre (pas de bord vide).
+export function borner(imgL: number, imgH: number, cadreL: number, cadreH: number, p: Placement): Placement {
+  const zoom = Math.min(ZOOM_MAX, Math.max(1, p.zoom));
+  const e = echelle(imgL, imgH, cadreL, cadreH, zoom);
+  const lim = (v: number, min: number) => Math.min(0, Math.max(min, v));
+  return { zoom, ox: lim(p.ox, cadreL - imgL * e), oy: lim(p.oy, cadreH - imgH * e) };
+}
+
+// Placement de départ : le même que le cadrage automatique (centré de côté, plutôt le haut).
+export function placementDepart(imgL: number, imgH: number, cadreL: number, cadreH: number): Placement {
+  const z = cadrage(imgL, imgH, cadreL, cadreH);
+  const e = echelle(imgL, imgH, cadreL, cadreH, 1);
+  return borner(imgL, imgH, cadreL, cadreH, { zoom: 1, ox: -z.x * e, oy: -z.y * e });
+}
+
+// Partie de la photo d'origine (en pixels de la photo) qui est dans le cadre.
+export function rectSource(imgL: number, imgH: number, cadreL: number, cadreH: number, p: Placement) {
+  const b = borner(imgL, imgH, cadreL, cadreH, p);
+  const e = echelle(imgL, imgH, cadreL, cadreH, b.zoom);
+  return { x: Math.round(-b.ox / e) + 0, y: Math.round(-b.oy / e) + 0, l: Math.round(cadreL / e), h: Math.round(cadreH / e) }; // + 0 : pas de « -0 »
+}
+
 // ---------- Octets ↔ texte (base64), pour Firestore et l'affichage ----------
 
 export function versBase64(o: Uint8Array): string {
