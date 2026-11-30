@@ -8,7 +8,7 @@ import { apparenceDe } from '../src/page/portrait';
 import { depuisSauvegarde, nbExemplaires, nouvelleCollection, ouvrirBooster, possede } from '../src/page/collection';
 import { cartesDuJour, doublesDe } from '../src/page/club';
 import {
-  ID_PERSONNAGE, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, defPersonnage, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, actionsEnRegle, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, defPersonnage, verifierActionsPersonnage,
 } from '../src/page/personnage';
 
 const SOURCE = 'usa-explosif'; // Logan Steelvern, commune USA, famille spéciale « attaque »
@@ -128,5 +128,24 @@ test('le pseudo donne son nom à la carte', () => {
   const c = nouveau(true);
   creerPersonnage(c, SOURCE, 'japon', [...TROIS, 'contre']);
   assert.equal(defPersonnage(c.personnage, 'Nouveau nom')!.nom, 'Nouveau nom');
-  assert.equal(verifierActionsPersonnage(SOURCE, ['changement_niveau', 'tour_hanche', 'cravate'], 3), null); // toutes les actions du jeu
+});
+
+test('équilibrage (30/11/2026) : au moins 2 actions de sa carte, jamais d\'action de Champion du Monde', () => {
+  // usa-explosif : simple_jambe, attaque_base, feinte, sprawl.
+  assert.match(verifierActionsPersonnage(SOURCE, ['changement_niveau', 'tour_hanche', 'simple_jambe'], 3)!, /réservées aux Champions/);
+  assert.match(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'relance', 'feinte'], 4)!, /au moins 2 actions de sa carte/);
+  assert.equal(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'sprawl', 'feinte'], 4), null);
+  assert.ok(!TOUTES_ACTIONS.includes('cravate') && TOUTES_ACTIONS.length === 15);
+  // La 4e action ne peut pas faire tomber sous 2 actions de la carte… ni être une action de Champion.
+  const c = nouveau(false);
+  assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), null);
+  c.tutorielFini = true;
+  assert.match(choisirQuatriemeAction(c, 'bras_tire')!, /réservées/);
+  // Un personnage créé avant l'équilibrage : remis en règle au chargement, sa progression gardée.
+  const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: ['tour_hanche', 'matraquage', 'relance', 'feinte'], victoires: 12, deblocages: ['cravate', 'parade', 'esquive'] } };
+  const r = depuisSauvegarde(ancien);
+  assert.deepEqual(r.personnage!.actions, ['feinte', 'simple_jambe', 'matraquage', 'relance']);
+  assert.equal(r.personnage!.victoires, 12);
+  assert.deepEqual(r.personnage!.deblocages, ['esquive']);
+  assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'sprawl', 'contre']), 3), null);
 });

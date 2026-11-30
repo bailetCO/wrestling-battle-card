@@ -9,7 +9,7 @@ import { NOM_RARETE, carteHTML } from '../carte';
 import { drapeauSVG, portraitPersonnage } from '../portrait';
 import { NOM_FAMILLE, effetAction } from '../textes';
 import {
-  ID_PERSONNAGE, TOUTES_ACTIONS, actionsACreer, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
 } from '../personnage';
 import {
   NB_QUETES_PERSO, QUETES_PERSO, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
@@ -48,16 +48,17 @@ function apercu(): DefLutteur | null {
 
 const FAMILLES: Famille[] = ['attaque', 'defense', 'contre', 'feinte'];
 
-// Les actions du jeu, par famille, à cocher (déjà prises : non cochables).
-function choixActions(nation: string, choisies: IdAction[], max: number, dejaPrises: IdAction[] = []): string {
-  return FAMILLES.map((f) => `
+// Les actions du jeu, par famille, à cocher (déjà prises : non cochables). `carte` : les actions de la
+// carte d'origine (signalées) ; `permises` : seulement celles-ci (fusion : actions de la carte d'origine).
+function choixActions(nation: string, choisies: IdAction[], max: number, dejaPrises: IdAction[] = [], carte: IdAction[] = [], permises: IdAction[] = TOUTES_ACTIONS): string {
+  return FAMILLES.filter((f) => permises.some((a) => ACTIONS[a].famille === f)).map((f) => `
     <h3 class="perso-famille">${NOM_FAMILLE[f]}</h3>
-    <div class="perso-actions">${TOUTES_ACTIONS.filter((a) => ACTIONS[a].famille === f).map((a) => {
+    <div class="perso-actions">${permises.filter((a) => ACTIONS[a].famille === f).map((a) => {
       const pris = choisies.includes(a);
       const bloque = dejaPrises.includes(a) || (!pris && choisies.length >= max);
-      return `<button class="choix-l perso-action ${pris ? 'pris' : ''}" data-action="${a}" aria-pressed="${pris}" ${dejaPrises.includes(a) ? 'disabled' : ''} ${bloque && !dejaPrises.includes(a) ? 'data-plein' : ''}>
+      return `<button class="choix-l perso-action ${pris ? 'pris' : ''}" data-action="${a}" ${carte.includes(a) ? 'data-carte' : ''} aria-pressed="${pris}" ${dejaPrises.includes(a) ? 'disabled' : ''} ${bloque && !dejaPrises.includes(a) ? 'data-plein' : ''}>
         <span class="pa-cout" title="Coût en endurance">${ACTIONS[a].cout}</span>
-        <span><b>${echap(nomLocal(nation, a))}</b><small>${echap(effetAction(a))}${dejaPrises.includes(a) ? ' · déjà dans ta carte' : ''}</small></span>
+        <span><b>${echap(nomLocal(nation, a))}</b><small>${echap(effetAction(a))}${dejaPrises.includes(a) ? ' · déjà dans ta carte' : carte.includes(a) ? ' · <strong>de sa carte</strong>' : ''}</small></span>
       </button>`;
     }).join('')}</div>`).join('');
 }
@@ -97,12 +98,13 @@ export function ecranCreationPersonnage() {
       <div class="fin-boutons marge"><button class="principal" data-etape="actions" ${etat.nation ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="illustration">Retour</button></div>`;
   } else if (etat.etape === 'actions') {
     const erreur = verifierActionsPersonnage(etat.source!, etat.actions, nombre);
+    const carte = actionsDeLaCarte(etat.source!);
+    const min = REGLES.personnage.actionsDeLaCarte;
+    const gardees = etat.actions.filter((a) => carte.includes(a)).length;
     corps = `
-      ${darius(nombre < TAILLE_DECK
-        ? `Choisis <strong>${nombre} actions</strong>, dont au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale). La 4e, tu la gagneras en finissant le tutoriel.`
-        : `Choisis ses <strong>${nombre} actions</strong>, dont au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale).`, 'malin')}
-      <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies</p>
-      <div class="marge">${choixActions(etat.nation!, etat.actions, nombre)}</div>
+      ${darius(`Choisis ${nombre < TAILLE_DECK ? '' : 'ses '}<strong>${nombre} actions</strong> : garde au moins <strong>${min} actions de sa carte</strong> (${carte.map((a) => echap(nomLocal(etat.nation!, a))).join(', ')}), et au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale).${nombre < TAILLE_DECK ? ' La 4e, tu la gagneras en finissant le tutoriel.' : ''}`, 'malin')}
+      <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies · ${gardees} de sa carte (au moins ${min})</p>
+      <div class="marge">${choixActions(etat.nation!, etat.actions, nombre, [], carte)}</div>
       <p class="erreur marge" role="alert">${echap(etat.message)}</p>
       <div class="fin-boutons marge"><button class="principal" data-etape="fin" ${erreur ? 'disabled' : ''}>Voir ma carte</button><button class="lien" data-etape="nation">Retour</button></div>`;
   } else {
@@ -186,7 +188,7 @@ export function ecranQuatriemeAction(suite: () => void, choisie: IdAction | null
     <main class="sous-menu perso-creation">
       ${enTete('Ta 4e action', 'Tutoriel réussi', '')}
       ${darius(`Bien joué, Coach ! Comme promis, ton lutteur apprend une 4e action. Choisis-la : elle complète son deck, et il pourra enfin combattre.${p.actions.some((a) => ACTIONS[a].famille === s.familleSpeciale) ? '' : ` Il lui faut une action de la famille ${NOM_FAMILLE[s.familleSpeciale].toLowerCase()}.`}`, 'vainqueur')}
-      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, p.actions)}</div>
+      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, p.actions, actionsDeLaCarte(p.source))}</div>
       <p class="erreur marge" role="alert">${echap(message)}</p>
       <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
     </main>`;
@@ -278,7 +280,7 @@ export function ecranPersonnage() {
       <section class="bloc marge">
         <h2>Tes buffs</h2>
         <div class="perso-buffs">${REGLES.buffs.tailles.map((t) => `<span class="pb"><b>+${t} %</b> × ${c.buffs[String(t)] ?? 0}</span>`).join('')}</div>
-        <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +15,5 % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations, ou s'achètent dans la Boutique. Pour en poser un, touche une carte dans la Collection. Ils comptent contre l'ordinateur, jamais en ligne.</p>
+        <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +${String(REGLES.buffs.plafond).replace('.', ',')} % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations, ou s'achètent dans la Boutique. Pour en poser un, touche une carte dans la Collection. Ils comptent contre l'ordinateur, jamais en ligne.</p>
       </section>
       <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
     </main>`;
@@ -299,8 +301,8 @@ function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
   app.innerHTML = `
     <main class="sous-menu perso-creation">
       ${enTete('Nouvelle action', `Niveau ${NOM_RARETE[niveauDe(ID_PERSONNAGE)]}`, '#personnage')}
-      ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
-      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, [...p.actions, ...p.deblocages])}</div>
+      ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend, parmi celles de sa carte d\'origine. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
+      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, [], [], deblocagesPossibles(p))}</div>
       <p class="erreur marge" role="alert">${echap(message)}</p>
       <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
     </main>`;

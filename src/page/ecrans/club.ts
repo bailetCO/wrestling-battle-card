@@ -21,7 +21,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { acheterBuff } from '../buffs';
-import { blocClanSocial, remplirClanSocial } from './clan';
+import { blocClanClub, blocClanSocial, remplirClanClub, remplirClanSocial } from './clan';
 
 // ---------- Mon Club ----------
 
@@ -37,6 +37,7 @@ export function ecranMonClub(message = '') {
       <main class="sous-menu">
         ${enTete('Mon Club', 'Recrute tes lutteurs et forme ton équipe.')}
         ${porteMonnaie()}
+        ${blocClanClub()}
         <section class="bloc">
           <h2>${icone('cadenas')} Club fermé</h2>
           <p>Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Tu en as ${S.collection.medailles}.</p>
@@ -45,6 +46,7 @@ export function ecranMonClub(message = '') {
           <a class="principal lien-bouton" href="#combat">Aller combattre</a>
         </section>
       </main>`;
+    void remplirClanClub(app);
     window.scrollTo(0, 0);
     return;
   }
@@ -69,6 +71,7 @@ export function ecranMonClub(message = '') {
       ${porteMonnaie()}
       ${message}
       ${lienBoite()}
+      ${blocClanClub()}
       <section class="bloc">
         <div class="club-niveau">
           <span class="club-blason" aria-hidden="true">${niv}</span>
@@ -86,6 +89,7 @@ export function ecranMonClub(message = '') {
       </section>
     </main>`;
   activerReflets(app);
+  void remplirClanClub(app);
   app.querySelectorAll<HTMLButtonElement>('[data-recruter]').forEach((b) => b.addEventListener('click', fenetreRecruter));
   app.querySelectorAll<HTMLButtonElement>('[data-liberer]').forEach((b) =>
     b.addEventListener('click', () => {

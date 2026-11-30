@@ -5,7 +5,7 @@
 import { ACTIONS, NATIONS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
 import { PAR_NATION, adversairesDe, etapeArene, nationsArene } from './arene';
 import { gagnerMedailles, gradeDe, joindreGains, ouvrirBooster, type Booster, type Collection } from './collection';
-import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, type EtatPersonnage } from './personnage';
+import { ID_PERSONNAGE, deblocagesPossibles, enregistrerPersonnage, personnageComplet, type EtatPersonnage } from './personnage';
 import type { EvenementQuete } from './quetes';
 import { jourDe } from './club';
 import { semaineDe } from './pass';
@@ -233,6 +233,7 @@ export function victoireRejeu(c: Collection, hasard: Hasard): { boosters: Booste
 }
 
 // ---------- Fusion : une nouvelle action au choix à chaque niveau gagné ----------
+// (parmi les actions de sa carte d'origine qu'il n'a pas encore : équilibrage du 30/11/2026)
 
 // Actions débloquées par fusion qui restent à choisir (0 si rien à faire).
 export function actionsAChoisir(c: Collection): number {
@@ -246,6 +247,7 @@ export function choisirDeblocage(c: Collection, action: IdAction): string | null
   if (!personnageComplet(p)) return 'Crée d\'abord ton lutteur.';
   if (!actionsAChoisir(c)) return 'Aucune nouvelle action à choisir : fusionne d\'abord ton lutteur.';
   if (!(action in ACTIONS) || p.actions.includes(action) || p.deblocages.includes(action)) return 'Choisis une action que ton lutteur n\'a pas encore.';
+  if (!deblocagesPossibles(p).includes(action)) return 'Ton lutteur apprend les actions de sa carte d\'origine.';
   p.deblocages = [...p.deblocages, action];
   enregistrerPersonnage(p, c.coach);
   return null;

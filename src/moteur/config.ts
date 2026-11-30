@@ -610,11 +610,15 @@ export const REGLES = {
   // Une nation « compte » pour lui quand ses 5 combats de Carrière sont tous gagnés avec lui (ou
   // rejoués avec lui) : exemplaires pour la fusion (13 en tout : de quoi monter Champion du Monde) et
   // buffs à certaines nations. Ses 25 quêtes (mini mode histoire, dans l'ordre), ses quêtes du jour et
-  // de la semaine. Récompenses : pièces ($), boosters classiques, rares, épiques, buffs (+3, +6, +15 %).
+  // de la semaine. Récompenses : pièces ($), boosters classiques, rares, épiques, buffs (+1, +2, +5 %).
   personnage: {
+    // Équilibrage (30/11/2026, choix de Corentin) : parmi ses 4 actions de départ, le personnage en
+    // garde au moins 2 de sa carte d'origine ; jamais d'action de Champion du Monde ; les actions
+    // débloquées par fusion viennent de sa carte d'origine (ses 8 actions).
+    actionsDeLaCarte: 2,
     exemplairesParNation: 1,
     exemplairesDerniereNation: 2, // la 12e nation
-    buffsNations: { 2: 3, 5: 3, 8: 6, 11: 6, 12: 15 } as Record<number, number>, // n-ième nation comptée → buff (%)
+    buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)
     seuilIconeRouge: 0.75, // part des 25 quêtes réussies pour que l'icône passe du bleu au rouge
     // Les 25 quêtes, dans l'ordre : but à atteindre et récompense (textes dans src/page/personnage-quetes.ts).
     quetes: [
@@ -630,19 +634,19 @@ export const REGLES = {
       { id: 'victoires-10', but: 10, recompense: { dollars: 50 } },
       { id: 'nations-2', but: 2, recompense: { rares: 1 } },
       { id: 'podium', but: 1, recompense: { rares: 1 } },
-      { id: 'rival', but: 1, recompense: { buff: 3 } },
+      { id: 'rival', but: 1, recompense: { buff: 1 } },
       { id: 'nations-4', but: 4, recompense: { epiques: 1 } },
       { id: 'rare', but: 1, recompense: { rares: 1 } },
       { id: 'enchainement', but: 1, recompense: { boosters: 1 } },
       { id: 'tombe', but: 1, recompense: { rares: 1 } },
-      { id: 'victoires-25', but: 25, recompense: { buff: 6 } },
+      { id: 'victoires-25', but: 25, recompense: { buff: 2 } },
       { id: 'nations-6', but: 6, recompense: { epiques: 1 } },
       { id: 'tournoi', but: 1, recompense: { rares: 2 } },
       { id: 'epique', but: 1, recompense: { epiques: 1 } },
       { id: 'victoires-50', but: 50, recompense: { dollars: 100 } },
       { id: 'legendaire', but: 1, recompense: { epiques: 2 } },
       { id: 'nations-12', but: 12, recompense: { epiques: 2 } },
-      { id: 'champion', but: 1, recompense: { buff: 15 } },
+      { id: 'champion', but: 1, recompense: { buff: 5 } },
     ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number } }[],
     // Quêtes du jour (2) et de la semaine (1, nouvelle chaque lundi), toujours avec le personnage.
     jour: [
@@ -653,13 +657,18 @@ export const REGLES = {
   },
   // Buffs (lot D, 29/11/2026, choix de Corentin) : améliorent une carte d'un pourcentage (endurance,
   // force, récupération), pour toujours. Le pourcentage s'ajoute à celui de la fusion (une commune
-  // Champion du Monde +15 % avec un buff de 15 % : +30 % sur ses chiffres de base). Plafond par carte.
+  // Champion du Monde +15 % avec un buff de 5 % : +20 % sur ses chiffres de base). Plafond par carte.
   // Ils comptent dans tous les combats contre l'ordinateur, jamais en ligne (ni l'ordinateur en ligne).
   // Gagnés avec les quêtes du personnage et ses nations ; achetés dans la boutique (100 pièces = 1 €).
+  // Équilibrage (30/11/2026, choix de Corentin) : divisés par trois (+3, +6, +15 % devenus +1, +2,
+  // +5 %), plafond 5 % au lieu de 15,5 % : un buff de +3 % donnait autant qu'un niveau de fusion.
   buffs: {
-    tailles: [3, 6, 15] as const, // %
-    plafond: 15.5, // % de buffs au plus sur une même carte
-    prixPieces: { 3: 300, 6: 500, 15: 1000 } as Record<number, number>,
+    tailles: [1, 2, 5] as const, // %
+    plafond: 5, // % de buffs au plus sur une même carte
+    prixPieces: { 1: 300, 2: 500, 5: 1000 } as Record<number, number>,
+    // Anciennes tailles (avant le 30/11/2026) → nouvelles, pour convertir les sauvegardes.
+    anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
+    diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3
   },
   histoire: {
     nbEtapes: 33,
