@@ -1,13 +1,13 @@
 // Carte Personnage (29/11/2026) : le lutteur du joueur, créé au début du jeu avec Darius.
 // - Illustration : celle d'une carte commune, au choix (les niveaux gagnés par fusion gardent les
 //   illustrations de cette carte).
-// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie, moins 5 %
-//   (REGLES.personnage.malusStats, équilibrage du 30/11/2026).
+// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie (moins
+//   REGLES.personnage.malusStats, aujourd'hui 0).
 // - Nom : le pseudo du coach. Nation : au choix du joueur (noms locaux des actions, bonus de nation).
 // - Actions : 3 au choix (au moins une de la famille spéciale de la carte), la 4e se débloque à la fin
-//   du tutoriel (tout de suite si le tutoriel est déjà fini). Équilibrage (30/11/2026, choix de
-//   Corentin) : au moins 2 actions de la carte d'origine (REGLES.personnage.actionsDeLaCarte), jamais
-//   d'action de Champion du Monde ; les actions débloquées par fusion viennent de la carte d'origine.
+//   du tutoriel (tout de suite si le tutoriel est déjà fini). Choix libre parmi les 15 actions
+//   ordinaires, jamais d'action de Champion du Monde (30/11/2026). Au moins
+//   REGLES.personnage.actionsDeLaCarte actions de la carte d'origine (0 : aucune obligation).
 // Tant qu'elle n'a pas ses 4 actions, la carte n'est pas encore dans la collection (elle ne peut pas
 // combattre). Elle ne se joue pas en ligne pour l'instant : l'adversaire ne la connaît pas.
 // Aucune règle de combat ici : le moteur la traite comme les autres cartes.
@@ -50,10 +50,9 @@ export const ACTIONS_CHAMPION: ReadonlySet<IdAction> = new Set(Object.values(ACT
 export const TOUTES_ACTIONS = (Object.keys(ACTIONS) as IdAction[]).filter((a) => !ACTIONS_CHAMPION.has(a));
 // Les 4 actions de départ de la carte d'origine (il en garde au moins 2).
 export const actionsDeLaCarte = (source: string): IdAction[] => [...(LUTTEURS.find((l) => l.id === source)?.actions ?? [])];
-// Les actions qu'il peut débloquer par fusion : les 8 actions de sa carte d'origine qu'il n'a pas.
+// Les actions qu'il peut débloquer par fusion : les actions ordinaires qu'il n'a pas encore.
 export function deblocagesPossibles(p: Pick<EtatPersonnage, 'source' | 'actions' | 'deblocages'>): IdAction[] {
-  const s = LUTTEURS.find((l) => l.id === p.source);
-  return s ? [...s.actions, ...s.deblocages].filter((a) => !ACTIONS_CHAMPION.has(a) && !p.actions.includes(a) && !p.deblocages.includes(a)) : [];
+  return TOUTES_ACTIONS.filter((a) => !p.actions.includes(a) && !p.deblocages.includes(a));
 }
 
 // Nombre d'actions à choisir à la création : 3, ou 4 si le tutoriel est déjà fini.
@@ -106,8 +105,7 @@ export function personnageValide(x: unknown): EtatPersonnage | null {
   const actions = actionsEnRegle(p.source, lues);
   if (verifierActionsPersonnage(p.source, actions, actions.length)) return null;
   const e = etatPersonnage(p.source, p.nation, actions);
-  // Actions débloquées : seulement celles de sa carte d'origine (les autres sont oubliées et pourront
-  // être choisies à nouveau).
+  // Actions débloquées : jamais une action de Champion du Monde (oubliée, à choisir à nouveau).
   for (const a of liste(p.deblocages)) if (e.deblocages.length < 4 && deblocagesPossibles(e).includes(a)) e.deblocages.push(a);
   const entier = (v: unknown, max = 1e9) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
   const nation = (v: unknown): v is string => typeof v === 'string' && NATIONS.some((n) => n.id === v);

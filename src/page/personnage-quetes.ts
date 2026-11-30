@@ -233,7 +233,7 @@ export function victoireRejeu(c: Collection, hasard: Hasard): { boosters: Booste
 }
 
 // ---------- Fusion : une nouvelle action au choix à chaque niveau gagné ----------
-// (parmi les actions de sa carte d'origine qu'il n'a pas encore : équilibrage du 30/11/2026)
+// (parmi les 15 actions ordinaires : jamais une action de Champion du Monde)
 
 // Actions débloquées par fusion qui restent à choisir (0 si rien à faire).
 export function actionsAChoisir(c: Collection): number {
@@ -247,7 +247,7 @@ export function choisirDeblocage(c: Collection, action: IdAction): string | null
   if (!personnageComplet(p)) return 'Crée d\'abord ton lutteur.';
   if (!actionsAChoisir(c)) return 'Aucune nouvelle action à choisir : fusionne d\'abord ton lutteur.';
   if (!(action in ACTIONS) || p.actions.includes(action) || p.deblocages.includes(action)) return 'Choisis une action que ton lutteur n\'a pas encore.';
-  if (!deblocagesPossibles(p).includes(action)) return 'Ton lutteur apprend les actions de sa carte d\'origine.';
+  if (!deblocagesPossibles(p).includes(action)) return 'Les actions de Champion du Monde sont réservées aux Champions du Monde.';
   p.deblocages = [...p.deblocages, action];
   enregistrerPersonnage(p, c.coach);
   return null;

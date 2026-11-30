@@ -69,8 +69,7 @@ test('la carte : pseudo, nation choisie, chiffres et style de la commune, illust
   assert.equal(p.nation, 'japon');
   assert.equal(p.origine, 'Japon');
   assert.equal(p.rarete, 'commune');
-  // Chiffres de la commune moins 5 % (équilibrage du 30/11/2026).
-  assert.deepEqual([p.enduranceMax, p.force, p.recuperation, p.style, p.familleSpeciale], [Math.round(s.enduranceMax * 0.95), Math.round(s.force * 0.95), Math.round(s.recuperation * 95) / 100, s.style, s.familleSpeciale]);
+  assert.deepEqual([p.enduranceMax, p.force, p.recuperation, p.style, p.familleSpeciale], [s.enduranceMax, s.force, s.recuperation, s.style, s.familleSpeciale]);
   assert.deepEqual(p.actions, [...TROIS, 'contre']);
   assert.equal(verifierDeck(p, p.actions), null);
   // Même illustration que la commune, à chaque niveau (fusions comprises).
@@ -131,22 +130,20 @@ test('le pseudo donne son nom à la carte', () => {
   assert.equal(defPersonnage(c.personnage, 'Nouveau nom')!.nom, 'Nouveau nom');
 });
 
-test('équilibrage (30/11/2026) : au moins 2 actions de sa carte, jamais d\'action de Champion du Monde', () => {
-  // usa-explosif : simple_jambe, attaque_base, feinte, sprawl.
+test('actions (30/11/2026) : choix libre parmi les 15 actions ordinaires, jamais d\'action de Champion du Monde', () => {
   assert.match(verifierActionsPersonnage(SOURCE, ['changement_niveau', 'tour_hanche', 'simple_jambe'], 3)!, /réservées aux Champions/);
-  assert.match(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'relance', 'feinte'], 4)!, /au moins 2 actions de sa carte/);
-  assert.equal(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'sprawl', 'feinte'], 4), null);
+  assert.equal(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'relance', 'contre'], 4), null); // aucune action de sa carte : permis
   assert.ok(!TOUTES_ACTIONS.includes('cravate') && TOUTES_ACTIONS.length === 15);
-  // La 4e action ne peut pas faire tomber sous 2 actions de la carte… ni être une action de Champion.
   const c = nouveau(false);
   assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), null);
   c.tutorielFini = true;
   assert.match(choisirQuatriemeAction(c, 'bras_tire')!, /réservées/);
-  // Un personnage créé avant l'équilibrage : remis en règle au chargement, sa progression gardée.
+  // Un personnage avec des actions de Champion (créé avant le 30/11/2026) : remis en règle au chargement,
+  // ses autres choix et sa progression gardés.
   const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: ['tour_hanche', 'matraquage', 'relance', 'feinte'], victoires: 12, deblocages: ['cravate', 'parade', 'esquive'] } };
   const r = depuisSauvegarde(ancien);
-  assert.deepEqual(r.personnage!.actions, ['feinte', 'simple_jambe', 'matraquage', 'relance']);
+  assert.deepEqual(r.personnage!.actions, ['feinte', 'matraquage', 'relance', 'simple_jambe']);
   assert.equal(r.personnage!.victoires, 12);
-  assert.deepEqual(r.personnage!.deblocages, ['esquive']);
-  assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'sprawl', 'contre']), 3), null);
+  assert.deepEqual(r.personnage!.deblocages, ['parade', 'esquive']);
+  assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'bras_tire', 'contre']), 3), null);
 });

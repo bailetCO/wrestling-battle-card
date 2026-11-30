@@ -152,15 +152,14 @@ test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les 
   assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1 + 11 + 2);
   assert.deepEqual(c.buffs, { 1: 2, 2: 2, 5: 1 });
   // Fusions jusqu'à Champion du Monde, avec une nouvelle action au choix à chaque niveau.
-  // Parmi les actions de sa carte d'origine (équilibrage du 30/11/2026) : ni une autre, ni une de Champion.
-  const choix: IdAction[] = ['matraquage', 'double_jambe', 'esquive', 'simple_jambe'];
+  // Au choix parmi les actions ordinaires, jamais une action de Champion du Monde.
+  const choix: IdAction[] = ['parade', 'double_jambe', 'esquive', 'grande_projection'];
   for (let k = 0; k < 4; k++) {
     assert.equal(actionsAChoisir(c), 0);
     assert.equal(fusionner(c, ID_PERSONNAGE), null);
     assert.equal(actionsAChoisir(c), 1);
     assert.match(choisirDeblocage(c, 'sprawl')!, /n'a pas encore/);
-    assert.match(choisirDeblocage(c, 'parade')!, /carte d'origine/);
-    assert.match(choisirDeblocage(c, 'cravate')!, /carte d'origine/);
+    assert.match(choisirDeblocage(c, 'cravate')!, /réservées/);
     assert.equal(choisirDeblocage(c, choix[k]), null);
   }
   assert.equal(gradeDe(c, ID_PERSONNAGE), 5);
@@ -168,10 +167,10 @@ test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les 
   assert.equal(d.niveau, 'champion');
   for (const a of choix) assert.ok(d.actionsPossibles.includes(a), a);
   assert.equal(d.actionsPossibles.length, 8);
-  assert.equal(d.couts?.matraquage, 3); // action débloquée : 1 d'endurance de moins
+  assert.equal(d.couts?.parade, 2); // action débloquée : 1 d'endurance de moins
   // Bonus de fusion comme une commune devenue Champion du Monde.
   const s = trouverLutteur('usa-explosif');
-  assert.equal(d.force, avecGrade({ ...s, force: Math.round(s.force * 0.95) }, 5).force); // moins 5 %
+  assert.equal(d.force, avecGrade({ ...s }, 5).force);
 });
 
 test('les quêtes de niveau et de nations se valident d\'un coup quand c\'est déjà fait ; icône rouge à 75 %', () => {

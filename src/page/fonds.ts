@@ -8,8 +8,10 @@ const PAR_ADRESSE: Record<string, string> = {
   '#histoire': 'histoire', '#tournois': 'tournois', '#saison': 'saison', '#amis': 'amis',
   '#challenges': 'createurs', '#club': 'club', '#clan': 'clan', '#pass': 'pass',
   '#recompenses': 'recompenses', '#quetes': 'recompenses', '#classement': 'classement',
+  // Mon lutteur et sa création (Corentin, 30/11/2026) : le lutteur seul sous les drapeaux des 12 nations.
+  '#personnage': 'carriere',
   // Fond léger commun : écrans remplis de cartes et de listes.
-  '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#personnage': 'leger', '#profil': 'leger',
+  '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#profil': 'leger',
   '#tableau': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
 };
 

@@ -47,7 +47,7 @@ const FICHE_B: FichePerso = { s: 'japon', n: 'iran', a: ['simple_jambe', 'esquiv
 test('fiche reçue : vérifiée, reconstruite d\'après la commune, illustration sous un identifiant à part', () => {
   const d = defDepuisFiche(FICHE_A, ID_ADVERSE, 2)!;
   const s = trouverLutteur('usa-explosif');
-  assert.deepEqual([d.id, d.nom, d.nation, d.enduranceMax, d.force], [ID_ADVERSE, 'Corentin', 'japon', Math.round(s.enduranceMax * 0.95), Math.round(s.force * 0.95)]);
+  assert.deepEqual([d.id, d.nom, d.nation, d.enduranceMax, d.force], [ID_ADVERSE, 'Corentin', 'japon', s.enduranceMax, s.force]);
   assert.deepEqual(d.deblocages, ['double_jambe']);
   assert.deepEqual(defDepuisFiche(FICHE_A, ID_ADVERSE, 1)!.deblocages, []); // pas plus d'actions que son niveau
   // Fiches trichées ou abîmées : refusées.
