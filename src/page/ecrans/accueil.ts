@@ -200,7 +200,8 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
     ] },
     { titre: 'Ensemble', entrees: [
       { href: '#amis', nom: 'Combat entre amis', ico: 'combat', detail: 'Salle avec un code' },
-      { href: '#club', nom: 'Mon club', ico: 'club', detail: 'Équipe, clan', verrou: verrou('club') },
+      { href: '#club', nom: 'Mon club', ico: 'club', detail: 'Tes lutteurs, niveau du club', verrou: verrou('club') },
+      { href: '#clan', nom: 'Mon clan', ico: 'ceinture', detail: 'Guerre de clan, Interclub', verrou: verrou('social') },
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, clans, parrainage', verrou: verrou('social') },
     ] },
   ];
