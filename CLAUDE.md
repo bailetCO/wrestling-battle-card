@@ -17,3 +17,8 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 - Si une règle du cahier des charges est ambiguë, pose-moi la question au lieu de deviner.
 - À la fin de chaque étape : lance les tests, explique comment tester dans le
   navigateur, et fais un commit avec un message clair en français.
+
+## Fonds d'écran
+- Toute nouvelle section ou page utilise l'une des 13 illustrations déjà en ligne (public/ui/fonds/,
+  choisie dans src/page/fonds.ts), celle qui est en lien avec sa section. En cas de doute sur
+  l'illustration à utiliser, demande-moi avant.

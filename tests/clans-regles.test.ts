@@ -176,3 +176,14 @@ test('fin de semaine : classement des clans et récompenses (50 pièces + rare, 
   assert.deepEqual(recompenseGuerre(10), { pieces: 50, rares: 1, epiques: 1 });
   assert.deepEqual(recompenseGuerre(11), { pieces: 50, rares: 1, epiques: 0 });
 });
+
+test('guerre : seuls les membres de l\'Interclub la jouent, 10 guerres au plus par clan et par semaine', async () => {
+  const { proposerLutteur, peutJouerGuerre, MAX_INTERCLUB } = await import('../functions/src/clans-regles');
+  const c = clanDe(12);
+  for (let i = 0; i < 12; i++) proposerLutteur(c, `u${i}`); // u10 et u11 : volontaires
+  assert.equal(peutJouerGuerre(c, 'u0'), null);
+  assert.match(peutJouerGuerre(c, 'u10')!, /Interclub/);
+  assert.match(peutJouerGuerre(c, 'u0', { u0: {} })!, /déjà joué/);
+  const dix = Object.fromEntries(Array.from({ length: MAX_INTERCLUB }, (_, i) => [`x${i}`, {}]));
+  assert.match(peutJouerGuerre(c, 'u1', dix)!, /10 guerres/);
+});

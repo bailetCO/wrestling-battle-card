@@ -285,6 +285,15 @@ export function choisirVolontaire(c: Clan, par: string, cible: string): string |
 
 // ----- Guerre de la semaine -----
 
+// Seuls les membres dont le lutteur est dans l'Interclub jouent la guerre (10 au plus : choix de
+// Corentin, 30/11/2026), et au plus 10 guerres par clan et par semaine. null si permis.
+export function peutJouerGuerre(c: Clan, uid: string, participants: Record<string, unknown> = {}): string | null {
+  if (participants[uid]) return 'Tu as déjà joué ta guerre cette semaine.';
+  if (!interclubDe(c).includes(uid)) return 'Seuls les membres de l\'Interclub jouent la guerre : mets ton lutteur dans l\'Interclub (ou demande au Coach de le choisir).';
+  if (Object.keys(participants).length >= MAX_INTERCLUB) return `Les ${MAX_INTERCLUB} guerres du clan ont déjà été jouées cette semaine.`;
+  return null;
+}
+
 export const pointsGuerre = (gagnes: number) => gagnes + (gagnes >= VICTOIRES_GUERRE ? BONUS_VICTOIRE : 0);
 
 export interface ResultatGuerre { semaine: string; gagnes: number; points: number; adversaire: string; lutteurs: string[] }

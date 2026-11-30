@@ -16,7 +16,7 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, DUELS_GUERRE,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE,
   type Clan, type Demande, type MessageClan, type GuerreClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
@@ -283,7 +283,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
         const g = await tx.get(refG);
         const ligne: GuerreClan = g.exists ? (g.data() as GuerreClan) : { semaine, clan: id!, nom: c.nom, points: 0, participants: {} };
-        if (ligne.participants[uid]) erreur('Tu as déjà joué ta guerre cette semaine.');
+        const interdit = peutJouerGuerre(c, uid, ligne.participants);
+        if (interdit) erreur(interdit);
         ligne.participants[uid] = { pseudo: c.membres[uid].pseudo, points: res.points, gagnes: res.gagnes, quand: maintenant };
         ligne.points += res.points;
         ligne.nom = c.nom;
