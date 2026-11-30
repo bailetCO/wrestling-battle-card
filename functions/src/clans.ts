@@ -17,10 +17,13 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
+import { FieldValue } from 'firebase-admin/firestore';
+import { equipeOrdinateur } from '../../src/moteur/index.js';
+import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
 
 const db = () => getFirestore();
 const erreur = (message: string): never => { throw new HttpsError('failed-precondition', message); };
@@ -61,33 +64,71 @@ export const clan = onCall(OPTIONS, async (requete) => {
     return p as Exclude<ReturnType<typeof verifierProfil>, string>;
   };
 
-  // Adversaire de la guerre (étapes C3 et C4) :
-  //   - la dernière semaine du mois : l'équipe des créateurs (les cartes créateur existantes, Cocoach compris) ;
-  //   - sinon, en priorité 5 lutteurs de l'Interclub d'un autre clan inscrit cette semaine (pris au hasard),
-  //     joués par l'ordinateur ; s'il n'y en a aucun : null (le jeu tire une équipe de l'ordinateur).
-  if (action === 'adversaire') {
+  // Début de la guerre (30/11/2026, guerre vérifiée) : le serveur fixe les deux équipes et tire les 5
+  // numéros de hasard ; il les garde (joueursClan/<uid>.guerreEnCours) pour rejouer les duels à la fin.
+  // Une guerre déjà commencée cette semaine est rendue telle quelle (pas de nouveau tirage).
+  // Adversaire : la dernière semaine du mois, l'équipe des créateurs ; sinon, en priorité 5 lutteurs de
+  // l'Interclub d'un autre clan inscrit cette semaine (ordinateur fort) ; sinon une équipe de
+  // l'ordinateur (niveau normal).
+  if (action === 'debutGuerre') {
     const maintenant2 = Date.now();
     const semaine = semaineDe(maintenant2);
+    const refLien = db().doc(`joueursClan/${uid}`);
+    const lien = await refLien.get();
+    const donneesLien = (lien.data() ?? {}) as { clan?: string; guerreEnCours?: GuerreEnCours };
+    const monId = donneesLien.clan ?? '';
+    if (!monId) erreur('Tu ne fais partie d\'aucun clan.');
+    if (donneesLien.guerreEnCours?.semaine === semaine) return { ok: true, guerre: donneesLien.guerreEnCours };
+    const c = (await db().doc(`clans/${monId}`).get()).data() as Clan | undefined;
+    if (!c) erreur('Ce clan n\'existe plus.');
+    const g0 = (await db().doc(`guerresClans/${semaine}_${monId}`).get()).data() as GuerreClan | undefined;
+    const interdit = peutJouerGuerre(c!, uid, g0?.participants ?? {}, semaine, phaseGuerre(maintenant2));
+    if (interdit) erreur(interdit);
+    const uids = Array.isArray(d.uids) ? d.uids.filter((u): u is string => typeof u === 'string') : [];
+    const ic = interclubDe(c!, semaine);
+    if (uids.length !== DUELS_GUERRE || new Set(uids).size !== DUELS_GUERRE || !uids.every((u) => ic.includes(u))) erreur('Il faut 5 lutteurs différents de l\'Interclub.');
+    let adversaire: AdversaireGuerre | null = null;
+    let niveau: 'normal' | 'fort' = 'fort';
     if (dernierDimancheDuMois(maintenant2)) {
       const fiches = (await db().collection('createurs').get()).docs
         .map((x) => ({ code: x.id, ...(x.data() as { nom?: string; nation?: string; image?: string; actif?: boolean }) }))
         .filter((x) => x.actif !== false && x.nom && x.nation)
         .map((x) => ({ code: x.code, nom: String(x.nom), nation: String(x.nation).trim().toLowerCase(), image: String(x.image ?? '').trim() }));
       const equipe = equipeCreateurs(fiches, semaine);
-      if (equipe) return { ok: true, adversaire: null, createurs: equipe };
+      if (equipe) adversaire = { type: 'createurs', nom: 'l\'équipe des créateurs', createurs: equipe };
     }
-    const lien = await db().doc(`joueursClan/${uid}`).get();
-    const monId = lien.exists ? ((lien.data() as { clan?: string }).clan ?? '') : '';
-    // Seulement les clans dont l'Interclub est inscrit cette semaine (requête exacte, pas un échantillon).
-    const docs = (await db().collection('clans').where('interclubSemaine', '==', semaine).limit(200).get()).docs;
-    const possibles = docs.filter((x) => x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
-    if (!possibles.length) return { ok: true, adversaire: null };
-    const choisi = possibles[randomInt(0, possibles.length)];
-    const c = choisi.data() as Clan;
-    const ic = [...interclubDe(c, semaine)];
-    const pris: string[] = [];
-    while (pris.length < DUELS_GUERRE) pris.push(ic.splice(randomInt(0, ic.length), 1)[0]);
-    return { ok: true, adversaire: { nom: c.nom, fiches: pris.map((u) => c.membres[u].perso) } };
+    if (!adversaire) {
+      // Seulement les clans dont l'Interclub est inscrit cette semaine (requête exacte, pas un échantillon).
+      const docs = (await db().collection('clans').where('interclubSemaine', '==', semaine).limit(200).get()).docs;
+      const possibles = docs.filter((x) => x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
+      if (possibles.length) {
+        const autre = possibles[randomInt(0, possibles.length)].data() as Clan;
+        const pool = [...interclubDe(autre, semaine)];
+        const pris: string[] = [];
+        while (pris.length < DUELS_GUERRE) pris.push(pool.splice(randomInt(0, pool.length), 1)[0]);
+        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso) };
+      }
+    }
+    if (!adversaire) {
+      niveau = 'normal';
+      adversaire = { type: 'ordinateur', ...equipeOrdinateur(DUELS_GUERRE, hasard) };
+    }
+    const guerre: GuerreEnCours = {
+      semaine, uids, fiches: uids.map((u) => c!.membres[u].perso), adversaire, niveau,
+      graines: Array.from({ length: DUELS_GUERRE }, () => randomInt(1, 1_000_000)), debut: maintenant2,
+    };
+    if (!equipesGuerre(guerre)) erreur('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
+    await refLien.set({ guerreEnCours: guerre }, { merge: true });
+    return { ok: true, guerre };
+  }
+
+  // Fin de la guerre : le serveur rejoue les 5 duels (hors transaction : calcul pur) et compte lui-même
+  // les duels gagnés ; la transaction ci-dessous enregistre ce résultat.
+  let gagnesVerifies: number | null = null;
+  if (action === 'guerre') {
+    const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
+    if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
+    gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
   }
 
   const resultat = await db().runTransaction(async (tx) => {
@@ -285,30 +326,33 @@ export const clan = onCall(OPTIONS, async (requete) => {
       case 'guerre': {
         const refLien = db().doc(`joueursClan/${uid}`);
         const lien = await tx.get(refLien);
-        const id = lien.exists ? ((lien.data() as { clan?: string }).clan ?? null) : null;
+        const dl = (lien.data() ?? {}) as { clan?: string; guerre?: string; guerreEnCours?: GuerreEnCours };
+        const id = dl.clan ?? null;
         if (!id) erreur('Tu ne fais partie d\'aucun clan.');
         const semaine = semaineDe(maintenant);
-        if ((lien.data() as { guerre?: string }).guerre === semaine) erreur('Tu as déjà joué ta guerre cette semaine.');
+        const enCours = dl.guerreEnCours;
+        if (!enCours || enCours.semaine !== semaine) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
+        if (dl.guerre === semaine) erreur('Tu as déjà joué ta guerre cette semaine.');
         const c = await clanDe(tx, id!);
         if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun clan.');
-        const r = verifierResultat(d.resultat, c, semaine);
-        if (typeof r === 'string') erreur(r);
-        const res = r as Exclude<typeof r, string>;
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
         const g = await tx.get(refG);
         const mois = moisGuerre(maintenant);
         const refM = db().doc(`guerresClansMois/${mois}_${id}`);
         const gm = await tx.get(refM);
         const ligne: GuerreClan = g.exists ? (g.data() as GuerreClan) : { semaine, clan: id!, nom: c.nom, points: 0, participants: {} };
+        // Interclub pris au début de la guerre (verrouillé depuis mardi) ; phase vérifiée maintenant.
         const interdit = peutJouerGuerre(c, uid, ligne.participants, semaine, phaseGuerre(maintenant));
         if (interdit) erreur(interdit);
-        ligne.participants[uid] = { pseudo: c.membres[uid].pseudo, points: res.points, gagnes: res.gagnes, quand: maintenant };
-        ligne.points += res.points;
+        const gagnes = gagnesVerifies ?? 0;
+        const points = pointsGuerre(gagnes);
+        ligne.participants[uid] = { pseudo: c.membres[uid].pseudo, points, gagnes, quand: maintenant };
+        ligne.points += points;
         ligne.nom = c.nom;
         tx.set(refG, ligne);
-        tx.set(refM, ajouterAuMois(gm.exists ? (gm.data() as MoisClan) : null, mois, id!, c.nom, uid, c.membres[uid].pseudo, res.points, maintenant));
-        tx.set(refLien, { guerre: semaine }, { merge: true });
-        return { ok: true, points: res.points, total: ligne.points };
+        tx.set(refM, ajouterAuMois(gm.exists ? (gm.data() as MoisClan) : null, mois, id!, c.nom, uid, c.membres[uid].pseudo, points, maintenant));
+        tx.set(refLien, { guerre: semaine, guerreEnCours: FieldValue.delete() }, { merge: true });
+        return { ok: true, points, gagnes, total: ligne.points };
       }
       default:
         throw new HttpsError('invalid-argument', 'Action inconnue.');

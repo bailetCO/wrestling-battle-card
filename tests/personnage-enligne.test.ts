@@ -94,3 +94,40 @@ test('sans fiche valide, le personnage n\'est pas choisi', async () => {
   assert.equal(a.vue.monLutteur ?? null, null);
   a.fermer();
 });
+
+// Régression (30/11/2026) : deux appuis rapides sur deux actions différentes. Avant, l'empreinte
+// publiée était celle du 1er choix et le choix dévoilé le 2e : faux « désaccord » chez l'ami
+// (le test « deux téléphones » ci-dessus échouait environ 1 fois sur 5 pour cette raison).
+test('en ligne : deux appuis rapides sur deux actions, seul le premier compte, pas de désaccord', async (t) => {
+  const hn = creerHasard(7);
+  t.mock.method(Math, 'random', () => hn());
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote');
+  const b = new Duel(salle('b'), 'invite');
+  const doubleAppui = (d: Duel, graine: number) => {
+    const h = creerHasard(graine);
+    const agir = () => {
+      const v = d.vue;
+      if (v.phase !== 'combat' || !v.etat) return;
+      if (v.aChoisir) {
+        const j = actionsJouables(v.etat, v.moi);
+        const x = j.length ? j[Math.floor(h() * j.length)] : 'lutte';
+        const y = j.length > 1 ? j.find((k) => k !== x)! : x;
+        void d.jouer({ action: x }); void d.jouer({ action: y }); // deux appuis dans la même fraction de seconde
+      } else if (v.initiative) d.decider(v.monChoix ?? { action: 'lutte' });
+      else if (v.pileOuFace) d.annoncer(h() < 0.5 ? 'pile' : 'face');
+    };
+    d.surVue(() => queueMicrotask(agir));
+    const veille = setInterval(() => { if (d.vue.phase === 'fin') clearInterval(veille); else agir(); }, 20);
+    veille.unref?.();
+  };
+  doubleAppui(a, 3); doubleAppui(b, 4);
+  await attendre();
+  a.choisirLutteur(ID_PERSONNAGE, undefined, 1, {}, 0, undefined, FICHE_A);
+  b.choisirLutteur(ID_PERSONNAGE, undefined, 1, {}, 0, undefined, FICHE_B);
+  await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin');
+  assert.equal(a.vue.phase, 'fin');
+  assert.equal(resume(a.vue.etat!), resume(b.vue.etat!));
+  assert.equal(a.vue.desaccord || b.vue.desaccord, false);
+  a.fermer(); b.fermer();
+});

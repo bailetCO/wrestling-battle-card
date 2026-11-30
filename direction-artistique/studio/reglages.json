@@ -1,5 +1,61 @@
 {
-  "noms": {},
+  "noms": {
+    "turquie-6": {
+      "studio": "Cem Yilmaz",
+      "jeu": "Cem Toprakel",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "afrique-9": {
+      "studio": "Amadou Diallo",
+      "jeu": "Ousmane Tiraré",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "azerbaidjan-6": {
+      "studio": "Azad Mammadov",
+      "jeu": "Azad Kerimzal",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "ouzbekistan-6": {
+      "studio": "Rustam Akhmedov",
+      "jeu": "Dilshod Akhvarel",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "ouzbekistan-5": {
+      "studio": "Sardor Mirzanel",
+      "jeu": "Otabek Mirzanel",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "afrique-6": {
+      "studio": "Bakary N’Darven",
+      "jeu": "Lamine N’Darven",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "turquie-7": {
+      "studio": "Emre Yildarven",
+      "jeu": "Tolga Yildarven",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "kazakhstan-10": {
+      "studio": "Bauran Temirbek",
+      "jeu": "Bauran Sarybek",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "azerbaidjan-5": {
+      "studio": "Rashad Velzari",
+      "jeu": "Orkhan Velzari",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "azerbaidjan-3": {
+      "studio": "Tural Kazveri",
+      "jeu": "Nijat Kazveri",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    },
+    "afrique-10": {
+      "studio": "Amadou Darsané",
+      "jeu": "Moussa Darsané",
+      "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre."
+    }
+  },
   "cadrages": {
     "usa": {
       "visage": {
@@ -287,6 +343,566 @@
         "x": 0.5,
         "y": 0.24,
         "taille": 0.55
+      }
+    },
+    "afrique": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "afrique-defenseur": {
+      "visage": {
+        "x": 0.42,
+        "y": 0.25,
+        "taille": 0.44
+      }
+    },
+    "afrique-explosif": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "azerbaidjan-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe": {
+      "visage": {
+        "x": 0.49,
+        "y": 0.26,
+        "taille": 0.44
+      }
+    },
+    "europe-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "europe-puissant": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.26,
+        "taille": 0.44
+      }
+    },
+    "europe-technicien": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.28,
+        "taille": 0.44
+      }
+    },
+    "georgie-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.27,
+        "taille": 0.44
+      }
+    },
+    "georgie-5": {
+      "visage": {
+        "x": 0.52,
+        "y": 0.28,
+        "taille": 0.44
+      }
+    },
+    "georgie-6": {
+      "visage": {
+        "x": 0.45,
+        "y": 0.26,
+        "taille": 0.44
+      }
+    },
+    "georgie-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "georgie-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.26,
+        "taille": 0.44
+      }
+    },
+    "kazakhstan-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-6": {
+      "visage": {
+        "x": 0.43,
+        "y": 0.22,
+        "taille": 0.46
+      }
+    },
+    "kazakhstan-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kazakhstan-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "kirghizistan-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-2": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-4": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "ouzbekistan-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-1": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-10": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-2": {
+      "visage": {
+        "x": 0.42,
+        "y": 0.2,
+        "taille": 0.44
+      }
+    },
+    "turquie-3": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-4": {
+      "visage": {
+        "x": 0.46,
+        "y": 0.18,
+        "taille": 0.44
+      }
+    },
+    "turquie-5": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-6": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-7": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-8": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
+      }
+    },
+    "turquie-9": {
+      "visage": {
+        "x": 0.5,
+        "y": 0.2,
+        "taille": 0.42
       }
     }
   },

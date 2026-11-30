@@ -61,6 +61,11 @@
       "date_import": "2026-11-29",
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-10/",
+      "ecart_nom": {
+        "jeu": "Moussa Darsané",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Amadou Darsané"
+      },
       "fichiers_jeu": {
         "champion.webp": 239450,
         "commune.webp": 202592,
@@ -70,6 +75,14 @@
         "rare.webp": 154440,
         "visage.webp": 13902
       },
+      "historique_noms": [
+        {
+          "apres": "Moussa Darsané",
+          "avant": "Amadou Darsané",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -77,7 +90,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Amadou Darsané",
+      "nom_jeu": "Moussa Darsané",
       "nom_studio": "Amadou Darsané",
       "rarete_de_depart": "commune",
       "sources": {
@@ -175,10 +188,10 @@
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-5/",
       "fichiers_jeu": {
-        "champion.webp": 243612,
+        "champion.webp": 380480,
         "epique.webp": 178840,
         "legendaire.webp": 152166,
-        "presentation-mini.webp": 45290,
+        "presentation-mini.webp": 64650,
         "rare.webp": 172774,
         "visage.webp": 12826
       },
@@ -234,6 +247,11 @@
       "date_import": "2026-11-29",
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-6/",
+      "ecart_nom": {
+        "jeu": "Lamine N’Darven",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Bakary N’Darven"
+      },
       "fichiers_jeu": {
         "champion.webp": 185904,
         "commune.webp": 190902,
@@ -243,6 +261,14 @@
         "rare.webp": 164606,
         "visage.webp": 13450
       },
+      "historique_noms": [
+        {
+          "apres": "Lamine N’Darven",
+          "avant": "Bakary N’Darven",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -250,7 +276,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Bakary N’Darven",
+      "nom_jeu": "Lamine N’Darven",
       "nom_studio": "Bakary N’Darven",
       "rarete_de_depart": "commune",
       "sources": {
@@ -369,7 +395,7 @@
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-8/",
       "fichiers_jeu": {
-        "champion.webp": 224598,
+        "champion.webp": 281186,
         "commune.webp": 211054,
         "epique.webp": 170958,
         "legendaire.webp": 172562,
@@ -435,6 +461,11 @@
       "date_import": "2026-11-29",
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-9/",
+      "ecart_nom": {
+        "jeu": "Ousmane Tiraré",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Amadou Diallo"
+      },
       "fichiers_jeu": {
         "champion.webp": 192182,
         "epique.webp": 202328,
@@ -443,13 +474,21 @@
         "rare.webp": 177410,
         "visage.webp": 13520
       },
+      "historique_noms": [
+        {
+          "apres": "Ousmane Tiraré",
+          "avant": "Amadou Diallo",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "rare",
         "epique",
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Amadou Diallo",
+      "nom_jeu": "Ousmane Tiraré",
       "nom_studio": "Amadou Diallo",
       "rarete_de_depart": "rare",
       "sources": {
@@ -491,7 +530,7 @@
       "archive": "afrique-defenseur_Issa_Dambare.zip",
       "archive_sha256": "d134632694d6c3b32f0bf7895c52798b102a278dc6e072ce45d55a5ad0dcb578",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "26% 0%",
       "date_import": "2026-11-29",
       "delegation": "Afrique",
       "dossier": "lutteurs/afrique/afrique-defenseur/",
@@ -501,7 +540,7 @@
         "legendaire.webp": 178326,
         "presentation-mini.webp": 41570,
         "rare.webp": 174974,
-        "visage.webp": 11588
+        "visage.webp": 14000
       },
       "niveaux": [
         "rare",
@@ -542,9 +581,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.42,
+        "y": 0.25
       }
     },
     "afrique-explosif": {
@@ -559,7 +598,7 @@
         "champion.webp": 175466,
         "epique.webp": 172270,
         "legendaire.webp": 165898,
-        "presentation-mini.webp": 49970,
+        "presentation-mini.webp": 91266,
         "visage.webp": 15186
       },
       "niveaux": [
@@ -611,7 +650,7 @@
       "fichiers_jeu": {
         "champion.webp": 185714,
         "legendaire.webp": 169628,
-        "presentation-mini.webp": 45612,
+        "presentation-mini.webp": 84040,
         "visage.webp": 13350
       },
       "niveaux": [
@@ -658,7 +697,7 @@
         "champion.webp": 172882,
         "epique.webp": 169878,
         "legendaire.webp": 155728,
-        "presentation-mini.webp": 42756,
+        "presentation-mini.webp": 61284,
         "visage.webp": 13444
       },
       "niveaux": [
@@ -774,21 +813,34 @@
       "date_import": "2026-11-29",
       "delegation": "Azerbaïdjan",
       "dossier": "lutteurs/azerbaidjan/azerbaidjan-3/",
+      "ecart_nom": {
+        "jeu": "Nijat Kazveri",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Tural Kazveri"
+      },
       "fichiers_jeu": {
-        "champion.webp": 242336,
+        "champion.webp": 388268,
         "epique.webp": 214988,
         "legendaire.webp": 164814,
-        "presentation-mini.webp": 45556,
+        "presentation-mini.webp": 64592,
         "rare.webp": 187874,
         "visage.webp": 12872
       },
+      "historique_noms": [
+        {
+          "apres": "Nijat Kazveri",
+          "avant": "Tural Kazveri",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "rare",
         "epique",
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Tural Kazveri",
+      "nom_jeu": "Nijat Kazveri",
       "nom_studio": "Tural Kazveri",
       "rarete_de_depart": "rare",
       "sources": {
@@ -835,10 +887,10 @@
       "delegation": "Azerbaïdjan",
       "dossier": "lutteurs/azerbaidjan/azerbaidjan-4/",
       "fichiers_jeu": {
-        "champion.webp": 224836,
+        "champion.webp": 279576,
         "epique.webp": 178966,
         "legendaire.webp": 149012,
-        "presentation-mini.webp": 44676,
+        "presentation-mini.webp": 63056,
         "visage.webp": 14784
       },
       "niveaux": [
@@ -887,6 +939,11 @@
       "date_import": "2026-11-29",
       "delegation": "Azerbaïdjan",
       "dossier": "lutteurs/azerbaidjan/azerbaidjan-5/",
+      "ecart_nom": {
+        "jeu": "Orkhan Velzari",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Rashad Velzari"
+      },
       "fichiers_jeu": {
         "champion.webp": 197028,
         "commune.webp": 183038,
@@ -896,6 +953,14 @@
         "rare.webp": 163420,
         "visage.webp": 14598
       },
+      "historique_noms": [
+        {
+          "apres": "Orkhan Velzari",
+          "avant": "Rashad Velzari",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -903,7 +968,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Rashad Velzari",
+      "nom_jeu": "Orkhan Velzari",
       "nom_studio": "Rashad Velzari",
       "rarete_de_depart": "commune",
       "sources": {
@@ -954,21 +1019,34 @@
       "date_import": "2026-11-29",
       "delegation": "Azerbaïdjan",
       "dossier": "lutteurs/azerbaidjan/azerbaidjan-6/",
+      "ecart_nom": {
+        "jeu": "Azad Kerimzal",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Azad Mammadov"
+      },
       "fichiers_jeu": {
-        "champion.webp": 227708,
+        "champion.webp": 283778,
         "epique.webp": 196310,
         "legendaire.webp": 171164,
-        "presentation-mini.webp": 44370,
+        "presentation-mini.webp": 63314,
         "rare.webp": 167352,
         "visage.webp": 13060
       },
+      "historique_noms": [
+        {
+          "apres": "Azad Kerimzal",
+          "avant": "Azad Mammadov",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "rare",
         "epique",
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Azad Mammadov",
+      "nom_jeu": "Azad Kerimzal",
       "nom_studio": "Azad Mammadov",
       "rarete_de_depart": "rare",
       "sources": {
@@ -1019,7 +1097,7 @@
         "commune.webp": 193176,
         "epique.webp": 198032,
         "legendaire.webp": 151872,
-        "presentation-mini.webp": 42684,
+        "presentation-mini.webp": 61234,
         "rare.webp": 166020,
         "visage.webp": 12208
       },
@@ -1086,7 +1164,7 @@
         "commune.webp": 198380,
         "epique.webp": 198724,
         "legendaire.webp": 166090,
-        "presentation-mini.webp": 45062,
+        "presentation-mini.webp": 64512,
         "rare.webp": 163746,
         "visage.webp": 12442
       },
@@ -1204,7 +1282,7 @@
       "archive": "europe_Lukas_Muller.zip",
       "archive_sha256": "1a093c10167807ca42bc3e3313f7ab4b236987c4c95874a1d5ac74ff437fa957",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "47% 0%",
       "date_import": "2026-11-29",
       "delegation": "Europe",
       "dossier": "lutteurs/europe/europe/",
@@ -1214,7 +1292,7 @@
         "legendaire.webp": 167190,
         "presentation-mini.webp": 39974,
         "rare.webp": 157508,
-        "visage.webp": 11848
+        "visage.webp": 12664
       },
       "niveaux": [
         "rare",
@@ -1255,9 +1333,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.49,
+        "y": 0.26
       }
     },
     "europe-10": {
@@ -1273,7 +1351,7 @@
         "commune.webp": 193696,
         "epique.webp": 175058,
         "legendaire.webp": 165644,
-        "presentation-mini.webp": 42312,
+        "presentation-mini.webp": 59982,
         "rare.webp": 162218,
         "visage.webp": 13924
       },
@@ -1339,7 +1417,7 @@
         "champion.webp": 181050,
         "epique.webp": 199854,
         "legendaire.webp": 160370,
-        "presentation-mini.webp": 40514,
+        "presentation-mini.webp": 57432,
         "visage.webp": 12318
       },
       "niveaux": [
@@ -1389,10 +1467,10 @@
       "delegation": "Europe",
       "dossier": "lutteurs/europe/europe-5/",
       "fichiers_jeu": {
-        "champion.webp": 226642,
+        "champion.webp": 283706,
         "epique.webp": 175872,
         "legendaire.webp": 154310,
-        "presentation-mini.webp": 45632,
+        "presentation-mini.webp": 65558,
         "rare.webp": 164236,
         "visage.webp": 14138
       },
@@ -1452,7 +1530,7 @@
         "champion.webp": 191990,
         "epique.webp": 191226,
         "legendaire.webp": 162946,
-        "presentation-mini.webp": 48780,
+        "presentation-mini.webp": 69048,
         "rare.webp": 155296,
         "visage.webp": 13918
       },
@@ -1513,7 +1591,7 @@
         "commune.webp": 184318,
         "epique.webp": 192864,
         "legendaire.webp": 161822,
-        "presentation-mini.webp": 44160,
+        "presentation-mini.webp": 62532,
         "rare.webp": 149120,
         "visage.webp": 14190
       },
@@ -1580,7 +1658,7 @@
         "commune.webp": 184566,
         "epique.webp": 185780,
         "legendaire.webp": 157158,
-        "presentation-mini.webp": 47340,
+        "presentation-mini.webp": 67090,
         "rare.webp": 149028,
         "visage.webp": 13206
       },
@@ -1643,11 +1721,11 @@
       "delegation": "Europe",
       "dossier": "lutteurs/europe/europe-9/",
       "fichiers_jeu": {
-        "champion.webp": 227134,
+        "champion.webp": 368588,
         "commune.webp": 186250,
         "epique.webp": 180058,
         "legendaire.webp": 168538,
-        "presentation-mini.webp": 44598,
+        "presentation-mini.webp": 83836,
         "rare.webp": 156930,
         "visage.webp": 12840
       },
@@ -1705,16 +1783,16 @@
       "archive": "europe-puissant_Viktor_Eisenvar.zip",
       "archive_sha256": "e834edc91439fe7fadfc9d698ba876bdd2d965440944ee87b2bb0ecbdb599288",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "35% 0%",
       "date_import": "2026-11-29",
       "delegation": "Europe",
       "dossier": "lutteurs/europe/europe-puissant/",
       "fichiers_jeu": {
-        "champion.webp": 223816,
+        "champion.webp": 273678,
         "epique.webp": 198228,
         "legendaire.webp": 163688,
-        "presentation-mini.webp": 45116,
-        "visage.webp": 13676
+        "presentation-mini.webp": 84542,
+        "visage.webp": 18400
       },
       "niveaux": [
         "epique",
@@ -1749,9 +1827,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.45,
+        "y": 0.26
       }
     },
     "europe-technicien": {
@@ -1932,7 +2010,7 @@
         "champion.webp": 211770,
         "legendaire.webp": 146560,
         "presentation-mini.webp": 39396,
-        "visage.webp": 11540
+        "visage.webp": 12546
       },
       "niveaux": [
         "legendaire",
@@ -1961,9 +2039,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
+        "taille": 0.44,
         "x": 0.5,
-        "y": 0.2
+        "y": 0.28
       }
     },
     "georgie-3": {
@@ -2048,7 +2126,7 @@
         "legendaire.webp": 164720,
         "presentation-mini.webp": 48196,
         "rare.webp": 164796,
-        "visage.webp": 13400
+        "visage.webp": 14140
       },
       "niveaux": [
         "commune",
@@ -2095,16 +2173,16 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
+        "taille": 0.44,
         "x": 0.5,
-        "y": 0.2
+        "y": 0.27
       }
     },
     "georgie-5": {
       "archive": "georgie-5_Davit_Kordaneli.zip",
       "archive_sha256": "653c99098aa9f810b42552935cdf7f2ae67ef1fc58c39cb323b8d48a65eb523e",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "56% 0%",
       "date_import": "2026-11-29",
       "delegation": "Géorgie",
       "dossier": "lutteurs/georgie/georgie-5/",
@@ -2113,7 +2191,7 @@
         "epique.webp": 180850,
         "legendaire.webp": 151992,
         "presentation-mini.webp": 47394,
-        "visage.webp": 15528
+        "visage.webp": 15868
       },
       "niveaux": [
         "epique",
@@ -2148,16 +2226,16 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.52,
+        "y": 0.28
       }
     },
     "georgie-6": {
       "archive": "georgie-6_Giorgi_Vardaneli.zip",
       "archive_sha256": "461ed31358605e9a821f0cd0363340dd4012adae2a314196be99a65a8b0357c0",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "35% 0%",
       "date_import": "2026-11-29",
       "delegation": "Géorgie",
       "dossier": "lutteurs/georgie/georgie-6/",
@@ -2167,7 +2245,7 @@
         "legendaire.webp": 165310,
         "presentation-mini.webp": 45712,
         "rare.webp": 146194,
-        "visage.webp": 11640
+        "visage.webp": 14138
       },
       "niveaux": [
         "rare",
@@ -2208,9 +2286,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.45,
+        "y": 0.26
       }
     },
     "georgie-7": {
@@ -3609,12 +3687,12 @@
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-1/",
       "fichiers_jeu": {
-        "champion.webp": 202564,
+        "champion.webp": 253340,
         "epique.webp": 210386,
         "legendaire.webp": 185970,
-        "presentation-mini.webp": 53308,
+        "presentation-mini.webp": 96210,
         "rare.webp": 179592,
-        "visage.webp": 14536
+        "visage.webp": 19284
       },
       "niveaux": [
         "rare",
@@ -3655,9 +3733,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
+        "taille": 0.44,
         "x": 0.5,
-        "y": 0.2
+        "y": 0.26
       }
     },
     "kazakhstan-10": {
@@ -3668,15 +3746,28 @@
       "date_import": "2026-11-29",
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-10/",
+      "ecart_nom": {
+        "jeu": "Bauran Sarybek",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Bauran Temirbek"
+      },
       "fichiers_jeu": {
         "champion.webp": 195742,
-        "commune.webp": 200200,
-        "epique.webp": 200152,
+        "commune.webp": 331110,
+        "epique.webp": 331576,
         "legendaire.webp": 148952,
-        "presentation-mini.webp": 51572,
+        "presentation-mini.webp": 92600,
         "rare.webp": 176154,
         "visage.webp": 12872
       },
+      "historique_noms": [
+        {
+          "apres": "Bauran Sarybek",
+          "avant": "Bauran Temirbek",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -3684,7 +3775,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Bauran Temirbek",
+      "nom_jeu": "Bauran Sarybek",
       "nom_studio": "Bauran Temirbek",
       "rarete_de_depart": "commune",
       "sources": {
@@ -3736,9 +3827,9 @@
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-2/",
       "fichiers_jeu": {
-        "champion.webp": 246424,
+        "champion.webp": 390548,
         "legendaire.webp": 166342,
-        "presentation-mini.webp": 46886,
+        "presentation-mini.webp": 85370,
         "visage.webp": 14266
       },
       "niveaux": [
@@ -3782,10 +3873,10 @@
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-3/",
       "fichiers_jeu": {
-        "champion.webp": 204210,
+        "champion.webp": 334206,
         "epique.webp": 191912,
         "legendaire.webp": 174432,
-        "presentation-mini.webp": 52166,
+        "presentation-mini.webp": 94038,
         "visage.webp": 14718
       },
       "niveaux": [
@@ -3836,9 +3927,9 @@
       "dossier": "lutteurs/kazakhstan/kazakhstan-4/",
       "fichiers_jeu": {
         "champion.webp": 188058,
-        "epique.webp": 210764,
+        "epique.webp": 267436,
         "legendaire.webp": 156182,
-        "presentation-mini.webp": 51690,
+        "presentation-mini.webp": 94866,
         "rare.webp": 161154,
         "visage.webp": 14176
       },
@@ -3898,8 +3989,8 @@
         "champion.webp": 202326,
         "epique.webp": 182202,
         "legendaire.webp": 158864,
-        "presentation-mini.webp": 48002,
-        "visage.webp": 13978
+        "presentation-mini.webp": 85622,
+        "visage.webp": 17674
       },
       "niveaux": [
         "epique",
@@ -3943,7 +4034,7 @@
       "archive": "kazakhstan-6_Alikhan_Tursanek.zip",
       "archive_sha256": "bbf7d88b51a9242f1b1e3b7ca6f7d14a1951e2446653c32285faf05065e8fac9",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "29% 0%",
       "date_import": "2026-11-29",
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-6/",
@@ -3951,9 +4042,9 @@
         "champion.webp": 179326,
         "epique.webp": 176406,
         "legendaire.webp": 149878,
-        "presentation-mini.webp": 48834,
+        "presentation-mini.webp": 88598,
         "rare.webp": 166264,
-        "visage.webp": 11572
+        "visage.webp": 13608
       },
       "niveaux": [
         "rare",
@@ -3994,9 +4085,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.46,
+        "x": 0.43,
+        "y": 0.22
       }
     },
     "kazakhstan-7": {
@@ -4008,11 +4099,11 @@
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-7/",
       "fichiers_jeu": {
-        "champion.webp": 206900,
+        "champion.webp": 340936,
         "commune.webp": 183666,
-        "epique.webp": 200842,
+        "epique.webp": 334706,
         "legendaire.webp": 155978,
-        "presentation-mini.webp": 48824,
+        "presentation-mini.webp": 88114,
         "rare.webp": 174866,
         "visage.webp": 14436
       },
@@ -4075,11 +4166,11 @@
       "delegation": "Kazakhstan",
       "dossier": "lutteurs/kazakhstan/kazakhstan-8/",
       "fichiers_jeu": {
-        "champion.webp": 187786,
+        "champion.webp": 237768,
         "commune.webp": 179774,
         "epique.webp": 181212,
         "legendaire.webp": 153532,
-        "presentation-mini.webp": 44606,
+        "presentation-mini.webp": 81408,
         "rare.webp": 134400,
         "visage.webp": 12526
       },
@@ -4143,10 +4234,10 @@
       "dossier": "lutteurs/kazakhstan/kazakhstan-9/",
       "fichiers_jeu": {
         "champion.webp": 195284,
-        "commune.webp": 217366,
-        "epique.webp": 222814,
+        "commune.webp": 354792,
+        "epique.webp": 365204,
         "legendaire.webp": 186966,
-        "presentation-mini.webp": 48768,
+        "presentation-mini.webp": 88104,
         "rare.webp": 197866,
         "visage.webp": 13842
       },
@@ -4209,9 +4300,9 @@
       "delegation": "Kirghizistan",
       "dossier": "lutteurs/kirghizistan/kirghizistan-1/",
       "fichiers_jeu": {
-        "champion.webp": 239538,
+        "champion.webp": 298986,
         "legendaire.webp": 165420,
-        "presentation-mini.webp": 42088,
+        "presentation-mini.webp": 60426,
         "visage.webp": 12566
       },
       "niveaux": [
@@ -4259,7 +4350,7 @@
         "commune.webp": 187830,
         "epique.webp": 186336,
         "legendaire.webp": 163784,
-        "presentation-mini.webp": 41964,
+        "presentation-mini.webp": 60030,
         "rare.webp": 160152,
         "visage.webp": 12220
       },
@@ -4325,7 +4416,7 @@
         "champion.webp": 203694,
         "epique.webp": 201822,
         "legendaire.webp": 184354,
-        "presentation-mini.webp": 44888,
+        "presentation-mini.webp": 64356,
         "rare.webp": 173262,
         "visage.webp": 14096
       },
@@ -4386,7 +4477,7 @@
         "commune.webp": 218224,
         "epique.webp": 191820,
         "legendaire.webp": 161314,
-        "presentation-mini.webp": 48616,
+        "presentation-mini.webp": 68890,
         "rare.webp": 170380,
         "visage.webp": 13760
       },
@@ -4452,7 +4543,7 @@
         "champion.webp": 173900,
         "epique.webp": 212500,
         "legendaire.webp": 151196,
-        "presentation-mini.webp": 43380,
+        "presentation-mini.webp": 61872,
         "rare.webp": 171122,
         "visage.webp": 13952
       },
@@ -4565,7 +4656,7 @@
         "champion.webp": 179040,
         "epique.webp": 200396,
         "legendaire.webp": 163144,
-        "presentation-mini.webp": 48758,
+        "presentation-mini.webp": 69046,
         "rare.webp": 172446,
         "visage.webp": 13684
       },
@@ -4692,7 +4783,7 @@
         "champion.webp": 182126,
         "epique.webp": 185836,
         "legendaire.webp": 150354,
-        "presentation-mini.webp": 49808,
+        "presentation-mini.webp": 70632,
         "visage.webp": 12546
       },
       "niveaux": [
@@ -5094,6 +5185,11 @@
       "date_import": "2026-11-29",
       "delegation": "Ouzbékistan",
       "dossier": "lutteurs/ouzbekistan/ouzbekistan-5/",
+      "ecart_nom": {
+        "jeu": "Otabek Mirzanel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Sardor Mirzanel"
+      },
       "fichiers_jeu": {
         "champion.webp": 179340,
         "commune.webp": 210500,
@@ -5103,6 +5199,14 @@
         "rare.webp": 165962,
         "visage.webp": 13850
       },
+      "historique_noms": [
+        {
+          "apres": "Otabek Mirzanel",
+          "avant": "Sardor Mirzanel",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -5110,7 +5214,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Sardor Mirzanel",
+      "nom_jeu": "Otabek Mirzanel",
       "nom_studio": "Sardor Mirzanel",
       "rarete_de_depart": "commune",
       "sources": {
@@ -5161,6 +5265,11 @@
       "date_import": "2026-11-29",
       "delegation": "Ouzbékistan",
       "dossier": "lutteurs/ouzbekistan/ouzbekistan-6/",
+      "ecart_nom": {
+        "jeu": "Dilshod Akhvarel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Rustam Akhmedov"
+      },
       "fichiers_jeu": {
         "champion.webp": 195790,
         "epique.webp": 194724,
@@ -5168,12 +5277,20 @@
         "presentation-mini.webp": 47022,
         "visage.webp": 14012
       },
+      "historique_noms": [
+        {
+          "apres": "Dilshod Akhvarel",
+          "avant": "Rustam Akhmedov",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "epique",
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Rustam Akhmedov",
+      "nom_jeu": "Dilshod Akhvarel",
       "nom_studio": "Rustam Akhmedov",
       "rarete_de_depart": "epique",
       "sources": {
@@ -6110,7 +6227,7 @@
       "archive": "turquie-2_Emir_Karatay.zip",
       "archive_sha256": "5b294aa9e134ecf62c3aa5a70fc32803769ce49ba01b8c6db2c91d5165394eda",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "26% 0%",
       "date_import": "2026-11-29",
       "delegation": "Turquie",
       "dossier": "lutteurs/turquie/turquie-2/",
@@ -6121,7 +6238,7 @@
         "legendaire.webp": 159064,
         "presentation-mini.webp": 41442,
         "rare.webp": 175816,
-        "visage.webp": 11456
+        "visage.webp": 13412
       },
       "niveaux": [
         "commune",
@@ -6168,8 +6285,8 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
+        "taille": 0.44,
+        "x": 0.42,
         "y": 0.2
       }
     },
@@ -6230,7 +6347,7 @@
       "archive": "turquie-4_Burak_Demirven.zip",
       "archive_sha256": "b7fd2e758c94ff5be345a61536869c05d79541b1df1844ada3bca1541352d498",
       "cadrage": "50% 25%",
-      "cadrage_vignette": "50% 0%",
+      "cadrage_vignette": "38% 0%",
       "date_import": "2026-11-29",
       "delegation": "Turquie",
       "dossier": "lutteurs/turquie/turquie-4/",
@@ -6239,7 +6356,7 @@
         "epique.webp": 215350,
         "legendaire.webp": 159752,
         "presentation-mini.webp": 44578,
-        "visage.webp": 14002
+        "visage.webp": 14072
       },
       "niveaux": [
         "epique",
@@ -6274,9 +6391,9 @@
       "type": "collection",
       "version_studio": "3.1",
       "visage": {
-        "taille": 0.42,
-        "x": 0.5,
-        "y": 0.2
+        "taille": 0.44,
+        "x": 0.46,
+        "y": 0.18
       }
     },
     "turquie-5": {
@@ -6347,6 +6464,11 @@
       "date_import": "2026-11-29",
       "delegation": "Turquie",
       "dossier": "lutteurs/turquie/turquie-6/",
+      "ecart_nom": {
+        "jeu": "Cem Toprakel",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Cem Yilmaz"
+      },
       "fichiers_jeu": {
         "champion.webp": 181484,
         "epique.webp": 177088,
@@ -6355,13 +6477,21 @@
         "rare.webp": 170260,
         "visage.webp": 12990
       },
+      "historique_noms": [
+        {
+          "apres": "Cem Toprakel",
+          "avant": "Cem Yilmaz",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "rare",
         "epique",
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Cem Yilmaz",
+      "nom_jeu": "Cem Toprakel",
       "nom_studio": "Cem Yilmaz",
       "rarete_de_depart": "rare",
       "sources": {
@@ -6407,6 +6537,11 @@
       "date_import": "2026-11-29",
       "delegation": "Turquie",
       "dossier": "lutteurs/turquie/turquie-7/",
+      "ecart_nom": {
+        "jeu": "Tolga Yildarven",
+        "raison": "Anomalie de l'intégration mondiale (Corentin, 30/11/2026) : nom réel possible ou trop proche d'un autre.",
+        "studio": "Emre Yildarven"
+      },
       "fichiers_jeu": {
         "champion.webp": 221562,
         "commune.webp": 172254,
@@ -6416,6 +6551,14 @@
         "rare.webp": 167240,
         "visage.webp": 11740
       },
+      "historique_noms": [
+        {
+          "apres": "Tolga Yildarven",
+          "avant": "Emre Yildarven",
+          "date": "2026-11-30",
+          "jeu": true
+        }
+      ],
       "niveaux": [
         "commune",
         "rare",
@@ -6423,7 +6566,7 @@
         "legendaire",
         "champion"
       ],
-      "nom_jeu": "Emre Yildarven",
+      "nom_jeu": "Tolga Yildarven",
       "nom_studio": "Emre Yildarven",
       "rarete_de_depart": "commune",
       "sources": {

@@ -4,7 +4,7 @@
 
 import {
   LUTTEURS, NATIONS, REGLES, choixOrdinateur, creerCombat, creerHasard, jouerTour,
-  type DefLutteur, type Hasard, type Niveau,
+  type Choix, type DefLutteur, type Face, type Hasard, type Niveau,
 } from '../moteur';
 import { gagnerMedailles, joindreGains, ouvrirBooster, type Booster, type Collection } from './collection';
 
@@ -372,8 +372,11 @@ export interface InfoGuerre {
   grades: Record<string, number>;
   niveau: Niveau; // normal contre une équipe de l'ordinateur, fort contre un autre clan ou les créateurs
   createurs?: { code: string; nom: string; nation: string; image: string }[]; // dernière semaine du mois : l'équipe des créateurs
+  graines?: number[]; // guerre vérifiée : numéro de hasard de chaque duel, tiré par le serveur
+  rapports?: ({ h: Choix; f?: Face }[] | null)[]; // choix du joueur à chaque tour de chaque duel (rejoués par le serveur)
   envoye: boolean; // résultat accepté par le serveur
   points?: number;
+  gagnesServeur?: number; // duels gagnés recomptés par le serveur (guerre vérifiée)
 }
 
 export interface TournoiEquipe {

@@ -60,8 +60,8 @@ function envoyerGuerre(t: TournoiEquipe, zone: HTMLElement | null) {
   const g = t.guerre!;
   if (g.envoye || !zone) return;
   zone.innerHTML = '<p class="note">Envoi du résultat au clan…</p>';
-  actionClan('guerre', { resultat: { semaine: g.semaine, gagnes: scoreEquipe(t)[0], adversaire: t.nomAdverse, lutteurs: g.uids } })
-    .then((r) => { g.envoye = true; g.points = Number(r.points) || 0; sauverTournoi(); if (S.tournoi === t) ecranEquipe(t); })
+  actionClan('guerre', { rapports: g.rapports ?? [] })
+    .then((r) => { g.envoye = true; g.points = Number(r.points) || 0; g.gagnesServeur = Number(r.gagnes) || 0; sauverTournoi(); if (S.tournoi === t) ecranEquipe(t); })
     .catch((e) => { zone.innerHTML = `<p class="alerte">${echap((e as Error).message)}</p><button class="secondaire" data-renvoyer>Réessayer</button>`; zone.querySelector('[data-renvoyer]')?.addEventListener('click', () => envoyerGuerre(t, zone)); });
 }
 
@@ -347,7 +347,7 @@ export function ecranEquipe(t: TournoiEquipe) {
   const g = t.guerre;
   poserFond(g ? 'clan' : 'tournois'); // la guerre de clan garde le fond du clan (même après un combat)
   const blocGuerre = g && fin ? `<section class="bloc fin-guerre">${g.envoye
-    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${moi} duel${moi > 1 ? 's' : ''} gagné${moi > 1 ? 's' : ''}${moi >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}). Résultats et récompenses dimanche midi, selon la place du clan.</p>`
+    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${g.gagnesServeur ?? moi} duel${(g.gagnesServeur ?? moi) > 1 ? 's' : ''} gagné${(g.gagnesServeur ?? moi) > 1 ? 's' : ''}${(g.gagnesServeur ?? moi) >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}, vérifié par le serveur). Résultats et récompenses dimanche midi, selon la place du clan.</p>${g.gagnesServeur !== undefined && g.gagnesServeur !== moi ? '<p class="note">Le serveur n\'a pas pu vérifier tous tes duels : seuls les duels vérifiés comptent.</p>' : ''}`
     : '<div data-envoi-guerre><p class="note">Envoi du résultat au clan…</p></div>'}</section>` : '';
   const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la guerre ne compte plus.</p>' : '';
   app.innerHTML = `
@@ -423,7 +423,9 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   // Guerre de clan : les lutteurs des fiches tels quels (pas de buff, pas de renfort).
   const defMoi = guerre ? trouverLutteur(idMoi) : defTournoi(idMoi, true);
   const defLui = guerre ? trouverLutteur(idLui) : defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)); // renforcé à chaque victoire (28/11/2026)
-  S.partie = new Partie(idMoi, idLui, nouvelleGraine(), niveau, avecBonus(defMoi, bMoi), [], false, avecBonus(defLui, bLui));
+  // Guerre de clan : le numéro de hasard du duel vient du serveur (il rejouera le duel pour le vérifier).
+  const graine = guerre?.graines && typeof cle === 'number' ? guerre.graines[cle] : nouvelleGraine();
+  S.partie = new Partie(idMoi, idLui, graine, niveau, avecBonus(defMoi, bMoi), [], false, avecBonus(defLui, bLui));
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -446,6 +448,10 @@ export function finCombatTournoi(abandon: boolean) {
   if (!abandon) sonFin(`tournoi-${S.partie.debut}`, gagne, e.finPar === 'tombe');
   const essaiT = 'essai' in S.tournoi && !!S.tournoi.essai;
   const enGuerre = S.tournoi.type === 'equipe' && !!S.tournoi.guerre;
+  // Guerre vérifiée : les choix du joueur à chaque tour partent au serveur, qui rejoue le duel.
+  if (enGuerre && S.tournoi.type === 'equipe' && S.tournoi.guerre?.rapports && typeof cle === 'number') {
+    S.tournoi.guerre.rapports[cle] = abandon ? null : S.partie.rapport().tours.map((x) => ({ h: x.h, ...(x.f ? { f: x.f } : {}) }));
+  }
   if (!abandon && !essaiT && !enGuerre) noterCombatAuto(S.collection, 'tournoi', S.partie.idOrdi, gagne, S.combatEnAuto);
   if (!abandon && !essaiT) queteCombat(e, S.tournoi.type === 'equipe' ? 'equipe' : 'tournoi', S.partie.niveau);
   const detail = abandon ? 'par abandon' : e.finPar === 'tombe' ? 'par tombé'
