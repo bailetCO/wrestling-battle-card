@@ -231,6 +231,23 @@ export function heroLobby(): string {
     </section>`;
 }
 
+// Accueil verrouillé (30/11/2026, demande de Corentin) : l'écran tient sur une hauteur de téléphone, sans
+// défilement. Les messages qui s'affichaient sous l'image passent dans un seul bandeau en bas de
+// l'accueil, le plus important d'abord : combat entre amis à reprendre, progression non chargée,
+// récompenses à ouvrir, proposition de compte, « Déjà un compte ? ».
+function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
+  const n = S.collection.aOuvrir.length;
+  const choix = [
+    session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : '',
+    compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
+    n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
+    bandeauCompte(),
+    compteActuel() ? '' : '<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>☁ Déjà un compte ? Récupérer ma progression</button></p>',
+  ].find((x) => x);
+  const dev = DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : '';
+  return choix || dev ? `<div class="accueil-bas">${dev}${choix ?? ''}</div>` : '';
+}
+
 let abimeeAnnoncee = false;
 export function ecranMenu() {
   S.partie = null;
@@ -243,12 +260,7 @@ export function ecranMenu() {
   app.innerHTML = `
     <main class="menu">
       ${heroLobby()}
-      ${DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : ''}
-      ${session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : ''}
-      ${S.collection.aOuvrir.length ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${S.collection.aOuvrir.length} récompense${S.collection.aOuvrir.length > 1 ? 's' : ''} à ouvrir</a>` : ''}
-      ${compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : ''}
-      ${bandeauCompte()}
-      ${compteActuel() ? '' : '<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>☁ Déjà un compte ? Récupérer ma progression</button></p>'}
+      ${bandeauAccueil(session)}
     </main>`;
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
