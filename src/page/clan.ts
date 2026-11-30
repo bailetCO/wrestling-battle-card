@@ -6,7 +6,7 @@ import { FIREBASE, connexion } from './firebase';
 import { compteActuel } from './compte';
 import { gradeDe, type Collection } from './collection';
 import { ID_PERSONNAGE, fichePersonnage, personnageComplet } from './personnage';
-import type { Clan, Demande, MessageClan } from '../../functions/src/clans-regles';
+import type { Clan, Demande, GuerreClan, MessageClan } from '../../functions/src/clans-regles';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const BASE = `https://firestore.googleapis.com/v1/${DOCS}`;
@@ -158,3 +158,10 @@ export const ageChat = (): 'oui' | 'non' | null => { const v = lireCle(CLE_AGE);
 export const declarerAgeChat = (oui: boolean) => ecrireCle(CLE_AGE, oui ? 'oui' : 'non');
 export const chatMasque = () => lireCle(CLE_MASQUE) === '1';
 export const masquerChat = (oui: boolean) => ecrireCle(CLE_MASQUE, oui ? '1' : null);
+
+// ---------- Guerre de clan (étape C3) ----------
+
+// Points du clan pour la semaine (null : personne n'a encore joué).
+export async function lireGuerre(id: string, semaine: string): Promise<GuerreClan | null> {
+  return (await lireDoc(`guerresClans/${semaine}_${id}`)) as GuerreClan | null;
+}

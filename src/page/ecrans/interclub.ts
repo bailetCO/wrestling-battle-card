@@ -1,0 +1,168 @@
+// Onglet Interclub de l'écran du clan (étape C3, 30/11/2026) : les lutteurs de l'Interclub (le
+// personnage de chaque membre volontaire, 10 au plus) et la guerre de clan de la semaine. Règles :
+// functions/src/clans-regles.ts ; la guerre se joue comme un tournoi par équipe (./tournois.ts).
+
+import { niveauCarte, trouverLutteur, type Niveau } from '../../moteur';
+import { NOM_RARETE } from '../carte';
+import { actionClan, lireGuerre, type ClanLu } from '../clan';
+import {
+  DUELS_GUERRE, MAX_INTERCLUB, RECOMPENSES_GUERRE, bornesSemaine, interclubDe, peutGerer, semaineDe, type Membre,
+} from '../../../functions/src/clans-regles';
+import { creerTournoiEquipe, type TournoiEquipe } from '../tournoi';
+import { chargementAvantCombat } from '../chargement';
+import { S, app, echap, enTete, nouvelleGraine, vignette } from './commun';
+import { ecranTournoiEnCours, enregistrerGuerre, sauverTournoi } from './tournois';
+import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
+
+const grade = (m: Membre) => Number((m.perso as { gr?: unknown } | null)?.gr) || 1;
+const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+function ligneLutteur(clan: ClanLu, u: string, boutons: string) {
+  const m = clan.membres[u];
+  const d = m ? defDepuisFiche(m.perso, ID_PERSONNAGE, grade(m)) : null;
+  const s = d ? trouverLutteur(String((m.perso as { s: string }).s)) : null;
+  const l = d && s ? { ...d, id: s.id } : null;
+  return `<li class="membre-clan">
+    <span class="vignette">${l ? vignette(l, niveauCarte(l, grade(m))) : ''}</span>
+    <span class="mc-infos"><strong>${echap(d?.nom ?? m?.pseudo ?? '?')}</strong><small>de ${echap(m?.pseudo ?? '?')}</small>
+      <small>${l ? `${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, grade(m))]}` : ''}</small></span>
+    ${boutons ? `<span class="mc-actions">${boutons}</span>` : ''}
+  </li>`;
+}
+
+// Corps de l'onglet (la partie « guerre » se remplit ensuite, après lecture des points).
+export function corpsInterclub(clan: ClanLu, uid: string): string {
+  const gere = peutGerer(clan, uid);
+  const ic = interclubDe(clan);
+  const vo = (clan.volontaires ?? []).filter((u) => clan.membres[u]);
+  const dedans = ic.includes(uid) || vo.includes(uid);
+  const lignes = ic.map((u) => ligneLutteur(clan, u, u === uid || gere ? `<button class="lien danger" data-retirer-lutteur="${u}">Retirer</button>` : '')).join('');
+  const lignesVo = vo.map((u) => ligneLutteur(clan, u, [
+    gere && ic.length < MAX_INTERCLUB ? `<button class="principal petit-bouton" data-choisir-lutteur="${u}">Faire entrer</button>` : '',
+    u === uid || gere ? `<button class="lien danger" data-retirer-lutteur="${u}">Retirer</button>` : '',
+  ].join(''))).join('');
+  return `
+    <section class="bloc marge" data-guerre><h2>Guerre de la semaine</h2><p class="note">Chargement…</p></section>
+    <section class="bloc marge">
+      <h2>Lutteurs de l'Interclub <small>${ic.length}/${MAX_INTERCLUB}</small></h2>
+      <p class="note">Le lutteur de chaque membre volontaire. Il en faut au moins ${DUELS_GUERRE} pour partir en guerre. Interclub plein : le Coach et les adjoints choisissent parmi les volontaires.</p>
+      ${ic.length ? `<ul class="membres-clan">${lignes}</ul>` : '<p>Aucun lutteur pour l\'instant.</p>'}
+      ${dedans ? '' : `<button class="principal" data-proposer-lutteur>${ic.length < MAX_INTERCLUB ? 'Mettre mon lutteur dans l\'Interclub' : 'Proposer mon lutteur'}</button>`}
+      ${vo.length ? `<h3>Volontaires <small>${vo.length}</small></h3><ul class="membres-clan">${lignesVo}</ul>` : ''}
+    </section>`;
+}
+
+export function brancherInterclub(clan: ClanLu, uid: string, reafficher: (message?: string) => void) {
+  const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
+    b.disabled = true;
+    actionClan(action, donnees).then(() => reafficher(apres)).catch((e) => reafficher(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
+  };
+  app.querySelector<HTMLButtonElement>('[data-proposer-lutteur]')?.addEventListener('click', (ev) => agir(ev.currentTarget as HTMLButtonElement, 'proposerLutteur', {}));
+  app.querySelectorAll<HTMLButtonElement>('[data-retirer-lutteur]').forEach((b) => b.addEventListener('click', () => agir(b, 'retirerLutteur', { uid: b.dataset.retirerLutteur })));
+  app.querySelectorAll<HTMLButtonElement>('[data-choisir-lutteur]').forEach((b) => b.addEventListener('click', () => agir(b, 'choisirLutteur', { uid: b.dataset.choisirLutteur })));
+  void remplirGuerre(clan, uid);
+}
+
+async function remplirGuerre(clan: ClanLu, uid: string) {
+  const zone = app.querySelector<HTMLElement>('[data-guerre]');
+  if (!zone) return;
+  const maintenant = Date.now();
+  const semaine = semaineDe(maintenant);
+  const { lundi, dimanche } = bornesSemaine(maintenant);
+  let g;
+  try { g = await lireGuerre(clan.id, semaine); } catch { zone.innerHTML = '<h2>Guerre de la semaine</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
+  if (!app.contains(zone)) return;
+  const participants = Object.entries(g?.participants ?? {}).sort(([, a], [, b]) => b.points - a.points);
+  const dejaJoue = !!g?.participants?.[uid];
+  const t = S.tournoi;
+  const enCours = t?.type === 'equipe' && t.guerre && t.guerre.semaine === semaine && !t.guerre.envoye ? t : null;
+  const autreTournoi = !!t && !enCours;
+  const ic = interclubDe(clan);
+  const R = RECOMPENSES_GUERRE;
+  const bouton = dejaJoue ? '<p class="succes">Tu as joué ta guerre cette semaine. Rendez-vous lundi !</p>'
+    : enCours ? '<button class="principal" data-reprendre-guerre>Reprendre ma guerre</button>'
+    : ic.length < DUELS_GUERRE ? `<p class="alerte-douce">Il faut au moins ${DUELS_GUERRE} lutteurs dans l'Interclub (${ic.length} pour l'instant).</p>`
+    : autreTournoi ? '<p class="alerte-douce">Termine d\'abord ton tournoi en cours (Tournois).</p>'
+    : '<button class="principal" data-jouer-guerre>Jouer ma guerre</button>';
+  zone.innerHTML = `<h2>Guerre de la semaine</h2>
+    <p class="note">Du lundi ${dateCourte(lundi)} au dimanche ${dateCourte(dimanche)}</p>
+    <p class="points-guerre"><b>${g?.points ?? 0}</b> point${(g?.points ?? 0) > 1 ? 's' : ''} pour le clan · ${participants.length} participant${participants.length > 1 ? 's' : ''}</p>
+    <p class="note">Une guerre par membre et par semaine : ${DUELS_GUERRE} lutteurs de l'Interclub contre une équipe de l'ordinateur, les ${DUELS_GUERRE} duels sont joués. Chaque duel gagné = 1 point, guerre gagnée (3 duels ou plus) = 2 points de plus. Lundi : ${R.pieces} pièces et un booster rare pour chaque participant, un booster épique de plus pour les ${R.top} meilleurs clans, et encore un pour le 1er.</p>
+    ${bouton}
+    ${participants.length ? `<ul class="liste-clans">${participants.map(([u, p]) => `<li><span><strong>${echap(p.pseudo)}${u === uid ? ' (toi)' : ''}</strong><small>${p.gagnes} duel${p.gagnes > 1 ? 's' : ''} gagné${p.gagnes > 1 ? 's' : ''}</small></span><b>+${p.points}</b></li>`).join('')}</ul>` : ''}`;
+  zone.querySelector('[data-reprendre-guerre]')?.addEventListener('click', () => ecranTournoiEnCours());
+  zone.querySelector('[data-jouer-guerre]')?.addEventListener('click', () => ecranChoixGuerre(clan, semaine, ic.slice(0, DUELS_GUERRE), ic));
+}
+
+// Choix et ordre des 5 lutteurs (les autres de l'Interclub sont remplaçants).
+function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous: string[]) {
+  const ordre = [...choisis, ...tous.filter((u) => !choisis.includes(u))];
+  const dernier = ordre.length - 1;
+  const liste = ordre.map((u, i) => {
+    const m = clan.membres[u];
+    const d = defDepuisFiche(m.perso, ID_PERSONNAGE, grade(m));
+    const s = d ? trouverLutteur(String((m.perso as { s: string }).s)) : null;
+    const l = d && s ? { ...d, id: s.id } : null;
+    return `<li class="ordre-ligne"><span class="ordre-n">${i + 1}</span><span class="vignette">${l ? vignette(l, niveauCarte(l, grade(m))) : ''}</span>
+      <span class="ordre-nom"><b>${echap(d?.nom ?? m.pseudo)}</b><small>de ${echap(m.pseudo)}${l ? ` · ${NOM_RARETE[niveauCarte(l, grade(m))]}` : ''}</small></span>
+      <button class="rond" data-monter="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
+      <button class="rond" data-descendre="${i}" ${i === dernier ? 'disabled' : ''} aria-label="Descendre">↓</button></li>${i === DUELS_GUERRE - 1 && dernier > i ? '<li class="ordre-separation">Remplaçants : ils ne combattent pas. Fais-en monter un pour l\'aligner.</li>' : ''}`;
+  }).join('');
+  app.innerHTML = `
+    <main class="sous-menu">
+      ${enTete('Guerre de clan', 'Choisis tes 5 lutteurs et leur ordre', '#clan')}
+      <section class="bloc"><p>Ton lutteur n°1 affronte leur n°1, etc. Les buffs ne comptent pas en guerre de clan.</p>
+        <ol class="ordre-liste">${liste}</ol>
+        <button class="principal" data-partir-guerre>Partir en guerre</button>
+        <p class="erreur" role="alert"></p></section>
+    </main>`;
+  const echanger = (i: number, j: number) => { const o = [...ordre]; [o[i], o[j]] = [o[j], o[i]]; ecranChoixGuerre(clan, semaine, o.slice(0, DUELS_GUERRE), tous); };
+  app.querySelectorAll<HTMLButtonElement>('[data-monter]').forEach((b) => b.addEventListener('click', () => echanger(Number(b.dataset.monter), Number(b.dataset.monter) - 1)));
+  app.querySelectorAll<HTMLButtonElement>('[data-descendre]').forEach((b) => b.addEventListener('click', () => echanger(Number(b.dataset.descendre), Number(b.dataset.descendre) + 1)));
+  app.querySelector<HTMLButtonElement>('[data-partir-guerre]')!.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    b.disabled = true;
+    b.textContent = 'Recherche d\'un adversaire…';
+    partirEnGuerre(clan, semaine, ordre.slice(0, DUELS_GUERRE)).catch((e) => {
+      b.disabled = false;
+      b.textContent = 'Partir en guerre';
+      app.querySelector('.erreur')!.textContent = (e as Error).message;
+    });
+  });
+  window.scrollTo(0, 0);
+}
+
+// Crée la guerre : mes 5 lutteurs (fiches de l'Interclub) contre 5 lutteurs d'un autre clan (ordinateur
+// fort), ou à défaut une équipe de l'ordinateur (normal).
+export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string[]) {
+  const rep = await actionClan('adversaire');
+  const adv = rep.adversaire as { nom: string; fiches: unknown[] } | null;
+  const fiches: Record<string, unknown> = {};
+  const grades: Record<string, number> = {};
+  const mes = uids.map((u, i) => {
+    const id = `guerre-moi-${i}`;
+    fiches[id] = clan.membres[u].perso;
+    grades[id] = grade(clan.membres[u]);
+    return id;
+  });
+  const graine = nouvelleGraine();
+  const t: TournoiEquipe = creerTournoiEquipe(mes, graine);
+  let niveau: Niveau = 'normal';
+  if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
+    t.leurs = adv.fiches.map((f, i) => {
+      const id = `guerre-eux-${i}`;
+      fiches[id] = f;
+      grades[id] = Number((f as { gr?: unknown }).gr) || 1;
+      return id;
+    });
+    t.nomAdverse = `Clan ${adv.nom}`;
+    niveau = 'fort';
+  }
+  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false };
+  if (!enregistrerGuerre(t)) throw new Error('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
+  S.tournoi = t;
+  S.paquetTournoi = null;
+  sauverTournoi();
+  chargementAvantCombat('La guerre de clan commence…');
+  ecranTournoiEnCours();
+}

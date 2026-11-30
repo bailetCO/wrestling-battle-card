@@ -29,7 +29,8 @@ export async function verifierPortefeuille(forcer = false) {
   if (!nouveaux.length) return;
   const pieces = nouveaux.reduce((t, x) => t + x.pieces, 0);
   const jours = nouveaux.reduce((t, x) => t + x.passJours, 0);
-  const quoi = [pieces ? pluriel(pieces, 'pièce') : '', jours ? `${pluriel(jours, 'jour')} de pass` : ''].filter(Boolean).join(' et ');
+  const boosters = nouveaux.reduce((t, x) => t + (x.rares ?? 0) + (x.epiques ?? 0), 0);
+  const quoi = [pieces ? pluriel(pieces, 'pièce') : '', jours ? `${pluriel(jours, 'jour')} de pass` : '', boosters ? pluriel(boosters, 'booster') : ''].filter(Boolean).join(' et ');
   annoncer(`🎁 Tu as reçu ${quoi} !`, '#profil', nouveaux.map((x) => x.motif).filter(Boolean).join(' · ') || 'Merci !');
 }
 
