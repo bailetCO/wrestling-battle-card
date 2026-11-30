@@ -82,3 +82,53 @@ test('Photo : Darius a un texte pour chaque montée de rareté (rare, épique, l
   assert.deepEqual(Object.keys(PROPOSITIONS_RARETE), ['rare', 'epique', 'legendaire', 'champion']);
   assert.equal(PROPOSITIONS_RARETE.commune, undefined);
 });
+
+test('Photo : copie publique lue pour l\'affichage (2e photo, sinon la première partout)', async () => {
+  const { lirePhotoPublique } = await import('../src/page/photos-cartes');
+  assert.deepEqual(lirePhotoPublique({ carte: { bytesValue: 'AAA' }, format: { stringValue: 'jpeg' } }), { carte: 'data:image/jpeg;base64,AAA', vignette: 'data:image/jpeg;base64,AAA' });
+  assert.deepEqual(lirePhotoPublique({ carte: { bytesValue: 'AAA' }, presentation: { bytesValue: 'BBB' } }), { carte: 'data:image/webp;base64,AAA', vignette: 'data:image/webp;base64,BBB' });
+  assert.equal(lirePhotoPublique({}), null);
+  assert.equal(lirePhotoPublique(undefined), null);
+});
+
+test('Photo : propriétaires des lutteurs d\'une guerre de clan', async () => {
+  const { proprietaireGuerre } = await import('../src/page/photos-cartes');
+  const g = { uids: ['a', 'b', 'c', 'd', 'e'], uidsEux: ['v', 'w', 'x', 'y', 'z'] };
+  assert.equal(proprietaireGuerre(g, 'guerre-moi-0'), 'a');
+  assert.equal(proprietaireGuerre(g, 'guerre-eux-4'), 'z');
+  assert.equal(proprietaireGuerre({ uids: ['a'] }, 'guerre-eux-0'), null); // ancienne guerre sans les propriétaires adverses
+  assert.equal(proprietaireGuerre(g, 'europe-10'), null);
+});
+
+test('Photo : une photo acceptée remplace l\'illustration à tous les niveaux, et disparaît quand on la retire', async () => {
+  const { PHOTOS_CARTES, apparenceDe } = await import('../src/page/portrait');
+  const { trouverLutteur } = await import('../src/moteur');
+  const def = { ...trouverLutteur('europe-10'), id: 'photo-test' };
+  const sans = apparenceDe(def);
+  PHOTOS_CARTES['photo-test'] = { carte: 'data:image/webp;base64,AAA', vignette: 'data:image/webp;base64,BBB' };
+  const a = apparenceDe(def);
+  assert.deepEqual(Object.values(a.images ?? {}), Array(5).fill('data:image/webp;base64,AAA'));
+  assert.equal(a.vignette, 'data:image/webp;base64,BBB');
+  delete PHOTOS_CARTES['photo-test'];
+  assert.deepEqual(apparenceDe(def), sans);
+});
+
+test('Photo : nouvel adversaire, l\'ancienne photo disparaît tout de suite', async () => {
+  const { PHOTOS_CARTES } = await import('../src/page/portrait');
+  const { appliquerPhoto } = await import('../src/page/photos-cartes');
+  const vraiFetch = globalThis.fetch;
+  // Firebase simulé : « avec-photo » a une photo, les autres non.
+  globalThis.fetch = (async (u: string) => (String(u).includes('avec-photo')
+    ? new Response(JSON.stringify({ fields: { carte: { bytesValue: 'AAA' } } }), { status: 200 })
+    : new Response('{}', { status: 404 }))) as typeof fetch;
+  const fb = await import('../src/page/firebase');
+  fb.changerSession({ uid: 'moi', jeton: 'x', renouvellement: 'y', expire: Date.now() + 3600e3 });
+  try {
+    assert.equal(await appliquerPhoto('personnage-ami', 'avec-photo'), true);
+    assert.equal(PHOTOS_CARTES['personnage-ami']?.carte, 'data:image/webp;base64,AAA');
+    const p = appliquerPhoto('personnage-ami', 'sans-photo');
+    assert.equal(PHOTOS_CARTES['personnage-ami'], undefined); // effacée avant même la réponse
+    assert.equal(await p, false);
+    assert.equal(await appliquerPhoto('personnage-ami', 'pas un identifiant/../'), false);
+  } finally { globalThis.fetch = vraiFetch; fb.changerSession(null); }
+});

@@ -13,7 +13,7 @@ import {
 } from '../../src/moteur/index.js';
 
 export type AdversaireGuerre =
-  | { type: 'clan'; nom: string; fiches: unknown[] }
+  | { type: 'clan'; nom: string; fiches: unknown[]; uids?: string[] } // uids : propriétaires (photo de leur carte, 30/11/2026)
   | { type: 'createurs'; nom: string; createurs: { code: string; nom: string; nation: string; image: string }[] }
   | { type: 'ordinateur'; nom: string; ids: string[] };
 

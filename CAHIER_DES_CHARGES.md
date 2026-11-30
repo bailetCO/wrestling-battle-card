@@ -636,7 +636,12 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
   - Épique : « À ton âge, je m'entraînais à 6 h du matin avant l'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo. »
   - Légendaire : « Ma première médaille internationale, je l'ai gagnée sur une prise que je ratais toujours à l'entraînement. Rien n'est impossible ! Une photo de toi en compétition pour marquer le coup ? »
   - Champion du Monde : « Champion du Monde ! J'en ai eu les larmes aux yeux le jour où c'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi ! »
-- Étape suivante : affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
+- **Affichage (étape 4)** : une photo acceptée remplace l'illustration de la carte Personnage **à tous les niveaux de rareté** (le cadre reste celui de la rareté) ; la 2e photo (sinon la première) sert dans les petits cadres et les vignettes.
+  - **Ma carte** : la photo est relue à chaque ouverture du jeu (et gardée sur le téléphone pour s'afficher tout de suite) ; elle apparaît aussitôt après l'annonce « Ta photo est validée ». « Retirer ma photo » rend l'illustration tout de suite.
+  - **Adversaire en ligne** : sa photo est retrouvée grâce à son compte dans la salle (garanti par les règles Firebase).
+  - **Guerre de clan** : le serveur envoie les propriétaires des 5 lutteurs du clan adverse (`uids`) ; mes 5 lutteurs sont déjà connus. Chaque lutteur montre la photo de son propriétaire.
+  - Sans photo acceptée, la carte garde son illustration habituelle.
+- Plus tard : filtre « style carte ».
 
 ### Buffs (lot D, 29/11/2026)
 

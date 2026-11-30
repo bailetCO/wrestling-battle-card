@@ -21,7 +21,8 @@ import { demarrerCartes } from './carte';
 import { finirChargement } from './chargement';
 import { retourPaiement } from './ecrans/achat';
 import { accueillirRetour, ouvertureParLien, quandLibre } from './ecrans/retour';
-import { annoncerDecisionPhoto } from './ecrans/photo';
+import { annoncerDecisionPhoto, redessinerSiPossible } from './ecrans/photo';
+import { chargerMaPhoto } from './photos-cartes';
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
 
@@ -50,6 +51,7 @@ document.addEventListener('click', (ev) => {
   if (cible === ici || (cible === '#' && ici === '#menu')) { ev.preventDefault(); route(); }
 });
 route();
+void chargerMaPhoto(redessinerSiPossible); // photo acceptée sur ma carte Personnage (30/11/2026)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent

@@ -8,6 +8,8 @@ import { compteActuel } from '../compte';
 import { accord } from '../stats';
 import { PROPOSITIONS_RARETE, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
+import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
+import { route } from './navigation';
 import { preparerImage } from '../photos-image';
 import { portraitPersonnage } from '../portrait';
 import { fenetreCompte } from './compte';
@@ -127,7 +129,9 @@ function brancher() {
   });
   app.querySelector('[data-retirer]')?.addEventListener('click', async () => {
     if (!confirm('Retirer ta photo ? Ta carte reprendra son illustration.')) return;
-    etat.message = (await retirerPhoto().catch(() => false)) ? 'Ta photo est retirée.' : 'Impossible de retirer ta photo pour le moment.';
+    const ok = await retirerPhoto().catch(() => false);
+    if (ok) oublierMaPhoto();
+    etat.message = ok ? 'Ta photo est retirée : ta carte reprend son illustration.' : 'Impossible de retirer ta photo pour le moment.';
     ecranPhoto();
   });
 }
@@ -145,6 +149,7 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
   const p = decisionAAnnoncer(await lireMaPhoto().catch(() => null));
   if (!p || !(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
   noterDecisionVue(p);
+  if (p.statut === 'acceptee') await chargerMaPhoto(redessinerSiPossible);
   const f = p.statut === 'acceptee'
     ? ouvrirFenetre(`${darius('Ta photo est validée ! Elle apparaît maintenant sur ta carte Personnage. Tes adversaires vont voir à qui ils ont affaire.')}
       ${p.carte ? `<div class="photo-apercu"><img src="${p.carte}" alt="Ta photo acceptée"></div>` : ''}
@@ -152,6 +157,12 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
     : ouvrirFenetre(`${darius(`Ta photo n'a pas été retenue${p.motif ? ` : ${echap(p.motif)}` : '.'} Pas de souci, envoie-m'en une autre !`)}
       <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Envoyer une autre photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);
   f.querySelectorAll('[data-fermer-photo]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
+}
+
+// Redessine l'écran affiché quand la photo de ma carte change (hors combat et hors jeu en ligne).
+export function redessinerSiPossible() {
+  if (S.partie || S.mode === 'ligne' || S.tuto || document.querySelector('.voile, .scene-dialogue')) return;
+  if (['', '#', '#menu', '#personnage', '#collection'].includes(location.hash)) route();
 }
 
 // Étape 3 : après une montée de rareté (nouvelle action choisie), Darius raconte une anecdote et propose

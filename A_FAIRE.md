@@ -73,7 +73,7 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
   - [x] Étape 1 (30/11/2026) : envoi de 1 ou 2 photos depuis « Mon lutteur » (comptes connectés seulement, accord du joueur, accord d'un parent avant 15 ans), en attente dans Firebase. Choix de Corentin : photo telle quelle dans le cadre de la rareté ; seuls les joueurs connectés à un compte peuvent envoyer. Pas besoin d'activer Firebase Storage (photos allégées rangées dans Firestore).
   - [x] Étape 2 (30/11/2026) : vérification par Corentin dans le tableau de bord (accepter / refuser avec motif), fenêtre de Darius au joueur ; après un refus, le joueur peut renvoyer une photo.
   - [x] Étape 3 (30/11/2026) : Darius propose une nouvelle photo à chaque montée de rareté, après le choix de la nouvelle action (4 textes validés par Corentin).
-  - [ ] Étape 4 : affichage de la photo acceptée partout (collection, combats, en ligne, guerre de clan).
+  - [x] Étape 4 (30/11/2026) : affichage de la photo acceptée partout (ma carte, adversaire en ligne, lutteurs de la guerre de clan ; le serveur envoie les propriétaires du clan adverse).
   - [ ] Plus tard : **filtre « style carte »** pour que la photo se fonde dans le style dessiné du jeu (demande du 30/11/2026).
 - [x] (0.56.0) Chasse aux créateurs : compteur x / n, récompense du mois (Champion du Monde + 2 épiques + cadre), codes secrets côté serveur.
 - [ ] Corentin (plus tard, choix du 30/11/2026 : on garde les anciens codes pour l'instant) : donner à chaque créateur un code secret dans Firebase (nouvelle fiche avec l'ID = code secret, mêmes champs + `id` = nom public, ex. MALIK ; puis supprimer l'ancienne) et le leur transmettre. Guide pas à pas : `CAHIER_DES_CHARGES.md`, « Chasse aux créateurs et codes secrets ».

@@ -23,6 +23,7 @@ import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { PALIERS } from '../saison';
 import { icone } from './icones';
 import { enregistrerFiche } from '../personnage';
+import { appliquerPhoto, proprietaireGuerre } from '../photos-cartes';
 import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
@@ -56,8 +57,12 @@ export function sauverTournoi() {
 // false si une fiche n'est pas valide.
 export function enregistrerGuerre(t: TournoiEquipe): boolean {
   if (!(t.guerre?.createurs ?? []).every((cr) => createurValide(cr) && !!enregistrerCreateur(cr))) return false;
-  return Object.entries(t.guerre?.fiches ?? {}).every(([id, f]) => !!enregistrerFiche(f, id, t.guerre!.grades[id] ?? 1));
+  const ok = Object.entries(t.guerre?.fiches ?? {}).every(([id, f]) => !!enregistrerFiche(f, id, t.guerre!.grades[id] ?? 1));
+  // Photos acceptées des propriétaires (30/11/2026) : visibles au prochain affichage.
+  if (ok) for (const id of Object.keys(t.guerre?.fiches ?? {})) void appliquerPhoto(id, proprietaireGuerre(t.guerre!, id));
+  return ok;
 }
+
 
 // Envoie le résultat de la guerre au serveur (une seule fois), puis réaffiche.
 function envoyerGuerre(t: TournoiEquipe, zone: HTMLElement | null) {
