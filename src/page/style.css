@@ -2703,3 +2703,48 @@ body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2p
 .nv-defile { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; min-height: 0; flex: 1 1 auto; margin: 4px 0 10px; }
 .nv-anciennes summary { cursor: pointer; color: var(--bleu-coin, #5fb0ff); text-decoration: underline; font-weight: 600; margin: 10px 0 4px; }
 .nv-merci { flex: none; width: 100%; }
+
+/* ---------- Accueil verrouillé (30/11/2026, demande de Corentin) ----------
+   L'accueil tient exactement entre le haut de l'écran et la barre d'onglets : pas de défilement ni
+   d'effet élastique. Les tailles suivent la hauteur du téléphone (petit iPhone SE → grand écran). */
+html:has(body > #app > main.menu), body:has(#app > main.menu) { overflow: hidden; overscroll-behavior: none; }
+body.avec-onglets:has(#app > main.menu) { padding-bottom: 0; }
+main.menu {
+  height: calc(100dvh - 70px - env(safe-area-inset-bottom)); box-sizing: border-box;
+  padding-bottom: 0; display: flex; flex-direction: column; gap: 0; overflow: hidden;
+}
+.menu .lobby {
+  flex: 1 1 auto; min-height: 0; margin-bottom: 0; padding-bottom: clamp(8px, 1.6dvh, 16px);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: clamp(4px, 0.9dvh, 8px) 0;
+}
+.lb-cotes { gap: clamp(4px, 1.5dvh, 16px); padding-top: 2px; }
+.lb-cotes.droite { gap: clamp(4px, 1.1dvh, 10px); }
+.lb-rond { width: clamp(40px, 7.4dvh, 64px); height: clamp(40px, 7.4dvh, 64px); }
+.lb-rond-ico { width: 68%; height: 68%; }
+.lb-legende { font-size: clamp(11px, 1.5dvh, 13px); }
+.lb-pass { width: clamp(48px, 7.4dvh, 64px); height: clamp(48px, 7.4dvh, 64px); }
+.lb-pass-ico { width: 75%; height: 75%; }
+.lb-vedette { padding: clamp(8px, 4dvh, 40px) 0 4px; min-height: 0; }
+.lb-halo { top: clamp(0px, 3dvh, 30px); width: clamp(150px, 27dvh, 240px); height: clamp(150px, 26dvh, 230px); }
+.lb-carte { width: clamp(92px, 16dvh, 140px); }
+.lb-vedette-titre { margin-top: 4px; font-size: clamp(11px, 1.6dvh, 14px); }
+.lb-cote, .lb-lutter { height: clamp(62px, 10.5dvh, 92px); }
+.lb-lutter span { font-size: clamp(30px, 4.6dvh, 40px); }
+.lb-cote-ico { width: clamp(30px, 4.8dvh, 42px); height: clamp(30px, 4.8dvh, 42px); }
+/* Petits téléphones (iPhone SE, navigateur avec barres) : boutons ronds sans légende, pour que les
+   colonnes de côté ne débordent pas sur « Équipe » et « Tournois ». */
+@media (max-height: 640px) {
+  .menu .lobby .lb-legende { display: none; }
+  .lb-cotes, .lb-cotes.droite { gap: 6px; }
+  .lb-pass-palier { bottom: -6px; font-size: 13px; line-height: 17px; }
+}
+/* Un seul message à la fois, en bas de l'accueil, au-dessus de la barre d'onglets. */
+.accueil-bas { flex: none; margin: 0 -14px; padding: 6px 12px 8px; background: var(--arene); }
+.accueil-bas > * { margin: 0 !important; }
+.accueil-bas .reprise, .accueil-bas .bandeau-compte { padding: 8px 12px; }
+.accueil-bas .bandeau-compte p { margin: 0 0 6px; font-size: 14px; }
+.accueil-bas .reprise { grid-template-columns: 1fr auto; align-items: center; }
+.accueil-bas .reprise p { grid-column: 1 / -1; font-size: 14px; }
+.accueil-bas .lb-a-ouvrir { display: block; }
+.accueil-bas .lb-deja-compte { text-align: center; }
+.accueil-bas .mode-dev { font-size: 12px; text-align: center; }
