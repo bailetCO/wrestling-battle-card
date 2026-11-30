@@ -23,6 +23,8 @@ import { retourPaiement } from './ecrans/achat';
 import { accueillirRetour, ouvertureParLien, quandLibre } from './ecrans/retour';
 import { annoncerDecisionPhoto, redessinerSiPossible } from './ecrans/photo';
 import { chargerMaPhoto } from './photos-cartes';
+import { adminConnu, verifierAdmin } from './admin';
+const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
 
@@ -52,6 +54,7 @@ document.addEventListener('click', (ev) => {
 });
 route();
 void chargerMaPhoto(redessinerSiPossible); // photo acceptée sur ma carte Personnage (30/11/2026)
+void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossible(); }); // bouton « Tableau de bord » (administrateur)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent
