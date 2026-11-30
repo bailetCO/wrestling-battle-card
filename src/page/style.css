@@ -2653,3 +2653,19 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .proposer-double summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 .liste-doubles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Fonds d'écran des sections (30/11/2026, src/page/fonds.ts) : illustration fixe derrière l'écran,
+   voile sombre léger en haut et plus fort en bas (listes et boutons). Pas sur l'accueil ni en combat. */
+body[data-fond]::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 17, 39, .62) 0%, rgba(6, 17, 39, .38) 22%, rgba(6, 17, 39, .66) 48%, rgba(6, 17, 39, .9) 75%, var(--arene) 100%),
+    var(--fond-ecran) center top / cover no-repeat,
+    var(--arene);
+}
+body[data-fond="leger"]::before {
+  background: linear-gradient(180deg, rgba(6, 17, 39, .55), rgba(6, 17, 39, .8)), var(--fond-ecran) center / cover no-repeat, var(--arene);
+}
+body[data-fond]:has(main.combat, main.fin, main.moment-arbitre, main.accueil, main.menu)::before { display: none; }
+/* Textes posés directement sur l'illustration (sous-titres) : ombre sombre pour rester lisibles. */
+body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, .9); }
