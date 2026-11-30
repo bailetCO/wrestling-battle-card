@@ -25,5 +25,7 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 
 ## Plusieurs sessions Claude en parallèle
 - Je travaille parfois dans deux discussions Claude Code en même temps, chacune sur sa branche.
-- À chaque message, le hook scripts/synchro.sh (.claude/settings.json) récupère l'état de GitHub et signale ce qui est nouveau. Si main a avancé : fusionne origin/main dans ta branche avant de travailler (tests relancés). Si une autre branche active touche les mêmes fichiers que toi : préviens-moi.
+- À chaque message, le hook `scripts/synchro.sh` (.claude/settings.json) récupère l'état de GitHub et
+  signale ce qui est nouveau. Si main a avancé : fusionne origin/main dans ta branche avant de
+  travailler (tests relancés). Si une autre branche active touche les mêmes fichiers que toi : préviens-moi.
 - Ne modifie jamais la branche de travail d'une autre session ; tout passe par main (demande de fusion).
