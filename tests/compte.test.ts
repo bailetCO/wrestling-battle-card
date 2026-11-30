@@ -124,3 +124,18 @@ test('une session abîmée (jetons « undefined ») est oubliée au lancement', 
   assert.equal(sessionActuelle()?.uid, 'u1');
   delete (globalThis as Record<string, unknown>).localStorage;
 });
+
+test('« Bon retour » : seulement pour un joueur avec une progression, à l\'ouverture normale du jeu', async () => {
+  const { doitAccueillirRetour, ouvertureParLien } = await import('../src/page/compte');
+  const base = { coach: 'Coco', neuve: false, parLien: false, tuto: false, enLigne: false, hash: '' };
+  assert.ok(doitAccueillirRetour(base));
+  assert.ok(doitAccueillirRetour({ ...base, hash: '#menu' }));
+  assert.ok(!doitAccueillirRetour({ ...base, coach: null })); // appareil neuf : écran Nouveau joueur / J'ai déjà un compte
+  assert.ok(!doitAccueillirRetour({ ...base, neuve: true })); // tout nouveau joueur, rien à protéger encore
+  assert.ok(!doitAccueillirRetour({ ...base, parLien: true }));
+  assert.ok(!doitAccueillirRetour({ ...base, tuto: true }));
+  assert.ok(!doitAccueillirRetour({ ...base, enLigne: true }));
+  assert.ok(!doitAccueillirRetour({ ...base, hash: '#collection' })); // ouvert sur un écran précis
+  assert.ok(ouvertureParLien('?paiement=ok') && ouvertureParLien('?clan=ABCDEF') && ouvertureParLien('?parrain=x&de=Coco'));
+  assert.ok(!ouvertureParLien('') && !ouvertureParLien('?dev'));
+});

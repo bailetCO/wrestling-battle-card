@@ -20,6 +20,9 @@ import { demarrerOnglets } from './ecrans/onglets';
 import { demarrerCartes } from './carte';
 import { finirChargement } from './chargement';
 import { retourPaiement } from './ecrans/achat';
+import { accueillirRetour, ouvertureParLien } from './ecrans/retour';
+
+const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
 
 // Démarrage : tournoi en cours relu, puis premier écran.
 demarrerBeta(); // code d'invitation, nouveautés, installation
@@ -47,6 +50,7 @@ document.addEventListener('click', (ev) => {
 });
 route();
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
+void accueillirRetour(parLien); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026)
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)

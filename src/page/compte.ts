@@ -179,3 +179,16 @@ export function programmerEnregistrement(c: Collection) {
     ecouteurs.forEach((f) => f(ok ? 'ok' : 'erreur'));
   }, DELAI_ENREGISTREMENT);
 }
+
+// ---------- « Bon retour » à l'ouverture du jeu (30/11/2026, écran : ecrans/retour.ts) ----------
+
+// À appeler au démarrage, avant que les paramètres de l'adresse ne soient retirés.
+export function ouvertureParLien(adresse = location.search): boolean {
+  return /[?&](paiement|clan|parrain|de|code|invitation|salle)=/.test(adresse);
+}
+
+// Faut-il montrer « Bon retour » ? (sans affichage, pour les tests)
+export function doitAccueillirRetour(o: { coach: string | null; neuve: boolean; parLien: boolean; tuto: boolean; enLigne: boolean; hash: string }): boolean {
+  if (!o.coach || o.neuve || o.parLien || o.tuto || o.enLigne) return false;
+  return ['', '#', '#menu'].includes(o.hash);
+}

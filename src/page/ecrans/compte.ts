@@ -31,8 +31,10 @@ export function demarrerCompte() {
     document.querySelectorAll('.etat-cloud').forEach((x) => { x.textContent = e === 'en-cours' ? '☁ Sauvegarde…' : e === 'ok' ? '☁ Sauvegardé ✓' : '☁ Hors ligne'; });
     if (e === 'ok') void exporterSauvegarde(S.collection).then(noterSynchro);
   });
-  if (compteActuel()) void synchroniser(false);
+  if (compteActuel()) premiereSynchro = synchroniser(false);
 }
+// La synchronisation du lancement (pour l'écran « Bon retour », 30/11/2026).
+export let premiereSynchro: Promise<void> = Promise.resolve();
 
 // État du chargement de la collection du compte (29/11/2026) : 'echec' si elle n'a pas pu être lue
 // (pas de réseau, session expirée…) ; l'accueil et le profil proposent alors « Recharger ma progression ».
