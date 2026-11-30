@@ -41,3 +41,8 @@ test('ancienne sauvegarde : rien de « Nouveau », sauf le Classement (27/11/202
   assert.ok(tuilesVisibles(d).every((t) => !tuileNouvelle(d, t) || t === 'classement' || t === 'challenges'));
   assert.ok(tuileNouvelle(d, 'classement'));
 });
+
+test('Boutique ouverte dès le début (1er/12/2026) : l\'onglet ne dépend plus de la quête 9', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/page/ecrans/onglets.ts', import.meta.url), 'utf8');
+  assert.match(src, /id: 'boutique'[^\n]*tuile: 'combat'/);
+});
