@@ -4,10 +4,11 @@
 // saison, combats en ligne et entre amis. Chaque lutteur de la liste porte data-niv, data-puis et
 // data-ordre ; les filtres masquent ou réordonnent ces éléments, sans redessiner l'écran.
 
-import { CHAMPIONS, NIVEAUX, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CHAMPIONS, LUTTEURS, NIVEAUX, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { PUISSANCES } from '../puissances';
 import { icone } from './icones';
+import { SOURCES_PERSONNAGE } from '../personnage';
 
 export type Tri = 'nation' | 'puissance';
 // Gardés pendant la partie : en revenant sur un écran de choix, on retrouve ses filtres.
@@ -15,9 +16,14 @@ export const FILTRES: { rarete: NiveauCarte | 'toutes'; tri: Tri } = { rarete: '
 
 // Puissance d'une carte à ce niveau (note sur 100), ou null si inconnue (lutteur de test).
 // Une carte créateur reprend celle du Champion du Monde de sa nation (mêmes statistiques).
+// Une carte Personnage (la mienne, celle d'un adversaire en ligne ou d'un membre de clan) reprend celle de
+// sa commune d'origine, retrouvée par son style et ses chiffres (audit B7, 30/11/2026 : avant, « · »).
 export function puissanceDe(def: DefLutteur, niveau: NiveauCarte): number | null {
   const id = def.id.startsWith('createur-') ? CHAMPIONS.find((c) => c.nation === def.nation)?.id ?? def.id : def.id;
-  return PUISSANCES[id]?.[niveau] ?? null;
+  const p = PUISSANCES[id]?.[niveau];
+  if (p !== undefined) return p;
+  const source = LUTTEURS.find((l) => l.id === SOURCES_PERSONNAGE[def.id]);
+  return source ? PUISSANCES[source.id]?.[niveau] ?? null : null;
 }
 
 export const badgePuissance = (p: number | null) => (p === null ? '' : `<span class="badge-puissance" title="Puissance calculée par l'ordinateur : ${p} % de victoires en combats simulés">${icone('puissance')} ${p}</span>`);

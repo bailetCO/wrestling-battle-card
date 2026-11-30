@@ -147,3 +147,13 @@ test('actions (30/11/2026) : choix libre parmi les 15 actions ordinaires, jamais
   assert.deepEqual(r.personnage!.deblocages, ['parade', 'esquive']);
   assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'bras_tire', 'contre']), 3), null);
 });
+
+test('puissance affichée de la carte Personnage : celle de sa commune d\'origine (avant : « · »)', async () => {
+  const { puissanceDe } = await import('../src/page/ecrans/filtres');
+  const c = nouveau(true);
+  creerPersonnage(c, SOURCE, 'japon', [...TROIS, 'contre']);
+  const d = defPersonnage(c.personnage, 'Coco')!;
+  const p = puissanceDe(d, 'commune');
+  assert.equal(typeof p, 'number');
+  assert.equal(p, puissanceDe(trouverLutteur(SOURCE), 'commune'));
+});

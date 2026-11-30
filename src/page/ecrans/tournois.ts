@@ -8,7 +8,7 @@ import { LUTTEUR_TEST, NATIONS, avecBonus, avecBuffTemporaire, bonusNation, trou
 import { Partie } from '../partie';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { niveauClub, possede, sauver } from '../collection';
-import { NOM_MATCH, avancer, creerTournoiEquipe, enregistrer, enregistrerDuel, equipeFinie, finie, gagnerCombatTournoi, payerInscription, places, prochainDuel, recompenserTournoi, scoreEquipe, avancerI, creerIndividuel, niveauMatchI, enregistrerI, exemptes, exemption, finieI, nombreParticipants, placesI, joueurInvaincu, type CleMatch, type Competition, type Individuel, type MatchI, type Tournoi, type TournoiEquipe } from '../tournoi';
+import { NOM_MATCH, perdreDuelInterrompu, avancer, creerTournoiEquipe, enregistrer, enregistrerDuel, equipeFinie, finie, gagnerCombatTournoi, payerInscription, places, prochainDuel, recompenserTournoi, scoreEquipe, avancerI, creerIndividuel, niveauMatchI, enregistrerI, exemptes, exemption, finieI, nombreParticipants, placesI, joueurInvaincu, type CleMatch, type Competition, type Individuel, type MatchI, type Tournoi, type TournoiEquipe } from '../tournoi';
 import { DEV } from '../dev';
 import { ICONE_MEDAILLE, defJoueur, niveauDe, porteMonnaie } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -35,7 +35,11 @@ export function chargerTournoi(): Tournoi | null {
   try {
     const t = JSON.parse(localStorage.getItem(CLE_TOURNOI) ?? 'null');
     if (t?.type === 'equipe' && t.guerre && !enregistrerGuerre(t)) return null; // fiche illisible : guerre oubliée
-    return t && (t.type === 'individuel' || t.type === 'competition' || t.type === 'equipe') ? t : null;
+    if (!(t && (t.type === 'individuel' || t.type === 'competition' || t.type === 'equipe'))) return null;
+    // Audit B5 (30/11/2026) : la page a été rechargée en plein duel. Avant, le duel recommençait à 0-0
+    // (on pouvait recharger pour retenter un combat perdu) ; maintenant il compte comme perdu.
+    if (perdreDuelInterrompu(t)) { try { localStorage.setItem(CLE_TOURNOI, JSON.stringify(t)); } catch { /* tant pis */ } }
+    return t;
   } catch {
     return null;
   }
@@ -434,6 +438,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   S.recompenseDonnee = true; // pas de récompense d'arène
   S.tuto = false;
   S.enTournoi = cle;
+  if (S.tournoi) { (S.tournoi as { duelEnCours?: CleMatch | number }).duelEnCours = cle; sauverTournoi(); } // audit B5
   S.interclubEnCours = false;
   demarrer(auto);
 }
@@ -441,6 +446,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
 // Fin d'un combat du joueur dans un tournoi : on note le résultat, +1 médaille s'il gagne.
 export function finCombatTournoi(abandon: boolean) {
   const cle = S.enTournoi;
+  if (S.tournoi) delete (S.tournoi as { duelEnCours?: unknown }).duelEnCours;
   S.enTournoi = null;
   S.bonusEnCours = null;
   if (!S.partie || !S.tournoi || cle === null) return ecranTournois();

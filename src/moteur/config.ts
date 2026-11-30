@@ -407,7 +407,7 @@ export const REGLES = {
   // Mon Club : s'ouvre à 10 médailles, puis +1 niveau toutes les 10 médailles de plus (niveau 10 au
   // maximum). Le niveau donne le nombre de places pour les lutteurs recrutés (1 place par niveau).
   // Menu principal ouvert pas à pas : étape du mode histoire (0 = étape 1) où chaque tuile apparaît.
-  // Tournois à l'étape 2, Mon Club et la saison sportive à la 3, Social à la 4, Fusion à la 8.
+  // (Étapes de chaque tuile : voir menu.etapeTuile plus bas, à jour depuis le 28/11/2026.)
   // Grand tutoriel : un combat express de 2 minutes (4 tours guidés, puis libre jusqu'au 6e tour).
   // enduranceEssai : lutteur d'essai et adversaire des tutoriels courts (assez pour ne rien rater pendant les
   // tours guidés) ; une partie d'essai gagnée rapporte un booster classique, une fois par tutoriel.
@@ -681,7 +681,8 @@ export const REGLES = {
   buffs: {
     tailles: [1, 2, 5] as const, // %
     plafond: 5, // % de buffs au plus sur une même carte
-    prixPieces: { 1: 300, 2: 500, 5: 1000 } as Record<number, number>,
+    // 30/11/2026 (choix de Corentin) : prix baissés avec la taille des buffs (avant : 300, 500, 1 000).
+    prixPieces: { 1: 100, 2: 200, 5: 450 } as Record<number, number>,
     // Anciennes tailles (avant le 30/11/2026) → nouvelles, pour convertir les sauvegardes.
     anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
     diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3

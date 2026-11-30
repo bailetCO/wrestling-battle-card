@@ -1,4 +1,5 @@
 import { adversaireRejeu } from '../personnage-quetes';
+import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE } from '../personnage';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
 import { dessinArbitre, imageArbitre } from '../arbitre';
@@ -64,6 +65,7 @@ export function texteAuto(): string {
 
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.
 export function demarrer(auto: boolean) {
+  noterDebutCombat(); // pour « Quitter le combat ? » (audit B5)
   // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
   const mode = modeAutoEnCours();
   const moi = S.partie?.idHumain ?? '';

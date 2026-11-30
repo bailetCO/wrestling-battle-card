@@ -27,9 +27,11 @@ function defiler(ecran: HTMLElement): ReturnType<typeof setInterval> | null {
   return setInterval(() => {
     i = (i + 1) % FONDS.length;
     cache.src = adresseFond(FONDS[i]);
-    cache.classList.remove('ch-cache');
-    visible.classList.add('ch-cache');
+    // Audit B7 (30/11/2026) : le fondu ne commence qu'une fois la nouvelle image prête (avant, il
+    // pouvait montrer deux images à moitié, ou une image encore en chargement).
+    const [entrant, sortant] = [cache, visible];
     [visible, cache] = [cache, visible];
+    void entrant.decode().catch(() => {}).then(() => { entrant.classList.remove('ch-cache'); sortant.classList.add('ch-cache'); });
   }, C.defilementMs);
 }
 

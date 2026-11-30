@@ -155,3 +155,21 @@ test('guerre de clan : les 5 duels sont joués, pas de récompense de fin (elles
   assert.equal(c.dollars, avant.dollars);
   assert.ok(b.every((x) => x.type !== 'epique'));
 });
+
+test('audit B5 : page rechargée en plein duel de tournoi → duel compté perdu (avant : il recommençait à 0-0)', async () => {
+  const { perdreDuelInterrompu, creerIndividuel: ci, prochainMatchI: pm, creerTournoiEquipe: cte } = await import('../src/page/tournoi');
+  const t = ci('usa', 8, 3);
+  const cle = pm(t)!;
+  assert.equal(perdreDuelInterrompu(t), false); // pas de duel en cours
+  (t as { duelEnCours?: number }).duelEnCours = cle;
+  assert.equal(perdreDuelInterrompu(JSON.parse(JSON.stringify(t))), true);
+  const relu = JSON.parse(JSON.stringify(t));
+  perdreDuelInterrompu(relu);
+  assert.notEqual(relu.matchs[cle].vainqueur, 0); // le joueur (0) n'a pas gagné ce match
+  assert.ok(relu.matchs[cle].vainqueur !== undefined);
+  assert.equal(relu.duelEnCours, undefined);
+  const e = cte(['usa', 'europe', 'japon', 'russie', 'afrique'], 5);
+  (e as { duelEnCours?: number }).duelEnCours = 0;
+  assert.equal(perdreDuelInterrompu(e), true);
+  assert.equal(e.resultats[0], false);
+});
