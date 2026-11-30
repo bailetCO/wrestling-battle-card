@@ -121,3 +121,18 @@ export const avisEnvoye = () => ecrire(CLE_AVIS, { ...etatAvis(), envoye: true }
 const CLE_CONTACT = 'wbc-contact';
 export const contact = () => lire<{ email: string; age15: boolean }>(CLE_CONTACT, { email: '', age15: false });
 export const garderContact = (email: string, age15: boolean) => ecrire(CLE_CONTACT, { email: age15 ? email : '', age15 });
+
+// ---------- Erreurs qui ne viennent pas du jeu (30/11/2026) ----------
+// Certains navigateurs ou extensions (portefeuilles de cryptomonnaie, navigateurs intégrés de Gmail,
+// Google, Instagram…) ajoutent leur propre code à toutes les pages. Quand ce code plante, ce n'est pas
+// une erreur du jeu : pas de fenêtre « Oups » (signalement du 30/11/2026 : « window.ethereum.selectedAddress »).
+const ERREURS_EXTERIEURES = [
+  /ethereum/i, /web3/i, /solana/i, /tronweb/i, /metamask/i, /phantom/i, /coinbase/i,
+  /webkit\.messageHandlers/i, /__gCrWeb/, /__firefox__/, /instantSearchSDKJSBridgeClearHighlight/,
+  /ResizeObserver loop/i, /^Script error\.?$/i,
+];
+export function erreurExterieure(message: string, fichier = ''): boolean {
+  if (ERREURS_EXTERIEURES.some((m) => m.test(message))) return true;
+  // Script d'une extension (adresse propre aux extensions) : pas le jeu.
+  return /^(chrome|moz|safari(-web)?|webkit-masked-url)-extension:|^webkit-masked-url:/i.test(fichier);
+}
