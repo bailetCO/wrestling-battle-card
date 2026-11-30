@@ -368,6 +368,7 @@ export interface InfoGuerre {
   semaine: string;
   clan: string;
   uids: string[]; // propriétaires de mes 5 lutteurs (membres du clan), dans l'ordre des duels
+  uidsEux?: string[]; // propriétaires des 5 lutteurs d'un clan adverse (photos de leurs cartes, 30/11/2026)
   fiches: Record<string, unknown>; // fiches des lutteurs (les miens et ceux d'un clan adverse), par identifiant de carte
   grades: Record<string, number>;
   niveau: Niveau; // normal contre une équipe de l'ordinateur, fort contre un autre clan ou les créateurs

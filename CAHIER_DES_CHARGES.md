@@ -617,6 +617,32 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 - Chiffres dans `REGLES.personnage` (`config.ts`), logique dans `src/page/personnage-quetes.ts`.
 - À venir : lot E (buffs en euros, par Stripe).
 
+### Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026)
+- Écran « Mon lutteur » → bloc **Ma photo** → écran **Ma photo** (adresse #photo, même fond que « Mon lutteur »).
+- Réservé aux joueurs **connectés à un vrai compte** (Google ou e-mail) ; sinon le bouton ouvre « Mon compte ».
+- Le joueur envoie **1 ou 2 photos** : la carte, et en option une 2e pour les petits cadres (sans 2e photo, la première sert partout).
+- Le jeu **recadre** chaque photo au format des illustrations (3:2 ; toute la largeur, plutôt le haut d'une photo en hauteur pour garder la tête) et l'**allège** (960 × 640 pour la carte, 600 × 400 pour la 2e ; 180 Ko au plus chacune). Chiffres : `REGLES.photos`.
+- Cases obligatoires : « C'est moi sur la photo, et j'accepte qu'elle soit vue par les autres joueurs » ; « J'ai 15 ans ou plus », sinon « Un de mes parents est d'accord ».
+- La photo part **en attente** dans Firebase (`photos/<joueur>`). Elle n'est visible que par son propriétaire et les administrateurs ; seul un administrateur peut la passer « acceptée » ou « refusée » (étape 2). Un envoi par minute au plus ; un nouvel envoi remplace le précédent et repart en attente.
+- Le bloc « Ma photo » affiche l'état : pas de photo, en vérification, acceptée, pas retenue. Bouton « Retirer ma photo » : la photo est effacée de Firebase.
+- **Vérification (étape 2)** : tableau de bord (#tableau, administrateurs seulement), bloc « Photos à vérifier » en haut : chaque photo en attente (la plus ancienne d'abord) avec le pseudo, la date, l'âge déclaré (moins de 15 ans : accord d'un parent coché).
+  - **Accepter** : la photo passe « acceptée » et une copie part dans `photosPubliques/<joueur>`, lisible par tous les joueurs connectés (affichage sur les cartes : étape 4).
+  - **Refuser** : un motif au choix parmi 4 (`MOTIFS_REFUS`) ; les images sont effacées, le motif reste.
+  - **Le joueur est prévenu une fois**, à l'ouverture du jeu, par une fenêtre de Darius : acceptée (« Voir mon lutteur ») ou refusée avec le motif (« Envoyer une autre photo » / « Plus tard »).
+  - **Après un refus, le joueur peut renvoyer une nouvelle photo** (précision de Corentin, 30/11/2026), une minute au moins après la précédente ; le bouton du bloc devient « Envoyer une autre photo ». Elle repart en vérification.
+  - « Retirer ma photo » efface aussi la copie publique.
+- **Darius à chaque montée de rareté (étape 3)** : juste après le choix de la nouvelle action (rare, épique, légendaire, Champion du Monde ; pas tant qu'une autre action reste à choisir), un écran « Niveau <rareté> ! » où Darius raconte une anecdote et propose une nouvelle photo : « Envoyer une photo » (ou « Me connecter » sans compte) / « Plus tard ». Textes validés par Corentin (`PROPOSITIONS_RARETE`, src/page/photos.ts) :
+  - Rare : « Mon premier vrai combat, j'avais tellement le trac que j'ai salué l'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de ta dernière compétition pour fêter ça ? »
+  - Épique : « À ton âge, je m'entraînais à 6 h du matin avant l'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo. »
+  - Légendaire : « Ma première médaille internationale, je l'ai gagnée sur une prise que je ratais toujours à l'entraînement. Rien n'est impossible ! Une photo de toi en compétition pour marquer le coup ? »
+  - Champion du Monde : « Champion du Monde ! J'en ai eu les larmes aux yeux le jour où c'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi ! »
+- **Affichage (étape 4)** : une photo acceptée remplace l'illustration de la carte Personnage **à tous les niveaux de rareté** (le cadre reste celui de la rareté) ; la 2e photo (sinon la première) sert dans les petits cadres et les vignettes.
+  - **Ma carte** : la photo est relue à chaque ouverture du jeu (et gardée sur le téléphone pour s'afficher tout de suite) ; elle apparaît aussitôt après l'annonce « Ta photo est validée ». « Retirer ma photo » rend l'illustration tout de suite.
+  - **Adversaire en ligne** : sa photo est retrouvée grâce à son compte dans la salle (garanti par les règles Firebase).
+  - **Guerre de clan** : le serveur envoie les propriétaires des 5 lutteurs du clan adverse (`uids`) ; mes 5 lutteurs sont déjà connus. Chaque lutteur montre la photo de son propriétaire.
+  - Sans photo acceptée, la carte garde son illustration habituelle.
+- Plus tard : filtre « style carte ».
+
 ### Buffs (lot D, 29/11/2026)
 
 - Un buff améliore une carte d'un pourcentage (endurance, force, récupération), **pour toujours** : impossible de le retirer ou de le déplacer ; il reste sur la carte quand ses doubles servent à une fusion ou à un échange. Tailles : +1, +2, +5 %. Plafond : **+5 % par carte** (plusieurs buffs s'additionnent tant qu'ils tiennent dessous). Équilibrage du 30/11/2026 (choix de Corentin) : avant, +3, +6, +15 % et plafond 15,5 % ; un buff de +15 % valait 3 à 4 niveaux de fusion. Les sauvegardes sont converties au chargement (+3 → +1, +6 → +2, +15 → +5 ; buffs posés divisés par 3).

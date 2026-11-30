@@ -21,6 +21,7 @@ import {
 } from '../moteur';
 import mqtt from 'mqtt';
 import { ID_ADVERSE, ID_PERSONNAGE, defDepuisFiche, enregistrerAdverse, type FichePerso } from './personnage';
+import { appliquerPhoto } from './photos-cartes';
 import { HasardRejouable, type TourJoue } from './partie';
 
 // ---------- Transport : la salle ----------
@@ -366,11 +367,13 @@ export class Duel {
     this.sauvegarder(this.moiP);
   }
 
+  private amiPeer: string | null = null; // identifiant de l'ami dans la salle (son compte Firebase)
   private ami(): Presence | null {
     for (const p of this.salle.pairs()) {
       const pr = lirePresence(p.presence);
-      if (pr && pr.role !== this.role) return pr;
+      if (pr && pr.role !== this.role) { this.amiPeer = p.peer; return pr; }
     }
+    this.amiPeer = null;
     return null;
   }
 
@@ -455,6 +458,8 @@ export class Duel {
     v.monLutteur = moi.lu;
     // Personnage de l'ami : sa carte est reconstruite d'après sa fiche, sous un identifiant à part.
     v.amiLutteur = ami?.lu === ID_PERSONNAGE ? (enregistrerAdverse(ami.pe) ? ID_ADVERSE : null) : ami?.lu ?? null;
+    // Sa photo acceptée sur sa carte Personnage (30/11/2026) : visible au prochain affichage.
+    if (v.amiLutteur === ID_ADVERSE) void appliquerPhoto(ID_ADVERSE, this.amiPeer);
     v.monStyle = moi.sy ?? 0;
     v.amiStyle = ami?.sy ?? 0;
     v.revancheAmi = !!ami?.rv;

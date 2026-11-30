@@ -19,6 +19,7 @@ import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
+import { ecranPhoto } from './photo';
 import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage, ecranQuatriemeAction, reprendreQuatriemeAction } from './personnage';
 import { ecranClan } from './clan';
 import { fondDe, poserFond } from '../fonds';
@@ -51,6 +52,7 @@ export function route() {
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#personnage') return ecranPersonnage();
+  if (h === '#photo') return ecranPhoto();
   if (h === '#clan') return void ecranClan();
   if (h === '#saison') return ecranSaison();
   if (h === '#legal') return ecranLegal();

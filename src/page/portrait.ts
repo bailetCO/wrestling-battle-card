@@ -124,8 +124,20 @@ const TEINTES: Record<string, (keyof typeof PEAU)[]> = {
 };
 const COIFFURES: Coiffure[] = ['ras', 'pics', 'crete', 'meche', 'chauve', 'boucles', 'tresses'];
 const PILOSITES: Pilosite[] = ['aucune', 'aucune', 'barbe', 'bouc', 'moustache'];
+// Photos acceptées des joueurs sur leur carte Personnage (étape 4, 30/11/2026), par identifiant de carte
+// (la mienne, l'adversaire en ligne, les lutteurs d'une guerre de clan) : la photo remplace l'illustration
+// à tous les niveaux (le cadre reste celui de la rareté). Rempli par photos-cartes.ts.
+export const PHOTOS_CARTES: Record<string, { carte: string; vignette: string }> = {};
+
 export function apparenceDe(def: DefLutteur): Apparence {
   const base = APPARENCE[def.id] ?? apparenceDessinee(def);
+  const photo = PHOTOS_CARTES[def.id];
+  if (photo) {
+    return {
+      ...base, image: photo.carte, cadrage: '50% 30%', vignette: photo.vignette, cadrageVignette: '50% 25%', visage: photo.vignette,
+      images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, photo.carte])),
+    };
+  }
   const studio = ILLUSTRATIONS_STUDIO[def.id];
   if (studio) return { ...base, ...illustrationsStudio(studio) };
   // Créateurs : une seule illustration, montrée quel que soit le niveau affiché.

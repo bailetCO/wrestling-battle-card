@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.57.0';
+export const VERSION = '0.58.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.58.0',
+    date: '2026-11-30',
+    lignes: [
+      'Ta photo sur ta carte ! Dans « Mon lutteur », envoie une photo de toi en compétition (compte connecté).',
+      'Chaque photo est vérifiée avant d\'apparaître. Refusée ? Darius te dit pourquoi, et tu peux en envoyer une autre.',
+      'Acceptée, elle remplace l\'illustration de ta carte à tous les niveaux, et tes adversaires la voient en ligne et en guerre de clan.',
+      'À chaque montée de rareté, Darius te raconte une anecdote et te propose une nouvelle photo.',
+    ],
+  },
   {
     version: '0.57.0',
     date: '2026-11-30',

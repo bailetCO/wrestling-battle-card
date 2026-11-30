@@ -1,0 +1,134 @@
+// Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : vérifications avant envoi,
+// recadrage au format des illustrations, lecture de la fiche Firebase.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES } from '../src/moteur';
+import { MOTIFS_REFUS, adresseImage, cadrage, decisionAAnnoncer, lireAVerifier, lirePhoto, verifierEnvoi, versBase64, type EnvoiPhoto } from '../src/page/photos';
+
+const img = (n = 1000, format: 'webp' | 'jpeg' = 'webp') => ({ octets: new Uint8Array(n), format });
+const base: EnvoiPhoto = { compte: true, accord: true, age15: true, parent: false, carte: img() };
+
+test('Photo : un envoi complet est accepté', () => {
+  assert.equal(verifierEnvoi(base), null);
+  assert.equal(verifierEnvoi({ ...base, presentation: img(500) }), null);
+});
+
+test('Photo : seulement avec un vrai compte', () => {
+  assert.match(verifierEnvoi({ ...base, compte: false })!, /Connecte-toi/);
+});
+
+test('Photo : il faut une photo, pas trop lourde', () => {
+  assert.match(verifierEnvoi({ ...base, carte: null })!, /Choisis une photo/);
+  assert.match(verifierEnvoi({ ...base, carte: img(REGLES.photos.poidsMax + 1) })!, /trop lourde/);
+  assert.match(verifierEnvoi({ ...base, presentation: img(REGLES.photos.poidsMax + 1) })!, /trop lourde/);
+  assert.match(verifierEnvoi({ ...base, carte: img(0) })!, /pas pu être lue/);
+  assert.match(verifierEnvoi({ ...base, presentation: img(100, 'jpeg') })!, /même format/);
+});
+
+test('Photo : accord obligatoire, et accord d\'un parent avant 15 ans', () => {
+  assert.match(verifierEnvoi({ ...base, accord: false })!, /Coche la case/);
+  assert.match(verifierEnvoi({ ...base, age15: false })!, /parent/);
+  assert.equal(verifierEnvoi({ ...base, age15: false, parent: true }), null);
+});
+
+test('Photo : recadrage au format 3:2, plutôt le haut d\'une photo en hauteur', () => {
+  // Photo de téléphone en hauteur (3000 × 4000) : toute la largeur, une bande de 2000 de haut.
+  assert.deepEqual(cadrage(3000, 4000, 960, 640, 0.25), { x: 0, y: 500, l: 3000, h: 2000 });
+  // Photo en largeur très allongée (4000 × 1000) : toute la hauteur, centrée de côté.
+  assert.deepEqual(cadrage(4000, 1000, 960, 640), { x: 1250, y: 0, l: 1500, h: 1000 });
+  // Déjà au bon format : rien à couper.
+  assert.deepEqual(cadrage(1152, 768, 960, 640), { x: 0, y: 0, l: 1152, h: 768 });
+});
+
+test('Photo : octets en texte et adresse d\'image', () => {
+  assert.equal(versBase64(new Uint8Array([72, 105])), 'SGk=');
+  const gros = new Uint8Array(100_000).fill(65);
+  assert.equal(Buffer.from(versBase64(gros), 'base64').length, 100_000);
+  assert.equal(adresseImage('jpeg', 'AAA'), 'data:image/jpeg;base64,AAA');
+  assert.equal(adresseImage('webp', 'AAA'), 'data:image/webp;base64,AAA');
+});
+
+test('Photo : lecture de la fiche Firebase', () => {
+  const p = lirePhoto({ carte: { bytesValue: 'AAA' }, format: { stringValue: 'jpeg' }, statut: { stringValue: 'attente' }, envoye: { timestampValue: '2026-11-30T15:00:00Z' } });
+  assert.deepEqual(p, { statut: 'attente', carte: 'data:image/jpeg;base64,AAA', presentation: null, envoye: Date.parse('2026-11-30T15:00:00Z'), motif: '', verifie: 0 });
+  assert.equal(lirePhoto({ statut: { stringValue: 'attente' } }), null);
+  // Refusée : les images sont effacées, il reste le motif.
+  const r = lirePhoto({ statut: { stringValue: 'refusee' }, motif: { stringValue: MOTIFS_REFUS[0] }, verifie: { timestampValue: '2026-11-30T16:00:00Z' } })!;
+  assert.equal(r.carte, null);
+  assert.equal(r.motif, MOTIFS_REFUS[0]);
+  assert.equal(lirePhoto({ carte: { bytesValue: 'AAA' }, statut: { stringValue: 'publiee' } }), null);
+});
+
+test('Photo : la décision est annoncée une seule fois au joueur', () => {
+  const p = lirePhoto({ carte: { bytesValue: 'AAA' }, statut: { stringValue: 'acceptee' }, verifie: { timestampValue: '2026-11-30T16:00:00Z' } })!;
+  assert.equal(decisionAAnnoncer(p, 0), p);
+  assert.equal(decisionAAnnoncer(p, p.verifie), null); // déjà vue
+  assert.equal(decisionAAnnoncer(null, 0), null);
+  // En attente (nouvel envoi après un refus) : rien à annoncer.
+  assert.equal(decisionAAnnoncer({ ...p, statut: 'attente' }, 0), null);
+  // Nouvelle décision après une plus ancienne déjà vue : annoncée.
+  assert.equal(decisionAAnnoncer({ ...p, statut: 'refusee', verifie: p.verifie + 1000 }, p.verifie)?.statut, 'refusee');
+});
+
+test('Photo : fiches à vérifier pour le tableau de bord', () => {
+  const v = lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' }, carte: { bytesValue: 'AAA' }, pseudo: { stringValue: 'Coach' }, age15: { booleanValue: false }, parent: { booleanValue: true } });
+  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', age15: false, parent: true, envoye: 0, format: 'webp', carte: 'AAA', presentation: null });
+  assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'AAA' } }), null);
+  assert.ok(MOTIFS_REFUS.every((m) => m.length <= 120)); // limite des règles Firebase
+});
+
+test('Photo : Darius a un texte pour chaque montée de rareté (rare, épique, légendaire, Champion du Monde)', async () => {
+  const { PROPOSITIONS_RARETE } = await import('../src/page/photos');
+  assert.deepEqual(Object.keys(PROPOSITIONS_RARETE), ['rare', 'epique', 'legendaire', 'champion']);
+  assert.equal(PROPOSITIONS_RARETE.commune, undefined);
+});
+
+test('Photo : copie publique lue pour l\'affichage (2e photo, sinon la première partout)', async () => {
+  const { lirePhotoPublique } = await import('../src/page/photos-cartes');
+  assert.deepEqual(lirePhotoPublique({ carte: { bytesValue: 'AAA' }, format: { stringValue: 'jpeg' } }), { carte: 'data:image/jpeg;base64,AAA', vignette: 'data:image/jpeg;base64,AAA' });
+  assert.deepEqual(lirePhotoPublique({ carte: { bytesValue: 'AAA' }, presentation: { bytesValue: 'BBB' } }), { carte: 'data:image/webp;base64,AAA', vignette: 'data:image/webp;base64,BBB' });
+  assert.equal(lirePhotoPublique({}), null);
+  assert.equal(lirePhotoPublique(undefined), null);
+});
+
+test('Photo : propriétaires des lutteurs d\'une guerre de clan', async () => {
+  const { proprietaireGuerre } = await import('../src/page/photos-cartes');
+  const g = { uids: ['a', 'b', 'c', 'd', 'e'], uidsEux: ['v', 'w', 'x', 'y', 'z'] };
+  assert.equal(proprietaireGuerre(g, 'guerre-moi-0'), 'a');
+  assert.equal(proprietaireGuerre(g, 'guerre-eux-4'), 'z');
+  assert.equal(proprietaireGuerre({ uids: ['a'] }, 'guerre-eux-0'), null); // ancienne guerre sans les propriétaires adverses
+  assert.equal(proprietaireGuerre(g, 'europe-10'), null);
+});
+
+test('Photo : une photo acceptée remplace l\'illustration à tous les niveaux, et disparaît quand on la retire', async () => {
+  const { PHOTOS_CARTES, apparenceDe } = await import('../src/page/portrait');
+  const { trouverLutteur } = await import('../src/moteur');
+  const def = { ...trouverLutteur('europe-10'), id: 'photo-test' };
+  const sans = apparenceDe(def);
+  PHOTOS_CARTES['photo-test'] = { carte: 'data:image/webp;base64,AAA', vignette: 'data:image/webp;base64,BBB' };
+  const a = apparenceDe(def);
+  assert.deepEqual(Object.values(a.images ?? {}), Array(5).fill('data:image/webp;base64,AAA'));
+  assert.equal(a.vignette, 'data:image/webp;base64,BBB');
+  delete PHOTOS_CARTES['photo-test'];
+  assert.deepEqual(apparenceDe(def), sans);
+});
+
+test('Photo : nouvel adversaire, l\'ancienne photo disparaît tout de suite', async () => {
+  const { PHOTOS_CARTES } = await import('../src/page/portrait');
+  const { appliquerPhoto } = await import('../src/page/photos-cartes');
+  const vraiFetch = globalThis.fetch;
+  // Firebase simulé : « avec-photo » a une photo, les autres non.
+  globalThis.fetch = (async (u: string) => (String(u).includes('avec-photo')
+    ? new Response(JSON.stringify({ fields: { carte: { bytesValue: 'AAA' } } }), { status: 200 })
+    : new Response('{}', { status: 404 }))) as typeof fetch;
+  const fb = await import('../src/page/firebase');
+  fb.changerSession({ uid: 'moi', jeton: 'x', renouvellement: 'y', expire: Date.now() + 3600e3 });
+  try {
+    assert.equal(await appliquerPhoto('personnage-ami', 'avec-photo'), true);
+    assert.equal(PHOTOS_CARTES['personnage-ami']?.carte, 'data:image/webp;base64,AAA');
+    const p = appliquerPhoto('personnage-ami', 'sans-photo');
+    assert.equal(PHOTOS_CARTES['personnage-ami'], undefined); // effacée avant même la réponse
+    assert.equal(await p, false);
+    assert.equal(await appliquerPhoto('personnage-ami', 'pas un identifiant/../'), false);
+  } finally { globalThis.fetch = vraiFetch; fb.changerSession(null); }
+});

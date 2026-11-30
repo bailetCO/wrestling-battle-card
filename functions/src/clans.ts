@@ -135,7 +135,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const pool = [...interclubDe(autre, semaine)];
         const pris: string[] = [];
         while (pris.length < DUELS_GUERRE) pris.push(pool.splice(randomInt(0, pool.length), 1)[0]);
-        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso) };
+        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso), uids: pris }; // uids : pour afficher leur photo acceptée (30/11/2026)
       }
     }
     if (!adversaire) {

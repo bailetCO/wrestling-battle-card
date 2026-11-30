@@ -694,6 +694,19 @@ export const REGLES = {
     anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
     diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3
   },
+  // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
+  // par Corentin avant d'apparaître. Format des illustrations du jeu (3:2, comme 1152 × 768).
+  photos: {
+    largeur: 960, // pixels, image de la carte
+    hauteur: 640,
+    largeurPresentation: 600, // pixels, 2e image (présentation dans les petits cadres)
+    hauteurPresentation: 400,
+    qualite: [0.82, 0.7, 0.58, 0.46], // qualités essayées tant que l'image dépasse le poids maximal
+    poidsMax: 180_000, // octets par image (même limite dans les règles Firebase)
+    poidsFichierMax: 20_000_000, // octets : fichier choisi sur le téléphone (au-delà, refusé avant traitement)
+    cadrageVertical: 0.25, // 0 = haut, 0,5 = milieu : on garde plutôt le haut (la tête) d'une photo en hauteur
+    delaiEnvoi: 60, // secondes au moins entre deux envois (même limite dans les règles Firebase)
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat
