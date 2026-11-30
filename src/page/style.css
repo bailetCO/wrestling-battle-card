@@ -2853,3 +2853,12 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .regles-salle .regles-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .choix-regle { padding: 8px 6px; border-radius: 10px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; font: inherit; font-weight: 600; }
 .choix-regle.pris { border-color: var(--orange); background: rgba(240, 124, 42, .2); }
+
+/* Haut de l'écran (1er/12/2026, retour de Corentin) : sur iPhone et certains Android, l'heure et la
+   caméra frontale recouvrent le haut. Une bande opaque fixe y reste toujours : en faisant défiler, rien
+   ne passe plus dessous. Hauteur nulle sur les écrans sans encoche. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 90; pointer-events: none;
+  height: env(safe-area-inset-top, 0px);
+  background: linear-gradient(180deg, #040a1a 70%, rgba(4, 10, 26, .85));
+}
