@@ -2849,3 +2849,7 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .rc-cadre { position: absolute; border: 2px solid var(--orange); border-radius: 8px; box-shadow: 0 0 0 999px rgba(4, 10, 26, .62); pointer-events: none; }
 .rc-zoom { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
 .rc-zoom input { flex: 1; accent-color: var(--orange); }
+/* Règles de la salle en ligne (1er/12/2026) */
+.regles-salle .regles-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.choix-regle { padding: 8px 6px; border-radius: 10px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; font: inherit; font-weight: 600; }
+.choix-regle.pris { border-color: var(--orange); background: rgba(240, 124, 42, .2); }

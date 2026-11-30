@@ -448,3 +448,38 @@ test('durée infinie entre amis : le combat va jusqu\'au tombé, même combat de
     a.fermer(); b.fermer();
   }
 });
+
+// 1er/12/2026 (retour de Corentin) : salle en combat rapide ; l'hôte quitte la salle et revient avec le
+// code (donc comme invité). Le joueur resté devient l'hôte et la salle garde ses règles.
+test('Salle : l\'hôte part et revient avec le code, le joueur resté garde la salle et ses règles', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote', null, undefined, { mode: 'base', rapide: true });
+  await attendre(3);
+  const b = new Duel(salle('b'), 'invite');
+  await attendreQue(() => b.vue.amiPresent && b.vue.rapide);
+  assert.equal(b.vue.rapide, true);
+  a.fermer(); // l'hôte quitte la salle
+  await attendre(5);
+  const a2 = new Duel(salle('a2'), 'invite'); // il revient avec le code
+  await attendreQue(() => b.role === 'hote' && a2.vue.amiPresent && a2.vue.rapide);
+  assert.equal(b.role, 'hote', 'le joueur resté devient responsable de la salle');
+  assert.equal(a2.role, 'invite');
+  assert.equal(a2.vue.rapide, true, 'les règles de la salle sont gardées');
+  assert.equal(b.vue.modeSalle, 'base');
+  a2.fermer(); b.fermer();
+});
+
+test('Salle : le responsable change les règles avant le choix des lutteurs, pas après', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote', null, undefined, { mode: 'base' });
+  const b = new Duel(salle('b'), 'invite');
+  await attendreQue(() => b.vue.amiPresent && b.vue.modeSalle === 'base');
+  assert.equal(b.changerRegles({ mo: 'base', rp: true }), false, 'l\'invité ne peut pas changer les règles');
+  assert.equal(a.changerRegles({ mo: 'collection', rp: true, en: true }), true);
+  await attendreQue(() => b.vue.rapide && b.vue.enchainement && b.vue.modeSalle === 'collection');
+  assert.equal(b.vue.modeSalle, 'collection');
+  a.choisirLutteur('europe-10', [...trouverLutteur('europe-10').actions].map((x) => x as never), 1, {}, 0);
+  await attendre(5);
+  assert.equal(a.changerRegles({ mo: 'base' }), false, 'plus de changement une fois un lutteur choisi');
+  a.fermer(); b.fermer();
+});

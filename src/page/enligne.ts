@@ -116,16 +116,32 @@ export interface Presence {
   rv: boolean; // demande de revanche
   ck: string | null; // contrôle : résumé de l'état après le dernier tour
   jt?: string; // jeton tiré au hasard : départage deux joueurs qui ont le même rôle
+  ar?: number; // heure d'arrivée dans la salle (ms, 1er/12/2026) : le premier arrivé garde la salle
 }
 
-export function presenceVide(role: Role, m = 0, moi?: { mo?: ModeSalle | null; co?: string | null; ic?: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean }): Presence {
-  return { v: 1, jeu: 'wbc', role, m, mo: moi?.mo ?? null, co: moi?.co ?? null, ic: moi?.ic ?? null, nc: moi?.nc, rp: moi?.rp, en: moi?.en, if: moi?.if, ep: moi?.ep, au: moi?.au, gr: 1, et: {}, lu: null, dk: null, g: null, t: 0, eng: null, rev: null, ap: null, fc: {}, h: [], ab: false, rv: false, ck: null };
+export function presenceVide(role: Role, m = 0, moi?: { mo?: ModeSalle | null; co?: string | null; ic?: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean; ar?: number }): Presence {
+  return { v: 1, jeu: 'wbc', role, m, mo: moi?.mo ?? null, co: moi?.co ?? null, ic: moi?.ic ?? null, nc: moi?.nc, rp: moi?.rp, en: moi?.en, if: moi?.if, ep: moi?.ep, au: moi?.au, ar: moi?.ar, gr: 1, et: {}, lu: null, dk: null, g: null, t: 0, eng: null, rev: null, ap: null, fc: {}, h: [], ab: false, rv: false, ck: null };
 }
 
 function lirePresence(p: Readonly<Record<string, unknown>>): Presence | null {
   if (p.v !== 1 || p.jeu !== 'wbc') return null;
   if (p.role !== 'hote' && p.role !== 'invite') return null;
   return p as unknown as Presence;
+}
+
+// ---------- Règles de la salle (1er/12/2026, demande de Corentin) ----------
+// Mode (collections ou cartes de base), durée (rapide, infinie) et format (Enchaînement) : publiés par
+// l'hôte. Si l'hôte quitte la salle et revient avec le code (il revient comme invité), c'est le joueur
+// resté dans la salle (arrivé le premier) qui devient l'hôte, et il garde les règles de la salle.
+export interface ReglesSalle { mo: ModeSalle | null; rp?: boolean; en?: boolean; if?: boolean; ep?: number }
+export const reglesDe = (p: { mo?: ModeSalle | null; rp?: boolean; en?: boolean; if?: boolean; ep?: number }): ReglesSalle =>
+  ({ mo: p.mo ?? null, rp: !!p.rp, en: !!p.en, if: !!p.if, ep: p.if ? p.ep : undefined });
+
+// Deux joueurs avec le même rôle : le premier arrivé dans la salle est l'hôte (à égalité, le plus petit jeton).
+export function roleApresConflit(moi: Pick<Presence, 'ar' | 'jt'>, autre: Pick<Presence, 'ar' | 'jt'>): Role {
+  const a = moi.ar ?? Infinity, b = autre.ar ?? Infinity;
+  if (a !== b) return a < b ? 'hote' : 'invite';
+  return (moi.jt ?? '') < (autre.jt ?? '') ? 'hote' : 'invite';
 }
 
 // ---------- Outils ----------
@@ -223,7 +239,9 @@ export class Duel {
 
   // depart : mon état sauvegardé sur ce téléphone (reprise après un rechargement).
   // sauvegarder : appelé à chaque changement de mon état.
-  private ident: { mo: ModeSalle | null; co: string | null; ic: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean };
+  private ident: { mo: ModeSalle | null; co: string | null; ic: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean; ar?: number };
+  // Règles de la salle vues chez l'hôte (1er/12/2026) : reprises si je deviens l'hôte (l'hôte est parti).
+  private regles: ReglesSalle | null = null;
 
   constructor(
     private salle: Salle, role: Role,
@@ -248,11 +266,31 @@ export class Duel {
       }
       : presenceVide(role, 0, this.ident);
     this.moiP.jt ??= nouveauSel();
+    this.ident.ar = this.moiP.ar ?? Date.now();
+    this.moiP.ar = this.ident.ar;
+    if (role === 'hote') this.regles = reglesDe(this.moiP);
     this.ident.au = this.moiP.au;
     this.vue = this.vueVide();
     this.arret = salle.surChangement(() => this.avancer());
     this.publier();
     queueMicrotask(() => this.avancer());
+  }
+
+  // L'hôte change les règles de la salle (1er/12/2026), tant qu'aucun des deux n'a choisi son lutteur.
+  // Rend faux si ce n'est pas possible.
+  peutChangerRegles(): boolean {
+    const ami = this.ami();
+    return this.role === 'hote' && !this.moiP.lu && !ami?.lu && this.moiP.g === null;
+  }
+  changerRegles(r: ReglesSalle): boolean {
+    if (!this.peutChangerRegles()) return false;
+    const n = reglesDe(r);
+    Object.assign(this.ident, { mo: n.mo ?? 'base', rp: n.rp, en: n.en, if: n.if, ep: n.ep });
+    Object.assign(this.moiP, { mo: this.ident.mo, rp: n.rp, en: n.en, if: n.if, ep: n.ep });
+    this.regles = reglesDe(this.moiP);
+    this.publier();
+    this.avancer();
+    return true;
   }
 
   get moi(): Joueur {
@@ -408,14 +446,16 @@ export class Duel {
     if (autres.some((p) => p.role !== this.role)) return false;
     const meme = autres.find((p) => p.role === this.role);
     if (!meme) return false;
-    const voulu: Role = (this.moiP.jt ?? '') < (meme.jt ?? '') ? 'hote' : 'invite';
+    const voulu = roleApresConflit(this.moiP, meme);
     if (voulu === this.role) return false;
     this.role = voulu;
-    this.ident.mo = voulu === 'hote' ? this.ident.mo ?? 'base' : null;
-    this.ident.rp = voulu === 'hote' ? !!this.ident.rp : undefined;
-    this.ident.en = voulu === 'hote' ? !!this.ident.en : undefined;
-    this.ident.if = voulu === 'hote' ? !!this.ident.if : undefined;
-    this.ident.ep = voulu === 'hote' ? this.ident.ep : undefined;
+    // Le nouvel hôte garde les règles de la salle qu'il connaît (1er/12/2026, demande de Corentin).
+    const r = voulu === 'hote' ? this.regles ?? reglesDe(this.ident) : null;
+    this.ident.mo = r ? r.mo ?? 'base' : null;
+    this.ident.rp = r ? !!r.rp : undefined;
+    this.ident.en = r ? !!r.en : undefined;
+    this.ident.if = r ? !!r.if : undefined;
+    this.ident.ep = r ? r.ep : undefined;
     this.moiP = { ...presenceVide(voulu, Math.max(this.moiP.m, meme.m), this.ident), jt: this.moiP.jt };
     this.secret = null;
     this.publier();
@@ -428,6 +468,7 @@ export class Duel {
     this.corrigerRole();
     const v = this.vueVide();
     let ami = this.ami();
+    if (ami?.role === 'hote' && ami.mo) this.regles = reglesDe(ami); // règles de la salle, à garder
     v.amiPresent = !!ami;
     v.revancheMoi = this.moiP.rv;
 
