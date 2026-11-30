@@ -5,7 +5,7 @@
 import { moisUTC } from '../classement';
 import { COCOACH_CREATEUR, DEFIS, cadreCreateur, debloquerCreateur, majChallenges, prochainDefi } from '../challenges';
 import { sauver } from '../collection';
-import { codeValide, enregistrerCreateur, lireCode, noterSoutien, normaliserCode } from '../createurs';
+import { codeValide, enregistrerCreateur, lienInstagram, lireCode, noterSoutien, normaliserCode } from '../createurs';
 import { carteJoueur } from './accueil';
 import { ecranArene } from './carriere';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -32,11 +32,15 @@ export function blocCodeCreateur(): string {
 }
 
 // Le bloc d'un créateur : ses 4 défis du mois, faits, en cours ou verrouillés.
+// Bouton Instagram du créateur (30/11/2026) : appareil photo dessiné (pas de logo de marque).
+const ICONE_INSTA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+
 function blocCreateur(code: string): string {
   const cr = S.collection.createurs.find((x) => x.code === code)!;
   const mois = moisUTC(Date.now());
   const suivant = prochainDefi(S.collection, code, mois);
   const faits = S.collection.challenges.faits[code] ?? 0;
+  const insta = lienInstagram(code);
   const lignes = DEFIS.map((d, i) => {
     const etat = i < faits ? 'fait' : i === suivant ? 'en-cours' : 'verrouille';
     return `<li class="defi-ch ${etat}">
@@ -51,6 +55,7 @@ function blocCreateur(code: string): string {
         <span class="ch-presentation">${portrait(enregistrerCreateur(cr))}</span>
         <span class="ch-nom"><b>${echap(cr.nom)}</b><small>${faits}/${DEFIS.length} défis ce mois-ci${suivant === null ? ' ✓' : ''}</small></span>
         <button type="button" class="ch-voir" data-voir-carte="${code}" aria-label="Voir la carte de ${echap(cr.nom)}">🃏</button>
+        ${insta ? `<a class="ch-insta" href="${insta}" target="_blank" rel="noopener noreferrer" data-insta aria-label="Instagram de ${echap(cr.nom)}" title="Son Instagram">${ICONE_INSTA}</a>` : ''}
         <span class="ch-fleche" aria-hidden="true">▾</span>
       </summary>
       <ol class="defis-ch">${lignes}</ol>
@@ -78,6 +83,8 @@ export function ecranChallenges(message = '') {
     const cr = S.collection.createurs.find((x) => x.code === b.dataset.voirCarte);
     if (cr) ouvrirFenetre(`<div class="fenetre-carte">${carteJoueur(enregistrerCreateur(cr))}</div><button class="lien" data-fermer>Fermer</button>`, true);
   }));
+  // Le lien Instagram s'ouvre sans plier ni déplier les défis.
+  app.querySelectorAll<HTMLAnchorElement>('[data-insta]').forEach((a) => a.addEventListener('click', (ev) => ev.stopPropagation()));
   window.scrollTo(0, 0);
 }
 

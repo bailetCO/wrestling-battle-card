@@ -76,3 +76,18 @@ export async function lireCreateursActifs(): Promise<Createur[]> {
     return { code: d.name.split('/').pop()!, nom: f.nom?.stringValue ?? '', nation: (f.nation?.stringValue ?? '').trim().toLowerCase(), image: (f.image?.stringValue ?? '').trim() };
   }).filter(createurValide);
 }
+
+// Compte Instagram de chaque créateur, par code (30/11/2026, liens donnés par Corentin). Adresses
+// nettoyées : sans les paramètres de partage (suivi), seulement le nom du compte.
+export const INSTAGRAM_CREATEURS: Record<string, string> = {
+  COCOACH: 'cocoach_wrestling',
+  CHRISTOPHE: 'christophe_clavier',
+  QUENTIN: 'quentinsticki',
+  RESUL: 'resuladili',
+  TENGIZ: 'tengiz_dalakishvili',
+  MALIK: 'kdrv_74',
+};
+export const lienInstagram = (code: string): string | null => {
+  const compte = INSTAGRAM_CREATEURS[code.toUpperCase()];
+  return compte ? `https://www.instagram.com/${compte}/` : null;
+};

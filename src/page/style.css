@@ -1877,6 +1877,16 @@ b.moi { color: #ff8a95; }
 .ch-fleche { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--tapis-ligne); font-size: 20px; transition: transform .2s; transform: rotate(-90deg); }
 .createur-ch[open] .ch-fleche { transform: rotate(0deg); }
 .ch-voir { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--orange); background: rgba(242,163,58,.14); font-size: 19px; line-height: 1; cursor: pointer; }
+.ch-insta { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #e1306c; background: rgba(225,48,108,.16); color: #ff7aa8; text-decoration: none; }
+/* Petits écrans (30/11/2026) : avec le bouton Instagram, l'en-tête du créateur se serrait trop. */
+@media (max-width: 374px) {
+  .createur-ch > summary { gap: 8px; }
+  .createur-ch .ch-presentation { width: 52px; height: 52px; }
+  .createur-ch .ch-voir, .createur-ch .ch-insta, .createur-ch .ch-fleche { width: 34px; height: 34px; }
+  .createur-ch .ch-voir { font-size: 16px; }
+  .ch-nom b { font-size: 19px; }
+  .ch-nom small { font-size: 12px; }
+}
 
 /* Dernière action d'une période ou du combat : visible avant la suite (28/11/2026). */
 .voile-dernier { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -2338,7 +2348,7 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
    scènes de dialogue (bloquant au premier lancement), le bas des fenêtres et la bulle d'annonce.
    Scènes (50), fenêtres et révélation des boosters (45) passent au-dessus ; la bulle d'annonce se
    pose au-dessus de la barre. */
-body.avec-onglets .bulle-histoire { bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 41; }
+body.avec-onglets .bulle-histoire { z-index: 41; } /* bulle en haut depuis l'audit B2 : plus de décalage au-dessus des onglets */
 /* Connexion (29/11/2026) : guide Google, lien « Déjà un compte ? » sous l'accueil. */
 .guide-connexion { margin: 10px 0; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .06); text-align: left; font-size: 14px; }
 .guide-connexion summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
