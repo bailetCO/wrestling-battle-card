@@ -1105,3 +1105,9 @@ avec sa section ; en cas de doute, Claude demande laquelle utiliser.
 
 ### Profil : avis et menu « Plus » (30/11/2026)
 L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »** (Mon compte, Inviter un ami, Code créateur, Son et vibrations, Notifications, Nouveautés, Ma sauvegarde, Installer le jeu, Donner mon avis, Signaler un bug, Confidentialité, Mentions légales) ne sont plus sur l'accueil : ils sont dans **Mon profil** (l'invitation en haut, le menu en bas). Demande de Corentin.
+
+### Démo (à partir du 1er/12/2026)
+- Accès toujours protégé par le code d'invitation (partagé dans les publications et stories de Corentin).
+- Paiements en euros fermés aux joueurs (`REGLES.paiementsOuverts = false`) : la fenêtre d'achat affiche « Paiements bientôt disponibles ». L'administrateur garde le paiement de test (Stripe en mode test). À rouvrir au lancement officiel, Stripe en mode réel.
+- Fenêtre « Oups, un problème » : plus affichée pour les erreurs venant des extensions ou navigateurs intégrés (portefeuilles crypto, `webkit.messageHandlers`…), cf. signalement du 30/11/2026.
+

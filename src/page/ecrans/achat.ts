@@ -5,6 +5,7 @@
 
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
+import { adminConnu } from '../admin';
 import { FIREBASE, connexion } from '../firebase';
 import { passActif, tempsRestant } from '../pass';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -38,6 +39,15 @@ async function creerPaiement(produit: string): Promise<string> {
 export function fenetreAchat(produitId: string) {
   const p = REGLES.boutiqueEuros[produitId];
   if (!p) return;
+  // Démo : paiements fermés aux joueurs (REGLES.paiementsOuverts), sauf pour l'administrateur (tests).
+  if (!REGLES.paiementsOuverts && !adminConnu()) {
+    const f = ouvrirFenetre(`
+      <h2>Paiements bientôt disponibles</h2>
+      <p>Les achats en euros ouvriront au lancement officiel du jeu. En attendant, profite de la démo : tout se gagne en jouant !</p>
+      <button class="principal" data-fermer>J'ai compris</button>`, true);
+    f.querySelector('[data-fermer]')?.addEventListener('click', () => fermerFenetre());
+    return;
+  }
   if (!compteActuel()) {
     const f = ouvrirFenetre(`
       <h2>Un compte pour acheter</h2>

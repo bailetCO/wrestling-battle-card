@@ -426,6 +426,10 @@ export const REGLES = {
   // functions/src/regles.ts (PRODUITS), pour qu'on ne puisse pas payer moins cher en modifiant le jeu.
   // On les reprend ici pour l'affichage.
   boutiqueEuros: PRODUITS,
+  // Démo (1er/12/2026, choix de Corentin) : paiements en euros fermés aux joueurs (« Paiements bientôt
+  // disponibles ») tant que Stripe est en mode test. L'administrateur garde le paiement de test.
+  // Passer à true pour le lancement officiel, une fois Stripe en mode réel.
+  paiementsOuverts: false,
 
   // Pass Lutteur (étape 8c, 29/11/2026, choix de Corentin : tout le monde progresse, 4,99 €) : une saison
   // par mois. Les points de pass font monter 30 paliers. Rangée gratuite (tous les joueurs) et rangée
