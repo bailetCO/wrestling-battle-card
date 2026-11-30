@@ -1,15 +1,18 @@
 // Carte Personnage (29/11/2026) : le lutteur du joueur, créé au début du jeu avec Darius.
 // - Illustration : celle d'une carte commune, au choix (les niveaux gagnés par fusion gardent les
 //   illustrations de cette carte).
-// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie.
+// - Chiffres (endurance, force, récupération) et style : ceux de la commune choisie, moins 5 %
+//   (REGLES.personnage.malusStats, équilibrage du 30/11/2026).
 // - Nom : le pseudo du coach. Nation : au choix du joueur (noms locaux des actions, bonus de nation).
-// - Actions : 3 au choix parmi toutes celles du jeu (au moins une de la famille spéciale de la carte),
-//   la 4e se débloque à la fin du tutoriel (tout de suite si le tutoriel est déjà fini).
+// - Actions : 3 au choix (au moins une de la famille spéciale de la carte), la 4e se débloque à la fin
+//   du tutoriel (tout de suite si le tutoriel est déjà fini). Équilibrage (30/11/2026, choix de
+//   Corentin) : au moins 2 actions de la carte d'origine (REGLES.personnage.actionsDeLaCarte), jamais
+//   d'action de Champion du Monde ; les actions débloquées par fusion viennent de la carte d'origine.
 // Tant qu'elle n'a pas ses 4 actions, la carte n'est pas encore dans la collection (elle ne peut pas
 // combattre). Elle ne se joue pas en ligne pour l'instant : l'adversaire ne la connaît pas.
 // Aucune règle de combat ici : le moteur la traite comme les autres cartes.
 
-import { ACTIONS, CARTES_SPECIALES, LUTTEURS, NATIONS, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
+import { ACTIONS, ACTION_CHAMPION, CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
 import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
 
 export const ID_PERSONNAGE = 'personnage';
@@ -41,7 +44,17 @@ export function etatPersonnage(source: string, nation: string, actions: IdAction
 // Les cartes communes dont l'illustration peut être choisie.
 export const communesIllustrees = (): DefLutteur[] => LUTTEURS.filter((l) => l.rarete === 'commune' && !!ILLUSTRATIONS_STUDIO[l.id]);
 
-export const TOUTES_ACTIONS = Object.keys(ACTIONS) as IdAction[];
+// Les actions de Champion du Monde (réservées aux Champions du Monde) : jamais pour le personnage.
+export const ACTIONS_CHAMPION: ReadonlySet<IdAction> = new Set(Object.values(ACTION_CHAMPION));
+// Les actions que le personnage peut prendre (les 15 actions ordinaires).
+export const TOUTES_ACTIONS = (Object.keys(ACTIONS) as IdAction[]).filter((a) => !ACTIONS_CHAMPION.has(a));
+// Les 4 actions de départ de la carte d'origine (il en garde au moins 2).
+export const actionsDeLaCarte = (source: string): IdAction[] => [...(LUTTEURS.find((l) => l.id === source)?.actions ?? [])];
+// Les actions qu'il peut débloquer par fusion : les 8 actions de sa carte d'origine qu'il n'a pas.
+export function deblocagesPossibles(p: Pick<EtatPersonnage, 'source' | 'actions' | 'deblocages'>): IdAction[] {
+  const s = LUTTEURS.find((l) => l.id === p.source);
+  return s ? [...s.actions, ...s.deblocages].filter((a) => !ACTIONS_CHAMPION.has(a) && !p.actions.includes(a) && !p.deblocages.includes(a)) : [];
+}
 
 // Nombre d'actions à choisir à la création : 3, ou 4 si le tutoriel est déjà fini.
 export const actionsACreer = (tutorielFini: boolean) => (tutorielFini ? TAILLE_DECK : TAILLE_DECK - 1);
@@ -53,8 +66,29 @@ export function verifierActionsPersonnage(source: string, actions: IdAction[], n
   if (actions.length !== nombre) return `Choisis exactement ${nombre} actions.`;
   if (new Set(actions).size !== actions.length) return 'Chaque action ne peut être prise qu\'une fois.';
   if (actions.some((a) => !ACTIONS[a])) return 'Action inconnue.';
+  if (actions.some((a) => ACTIONS_CHAMPION.has(a))) return 'Les actions de Champion du Monde sont réservées aux Champions du Monde.';
   if (!actions.some((a) => ACTIONS[a].famille === s.familleSpeciale)) return 'Il faut au moins une action de la famille de l\'action spéciale.';
+  const min = REGLES.personnage.actionsDeLaCarte;
+  if (actions.filter((a) => s.actions.includes(a)).length < min) return `Garde au moins ${min} actions de sa carte d'origine.`;
   return null;
+}
+
+// Un personnage créé avant l'équilibrage du 30/11/2026 (actions de Champion, moins de 2 actions de sa
+// carte) : ses actions sont remises en règle, sa progression est gardée. Ses choix permis sont gardés
+// en priorité ; le reste est complété avec les actions de sa carte d'origine.
+export function actionsEnRegle(source: string, actions: IdAction[]): IdAction[] {
+  if (!verifierActionsPersonnage(source, actions, actions.length)) return actions;
+  const s = LUTTEURS.find((l) => l.id === source);
+  if (!s) return actions;
+  const n = actions.length;
+  const permises = actions.filter((a) => !ACTIONS_CHAMPION.has(a));
+  const res = permises.filter((a) => s.actions.includes(a));
+  for (const a of s.actions) if (res.length < REGLES.personnage.actionsDeLaCarte && !res.includes(a)) res.push(a);
+  // La famille spéciale en premier parmi les choix libres gardés.
+  const libres = permises.filter((a) => !s.actions.includes(a)).sort((a, b) => Number(ACTIONS[b].famille === s.familleSpeciale) - Number(ACTIONS[a].famille === s.familleSpeciale));
+  for (const a of libres) if (res.length < n) res.push(a);
+  for (const a of s.actions) if (res.length < n && !res.includes(a)) res.push(a);
+  return verifierActionsPersonnage(source, res, n) ? s.actions.slice(0, n) : res;
 }
 
 // Un état de personnage lu dans une sauvegarde, ou null s'il n'est pas valide.
@@ -64,12 +98,17 @@ export function personnageValide(x: unknown): EtatPersonnage | null {
   if (typeof p.source !== 'string' || !communesIllustrees().some((l) => l.id === p.source)) return null;
   if (typeof p.nation !== 'string' || !NATIONS.some((n) => n.id === p.nation)) return null;
   const liste = (v: unknown) => (Array.isArray(v) ? v.filter((a): a is IdAction => typeof a === 'string' && a in ACTIONS) : []);
-  const actions = liste(p.actions);
-  if (actions.length < TAILLE_DECK - 1 || actions.length > TAILLE_DECK) return null;
+  const lues = liste(p.actions);
+  if (lues.length < TAILLE_DECK - 1 || lues.length > TAILLE_DECK) return null;
+  if (new Set(lues).size !== lues.length) return null;
+  const src = LUTTEURS.find((l) => l.id === p.source)!;
+  if (!lues.some((a) => ACTIONS[a].famille === src.familleSpeciale)) return null; // jamais permis : abîmé ou triché
+  const actions = actionsEnRegle(p.source, lues);
   if (verifierActionsPersonnage(p.source, actions, actions.length)) return null;
-  const deblocages = [...new Set(liste(p.deblocages).filter((a) => !actions.includes(a)))].slice(0, 4);
   const e = etatPersonnage(p.source, p.nation, actions);
-  e.deblocages = deblocages;
+  // Actions débloquées : seulement celles de sa carte d'origine (les autres sont oubliées et pourront
+  // être choisies à nouveau).
+  for (const a of liste(p.deblocages)) if (e.deblocages.length < 4 && deblocagesPossibles(e).includes(a)) e.deblocages.push(a);
   const entier = (v: unknown, max = 1e9) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
   const nation = (v: unknown): v is string => typeof v === 'string' && NATIONS.some((n) => n.id === v);
   e.nations = [...new Set(Array.isArray(p.nations) ? p.nations.filter(nation) : [])];
@@ -94,8 +133,10 @@ export function defPersonnage(p: EtatPersonnage | null, coach: string | null): D
   if (!personnageComplet(p)) return null;
   const s = LUTTEURS.find((l) => l.id === p.source)!;
   const n = NATIONS.find((x) => x.id === p.nation)!;
+  const k = 1 - REGLES.personnage.malusStats;
   return {
-    ...s, id: ID_PERSONNAGE, nom: coach || 'Mon lutteur', origine: n.nom, nation: n.id, rarete: 'commune', depart: false,
+    ...s, enduranceMax: Math.round(s.enduranceMax * k), force: Math.round(s.force * k), recuperation: Math.round(s.recuperation * k * 100) / 100,
+    id: ID_PERSONNAGE, nom: coach || 'Mon lutteur', origine: n.nom, nation: n.id, rarete: 'commune', depart: false,
     actions: [...p.actions], actionsPossibles: [...p.actions], deblocages: [...p.deblocages], actionChampion: undefined,
   };
 }
@@ -143,6 +184,8 @@ export function choisirQuatriemeAction(c: CollectionPerso, action: IdAction): st
   if (p.actions.length >= TAILLE_DECK) return 'Ton personnage a déjà ses 4 actions.';
   if (!c.tutorielFini) return 'Termine d\'abord le tutoriel.';
   if (!(action in ACTIONS) || p.actions.includes(action)) return 'Choisis une autre action.';
+  const erreur = verifierActionsPersonnage(p.source, [...p.actions, action], TAILLE_DECK);
+  if (erreur) return erreur;
   p.actions = [...p.actions, action];
   terminer(c);
   return null;

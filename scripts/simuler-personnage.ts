@@ -8,7 +8,7 @@
 import { ACTIONS, LUTTEURS, TAILLE_DECK, avecGrade, choixAleatoire, choixFort, creerCombat, creerHasard, jouerTour, type DefLutteur, type IdAction } from '../src/moteur';
 import { communesIllustrees, defPersonnage, etatPersonnage, verifierActionsPersonnage } from '../src/page/personnage';
 
-const nombres = process.argv.slice(2).filter((x) => /^\d+$/.test(x)).map(Number);
+const nombres = process.argv.slice(2).filter((x, i, l) => /^\d+$/.test(x) && l[i - 1] !== '--sources').map(Number);
 const N_HASARD = nombres[0] ?? 240, N_FORT = nombres[1] ?? 80;
 const FOURCHETTES = [[0.425, 0.475], [0.475, 0.525], [0.525, 0.575], [0.575, 0.625], [0.625, 0.675]];
 const NIVEAUX = ['commune', 'rare', 'épique', 'légendaire', 'Champion du Monde'];
@@ -29,11 +29,16 @@ function mesurer(a: DefLutteur, n: number, fort: boolean, graine0: number): numb
 const note = (a: DefLutteur, g = 1) => { const h = mesurer(a, N_HASARD, false, 1000 * g), f = mesurer(a, N_FORT, true, 900000 + 1000 * g); return { h, f, m: (h + f) / 2 }; };
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
 const perso = (source: string, actions: IdAction[]) => defPersonnage(etatPersonnage(source, 'usa', actions), 'Test')!;
-const TOUTES = Object.keys(ACTIONS) as IdAction[];
+// Option --ordinaires : seulement les 15 actions des cartes ordinaires (sans les 5 réservées aux
+// Champions du Monde). Option --sources n : seulement n cartes de départ (une sur 48/n), pour aller vite.
+const ORDINAIRES = process.argv.includes('--ordinaires');
+const TOUTES = (Object.keys(ACTIONS) as IdAction[]).filter((a) => !ORDINAIRES || LUTTEURS.some((l) => l.actions.includes(a)));
+const nbSources = Number(process.argv[process.argv.indexOf('--sources') + 1]) || 48;
 
 // 1. Meilleure combinaison par recherche gloutonne.
 const resultats: { source: string; origine: number; meilleur: number; deck: IdAction[]; h: number; f: number }[] = [];
-for (const s of communesIllustrees()) {
+const sources = communesIllustrees().filter((_, i, l) => i % Math.max(1, Math.floor(l.length / nbSources)) === 0).slice(0, nbSources);
+for (const s of sources) {
   let deck = [...s.actions] as IdAction[];
   const depart = note(perso(s.id, deck));
   let best = depart;

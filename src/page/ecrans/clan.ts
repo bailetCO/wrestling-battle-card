@@ -1,5 +1,5 @@
 // Écrans des clans (étape C1, 29/11/2026) : section « Clan » de Social (créer, chercher, demander,
-// rejoindre par lien, inviter) et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
+// rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
 import { niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
@@ -44,15 +44,8 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
   let mien: ClanLu | null = null;
   try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Clan</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
   if (!racine.contains(bloc)) return;
-  if (mien) {
-    bloc.innerHTML = `<h2>Clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
-      ${message}
-      <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
-      <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan="${echap(mien.code)}">Inviter dans mon clan</button></div>
-      <p class="note etat-clan" role="status"></p>`;
-    brancherInviterClan(bloc);
-    return;
-  }
+  // Déjà dans un clan : la section disparaît de Social, le clan s'ouvre depuis Mon Club (Corentin, 30/11/2026).
+  if (mien) { bloc.remove(); return; }
   const lien = lireLienClan();
   bloc.innerHTML = `<h2>Clan</h2>
     ${message}
@@ -115,6 +108,27 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
   });
 }
 
+// ---------- Section « Mon clan » de Mon Club (30/11/2026) ----------
+// Une fois un clan rejoint ou créé, on y accède depuis Mon Club, au-dessus du niveau du club.
+
+export const blocClanClub = () => '<section class="bloc clan-social" data-clan-club hidden></section>';
+
+export async function remplirClanClub(racine: ParentNode) {
+  const bloc = racine.querySelector<HTMLElement>('[data-clan-club]');
+  if (!bloc) return;
+  if (conditionClan(S.collection)) { bloc.remove(); return; }
+  let mien: ClanLu | null = null;
+  try { mien = await lireMonClan(); } catch { bloc.remove(); return; }
+  if (!racine.contains(bloc)) return;
+  if (!mien) { bloc.remove(); return; }
+  bloc.innerHTML = `<h2>Mon clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
+    <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan="${echap(mien.code)}">Inviter dans mon clan</button></div>
+    <p class="note etat-clan" role="status"></p>`;
+  bloc.hidden = false;
+  brancherInviterClan(bloc);
+}
+
 function brancherInviterClan(racine: ParentNode) {
   racine.querySelectorAll<HTMLButtonElement>('[data-inviter-clan]').forEach((b) => b.addEventListener('click', async () => {
     const lien = lienClan(b.dataset.inviterClan!);
@@ -137,13 +151,15 @@ const ORDRE_ROLE = { coach: 0, adjoint: 1, membre: 2 };
 export async function ecranClan(message = '') {
   S.partie = null;
   const cond = conditionClan(S.collection);
+  let retour = '#social'; // membre d'un clan : retour vers Mon Club, d'où il s'ouvre (30/11/2026)
   const cadre = (corps: string, sous = '') => {
-    app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Clan', sous, '#social')}${message}${corps}</main>`;
+    app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Clan', sous, retour)}${message}${corps}</main>`;
   };
   if (cond) return cadre(`<section class="bloc marge">${MESSAGE_CONDITION[cond]}</section>`);
   cadre('<p class="note marge">Chargement du clan…</p>');
   let c: ClanLu | null; let uid: string;
   try { [c, uid] = await Promise.all([lireMonClan(), monUid()]); } catch { return cadre('<p class="note marge">Pas de connexion : réessaie plus tard.</p>'); }
+  if (c) retour = '#club';
   if (location.hash !== '#clan') return;
   if (!c) {
     cadre(`<section class="bloc marge">${blocClanSocial()}</section>`);

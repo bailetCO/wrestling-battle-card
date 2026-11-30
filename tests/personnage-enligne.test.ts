@@ -41,14 +41,14 @@ function joueurAuto(d: Duel, graine: number) {
   veille.unref?.();
 }
 
-const FICHE_A: FichePerso = { s: 'usa-explosif', n: 'japon', a: ['german_suplex', 'sprawl', 'feinte', 'contre'], d: ['parade'], no: 'Corentin' };
+const FICHE_A: FichePerso = { s: 'usa-explosif', n: 'japon', a: ['german_suplex', 'sprawl', 'feinte', 'contre'], d: ['double_jambe'], no: 'Corentin' };
 const FICHE_B: FichePerso = { s: 'japon', n: 'iran', a: ['simple_jambe', 'esquive', 'feinte', 'relance'], d: [], no: 'Ami' };
 
 test('fiche reçue : vérifiée, reconstruite d\'après la commune, illustration sous un identifiant à part', () => {
   const d = defDepuisFiche(FICHE_A, ID_ADVERSE, 2)!;
   const s = trouverLutteur('usa-explosif');
-  assert.deepEqual([d.id, d.nom, d.nation, d.enduranceMax, d.force], [ID_ADVERSE, 'Corentin', 'japon', s.enduranceMax, s.force]);
-  assert.deepEqual(d.deblocages, ['parade']);
+  assert.deepEqual([d.id, d.nom, d.nation, d.enduranceMax, d.force], [ID_ADVERSE, 'Corentin', 'japon', Math.round(s.enduranceMax * 0.95), Math.round(s.force * 0.95)]);
+  assert.deepEqual(d.deblocages, ['double_jambe']);
   assert.deepEqual(defDepuisFiche(FICHE_A, ID_ADVERSE, 1)!.deblocages, []); // pas plus d'actions que son niveau
   // Fiches trichées ou abîmées : refusées.
   for (const f of [null, 'x', { ...FICHE_A, s: 'usa' }, { ...FICHE_A, a: ['defense', 'parade', 'esquive', 'feinte'] }, { ...FICHE_A, a: ['german_suplex', 'sprawl', 'feinte'] }]) assert.equal(defDepuisFiche(f, ID_ADVERSE), null);

@@ -33,7 +33,7 @@ const combat = (o: Partial<Extract<EvenementQuete, { type: 'combat' }>> = {}): E
 test('25 quêtes, chiffres dans la configuration, récompenses : pièces, boosters, buffs', () => {
   assert.equal(NB_QUETES_PERSO, 25);
   assert.equal(new Set(QUETES_PERSO.map((q) => q.id)).size, 25);
-  assert.deepEqual(QUETES_PERSO.filter((q) => q.recompense.buff).map((q) => [q.id, q.recompense.buff]), [['rival', 3], ['victoires-25', 6], ['champion', 15]]);
+  assert.deepEqual(QUETES_PERSO.filter((q) => q.recompense.buff).map((q) => [q.id, q.recompense.buff]), [['rival', 1], ['victoires-25', 2], ['champion', 5]]);
   assert.ok(QUETES_PERSO.every((q) => q.titre && q.objectif));
 });
 
@@ -150,14 +150,17 @@ test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les 
   for (const n of NATIONS) compterNation(c, n.id);
   assert.equal(compterNation(c, NATIONS[0].id), null); // une nation ne compte qu'une fois
   assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1 + 11 + 2);
-  assert.deepEqual(c.buffs, { 3: 2, 6: 2, 15: 1 });
+  assert.deepEqual(c.buffs, { 1: 2, 2: 2, 5: 1 });
   // Fusions jusqu'à Champion du Monde, avec une nouvelle action au choix à chaque niveau.
-  const choix: IdAction[] = ['parade', 'double_jambe', 'esquive', 'cravate'];
+  // Parmi les actions de sa carte d'origine (équilibrage du 30/11/2026) : ni une autre, ni une de Champion.
+  const choix: IdAction[] = ['matraquage', 'double_jambe', 'esquive', 'simple_jambe'];
   for (let k = 0; k < 4; k++) {
     assert.equal(actionsAChoisir(c), 0);
     assert.equal(fusionner(c, ID_PERSONNAGE), null);
     assert.equal(actionsAChoisir(c), 1);
     assert.match(choisirDeblocage(c, 'sprawl')!, /n'a pas encore/);
+    assert.match(choisirDeblocage(c, 'parade')!, /carte d'origine/);
+    assert.match(choisirDeblocage(c, 'cravate')!, /carte d'origine/);
     assert.equal(choisirDeblocage(c, choix[k]), null);
   }
   assert.equal(gradeDe(c, ID_PERSONNAGE), 5);
@@ -165,10 +168,10 @@ test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les 
   assert.equal(d.niveau, 'champion');
   for (const a of choix) assert.ok(d.actionsPossibles.includes(a), a);
   assert.equal(d.actionsPossibles.length, 8);
-  assert.equal(d.couts?.parade, 2); // action débloquée : 1 d'endurance de moins
+  assert.equal(d.couts?.matraquage, 3); // action débloquée : 1 d'endurance de moins
   // Bonus de fusion comme une commune devenue Champion du Monde.
   const s = trouverLutteur('usa-explosif');
-  assert.equal(d.force, avecGrade({ ...s }, 5).force);
+  assert.equal(d.force, avecGrade({ ...s, force: Math.round(s.force * 0.95) }, 5).force); // moins 5 %
 });
 
 test('les quêtes de niveau et de nations se valident d\'un coup quand c\'est déjà fait ; icône rouge à 75 %', () => {
@@ -193,8 +196,8 @@ test('sauvegarde : quêtes, nations, rejeu, jour, semaine et buffs se relisent ;
   const r = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
   assert.deepEqual(r.personnage, c.personnage);
   assert.deepEqual(r.buffs, c.buffs);
-  const t = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), buffs: { 3: -4, 6: 'x', 15: 2.7, 99: 5 }, personnage: { ...c.personnage, nations: ['mars', 'iran', 'iran'], quete: 400, rejeu: { nation: 'mars', rang: 2 } } });
-  assert.deepEqual(t.buffs, { 3: 0, 6: 0, 15: 2 });
+  const t = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), buffs: { 1: -4, 2: 'x', 5: 2.7, 99: 5 }, personnage: { ...c.personnage, nations: ['mars', 'iran', 'iran'], quete: 400, rejeu: { nation: 'mars', rang: 2 } } });
+  assert.deepEqual(t.buffs, { 1: 0, 2: 0, 5: 2 });
   assert.deepEqual(t.personnage!.nations, ['iran']);
   assert.equal(t.personnage!.quete, 25);
   assert.equal(t.personnage!.rejeu, null);

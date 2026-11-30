@@ -123,8 +123,10 @@ if (await page.$('[data-etape=illustration]')) {
   await page.click('[data-etape=illustration]'); await page.click('[data-source]'); await photo('perso-illustration');
   await page.click('[data-etape=nation]'); await page.click('[data-nation]'); await photo('perso-nation');
   await page.click('[data-etape=actions]');
-  // Une action de chaque famille jusqu'à 3 : on essaie jusqu'à ce que la famille spéciale soit prise.
-  for (const a of ['attaque_base', 'defense', 'contre', 'feinte']) {
+  // Les actions de sa carte d'origine (au moins 2 exigées depuis le 30/11/2026), jusqu'à ce que le
+  // choix soit permis (famille spéciale comprise).
+  const deLaCarte = await page.$$eval('.perso-action[data-carte]', (l) => l.map((b) => b.dataset.action));
+  for (const a of deLaCarte) {
     if (await page.isEnabled('[data-etape=fin]')) break;
     if ((await page.$$('.perso-action.pris')).length >= 3) await page.click('.perso-action.pris');
     await page.click(`.perso-action[data-action=${a}]`);
