@@ -4,8 +4,11 @@
 //   image, elle sert pour les deux.
 // - Le joueur certifie que c'est lui et accepte qu'elle soit vue ; moins de 15 ans : un parent est d'accord.
 // - La photo part « en attente » dans Firebase (photos/<joueur>) : Corentin l'accepte ou la refuse
-//   (étape 2). Tant qu'elle n'est pas acceptée, personne d'autre ne la voit et la carte garde son
-//   illustration.
+//   (étape 2, tableau de bord). Tant qu'elle n'est pas acceptée, personne d'autre ne la voit et la
+//   carte garde son illustration. Acceptée : une copie part dans photosPubliques/<joueur>, lisible par
+//   tous les joueurs connectés. Refusée : les images sont effacées, avec un motif ; le joueur peut en
+//   renvoyer une autre (un envoi par minute au plus).
+// - Le joueur est prévenu une fois de la décision (fenêtre de Darius à l'ouverture du jeu).
 // Le traitement de l'image (recadrage, allègement) est dans photos-image.ts (il a besoin du navigateur).
 
 import { REGLES } from '../moteur';
@@ -66,7 +69,22 @@ export const adresseImage = (format: FormatPhoto, base64: string) => `data:image
 
 const DOC = () => `projects/${FIREBASE.projectId}/databases/(default)/documents/photos`;
 
-export interface MaPhoto { statut: StatutPhoto; carte: string; presentation: string | null; envoye: number }
+export interface MaPhoto {
+  statut: StatutPhoto;
+  carte: string | null; // adresse de l'image (absente après un refus : effacée)
+  presentation: string | null;
+  envoye: number; // ms
+  motif: string; // motif du refus
+  verifie: number; // ms, 0 si pas encore vérifiée
+}
+
+// Motifs de refus proposés à l'administrateur (texte montré au joueur).
+export const MOTIFS_REFUS = [
+  'On ne voit pas bien le lutteur (photo floue, sombre ou trop loin).',
+  'Ce n\'est pas une photo de lutte ou de compétition.',
+  'Il y a une autre personne au premier plan.',
+  'La photo contient un texte, un logo ou un geste non autorisé.',
+] as const;
 
 // Envoie la photo (remplace la précédente, toujours « en attente »). Rend null si c'est fait, sinon la raison.
 export async function envoyerPhoto(e: EnvoiPhoto, pseudo: string): Promise<string | null> {
@@ -102,26 +120,95 @@ export async function lireMaPhoto(): Promise<MaPhoto | null> {
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOC()}/${s.uid}`, { headers: { authorization: `Bearer ${s.jeton}` } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Lecture refusée (${r.status})`);
-  return lirePhoto(((await r.json()) as { fields?: Record<string, Record<string, string>> }).fields ?? {});
+  return lirePhoto(((await r.json()) as { fields?: Champs }).fields ?? {});
 }
 
+type Champs = Record<string, { stringValue?: string; bytesValue?: string; timestampValue?: string; booleanValue?: boolean }>;
+
 // Traduit une fiche Firestore en photo lisible (null si elle est abîmée).
-export function lirePhoto(f: Record<string, Record<string, string>>): MaPhoto | null {
+export function lirePhoto(f: Champs): MaPhoto | null {
   const format: FormatPhoto = f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp';
   const statut = f.statut?.stringValue;
-  if (!f.carte?.bytesValue || !(statut === 'attente' || statut === 'acceptee' || statut === 'refusee')) return null;
+  if (!(statut === 'attente' || statut === 'acceptee' || statut === 'refusee')) return null;
+  if (!f.carte?.bytesValue && statut !== 'refusee') return null;
   return {
     statut,
-    carte: adresseImage(format, f.carte.bytesValue),
+    carte: f.carte?.bytesValue ? adresseImage(format, f.carte.bytesValue) : null,
     presentation: f.presentation?.bytesValue ? adresseImage(format, f.presentation.bytesValue) : null,
     envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0,
+    motif: f.motif?.stringValue ?? '',
+    verifie: Date.parse(f.verifie?.timestampValue ?? '') || 0,
   };
 }
 
-// Retire la photo (en attente ou acceptée) : la carte reprend son illustration.
+// ---------- Prévenir le joueur de la décision (une seule fois) ----------
+
+const CLE_VUE = 'wbc-photo-vue';
+const vue = () => { try { return Number(localStorage.getItem(CLE_VUE)) || 0; } catch { return 0; } };
+export const noterDecisionVue = (p: MaPhoto) => { try { localStorage.setItem(CLE_VUE, String(p.verifie)); } catch { /* navigation privée */ } };
+// La décision à annoncer : photo vérifiée (acceptée ou refusée) dont le joueur n'a pas encore été prévenu.
+export const decisionAAnnoncer = (p: MaPhoto | null, dejaVue = vue()): MaPhoto | null =>
+  p && p.statut !== 'attente' && p.verifie > dejaVue ? p : null;
+
+// Retire la photo (en attente ou acceptée, et sa copie publique) : la carte reprend son illustration.
 export async function retirerPhoto(): Promise<boolean> {
   const s = await connexion();
   if (!s.compte) return false;
-  const r = await fetch(`https://firestore.googleapis.com/v1/${DOC()}/${s.uid}`, { method: 'DELETE', headers: { authorization: `Bearer ${s.jeton}` } }).catch(() => null);
+  const r = await commit(s.jeton, [{ delete: `${DOC()}/${s.uid}` }, { delete: `${DOC()}Publiques/${s.uid}` }]).catch(() => null);
+  return !!r?.ok;
+}
+
+const commit = (jeton: string, writes: unknown[]) => fetch(`https://firestore.googleapis.com/v1/${DOC().replace(/\/photos$/, '')}:commit`, {
+  method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${jeton}` }, body: JSON.stringify({ writes }),
+});
+
+// ---------- Vérification par un administrateur (étape 2, tableau de bord) ----------
+
+export interface PhotoAVerifier {
+  uid: string; pseudo: string; age15: boolean; parent: boolean; envoye: number; format: FormatPhoto;
+  carte: string; presentation: string | null; // images en base64 (sans l'en-tête « data: »)
+}
+export class PasAdminPhotos extends Error { constructor() { super('pas administrateur'); } }
+
+export function lireAVerifier(f: Champs): PhotoAVerifier | null {
+  if (f.statut?.stringValue !== 'attente' || !f.carte?.bytesValue || !f.uid?.stringValue) return null;
+  return {
+    uid: f.uid.stringValue, pseudo: f.pseudo?.stringValue ?? '', age15: f.age15?.booleanValue === true,
+    parent: f.parent?.booleanValue === true, envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0,
+    format: f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp', carte: f.carte.bytesValue, presentation: f.presentation?.bytesValue ?? null,
+  };
+}
+
+// Les photos en attente, les plus anciennes d'abord. PasAdminPhotos : ce compte n'a pas le droit.
+export async function lirePhotosEnAttente(): Promise<PhotoAVerifier[]> {
+  const s = await connexion();
+  const r = await fetch(`https://firestore.googleapis.com/v1/${DOC().replace(/\/photos$/, '')}:runQuery`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'photos' }], where: { fieldFilter: { field: { fieldPath: 'statut' }, op: 'EQUAL', value: { stringValue: 'attente' } } }, limit: 50 } }),
+  });
+  if (r.status === 403) throw new PasAdminPhotos();
+  if (!r.ok) throw new Error(`Lecture impossible (${r.status})`);
+  const liste = ((await r.json()) as { document?: { fields?: Champs } }[]).flatMap((x) => { const p = lireAVerifier(x.document?.fields ?? {}); return p ? [p] : []; });
+  return liste.sort((a, b) => a.envoye - b.envoye);
+}
+
+// Accepte : la photo passe « acceptée » et sa copie part dans photosPubliques (visible par tous).
+export async function accepterPhoto(p: PhotoAVerifier): Promise<boolean> {
+  const s = await connexion();
+  const publique: Record<string, unknown> = { carte: { bytesValue: p.carte }, format: { stringValue: p.format } };
+  if (p.presentation) publique.presentation = { bytesValue: p.presentation };
+  const r = await commit(s.jeton, [
+    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'acceptee' } } }, updateMask: { fieldPaths: ['statut', 'motif'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }] },
+    { update: { name: `${DOC()}Publiques/${p.uid}`, fields: publique }, updateTransforms: [{ fieldPath: 'accepte', setToServerValue: 'REQUEST_TIME' }] },
+  ]).catch(() => null);
+  return !!r?.ok;
+}
+
+// Refuse avec un motif : les images sont effacées (le joueur peut en envoyer une autre).
+export async function refuserPhoto(p: PhotoAVerifier, motif: string): Promise<boolean> {
+  const s = await connexion();
+  const r = await commit(s.jeton, [
+    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'refusee' }, motif: { stringValue: motif.slice(0, 120) } } }, updateMask: { fieldPaths: ['statut', 'motif', 'carte', 'presentation'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }] },
+  ]).catch(() => null);
   return !!r?.ok;
 }

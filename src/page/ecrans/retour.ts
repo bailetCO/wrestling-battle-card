@@ -17,7 +17,7 @@ import { etatSynchro, fenetreCompte, premiereSynchro, rechargerProgression } fro
 const DELAI_BULLE_MS = 1800;
 
 // Attend qu'aucune autre fenêtre (Quoi de neuf, choix de sauvegarde…) ne soit ouverte.
-async function quandLibre(): Promise<boolean> {
+export async function quandLibre(): Promise<boolean> {
   for (let i = 0; i < 240; i++) {
     if (!document.querySelector('.voile, .scene-dialogue, #chargement')) return true;
     await new Promise((r) => setTimeout(r, 500));

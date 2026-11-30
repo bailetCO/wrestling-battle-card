@@ -1,10 +1,13 @@
 // Écran « Ma photo » de la carte Personnage (étape 1, 30/11/2026) : le joueur connecté envoie une ou
 // deux photos, qui partent en vérification. Logique et Firebase : ../photos.ts ; image : ../photos-image.ts.
+// Étape 2 : le joueur est prévenu une fois de la décision (fenêtre de Darius à l'ouverture du jeu) ;
+// après un refus, il peut envoyer une autre photo.
 
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { envoyerPhoto, lireMaPhoto, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { fermerFenetre, ouvrirFenetre } from './combat';
 import { preparerImage } from '../photos-image';
 import { portraitPersonnage } from '../portrait';
 import { fenetreCompte } from './compte';
@@ -20,6 +23,7 @@ const STATUTS: Record<MaPhoto['statut'], string> = {
   acceptee: 'Acceptée : elle est sur ta carte.',
   refusee: 'Pas retenue : tu peux en envoyer une autre.',
 };
+const etatPhoto = (p: MaPhoto) => `${STATUTS[p.statut]}${p.statut === 'refusee' && p.motif ? `<small>${echap(p.motif)}</small>` : ''}`;
 
 function darius(texte: string): string {
   return `<section class="darius-bulle marge"><span class="db-medaillon">${portraitPersonnage('darius', 'content')}</span><p class="db-texte"><b>Darius</b>${texte}</p></section>`;
@@ -38,8 +42,10 @@ export function brancherBlocPhoto() {
   lireMaPhoto().then((p) => {
     if (!zone.isConnected) return;
     zone.innerHTML = p
-      ? `<div class="photo-etat"><img src="${p.carte}" alt="Ta photo"><p class="photo-statut photo-${p.statut}">${STATUTS[p.statut]}</p></div>`
+      ? `<div class="photo-etat">${p.carte ? `<img src="${p.carte}" alt="Ta photo">` : ''}<p class="photo-statut photo-${p.statut}">${etatPhoto(p)}</p></div>`
       : '<p class="note">Pas encore de photo : ta carte garde son illustration.</p>';
+    const b = app.querySelector('[data-ma-photo]');
+    if (b && p) b.textContent = p.statut === 'refusee' ? 'Envoyer une autre photo' : 'Changer de photo';
   }).catch(() => { if (zone.isConnected) zone.innerHTML = '<p class="note">Impossible de vérifier ta photo pour le moment.</p>'; });
 }
 
@@ -128,4 +134,20 @@ function brancher() {
 function oublier() {
   for (const k of ['carte', 'presentation'] as const) { if (apercus[k]) URL.revokeObjectURL(apercus[k]!); apercus[k] = null; etat[k] = null; }
   etat.accord = false; etat.parent = false; etat.message = '';
+}
+
+// À l'ouverture du jeu (étape 2) : si Corentin a accepté ou refusé la photo depuis la dernière fois,
+// Darius le dit au joueur, une seule fois. `quandLibre` : attend qu'aucune autre fenêtre ne soit ouverte.
+export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) {
+  if (!compteActuel()) return;
+  const p = decisionAAnnoncer(await lireMaPhoto().catch(() => null));
+  if (!p || !(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
+  noterDecisionVue(p);
+  const f = p.statut === 'acceptee'
+    ? ouvrirFenetre(`${darius('Ta photo est validée ! Elle apparaît maintenant sur ta carte Personnage. Tes adversaires vont voir à qui ils ont affaire.')}
+      ${p.carte ? `<div class="photo-apercu"><img src="${p.carte}" alt="Ta photo acceptée"></div>` : ''}
+      <div class="fin-boutons"><a class="principal lien-bouton" href="#personnage" data-fermer-photo>Voir mon lutteur</a><button class="lien" data-fermer-photo>Fermer</button></div>`)
+    : ouvrirFenetre(`${darius(`Ta photo n'a pas été retenue${p.motif ? ` : ${echap(p.motif)}` : '.'} Pas de souci, envoie-m'en une autre !`)}
+      <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Envoyer une autre photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);
+  f.querySelectorAll('[data-fermer-photo]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
 }

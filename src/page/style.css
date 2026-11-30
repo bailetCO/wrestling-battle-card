@@ -2811,3 +2811,10 @@ main.menu {
 .photo-cases { flex-direction: column; }
 .photo-choisir { text-align: center; width: 100%; box-sizing: border-box; }
 .photo-cases .av-case input { flex-shrink: 0; }
+.photo-statut small { display: block; color: var(--texte-doux, #b9c3d6); margin-top: 2px; }
+.tb-photos { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.tb-photo { border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 10px; }
+.tb-photo-images { display: flex; gap: 8px; align-items: flex-start; }
+.tb-photo-images img { width: 100%; max-width: 320px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
+.tb-photo-images img.petite { max-width: 120px; }
+.tb-motifs { display: grid; gap: 6px; margin-top: 8px; }

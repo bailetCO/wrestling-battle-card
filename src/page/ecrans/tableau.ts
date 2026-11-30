@@ -1,11 +1,46 @@
 // Écran du tableau de bord des abandons (point 18, 28/11/2026) : adresse #tableau, lisible seulement
 // par un administrateur (document admins/<identifiant> dans Firebase). Sinon, l'écran explique comment
 // s'ajouter, avec l'identifiant du compte connecté.
+// Photos des joueurs (étape 2, 30/11/2026) : en haut, les photos en attente, à accepter ou refuser.
 
 import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
+import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, lirePhotosEnAttente, refuserPhoto, type PhotoAVerifier } from '../photos';
+
+// ---------- Photos à vérifier ----------
+
+const dateCourte = (ms: number) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+function fichePhoto(p: PhotoAVerifier, i: number): string {
+  return `<li class="tb-photo" data-i="${i}">
+    <div class="tb-photo-images"><img src="${adresseImage(p.format, p.carte)}" alt="Photo de la carte">${p.presentation ? `<img class="petite" src="${adresseImage(p.format, p.presentation)}" alt="2e photo">` : ''}</div>
+    <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · ${dateCourte(p.envoye)} · ${p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
+    <div class="fin-boutons"><button class="principal" data-accepter>Accepter</button><button class="secondaire" data-refuser>Refuser…</button></div>
+    <div class="tb-motifs" hidden><p class="note">Motif montré au joueur :</p>${MOTIFS_REFUS.map((m, k) => `<button class="choix-l" data-motif="${k}">${echap(m)}</button>`).join('')}</div>
+    <p class="note tb-photo-msg" role="status"></p>
+  </li>`;
+}
+function remplirPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>Photos à vérifier <small>${photos.length}</small></h2>${photos.length
+    ? `<p class="note">Vérifie que c'est bien un lutteur, sans texte, logo ou geste déplacé. Acceptée : elle apparaît sur sa carte chez tous les joueurs. Refusée : elle est effacée et le joueur peut en envoyer une autre.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
+    : '<p class="note">Aucune photo en attente.</p>'}</section>`;
+  zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
+    const p = photos[Number(li.dataset.i)];
+    const msg = li.querySelector<HTMLElement>('.tb-photo-msg')!;
+    const fin = (ok: boolean, texte: string) => {
+      msg.textContent = ok ? texte : 'Ça n\'a pas marché. Vérifie ta connexion et réessaie.';
+      if (ok) li.querySelectorAll('button').forEach((b) => b.remove());
+      else li.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+    };
+    const occuper = () => { li.querySelectorAll('button').forEach((b) => { b.disabled = true; }); msg.textContent = 'Envoi…'; };
+    li.querySelector('[data-accepter]')!.addEventListener('click', async () => { occuper(); fin(await accepterPhoto(p), '✓ Acceptée.'); });
+    li.querySelector('[data-refuser]')!.addEventListener('click', () => { li.querySelector<HTMLElement>('.tb-motifs')!.hidden = false; });
+    li.querySelectorAll<HTMLButtonElement>('[data-motif]').forEach((b) => b.addEventListener('click', async () => {
+      occuper(); fin(await refuserPhoto(p, MOTIFS_REFUS[Number(b.dataset.motif)]), '✗ Refusée : le joueur est prévenu.');
+    }));
+  });
+}
 
 const nomQuete = (q: number) => `${q}. ${ETAPES[q - 1]?.titre ?? '?'}`;
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—');
@@ -34,8 +69,12 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
+  const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
+  lirePhotosEnAttente().then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
+    if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
+  });
   const aujourdhui = new Date().toISOString().slice(0, 10);
   lireFiches().then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
     if (!zone.isConnected) return;

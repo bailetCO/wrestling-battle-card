@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur';
-import { adresseImage, cadrage, lirePhoto, verifierEnvoi, versBase64, type EnvoiPhoto } from '../src/page/photos';
+import { MOTIFS_REFUS, adresseImage, cadrage, decisionAAnnoncer, lireAVerifier, lirePhoto, verifierEnvoi, versBase64, type EnvoiPhoto } from '../src/page/photos';
 
 const img = (n = 1000, format: 'webp' | 'jpeg' = 'webp') => ({ octets: new Uint8Array(n), format });
 const base: EnvoiPhoto = { compte: true, accord: true, age15: true, parent: false, carte: img() };
@@ -50,7 +50,29 @@ test('Photo : octets en texte et adresse d\'image', () => {
 
 test('Photo : lecture de la fiche Firebase', () => {
   const p = lirePhoto({ carte: { bytesValue: 'AAA' }, format: { stringValue: 'jpeg' }, statut: { stringValue: 'attente' }, envoye: { timestampValue: '2026-11-30T15:00:00Z' } });
-  assert.deepEqual(p, { statut: 'attente', carte: 'data:image/jpeg;base64,AAA', presentation: null, envoye: Date.parse('2026-11-30T15:00:00Z') });
+  assert.deepEqual(p, { statut: 'attente', carte: 'data:image/jpeg;base64,AAA', presentation: null, envoye: Date.parse('2026-11-30T15:00:00Z'), motif: '', verifie: 0 });
   assert.equal(lirePhoto({ statut: { stringValue: 'attente' } }), null);
+  // Refusée : les images sont effacées, il reste le motif.
+  const r = lirePhoto({ statut: { stringValue: 'refusee' }, motif: { stringValue: MOTIFS_REFUS[0] }, verifie: { timestampValue: '2026-11-30T16:00:00Z' } })!;
+  assert.equal(r.carte, null);
+  assert.equal(r.motif, MOTIFS_REFUS[0]);
   assert.equal(lirePhoto({ carte: { bytesValue: 'AAA' }, statut: { stringValue: 'publiee' } }), null);
+});
+
+test('Photo : la décision est annoncée une seule fois au joueur', () => {
+  const p = lirePhoto({ carte: { bytesValue: 'AAA' }, statut: { stringValue: 'acceptee' }, verifie: { timestampValue: '2026-11-30T16:00:00Z' } })!;
+  assert.equal(decisionAAnnoncer(p, 0), p);
+  assert.equal(decisionAAnnoncer(p, p.verifie), null); // déjà vue
+  assert.equal(decisionAAnnoncer(null, 0), null);
+  // En attente (nouvel envoi après un refus) : rien à annoncer.
+  assert.equal(decisionAAnnoncer({ ...p, statut: 'attente' }, 0), null);
+  // Nouvelle décision après une plus ancienne déjà vue : annoncée.
+  assert.equal(decisionAAnnoncer({ ...p, statut: 'refusee', verifie: p.verifie + 1000 }, p.verifie)?.statut, 'refusee');
+});
+
+test('Photo : fiches à vérifier pour le tableau de bord', () => {
+  const v = lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' }, carte: { bytesValue: 'AAA' }, pseudo: { stringValue: 'Coach' }, age15: { booleanValue: false }, parent: { booleanValue: true } });
+  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', age15: false, parent: true, envoye: 0, format: 'webp', carte: 'AAA', presentation: null });
+  assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'AAA' } }), null);
+  assert.ok(MOTIFS_REFUS.every((m) => m.length <= 120)); // limite des règles Firebase
 });

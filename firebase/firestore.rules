@@ -305,9 +305,32 @@ service cloud.firestore {
           && texte('pseudo', 16) && image('carte') && (!a('presentation') || image('presentation'));
       }
       allow create: if envoiValide();
+      // Nouvel envoi (après un refus, ou pour changer de photo) : au moins une minute après le précédent.
       allow update: if envoiValide() && request.time > resource.data.envoye + duration.value(60, 's');
+      // Vérification (étape 2) : un administrateur accepte ou refuse (motif court ; les images d'une photo
+      // refusée sont effacées).
+      allow update: if admin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.statut in ['acceptee', 'refusee']
+        && request.resource.data.verifie == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'carte', 'presentation', 'format', 'statut', 'envoye', 'accord', 'age15', 'parent', 'pseudo', 'motif', 'verifie'])
+        && texte('motif', 120);
       allow read: if vraiCompte() || admin();
       allow delete: if vraiCompte() || admin();
+    }
+
+    // Photos acceptées (étape 2) : la copie visible par tous les joueurs connectés (étape 4 : affichage
+    // sur les cartes). Écrite seulement par un administrateur ; le joueur peut la retirer.
+    match /photosPubliques/{joueur} {
+      allow read: if connecte();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasAll(['carte', 'format', 'accepte'])
+        && request.resource.data.keys().hasOnly(['carte', 'presentation', 'format', 'accepte'])
+        && request.resource.data.carte is bytes && request.resource.data.carte.size() <= 180000
+        && (!a('presentation') || (request.resource.data.presentation is bytes && request.resource.data.presentation.size() <= 180000))
+        && request.resource.data.format in ['webp', 'jpeg']
+        && request.resource.data.accepte == request.time;
+      allow delete: if admin() || (connecte() && request.auth.uid == joueur);
     }
 
     match /{document=**} {

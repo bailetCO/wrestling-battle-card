@@ -625,7 +625,13 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 - Cases obligatoires : « C'est moi sur la photo, et j'accepte qu'elle soit vue par les autres joueurs » ; « J'ai 15 ans ou plus », sinon « Un de mes parents est d'accord ».
 - La photo part **en attente** dans Firebase (`photos/<joueur>`). Elle n'est visible que par son propriétaire et les administrateurs ; seul un administrateur peut la passer « acceptée » ou « refusée » (étape 2). Un envoi par minute au plus ; un nouvel envoi remplace le précédent et repart en attente.
 - Le bloc « Ma photo » affiche l'état : pas de photo, en vérification, acceptée, pas retenue. Bouton « Retirer ma photo » : la photo est effacée de Firebase.
-- Étapes suivantes : vérification par Corentin dans le tableau de bord (2), proposition par Darius à chaque montée de rareté (3), affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
+- **Vérification (étape 2)** : tableau de bord (#tableau, administrateurs seulement), bloc « Photos à vérifier » en haut : chaque photo en attente (la plus ancienne d'abord) avec le pseudo, la date, l'âge déclaré (moins de 15 ans : accord d'un parent coché).
+  - **Accepter** : la photo passe « acceptée » et une copie part dans `photosPubliques/<joueur>`, lisible par tous les joueurs connectés (affichage sur les cartes : étape 4).
+  - **Refuser** : un motif au choix parmi 4 (`MOTIFS_REFUS`) ; les images sont effacées, le motif reste.
+  - **Le joueur est prévenu une fois**, à l'ouverture du jeu, par une fenêtre de Darius : acceptée (« Voir mon lutteur ») ou refusée avec le motif (« Envoyer une autre photo » / « Plus tard »).
+  - **Après un refus, le joueur peut renvoyer une nouvelle photo** (précision de Corentin, 30/11/2026), une minute au moins après la précédente ; le bouton du bloc devient « Envoyer une autre photo ». Elle repart en vérification.
+  - « Retirer ma photo » efface aussi la copie publique.
+- Étapes suivantes : proposition par Darius à chaque montée de rareté (3), affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
 
 ### Buffs (lot D, 29/11/2026)
 
