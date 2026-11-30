@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Partie, HUMAIN } from '../src/page/partie';
 import { enregistrerFiche } from '../src/page/personnage';
-import { actionsJouables, avecBonus, bonusNation, creerHasard, equipeOrdinateur, peutJouerSpeciale, souffleDispo, trouverLutteur, type Choix, type Face } from '../src/moteur';
+import { REGLES, actionsJouables, avecBonus, avecBuffTemporaire, buffAdverseGuerre, bonusNation, creerHasard, equipeOrdinateur, peutJouerSpeciale, souffleDispo, trouverLutteur, type Choix, type Face } from '../src/moteur';
 import { duelsGagnes, rejouerDuel, equipesGuerre, choixPermis, type GuerreEnCours } from '../functions/src/verif-guerre';
 
 const fiche = (n: string, gr: number) => ({ s: 'usa-explosif', n, a: ['german_suplex', 'sprawl', 'feinte', 'contre'], d: ['parade'], no: `Lutteur ${n}`, gr });
@@ -17,6 +17,7 @@ function guerre(graine: number): GuerreEnCours {
   return {
     semaine: '2026-S49', uids: ['a', 'b', 'c', 'd', 'e'], fiches: NATIONS5.map((n, i) => fiche(n, 1 + (i % 2))),
     adversaire: { type: 'ordinateur', ...equipeOrdinateur(5, h) }, niveau: 'normal', graines: [11, 22, 33, 44, 55].map((x) => x + graine), debut: 0,
+    buffAdverse: buffAdverseGuerre('ordinateur', [1, 2, 1, 2, 1]),
   };
 }
 
@@ -30,7 +31,7 @@ function jouerCommeLeTelephone(g: GuerreEnCours, graineJoueur: number) {
   const rapports: { h: Choix; f?: Face }[][] = [];
   let gagnes = 0;
   for (let i = 0; i < 5; i++) {
-    const p = new Partie(mes[i], leurs[i], g.graines[i], g.niveau, avecBonus(trouverLutteur(mes[i]), bMoi), [], false, avecBonus(trouverLutteur(leurs[i]), bLui));
+    const p = new Partie(mes[i], leurs[i], g.graines[i], g.niveau, avecBonus(trouverLutteur(mes[i]), bMoi), [], false, avecBonus(avecBuffTemporaire(trouverLutteur(leurs[i]), g.buffAdverse ?? 0), bLui));
     while (!p.etat.termine) {
       const e = p.etat;
       const j = actionsJouables(e, HUMAIN);
@@ -57,6 +58,21 @@ test('guerre vérifiée : le serveur retrouve exactement le résultat du télép
     total += tel.gagnes;
   }
   assert.ok(total > 0 && total < 150); // des duels gagnés et perdus : le test est significatif
+});
+
+test('guerre contre l\'ordinateur : buff temporaire selon le niveau moyen de mes 5 lutteurs (30/11/2026)', () => {
+  const t = REGLES.guerre.buffOrdinateur;
+  assert.equal(buffAdverseGuerre('ordinateur', [1, 1, 1, 1, 1]), t[0]);
+  assert.equal(buffAdverseGuerre('ordinateur', [1, 2, 1, 2, 1]), t[0]); // moyenne 1,4 → commune
+  assert.equal(buffAdverseGuerre('ordinateur', [3, 3, 4, 3, 3]), t[2]);
+  assert.equal(buffAdverseGuerre('ordinateur', [5, 5, 5, 5, 9]), t[4]);
+  assert.equal(buffAdverseGuerre('clan', [5, 5, 5, 5, 5]), 0); // personnages contre personnages : rien
+  assert.equal(buffAdverseGuerre('createurs', [1, 1, 1, 1, 1]), REGLES.guerre.buffCreateurs);
+  // Le serveur rejoue l'équipe de l'ordinateur avec son buff.
+  const g = guerre(3);
+  const eq = equipesGuerre(g)!, sans = equipesGuerre({ ...g, buffAdverse: 0 })!;
+  assert.ok(g.buffAdverse! > 0 && eq.leurs[0].force > sans.leurs[0].force);
+  assert.deepEqual(eq.mes, sans.mes);
 });
 
 test('guerre vérifiée : tricher ne paie pas', () => {

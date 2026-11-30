@@ -22,7 +22,7 @@ import {
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { equipeOrdinateur } from '../../src/moteur/index.js';
+import { buffAdverseGuerre, equipeOrdinateur } from '../../src/moteur/index.js';
 import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
 
 const db = () => getFirestore();
@@ -113,9 +113,11 @@ export const clan = onCall(OPTIONS, async (requete) => {
       niveau = 'normal';
       adversaire = { type: 'ordinateur', ...equipeOrdinateur(DUELS_GUERRE, hasard) };
     }
+    const fichesMoi = uids.map((u) => c!.membres[u].perso);
     const guerre: GuerreEnCours = {
-      semaine, uids, fiches: uids.map((u) => c!.membres[u].perso), adversaire, niveau,
+      semaine, uids, fiches: fichesMoi, adversaire, niveau,
       graines: Array.from({ length: DUELS_GUERRE }, () => randomInt(1, 1_000_000)), debut: maintenant2,
+      buffAdverse: buffAdverseGuerre(adversaire.type, fichesMoi.map((f) => Number((f as { gr?: unknown } | null)?.gr) || 1)),
     };
     if (!equipesGuerre(guerre)) erreur('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
     await refLien.set({ guerreEnCours: guerre }, { merge: true });

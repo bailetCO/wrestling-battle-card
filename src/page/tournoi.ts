@@ -377,6 +377,7 @@ export interface InfoGuerre {
   envoye: boolean; // résultat accepté par le serveur
   points?: number;
   gagnesServeur?: number; // duels gagnés recomptés par le serveur (guerre vérifiée)
+  buffAdverse?: number; // % : buff temporaire de l'équipe de l'ordinateur, fixé par le serveur (30/11/2026)
 }
 
 export interface TournoiEquipe {

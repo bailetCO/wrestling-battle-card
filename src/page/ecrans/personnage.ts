@@ -102,8 +102,8 @@ export function ecranCreationPersonnage() {
     const min = REGLES.personnage.actionsDeLaCarte;
     const gardees = etat.actions.filter((a) => carte.includes(a)).length;
     corps = `
-      ${darius(`Choisis ${nombre < TAILLE_DECK ? '' : 'ses '}<strong>${nombre} actions</strong> : garde au moins <strong>${min} actions de sa carte</strong> (${carte.map((a) => echap(nomLocal(etat.nation!, a))).join(', ')}), et au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale).${nombre < TAILLE_DECK ? ' La 4e, tu la gagneras en finissant le tutoriel.' : ''}`, 'malin')}
-      <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies · ${gardees} de sa carte (au moins ${min})</p>
+      ${darius(`Choisis ${nombre < TAILLE_DECK ? '' : 'ses '}<strong>${nombre} actions</strong>${min ? `, dont au moins <strong>${min} de sa carte</strong> (${carte.map((a) => echap(nomLocal(etat.nation!, a))).join(', ')})` : ''}, dont au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale). Celles marquées « de sa carte » sont ses actions d'origine.${nombre < TAILLE_DECK ? ' La 4e, tu la gagneras en finissant le tutoriel.' : ''}`, 'malin')}
+      <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies${min ? ` · ${gardees} de sa carte (au moins ${min})` : ''}</p>
       <div class="marge">${choixActions(etat.nation!, etat.actions, nombre, [], carte)}</div>
       <p class="erreur marge" role="alert">${echap(etat.message)}</p>
       <div class="fin-boutons marge"><button class="principal" data-etape="fin" ${erreur ? 'disabled' : ''}>Voir ma carte</button><button class="lien" data-etape="nation">Retour</button></div>`;
@@ -301,7 +301,7 @@ function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
   app.innerHTML = `
     <main class="sous-menu perso-creation">
       ${enTete('Nouvelle action', `Niveau ${NOM_RARETE[niveauDe(ID_PERSONNAGE)]}`, '#personnage')}
-      ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend, parmi celles de sa carte d\'origine. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
+      ${darius('Ton lutteur a grandi ! Choisis l\'action qu\'il apprend. Une action débloquée coûte 1 d\'endurance de moins que d\'habitude, et tu pourras la mettre dans son deck depuis la Collection.', 'vainqueur')}
       <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, [], [], deblocagesPossibles(p))}</div>
       <p class="erreur marge" role="alert">${echap(message)}</p>
       <div class="fin-boutons marge"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>

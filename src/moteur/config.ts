@@ -612,13 +612,12 @@ export const REGLES = {
   // buffs à certaines nations. Ses 25 quêtes (mini mode histoire, dans l'ordre), ses quêtes du jour et
   // de la semaine. Récompenses : pièces ($), boosters classiques, rares, épiques, buffs (+1, +2, +5 %).
   personnage: {
-    // Équilibrage (30/11/2026, choix de Corentin) : parmi ses 4 actions de départ, le personnage en
-    // garde au moins 2 de sa carte d'origine ; jamais d'action de Champion du Monde ; les actions
-    // débloquées par fusion viennent de sa carte d'origine (ses 8 actions).
-    actionsDeLaCarte: 2,
-    // Statistiques (endurance, force, récupération) baissées de 5 % par rapport à sa carte d'origine
-    // (30/11/2026, choix de Corentin) : le choix de ses actions le rendait trop fort.
-    malusStats: 0.05,
+    // Choix de Corentin (30/11/2026, 0.51.0) : la carte Personnage est VOLONTAIREMENT plus forte que
+    // les autres (le joueur s'y attache, l'améliore et la joue en ligne). Choix libre de ses actions
+    // parmi les 15 actions ordinaires ; jamais d'action de Champion du Monde (avec elles : 92 % de
+    // victoires). En 0.50.0 : au moins 2 actions de sa carte et -5 % de statistiques (abandonné).
+    actionsDeLaCarte: 0, // actions de sa carte d'origine à garder au minimum
+    malusStats: 0, // baisse de ses statistiques (0,05 = -5 %)
     exemplairesParNation: 1,
     exemplairesDerniereNation: 2, // la 12e nation
     buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)
@@ -665,6 +664,16 @@ export const REGLES = {
   // Gagnés avec les quêtes du personnage et ses nations ; achetés dans la boutique (100 pièces = 1 €).
   // Équilibrage (30/11/2026, choix de Corentin) : divisés par trois (+3, +6, +15 % devenus +1, +2,
   // +5 %), plafond 5 % au lieu de 15,5 % : un buff de +3 % donnait autant qu'un niveau de fusion.
+  // Guerre de clan (30/11/2026, choix de Corentin) : on n'y joue que des cartes Personnage, plus fortes
+  // que les autres. Quand l'adversaire est l'équipe de l'ordinateur, elle reçoit un buff temporaire
+  // (seulement pour cette guerre) selon le niveau moyen des 5 lutteurs du joueur, pour que le clan
+  // gagne environ 60 % des duels (mesuré : joueur moitié « hasard », moitié « fort », actions de la
+  // carte ou bien choisies). Les créateurs (ordinateur fort, Champions du Monde) gagnent déjà souvent :
+  // pas de buff. Le serveur fixe le buff au début de la guerre et le rejoue avec.
+  guerre: {
+    buffOrdinateur: [4, 7, 11, 12, 15], // % selon le niveau moyen : commune, rare, épique, légendaire, Champion du Monde
+    buffCreateurs: 0, // %
+  },
   buffs: {
     tailles: [1, 2, 5] as const, // %
     plafond: 5, // % de buffs au plus sur une même carte
@@ -876,6 +885,23 @@ export function verifierDeck(def: DefLutteur, actions: IdAction[]): string | nul
     return 'Il faut au moins une action de la famille de l\'action spéciale.';
   }
   return null;
+}
+
+// Buff temporaire (guerre de clan) : endurance, force et récupération augmentées de `pct` %.
+export function avecBuffTemporaire(def: DefLutteur, pct: number): DefLutteur {
+  if (!pct) return def;
+  const k = 1 + pct / 100;
+  return { ...def, enduranceMax: Math.round(def.enduranceMax * k), force: Math.round(def.force * k), recuperation: Math.round(def.recuperation * k * 100) / 100 };
+}
+
+// Le buff de l'équipe adverse de la guerre de clan, selon son type et les grades (1 à 5) des 5
+// lutteurs du joueur.
+export function buffAdverseGuerre(type: 'clan' | 'createurs' | 'ordinateur', grades: number[]): number {
+  if (type === 'createurs') return REGLES.guerre.buffCreateurs;
+  if (type !== 'ordinateur' || !grades.length) return 0;
+  const t = REGLES.guerre.buffOrdinateur;
+  const moy = Math.round(grades.reduce((a, g) => a + Math.min(5, Math.max(1, g || 1)), 0) / grades.length);
+  return t[moy - 1];
 }
 
 // Copie du lutteur avec un autre deck (si le deck n'est pas valide, on garde celui par défaut).

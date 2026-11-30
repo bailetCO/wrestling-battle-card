@@ -8,7 +8,7 @@
 import { Partie } from '../../src/page/partie.js';
 import { defDepuisFiche } from '../../src/page/personnage.js';
 import {
-  LUTTEURS, actionsJouables, avecBonus, bonusNationDe, defCreateur, peutJouerSpeciale, souffleDispo,
+  LUTTEURS, actionsJouables, avecBonus, avecBuffTemporaire, bonusNationDe, defCreateur, peutJouerSpeciale, souffleDispo,
   type Choix, type DefLutteur, type EtatCombat, type Face, type IdAction, type Niveau,
 } from '../../src/moteur/index.js';
 
@@ -26,6 +26,7 @@ export interface GuerreEnCours {
   niveau: Niveau;
   graines: number[]; // numéro de hasard de chaque duel
   debut: number;
+  buffAdverse?: number; // % : buff temporaire de l'équipe adverse (ordinateur), fixé au début (30/11/2026)
 }
 
 export interface TourJoueur { h: Choix; f?: Face }
@@ -34,7 +35,7 @@ const grade = (f: unknown) => Number((f as { gr?: unknown } | null)?.gr) || 1;
 
 // Les deux équipes de la guerre (bonus de nation compris), comme le jeu les construit. null si une
 // carte n'est pas valide.
-export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire'>): { mes: DefLutteur[]; leurs: DefLutteur[] } | null {
+export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire' | 'buffAdverse'>): { mes: DefLutteur[]; leurs: DefLutteur[] } | null {
   const mes = g.fiches.map((f, i) => defDepuisFiche(f, `guerre-moi-${i}`, grade(f)));
   const a = g.adversaire;
   const leurs = a.type === 'clan' ? a.fiches.map((f, i) => defDepuisFiche(f, `guerre-eux-${i}`, grade(f)))
@@ -43,7 +44,8 @@ export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire'>): 
   if (mes.some((d) => !d) || leurs.some((d) => !d)) return null;
   const bonus = (l: DefLutteur[]) => bonusNationDe(l.map((d) => d.nation)).bonus;
   const bMoi = bonus(mes as DefLutteur[]), bLui = bonus(leurs as DefLutteur[]);
-  return { mes: (mes as DefLutteur[]).map((d) => avecBonus(d, bMoi)), leurs: (leurs as DefLutteur[]).map((d) => avecBonus(d, bLui)) };
+  const buff = Number(g.buffAdverse) || 0;
+  return { mes: (mes as DefLutteur[]).map((d) => avecBonus(d, bMoi)), leurs: (leurs as DefLutteur[]).map((d) => avecBonus(avecBuffTemporaire(d, buff), bLui)) };
 }
 
 // Le choix du joueur est-il permis à ce moment du combat (comme les boutons du jeu) ?
