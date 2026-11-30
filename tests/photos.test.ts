@@ -132,3 +132,12 @@ test('Photo : nouvel adversaire, l\'ancienne photo disparaît tout de suite', as
     assert.equal(await appliquerPhoto('personnage-ami', 'pas un identifiant/../'), false);
   } finally { globalThis.fetch = vraiFetch; fb.changerSession(null); }
 });
+
+test('ordre des photos : 1re = profil (présentation), 2e = carte ; seule, la 1re sert pour la carte', async () => {
+  const { imagesAEnvoyer } = await import('../src/page/photos');
+  const img = (n: number) => ({ octets: new Uint8Array([n]), format: 'webp' as const });
+  const premiere = { carte: img(1), presentation: img(2) }, deuxieme = { carte: img(3) };
+  assert.deepEqual(imagesAEnvoyer(premiere, deuxieme), { carte: img(3), presentation: img(2) });
+  assert.deepEqual(imagesAEnvoyer(premiere, null), { carte: img(1), presentation: null });
+  assert.deepEqual(imagesAEnvoyer(null, deuxieme), { carte: null, presentation: null });
+});
