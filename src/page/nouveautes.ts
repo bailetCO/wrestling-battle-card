@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.58.6';
+export const VERSION = '0.59.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.59.0',
+    date: '2026-12-01',
+    lignes: [
+      'La Boutique est ouverte dès le début du jeu.',
+      'Ma photo : fais glisser ta photo pour la placer dans le cadre de ta carte, et agrandis-la si besoin.',
+      'Ta photo validée reste sur ta carte jusqu\'à sa prochaine montée de rareté : Darius te proposera alors une nouvelle photo.',
+      'Combat entre amis : la salle garde ses règles, et son responsable peut les changer avant le choix des lutteurs.',
+      'Les boutons pour valider restent visibles en bas de l\'écran.',
+    ],
+  },
   {
     version: '0.58.6',
     date: '2026-12-01',
