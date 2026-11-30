@@ -933,11 +933,11 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 ### Fonds d'écran des sections (30/11/2026)
 Chaque section a une illustration de fond (public/ui/fonds/, prompts dans direction-artistique/fonds-ecrans/),
 fixe derrière l'écran, sous un voile sombre (léger en haut, fort en bas) : Combat et Entraînement (Darius
-accueille dans la salle), Carrière (drapeaux des nations), Mode histoire (Darius et Cocoach), Tournois (rouges
+accueille dans la salle), Carrière (drapeaux des nations ; aussi Mon lutteur et la création du lutteur, Corentin 30/11/2026 : le lutteur seul sous les drapeaux des 12 nations), Mode histoire (Darius et Cocoach), Tournois (rouges
 contre bleus), Saison (carte au trésor de l'Interclub aux Jeux), Combat entre amis (poignée de main),
 Challenge ton Créateur (les créateurs en équipe), Mon Club, Clan (« Wrestling Crew »), Pass (tunnel doré),
 Récompenses et Quêtes (banc du vestiaire), Classement (bannières des divisions). Fond léger commun (gros plan
-du tapis) : Collection, Fusion, Mon lutteur, création du lutteur, Profil, Tableau de bord, Social, Boutique,
+du tapis) : Collection, Fusion, Profil, Tableau de bord, Social, Boutique,
 Règles et Tutoriel. Sans illustration : Fin de combat, Mentions légales. L'accueil et le combat gardent les leurs.
 Les pages de la guerre de clan (choix des 5 lutteurs, tableau des duels) gardent le fond du Clan, même après un combat.
 Règle (Corentin, 30/11/2026) : toute nouvelle section ou page reprend l'une de ces 13 illustrations, celle en lien
