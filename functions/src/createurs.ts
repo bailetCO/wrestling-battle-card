@@ -11,9 +11,8 @@ import { OPTIONS } from './options.js';
 
 export interface CreateurPublic { code: string; nom: string; nation: string; image: string }
 
-// Le nom public d'une fiche : son champ `id`, sinon son code (en majuscules, lettres et chiffres).
-export const codePublic = (codeFiche: string, d: { id?: unknown }) =>
-  (typeof d.id === 'string' && d.id.trim() ? d.id : codeFiche).toUpperCase().replace(/[^A-Z0-9]/g, '');
+import { codePublic } from './createurs-regles.js';
+export { codePublic };
 
 // Les créateurs actifs, sous leur nom public (Cocoach compris s'il a une fiche ; le jeu l'ajoute sinon).
 export async function createursActifs(): Promise<CreateurPublic[]> {

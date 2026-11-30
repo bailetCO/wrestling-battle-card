@@ -136,7 +136,7 @@ test('chasse aux créateurs : compteur, et récompense du mois quand tous les d�
 });
 
 test('codes secrets : le serveur donne le nom public d\'une fiche, jamais son code', async () => {
-  const { codePublic } = await import('../functions/src/createurs');
+  const { codePublic } = await import('../functions/src/createurs-regles');
   assert.equal(codePublic('MLK7XZ', { id: 'Malik' }), 'MALIK');
   assert.equal(codePublic('TENGIZ', {}), 'TENGIZ'); // ancienne fiche sans nom public
 });
