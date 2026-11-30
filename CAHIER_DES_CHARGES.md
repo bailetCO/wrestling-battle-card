@@ -448,7 +448,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Mon Club
 
-- Tuile du menu, verrouillée jusqu'à 10 médailles. Ensuite, un niveau de plus toutes les 5 médailles : niveau 1 à 10, 2 à 15, 3 à 20, 4 à 25, 5 à 30… jusqu'au niveau 10 à 55 médailles (maximum ; jusqu'au 26/11/2026, le maximum était le niveau 5). Les médailles ne sont jamais dépensées.
+- Tuile du menu, verrouillée jusqu'à 10 médailles. Ensuite, un niveau de plus toutes les 10 médailles (5 avant le 30/11/2026) : niveau 1 à 10, 2 à 20, 3 à 30, 4 à 40, 5 à 50… jusqu’au niveau 10 à 100 médailles (maximum ; jusqu'au 26/11/2026, le maximum était le niveau 5). Les médailles ne sont jamais dépensées.
 - Une place par niveau (10 places au niveau 10). À partir du niveau 6, chaque nouveau niveau donne aussi 1 booster rare, à ouvrir dans Mon Club (annoncé par une bulle et par le bandeau du menu ; donné une seule fois, y compris pour un ancien joueur qui a déjà les médailles). Le niveau 10 ouvre la saison sportive. On y recrute ses propres lutteurs ; ce n'est qu'une place dans l'équipe : la carte reste utilisable partout. On peut libérer une place.
 - Il faut un club de niveau 5 (5 lutteurs) pour le tournoi par équipe. Avec plus de 5 lutteurs, l'écran d'inscription les montre tous : les 5 premiers combattent, les autres sont remplaçants (on les fait monter avec les flèches).
 
@@ -493,7 +493,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 ### Quêtes journalières
 
 - Chaque jour (à minuit, heure du téléphone), 3 quêtes tirées parmi celles du niveau de compte : une facile, une moyenne, une difficile. Tant qu'il reste des quêtes uniques à faire pour son niveau, l'une d'elles remplace la quête facile. Une quête non finie disparaît à minuit.
-- Récompenses : facile 5 $ ; moyenne 10 $ + 1 médaille ; difficile 1 booster + 2 médailles ; les 3 quêtes du jour réussies : 1 booster épique en bonus (rare avant le 28/11/2026). Les quêtes uniques ont leur propre récompense.
+- Récompenses : facile 5 $ ; moyenne 10 $ + 1 médaille ; difficile 1 booster + 2 médailles ; les 3 quêtes du jour réussies (depuis le 30/11/2026 : 1 booster rare, épique la 1re fois de la semaine) : 1 booster épique en bonus (rare avant le 28/11/2026). Les quêtes uniques ont leur propre récompense.
 - Bouton « Aller à la quête » (27/11/2026) : sous chaque quête pas encore faite, un bouton mène à l'écran où la faire (Carrière, Entraînement, boutique de Social, Collection, Fusion, Tournois, Mon Club, Combat entre amis, tutoriel). Pour les quêtes contre l'ordinateur fort, en format Enchaînement ou en durée infinie, l'Entraînement s'ouvre avec ce réglage déjà choisi. Le bloc « Quêtes du jour » du menu reste compact et ouvre l'écran des quêtes.
 - Changer une quête : une seule fois par jour, 5 $, contre une autre quête de même difficulté. Les quêtes uniques ne peuvent pas être changées.
 - Affichage : encart « Quêtes du jour » dans le menu (progression), écran « Quêtes du jour » (récompenses, changement, boosters à ouvrir), bulle quand une quête est réussie.
@@ -1046,6 +1046,8 @@ avec sa section ; en cas de doute, Claude demande laquelle utiliser.
 8. Monétisation et application mobile.
 
 ## 7. Modèle économique
+
+- **Économie resserrée (0.54.0, 30/11/2026, recommandations de l'audit choisies par Corentin)** : ces chiffres remplacent ceux écrits ailleurs dans ce cahier. Booster classique **15 pièces** (avant 10). Les 3 quêtes du jour : **1 booster rare**, et **1 booster épique la 1re fois de la semaine** (avant : épique chaque jour). Légendaire par les fragments : **20 fragments** (avant 10) ; carte du boss en Carrière et en revanche : **1 chance sur 5** (avant 1 sur 3). Légendaire → Champion du Monde : **3 exemplaires** (avant 2). Mon Club : **1 niveau toutes les 10 médailles** (niveau 10, et la saison sportive, à 100 médailles ; avant 55). Pass : **35 points par palier** (avant 25), achat **1 000 pièces** (avant 500). Fin de saison sportive : **2 cartes Champion du Monde, 5 les saisons des Jeux** (avant 5, et 10 aux JO). Carte Personnage : **2 exemplaires à la 1re nation**, et **+1 exemplaire avec la quête de la semaine** (ses étoiles continuent une fois Champion du Monde). Cocoach **Légendaire joué par l'ordinateur normal** (avant fort ; Champion du Monde reste fort). La saison sportive s'ouvre au **niveau 10 de Mon Club** (tuile à l'étape 24 du mode histoire). Simulation avant/après dans `AUDIT_AVANT_BETA.md`.
 
 - Premiers mois : jeu entièrement gratuit pour tester et recueillir des avis.
 - Ensuite, quand il y aura plus de personnages : boosters de cartes payants et améliorations payantes.

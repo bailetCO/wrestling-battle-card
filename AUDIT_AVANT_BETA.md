@@ -145,3 +145,24 @@ T1 à T7 et les détails de textes.
 
 Après la bêta : économie (P1 à P9, à trancher tôt), mur de Cocoach (P6), S6 et S7 complets (vérification
 par le serveur), B5.
+
+## 7. Économie resserrée (0.54.0) : avant / après
+
+Recommandations P1 à P9 appliquées (choix de Corentin, 30/11/2026), et Cocoach Légendaire joué par
+l'ordinateur normal. Même simulation (120 joueurs par style, valeur du milieu) :
+
+| Étape | Occasionnel avant → après | Régulier | Passionné | Collectionneur |
+|---|---|---|---|---|
+| Mon Club niveau 10 | J13 → J22 | J4 → J7 | J2 → J2 | J3 → J5 |
+| Personnage Champion du Monde | J41 → J28 | J12 → J10 | J4 → J4 | J8 → J7 |
+| 1re carte Champion du Monde | J7 → J13 | J3 → J9 | J1 → J4 | J5 → J7 |
+| Fin de l'histoire | J57 → J50 | J16 → J14 | J5 → J5 | J10 → J9 |
+| Collection complète | J29 → J31 | J10 → J13 | J4 → J4 | J7 → J8 |
+| Pass gratuit (30 paliers) | jamais → jamais | J22 → J28 | J8 → J10 | J16 → J22 |
+| Boosters ouverts en 30 jours | 226 → 204 | 430 → 357 | 1 136 → 942 | 350 → 322 |
+
+Constat : le club, les cartes Champion du Monde et le pass ralentissent ; le personnage et la fin de
+l'histoire arrivent un peu plus tôt (voulu). Mais la collection reste complète en 1 à 2 semaines : la
+grosse source de cartes est **le booster gagné à chaque victoire** (Carrière : 1 par victoire, en ligne :
+2), plus que les achats. Levier suivant proposé à Corentin : `boostersParVictoire`.
+
