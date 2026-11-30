@@ -2862,3 +2862,16 @@ body::before {
   height: env(safe-area-inset-top, 0px);
   background: linear-gradient(180deg, #040a1a 70%, rgba(4, 10, 26, .85));
 }
+
+/* Accueil allégé (1er/12/2026) : rond « Modes » (4 petites icônes) et panneau de tous les modes. */
+.lb-modes { border: 0; cursor: pointer; padding: 0; }
+.lb-modes-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 62%; height: 62%; }
+.lb-modes-ico { width: 100%; height: 100%; object-fit: contain; }
+.modes-cat { margin: 14px 0 6px; font-size: 1em; color: var(--orange); text-transform: uppercase; letter-spacing: .04em; }
+.modes-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode-tuile { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; }
+.mode-tuile .mode-ico { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+.mode-tuile b { font-size: .95em; line-height: 1.15; }
+.mode-tuile small { font-size: .78em; opacity: .8; }
+.mode-tuile.verrouille { opacity: .55; }
+.mode-cadenas { width: 12px; height: 12px; vertical-align: -1px; }

@@ -1,5 +1,7 @@
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
-import { boutonAdmin, brancherBoutonAdmin } from './tableau';
+import { adminConnu } from '../admin';
+import { fermerFenetre, ouvrirFenetre } from './combat';
+import { lirePhotosEnAttente } from '../photos';
 import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
@@ -162,6 +164,59 @@ function carteVedette(): { def: DefLutteur; niveau: ReturnType<typeof niveauDe> 
   return mieux;
 }
 
+// Accueil allégé (1er/12/2026, demande de Corentin) : 3 ronds de chaque côté ; les autres modes
+// (Saison sportive, Classement, Challenge ton Créateur, Pass, amis, club, social, tableau de bord)
+// sont regroupés par catégorie derrière le rond « Modes ».
+function rondModes(): string {
+  const icones = ['saison', 'classement', 'createur', 'tournois'].map((n) => icone(n, 'lb-modes-ico')).join('');
+  return `
+    <div class="lb-rond-boite">
+      <button type="button" class="lb-rond violet lb-modes" data-modes aria-label="Tous les modes">
+        <span class="lb-modes-grille">${icones}</span>
+      </button>
+      <span class="lb-legende wbc-o">Modes</span>
+    </div>`;
+}
+
+interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string }
+function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
+  const c = S.collection;
+  const e = etapeArene(c);
+  const div = DIVISIONS[c.classement.division];
+  const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
+  const verrou = (t: Parameters<typeof tuileVisible>[1]) => (tuileVisible(c, t) ? undefined : `Quête ${R_.menu.etapeTuile[t] + 1}`);
+  const cat = [
+    { titre: 'Progresser', entrees: [
+      { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
+      { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
+      { href: '#saison', nom: 'Saison sportive', ico: 'saison', detail: `Saison ${c.saison.numero}`, verrou: saisonOuverte(c) ? undefined : `Club niveau ${R_.club.niveauSaison}` },
+      ...(c.personnage ? [{ href: '#personnage', nom: 'Mon lutteur', ico: 'personnage-bleu', detail: `Quêtes ${c.personnage.quete}/${NB_QUETES_PERSO}` }] : []),
+    ] },
+    { titre: 'Compétitions', entrees: [
+      { href: '#tournois', nom: 'Tournois', ico: 'tournois', detail: 'Individuel et par équipe', verrou: verrou('tournois') },
+      { href: '#classement', nom: 'Classement', ico: 'classement', detail: `Division ${div.nom}`, verrou: verrou('classement') },
+      { href: '#challenges', nom: 'Challenge ton Créateur', ico: 'createur', detail: soutenu ? `Tu soutiens ${echap(soutenu.nom)}` : 'Défie les créateurs', verrou: verrou('challenges') },
+      { href: '#pass', nom: R_.pass.nom, ico: 'pass', detail: `Palier ${palierDe(passDuMois(c, jourDe()).points)}` },
+    ] },
+    { titre: 'Ensemble', entrees: [
+      { href: '#amis', nom: 'Combat entre amis', ico: 'combat', detail: 'Salle avec un code' },
+      { href: '#club', nom: 'Mon club', ico: 'club', detail: 'Équipe, clan', verrou: verrou('club') },
+      { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, clans, parrainage', verrou: verrou('social') },
+    ] },
+  ];
+  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: 'Photos à vérifier, joueurs' }] });
+  return cat;
+}
+function fenetreModes() {
+  const f = ouvrirFenetre(`<h2>Tous les modes</h2>${entreesModes().map((g) => `
+    <h3 class="modes-cat">${g.titre}</h3>
+    <div class="modes-grille">${g.entrees.map((m) => m.verrou
+      ? `<span class="mode-tuile verrouille">${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${icone('cadenas', 'mode-cadenas')} ${m.verrou}</small></span>`
+      : `<a class="mode-tuile" href="${m.href}" data-fermer>${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${m.detail}</small></a>`).join('')}</div>`).join('')}
+    <button class="lien" data-fermer>Fermer</button>`, true);
+  f.querySelectorAll<HTMLElement>('a[data-fermer]').forEach((a) => a.addEventListener('click', () => fermerFenetre()));
+}
+
 function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string } = {}): string {
   return `
     <div class="lb-rond-boite">
@@ -183,10 +238,8 @@ export function heroLobby(): string {
   const cadeau = recompenseDisponible(c, jourDe());
   const vedette = carteVedette();
   const e = etapeArene(c);
-  const saisonOk = saisonOuverte(c);
   const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
-  const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
   return `
     <section class="lobby" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
       <div class="lb-haut">
@@ -211,13 +264,11 @@ export function heroLobby(): string {
       <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
-        ${rond('#classement', 'Classement', 'classement', 'or', `${ICONE_DIVISION[div.id] ?? ''} ${div.nom}`, { verrou: tuileVisible(c, 'classement') ? '' : `Quête ${R_.menu.etapeTuile.classement + 1}` })}
-        ${rond('#challenges', 'Challenge ton Créateur', 'createur', 'bleu', soutenu ? echap(soutenu.nom) : 'Créateur', { verrou: tuileVisible(c, 'challenges') ? '' : `Quête ${R_.menu.etapeTuile.challenges + 1}` })}
+        ${rondModes()}
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
         ${rond('#arene', 'Carrière', 'carriere', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
-        ${rond('#saison', 'Saison sportive', 'saison', 'rouge', 'Saison', { verrou: saisonOk ? '' : `Club niveau ${R_.club.niveauSaison}` })}
         ${c.personnage ? rond('#personnage', 'Mon lutteur', iconeRouge(c) ? 'personnage-rouge' : 'personnage-bleu', 'bleu', `Lutteur ${c.personnage.quete}/${NB_QUETES_PERSO}`, { pastille: actionsAChoisir(c) > 0 || c.personnage.actions.length < 4 ? '!' : '' }) : ''}
       </div>
       <div class="lb-vedette">
@@ -263,9 +314,10 @@ export function ecranMenu() {
     <main class="menu">
       ${heroLobby()}
       ${bandeauAccueil(session)}
-      ${boutonAdmin()}
     </main>`;
-  brancherBoutonAdmin(app);
+  app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
+  // Administrateur : photos en attente signalées sur le rond « Modes ».
+  if (adminConnu()) void lirePhotosEnAttente().then((l) => { const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
     if (x) connecter(x.code, x.role);
