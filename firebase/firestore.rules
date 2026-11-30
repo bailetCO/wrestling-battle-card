@@ -241,7 +241,9 @@ service cloud.firestore {
     // Clans (étape C1, 29/11/2026) : écrits seulement par le serveur (fonction « clan », functions/src/clans.ts).
     // Les joueurs connectés lisent les clans (liste, recherche par nom) ; une demande d'entrée n'est lue
     // que par son auteur et par le Coach et les Coachs adjoints du clan ; chacun lit seulement son
-    // propre lien vers son clan. Les codes d'invitation ne se lisent pas (le serveur les vérifie).
+    // propre lien vers son clan. Les codes d'invitation ne se lisent pas : depuis le 30/11/2026 (audit S1)
+    // ils ne sont plus dans le document du clan mais dans clanSecrets/<id> et clanCodes/<code>, fermés au
+    // jeu (règle finale) ; le serveur donne le code aux seuls membres (action « monCode »).
     match /clans/{id} {
       allow read: if connecte();
       allow write: if false;

@@ -18,7 +18,10 @@ export interface Membre {
 export interface Clan {
   nom: string;
   nomCle: string; // nom sans accents ni espaces, en minuscules : unique
-  code: string; // code du lien d'invitation (6 caractères)
+  // Code du lien d'invitation : depuis le 30/11/2026 (audit S1), gardé à part dans clanSecrets/<id>,
+  // que seul le serveur lit (le document du clan est lisible par tous les joueurs connectés). Ce champ
+  // n'existe plus que dans les clans créés avant, le temps que le serveur le déplace.
+  code?: string;
   membres: Record<string, Membre>; // par identifiant de joueur (uid)
   cree: number;
   interclub?: string[]; // étape C3 : membres dont le lutteur est dans l'Interclub (10 au plus), dans l'ordre d'entrée
@@ -90,8 +93,8 @@ export function roleAffiche(m: Membre, maintenant: number): string {
   return maintenant - m.depuis >= JOUR ? 'Élève' : 'Stagiaire';
 }
 
-export function nouveauClan(uid: string, nom: string, profil: Omit<Membre, 'role' | 'depuis'>, code: string, maintenant: number): Clan {
-  return { nom: normaliserNom(nom), nomCle: cleNom(nom), code, cree: maintenant, membres: { [uid]: { ...profil, role: 'coach', depuis: maintenant } } };
+export function nouveauClan(uid: string, nom: string, profil: Omit<Membre, 'role' | 'depuis'>, maintenant: number): Clan {
+  return { nom: normaliserNom(nom), nomCle: cleNom(nom), cree: maintenant, membres: { [uid]: { ...profil, role: 'coach', depuis: maintenant } } };
 }
 
 // Ajoute un membre (Stagiaire). null si c'est fait, sinon la raison.

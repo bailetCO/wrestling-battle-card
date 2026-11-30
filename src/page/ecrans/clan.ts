@@ -46,6 +46,7 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
   if (!racine.contains(bloc)) return;
   // Déjà dans un clan : la section disparaît de Social, le clan s'ouvre depuis Mon Club (Corentin, 30/11/2026).
   if (mien) { bloc.remove(); return; }
+  oublierCodeClan(); // sans clan : le code d'un ancien clan ne sert plus
   const lien = lireLienClan();
   bloc.innerHTML = `<h2>Clan</h2>
     ${message}
@@ -123,15 +124,32 @@ export async function remplirClanClub(racine: ParentNode) {
   if (!mien) { bloc.remove(); return; }
   bloc.innerHTML = `<h2>Mon clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
     <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
-    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan="${echap(mien.code)}">Inviter dans mon clan</button></div>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan>Inviter dans mon clan</button></div>
     <p class="note etat-clan" role="status"></p>`;
   bloc.hidden = false;
   brancherInviterClan(bloc);
 }
 
+// Le code d'invitation de mon clan (audit S1, 30/11/2026) : il n'est plus dans les données du clan
+// (lisibles par tous), le serveur le donne aux seuls membres. Demandé dès l'affichage (le partage doit
+// suivre l'appui sans attendre le réseau), gardé en mémoire ; oublié quand il change.
+let codeEnCache: Promise<string> | null = null;
+export function oublierCodeClan() { codeEnCache = null; }
+function codeClan(): Promise<string> {
+  codeEnCache ??= actionClan('monCode').then((r) => String((r as { code?: unknown }).code ?? '')).catch((e) => { codeEnCache = null; throw e; });
+  return codeEnCache;
+}
+
 function brancherInviterClan(racine: ParentNode) {
-  racine.querySelectorAll<HTMLButtonElement>('[data-inviter-clan]').forEach((b) => b.addEventListener('click', async () => {
-    const lien = lienClan(b.dataset.inviterClan!);
+  const boutons = racine.querySelectorAll<HTMLButtonElement>('[data-inviter-clan]');
+  const affiche = racine.querySelector<HTMLElement>('[data-code-clan]');
+  if (!boutons.length && !affiche) return;
+  let code = '';
+  codeClan().then((c) => { code = c; if (affiche) affiche.textContent = c; })
+    .catch(() => { if (affiche) affiche.textContent = '—'; boutons.forEach((b) => { b.disabled = true; }); });
+  boutons.forEach((b) => b.addEventListener('click', async () => {
+    if (!code) return;
+    const lien = lienClan(code);
     const texte = 'Rejoins mon clan dans Wrestling Battle Card !';
     const etat = racine.querySelector('.etat-clan');
     if (navigator.share) {
@@ -198,8 +216,8 @@ export async function ecranClan(message = '') {
     <section class="bloc marge">
       <h2>Lien d'invitation</h2>
       <p class="note">Celui qui ouvre ce lien entre directement dans le clan (avec un compte et son lutteur créé).</p>
-      <p class="code-grand">${echap(clan.code)}</p>
-      <div class="deck-boutons"><button class="principal" data-inviter-clan="${echap(clan.code)}">Inviter dans mon clan</button>${gere ? '<button class="secondaire" data-changer-code>Changer le lien</button>' : ''}</div>
+      <p class="code-grand" data-code-clan>…</p>
+      <div class="deck-boutons"><button class="principal" data-inviter-clan>Inviter dans mon clan</button>${gere ? '<button class="secondaire" data-changer-code>Changer le lien</button>' : ''}</div>
       <p class="note etat-clan" role="status"></p>
     </section>
     <div class="deck-boutons marge"><button class="lien danger" data-quitter-clan>Quitter le clan</button></div>`;
@@ -224,12 +242,12 @@ export async function ecranClan(message = '') {
   app.querySelectorAll<HTMLButtonElement>('[data-refuser-dem]').forEach((b) => b.addEventListener('click', () => agir(b, 'refuser', { id: clan.id, uid: b.dataset.refuserDem })));
   app.querySelectorAll<HTMLButtonElement>('[data-promouvoir]').forEach((b) => b.addEventListener('click', () => agir(b, 'promouvoir', { uid: b.dataset.promouvoir, adjoint: b.dataset.adjoint === '1' })));
   app.querySelectorAll<HTMLButtonElement>('[data-exclure]').forEach((b) => b.addEventListener('click', () => { if (confirmer(b, 'Exclure ? Touche encore')) agir(b, 'exclure', { uid: b.dataset.exclure }); }));
-  app.querySelector<HTMLButtonElement>('[data-changer-code]')?.addEventListener('click', (ev) => agir(ev.currentTarget as HTMLButtonElement, 'changerCode', {}, '<p class="succes marge">Nouveau lien : l\'ancien ne marche plus.</p>'));
+  app.querySelector<HTMLButtonElement>('[data-changer-code]')?.addEventListener('click', (ev) => { oublierCodeClan(); agir(ev.currentTarget as HTMLButtonElement, 'changerCode', {}, '<p class="succes marge">Nouveau lien : l\'ancien ne marche plus.</p>'); });
   app.querySelector<HTMLButtonElement>('[data-quitter-clan]')?.addEventListener('click', (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
     if (!confirmer(b, coach ? 'Quitter ? Le rôle de Coach passera à un autre membre. Touche encore' : 'Quitter le clan ? Touche encore')) return;
     b.disabled = true;
-    actionClan('quitter').then(() => { location.hash = '#social'; }).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
+    actionClan('quitter').then(() => { oublierCodeClan(); location.hash = '#social'; }).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
   });
   // Pseudo ou lutteur changés depuis l'entrée dans le clan : la fiche du membre est mise à jour.
   const p = profilClan(S.collection);

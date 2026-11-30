@@ -11,7 +11,7 @@ const T0 = Date.UTC(2026, 10, 30, 12);
 const profil = (n: string) => ({ pseudo: n, idCoach: `id-${n}`, perso: { s: 'usa-explosif' } });
 
 function clanDe(n: number): Clan {
-  const c = nouveauClan('u0', 'Les Lutteurs', profil('Coach0'), 'ABCDEF', T0);
+  const c = nouveauClan('u0', 'Les Lutteurs', profil('Coach0'), T0);
   for (let i = 1; i < n; i++) assert.equal(ajouterMembre(c, `u${i}`, profil(`Joueur${i}`), T0 + i * 1000), null);
   return c;
 }
