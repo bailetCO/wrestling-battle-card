@@ -2700,6 +2700,6 @@ body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2p
 .nv-fenetre { display: flex; flex-direction: column; min-height: 0; width: 100%; position: relative; }
 .nv-croix { position: absolute; top: -6px; right: -4px; margin: 0; float: none; }
 .nv-fenetre h2 { padding-right: 44px; }
-.nv-defile { overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 4px 0 10px; }
-.nv-anciennes summary { cursor: pointer; color: var(--doux); margin: 10px 0 4px; }
+.nv-defile { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; min-height: 0; flex: 1 1 auto; margin: 4px 0 10px; }
+.nv-anciennes summary { cursor: pointer; color: var(--bleu-coin, #5fb0ff); text-decoration: underline; font-weight: 600; margin: 10px 0 4px; }
 .nv-merci { flex: none; width: 100%; }
