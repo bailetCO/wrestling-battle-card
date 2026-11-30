@@ -6,7 +6,7 @@
 // de sa nation, avec le nom et l'image du créateur). Son « créateur soutenu » est le dernier code
 // entré ; chaque soutien est noté en ligne (soutiens/<joueur>_<code>) pour les statistiques.
 
-import { CARTES_SPECIALES, CHAMPIONS, NATIONS, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, NATIONS, defCreateur, idCarteCreateur, type DefLutteur } from '../moteur';
 import { APPARENCE, apparenceDe } from './portrait';
 import { FIREBASE, connexion, type Session } from './firebase';
 
@@ -14,7 +14,6 @@ export interface Createur { code: string; nom: string; nation: string; image: st
 
 export const normaliserCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const codeValide = (code: string) => /^[A-Z0-9]{3,20}$/.test(code);
-export const idCarteCreateur = (code: string) => `createur-${code.toLowerCase()}`;
 export const nationValide = (n: string) => NATIONS.some((x) => x.id === n) && CHAMPIONS.some((c) => c.nation === n);
 const imageValide = (u: string) => u === '' || /^https:\/\/[^\s"'<>]+$/.test(u);
 
@@ -24,11 +23,8 @@ export function createurValide(x: unknown): x is Createur {
     && typeof c.nation === 'string' && nationValide(c.nation) && typeof c.image === 'string' && imageValide(c.image);
 }
 
-// La carte du créateur : le Champion du Monde de sa nation, avec son nom (et son image).
-export function defCreateur(cr: Createur): DefLutteur {
-  const ch = CHAMPIONS.find((c) => c.nation === cr.nation)!;
-  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: 'Créateur', actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
-}
+// La carte du créateur : dans le moteur (src/moteur/createur.ts), pour le serveur de la guerre de clan.
+export { defCreateur, idCarteCreateur };
 
 // Rend la carte connue du jeu (collection, combats, sauvegarde). Sans effet si elle l'est déjà.
 export function enregistrerCreateur(cr: Createur): DefLutteur {

@@ -175,38 +175,33 @@ function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous
 
 // Crée la guerre : mes 5 lutteurs (fiches de l'Interclub) contre 5 lutteurs d'un autre clan (ordinateur
 // fort), ou à défaut une équipe de l'ordinateur (normal).
-export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string[]) {
-  const rep = await actionClan('adversaire');
-  const adv = rep.adversaire as { nom: string; fiches: unknown[] } | null;
-  const createurs = Array.isArray(rep.createurs) ? (rep.createurs as unknown[]).filter(createurValide) : [];
+export async function partirEnGuerre(clan: ClanLu, _semaine: string, uids: string[]) {
+  // Le serveur fixe les deux équipes et les numéros de hasard des 5 duels (guerre vérifiée,
+  // 30/11/2026) ; une guerre déjà commencée cette semaine (sur un autre appareil) revient telle quelle.
+  const rep = await actionClan('debutGuerre', { uids });
+  const g = rep.guerre as {
+    semaine: string; uids: string[]; fiches: unknown[]; niveau: Niveau; graines: number[];
+    adversaire: { type: 'clan'; nom: string; fiches: unknown[] } | { type: 'createurs'; nom: string; createurs: unknown[] } | { type: 'ordinateur'; nom: string; ids: string[] };
+  } | undefined;
+  if (!g || !Array.isArray(g.graines) || g.graines.length !== DUELS_GUERRE) throw new Error('Réponse du serveur incomplète : réessaie.');
   const fiches: Record<string, unknown> = {};
   const grades: Record<string, number> = {};
-  const mes = uids.map((u, i) => {
-    const id = `guerre-moi-${i}`;
-    fiches[id] = clan.membres[u].perso;
-    grades[id] = grade(clan.membres[u]);
-    return id;
-  });
-  const graine = nouvelleGraine();
-  const t: TournoiEquipe = creerTournoiEquipe(mes, graine);
-  let niveau: Niveau = 'normal';
-  if (createurs.length === DUELS_GUERRE) {
-    // Dernière semaine du mois : l'équipe des créateurs (cartes Champion du Monde), ordinateur fort.
+  const garder = (id: string, f: unknown) => { fiches[id] = f; grades[id] = Number((f as { gr?: unknown } | null)?.gr) || 1; return id; };
+  const mes = g.fiches.map((f, i) => garder(`guerre-moi-${i}`, f));
+  const t: TournoiEquipe = creerTournoiEquipe(mes, nouvelleGraine());
+  const a = g.adversaire;
+  let createurs: { code: string; nom: string; nation: string; image: string }[] = [];
+  if (a.type === 'createurs') {
+    createurs = a.createurs.filter(createurValide);
     t.leurs = createurs.map((cr) => idCarteCreateur(cr.code));
-    t.nomAdverse = 'l\'équipe des créateurs';
-    niveau = 'fort';
-  } else if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
-    t.leurs = adv.fiches.map((f, i) => {
-      const id = `guerre-eux-${i}`;
-      fiches[id] = f;
-      grades[id] = Number((f as { gr?: unknown }).gr) || 1;
-      return id;
-    });
-    t.nomAdverse = `Clan ${adv.nom}`;
-    niveau = 'fort';
+  } else if (a.type === 'clan') {
+    t.leurs = a.fiches.map((f, i) => garder(`guerre-eux-${i}`, f));
+  } else {
+    t.leurs = [...a.ids];
   }
-  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false, ...(createurs.length === DUELS_GUERRE ? { createurs } : {}) };
-  if (!enregistrerGuerre(t)) throw new Error('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
+  t.nomAdverse = a.nom;
+  t.guerre = { semaine: g.semaine, clan: clan.id, uids: g.uids, fiches, grades, niveau: g.niveau, envoye: false, graines: g.graines, rapports: Array(DUELS_GUERRE).fill(null), ...(createurs.length ? { createurs } : {}) };
+  if (t.leurs.length !== DUELS_GUERRE || !enregistrerGuerre(t)) throw new Error('Un lutteur de la guerre n\'est pas valide : réessaie plus tard.');
   S.tournoi = t;
   S.paquetTournoi = null;
   sauverTournoi();

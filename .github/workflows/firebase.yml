@@ -1,4 +1,5 @@
 # Met en ligne les programmes du serveur (Cloud Functions, dossier functions/) et les règles Firestore
+# (aussi quand les règles du jeu changent : le serveur rejoue les combats de la guerre de clan avec elles)
 # (firebase/firestore.rules) à chaque modification de main qui les touche. Étape 8a (29/11/2026).
 # Pour une demande de fusion : vérifie seulement que les programmes du serveur se construisent.
 # Besoin du secret FIREBASE_SERVICE_ACCOUNT (clé du compte de service Firebase, voir
@@ -8,10 +9,10 @@ name: Mettre en ligne le serveur
 on:
   push:
     branches: [main]
-    paths: ['functions/**', 'firebase/firestore.rules', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml']
+    paths: ['functions/**', 'firebase/**', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml', 'src/moteur/**', 'src/page/partie.ts', 'src/page/personnage.ts', 'src/page/illustrations-studio.ts']
   pull_request:
     branches: [main]
-    paths: ['functions/**', 'firebase/firestore.rules', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml']
+    paths: ['functions/**', 'firebase/**', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml', 'src/moteur/**', 'src/page/partie.ts', 'src/page/personnage.ts', 'src/page/illustrations-studio.ts']
   workflow_dispatch:
 
 permissions:

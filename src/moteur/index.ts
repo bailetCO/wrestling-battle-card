@@ -5,3 +5,5 @@ export * from './combat';
 export * from './ia';
 export * from './auto';
 export * from './enchainement';
+export * from './createur';
+export * from './equipe';

@@ -943,11 +943,12 @@ export function avecGrade(def: DefLutteur, grade: number, etoiles: Partial<Recor
 
 // Bonus de nation d'une équipe : la nation la plus représentée et le pourcentage gagné (0 sans bonus).
 export function bonusNation(ids: string[]): { nation: Nation | null; nombre: number; bonus: number } {
+  return bonusNationDe(ids.map((id) => trouverLutteur(id).nation));
+}
+// Même calcul à partir des nations (le serveur de la guerre de clan n'a que les cartes, pas leurs identifiants).
+export function bonusNationDe(nations: Nation[]): { nation: Nation | null; nombre: number; bonus: number } {
   const compte = new Map<Nation, number>();
-  for (const id of ids) {
-    const n = trouverLutteur(id).nation;
-    compte.set(n, (compte.get(n) ?? 0) + 1);
-  }
+  for (const n of nations) compte.set(n, (compte.get(n) ?? 0) + 1);
   let nation: Nation | null = null, nombre = 0;
   for (const [n, k] of compte) if (k > nombre) { nation = n; nombre = k; }
   const bonus = REGLES.tournoi.equipe.bonusNation[nombre] ?? 0;
