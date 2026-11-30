@@ -66,7 +66,7 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [ ] Rééquilibrer 14 lutteurs trop forts, 7 trop faibles, 4 qui dépendent du niveau (mesure du 30/11/2026).
 
 ## Demandes du 30/11/2026 (suite)
-- [ ] Nouveau créateur : prompts ChatGPT donnés (carte Champion du Monde + présentation), puis fiche Firebase et intégration des images.
+- [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; Corentin crée la fiche Firebase et génère les 2 images ; Claude les intègre (public/createurs/malik/, illustrations-createurs.ts).
 
 ## En attente avant ces demandes
 1. ~~Mesurer l'équilibrage du personnage et des buffs~~ : fait (0.50.0 et 0.51.0 ; personnage volontairement plus fort, buffs divisés par trois).
