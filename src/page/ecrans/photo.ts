@@ -6,7 +6,7 @@
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { PROPOSITIONS_RARETE, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, imagesAEnvoyer, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
 import { route } from './navigation';
@@ -17,10 +17,14 @@ import { S, app, echap, enTete } from './commun';
 import type { NiveauCarte } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 
-const etat: { carte: ImagePhoto | null; presentation: ImagePhoto | null; accord: boolean; age15: boolean; parent: boolean; message: string; envoi: boolean } = {
-  carte: null, presentation: null, accord: false, age15: accord().age15, parent: false, message: '', envoi: false,
+// Ordre des photos (30/11/2026, demande de Corentin) : la 1re est la photo de profil (présentation :
+// petits cadres, face-à-face, listes), la 2e (facultative) la photo de la carte. Avec une seule photo,
+// elle sert pour les deux. Chaque photo est préparée aux deux tailles au moment du choix.
+interface Choisie { carte: ImagePhoto; presentation: ImagePhoto; apercu: string }
+const etat: { premiere: Choisie | null; deuxieme: Choisie | null; accord: boolean; age15: boolean; parent: boolean; message: string; envoi: boolean } = {
+  premiere: null, deuxieme: null, accord: false, age15: accord().age15, parent: false, message: '', envoi: false,
 };
-const apercus: { carte: string | null; presentation: string | null } = { carte: null, presentation: null };
+const envoi = () => ({ compte: true, ...imagesAEnvoyer(etat.premiere, etat.deuxieme), accord: etat.accord, age15: etat.age15, parent: etat.parent });
 
 const STATUTS: Record<MaPhoto['statut'], string> = {
   attente: 'En vérification : elle apparaîtra sur ta carte dès qu\'elle sera acceptée.',
@@ -69,22 +73,22 @@ export function brancherBlocPhoto() {
 export function ecranPhoto() {
   S.partie = null;
   if (!compteActuel()) { location.hash = '#personnage'; return; }
-  const erreurEnvoi = verifierEnvoi({ compte: true, ...etat });
+  const erreurEnvoi = verifierEnvoi(envoi());
   app.innerHTML = `
     <main class="sous-menu photo-ecran">
       ${enTete('Ma photo', 'Ta propre photo sur ta carte Personnage.')}
       ${darius('Montre-nous le vrai lutteur ! Une photo de toi en compétition, ou de ta dernière compétition. Je la vérifie avant qu\'elle apparaisse sur ta carte.')}
       <section class="bloc marge">
-        <h2>1. Ta photo pour la carte</h2>
-        <p class="note">Le jeu la recadre en largeur (plutôt le haut de la photo) et l'allège.</p>
-        <label class="secondaire lien-bouton photo-choisir">Choisir une photo<input type="file" accept="image/*" data-fichier="carte" hidden></label>
-        ${apercus.carte ? `<div class="photo-apercu"><img src="${apercus.carte}" alt="Aperçu de ta carte"></div>` : ''}
+        <h2>1. Ta photo de profil</h2>
+        <p class="note">Elle sert dans les petits cadres (face-à-face, listes, clan). Seule, elle sert aussi pour la carte.</p>
+        <label class="secondaire lien-bouton photo-choisir">Choisir une photo<input type="file" accept="image/*" data-fichier="premiere" hidden></label>
+        ${etat.premiere ? `<div class="photo-apercu petite"><img src="${etat.premiere.apercu}" alt="Aperçu de ta photo de profil"></div>` : ''}
       </section>
       <section class="bloc marge">
-        <h2>2. Une 2e photo <small>(facultatif)</small></h2>
-        <p class="note">Elle sert dans les petits cadres (face-à-face, listes). Sans 2e photo, la première sert partout.</p>
-        <label class="secondaire lien-bouton photo-choisir">Choisir une 2e photo<input type="file" accept="image/*" data-fichier="presentation" hidden></label>
-        ${apercus.presentation ? `<div class="photo-apercu petite"><img src="${apercus.presentation}" alt="Aperçu de la 2e photo"></div><button class="lien" data-sans-deuxieme>Enlever la 2e photo</button>` : ''}
+        <h2>2. Ta photo pour la carte <small>(facultatif)</small></h2>
+        <p class="note">Elle remplace l'illustration de ta carte. Sans 2e photo, ta photo de profil sert aussi pour la carte.</p>
+        <label class="secondaire lien-bouton photo-choisir">Choisir une 2e photo<input type="file" accept="image/*" data-fichier="deuxieme" hidden></label>
+        ${etat.deuxieme ? `<div class="photo-apercu"><img src="${etat.deuxieme.apercu}" alt="Aperçu de ta carte"></div><button class="lien" data-sans-deuxieme>Enlever la 2e photo</button>` : ''}
       </section>
       <section class="bloc marge">
         <h2>3. Ton accord</h2>
@@ -101,7 +105,7 @@ export function ecranPhoto() {
         <button class="lien" data-retirer>Retirer ma photo actuelle</button>
         <a class="lien" href="#personnage">Retour</a>
       </div>
-      ${erreurEnvoi && etat.carte ? `<p class="note marge">${echap(erreurEnvoi)}</p>` : ''}
+      ${erreurEnvoi && etat.premiere ? `<p class="note marge">${echap(erreurEnvoi)}</p>` : ''}
       <p class="note marge">Taille maximale après allègement : ${Math.round(REGLES.photos.poidsMax / 1000)} Ko par photo.</p>
     </main>`;
   brancher();
@@ -112,13 +116,14 @@ function brancher() {
   app.querySelectorAll<HTMLInputElement>('[data-fichier]').forEach((champ) => champ.addEventListener('change', async () => {
     const fichier = champ.files?.[0];
     if (!fichier) return;
-    const quoi = champ.dataset.fichier as 'carte' | 'presentation';
+    const quoi = champ.dataset.fichier as 'premiere' | 'deuxieme';
     const P = REGLES.photos;
-    const r = quoi === 'carte' ? await preparerImage(fichier, P.largeur, P.hauteur) : await preparerImage(fichier, P.largeurPresentation, P.hauteurPresentation);
-    if (typeof r === 'string') { etat.message = r; return ecranPhoto(); }
-    etat[quoi] = r;
-    if (apercus[quoi]) URL.revokeObjectURL(apercus[quoi]!);
-    apercus[quoi] = URL.createObjectURL(new Blob([r.octets as BlobPart], { type: `image/${r.format}` }));
+    const carte = await preparerImage(fichier, P.largeur, P.hauteur);
+    const presentation = typeof carte === 'string' ? carte : await preparerImage(fichier, P.largeurPresentation, P.hauteurPresentation);
+    if (typeof carte === 'string' || typeof presentation === 'string') { etat.message = typeof carte === 'string' ? carte : String(presentation); return ecranPhoto(); }
+    if (etat[quoi]) URL.revokeObjectURL(etat[quoi]!.apercu);
+    const vue = quoi === 'premiere' ? presentation : carte;
+    etat[quoi] = { carte, presentation, apercu: URL.createObjectURL(new Blob([vue.octets as BlobPart], { type: `image/${vue.format}` })) };
     etat.message = '';
     ecranPhoto();
   }));
@@ -127,14 +132,13 @@ function brancher() {
     ecranPhoto();
   }));
   app.querySelector('[data-sans-deuxieme]')?.addEventListener('click', () => {
-    etat.presentation = null;
-    if (apercus.presentation) URL.revokeObjectURL(apercus.presentation);
-    apercus.presentation = null;
+    if (etat.deuxieme) URL.revokeObjectURL(etat.deuxieme.apercu);
+    etat.deuxieme = null;
     ecranPhoto();
   });
   app.querySelector('[data-envoyer]')?.addEventListener('click', async () => {
     etat.envoi = true; etat.message = ''; ecranPhoto();
-    const erreur = await envoyerPhoto({ compte: !!compteActuel(), ...etat }, S.collection.coach ?? '').catch(() => 'L\'envoi n\'a pas marché. Réessaie dans un moment.');
+    const erreur = await envoyerPhoto({ ...envoi(), compte: !!compteActuel() }, S.collection.coach ?? '').catch(() => 'L\'envoi n\'a pas marché. Réessaie dans un moment.');
     etat.envoi = false;
     if (erreur) { etat.message = erreur; return ecranPhoto(); }
     oublier();
@@ -151,7 +155,7 @@ function brancher() {
 
 // Après un envoi : on repart de zéro la prochaine fois.
 function oublier() {
-  for (const k of ['carte', 'presentation'] as const) { if (apercus[k]) URL.revokeObjectURL(apercus[k]!); apercus[k] = null; etat[k] = null; }
+  for (const k of ['premiere', 'deuxieme'] as const) { if (etat[k]) URL.revokeObjectURL(etat[k]!.apercu); etat[k] = null; }
   etat.accord = false; etat.parent = false; etat.message = '';
 }
 

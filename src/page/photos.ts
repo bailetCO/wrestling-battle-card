@@ -27,6 +27,12 @@ export interface EnvoiPhoto {
   presentation?: ImagePhoto | null;
 }
 
+// Ordre des photos (30/11/2026, demande de Corentin) : 1re photo = profil (présentation), 2e = carte.
+// Ce qui part dans Firebase : carte = 2e photo (sinon la 1re) ; présentation = 1re photo s'il y en a deux.
+export function imagesAEnvoyer(premiere: { carte: ImagePhoto; presentation: ImagePhoto } | null, deuxieme: { carte: ImagePhoto } | null): { carte: ImagePhoto | null; presentation: ImagePhoto | null } {
+  if (!premiere) return { carte: null, presentation: null };
+  return deuxieme ? { carte: deuxieme.carte, presentation: premiere.presentation } : { carte: premiere.carte, presentation: null };
+}
 // Ce qui empêche l'envoi (null : tout est bon). Les mêmes règles sont vérifiées par Firebase.
 export function verifierEnvoi(e: EnvoiPhoto): string | null {
   const P = REGLES.photos;
