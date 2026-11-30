@@ -5,6 +5,7 @@
 
 import { REGLES } from '../moteur';
 import { cadrage, type ImagePhoto } from './photos';
+import { styliserCarte } from './photos-style';
 
 const enBlob = (c: HTMLCanvasElement, type: string, q: number) => new Promise<Blob | null>((ok) => c.toBlob(ok, type, q));
 
@@ -28,6 +29,10 @@ export async function preparerImage(fichier: File, largeur: number, hauteur: num
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, z.x, z.y, z.l, z.h, 0, 0, largeur, hauteur);
   image.close();
+  // Filtre « style carte » (30/11/2026) : toujours appliqué, l'aperçu le montre avant l'envoi.
+  const pixels = ctx.getImageData(0, 0, largeur, hauteur);
+  styliserCarte(pixels.data, largeur, hauteur);
+  ctx.putImageData(pixels, 0, 0);
   for (const q of P.qualite) {
     let b = await enBlob(toile, 'image/webp', q);
     if (!b || b.type !== 'image/webp') b = await enBlob(toile, 'image/jpeg', q);
