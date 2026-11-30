@@ -1,39 +1,39 @@
-# À faire (liste de Corentin, mise à jour le 29/11/2026)
+# À faire (liste de Corentin, mise à jour le 30/11/2026)
 
 Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 
 ## Demandes du 29/11/2026 (soir)
 
 ### Corrections d'affichage
-- [x] (fait sur amelioration-personnage, pas encore publié) Collection : un buff posé se voit sur la carte, en haut à gauche, sans l'ouvrir.
-- [x] (fait sur amelioration-personnage, pas encore publié) Boutique : pièces et médailles restent affichées en haut pendant le défilement.
-- [x] (fait sur amelioration-personnage, pas encore publié) Social : garder seulement ce qui concerne les amis (la boutique et le marchand « Transfert de lutteur » partent dans l'onglet Boutique) ; proposer d'inviter dans son clan (pas Mon Club, qui reste local).
+- [x] (publié en 0.44.0) Collection : un buff posé se voit sur la carte, en haut à gauche, sans l'ouvrir.
+- [x] (publié en 0.44.0) Boutique : pièces et médailles restent affichées en haut pendant le défilement.
+- [x] (publié en 0.44.0) Social : garder seulement ce qui concerne les amis (la boutique et le marchand « Transfert de lutteur » partent dans l'onglet Boutique) ; proposer d'inviter dans son clan (pas Mon Club, qui reste local).
 
 ### Transfert entre amis
-- [x] (fait sur amelioration-personnage, pas encore publié) Cartes proposées triables, en grille de 3 colonnes comme la Collection.
-- [x] (fait sur amelioration-personnage, pas encore publié) Bouton « Accepter le transfert » fixé en bas de l'écran (reste visible au défilement).
-- [x] (fait sur amelioration-personnage, pas encore publié) Avant validation : page qui montre les deux cartes et leurs statistiques.
+- [x] (publié en 0.44.0) Cartes proposées triables, en grille de 3 colonnes comme la Collection.
+- [x] (publié en 0.44.0) Bouton « Accepter le transfert » fixé en bas de l'écran (reste visible au défilement).
+- [x] (publié en 0.44.0) Avant validation : page qui montre les deux cartes et leurs statistiques.
 
 ### Combat (fait par la session « Intégration mondiale WBC » ; Corentin prévient l'autre session de ne pas y toucher)
 - [ ] ~~Deux illustrations dans le même tour~~ : annulé pour l'instant (Corentin, 29/11/2026).
-- [x] (fait sur amelioration-personnage, pas encore publié) « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
-- [x] (fait sur amelioration-personnage, pas encore publié) Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
-- [x] (fait sur amelioration-personnage, pas encore publié) Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
-- [x] (fait sur amelioration-personnage, pas encore publié) Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
+- [x] (publié en 0.44.0) « Plus frais » sans point marqué : illustration n° 22 (arbitre bras à l'horizontale) ; s'il marque, l'illustration de son action.
+- [x] (publié en 0.44.0) Zone de choix des actions plus petite (texte jaune réduit, mêmes cases), texte jaune : seulement les informations du joueur.
+- [x] (publié en 0.44.0) Insignes de bonus et combos : plus petits, apparition éclair puis légèrement transparents, sans cacher les lutteurs.
+- [x] (publié en 0.44.0) Bonus accumulés (sous la barre d'endurance) : petites pastilles qui ne réduisent pas la zone de combat ; un appui montre l'effet.
 
 ### Clans (gros chantier en ligne)
-- [x] (C1 fait sur amelioration-personnage, pas encore publié ni mis en ligne côté serveur) Section Clan dans Social : créer, rejoindre (recherche par nom + demande, ou invitation), inviter, afficher son clan. Condition : avoir créé son personnage (il s'affiche à côté du joueur dans la liste des membres).
-- [x] (C2 chat publié en 0.45.0 ; C3 Interclub fait le 30/11/2026 sur amelioration-personnage, pas encore publié) Onglets : Chat (discussion et échanges) · Clan (membres et rôles : Coach = créateur, Élève = membre depuis plus d'un jour, Stagiaire = nouveau) · Interclub (les 0 à 10 lutteurs du clan, la guerre en cours, y participer).
-- [x] (C3) Lutteurs du clan : seulement des cartes Personnage, ajoutées par les membres, 10 au plus (volontaires choisis par le Coach et les adjoints quand c'est plein), 5 nécessaires pour lancer.
-- [x] (C3) Guerre de clan chaque semaine = tournoi par équipe ; 1 participation par membre ; tournoi gagné = combats gagnés + 2 points ; perdu = combats gagnés. Les 5 duels toujours joués ; ordinateur normal, fort contre un autre clan (Corentin, 30/11/2026).
+- [x] (C1 publié en 0.44.0, serveur en ligne depuis la 0.45.0) Section Clan dans Social : créer, rejoindre (recherche par nom + demande, ou invitation), inviter, afficher son clan. Condition : avoir créé son personnage (il s'affiche à côté du joueur dans la liste des membres).
+- [x] (C2 chat publié en 0.45.0 ; C3 Interclub publié en 0.47.0 ; onglet Infos en 0.48.0) Onglets : Chat (discussion et échanges) · Clan (membres et rôles : Coach = créateur, Élève = membre depuis plus d'un jour, Stagiaire = nouveau) · Interclub (les 0 à 10 lutteurs du clan, la guerre en cours, y participer).
+- [x] (C3, publié en 0.47.0) Lutteurs du clan : seulement des cartes Personnage, ajoutées par les membres, 10 au plus (volontaires choisis par le Coach et les adjoints quand c'est plein), 5 nécessaires pour lancer.
+- [x] (C3, publié en 0.47.0) Guerre de clan chaque semaine = tournoi par équipe ; 1 participation par membre ; tournoi gagné = combats gagnés + 2 points ; perdu = combats gagnés. Les 5 duels toujours joués ; ordinateur normal, fort contre un autre clan (Corentin, 30/11/2026).
 - [ ] Guerre de clan : vérifier les combats sur le serveur (rejouer le combat avec sa graine et les choix du joueur) au lieu de croire le score envoyé.
 - [ ] Test instable (environ 1 fois sur 5) : « en ligne, deux personnages face à face » (tests/personnage-enligne.test.ts) finit parfois en désaccord. Cause probable : les deux téléphones simulés partagent la même mémoire, et leurs personnages s'écrasent sous le même identifiant selon l'ordre d'arrivée (impossible sur deux vrais téléphones). À corriger dans le test (30/11/2026).
-- [ ] Guerre de clan : vrai essai à plusieurs comptes (5 lutteurs dans l'Interclub), puis vérifier les récompenses du premier lundi.
-- [x] (C4, 30/11/2026, pas encore publié) Classement : onglet « Clans », clans classés par points (semaine en cours, semaine dernière, mois) ; récompenses du mois pour le top 10 (cartes Champion du Monde aux 2 premiers, légendaire au 3e).
+- [ ] Guerre de clan : vrai essai à plusieurs comptes (5 lutteurs dans l'Interclub), puis vérifier les récompenses du premier dimanche midi (6 décembre) et du premier mois (dimanche 27 décembre).
+- [x] (C4, dans la demande de publication 0.48.0) Classement : onglet « Clans », clans classés par points (semaine en cours, semaine dernière, mois) ; récompenses du mois pour le top 10 (cartes Champion du Monde aux 2 premiers, légendaire au 3e).
 - Choix de Corentin (29/11/2026) : 30 membres au plus ; le Coach et les Coachs adjoints (promus par le Coach) acceptent, invitent, excluent ; chat = messages et transferts de cartes, avec « Signaler », suppression d'un message par le Coach, 100 derniers messages gardés ; guerre contre des équipes de l'ordinateur (au hasard, ou 5 lutteurs piochés dans un autre clan existant) ; chaque membre choisit ses 5 lutteurs parmi ceux du clan au début de son tournoi ; récompenses en fin de semaine (au choix de Claude) ; chaque membre ajoute son propre personnage (un par membre). Plan validé le 29/11/2026 (C1 fondations, C2 chat, C3 guerre de clan, C4 classement). Récompenses de fin de semaine : chaque participant 50 pièces + 1 booster rare ; top 10 des clans + 1 booster épique ; 1er clan + 1 booster épique de plus. Compte obligatoire. Chat : filtre de gros mots, ni liens ni numéros, réglage « Masquer le chat » ; chat réservé aux 15 ans et plus (Corentin, 29/11/2026).
 
 ### Images
-- [x] (fait sur amelioration-personnage, pas encore publié) Emblèmes des divisions de Corentin (public/ui/divisions/*.webp) à la place des emojis dans le Classement, le profil et l'accueil ; les emojis restent dans les phrases des notifications.
+- [x] (publié en 0.44.0) Emblèmes des divisions de Corentin (public/ui/divisions/*.webp) à la place des emojis dans le Classement, le profil et l'accueil ; les emojis restent dans les phrases des notifications.
 
 ## En attente avant ces demandes
 1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
