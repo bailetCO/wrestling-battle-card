@@ -287,16 +287,23 @@ export class Duel {
     this.maj({ lu: id, pe: id === ID_PERSONNAGE ? fiche : null, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}) });
   }
 
+  // Deux appuis rapides (30/11/2026) : seul le premier compte. Avant, le 2e choix remplaçait le 1er
+  // pendant le calcul de l'empreinte : l'empreinte publiée (1er choix) ne correspondait plus au choix
+  // dévoilé (2e), et l'ami voyait un faux « désaccord ».
+  private dejaChoisi = (t: number) => !!this.secret && this.secret.t === t && this.secret.m === this.moiP.m;
+
   async jouer(choix: Choix) {
     const v = this.vue;
     if (!v.aChoisir || !v.etat) return;
     const t = this.moiP.t;
+    if (this.dejaChoisi(t)) return;
     const sel = nouveauSel();
-    this.secret = { t, m: this.moiP.m, choix, sel };
+    const secret = { t, m: this.moiP.m, choix, sel };
+    this.secret = secret;
     this.enCours = true;
     const eng = await empreinte(t, coder(choix), sel);
     this.enCours = false;
-    if (this.moiP.t === t && this.secret?.t === t) this.maj({ eng, rev: null });
+    if (this.moiP.t === t && this.secret === secret) this.maj({ eng, rev: null });
     else this.avancer();
   }
 
@@ -305,12 +312,14 @@ export class Duel {
     const v = this.vue;
     if (!v.aChoisir || !v.etat || !v.enchainement || seq.length !== TAILLE_SEQUENCE) return;
     const t = this.moiP.t;
+    if (this.dejaChoisi(t)) return;
     const sel = nouveauSel();
-    this.secret = { t, m: this.moiP.m, choix: seq[seq.length - 1], sel, seq: [...seq] };
+    const secret = { t, m: this.moiP.m, choix: seq[seq.length - 1], sel, seq: [...seq] };
+    this.secret = secret;
     this.enCours = true;
     const eng = await empreinte(t, coderSequence(seq), sel);
     this.enCours = false;
-    if (this.moiP.t === t && this.secret?.t === t) this.maj({ eng, rev: null });
+    if (this.moiP.t === t && this.secret === secret) this.maj({ eng, rev: null });
     else this.avancer();
   }
 
