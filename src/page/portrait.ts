@@ -6,6 +6,10 @@ import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 import { ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
 
+// Audit S5 (30/11/2026) : le nom vient parfois d'un autre joueur (fiche en ligne, membre de clan) :
+// toujours échappé dans le HTML et le SVG.
+const attr = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 type Coiffure = 'ras' | 'pics' | 'crete' | 'meche' | 'chauve' | 'boucles' | 'tresses';
 type Pilosite = 'aucune' | 'barbe' | 'bouc' | 'moustache';
 
@@ -511,7 +515,7 @@ function sceneLegendaire(def: DefLutteur, a: Apparence, uid: string): string {
     <g>
       <rect x="6" y="12" width="68" height="50" rx="4" fill="#050608" stroke="#ffd76a" stroke-width="1.5"/>
       <text x="40" y="22" text-anchor="middle" font-size="6" font-weight="700" fill="#ffd76a" font-family="Arial, sans-serif" letter-spacing=".8">VAINQUEUR</text>
-      <text x="40" y="33" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Arial, sans-serif">${nom.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>
+      <text x="40" y="33" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Arial, sans-serif">${attr(nom)}</text>
       <text x="40" y="55" text-anchor="middle" font-size="17" font-weight="900" fill="#ff5a3c" font-family="'Courier New', monospace">${score}</text>
     </g>
     <path d="M0 108 H200" stroke="#f07c2a" stroke-width="3"/>
@@ -600,16 +604,16 @@ export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: Nivea
   if (src) {
     const cadrage = visage ? undefined : petit ? a.cadrageVignette : a?.cadrage;
     const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
-    return `<img class="portrait-img" src="${src}" alt="Portrait de ${def.nom}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
+    return `<img class="portrait-img" src="${src}" alt="Portrait de ${attr(def.nom)}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
   }
   if (!a) return '';
   const niveau = opts.niveau ?? def.niveau ?? def.rarete;
   if (opts.scene) {
     const scenes = { commune: sceneCommune, rare: sceneRare, epique: sceneEpique, legendaire: sceneLegendaire, champion: sceneChampion };
-    return `<svg class="portrait-svg scene" viewBox="0 0 200 137.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${def.nom}">${scenes[ill ?? niveau](def, a, uid)}</svg>`;
+    return `<svg class="portrait-svg scene" viewBox="0 0 200 137.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${attr(def.nom)}">${scenes[ill ?? niveau](def, a, uid)}</svg>`;
   }
   return `
-  <svg class="portrait-svg" viewBox="16 22 168 178" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Portrait de ${def.nom}">
+  <svg class="portrait-svg" viewBox="16 22 168 178" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Portrait de ${attr(def.nom)}">
     <defs><pattern id="t${uid}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.3" fill="#000" opacity=".28"/></pattern></defs>
     ${decorBuste(def, niveau, uid)}
     <rect y="120" width="200" height="80" fill="url(#t${uid})" opacity=".6"/>

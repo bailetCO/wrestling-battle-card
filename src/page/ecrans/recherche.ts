@@ -47,6 +47,8 @@ export function ecranRecherche() {
   let fiche: { d: number; avec?: string; code?: string } = { d };
   let debut: number | null = null;
   let proposeA: number | null = null;
+  const debutLocal = Date.now(); // audit B4 : l'heure du téléphone, pour basculer même sans réseau
+  const versOrdinateur = () => { arreterRecherche(); S.ordiEnLigne = true; return ecranArene(false); };
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
     if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
@@ -75,11 +77,11 @@ export function ecranRecherche() {
       }
       if (ecoule >= RECHERCHE.dureeMs && !fiche.avec) {
         // Personne : combat contre l'ordinateur, annoncé clairement.
-        arreterRecherche();
-        S.ordiEnLigne = true;
-        return ecranArene(false);
+        return versOrdinateur();
       }
     } catch {
+      // Audit B4 (30/11/2026) : sans réseau, on basculait jamais sur l'ordinateur comme promis.
+      if (actif() && Date.now() - debutLocal >= RECHERCHE.dureeMs && !fiche.avec) return versOrdinateur();
       etat.textContent = 'Connexion difficile… on réessaie.';
     }
     setTimeout(tour, 2000);

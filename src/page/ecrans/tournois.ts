@@ -141,7 +141,7 @@ export function ecranInscriptionIndividuel(nombre: number) {
       ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur de Mon Club</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
       <div class="liste-recrues marge">${miens.map((l, i) => `<button data-inscrire="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Inscrire ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>` : ''}
     </main>`;
-  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
+  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues'));
   app.querySelector('[data-moins]')?.addEventListener('click', () => ecranInscriptionIndividuel(n - 1));
   app.querySelector('[data-plus]')?.addEventListener('click', () => ecranInscriptionIndividuel(n + 1));
   app.querySelectorAll<HTMLButtonElement>('[data-inscrire]').forEach((b) =>

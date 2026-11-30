@@ -30,6 +30,9 @@ export let creationRemise = false;
 
 // À proposer : pseudo choisi, pas encore de personnage (et pas remis à plus tard).
 export const doitCreerPersonnage = () => !!S.collection.coach && !S.collection.personnage && !creationRemise;
+// Audit B3 (30/11/2026) : le lutteur créé attend encore sa 4e action (jeu rechargé sur « Ta 4e action »
+// alors que le tutoriel est fini) : au retour sur l'accueil, Darius lui fait choisir sa 4e action.
+export const reprendreQuatriemeAction = () => !!S.collection.personnage && attendQuatriemeAction(S.collection);
 
 function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
   return `<section class="darius-bulle marge">

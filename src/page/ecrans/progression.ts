@@ -127,7 +127,7 @@ export function annoncer(titre: string, lien = '#recompenses', sousTitre = 'Touc
   b.innerHTML = `<b>${echap(titre)}</b><span>${echap(sousTitre)}</span>${suite ? `<small>${echap(suite)}</small>` : ''}`;
   document.body.append(b);
   b.addEventListener('click', () => b.remove());
-  setTimeout(() => b.remove(), 7000);
+  setTimeout(() => b.remove(), 5000);
 }
 
 // Point 17 (28/11/2026) : l'objectif en cours, à montrer à tout moment (fin de combat, bulle de quête
@@ -519,7 +519,7 @@ export function ecranChoixSaison(quoi: 'interclub' | 'competition', message = ''
       ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur${quoi === 'competition' ? ' de Mon Club' : ''}</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
       <div class="liste-recrues marge">${miens.map((l, i) => `<button data-choisir="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Choisir ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>` : ''}
     </main>`;
-  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues')!);
+  brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues'));
   app.querySelectorAll<HTMLButtonElement>('[data-choisir]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.choisir!;

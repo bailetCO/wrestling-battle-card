@@ -19,7 +19,7 @@ import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
-import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage } from './personnage';
+import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage, ecranQuatriemeAction, reprendreQuatriemeAction } from './personnage';
 import { ecranClan } from './clan';
 import { fondDe, poserFond } from '../fonds';
 
@@ -33,6 +33,10 @@ export function route() {
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
+  if (reprendreQuatriemeAction() && S.collection.tutorielFini && !S.tuto && S.mode !== 'ligne' && (h === '' || h === '#' || h === '#menu')) {
+    poserFond('carriere');
+    return ecranQuatriemeAction(() => { location.hash = '#personnage'; });
+  }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
