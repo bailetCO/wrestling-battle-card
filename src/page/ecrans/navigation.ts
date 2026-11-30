@@ -22,10 +22,12 @@ import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage, ecranQuatriemeAction, reprendreQuatriemeAction } from './personnage';
 import { ecranClan } from './clan';
 import { fondDe, poserFond } from '../fonds';
+import { retenirSortie } from './quitter-combat';
 
 // ---------- Navigation ----------
 
 export function route() {
+  if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
   const h = location.hash;
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant

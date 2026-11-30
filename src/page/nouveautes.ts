@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.54.0';
+export const VERSION = '0.55.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.55.0',
+    date: '2026-11-30',
+    lignes: [
+      'Buffs moins chers : +1 % à 100 pièces, +2 % à 200, +5 % à 450.',
+      'Bouton retour pendant un combat : le jeu te demande avant de quitter. En tournoi, un combat quitté ou rechargé compte comme perdu.',
+      'Affichage plus propre : cartes entières en combat sur les petits téléphones, noms longs lisibles, puissance de ton lutteur affichée.',
+    ],
+  },
   {
     version: '0.54.0',
     date: '2026-11-30',

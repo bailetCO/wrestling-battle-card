@@ -480,3 +480,23 @@ export function recompenserTournoi(c: Collection, t: Tournoi, hasard: Hasard): B
   });
   return t.recompense;
 }
+
+// Le duel en cours au moment d'un rechargement (noté au lancement, effacé à la fin) : compté perdu.
+// true s'il y en avait un. Sans affichage (testé).
+export function perdreDuelInterrompu(t: Tournoi): boolean {
+  const cle = (t as { duelEnCours?: CleMatch | number }).duelEnCours;
+  if (cle === undefined || cle === null) return false;
+  delete (t as { duelEnCours?: unknown }).duelEnCours;
+  const detail = 'interrompu (compté perdu)';
+  if (t.type === 'individuel' && typeof cle === 'number' && t.matchs[cle] && t.matchs[cle].vainqueur === undefined) {
+    const m = t.matchs[cle];
+    enregistrerI(t, cle, m.a === 0 ? m.b! : m.a!, detail);
+  } else if (t.type === 'competition' && typeof cle === 'string' && t.matchs[cle] && t.matchs[cle].vainqueur === undefined) {
+    const m = t.matchs[cle];
+    enregistrer(t, cle, m.a === 0 ? m.b! : m.a!, detail);
+  } else if (t.type === 'equipe' && typeof cle === 'number' && t.resultats[cle] === null) {
+    if (t.guerre?.rapports) t.guerre.rapports[cle] = null;
+    enregistrerDuel(t, cle, false, detail);
+  }
+  return true;
+}
