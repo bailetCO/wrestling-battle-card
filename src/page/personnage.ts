@@ -14,6 +14,7 @@
 
 import { ACTIONS, ACTION_CHAMPION, CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
 import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
+import { CARTES_STYLE_CARTE } from './style-carte-affichage';
 
 export const ID_PERSONNAGE = 'personnage';
 
@@ -149,8 +150,10 @@ export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | 
   const i = CARTES_SPECIALES.findIndex((l) => l.id === ID_PERSONNAGE);
   if (i >= 0) CARTES_SPECIALES.splice(i, 1);
   delete ILLUSTRATIONS_STUDIO[ID_PERSONNAGE];
+  CARTES_STYLE_CARTE.delete(ID_PERSONNAGE);
   const def = defPersonnage(p, coach);
   if (!def) return null;
+  CARTES_STYLE_CARTE.add(ID_PERSONNAGE); // filtre « style carte » sur ses illustrations
   CARTES_SPECIALES.push(def);
   SOURCES_PERSONNAGE[ID_PERSONNAGE] = p!.source;
   const studio = ILLUSTRATIONS_STUDIO[p!.source];
@@ -234,12 +237,26 @@ export function enregistrerFiche(f: unknown, id: string, grade: number): DefLutt
   const i = CARTES_SPECIALES.findIndex((l) => l.id === id);
   if (i >= 0) CARTES_SPECIALES.splice(i, 1);
   delete ILLUSTRATIONS_STUDIO[id];
+  CARTES_STYLE_CARTE.delete(id);
   const def = defDepuisFiche(f, id, grade);
   if (!def) return null;
   CARTES_SPECIALES.push(def);
+  CARTES_STYLE_CARTE.add(id); // filtre « style carte » sur ses illustrations
   SOURCES_PERSONNAGE[id] = (f as FichePerso).s;
   const studio = ILLUSTRATIONS_STUDIO[(f as FichePerso).s];
   if (studio) ILLUSTRATIONS_STUDIO[id] = studio;
   return def;
 }
 export const enregistrerAdverse = (f: unknown) => enregistrerFiche(f, ID_ADVERSE, 5);
+
+// Aperçu de la carte pendant la création (30/11/2026) : identifiant à part, pour que l'illustration choisie
+// y prenne le filtre « style carte » sans toucher la carte commune d'origine.
+export const ID_APERCU_PERSO = 'personnage-apercu';
+export function apercuPersonnage(def: DefLutteur): DefLutteur {
+  delete ILLUSTRATIONS_STUDIO[ID_APERCU_PERSO];
+  const studio = ILLUSTRATIONS_STUDIO[def.id];
+  if (studio) ILLUSTRATIONS_STUDIO[ID_APERCU_PERSO] = studio;
+  SOURCES_PERSONNAGE[ID_APERCU_PERSO] = def.id;
+  CARTES_STYLE_CARTE.add(ID_APERCU_PERSO);
+  return { ...def, id: ID_APERCU_PERSO };
+}

@@ -9,7 +9,7 @@ import { NOM_RARETE, carteHTML } from '../carte';
 import { drapeauSVG, portraitPersonnage } from '../portrait';
 import { NOM_FAMILLE, effetAction } from '../textes';
 import {
-  ID_PERSONNAGE, TOUTES_ACTIONS, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, apercuPersonnage, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
 } from '../personnage';
 import {
   NB_QUETES_PERSO, QUETES_PERSO, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
@@ -47,7 +47,7 @@ function apercu(): DefLutteur | null {
   if (!etat.source) return null;
   const s = trouverLutteur(etat.source);
   const n = NATIONS.find((x) => x.id === etat.nation);
-  return { ...s, nom: S.collection.coach ?? 'Mon lutteur', origine: n?.nom ?? s.origine, nation: n?.id ?? s.nation, actions: [...etat.actions], deblocages: [] };
+  return apercuPersonnage({ ...s, nom: S.collection.coach ?? 'Mon lutteur', origine: n?.nom ?? s.origine, nation: n?.id ?? s.nation, actions: [...etat.actions], deblocages: [] });
 }
 
 const FAMILLES: Famille[] = ['attaque', 'defense', 'contre', 'feinte'];

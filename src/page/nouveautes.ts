@@ -11,8 +11,8 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.58.3',
     date: '2026-11-30',
     lignes: [
-      'Ta photo prend le style des cartes du jeu : couleurs vives, aplats et traits d\'encre, comme une illustration dessinée.',
-      'L\'aperçu te montre le résultat avant l\'envoi ; les photos déjà acceptées ne changent pas.',
+      'Ta carte Personnage prend le style dessiné du jeu : couleurs vives, aplats et traits d\'encre, à chaque rareté.',
+      'Ta photo aussi, dès l\'envoi (l\'aperçu te montre le résultat) ; les photos déjà acceptées ne changent pas. Les autres cartes du jeu ne changent pas.',
     ],
   },
   {

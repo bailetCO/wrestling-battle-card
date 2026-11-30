@@ -5,6 +5,7 @@
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 import { ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
+import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
 
 // Audit S5 (30/11/2026) : le nom vient parfois d'un autre joueur (fiche en ligne, membre de clan) :
 // toujours échappé dans le HTML et le SVG.
@@ -616,7 +617,11 @@ export function portraitSVG(def: DefLutteur, uid: string, opts: { niveau?: Nivea
   if (src) {
     const cadrage = visage ? undefined : petit ? a.cadrageVignette : a?.cadrage;
     const leger = a?.studio ? ' loading="lazy" decoding="async"' : '';
-    return `<img class="portrait-img" src="${src}" alt="Portrait de ${attr(def.nom)}"${leger}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
+    // Carte Personnage sans photo : illustration au filtre « style carte » (30/11/2026).
+    const style = CARTES_STYLE_CARTE.has(def.id) && !PHOTOS_CARTES[def.id];
+    const stylisee = style ? illustrationStylisee(src) : null;
+    const marque = style && !stylisee ? marqueStyle(src) : '';
+    return `<img class="portrait-img" src="${stylisee ?? src}" alt="Portrait de ${attr(def.nom)}"${leger}${marque}${cadrage ? ` style="object-position: ${cadrage}"` : ''}>`;
   }
   if (!a) return '';
   const niveau = opts.niveau ?? def.niveau ?? def.rarete;
