@@ -68,8 +68,11 @@ service cloud.firestore {
 
     // Administrateurs (28/11/2026) : un document admins/<identifiant>, créé à la main dans la console
     // Firebase (personne ne peut en créer depuis le jeu). Il ouvre la lecture des statistiques.
+    // Chacun peut lire seulement SA fiche (30/11/2026) : le jeu sait ainsi s'il doit montrer le bouton
+    // « Tableau de bord ».
     match /admins/{joueur} {
-      allow read, write: if false;
+      allow read: if connecte() && request.auth.uid == joueur;
+      allow write: if false;
     }
 
     match /limites/{joueur} {
@@ -109,7 +112,9 @@ service cloud.firestore {
       function proprietaire() {
         return connecte() && request.auth.uid == joueur && request.auth.token.firebase.sign_in_provider != 'anonymous';
       }
-      allow read, delete: if proprietaire();
+      allow delete: if proprietaire();
+      // Lecture : le propriétaire ; un administrateur aussi (liste des joueurs avec un compte, 30/11/2026).
+      allow read: if proprietaire() || admin();
       allow create, update: if proprietaire()
         && request.resource.data.keys().hasOnly(['code', 'cartes', 'medailles', 'victoires', 'etape', 'coach', 'maj'])
         && request.resource.data.code is string && request.resource.data.code.size() <= 400000

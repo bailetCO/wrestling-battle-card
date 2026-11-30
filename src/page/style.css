@@ -2818,3 +2818,11 @@ main.menu {
 .tb-photo-images img { width: 100%; max-width: 320px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
 .tb-photo-images img.petite { max-width: 120px; }
 .tb-motifs { display: grid; gap: 6px; margin-top: 8px; }
+/* Administrateur (30/11/2026) : bouton du tableau de bord et liste des joueurs */
+.tb-lien-admin { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0; padding: 6px 12px; border-radius: 999px; background: rgba(240, 124, 42, .18); border: 1px solid var(--orange); color: inherit; text-decoration: none; font-weight: 600; }
+.tb-pastille { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #d33a2c; color: #fff; font-size: .85em; text-align: center; }
+.tb-recherche { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .25); color: inherit; font: inherit; }
+.tb-joueurs { width: 100%; border-collapse: collapse; font-size: .85em; }
+.tb-joueurs th, .tb-joueurs td { padding: 5px 4px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.tb-joueurs td:not(:first-child), .tb-joueurs th:not(:first-child) { text-align: right; white-space: nowrap; }
+.tb-joueurs td:first-child { word-break: break-word; }

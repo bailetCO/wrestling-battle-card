@@ -7,7 +7,36 @@ import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
+import { adminConnu, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
+
+// Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
+// nombre de photos en attente.
+export const boutonAdmin = () => (adminConnu() ? '<a class="tb-lien-admin marge" href="#tableau">Tableau de bord <span class="tb-pastille" hidden></span></a>' : '');
+export function brancherBoutonAdmin(racine: ParentNode) {
+  const pastille = racine.querySelector<HTMLElement>('.tb-pastille');
+  if (pastille) void lirePhotosEnAttente().then((l) => { if (l.length && pastille.isConnected) { pastille.textContent = `${l.length} photo${l.length > 1 ? 's' : ''}`; pastille.hidden = false; } }).catch(() => {});
+}
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, lirePhotosEnAttente, refuserPhoto, type PhotoAVerifier } from '../photos';
+
+// ---------- Joueurs avec un compte (30/11/2026) ----------
+
+const dateJour = (ms: number) => (ms ? new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+function remplirJoueurs(zone: HTMLElement, joueurs: JoueurCompte[], recherche = '') {
+  const l = filtrerJoueurs(joueurs, recherche);
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>Joueurs avec un compte <small>${joueurs.length}</small></h2>
+    <p class="note">Pseudos des joueurs qui ont créé un compte (sauvegarde en ligne), les plus récemment actifs d'abord. Les joueurs sans compte n'apparaissent pas.</p>
+    <input class="tb-recherche" type="search" placeholder="Chercher un pseudo" value="${echap(recherche)}" aria-label="Chercher un pseudo">
+    ${l.length ? `<table class="tb-joueurs"><thead><tr><th>Pseudo</th><th>Cartes</th><th>Victoires</th><th>Histoire</th><th>Vu le</th></tr></thead>
+      <tbody>${l.slice(0, 500).map((j) => `<tr><td>${echap(j.pseudo || 'Sans pseudo')}</td><td>${j.cartes}</td><td>${j.victoires}</td><td>${j.etape}</td><td>${dateJour(j.maj)}</td></tr>`).join('')}</tbody></table>${l.length > 500 ? `<p class="note">… et ${l.length - 500} autres : précise la recherche.</p>` : ''}`
+      : '<p class="note">Aucun joueur trouvé.</p>'}</section>`;
+  const champ = zone.querySelector<HTMLInputElement>('.tb-recherche')!;
+  champ.addEventListener('input', () => {
+    const pos = champ.selectionStart;
+    remplirJoueurs(zone, joueurs, champ.value);
+    const n = zone.querySelector<HTMLInputElement>('.tb-recherche')!;
+    n.focus(); n.setSelectionRange(pos, pos);
+  });
+}
 
 // ---------- Photos à vérifier ----------
 
@@ -69,9 +98,11 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
+  const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
+  lireJoueursAvecCompte().then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   lirePhotosEnAttente().then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
   });

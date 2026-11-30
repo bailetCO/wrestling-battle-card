@@ -1,4 +1,5 @@
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
+import { boutonAdmin, brancherBoutonAdmin } from './tableau';
 import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
@@ -262,7 +263,9 @@ export function ecranMenu() {
     <main class="menu">
       ${heroLobby()}
       ${bandeauAccueil(session)}
+      ${boutonAdmin()}
     </main>`;
+  brancherBoutonAdmin(app);
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
     if (x) connecter(x.code, x.role);
