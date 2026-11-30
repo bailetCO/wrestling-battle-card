@@ -39,7 +39,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 - [x] (publié en 0.48.1) Accueil verrouillé : plus de défilement, tout tient sur un écran ; messages du bas dans un seul bandeau.
 - [x] (publié en 0.48.2) Paiement test Stripe réussi ; animation et résumé après un achat (fenêtre « Achat réussi ! »).
 - [x] (publié en 0.48.2) « ! » des quêtes du jour seulement quand il y a du nouveau (quête réussie, quêtes renouvelées).
-- [x] (dans la demande de publication 0.48.3) Adresse de contact du jeu : WrestlingBatleCard@gmail.com (un seul « t », choix de Corentin).
+- [x] (publié en 0.48.3) Adresse de contact du jeu : WrestlingBatleCard@gmail.com (un seul « t », choix de Corentin).
 - [ ] Avant les vrais paiements : Corentin crée sa micro-entreprise (prompt pas à pas donné le 30/11/2026), puis donne SIRET, adresse postale, mention de TVA et médiateur ; compléter mentions légales et CGV (test qui bloque s'il reste un « [À COMPLÉTER] ») ; puis passer Stripe en mode réel. D'ici là, Stripe reste en mode test.
 
 ## Audit avant la bêta (30/11/2026) : détails dans AUDIT_AVANT_BETA.md
@@ -74,7 +74,8 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
   - [x] Étape 2 (30/11/2026) : vérification par Corentin dans le tableau de bord (accepter / refuser avec motif), fenêtre de Darius au joueur ; après un refus, le joueur peut renvoyer une photo.
   - [x] Étape 3 (30/11/2026) : Darius propose une nouvelle photo à chaque montée de rareté, après le choix de la nouvelle action (4 textes validés par Corentin).
   - [x] Étape 4 (30/11/2026) : affichage de la photo acceptée partout (ma carte, adversaire en ligne, lutteurs de la guerre de clan ; le serveur envoie les propriétaires du clan adverse).
-  - [ ] Plus tard : **filtre « style carte »** pour que la photo se fonde dans le style dessiné du jeu (demande du 30/11/2026).
+  - [x] (dans la demande de publication 0.58.3) **Filtre « style carte »** : toujours appliqué avant l'envoi (couleurs vives, aplats, traits d'encre, lumière d'arène) ; les photos déjà envoyées ne changent pas (choix de Corentin, 30/11/2026). Aussi sur les illustrations de la carte Personnage (création et raretés) ; seulement les cartes Personnage.
+  - [ ] Après le lancement officiel : décider si le filtre « style carte » s'applique à toutes les cartes du jeu (Corentin).
 - [x] (0.56.0) Chasse aux créateurs : compteur x / n, récompense du mois (Champion du Monde + 2 épiques + cadre), codes secrets côté serveur.
 - [ ] Corentin (plus tard, choix du 30/11/2026 : on garde les anciens codes pour l'instant) : donner à chaque créateur un code secret dans Firebase (nouvelle fiche avec l'ID = code secret, mêmes champs + `id` = nom public, ex. MALIK ; puis supprimer l'ancienne) et le leur transmettre. Guide pas à pas : `CAHIER_DES_CHARGES.md`, « Chasse aux créateurs et codes secrets ».
 - [x] (0.52.1) Bouton Instagram de chaque créateur dans Challenge ton Créateur.

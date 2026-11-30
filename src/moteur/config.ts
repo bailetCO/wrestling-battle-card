@@ -706,6 +706,8 @@ export const REGLES = {
     poidsFichierMax: 20_000_000, // octets : fichier choisi sur le téléphone (au-delà, refusé avant traitement)
     cadrageVertical: 0.25, // 0 = haut, 0,5 = milieu : on garde plutôt le haut (la tête) d'une photo en hauteur
     delaiEnvoi: 60, // secondes au moins entre deux envois (même limite dans les règles Firebase)
+    // Filtre « style carte » appliqué à chaque photo avant l'envoi (src/page/photos-style.ts, 30/11/2026).
+    style: { saturation: 1.3, contraste: 1.1, niveaux: 7, lissage: 3, seuilTrait: 24, encre: 0.8, vignette: 0.4, chaleur: 0.6 },
   },
   histoire: {
     nbEtapes: 33,
