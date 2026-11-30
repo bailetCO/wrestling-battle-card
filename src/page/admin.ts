@@ -3,14 +3,18 @@
 // Les règles Firebase protègent les données : un joueur ordinaire ne peut lire ni la liste ni les photos.
 
 import { FIREBASE, connexion, sessionActuelle } from './firebase';
+import { estAdmin as adminParEmail } from './dev';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const CLE = 'wbc-admin'; // identifiant du compte administrateur reconnu sur ce téléphone
 
-// Sans réseau : ce téléphone a déjà reconnu ce compte comme administrateur.
+// Sans réseau : compte administrateur reconnu par son e-mail (comme « Créditer un joueur »), ou déjà
+// reconnu sur ce téléphone.
 export function adminConnu(): boolean {
   const s = sessionActuelle();
-  try { return !!s?.compte && localStorage.getItem(CLE) === s.uid; } catch { return false; }
+  if (!s?.compte) return false;
+  if (adminParEmail()) return true;
+  try { return localStorage.getItem(CLE) === s.uid; } catch { return false; }
 }
 
 // Vérifie en ligne (une fois par ouverture du jeu) et garde la réponse sur le téléphone.
@@ -20,9 +24,18 @@ export async function verifierAdmin(): Promise<boolean> {
   const j = await connexion();
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/admins/${j.uid}`, { headers: { authorization: `Bearer ${j.jeton}` } }).catch(() => null);
   if (!r) return adminConnu(); // hors ligne : on garde l'avis précédent
-  const oui = r.ok;
+  let oui = r.ok;
+  // Administrateur reconnu par son e-mail mais sans fiche admins/<uid> : le serveur la crée (30/11/2026).
+  if (!oui && adminParEmail()) oui = await creerFicheAdmin(j.jeton);
   try { if (oui) localStorage.setItem(CLE, j.uid); else if (localStorage.getItem(CLE) === j.uid) localStorage.removeItem(CLE); } catch { /* navigation privée */ }
   return oui;
+}
+
+async function creerFicheAdmin(jeton: string): Promise<boolean> {
+  const r = await fetch(`https://europe-west1-${FIREBASE.projectId}.cloudfunctions.net/crediter`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${jeton}` }, body: JSON.stringify({ data: { action: 'fiche-admin' } }),
+  }).catch(() => null);
+  return !!r?.ok;
 }
 
 // ---------- Joueurs avec un compte ----------

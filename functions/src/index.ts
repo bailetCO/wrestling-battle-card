@@ -22,6 +22,12 @@ export const crediter = onCall(OPTIONS, async (requete) => {
     throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');
   }
   const data = (requete.data ?? {}) as Record<string, unknown>;
+  // 30/11/2026 : l'administrateur reconnu par son e-mail reçoit aussi sa fiche admins/<uid>, qui ouvre
+  // le tableau de bord (photos à vérifier, joueurs avec un compte, statistiques) dans les règles Firestore.
+  if (data.action === 'fiche-admin') {
+    await getFirestore().doc(`admins/${requete.auth!.uid}`).set({ depuis: FieldValue.serverTimestamp() }, { merge: true });
+    return { ok: true };
+  }
   const demande = validerDemande(data);
   if (typeof demande === 'string') throw new HttpsError('invalid-argument', demande);
   const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';

@@ -7,7 +7,7 @@ import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
-import { adminConnu, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
+import { adminConnu, verifierAdmin, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
 // nombre de photos en attente.
@@ -102,12 +102,14 @@ export function ecranTableau() {
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
-  lireJoueursAvecCompte().then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
-  lirePhotosEnAttente().then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
+  // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
+  const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
+  void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
+  void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
   });
   const aujourdhui = new Date().toISOString().slice(0, 10);
-  lireFiches().then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
+  void pret.then(() => lireFiches()).then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
     if (!zone.isConnected) return;
     zone.innerHTML = e instanceof PasAdmin
       ? `<section class="bloc"><p>${icone('cadenas')} Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">(aucun champ n'est nécessaire), puis recharge cette page.</p></section>`
