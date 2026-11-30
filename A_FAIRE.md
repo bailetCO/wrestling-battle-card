@@ -65,6 +65,8 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [ ] B5 combat quitté (retour, rechargement) : prévenir ; en tournoi, compté perdu.
 - [ ] Rééquilibrer 14 lutteurs trop forts, 7 trop faibles, 4 qui dépendent du niveau (mesure du 30/11/2026).
 
+> Corrections du point 6 publiées en 0.52.0 (30/11/2026) ; code d'invitation du clan vérifié par Corentin dans son clan.
+
 ## Demandes du 30/11/2026 (suite)
 - [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; fiche Firebase créée par Corentin, images intégrées, publication en 0.51.1.
 
