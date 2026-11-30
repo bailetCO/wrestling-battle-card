@@ -207,7 +207,7 @@ export function rafraichirLigne(v: Vue) {
   if (S.absentDepuis) S.minuteurAbsence = window.setTimeout(() => S.vueLigne && rafraichirLigne(S.vueLigne), 5000);
 
   if (v.phase === 'attente-ami' || v.phase === 'choix-lutteur') {
-    const sig = `${v.enchainement}|${v.infini}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
+    const sig = `${v.enchainement}|${v.infini}|${v.rapide}|${S.duel?.role}|${S.duel?.peutChangerRegles()}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
     if (sig !== S.signatureSalle) ecranSalle(v);
     S.signatureSalle = sig;
     return;
@@ -293,6 +293,32 @@ export function majStatutLigne() {
   }
 }
 
+// Règles de la salle (1er/12/2026, demande de Corentin) : le responsable de la salle (l'hôte) peut les
+// changer tant qu'aucun lutteur n'est choisi ; s'il part, c'est le joueur resté qui devient responsable.
+function blocRegles(v: Vue): string {
+  if (!S.duel || v.modeSalle === null) return '';
+  const peut = S.duel.peutChangerRegles();
+  if (!peut) return S.duel.role === 'hote' ? '<p class="note marge">Tu es responsable de la salle. Les règles ne changent plus une fois un lutteur choisi.</p>' : '';
+  const duree = v.infini ? 'infinie' : v.rapide ? 'rapide' : 'periodes';
+  const bouton = (cle: string, val: string, actif: boolean, texte: string) => `<button class="choix-regle ${actif ? 'pris' : ''}" data-regle="${cle}:${val}" aria-pressed="${actif}">${texte}</button>`;
+  return `<section class="bloc regles-salle"><h2>Règles de la salle</h2>
+    <p class="note">Tu es responsable de la salle : tu peux changer les règles avant de choisir les lutteurs.</p>
+    <div class="regles-ligne">${bouton('duree', 'periodes', duree === 'periodes', '3 périodes')}${bouton('duree', 'rapide', duree === 'rapide', 'Rapide')}${bouton('duree', 'infinie', duree === 'infinie', 'Infinie')}</div>
+    <div class="regles-ligne">${bouton('format', 'classique', !v.enchainement, 'Classique')}${bouton('format', 'enchainement', v.enchainement, 'Enchaînement')}</div>
+    <div class="regles-ligne">${bouton('mode', 'collection', v.modeSalle === 'collection', 'Vos collections')}${bouton('mode', 'base', v.modeSalle === 'base', 'Cartes de base')}</div>
+  </section>`;
+}
+function brancherRegles(v: Vue) {
+  app.querySelectorAll<HTMLButtonElement>('[data-regle]').forEach((b) => b.addEventListener('click', () => {
+    const [cle, val] = b.dataset.regle!.split(':');
+    const r = { mo: v.modeSalle, rp: v.rapide, en: v.enchainement, if: v.infini, ep: v.epuisement ?? undefined };
+    if (cle === 'duree') { r.rp = val === 'rapide'; r.if = val === 'infinie'; }
+    if (cle === 'format') r.en = val === 'enchainement';
+    if (cle === 'mode') r.mo = val === 'collection' ? 'collection' : 'base';
+    S.duel?.changerRegles(r);
+  }));
+}
+
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
   // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
@@ -325,6 +351,7 @@ export function ecranSalle(v: Vue) {
            ${ami ? ` Ton ami a choisi <b>${echap(ami.nom)}</b>.` : v.amiPresent ? ' Ton ami choisit son lutteur…' : ''}
            ${v.attente ? echap(v.attente) : ''}</p>
       </header>
+      ${blocRegles(v)}
       ${autoDispo() || v.autoAmi ? `<section class="bloc auto-ligne">
         <label class="case"><input type="checkbox" data-auto-ligne ${v.autoMoi ? 'checked' : ''} ${v.monLutteur || !autoDispo() ? 'disabled' : ''}> ${icone('puissance')} Combat automatique</label>
         <p class="note">${!autoDispo() ? `Ton ami propose le combat automatique, ouvert à partir du niveau de compte ${R_.auto.niveauCompteMin}.`
@@ -343,6 +370,7 @@ export function ecranSalle(v: Vue) {
     b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0, enCollection ? illustrationDe(S.collection, b.dataset.l!) : undefined, b.dataset.l === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null)),
   );
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
+  brancherRegles(v);
   app.querySelector('[data-sortir]')!.addEventListener('click', () => {
     oublierSession();
     quitterLigne();

@@ -62,6 +62,38 @@ export function cadrage(largeur: number, hauteur: number, cibleL: number, cibleH
   return { x: 0, y: Math.round((hauteur - sh) * vertical), l: largeur, h: sh };
 }
 
+// ---------- Recadrage à la main (1er/12/2026, demande de Corentin) ----------
+// Le joueur fait glisser sa photo derrière un cadre fixe (format de la carte) et peut l'agrandir.
+// Tout se calcule à l'écran : cadre de cadreL × cadreH pixels, photo de imgL × imgH pixels, agrandie
+// `zoom` fois au-delà de la taille qui couvre juste le cadre, et placée à (ox, oy) : position de son coin
+// haut-gauche par rapport à celui du cadre (toujours ≤ 0 : la photo couvre tout le cadre).
+export interface Placement { zoom: number; ox: number; oy: number }
+export const ZOOM_MAX = 3;
+export const echelle = (imgL: number, imgH: number, cadreL: number, cadreH: number, zoom: number) =>
+  Math.max(cadreL / imgL, cadreH / imgH) * Math.min(ZOOM_MAX, Math.max(1, zoom));
+
+// Garde la photo sur tout le cadre (pas de bord vide).
+export function borner(imgL: number, imgH: number, cadreL: number, cadreH: number, p: Placement): Placement {
+  const zoom = Math.min(ZOOM_MAX, Math.max(1, p.zoom));
+  const e = echelle(imgL, imgH, cadreL, cadreH, zoom);
+  const lim = (v: number, min: number) => Math.min(0, Math.max(min, v));
+  return { zoom, ox: lim(p.ox, cadreL - imgL * e), oy: lim(p.oy, cadreH - imgH * e) };
+}
+
+// Placement de départ : le même que le cadrage automatique (centré de côté, plutôt le haut).
+export function placementDepart(imgL: number, imgH: number, cadreL: number, cadreH: number): Placement {
+  const z = cadrage(imgL, imgH, cadreL, cadreH);
+  const e = echelle(imgL, imgH, cadreL, cadreH, 1);
+  return borner(imgL, imgH, cadreL, cadreH, { zoom: 1, ox: -z.x * e, oy: -z.y * e });
+}
+
+// Partie de la photo d'origine (en pixels de la photo) qui est dans le cadre.
+export function rectSource(imgL: number, imgH: number, cadreL: number, cadreH: number, p: Placement) {
+  const b = borner(imgL, imgH, cadreL, cadreH, p);
+  const e = echelle(imgL, imgH, cadreL, cadreH, b.zoom);
+  return { x: Math.round(-b.ox / e) + 0, y: Math.round(-b.oy / e) + 0, l: Math.round(cadreL / e), h: Math.round(cadreH / e) }; // + 0 : pas de « -0 »
+}
+
 // ---------- Octets ↔ texte (base64), pour Firestore et l'affichage ----------
 
 export function versBase64(o: Uint8Array): string {
@@ -147,13 +179,24 @@ export function lirePhoto(f: Champs): MaPhoto | null {
   };
 }
 
+// ---------- Photo verrouillée après validation (1er/12/2026, choix de Corentin) ----------
+// Une fois la photo acceptée, le joueur n'en envoie une nouvelle qu'après une montée de rareté de sa
+// carte (grade plus haut que celui noté à l'acceptation). Après un refus, il peut toujours réessayer ;
+// « Retirer ma photo » reste possible à tout moment.
+export const photoVerrouillee = (gradeActuel: number, photoGrade: number) => photoGrade > 0 && gradeActuel <= photoGrade;
+
+// Type de photo demandé par Darius selon la rareté de la carte : à l'entraînement pour Commune et Rare,
+// en compétition pour Épique, Légendaire et Champion du Monde.
+export const typePhoto = (niveau: NiveauCarte): 'entrainement' | 'competition' => (niveau === 'commune' || niveau === 'rare' ? 'entrainement' : 'competition');
+export const TEXTE_TYPE_PHOTO = { entrainement: 'une photo de toi à l\'entraînement', competition: 'une photo de toi en compétition' } as const;
+
 // ---------- Darius propose une nouvelle photo à chaque montée de rareté (étape 3) ----------
 // Textes validés par Corentin le 30/11/2026. Montrés juste après le choix de la nouvelle action.
 export const PROPOSITIONS_RARETE: Partial<Record<NiveauCarte, string>> = {
-  rare: 'Mon premier vrai combat, j\'avais tellement le trac que j\'ai salué l\'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de ta dernière compétition pour fêter ça ?',
-  epique: 'À ton âge, je m\'entraînais à 6 h du matin avant l\'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière, envoie une nouvelle photo.',
+  rare: 'Mon premier vrai combat, j\'avais tellement le trac que j\'ai salué l\'arbitre au lieu de mon adversaire ! Toi, tu progresses vite. Une photo de toi à l\'entraînement pour fêter ça ?',
+  epique: 'À ton âge, je m\'entraînais à 6 h du matin avant l\'école. Ce genre de travail paie, regarde ta carte ! Montre-moi le lutteur derrière : envoie une photo de toi en compétition.',
   legendaire: 'Ma première médaille internationale, je l\'ai gagnée sur une prise que je ratais toujours à l\'entraînement. Rien n\'est impossible ! Une photo de toi en compétition pour marquer le coup ?',
-  champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo sur cette carte : envoie-la-moi !',
+  champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo de compétition sur cette carte : envoie-la-moi !',
 };
 
 // ---------- Prévenir le joueur de la décision (une seule fois) ----------

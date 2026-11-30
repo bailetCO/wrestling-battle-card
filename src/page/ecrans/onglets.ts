@@ -12,7 +12,9 @@ import { icone } from './icones';
 
 interface Onglet { id: string; nom: string; icone: string; adresse: string; tuile: IdTuile; actifSur: string[] }
 const ONGLETS: Onglet[] = [
-  { id: 'boutique', nom: 'Boutique', icone: 'boutique', adresse: '#boutique', tuile: 'social', actifSur: ['#boutique'] },
+  // Boutique ouverte dès le début (1er/12/2026, demande de Corentin) : même déblocage que Combat (quête 0) ;
+  // la quête 9 « La boutique » reste une simple quête d'achat de booster.
+  { id: 'boutique', nom: 'Boutique', icone: 'boutique', adresse: '#boutique', tuile: 'combat', actifSur: ['#boutique'] },
   { id: 'collection', nom: 'Collection', icone: 'collection', adresse: '#collection', tuile: 'collection', actifSur: ['#collection', '#galerie', '#fusion'] },
   { id: 'combat', nom: 'Combat', icone: 'combat', adresse: '#', tuile: 'combat', actifSur: ['', '#', '#menu', '#combat'] },
   { id: 'club', nom: 'Club', icone: 'club', adresse: '#club', tuile: 'club', actifSur: ['#club'] },
