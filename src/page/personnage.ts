@@ -141,6 +141,10 @@ export function defPersonnage(p: EtatPersonnage | null, coach: string | null): D
 
 // Rend la carte connue du jeu (collection, combats, sauvegarde), ou l'oublie s'il n'y en a pas
 // (autre compte sur le même téléphone). À rappeler après chaque changement (pseudo, actions).
+// La commune d'origine de chaque carte Personnage connue du jeu (la mienne, adversaire en ligne, lutteurs
+// d'un clan), par identifiant de carte : sa puissance affichée est celle de cette commune (30/11/2026).
+export const SOURCES_PERSONNAGE: Record<string, string> = {};
+
 export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | null): DefLutteur | null {
   const i = CARTES_SPECIALES.findIndex((l) => l.id === ID_PERSONNAGE);
   if (i >= 0) CARTES_SPECIALES.splice(i, 1);
@@ -148,6 +152,7 @@ export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | 
   const def = defPersonnage(p, coach);
   if (!def) return null;
   CARTES_SPECIALES.push(def);
+  SOURCES_PERSONNAGE[ID_PERSONNAGE] = p!.source;
   const studio = ILLUSTRATIONS_STUDIO[p!.source];
   if (studio) ILLUSTRATIONS_STUDIO[ID_PERSONNAGE] = studio;
   return def;
@@ -232,6 +237,7 @@ export function enregistrerFiche(f: unknown, id: string, grade: number): DefLutt
   const def = defDepuisFiche(f, id, grade);
   if (!def) return null;
   CARTES_SPECIALES.push(def);
+  SOURCES_PERSONNAGE[id] = (f as FichePerso).s;
   const studio = ILLUSTRATIONS_STUDIO[(f as FichePerso).s];
   if (studio) ILLUSTRATIONS_STUDIO[id] = studio;
   return def;
