@@ -75,3 +75,16 @@ test('portefeuille : boosters offerts (guerre de clan) ouverts une fois et rang�
   assert.equal(appliquerPortefeuille(c, p).length, 0); // pas deux fois
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).aOuvrir.length, 1); // la boîte survit à la sauvegarde
 });
+
+test('portefeuille : cartes offertes (classement du mois) : Champion du Monde et légendaire, de préférence nouvelles', async () => {
+  const { CHAMPIONS, LUTTEURS } = await import('../src/moteur');
+  const c = nouvelleCollection();
+  const p = ajouterCredit(null, { pieces: 400, passJours: 0, epiques: 3, champions: 2, legendaires: 1, motif: 'Guerre de clan, mois : Les A, 1er' }, 'guerre-mois-2026-12', new Date());
+  appliquerPortefeuille(c, p, () => 0);
+  const b = c.aOuvrir[0].boosters;
+  assert.deepEqual(b.map((x) => x.type), ['epique', 'epique', 'epique', 'recompense', 'recompense', 'recompense']);
+  const [ch1, ch2, leg] = b.slice(3).map((x) => x.cartes[0]);
+  assert.ok(CHAMPIONS.some((l) => l.id === ch1) && CHAMPIONS.some((l) => l.id === ch2));
+  assert.notEqual(ch1, ch2); // la 2e n'est pas un double de la 1re
+  assert.equal(LUTTEURS.find((l) => l.id === leg)?.rarete, 'legendaire');
+});

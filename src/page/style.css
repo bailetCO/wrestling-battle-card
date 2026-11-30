@@ -2679,3 +2679,13 @@ body[data-fond] .titre p, body[data-fond] .sous-menu > p { text-shadow: 0 1px 2p
 .phase-guerre.phase-resultats { border-color: var(--or); }
 .resultat-guerre { font-size: 1.05rem; }
 .resultat-guerre b { color: var(--or); }
+/* Classement des clans (étape C4, 30/11/2026). */
+.liste-classement-clans { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.classement li.ligne-clan, .ligne-clan { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid transparent; }
+.ligne-clan.top { border-color: rgba(232, 182, 76, .35); }
+.classement li.ligne-clan.moi, .ligne-clan.moi { outline: none; background: rgba(95, 176, 255, .16); border-color: var(--bleu-coin, #5fb0ff); }
+.lc-rang { font-family: var(--police); font-weight: 900; font-size: 1.05rem; }
+.ligne-clan.top .lc-rang { color: var(--or); }
+.lc-nom { display: grid; }
+.lc-nom small { opacity: .75; }
+.lc-points { justify-self: end; font-family: var(--police); font-size: 1.3rem; color: var(--or); }

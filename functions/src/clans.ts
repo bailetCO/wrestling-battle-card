@@ -9,6 +9,7 @@
 //   clanCodes/<code>              { id } : code du lien d'invitation
 //   joueursClan/<uid>             { clan, guerre } : le clan du joueur (un seul à la fois), sa dernière semaine de guerre
 //   guerresClans/<semaine>_<id>   points du clan pour la guerre de la semaine (étape C3) et ses participants
+//   guerresClansMois/<mois>_<id>  total du clan pour le mois (étape C4 : classement et récompenses du mois)
 
 import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -16,8 +17,8 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes,
-  type Clan, type Demande, type MessageClan, type GuerreClan,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois,
+  type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
 
@@ -286,6 +287,9 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const res = r as Exclude<typeof r, string>;
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
         const g = await tx.get(refG);
+        const mois = moisGuerre(maintenant);
+        const refM = db().doc(`guerresClansMois/${mois}_${id}`);
+        const gm = await tx.get(refM);
         const ligne: GuerreClan = g.exists ? (g.data() as GuerreClan) : { semaine, clan: id!, nom: c.nom, points: 0, participants: {} };
         const interdit = peutJouerGuerre(c, uid, ligne.participants, semaine, phaseGuerre(maintenant));
         if (interdit) erreur(interdit);
@@ -293,6 +297,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
         ligne.points += res.points;
         ligne.nom = c.nom;
         tx.set(refG, ligne);
+        tx.set(refM, ajouterAuMois(gm.exists ? (gm.data() as MoisClan) : null, mois, id!, c.nom, uid, c.membres[uid].pseudo, res.points, maintenant));
         tx.set(refLien, { guerre: semaine }, { merge: true });
         return { ok: true, points: res.points, total: ligne.points };
       }

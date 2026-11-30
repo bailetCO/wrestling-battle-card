@@ -360,8 +360,9 @@ export interface GuerreClan {
 
 // Classement de la semaine : plus de points d'abord ; à égalité, moins de participants (plus efficace),
 // puis le premier à avoir marqué. Rend les places (1 = premier).
-export function classerGuerre(lignes: GuerreClan[]): { clan: string; place: number }[] {
-  const premier = (l: GuerreClan) => Math.min(...Object.values(l.participants).map((p) => p.quand), Infinity);
+type LigneClassee = { clan: string; points: number; participants: Record<string, { quand: number }> };
+export function classerGuerre(lignes: LigneClassee[]): { clan: string; place: number }[] {
+  const premier = (l: LigneClassee) => Math.min(...Object.values(l.participants).map((p) => p.quand), Infinity);
   const tri = [...lignes].filter((l) => Object.keys(l.participants).length > 0).sort((a, b) =>
     b.points - a.points || Object.keys(a.participants).length - Object.keys(b.participants).length || premier(a) - premier(b) || (a.clan < b.clan ? -1 : 1));
   return tri.map((l, i) => ({ clan: l.clan, place: i + 1 }));
@@ -371,4 +372,54 @@ export function classerGuerre(lignes: GuerreClan[]): { clan: string; place: numb
 export function recompenseGuerre(place: number): { pieces: number; rares: number; epiques: number } {
   const R = RECOMPENSES_GUERRE;
   return { pieces: R.pieces, rares: R.rares, epiques: (place <= R.top ? R.epiquesTop : 0) + (place === 1 ? R.epiquesPremier : 0) };
+}
+
+// ---------- Classement des clans et récompenses du mois (étape C4, 30/11/2026) ----------
+// Une semaine compte dans le mois de son dimanche (jour des résultats). Le total du mois est la somme
+// des points des semaines du mois. Le dernier dimanche du mois, après les résultats de la semaine,
+// chaque membre ayant joué au moins une guerre dans le mois reçoit la récompense de la place de son
+// clan (choix de Corentin : cartes Champion du Monde pour les 2 premiers, légendaire pour le 3e,
+// boosters et pièces pour le top 10 ; équilibre proposé par Claude).
+
+export const RECOMPENSES_MOIS: Record<number, { champions: number; legendaires: number; epiques: number; pieces: number }> = {
+  1: { champions: 2, legendaires: 0, epiques: 3, pieces: 400 },
+  2: { champions: 1, legendaires: 0, epiques: 2, pieces: 300 },
+  3: { champions: 0, legendaires: 1, epiques: 2, pieces: 200 },
+};
+export const RECOMPENSE_TOP_MOIS = { champions: 0, legendaires: 0, epiques: 1, pieces: 150 }; // 4e à 10e
+export const TOP_MOIS = 10;
+export const TAILLE_CLASSEMENT = 50;
+
+export function recompenseMois(place: number): { champions: number; legendaires: number; epiques: number; pieces: number } | null {
+  if (place < 1 || place > TOP_MOIS) return null;
+  return { ...(RECOMPENSES_MOIS[place] ?? RECOMPENSE_TOP_MOIS) };
+}
+
+// Le dimanche de la semaine de cet instant (date de Paris « 2026-12-06 »), et le mois de la guerre (« 2026-12 »).
+export const dimancheDe = (ms: number) => bornesSemaine(ms).dimanche;
+export const moisGuerre = (ms: number) => dimancheDe(ms).slice(0, 7);
+export const moisValide = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}$/.test(x);
+
+// Ce dimanche est-il le dernier du mois (la semaine suivante compte dans un autre mois) ?
+export const dernierDimancheDuMois = (ms: number) => moisGuerre(ms) !== moisGuerre(ms + 7 * JOUR);
+
+// Total d'un clan pour le mois.
+export interface MoisClan {
+  mois: string;
+  clan: string;
+  nom: string;
+  points: number;
+  participants: Record<string, { pseudo: string; points: number; guerres: number; quand: number }>;
+  recompense?: boolean;
+  place?: number;
+}
+
+// Ajoute une guerre au total du mois du clan (crée la ligne si besoin).
+export function ajouterAuMois(l: MoisClan | null, mois: string, clan: string, nom: string, uid: string, pseudo: string, points: number, quand: number): MoisClan {
+  const m: MoisClan = l ?? { mois, clan, nom, points: 0, participants: {} };
+  const p = m.participants[uid] ?? { pseudo, points: 0, guerres: 0, quand };
+  m.participants[uid] = { pseudo, points: p.points + points, guerres: p.guerres + 1, quand: p.quand };
+  m.points += points;
+  m.nom = nom;
+  return m;
 }

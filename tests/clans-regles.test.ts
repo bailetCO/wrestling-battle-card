@@ -213,3 +213,23 @@ test('semaine de guerre : préparation lundi-mardi, combats mercredi-dimanche mi
   semaineInterclub(c, '2026-S50');
   assert.deepEqual([c.interclub, c.volontaires], [[], []]);
 });
+
+test('classement du mois : une semaine compte dans le mois de son dimanche ; récompenses du top 10', async () => {
+  const { moisGuerre, dernierDimancheDuMois, recompenseMois, ajouterAuMois, classerGuerre } = await import('../functions/src/clans-regles');
+  assert.equal(moisGuerre(Date.UTC(2026, 10, 30, 12)), '2026-12'); // semaine du 30/11 au 6/12 : décembre
+  assert.equal(moisGuerre(Date.UTC(2026, 10, 29, 10)), '2026-11'); // dimanche 29/11 : novembre
+  assert.ok(dernierDimancheDuMois(Date.UTC(2026, 11, 27, 11, 5))); // dimanche 27/12 : la semaine suivante finit le 3/1
+  assert.ok(!dernierDimancheDuMois(Date.UTC(2026, 11, 20, 11, 5)));
+  assert.deepEqual(recompenseMois(1), { champions: 2, legendaires: 0, epiques: 3, pieces: 400 });
+  assert.deepEqual(recompenseMois(2), { champions: 1, legendaires: 0, epiques: 2, pieces: 300 });
+  assert.deepEqual(recompenseMois(3), { champions: 0, legendaires: 1, epiques: 2, pieces: 200 });
+  assert.deepEqual(recompenseMois(10), { champions: 0, legendaires: 0, epiques: 1, pieces: 150 });
+  assert.equal(recompenseMois(11), null);
+  let m = ajouterAuMois(null, '2026-12', 'A', 'Les A', 'u1', 'Alice', 5, 1);
+  m = ajouterAuMois(m, '2026-12', 'A', 'Les A', 'u1', 'Alice', 7, 2);
+  m = ajouterAuMois(m, '2026-12', 'A', 'Les A', 'u2', 'Bob', 0, 3);
+  assert.equal(m.points, 12);
+  assert.deepEqual(m.participants.u1, { pseudo: 'Alice', points: 12, guerres: 2, quand: 1 });
+  assert.equal(m.participants.u2.guerres, 1); // 0 point, mais il a joué : il est récompensé
+  assert.deepEqual(classerGuerre([m, { ...m, clan: 'B', points: 13 }]).map((x) => x.clan), ['B', 'A']);
+});
