@@ -619,6 +619,7 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 
 ### Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026)
 - Écran « Mon lutteur » → bloc **Ma photo** → écran **Ma photo** (adresse #photo, même fond que « Mon lutteur »).
+- **Dès la création** (précision de Corentin, 30/11/2026) : Darius l'annonce au choix de l'apparence, puis l'écran « Ton lutteur est né » propose « Mettre ma photo » (ou « Me connecter pour mettre ma photo »). Le bloc « Ma photo » est aussi dans « Mon lutteur » avant la 4e action (tutoriel pas fini).
 - Réservé aux joueurs **connectés à un vrai compte** (Google ou e-mail) ; sinon le bouton ouvre « Mon compte ».
 - Le joueur envoie **1 ou 2 photos** : la carte, et en option une 2e pour les petits cadres (sans 2e photo, la première sert partout).
 - Le jeu **recadre** chaque photo au format des illustrations (3:2 ; toute la largeur, plutôt le haut d'une photo en hauteur pour garder la tête) et l'**allège** (960 × 640 pour la carte, 600 × 400 pour la 2e ; 180 Ko au plus chacune). Chiffres : `REGLES.photos`.

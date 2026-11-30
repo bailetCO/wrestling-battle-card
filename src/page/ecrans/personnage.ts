@@ -19,7 +19,7 @@ import { jauge } from './progression';
 import { lancerRejeuPerso } from './combat';
 import { icone } from './icones';
 import { S, app, echap, enTete, vignette } from './commun';
-import { blocPhoto, brancherBlocPhoto, proposerPhotoRarete } from './photo';
+import { blocPhoto, blocPhotoCreation, brancherBlocPhoto, brancherBlocPhotoCreation, proposerPhotoRarete } from './photo';
 
 type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
 const etat: { etape: Etape; source: string | null; nation: string | null; actions: IdAction[]; message: string } = {
@@ -84,7 +84,7 @@ export function ecranCreationPersonnage() {
       </div>`;
   } else if (etat.etape === 'illustration') {
     corps = `
-      ${darius('Choisis son apparence parmi les cartes communes. Ses fusions garderont les illustrations de cette carte. Il prend aussi son style et ses chiffres de départ.')}
+      ${darius('Choisis son apparence parmi les cartes communes. Ses fusions garderont les illustrations de cette carte. Il prend aussi son style et ses chiffres de départ. Et tu pourras mettre ta propre photo dessus juste après !')}
       <div class="perso-grille marge">${communesIllustrees().map((l) => `
         <button class="perso-illus ${etat.source === l.id ? 'pris' : ''}" data-source="${l.id}" aria-pressed="${etat.source === l.id}" aria-label="${echap(l.style)} (illustration de ${echap(l.nom)})">
           <span class="mc-portrait">${vignette(l, 'commune')}</span>
@@ -172,8 +172,10 @@ function ecranPersonnageCree() {
       <div class="fin-boutons marge">
         ${attend ? '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>' : '<a class="principal gros lien-bouton" href="#">Aller au menu</a>'}
       </div>
+      ${blocPhotoCreation()}
     </main>`;
   app.querySelector('.en-tete a, .retour')?.remove();
+  brancherBlocPhotoCreation();
   etat.etape = 'accueil'; etat.source = null; etat.nation = null; etat.actions = []; etat.message = '';
   window.scrollTo(0, 0);
 }
@@ -234,8 +236,10 @@ export function ecranPersonnage() {
         ${enTete('Mon lutteur')}
         ${darius(c.tutorielFini ? 'Il manque une action à ton lutteur : choisis-la, et il pourra combattre.' : 'Il manque une action à ton lutteur : finis le tutoriel et je te l\'apprends.', 'malin')}
         <div class="fin-boutons marge">${c.tutorielFini ? '<button class="principal gros" data-quatrieme>Choisir sa 4e action</button>' : '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>'}</div>
+        ${blocPhoto()}
       </main>`;
     app.querySelector('[data-quatrieme]')?.addEventListener('click', () => ecranQuatriemeAction(() => ecranPersonnage()));
+    brancherBlocPhoto();
     return;
   }
   const def = trouverLutteur(ID_PERSONNAGE);
