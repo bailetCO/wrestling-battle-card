@@ -14,6 +14,8 @@ import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
+import { adminConnu, ficheAdminManquante } from '../admin';
+import { sessionActuelle } from '../firebase';
 import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille } from './portefeuille';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 
@@ -50,7 +52,7 @@ export function ecranProfil() {
           : '<button class="secondaire" data-pf-retour>J\'ai déjà un compte : récupérer ma progression</button>'}
       </section>
       ${textePass() ? `<section class="bloc pf-pass"><h2>Pass mensuel</h2><p>⭐ ${textePass()}.</p></section>` : ''}
-      ${estAdmin() ? blocAdminCredit() : ''}
+      ${adminConnu() ? blocAdminCredit() : ficheAdminManquante() ? blocFicheAdminManquante() : ''}
       <section class="bloc">
         <h2>Pseudo</h2>
         <p>Tes amis et les classements te voient sous le nom <b>${echap(c.coach ?? '')}</b>.</p>
@@ -107,4 +109,18 @@ export function ecranProfil() {
   brancherAvis();
   brancherPiedMenu();
   window.scrollTo(0, 0);
+}
+
+// Double vérification de l'administrateur (30/11/2026) : e-mail reconnu, mais fiche admins/<identifiant>
+// absente ou sans le bon e-mail. Explique à Corentin comment la créer (une seule fois).
+function blocFicheAdminManquante(): string {
+  const s = sessionActuelle();
+  return `<section class="bloc admin-credit">
+    <h2>🛠 Administration : une étape à faire</h2>
+    <p class="note">Ton e-mail est reconnu, mais il manque ta <b>fiche administrateur</b> dans Firebase (double vérification). Sans elle, le tableau de bord et « Créditer un joueur » restent fermés.</p>
+    <p class="note">Console Firebase → Firestore Database → collection <b>admins</b> → « Ajouter un document » :</p>
+    <p class="note">ID du document :</p><p><code>${echap(s?.uid ?? '')}</code></p>
+    <p class="note">Un champ nommé <b>email</b>, de type texte (string), avec pour valeur :</p><p><code>${echap(s?.compte?.email ?? '')}</code></p>
+    <p class="note">Enregistre, puis ferme et relance le jeu.</p>
+  </section>`;
 }

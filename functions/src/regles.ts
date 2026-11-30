@@ -122,3 +122,12 @@ export function empreinte(texte: string): string {
 // Un administrateur : adresse vérifiée dont l'empreinte est dans ADMINS.
 export const estAdmin = (email: unknown, verifie: unknown) =>
   typeof email === 'string' && verifie === true && ADMINS.includes(empreinte(email.trim().toLowerCase()));
+
+// Rôle administrateur complet (30/11/2026, double vérification) : l'e-mail vérifié reconnu ci-dessus ET
+// une fiche admins/<uid> dans Firestore (créée à la main dans la console) dont le champ « email » est
+// ce même e-mail. Les règles Firestore (firebase/firestore.rules, admin()) exigent la même fiche.
+export const ficheAdminValide = (email: unknown, fiche: unknown) =>
+  typeof email === 'string' && !!fiche && typeof fiche === 'object'
+  && typeof (fiche as { email?: unknown }).email === 'string'
+  && (fiche as { email: string }).email.trim().toLowerCase() === email.trim().toLowerCase();
+export const estAdminComplet = (email: unknown, verifie: unknown, fiche: unknown) => estAdmin(email, verifie) && ficheAdminValide(email, fiche);

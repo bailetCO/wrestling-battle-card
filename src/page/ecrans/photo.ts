@@ -175,7 +175,7 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
 // Redessine l'écran affiché quand la photo de ma carte change (hors combat et hors jeu en ligne).
 export function redessinerSiPossible() {
   if (S.partie || S.mode === 'ligne' || S.tuto || document.querySelector('.voile, .scene-dialogue')) return;
-  if (['', '#', '#menu', '#personnage', '#collection'].includes(location.hash)) route();
+  if (['', '#', '#menu', '#personnage', '#collection', '#profil'].includes(location.hash)) route();
 }
 
 // Étape 3 : après une montée de rareté (nouvelle action choisie), Darius raconte une anecdote et propose

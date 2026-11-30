@@ -27,7 +27,13 @@ service cloud.firestore {
       return connecte() && request.resource.data.uid == request.auth.uid && request.resource.data.envoye == request.time;
     }
     function aMoi() { return connecte() && resource.data.uid == request.auth.uid; }
-    function admin() { return connecte() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // Administrateur (double vérification, 30/11/2026) : fiche admins/<uid> créée à la main dans la console,
+    // dont le champ « email » est l'e-mail vérifié du compte connecté.
+    function admin() {
+      return connecte() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('email', '').lower() == request.auth.token.email.lower();
+    }
 
     match /avis/{id} {
       allow create: if depot()

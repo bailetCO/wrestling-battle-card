@@ -11,14 +11,17 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { ajouterCredit, estAdmin, validerDemande, type Credit } from './regles.js';
+import { ajouterCredit, estAdminComplet, validerDemande, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
 
 initializeApp();
 
 export const crediter = onCall(OPTIONS, async (requete) => {
   const jeton = requete.auth?.token;
-  if (!jeton || !estAdmin(jeton.email, jeton.email_verified)) {
+  // Double vérification (30/11/2026, choix de Corentin) : e-mail vérifié de l'administrateur ET fiche
+  // admins/<uid> (créée à la main dans la console Firebase) portant ce même e-mail.
+  const fiche = requete.auth ? (await getFirestore().doc(`admins/${requete.auth.uid}`).get()).data() : undefined;
+  if (!jeton || !estAdminComplet(jeton.email, jeton.email_verified, fiche)) {
     throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');
   }
   const data = (requete.data ?? {}) as Record<string, unknown>;
