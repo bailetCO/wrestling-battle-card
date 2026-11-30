@@ -621,6 +621,7 @@ export const REGLES = {
     actionsDeLaCarte: 0, // actions de sa carte d'origine à garder au minimum
     malusStats: 0, // baisse de ses statistiques (0,05 = -5 %)
     exemplairesParNation: 1,
+    exemplairesPremiereNation: 2, // 30/11/2026 (audit P5) : une 1re montée plus tôt
     exemplairesDerniereNation: 2, // la 12e nation
     buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)
     seuilIconeRouge: 0.75, // part des 25 quêtes réussies pour que l'icône passe du bleu au rouge
@@ -657,7 +658,8 @@ export const REGLES = {
       { id: 'j-victoires', but: 2, recompense: { dollars: 10 } },
       { id: 'j-points', but: 15, recompense: { dollars: 10 } },
     ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number } }[],
-    semaine: { id: 's-victoires', but: 10, recompense: { rares: 1 } },
+    // 30/11/2026 (audit P5) : + 1 exemplaire du personnage (ses étoiles continuent une fois Champion du Monde).
+    semaine: { id: 's-victoires', but: 10, recompense: { rares: 1, exemplaires: 1 } },
   },
   // Buffs (lot D, 29/11/2026, choix de Corentin) : améliorent une carte d'un pourcentage (endurance,
   // force, récupération), pour toujours. Le pourcentage s'ajoute à celui de la fusion (une commune
@@ -732,7 +734,10 @@ export const REGLES = {
       moyenne: { dollars: 10, medailles: 1 },
       difficile: { boosters: 1, medailles: 2 },
     } as Record<'facile' | 'moyenne' | 'difficile', { dollars?: number; medailles?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number; champion?: boolean }>,
-    bonus: { boostersEpiques: 1 } as { boostersEpiques: number }, // les 3 quêtes du jour (booster épique depuis le 28/11/2026)
+    // Les 3 quêtes du jour réussies (30/11/2026, audit P2) : un booster rare ; la 1re fois de la semaine
+    // (semaine du lundi au dimanche), un booster épique à la place (avant : un épique chaque jour).
+    bonus: { boostersRares: 1 } as { boostersRares?: number; boostersEpiques?: number },
+    bonusSemaine: { boostersEpiques: 1 } as { boostersRares?: number; boostersEpiques?: number },
     prixChangement: 5,
   },
 
@@ -742,9 +747,11 @@ export const REGLES = {
   saison: {
     // La 1re saison finit aux Jeux ; les suivantes aux championnats du monde, et les JO
     // reviennent toutes les 4 saisons (saisons 1, 5, 9…). Fin de saison : des cartes Champion du
-    // Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes) ; deux fois avec les JO.
+    // Monde (au hasard : plusieurs exemplaires d'une même carte, ou des cartes différentes).
+    // 30/11/2026 (audit P9, choix de Corentin) : 2 cartes, 5 les saisons des Jeux (avant : 5, et 10 aux JO).
     joTousLes: 4,
-    cartesFinSaison: 5,
+    cartesFinSaison: 2,
+    cartesFinSaisonJO: 5,
     prixChampion: 200, // achat d'une carte Champion du Monde (un exemplaire) dans la boutique
     paliers: [
       { nom: 'Échanges interclub', victoires: 3, participants: 0, niveau: 'facile', placeMax: 0, boosters: 2, boostersRares: 0, legendaire: false },

@@ -45,10 +45,9 @@ export type EvenementSaison =
 
 export interface PalierValide { palier: number; boosters: Booster[]; finSaison: boolean }
 
-// Récompense de fin de saison, au hasard : 5 exemplaires d'une même carte Champion du Monde, ou 5
-// cartes Champion du Monde différentes.
-export function cartesFinSaison(c: Collection, hasard: Hasard): Booster {
-  const n = S.cartesFinSaison;
+// Récompense de fin de saison, au hasard : n exemplaires d'une même carte Champion du Monde, ou n
+// cartes Champion du Monde différentes (2, ou 5 les saisons des Jeux : 30/11/2026).
+export function cartesFinSaison(c: Collection, hasard: Hasard, n: number = S.cartesFinSaison): Booster {
   let ids: string[];
   if (hasard() < 0.5) {
     const id = CHAMPIONS[Math.floor(hasard() * CHAMPIONS.length)].id;
@@ -135,8 +134,7 @@ function validerPalier(c: Collection, i: number, hasard: Hasard): PalierValide {
   const finSaison = saisonFinie(c);
   if (finSaison) {
     c.saison.terminees++;
-    const fois = saisonOlympique(c.saison.numero) ? 2 : 1;
-    for (let k = 0; k < fois; k++) boosters.push(cartesFinSaison(c, hasard));
+    boosters.push(cartesFinSaison(c, hasard, saisonOlympique(c.saison.numero) ? S.cartesFinSaisonJO : S.cartesFinSaison));
   }
   return { palier: i, boosters, finSaison };
 }

@@ -75,6 +75,16 @@ test('quêtes : progression, récompenses (5 $ / 10 $ + 1 médaille / booster + 
   assert.equal(c.medailles - m0, 1 + 2);
   assert.ok(c.dollars - d0 >= 15);
   assert.deepEqual(noterQuete(c, combat(), '2026-11-25', h), []); // plus rien à gagner
+  // Audit P2 (30/11/2026) : épique seulement la 1re fois de la semaine, ensuite un booster rare.
+  const finirLeJour = (jour: string) => {
+    quetesDuJour(c, jour);
+    c.quetes.liste = [{ id: 'gagner-1', param: '', progres: 0, faite: false }, { id: 'gagner-3', param: '', progres: 2, faite: false }, { id: 'fort', param: '', progres: 0, faite: false }];
+    return noterQuete(c, combat({ niveau: 'fort' }), jour, h).at(-1)!;
+  };
+  assert.equal(finirLeJour('2026-11-26').boosters[0].type, 'rare'); // même semaine (lundi 23 au dimanche 29)
+  assert.equal(finirLeJour('2026-11-30').boosters[0].type, 'epique'); // lundi : nouvelle semaine
+  assert.equal(finirLeJour('2026-12-01').boosters[0].type, 'rare');
+  assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).quetes.semaineEpique, c.quetes.semaineEpique);
 });
 
 test('quêtes : série « 3 d\'affilée contre le fort » remise à zéro par une défaite', () => {

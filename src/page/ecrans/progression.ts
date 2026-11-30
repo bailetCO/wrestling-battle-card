@@ -1,6 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
-import { noterPass } from '../pass';
+import { noterPass, semaineDe } from '../pass';
 import { noterPersonnage } from '../personnage-quetes';
 import { chargementAvantCombat } from '../chargement';
 import { programmerPublication } from '../classement';
@@ -304,7 +304,7 @@ export function ecranQuetes(message = '') {
       ${calendrierSemaine()}
       ${lienBoite()}
       <ol class="etapes-histoire">${lignes}</ol>
-      <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : '1 booster épique en bonus'}.
+      <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : S.collection.quetes.semaineEpique === semaineDe(jour) ? '1 booster rare en bonus' : '1 booster épique en bonus (1re fois de la semaine, ensuite un rare)'}.
         ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
         Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>
     </main>`;
@@ -483,7 +483,7 @@ export function ecranSaison() {
         <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux' : 'aux championnats du monde'}.</p>
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
         <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
-      <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : 5 exemplaires d'une même carte, ou 5 cartes différentes)${olympique ? ', deux fois' : ''}.</p></section>
+      <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${olympique ? R_.saison.cartesFinSaisonJO : R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : des exemplaires d'une même carte, ou des cartes différentes).</p></section>
       <ol class="etapes-histoire route-saison">${lignes}</ol>
     </main>`;
   activerReflets(app);
