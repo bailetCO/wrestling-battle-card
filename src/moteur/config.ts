@@ -741,7 +741,8 @@ export const REGLES = {
     prixChangement: 5,
   },
 
-  // Saison sportive (mode histoire 2), ouverte quand le mode histoire 1 est fini : 6 paliers dans
+  // Saison sportive (mode histoire 2), ouverte au niveau 10 de Mon Club (club.niveauSaison ; sa tuile
+  // apparaît à l'étape 24 du mode histoire) : 6 paliers dans
   // l'ordre. Les compétitions sont des tournois individuels à double tableau : inscription et gains
   // habituels du tournoi individuel, plus la récompense du palier quand l'objectif est atteint.
   saison: {
@@ -842,7 +843,9 @@ export const REGLES = {
       ['matraquage', 'ceinture_arriere', 'contre', 'feinte'],
       ['matraquage', 'ceinture_arriere', 'contre', 'changement_niveau'],
     ] as IdAction[][],
-    ordinateur: ['normal', 'normal', 'fort', 'fort'] as ('facile' | 'normal' | 'fort')[],
+    // 30/11/2026 (audit P6, choix de Corentin) : Légendaire joué par l'ordinateur normal (avant : fort,
+    // 7 à 12 % de victoires, environ une heure de défaites) ; Champion du Monde reste fort (dernier défi).
+    ordinateur: ['normal', 'normal', 'normal', 'fort'] as ('facile' | 'normal' | 'fort')[],
     boostersRaresParMontee: 1,
     bonusParSaison: 0.02,
   },

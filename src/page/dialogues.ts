@@ -149,7 +149,7 @@ export const SCENES: Record<string, Replique[]> = {
   ],
   h31: [
     { qui: 'cocoach', humeur: 'vainqueur', texte: 'Tu m\'as eu une fois, d\'accord. Mais chaque défaite me rend plus fort : bats-moi jusqu\'à ce que je sois légendaire, et on en reparle.' },
-    { qui: 'darius', humeur: 'mefiant', texte: 'Objectif : battre Cocoach Légendaire. L\'ordinateur qui le joue lit tes habitudes : varie tes actions, garde de l\'endurance. Tu as tout ce qu\'il faut.' },
+    { qui: 'darius', humeur: 'mefiant', texte: 'Objectif : battre Cocoach Légendaire. Il frappe plus fort : varie tes actions, garde de l\'endurance. Tu as tout ce qu\'il faut.' },
   ],
   h32: [
     { qui: 'cocoach', humeur: 'arrogant', texte: 'Champion du Monde. Toutes mes actions, le changement de niveau compris. C\'est le sommet, Coach.' },
