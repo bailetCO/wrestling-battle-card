@@ -1,27 +1,42 @@
-// Administrateur (30/11/2026, demande de Corentin) : bouton « Tableau de bord » visible seulement par un
-// administrateur (document admins/<identifiant> dans Firebase), et liste des joueurs qui ont un compte.
+// Administrateur (30/11/2026, demande de Corentin) : bouton « Tableau de bord » et « Créditer un joueur »
+// visibles seulement par l'administrateur (double vérification ci-dessous), et liste des joueurs qui ont un compte.
 // Les règles Firebase protègent les données : un joueur ordinaire ne peut lire ni la liste ni les photos.
 
 import { FIREBASE, connexion, sessionActuelle } from './firebase';
+import { estAdmin as adminParEmail } from './dev';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const CLE = 'wbc-admin'; // identifiant du compte administrateur reconnu sur ce téléphone
 
-// Sans réseau : ce téléphone a déjà reconnu ce compte comme administrateur.
+// Rôle administrateur (double vérification, 30/11/2026, choix de Corentin) : e-mail vérifié reconnu
+// (comme avant pour « Créditer un joueur ») ET fiche admins/<identifiant> dans Firebase, créée à la main
+// dans la console, avec un champ « email » égal à cet e-mail. Le serveur et les règles Firestore font la
+// même double vérification : ce qui suit sert seulement à afficher (ou non) les outils d'administration.
+
+// Sans réseau : e-mail reconnu et fiche déjà vérifiée sur ce téléphone pour ce compte.
 export function adminConnu(): boolean {
   const s = sessionActuelle();
-  try { return !!s?.compte && localStorage.getItem(CLE) === s.uid; } catch { return false; }
+  if (!s?.compte || !adminParEmail()) return false;
+  try { return localStorage.getItem(CLE) === s.uid; } catch { return false; }
 }
+
+// E-mail reconnu mais fiche absente ou incomplète : le profil explique comment la créer.
+export const ficheAdminManquante = () => adminParEmail() && !adminConnu();
+
+export interface FicheAdminLue { email?: { stringValue?: string } }
+export const ficheCorrespond = (fiche: FicheAdminLue | undefined, email: string | undefined) =>
+  !!email && (fiche?.email?.stringValue ?? '').trim().toLowerCase() === email.trim().toLowerCase();
 
 // Vérifie en ligne (une fois par ouverture du jeu) et garde la réponse sur le téléphone.
 export async function verifierAdmin(): Promise<boolean> {
   const s = sessionActuelle();
-  if (!s?.compte) return false;
+  if (!s?.compte || !adminParEmail()) { try { localStorage.removeItem(CLE); } catch { /* rien */ } return false; }
   const j = await connexion();
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/admins/${j.uid}`, { headers: { authorization: `Bearer ${j.jeton}` } }).catch(() => null);
   if (!r) return adminConnu(); // hors ligne : on garde l'avis précédent
-  const oui = r.ok;
-  try { if (oui) localStorage.setItem(CLE, j.uid); else if (localStorage.getItem(CLE) === j.uid) localStorage.removeItem(CLE); } catch { /* navigation privée */ }
+  const fiche = r.ok ? ((await r.json().catch(() => ({}))) as { fields?: FicheAdminLue }).fields : undefined;
+  const oui = ficheCorrespond(fiche, j.compte?.email);
+  try { if (oui) localStorage.setItem(CLE, j.uid); else localStorage.removeItem(CLE); } catch { /* navigation privée */ }
   return oui;
 }
 

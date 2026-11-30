@@ -16,6 +16,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.58.2',
+    date: '2026-11-30',
+    lignes: [
+      'Corrections : le tableau de bord de l\'équipe du jeu s\'affiche correctement.',
+      'Les photos envoyées sont vérifiées plus vite.',
+    ],
+  },
+  {
     version: '0.58.1',
     date: '2026-11-30',
     lignes: [
