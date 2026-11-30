@@ -66,7 +66,7 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [ ] Rééquilibrer 14 lutteurs trop forts, 7 trop faibles, 4 qui dépendent du niveau (mesure du 30/11/2026).
 
 ## Demandes du 30/11/2026 (suite)
-- [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; images intégrées le 30/11/2026 (public/createurs/malik/, pas encore publié) ; reste : Corentin crée la fiche Firebase `createurs/MALIK`, puis publication.
+- [ ] Nouveau créateur **Malik** (code MALIK, nation europe à confirmer) : prompts dans direction-artistique/createurs/PROMPTS_CREATEURS.md (n° 5) ; fiche Firebase créée par Corentin, images intégrées, publication en 0.51.1.
 
 ## En attente avant ces demandes
 1. ~~Mesurer l'équilibrage du personnage et des buffs~~ : fait (0.50.0 et 0.51.0 ; personnage volontairement plus fort, buffs divisés par trois).

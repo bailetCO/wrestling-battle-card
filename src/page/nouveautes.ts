@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.51.0';
+export const VERSION = '0.51.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.51.1',
+    date: '2026-11-30',
+    lignes: [
+      'Nouveau créateur : Malik ! Tape son code MALIK dans « Code créateur » et relève ses 4 défis.',
+      'Sa carte Champion du Monde a ses propres illustrations.',
+    ],
+  },
   {
     version: '0.51.0',
     date: '2026-11-30',
