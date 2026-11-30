@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.45.0';
+export const VERSION = '0.46.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.46.0',
+    date: '2026-11-30',
+    lignes: [
+      'Nouveaux décors : chaque section du jeu a sa propre illustration (Carrière, Histoire, Tournois, Saison, Clan…).',
+      'Darius t\'accueille dans la salle d\'entraînement, et la Saison devient une carte au trésor de l\'Interclub aux Jeux.',
+    ],
+  },
   {
     version: '0.45.0',
     date: '2026-11-30',
