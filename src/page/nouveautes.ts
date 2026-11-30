@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.47.0';
+export const VERSION = '0.48.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.48.0',
+    date: '2026-11-30',
+    lignes: [
+      'Classement des clans : nouvel onglet « Clans » dans Classement (cette semaine, semaine dernière, ce mois-ci).',
+      'Fin du mois : cartes Champion du Monde, carte légendaire, boosters et pièces pour les 10 meilleurs clans.',
+      'Dernière semaine du mois : tous les clans affrontent l\'équipe des créateurs !',
+      'Nouvel onglet « Infos » dans ton clan : tout le fonctionnement des clans expliqué.',
+    ],
+  },
   {
     version: '0.47.0',
     date: '2026-11-30',
