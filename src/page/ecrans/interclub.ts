@@ -6,13 +6,14 @@ import { niveauCarte, trouverLutteur, type Niveau } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { actionClan, lireGuerre, type ClanLu } from '../clan';
 import {
-  DUELS_GUERRE, MAX_INTERCLUB, RECOMPENSES_GUERRE, bornesSemaine, interclubDe, peutGerer, peutJouerGuerre, phaseGuerre, semaineDe, volontairesDe, type Membre,
+  DUELS_GUERRE, MAX_INTERCLUB, RECOMPENSES_GUERRE, bornesSemaine, dernierDimancheDuMois, interclubDe, peutGerer, peutJouerGuerre, phaseGuerre, semaineDe, volontairesDe, type Membre,
 } from '../../../functions/src/clans-regles';
 import { creerTournoiEquipe, type TournoiEquipe } from '../tournoi';
 import { chargementAvantCombat } from '../chargement';
 import { S, app, echap, enTete, nouvelleGraine, vignette } from './commun';
 import { ecranTournoiEnCours, enregistrerGuerre, sauverTournoi } from './tournois';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
+import { createurValide, idCarteCreateur } from '../createurs';
 
 const grade = (m: Membre) => Number((m.perso as { gr?: unknown } | null)?.gr) || 1;
 const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -53,7 +54,7 @@ export function corpsInterclub(clan: ClanLu, uid: string): string {
     u === uid || gere ? `<button class="lien danger" data-retirer-lutteur="${u}">Retirer</button>` : '',
   ].join(''))).join('');
   return `
-    <section class="bloc marge phase-guerre phase-${phase}"><p>${TEXTE_PHASE[phase]}</p></section>
+    <section class="bloc marge phase-guerre phase-${phase}"><p>${TEXTE_PHASE[phase]}</p>${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<p>🎬 <b>Dernière semaine du mois</b> : cette semaine, tout le monde affronte <b>l\'équipe des créateurs</b> (cartes Champion du Monde) !</p>' : ''}</section>
     <section class="bloc marge" data-guerre><h2>Guerre de la semaine</h2><p class="note">Chargement…</p></section>
     <section class="bloc marge">
       <h2>Lutteurs de l'Interclub <small>${ic.length}/${MAX_INTERCLUB}</small>${ouvert ? '' : ' 🔒'}</h2>
@@ -157,6 +158,7 @@ function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous
 export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string[]) {
   const rep = await actionClan('adversaire');
   const adv = rep.adversaire as { nom: string; fiches: unknown[] } | null;
+  const createurs = Array.isArray(rep.createurs) ? (rep.createurs as unknown[]).filter(createurValide) : [];
   const fiches: Record<string, unknown> = {};
   const grades: Record<string, number> = {};
   const mes = uids.map((u, i) => {
@@ -168,7 +170,12 @@ export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string
   const graine = nouvelleGraine();
   const t: TournoiEquipe = creerTournoiEquipe(mes, graine);
   let niveau: Niveau = 'normal';
-  if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
+  if (createurs.length === DUELS_GUERRE) {
+    // Dernière semaine du mois : l'équipe des créateurs (cartes Champion du Monde), ordinateur fort.
+    t.leurs = createurs.map((cr) => idCarteCreateur(cr.code));
+    t.nomAdverse = 'l\'équipe des créateurs';
+    niveau = 'fort';
+  } else if (adv && Array.isArray(adv.fiches) && adv.fiches.length === DUELS_GUERRE && adv.fiches.every((f) => defDepuisFiche(f, 'x'))) {
     t.leurs = adv.fiches.map((f, i) => {
       const id = `guerre-eux-${i}`;
       fiches[id] = f;
@@ -178,7 +185,7 @@ export async function partirEnGuerre(clan: ClanLu, semaine: string, uids: string
     t.nomAdverse = `Clan ${adv.nom}`;
     niveau = 'fort';
   }
-  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false };
+  t.guerre = { semaine, clan: clan.id, uids, fiches, grades, niveau, envoye: false, ...(createurs.length === DUELS_GUERRE ? { createurs } : {}) };
   if (!enregistrerGuerre(t)) throw new Error('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
   S.tournoi = t;
   S.paquetTournoi = null;

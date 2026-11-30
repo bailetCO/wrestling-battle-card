@@ -423,3 +423,8 @@ export function ajouterAuMois(l: MoisClan | null, mois: string, clan: string, no
   m.nom = nom;
   return m;
 }
+
+// Dernière semaine du mois : l'équipe adverse est celle des créateurs (Corentin, 30/11/2026). Cocoach,
+// le premier créateur, est intégré au jeu (pas de fiche en ligne) ; les autres viennent de la collection
+// « createurs » (5 cartes en tout, tirées au hasard s'il y en a plus).
+export const COCOACH = { code: 'COCOACH', nom: 'Cocoach', nation: 'europe', image: '' };

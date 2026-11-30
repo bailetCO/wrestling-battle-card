@@ -233,3 +233,9 @@ test('classement du mois : une semaine compte dans le mois de son dimanche ; ré
   assert.equal(m.participants.u2.guerres, 1); // 0 point, mais il a joué : il est récompensé
   assert.deepEqual(classerGuerre([m, { ...m, clan: 'B', points: 13 }]).map((x) => x.clan), ['B', 'A']);
 });
+
+test('onglet Infos du clan : reprend les vrais chiffres des règles', async () => {
+  const { corpsInfosClan } = await import('../src/page/ecrans/clan-infos');
+  const t = corpsInfosClan();
+  for (const morceau of ['30 membres', '15 ans', 'mardi', 'dimanche midi', 'équipe des créateurs', '2 cartes Champion du Monde', '1 carte légendaire', '50 pièces']) assert.ok(t.includes(morceau), morceau);
+});

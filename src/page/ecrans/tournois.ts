@@ -23,6 +23,7 @@ import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { PALIERS } from '../saison';
 import { icone } from './icones';
 import { enregistrerFiche } from '../personnage';
+import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
 
 // ---------- Tournois ----------
@@ -49,6 +50,7 @@ export function sauverTournoi() {
 // Guerre de clan (étape C3) : les lutteurs viennent des fiches des personnages (Interclub, clan adverse).
 // false si une fiche n'est pas valide.
 export function enregistrerGuerre(t: TournoiEquipe): boolean {
+  if (!(t.guerre?.createurs ?? []).every((cr) => createurValide(cr) && !!enregistrerCreateur(cr))) return false;
   return Object.entries(t.guerre?.fiches ?? {}).every(([id, f]) => !!enregistrerFiche(f, id, t.guerre!.grades[id] ?? 1));
 }
 

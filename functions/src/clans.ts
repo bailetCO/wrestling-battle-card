@@ -17,7 +17,7 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, verifierResultat, peutJouerGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, COCOACH,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
@@ -61,17 +61,27 @@ export const clan = onCall(OPTIONS, async (requete) => {
     return p as Exclude<ReturnType<typeof verifierProfil>, string>;
   };
 
-  // Adversaire de la guerre (étape C3) : 5 lutteurs de l'Interclub d'un autre clan, pris au hasard,
-  // joués par l'ordinateur. null s'il n'y en a pas (le jeu tire alors une équipe de l'ordinateur).
+  // Adversaire de la guerre (étapes C3 et C4) :
+  //   - la dernière semaine du mois : l'équipe des créateurs (les cartes créateur existantes, Cocoach compris) ;
+  //   - sinon, en priorité 5 lutteurs de l'Interclub d'un autre clan inscrit cette semaine (pris au hasard),
+  //     joués par l'ordinateur ; s'il n'y en a aucun : null (le jeu tire une équipe de l'ordinateur).
   if (action === 'adversaire') {
+    const maintenant2 = Date.now();
+    const semaine = semaineDe(maintenant2);
+    if (dernierDimancheDuMois(maintenant2)) {
+      const fiches = (await db().collection('createurs').get()).docs
+        .map((x) => ({ code: x.id, ...(x.data() as { nom?: string; nation?: string; image?: string; actif?: boolean }) }))
+        .filter((x) => x.actif !== false && x.code !== COCOACH.code && x.nom && x.nation)
+        .map((x) => ({ code: x.code, nom: String(x.nom), nation: String(x.nation).trim().toLowerCase(), image: String(x.image ?? '').trim() }));
+      const equipe = [COCOACH];
+      while (equipe.length < DUELS_GUERRE && fiches.length) equipe.push(fiches.splice(randomInt(0, fiches.length), 1)[0]);
+      if (equipe.length === DUELS_GUERRE) return { ok: true, adversaire: null, createurs: equipe };
+    }
     const lien = await db().doc(`joueursClan/${uid}`).get();
     const monId = lien.exists ? ((lien.data() as { clan?: string }).clan ?? '') : '';
-    const depart = 'abcdefghijklmnopqrstuvwxyz0123456789'[randomInt(0, 36)];
-    let docs = (await db().collection('clans').orderBy('nomCle').startAt(depart).limit(30).get()).docs;
-    if (docs.length < 30) docs = [...docs, ...(await db().collection('clans').orderBy('nomCle').limit(30).get()).docs];
-    const vus = new Set<string>();
-    const semaine = semaineDe(Date.now());
-    const possibles = docs.filter((x) => !vus.has(x.id) && vus.add(x.id) && x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
+    // Seulement les clans dont l'Interclub est inscrit cette semaine (requête exacte, pas un échantillon).
+    const docs = (await db().collection('clans').where('interclubSemaine', '==', semaine).limit(200).get()).docs;
+    const possibles = docs.filter((x) => x.id !== monId && interclubDe(x.data() as Clan, semaine).length >= DUELS_GUERRE);
     if (!possibles.length) return { ok: true, adversaire: null };
     const choisi = possibles[randomInt(0, possibles.length)];
     const c = choisi.data() as Clan;

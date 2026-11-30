@@ -17,6 +17,7 @@ import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete, vignette } from './commun';
 import { brancherInterclub, corpsInterclub } from './interclub';
+import { corpsInfosClan } from './clan-infos';
 
 // Le portrait d'un membre : l'illustration de la commune d'origine de son lutteur, avec son nom.
 function lutteurDe(m: Membre): DefLutteur | null {
@@ -128,9 +129,9 @@ function brancherInviterClan(racine: ParentNode) {
 
 // ---------- Écran du clan (#clan) ----------
 
-type Onglet = 'chat' | 'clan' | 'interclub';
+type Onglet = 'chat' | 'clan' | 'interclub' | 'infos';
 let onglet: Onglet = 'clan';
-const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Clan' }, { id: 'interclub', nom: 'Interclub' }];
+const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Clan' }, { id: 'interclub', nom: 'Interclub' }, { id: 'infos', nom: 'Infos' }];
 const ORDRE_ROLE = { coach: 0, adjoint: 1, membre: 2 };
 
 export async function ecranClan(message = '') {
@@ -191,6 +192,7 @@ export async function ecranClan(message = '') {
     <nav class="onglets-classement onglets-clan marge" role="tablist">${ONGLETS.map((o) => `<button class="${onglet === o.id ? 'actif' : ''}" role="tab" aria-selected="${onglet === o.id}" data-onglet-clan="${o.id}">${o.nom}</button>`).join('')}</nav>
     ${onglet === 'clan' ? corpsClan
       : onglet === 'chat' ? '<section class="bloc marge chat-clan" data-chat><p class="note">Chargement du chat…</p></section>'
+      : onglet === 'infos' ? corpsInfosClan()
       : corpsInterclub(clan, uid)}`, `${nbMembres(clan)} membre${nbMembres(clan) > 1 ? 's' : ''}`);
   app.querySelectorAll<HTMLButtonElement>('[data-onglet-clan]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.ongletClan as Onglet; void ecranClan(); }));
   if (onglet === 'chat') demarrerChat(clan, uid);
