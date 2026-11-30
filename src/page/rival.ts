@@ -2,7 +2,7 @@
 // - Il commence en carte rare. Chaque fois que le joueur le bat, il monte d'un niveau : Épique,
 //   Légendaire, Champion du Monde (statistiques et actions comme une fusion) ; ensuite, chaque
 //   victoire lui donne une étoile (une action coûte 1 de moins), jusqu'au maximum.
-// - L'ordinateur qui le joue : normal en Rare et Épique, fort ensuite.
+// - L'ordinateur qui le joue : normal en Rare, Épique et Légendaire (30/11/2026), fort en Champion du Monde.
 // - Quand il monte de niveau : 1 booster rare pour le joueur.
 // - À chaque nouvelle saison, il repart de Rare, avec +2 % de statistiques par saison passée.
 

@@ -40,7 +40,7 @@ test('passer l\'étape (test) : tout le mode histoire puis toute la saison, avec
   assert.equal(boosters, attendus);
   assert.deepEqual(passerEtape(c, h), []);
   assert.equal(passerPalier(c, h), null); // saison fermée : Mon Club pas au niveau 10
-  c.medailles = 55;
+  c.medailles = 100;
   for (let i = 0; i < NB_PALIERS; i++) assert.equal(passerPalier(c, h)!.palier, i);
   assert.equal(c.saison.palier, NB_PALIERS);
   assert.equal(passerPalier(c, h), null);

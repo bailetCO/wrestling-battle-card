@@ -5,6 +5,7 @@
 
 import { CHAMPIONS, LUTTEURS, NATIONS, REGLES, creerHasard, niveauCarte, trouverLutteur, type Hasard, type Niveau } from '../moteur';
 import { fonctionVisible, type IdFonction } from './menu';
+import { semaineDe } from './pass';
 import {
   carteConnue, cartesPossedees, gagnerMedailles, gradeDe, nbExemplaires, nbStyles, niveauClub, niveauCompte, ouvrirBooster, placesClub, prochaineFusion,
   type Booster, type Collection,
@@ -167,6 +168,7 @@ export interface EtatQuetes {
   liste: QueteDuJour[];
   change: boolean; // une quête a déjà été changée aujourd'hui
   bonus: boolean; // bonus des 3 quêtes déjà reçu
+  semaineEpique?: string; // semaine (AAAA-Snn) où le booster épique de la semaine a été donné (30/11/2026)
   uniques: string[]; // quêtes uniques réussies (pour toujours)
   nouveau?: boolean; // du nouveau à voir (quête réussie, quêtes du jour renouvelées) : « ! » sur l'accueil jusqu'à l'écran des quêtes
 }
@@ -324,7 +326,11 @@ export function noterQuete(c: Collection, ev: EvenementQuete, jour: string, hasa
   }
   if (!c.quetes.bonus && liste.length === 3 && liste.every((q) => q.faite)) {
     c.quetes.bonus = true;
-    faites.push({ titre: 'Bonus : les 3 quêtes du jour', ...donner(c, Q().bonus, hasard) });
+    // Audit P2 (30/11/2026) : booster rare chaque jour, épique la 1re fois de la semaine.
+    const semaine = semaineDe(jour);
+    const epique = c.quetes.semaineEpique !== semaine;
+    if (epique) c.quetes.semaineEpique = semaine;
+    faites.push({ titre: epique ? 'Bonus : les 3 quêtes du jour (1re fois de la semaine)' : 'Bonus : les 3 quêtes du jour', ...donner(c, epique ? Q().bonusSemaine : Q().bonus, hasard) });
   }
   if (faites.length) c.quetes.nouveau = true;
   return faites;

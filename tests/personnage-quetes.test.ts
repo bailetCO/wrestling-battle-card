@@ -92,8 +92,13 @@ test('quêtes du jour et de la semaine : remises à zéro, récompensées une fo
   const c2 = avecPerso();
   for (let i = 0; i < P.semaine.but - 1; i++) noterPersonnage(c2, combat(), h, '2026-11-30');
   assert.equal(c2.personnage!.semaine.faite, false);
+  const avant = nbExemplaires(c2, ID_PERSONNAGE);
   const g = noterPersonnage(c2, combat(), h, '2026-11-30');
-  assert.ok(g.some((x) => x.titre.startsWith('De la semaine')));
+  const semaine = g.find((x) => x.titre.startsWith('De la semaine'))!;
+  assert.ok(semaine);
+  assert.match(semaine.texte, /1 exemplaire de ton lutteur/);
+  assert.equal(nbExemplaires(c2, ID_PERSONNAGE), avant + 1); // 30/11/2026 (audit P5)
+  assert.ok(semaine.boosters.some((b) => b.cartes.includes(ID_PERSONNAGE)));
   assert.equal(c2.personnage!.semaine.faite, true);
 });
 
@@ -106,10 +111,10 @@ test('Carrière : une nation compte si ses 5 combats sont gagnés avec lui ; cha
     victoireArene(c, h);
     const r = suivreCarriere(c, e.nation!.id, e.rang, ID_PERSONNAGE);
     if (rang < PAR_NATION - 1) { assert.equal(r, null); if (rang > 0) assert.equal(nationLanceeAvecLui(c), n0); }
-    else assert.equal(r!.exemplaires, 1);
+    else assert.equal(r!.exemplaires, 2); // 1re nation : 2 exemplaires (30/11/2026, audit P5)
   }
   assert.deepEqual(c.personnage!.nations, [n0]);
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 2);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 3);
   // Nation suivante : commencée avec lui, puis une autre carte : elle ne compte pas.
   const n1 = etapeArene(c).nation!.id;
   for (let rang = 0; rang < PAR_NATION; rang++) {
@@ -118,7 +123,7 @@ test('Carrière : une nation compte si ses 5 combats sont gagnés avec lui ; cha
     assert.equal(suivreCarriere(c, e.nation!.id, e.rang, rang === 2 ? 'usa' : ID_PERSONNAGE), null);
   }
   assert.ok(!c.personnage!.nations.includes(n1));
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 2);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 3);
   // Elle peut être rejouée avec lui.
   assert.deepEqual(nationsARejouer(c), [n1]);
 });
@@ -141,15 +146,15 @@ test('rejeu d\'une nation déjà battue : 5 victoires avec lui, une médaille ch
   assert.equal(c.medailles, medailles + PAR_NATION);
   assert.deepEqual(c.personnage!.nations, [n]);
   assert.equal(c.personnage!.rejeu, null);
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 2);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 3);
   assert.deepEqual(nationsARejouer(c), []);
 });
 
-test('les 12 nations : 13 exemplaires (de quoi monter Champion du Monde) et les buffs 2, 5, 8, 11, 12', () => {
+test('les 12 nations : 14 exemplaires (de quoi monter Champion du Monde) et les buffs 2, 5, 8, 11, 12', () => {
   const c = avecPerso();
   for (const n of NATIONS) compterNation(c, n.id);
   assert.equal(compterNation(c, NATIONS[0].id), null); // une nation ne compte qu'une fois
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1 + 11 + 2);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1 + 2 + 10 + 2); // 1re nation 2, puis 1, la 12e 2
   assert.deepEqual(c.buffs, { 1: 2, 2: 2, 5: 1 });
   // Fusions jusqu'à Champion du Monde, avec une nouvelle action au choix à chaque niveau.
   // Au choix parmi les actions ordinaires, jamais une action de Champion du Monde.

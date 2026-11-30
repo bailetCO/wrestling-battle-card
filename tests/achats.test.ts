@@ -11,7 +11,7 @@ test('paquets de pièces : 100 pièces = 1 €, bonus 10, 20 et 30 % sur les gro
   }
   assert.equal(PRODUITS.pass.centimes, 499);
   assert.equal(REGLES.pass.prixEuros, 4.99); // l'affichage suit le prix du serveur
-  assert.equal(REGLES.pass.prixPieces, 500);
+  assert.equal(REGLES.pass.prixPieces, 1000); // 30/11/2026 : 500 → 1 000 (audit P8)
 });
 
 test('fin de saison : 1er du mois suivant à minuit, heure de Paris (hiver et été, décembre)', () => {

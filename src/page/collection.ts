@@ -72,7 +72,7 @@ export interface Collection {
   parrain: { id: string; pseudo: string; declare: boolean } | null; // coach qui m'a invité (nouveau joueur) ; declare : signalé en ligne
   parrainage: { vus: string[]; recompenses: number; partage: boolean }; // amis invités déjà comptés, parrainages récompensés, lien déjà partagé
   pays: string; // pays choisi par le joueur (code à 2 lettres, '' = pas choisi), pour le classement par pays
-  quetes: { jour: string; liste: { id: string; param: string; progres: number; faite: boolean }[]; change: boolean; bonus: boolean; uniques: string[]; nouveau?: boolean }; // quêtes journalières (nouveau : « ! » sur l'accueil)
+  quetes: { jour: string; liste: { id: string; param: string; progres: number; faite: boolean }[]; change: boolean; bonus: boolean; uniques: string[]; nouveau?: boolean; semaineEpique?: string }; // quêtes journalières (nouveau : « ! » sur l'accueil)
 }
 
 export interface Classement {
@@ -586,6 +586,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
       jour: typeof qu.jour === 'string' ? qu.jour : '', liste, change: qu.change === true, bonus: qu.bonus === true,
       uniques: Array.isArray(qu.uniques) ? qu.uniques.filter((x): x is string => typeof x === 'string') : [],
       nouveau: qu.nouveau === true,
+      ...(typeof qu.semaineEpique === 'string' ? { semaineEpique: qu.semaineEpique } : {}),
     };
   }
   c.scenesVues = Array.isArray(b.scenesVues) ? b.scenesVues.filter((x): x is string => typeof x === 'string').slice(0, 200) : [];

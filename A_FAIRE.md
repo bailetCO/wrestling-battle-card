@@ -47,9 +47,9 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 
 ### À décider par Corentin
 - [x] Quelles corrections faire avant l'ouverture : « tout le point 6 » (Corentin, 30/11/2026).
-- [ ] Économie : resserrer ou non (P1 à P9 : pièces, booster épique quotidien, fragments, fusion légendaire → Champion, club, pass, saisons).
-- [ ] Mur de fin d'histoire contre Cocoach (P6) : ordinateur normal, chiffres plus bas, ou quête passable.
-- [ ] Ouverture de la saison sportive : fin du mode histoire ou niveau 10 du club (P10) ?
+- [x] (0.54.0, à publier) Économie : toutes les recommandations P1 à P9 (Corentin, 30/11/2026). Levier suivant proposé : booster par victoire.
+- [x] (0.54.0, à publier) Mur de fin d'histoire : Cocoach Légendaire joué par l'ordinateur normal.
+- [x] Ouverture de la saison sportive : niveau 10 du club (commentaire corrigé).
 - [ ] Prix des buffs (300 / 500 / 1 000 pièces) depuis qu'ils sont divisés par trois.
 - [ ] Personnage Champion du Monde à la 10e ou à la 12e nation (à vérifier, P5).
 

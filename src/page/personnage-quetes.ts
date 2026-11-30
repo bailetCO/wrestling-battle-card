@@ -11,7 +11,7 @@ import { jourDe } from './club';
 import { semaineDe } from './pass';
 
 const P = REGLES.personnage;
-type Recompense = { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number };
+type Recompense = { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number; exemplaires?: number }; // exemplaires : de la carte Personnage
 
 // Le niveau actuel du personnage (commune… champion), ou -1 s'il n'est pas encore dans la collection.
 function rangNiveau(c: Collection): number {
@@ -90,6 +90,7 @@ export function texteRecompensePerso(r: Recompense): string {
     r.rares ? `${pl(r.rares, 'booster')} rare${r.rares > 1 ? 's' : ''}` : '',
     r.epiques ? `${pl(r.epiques, 'booster')} épique${r.epiques > 1 ? 's' : ''}` : '',
     r.buff ? `1 buff +${r.buff} %` : '',
+    r.exemplaires ? `${pl(r.exemplaires, 'exemplaire')} de ton lutteur` : '',
   ].filter(Boolean).join(' + ');
 }
 
@@ -97,7 +98,11 @@ export function texteRecompensePerso(r: Recompense): string {
 export function donnerPerso(c: Collection, r: Recompense, hasard: Hasard): Booster[] {
   c.dollars += r.dollars ?? 0;
   if (r.buff) c.buffs[String(r.buff)] = (c.buffs[String(r.buff)] ?? 0) + 1;
+  // Exemplaires de la carte Personnage (quête de la semaine, 30/11/2026) : pour ses fusions et ses étoiles.
+  const ex = personnageComplet(c.personnage) ? r.exemplaires ?? 0 : 0;
+  if (ex) c.exemplaires[ID_PERSONNAGE] = (c.exemplaires[ID_PERSONNAGE] ?? 0) + ex;
   return [
+    ...(ex ? [{ type: 'recompense' as const, cartes: Array.from({ length: ex }, () => ID_PERSONNAGE), nouvelles: [] }] : []),
     ...Array.from({ length: r.boosters ?? 0 }, () => ouvrirBooster(c, hasard, 'classique')),
     ...Array.from({ length: r.rares ?? 0 }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: r.epiques ?? 0 }, () => ouvrirBooster(c, hasard, 'epique')),
@@ -163,7 +168,7 @@ export function compterNation(c: Collection, nation: string): { boosters: Booste
   if (!personnageComplet(p) || p.nations.includes(nation)) return null;
   p.nations.push(nation);
   const n = p.nations.length;
-  const exemplaires = n >= NATIONS.length ? P.exemplairesDerniereNation : P.exemplairesParNation;
+  const exemplaires = n >= NATIONS.length ? P.exemplairesDerniereNation : n === 1 ? P.exemplairesPremiereNation : P.exemplairesParNation;
   c.exemplaires[ID_PERSONNAGE] = (c.exemplaires[ID_PERSONNAGE] ?? 0) + exemplaires;
   const buff = P.buffsNations[n] ?? 0;
   if (buff) c.buffs[String(buff)] = (c.buffs[String(buff)] ?? 0) + 1;

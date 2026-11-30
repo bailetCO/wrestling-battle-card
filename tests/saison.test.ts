@@ -8,8 +8,8 @@ import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { NB_PALIERS, PALIERS, creerCompetitionSaison, noterSaison, palierBloque, saisonFinie, saisonOuverte } from '../src/page/saison';
 
 const h = creerHasard(3);
-// Saison ouverte : Mon Club au niveau 10 (10 + 9 × 5 = 55 médailles).
-const ouverte = () => { const c = nouvelleCollection(); c.medailles = 55; return c; };
+// Saison ouverte : Mon Club au niveau 10 (10 + 9 × 10 = 100 médailles).
+const ouverte = () => { const c = nouvelleCollection(); c.medailles = 100; return c; };
 
 test('saison : 6 paliers, tailles et objectifs du cahier des charges', () => {
   assert.equal(NB_PALIERS, 6);
@@ -53,7 +53,7 @@ test('saison : interclub = 3 victoires, puis compétitions dans l\'ordre', () =>
   // JO : seulement l'or ; légendaire + 3 boosters rares.
   assert.equal(noterSaison(c, { type: 'competition', palier: 5, place: 2 }, h), null);
   const jo = noterSaison(c, { type: 'competition', palier: 5, place: 1 }, h)!;
-  assert.equal(jo.boosters.length, 7); // légendaire + 3 rares + carte de Cocoach + 2 fois les cartes de fin de saison
+  assert.equal(jo.boosters.length, 6); // légendaire + 3 rares + carte de Cocoach + les cartes de fin de saison (5 aux JO)
   assert.deepEqual(jo.boosters[4].cartes, ['cocoach']); // 1re médaille d'or : la carte secrète de Cocoach
   assert.equal(jo.boosters[0].type, 'recompense');
   assert.equal(LUTTEURS.find((l) => l.id === jo.boosters[0].cartes[0])!.rarete, 'legendaire');
@@ -123,11 +123,12 @@ test('saisons suivantes : fin aux Mondiaux, JO toutes les 4 saisons, cartes Cham
     for (let i = 0; i < nbPaliers(c); i++) fin = passerPalier(c, h);
     assert.ok(fin!.finSaison);
     const cartes = fin!.boosters.filter((b) => b.cartes.length && b.cartes.every((id) => id.startsWith('champion-')));
-    assert.equal(cartes.length, s === 1 || s === 5 ? 2 : 1, `saison ${s}`);
+    assert.equal(cartes.length, 1, `saison ${s}`);
     for (const b of cartes) {
-      assert.equal(b.cartes.length, 5);
+      const n = s === 1 || s === 5 ? 5 : 2; // 30/11/2026 (audit P9) : 2 cartes, 5 les saisons des Jeux
+      assert.equal(b.cartes.length, n);
       const diff = new Set(b.cartes).size;
-      assert.ok(diff === 1 || diff === 5);
+      assert.ok(diff === 1 || diff === n);
       for (const id of b.cartes) assert.ok(CHAMPIONS.some((x) => x.id === id));
     }
     assert.ok(saisonFinie(c));

@@ -88,9 +88,9 @@ test('pass : temps restant avant la fin du mois', () => {
   assert.equal(tempsRestant(new Date(2026, 11, 31, 22, 30)), '1 h 30 min');
 });
 
-test('pass acheté avec des pièces : 500 pièces, valable jusqu\'à la fin de la saison, pas deux fois', async () => {
+test('pass acheté avec des pièces : 1 000 pièces, valable jusqu\'à la fin de la saison, pas deux fois', async () => {
   const { acheterPassPieces, passActif } = await import('../src/page/pass');
-  assert.equal(P.prixPieces, 5 * P.piecesParEuro); // 4,99 € ≈ 500 pièces
+  assert.equal(P.prixPieces, 1000); // 30/11/2026 (audit P8) : 2 fois le prix en euros, pour que le pass payant reste intéressant
   const c = nouvelleCollection();
   c.dollars = P.prixPieces - 1;
   assert.match(acheterPassPieces(c, JOUR, MAINTENANT) ?? '', /manque 1 pièce/);
