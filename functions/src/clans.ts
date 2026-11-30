@@ -16,7 +16,7 @@ import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
-  ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
+  ajouterMembre, cleNom, codeValide, guerreTropRapide, limiter, type Limites, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
   proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
@@ -82,6 +82,11 @@ export const clan = onCall(OPTIONS, async (requete) => {
   const d = (requete.data ?? {}) as Record<string, unknown>;
   const action = texte(d.action);
   await deplacerCodes().catch(() => { codesDeplaces = false; });
+  // Audit S4 (30/11/2026) : limite d'actions par joueur (le chat garde aussi sa propre limite).
+  const refLimites = db().doc(`limitesClan/${uid}`);
+  const limites = limiter((await refLimites.get()).data() as Partial<Limites> | undefined, action, Date.now());
+  if (typeof limites === 'string') throw new HttpsError('resource-exhausted', limites);
+  await refLimites.set(limites);
   const maintenant = Date.now();
   const profil = () => {
     const p = verifierProfil(d.profil);
@@ -155,6 +160,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
   if (action === 'guerre') {
     const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
     if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
+    // Audit S6 (30/11/2026) : des duels joués plus vite qu'un humain ne le peut sont refusés.
+    if (guerreTropRapide(enCours!.debut, Date.now(), d.rapports)) erreur('Résultat refusé : ces duels ont été joués trop vite. Réessaie dans quelques minutes.');
     gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
   }
 
