@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.48.3';
+export const VERSION = '0.49.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.49.0',
+    date: '2026-11-30',
+    lignes: [
+      'Guerre de clan plus juste : le serveur vérifie chaque duel, impossible de tricher sur le score.',
+      'Onze lutteurs changent de nom (Cem Toprakel, Moussa Darsané…) et des illustrations sont plus nettes.',
+      'Combat entre amis : deux appuis trop rapides ne causent plus de faux message de désaccord.',
+    ],
+  },
   {
     version: '0.48.3',
     date: '2026-11-30',
