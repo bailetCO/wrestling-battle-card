@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/synchro.sh 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Synchronisation avec GitHub…"
+          }
+        ]
+      }
+    ]
+  }
+}
