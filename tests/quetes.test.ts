@@ -166,3 +166,16 @@ test('quête « Faire une fusion » : proposée seulement si une fusion est prê
   c.exemplaires['europe-7'] = 4; // il manque 1 double : presque prête
   assert.equal(fusionAPortee(c), true);
 });
+
+test('« ! » des quêtes du jour : seulement quand il y a du nouveau (nouvelles quêtes, quête réussie)', async () => {
+  const { quetesNouvelles, quetesVues, quetesDuJour } = await import('../src/page/quetes');
+  const { nouvelleCollection } = await import('../src/page/collection');
+  const c = nouvelleCollection();
+  quetesDuJour(c, '2026-11-30');
+  assert.equal(quetesNouvelles(c), true); // nouvelles quêtes du jour
+  quetesVues(c);
+  quetesDuJour(c, '2026-11-30');
+  assert.equal(quetesNouvelles(c), false); // en cours, rien de nouveau
+  quetesDuJour(c, '2026-12-01');
+  assert.equal(quetesNouvelles(c), true); // réactualisation du lendemain
+});

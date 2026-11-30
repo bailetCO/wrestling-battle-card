@@ -2748,3 +2748,24 @@ main.menu {
 .accueil-bas .lb-a-ouvrir { display: block; }
 .accueil-bas .lb-deja-compte { text-align: center; }
 .accueil-bas .mode-dev { font-size: 12px; text-align: center; }
+
+/* Achat réussi (30/11/2026) : pluie de pièces, icône qui rayonne, compteur qui défile. */
+.voile-achat .fenetre { position: relative; overflow: hidden; text-align: center; }
+.voile-achat .fenetre > *:not(.ar-pluie) { position: relative; z-index: 1; }
+.ar-titre { margin-top: 4px; }
+.ar-produit { position: relative; display: grid; place-items: center; margin: 4px auto 6px; width: 120px; height: 120px; }
+.ar-produit::before { content: ''; position: absolute; inset: -20px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 215, 106, .65), rgba(255, 215, 106, 0) 65%); animation: ar-eclat 1.6s ease-out both, lb-halo 3s ease-in-out 1.6s infinite; }
+.ar-ico { position: relative; width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); animation: boum .6s cubic-bezier(.2, 1.6, .4, 1) .1s both; }
+@keyframes ar-eclat { from { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } }
+.ar-compteur { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 900 44px/1 var(--police); font-variant-numeric: tabular-nums; color: #ffd76a; text-shadow: 0 3px 0 #7a4a00; }
+.ar-compteur b.fini { animation: boum .45s cubic-bezier(.2, 1.6, .4, 1); }
+.ar-piece-ico { width: 40px; height: 40px; }
+.ar-gain { margin: 4px 0 8px; font: 900 22px var(--police); color: #6fe08a; }
+.ar-resume { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 4px; }
+.ar-pluie { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ar-pluie i { position: absolute; top: -50px; left: var(--x); animation: ar-tombe var(--t) ease-in var(--d) both; }
+.ar-piece { width: 30px; height: 30px; }
+@keyframes ar-tombe { from { transform: translateY(0) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(560px) rotate(540deg); opacity: 0; } }
+.saut-dore { animation: saut-dore .7s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes saut-dore { 0% { transform: scale(1); } 35% { transform: scale(1.18) translateY(-4px); box-shadow: inset 0 0 0 2px #ffd76a, 0 0 18px rgba(255, 215, 106, .9); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ar-pluie { display: none; } }

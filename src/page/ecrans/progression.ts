@@ -12,7 +12,7 @@ import { portraitPersonnage } from '../portrait';
 import { jourDe } from '../club';
 import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
-import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, texteRecompense, type EvenementQuete } from '../quetes';
+import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
@@ -283,6 +283,7 @@ export function ecranQuetes(message = '') {
   quete({ type: 'etat' });
   const jour = jourDe();
   const liste = quetesDuJour(S.collection, jour);
+  if (quetesNouvelles(S.collection)) { quetesVues(S.collection); sauver(S.collection); }
   const P = R_.quetes.prixChangement;
   const lignes = liste.map((q, i) => {
     const d = queteDe(q.id);

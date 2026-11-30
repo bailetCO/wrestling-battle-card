@@ -8,7 +8,7 @@ import { S } from './commun';
 import { niveauCompte } from '../collection';
 import { valeurOuverture } from '../tableau';
 
-export const CONTACT = 'cocoachwrestling@gmail.com';
+export const CONTACT = 'WrestlingBatleCard@gmail.com';
 
 // ---------- Envoi ----------
 
