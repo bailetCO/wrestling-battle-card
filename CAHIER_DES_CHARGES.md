@@ -1057,6 +1057,8 @@ avec sa section ; en cas de doute, Claude demande laquelle utiliser.
 
 ## 8. Points ouverts
 
+- **Audit avant la bêta (30/11/2026)** : sécurité, bugs, textes, progression des joueurs et corrections proposées dans `AUDIT_AVANT_BETA.md` ; suivi des décisions dans `A_FAIRE.md`.
+
 - Vérifier que le nom Wrestling Battle Card est libre (marque, nom de domaine). Recherche du 29/11/2026 : aucun jeu trouvé sous ce nom exact ; le sigle « WBC » est une marque du World Boxing Council (États-Unis, classes 28 jeux, 35 et 41), d'où le logo écrit en toutes lettres. Registres INPI et EUIPO à consulter, idéalement avec un juriste, avant une promotion payante.
 - Choix de la langue (traduction du jeu) : reporté (28/11/2026) jusqu'à ce que le jeu soit prêt à être déployé. Plan prêt : anglais d'abord, langue du téléphone détectée + réglage « Langue » sous « Plus » et drapeau sur le premier écran ; lot 1 en 3 étapes (1a système et menus, 1b combat (le récit des tours devient des événements, plus des phrases françaises relues), 1c cartes et le reste), lot 2 tutoriels, règles et quêtes, lot 3 dialogues et nouveautés ; noms des lutteurs inchangés, actions avec leurs noms anglais de la lutte ; traduction faite par Claude sans relecture.
 - Dépôt GitHub public : le code est visible de tous. Le passer en privé demanderait un abonnement GitHub payant pour garder GitHub Pages, ou un autre hébergement (Firebase Hosting à l'étape 7).
