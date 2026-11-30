@@ -283,6 +283,33 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Photos des joueurs sur leur carte Personnage (30/11/2026) : photos/<joueur>, envoyée par le joueur
+    // connecté à un vrai compte (pas anonyme), toujours « en attente » : seul un administrateur la passe
+    // « acceptée » ou « refusée ». Lue seulement par son propriétaire et les administrateurs.
+    // Images en octets (format webp ou jpeg), 180 000 octets au plus chacune ; un envoi par minute au plus.
+    match /photos/{joueur} {
+      function vraiCompte() {
+        return connecte() && request.auth.uid == joueur && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      function image(champ) {
+        return request.resource.data[champ] is bytes && request.resource.data[champ].size() <= 180000;
+      }
+      function envoiValide() {
+        let d = request.resource.data;
+        return vraiCompte()
+          && d.keys().hasAll(['uid', 'carte', 'format', 'statut', 'envoye', 'accord', 'age15', 'parent', 'pseudo'])
+          && d.keys().hasOnly(['uid', 'carte', 'presentation', 'format', 'statut', 'envoye', 'accord', 'age15', 'parent', 'pseudo'])
+          && d.uid == joueur && d.statut == 'attente' && d.envoye == request.time
+          && d.format in ['webp', 'jpeg'] && d.accord == true
+          && d.age15 is bool && d.parent is bool && (d.age15 || d.parent)
+          && texte('pseudo', 16) && image('carte') && (!a('presentation') || image('presentation'));
+      }
+      allow create: if envoiValide();
+      allow update: if envoiValide() && request.time > resource.data.envoye + duration.value(60, 's');
+      allow read: if vraiCompte() || admin();
+      allow delete: if vraiCompte() || admin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

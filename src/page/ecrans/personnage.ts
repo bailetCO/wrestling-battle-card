@@ -19,6 +19,7 @@ import { jauge } from './progression';
 import { lancerRejeuPerso } from './combat';
 import { icone } from './icones';
 import { S, app, echap, enTete, vignette } from './commun';
+import { blocPhoto, brancherBlocPhoto } from './photo';
 
 type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
 const etat: { etape: Etape; source: string | null; nation: string | null; actions: IdAction[]; message: string } = {
@@ -254,6 +255,7 @@ export function ecranPersonnage() {
       ${enTete('Mon lutteur', `${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}`)}
       ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur passe au niveau ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
       <div class="fenetre-carte marge">${carteJoueur(def)}</div>
+      ${blocPhoto()}
       <section class="bloc marge">
         <h2>Progression</h2>
         <p>Niveau <strong>${NOM_RARETE[niv]}</strong> · ${nbExemplaires(c, ID_PERSONNAGE)} exemplaire${nbExemplaires(c, ID_PERSONNAGE) > 1 ? 's' : ''}</p>
@@ -287,6 +289,7 @@ export function ecranPersonnage() {
       </section>
       <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
     </main>`;
+  brancherBlocPhoto();
   app.querySelector('[data-nouvelle-action]')?.addEventListener('click', () => ecranNouvelleAction());
   app.querySelector('[data-rejeu-suite]')?.addEventListener('click', () => lancerRejeuPerso());
   app.querySelectorAll<HTMLButtonElement>('[data-rejouer]').forEach((b) => b.addEventListener('click', () => {

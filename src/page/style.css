@@ -2795,3 +2795,19 @@ main.menu {
 .saut-dore { animation: saut-dore .7s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes saut-dore { 0% { transform: scale(1); } 35% { transform: scale(1.18) translateY(-4px); box-shadow: inset 0 0 0 2px #ffd76a, 0 0 18px rgba(255, 215, 106, .9); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ar-pluie { display: none; } }
+
+/* Ma photo (carte Personnage, 30/11/2026) */
+.photo-etat { display: flex; gap: 10px; align-items: center; }
+.photo-etat img { width: 96px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); }
+.photo-statut { margin: 0; font-size: .92em; }
+.photo-attente { color: var(--orange); }
+.photo-acceptee { color: #5fd38a; }
+.photo-refusee { color: #ff8a80; }
+.photo-bloc button { margin-top: 8px; }
+.photo-choisir { display: inline-block; cursor: pointer; }
+.photo-apercu { margin-top: 10px; }
+.photo-apercu img { width: 100%; max-width: 420px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; display: block; }
+.photo-apercu.petite img { max-width: 200px; }
+.photo-cases { flex-direction: column; }
+.photo-choisir { text-align: center; width: 100%; box-sizing: border-box; }
+.photo-cases .av-case input { flex-shrink: 0; }

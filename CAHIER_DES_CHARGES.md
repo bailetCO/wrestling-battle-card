@@ -617,6 +617,16 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 - Chiffres dans `REGLES.personnage` (`config.ts`), logique dans `src/page/personnage-quetes.ts`.
 - À venir : lot E (buffs en euros, par Stripe).
 
+### Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026)
+- Écran « Mon lutteur » → bloc **Ma photo** → écran **Ma photo** (adresse #photo, même fond que « Mon lutteur »).
+- Réservé aux joueurs **connectés à un vrai compte** (Google ou e-mail) ; sinon le bouton ouvre « Mon compte ».
+- Le joueur envoie **1 ou 2 photos** : la carte, et en option une 2e pour les petits cadres (sans 2e photo, la première sert partout).
+- Le jeu **recadre** chaque photo au format des illustrations (3:2 ; toute la largeur, plutôt le haut d'une photo en hauteur pour garder la tête) et l'**allège** (960 × 640 pour la carte, 600 × 400 pour la 2e ; 180 Ko au plus chacune). Chiffres : `REGLES.photos`.
+- Cases obligatoires : « C'est moi sur la photo, et j'accepte qu'elle soit vue par les autres joueurs » ; « J'ai 15 ans ou plus », sinon « Un de mes parents est d'accord ».
+- La photo part **en attente** dans Firebase (`photos/<joueur>`). Elle n'est visible que par son propriétaire et les administrateurs ; seul un administrateur peut la passer « acceptée » ou « refusée » (étape 2). Un envoi par minute au plus ; un nouvel envoi remplace le précédent et repart en attente.
+- Le bloc « Ma photo » affiche l'état : pas de photo, en vérification, acceptée, pas retenue. Bouton « Retirer ma photo » : la photo est effacée de Firebase.
+- Étapes suivantes : vérification par Corentin dans le tableau de bord (2), proposition par Darius à chaque montée de rareté (3), affichage chez tous les joueurs (4). Plus tard : filtre « style carte ».
+
 ### Buffs (lot D, 29/11/2026)
 
 - Un buff améliore une carte d'un pourcentage (endurance, force, récupération), **pour toujours** : impossible de le retirer ou de le déplacer ; il reste sur la carte quand ses doubles servent à une fusion ou à un échange. Tailles : +1, +2, +5 %. Plafond : **+5 % par carte** (plusieurs buffs s'additionnent tant qu'ils tiennent dessous). Équilibrage du 30/11/2026 (choix de Corentin) : avant, +3, +6, +15 % et plafond 15,5 % ; un buff de +15 % valait 3 à 4 niveaux de fusion. Les sauvegardes sont converties au chargement (+3 → +1, +6 → +2, +15 → +5 ; buffs posés divisés par 3).
