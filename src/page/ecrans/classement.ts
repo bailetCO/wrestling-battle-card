@@ -6,7 +6,7 @@ import { blocInvitation, brancherInvitation } from './parrainage';
 import { REGLES } from '../../moteur';
 import {
   DIVISIONS, PAYS, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois,
-  moisUTC, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
+  moisUTC, nationsCarriere, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
 } from '../classement';
 import { tuileVisible } from '../menu';
 import { cloturerChallenges, majChallenges } from '../challenges';
@@ -102,7 +102,7 @@ function blocMoi(): string {
   }
   if (type === 'saison') {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
-      <p class="mc-points">${tuileVisible(S.collection, 'saison') ? `Saison sportive : <b>${texteSaison(scoreSaison(S.collection))}</b>` : 'La saison sportive s\'ouvre au niveau 10 de Mon Club.'}</p>
+      <p class="mc-points">${tuileVisible(S.collection, 'saison') ? `Saison sportive : <b>${texteSaison(scoreSaison(S.collection), nationsCarriere(S.collection))}</b>` : 'La saison sportive s\'ouvre au niveau 10 de Mon Club.'}</p>
       <p class="note">Les joueurs sont classés selon leurs saisons terminées, puis le palier en cours.</p></section>`;
   }
   return `
@@ -165,10 +165,10 @@ function lignesHTML(r: Resultat): string {
     <li class="${l.moi ? 'moi' : ''} ${i < 3 ? `podium-${i + 1}` : ''}">
       <span class="cl-rang">${i + 1}</span>
       <span class="cl-nom">${drapeau(l.pays)} ${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
-      <span class="cl-points">${type === 'saison' ? texteSaison(l.points) : l.points}</span>
+      <span class="cl-points">${type === 'saison' ? texteSaison(l.points, l.departage ?? 0) : l.points}</span>
     </li>`).join('');
   const horsListe = vue === 'monde' && r.maPlace && !r.lignes.some((l) => l.moi)
-    ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
+    ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type), nationsCarriere(S.collection)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
   return `<ol class="liste-classement">${lignes}</ol>${horsListe}`;
 }
 

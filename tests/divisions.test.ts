@@ -63,8 +63,10 @@ test('palmarès à vie : victoires contre l\'ordinateur fort (pas deux en 20 sec
   assert.equal(c.palmares.fort, 2);
   c.saison = { palier: 3, victoires: 0, numero: 3, terminees: 2 };
   assert.equal(scoreSaison(c), 23);
-  assert.equal(texteSaison(23), '2 saisons · palier 4');
-  assert.equal(texteSaison(0), 'palier 1');
+  // 1er/12/2026 : « S3 » = 3e saison (2 terminées), palier 4 ; puis nations de la Carrière en cours.
+  assert.equal(texteSaison(23), 'S3 · P4');
+  assert.equal(texteSaison(0), 'S1 · P1');
+  assert.equal(texteSaison(1, 7), 'S1 · P2 · Nation 7/12');
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).palmares.fort, 2);
 });
 

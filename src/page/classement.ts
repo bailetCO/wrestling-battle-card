@@ -12,7 +12,8 @@
 // la vitesse de progression (un combat en ligne toutes les 2 minutes, etc.), pas un tricheur décidé.
 
 import { pseudoAffichable } from '../../functions/src/clans-regles';
-import { CARTES_SPECIALES, LUTTEURS, REGLES } from '../moteur';
+import { CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES } from '../moteur';
+import { PAR_NATION } from './arene';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { majChallenges } from './challenges';
 import { compteActuel } from './compte';
@@ -89,10 +90,15 @@ export function victoireFort(c: Collection, maintenant = Date.now()) {
 }
 // Saison sportive : saisons terminées × 10 + palier en cours (6 paliers par saison au plus).
 export const scoreSaison = (c: Collection) => c.saison.terminees * 10 + Math.min(9, c.saison.palier);
-export const texteSaison = (score: number) => {
+// Affichage (1er/12/2026, demande de Corentin) : « S2 · P3 · Nation 7/12 » = saison en cours, palier en
+// cours, puis nations battues dans la Carrière en cours (2e critère du classement).
+export const texteSaison = (score: number, nations?: number) => {
   const t = Math.floor(score / 10), p = score % 10;
-  return t ? `${t} saison${t > 1 ? 's' : ''} · palier ${p + 1}` : `palier ${p + 1}`;
+  return `S${t + 1} · P${p + 1}${nations === undefined ? '' : ` · Nation ${nations}/${NB_NATIONS}`}`;
 };
+// Nations battues dans la Carrière en cours (12 si elle est terminée).
+export const nationsCarriere = (c: Collection) => Math.min(NB_NATIONS, Math.floor(c.arene / PAR_NATION));
+const NB_NATIONS = NATIONS.length;
 
 // Saison n° : la saison 1 est le mois de REGLES.classement.premiereSaison.
 export const numeroSaison = (mois: string) => {
@@ -153,7 +159,7 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
 export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge';
-export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number } // departage : carrières terminées (classement de saison)
+export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
 export const badgeDe = (c: Collection) => (c.classement.badge ? (c.classement.badge.top ? 'top' : c.classement.badge.palier ?? '') : '');
@@ -174,7 +180,9 @@ export async function publier(c: Collection): Promise<boolean> {
   // Carrières terminées (2e critère de la saison, 28/11/2026). Si les règles Firebase ne connaissent pas
   // encore ce champ, on renvoie la ligne sans lui.
   const palmares = { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } };
-  const ok = (c.carrieres > 0 && await envoyer(ecrire(`palmares/${s.uid}`, { ...palmares, carrieres: { integerValue: String(c.carrieres) } })))
+  // Nations de la Carrière en cours (2e critère de la saison depuis le 1er/12/2026).
+  const plus = { carrieres: { integerValue: String(c.carrieres) }, nations: { integerValue: String(nationsCarriere(c)) } };
+  const ok = await envoyer(ecrire(`palmares/${s.uid}`, { ...palmares, ...plus }))
     || await envoyer(ecrire(`palmares/${s.uid}`, palmares));
   // Division Challenge du mois (28/11/2026) : publiée dès le premier défi relevé.
   majChallenges(c, k.mois);
@@ -200,7 +208,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
   return {
     uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: pseudoAffichable(f.pseudo?.stringValue ?? 'Coach'), pays: f.pays?.stringValue ?? '',
     points: Number(f[champ]?.integerValue ?? 0), badge: f.badge?.stringValue ?? '', moi: uid === monUid,
-    ...(champ === 'saison' ? { departage: Number(f.carrieres?.integerValue ?? 0) } : {}),
+    ...(champ === 'saison' ? { departage: Number(f.nations?.integerValue ?? 0) } : {}),
   };
 }
 
