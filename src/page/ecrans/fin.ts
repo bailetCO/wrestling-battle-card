@@ -405,7 +405,7 @@ export function ecranFin() {
       quete({ type: 'arene' });
       if (r.nationBattue) championBattu = true;
       if (r.nationBattue) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${r.nationBattue.nom} battue en Carrière, champion compris`, texte: `J'ai battu toute la nation ${r.nationBattue.nom} en Carrière !` };
-      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}${perso ? ` · ton lutteur gagne ${perso.exemplaires} exemplaire${perso.exemplaires > 1 ? 's' : ''}${perso.buff ? ` et un buff +${perso.buff} %` : ''}` : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
+      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}${perso ? (perso.exemplaires ? ` · ton lutteur gagne ${perso.exemplaires} exemplaire${perso.exemplaires > 1 ? 's' : ''}${perso.buff ? ` et un buff +${perso.buff} %` : ''}` : ' · 1re nation pour ton lutteur') : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
       S.paquetSolo = { titre, boosters: r.boosters, ouvert: false };
     } else {
       const conso = consoler(S.collection, Math.random);

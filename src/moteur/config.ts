@@ -625,7 +625,10 @@ export const REGLES = {
     actionsDeLaCarte: 0, // actions de sa carte d'origine à garder au minimum
     malusStats: 0, // baisse de ses statistiques (0,05 = -5 %)
     exemplairesParNation: 1,
-    exemplairesPremiereNation: 2, // 30/11/2026 (audit P5) : une 1re montée plus tôt
+    // 30/11/2026 (choix de Corentin) : Champion du Monde exactement avec les 12 nations. Sa carte de
+    // départ compte comme 1er exemplaire, la 1re nation n'en donne pas : Rare à la 5e nation, Épique à
+    // la 8e, Légendaire à la 10e, Champion du Monde à la 12e (fusion : 5, 4, 3, 3 exemplaires).
+    exemplairesPremiereNation: 0,
     exemplairesDerniereNation: 2, // la 12e nation
     buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)
     seuilIconeRouge: 0.75, // part des 25 quêtes réussies pour que l'icône passe du bleu au rouge
@@ -662,7 +665,7 @@ export const REGLES = {
       { id: 'j-victoires', but: 2, recompense: { dollars: 10 } },
       { id: 'j-points', but: 15, recompense: { dollars: 10 } },
     ] as { id: string; but: number; recompense: { dollars?: number; boosters?: number; rares?: number } }[],
-    // 30/11/2026 (audit P5) : + 1 exemplaire du personnage (ses étoiles continuent une fois Champion du Monde).
+    // 30/11/2026 (audit P5) : + 1 exemplaire du personnage, seulement une fois Champion du Monde (ses étoiles).
     semaine: { id: 's-victoires', but: 10, recompense: { rares: 1, exemplaires: 1 } },
   },
   // Buffs (lot D, 29/11/2026, choix de Corentin) : améliorent une carte d'un pourcentage (endurance,

@@ -14,6 +14,7 @@
 //   4. pile ou face : le lutteur menacé annonce sur son téléphone.
 // Tout l'historique est dans la présence : après un rechargement, le combat reprend.
 
+import { pseudoAffichable } from '../../functions/src/clans-regles';
 import {
   ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
   type Choix, type EtatCombat, type Face, type IdAction, type Joueur, type NiveauCarte,
@@ -442,7 +443,7 @@ export class Duel {
 
     const moi = this.moiP;
     v.modeSalle = this.role === 'hote' ? moi.mo ?? 'base' : ami?.mo ?? null;
-    v.amiCoach = ami?.co ?? null;
+    v.amiCoach = ami?.co ? pseudoAffichable(ami.co) : null; // audit S8
     v.amiNiveau = ami?.nc ?? null;
     v.rapide = this.role === 'hote' ? !!moi.rp : !!ami?.rp;
     v.enchainement = this.role === 'hote' ? !!moi.en : !!ami?.en;

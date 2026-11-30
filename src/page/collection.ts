@@ -1,4 +1,5 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
+import { contientGrosMot } from '../../functions/src/clans-regles';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
@@ -229,6 +230,7 @@ export function verifierPseudo(p: string): string | null {
   if (t.length < 3) return 'Au moins 3 caractères.';
   if (t.length > 16) return '16 caractères au maximum.';
   if (!/^[\p{L}\p{N} _.'-]+$/u.test(t)) return 'Lettres, chiffres, espaces, tirets et points seulement.';
+  if (contientGrosMot(t)) return 'Ce pseudo n\'est pas permis : choisis-en un autre.'; // audit S8
   return null;
 }
 

@@ -1,6 +1,7 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, prixTexte } from './achat';
 import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -214,8 +215,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   const listeA = amis.length
     ? `<ul class="amis-liste">${amis.map((a) => `
         <li>
-          <span class="avatar petit" aria-hidden="true">${echap(a.pseudo.slice(0, 1).toUpperCase())}</span>
-          <span class="ami-info"><b>${echap(a.pseudo)}</b><small>${a.victoires} victoire${a.victoires > 1 ? 's' : ''} · ${a.defaites} défaite${a.defaites > 1 ? 's' : ''} · ${a.echanges} transfert${a.echanges > 1 ? 's' : ''}</small></span>
+          <span class="avatar petit" aria-hidden="true">${echap(pseudoAffichable(a.pseudo).slice(0, 1).toUpperCase())}</span>
+          <span class="ami-info"><b>${echap(pseudoAffichable(a.pseudo))}</b><small>${a.victoires} victoire${a.victoires > 1 ? 's' : ''} · ${a.defaites} défaite${a.defaites > 1 ? 's' : ''} · ${a.echanges} transfert${a.echanges > 1 ? 's' : ''}</small></span>
           <small class="ami-date">${new Date(a.vu).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small>
         </li>`).join('')}</ul>`
     : '<p class="note">Affronte un ami en ligne ou fais un transfert avec lui : il apparaîtra ici.</p>';

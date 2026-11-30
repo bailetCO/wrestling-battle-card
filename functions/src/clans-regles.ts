@@ -52,6 +52,10 @@ export function contientGrosMot(t: string): boolean {
   return GROS_MOTS.some((g) => mots.includes(g) || (g.length >= 5 && colle.includes(g)));
 }
 
+// Audit S8 (30/11/2026) : un pseudo venant d'un autre joueur (classement, ami, parrain, adversaire en
+// ligne) s'affiche « Coach » s'il contient un gros mot.
+export const pseudoAffichable = (p: string) => (contientGrosMot(p) ? 'Coach' : p);
+
 // null si le nom est permis, sinon la raison.
 export function verifierNom(nom: unknown): string | null {
   if (typeof nom !== 'string') return 'Choisis un nom de clan.';
@@ -76,6 +80,7 @@ export function verifierProfil(x: unknown): { pseudo: string; idCoach: string; p
   if (!x || typeof x !== 'object') return 'Profil manquant.';
   const p = x as Record<string, unknown>;
   if (typeof p.pseudo !== 'string' || p.pseudo.trim().length < 3 || p.pseudo.trim().length > 16) return 'Pseudo invalide.';
+  if (contientGrosMot(p.pseudo)) return 'Ce pseudo n\'est pas permis : change-le dans ton profil.';
   if (typeof p.idCoach !== 'string' || !p.idCoach || p.idCoach.length > 40) return 'Identifiant de coach invalide.';
   if (!p.perso || typeof p.perso !== 'object' || Array.isArray(p.perso)) return 'Il faut avoir créé ton lutteur pour entrer dans un clan.';
   if (JSON.stringify(p.perso).length > TAILLE_FICHE) return 'Fiche du lutteur trop grande.';

@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.56.0';
+export const VERSION = '0.57.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.57.0',
+    date: '2026-11-30',
+    lignes: [
+      'Ta carte Personnage devient Champion du Monde à la 12e nation battue, pas avant : chaque nation compte jusqu\'au bout.',
+      'Pseudos insultants refusés : ils sont bloqués à la création et remplacés par « Coach » chez les autres joueurs.',
+    ],
+  },
   {
     version: '0.56.0',
     date: '2026-11-30',
@@ -30,7 +38,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Économie rééquilibrée pour que l\'aventure dure : booster classique à 15 pièces, Mon Club monte toutes les 10 médailles, pass à 1 000 pièces.',
       'Quêtes du jour : un booster rare chaque jour, et un épique la 1re fois de la semaine.',
-      'Ton lutteur progresse plus vite : 2 exemplaires à sa 1re nation, et 1 de plus avec la quête de la semaine.',
+      'Ton lutteur : la quête de la semaine lui donne aussi un exemplaire (une fois Champion du Monde, pour ses étoiles).',
       'Cocoach Légendaire est un peu moins redoutable en fin d\'histoire. Ce que tu as déjà gagné est gardé.',
     ],
   },

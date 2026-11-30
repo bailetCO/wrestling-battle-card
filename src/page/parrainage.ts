@@ -8,6 +8,7 @@
 // - Le parrain lit ces fiches au lancement et dans Social : ami ajouté, et pour un parrainage,
 //   1 booster rare (et une carte légendaire au 3e), 10 parrainages récompensés au plus.
 
+import { pseudoAffichable } from '../../functions/src/clans-regles';
 import { LUTTEURS, REGLES } from '../moteur';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { compteActuel } from './compte';
@@ -29,7 +30,7 @@ export const texteInvitation = (c: Collection) =>
 export function lireLienParrain(adresse: URL): { id: string; pseudo: string } | null {
   const id = adresse.searchParams.get('parrain');
   if (!id || !idValide(id)) return null;
-  const pseudo = (adresse.searchParams.get('de') ?? '').trim().slice(0, 16) || 'Coach';
+  const pseudo = pseudoAffichable((adresse.searchParams.get('de') ?? '').trim().slice(0, 16) || 'Coach');
   return { id, pseudo };
 }
 
@@ -37,7 +38,7 @@ export function lireLienParrain(adresse: URL): { id: string; pseudo: string } | 
 export function ajouterAmi(c: Collection, id: string, pseudo: string, quand = Date.now()) {
   if (id === c.idCoach) return;
   const a = c.amis[id] ?? { pseudo, vu: 0, victoires: 0, defaites: 0, echanges: 0 };
-  a.pseudo = pseudo || a.pseudo;
+  a.pseudo = pseudoAffichable(pseudo) || a.pseudo;
   a.vu = Math.max(a.vu, quand);
   c.amis[id] = a;
 }
