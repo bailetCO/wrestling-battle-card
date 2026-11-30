@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.46.0';
+export const VERSION = '0.47.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.47.0',
+    date: '2026-11-30',
+    lignes: [
+      'Guerre de clan : inscris ton lutteur à l\'Interclub de ton clan le lundi ou le mardi (10 places, le Coach choisit).',
+      'De mercredi à dimanche midi, chaque membre de l\'Interclub joue sa guerre : 5 duels, des points pour le clan.',
+      'Dimanche midi : classement des clans, 50 pièces et un booster rare par participant, des boosters épiques pour les meilleurs.',
+    ],
+  },
   {
     version: '0.46.0',
     date: '2026-11-30',
