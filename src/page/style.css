@@ -1183,12 +1183,13 @@ b.moi { color: #ff8a95; }
 .jauge-histoire { display: inline-block; width: 100%; max-width: 220px; height: 8px; border-radius: 99px; background: var(--nuit); overflow: hidden; vertical-align: middle; }
 .jauge-histoire i { display: block; width: var(--p); height: 100%; background: var(--orange); }
 .bulle-histoire {
-  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15;
+  /* En haut de l'écran (audit B2, 30/11/2026) : en bas, elle cachait le booster de fin de combat. */
+  position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 15;
   display: grid; gap: 2px; width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; text-decoration: none;
   background: var(--orange); color: var(--encre); box-shadow: 4px 4px 0 var(--encre); animation: bulle-entree .35s ease-out;
 }
 .bulle-histoire span { font-size: 13px; }
-@keyframes bulle-entree { from { transform: translate(-50%, 30px); opacity: 0; } }
+@keyframes bulle-entree { from { transform: translate(-50%, -30px); opacity: 0; } }
 .etapes-histoire { list-style: none; margin: 0 16px 24px; padding: 0; display: grid; gap: 10px; }
 .etape-histoire { display: grid; grid-template-columns: 38px 1fr; gap: 12px; padding: 12px; border-radius: 14px; background: var(--tapis-clair); border: 1px solid var(--tapis-ligne); }
 .etape-histoire p { margin: 4px 0; font-size: 14px; color: var(--doux); }

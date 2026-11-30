@@ -18,7 +18,10 @@ export interface Membre {
 export interface Clan {
   nom: string;
   nomCle: string; // nom sans accents ni espaces, en minuscules : unique
-  code: string; // code du lien d'invitation (6 caractères)
+  // Code du lien d'invitation : depuis le 30/11/2026 (audit S1), gardé à part dans clanSecrets/<id>,
+  // que seul le serveur lit (le document du clan est lisible par tous les joueurs connectés). Ce champ
+  // n'existe plus que dans les clans créés avant, le temps que le serveur le déplace.
+  code?: string;
   membres: Record<string, Membre>; // par identifiant de joueur (uid)
   cree: number;
   interclub?: string[]; // étape C3 : membres dont le lutteur est dans l'Interclub (10 au plus), dans l'ordre d'entrée
@@ -90,8 +93,8 @@ export function roleAffiche(m: Membre, maintenant: number): string {
   return maintenant - m.depuis >= JOUR ? 'Élève' : 'Stagiaire';
 }
 
-export function nouveauClan(uid: string, nom: string, profil: Omit<Membre, 'role' | 'depuis'>, code: string, maintenant: number): Clan {
-  return { nom: normaliserNom(nom), nomCle: cleNom(nom), code, cree: maintenant, membres: { [uid]: { ...profil, role: 'coach', depuis: maintenant } } };
+export function nouveauClan(uid: string, nom: string, profil: Omit<Membre, 'role' | 'depuis'>, maintenant: number): Clan {
+  return { nom: normaliserNom(nom), nomCle: cleNom(nom), cree: maintenant, membres: { [uid]: { ...profil, role: 'coach', depuis: maintenant } } };
 }
 
 // Ajoute un membre (Stagiaire). null si c'est fait, sinon la raison.
@@ -439,4 +442,32 @@ export function equipeCreateurs(autres: CreateurEquipe[], semaine: string): Crea
     .sort((a, b) => empreinte(`${a.code}|${semaine}`) - empreinte(`${b.code}|${semaine}`) || (a.code < b.code ? -1 : 1))
     .slice(0, DUELS_GUERRE - 1);
   return choisis.length === DUELS_GUERRE - 1 ? [COCOACH, ...choisis] : null;
+}
+
+// ---------- Protections (audit avant la bêta, 30/11/2026) ----------
+
+// S4 : au plus ACTIONS_PAR_MINUTE actions de clan par joueur et par minute, et au plus
+// DEMANDES_PAR_HEURE demandes d'entrée par heure (contre le spam de demandes et la saturation du serveur).
+export const ACTIONS_PAR_MINUTE = 30;
+export const DEMANDES_PAR_HEURE = 10;
+export interface Limites { minute: number; n: number; demandes: number[] }
+// Le nouvel état des compteurs, ou la raison du refus.
+export function limiter(l: Partial<Limites> | undefined, action: string, maintenant: number): Limites | string {
+  const minute = Math.floor(maintenant / 60_000);
+  const n = l?.minute === minute ? (l.n ?? 0) + 1 : 1;
+  if (n > ACTIONS_PAR_MINUTE) return 'Trop d\'actions d\'un coup : attends une minute.';
+  let demandes = (l?.demandes ?? []).filter((t) => typeof t === 'number' && maintenant - t < 3_600_000);
+  if (action === 'demander') {
+    if (demandes.length >= DEMANDES_PAR_HEURE) return `Tu as déjà envoyé ${DEMANDES_PAR_HEURE} demandes cette heure-ci : attends un peu.`;
+    demandes = [...demandes, maintenant];
+  }
+  return { minute, n, demandes };
+}
+
+// S6 : une guerre jouée trop vite pour un humain est refusée. Au moins SECONDES_MIN_PAR_TOUR secondes
+// par tour joué depuis le début de la guerre (un tour réel en prend 5 à 10 avec les animations).
+export const SECONDES_MIN_PAR_TOUR = 2;
+export function guerreTropRapide(debut: number, maintenant: number, rapports: unknown): boolean {
+  const tours = (Array.isArray(rapports) ? rapports : []).reduce((n: number, r) => n + (Array.isArray(r) ? r.length : 0), 0);
+  return maintenant - debut < tours * SECONDES_MIN_PAR_TOUR * 1000;
 }

@@ -115,7 +115,7 @@ export function reglesHTML(): string {
     <section class="regle">
       <h2>Tombé</h2>
       <p>Une tentative de tombé réussit plus souvent si tu as plus d'endurance que l'adversaire. Le lutteur menacé annonce <b>pile ou face</b> : s'il devine juste, il s'en sort.</p>
-      <p>Un <b>combo</b> (3 actions réussies d'affilée, dont 2 attaques) déclenche aussi une tentative de tombé.</p>
+      <p>Une <b>série</b> de 3 actions réussies d'affilée, dont 2 attaques, déclenche aussi une tentative de tombé.</p>
     </section>
     <section class="regle">
       <h2>À ne pas oublier</h2>
@@ -152,7 +152,7 @@ export interface EcranTuto { titre: string; html: string }
 export function ecransTutoriel(): EcranTuto[] {
   return [
     {
-      titre: 'Bienvenue, coach !',
+      titre: 'Bienvenue, Coach !',
       html: `<p>Ton rôle : réunir des lutteurs, régler leurs actions et les mener à la victoire.</p>
         <p>Commence par un combat express de ${R.tutoriel.toursCombat} tours avec Lukas Müller : le coach te guide. Le reste (collection, fusion, ton club, les tournois) se découvre ensuite, pas à pas, avec le mode histoire.</p>`,
     },

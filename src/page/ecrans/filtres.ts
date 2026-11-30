@@ -62,7 +62,10 @@ export function appliquerFiltres(racine: ParentNode, liste: HTMLElement) {
   racine.querySelectorAll<HTMLButtonElement>('[data-f-tri]').forEach((b) => { const a = b.dataset.fTri === FILTRES.tri; b.classList.toggle('actif', a); b.setAttribute('aria-pressed', String(a)); });
 }
 
-export function brancherFiltres(racine: ParentNode, liste: HTMLElement, apres?: () => void) {
+// `liste` absente (aucune carte à montrer, ex. Mon Club vide) : rien à brancher (audit B1, 30/11/2026 :
+// avant, l'écran « Oups, un problème » s'affichait et les boutons de la page ne marchaient plus).
+export function brancherFiltres(racine: ParentNode, liste: HTMLElement | null, apres?: () => void) {
+  if (!liste) return;
   racine.querySelectorAll<HTMLButtonElement>('[data-f-rarete]').forEach((b) => b.addEventListener('click', () => {
     FILTRES.rarete = b.dataset.fRarete as NiveauCarte | 'toutes';
     appliquerFiltres(racine, liste); apres?.();

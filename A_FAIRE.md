@@ -46,7 +46,7 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 Rapport fait, rien de corrigé. Corrections après validation de Corentin, une à une.
 
 ### À décider par Corentin
-- [ ] Quelles corrections faire avant l'ouverture (proposition : partie 6 de l'audit).
+- [x] Quelles corrections faire avant l'ouverture : « tout le point 6 » (Corentin, 30/11/2026).
 - [ ] Économie : resserrer ou non (P1 à P9 : pièces, booster épique quotidien, fragments, fusion légendaire → Champion, club, pass, saisons).
 - [ ] Mur de fin d'histoire contre Cocoach (P6) : ordinateur normal, chiffres plus bas, ou quête passable.
 - [ ] Ouverture de la saison sportive : fin du mode histoire ou niveau 10 du club (P10) ?
@@ -54,9 +54,9 @@ Rapport fait, rien de corrigé. Corrections après validation de Corentin, une �
 - [ ] Personnage Champion du Monde à la 10e ou à la 12e nation (à vérifier, P5).
 
 ### Corrections rapides proposées
-- [ ] S1 code d'invitation des clans lisible par tous · S2 classements sans plafond de combats · S3 classement regroupé par idCoach · S4 limite d'appels de la fonction clan · S5 nom du lutteur non échappé · S6 durée minimale de guerre.
-- [ ] B1 tournoi ou saison avec Mon Club vide (« Oups ») · B2 bulle de quête sur le booster · B3 4e action perdue au rechargement · B4 recherche en ligne sans bascule sur l'ordinateur · B6 bouton de quête vers Social au lieu de Boutique.
-- [ ] Textes T1 à T7 (Darius qui se présente deux fois, Cocoach « légendaire » trop tôt, quête Esprit d'équipe, 4/5 combos, mot combo, Quoi de neuf 0.50/0.51, bonus de l'ordinateur dans Infos du clan) et détails.
+- [x] (0.52.0) S1 code d'invitation des clans lisible par tous · S2 classements sans plafond de combats · S3 classement regroupé par idCoach · S4 limite d'appels de la fonction clan · S5 nom du lutteur non échappé · S6 durée minimale de guerre.
+- [x] (0.52.0) B1 tournoi ou saison avec Mon Club vide (« Oups ») · B2 bulle de quête sur le booster · B3 4e action perdue au rechargement · B4 recherche en ligne sans bascule sur l'ordinateur · B6 bouton de quête vers Social au lieu de Boutique.
+- [x] (0.52.0) Textes T1 à T7 (Darius qui se présente deux fois, Cocoach « légendaire » trop tôt, quête Esprit d'équipe, 4/5 combos, mot combo, Quoi de neuf 0.50/0.51, bonus de l'ordinateur dans Infos du clan) et détails.
 - [ ] B7 retouches d'affichage (badge Niv., haut des cartes en combat, puissance « · » du personnage, noms coupés, retour du défi de Cocoach, ponctuation, recherche en ligne).
 
 ### Après la bêta

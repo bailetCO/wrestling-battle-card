@@ -124,6 +124,7 @@ service cloud.firestore {
     //    ligne joués ce mois (ne fait que monter) ; `points` = score de la division. À chaque envoi, les
     //    points montent d'au plus 25 et baissent d'au plus 15 par combat en plus, et il faut au moins
     //    60 secondes par combat depuis l'envoi précédent. Novembre 2026 : anciens points acceptés.
+    //    Audit S2 (30/11/2026) : au plus 30 combats par jour du mois, aussi à chaque mise à jour.
     match /classements/{mois}/joueurs/{joueur} {
       function vraiCompte() {
         return connecte() && request.auth.uid == joueur && request.auth.token.firebase.sign_in_provider != 'anonymous';
@@ -145,6 +146,7 @@ service cloud.firestore {
         && (nouveau().points <= 25 * nouveau().enLigne || (mois == '2026-11' && nouveau().points <= 80 * request.time.day()));
       allow update: if vraiCompte() && ligneValide()
         && combats() >= 0
+        && nouveau().enLigne <= 30 * request.time.day()
         && nouveau().points - resource.data.points <= 25 * combats()
         && resource.data.points - nouveau().points <= 15 * combats()
         && request.time >= resource.data.maj + duration.value(60 * combats(), 's');
@@ -241,7 +243,9 @@ service cloud.firestore {
     // Clans (étape C1, 29/11/2026) : écrits seulement par le serveur (fonction « clan », functions/src/clans.ts).
     // Les joueurs connectés lisent les clans (liste, recherche par nom) ; une demande d'entrée n'est lue
     // que par son auteur et par le Coach et les Coachs adjoints du clan ; chacun lit seulement son
-    // propre lien vers son clan. Les codes d'invitation ne se lisent pas (le serveur les vérifie).
+    // propre lien vers son clan. Les codes d'invitation ne se lisent pas : depuis le 30/11/2026 (audit S1)
+    // ils ne sont plus dans le document du clan mais dans clanSecrets/<id> et clanCodes/<code>, fermés au
+    // jeu (règle finale) ; le serveur donne le code aux seuls membres (action « monCode »).
     match /clans/{id} {
       allow read: if connecte();
       allow write: if false;

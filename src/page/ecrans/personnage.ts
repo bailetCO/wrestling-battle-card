@@ -30,6 +30,9 @@ export let creationRemise = false;
 
 // À proposer : pseudo choisi, pas encore de personnage (et pas remis à plus tard).
 export const doitCreerPersonnage = () => !!S.collection.coach && !S.collection.personnage && !creationRemise;
+// Audit B3 (30/11/2026) : le lutteur créé attend encore sa 4e action (jeu rechargé sur « Ta 4e action »
+// alors que le tutoriel est fini) : au retour sur l'accueil, Darius lui fait choisir sa 4e action.
+export const reprendreQuatriemeAction = () => !!S.collection.personnage && attendQuatriemeAction(S.collection);
 
 function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
   return `<section class="darius-bulle marge">
@@ -72,7 +75,7 @@ export function ecranCreationPersonnage() {
   let corps = '';
   if (etat.etape === 'accueil') {
     corps = `
-      ${darius(`Coach ${echap(c.coach ?? '')}, avant ton premier combat, crée ton propre lutteur. Il portera ton nom et grandira avec toi : chaque fusion le fera monter, jusqu'à Champion du Monde.`, 'content')}
+      ${darius(`Bienvenue au club, Coach ${echap(c.coach ?? '')} ! Moi, c'est Darius, directeur technique et ancien champion du monde. Avant ton premier combat, crée ton propre lutteur. Il portera ton nom et grandira avec toi : chaque fusion le fera monter, jusqu'à Champion du Monde.`, 'content')}
       ${darius('Trois choix : son apparence, sa nation, puis ses actions. Prends ton temps, c\'est ta carte.', 'malin')}
       <div class="fin-boutons marge">
         <button class="principal gros" data-etape="illustration">Créer mon lutteur</button>
@@ -163,7 +166,7 @@ function ecranPersonnageCree() {
     <main class="sous-menu perso-creation">
       ${enTete('Ton lutteur est né', '', '')}
       ${darius(attend
-        ? `Bienvenue dans l'équipe ! Il lui manque une action : <strong>finis le tutoriel</strong> et je t'apprends la 4e. Le tutoriel se joue avec Lukas Müller, un lutteur du club, pour que tu apprennes sans risque.`
+        ? `Bienvenue dans l'équipe ! Il lui manque une action : <strong>finis le tutoriel</strong> et je t'apprends la 4e. Le tutoriel se joue avec Lukas Müller, un lutteur que je te prête, pour que tu apprennes sans risque.`
         : 'Bienvenue dans l\'équipe ! Il a ses 4 actions : tu le retrouves dans ta Collection, prêt à lutter.', 'vainqueur')}
       <div class="fin-boutons marge">
         ${attend ? '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>' : '<a class="principal gros lien-bouton" href="#">Aller au menu</a>'}
@@ -249,7 +252,7 @@ export function ecranPersonnage() {
   app.innerHTML = `
     <main class="sous-menu perso-ecran">
       ${enTete('Mon lutteur', `${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}`)}
-      ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur est monté ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
+      ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur passe au niveau ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
       <div class="fenetre-carte marge">${carteJoueur(def)}</div>
       <section class="bloc marge">
         <h2>Progression</h2>
@@ -267,7 +270,7 @@ export function ecranPersonnage() {
       </section>
       <section class="bloc marge">
         <h2>Ses quêtes <small>${p.quete}/${NB_QUETES_PERSO}</small></h2>
-        ${q && a ? `<div class="perso-quete-cours"><b>${echap(q.titre)}</b><p>${echap(q.objectif)}</p>${q.but > 1 ? `<p class="progres">${jauge([a.valeur, a.but])} ${a.valeur}/${a.but}</p>` : ''}<small class="gain">${icone('cadeau')} ${texteRecompensePerso(q.recompense)}</small></div>` : '<p><strong>Toutes les quêtes de ton lutteur sont réussies. Bravo, coach !</strong></p>'}
+        ${q && a ? `<div class="perso-quete-cours"><b>${echap(q.titre)}</b><p>${echap(q.objectif)}</p>${q.but > 1 ? `<p class="progres">${jauge([a.valeur, a.but])} ${a.valeur}/${a.but}</p>` : ''}<small class="gain">${icone('cadeau')} ${texteRecompensePerso(q.recompense)}</small></div>` : '<p><strong>Toutes les quêtes de ton lutteur sont réussies. Bravo, Coach !</strong></p>'}
         <ol class="perso-quetes">${QUETES_PERSO.map((x, i) => `<li class="${i < p.quete ? 'faite' : i === p.quete ? 'en-cours' : 'verrouillee'}"><span>${i < p.quete ? '✓' : i + 1}</span> ${echap(x.titre)} <small>${texteRecompensePerso(x.recompense)}</small></li>`).join('')}</ol>
       </section>
       <section class="bloc marge">

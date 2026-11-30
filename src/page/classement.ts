@@ -219,16 +219,19 @@ const filtre = (champ: string, op: string, valeur: Record<string, unknown>) => (
 const parPoints = (a: Ligne, b: Ligne) => b.points - a.points || (b.departage ?? 0) - (a.departage ?? 0) || a.pseudo.localeCompare(b.pseudo);
 
 // Un seul joueur par coach (28/11/2026) : en liant son compte (ex. Google), un joueur change
-// d'identifiant de connexion ; son ancienne ligne restait, avec l'ancien ou le nouveau pseudo. On garde
-// la ligne du compte actuel, sinon la meilleure. Triées par points.
+// d'identifiant de connexion ; son ancienne ligne restait. Audit S3 (30/11/2026) : `idCoach` est un
+// texte libre, donc regrouper toutes les lignes par `idCoach` permettait de faire disparaître un vrai
+// joueur en écrivant une ligne avec son idCoach et plus de points. On ne cache plus que MES anciennes
+// lignes (même idCoach que ma ligne actuelle, autre compte) ; les lignes des autres restent toutes
+// (une par compte). Triées par points.
 export function unParCoach(lignes: Ligne[]): Ligne[] {
-  const parCoach = new Map<string, Ligne>();
-  const sansId: Ligne[] = [];
-  for (const l of [...lignes].sort((a, b) => Number(b.moi) - Number(a.moi) || parPoints(a, b))) {
-    if (!l.idCoach) { sansId.push(l); continue; }
-    if (!parCoach.has(l.idCoach)) parCoach.set(l.idCoach, l);
+  const mienne = lignes.find((l) => l.moi);
+  const parCompte = new Map<string, Ligne>();
+  for (const l of lignes) {
+    if (mienne?.idCoach && !l.moi && l.idCoach === mienne.idCoach) continue;
+    if (!parCompte.has(l.uid)) parCompte.set(l.uid, l);
   }
-  return [...parCoach.values(), ...sansId].sort(parPoints);
+  return [...parCompte.values()].sort(parPoints);
 }
 
 export type Vue = 'monde' | 'amis' | 'pays';

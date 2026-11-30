@@ -256,7 +256,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>
       <section class="bloc boutique-pieces">
         <h2>Pièces</h2>
-        <p class="note">Tu gagnes aussi 10 pièces toutes les 5 médailles. Paiement sécurisé, pièces ajoutées à ton compte.</p>
+        <p class="note">Paiement sécurisé, pièces ajoutées à ton compte.</p>
         <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre" data-achat="${p.id}">
           ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
           <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}

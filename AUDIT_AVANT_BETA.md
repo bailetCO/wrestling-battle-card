@@ -138,6 +138,8 @@ Problèmes et propositions (à valider, rien n'est changé) :
 
 ## 6. Corrections proposées avant l'ouverture
 
+**Faites en 0.52.0 (30/11/2026, « tout le point 6 », choix de Corentin)** : S1 (code dans `clanSecrets`, action `monCode`), S2 (plafond de 30 combats par jour à chaque mise à jour), S3 (seules mes anciennes lignes cachées), S4 (30 actions/minute, 10 demandes/heure), S5 (noms échappés), S6 (2 s par tour au moins), B1, B2 (bulle en haut, 5 s), B3, B4, B6, T1 à T7 et une partie des détails (répliques de Cocoach, « Marché conclu ? », « de l'allure », « Coach », « passe au niveau », Lukas « prêté par Darius », phrase en double de la Boutique, « niveau de compte 3 »).
+
 Rapides (≈ une demi-journée) : S1, S2, S3, S4, S5, durée minimale de guerre (S6) ; B1, B2, B3, B4, B6 ;
 T1 à T7 et les détails de textes.
 

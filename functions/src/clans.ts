@@ -7,6 +7,7 @@
 //   clans/<id>/demandes/<uid>     demande pour entrer (pseudo, identifiant de coach, fiche du lutteur)
 //   clanNoms/<clé du nom>         { id } : un nom n'existe qu'une fois
 //   clanCodes/<code>              { id } : code du lien d'invitation
+//   clanSecrets/<id>              { code } : le code du clan, lu seulement par le serveur (30/11/2026)
 //   joueursClan/<uid>             { clan, guerre } : le clan du joueur (un seul à la fois), sa dernière semaine de guerre
 //   guerresClans/<semaine>_<id>   points du clan pour la guerre de la semaine (étape C3) et ses participants
 //   guerresClansMois/<mois>_<id>  total du clan pour le mois (étape C4 : classement et récompenses du mois)
@@ -15,7 +16,7 @@ import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
-  ajouterMembre, cleNom, codeValide, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
+  ajouterMembre, cleNom, codeValide, guerreTropRapide, limiter, type Limites, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
   proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
@@ -40,6 +41,29 @@ async function monClan(tx: Transaction, uid: string): Promise<string | null> {
 }
 const texte = (x: unknown) => (typeof x === 'string' ? x : '');
 
+// Le code d'invitation du clan (audit S1, 30/11/2026) : dans clanSecrets/<id> (jamais lisible par le
+// jeu), ou encore dans le document du clan pour un clan créé avant. À lire AVANT toute écriture.
+async function codeDuClan(tx: Transaction, id: string, c: Clan): Promise<string | null> {
+  const s = await tx.get(db().doc(`clanSecrets/${id}`));
+  return s.exists ? (s.data() as { code: string }).code : (c.code ?? null);
+}
+
+// Déplace une fois (par copie du serveur) les codes encore rangés dans les documents des clans.
+let codesDeplaces = false;
+async function deplacerCodes() {
+  if (codesDeplaces) return;
+  codesDeplaces = true;
+  const docs = (await db().collection('clans').get()).docs.filter((x) => typeof (x.data() as Clan).code === 'string');
+  for (const x of docs) {
+    await db().runTransaction(async (tx) => {
+      const c = (await tx.get(x.ref)).data() as Clan | undefined;
+      if (!c?.code) return;
+      tx.set(db().doc(`clanSecrets/${x.id}`), { code: c.code });
+      tx.update(x.ref, { code: FieldValue.delete() });
+    });
+  }
+}
+
 // Ne garde que les MAX_MESSAGES derniers messages du clan (après chaque envoi).
 async function nettoyerChat(id: string) {
   const vieux = await db().collection(`clans/${id}/messages`).orderBy('quand', 'desc').offset(MAX_MESSAGES).limit(50).get();
@@ -57,6 +81,12 @@ export const clan = onCall(OPTIONS, async (requete) => {
   }
   const d = (requete.data ?? {}) as Record<string, unknown>;
   const action = texte(d.action);
+  await deplacerCodes().catch(() => { codesDeplaces = false; });
+  // Audit S4 (30/11/2026) : limite d'actions par joueur (le chat garde aussi sa propre limite).
+  const refLimites = db().doc(`limitesClan/${uid}`);
+  const limites = limiter((await refLimites.get()).data() as Partial<Limites> | undefined, action, Date.now());
+  if (typeof limites === 'string') throw new HttpsError('resource-exhausted', limites);
+  await refLimites.set(limites);
   const maintenant = Date.now();
   const profil = () => {
     const p = verifierProfil(d.profil);
@@ -130,6 +160,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
   if (action === 'guerre') {
     const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
     if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
+    // Audit S6 (30/11/2026) : des duels joués plus vite qu'un humain ne le peut sont refusés.
+    if (guerreTropRapide(enCours!.debut, Date.now(), d.rapports)) erreur('Résultat refusé : ces duels ont été joués trop vite. Réessaie dans quelques minutes.');
     gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
   }
 
@@ -146,10 +178,11 @@ export const clan = onCall(OPTIONS, async (requete) => {
         let code = nouveauCode(hasard);
         for (let i = 0; i < 5 && (await tx.get(db().doc(`clanCodes/${code}`))).exists; i++) code = nouveauCode(hasard);
         const ref = db().collection('clans').doc();
-        const c = nouveauClan(uid, nom, p, code, maintenant);
+        const c = nouveauClan(uid, nom, p, maintenant);
         tx.set(ref, c);
         tx.set(refNom, { id: ref.id });
         tx.set(db().doc(`clanCodes/${code}`), { id: ref.id });
+        tx.set(db().doc(`clanSecrets/${ref.id}`), { code });
         tx.set(db().doc(`joueursClan/${uid}`), { clan: ref.id });
         return { ok: true, id: ref.id };
       }
@@ -211,13 +244,15 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const cible = action === 'quitter' ? uid : texte(d.uid);
         if (action === 'exclure') { const pb = peutExclure(c, uid, cible); if (pb) erreur(pb); }
         if (!c.membres[cible]) erreur('Ce joueur ne fait pas partie du clan.');
+        const codeActuel = await codeDuClan(tx, id!, c);
         const reste = retirerMembre(c, cible);
         tx.delete(db().doc(`joueursClan/${cible}`));
         if (reste) tx.set(db().doc(`clans/${id}`), c);
         else {
           tx.delete(db().doc(`clans/${id}`));
           tx.delete(db().doc(`clanNoms/${c.nomCle}`));
-          tx.delete(db().doc(`clanCodes/${c.code}`));
+          if (codeActuel) tx.delete(db().doc(`clanCodes/${codeActuel}`));
+          tx.delete(db().doc(`clanSecrets/${id}`));
         }
         return { ok: true, dissous: !reste };
       }
@@ -235,12 +270,23 @@ export const clan = onCall(OPTIONS, async (requete) => {
         if (!id) erreur('Tu ne fais partie d\'aucun clan.');
         const c = await clanDe(tx, id!);
         if (!peutGerer(c, uid)) erreur('Seuls le Coach et ses adjoints changent le lien d\'invitation.');
+        const ancien = await codeDuClan(tx, id!, c);
         let code = nouveauCode(hasard);
         for (let i = 0; i < 5 && (await tx.get(db().doc(`clanCodes/${code}`))).exists; i++) code = nouveauCode(hasard);
-        tx.delete(db().doc(`clanCodes/${c.code}`));
-        c.code = code;
+        if (ancien) tx.delete(db().doc(`clanCodes/${ancien}`));
         tx.set(db().doc(`clanCodes/${code}`), { id });
-        tx.set(db().doc(`clans/${id}`), c);
+        tx.set(db().doc(`clanSecrets/${id}`), { code });
+        if (c.code) { delete c.code; tx.set(db().doc(`clans/${id}`), c); }
+        return { ok: true, code };
+      }
+      case 'monCode': {
+        // Le code d'invitation, seulement pour un membre du clan (audit S1, 30/11/2026).
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        const c = await clanDe(tx, id!);
+        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun clan.');
+        const code = await codeDuClan(tx, id!, c);
+        if (!code) erreur('Ce clan n\'a pas de lien d\'invitation : demande au Coach d\'en créer un nouveau.');
         return { ok: true, code };
       }
       case 'profil': {

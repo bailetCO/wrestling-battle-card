@@ -11,7 +11,7 @@ const T0 = Date.UTC(2026, 10, 30, 12);
 const profil = (n: string) => ({ pseudo: n, idCoach: `id-${n}`, perso: { s: 'usa-explosif' } });
 
 function clanDe(n: number): Clan {
-  const c = nouveauClan('u0', 'Les Lutteurs', profil('Coach0'), 'ABCDEF', T0);
+  const c = nouveauClan('u0', 'Les Lutteurs', profil('Coach0'), T0);
   for (let i = 1; i < n; i++) assert.equal(ajouterMembre(c, `u${i}`, profil(`Joueur${i}`), T0 + i * 1000), null);
   return c;
 }
@@ -251,4 +251,24 @@ test('équipe des créateurs : Cocoach + 4 créateurs, le même choix toute la s
   const six = [...quatre, cr('ALPHA'), cr('BETA')];
   assert.deepEqual(equipeCreateurs(six, '2026-S52'), equipeCreateurs([...six].reverse(), '2026-S52')); // ordre de lecture sans effet
   assert.equal(equipeCreateurs(quatre.slice(0, 3), '2026-S52'), null); // pas assez de créateurs
+});
+
+test('audit S4 : au plus 30 actions de clan par minute, 10 demandes d\'entrée par heure', async () => {
+  const { limiter, ACTIONS_PAR_MINUTE, DEMANDES_PAR_HEURE } = await import('../functions/src/clans-regles');
+  let l: ReturnType<typeof limiter> | undefined;
+  for (let i = 0; i < ACTIONS_PAR_MINUTE; i++) { l = limiter(l as never, 'profil', T0 + i); assert.equal(typeof l, 'object'); }
+  assert.match(limiter(l as never, 'profil', T0 + 100) as string, /attends une minute/);
+  assert.equal(typeof limiter(l as never, 'profil', T0 + 60_000), 'object'); // nouvelle minute
+  let d: ReturnType<typeof limiter> | undefined;
+  for (let i = 0; i < DEMANDES_PAR_HEURE; i++) d = limiter(d as never, 'demander', T0 + i * 61_000);
+  assert.match(limiter(d as never, 'demander', T0 + 11 * 61_000) as string, /demandes cette heure-ci/);
+  assert.equal(typeof limiter(d as never, 'demander', T0 + 3_700_000), 'object'); // une heure après
+});
+
+test('audit S6 : une guerre jouée plus vite qu\'un humain est refusée', async () => {
+  const { guerreTropRapide, SECONDES_MIN_PAR_TOUR } = await import('../functions/src/clans-regles');
+  const rapports = [Array(18).fill({}), Array(20).fill({}), null, Array(10).fill({}), Array(2).fill({})]; // 50 tours
+  assert.ok(guerreTropRapide(T0, T0 + 30_000, rapports));
+  assert.ok(!guerreTropRapide(T0, T0 + 50 * SECONDES_MIN_PAR_TOUR * 1000, rapports));
+  assert.ok(!guerreTropRapide(T0, T0 + 1000, [null, null, null, null, null])); // tout abandonné
 });

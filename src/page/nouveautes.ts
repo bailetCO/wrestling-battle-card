@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.51.1';
+export const VERSION = '0.52.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.52.0',
+    date: '2026-11-30',
+    lignes: [
+      'Jeu plus sûr pour la bêta : clans, classements et guerre de clan mieux protégés contre la triche.',
+      'Corrections : tournoi avec Mon Club vide, bulle de quête qui cachait le booster (elle s\'affiche maintenant en haut), 4e action de ton lutteur retrouvée après un rechargement.',
+      'Recherche en ligne : sans réseau, tu affrontes l\'ordinateur après 30 secondes comme prévu.',
+      'Dialogues de Darius et Cocoach retouchés pour une histoire plus cohérente.',
+    ],
+  },
   {
     version: '0.51.1',
     date: '2026-11-30',
@@ -28,7 +38,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.50.0',
     date: '2026-11-30',
     lignes: [
-      'Ton lutteur garde au moins 2 actions de sa carte d\'origine, sans actions de Champion du Monde, et ses chiffres baissent un peu : il était bien trop fort.',
+      'Les actions de Champion du Monde sont réservées aux Champions du Monde : ton lutteur ne peut plus les prendre.',
       'Buffs rééquilibrés : +1, +2 et +5 % (maximum 5 % par carte). Ceux que tu avais sont convertis automatiquement.',
       'Ton clan s\'ouvre maintenant depuis Mon Club. Dans Social, la section Clan sert à en trouver ou en créer un.',
     ],

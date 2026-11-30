@@ -79,7 +79,7 @@ export const DESTINATIONS: Record<IdDestination, { lien: string; bouton: string;
   fort: { lien: '#rapide', bouton: 'Entraînement contre l\'ordinateur fort', reglage: 'fort' },
   enchainement: { lien: '#rapide', bouton: 'Entraînement en Enchaînement', reglage: 'enchainement' },
   infini: { lien: '#rapide', bouton: 'Entraînement en durée infinie', reglage: 'infini' },
-  boutique: { lien: '#social', bouton: 'Aller à la boutique' },
+  boutique: { lien: '#boutique', bouton: 'Aller à la Boutique' },
   collection: { lien: '#collection', bouton: 'Aller à la Collection' },
   fusion: { lien: '#fusion', bouton: 'Aller à la Fusion' },
   tournois: { lien: '#tournois', bouton: 'Aller aux Tournois' },
