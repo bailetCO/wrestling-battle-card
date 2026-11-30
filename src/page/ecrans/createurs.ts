@@ -2,10 +2,11 @@
 // créateur (il débloque le créateur, avec un booster épique) ; dessous, un bloc par créateur débloqué,
 // avec sa série de 4 défis du mois (voir ../challenges.ts). Cocoach (code COCOACH) est intégré au jeu.
 
+import { REGLES } from '../../moteur';
 import { moisUTC } from '../classement';
-import { COCOACH_CREATEUR, DEFIS, cadreCreateur, debloquerCreateur, majChallenges, prochainDefi } from '../challenges';
+import { COCOACH_CREATEUR, DEFIS, cadreCreateur, createursDebloques, debloquerCreateur, majChallenges, prochainDefi } from '../challenges';
 import { sauver } from '../collection';
-import { codeValide, enregistrerCreateur, lienInstagram, lireCode, noterSoutien, normaliserCode } from '../createurs';
+import { codeValide, codesCreateursExistants, enregistrerCreateur, lienInstagram, lireCode, lireCreateursActifs, noterSoutien, normaliserCode } from '../createurs';
 import { carteJoueur } from './accueil';
 import { ecranArene } from './carriere';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -72,10 +73,12 @@ export function ecranChallenges(message = '') {
       ${enTete('Challenge ton Créateur', 'Relève les défis de tes créateurs de contenu préférés. Nouveaux défis chaque mois !')}
       ${message}
       <section class="bloc"><p>🎯 Ce mois-ci : <b>${k.points} point${k.points > 1 ? 's' : ''}</b> de challenge. <a href="#classement">Voir la division Challenge</a></p></section>
+      <section class="bloc chasse-createurs" data-chasse><p class="note">Chargement des créateurs…</p></section>
       ${blocCodeCreateur()}
       ${S.collection.createurs.map((x) => blocCreateur(x.code)).join('')}
     </main>`;
   brancherCodeCreateur(app);
+  void remplirChasse(app);
   // Petit bouton 🃏 : la carte du créateur en grand (sans plier ni déplier ses défis).
   app.querySelectorAll<HTMLButtonElement>('[data-voir-carte]').forEach((b) => b.addEventListener('click', (ev) => {
     ev.preventDefault();
@@ -86,6 +89,26 @@ export function ecranChallenges(message = '') {
   // Le lien Instagram s'ouvre sans plier ni déplier les défis.
   app.querySelectorAll<HTMLAnchorElement>('[data-insta]').forEach((a) => a.addEventListener('click', (ev) => ev.stopPropagation()));
   window.scrollTo(0, 0);
+}
+
+// Chasse aux créateurs (30/11/2026, demande de Corentin) : combien de créateurs sont débloqués sur tous
+// ceux qui existent (sans dévoiler les codes des autres), et la récompense du mois quand tous leurs
+// défis sont relevés.
+async function remplirChasse(racine: ParentNode) {
+  const bloc = racine.querySelector<HTMLElement>('[data-chasse]');
+  if (!bloc) return;
+  let existants: string[];
+  try { existants = codesCreateursExistants(await lireCreateursActifs()); } catch { bloc.remove(); return; }
+  if (!racine.contains(bloc)) return;
+  const c = S.collection;
+  const n = createursDebloques(c, existants);
+  const tousFaits = existants.filter((code) => (c.challenges.faits[code] ?? 0) >= DEFIS.length).length;
+  const T = REGLES.challenges.tousLesCreateurs;
+  const obtenue = c.challenges.tous === c.challenges.mois && !!c.challenges.mois;
+  bloc.innerHTML = `
+    <h2>🔎 Chasse aux créateurs <small>${n} / ${existants.length}</small></h2>
+    <p>Créateurs débloqués : <b>${n} sur ${existants.length}</b>.${n < existants.length ? ` Il en reste ${existants.length - n} à trouver : abonne-toi aux comptes des créateurs de lutte, ils partagent leur code !` : ' Tu les as tous trouvés !'}</p>
+    <p>Défis de tous les créateurs relevés ce mois-ci : <b>${tousFaits} / ${existants.length}</b>. ${obtenue ? '✓ Récompense du mois reçue.' : `Récompense : ${T.champions} carte Champion du Monde, ${T.epiques} boosters épiques et le cadre « Chasseur de créateurs ».`}</p>`;
 }
 
 // En haut du choix du lutteur : la carte du créateur et le défi en cours.

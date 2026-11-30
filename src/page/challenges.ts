@@ -6,7 +6,7 @@
 // Cocoach est le premier créateur : code COCOACH, intégré au jeu (pas de fiche Firebase), avec une
 // carte « créateur » à part de sa carte secrète des Jeux.
 
-import { NIVEAUX, REGLES, type Hasard } from '../moteur';
+import { CHAMPIONS, NIVEAUX, REGLES, type Hasard } from '../moteur';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { enregistrerCreateur, type Createur } from './createurs';
 
@@ -14,6 +14,7 @@ const C = REGLES.challenges;
 export const DEFIS = C.defis;
 export const COCOACH_CREATEUR: Createur = { code: 'COCOACH', nom: 'Cocoach', nation: 'europe', image: '' };
 export const cadreCreateur = (code: string) => `createur:${code}`;
+export const CADRE_CHASSEUR = 'chasseur:createurs';
 
 export interface EtatChallenges {
   mois: string; // « 2026-12 »
@@ -22,6 +23,7 @@ export interface EtatChallenges {
   derniere: number; // heure (ms) du dernier défi relevé (anti-triche)
   enAttente: { mois: string; points: number }[]; // mois terminés pas encore récompensés
   badge: string; // dernier mois où le joueur était dans le Top 10 (badge « Challenger »)
+  tous?: string; // dernier mois où tous les défis de tous les créateurs ont été relevés (récompense donnée)
 }
 export const challengesVides = (): EtatChallenges => ({ mois: '', faits: {}, points: 0, derniere: 0, enAttente: [], badge: '' });
 
@@ -84,6 +86,27 @@ export function releverDefi(c: Collection, code: string, i: number, r: ResultatD
   const cadre = i === DEFIS.length - 1 && !c.classement.cadres.includes(cadreCreateur(code));
   if (cadre) c.classement.cadres.push(cadreCreateur(code));
   return { boosters, points: d.points, cadre, carte };
+}
+
+// Créateurs débloqués parmi ceux qui existent (noms publics), pour le compteur « x / n ».
+export const createursDebloques = (c: Collection, existants: string[]) => existants.filter((code) => c.createurs.some((x) => x.code === code)).length;
+
+// Tous les défis de tous les créateurs existants relevés ce mois-ci : la récompense du mois (une fois par
+// mois). null si ce n'est pas (encore) le cas ou si elle est déjà donnée.
+export function recompenseTousLesCreateurs(c: Collection, existants: string[], mois: string, hasard: Hasard): { boosters: Booster[]; cadre: boolean } | null {
+  majChallenges(c, mois);
+  const k = c.challenges;
+  if (!existants.length || k.tous === mois) return null;
+  if (!existants.every((code) => c.createurs.some((x) => x.code === code) && (k.faits[code] ?? 0) >= DEFIS.length)) return null;
+  k.tous = mois;
+  const T = C.tousLesCreateurs;
+  const champions = Array.from({ length: T.champions }, () => CHAMPIONS[Math.floor(hasard() * CHAMPIONS.length)].id);
+  const nouvelles = [...new Set(champions.filter((id) => !(c.exemplaires[id] > 0)))];
+  for (const id of champions) c.exemplaires[id] = (c.exemplaires[id] ?? 0) + 1;
+  const boosters: Booster[] = [{ type: 'recompense', cartes: champions, nouvelles }, ...Array.from({ length: T.epiques }, () => ouvrirBooster(c, hasard, 'epique'))];
+  const cadre = !c.classement.cadres.includes(CADRE_CHASSEUR);
+  if (cadre) c.classement.cadres.push(CADRE_CHASSEUR);
+  return { boosters, cadre };
 }
 
 // Fin d'un mois : récompense selon les points, plus le Top 10 (badge « Challenger »).

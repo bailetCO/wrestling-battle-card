@@ -227,8 +227,11 @@ service cloud.firestore {
 
     // Codes créateurs (28/11/2026) : createurs/<CODE>, créés par Corentin dans la console (personne
     // ne les écrit depuis le jeu). soutiens/<joueur>_<CODE> : un joueur note qu'il a entré un code.
+    // Codes secrets (30/11/2026) : une fiche se lit par son code (le joueur l'a trouvé), mais la liste
+    // ne se lit pas (elle dévoilerait les codes) ; le jeu demande la liste publique à la fonction « createurs ».
     match /createurs/{code} {
-      allow read: if connecte();
+      allow get: if connecte();
+      allow list: if false;
       allow write: if false;
     }
     match /soutiens/{id} {
