@@ -42,6 +42,6 @@ Liste de travail entre les sessions. Une ligne cochée = fait et publié.
 1. Mesurer l'équilibrage du personnage (actions choisies librement) et des buffs (skill /equilibrage).
 2. Essai du personnage en ligne avec deux vrais téléphones.
 3. Lot E : buffs en euros (2,99 / 4,99 / 9,99 €) par Stripe (serveur à modifier ; présenter le plan d'abord). Avant les vrais paiements : compléter mentions légales et CGV (SIRET, adresse, TVA, médiateur).
-4. Anomalies de l'intégration mondiale (direction-artistique/studio/anomalies-integration-mondiale.md) : noms à revoir (Cem Yilmaz, noms réels possibles, paires presque identiques), 55 images à recompresser, 80 cadrages de visage, maquette « Hugo Delmas ».
+4. ~~Anomalies de l'intégration mondiale~~ : traitées le 30/11/2026 (11 noms changés, 66 images refaites plus nettes, 11 visages recadrés, maquette corrigée ; voir direction-artistique/studio/anomalies-integration-mondiale.md).
 5. Avant une ouverture plus large : liste /avant-lancement (achats, triche, sauvegarde, vie privée).
 6. Côté Corentin : révoquer l'accès « OAuth 2.0 Playground » du compte Google ; garder ou supprimer la branche restauration-avant-mondiale-0.35.1.

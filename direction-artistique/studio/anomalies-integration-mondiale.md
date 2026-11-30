@@ -1,6 +1,14 @@
 # Anomalies restantes — intégration mondiale (0.36.0, 29/11/2026)
 
-Aucune ressource n'a été isolée : les 480 illustrations des 80 lutteurs sont intégrées. Les points ci-dessous ne bloquent pas le jeu ; ils sont à traiter lors d'une prochaine mise à jour.
+Aucune ressource n'a été isolée : les 480 illustrations des 80 lutteurs sont intégrées.
+
+**Traité le 30/11/2026** (validé par Corentin) :
+1. Netteté : l'outil d'import recompresse moins fort toute image sous 32 dB (qualité 90, puis 95). 66 images réécrites depuis les originaux du studio (empreintes SHA256 vérifiées) ; 11 restent entre 29 et 32 dB même en qualité 95 (images très détaillées : limite du format WebP, qui garde les couleurs en plus basse résolution ; le « sans perte » les rendrait 6 fois plus lourdes). Poids : +2,9 Mo.
+2. Cadrages : les 80 visages contrôlés sur planche ; 69 gardent le cadrage par défaut (validé), 11 recadrés (afrique-defenseur, europe, europe-puissant, georgie-2, -4, -5, -6, kazakhstan-1, -6, turquie-2, -4). Tous notés dans reglages.json.
+3. Noms : 11 lutteurs renommés (les 8 ci-dessous et 3 paires proches trouvées ensuite : Rashad Velzari → Orkhan Velzari, Tural Kazveri → Nijat Kazveri, Amadou Darsané → Moussa Darsané). Écarts notés dans reglages.json.
+4. Maquette : « Hugo Delmas » remplacé par Lukas Müller.
+
+Le détail d'origine reste ci-dessous pour mémoire.
 
 ## 1. Netteté après compression WebP (sous le seuil de 32 dB)
 

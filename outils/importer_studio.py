@@ -232,9 +232,15 @@ def encoder(im: Image.Image, fmt: tuple[int, int, int]) -> tuple[bytes, float]:
     if im.size[0] * h != im.size[1] * l:
         raise ValueError(f'proportions {im.size} différentes de {l}×{h} : refus de déformer')
     petit = im.convert('RGB').resize((l, h), Image.LANCZOS)
-    tampon = io.BytesIO()
-    petit.save(tampon, 'WEBP', quality=q, method=6)
-    return tampon.getvalue(), qualite_db(petit, tampon.getvalue())
+    # Image trop abîmée par la compression (sous le seuil) : on recommence moins compressé (30/11/2026,
+    # 55 images de l'intégration mondiale), jusqu'à la qualité 95 au plus.
+    for qualite in [q] + [x for x in (90, 95) if x > q]:
+        tampon = io.BytesIO()
+        petit.save(tampon, 'WEBP', quality=qualite, method=6)
+        db = qualite_db(petit, tampon.getvalue())
+        if db >= SEUIL_QUALITE_DB:
+            break
+    return tampon.getvalue(), db
 
 
 def carre_visage(im: Image.Image, v: dict) -> Image.Image:
