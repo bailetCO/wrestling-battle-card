@@ -21,6 +21,7 @@ import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage } from './personnage';
 import { ecranClan } from './clan';
+import { fondDe, poserFond } from '../fonds';
 
 // ---------- Navigation ----------
 
@@ -31,7 +32,8 @@ export function route() {
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
-  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') return ecranCreationPersonnage();
+  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('leger'); return ecranCreationPersonnage(); }
+  if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
   if (S.mode === 'ligne') return; // un combat en ligne est en cours : on n'y touche pas

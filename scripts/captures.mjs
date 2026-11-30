@@ -25,6 +25,7 @@ const ECRANS = [
   ['collection', '#collection'], ['fusion', '#fusion'], ['tournois', '#tournois'], ['club', '#club'],
   ['social', '#social'], ['histoire', '#histoire'], ['saison', '#saison'], ['quetes', '#quetes'],
   ['recompenses', '#recompenses'], ['regles', '#regles'], ['tutoriel', '#tutoriel'], ['amis', '#amis'],
+  ['boutique', '#boutique'], ['personnage', '#personnage'], ['clan', '#clan'], ['pass', '#pass'], ['classement', '#classement'], ['createurs', '#challenges'],
 ];
 
 // Petit serveur pour le jeu construit : la page et ses images (public/ copié dans dist/).

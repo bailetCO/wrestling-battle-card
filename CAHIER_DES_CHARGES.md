@@ -916,6 +916,16 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 - Étape 1 (moteur et tests) faite le 25/11/2026. Mesures sur 2 000 combats rapides (2e version des ruptures) : 29 % des séquences sont touchées par une rupture, 11 % des combats finissent par tombé, l'ordinateur fort bat le normal 54 % du temps. Étape 2 (écran en combat rapide contre l'ordinateur) faite le 25/11/2026 : case « Mode Enchaînement » sur l'écran du combat rapide ; trois cases à remplir en touchant les actions dans l'ordre (une case remplie se retire d'un toucher, avec celles qui suivent) ; endurance restante après la séquence affichée ; actions trop chères grisées, « Lutte » seulement quand plus rien n'est payable ; bouton « Valider la séquence » ; fenêtre de Vision de jeu avec la dernière action de l'ordinateur ; pile ou face pendant la séquence ; les duels se révèlent l'un après l'autre, puis « CHAÎNE BRISÉE ! » en cas de rupture ; le Récap sépare les séquences. Le combat auto reste disponible (il joue tour par tour sur 12 tours).
 - Étape 3 (entre amis) faite le 26/11/2026 : à la création de la salle, case « Mode Enchaînement » (combinable avec « Combat rapide »). Chaque séquence est envoyée d'abord sous forme d'empreinte, puis dévoilée (une séquence modifiée après l'envoi est détectée) ; elle tient dans un seul nombre. La Vision de jeu montre la dernière action de l'ami et permet de changer la sienne. Les annonces pile ou face sont numérotées dans la séquence (il peut y en avoir plusieurs). Le combat entre amis n'a pas pu être essayé en vrai depuis l'environnement de développement (les relais en ligne n'y sont pas joignables) : il est vérifié par des tests où deux joueurs simulés jouent des dizaines de combats complets.
 
+### Fonds d'écran des sections (30/11/2026)
+Chaque section a une illustration de fond (public/ui/fonds/, prompts dans direction-artistique/fonds-ecrans/),
+fixe derrière l'écran, sous un voile sombre (léger en haut, fort en bas) : Combat et Entraînement (Darius
+accueille dans la salle), Carrière (drapeaux des nations), Mode histoire (Darius et Cocoach), Tournois (rouges
+contre bleus), Saison (carte au trésor de l'Interclub aux Jeux), Combat entre amis (poignée de main),
+Challenge ton Créateur (les créateurs en équipe), Mon Club, Clan (« Wrestling Crew »), Pass (tunnel doré),
+Récompenses et Quêtes (banc du vestiaire), Classement (bannières des divisions). Fond léger commun (gros plan
+du tapis) : Collection, Fusion, Mon lutteur, création du lutteur, Profil, Tableau de bord, Social, Boutique,
+Règles et Tutoriel. Sans illustration : Fin de combat, Mentions légales. L'accueil et le combat gardent les leurs.
+
 ### Affichage du combat (28/11/2026)
 
 - Case de l'action dévoilée : sa couleur dit le résultat de l'action, avec une étiquette dessous : réussie (vert, « RÉUSSIE »), ratée par manque de précision (gris, nom barré, « RATÉE »), combo (or brillant, « COMBO ! »), contrée, points renvoyés (rouge, « CONTRÉE »), défendue, bloquée par la défense (bleu, « DÉFENDUE »), battue par l'attaque ou la feinte adverse (orange, « BATTUE »), sans résultat (neutre). L'action spéciale prend les mêmes couleurs, en plus vif.

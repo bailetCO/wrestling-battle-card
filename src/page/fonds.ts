@@ -1,0 +1,25 @@
+// Fonds d'écran des sections (30/11/2026) : une illustration par section, posée derrière l'écran
+// (public/ui/fonds/<nom>.webp), avec un voile sombre pour garder le texte lisible (style.css,
+// body[data-fond]). Accueil et combat gardent leurs propres fonds ; Fin de combat et Mentions légales
+// restent sans illustration (choix de Corentin). Prompts : direction-artistique/fonds-ecrans/.
+
+const PAR_ADRESSE: Record<string, string> = {
+  '#combat': 'entrainement', '#rapide': 'entrainement', '#arene': 'carriere',
+  '#histoire': 'histoire', '#tournois': 'tournois', '#saison': 'saison', '#amis': 'amis',
+  '#challenges': 'createurs', '#club': 'club', '#clan': 'clan', '#pass': 'pass',
+  '#recompenses': 'recompenses', '#quetes': 'recompenses', '#classement': 'classement',
+  // Fond léger commun : écrans remplis de cartes et de listes.
+  '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#personnage': 'leger', '#profil': 'leger',
+  '#tableau': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
+};
+
+// Le fond de l'adresse (#collection…), ou null si l'écran n'en a pas.
+export const fondDe = (adresse: string): string | null => PAR_ADRESSE[adresse] ?? null;
+
+export function poserFond(nom: string | null) {
+  const b = document.body;
+  if (!nom) { delete b.dataset.fond; b.style.removeProperty('--fond-ecran'); return; }
+  if (b.dataset.fond === nom) return;
+  b.dataset.fond = nom;
+  b.style.setProperty('--fond-ecran', `url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/${nom}.webp)`);
+}
