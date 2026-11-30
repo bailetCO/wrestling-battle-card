@@ -88,3 +88,12 @@ test('portefeuille : cartes offertes (classement du mois) : Champion du Monde et
   assert.notEqual(ch1, ch2); // la 2e n'est pas un double de la 1re
   assert.equal(LUTTEURS.find((l) => l.id === leg)?.rarete, 'legendaire');
 });
+
+test('achat en euros reconnu dans le portefeuille (fenêtre « ACHAT RÉUSSI ! »), pas les cadeaux', async () => {
+  const { achatDe } = await import('../src/page/portefeuille');
+  const credit = (motif: string) => ({ id: 'x', pieces: 0, passJours: 0, motif, date: '' });
+  assert.equal(achatDe(credit('Achat : 550 pièces'))?.id, 'pieces-550');
+  assert.equal(achatDe(credit('Achat : Pass Lutteur'))?.pass, true);
+  assert.equal(achatDe(credit('Cadeau de Corentin')), null);
+  assert.equal(achatDe(credit('Achat : produit inconnu')), null);
+});

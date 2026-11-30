@@ -4,6 +4,7 @@ import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
+import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
@@ -207,7 +208,7 @@ export function heroLobby(): string {
         </a>
       </div>
       <div class="lb-cotes gauche">
-        ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetes.length && faites < quetes.length ? '!' : '' })}
+        ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
         ${rond('#classement', 'Classement', 'classement', 'or', `${ICONE_DIVISION[div.id] ?? ''} ${div.nom}`, { verrou: tuileVisible(c, 'classement') ? '' : `Quête ${R_.menu.etapeTuile.classement + 1}` })}
         ${rond('#challenges', 'Challenge ton Créateur', 'createur', 'bleu', soutenu ? echap(soutenu.nom) : 'Créateur', { verrou: tuileVisible(c, 'challenges') ? '' : `Quête ${R_.menu.etapeTuile.challenges + 1}` })}

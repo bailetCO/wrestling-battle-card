@@ -168,6 +168,7 @@ export interface EtatQuetes {
   change: boolean; // une quête a déjà été changée aujourd'hui
   bonus: boolean; // bonus des 3 quêtes déjà reçu
   uniques: string[]; // quêtes uniques réussies (pour toujours)
+  nouveau?: boolean; // du nouveau à voir (quête réussie, quêtes du jour renouvelées) : « ! » sur l'accueil jusqu'à l'écran des quêtes
 }
 
 export const quetesVides = (): EtatQuetes => ({ jour: '', liste: [], change: false, bonus: false, uniques: [] });
@@ -233,7 +234,7 @@ export function quetesDuJour(c: Collection, jour: string): QueteDuJour[] {
     const q = tirer(c, d, liste.map((x) => x.id), h) ?? tirer(c, 'moyenne', liste.map((x) => x.id), h) ?? tirer(c, 'facile', liste.map((x) => x.id), h);
     if (q) liste.push(q);
   }
-  c.quetes = { ...c.quetes, jour, liste, change: false, bonus: false };
+  c.quetes = { ...c.quetes, jour, liste, change: false, bonus: false, nouveau: true };
   return liste;
 }
 
@@ -299,6 +300,11 @@ export function avancerQuete(c: Collection, q: QueteDuJour, ev: EvenementQuete):
   return true;
 }
 
+// « ! » sur le bouton des quêtes du jour (30/11/2026, demande de Corentin) : seulement quand il y a du
+// nouveau (quête réussie, nouvelles quêtes du jour), pas pour une quête simplement en cours.
+export const quetesNouvelles = (c: Collection) => c.quetes.nouveau === true;
+export function quetesVues(c: Collection) { c.quetes.nouveau = false; }
+
 // Note un événement : fait avancer les quêtes du jour ; renvoie les quêtes réussies (et le bonus).
 export function noterQuete(c: Collection, ev: EvenementQuete, jour: string, hasard: Hasard): QueteReussie[] {
   const liste = quetesDuJour(c, jour);
@@ -320,5 +326,6 @@ export function noterQuete(c: Collection, ev: EvenementQuete, jour: string, hasa
     c.quetes.bonus = true;
     faites.push({ titre: 'Bonus : les 3 quêtes du jour', ...donner(c, Q().bonus, hasard) });
   }
+  if (faites.length) c.quetes.nouveau = true;
   return faites;
 }

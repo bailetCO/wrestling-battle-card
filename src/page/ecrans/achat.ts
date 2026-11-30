@@ -13,6 +13,7 @@ import { fenetreCompte } from './compte';
 import { icone } from './icones';
 import { annoncer } from './progression';
 import { verifierPortefeuille } from './portefeuille';
+import type { Produit } from '../../../functions/src/regles';
 
 const FONCTIONS = `https://europe-west1-${FIREBASE.projectId}.cloudfunctions.net`;
 export const prixTexte = (centimes: number) => `${(centimes / 100).toFixed(2).replace('.', ',')} €`;
@@ -87,4 +88,46 @@ export function retourPaiement() {
   // Stripe prévient le serveur en quelques secondes : on relit le portefeuille plusieurs fois.
   setTimeout(() => annoncer('Merci pour ton achat !', '#', 'Il arrive dans quelques secondes…'), 4500);
   for (const t of [5000, 10_000, 20_000, 40_000]) setTimeout(() => void verifierPortefeuille(true), t);
+}
+
+// Achat réussi (30/11/2026, demande de Corentin) : fenêtre « ACHAT RÉUSSI ! », icône du produit, pluie de
+// pièces, compteur qui défile de l'ancien au nouveau solde, résumé de l'achat. En fermant, le compteur
+// de pièces de l'accueil fait un petit saut doré.
+export function fenetreAchatReussi(achats: Produit[], soldeAvant: number, soldeApres: number, passJusqua: string) {
+  const pieces = achats.reduce((t, p) => t + p.pieces, 0);
+  const pass = achats.some((p) => p.pass);
+  const paye = achats.reduce((t, p) => t + p.centimes, 0);
+  const fin = passJusqua ? new Date(new Date(passJusqua).getTime() - 1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+  const lignes = achats.map((p) => `<li><b>${p.nom}</b> · ${prixTexte(p.centimes)}${p.bonus ? ` <span class="achat-bonus">+${p.bonus} % offerts</span>` : ''}</li>`).join('');
+  const pluie = pieces ? `<div class="ar-pluie" aria-hidden="true">${Array.from({ length: 18 }, (_, i) =>
+    `<i style="--x:${(i * 37) % 100}%;--d:${(i % 6) * 0.12}s;--t:${1.1 + (i % 4) * 0.2}s">${icone('piece', 'ar-piece')}</i>`).join('')}</div>` : '';
+  const f = ouvrirFenetre(`
+    ${pluie}
+    <h2 class="onomato rouge ar-titre">ACHAT RÉUSSI !</h2>
+    <div class="ar-produit">${icone(pass && !pieces ? 'pass' : 'sac-pieces', 'ar-ico')}</div>
+    ${pieces ? `<p class="ar-compteur">${icone('piece', 'ar-piece-ico')}<b data-compteur>${soldeAvant}</b></p><p class="ar-gain">+${pieces} pièces</p>` : ''}
+    ${pass ? `<p class="ar-gain">${REGLES.pass.nom} activé${fin ? ` jusqu'au ${fin}` : ''} !</p>` : ''}
+    <ul class="ar-resume">${lignes}</ul>
+    ${achats.length > 1 ? `<p class="note">Total payé : ${prixTexte(paye)}</p>` : ''}
+    ${pieces ? `<p class="note">Ton nouveau solde : <b>${soldeApres} pièces</b>.</p>` : ''}
+    ${pass ? '<a class="secondaire lien-bouton" href="#pass" data-fermer>Voir mon pass</a>' : ''}
+    <button class="principal" data-fermer>Super !</button>`, true);
+  f.classList.add('voile-achat');
+  const b = f.querySelector<HTMLElement>('[data-compteur]');
+  if (b) {
+    const debut = performance.now(), duree = 1500;
+    const pas = (t: number) => {
+      const k = Math.min(1, (t - debut - 500) / duree);
+      if (k > 0) b.textContent = String(Math.round(soldeAvant + (soldeApres - soldeAvant) * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(pas);
+      else b.classList.add('fini');
+    };
+    requestAnimationFrame(pas);
+  }
+  f.addEventListener('click', (ev) => {
+    if (!(ev.target as HTMLElement).closest('[data-fermer]')) return;
+    setTimeout(() => document.querySelectorAll('.lb-monnaie[href="#boutique"], .entete-pieces, .monnaie-pieces').forEach((m) => {
+      m.classList.remove('saut-dore'); void (m as HTMLElement).offsetWidth; m.classList.add('saut-dore');
+    }), 50);
+  });
 }
