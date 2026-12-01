@@ -123,7 +123,7 @@ export function libelleCadeau(e: Pick<Evenement, 'cadeau' | 'quantite'>): string
 // arrêter un, l'administrateur touche « Arrêter » (une fiche evenements/<id> arrêtée le remplace).
 
 export const ANNEE_AVENT = 2026;
-export const HEURE_AVENT = 18; // heure de Paris : celle de la publication du jour (13 h à Saint-Barthélemy)
+export const HEURE_AVENT = 6; // heure de Paris (1 h à Saint-Barthélemy)
 export const JOURS_SPECIAUX_AVENT = [5, 12, 19, 24] as const;
 export const CARTE_PACK_AVENT = 'cocoach'; // carte spéciale du pack mystère du 24 décembre
 

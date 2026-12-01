@@ -128,7 +128,7 @@ test('libellé de la bannière', () => {
   assert.equal(libelleCadeau({ cadeau: 'carte-champion', quantite: 1 }), 'Une carte Champion du Monde offerte');
 });
 
-test('calendrier de l\'Avent : 24 jours, jours spéciaux, pièces réparties, 18 h à Paris pendant 24 h', () => {
+test('calendrier de l\'Avent : 24 jours, jours spéciaux, pièces réparties, 6 h à Paris pendant 24 h', () => {
   const ev = evenementsAvent(2026);
   assert.deepEqual(Object.keys(CALENDRIER_AVENT).map(Number), Array.from({ length: 24 }, (_, i) => i + 1));
   assert.equal(new Set(ev.map((e) => e.id)).size, ev.length, 'identifiants uniques');
@@ -137,9 +137,9 @@ test('calendrier de l\'Avent : 24 jours, jours spéciaux, pièces réparties, 18
   assert.equal(pieces, 2500); // 4 × 250 + 10 × 100 + 500 le 24
   assert.equal(ev.filter((e) => e.cadeau === 'pieces' && e.quantite === 500).length, 1); // seulement le 24
   const j1 = ev.filter((e) => e.id.startsWith('avent-2026-12-01'));
-  assert.equal(j1[0].debut, '2026-12-01T17:00:00.000Z'); // 18 h à Paris (heure d'hiver)
-  assert.equal(j1[0].fin, '2026-12-02T17:00:00.000Z');
-  assert.equal(heureDeParis(2026, 7, 1, 18), '2026-07-01T16:00:00.000Z'); // heure d'été
+  assert.equal(j1[0].debut, '2026-12-01T05:00:00.000Z'); // 6 h à Paris (heure d'hiver)
+  assert.equal(j1[0].fin, '2026-12-02T05:00:00.000Z');
+  assert.equal(heureDeParis(2026, 7, 1, 6), '2026-07-01T04:00:00.000Z'); // heure d'été
   for (const e of ev) assert.equal(typeof validerEvenement({ cadeau: e.cadeau, titre: e.titre, quantite: e.quantite, carte: e.carte || undefined }), 'object', e.id);
   const pack = ev.find((e) => e.cadeau === 'pack-mystere');
   assert.equal(pack?.carte, 'cocoach');
@@ -148,7 +148,7 @@ test('calendrier de l\'Avent : 24 jours, jours spéciaux, pièces réparties, 18
 test('calendrier de l\'Avent : en cours au bon moment, arrêté par une fiche de la base', () => {
   const tous = fusionnerEvenements([]);
   assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-05T18:30:00Z')).map((e) => e.id), ['avent-2026-12-05-1', 'avent-2026-12-05-2', 'avent-2026-12-05-3']);
-  assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-01T16:59:00Z')), []);
+  assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-01T04:59:00Z')), []);
   assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-25T18:00:00Z')), []);
   const arrete = { ...tous.find((e) => e.id === 'avent-2026-12-02-1')!, arrete: true };
   const avec = fusionnerEvenements([arrete]);
