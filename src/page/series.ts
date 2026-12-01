@@ -1,0 +1,124 @@
+// Séries de cartes et styles (étape 1, 02/12/2026, décisions de Corentin ; sans affichage).
+// - Séries : Base (les 120 lutteurs, les 12 Champions du Monde, Darius et Cocoach), Personnage (la carte
+//   Personnage ; bientôt une 2e possible), Créateurs (cartes des codes créateurs), Noël (❄ : versions Noël
+//   des créateurs, SERIE_NOEL dans config.ts).
+// - Numéro de série : un numéro par ILLUSTRATION (une par rareté atteignable, de la rareté de départ de
+//   la carte jusqu'au Champion du Monde), dans l'ordre : nation, lutteur, rareté ; puis les Champions du
+//   Monde et les cartes à part. Série Noël : numérotation à part, dans l'ordre de SERIE_NOEL.
+// - Styles : un style de série (aujourd'hui « noel ») se pose sur une carte choisie par le joueur et
+//   l'habille pour toujours. La carte reste dans sa série (affichée habillée) et apparaît aussi à la fin
+//   de la série du style. Une carte ne reçoit pas le style de sa propre série.
+
+import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_NOEL, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
+import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
+
+export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel';
+export type IdStyle = 'noel';
+export const STYLES: IdStyle[] = ['noel'];
+export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
+
+export const SERIES: { id: IdSerie; nom: string }[] = [
+  { id: 'base', nom: 'Série de base' },
+  { id: 'personnage', nom: 'Mon lutteur' },
+  { id: 'createurs', nom: 'Créateurs' },
+  { id: 'noel', nom: 'Noël' },
+];
+
+export function serieDe(id: string): IdSerie {
+  if (id === ID_PERSONNAGE || id === ID_ADVERSE || id.startsWith(`${ID_PERSONNAGE}-`)) return 'personnage';
+  if (id.startsWith('noel-')) return 'noel';
+  if (id.startsWith('createur-')) return 'createurs';
+  return 'base';
+}
+
+// Raretés illustrées d'une carte : de sa rareté de départ jusqu'au Champion du Monde.
+const raretesDe = (rarete: NiveauCarte) => NIVEAUX.slice(NIVEAUX.indexOf(rarete));
+
+// Série de base : clé « id|rareté » → numéro (1, 2, …).
+const NUMEROS_BASE = (() => {
+  const m = new Map<string, number>();
+  let n = 0;
+  for (const nation of NATIONS) {
+    for (const l of LUTTEURS.filter((x) => x.nation === nation.id)) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
+  }
+  for (const l of [...CHAMPIONS, ...CARTES_SPECIALES]) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
+  return m;
+})();
+export const TOTAL_BASE = NUMEROS_BASE.size;
+
+// Série Noël : 1 numéro pour un Champion du Monde, 2 pour une Légendaire (Légendaire puis Champion).
+const NUMEROS_NOEL = (() => {
+  const m = new Map<string, number>();
+  let n = 0;
+  for (const c of SERIE_NOEL) for (const r of raretesDe(c.rarete)) m.set(`${c.id}|${r}`, ++n);
+  return m;
+})();
+// Total prévu quand la série est complète : les cartes déjà listées, plus les suivantes en Légendaire (2 chacune).
+export const TOTAL_NOEL = NUMEROS_NOEL.size + Math.max(0, TAILLE_SERIE_NOEL - SERIE_NOEL.length) * 2;
+
+// Numéro de l'illustration d'une carte à une rareté (null : pas de numéro, ex. carte Personnage ou créateur).
+export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; numero: number; total: number } | null {
+  const serie = serieDe(id);
+  if (serie === 'base') { const n = NUMEROS_BASE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_BASE } : null; }
+  if (serie === 'noel') { const n = NUMEROS_NOEL.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NOEL } : null; }
+  return null;
+}
+export const texteNumero = (n: { numero: number; total: number }) => `${String(n.numero).padStart(3, '0')}/${String(n.total).padStart(3, '0')}`;
+
+// Catégorie de poids d'un lutteur (null pour les cartes sans catégorie : Personnage, créateurs…).
+export const poidsDe = (id: string): number | null => POIDS_LUTTEURS[id] ?? null;
+
+// ---------- Styles du joueur (sauvegarde) ----------
+
+export interface EtatStyles {
+  stock: Partial<Record<IdStyle, number>>; // styles gagnés, pas encore posés
+  poses: Record<string, IdStyle>; // carte → style posé (pour toujours)
+}
+export const stylesVides = (): EtatStyles => ({ stock: {}, poses: {} });
+
+// Lecture d'une sauvegarde : seulement des styles connus et des nombres entiers positifs.
+export function lireStyles(x: unknown): EtatStyles {
+  const s = stylesVides();
+  if (!x || typeof x !== 'object') return s;
+  const o = x as { stock?: unknown; poses?: unknown };
+  if (o.stock && typeof o.stock === 'object') {
+    for (const st of STYLES) {
+      const v = (o.stock as Record<string, unknown>)[st];
+      if (typeof v === 'number' && Number.isInteger(v) && v > 0) s.stock[st] = Math.min(v, 999);
+    }
+  }
+  if (o.poses && typeof o.poses === 'object') {
+    for (const [carte, st] of Object.entries(o.poses as Record<string, unknown>)) {
+      if (carte !== '__proto__' && STYLES.includes(st as IdStyle)) s.poses[carte] = st as IdStyle;
+    }
+  }
+  return s;
+}
+
+export const styleDe = (e: EtatStyles, carte: string): IdStyle | null => e.poses[carte] ?? null;
+
+export function gagnerStyle(e: EtatStyles, style: IdStyle, n = 1) {
+  e.stock[style] = Math.min(999, (e.stock[style] ?? 0) + n);
+}
+
+// Pourquoi ce style ne peut pas aller sur cette carte (null : c'est possible).
+export function refusStyle(e: EtatStyles, style: IdStyle, carte: string, possede: boolean): string | null {
+  if (!(e.stock[style] ?? 0)) return 'Tu n\'as pas de style à poser.';
+  if (!possede) return 'Tu ne possèdes pas cette carte.';
+  if (serieDe(carte) === SERIE_DU_STYLE[style]) return 'Cette carte a déjà ce style : elle fait partie de sa série.';
+  if (e.poses[carte]) return 'Cette carte est déjà habillée.';
+  return null;
+}
+
+// Pose un style sur une carte (définitif) : un style du stock en moins.
+export function poserStyle(e: EtatStyles, style: IdStyle, carte: string, possede: boolean): string | null {
+  const refus = refusStyle(e, style, carte, possede);
+  if (refus) return refus;
+  e.stock[style] = (e.stock[style] ?? 0) - 1;
+  if (!e.stock[style]) delete e.stock[style];
+  e.poses[carte] = style;
+  return null;
+}
+
+// Cartes habillées d'un style : montrées à la fin de la série du style.
+export const cartesHabillees = (e: EtatStyles, style: IdStyle) => Object.keys(e.poses).filter((c) => e.poses[c] === style);

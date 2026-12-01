@@ -1123,6 +1123,29 @@ export const COCOACH: DefLutteur = {
 };
 export const ETOILES_COCOACH = 4; // étoiles offertes avec la carte, sur 4 actions différentes
 
+// ---------- Séries de cartes et style Noël (étape 1 des séries, 02/12/2026, décisions de Corentin) ----------
+
+// Catégories de poids de la lutte libre (catégories olympiques), affichées sur toutes les cartes. Chaque
+// nation a 2 lutteurs par catégorie, placés d'après le gabarit visible sur leurs illustrations (liste
+// validée par Corentin le 02/12/2026, modifiable : direction-artistique/noel/poids-illustrations.txt).
+export const CATEGORIES_POIDS = [57, 65, 74, 86, 125] as const;
+export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explosif': 57, 'usa-defenseur': 65, 'usa-8': 65, 'usa-9': 74, 'usa-10': 74, 'usa-6': 86, 'usa-4': 86, usa: 125, 'usa-7': 125, 'russie-6': 57, russie: 57, 'russie-9': 65, 'russie-4': 65, 'russie-contre': 74, 'russie-10': 74, 'russie-pression': 86, 'russie-8': 86, 'russie-5': 125, 'russie-7': 125, japon: 57, 'japon-10': 57, 'japon-contre': 65, 'japon-7': 65, 'japon-technicien': 74, 'japon-9': 74, 'japon-4': 86, 'japon-6': 86, 'japon-5': 125, 'japon-8': 125, 'iran-6': 57, 'iran-9': 57, 'iran-5': 65, 'iran-3': 65, 'iran-7': 74, 'iran-8': 74, 'iran-2': 86, 'iran-1': 86, 'iran-10': 125, 'iran-4': 125, 'georgie-9': 57, 'georgie-3': 57, 'georgie-6': 65, 'georgie-10': 65, 'georgie-4': 74, 'georgie-1': 74, 'georgie-8': 86, 'georgie-7': 86, 'georgie-5': 125, 'georgie-2': 125, 'azerbaidjan-10': 57, 'azerbaidjan-7': 57, 'azerbaidjan-8': 65, 'azerbaidjan-2': 65, 'azerbaidjan-4': 74, 'azerbaidjan-1': 74, 'azerbaidjan-9': 86, 'azerbaidjan-5': 86, 'azerbaidjan-6': 125, 'azerbaidjan-3': 125, 'turquie-6': 57, 'turquie-3': 57, 'turquie-5': 65, 'turquie-2': 65, 'turquie-8': 74, 'turquie-9': 74, 'turquie-10': 86, 'turquie-7': 86, 'turquie-1': 125, 'turquie-4': 125, 'ouzbekistan-9': 57, 'ouzbekistan-6': 57, 'ouzbekistan-7': 65, 'ouzbekistan-5': 65, 'ouzbekistan-3': 74, 'ouzbekistan-10': 74, 'ouzbekistan-2': 86, 'ouzbekistan-8': 86, 'ouzbekistan-4': 125, 'ouzbekistan-1': 125, 'kazakhstan-2': 57, 'kazakhstan-5': 57, 'kazakhstan-3': 65, 'kazakhstan-8': 65, 'kazakhstan-9': 74, 'kazakhstan-6': 74, 'kazakhstan-4': 86, 'kazakhstan-1': 86, 'kazakhstan-10': 125, 'kazakhstan-7': 125, 'kirghizistan-7': 57, 'kirghizistan-10': 57, 'kirghizistan-1': 65, 'kirghizistan-4': 65, 'kirghizistan-2': 74, 'kirghizistan-8': 74, 'kirghizistan-5': 86, 'kirghizistan-9': 86, 'kirghizistan-3': 125, 'kirghizistan-6': 125, 'afrique-8': 57, 'afrique-explosif': 57, 'afrique-5': 65, 'afrique-9': 65, afrique: 74, 'afrique-7': 74, 'afrique-defenseur': 86, 'afrique-10': 86, 'afrique-4': 125, 'afrique-6': 125, 'europe-5': 57, 'europe-4': 57, 'europe-technicien': 65, 'europe-8': 65, 'europe-7': 74, europe: 74, 'europe-10': 86, 'europe-9': 86, 'europe-puissant': 125, 'europe-6': 125 };
+
+// Série Noël (❄) : versions Noël des cartes créateurs, dans l'ordre d'ajout choisi par Corentin. Les 6
+// créateurs actuels en Champion du Monde (1 illustration chacun) ; les suivants (jusqu'à 24 cartes) en
+// Légendaire, avec une 2e illustration Champion après fusion : 6 + 18 × 2 = 42 numéros quand la série
+// est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
+// pas encore distribuée).
+export const SERIE_NOEL: { id: string; createur: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
+  { id: 'noel-cocoach', createur: 'Cocoach', rarete: 'champion', illustree: false },
+  { id: 'noel-quentin', createur: 'Quentin', rarete: 'champion', illustree: false },
+  { id: 'noel-malik', createur: 'Malik', rarete: 'champion', illustree: false },
+  { id: 'noel-resul', createur: 'Resul', rarete: 'champion', illustree: false },
+  { id: 'noel-tengiz', createur: 'Tengiz', rarete: 'champion', illustree: false },
+  { id: 'noel-christophe', createur: 'Christophe', rarete: 'champion', illustree: false },
+];
+export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
+
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.
 export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 
