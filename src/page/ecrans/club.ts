@@ -7,7 +7,7 @@ import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
-import { medaillesPourNiveau } from '../../../functions/src/puissance-clan';
+import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
 import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
@@ -81,6 +81,7 @@ export function ecranMonClub(message = '') {
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
             <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton clan.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton clan' : ''}.`}</small>
+            <small class="club-puissance">Ta puissance pour ton clan : <b>${medaillesPuissance(S.collection.medailles).toLocaleString('fr-FR')} / ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')}</b></small>
           </div>
         </div>
       </section>

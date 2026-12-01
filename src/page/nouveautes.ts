@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Boutique : les achats en euros affichent « Bientôt dispo » ; ils ouvriront au lancement officiel.',
       'En attendant, tout se gagne en jouant : pièces, boosters et même le Pass Lutteur, échangeable contre des pièces.',
+      'Puissance du clan : une jauge par palier (seuil et bonus), visible aussi dans Mon Club avec ta propre contribution.',
     ],
   },
   {
