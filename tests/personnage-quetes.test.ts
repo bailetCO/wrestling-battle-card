@@ -130,6 +130,7 @@ test('Carrière du Personnage (1er/12/2026) : les nations une à une, avec lui s
   assert.deepEqual(c.personnage!.nations, [ordre[0]]);
   // Les 12 nations battues : sa « mini-saison » est finie, toutes se rejouent (sans recompter).
   c.personnage!.nations = [...ordre];
+  c.personnage!.cycleNations = [...ordre];
   assert.ok(carrierePersoFinie(c));
   assert.equal(prochaineNationPerso(c), null);
   assert.deepEqual(nationsARejouer(c), ordre);
@@ -194,4 +195,61 @@ test('sauvegarde : quêtes, nations, rejeu, jour, semaine et buffs se relisent ;
   assert.deepEqual(t.personnage!.nations, ['iran']);
   assert.equal(t.personnage!.quete, 25);
   assert.equal(t.personnage!.rejeu, null);
+});
+
+test('Mini-saison du Personnage (1er/12/2026) : 4 étapes après les 12 nations, puis le cycle recommence', async () => {
+  const q = await import('../src/page/personnage-quetes');
+  const c = avecPerso();
+  const ordre = q.ordreCarrierePerso();
+  assert.equal(q.etapeMiniSaison(c), null); // cachée tant que les 12 nations ne sont pas battues
+  assert.equal(q.creerMiniSaison(c, 1), null);
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 1 · Nation 0/12');
+  c.personnage!.cycleNations = [...ordre];
+  c.personnage!.nations = [...ordre];
+  assert.equal(q.etapeMiniSaison(c), 0);
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 1 · Qualif. Mondiaux');
+  // Tournoi de l'étape : avec lui, à la bonne taille.
+  const t = q.creerMiniSaison(c, 7)!;
+  assert.equal(t.lutteurs[0], ID_PERSONNAGE);
+  assert.equal(t.lutteurs.length, q.ETAPES_MINI[0].participants);
+  assert.equal(t.perso, 0);
+  // Place trop basse : étape ratée, on peut recommencer.
+  assert.equal(q.noterMiniSaison(c, 0, q.ETAPES_MINI[0].placeMax + 1, h).reussie, false);
+  assert.equal(q.etapeMiniSaison(c), 0);
+  // Étapes réussies : récompense (pièces, buffs…), étape suivante ; mauvaise étape ignorée.
+  const pieces = c.dollars;
+  assert.equal(q.noterMiniSaison(c, 0, 1, h).reussie, true);
+  assert.ok(c.dollars > pieces);
+  assert.equal(q.noterMiniSaison(c, 0, 1, h).reussie, false);
+  assert.equal(q.etapeMiniSaison(c), 1);
+  q.noterMiniSaison(c, 1, 2, h);
+  q.noterMiniSaison(c, 2, 1, h);
+  const ex = nbExemplaires(c, ID_PERSONNAGE);
+  assert.equal(q.noterMiniSaison(c, 3, 2, h).reussie, false); // Jeux : seule la médaille d'or compte
+  const fin = q.noterMiniSaison(c, 3, 1, h);
+  assert.ok(fin.reussie && fin.finCycle && fin.cadre);
+  assert.equal(nbExemplaires(c, ID_PERSONNAGE), ex + q.ETAPES_MINI[3].recompense.exemplaires!);
+  assert.ok(c.classement.cadres.includes(q.CADRE_OLYMPIQUE));
+  // Nouveau cycle : la Carrière du Personnage repart de la 1re nation ; les nations déjà comptées restent.
+  assert.equal(c.personnage!.cycle, 1);
+  assert.deepEqual(c.personnage!.cycleNations, []);
+  assert.equal(q.prochaineNationPerso(c), ordre[0]);
+  assert.equal(c.personnage!.nations.length, 12);
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 2 · Nation 0/12');
+  // Le cadre n'est donné qu'une fois.
+  c.personnage!.cycleNations = [...ordre];
+  for (let i = 0; i < 3; i++) q.noterMiniSaison(c, i, 1, h);
+  assert.equal(q.noterMiniSaison(c, 3, 1, h).cadre, false);
+});
+
+test('Carrière du Personnage : une ancienne sauvegarde garde ses nations comme 1er cycle', async () => {
+  const { personnageValide } = await import('../src/page/personnage');
+  const c = avecPerso();
+  const brut = JSON.parse(JSON.stringify(c.personnage));
+  brut.nations = ['usa', 'japon'];
+  delete brut.cycleNations; delete brut.mini; delete brut.cycle;
+  const p = personnageValide(brut)!;
+  assert.deepEqual(p.cycleNations, ['usa', 'japon']);
+  assert.equal(p.mini, 0);
+  assert.equal(p.cycle, 0);
 });

@@ -169,6 +169,7 @@ export interface Individuel {
   nom?: string; // nom de la compétition (saison : « Championnat régional »…)
   niveaux?: NiveauxTournoi; // niveau de l'ordinateur imposé (sinon celui choisi par le joueur)
   saison?: number; // palier de la saison sportive auquel ce tournoi compte
+  perso?: number; // étape de la mini-saison du Personnage (1er/12/2026)
 }
 
 // Niveau de l'ordinateur d'un tournoi : un niveau fixe, ou « mixte » (normal ou fort selon le combat).
@@ -200,7 +201,7 @@ export const nombreParticipants = (n: number, min: number = I.minimum, max: numb
 // Taille du tableau principal : la plus petite puissance de 2 (8 au moins) qui contient tout le monde.
 export const tailleTableau = (n: number) => Math.max(8, 2 ** Math.ceil(Math.log2(n)));
 
-export interface OptionsIndividuel { minimum?: number; maximum?: number; nom?: string; niveaux?: NiveauxTournoi; saison?: number }
+export interface OptionsIndividuel { minimum?: number; maximum?: number; nom?: string; niveaux?: NiveauxTournoi; saison?: number; perso?: number }
 
 export function creerIndividuel(idJoueur: string, nombre: number, graine: number, o: OptionsIndividuel = {}): Individuel {
   const h = creerHasard(graine);
@@ -276,6 +277,7 @@ export function creerIndividuel(idJoueur: string, nombre: number, graine: number
   if (o.nom) t.nom = o.nom;
   if (o.niveaux) t.niveaux = o.niveaux;
   if (o.saison !== undefined) t.saison = o.saison;
+  if (o.perso !== undefined) t.perso = o.perso;
   majIndividuel(t);
   return t;
 }

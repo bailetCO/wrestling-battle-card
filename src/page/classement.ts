@@ -109,6 +109,7 @@ export const numeroSaison = (mois: string) => {
 export const texteCadre = (cadre: string) => {
   const [mois, div] = cadre.split(':');
   if (mois === 'chasseur') return 'Chasseur de créateurs';
+  if (mois === 'jeux') return 'Champion olympique'; // mini-saison du Personnage, Jeux gagnés (1er/12/2026)
   if (mois === 'createur') return `Créateur · ${CARTES_SPECIALES.find((l) => l.id === `createur-${div.toLowerCase()}`)?.nom ?? div}`;
   return `Saison ${numeroSaison(mois)} · ${nomDivision(div)}`;
 };

@@ -9,6 +9,7 @@ import { ID_PERSONNAGE, deblocagesPossibles, enregistrerPersonnage, personnageCo
 import type { EvenementQuete } from './quetes';
 import { jourDe } from './club';
 import { semaineDe } from './pass';
+import { creerIndividuel, type Individuel } from './tournoi';
 
 const P = REGLES.personnage;
 type Recompense = { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number; exemplaires?: number }; // exemplaires : de la carte Personnage
@@ -209,12 +210,12 @@ export function nationLanceeAvecLui(c: Collection): string | null {
 // classement. (Avant le 1er/12/2026, une nation comptait si ses 5 combats de la Carrière classique
 // étaient gagnés avec lui : les nations déjà comptées restent acquises.)
 export const ordreCarrierePerso = (): string[] => [...NATIONS].sort((a, b) => a.ordreArene - b.ordreArene).map((n) => n.id);
-export const carrierePersoFinie = (c: Collection) => !!c.personnage && ordreCarrierePerso().every((n) => c.personnage!.nations.includes(n));
+export const carrierePersoFinie = (c: Collection) => !!c.personnage && ordreCarrierePerso().every((n) => c.personnage!.cycleNations.includes(n));
 // La prochaine nation de sa Carrière (null : les 12 sont battues).
 export function prochaineNationPerso(c: Collection): string | null {
   const p = c.personnage;
   if (!personnageComplet(p)) return null;
-  return ordreCarrierePerso().find((n) => !p.nations.includes(n)) ?? null;
+  return ordreCarrierePerso().find((n) => !p.cycleNations.includes(n)) ?? null;
 }
 // Nations qu'il peut rejouer : toutes, une fois sa Carrière finie.
 export function nationsARejouer(c: Collection): string[] {
@@ -249,8 +250,60 @@ export function victoireRejeu(c: Collection, hasard: Hasard): { boosters: Booste
   r.rang++;
   if (r.rang < PAR_NATION) return { boosters: joindreGains([], g), finie: false, nation: null };
   p.rejeu = null;
-  const n = compterNation(c, r.nation);
+  if (!p.cycleNations.includes(r.nation)) p.cycleNations.push(r.nation); // nation du cycle en cours
+  const n = compterNation(c, r.nation); // 1re fois seulement : exemplaires, buff, quêtes
   return { boosters: [...(n?.boosters ?? []), ...joindreGains([], g)], finie: true, nation: n };
+}
+
+// ---------- Mini-saison du Personnage (1er/12/2026, choix de Corentin) ----------
+// Après les 12 nations du cycle : qualification aux Mondiaux, Mondiaux, qualification aux Jeux, Jeux.
+// Tournois individuels avec lui seul, inscription gratuite. Les Jeux gagnés : le cycle recommence.
+export const ETAPES_MINI = P.miniSaison;
+export const CADRE_OLYMPIQUE = 'jeux:or';
+// L'étape de la mini-saison à jouer (null : les 12 nations du cycle ne sont pas encore battues).
+export const etapeMiniSaison = (c: Collection): number | null => (personnageComplet(c.personnage) && carrierePersoFinie(c) ? c.personnage.mini : null);
+
+// Tournoi de l'étape en cours (null si la mini-saison n'est pas ouverte).
+export function creerMiniSaison(c: Collection, graine: number): Individuel | null {
+  const i = etapeMiniSaison(c);
+  if (i === null) return null;
+  const e = ETAPES_MINI[i];
+  return creerIndividuel(ID_PERSONNAGE, e.participants, graine, { minimum: e.participants, maximum: e.participants, nom: e.nom, niveaux: e.niveau, perso: i });
+}
+
+// Fin d'un tournoi de la mini-saison : étape réussie (place assez bonne) → récompense et étape suivante ;
+// après les Jeux, nouveau cycle (Carrière du Personnage depuis la 1re nation).
+export function noterMiniSaison(c: Collection, etape: number, place: number, hasard: Hasard): { reussie: boolean; boosters: Booster[]; finCycle: boolean; cadre: boolean } {
+  const p = c.personnage;
+  const rien = { reussie: false, boosters: [], finCycle: false, cadre: false };
+  if (!personnageComplet(p) || etapeMiniSaison(c) !== etape) return rien;
+  const e = ETAPES_MINI[etape];
+  if (place > e.placeMax) return rien;
+  const boosters = donnerPerso(c, e.recompense, hasard);
+  p.mini++;
+  let finCycle = false, cadre = false;
+  if (p.mini >= ETAPES_MINI.length) {
+    finCycle = true;
+    p.cycle++;
+    p.mini = 0;
+    p.cycleNations = [];
+    p.rejeu = null;
+    if (!c.classement.cadres.includes(CADRE_OLYMPIQUE)) { c.classement.cadres.push(CADRE_OLYMPIQUE); cadre = true; }
+  }
+  return { reussie: true, boosters, finCycle, cadre };
+}
+
+// Score du classement « Progression personnage » : cycles terminés, puis nations du cycle (0 à 12),
+// puis étapes de la mini-saison réussies (0 à 3).
+export const scorePerso = (c: Collection) => {
+  const p = c.personnage;
+  if (!personnageComplet(p)) return 0;
+  return p.cycle * 20 + p.cycleNations.length + (carrierePersoFinie(c) ? p.mini : 0);
+};
+export function textePerso(score: number): string {
+  const cycle = Math.floor(score / 20) + 1, reste = score % 20;
+  const n = NATIONS.length;
+  return `Cycle ${cycle} · ${reste < n ? `Nation ${reste}/${n}` : ETAPES_MINI[reste - n]?.court ?? 'Jeux'}`;
 }
 
 // ---------- Fusion : une nouvelle action au choix à chaque niveau gagné ----------
