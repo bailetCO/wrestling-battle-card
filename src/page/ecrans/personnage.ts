@@ -12,13 +12,15 @@ import {
   ID_PERSONNAGE, TOUTES_ACTIONS, apercuPersonnage, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
 } from '../personnage';
 import {
-  NB_QUETES_PERSO, QUETES_PERSO, prochaineNationPerso, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
+  NB_QUETES_PERSO, QUETES_PERSO, prochaineNationPerso, ETAPES_MINI, creerMiniSaison, etapeMiniSaison, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
 } from '../personnage-quetes';
 import { carteJoueur, niveauDe } from './accueil';
 import { jauge } from './progression';
 import { lancerRejeuPerso } from './combat';
 import { icone } from './icones';
-import { S, app, echap, enTete, vignette } from './commun';
+import { S, app, echap, enTete, nouvelleGraine, vignette } from './commun';
+import { ecranTournoiEnCours, sauverTournoi } from './tournois';
+import { chargementAvantCombat } from '../chargement';
 import { blocPhoto, blocPhotoCreation, brancherBlocPhoto, brancherBlocPhotoCreation, proposerPhotoRarete } from './photo';
 
 type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
@@ -268,13 +270,13 @@ export function ecranPersonnage() {
         <p class="note">Chaque nation battue dans sa Carrière lui donne un exemplaire (2 pour la 12e).</p>
       </section>
       <section class="bloc marge">
-        <h2>Sa Carrière <small>${p.nations.length}/${NATIONS.length} nations</small></h2>
+        <h2>Sa Carrière <small>${p.cycle ? `Cycle ${p.cycle + 1} · ` : ''}${p.cycleNations.length}/${NATIONS.length} nations</small></h2>
         <p class="note">Une Carrière rien qu'à lui : les ${NATIONS.length} nations, une à une, 5 combats chacune, toujours avec ton lutteur. Elle ne compte ni pour la Carrière classique, ni pour la saison sportive, ni pour le classement.</p>
-        <div class="perso-drapeaux">${NATIONS.map((n) => `<span class="pd ${p.nations.includes(n.id) ? 'faite' : ''}" title="${echap(n.nom)}${p.nations.includes(n.id) ? ' : battue avec lui' : ''}">${drapeauSVG(n.id)}${p.nations.includes(n.id) ? '<i aria-hidden="true">✓</i>' : ''}</span>`).join('')}</div>
+        <div class="perso-drapeaux">${NATIONS.map((n) => `<span class="pd ${p.cycleNations.includes(n.id) ? 'faite' : ''}" title="${echap(n.nom)}${p.cycleNations.includes(n.id) ? ' : battue avec lui' : ''}">${drapeauSVG(n.id)}${p.cycleNations.includes(n.id) ? '<i aria-hidden="true">✓</i>' : ''}</span>`).join('')}</div>
         <p class="note">Buffs en fin de nation : ${Object.entries(P.buffsNations).map(([k, v]) => `${k}e nation +${v} %`).join(' · ')}.</p>
         ${rej ? `<p>En cours : <strong>${echap(nomNation(rej.nation))}</strong>, combat ${rej.rang + 1}/5 contre ${echap(trouverLutteur(rej.id).nom)}.</p><button class="principal" data-rejeu-suite>Continuer sa Carrière</button>`
         : prochaine ? `<p>Prochaine nation : <strong>${echap(nomNation(prochaine))}</strong> (5 combats, une médaille par victoire).</p><button class="principal" data-rejouer="${prochaine}">${p.nations.length ? 'Continuer sa Carrière' : 'Commencer sa Carrière'}</button>`
-        : `<p><strong>Carrière terminée : les ${NATIONS.length} nations sont battues !</strong> Rejoue celle que tu veux (5 combats, une médaille par victoire) :</p><div class="perso-rejeux">${rejouables.map((n) => `<button class="secondaire" data-rejouer="${n}">${echap(nomNation(n))}</button>`).join('')}</div>`}
+        : `${blocMiniSaison()}<p class="note">Les ${NATIONS.length} nations sont battues : rejoue celle que tu veux (5 combats, une médaille par victoire).</p><div class="perso-rejeux">${rejouables.map((n) => `<button class="secondaire" data-rejouer="${n}">${echap(nomNation(n))}</button>`).join('')}</div>`}
       </section>
       <section class="bloc marge">
         <h2>Ses quêtes <small>${p.quete}/${NB_QUETES_PERSO}</small></h2>
@@ -298,12 +300,37 @@ export function ecranPersonnage() {
   brancherBlocPhoto();
   app.querySelector('[data-nouvelle-action]')?.addEventListener('click', () => ecranNouvelleAction());
   app.querySelector('[data-rejeu-suite]')?.addEventListener('click', () => lancerRejeuPerso());
+  app.querySelector('[data-mini-reprendre]')?.addEventListener('click', () => ecranTournoiEnCours());
+  app.querySelector('[data-mini-inscrire]')?.addEventListener('click', () => {
+    const t = creerMiniSaison(c, nouvelleGraine());
+    if (!t || (S.tournoi && !S.tournoi.recompense)) return;
+    S.tournoi = t;
+    S.paquetTournoi = null;
+    sauverTournoi();
+    chargementAvantCombat('Le tournoi va commencer…');
+    ecranTournoiEnCours();
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-rejouer]').forEach((b) => b.addEventListener('click', () => {
     if (commencerRejeu(c, b.dataset.rejouer!)) return;
     sauver(c);
     lancerRejeuPerso();
   }));
   window.scrollTo(0, 0);
+}
+
+// Mini-saison du Personnage (1er/12/2026) : après les 12 nations du cycle, 4 tournois avec lui seul,
+// inscription gratuite ; les Jeux gagnés, le cycle recommence.
+function blocMiniSaison(): string {
+  const i = etapeMiniSaison(S.collection);
+  if (i === null) return '';
+  const enCours = !!S.tournoi && !S.tournoi.recompense;
+  const sienne = enCours && S.tournoi!.type === 'individuel' && S.tournoi!.perso === i;
+  return `<div class="perso-mini"><h3>Sa mini-saison</h3>
+    <ol class="perso-quetes">${ETAPES_MINI.map((e, k) => `<li class="${k < i ? 'faite' : k === i ? 'en-cours' : 'verrouillee'}"><span>${k < i ? '✓' : k + 1}</span> ${echap(e.nom)} <small>${e.participants} lutteurs · ${e.placeMax === 1 ? 'médaille d\'or' : `top ${e.placeMax}`} · ${texteRecompensePerso(e.recompense)}${k === ETAPES_MINI.length - 1 ? ' + cadre « Champion olympique »' : ''}</small></li>`).join('')}</ol>
+    ${sienne ? '<button class="principal" data-mini-reprendre>Reprendre le tournoi</button>'
+      : enCours ? '<p class="note">Un autre tournoi est en cours : termine-le d\'abord.</p>'
+      : `<button class="principal" data-mini-inscrire>${echap(ETAPES_MINI[i].nom)} : s'inscrire (gratuit)</button>`}
+    <p class="note">Toujours avec ton lutteur. Après les Jeux, un nouveau cycle commence : sa Carrière repart de la 1re nation.</p></div>`;
 }
 
 // Après une fusion : l'action que le personnage débloque, au choix.
