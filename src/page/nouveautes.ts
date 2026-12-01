@@ -10,7 +10,7 @@ export const NOUVEAUTES: Nouveautes[] = [
   {
     version: '0.63.1',
     date: '2026-12-01',
-    lignes: ['Calendrier de l\'Avent : le cadeau du jour s\'ouvre maintenant à 6 h du matin (heure de France) et reste 24 h.'],
+    lignes: ['Calendrier de l\'Avent : le cadeau du jour s\'ouvre maintenant à 6 h du matin (heure de France) et reste 24 h.', 'Jours spéciaux toujours le 5, le 12, le 19 et le 24 décembre.'],
   },
   {
     version: '0.63.0',
