@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.65.1';
+export const VERSION = '0.65.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.65.2',
+    date: '2026-12-01',
+    lignes: [
+      'Combat en ligne : en revenant après avoir fermé l\'application, tu vois bien « En attente de synchronisation… » avant de reprendre au tour en cours.',
+      'Correction trouvée par un test réel à deux navigateurs (le message était aussitôt remplacé).',
+    ],
+  },
   {
     version: '0.65.1',
     date: '2026-12-01',

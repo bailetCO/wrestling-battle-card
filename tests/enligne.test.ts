@@ -485,7 +485,7 @@ test('Salle : le responsable change les règles avant le choix des lutteurs, pas
 });
 
 // ---------- Joueur parti en plein combat (01/12/2026) ----------
-const delaisCourts = { premier: 40, suivant: 10, facteurSequence: 2 };
+const delaisCourts = { premier: 40, suivant: 10, facteurSequence: 2, sync: 30 };
 
 test('joueur parti : le jeu joue à sa place ; à son retour il reprend au tour en cours, même combat des deux côtés', async () => {
   const salle = salleMemoire();
@@ -507,6 +507,8 @@ test('joueur parti : le jeu joue à sa place ; à son retour il reprend au tour 
   // Il revient (même sauvegarde que s'il rouvrait l'application).
   const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
   b2.delais = delaisCourts;
+  await attendreQue(() => b2.vue.attente === 'En attente de synchronisation…', 3000);
+  assert.equal(b2.vue.attente, 'En attente de synchronisation…', 'le message s\'affiche au retour');
   joueurAuto(b2, 13);
   await attendreQue(() => a.vue.phase === 'fin' && b2.vue.phase === 'fin', 30000);
   assert.equal(a.vue.phase, 'fin');
