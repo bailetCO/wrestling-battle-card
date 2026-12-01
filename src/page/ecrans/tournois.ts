@@ -372,7 +372,7 @@ export function ecranEquipe(t: TournoiEquipe) {
   const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la guerre ne compte plus.</p>' : '';
   app.innerHTML = `
     <main class="sous-menu">
-      ${g ? enTete('Guerre de clan', `Ton clan contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}${g.buffAdverse ? ` · adversaires +${g.buffAdverse} %` : ''}`, '#clan')
+      ${g ? enTete('Guerre de clan', `Ton clan contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}${g.bonusClan ? ` · ton clan +${g.bonusClan} %` : ''}${g.buffAdverse || g.bonusEux ? ` · adversaires +${(g.buffAdverse ?? 0) + (g.bonusEux ?? 0)} %` : ''}`, '#clan')
         : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
       ${avisFin}${blocGuerre}
@@ -442,8 +442,9 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   const niveau = guerre ? guerre.niveau : S.tournoi?.type === 'individuel' && typeof cle === 'number' ? niveauMatchI(S.tournoi, cle, S.collection.niveau) : S.collection.niveau;
   // Guerre de clan : les lutteurs des fiches tels quels (pas de buff, pas de renfort), sauf le buff
   // temporaire de l'équipe de l'ordinateur fixé par le serveur.
-  const defMoi = guerre ? trouverLutteur(idMoi) : defTournoi(idMoi, true);
-  const defLui = guerre ? avecBuffTemporaire(trouverLutteur(idLui), guerre.buffAdverse ?? 0) : defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)); // renforcé à chaque victoire (28/11/2026)
+  // 1er/12/2026 : plus les bonus de puissance des clans (le serveur fait le même calcul : verif-guerre.ts).
+  const defMoi = guerre ? avecBuffTemporaire(trouverLutteur(idMoi), guerre.bonusClan ?? 0) : defTournoi(idMoi, true);
+  const defLui = guerre ? avecBuffTemporaire(trouverLutteur(idLui), (guerre.buffAdverse ?? 0) + (guerre.bonusEux ?? 0)) : defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)); // renforcé à chaque victoire (28/11/2026)
   // Guerre de clan : le numéro de hasard du duel vient du serveur (il rejouera le duel pour le vérifier).
   const graine = guerre?.graines && typeof cle === 'number' ? guerre.graines[cle] : nouvelleGraine();
   S.partie = new Partie(idMoi, idLui, graine, niveau, avecBonus(defMoi, bMoi), [], false, avecBonus(defLui, bLui));

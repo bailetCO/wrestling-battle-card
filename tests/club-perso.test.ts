@@ -12,13 +12,13 @@ const K = REGLES.club;
 test('Mon Club : fermé avant 10 médailles, puis un niveau toutes les 10 médailles (10 au maximum)', () => {
   const c = nouvelleCollection();
   const niveau = (m: number) => { c.medailles = m; return niveauClub(c); };
-  assert.deepEqual([9, 10, 19, 20, 30, 40, 50, 99, 100, 500].map(niveau), [0, 1, 1, 2, 3, 4, 5, 9, 10, 10]);
+  assert.deepEqual([9, 10, 19, 20, 30, 40, 50, 99, 100, 500].map(niveau), [0, 1, 1, 2, 3, 4, 5, 9, 10, 23]); // au-delà du 10 : 1er/12/2026
   c.medailles = 12;
   assert.equal(placesClub(c), 1);
   assert.equal(medaillesNiveauSuivant(c), 20);
   c.medailles = 100;
   assert.equal(placesClub(c), K.niveauMax);
-  assert.equal(medaillesNiveauSuivant(c), null);
+  assert.equal(medaillesNiveauSuivant(c), 125);
 });
 
 test('recrutement : seulement ses cartes, une place par niveau, sans doublon', () => {

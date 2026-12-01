@@ -2,6 +2,7 @@
 // fonction du serveur « clan » pour tout ce qui les modifie. Règles : functions/src/clans-regles.ts.
 // Sans affichage (écrans : src/page/ecrans/clan.ts).
 
+import { medaillesPuissance } from '../../functions/src/puissance-clan';
 import { FIREBASE, connexion } from './firebase';
 import { compteActuel } from './compte';
 import { gradeDe, type Collection } from './collection';
@@ -25,7 +26,7 @@ export function conditionClan(c: Collection): 'compte' | 'personnage' | null {
 // Profil envoyé au serveur : pseudo, identifiant de coach, fiche du personnage (avec son niveau).
 export function profilClan(c: Collection) {
   const f = fichePersonnage(c.personnage, c.coach);
-  return { pseudo: c.coach ?? '', idCoach: c.idCoach, perso: f ? { ...f, gr: gradeDe(c, ID_PERSONNAGE) } : null };
+  return { pseudo: c.coach ?? '', idCoach: c.idCoach, perso: f ? { ...f, gr: gradeDe(c, ID_PERSONNAGE) } : null, medailles: medaillesPuissance(c.medailles) };
 }
 
 // ---------- Lecture (format de Firestore → objets simples) ----------

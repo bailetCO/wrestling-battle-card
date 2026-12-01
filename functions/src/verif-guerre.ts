@@ -27,6 +27,8 @@ export interface GuerreEnCours {
   graines: number[]; // numéro de hasard de chaque duel
   debut: number;
   buffAdverse?: number; // % : buff temporaire de l'équipe adverse (ordinateur), fixé au début (30/11/2026)
+  bonusClan?: number; // % : bonus de puissance de mon clan, sur mes 5 lutteurs (1er/12/2026)
+  bonusEux?: number; // % : bonus de puissance du clan adverse (guerre contre un autre clan)
 }
 
 export interface TourJoueur { h: Choix; f?: Face }
@@ -35,7 +37,7 @@ const grade = (f: unknown) => Number((f as { gr?: unknown } | null)?.gr) || 1;
 
 // Les deux équipes de la guerre (bonus de nation compris), comme le jeu les construit. null si une
 // carte n'est pas valide.
-export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire' | 'buffAdverse'>): { mes: DefLutteur[]; leurs: DefLutteur[] } | null {
+export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire' | 'buffAdverse' | 'bonusClan' | 'bonusEux'>): { mes: DefLutteur[]; leurs: DefLutteur[] } | null {
   const mes = g.fiches.map((f, i) => defDepuisFiche(f, `guerre-moi-${i}`, grade(f)));
   const a = g.adversaire;
   const leurs = a.type === 'clan' ? a.fiches.map((f, i) => defDepuisFiche(f, `guerre-eux-${i}`, grade(f)))
@@ -44,8 +46,11 @@ export function equipesGuerre(g: Pick<GuerreEnCours, 'fiches' | 'adversaire' | '
   if (mes.some((d) => !d) || leurs.some((d) => !d)) return null;
   const bonus = (l: DefLutteur[]) => bonusNationDe(l.map((d) => d.nation)).bonus;
   const bMoi = bonus(mes as DefLutteur[]), bLui = bonus(leurs as DefLutteur[]);
-  const buff = Number(g.buffAdverse) || 0;
-  return { mes: (mes as DefLutteur[]).map((d) => avecBonus(d, bMoi)), leurs: (leurs as DefLutteur[]).map((d) => avecBonus(avecBuffTemporaire(d, buff), bLui)) };
+  // Buffs temporaires de la guerre (en % sur endurance, force, récupération) : l'ordinateur (buffAdverse),
+  // et la puissance des clans (1er/12/2026). Le jeu fait exactement le même calcul (ecrans/tournois.ts).
+  const buffLui = (Number(g.buffAdverse) || 0) + (Number(g.bonusEux) || 0);
+  const buffMoi = Number(g.bonusClan) || 0;
+  return { mes: (mes as DefLutteur[]).map((d) => avecBonus(avecBuffTemporaire(d, buffMoi), bMoi)), leurs: (leurs as DefLutteur[]).map((d) => avecBonus(avecBuffTemporaire(d, buffLui), bLui)) };
 }
 
 // Le choix du joueur est-il permis à ce moment du combat (comme les boutons du jeu) ?

@@ -25,6 +25,7 @@ import { OPTIONS } from './options.js';
 import { createursActifs } from './createurs.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { buffAdverseGuerre, equipeOrdinateur } from '../../src/moteur/index.js';
+import { bonusGuerreClan, puissanceClan } from './puissance-clan.js';
 import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
 
 const db = () => getFirestore();
@@ -120,6 +121,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
     if (uids.length !== DUELS_GUERRE || new Set(uids).size !== DUELS_GUERRE || !uids.every((u) => ic.includes(u))) erreur('Il faut 5 lutteurs différents de l\'Interclub.');
     let adversaire: AdversaireGuerre | null = null;
     let niveau: 'normal' | 'fort' = 'fort';
+    let bonusEux = 0;
     if (dernierDimancheDuMois(maintenant2)) {
       // Sous leur nom public : les codes secrets ne partent jamais vers le jeu (30/11/2026).
       const fiches = await createursActifs();
@@ -135,7 +137,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const pool = [...interclubDe(autre, semaine)];
         const pris: string[] = [];
         while (pris.length < DUELS_GUERRE) pris.push(pool.splice(randomInt(0, pool.length), 1)[0]);
-        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso), uids: pris }; // uids : pour afficher leur photo acceptée (30/11/2026)
+        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso), uids: pris };
+        bonusEux = bonusGuerreClan(puissanceClan(autre.membres)); // puissance du clan adverse (1er/12/2026) // uids : pour afficher leur photo acceptée (30/11/2026)
       }
     }
     if (!adversaire) {
@@ -147,6 +150,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
       semaine, uids, fiches: fichesMoi, adversaire, niveau,
       graines: Array.from({ length: DUELS_GUERRE }, () => randomInt(1, 1_000_000)), debut: maintenant2,
       buffAdverse: buffAdverseGuerre(adversaire.type, fichesMoi.map((f) => Number((f as { gr?: unknown } | null)?.gr) || 1)),
+      ...(bonusGuerreClan(puissanceClan(c!.membres)) ? { bonusClan: bonusGuerreClan(puissanceClan(c!.membres)) } : {}), // puissance de mon clan (1er/12/2026)
+      ...(bonusEux ? { bonusEux } : {}),
     };
     if (!equipesGuerre(guerre)) erreur('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
     await refLien.set({ guerreEnCours: guerre }, { merge: true });

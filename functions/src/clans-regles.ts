@@ -14,6 +14,7 @@ export interface Membre {
   role: Role;
   depuis: number; // date d'entrée (ms)
   perso: Record<string, unknown> | null; // fiche de sa carte Personnage (vérifiée par le jeu à la lecture)
+  medailles?: number; // médailles de son club, plafonnées à celles du niveau 50 : puissance du clan (1er/12/2026)
 }
 export interface Clan {
   nom: string;
@@ -31,6 +32,7 @@ export interface Clan {
 export interface Demande { pseudo: string; idCoach: string; perso: Record<string, unknown> | null; quand: number }
 
 export const MAX_MEMBRES = 30;
+export const MEDAILLES_CLUB_PLAFOND = 2600; // = medaillesPourNiveau(50) de puissance-clan.ts (test : tests/club10.test.ts)
 export const JOUR = 24 * 3600 * 1000;
 export const TAILLE_NOM = { min: 3, max: 20 };
 export const TAILLE_FICHE = 1500; // caractères, une fois la fiche du personnage mise en texte
@@ -76,7 +78,7 @@ export function nouveauCode(hasard: () => number): string {
 }
 
 // Profil d'un joueur envoyé au serveur (pseudo, identifiant de coach, fiche du personnage) : vérifié.
-export function verifierProfil(x: unknown): { pseudo: string; idCoach: string; perso: Record<string, unknown> | null } | string {
+export function verifierProfil(x: unknown): { pseudo: string; idCoach: string; perso: Record<string, unknown> | null; medailles?: number } | string {
   if (!x || typeof x !== 'object') return 'Profil manquant.';
   const p = x as Record<string, unknown>;
   if (typeof p.pseudo !== 'string' || p.pseudo.trim().length < 3 || p.pseudo.trim().length > 16) return 'Pseudo invalide.';
@@ -84,7 +86,10 @@ export function verifierProfil(x: unknown): { pseudo: string; idCoach: string; p
   if (typeof p.idCoach !== 'string' || !p.idCoach || p.idCoach.length > 40) return 'Identifiant de coach invalide.';
   if (!p.perso || typeof p.perso !== 'object' || Array.isArray(p.perso)) return 'Il faut avoir créé ton lutteur pour entrer dans un clan.';
   if (JSON.stringify(p.perso).length > TAILLE_FICHE) return 'Fiche du lutteur trop grande.';
-  return { pseudo: p.pseudo.trim(), idCoach: p.idCoach, perso: p.perso as Record<string, unknown> };
+  // Médailles de club (1er/12/2026) : un nombre entier positif, plafonné à celles du niveau 50 (2 600,
+  // REGLES.club ; ce fichier n'importe rien, le plafond est rappelé ici et vérifié par un test).
+  const medailles = typeof p.medailles === 'number' && Number.isFinite(p.medailles) && p.medailles > 0 ? Math.min(MEDAILLES_CLUB_PLAFOND, Math.floor(p.medailles)) : undefined;
+  return { pseudo: p.pseudo.trim(), idCoach: p.idCoach, perso: p.perso as Record<string, unknown>, ...(medailles !== undefined ? { medailles } : {}) };
 }
 
 export const nbMembres = (c: Clan) => Object.keys(c.membres).length;

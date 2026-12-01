@@ -5,7 +5,8 @@
 
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { classerGuerre, recompenseGuerre, recompenseMois, semaineDe, moisGuerre, dernierDimancheDuMois, FUSEAU_CLANS, type GuerreClan, type MoisClan } from './clans-regles.js';
+import { coffreClan, palierPuissance, puissanceClan } from './puissance-clan.js';
+import { classerGuerre, recompenseGuerre, recompenseMois, semaineDe, moisGuerre, dernierDimancheDuMois, FUSEAU_CLANS, type Clan, type GuerreClan, type MoisClan } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
 
@@ -57,8 +58,31 @@ export async function recompenserMois(mois: string) {
   }
 }
 
+// Coffre du clan (1er/12/2026, choix de Corentin) : chaque semaine, avec les récompenses de la guerre,
+// chaque membre d'un clan qui a atteint un palier de puissance reçoit le coffre de ce palier (pièces ;
+// booster rare au palier 4, booster épique au palier 5). Une seule fois par semaine (identifiant du crédit).
+export async function recompenserCoffres(semaine: string) {
+  const db = getFirestore();
+  for (const d of (await db.collection('clans').get()).docs) {
+    const clan = d.data() as Clan;
+    const coffre = coffreClan(puissanceClan(clan.membres ?? {}));
+    if (!coffre) continue;
+    for (const uid of Object.keys(clan.membres ?? {})) {
+      const ref = db.doc(`portefeuilles/${uid}`);
+      await db.runTransaction(async (tx) => {
+        const avant = await tx.get(ref);
+        const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null,
+          { pieces: coffre.pieces, passJours: 0, ...(coffre.rares ? { rares: coffre.rares } : {}), ...(coffre.epiques ? { epiques: coffre.epiques } : {}), motif: `Coffre du clan ${clan.nom} (palier ${palierPuissance(puissanceClan(clan.membres))})` },
+          `coffre-${semaine}`, new Date());
+        tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
+      });
+    }
+  }
+}
+
 export const recompenserGuerres = onSchedule({ ...OPTIONS, schedule: '5 12 * * 0', timeZone: FUSEAU_CLANS }, async () => {
   const maintenant = Date.now();
   await recompenser(semaineDe(maintenant));
+  await recompenserCoffres(semaineDe(maintenant)); // coffre du clan selon sa puissance (1er/12/2026)
   if (dernierDimancheDuMois(maintenant)) await recompenserMois(moisGuerre(maintenant));
 });
