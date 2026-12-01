@@ -125,6 +125,8 @@ export async function remplirClanClub(racine: ParentNode) {
   if (!mien) { bloc.remove(); return; }
   bloc.innerHTML = `<h2>Mon clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
     <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
+    <p>Puissance du clan : <b>${puissanceClan(mien.membres).toLocaleString('fr-FR')}</b>${palierPuissance(puissanceClan(mien.membres)) ? ` · palier ${palierPuissance(puissanceClan(mien.membres))}` : ''}</p>
+    ${jaugePaliers(puissanceClan(mien.membres))}
     <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan>Inviter dans mon clan</button></div>
     <p class="note etat-clan" role="status"></p>`;
   bloc.hidden = false;
@@ -257,6 +259,21 @@ export async function ecranClan(message = '') {
   if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso) || (moi.medailles ?? 0) !== p.medailles)) void actionClan('profil', { profil: p }).catch(() => undefined); // médailles : puissance du clan (1er/12/2026)
 }
 
+// Jauge de puissance découpée par palier (1er/12/2026, demande de Corentin) : une part égale par palier
+// (sinon les premiers paliers seraient écrasés à gauche), remplie selon l'avancée dans ce palier ;
+// sous chaque part : le seuil et le bonus en guerre qu'il débloque.
+export function jaugePaliers(p: number): string {
+  let avant = 0;
+  const parts = PALIERS_PUISSANCE.map((x) => {
+    const rempli = Math.max(0, Math.min(1, (p - avant) / (x.puissance - avant)));
+    avant = x.puissance;
+    const atteint = p >= x.puissance;
+    return `<div class="jp-part${atteint ? ' atteint' : ''}"><div class="jp-barre"><i style="width:${Math.round(rempli * 100)}%"></i></div>
+      <small>${x.puissance >= 1000 ? `${x.puissance / 1000} k` : x.puissance}<br>+${x.bonusGuerre} %</small></div>`;
+  }).join('');
+  return `<div class="jauge-paliers" role="meter" aria-label="Puissance du clan" aria-valuemin="0" aria-valuemax="${PALIERS_PUISSANCE[PALIERS_PUISSANCE.length - 1].puissance}" aria-valuenow="${p}">${parts}</div>`;
+}
+
 // Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club des membres (chacune
 // plafonnée à celles du niveau 50) ; paliers : coffre chaque semaine et bonus en guerre de clan.
 function blocPuissance(clan: { membres: Record<string, { medailles?: number }> }): string {
@@ -268,7 +285,7 @@ function blocPuissance(clan: { membres: Record<string, { medailles?: number }> }
   const texteCoffre = (x: (typeof PALIERS_PUISSANCE)[number]) => [`${x.pieces} pièces`, x.rares ? `${x.rares} booster rare` : '', x.epiques ? `${x.epiques} booster épique` : ''].filter(Boolean).join(' + ');
   return `<section class="bloc marge clan-puissance">
     <h2>Puissance du clan <small>${p.toLocaleString('fr-FR')} / ${max.toLocaleString('fr-FR')}</small></h2>
-    <div class="jauge-club"><i style="width:${Math.min(100, (p / max) * 100)}%"></i></div>
+    ${jaugePaliers(p)}
     <p>${n ? `<b>Palier ${n}</b> : coffre de ${texteCoffre(coffre!)} pour chaque membre chaque semaine, et <b>+${coffre!.bonusGuerre} %</b> pour vos lutteurs en guerre de clan.` : 'Aucun palier atteint pour l\'instant.'}</p>
     ${suivant ? `<p class="note">Palier ${n + 1} à ${suivant.puissance.toLocaleString('fr-FR')} : coffre de ${texteCoffre(suivant)}, +${suivant.bonusGuerre} % en guerre.</p>` : ''}
     <p class="note">La puissance additionne les médailles de club de chaque membre (jusqu'au niveau 50 de son club, ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')} médailles au plus). Le coffre arrive avec les récompenses de la guerre, le dimanche midi.</p>

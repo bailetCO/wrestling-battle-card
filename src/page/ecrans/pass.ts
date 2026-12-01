@@ -7,7 +7,7 @@
 // « Débloquer le pass » : fenêtre de présentation ; le paiement arrive à l'étape 8b (en attendant,
 // l'administrateur peut offrir des jours de pass avec « Créditer un joueur »).
 
-import { fenetreAchat } from './achat';
+import { fenetreAchat, paiementsFermes } from './achat';
 import { REGLES, type RecompensePass } from '../../moteur';
 import { sauver } from '../collection';
 import { jourDe } from '../club';
@@ -84,7 +84,7 @@ export function ecranPass() {
         </div>
         ${actif
           ? `<span class="ps-actif">${icone('pass', 'ps-ico')} Pass actif<br><small>${finPass}</small></span>`
-          : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${P().prixEuros.toFixed(2).replace('.', ',')} € ou ${P().prixPieces} ${icone('piece', 'ps-mini-piece')}</small></button>`}
+          : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${paiementsFermes() ? '' : `${P().prixEuros.toFixed(2).replace('.', ',')} € ou `}${P().prixPieces} ${icone('piece', 'ps-mini-piece')}</small></button>`}
       </section>
       <div class="puces ps-onglets" role="tablist">
         <button class="puce${onglet === 'recompenses' ? ' actif' : ''}" data-onglet="recompenses" role="tab" aria-selected="${onglet === 'recompenses'}">Récompenses${nbDispo ? ` <b class="ps-pastille">${nbDispo}</b>` : ''}</button>
@@ -161,7 +161,7 @@ function fenetreDebloquer() {
       <li>les récompenses des paliers <b>déjà atteints</b> ce mois-ci.</li>
     </ul>
     <p class="note">Le pass ne rend pas les lutteurs plus forts : la rangée gratuite reste ouverte à tous.</p>
-    <button class="principal" data-acheter>Acheter · ${P().prixEuros.toFixed(2).replace('.', ',')} €</button>
+    <button class="principal" data-acheter ${paiementsFermes() ? 'disabled' : ''}>${paiementsFermes() ? 'Paiement en euros : bientôt dispo' : `Acheter · ${P().prixEuros.toFixed(2).replace('.', ',')} €`}</button>
     <p class="separateur"><span>ou</span></p>
     <button class="secondaire ps-achat-pieces" data-pieces ${S.collection.dollars < P().prixPieces ? 'aria-disabled="true"' : ''}>Échanger ${P().prixPieces} ${icone('piece', 'ps-mini-piece')} pièces <small>(tu en as ${S.collection.dollars})</small></button>
     <p class="note">Avec des pièces, le pass est valable jusqu'à la fin de la saison en cours : mieux vaut l'acheter en début de mois.</p>
