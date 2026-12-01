@@ -80,14 +80,14 @@ export function ecranMonClub(message = '') {
           <b>Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
-            <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton clan.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton clan' : ''}.`}</small>
-            <small class="club-puissance">Ta puissance pour ton clan : <b>${medaillesPuissance(S.collection.medailles).toLocaleString('fr-FR')} / ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')}</b></small>
+            <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton pôle.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton pôle' : ''}.`}</small>
+            <small class="club-puissance">Ta puissance pour ton pôle : <b>${medaillesPuissance(S.collection.medailles).toLocaleString('fr-FR')} / ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')}</b></small>
           </div>
         </div>
       </section>
       <section class="bloc">
         <h2>Mes lutteurs</h2>
-        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} (5 lutteurs) pour le tournoi par équipe : avec plus de 5 lutteurs, tu choisis les 5 qui combattent. Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive. Ensuite, le club monte jusqu'au niveau ${K.niveauPlafond} sans rien de plus pour lui : ses médailles font la puissance de ton clan (coffre chaque semaine, bonus en guerre de clan).</p>
+        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} (5 lutteurs) pour le tournoi par équipe : avec plus de 5 lutteurs, tu choisis les 5 qui combattent. Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive. Ensuite, le club monte jusqu'au niveau ${K.niveauPlafond} sans rien de plus pour lui : ses médailles font la puissance de ton pôle (coffre chaque semaine, bonus en Championnat par équipe).</p>
         <div class="club-places">${cases}</div>
       </section>
     </main>`;

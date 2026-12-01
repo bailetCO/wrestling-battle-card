@@ -114,7 +114,7 @@ export async function actionClan(action: string, donnees: Record<string, unknown
     throw new Error('Impossible de joindre le serveur : vérifie ta connexion.');
   }
   const rep = (await r.json().catch(() => ({}))) as { result?: Record<string, unknown>; error?: { message?: string } };
-  if (!r.ok || !rep.result) throw new Error(rep.error?.message ?? (r.status === 404 ? 'Les clans ne sont pas encore en ligne.' : `Erreur ${r.status}`));
+  if (!r.ok || !rep.result) throw new Error(rep.error?.message ?? (r.status === 404 ? 'Les pôles ne sont pas encore en ligne.' : `Erreur ${r.status}`));
   return rep.result;
 }
 
@@ -187,6 +187,32 @@ export async function lireClassementClans(p: PeriodeClans, n: number): Promise<L
 // La ligne d'un clan pour la période (null : il n'a pas joué).
 export async function lireLigneClan(p: PeriodeClans, id: string): Promise<LigneClan | null> {
   return (await lireDoc(`${p.collection}/${p.cle}_${id}`)) as LigneClan | null;
+}
+
+// Classement par puissance (1er/12/2026) : les fiches puissanceClans/<id> écrites par le serveur à chaque
+// changement d'un pôle (clan), des plus puissants aux moins puissants.
+export interface LignePuissance { clan: string; nom: string; puissance: number; membres: number }
+export async function lireClassementPuissance(n: number): Promise<LignePuissance[]> {
+  const s = await connexion();
+  const q = { structuredQuery: { from: [{ collectionId: 'puissanceClans' }], orderBy: [{ field: { fieldPath: 'puissance' }, direction: 'DESCENDING' }], limit: n } };
+  const r = await fetch(`${BASE}:runQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Classement indisponible (${r.status})`);
+  const lignes = (await r.json()) as { document?: { name: string; fields?: Record<string, Valeur> } }[];
+  return lignes.filter((l) => l.document).map((l) => ({ clan: l.document!.name.split('/').pop()!, ...(depuisChamps(l.document!.fields ?? {}) as Omit<LignePuissance, 'clan'>) }));
+}
+export async function lireLignePuissance(id: string): Promise<LignePuissance | null> {
+  const d = await lireDoc(`puissanceClans/${id}`);
+  return d ? { clan: id, ...(d as Omit<LignePuissance, 'clan'>) } : null;
+}
+// Combien de pôles sont plus puissants (rang d'un pôle hors du haut de la liste).
+export async function puissanceDevant(puissance: number): Promise<number> {
+  const s = await connexion();
+  const q = { structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'puissanceClans' }],
+    where: { fieldFilter: { field: { fieldPath: 'puissance' }, op: 'GREATER_THAN', value: { integerValue: String(puissance) } } } } } };
+  const r = await fetch(`${BASE}:runAggregationQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Rang indisponible (${r.status})`);
+  const rep = (await r.json()) as { result?: { aggregateFields?: { n?: { integerValue?: string } } } }[];
+  return Number(rep[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
 }
 
 // Combien de clans ont plus de points (pour donner le rang d'un clan hors du haut de la liste).

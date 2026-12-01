@@ -15,11 +15,12 @@ export function corpsInfosClan(): string {
   const M = (p: number) => RECOMPENSES_MOIS[p] ?? RECOMPENSE_TOP_MOIS;
   return `
     <section class="bloc marge infos-clan">
-      <h2>Le clan</h2>
+      <h2>Le Pôle Espoir</h2>
+      <p>Comme dans la vraie lutte, le Pôle Espoir réunit les lutteurs de plusieurs clubs et envoie les meilleurs représenter la région au Championnat par équipe.</p>
       <ul>
-        <li>Jusqu'à <b>${MAX_MEMBRES} membres</b>. Il faut un compte et avoir créé son lutteur. Un seul clan à la fois.</li>
-        <li>On entre par une <b>demande</b> acceptée, ou directement avec le <b>lien d'invitation</b> du clan.</li>
-        <li><b>Coach</b> : le créateur du clan. <b>Coach adjoint</b> : nommé par le Coach. Ils acceptent les demandes, changent le lien, excluent, et choisissent les lutteurs de l'Interclub. <b>Élève</b> : membre depuis plus d'un jour. <b>Stagiaire</b> : nouveau membre.</li>
+        <li>Jusqu'à <b>${MAX_MEMBRES} membres</b>. Il faut un compte et avoir créé son lutteur. Un seul pôle à la fois.</li>
+        <li>On entre par une <b>demande</b> acceptée, ou directement avec le <b>lien d'invitation</b> du pôle.</li>
+        <li><b>Coach</b> : le créateur du pôle. <b>Coach adjoint</b> : nommé par le Coach. Ils acceptent les demandes, changent le lien, excluent, et choisissent les lutteurs de l'équipe du Championnat. <b>Élève</b> : membre depuis plus d'un jour. <b>Stagiaire</b> : nouveau membre.</li>
         <li>Si le Coach part, le rôle passe au plus ancien adjoint, sinon au plus ancien membre.</li>
       </ul>
     </section>
@@ -32,20 +33,20 @@ export function corpsInfosClan(): string {
       </ul>
     </section>
     <section class="bloc marge infos-clan">
-      <h2>L'Interclub et la guerre de clan</h2>
+      <h2>Le Championnat par équipe</h2>
       <p>Chaque semaine (heure de Paris) :</p>
       <ol>
-        <li><b>Préparation, lundi et mardi (jusqu'à minuit)</b> : chaque membre inscrit son lutteur à l'Interclub (${MAX_INTERCLUB} places). Quand c'est plein, les suivants sont volontaires et le Coach ou un adjoint choisit. On peut se désinscrire jusqu'à mardi minuit.</li>
-        <li><b>Combats, de mercredi à dimanche midi</b> : l'Interclub est verrouillé. Seuls ses ${MAX_INTERCLUB} membres jouent, <b>une guerre chacun</b> : ${DUELS_GUERRE} lutteurs de l'Interclub choisis dans l'ordre voulu, ${DUELS_GUERRE} duels toujours joués, sans buffs ni combat auto.</li>
-        <li><b>Résultats, dimanche midi</b> : classement des clans et récompenses. Lundi, l'Interclub repart de zéro : chacun réinscrit son lutteur.</li>
+        <li><b>Préparation, lundi et mardi (jusqu'à minuit)</b> : chaque membre inscrit son lutteur à l'équipe du Championnat (${MAX_INTERCLUB} places). Quand c'est plein, les suivants sont volontaires et le Coach ou un adjoint choisit. On peut se désinscrire jusqu'à mardi minuit.</li>
+        <li><b>Combats, de mercredi à dimanche midi</b> : l'équipe du Championnat est verrouillée. Seuls ses ${MAX_INTERCLUB} membres jouent, <b>une rencontre chacun</b> : ${DUELS_GUERRE} lutteurs de l'équipe du Championnat choisis dans l'ordre voulu, ${DUELS_GUERRE} duels toujours joués, sans buffs ni combat auto.</li>
+        <li><b>Résultats, dimanche midi</b> : classement des pôles et récompenses. Lundi, l'équipe du Championnat repart de zéro : chacun réinscrit son lutteur.</li>
       </ol>
-      <p><b>Adversaire</b> : en priorité ${DUELS_GUERRE} lutteurs de l'Interclub d'un <b>autre clan</b> (joués par l'ordinateur fort) ; s'il n'y en a pas, une équipe de l'ordinateur (normal), qui reçoit pour cette guerre seulement un bonus selon le niveau moyen de tes 5 lutteurs (affiché en haut de la guerre). <b>La dernière semaine du mois</b>, tout le monde affronte <b>l'équipe des créateurs</b> (cartes Champion du Monde, ordinateur fort).</p>
-      <p><b>Points</b> : chaque duel gagné = 1 point ; guerre gagnée (${VICTOIRES_GUERRE} duels ou plus) = ${BONUS_VICTOIRE} points de plus. Une guerre commencée doit être finie avant dimanche midi ; abandonner compte les duels restants comme perdus.</p>
+      <p><b>Adversaire</b> : en priorité ${DUELS_GUERRE} lutteurs de l'équipe du Championnat d'un <b>autre pôle</b> (joués par l'ordinateur fort) ; s'il n'y en a pas, une équipe de l'ordinateur (normal), qui reçoit pour cette rencontre seulement un bonus selon le niveau moyen de tes 5 lutteurs (affiché en haut de la rencontre). <b>La dernière semaine du mois</b>, tout le monde affronte <b>l'équipe des créateurs</b> (cartes Champion du Monde, ordinateur fort).</p>
+      <p><b>Points</b> : chaque duel gagné = 1 point ; rencontre gagnée (${VICTOIRES_GUERRE} duels ou plus) = ${BONUS_VICTOIRE} points de plus. Une rencontre commencée doit être finie avant dimanche midi ; abandonner compte les duels restants comme perdus.</p>
     </section>
     <section class="bloc marge infos-clan">
       <h2>Les récompenses</h2>
-      <p><b>Chaque semaine</b> (dimanche midi), pour chaque membre qui a joué sa guerre : ${R.pieces} pièces et un booster rare ; un booster épique de plus si le clan est dans les ${R.top} premiers, et encore un pour le 1er.</p>
-      <p><b>Chaque mois</b> (dernier dimanche du mois, midi), pour chaque membre qui a joué au moins une guerre dans le mois :</p>
+      <p><b>Chaque semaine</b> (dimanche midi), pour chaque membre qui a joué sa rencontre : ${R.pieces} pièces et un booster rare ; un booster épique de plus si le pôle est dans les ${R.top} premiers, et encore un pour le 1er.</p>
+      <p><b>Chaque mois</b> (dernier dimanche du mois, midi), pour chaque membre qui a joué au moins une rencontre dans le mois :</p>
       <ul>
         <li>1er : ${quoi(M(1))}</li>
         <li>2e : ${quoi(M(2))}</li>
@@ -55,7 +56,7 @@ export function corpsInfosClan(): string {
       <p>Les récompenses arrivent à la prochaine visite de l'accueil, dans la boîte à récompenses. Une semaine compte dans le mois de son dimanche.</p>
     </section>
     <section class="bloc marge infos-clan">
-      <h2>Le classement des clans</h2>
-      <p>Dans <a href="#classement">Classement</a>, onglet « Clans » : les ${TAILLE_CLASSEMENT} premiers clans de la semaine (en direct), de la semaine dernière et du mois, et la place de ton clan.</p>
+      <h2>Le classement des pôles</h2>
+      <p>Dans <a href="#classement">Classement</a>, onglet « Pôles Espoir » : les ${TAILLE_CLASSEMENT} premiers pôles de la semaine (en direct), de la semaine dernière et du mois, et la place de ton pôle.</p>
     </section>`;
 }

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.61.1';
+export const VERSION = '0.61.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.61.2',
+    date: '2026-12-01',
+    lignes: [
+      'Le clan devient le Pôle Espoir : comme dans la vraie lutte, il réunit les lutteurs de plusieurs clubs et envoie les meilleurs représenter la région.',
+      'L\'Interclub et la guerre de clan deviennent le Championnat par équipe : chaque membre de l\'équipe y joue sa rencontre de la semaine.',
+      'Classement : nouvel onglet « Puissance » dans « Pôles Espoir », les pôles classés par leur puissance.',
+    ],
+  },
   {
     version: '0.61.1',
     date: '2026-12-01',

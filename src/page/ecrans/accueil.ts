@@ -200,8 +200,8 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
     { titre: 'Ensemble', entrees: [
       { href: '#amis', nom: 'Combat entre amis', ico: 'combat', detail: 'Salle avec un code' },
       { href: '#club', nom: 'Mon club', ico: 'club', detail: 'Tes lutteurs, niveau du club', verrou: verrou('club') },
-      { href: '#clan', nom: 'Mon clan', ico: 'ceinture', detail: 'Guerre de clan, Interclub', verrou: verrou('social') },
-      { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, clans, parrainage', verrou: verrou('social') },
+      { href: '#clan', nom: 'Mon Pôle Espoir', ico: 'ceinture', detail: 'Championnat par équipe, puissance', verrou: verrou('social') },
+      { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
   if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: 'Photos à vérifier, joueurs' }] });

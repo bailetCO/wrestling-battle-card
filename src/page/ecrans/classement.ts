@@ -206,7 +206,7 @@ export function ecranClassement() {
   majPeriode(S.collection);
   const compte = compteActuel();
   const onglet = (v: Vue, t: string) => `<button type="button" role="tab" data-vue="${v}" class="${vue === v ? 'actif' : ''}" aria-selected="${vue === v}">${t}</button>`;
-  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">🛡 Clans</button></div>`;
+  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">🛡 Pôles Espoir</button></div>`;
   const brancherTypes = () => {
     app.querySelector('[data-type-clans]')?.addEventListener('click', () => { clansActif = true; ecranClassement(); });
     app.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((b) => b.addEventListener('click', () => { if (clansActif) { clansActif = false; type = b.dataset.type as TypeClassement; ecranClassement(); } }));
@@ -214,7 +214,7 @@ export function ecranClassement() {
   if (clansActif) {
     app.innerHTML = `
     <main class="sous-menu classement">
-      ${enTete('Classement', 'Les clans classés par points de guerre de clan.')}
+      ${enTete('Classement', 'Les Pôles Espoir classés par points de championnat.')}
       ${types}
       <div data-classement-clans></div>
     </main>`;
@@ -225,7 +225,7 @@ export function ecranClassement() {
   }
   app.innerHTML = `
     <main class="sous-menu classement">
-      ${enTete('Classement', 'Ta division en ligne du mois, tes défis, tes victoires contre l\'ordinateur fort, ta saison sportive, la progression de ton lutteur et les clans.')}
+      ${enTete('Classement', 'Ta division en ligne du mois, tes défis, tes victoires contre l\'ordinateur fort, ta saison sportive, la progression de ton lutteur et les pôles.')}
       ${types}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `

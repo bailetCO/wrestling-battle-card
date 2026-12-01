@@ -23,7 +23,7 @@ export async function recompenser(semaine: string) {
       await db.runTransaction(async (tx) => {
         const avant = await tx.get(ref);
         const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null,
-          { pieces: r.pieces, passJours: 0, rares: r.rares, epiques: r.epiques, motif: `Guerre de clan : ${x.l.nom}, ${place === 1 ? '1er' : `${place}e`}` },
+          { pieces: r.pieces, passJours: 0, rares: r.rares, epiques: r.epiques, motif: `Championnat par équipe : ${x.l.nom}, ${place === 1 ? '1er' : `${place}e`}` },
           `guerre-${semaine}`, new Date());
         tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
       });
@@ -48,7 +48,7 @@ export async function recompenserMois(mois: string) {
         await db.runTransaction(async (tx) => {
           const avant = await tx.get(ref);
           const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null,
-            { pieces: r.pieces, passJours: 0, epiques: r.epiques, champions: r.champions, legendaires: r.legendaires, motif: `Guerre de clan, mois : ${x.l.nom}, ${place === 1 ? '1er' : `${place}e`}` },
+            { pieces: r.pieces, passJours: 0, epiques: r.epiques, champions: r.champions, legendaires: r.legendaires, motif: `Championnat par équipe, mois : ${x.l.nom}, ${place === 1 ? '1er' : `${place}e`}` },
             `guerre-mois-${mois}`, new Date());
           tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
         });
@@ -72,7 +72,7 @@ export async function recompenserCoffres(semaine: string) {
       await db.runTransaction(async (tx) => {
         const avant = await tx.get(ref);
         const apres = ajouterCredit(avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null,
-          { pieces: coffre.pieces, passJours: 0, ...(coffre.rares ? { rares: coffre.rares } : {}), ...(coffre.epiques ? { epiques: coffre.epiques } : {}), motif: `Coffre du clan ${clan.nom} (palier ${palierPuissance(puissanceClan(clan.membres))})` },
+          { pieces: coffre.pieces, passJours: 0, ...(coffre.rares ? { rares: coffre.rares } : {}), ...(coffre.epiques ? { epiques: coffre.epiques } : {}), motif: `Coffre du pôle ${clan.nom} (palier ${palierPuissance(puissanceClan(clan.membres))})` },
           `coffre-${semaine}`, new Date());
         tx.set(ref, { ...apres, maj: FieldValue.serverTimestamp() });
       });
