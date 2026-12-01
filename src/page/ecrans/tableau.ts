@@ -10,6 +10,7 @@ import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
 import { REGLES } from '../../moteur';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
+import { remplirPublication } from './publication';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
 // nombre de photos en attente.
@@ -137,7 +138,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-photos"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -146,6 +147,7 @@ export function ecranTableau() {
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
+  void pret.then((oui) => { const z = app.querySelector<HTMLElement>('.zone-publication'); if (oui && z) remplirPublication(z); }); // mise à jour du soir (01/12/2026)
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {

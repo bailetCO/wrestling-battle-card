@@ -2966,3 +2966,10 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .tb-val { font-size: 10px; color: #fff; }
 .tb-legende { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
 .tb-l-anciens { background: #3f6fc4; } .tb-l-nouveaux { background: var(--orange); }
+
+/* Mise à jour du soir (01/12/2026) : bloc du tableau de bord et écran « Version de test réservée ». */
+.tb-versions { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.tb-pub-boutons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tb-pub-message { font-weight: 700; }
+.porte-test { min-height: 100dvh; display: grid; align-content: center; gap: 16px; padding: 24px 0; }
+.porte-test .lien-bouton { text-align: center; }

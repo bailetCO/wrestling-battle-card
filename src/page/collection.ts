@@ -720,7 +720,21 @@ export function depuisSauvegarde(brut: unknown): Collection {
   for (const [id, deck] of Object.entries(c.decks)) {
     if ((!carteConnue(id) && id !== ID_LUTTEUR_TEST) || verifierDeck(defPossede(c, id), deck)) delete c.decks[id];
   }
+  garderInconnus(b, c);
   return c;
+}
+
+// Champs inconnus gardés (01/12/2026, mise à jour du soir) : la version de test du jeu peut ajouter de
+// nouvelles informations à la sauvegarde (partagée avec la version normale pour le compte administrateur).
+// La version normale ne les comprend pas, mais les recopie telles quelles au lieu de les effacer.
+const CHAMPS_LUS = ['cartes', 'createurs', 'buffsEchelle'];
+const INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
+function garderInconnus(b: Record<string, unknown>, c: Collection) {
+  const connus = new Set([...Object.keys(c), ...CHAMPS_LUS]);
+  for (const [k, v] of Object.entries(b)) {
+    if (connus.has(k) || INTERDITS.has(k) || k in c || v === undefined) continue;
+    Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true });
+  }
 }
 
 // Sauvegarde abîmée (29/11/2026) : avant de repartir d'une collection neuve, on garde une copie de

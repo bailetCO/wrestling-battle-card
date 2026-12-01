@@ -1,19 +1,30 @@
 # Met en ligne les programmes du serveur (Cloud Functions, dossier functions/) et les règles Firestore
-# (aussi quand les règles du jeu changent : le serveur rejoue les combats de la guerre de clan avec elles)
-# (firebase/firestore.rules) à chaque modification de main qui les touche. Étape 8a (29/11/2026).
+# (firebase/firestore.rules ; aussi quand les règles du jeu changent : le serveur rejoue les combats de la
+# guerre de clan avec elles). Étape 8a (29/11/2026).
+# Mise à jour du soir (01/12/2026) : plus de mise en ligne à chaque fusion. Le serveur suit la version des
+# joueurs : lancé par « Publier le jeu » (pages.yml) à 20 h ou par « Publier maintenant », au commit publié.
+# Lancement à la main possible (indiquer le commit de la version des joueurs).
 # Pour une demande de fusion : vérifie seulement que les programmes du serveur se construisent.
 # Besoin du secret FIREBASE_SERVICE_ACCOUNT (clé du compte de service Firebase, voir
 # firebase/LISEZ-MOI.md). Sans lui, la mise en ligne est sautée (avec un message), sans erreur.
 name: Mettre en ligne le serveur
 
 on:
-  push:
-    branches: [main]
-    paths: ['functions/**', 'firebase/**', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml', 'src/moteur/**', 'src/page/partie.ts', 'src/page/personnage.ts', 'src/page/illustrations-studio.ts']
   pull_request:
     branches: [main]
     paths: ['functions/**', 'firebase/**', 'firebase.json', '.firebaserc', '.github/workflows/firebase.yml', 'src/moteur/**', 'src/page/partie.ts', 'src/page/personnage.ts', 'src/page/illustrations-studio.ts']
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit à mettre en ligne (celui de la version des joueurs)
+        type: string
+        required: true
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit à mettre en ligne (celui de la version des joueurs, voir son version.json)
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -27,6 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,6 +54,7 @@ jobs:
           CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          JETON_PUBLICATION: ${{ secrets.JETON_PUBLICATION }}
         run: |
           if [ -z "$CLE" ]; then
             echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : mise en ligne du serveur sautée (voir firebase/LISEZ-MOI.md)."
@@ -50,6 +64,13 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cle.json"
           FB="npx --yes firebase-tools@15"
           CIBLES="functions:crediter,functions:clan,functions:recompenserGuerres,functions:createurs,functions:evenement,functions:reclamer,firestore:rules,firestore:indexes" # clans : C1 (29/11/2026), guerre C3, classement C4 (30/11/2026)
+          # « Publier maintenant » (01/12/2026) : jeton GitHub limité (secret JETON_PUBLICATION). En attendant
+          # qu'il soit rangé, une valeur provisoire : le bouton valide alors la version sans la publier.
+          if grep -q publierMaintenant functions/src/index.ts; then
+            printf '%s' "${JETON_PUBLICATION:-a-definir}" | $FB functions:secrets:set JETON_PUBLICATION --data-file=- --project wrestling-battle-card --non-interactive --force
+            CIBLES="functions:publierMaintenant,$CIBLES"
+            [ -z "$JETON_PUBLICATION" ] && echo "::warning::JETON_PUBLICATION absent : « Publier maintenant » valide la version, qui part à 20 h (voir firebase/LISEZ-MOI.md)."
+          fi
           # Paiements Stripe (étape 8b) : seulement quand la clé secrète Stripe est dans les secrets GitHub.
           # La clé de signature (whsec_…) n'existe qu'une fois l'adresse de stripeWebhook déclarée dans
           # Stripe : en attendant, une valeur provisoire (les messages de Stripe seront refusés).

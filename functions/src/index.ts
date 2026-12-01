@@ -1,5 +1,5 @@
 // Programmes du serveur (Firebase Cloud Functions), étape 8a (29/11/2026).
-// Mis en ligne par GitHub (.github/workflows/firebase.yml) à chaque fusion dans main.
+// Mis en ligne par GitHub (.github/workflows/firebase.yml) avec la version du jeu publiée à 20 h (ou « Publier maintenant »).
 //
 // crediter : réservé à l'administrateur (compte de Corentin, e-mail vérifié). Ajoute des pièces et/ou
 // des jours de pass au portefeuille d'un joueur, retrouvé par son e-mail. Sert à tout tester avant les
@@ -49,3 +49,4 @@ export { clan } from './clans.js';
 export { recompenserGuerres } from './guerre.js';
 export { createurs } from './createurs.js';
 export { evenement, reclamer } from './evenements.js'; // événements cadeau (01/12/2026)
+export { publierMaintenant } from './publication.js'; // mise à jour du soir (01/12/2026)
