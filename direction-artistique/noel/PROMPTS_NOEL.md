@@ -61,3 +61,9 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 - Une planche par message. Si un badge ne ressemble pas aux autres, répondre : « garde exactement le même style, refais seulement le badge n° X ».
 - Garder le fond gris #808080 : c'est Claude qui découpe les icônes sur fond transparent (plus propre que la transparence de ChatGPT).
 - Envoyer les planches à Claude telles quelles : découpe, intégration dans la maquette, puis dans le jeu.
+
+## Planches reçues (02/12/2026)
+Les 3 planches ChatGPT (types, père Noël + série, raretés) ont été découpées par Claude sur fond
+transparent dans `public/ui/noel/` : `type-attaque|defense|contre|feinte.webp` (160 px),
+`badge-pere-noel.webp` et `serie-noel.webp` (256 px), `rarete-commune|rare|epique|legendaire|champion.webp`
+(96 px). Intégrées à la maquette v4 de la collection de Noël ; pas encore utilisées dans le jeu.
