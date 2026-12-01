@@ -2952,3 +2952,17 @@ body.engage.avec-onglets { padding-bottom: 0; }
 /* Deux onglets du jeu ouverts (audit du 1er/12/2026) : celui qui n'a plus la main est mis en pause. */
 .autre-onglet { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 24px; background: rgba(4, 10, 26, .94); color: #fff; text-align: center; }
 .autre-onglet > div { max-width: 360px; display: grid; gap: 14px; justify-items: center; }
+
+/* Tableau de bord : visites (02/12/2026). */
+.tb-chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+.tb-chiffre { display: grid; gap: 2px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); text-align: center; }
+.tb-chiffre b { font: 800 28px var(--police); color: var(--orange); }
+.tb-chiffre small { color: var(--doux); font-size: 12px; }
+.tb-courbe { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-top: 16px; }
+.tb-jour { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.tb-jour i { width: 100%; max-width: 22px; min-height: 2px; border-radius: 4px 4px 0 0; background: #3f6fc4; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.tb-jour i em { display: block; width: 100%; background: var(--orange); }
+.tb-jour small { font-size: 9px; line-height: 1.1; color: var(--doux); text-align: center; }
+.tb-val { font-size: 10px; color: #fff; }
+.tb-legende { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
+.tb-l-anciens { background: #3f6fc4; } .tb-l-nouveaux { background: var(--orange); }
