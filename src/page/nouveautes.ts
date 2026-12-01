@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.65.0';
+export const VERSION = '0.65.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.65.1',
+    date: '2026-12-01',
+    lignes: [
+      'Le chronomètre continue pendant la Vision de jeu et le pile ou face, avec 5 secondes de plus pour décider.',
+      'Écran Combat : nouveau bouton « Combat classé » pour trouver directement un adversaire en ligne.',
+      'Carrière : touche « Combattre » pour ouvrir l\'écran du choix de ta carte (30 secondes).',
+    ],
+  },
   {
     version: '0.65.0',
     date: '2026-12-01',
