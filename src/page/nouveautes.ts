@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.59.0';
+export const VERSION = '0.60.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.60.0',
+    date: '2026-12-01',
+    lignes: [
+      'Ton lutteur a sa propre Carrière (dans « Mon lutteur ») : 12 nations avec lui seul, puis une mini-saison jusqu\'aux Jeux !',
+      'Nouveau classement « Progression personnage » : qui ira le plus loin avec son lutteur ?',
+      'Accueil plus clair : touche « Modes » pour retrouver tous les modes, rangés par catégorie.',
+      'Saison sportive : l\'étape « Terminer la Carrière » est affichée, et le classement montre ta saison, ton palier et tes nations.',
+      'Le jeu reste en mode portrait, et le haut de l\'écran n\'est plus caché par l\'heure ou la caméra.',
+    ],
+  },
   {
     version: '0.59.0',
     date: '2026-12-01',
