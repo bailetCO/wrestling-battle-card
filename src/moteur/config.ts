@@ -417,6 +417,10 @@ export const REGLES = {
   // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
   chargement: { ouvertureMs: 4000, avantCombatMs: 3000, defilementMs: 5000 },
+  // Phrases des écrans de chargement (1er/12/2026) : à partir de `debut` (jour à Paris), une phrase au-dessus
+  // de la barre, changée toutes les `changementMs` ; les phrases de la bêta jusqu'à `finBeta` inclus, puis
+  // celles du lancement de la version officielle (src/page/phrases-chargement.ts).
+  phrasesChargement: { debut: '2026-12-01', finBeta: '2026-12-24', changementMs: 5000 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.

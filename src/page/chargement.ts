@@ -7,6 +7,7 @@
 // qu'à choisir la première illustration (affichage seulement, sans lien avec les combats).
 
 import { REGLES } from '../moteur';
+import { jourParis, prochainePhrase } from './phrases-chargement';
 
 const C = REGLES.chargement;
 const IMAGES = import.meta.env?.BASE_URL ?? './';
@@ -35,8 +36,36 @@ function defiler(ecran: HTMLElement): ReturnType<typeof setInterval> | null {
   }, C.defilementMs);
 }
 
-function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | null) {
+// Phrases (1er/12/2026) : une phrase jamais vue au-dessus de la barre, remplacée en fondu toutes les
+// REGLES.phrasesChargement.changementMs. Les phrases déjà montrées sont retenues sur le téléphone.
+const CLE_VUES = 'wbc-phrases-vues';
+function phraseSuivante(): string | null {
+  let vues: string[] = [];
+  try { const v = JSON.parse(localStorage.getItem(CLE_VUES) ?? '[]'); if (Array.isArray(v)) vues = v.filter((x) => typeof x === 'string'); } catch { /* rien de retenu */ }
+  const r = prochainePhrase(jourParis(Date.now()), vues, Math.random);
+  if (!r) return null;
+  try { localStorage.setItem(CLE_VUES, JSON.stringify(r.vues)); } catch { /* pas de mémoire : tant pis */ }
+  return r.phrase;
+}
+function phrases(ecran: HTMLElement): ReturnType<typeof setInterval> | null {
+  const bas = ecran.querySelector('.ch-bas');
+  const premiere = bas ? phraseSuivante() : null;
+  if (!bas || !premiere) return null;
+  const p = document.createElement('p');
+  p.className = 'ch-phrase';
+  p.textContent = premiere;
+  bas.prepend(p);
+  return setInterval(() => {
+    const t = phraseSuivante();
+    if (!t) return;
+    p.classList.add('ch-cache');
+    setTimeout(() => { p.textContent = t; p.classList.remove('ch-cache'); }, 300);
+  }, REGLES.phrasesChargement.changementMs);
+}
+
+function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | null, minuteurPhrases: ReturnType<typeof setInterval> | null = null) {
   if (minuteur) clearInterval(minuteur);
+  if (minuteurPhrases) clearInterval(minuteurPhrases);
   ecran.classList.add('fini');
   setTimeout(() => ecran.remove(), 450);
 }
@@ -48,8 +77,9 @@ export function finirChargement() {
   const barre = ecran.querySelector<HTMLElement>('.ch-barre i');
   if (barre) barre.style.animationDuration = `${C.ouvertureMs}ms`;
   const minuteur = defiler(ecran);
+  const minuteurPhrases = phrases(ecran);
   const reste = Math.max(0, C.ouvertureMs - performance.now());
-  setTimeout(() => retirer(ecran, minuteur), reste);
+  setTimeout(() => retirer(ecran, minuteur, minuteurPhrases), reste);
 }
 
 export interface Chargement { texte(t: string): void; fermer(): void }
@@ -73,10 +103,11 @@ export function afficherChargement(o: { texte?: string; barreMs?: number | null;
     </div>`;
   document.body.append(ecran);
   const minuteur = defiler(ecran);
+  const minuteurPhrases = phrases(ecran);
   let ferme = false;
   const h: Chargement = {
     texte: (t) => { const s = ecran.querySelector('[data-ch-texte]'); if (s) s.textContent = t; },
-    fermer: () => { if (ferme) return; ferme = true; retirer(ecran, minuteur); },
+    fermer: () => { if (ferme) return; ferme = true; retirer(ecran, minuteur, minuteurPhrases); },
   };
   ecran.querySelector('.ch-annuler')?.addEventListener('click', () => { h.fermer(); o.annuler?.(); });
   return h;
