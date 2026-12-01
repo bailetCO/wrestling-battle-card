@@ -56,7 +56,12 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
       const def = carteConnue(id);
       if (def) boosters.push(carteOfferte(c, [def], hasard));
     }
-    if (boosters.length) c.aOuvrir.push({ titre: x.motif || 'Cadeau', source: 'clan', boosters });
+    if (boosters.length) {
+      const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';
+      c.aOuvrir.push(evt
+        ? { titre: x.motif || 'Événement cadeau', source: 'evenement', boosters, evenement: evt, ...(typeof x.cadeau === 'string' ? { cadeau: x.cadeau } : {}) }
+        : { titre: x.motif || 'Cadeau', source: 'clan', boosters });
+    }
     c.creditsAppliques.push(x.id);
   }
   c.creditsAppliques = c.creditsAppliques.slice(-500);
@@ -79,7 +84,7 @@ export function depuisFirestore(fields: Record<string, ValeurFS> | undefined): P
     id: texteFS(f.id), pieces: nombreFS(f.pieces), passJours: nombreFS(f.passJours), motif: texteFS(f.motif), date: texteFS(f.date),
     ...(nombreFS(f.rares) ? { rares: nombreFS(f.rares) } : {}), ...(nombreFS(f.epiques) ? { epiques: nombreFS(f.epiques) } : {}),
     ...(nombreFS(f.champions) ? { champions: nombreFS(f.champions) } : {}), ...(nombreFS(f.legendaires) ? { legendaires: nombreFS(f.legendaires) } : {}),
-    ...(nombreFS(f.classiques) ? { classiques: nombreFS(f.classiques) } : {}),
+    ...(nombreFS(f.classiques) ? { classiques: nombreFS(f.classiques) } : {}), ...(texteFS(f.cadeau) ? { cadeau: texteFS(f.cadeau) } : {}),
     ...(f.buffs?.mapValue ? { buffs: Object.fromEntries(Object.entries(f.buffs.mapValue.fields ?? {}).map(([k, v]) => [k, nombreFS(v)])) } : {}),
     ...(f.cartes?.arrayValue ? { cartes: (f.cartes.arrayValue.values ?? []).map(texteFS).filter(Boolean) } : {}),
   })).filter((x) => x.id);

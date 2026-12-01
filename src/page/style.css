@@ -2905,18 +2905,27 @@ body::before {
 .jp-barre i { display: block; height: 100%; background: linear-gradient(90deg, #f5a524, #ffd36a); }
 .club-puissance { display: block; margin-top: 4px; }
 
-/* Événement cadeau (01/12/2026) : bannière compacte de l'accueil, image à droite, texte à gauche. */
+/* Événement cadeau (0.62.1) : bannière compacte sous le profil, tout le long de l'événement, avec le statut
+   du cadeau à droite. La ligne de la bannière est ajoutée à la grille de l'accueil (classe avec-evt). */
+.menu .lobby.avec-evt { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
+.lobby.avec-evt .lb-cotes, .lobby.avec-evt .lb-vedette { grid-row: 4; }
+.lobby.avec-evt .lb-cotes { padding-top: 0; justify-content: space-between; gap: 4px; }
+.lobby.avec-evt .lb-rond { width: clamp(38px, 6.4dvh, 56px); height: clamp(38px, 6.4dvh, 56px); }
+.lobby.avec-evt .lb-vedette { padding-top: clamp(4px, 2dvh, 20px); }
 .lb-evenement {
-  position: relative; overflow: hidden; border-radius: 14px;
-  background: #0b1430 var(--img-evt) right center / auto 140% no-repeat;
-  border: 2px solid #f2c14e; box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  grid-column: 1 / -1; position: relative; overflow: hidden; border-radius: 12px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 0;
+  background: #0b1430 var(--img-evt) right center / auto 150% no-repeat;
+  border: 2px solid #f2c14e; box-shadow: 0 4px 12px rgba(0, 0, 0, .45); z-index: 3;
 }
-.lb-evenement::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 20, 48, .96) 0%, rgba(11, 20, 48, .85) 55%, rgba(11, 20, 48, 0) 85%); }
-.lbe-texte { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 12px; max-width: 72%; }
-.lbe-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #f6f1e4; background: #d7263d; border-radius: 5px; padding: 0 6px; }
-.lbe-texte b { font-size: 1rem; line-height: 1.15; color: #f2c14e; }
-.lbe-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.lbe-chrono { font-size: .82rem; font-weight: 700; color: #f6f1e4; white-space: nowrap; }
-.lbe-etat { font-size: .78rem; color: #bfc9e6; font-style: italic; }
-.lb-evenement .principal { padding: 3px 12px; font-size: .8rem; min-height: 32px; }
+.lb-evenement::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 20, 48, .96) 0%, rgba(11, 20, 48, .82) 55%, rgba(11, 20, 48, .35) 100%); }
+.lbe-texte { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 0 0 10px; min-width: 0; }
+.lbe-tag { font: 700 11px var(--police-texte); text-transform: uppercase; letter-spacing: .02em; color: #f6f1e4; background: #d7263d; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.lbe-texte b { font-size: 16px; line-height: 1.1; color: #f2c14e; }
+.lbe-statut { position: relative; flex: none; font: 700 12px var(--police-texte); border-radius: 999px; padding: 6px 10px; white-space: nowrap; text-decoration: none; border: 0; }
+.lbe-statut.chargement { background: rgba(255, 255, 255, .14); color: #dce3f5; }
+.lbe-statut.a-recuperer { background: linear-gradient(180deg, #6fe08a, #2fae55); color: #08210f; box-shadow: 0 0 0 2px #fff6; }
+.lbe-statut.recupere { background: rgba(111, 224, 138, .18); color: #9ff0b4; }
+.lbe-statut.compte { background: linear-gradient(180deg, #ffd76a, #f2a51a); color: #3a2200; }
+.banniere-recompense { margin: 0 0 8px; aspect-ratio: 12 / 5; border-radius: 14px; border: 2px solid #f2c14e; background: #0b1430 var(--img-evt) center / cover no-repeat; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
 .admin-evenement .evt-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }

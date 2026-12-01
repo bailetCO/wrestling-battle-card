@@ -30,6 +30,14 @@ export const evenementsEnCours = (liste: Evenement[], maintenant = new Date()) =
 // Le joueur a déjà reçu (et ajouté à sa collection) le cadeau de cet événement.
 export const cadeauRecu = (c: Collection, e: Evenement) => c.creditsAppliques.includes(idCreditEvenement(e.id));
 
+// Statut du cadeau sur la bannière (0.62.1) : sans compte ; demandé au serveur, pas encore arrivé ;
+// arrivé dans la boîte à récompenses, pas encore ouvert ; ouvert (ou pièces et pass, ajoutés directement).
+export type StatutCadeau = 'compte' | 'chargement' | 'a-recuperer' | 'recupere';
+export function statutCadeau(c: Collection, e: Evenement, compte: boolean): StatutCadeau {
+  if (cadeauRecu(c, e)) return c.aOuvrir.some((r) => r.evenement === e.id) ? 'a-recuperer' : 'recupere';
+  return compte ? 'chargement' : 'compte';
+}
+
 // Tous les événements (en cours, à venir, finis) : 50 au plus.
 export async function lireEvenements(): Promise<Evenement[]> {
   const s = await connexion();

@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ajouterCredit } from '../functions/src/regles';
-import { CADEAUX, ID_CADEAUX, creditEvenement, evenementActif, idCreditEvenement, nouvelEvenement, tempsRestant, validerEvenement } from '../functions/src/evenements-regles';
+import { CADEAUX, ID_CADEAUX, libelleCadeau, creditEvenement, evenementActif, idCreditEvenement, nouvelEvenement, tempsRestant, validerEvenement } from '../functions/src/evenements-regles';
 import { appliquerPortefeuille, depuisFirestore } from '../src/page/portefeuille';
-import { evenementDepuisFirestore, evenementsEnCours, cadeauRecu } from '../src/page/evenements-en-ligne';
+import { evenementDepuisFirestore, evenementsEnCours, cadeauRecu, statutCadeau } from '../src/page/evenements-en-ligne';
 import { nouvelleCollection } from '../src/page/collection';
 import { CHAMPIONS, DARIUS } from '../src/moteur';
 import { existsSync } from 'node:fs';
@@ -101,4 +101,29 @@ test('lecture Firestore : nouveaux champs du portefeuille et événements', () =
   assert.equal(evenementDepuisFirestore('x/y', { cadeau: { stringValue: 'voiture' } }), null);
   assert.deepEqual(evenementsEnCours([e!], new Date('2026-12-01T12:00:00Z')).map((x) => x.id), ['abc']);
   assert.deepEqual(evenementsEnCours([e!], new Date('2026-12-03T12:00:00Z')), []);
+});
+
+test('bannière : statut du cadeau pendant tout l\'événement (0.62.1)', () => {
+  const e = nouvelEvenement({ cadeau: 'booster-epique', titre: 'Test', quantite: 1, carte: '', heures: 1 }, 'e9', T0);
+  const col = nouvelleCollection();
+  assert.equal(statutCadeau(col, e, false), 'compte');
+  assert.equal(statutCadeau(col, e, true), 'chargement');
+  appliquerPortefeuille(col, ajouterCredit(null, creditEvenement(e), idCreditEvenement(e.id), T0));
+  assert.equal(statutCadeau(col, e, true), 'a-recuperer');
+  const r = col.aOuvrir.find((x) => x.evenement === e.id);
+  assert.equal(r?.source, 'evenement');
+  assert.equal(r?.cadeau, 'booster-epique'); // pour afficher sa bannière dans « Récompenses à ouvrir »
+  col.aOuvrir = col.aOuvrir.filter((x) => x !== r); // ouvert
+  assert.equal(statutCadeau(col, e, true), 'recupere');
+  // Pièces : rien à ouvrir, donc « Déjà récupéré » dès l'arrivée.
+  const p = nouvelEvenement({ cadeau: 'pieces', titre: 'x', quantite: 500, carte: '', heures: 1 }, 'e10', T0);
+  appliquerPortefeuille(col, ajouterCredit(null, creditEvenement(p), idCreditEvenement(p.id), T0));
+  assert.equal(statutCadeau(col, p, true), 'recupere');
+});
+
+test('libellé de la bannière', () => {
+  assert.equal(libelleCadeau({ cadeau: 'pieces', quantite: 500 }), '500 pièces offertes');
+  assert.equal(libelleCadeau({ cadeau: 'pass', quantite: 3 }), '3 jours de Pass offerts');
+  assert.equal(libelleCadeau({ cadeau: 'booster-epique', quantite: 1 }), 'Un booster épique offert');
+  assert.equal(libelleCadeau({ cadeau: 'carte-champion', quantite: 1 }), 'Une carte Champion du Monde offerte');
 });
