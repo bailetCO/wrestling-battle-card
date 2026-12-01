@@ -20,7 +20,7 @@ import { niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver,
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { cartes } from './collection';
-import { autoDispo, boutonsActions, brancherStyle, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
+import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
 import { S, adv, app, echap, famille, legendeFamille, libelleAction, moiNom, pastilleNiveau, portrait, vignette } from './commun';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { histoire, queteCombat } from './progression';
@@ -120,6 +120,8 @@ export function ecranAmis(message = '') {
   brancherStyle('ligne', () => undefined);
   tutoAuto('amis');
   app.querySelector('[data-chercher]')?.addEventListener('click', () => ecranRecherche());
+  // « Combat classé » de l'écran Combat (02/12/2026) : la recherche se lance directement.
+  if (classeDirect) { classeDirect = false; if (app.querySelector('[data-chercher]')) { ecranRecherche(); return; } }
   app.querySelectorAll<HTMLButtonElement>('[data-creer]').forEach((b) =>
     b.addEventListener('click', () => {
       S.adversaireInconnu = false;
@@ -323,6 +325,9 @@ function brancherRegles(v: Vue) {
   }));
 }
 
+let classeDirect = false;
+export const lancerClasseDirect = () => { classeDirect = true; };
+
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
   // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
@@ -420,6 +425,7 @@ export function fenetreInitiativeLigne(v: Vue) {
     ${choix && mien ? `<button class="principal" data-garder>Garder ${choix.speciale ? '★ ' : ''}${echap(mien.local)}</button>` : ''}
     <p class="ou">ou changer pour :</p>
     <div class="pave-fenetre">${boutonsActions(e, 'initiative')}</div>`);
+  chronoFenetre(f, 'vision');
   f.querySelector('[data-garder]')?.addEventListener('click', () => choix && S.duel?.decider(choix));
   f.querySelectorAll<HTMLButtonElement>('[data-mode="initiative"]').forEach((b) =>
     b.addEventListener('click', () => demanderSpeciale(b, (c) => S.duel?.decider(c))),
@@ -434,6 +440,7 @@ export function fenetrePileOuFaceLigne(v: Vue) {
       <button class="principal" data-face="pile">Pile</button>
       <button class="principal" data-face="face">Face</button>
     </div>`);
+  chronoFenetre(f, 'face');
   f.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) =>
     b.addEventListener('click', () => S.duel?.annoncer(b.dataset.face as Face)),
   );

@@ -24,6 +24,7 @@ import { icone } from './icones';
 import { chronoChoixCarte, desengager, engager } from './engage';
 import { noterDerniereCarte, type ModeCombat } from '../engagement';
 import { combatEnLigneClassement } from './fin';
+import { lancerClasseDirect } from './amis';
 
 export function ecranCombatMenu() {
   S.partie = null;
@@ -47,8 +48,9 @@ export function ecranCombatMenu() {
       </section>
       ${fonctionVisible(S.collection, 'amis') ? `<section class="bloc">
         <h2>En ligne</h2>
-        <p>Affronte un ami sur son téléphone. Chaque victoire rapporte 2 médailles, et 2 boosters avec ta collection.</p>
-        <a class="principal lien-bouton" href="#amis">Combat entre amis</a>
+        <p><b>Combat classé</b> : un joueur de ta division, avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, pour le plaisir et les récompenses.</p>
+        <a class="principal lien-bouton" href="#amis" data-classe-direct>Combat classé</a>
+        <a class="secondaire lien-bouton" href="#amis">Combat entre amis</a>
       </section>` : ''}
       <section class="bloc tutos-courts">
         <h2>Tutoriels courts</h2>
@@ -57,6 +59,7 @@ export function ecranCombatMenu() {
       </section>
     </main>`;
   brancherTutos();
+  app.querySelector('[data-classe-direct]')?.addEventListener('click', () => lancerClasseDirect());
   app.querySelectorAll<HTMLButtonElement>('[data-niveau]').forEach((b) =>
     b.addEventListener('click', () => {
       const n = b.dataset.niveau;
@@ -126,7 +129,7 @@ export function blocArene(): string {
       <ol class="etapes-arene">${etapes}</ol>
       <p class="prochain">${e.rang === PAR_NATION - 1 ? '👑 Boss : ' : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
       ${presentationAdversaire(adv)}
-      <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire). Le boss : 1 chance sur 3 de gagner sa carte. Choisis ton lutteur ci-dessous.</p>
+      <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
     </section>
     ${boss}`;
 }
@@ -168,6 +171,11 @@ export function ecranArene(rapide = false) {
       <button class="secondaire cl-deck" data-deck="${l.id}">Régler les actions${deckDe(S.collection, l.id) ? ' (perso)' : ''}</button>`;
     return `<div class="emplacement" data-nation="${l.nation}" ${attrsFiltre(l, niv, i)}>${badgePuissance(puissanceDe(l, niv))}${carteJoueur(l, boutons)}</div>`;
   }).join('');
+  // Carrière (02/12/2026, demande de Corentin) : la page montre la nation et l'adversaire, sans les cartes ;
+  // « Combattre » ouvre un écran à part « Choisis ta carte » (chronomètre de 30 s).
+  const carriereSeule = mode === 'carriere';
+  const avecCartes = !carriereSeule || engage;
+  const advCarriere = carriereSeule && advListe ? trouverLutteur(advListe) : null;
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
   app.innerHTML = `
@@ -180,22 +188,23 @@ export function ecranArene(rapide = false) {
              <div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div></div>`
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#challenges')}<div class="marge">${blocDefi(defi.code)}</div>`
+        : engage ? `${enTete('Choisis ta carte', advCarriere ? `Contre ${echap(advCarriere.nom)} · ${NOM_RARETE[advCarriere.rarete]}${S.bossChoisi ? ' (revanche, ordinateur fort)' : ''}` : 'Carrière')}<div class="marge">${bandeauPerso()}</div>`
         : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       ${engage ? '<p class="bandeau-bonus marge">Choisis ta carte : à la fin du chronomètre, ta dernière carte jouée dans ce mode part au combat.</p>'
-        : '<div class="marge"><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », tu as 30 secondes pour choisir ta carte.</p></div>'}
-      <div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
+        : `<div class="marge"><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », ${carriereSeule ? 'un écran s\'ouvre : ' : ''}tu as 30 secondes pour choisir ta carte.</p></div>`}
+      ${avecCartes ? `<div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
       <div class="defile" tabindex="0" aria-label="Tes lutteurs">${cartes}</div>
       <div class="defile-nav">
         <button class="rond" data-pas="-1" aria-label="Carte précédente">‹</button>
         <span class="compteur" data-compte-filtre>${miens.length} lutteur${miens.length > 1 ? 's' : ''}</span>
         <button class="rond" data-pas="1" aria-label="Carte suivante">›</button>
-      </div>
+      </div>` : ''}
       ${engage ? `<button class="lien bouton-abandon" data-abandon-choix>Abandonner le combat${ordiLigne ? ` (−${R_.classement.ordiSiPersonne.abandon} points de classement)` : ''}</button>` : ''}
     </main>`;
-  const defile = app.querySelector<HTMLElement>('.defile')!;
-  brancherFiltres(app, defile, () => defile.scrollTo({ left: 0 }));
+  const defile = app.querySelector<HTMLElement>('.defile') ?? document.createElement('div');
+  if (avecCartes) brancherFiltres(app, defile, () => defile.scrollTo({ left: 0 }));
   const pas = (sens: number) => {
     const e = defile.querySelector<HTMLElement>('.emplacement');
     if (e) defile.scrollBy({ left: sens * (e.offsetWidth + 14), behavior: 'smooth' });

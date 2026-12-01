@@ -590,6 +590,7 @@ export function fenetreDerniereAction(e: EtatCombat, maSeq: Choix[], vue: Choix,
     <ul class="apercu"><li class="bleu"><span class="ico f-${fO}">${ICONE[fO]}</span><b>${vue.speciale ? '★ ' : ''}${echap(libO.local)}</b> <small>${echap(libO.fr)}${legendeFamille(fO)}</small></li></ul>
     <button class="principal" data-garder>Garder ma dernière action : ${mien.speciale ? '★ ' : ''}${echap(libM.local)}</button>
     ${autres ? `<p class="ou">ou la changer pour :</p><div class="pave-fenetre"><div class="grille">${autres}</div></div>` : ''}`);
+  if (!S.tuto && !S.essaiSolo) chronoFenetre(f, 'vision');
   f.querySelector('[data-garder]')!.addEventListener('click', () => decider(maSeq));
   f.querySelectorAll<HTMLButtonElement>('[data-autre]').forEach((b) =>
     b.addEventListener('click', () => decider([...debut, { action: b.dataset.autre as IdAction }])),
@@ -614,6 +615,7 @@ export function resoudreSequenceHumain(seqH: Choix[], seqO: Choix[], change: boo
         <button class="principal" data-face="pile">Pile</button>
         <button class="principal" data-face="face">Face</button>
       </div>`);
+    if (!S.tuto && !S.essaiSolo) chronoFenetre(f, 'face');
     f.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) =>
       b.addEventListener('click', () => resoudreSequenceHumain(seqH, seqO, change, [...faces, b.dataset.face as Face])),
     );
@@ -1062,7 +1064,24 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
 // ferait l'ordinateur (niveau normal). Pas pendant les tutoriels ni les parties d'essai.
 let cleAction = '';
 let finAction = 0;
+// Fenêtres Vision de jeu et pile ou face (02/12/2026, demande de Corentin) : le chrono ne s'arrête plus,
+// il gagne REGLES.chrono.fenetre secondes (une seule fois par fenêtre et par tour). À zéro : l'action en
+// cours est gardée (Vision de jeu), ou une face est annoncée au hasard (pile ou face).
+const bonusDonnes = new Set<string>();
+export function chronoFenetre(f: HTMLElement, sorte: 'vision' | 'face') {
+  f.classList.add('voile-chrono');
+  const cle = `${cleAction}|${sorte}`;
+  if (!bonusDonnes.has(cle)) { bonusDonnes.add(cle); finAction = Math.max(finAction, Date.now()) + R_.chrono.fenetre * 1000; }
+  chrono(`fenetre-${cle}`, finAction, sorte === 'face' ? 'Pile ou face' : 'Décide', () => {
+    if (!f.isConnected) return;
+    const faces = [...f.querySelectorAll<HTMLButtonElement>('[data-face]')];
+    const b = sorte === 'face' ? faces[Math.floor(Math.random() * faces.length)] : f.querySelector<HTMLButtonElement>('[data-garder]') ?? f.querySelector<HTMLButtonElement>('[data-mode="initiative"]:not([disabled])');
+    b?.click();
+  });
+}
+
 function lancerChronoAction(e: EtatCombat) {
+  if (document.querySelector('.voile-chrono')) return; // fenêtre chronométrée ouverte : son chrono continue
   const ligne = S.mode === 'ligne';
   const libre = ligne ? !!S.vueLigne?.aChoisir : !!S.partie && !S.enAttente;
   if (S.tuto || S.essaiSolo || e.termine || voirDernier || !libre || document.querySelector('.voile')) return arreterChrono();
@@ -1213,6 +1232,7 @@ export function fenetreInitiative(choixHumain: Choix, choixOrdi: Choix, apercu: 
     <p class="ou">ou changer pour :</p>
     <div class="pave-fenetre">${boutonsActions(e, 'initiative')}</div>`);
   guiderBoutons(f);
+  if (!S.tuto && !S.essaiSolo) chronoFenetre(f, 'vision');
   f.querySelector('[data-garder]')!.addEventListener('click', () => suite(choixHumain, choixOrdi));
   f.querySelectorAll<HTMLButtonElement>('[data-mode="initiative"]').forEach((b) =>
     b.addEventListener('click', () => demanderSpeciale(b, (c) => suite(c, choixOrdi))),
@@ -1228,6 +1248,7 @@ export function fenetrePileOuFace(choixHumain: Choix, choixOrdi: Choix, change: 
       <button class="principal" data-face="pile">Pile</button>
       <button class="principal" data-face="face">Face</button>
     </div>`);
+  if (!S.tuto && !S.essaiSolo) chronoFenetre(f, 'face');
   f.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) =>
     b.addEventListener('click', () => resoudre(choixHumain, choixOrdi, change, b.dataset.face as Face)),
   );

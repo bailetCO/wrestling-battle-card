@@ -425,7 +425,9 @@ export const REGLES = {
   // Chronomètres des combats (01/12/2026, demande de Corentin) : secondes pour choisir sa carte une fois
   // le combat lancé (sinon la dernière carte jouée dans ce mode, ou une au hasard), pour jouer une action
   // (sinon l'action est choisie comme le ferait l'ordinateur) et pour composer une séquence (Enchaînement).
-  chrono: { choixCarte: 30, action: 10, sequence: 20 },
+  // fenetre (02/12/2026, demande de Corentin) : le chrono continue pendant la Vision de jeu et le pile ou
+  // face, avec ce nombre de secondes en plus ; à zéro, l'action est gardée / la face tirée au hasard.
+  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
