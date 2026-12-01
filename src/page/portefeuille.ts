@@ -4,7 +4,7 @@
 
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
-import { CHAMPIONS, LUTTEURS, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
 import type { Hasard } from '../moteur';
 
 export interface Portefeuille { credits: Credit[]; passJusqua: string }
@@ -29,6 +29,10 @@ function carteOfferte(c: Collection, liste: DefLutteur[], hasard: Hasard): Boost
   return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
 }
 
+// Une carte qu'un cadeau peut donner : lutteur, Champion du Monde ou carte à part (Darius, Cocoach).
+export const CARTES_OFFRABLES: DefLutteur[] = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES];
+export const carteConnue = (id: unknown) => (typeof id === 'string' ? CARTES_OFFRABLES.find((l) => l.id === id) ?? null : null);
+
 // Boosters offerts (guerre de clan, étape C3) et cartes offertes (Champion du Monde, légendaire :
 // classement du mois, étape C4) : ouverts tout de suite et rangés dans la boîte à récompenses (5 au
 // plus de chaque par crédit).
@@ -42,6 +46,16 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     for (let i = 0; i < combien(x.rares); i++) boosters.push(ouvrirBooster(c, hasard, 'rare'));
     for (let i = 0; i < combien(x.champions); i++) boosters.push(carteOfferte(c, CHAMPIONS, hasard));
     for (let i = 0; i < combien(x.legendaires); i++) boosters.push(carteOfferte(c, LUTTEURS.filter((l) => l.rarete === 'legendaire'), hasard));
+    // Événements cadeau (01/12/2026) : boosters classiques, buffs à poser, cartes précises.
+    for (let i = 0; i < combien(x.classiques); i++) boosters.push(ouvrirBooster(c, hasard, 'classique'));
+    for (const t of REGLES.buffs.tailles) {
+      const n = combien(x.buffs?.[String(t)]);
+      if (n) c.buffs[String(t)] = (c.buffs[String(t)] ?? 0) + n;
+    }
+    for (const id of (Array.isArray(x.cartes) ? x.cartes : []).slice(0, 5)) {
+      const def = carteConnue(id);
+      if (def) boosters.push(carteOfferte(c, [def], hasard));
+    }
     if (boosters.length) c.aOuvrir.push({ titre: x.motif || 'Cadeau', source: 'clan', boosters });
     c.creditsAppliques.push(x.id);
   }
@@ -65,6 +79,9 @@ export function depuisFirestore(fields: Record<string, ValeurFS> | undefined): P
     id: texteFS(f.id), pieces: nombreFS(f.pieces), passJours: nombreFS(f.passJours), motif: texteFS(f.motif), date: texteFS(f.date),
     ...(nombreFS(f.rares) ? { rares: nombreFS(f.rares) } : {}), ...(nombreFS(f.epiques) ? { epiques: nombreFS(f.epiques) } : {}),
     ...(nombreFS(f.champions) ? { champions: nombreFS(f.champions) } : {}), ...(nombreFS(f.legendaires) ? { legendaires: nombreFS(f.legendaires) } : {}),
+    ...(nombreFS(f.classiques) ? { classiques: nombreFS(f.classiques) } : {}),
+    ...(f.buffs?.mapValue ? { buffs: Object.fromEntries(Object.entries(f.buffs.mapValue.fields ?? {}).map(([k, v]) => [k, nombreFS(v)])) } : {}),
+    ...(f.cartes?.arrayValue ? { cartes: (f.cartes.arrayValue.values ?? []).map(texteFS).filter(Boolean) } : {}),
   })).filter((x) => x.id);
   return { credits, passJusqua: texteFS(fields?.passJusqua) };
 }

@@ -6,6 +6,7 @@ import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
+import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
@@ -293,6 +294,7 @@ function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
   const n = S.collection.aOuvrir.length;
   const choix = [
     session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : '',
+    bandeauEvenement(), // événement cadeau en cours, pas encore reçu (01/12/2026)
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
     bandeauCompte(),
@@ -350,6 +352,8 @@ export function ecranMenu() {
   });
   window.scrollTo(0, 0);
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
+  brancherBandeauEvenement(app);
+  void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;

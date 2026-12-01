@@ -346,6 +346,13 @@ service cloud.firestore {
       allow delete: if admin() || (connecte() && request.auth.uid == joueur);
     }
 
+    // Événements cadeau (01/12/2026) : lus par tous pour la bannière de l'accueil, écrits seulement par
+    // le serveur (fonction « evenement », administrateur). Ils ne contiennent rien de privé.
+    match /evenements/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

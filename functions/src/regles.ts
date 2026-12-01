@@ -7,8 +7,11 @@
 
 // rares / epiques (étape C3, 30/11/2026) : boosters offerts (récompenses de la guerre de clan).
 // champions / legendaires (étape C4) : cartes offertes (récompenses du mois de la guerre de clan).
-export interface Credit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string; rares?: number; epiques?: number; champions?: number; legendaires?: number }
-export interface DemandeCredit { pieces: number; passJours: number; motif: string; rares?: number; epiques?: number; champions?: number; legendaires?: number }
+// classiques / buffs / cartes (01/12/2026, événements cadeau) : boosters classiques offerts, buffs à poser
+// (« 1 », « 2 », « 5 » : nombre de chaque) et cartes précises (identifiants), ajoutés une fois par le jeu.
+export interface CadeauxCredit { rares?: number; epiques?: number; champions?: number; legendaires?: number; classiques?: number; buffs?: Record<string, number>; cartes?: string[] }
+export interface Credit extends CadeauxCredit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string }
+export interface DemandeCredit extends CadeauxCredit { pieces: number; passJours: number; motif: string }
 
 export const LIMITES = { pieces: 100_000, passJours: 366, motif: 100, credits: 500 } as const;
 
