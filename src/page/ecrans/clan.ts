@@ -16,8 +16,8 @@ import { ouvrirEchange } from './club';
 import { doublesDe } from '../club';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
-import { S, app, echap, enTete, vignette } from './commun';
-import { brancherInterclub, corpsInterclub } from './interclub';
+import { S, app, echap, enTete } from './commun';
+import { brancherInterclub, chargerPhotosMembres, corpsInterclub, vignetteMembre } from './interclub';
 import { corpsInfosClan } from './clan-infos';
 
 // Le portrait d'un membre : l'illustration de la commune d'origine de son lutteur, avec son nom.
@@ -200,7 +200,7 @@ export async function ecranClan(message = '') {
       (coach && m.role !== 'coach') || (gere && m.role === 'membre') ? `<button class="lien danger" data-exclure="${u}">Exclure</button>` : '',
     ].join('');
     return `<li class="membre-clan">
-      <span class="vignette">${l ? vignette(l, niveauCarte(l, Number((m.perso as { gr?: unknown } | null)?.gr) || 1)) : ''}</span>
+      ${l ? vignetteMembre(u, l, niveauCarte(l, Number((m.perso as { gr?: unknown } | null)?.gr) || 1)) : '<span class="vignette"></span>'}
       <span class="mc-infos"><strong>${echap(m.pseudo)}${u === uid ? ' (toi)' : ''}</strong><small class="role-${m.role}">${roleAffiche(m, maintenant)}</small>
         <small>${l ? `${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, Number((m.perso as { gr?: unknown } | null)?.gr) || 1)]}` : ''}</small></span>
       ${actions ? `<span class="mc-actions">${actions}</span>` : ''}
@@ -236,6 +236,7 @@ export async function ecranClan(message = '') {
   if (onglet === 'chat') demarrerChat(clan, uid);
   if (onglet === 'interclub') brancherInterclub(clan, uid, (m) => void ecranClan(m));
   brancherInviterClan(app);
+  chargerPhotosMembres(app);
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
     actionClan(action, donnees).then(() => ecranClan(apres)).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
