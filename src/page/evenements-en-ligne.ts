@@ -3,7 +3,7 @@
 // création et arrêt par l'administrateur (fonction « evenement »). Règles : functions/src/evenements-regles.ts.
 
 import { FIREBASE, connexion } from './firebase';
-import { evenementActif, estCadeau, idCreditEvenement, type Evenement } from '../../functions/src/evenements-regles';
+import { evenementActif, estCadeau, fusionnerEvenements, idCreditEvenement, type Evenement } from '../../functions/src/evenements-regles';
 import type { Collection } from './collection';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -38,13 +38,13 @@ export function statutCadeau(c: Collection, e: Evenement, compte: boolean): Stat
   return compte ? 'chargement' : 'compte';
 }
 
-// Tous les événements (en cours, à venir, finis) : 50 au plus.
+// Tous les événements : ceux de la base (50 au plus) et ceux du calendrier de l'Avent.
 export async function lireEvenements(): Promise<Evenement[]> {
   const s = await connexion();
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/evenements?pageSize=50`, { headers: { authorization: `Bearer ${s.jeton}` } });
   if (!r.ok) throw new Error(`Lecture des événements refusée (${r.status})`);
   const docs = ((await r.json()) as { documents?: { name: string; fields?: Record<string, ValeurFS> }[] }).documents ?? [];
-  return docs.map((d) => evenementDepuisFirestore(d.name, d.fields)).filter((e): e is Evenement => !!e);
+  return fusionnerEvenements(docs.map((d) => evenementDepuisFirestore(d.name, d.fields)).filter((e): e is Evenement => !!e)); // + calendrier de l'Avent
 }
 
 // Appel d'une fonction « callable » du serveur.

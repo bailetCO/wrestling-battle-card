@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ajouterCredit } from '../functions/src/regles';
-import { CADEAUX, ID_CADEAUX, libelleCadeau, creditEvenement, evenementActif, idCreditEvenement, nouvelEvenement, tempsRestant, validerEvenement } from '../functions/src/evenements-regles';
+import { CADEAUX, ID_CADEAUX, CALENDRIER_AVENT, JOURS_SPECIAUX_AVENT, evenementsAvent, fusionnerEvenements, heureDeParis, libelleCadeau, creditEvenement, evenementActif, idCreditEvenement, nouvelEvenement, tempsRestant, validerEvenement } from '../functions/src/evenements-regles';
 import { appliquerPortefeuille, depuisFirestore } from '../src/page/portefeuille';
 import { evenementDepuisFirestore, evenementsEnCours, cadeauRecu, statutCadeau } from '../src/page/evenements-en-ligne';
 import { nouvelleCollection } from '../src/page/collection';
@@ -126,4 +126,40 @@ test('libellé de la bannière', () => {
   assert.equal(libelleCadeau({ cadeau: 'pass', quantite: 3 }), '3 jours de Pass offerts');
   assert.equal(libelleCadeau({ cadeau: 'booster-epique', quantite: 1 }), 'Un booster épique offert');
   assert.equal(libelleCadeau({ cadeau: 'carte-champion', quantite: 1 }), 'Une carte Champion du Monde offerte');
+});
+
+test('calendrier de l\'Avent : 24 jours, jours spéciaux, pièces réparties, 6 h à Paris pendant 24 h', () => {
+  const ev = evenementsAvent(2026);
+  assert.deepEqual(Object.keys(CALENDRIER_AVENT).map(Number), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(new Set(ev.map((e) => e.id)).size, ev.length, 'identifiants uniques');
+  for (const j of JOURS_SPECIAUX_AVENT) assert.ok(CALENDRIER_AVENT[j].length >= 3, `jour ${j} spécial`);
+  const pieces = ev.filter((e) => e.cadeau === 'pieces').reduce((t, e) => t + e.quantite, 0);
+  assert.equal(pieces, 2500); // 4 × 250 + 10 × 100 + 500 le 24
+  assert.equal(ev.filter((e) => e.cadeau === 'pieces' && e.quantite === 500).length, 1); // seulement le 24
+  const j1 = ev.filter((e) => e.id.startsWith('avent-2026-12-01'));
+  assert.equal(j1[0].debut, '2026-12-01T05:00:00.000Z'); // 6 h à Paris (heure d'hiver)
+  assert.equal(j1[0].fin, '2026-12-02T05:00:00.000Z');
+  assert.equal(heureDeParis(2026, 7, 1, 6), '2026-07-01T04:00:00.000Z'); // heure d'été
+  for (const e of ev) assert.equal(typeof validerEvenement({ cadeau: e.cadeau, titre: e.titre, quantite: e.quantite, carte: e.carte || undefined }), 'object', e.id);
+  const pack = ev.find((e) => e.cadeau === 'pack-mystere');
+  assert.equal(pack?.carte, 'cocoach');
+});
+
+test('calendrier de l\'Avent : en cours au bon moment, arrêté par une fiche de la base', () => {
+  const tous = fusionnerEvenements([]);
+  assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-05T18:30:00Z')).map((e) => e.id), ['avent-2026-12-05-1', 'avent-2026-12-05-2', 'avent-2026-12-05-3']);
+  assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-01T04:59:00Z')), []);
+  assert.deepEqual(evenementsEnCours(tous, new Date('2026-12-25T18:00:00Z')), []);
+  const arrete = { ...tous.find((e) => e.id === 'avent-2026-12-02-1')!, arrete: true };
+  const avec = fusionnerEvenements([arrete]);
+  assert.equal(avec.filter((e) => e.id === arrete.id).length, 1);
+  assert.deepEqual(evenementsEnCours(avec, new Date('2026-12-02T18:00:00Z')), []);
+});
+
+test('pack mystère du 24 : la carte de Cocoach arrive avec ses 4 étoiles', () => {
+  const col = nouvelleCollection();
+  const pack = evenementsAvent().find((e) => e.cadeau === 'pack-mystere')!;
+  appliquerPortefeuille(col, ajouterCredit(null, creditEvenement(pack), idCreditEvenement(pack.id), T0), () => 0.4);
+  assert.equal(col.exemplaires.cocoach, 1);
+  assert.equal(Object.keys(col.etoiles.cocoach ?? {}).length, 4);
 });
