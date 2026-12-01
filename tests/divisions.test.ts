@@ -23,15 +23,15 @@ test('division en ligne : victoire +25, barres de 100, 150, 200, 300 puis 400', 
   assert.equal(scoreEnLigne(5, 30), 100 + 150 + 200 + 300 + 400 + 30);
 });
 
-test('défaite en ligne : −15, jamais sous le début de la division ; les combats trop rapprochés ne comptent pas', () => {
+test('défaite en ligne : −4 (01/12/2026), jamais sous le début de la division ; les combats trop rapprochés ne comptent pas', () => {
   const c = nouvelleCollection();
   c.classement.mois = '2026-12';
   c.classement.division = 2;
-  c.classement.progression = 20;
-  assert.equal(combatEnLigne(c, false, t0).gain, -15);
+  c.classement.progression = 6;
+  assert.equal(combatEnLigne(c, false, t0).gain, -4);
   assert.equal(combatEnLigne(c, false, t0 + 30_000).gain, 0); // 30 secondes après : pas compté
   assert.equal(c.classement.enLigne, 1);
-  assert.equal(combatEnLigne(c, false, t0 + 2 * MIN).gain, -5);
+  assert.equal(combatEnLigne(c, false, t0 + 2 * MIN).gain, -2);
   assert.deepEqual([c.classement.division, c.classement.progression], [2, 0]);
   assert.equal(c.classement.points, 250);
 });

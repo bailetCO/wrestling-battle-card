@@ -149,6 +149,8 @@ for (const [nom, h] of ECRANS) {
 // 3. Un combat d'entraînement : début, puis après quelques tours.
 await page.evaluate(() => { location.hash = '#rapide'; });
 await page.waitForTimeout(300);
+// Depuis la 0.64.0 : « Combattre » lance le combat (30 s pour choisir sa carte), puis « Lutter avec… ».
+if (await page.$('[data-combattre]')) { await page.click('[data-combattre]'); await page.waitForTimeout(300); }
 const lutter = page.locator('button.cl-choisir').first();
 if (await lutter.isVisible().catch(() => false)) {
   await lutter.click({ timeout: 5000 });

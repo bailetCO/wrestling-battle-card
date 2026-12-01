@@ -71,6 +71,7 @@ export interface Collection {
   createurs: Createur[]; // codes créateurs entrés (chacun une fois) : leurs cartes sont connues du jeu
   challenges: EtatChallenges; // Challenge ton Créateur (28/11/2026) : défis du mois, points, récompenses de fin de mois
   createurSoutenu: string; // dernier code créateur entré
+  dernieresCartes?: Partial<Record<'classe' | 'amis' | 'carriere' | 'entrainement' | 'defi', string>>; // dernière carte jouée dans chaque mode (chronomètre du choix, 01/12/2026)
   quotidien: { jour: string; rang: number; visite: string; retour: string }; // dernier jour réclamé, prochaine case (0 à 6), dernière visite, dernier bonus de retour (jours AAAA-MM-JJ)
   parrain: { id: string; pseudo: string; declare: boolean } | null; // coach qui m'a invité (nouveau joueur) ; declare : signalé en ligne
   parrainage: { vus: string[]; recompenses: number; partage: boolean }; // amis invités déjà comptés, parrainages récompensés, lien déjà partagé
@@ -654,6 +655,10 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   c.dollars = entier(b.dollars);
+  if (b.dernieresCartes && typeof b.dernieresCartes === 'object') {
+    c.dernieresCartes = Object.fromEntries(Object.entries(b.dernieresCartes as Record<string, unknown>)
+      .filter((e): e is [string, string] => ['classe', 'amis', 'carriere', 'entrainement', 'defi'].includes(e[0]) && typeof e[1] === 'string' && carteConnue(e[1])));
+  }
   if (b.styles && typeof b.styles === 'object') c.styles = { ...(b.styles as Record<string, number>) };
   if (b.illustrations && typeof b.illustrations === 'object') {
     c.illustrations = Object.fromEntries(Object.entries(b.illustrations as Record<string, unknown>)

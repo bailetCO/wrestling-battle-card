@@ -130,7 +130,7 @@ function blocRegles(): string {
       <summary>Comment ça marche ?</summary>
       <p><b>🌐 En ligne</b> : ta division du mois, ${DIVISIONS.map((d) => `${ICONE_DIVISION[d.id]} ${d.nom}`).join(' → ')}.</p>
       <ul>
-        <li>Seuls les combats en ligne comptent : victoire <b>+${R.victoireEnLigne}</b>, défaite <b>−${R.defaiteEnLigne}</b> (jamais sous le début de ta division).</li>
+        <li>Seuls les combats en ligne comptent : victoire <b>+${R.victoireEnLigne}</b>, défaite <b>−${R.defaiteEnLigne}</b>, abandon <b>−${R.abandonEnLigne}</b> (jamais sous le début de ta division).</li>
         <li>Barres de plus en plus longues : ${R.barres.map((b, i) => `${b} pour ${DIVISIONS[i + 1].nom}`).join(', ')}.</li>
         <li>Une saison = un mois. Le 1er du mois, tout le monde repart en Bronze.</li>
       </ul>

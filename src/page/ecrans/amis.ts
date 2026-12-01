@@ -5,6 +5,9 @@ import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe
 // Combat entre amis (en ligne).
 
 import { ecranRecherche } from './recherche';
+import { chronoChoixCarte, desengager, engager } from './engage';
+import { arreterChrono } from './chrono';
+import { carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -90,8 +93,9 @@ export function ecranAmis(message = '') {
       </header>
       ${message ? `<p class="alerte" role="alert">${message}</p>` : ''}
       <section class="bloc trouver">
+        <p class="trouver-classe">Combat classé</p>
         <h2>${icone('puissance')} Trouver un adversaire</h2>
-        <p>Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Compte pour ta division en ligne. Personne après 30 secondes ? Tu affrontes l'ordinateur.</p>
+        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié).</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>
       <section class="bloc">
@@ -206,8 +210,11 @@ export function rafraichirLigne(v: Vue) {
   clearTimeout(S.minuteurAbsence);
   if (S.absentDepuis) S.minuteurAbsence = window.setTimeout(() => S.vueLigne && rafraichirLigne(S.vueLigne), 5000);
 
+  // Combat engagé (01/12/2026) : l'adversaire est dans la salle, les cartes ne sont pas encore choisies.
+  if (v.phase === 'choix-lutteur' && v.amiPresent) engager(S.adversaireInconnu ? 'classe' : 'amis', () => { S.signatureSalle = ''; if (S.vueLigne) rafraichirLigne(S.vueLigne); });
+  else if (S.engage && (S.engage.mode === 'classe' || S.engage.mode === 'amis')) desengager();
   if (v.phase === 'attente-ami' || v.phase === 'choix-lutteur') {
-    const sig = `${v.enchainement}|${v.infini}|${v.rapide}|${S.duel?.role}|${S.duel?.peutChangerRegles()}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
+    const sig = `${!!S.engage}|${v.enchainement}|${v.infini}|${v.rapide}|${S.duel?.role}|${S.duel?.peutChangerRegles()}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
     if (sig !== S.signatureSalle) ecranSalle(v);
     S.signatureSalle = sig;
     return;
@@ -363,15 +370,32 @@ export function ecranSalle(v: Vue) {
       <div class="marge">${barreFiltres(niveaux)}</div>
       <div class="liste-l">${liste}</div>
       <p class="note">Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
-      <button class="lien" data-sortir>Quitter la salle</button>
+      ${S.engage
+        ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat (−${pertesClassement(false).abandon} points de classement)</button>`
+        : '<button class="lien" data-sortir>Quitter la salle</button>'}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
-  app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) =>
-    b.addEventListener('click', () => S.duel?.choisirLutteur(b.dataset.l!, deckDe(S.collection, b.dataset.l!), enCollection ? gradeDe(S.collection, b.dataset.l!) : 1, enCollection ? etoilesDe(S.collection, b.dataset.l!) : {}, enCollection ? styleDe(S.collection, b.dataset.l!) : 0, enCollection ? illustrationDe(S.collection, b.dataset.l!) : undefined, b.dataset.l === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null)),
-  );
+  const choisirL = (id: string) => {
+    if (S.engage) { noterDerniereCarte(S.collection, S.engage.mode, id); sauver(S.collection); }
+    S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null);
+  };
+  app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) => b.addEventListener('click', () => choisirL(b.dataset.l!)));
+  // Combat engagé (01/12/2026) : 30 s pour choisir, puis la dernière carte jouée dans ce mode.
+  if (S.engage && !v.monLutteur) chronoChoixCarte(dispo.map((l) => l.id), choisirL);
+  else if (S.engage) arreterChrono();
+  app.querySelector('[data-abandon-salle]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Appuie encore pour abandonner'; return; }
+    // Le combat se termine (perdu par abandon) dès que les deux cartes sont choisies : on choisit la nôtre si besoin.
+    if (!v.monLutteur) { const id = carteParDefaut(S.collection, S.engage?.mode ?? 'amis', dispo.map((l) => l.id)); if (id) choisirL(id); }
+    S.duel?.abandonner();
+    arreterChrono();
+    b.disabled = true;
+    b.textContent = 'Abandon envoyé : le combat s\'arrête dès que ton adversaire a choisi sa carte.';
+  });
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   brancherRegles(v);
-  app.querySelector('[data-sortir]')!.addEventListener('click', () => {
+  app.querySelector('[data-sortir]')?.addEventListener('click', () => {
     oublierSession();
     quitterLigne();
     ecranMenu();
@@ -462,7 +486,7 @@ export function ecranFinLigne() {
   const clePerte = `perte-${cle}`;
   if (!gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-50);
-    combatEnLigneClassement(false);
+    combatEnLigneClassement(false, false, v.abandon === 'moi');
     sauver(S.collection);
     defaiteVue = clePerte;
   }
@@ -514,7 +538,7 @@ export function ecranFinLigne() {
     b.disabled = true;
   });
   app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => S.paquetLigne && revelerPaquet(S.paquetLigne.paquet, ecranFinLigne));
-  app.querySelector('[data-sortir]')!.addEventListener('click', () => {
+  app.querySelector('[data-sortir]')?.addEventListener('click', () => {
     oublierSession();
     quitterLigne();
     ecranMenu();

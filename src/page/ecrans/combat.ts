@@ -16,12 +16,12 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { niveauCompte, deckDe, defPossede, styleDe } from '../collection';
+import { niveauCompte, deckDe, defPossede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -30,7 +30,8 @@ import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
-import { ecranFin } from './fin';
+import { combatEnLigneClassement, ecranFin } from './fin';
+import { arreterChrono, chrono } from './chrono';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { chargementAvantCombat } from '../chargement';
 import { finCombatTournoi } from './tournois';
@@ -539,6 +540,7 @@ export function brancherSequence() {
 }
 
 export function validerSequenceHumain() {
+  arreterChrono();
   if (S.mode === 'ligne') {
     const e = S.vueLigne?.etat;
     if (!e || !S.vueLigne?.aChoisir || validerSequence(e, S.HUMAIN, S.sequenceHumain)) return;
@@ -902,6 +904,7 @@ function montrerPause(e: EtatCombat, periode: number) {
 export function ecranCombat() {
   const e = etatEnCours();
   if (!e) return;
+  if (e.termine) arreterChrono();
   const animer = S.tours.length !== S.toursAnimes;
   const premierNouveau = S.tours[Math.max(0, S.toursAnimes)]; // début du combat : aucun tour joué
   if (animer && premierNouveau && S.tours.length > S.toursAnimes) {
@@ -1038,11 +1041,41 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
       return;
     }
     if (!confirmerAbandon()) return;
+    arreterChrono();
     if (S.mode === 'ligne') S.duel?.abandonner();
     else if (S.enTournoi !== null) finCombatTournoi(true);
-    else ecranArene(!!S.partie?.etat.rapide);
+    else if (S.ordiEnLigne) {
+      // Combat classé contre l'ordinateur (personne trouvé) : abandonner coûte des points (01/12/2026).
+      combatEnLigneClassement(false, true, true);
+      sauver(S.collection);
+      S.partie = null;
+      S.ordiEnLigne = false;
+      location.hash = '#amis';
+    } else ecranArene(!!S.partie?.etat.rapide);
   });
   if (S.mode === 'ligne') majStatutLigne();
+  lancerChronoAction(e);
+}
+
+// Chronomètre d'action (01/12/2026, demande de Corentin) : REGLES.chrono.action secondes pour jouer
+// (REGLES.chrono.sequence pour une séquence en Enchaînement). À zéro, l'action est choisie comme le
+// ferait l'ordinateur (niveau normal). Pas pendant les tutoriels ni les parties d'essai.
+let cleAction = '';
+let finAction = 0;
+function lancerChronoAction(e: EtatCombat) {
+  const ligne = S.mode === 'ligne';
+  const libre = ligne ? !!S.vueLigne?.aChoisir : !!S.partie && !S.enAttente;
+  if (S.tuto || S.essaiSolo || e.termine || voirDernier || !libre || document.querySelector('.voile')) return arreterChrono();
+  const cle = `action-${S.mode}-${S.codeSalle}-${e.periode}-${e.tour}-${S.tours.length}`;
+  if (cle !== cleAction) { cleAction = cle; finAction = Date.now() + (e.enchainement ? R_.chrono.sequence : R_.chrono.action) * 1000; }
+  chrono(cle, finAction, e.enchainement ? 'Ta séquence' : 'Ton action', () => {
+    const et = ligne ? S.vueLigne?.etat : S.partie?.etat;
+    if (!et || et.termine || cleAction !== cle) return;
+    if (et.enchainement) {
+      S.sequenceHumain = sequenceOrdinateur(et, S.HUMAIN, Math.random, 'normal');
+      validerSequenceHumain();
+    } else choisir(choixOrdinateur(et, S.HUMAIN, Math.random, 'normal'));
+  });
 }
 
 export function confirmerAbandon(): boolean {
@@ -1095,6 +1128,7 @@ export function demanderSpeciale(b: HTMLButtonElement, suite: (c: Choix) => void
 // ---------- Déroulé d'un tour ----------
 
 export function choisir(choixHumain: Choix) {
+  arreterChrono();
   if (S.mode === 'ligne') {
     S.duel?.jouer(choixHumain);
     return;

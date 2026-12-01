@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.63.2';
+export const VERSION = '0.64.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.64.0',
+    date: '2026-12-01',
+    lignes: [
+      'Chronomètres : 30 secondes pour choisir ta carte une fois le combat lancé, 10 secondes par action (20 pour une séquence). Sinon, le jeu choisit pour toi.',
+      'Une fois le combat lancé, on ne peut plus le quitter par erreur : seul le bouton « Abandonner » fait sortir.',
+      'En solo, touche « Combattre » quand tu es prêt : le chronomètre démarre à ce moment-là.',
+      'Combat classé : défaite −4 et abandon −7 contre un joueur ; contre l\'ordinateur, défaite −7 et abandon −10.',
+    ],
+  },
   {
     version: '0.63.2',
     date: '2026-12-01',

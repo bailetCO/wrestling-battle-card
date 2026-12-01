@@ -422,6 +422,11 @@ export const REGLES = {
   // celles du lancement de la version officielle (src/page/phrases-chargement.ts).
   phrasesChargement: { debut: '2026-12-01', finBeta: '2026-12-24', changementMs: 5000 },
 
+  // Chronomètres des combats (01/12/2026, demande de Corentin) : secondes pour choisir sa carte une fois
+  // le combat lancé (sinon la dernière carte jouée dans ce mode, ou une au hasard), pour jouer une action
+  // (sinon l'action est choisie comme le ferait l'ordinateur) et pour composer une séquence (Enchaînement).
+  chrono: { choixCarte: 30, action: 10, sequence: 20 },
+
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
   affichageCombat: { evenementMs: 1800 },
@@ -506,9 +511,10 @@ export const REGLES = {
     ] as { id: string; nom: string; classiques: number; rares: number; carte: 'epique' | 'legendaire' | null }[],
     barres: [100, 150, 200, 300, 400], // longueur de la barre de chaque division, de Bronze (vers Argent) à Diamant (vers Maître)
     victoireEnLigne: 25,
-    defaiteEnLigne: 15,
+    defaiteEnLigne: 4, // 01/12/2026 (Corentin) : défaite −4, abandon −7 (3 de plus qu'une défaite)
+    abandonEnLigne: 7,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
-    ordiSiPersonne: { victoire: 12, defaite: 7 },
+    ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
     // Anti-triche (vérifié aussi par les règles de Firebase) : temps minimum entre deux combats comptés.
     // Un combat trop rapproché du précédent n'est pas compté (même règle côté Firebase).
     secondesParCombatEnLigne: 60,
