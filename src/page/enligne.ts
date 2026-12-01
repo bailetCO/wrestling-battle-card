@@ -299,9 +299,11 @@ export class Duel {
   private dernierAmi: Presence | null = null;
   private debutTour: { t: number; m: number; quand: number } | null = null;
   private remplacementEnCours = '';
+  private syncPrete = false;
+  private syncMinuterie: ReturnType<typeof setTimeout> | undefined;
   private minuterie: ReturnType<typeof setTimeout> | undefined;
   horloge: () => number = () => Date.now();
-  delais = { premier: (REGLES.chrono.action + 10) * 1000, suivant: REGLES.chrono.action * 1000, facteurSequence: REGLES.chrono.sequence / REGLES.chrono.action };
+  delais = { premier: (REGLES.chrono.action + 10) * 1000, suivant: REGLES.chrono.action * 1000, facteurSequence: REGLES.chrono.sequence / REGLES.chrono.action, sync: 1500 };
   private reveiller(quand: number) {
     clearTimeout(this.minuterie);
     this.minuterie = setTimeout(() => this.avancer(), Math.max(0, quand - this.horloge()) + 20);
@@ -732,7 +734,16 @@ export class Duel {
     // mon historique, puis je rejoue normalement, directement au tour en cours.
     const monH = H[this.moi];
     if (moi.h.length < monH.length || monH.some((c, i) => c !== moi.h[i])) {
-      v.attente = 'En attente de synchronisation…';
+      // Tours joués à ma place : le message reste un moment à l'écran (test réel du 01/12/2026 : il était
+      // aussitôt remplacé). Simple rattrapage de mon propre choix dévoilé : tout de suite, sans message.
+      const rattrapageRemplace = Object.keys(ami.rmp ?? {}).some((k) => Number(k) >= moi.h.length || monH[Number(k)] !== moi.h[Number(k)]);
+      if (rattrapageRemplace && !this.syncPrete) {
+        v.attente = 'En attente de synchronisation…';
+        this.syncMinuterie ??= setTimeout(() => { this.syncMinuterie = undefined; this.syncPrete = true; this.avancer(); }, this.delais.sync);
+        (this.syncMinuterie as { unref?: () => void }).unref?.();
+        return this.emettre(v);
+      }
+      this.syncPrete = false;
       this.secret = null;
       this.maj({ h: monH, t: n, eng: null, rev: null, ap: null });
       return;
