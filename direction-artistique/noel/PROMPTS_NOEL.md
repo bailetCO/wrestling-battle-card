@@ -67,3 +67,31 @@ Les 3 planches ChatGPT (types, père Noël + série, raretés) ont été découp
 transparent dans `public/ui/noel/` : `type-attaque|defense|contre|feinte.webp` (160 px),
 `badge-pere-noel.webp` et `serie-noel.webp` (256 px), `rarete-commune|rare|epique|legendaire|champion.webp`
 (96 px). Intégrées à la maquette v4 de la collection de Noël ; pas encore utilisées dans le jeu.
+
+## Prompt N4 : pluie de flocons (2 calques animés, 02/12/2026)
+Effet voulu : la neige tombe doucement sur la carte, en deux couches qui défilent à des vitesses
+différentes (effet de profondeur). Fond NOIR PUR : Claude superpose l'image en mode « éclaircir »
+(le noir disparaît, seuls les flocons restent, sans découpe). Chaque calque se raccorde en haut et en bas
+pour boucler à l'infini.
+
+### N4a : calque lointain (petits flocons nets)
+```
+[coller la fiche de style]
+Exception : pour ce prompt, le fond est NOIR PUR #000000 uni (pas de gris, pas de dégradé, pas de vignettage).
+Crée une texture verticale 1000 × 1400 px de neige qui tombe, vue de face, pour être superposée sur une carte de jeu : uniquement des flocons blancs et bleu très pâle (#EAF4FF) sur le fond noir pur.
+Calque LOINTAIN : environ 120 petits flocons (2 à 8 px), nets, ronds ou en petite étoile à 6 branches, répartis de façon irrégulière et naturelle, opacités variées (40 à 100 %), quelques minuscules scintillements en croix.
+Laisser une zone plus clairsemée au centre (environ 40 % de la largeur, du tiers haut aux deux tiers bas) pour ne pas cacher l'illustration ; un peu plus dense sur les bords et en haut.
+L'image doit être RACCORDABLE verticalement : le bord haut et le bord bas se continuent sans coupure (motif qui boucle quand on le répète vers le bas).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun objet ni décor : seulement la neige sur noir.
+```
+
+### N4b : calque proche (gros flocons flous)
+```
+[coller la fiche de style]
+Exception : pour ce prompt, le fond est NOIR PUR #000000 uni (pas de gris, pas de dégradé, pas de vignettage).
+Crée une texture verticale 1000 × 1400 px de neige qui tombe, vue de face, pour être superposée sur une carte de jeu : uniquement des flocons blancs sur le fond noir pur.
+Calque PROCHE : environ 25 gros flocons (12 à 40 px), doux et légèrement flous comme vus de très près (effet bokeh, flou de profondeur), certains avec la forme de cristal à 6 branches visible, opacités 30 à 80 %, petit halo lumineux autour des plus gros comme sous un projecteur d'arène.
+Placer les gros flocons surtout sur les bords et dans les coins, presque aucun au centre (pour ne pas cacher le visage du lutteur).
+L'image doit être RACCORDABLE verticalement : le bord haut et le bord bas se continuent sans coupure (motif qui boucle quand on le répète vers le bas).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun objet ni décor : seulement la neige sur noir.
+```
