@@ -28,13 +28,22 @@ import { buffAdverseGuerre, equipeOrdinateur } from '../../src/moteur/index.js';
 import { bonusGuerreClan, puissanceClan } from './puissance-clan.js';
 import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
 
+
+// Classement par puissance (1er/12/2026) : à chaque écriture d'un pôle (clan), une petite fiche à part
+// puissanceClans/<id> (nom, puissance, nombre de membres) que tout joueur connecté peut lire et trier,
+// sans charger les fiches des lutteurs des membres.
+function ecrireClan(tx: Transaction, id: string, c: Clan) {
+  tx.set(db().doc(`clans/${id}`), c);
+  tx.set(db().doc(`puissanceClans/${id}`), { nom: c.nom, puissance: puissanceClan(c.membres), membres: nbMembres(c) });
+}
+
 const db = () => getFirestore();
 const erreur = (message: string): never => { throw new HttpsError('failed-precondition', message); };
 const hasard = () => randomInt(0, 1_000_000) / 1_000_000;
 
 async function clanDe(tx: Transaction, id: string): Promise<Clan> {
   const s = await tx.get(db().doc(`clans/${id}`));
-  if (!s.exists) erreur('Ce clan n\'existe plus.');
+  if (!s.exists) erreur('Ce pôle n\'existe plus.');
   return s.data() as Clan;
 }
 async function monClan(tx: Transaction, uid: string): Promise<string | null> {
@@ -79,7 +88,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
   const jeton = requete.auth?.token;
   const uid = requete.auth?.uid;
   if (!uid || !jeton || jeton.firebase?.sign_in_provider === 'anonymous') {
-    throw new HttpsError('unauthenticated', 'Connecte-toi à ton compte pour rejoindre ou créer un clan.');
+    throw new HttpsError('unauthenticated', 'Connecte-toi à ton compte pour rejoindre ou créer un pôle.');
   }
   const d = (requete.data ?? {}) as Record<string, unknown>;
   const action = texte(d.action);
@@ -109,16 +118,16 @@ export const clan = onCall(OPTIONS, async (requete) => {
     const lien = await refLien.get();
     const donneesLien = (lien.data() ?? {}) as { clan?: string; guerreEnCours?: GuerreEnCours };
     const monId = donneesLien.clan ?? '';
-    if (!monId) erreur('Tu ne fais partie d\'aucun clan.');
+    if (!monId) erreur('Tu ne fais partie d\'aucun pôle.');
     if (donneesLien.guerreEnCours?.semaine === semaine) return { ok: true, guerre: donneesLien.guerreEnCours };
     const c = (await db().doc(`clans/${monId}`).get()).data() as Clan | undefined;
-    if (!c) erreur('Ce clan n\'existe plus.');
+    if (!c) erreur('Ce pôle n\'existe plus.');
     const g0 = (await db().doc(`guerresClans/${semaine}_${monId}`).get()).data() as GuerreClan | undefined;
     const interdit = peutJouerGuerre(c!, uid, g0?.participants ?? {}, semaine, phaseGuerre(maintenant2));
     if (interdit) erreur(interdit);
     const uids = Array.isArray(d.uids) ? d.uids.filter((u): u is string => typeof u === 'string') : [];
     const ic = interclubDe(c!, semaine);
-    if (uids.length !== DUELS_GUERRE || new Set(uids).size !== DUELS_GUERRE || !uids.every((u) => ic.includes(u))) erreur('Il faut 5 lutteurs différents de l\'Interclub.');
+    if (uids.length !== DUELS_GUERRE || new Set(uids).size !== DUELS_GUERRE || !uids.every((u) => ic.includes(u))) erreur('Il faut 5 lutteurs différents de l\'équipe du Championnat.');
     let adversaire: AdversaireGuerre | null = null;
     let niveau: 'normal' | 'fort' = 'fort';
     let bonusEux = 0;
@@ -137,7 +146,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const pool = [...interclubDe(autre, semaine)];
         const pris: string[] = [];
         while (pris.length < DUELS_GUERRE) pris.push(pool.splice(randomInt(0, pool.length), 1)[0]);
-        adversaire = { type: 'clan', nom: `Clan ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso), uids: pris };
+        adversaire = { type: 'clan', nom: `Pôle ${autre.nom}`, fiches: pris.map((u) => autre.membres[u].perso), uids: pris };
         bonusEux = bonusGuerreClan(puissanceClan(autre.membres)); // puissance du clan adverse (1er/12/2026) // uids : pour afficher leur photo acceptée (30/11/2026)
       }
     }
@@ -153,7 +162,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
       ...(bonusGuerreClan(puissanceClan(c!.membres)) ? { bonusClan: bonusGuerreClan(puissanceClan(c!.membres)) } : {}), // puissance de mon clan (1er/12/2026)
       ...(bonusEux ? { bonusEux } : {}),
     };
-    if (!equipesGuerre(guerre)) erreur('Un lutteur de l\'Interclub n\'est pas valide : son propriétaire doit rouvrir le clan pour le mettre à jour.');
+    if (!equipesGuerre(guerre)) erreur('Un lutteur de l\'équipe du Championnat n\'est pas valide : son propriétaire doit rouvrir le pôle pour le mettre à jour.');
     await refLien.set({ guerreEnCours: guerre }, { merge: true });
     return { ok: true, guerre };
   }
@@ -163,7 +172,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
   let gagnesVerifies: number | null = null;
   if (action === 'guerre') {
     const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
-    if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
+    if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.');
     // Audit S6 (30/11/2026) : des duels joués plus vite qu'un humain ne le peut sont refusés.
     if (guerreTropRapide(enCours!.debut, Date.now(), d.rapports)) erreur('Résultat refusé : ces duels ont été joués trop vite. Réessaie dans quelques minutes.');
     gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
@@ -176,14 +185,14 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const nom = texte(d.nom);
         const pb = verifierNom(nom);
         if (pb) erreur(pb);
-        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan : quitte-le d\'abord.');
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un pôle : quitte-le d\'abord.');
         const refNom = db().doc(`clanNoms/${cleNom(nom)}`);
-        if ((await tx.get(refNom)).exists) erreur('Ce nom de clan est déjà pris.');
+        if ((await tx.get(refNom)).exists) erreur('Ce nom de pôle est déjà pris.');
         let code = nouveauCode(hasard);
         for (let i = 0; i < 5 && (await tx.get(db().doc(`clanCodes/${code}`))).exists; i++) code = nouveauCode(hasard);
         const ref = db().collection('clans').doc();
         const c = nouveauClan(uid, nom, p, maintenant);
-        tx.set(ref, c);
+        ecrireClan(tx, ref.id, c);
         tx.set(refNom, { id: ref.id });
         tx.set(db().doc(`clanCodes/${code}`), { id: ref.id });
         tx.set(db().doc(`clanSecrets/${ref.id}`), { code });
@@ -193,9 +202,9 @@ export const clan = onCall(OPTIONS, async (requete) => {
       case 'demander': {
         const p = profil();
         const id = texte(d.id);
-        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan.');
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un pôle.');
         const c = await clanDe(tx, id);
-        if (nbMembres(c) >= MAX_MEMBRES) erreur(`Ce clan est complet (${MAX_MEMBRES} membres).`);
+        if (nbMembres(c) >= MAX_MEMBRES) erreur(`Ce pôle est complet (${MAX_MEMBRES} membres).`);
         const dem: Demande = { ...p, quand: maintenant };
         tx.set(db().doc(`clans/${id}/demandes/${uid}`), dem);
         return { ok: true, id };
@@ -214,11 +223,11 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const dem = await tx.get(refDem);
         if (!dem.exists) erreur('Cette demande n\'existe plus.');
         if (action === 'accepter') {
-          if (await monClan(tx, cible)) { tx.delete(refDem); erreur('Ce joueur a déjà rejoint un autre clan.'); }
+          if (await monClan(tx, cible)) { tx.delete(refDem); erreur('Ce joueur a déjà rejoint un autre pôle.'); }
           const { quand: _q, ...p } = dem.data() as Demande;
           const pb = ajouterMembre(c, cible, p, maintenant);
           if (pb) erreur(pb);
-          tx.set(db().doc(`clans/${id}`), c);
+          ecrireClan(tx, id!, c);
           tx.set(db().doc(`joueursClan/${cible}`), { clan: id });
         }
         tx.delete(refDem);
@@ -231,11 +240,11 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const lien = await tx.get(db().doc(`clanCodes/${code}`));
         if (!lien.exists) erreur('Ce lien d\'invitation n\'est plus valide : demande-en un nouveau.');
         const id = (lien.data() as { id: string }).id;
-        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un clan : quitte-le d\'abord.');
+        if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un pôle : quitte-le d\'abord.');
         const c = await clanDe(tx, id);
         const pb = ajouterMembre(c, uid, p, maintenant);
         if (pb) erreur(pb);
-        tx.set(db().doc(`clans/${id}`), c);
+        ecrireClan(tx, id!, c);
         tx.set(db().doc(`joueursClan/${uid}`), { clan: id });
         tx.delete(db().doc(`clans/${id}/demandes/${uid}`));
         return { ok: true, id };
@@ -243,17 +252,18 @@ export const clan = onCall(OPTIONS, async (requete) => {
       case 'quitter':
       case 'exclure': {
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         const cible = action === 'quitter' ? uid : texte(d.uid);
         if (action === 'exclure') { const pb = peutExclure(c, uid, cible); if (pb) erreur(pb); }
-        if (!c.membres[cible]) erreur('Ce joueur ne fait pas partie du clan.');
+        if (!c.membres[cible]) erreur('Ce joueur ne fait pas partie du pôle.');
         const codeActuel = await codeDuClan(tx, id!, c);
         const reste = retirerMembre(c, cible);
         tx.delete(db().doc(`joueursClan/${cible}`));
-        if (reste) tx.set(db().doc(`clans/${id}`), c);
+        if (reste) ecrireClan(tx, id!, c);
         else {
           tx.delete(db().doc(`clans/${id}`));
+          tx.delete(db().doc(`puissanceClans/${id}`));
           tx.delete(db().doc(`clanNoms/${c.nomCle}`));
           if (codeActuel) tx.delete(db().doc(`clanCodes/${codeActuel}`));
           tx.delete(db().doc(`clanSecrets/${id}`));
@@ -262,16 +272,16 @@ export const clan = onCall(OPTIONS, async (requete) => {
       }
       case 'promouvoir': {
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         const pb = promouvoir(c, uid, texte(d.uid), d.adjoint === true);
         if (pb) erreur(pb);
-        tx.set(db().doc(`clans/${id}`), c);
+        ecrireClan(tx, id!, c);
         return { ok: true };
       }
       case 'changerCode': {
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         if (!peutGerer(c, uid)) erreur('Seuls le Coach et ses adjoints changent le lien d\'invitation.');
         const ancien = await codeDuClan(tx, id!, c);
@@ -280,17 +290,17 @@ export const clan = onCall(OPTIONS, async (requete) => {
         if (ancien) tx.delete(db().doc(`clanCodes/${ancien}`));
         tx.set(db().doc(`clanCodes/${code}`), { id });
         tx.set(db().doc(`clanSecrets/${id}`), { code });
-        if (c.code) { delete c.code; tx.set(db().doc(`clans/${id}`), c); }
+        if (c.code) { delete c.code; ecrireClan(tx, id!, c); }
         return { ok: true, code };
       }
       case 'monCode': {
         // Le code d'invitation, seulement pour un membre du clan (audit S1, 30/11/2026).
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
-        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun pôle.');
         const code = await codeDuClan(tx, id!, c);
-        if (!code) erreur('Ce clan n\'a pas de lien d\'invitation : demande au Coach d\'en créer un nouveau.');
+        if (!code) erreur('Ce pôle n\'a pas de lien d\'invitation : demande au Coach d\'en créer un nouveau.');
         return { ok: true, code };
       }
       case 'profil': {
@@ -301,19 +311,19 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const c = await clanDe(tx, id);
         if (!c.membres[uid]) return { ok: true };
         c.membres[uid] = { ...c.membres[uid], ...p };
-        tx.set(db().doc(`clans/${id}`), c);
+        ecrireClan(tx, id!, c);
         return { ok: true };
       }
       // ----- Chat (étape C2) : réservé aux 15 ans et plus (déclaré dans le jeu) -----
       case 'message': {
-        if (d.age15 !== true) erreur('Le chat du clan est réservé aux 15 ans et plus.');
+        if (d.age15 !== true) erreur('Le chat du pôle est réservé aux 15 ans et plus.');
         const refLien = db().doc(`joueursClan/${uid}`);
         const lien = await tx.get(refLien);
         const id = lien.exists ? ((lien.data() as { clan?: string }).clan ?? null) : null;
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         const moi = c.membres[uid];
-        if (!moi) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!moi) erreur('Tu ne fais partie d\'aucun pôle.');
         const dernier = Number((lien.data() as { dernierMessage?: number }).dernierMessage ?? 0);
         if (maintenant - dernier < DELAI_MESSAGE) erreur('Doucement : attends quelques secondes entre deux messages.');
         let msg: MessageClan;
@@ -333,7 +343,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
       case 'supprimerMessage':
       case 'signaler': {
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         const ref = db().doc(`clans/${id}/messages/${texte(d.message)}`);
         const s = await tx.get(ref);
@@ -353,7 +363,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
       case 'retirerLutteur':
       case 'choisirLutteur': {
         const id = await monClan(tx, uid);
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const c = await clanDe(tx, id!);
         const ferme = inscriptionsOuvertes(maintenant); // lundi et mardi seulement
         if (ferme) erreur(ferme);
@@ -372,7 +382,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
           const pb = choisirVolontaire(c, uid, texte(d.uid));
           if (pb) erreur(pb);
         }
-        tx.set(db().doc(`clans/${id}`), c);
+        ecrireClan(tx, id!, c);
         return { ok: true, etat };
       }
       case 'guerre': {
@@ -380,13 +390,13 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const lien = await tx.get(refLien);
         const dl = (lien.data() ?? {}) as { clan?: string; guerre?: string; guerreEnCours?: GuerreEnCours };
         const id = dl.clan ?? null;
-        if (!id) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const semaine = semaineDe(maintenant);
         const enCours = dl.guerreEnCours;
-        if (!enCours || enCours.semaine !== semaine) erreur('Cette guerre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Interclub.');
-        if (dl.guerre === semaine) erreur('Tu as déjà joué ta guerre cette semaine.');
+        if (!enCours || enCours.semaine !== semaine) erreur('Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.');
+        if (dl.guerre === semaine) erreur('Tu as déjà joué ta rencontre cette semaine.');
         const c = await clanDe(tx, id!);
-        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun clan.');
+        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun pôle.');
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
         const g = await tx.get(refG);
         const mois = moisGuerre(maintenant);

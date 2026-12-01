@@ -25,7 +25,7 @@ test('nom de clan : 3 à 20 caractères, lettres et chiffres, pas de gros mots ;
   assert.match(verifierNom('--- ')!, /Lettres|3 à 20/);
   assert.equal(verifierNom('Les Putains'), 'Ce nom n\'est pas permis.');
   assert.equal(verifierNom('MeRdE'), 'Ce nom n\'est pas permis.');
-  assert.equal(verifierNom(42), 'Choisis un nom de clan.');
+  assert.equal(verifierNom(42), 'Choisis un nom de pôle.');
   assert.equal(cleNom('  Les  Écureuils '), 'lesecureuils');
   assert.equal(cleNom('LES-ECUREUILS'), 'lesecureuils'); // même clé : même nom pour le serveur
   assert.ok(contientGrosMot('quel connard'));
@@ -56,7 +56,7 @@ test('rôles : Coach, Coach adjoint, Élève après un jour, Stagiaire avant', (
   assert.equal(promouvoir(c, 'u0', 'u1', true), null);
   assert.equal(roleAffiche(c.membres.u1, T0), 'Coach adjoint');
   assert.ok(peutGerer(c, 'u0') && peutGerer(c, 'u1') && !peutGerer(c, 'u2'));
-  assert.equal(promouvoir(c, 'u0', 'u0', true), 'Choisis un membre du clan.');
+  assert.equal(promouvoir(c, 'u0', 'u0', true), 'Choisis un membre du pôle.');
   assert.equal(promouvoir(c, 'u0', 'u1', false), null);
   assert.equal(c.membres.u1.role, 'membre');
 });
@@ -64,7 +64,7 @@ test('rôles : Coach, Coach adjoint, Élève après un jour, Stagiaire avant', (
 test('30 membres au plus, une seule fois chacun', () => {
   const c = clanDe(MAX_MEMBRES);
   assert.match(ajouterMembre(c, 'nouveau', profil('Nouveau'), T0)!, /complet/);
-  assert.equal(ajouterMembre(clanDe(2), 'u1', profil('Joueur1'), T0), 'Tu fais déjà partie de ce clan.');
+  assert.equal(ajouterMembre(clanDe(2), 'u1', profil('Joueur1'), T0), 'Tu fais déjà partie de ce pôle.');
 });
 
 test('exclure : le Coach exclut tout le monde, un adjoint seulement les simples membres', () => {
@@ -74,7 +74,7 @@ test('exclure : le Coach exclut tout le monde, un adjoint seulement les simples 
   assert.match(peutExclure(c, 'u1', 'u0')!, /pas le droit/);
   assert.match(peutExclure(c, 'u2', 'u3')!, /pas le droit/);
   assert.equal(peutExclure(c, 'u0', 'u1'), null);
-  assert.match(peutExclure(c, 'u0', 'u0')!, /Quitter le clan/);
+  assert.match(peutExclure(c, 'u0', 'u0')!, /Quitter le pôle/);
   assert.match(peutExclure(c, 'u0', 'inconnu')!, /ne fait pas partie/);
 });
 
@@ -133,7 +133,7 @@ test('Interclub : 10 lutteurs au plus, puis volontaires choisis par le Coach ; u
   assert.equal(proposerLutteur(c, 'u11'), 'volontaire');
   assert.match(proposerLutteur(c, 'u0'), /déjà/);
   assert.match(proposerLutteur(c, 'inconnu'), /partie/);
-  assert.match(choisirVolontaire(c, 'u0', 'u11')!, /complet/);
+  assert.match(choisirVolontaire(c, 'u0', 'u11')!, /complète/);
   assert.match(choisirVolontaire(c, 'u5', 'u11')!, /Coach/);
   assert.match(peutRetirerLutteur(c, 'u5', 'u3')!, /Coach/);
   assert.equal(peutRetirerLutteur(c, 'u3', 'u3'), null);
@@ -185,10 +185,10 @@ test('guerre : seuls les membres de l\'Interclub la jouent, 10 guerres au plus p
   const c = clanDe(12);
   for (let i = 0; i < 12; i++) proposerLutteur(c, `u${i}`); // u10 et u11 : volontaires
   assert.equal(peutJouerGuerre(c, 'u0'), null);
-  assert.match(peutJouerGuerre(c, 'u10')!, /Interclub/);
+  assert.match(peutJouerGuerre(c, 'u10')!, /équipe du Championnat/);
   assert.match(peutJouerGuerre(c, 'u0', { u0: {} })!, /déjà joué/);
   const dix = Object.fromEntries(Array.from({ length: MAX_INTERCLUB }, (_, i) => [`x${i}`, {}]));
-  assert.match(peutJouerGuerre(c, 'u1', dix)!, /10 guerres/);
+  assert.match(peutJouerGuerre(c, 'u1', dix)!, /10 rencontres/);
 });
 
 test('semaine de guerre : préparation lundi-mardi, combats mercredi-dimanche midi, puis résultats ; Interclub remis à zéro', async () => {
@@ -209,7 +209,7 @@ test('semaine de guerre : préparation lundi-mardi, combats mercredi-dimanche mi
   assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'preparation')!, /mercredi/);
   assert.equal(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'combats'), null);
   assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S49', 'resultats')!, /finis/);
-  assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S50', 'combats')!, /Interclub/);
+  assert.match(peutJouerGuerre(c, 'u0', {}, '2026-S50', 'combats')!, /équipe du Championnat/);
   semaineInterclub(c, '2026-S50');
   assert.deepEqual([c.interclub, c.volontaires], [[], []]);
 });

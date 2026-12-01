@@ -71,7 +71,7 @@ export function enregistrerGuerre(t: TournoiEquipe): boolean {
 function envoyerGuerre(t: TournoiEquipe, zone: HTMLElement | null) {
   const g = t.guerre!;
   if (g.envoye || !zone) return;
-  zone.innerHTML = '<p class="note">Envoi du résultat au clan…</p>';
+  zone.innerHTML = '<p class="note">Envoi du résultat au pôle…</p>';
   actionClan('guerre', { rapports: g.rapports ?? [] })
     .then((r) => { g.envoye = true; g.points = Number(r.points) || 0; g.gagnesServeur = Number(r.gagnes) || 0; sauverTournoi(); if (S.tournoi === t) ecranEquipe(t); })
     .catch((e) => { zone.innerHTML = `<p class="alerte">${echap((e as Error).message)}</p><button class="secondaire" data-renvoyer>Réessayer</button>`; zone.querySelector('[data-renvoyer]')?.addEventListener('click', () => envoyerGuerre(t, zone)); });
@@ -367,19 +367,19 @@ export function ecranEquipe(t: TournoiEquipe) {
   const g = t.guerre;
   poserFond(g ? 'clan' : 'tournois'); // la guerre de clan garde le fond du clan (même après un combat)
   const blocGuerre = g && fin ? `<section class="bloc fin-guerre">${g.envoye
-    ? `<h2>${gagne ? 'Guerre gagnée !' : 'Guerre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton clan (${g.gagnesServeur ?? moi} duel${(g.gagnesServeur ?? moi) > 1 ? 's' : ''} gagné${(g.gagnesServeur ?? moi) > 1 ? 's' : ''}${(g.gagnesServeur ?? moi) >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}, vérifié par le serveur). Résultats et récompenses dimanche midi, selon la place du clan.</p>${g.gagnesServeur !== undefined && g.gagnesServeur !== moi ? '<p class="note">Le serveur n\'a pas pu vérifier tous tes duels : seuls les duels vérifiés comptent.</p>' : ''}`
-    : '<div data-envoi-guerre><p class="note">Envoi du résultat au clan…</p></div>'}</section>` : '';
-  const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la guerre ne compte plus.</p>' : '';
+    ? `<h2>${gagne ? 'Rencontre gagnée !' : 'Rencontre terminée'}</h2><p><b>+${g.points ?? 0} point${(g.points ?? 0) > 1 ? 's' : ''}</b> pour ton pôle (${g.gagnesServeur ?? moi} duel${(g.gagnesServeur ?? moi) > 1 ? 's' : ''} gagné${(g.gagnesServeur ?? moi) > 1 ? 's' : ''}${(g.gagnesServeur ?? moi) >= R_.tournoi.equipe.victoiresPourGagner ? ' + 2 de victoire' : ''}, vérifié par le serveur). Résultats et récompenses dimanche midi, selon la place du pôle.</p>${g.gagnesServeur !== undefined && g.gagnesServeur !== moi ? '<p class="note">Le serveur n\'a pas pu vérifier tous tes duels : seuls les duels vérifiés comptent.</p>' : ''}`
+    : '<div data-envoi-guerre><p class="note">Envoi du résultat au pôle…</p></div>'}</section>` : '';
+  const avisFin = g && !fin ? '<p class="note">Termine tes 5 duels avant <b>dimanche midi</b> : après, la rencontre ne compte plus.</p>' : '';
   app.innerHTML = `
     <main class="sous-menu">
-      ${g ? enTete('Guerre de clan', `Ton clan contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}${g.bonusClan ? ` · ton clan +${g.bonusClan} %` : ''}${g.buffAdverse || g.bonusEux ? ` · adversaires +${(g.buffAdverse ?? 0) + (g.bonusEux ?? 0)} %` : ''}`, '#clan')
+      ${g ? enTete('Championnat par équipe', `Ton pôle contre ${echap(t.nomAdverse)}${g.niveau === 'fort' ? ' (ordinateur fort)' : ''}${g.bonusClan ? ` · ton pôle +${g.bonusClan} %` : ''}${g.buffAdverse || g.bonusEux ? ` · adversaires +${(g.buffAdverse ?? 0) + (g.bonusEux ?? 0)} %` : ''}`, '#clan')
         : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
       ${avisFin}${blocGuerre}
       <section class="bloc"><p class="bonus-nation">🚩 Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
         <p class="bonus-nation adverse">🚩 ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
       ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${g ? '' : boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
-      ${fin ? sectionFinTournoi(t, g ? 'Guerre de clan' : gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
+      ${fin ? sectionFinTournoi(t, g ? 'Championnat par équipe' : gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
       <section class="bloc"><h2>Les duels</h2><ul class="matchs">${duels}</ul></section>
       ${fin ? (g && !g.envoye ? '' : '<button class="principal marge" data-terminer>Terminer</button>') : `<button class="lien marge" data-abandonner-tournoi>${g ? 'Abandonner (les duels restants sont perdus)' : 'Abandonner le tournoi'}</button>`}
     </main>`;
@@ -510,7 +510,7 @@ export function finCombatTournoi(abandon: boolean) {
         ${S.combatEnAuto ? `<p class="hist">${texteAuto()}</p>` : ''}
         ${gagne ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>+${R_.tournoi.medaillesParCombatGagne} médaille</b></p>` : ''}
       </section>
-      <div class="fin-boutons"><button class="principal" data-suite-tournoi>${enGuerre ? 'Voir la guerre' : 'Voir le tournoi'}</button></div>
+      <div class="fin-boutons"><button class="principal" data-suite-tournoi>${enGuerre ? 'Voir la rencontre' : 'Voir le tournoi'}</button></div>
       ${anciens ? `<section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>` : ''}
     </main>`;
   app.querySelector('[data-suite-tournoi]')!.addEventListener('click', ecranTournoiEnCours);

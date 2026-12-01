@@ -60,7 +60,7 @@ export const pseudoAffichable = (p: string) => (contientGrosMot(p) ? 'Coach' : p
 
 // null si le nom est permis, sinon la raison.
 export function verifierNom(nom: unknown): string | null {
-  if (typeof nom !== 'string') return 'Choisis un nom de clan.';
+  if (typeof nom !== 'string') return 'Choisis un nom de pôle.';
   const n = normaliserNom(nom);
   if (n.length < TAILLE_NOM.min || n.length > TAILLE_NOM.max) return `Le nom fait ${TAILLE_NOM.min} à ${TAILLE_NOM.max} caractères.`;
   if (!/^[\p{L}\p{N}][\p{L}\p{N} '\-]*$/u.test(n)) return 'Lettres, chiffres, espaces, apostrophes et tirets seulement.';
@@ -84,7 +84,7 @@ export function verifierProfil(x: unknown): { pseudo: string; idCoach: string; p
   if (typeof p.pseudo !== 'string' || p.pseudo.trim().length < 3 || p.pseudo.trim().length > 16) return 'Pseudo invalide.';
   if (contientGrosMot(p.pseudo)) return 'Ce pseudo n\'est pas permis : change-le dans ton profil.';
   if (typeof p.idCoach !== 'string' || !p.idCoach || p.idCoach.length > 40) return 'Identifiant de coach invalide.';
-  if (!p.perso || typeof p.perso !== 'object' || Array.isArray(p.perso)) return 'Il faut avoir créé ton lutteur pour entrer dans un clan.';
+  if (!p.perso || typeof p.perso !== 'object' || Array.isArray(p.perso)) return 'Il faut avoir créé ton lutteur pour entrer dans un pôle.';
   if (JSON.stringify(p.perso).length > TAILLE_FICHE) return 'Fiche du lutteur trop grande.';
   // Médailles de club (1er/12/2026) : un nombre entier positif, plafonné à celles du niveau 50 (2 600,
   // REGLES.club ; ce fichier n'importe rien, le plafond est rappelé ici et vérifié par un test).
@@ -109,8 +109,8 @@ export function nouveauClan(uid: string, nom: string, profil: Omit<Membre, 'role
 
 // Ajoute un membre (Stagiaire). null si c'est fait, sinon la raison.
 export function ajouterMembre(c: Clan, uid: string, profil: Omit<Membre, 'role' | 'depuis'>, maintenant: number): string | null {
-  if (c.membres[uid]) return 'Tu fais déjà partie de ce clan.';
-  if (nbMembres(c) >= MAX_MEMBRES) return `Ce clan est complet (${MAX_MEMBRES} membres).`;
+  if (c.membres[uid]) return 'Tu fais déjà partie de ce pôle.';
+  if (nbMembres(c) >= MAX_MEMBRES) return `Ce pôle est complet (${MAX_MEMBRES} membres).`;
   c.membres[uid] = { ...profil, role: 'membre', depuis: maintenant };
   return null;
 }
@@ -138,8 +138,8 @@ export function retirerMembre(c: Clan, uid: string): boolean {
 
 // Exclusion : le Coach exclut n'importe qui (sauf lui-même) ; un adjoint, seulement un simple membre.
 export function peutExclure(c: Clan, par: string, cible: string): string | null {
-  if (!c.membres[cible]) return 'Ce joueur ne fait pas partie du clan.';
-  if (par === cible) return 'Pour partir, utilise « Quitter le clan ».';
+  if (!c.membres[cible]) return 'Ce joueur ne fait pas partie du pôle.';
+  if (par === cible) return 'Pour partir, utilise « Quitter le pôle ».';
   const r = roleDe(c, par);
   if (r === 'coach') return null;
   if (r === 'adjoint' && c.membres[cible].role === 'membre') return null;
@@ -150,7 +150,7 @@ export function peutExclure(c: Clan, par: string, cible: string): string | null 
 export function promouvoir(c: Clan, par: string, cible: string, adjoint: boolean): string | null {
   if (roleDe(c, par) !== 'coach') return 'Seul le Coach peut nommer des Coachs adjoints.';
   const m = c.membres[cible];
-  if (!m || m.role === 'coach') return 'Choisis un membre du clan.';
+  if (!m || m.role === 'coach') return 'Choisis un membre du pôle.';
   m.role = adjoint ? 'adjoint' : 'membre';
   return null;
 }
@@ -285,14 +285,14 @@ export function semaineInterclub(c: Clan, semaine: string) {
 
 // Inscriptions ouvertes (préparation) : null, sinon la raison.
 export const inscriptionsOuvertes = (ms: number): string | null =>
-  (phaseGuerre(ms) === 'preparation' ? null : 'Les inscriptions à l\'Interclub sont fermées : elles rouvrent lundi (jusqu\'à mardi minuit).');
+  (phaseGuerre(ms) === 'preparation' ? null : 'Les inscriptions à l\'équipe du Championnat sont fermées : elles rouvrent lundi (jusqu\'à mardi minuit).');
 
 // Un membre propose son lutteur : il entre s'il reste de la place, sinon il devient volontaire.
 export function proposerLutteur(c: Clan, uid: string): 'interclub' | 'volontaire' | string {
-  if (!c.membres[uid]) return 'Tu ne fais pas partie de ce clan.';
+  if (!c.membres[uid]) return 'Tu ne fais pas partie de ce pôle.';
   if (!c.membres[uid].perso) return 'Il faut avoir créé ton lutteur.';
   const ic = liste(c.interclub), vo = liste(c.volontaires);
-  if (ic.includes(uid)) return 'Ton lutteur est déjà dans l\'Interclub.';
+  if (ic.includes(uid)) return 'Ton lutteur est déjà dans l\'équipe du Championnat.';
   if (vo.includes(uid)) return 'Ton lutteur est déjà proposé.';
   if (ic.length < MAX_INTERCLUB) { c.interclub = [...ic, uid]; return 'interclub'; }
   c.volontaires = [...vo, uid];
@@ -313,16 +313,16 @@ export function retirerDeLInterclub(c: Clan, uid: string, remplacer = true) {
 
 // Retirer un lutteur : son propriétaire, ou le Coach et les adjoints. null si permis, sinon la raison.
 export function peutRetirerLutteur(c: Clan, par: string, cible: string): string | null {
-  if (!liste(c.interclub).includes(cible) && !liste(c.volontaires).includes(cible)) return 'Ce lutteur n\'est pas dans l\'Interclub.';
+  if (!liste(c.interclub).includes(cible) && !liste(c.volontaires).includes(cible)) return 'Ce lutteur n\'est pas dans l\'équipe du Championnat.';
   if (par === cible || peutGerer(c, par)) return null;
   return 'Seuls le Coach et les adjoints retirent le lutteur d\'un autre membre.';
 }
 
 // Le Coach ou un adjoint fait entrer un volontaire (il faut une place libre).
 export function choisirVolontaire(c: Clan, par: string, cible: string): string | null {
-  if (!peutGerer(c, par)) return 'Seuls le Coach et les adjoints choisissent les lutteurs de l\'Interclub.';
+  if (!peutGerer(c, par)) return 'Seuls le Coach et les adjoints choisissent les lutteurs de l\'équipe du Championnat.';
   if (!liste(c.volontaires).includes(cible) || !c.membres[cible]) return 'Ce lutteur n\'est pas proposé.';
-  if (liste(c.interclub).length >= MAX_INTERCLUB) return `L'Interclub est complet (${MAX_INTERCLUB} lutteurs) : retire d'abord un lutteur.`;
+  if (liste(c.interclub).length >= MAX_INTERCLUB) return `L'équipe du Championnat est complète (${MAX_INTERCLUB} lutteurs) : retire d'abord un lutteur.`;
   c.interclub = [...liste(c.interclub), cible];
   c.volontaires = liste(c.volontaires).filter((u) => u !== cible);
   return null;
@@ -333,11 +333,11 @@ export function choisirVolontaire(c: Clan, par: string, cible: string): string |
 // Seuls les membres dont le lutteur est dans l'Interclub jouent la guerre (10 au plus : choix de
 // Corentin, 30/11/2026), et au plus 10 guerres par clan et par semaine. null si permis.
 export function peutJouerGuerre(c: Clan, uid: string, participants: Record<string, unknown> = {}, semaine?: string, phase: PhaseGuerre = 'combats'): string | null {
-  if (participants[uid]) return 'Tu as déjà joué ta guerre cette semaine.';
-  if (phase === 'preparation') return 'Les combats commencent mercredi : d\'ici là, inscris ton lutteur dans l\'Interclub.';
-  if (phase === 'resultats') return 'Les combats sont finis (dimanche midi) : la prochaine guerre se prépare lundi.';
-  if (!interclubDe(c, semaine).includes(uid)) return 'Seuls les membres de l\'Interclub jouent la guerre : mets ton lutteur dans l\'Interclub (ou demande au Coach de le choisir).';
-  if (Object.keys(participants).length >= MAX_INTERCLUB) return `Les ${MAX_INTERCLUB} guerres du clan ont déjà été jouées cette semaine.`;
+  if (participants[uid]) return 'Tu as déjà joué ta rencontre cette semaine.';
+  if (phase === 'preparation') return 'Les combats commencent mercredi : d\'ici là, inscris ton lutteur dans l\'équipe du Championnat.';
+  if (phase === 'resultats') return 'Les combats sont finis (dimanche midi) : la prochaine rencontre se prépare lundi.';
+  if (!interclubDe(c, semaine).includes(uid)) return 'Seuls les membres de l\'équipe du Championnat jouent la rencontre : mets ton lutteur dans l\'équipe du Championnat (ou demande au Coach de le choisir).';
+  if (Object.keys(participants).length >= MAX_INTERCLUB) return `Les ${MAX_INTERCLUB} rencontres du pôle ont déjà été jouées cette semaine.`;
   return null;
 }
 
@@ -350,13 +350,13 @@ export interface ResultatGuerre { semaine: string; gagnes: number; points: numbe
 export function verifierResultat(x: unknown, c: Clan, semaine: string): ResultatGuerre | string {
   if (!x || typeof x !== 'object') return 'Résultat manquant.';
   const r = x as Record<string, unknown>;
-  if (r.semaine !== semaine) return 'La guerre de cette semaine est terminée : rejoue celle de la nouvelle semaine.';
+  if (r.semaine !== semaine) return 'La rencontre de cette semaine est terminée : rejoue celle de la nouvelle semaine.';
   const g = r.gagnes;
   if (typeof g !== 'number' || !Number.isInteger(g) || g < 0 || g > DUELS_GUERRE) return 'Résultat invalide.';
   const lutteurs = r.lutteurs;
   const ic = interclubDe(c, semaine);
   if (!Array.isArray(lutteurs) || lutteurs.length !== DUELS_GUERRE || new Set(lutteurs).size !== DUELS_GUERRE
-    || !lutteurs.every((u) => typeof u === 'string' && ic.includes(u))) return 'Il faut 5 lutteurs différents de l\'Interclub.';
+    || !lutteurs.every((u) => typeof u === 'string' && ic.includes(u))) return 'Il faut 5 lutteurs différents de l\'équipe du Championnat.';
   const adversaire = typeof r.adversaire === 'string' ? r.adversaire.slice(0, 40) : '';
   return { semaine, gagnes: g, points: pointsGuerre(g), adversaire, lutteurs: lutteurs as string[] };
 }
