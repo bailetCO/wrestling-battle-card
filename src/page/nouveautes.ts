@@ -17,6 +17,15 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.61.1',
+    date: '2026-12-01',
+    lignes: [
+      'Boutique : les achats en euros affichent « Bientôt dispo » ; ils ouvriront au lancement officiel.',
+      'En attendant, tout se gagne en jouant : pièces, boosters et même le Pass Lutteur, échangeable contre des pièces.',
+      'Puissance du clan : une jauge par palier (seuil et bonus), visible aussi dans Mon Club avec ta propre contribution.',
+    ],
+  },
+  {
     version: '0.61.0',
     date: '2026-12-01',
     lignes: [

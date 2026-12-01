@@ -1109,7 +1109,7 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
 
 ### Démo (à partir du 1er/12/2026)
 - Accès toujours protégé par le code d'invitation (partagé dans les publications et stories de Corentin).
-- Paiements en euros fermés aux joueurs (`REGLES.paiementsOuverts = false`) : la fenêtre d'achat affiche « Paiements bientôt disponibles ». L'administrateur garde le paiement de test (Stripe en mode test). À rouvrir au lancement officiel, Stripe en mode réel.
+- Paiements en euros fermés aux joueurs (`REGLES.paiementsOuverts = false`) : les boutons d'achat en euros affichent « Bientôt dispo » (0.61.1) et la fenêtre d'achat « Paiements bientôt disponibles ». L'administrateur garde le paiement de test (Stripe en mode test). À rouvrir au lancement officiel, Stripe en mode réel.
 - Fenêtre « Oups, un problème » : plus affichée pour les erreurs venant des extensions ou navigateurs intégrés (portefeuilles crypto, `webkit.messageHandlers`…), cf. signalement du 30/11/2026.
 
 ### Retours de Corentin du 1er/12/2026 (veille de la démo)
@@ -1130,4 +1130,5 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
 - **Puissance du clan** : somme des médailles de club de ses membres (30 au plus), chacune plafonnée à 2 600 (médailles gagnées jusqu'au niveau 50 du club) ; maximum 78 000. Chaque membre l'envoie avec son profil de clan ; le serveur la plafonne. Affichée dans l'écran du clan (jauge, palier, prochain palier).
 - **Paliers de puissance** (`REGLES.puissanceClan.paliers`) : 5 000 / 15 000 / 30 000 / 50 000 / 78 000. Coffre chaque semaine (avec les récompenses de la guerre, dimanche midi) pour chaque membre : 20, 40, 60 pièces ; 80 pièces + 1 booster rare (palier 4) ; 100 pièces + 1 booster épique (palier 5). Bonus en guerre de clan seulement : +1 à +5 % sur l'endurance, la force et la récupération des lutteurs du clan (et du clan adverse selon sa propre puissance), fixé par le serveur au début de la guerre et appliqué par le jeu et par le serveur quand il rejoue les duels.
 - Limite connue : les médailles sont déclarées par le téléphone du joueur (comme les niveaux de cartes, point S7 de l'audit) ; plafond de 2 600 par joueur.
+- **Jauge de puissance par palier** (1er/12/2026) : 5 parts égales, une par palier, remplies selon l'avancée ; sous chaque part, le seuil et le bonus en guerre ; paliers atteints en orange. Affichée dans l'écran du clan et dans le bloc « Mon clan » de Mon Club (avec la puissance du clan). Mon Club affiche aussi « Ta puissance pour ton clan : x / 2 600 ».
 

@@ -2894,6 +2894,16 @@ body::before {
 /* Accueil allégé (1er/12/2026) : 3 ronds par côté, descendus et répartis dans la hauteur disponible
    (plus collés au profil et au pass). */
 .lobby .lb-cotes { justify-content: space-evenly; padding-top: clamp(14px, 4dvh, 40px); }
+/* Démo : achats en euros « Bientôt dispo » (1er/12/2026) */
+.pieces-offre.bientot { opacity: .75; }
+.pieces-offre.bientot .prix-bouton { background: #4a5468; color: #fff; }
+/* Jauge de puissance du clan par palier (1er/12/2026) */
+.jauge-paliers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0 4px; }
+.jp-part small { display: block; text-align: center; font-size: .72em; line-height: 1.2; margin-top: 4px; opacity: .75; }
+.jp-part.atteint small { opacity: 1; color: var(--orange); }
+.jp-barre { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; border: 1px solid var(--panneau-bord); }
+.jp-barre i { display: block; height: 100%; background: linear-gradient(90deg, #f5a524, #ffd36a); }
+.club-puissance { display: block; margin-top: 4px; }
 
 /* Événement cadeau (01/12/2026) : bannière compacte de l'accueil, image à droite, texte à gauche. */
 .lb-evenement {
