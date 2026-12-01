@@ -429,6 +429,19 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Clans (étape C1, 29/11/2026)
 
+> **Noms affichés (Corentin, 1er/12/2026, version 0.61.2)** : pour ne plus confondre club et clan, le **clan** s'appelle
+> **Pôle Espoir** dans tout le jeu (« Mon Pôle Espoir », « Chat du pôle »…) : comme dans la vraie lutte, il réunit les
+> lutteurs de plusieurs clubs et sélectionne les meilleurs pour représenter la région. L'**Interclub** et la **guerre de
+> clan** deviennent le **Championnat par équipe** (onglet « Championnat » ; l'Interclub = « l'équipe du Championnat » ;
+> la guerre d'un joueur = « sa rencontre » ; points de guerre = points de championnat). Seuls les textes changent : les
+> règles ci-dessous (inscriptions, rencontres, points, récompenses, puissance) restent les mêmes, ainsi que les noms
+> internes du code. Les « échanges interclub » de la Saison sportive gardent leur nom (c'est une autre compétition).
+> **Classement par puissance** : dans Classement, onglet « Pôles Espoir » (ex-« Clans »), 4e onglet **« Puissance »** :
+> les 50 pôles les plus puissants (nom, membres, palier et bonus, puissance), et le mien en bas s'il est plus loin. Le
+> serveur écrit à chaque changement d'un pôle une petite fiche `puissanceClans/<id>` (nom, puissance, nombre de membres),
+> lisible par les joueurs connectés, écrite seulement par le serveur ; elle se met à jour quand un membre ouvre l'écran
+> du pôle (sa fiche et ses médailles sont alors renvoyées).
+
 - **Entrer dans un clan** : il faut un compte (connexion Google) et avoir créé son lutteur (sa carte s'affiche à côté du joueur dans la liste des membres). Un seul clan à la fois. Section « Clan » dans Social : créer un clan (nom unique de 3 à 20 caractères, lettres, chiffres, espaces, apostrophes et tirets, gros mots refusés) ; chercher un clan par le début de son nom et **demander à entrer** (annulable) ; ou ouvrir le **lien d'invitation** du clan (`?clan=CODE`, 6 caractères) : on entre directement. Une bulle « Invitation dans un clan » mène à Social quand on arrive par ce lien. **Une fois dans un clan** (rejoint ou créé), la section « Clan » disparaît de Social : le clan s'ouvre depuis **Mon Club**, section « Mon clan » au-dessus du niveau du club (nom, membres, « Ouvrir mon clan », « Inviter dans mon clan ») ; le retour de l'écran du clan mène à Mon Club (Corentin, 30/11/2026).
 - **30 membres au plus.** Rôles : **Coach** (le créateur), **Coach adjoint** (nommé ou retiré par le Coach), **Élève** (membre depuis plus d'un jour), **Stagiaire** (nouveau). Le Coach et les adjoints acceptent ou refusent les demandes et changent le lien d'invitation ; le Coach exclut n'importe quel membre, un adjoint seulement les Élèves et Stagiaires (exclure et quitter : second appui). Si le Coach part, le rôle passe au plus ancien adjoint, sinon au plus ancien membre ; un clan vide disparaît (son nom redevient libre).
 - **Écran du clan** (`#clan`) : nom du clan et mon rôle, onglets **Chat** (étape C2), **Clan** (demandes, membres avec rôle et lutteur, lien d'invitation, quitter), **Interclub** (étape C3) et **Infos**. Ma fiche (pseudo, lutteur) est mise à jour quand je l'ouvre.

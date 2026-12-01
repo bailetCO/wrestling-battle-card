@@ -33,7 +33,7 @@ demarrerBeta(); // code d'invitation, nouveautés, installation
 demarrerQuotidien(); // visite du jour, cadeau de retour après une longue absence
 demarrerParrainage(); // lien de parrainage (fait entrer dans la bêta), récompenses du parrain
 // Lien d'invitation de clan (?clan=CODE) : gardé pour la session, proposé dans Social (étape C1, 29/11/2026).
-if (lireLienClan()) setTimeout(() => annoncer('Invitation dans un clan', '#social', 'Touche ici pour la voir'), 2500);
+if (lireLienClan()) setTimeout(() => annoncer('Invitation dans un pôle', '#social', 'Touche ici pour la voir'), 2500);
 demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 demarrerStats(); // statistiques anonymes en attente d'envoi
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique

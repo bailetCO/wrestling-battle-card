@@ -290,6 +290,12 @@ service cloud.firestore {
       allow read: if connecte();
       allow write: if false;
     }
+    // Puissance de chaque pôle (clan) : nom, puissance, nombre de membres, pour le classement par
+    // puissance (1er/12/2026). Écrite seulement par le serveur.
+    match /puissanceClans/{id} {
+      allow read: if connecte();
+      allow write: if false;
+    }
     // Total de chaque clan par mois (étape C4) : classement du mois.
     match /guerresClansMois/{ligne} {
       allow read: if connecte();

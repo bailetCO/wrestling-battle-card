@@ -112,7 +112,7 @@ function contenuEnvoi(erreurEnvoi: string | null): string {
       ${darius(`Montre-nous le vrai lutteur ! Envoie-moi ${photoDemandee()}. Je la vérifie avant qu'elle apparaisse sur ta carte.`)}
       <section class="bloc marge">
         <h2>1. Ta photo de profil</h2>
-        <p class="note">Elle sert dans les petits cadres (face-à-face, listes, clan). Seule, elle sert aussi pour la carte.</p>
+        <p class="note">Elle sert dans les petits cadres (face-à-face, listes, pôle). Seule, elle sert aussi pour la carte.</p>
         <label class="secondaire lien-bouton photo-choisir">Choisir une photo<input type="file" accept="image/*" data-fichier="premiere" hidden></label>
         ${etat.premiere ? `<div class="photo-apercu petite"><img src="${etat.premiere.apercu}" alt="Aperçu de ta photo de profil"></div>` : ''}
       </section>

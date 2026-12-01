@@ -29,38 +29,38 @@ function lutteurDe(m: Membre): DefLutteur | null {
 }
 
 const MESSAGE_CONDITION = {
-  compte: '<p>Pour entrer dans un clan, connecte-toi à ton compte : ton clan te suivra sur tous tes appareils.</p><a class="principal lien-bouton" href="#profil">Me connecter</a>',
-  personnage: '<p>Pour entrer dans un clan, crée d\'abord ton lutteur : c\'est lui qui te représente auprès des autres membres.</p><a class="principal lien-bouton" href="#personnage">Créer mon lutteur</a>',
+  compte: '<p>Pour entrer dans un pôle, connecte-toi à ton compte : ton pôle te suivra sur tous tes appareils.</p><a class="principal lien-bouton" href="#profil">Me connecter</a>',
+  personnage: '<p>Pour entrer dans un pôle, crée d\'abord ton lutteur : c\'est lui qui te représente auprès des autres membres.</p><a class="principal lien-bouton" href="#personnage">Créer mon lutteur</a>',
 };
 
 // ---------- Section « Clan » de Social ----------
 
-export const blocClanSocial = () => '<section class="bloc clan-social" data-clan-social><h2>Clan</h2><p class="note">Chargement…</p></section>';
+export const blocClanSocial = () => '<section class="bloc clan-social" data-clan-social><h2>Pôle Espoir</h2><p class="note">Chargement…</p></section>';
 
 export async function remplirClanSocial(racine: ParentNode, message = '') {
   const bloc = racine.querySelector<HTMLElement>('[data-clan-social]');
   if (!bloc) return;
   const cond = conditionClan(S.collection);
-  if (cond) { bloc.innerHTML = `<h2>Clan</h2>${MESSAGE_CONDITION[cond]}`; return; }
+  if (cond) { bloc.innerHTML = `<h2>Pôle Espoir</h2>${MESSAGE_CONDITION[cond]}`; return; }
   let mien: ClanLu | null = null;
-  try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Clan</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
+  try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Pôle Espoir</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
   if (!racine.contains(bloc)) return;
   // Déjà dans un clan : la section disparaît de Social, le clan s'ouvre depuis Mon Club (Corentin, 30/11/2026).
   if (mien) { bloc.remove(); return; }
   oublierCodeClan(); // sans clan : le code d'un ancien clan ne sert plus
   const lien = lireLienClan();
-  bloc.innerHTML = `<h2>Clan</h2>
+  bloc.innerHTML = `<h2>Pôle Espoir</h2>
     ${message}
-    <p>Un clan regroupe jusqu'à ${MAX_MEMBRES} coachs : on discute, on échange, et chaque semaine on part en guerre de clan.</p>
-    ${lien ? `<div class="bloc-lien-clan"><p>Tu as reçu une invitation dans un clan.</p><button class="principal" data-rejoindre-code="${lien}">Rejoindre ce clan</button></div>` : ''}
+    <p>Comme dans la vraie lutte, un Pôle Espoir regroupe les lutteurs de plusieurs clubs (jusqu'à ${MAX_MEMBRES} coachs) et sélectionne les meilleurs pour représenter la région au Championnat par équipe. On y discute et on échange aussi ses cartes.</p>
+    ${lien ? `<div class="bloc-lien-clan"><p>Tu as reçu une invitation dans un pôle.</p><button class="principal" data-rejoindre-code="${lien}">Rejoindre ce pôle</button></div>` : ''}
     <form class="form-clan" data-chercher-clan>
-      <label for="cherche-clan">Rejoindre un clan : cherche son nom</label>
-      <div class="ligne-form"><input id="cherche-clan" maxlength="20" autocomplete="off" placeholder="Nom du clan"><button class="secondaire" type="submit">Chercher</button></div>
+      <label for="cherche-clan">Rejoindre un pôle : cherche son nom</label>
+      <div class="ligne-form"><input id="cherche-clan" maxlength="20" autocomplete="off" placeholder="Nom du pôle"><button class="secondaire" type="submit">Chercher</button></div>
     </form>
     <div class="resultats-clans" aria-live="polite"></div>
     <form class="form-clan" data-creer-clan>
       <label for="nom-clan">Ou crée le tien (tu en seras le Coach)</label>
-      <div class="ligne-form"><input id="nom-clan" maxlength="20" autocomplete="off" placeholder="Nom du clan"><button class="principal" type="submit">Créer</button></div>
+      <div class="ligne-form"><input id="nom-clan" maxlength="20" autocomplete="off" placeholder="Nom du pôle"><button class="principal" type="submit">Créer</button></div>
     </form>
     <p class="erreur etat-clan" role="alert"></p>`;
   const etat = bloc.querySelector<HTMLElement>('.etat-clan')!;
@@ -96,10 +96,10 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
           ${demandes[i] ? `<button class="secondaire petit-bouton" data-annuler-demande="${c.id}">Demande envoyée (annuler)</button>`
             : nbMembres(c) >= MAX_MEMBRES ? '<button class="secondaire petit-bouton" disabled>Complet</button>'
             : `<button class="principal petit-bouton" data-demander="${c.id}">Demander à entrer</button>`}
-          </li>`).join('')}</ul>` : '<p class="note">Aucun clan trouvé (tape au moins 2 lettres du début du nom).</p>';
+          </li>`).join('')}</ul>` : '<p class="note">Aucun pôle trouvé (tape au moins 2 lettres du début du nom).</p>';
         zone.querySelectorAll<HTMLButtonElement>('[data-demander]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
           await actionClan('demander', { id: b.dataset.demander, profil: profilClan(S.collection) });
-          await remplirClanSocial(racine, '<p class="succes">Demande envoyée : le Coach ou un adjoint du clan va te répondre.</p>');
+          await remplirClanSocial(racine, '<p class="succes">Demande envoyée : le Coach ou un adjoint du pôle va te répondre.</p>');
         })));
         zone.querySelectorAll<HTMLButtonElement>('[data-annuler-demande]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
           await actionClan('annulerDemande', { id: b.dataset.annulerDemande });
@@ -123,11 +123,11 @@ export async function remplirClanClub(racine: ParentNode) {
   try { mien = await lireMonClan(); } catch { bloc.remove(); return; }
   if (!racine.contains(bloc)) return;
   if (!mien) { bloc.remove(); return; }
-  bloc.innerHTML = `<h2>Mon clan <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
-    <p>Tu fais partie du clan <strong>${echap(mien.nom)}</strong>.</p>
-    <p>Puissance du clan : <b>${puissanceClan(mien.membres).toLocaleString('fr-FR')}</b>${palierPuissance(puissanceClan(mien.membres)) ? ` · palier ${palierPuissance(puissanceClan(mien.membres))}` : ''}</p>
+  bloc.innerHTML = `<h2>Mon Pôle Espoir <small>${nbMembres(mien)}/${MAX_MEMBRES}</small></h2>
+    <p>Tu fais partie du pôle <strong>${echap(mien.nom)}</strong>.</p>
+    <p>Puissance du pôle : <b>${puissanceClan(mien.membres).toLocaleString('fr-FR')}</b>${palierPuissance(puissanceClan(mien.membres)) ? ` · palier ${palierPuissance(puissanceClan(mien.membres))}` : ''}</p>
     ${jaugePaliers(puissanceClan(mien.membres))}
-    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon clan</a><button class="secondaire" data-inviter-clan>Inviter dans mon clan</button></div>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon pôle</a><button class="secondaire" data-inviter-clan>Inviter dans mon pôle</button></div>
     <p class="note etat-clan" role="status"></p>`;
   bloc.hidden = false;
   brancherInviterClan(bloc);
@@ -153,7 +153,7 @@ function brancherInviterClan(racine: ParentNode) {
   boutons.forEach((b) => b.addEventListener('click', async () => {
     if (!code) return;
     const lien = lienClan(code);
-    const texte = 'Rejoins mon clan dans Wrestling Battle Card !';
+    const texte = 'Rejoins mon pôle dans Wrestling Battle Card !';
     const etat = racine.querySelector('.etat-clan');
     if (navigator.share) {
       try { await navigator.share({ title: 'Wrestling Battle Card', text: texte, url: lien }); return; } catch { /* fermé : on copie */ }
@@ -166,7 +166,7 @@ function brancherInviterClan(racine: ParentNode) {
 
 type Onglet = 'chat' | 'clan' | 'interclub' | 'infos';
 let onglet: Onglet = 'clan';
-const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Clan' }, { id: 'interclub', nom: 'Interclub' }, { id: 'infos', nom: 'Infos' }];
+const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Pôle Espoir' }, { id: 'interclub', nom: 'Championnat' }, { id: 'infos', nom: 'Infos' }];
 const ORDRE_ROLE = { coach: 0, adjoint: 1, membre: 2 };
 
 export async function ecranClan(message = '') {
@@ -174,10 +174,10 @@ export async function ecranClan(message = '') {
   const cond = conditionClan(S.collection);
   let retour = '#social'; // membre d'un clan : retour vers Mon Club, d'où il s'ouvre (30/11/2026)
   const cadre = (corps: string, sous = '') => {
-    app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Clan', sous, retour)}${message}${corps}</main>`;
+    app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Pôle Espoir', sous, retour)}${message}${corps}</main>`;
   };
   if (cond) return cadre(`<section class="bloc marge">${MESSAGE_CONDITION[cond]}</section>`);
-  cadre('<p class="note marge">Chargement du clan…</p>');
+  cadre('<p class="note marge">Chargement du pôle…</p>');
   let c: ClanLu | null; let uid: string;
   try { [c, uid] = await Promise.all([lireMonClan(), monUid()]); } catch { return cadre('<p class="note marge">Pas de connexion : réessaie plus tard.</p>'); }
   if (c) retour = '#club';
@@ -208,7 +208,7 @@ export async function ecranClan(message = '') {
   }).join('');
   const corpsClan = `
     ${gere && demandes.length ? `<section class="bloc marge"><h2>Demandes <small>${demandes.length}</small></h2><ul class="liste-clans">${demandes.map((d) => `<li>
-      <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le clan</small></span>
+      <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le pôle</small></span>
       <span class="mc-actions"><button class="principal petit-bouton" data-accepter-dem="${d.uid}">Accepter</button><button class="secondaire petit-bouton" data-refuser-dem="${d.uid}">Refuser</button></span>
     </li>`).join('')}</ul></section>` : ''}
     ${blocPuissance(clan)}
@@ -219,12 +219,12 @@ export async function ecranClan(message = '') {
     </section>
     <section class="bloc marge">
       <h2>Lien d'invitation</h2>
-      <p class="note">Celui qui ouvre ce lien entre directement dans le clan (avec un compte et son lutteur créé).</p>
+      <p class="note">Celui qui ouvre ce lien entre directement dans le pôle (avec un compte et son lutteur créé).</p>
       <p class="code-grand" data-code-clan>…</p>
-      <div class="deck-boutons"><button class="principal" data-inviter-clan>Inviter dans mon clan</button>${gere ? '<button class="secondaire" data-changer-code>Changer le lien</button>' : ''}</div>
+      <div class="deck-boutons"><button class="principal" data-inviter-clan>Inviter dans mon pôle</button>${gere ? '<button class="secondaire" data-changer-code>Changer le lien</button>' : ''}</div>
       <p class="note etat-clan" role="status"></p>
     </section>
-    <div class="deck-boutons marge"><button class="lien danger" data-quitter-clan>Quitter le clan</button></div>`;
+    <div class="deck-boutons marge"><button class="lien danger" data-quitter-clan>Quitter le pôle</button></div>`;
   cadre(`
     <p class="nom-clan marge"><strong>${echap(clan.nom)}</strong> · ${roleAffiche(clan.membres[uid], maintenant)}</p>
     <nav class="onglets-classement onglets-clan marge" role="tablist">${ONGLETS.map((o) => `<button class="${onglet === o.id ? 'actif' : ''}" role="tab" aria-selected="${onglet === o.id}" data-onglet-clan="${o.id}">${o.nom}</button>`).join('')}</nav>
@@ -249,7 +249,7 @@ export async function ecranClan(message = '') {
   app.querySelector<HTMLButtonElement>('[data-changer-code]')?.addEventListener('click', (ev) => { oublierCodeClan(); agir(ev.currentTarget as HTMLButtonElement, 'changerCode', {}, '<p class="succes marge">Nouveau lien : l\'ancien ne marche plus.</p>'); });
   app.querySelector<HTMLButtonElement>('[data-quitter-clan]')?.addEventListener('click', (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
-    if (!confirmer(b, coach ? 'Quitter ? Le rôle de Coach passera à un autre membre. Touche encore' : 'Quitter le clan ? Touche encore')) return;
+    if (!confirmer(b, coach ? 'Quitter ? Le rôle de Coach passera à un autre membre. Touche encore' : 'Quitter le pôle ? Touche encore')) return;
     b.disabled = true;
     actionClan('quitter').then(() => { oublierCodeClan(); location.hash = '#social'; }).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
   });
@@ -271,7 +271,7 @@ export function jaugePaliers(p: number): string {
     return `<div class="jp-part${atteint ? ' atteint' : ''}"><div class="jp-barre"><i style="width:${Math.round(rempli * 100)}%"></i></div>
       <small>${x.puissance >= 1000 ? `${x.puissance / 1000} k` : x.puissance}<br>+${x.bonusGuerre} %</small></div>`;
   }).join('');
-  return `<div class="jauge-paliers" role="meter" aria-label="Puissance du clan" aria-valuemin="0" aria-valuemax="${PALIERS_PUISSANCE[PALIERS_PUISSANCE.length - 1].puissance}" aria-valuenow="${p}">${parts}</div>`;
+  return `<div class="jauge-paliers" role="meter" aria-label="Puissance du pôle" aria-valuemin="0" aria-valuemax="${PALIERS_PUISSANCE[PALIERS_PUISSANCE.length - 1].puissance}" aria-valuenow="${p}">${parts}</div>`;
 }
 
 // Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club des membres (chacune
@@ -284,11 +284,11 @@ function blocPuissance(clan: { membres: Record<string, { medailles?: number }> }
   const coffre = coffreClan(p);
   const texteCoffre = (x: (typeof PALIERS_PUISSANCE)[number]) => [`${x.pieces} pièces`, x.rares ? `${x.rares} booster rare` : '', x.epiques ? `${x.epiques} booster épique` : ''].filter(Boolean).join(' + ');
   return `<section class="bloc marge clan-puissance">
-    <h2>Puissance du clan <small>${p.toLocaleString('fr-FR')} / ${max.toLocaleString('fr-FR')}</small></h2>
+    <h2>Puissance du pôle <small>${p.toLocaleString('fr-FR')} / ${max.toLocaleString('fr-FR')}</small></h2>
     ${jaugePaliers(p)}
-    <p>${n ? `<b>Palier ${n}</b> : coffre de ${texteCoffre(coffre!)} pour chaque membre chaque semaine, et <b>+${coffre!.bonusGuerre} %</b> pour vos lutteurs en guerre de clan.` : 'Aucun palier atteint pour l\'instant.'}</p>
-    ${suivant ? `<p class="note">Palier ${n + 1} à ${suivant.puissance.toLocaleString('fr-FR')} : coffre de ${texteCoffre(suivant)}, +${suivant.bonusGuerre} % en guerre.</p>` : ''}
-    <p class="note">La puissance additionne les médailles de club de chaque membre (jusqu'au niveau 50 de son club, ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')} médailles au plus). Le coffre arrive avec les récompenses de la guerre, le dimanche midi.</p>
+    <p>${n ? `<b>Palier ${n}</b> : coffre de ${texteCoffre(coffre!)} pour chaque membre chaque semaine, et <b>+${coffre!.bonusGuerre} %</b> pour vos lutteurs en Championnat par équipe.` : 'Aucun palier atteint pour l\'instant.'}</p>
+    ${suivant ? `<p class="note">Palier ${n + 1} à ${suivant.puissance.toLocaleString('fr-FR')} : coffre de ${texteCoffre(suivant)}, +${suivant.bonusGuerre} % en Championnat par équipe.</p>` : ''}
+    <p class="note">La puissance additionne les médailles de club de chaque membre (jusqu'au niveau 50 de son club, ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')} médailles au plus). Le coffre arrive avec les récompenses du Championnat par équipe, le dimanche midi.</p>
   </section>`;
 }
 
@@ -306,23 +306,23 @@ function demarrerChat(clan: ClanLu, uid: string) {
   if (ageChat() === null && accord().age15) declarerAgeChat(true);
   const age = ageChat();
   if (age === null) {
-    zone.innerHTML = `<h2>Chat du clan</h2><p>Le chat est réservé aux joueurs de <strong>15 ans ou plus</strong>. As-tu 15 ans ou plus ?</p>
+    zone.innerHTML = `<h2>Chat du pôle</h2><p>Le chat est réservé aux joueurs de <strong>15 ans ou plus</strong>. As-tu 15 ans ou plus ?</p>
       <div class="deck-boutons"><button class="principal" data-age="oui">Oui, j'ai 15 ans ou plus</button><button class="secondaire" data-age="non">Non</button></div>`;
     zone.querySelectorAll<HTMLButtonElement>('[data-age]').forEach((b) => b.addEventListener('click', () => { declarerAgeChat(b.dataset.age === 'oui'); demarrerChat(clan, uid); }));
     return;
   }
-  if (age === 'non') { zone.innerHTML = '<h2>Chat du clan</h2><p>Le chat est réservé aux joueurs de 15 ans ou plus. Tu profites de tout le reste du clan : membres, Interclub, guerre de clan.</p>'; return; }
+  if (age === 'non') { zone.innerHTML = '<h2>Chat du pôle</h2><p>Le chat est réservé aux joueurs de 15 ans ou plus. Tu profites de tout le reste du pôle : membres, Championnat par équipe.</p>'; return; }
   if (chatMasque()) {
-    zone.innerHTML = '<h2>Chat du clan</h2><p class="note">Tu as masqué le chat.</p><button class="secondaire" data-afficher-chat>Afficher le chat</button>';
+    zone.innerHTML = '<h2>Chat du pôle</h2><p class="note">Tu as masqué le chat.</p><button class="secondaire" data-afficher-chat>Afficher le chat</button>';
     zone.querySelector('[data-afficher-chat]')!.addEventListener('click', () => { masquerChat(false); demarrerChat(clan, uid); });
     return;
   }
-  zone.innerHTML = `<h2>Chat du clan</h2>
+  zone.innerHTML = `<h2>Chat du pôle</h2>
     <p class="note">Sois respectueux. Les liens, réseaux sociaux et numéros de téléphone ne sont pas permis. Touche « Signaler » sous un message qui pose problème.</p>
     <ol class="messages-clan" aria-live="polite"></ol>
     <form class="form-chat" data-form-chat>
       <label class="visuellement-cache" for="message-clan">Ton message</label>
-      <textarea id="message-clan" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à ton clan…"></textarea>
+      <textarea id="message-clan" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à ton pôle…"></textarea>
       <button class="principal" type="submit">Envoyer</button>
     </form>
     <p class="erreur etat-chat" role="alert"></p>
