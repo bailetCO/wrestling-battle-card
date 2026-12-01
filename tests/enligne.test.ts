@@ -483,3 +483,120 @@ test('Salle : le responsable change les règles avant le choix des lutteurs, pas
   assert.equal(a.changerRegles({ mo: 'base' }), false, 'plus de changement une fois un lutteur choisi');
   a.fermer(); b.fermer();
 });
+
+// ---------- Joueur parti en plein combat (01/12/2026) ----------
+const delaisCourts = { premier: 40, suivant: 10, facteurSequence: 2 };
+
+test('joueur parti : le jeu joue à sa place ; à son retour il reprend au tour en cours, même combat des deux côtés', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote');
+  let sauvegardeB: Presence | null = null;
+  const b = new Duel(salle('b'), 'invite', null, (p) => { sauvegardeB = JSON.parse(JSON.stringify(p)); });
+  a.delais = delaisCourts;
+  joueurAuto(a, 11);
+  joueurAuto(b, 12);
+  await attendre();
+  a.choisirLutteur('usa', undefined);
+  b.choisirLutteur('japon', undefined);
+  await attendreQue(() => (b.vue.etat?.tourGlobal ?? 0) >= 3 || b.vue.phase === 'fin');
+  b.fermer(); // l'invité ferme l'application
+  const tourDepart = a.vue.etat!.tourGlobal;
+  await attendreQue(() => (a.vue.etat?.tourGlobal ?? 0) >= tourDepart + 3 || a.vue.phase === 'fin', 20000);
+  assert.ok(a.vue.etat!.tourGlobal >= tourDepart + 3 || a.vue.phase === 'fin', `le jeu a joué à la place de l'invité : ${etatDuel('hôte', a)} attente=${a.vue.attente} desaccord=${a.vue.desaccord}`);
+  assert.equal(a.vue.amiRemplace, true);
+  // Il revient (même sauvegarde que s'il rouvrait l'application).
+  const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
+  b2.delais = delaisCourts;
+  joueurAuto(b2, 13);
+  await attendreQue(() => a.vue.phase === 'fin' && b2.vue.phase === 'fin', 30000);
+  assert.equal(a.vue.phase, 'fin');
+  assert.equal(b2.vue.phase, 'fin');
+  assert.equal(a.vue.desaccord, false);
+  assert.equal(b2.vue.desaccord, false);
+  assert.deepEqual(a.vue.etat!.journal, b2.vue.etat!.journal, 'même combat des deux côtés');
+  assert.equal(b2.vue.remplace, true, 'l\'invité sait que le jeu a joué à sa place (victoire à moitié des points)');
+  assert.equal(a.vue.remplace, false);
+});
+
+test('joueur parti pour de bon : le jeu joue à sa place jusqu\'à la fin du combat', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote');
+  const b = new Duel(salle('b'), 'invite');
+  a.delais = delaisCourts;
+  joueurAuto(a, 21);
+  joueurAuto(b, 22);
+  await attendre();
+  a.choisirLutteur('russie-contre', undefined);
+  b.choisirLutteur('europe', undefined);
+  await attendreQue(() => (a.vue.etat?.tourGlobal ?? 0) >= 2 || a.vue.phase === 'fin');
+  b.fermer();
+  await attendreQue(() => a.vue.phase === 'fin', 30000);
+  assert.equal(a.vue.phase, 'fin');
+  assert.equal(a.vue.etat!.termine, true);
+  assert.equal(a.vue.desaccord, false);
+});
+
+test('joueur parti, mode Enchaînement : le jeu compose ses séquences, même combat au retour', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote', null, undefined, { enchainement: true });
+  let sauvegardeB: Presence | null = null;
+  const b = new Duel(salle('b'), 'invite', null, (p) => { sauvegardeB = JSON.parse(JSON.stringify(p)); });
+  a.delais = delaisCourts;
+  const auto = (d: Duel, g: number) => {
+    const h = creerHasard(g);
+    const veille = setInterval(() => {
+      const v = d.vue;
+      if (v.phase === 'fin') return clearInterval(veille);
+      if (v.phase !== 'combat' || !v.etat) return;
+      if (v.aChoisir) void d.jouerSequence(sequenceOrdinateur(v.etat, v.moi, h, 'normal'));
+      else if (v.initiative && v.maSequence) d.deciderSequence(v.maSequence);
+      else if (v.pileOuFace) d.annoncer(h() < 0.5 ? 'pile' : 'face');
+    }, 5);
+    veille.unref?.();
+  };
+  auto(a, 31);
+  auto(b, 32);
+  await attendre();
+  a.choisirLutteur('usa', undefined);
+  b.choisirLutteur('japon', undefined);
+  await attendreQue(() => (b.vue.etat?.tourGlobal ?? 0) >= 3 || b.vue.phase === 'fin');
+  b.fermer();
+  const tourDepart = a.vue.etat!.tourGlobal;
+  await attendreQue(() => (a.vue.etat?.tourGlobal ?? 0) >= tourDepart + 6 || a.vue.phase === 'fin', 20000);
+  const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
+  b2.delais = delaisCourts;
+  auto(b2, 33);
+  await attendreQue(() => a.vue.phase === 'fin' && b2.vue.phase === 'fin', 30000);
+  assert.equal(a.vue.phase, 'fin');
+  assert.equal(b2.vue.phase, 'fin');
+  assert.equal(b2.vue.desaccord, false);
+  assert.deepEqual(a.vue.etat!.journal, b2.vue.etat!.journal);
+});
+
+test('joueur parti : un tour joué à sa place et falsifié est détecté à son retour', async () => {
+  const salle = salleMemoire();
+  const vraie = salle('a');
+  // Le téléphone de l'hôte (modifié) change ce que le jeu a joué à la place de l'invité.
+  const truquee: Salle = { ...vraie, publier(p) {
+    const q = JSON.parse(JSON.stringify(p)) as Presence;
+    for (const k of Object.keys(q.rmp ?? {})) q.rmp![k] = q.rmp![k] === LUTTE_CODE ? 0 : LUTTE_CODE;
+    vraie.publier(q);
+  } };
+  const a = new Duel(truquee, 'hote');
+  let sauvegardeB: Presence | null = null;
+  const b = new Duel(salle('b'), 'invite', null, (p) => { sauvegardeB = JSON.parse(JSON.stringify(p)); });
+  a.delais = delaisCourts;
+  joueurAuto(a, 41);
+  joueurAuto(b, 42);
+  await attendre();
+  a.choisirLutteur('usa', undefined);
+  b.choisirLutteur('japon', undefined);
+  await attendreQue(() => (b.vue.etat?.tourGlobal ?? 0) >= 2 || b.vue.phase === 'fin');
+  b.fermer();
+  const tourDepart = a.vue.etat!.tourGlobal;
+  await attendreQue(() => (a.vue.etat?.tourGlobal ?? 0) >= tourDepart + 2 || a.vue.phase === 'fin', 20000);
+  const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
+  await attendreQue(() => b2.vue.desaccord, 5000);
+  assert.equal(b2.vue.desaccord, true, 'la triche est détectée');
+});
+const LUTTE_CODE = coder({ action: 'lutte' });

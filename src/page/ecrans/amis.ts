@@ -260,9 +260,11 @@ export function majStatutLigne() {
   const statut = app.querySelector<HTMLElement>('.statut');
   const zone = app.querySelector<HTMLElement>('.actions-zone');
   let texte = '';
-  if (S.absentDepuis) {
-    const s = Math.round((Date.now() - S.absentDepuis) / 1000);
-    texte = s >= 120 ? 'Ton ami est parti depuis plus de 2 minutes.' : `Ton ami s'est déconnecté. En attente de son retour… (${s} s)`;
+  if (v.attente === 'En attente de synchronisation…') {
+    texte = v.attente;
+  } else if (S.absentDepuis || v.amiRemplace) {
+    // Joueur parti (01/12/2026) : le jeu joue à sa place jusqu'à son retour, le combat continue.
+    texte = `Ton adversaire a quitté le combat : le jeu joue à sa place jusqu'à son retour.${v.aChoisir ? (v.enchainement ? ' À toi de composer ta séquence.' : ' À toi de choisir ton action.') : ''}`;
   } else if (v.desaccord) {
     texte = 'Attention : vos deux téléphones ne calculent pas la même chose. Recommencez le combat.';
   } else if (v.aChoisir) {
@@ -282,14 +284,6 @@ export function majStatutLigne() {
     if (!v.aChoisir) b.dataset.bloque = '1';
     else delete b.dataset.bloque;
   });
-  if (S.absentDepuis && Date.now() - S.absentDepuis >= 120_000 && !app.querySelector('[data-forfait]')) {
-    statut?.insertAdjacentHTML('afterend', '<button class="secondaire" data-forfait>Arrêter : victoire par forfait</button>');
-    app.querySelector('[data-forfait]')!.addEventListener('click', () => {
-      oublierSession();
-      quitterLigne();
-      ecranMenu();
-    });
-  }
   // Fenêtres d'initiative et de pile ou face
   if (v.initiative && S.fenetreLigne !== 'init') {
     S.fenetreLigne = 'init';
@@ -481,7 +475,8 @@ export function ecranFinLigne() {
       histoire({ type: 'victoire', nation: o.def.nation, niveau: null });
       histoire({ type: 'enLigne' });
       S.paquetLigne = { cle, paquet: { titre: 'Victoire en ligne', boosters: recompenser(S.collection, 'enLigne', Math.random, 1, v.modeSalle === 'collection' && !v.rapide), ouvert: false } };
-      if (S.adversaireInconnu) combatEnLigneClassement(true); // seuls les combats classés comptent (01/12/2026)
+      // Seuls les combats classés comptent ; joueur remplacé (parti pendant le combat) : moitié des points.
+      if (S.adversaireInconnu) combatEnLigneClassement(true, false, false, v.remplace);
       sauver(S.collection);
     }
   }
