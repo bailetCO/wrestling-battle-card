@@ -1108,7 +1108,7 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
 
 ### Démo (à partir du 1er/12/2026)
 - Accès toujours protégé par le code d'invitation (partagé dans les publications et stories de Corentin).
-- Paiements en euros fermés aux joueurs (`REGLES.paiementsOuverts = false`) : la fenêtre d'achat affiche « Paiements bientôt disponibles ». L'administrateur garde le paiement de test (Stripe en mode test). À rouvrir au lancement officiel, Stripe en mode réel.
+- Paiements en euros fermés aux joueurs (`REGLES.paiementsOuverts = false`) : les boutons d'achat en euros affichent « Bientôt dispo » (0.61.1) et la fenêtre d'achat « Paiements bientôt disponibles ». L'administrateur garde le paiement de test (Stripe en mode test). À rouvrir au lancement officiel, Stripe en mode réel.
 - Fenêtre « Oups, un problème » : plus affichée pour les erreurs venant des extensions ou navigateurs intégrés (portefeuilles crypto, `webkit.messageHandlers`…), cf. signalement du 30/11/2026.
 
 ### Retours de Corentin du 1er/12/2026 (veille de la démo)

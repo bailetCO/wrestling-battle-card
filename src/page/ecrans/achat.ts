@@ -36,11 +36,14 @@ async function creerPaiement(produit: string): Promise<string> {
   return rep.result.url;
 }
 
+// Démo (1er/12/2026) : achats en euros fermés aux joueurs (l'administrateur garde le paiement de test).
+export const paiementsFermes = () => !REGLES.paiementsOuverts && !adminConnu();
+
 export function fenetreAchat(produitId: string) {
   const p = REGLES.boutiqueEuros[produitId];
   if (!p) return;
   // Démo : paiements fermés aux joueurs (REGLES.paiementsOuverts), sauf pour l'administrateur (tests).
-  if (!REGLES.paiementsOuverts && !adminConnu()) {
+  if (paiementsFermes()) {
     const f = ouvrirFenetre(`
       <h2>Paiements bientôt disponibles</h2>
       <p>Les achats en euros ouvriront au lancement officiel du jeu. En attendant, profite de la démo : tout se gagne en jouant !</p>

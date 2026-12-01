@@ -2,7 +2,7 @@ import { blocInvitation, brancherInvitation, verifierParrainage } from './parrai
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
-import { fenetreAchat, prixTexte } from './achat';
+import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
@@ -258,11 +258,11 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>
       <section class="bloc boutique-pieces">
         <h2>Pièces</h2>
-        <p class="note">Paiement sécurisé, pièces ajoutées à ton compte.</p>
-        <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre" data-achat="${p.id}">
+        <p class="note">${paiementsFermes() ? 'Les achats en euros ouvriront au lancement officiel du jeu.' : 'Paiement sécurisé, pièces ajoutées à ton compte.'}</p>
+        <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre${paiementsFermes() ? ' bientot' : ''}" data-achat="${p.id}">
           ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
           <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}
-          <span class="prix-bouton achat">${prixTexte(p.centimes)}</span></button>`).join('')}</div>
+          <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt dispo' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
         <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>

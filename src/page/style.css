@@ -2894,3 +2894,6 @@ body::before {
 /* Accueil allégé (1er/12/2026) : 3 ronds par côté, descendus et répartis dans la hauteur disponible
    (plus collés au profil et au pass). */
 .lobby .lb-cotes { justify-content: space-evenly; padding-top: clamp(14px, 4dvh, 40px); }
+/* Démo : achats en euros « Bientôt dispo » (1er/12/2026) */
+.pieces-offre.bientot { opacity: .75; }
+.pieces-offre.bientot .prix-bouton { background: #4a5468; color: #fff; }
