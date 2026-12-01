@@ -7,6 +7,7 @@ import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
+import { medaillesPourNiveau } from '../../../functions/src/puissance-clan';
 import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
@@ -53,7 +54,7 @@ export function ecranMonClub(message = '') {
   }
   const places = placesClub(S.collection);
   const suivant = medaillesNiveauSuivant(S.collection);
-  const debutNiveau = K.medaillesOuverture + (niv - 1) * K.medaillesParNiveau;
+  const debutNiveau = medaillesPourNiveau(niv);
   const progression = suivant === null ? 100 : ((S.collection.medailles - debutNiveau) / (suivant - debutNiveau)) * 100;
   const cases = Array.from({ length: K.niveauMax * K.placesParNiveau }, (_, i) => {
     const id = S.collection.club[i];
@@ -76,16 +77,16 @@ export function ecranMonClub(message = '') {
       <section class="bloc">
         <div class="club-niveau">
           <span class="club-blason" aria-hidden="true">${niv}</span>
-          <b>Niveau ${niv}/${K.niveauMax} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
+          <b>Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
-            <small>${suivant === null ? 'Niveau maximum : la saison sportive est ouverte.' : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}.`}</small>
+            <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton clan.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton clan' : ''}.`}</small>
           </div>
         </div>
       </section>
       <section class="bloc">
         <h2>Mes lutteurs</h2>
-        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} (5 lutteurs) pour le tournoi par équipe : avec plus de 5 lutteurs, tu choisis les 5 qui combattent. Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive.</p>
+        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} (5 lutteurs) pour le tournoi par équipe : avec plus de 5 lutteurs, tu choisis les 5 qui combattent. Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive. Ensuite, le club monte jusqu'au niveau ${K.niveauPlafond} sans rien de plus pour lui : ses médailles font la puissance de ton clan (coffre chaque semaine, bonus en guerre de clan).</p>
         <div class="club-places">${cases}</div>
       </section>
     </main>`;

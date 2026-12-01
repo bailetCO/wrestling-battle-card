@@ -180,7 +180,7 @@ export async function partirEnGuerre(clan: ClanLu, _semaine: string, uids: strin
   // 30/11/2026) ; une guerre déjà commencée cette semaine (sur un autre appareil) revient telle quelle.
   const rep = await actionClan('debutGuerre', { uids });
   const g = rep.guerre as {
-    semaine: string; uids: string[]; fiches: unknown[]; niveau: Niveau; graines: number[]; buffAdverse?: number;
+    semaine: string; uids: string[]; fiches: unknown[]; niveau: Niveau; graines: number[]; buffAdverse?: number; bonusClan?: number; bonusEux?: number;
     adversaire: { type: 'clan'; nom: string; fiches: unknown[]; uids?: string[] } | { type: 'createurs'; nom: string; createurs: unknown[] } | { type: 'ordinateur'; nom: string; ids: string[] };
   } | undefined;
   if (!g || !Array.isArray(g.graines) || g.graines.length !== DUELS_GUERRE) throw new Error('Réponse du serveur incomplète : réessaie.');
@@ -200,7 +200,7 @@ export async function partirEnGuerre(clan: ClanLu, _semaine: string, uids: strin
     t.leurs = [...a.ids];
   }
   t.nomAdverse = a.nom;
-  t.guerre = { semaine: g.semaine, clan: clan.id, uids: g.uids, fiches, grades, niveau: g.niveau, envoye: false, graines: g.graines, rapports: Array(DUELS_GUERRE).fill(null), ...(Number(g.buffAdverse) > 0 ? { buffAdverse: Number(g.buffAdverse) } : {}), ...(createurs.length ? { createurs } : {}), ...(a.type === 'clan' && Array.isArray(a.uids) ? { uidsEux: a.uids.filter((u) => typeof u === 'string').slice(0, DUELS_GUERRE) } : {}) };
+  t.guerre = { semaine: g.semaine, clan: clan.id, uids: g.uids, fiches, grades, niveau: g.niveau, envoye: false, graines: g.graines, rapports: Array(DUELS_GUERRE).fill(null), ...(Number(g.buffAdverse) > 0 ? { buffAdverse: Number(g.buffAdverse) } : {}), ...(Number(g.bonusClan) > 0 ? { bonusClan: Number(g.bonusClan) } : {}), ...(Number(g.bonusEux) > 0 ? { bonusEux: Number(g.bonusEux) } : {}), ...(createurs.length ? { createurs } : {}), ...(a.type === 'clan' && Array.isArray(a.uids) ? { uidsEux: a.uids.filter((u) => typeof u === 'string').slice(0, DUELS_GUERRE) } : {}) };
   if (t.leurs.length !== DUELS_GUERRE || !enregistrerGuerre(t)) throw new Error('Un lutteur de la guerre n\'est pas valide : réessaie plus tard.');
   S.tournoi = t;
   S.paquetTournoi = null;

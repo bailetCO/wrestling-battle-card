@@ -559,8 +559,30 @@ export const REGLES = {
   // Mon Club : ouvre à 10 médailles, puis 1 niveau (et 1 place) toutes les 10 médailles, jusqu'au niveau 10.
   // Chaque niveau à partir du 6e donne aussi 1 booster rare. La saison sportive s'ouvre au niveau 10.
   // 30/11/2026 (audit P7) : 1 niveau toutes les 10 médailles au lieu de 5 (niveau 10 à 100 médailles).
+  // 1er/12/2026 (choix de Corentin) : le club continue de monter jusqu'au niveau 50 (`niveauPlafond`),
+  // sans rien apporter de plus au club après le niveau 10 (`niveauMax` : places, boosters, saison) ;
+  // ses médailles comptent pour la puissance du clan. Médailles par niveau, par tranche (`jusqua` :
+  // dernier niveau de la tranche) : 10 jusqu'au 10, 25 jusqu'au 20, 50 jusqu'au 35, 100 jusqu'au 50
+  // (niveau 50 à 2 600 médailles).
   club: { medaillesOuverture: 10, medaillesParNiveau: 10, niveauMax: 10, placesParNiveau: 1, niveauTournoiEquipe: 5,
-    niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10 },
+    niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10,
+    niveauPlafond: 50,
+    tranches: [{ jusqua: 10, medailles: 10 }, { jusqua: 20, medailles: 25 }, { jusqua: 35, medailles: 50 }, { jusqua: 50, medailles: 100 }],
+  },
+
+  // Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club de ses membres
+  // (30 au plus), chacune plafonnée à celles du niveau 50 (2 600) ; maximum 78 000. Paliers : coffre
+  // donné à chaque membre avec les récompenses de la guerre (dimanche midi), et bonus en % sur les
+  // chiffres des lutteurs du clan, en guerre de clan seulement.
+  puissanceClan: {
+    paliers: [
+      { puissance: 5000, pieces: 20, rares: 0, epiques: 0, bonusGuerre: 1 },
+      { puissance: 15000, pieces: 40, rares: 0, epiques: 0, bonusGuerre: 2 },
+      { puissance: 30000, pieces: 60, rares: 0, epiques: 0, bonusGuerre: 3 },
+      { puissance: 50000, pieces: 80, rares: 1, epiques: 0, bonusGuerre: 4 },
+      { puissance: 78000, pieces: 100, rares: 0, epiques: 1, bonusGuerre: 5 },
+    ],
+  },
 
   // Tournois contre l'ordinateur. +1 médaille par combat gagné, en plus des gains de fin.
   tournoi: {

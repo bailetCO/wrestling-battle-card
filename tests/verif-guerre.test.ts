@@ -110,3 +110,15 @@ test('guerre vérifiée : choix permis comme les boutons du jeu ; fiche invalide
   assert.equal(equipesGuerre({ fiches: [{ s: 'usa' }], adversaire: { type: 'ordinateur', nom: 'x', ids: ['usa'] } }), null);
   assert.equal(equipesGuerre({ fiches: guerre(1).fiches, adversaire: { type: 'ordinateur', nom: 'x', ids: ['inconnu', 'usa', 'usa', 'usa', 'usa'] } }), null);
 });
+
+test('guerre de clan : le bonus de puissance des clans renforce mes lutteurs et ceux d\'en face (1er/12/2026)', () => {
+  const g = guerre(3);
+  const sans = equipesGuerre({ ...g, buffAdverse: 0 })!;
+  const avec = equipesGuerre({ ...g, buffAdverse: 0, bonusClan: 5, bonusEux: 2 })!;
+  assert.ok(avec.mes[0].force > sans.mes[0].force, 'mes lutteurs : +5 %');
+  assert.ok(avec.leurs[0].force > sans.leurs[0].force, 'en face : +2 %');
+  // Le buff de l'ordinateur et le bonus du clan adverse s'additionnent.
+  const deux = equipesGuerre({ ...g, buffAdverse: 3, bonusEux: 2 })!, cinq = equipesGuerre({ ...g, buffAdverse: 5 })!;
+  assert.deepEqual(deux.leurs, cinq.leurs);
+});
+
