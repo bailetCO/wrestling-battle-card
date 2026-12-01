@@ -25,6 +25,7 @@ import { annoncerDecisionPhoto, noterGradePhoto, redessinerSiPossible } from './
 import { chargerMaPhoto } from './photos-cartes';
 import { adminConnu, verifierAdmin } from './admin';
 import { surveillerAutresOnglets } from './collection';
+import { demarrerPresence, noterVisite } from './visites';
 const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
@@ -37,6 +38,7 @@ demarrerParrainage(); // lien de parrainage (fait entrer dans la bêta), récomp
 if (lireLienClan()) setTimeout(() => annoncer('Invitation dans un pôle', '#social', 'Touche ici pour la voir'), 2500);
 demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 demarrerStats(); // statistiques anonymes en attente d'envoi
+void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();

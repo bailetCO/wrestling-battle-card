@@ -35,6 +35,35 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('email', '').lower() == request.auth.token.email.lower();
     }
 
+    // Visites (02/12/2026) : mesure d'audience anonyme (src/page/visites.ts). Un numéro tiré au hasard par
+    // appareil ; une fiche par appareil et par jour (UTC), créée le jour même, sans connexion. Jamais
+    // modifiée ni effacée par un joueur ; lue seulement par un administrateur.
+    function jourCourant() {
+      return string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month())
+        + '-' + (request.time.day() < 10 ? '0' : '') + string(request.time.day());
+    }
+    match /visites/{jour}/appareils/{appareil} {
+      allow read: if admin();
+      allow create: if jour == jourCourant() && appareil.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['premiere', 'quand']) && request.resource.data.keys().hasAll(['premiere', 'quand'])
+        && request.resource.data.premiere is bool && request.resource.data.quand == request.time;
+    }
+    // Joueurs en ligne (02/12/2026) : presences/<numéro> = { vu, combat }, réécrite toutes les 2 minutes
+    // par l'appareil, sans connexion ; une fois par minute au plus ; lue par un administrateur seulement.
+    match /presences/{appareil} {
+      allow read: if admin();
+      allow create, update: if appareil.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['vu', 'combat']) && request.resource.data.keys().hasAll(['vu', 'combat'])
+        && request.resource.data.combat is bool && request.resource.data.vu == request.time
+        && (resource == null || request.time > resource.data.vu + duration.value(60, 's'));
+    }
+    match /appareils/{appareil} {
+      allow read: if admin();
+      allow create: if appareil.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['jour', 'quand']) && request.resource.data.keys().hasAll(['jour', 'quand'])
+        && request.resource.data.jour == jourCourant() && request.resource.data.quand == request.time;
+    }
+
     match /avis/{id} {
       allow create: if depot()
         && request.resource.data.keys().hasAll(['type', 'version', 'uid', 'envoye', 'pseudo'])

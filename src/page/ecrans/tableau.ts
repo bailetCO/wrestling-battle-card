@@ -7,6 +7,8 @@ import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
+import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
+import { REGLES } from '../../moteur';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
@@ -36,6 +38,43 @@ function remplirJoueurs(zone: HTMLElement, joueurs: JoueurCompte[], recherche = 
     const n = zone.querySelector<HTMLInputElement>('.tb-recherche')!;
     n.focus(); n.setSelectionRange(pos, pos);
   });
+}
+
+// ---------- Visites (02/12/2026) : mesure d'audience anonyme, avec ou sans compte ----------
+
+const jourCourt = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+function remplirVisites(zone: HTMLElement, parJour: JourVisites[], total: number) {
+  const r = resumeVisites(parJour);
+  const quinze = parJour.slice(-14);
+  const max = Math.max(1, ...quinze.map((x) => x.visiteurs));
+  const chiffre = (titre: string, n: number, plus: string) => `<div class="tb-chiffre"><small>${titre}</small><b>${n}</b><small>${plus}</small></div>`;
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>Visites <small>${total} appareils depuis le début</small></h2>
+    <p class="note">Tous les visiteurs, avec ou sans compte : un appareil compte une fois par jour (jour en heure UTC). Nouveaux = appareils venus pour la première fois.</p>
+    <div class="tb-chiffres">
+      ${chiffre('Aujourd\'hui', r.aujourdhui.visiteurs, `dont ${r.aujourdhui.nouveaux} nouveaux`)}
+      ${chiffre('Hier', r.hier.visiteurs, `dont ${r.hier.nouveaux} nouveaux`)}
+      ${chiffre('7 jours', r.semaine.visites, `${r.semaine.nouveaux} nouveaux`)}
+      ${chiffre('30 jours', r.mois.visites, `${r.mois.nouveaux} nouveaux`)}
+    </div>
+    <div class="tb-courbe" role="img" aria-label="Visiteurs des 14 derniers jours">${quinze.map((x) => `<div class="tb-jour" title="${jourCourt(x.jour)} : ${x.visiteurs} visiteurs, ${x.nouveaux} nouveaux"><span class="tb-val">${x.visiteurs || ''}</span><i style="height:${Math.round((x.visiteurs / max) * 100)}%"><em style="height:${x.visiteurs ? Math.round((x.nouveaux / x.visiteurs) * 100) : 0}%"></em></i><small>${jourCourt(x.jour).replace(' ', '<br>')}</small></div>`).join('')}</div>
+    <p class="note"><span class="tb-legende tb-l-anciens"></span> déjà venus · <span class="tb-legende tb-l-nouveaux"></span> nouveaux</p></section>`;
+}
+
+// Joueurs en ligne (02/12/2026) : actifs ces dernières minutes, dont en combat en ligne. « Actualiser ».
+function remplirEnLigne(zone: HTMLElement) {
+  zone.innerHTML = '<section class="bloc tb-bloc"><h2>En ligne maintenant</h2><p class="note">Chargement…</p></section>';
+  void lireEnLigne().then((e) => {
+    if (!zone.isConnected) return;
+    const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>En ligne maintenant</h2>
+      <div class="tb-chiffres">
+        <div class="tb-chiffre"><small>Joueurs dans le jeu</small><b>${e.joueurs}</b><small>actifs ces ${REGLES.presence.actifMin} dernières minutes</small></div>
+        <div class="tb-chiffre"><small>En combat en ligne</small><b>${e.enCombat}</b><small>classé ou entre amis</small></div>
+      </div>
+      <p class="note">Mis à jour à ${heure}. Avec ou sans compte ; un appareil compte une fois.</p>
+      <button class="secondaire" data-actualiser-en-ligne>Actualiser</button></section>`;
+    zone.querySelector('[data-actualiser-en-ligne]')!.addEventListener('click', () => remplirEnLigne(zone));
+  }).catch(() => { if (zone.isConnected) zone.innerHTML = ''; });
 }
 
 // ---------- Photos à vérifier ----------
@@ -98,12 +137,16 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
+  const zoneVisites = app.querySelector<HTMLElement>('.zone-visites')!;
+  const zoneEnLigne = app.querySelector<HTMLElement>('.zone-en-ligne')!;
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
+  void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
+  void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
@@ -112,7 +155,7 @@ export function ecranTableau() {
   void pret.then(() => lireFiches()).then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
     if (!zone.isConnected) return;
     zone.innerHTML = e instanceof PasAdmin
-      ? `<section class="bloc"><p>${icone('cadenas')} Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">(aucun champ n'est nécessaire), puis recharge cette page.</p></section>`
+      ? `<section class="bloc"><p>${icone('cadenas')} Ce tableau est réservé aux administrateurs.</p><p class="note">Pour t'ajouter : connecte-toi avec ton compte Google (Mon compte), puis dans la console Firebase → Firestore, crée la collection <b>admins</b> avec un document nommé :</p><p><code>${echap(e.uid)}</code></p><p class="note">avec un champ <b>email</b> qui contient l'adresse de ce compte, puis recharge cette page.</p></section>`
       : '<section class="bloc"><p>Lecture impossible pour le moment. Vérifie ta connexion internet.</p></section>';
   });
 }
