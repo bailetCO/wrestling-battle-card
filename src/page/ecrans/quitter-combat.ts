@@ -4,7 +4,7 @@
 // Le rechargement de la page en tournoi est traité dans tournois.ts (duel compté perdu).
 // Les combats en ligne ont leurs propres règles (salle, reprise) : rien ne change pour eux.
 
-import { fermerFenetre, ouvrirFenetre } from './combat';
+import { fermerFenetre } from './combat';
 import { S } from './commun';
 import { finCombatTournoi } from './tournois';
 
@@ -25,13 +25,27 @@ export function retenirSortie(): boolean {
   if (fenetreOuverte) return true;
   fenetreOuverte = true;
   const tournoi = S.enTournoi !== null;
-  const f = ouvrirFenetre(`
+  // Audit du 1er/12/2026 (B1) : la fenêtre en cours (Vision de jeu, Pile ou face…) n'est plus fermée,
+  // seulement cachée sous celle-ci ; « Continuer le combat » la fait réapparaître (avant, elle
+  // disparaissait et le combat restait bloqué, plus aucune action ne répondait).
+  const dessous = document.querySelector<HTMLElement>('.voile');
+  if (dessous) dessous.hidden = true;
+  const f = document.createElement('div');
+  f.className = 'voile voile-quitter';
+  f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">
     <h2>Quitter le combat ?</h2>
     <p>${tournoi ? 'En tournoi, quitter compte <b>ce duel comme perdu</b>.' : 'Le combat en cours sera perdu (rien n\'est compté).'}</p>
-    <div class="fin-boutons"><button class="principal" data-rester>Continuer le combat</button><button class="lien" data-partir>Quitter</button></div>`, false);
-  f.querySelector('[data-rester]')!.addEventListener('click', () => { fenetreOuverte = false; fermerFenetre(); });
+    <div class="fin-boutons"><button class="principal" data-rester>Continuer le combat</button><button class="lien" data-partir>Quitter</button></div></div>`;
+  document.body.appendChild(f);
+  f.querySelector<HTMLElement>('[data-rester]')?.focus({ preventScroll: true });
+  f.querySelector('[data-rester]')!.addEventListener('click', () => {
+    fenetreOuverte = false;
+    f.remove();
+    if (dessous?.isConnected) dessous.hidden = false;
+  });
   f.querySelector('[data-partir]')!.addEventListener('click', () => {
     fenetreOuverte = false;
+    f.remove();
     fermerFenetre();
     adresseCombat = '';
     if (tournoi) finCombatTournoi(true);

@@ -253,20 +253,36 @@ export function ecranCollection() {
     sauver(S.collection);
     revelerPaquet({ titre: 'Booster de test', boosters: [b], ouvert: false }, () => ecranCollection());
   });
-  const raz = app.querySelector<HTMLButtonElement>('[data-raz]')!;
-  raz.addEventListener('click', () => {
-    if (!raz.dataset.confirme) {
-      raz.dataset.confirme = '1';
-      raz.textContent = 'Appuie encore pour tout effacer (cartes, grades, decks, victoires)';
-      return;
-    }
-    const coach = S.collection.coach;
-    S.collection = nouvelleCollection();
-    S.collection.coach = coach;
-    const bonus = coach ? bonusDeTest(S.collection, coach) : null; // le bonus de test revient après une remise à zéro
-    sauver(S.collection);
-    ecranCollection();
-    if (bonus) afficherBandeauTest(bonus);
+  // Audit du 1er/12/2026 : avant, deux appuis rapides au même endroit effaçaient tout. Maintenant une
+  // vraie fenêtre, « Annuler » en premier, et « Tout effacer » ne répond qu'après 3 secondes.
+  app.querySelector<HTMLButtonElement>('[data-raz]')!.addEventListener('click', () => {
+    const f = ouvrirFenetre(`
+      <h2>Tout effacer ?</h2>
+      <p>Tes cartes, grades, decks, pièces, victoires et ta progression seront <b>définitivement effacés</b> sur ce téléphone. Impossible de revenir en arrière.</p>
+      <div class="fin-boutons"><button class="principal" data-annuler-raz>Annuler</button><button class="lien danger" data-confirmer-raz disabled>Tout effacer (3)</button></div>`, true);
+    const ok = f.querySelector<HTMLButtonElement>('[data-confirmer-raz]')!;
+    let reste = 3;
+    const minuteur = setInterval(() => {
+      reste -= 1;
+      if (!ok.isConnected) { clearInterval(minuteur); return; }
+      if (reste > 0) { ok.textContent = `Tout effacer (${reste})`; return; }
+      clearInterval(minuteur);
+      ok.disabled = false;
+      ok.textContent = 'Tout effacer';
+    }, 1000);
+    f.querySelector('[data-annuler-raz]')!.addEventListener('click', () => { clearInterval(minuteur); fermerFenetre(); });
+    ok.addEventListener('click', () => {
+      if (ok.disabled) return;
+      clearInterval(minuteur);
+      fermerFenetre();
+      const coach = S.collection.coach;
+      S.collection = nouvelleCollection();
+      S.collection.coach = coach;
+      const bonus = coach ? bonusDeTest(S.collection, coach) : null; // le bonus de test revient après une remise à zéro
+      sauver(S.collection);
+      ecranCollection();
+      if (bonus) afficherBandeauTest(bonus);
+    });
   });
   activerReflets(app);
   window.scrollTo(0, 0);

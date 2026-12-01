@@ -767,7 +767,21 @@ export function charger(): Collection {
 let apresSauvegarde: ((c: Collection) => void) | null = null;
 export function surSauvegarde(f: ((c: Collection) => void) | null) { apresSauvegarde = f; }
 
+// Audit du 1er/12/2026 : deux onglets (ou deux fenêtres) du jeu ouverts en même temps s'écrasaient leur
+// sauvegarde (cartes et pièces perdues). Dès qu'un autre onglet enregistre, celui-ci n'enregistre plus
+// rien et demande de recharger (voir surveillerAutresOnglets, appelée au démarrage).
+let autreOnglet = false;
+export const ongletPerime = () => autreOnglet;
+export function surveillerAutresOnglets(avertir: () => void) {
+  window.addEventListener('storage', (ev) => {
+    if (ev.key !== CLE || autreOnglet) return;
+    autreOnglet = true;
+    avertir();
+  });
+}
+
 export function sauver(c: Collection) {
+  if (autreOnglet) return; // un autre onglet a la main : ne pas écraser sa sauvegarde
   try {
     localStorage.setItem(CLE, JSON.stringify(c));
   } catch {

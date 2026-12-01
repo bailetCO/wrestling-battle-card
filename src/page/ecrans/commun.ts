@@ -84,7 +84,8 @@ export const S = {
 export const adv = () => (S.mode === 'ligne' ? S.vueLigne?.amiCoach || 'Ami' : 'Ordi');
 export const moiNom = () => S.collection.coach || 'Toi';
 // Pastille du niveau de compte, à côté du nom d'un coach.
-export const pastilleNiveau = (n: number | null | undefined) => (n ? `<span class="niv-compte" title="Niveau de compte ${n}">Niv. ${n}</span>` : '');
+// Audit du 1er/12/2026 (C1) : seulement un nombre entier, jamais un texte venu d'ailleurs.
+export const pastilleNiveau = (n: number | null | undefined) => (typeof n === 'number' && Number.isInteger(n) && n > 0 ? `<span class="niv-compte" title="Niveau de compte ${n}">Niv. ${n}</span>` : '');
 export const pastilleSaisons = (n: number) => (n ? `<span class="niv-compte saisons" title="${n} saison${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}">${icone('tournois')} ${n}</span>` : '');
 export const niveauOrdi = (n: Niveau | undefined) => (n === 'fort' ? 'fort' : n === 'facile' ? 'facile' : 'normal');
 export const etatEnCours = (): EtatCombat | null => (S.mode === 'ligne' ? S.vueLigne?.etat ?? null : S.partie?.etat ?? null);

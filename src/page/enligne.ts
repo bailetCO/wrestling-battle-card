@@ -123,10 +123,56 @@ export function presenceVide(role: Role, m = 0, moi?: { mo?: ModeSalle | null; c
   return { v: 1, jeu: 'wbc', role, m, mo: moi?.mo ?? null, co: moi?.co ?? null, ic: moi?.ic ?? null, nc: moi?.nc, rp: moi?.rp, en: moi?.en, if: moi?.if, ep: moi?.ep, au: moi?.au, ar: moi?.ar, gr: 1, et: {}, lu: null, dk: null, g: null, t: 0, eng: null, rev: null, ap: null, fc: {}, h: [], ab: false, rv: false, ck: null };
 }
 
-function lirePresence(p: Readonly<Record<string, unknown>>): Presence | null {
+// Audit sécurité du 1er/12/2026 (C1) : tout ce que publie l'autre téléphone est vérifié champ par champ
+// (type, bornes, caractères permis) avant d'être utilisé ou affiché. Avant, un téléphone modifié pouvait
+// glisser du code dans un champ (le niveau de compte) qui s'exécutait chez son adversaire.
+const ent = (x: unknown, min: number, max: number): number | undefined => (typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max ? x : undefined);
+const bool = (x: unknown): boolean | undefined => (typeof x === 'boolean' ? x : undefined);
+const txt = (x: unknown, max: number, motif = /^[\w\-:.]*$/): string | null => (typeof x === 'string' && x.length <= max && motif.test(x) ? x : null);
+const entiers = (x: unknown, n: number): number[] | null => (Array.isArray(x) && x.length <= n && x.every((v) => ent(v, -1e9, 1e9) !== undefined) ? (x as number[]) : null);
+const dico = <T>(x: unknown, val: (v: unknown) => T | undefined): Record<string, T> => {
+  const r: Record<string, T> = {};
+  if (x && typeof x === 'object' && !Array.isArray(x)) {
+    for (const [k, v] of Object.entries(x as Record<string, unknown>).slice(0, 200)) {
+      const ok = val(v);
+      if (/^[\w.\-]{1,40}$/.test(k) && k !== '__proto__' && ok !== undefined) r[k] = ok;
+    }
+  }
+  return r;
+};
+export function lirePresence(p: Readonly<Record<string, unknown>>): Presence | null {
   if (p.v !== 1 || p.jeu !== 'wbc') return null;
   if (p.role !== 'hote' && p.role !== 'invite') return null;
-  return p as unknown as Presence;
+  const rev = p.rev as { c?: unknown; s?: unknown } | null;
+  const nombre = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+  return {
+    v: 1, jeu: 'wbc', role: p.role,
+    m: ent(p.m, 0, 1e6) ?? 0,
+    mo: p.mo === 'base' || p.mo === 'collection' ? p.mo : null,
+    co: typeof p.co === 'string' ? p.co.slice(0, 40) : null, // pseudo : toujours échappé à l'affichage (pseudoAffichable)
+    nc: ent(p.nc, 1, 100000),
+    rp: bool(p.rp), en: bool(p.en), if: bool(p.if), au: bool(p.au),
+    ep: ent(p.ep, 1, 100000),
+    ic: txt(p.ic, 40),
+    gr: ent(p.gr, 1, 10) ?? 1,
+    et: dico(p.et, (v) => ent(v, 0, 10)),
+    sy: ent(p.sy, 0, 50),
+    il: txt(p.il, 40) ?? undefined,
+    lu: txt(p.lu, 60),
+    pe: p.pe && typeof p.pe === 'object' && !Array.isArray(p.pe) ? (p.pe as FichePerso) : null, // vérifiée par defDepuisFiche
+    dk: entiers(p.dk, 20),
+    g: ent(p.g, 0, Number.MAX_SAFE_INTEGER) ?? null,
+    t: ent(p.t, 0, 100000) ?? 0,
+    eng: txt(p.eng, 200),
+    rev: rev && typeof rev === 'object' && ent(rev.c, -1e9, 1e9) !== undefined && typeof rev.s === 'string' && rev.s.length <= 200 ? { c: rev.c as number, s: rev.s } : null,
+    ap: entiers(p.ap, 10),
+    fc: dico<Face>(p.fc, (v) => (v === 'pile' || v === 'face' ? v : undefined)),
+    h: entiers(p.h, 100000) ?? [],
+    ab: p.ab === true, rv: p.rv === true,
+    ck: txt(p.ck, 2000, /^[^<>"'`&]*$/),
+    jt: txt(p.jt, 80) ?? undefined,
+    ar: nombre(p.ar),
+  };
 }
 
 // ---------- Règles de la salle (1er/12/2026, demande de Corentin) ----------

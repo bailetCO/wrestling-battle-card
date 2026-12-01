@@ -152,7 +152,12 @@ service cloud.firestore {
       }
       function combats() { return nouveau().enLigne - resource.data.get('enLigne', 0); }
       allow read: if connecte();
-      allow create: if vraiCompte() && ligneValide()
+      // Audit du 1er/12/2026 : la ligne ne se crée que pour le mois en cours (heure UTC). Avant, on pouvait
+      // créer le 31 la ligne du mois suivant avec 930 combats et être dans le Top 10 dès le 1er.
+      function moisCourant() {
+        return mois == string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month());
+      }
+      allow create: if vraiCompte() && ligneValide() && moisCourant()
         && nouveau().enLigne <= 30 * request.time.day()
         && (nouveau().points <= 25 * nouveau().enLigne || (mois == '2026-11' && nouveau().points <= 80 * request.time.day()));
       allow update: if vraiCompte() && ligneValide()
@@ -208,9 +213,15 @@ service cloud.firestore {
           && nouveau().maj == request.time;
       }
       allow read: if connecte();
-      allow create: if vraiCompte() && ligneValide() && nouveau().fort <= 200 && nouveau().saison <= 1000;
+      // Progression personnage (audit du 1er/12/2026) : elle ne descend jamais et monte d'un point par
+      // minute au plus (une nation gagnée = un combat) ; à la création, 40 au plus (2 tours de carrière).
+      function persoAvant() { return resource.data.get('perso', 0); }
+      allow create: if vraiCompte() && ligneValide() && nouveau().fort <= 200 && nouveau().saison <= 1000
+        && nouveau().get('perso', 0) <= 40;
       allow update: if vraiCompte() && ligneValide()
         && (!('carrieres' in resource.data) || nouveau().get('carrieres', 0) >= resource.data.carrieres)
+        && nouveau().get('perso', persoAvant()) >= persoAvant()
+        && request.time >= resource.data.maj + duration.value(60 * (nouveau().get('perso', persoAvant()) - persoAvant()), 's')
         && nouveau().fort >= resource.data.fort
         && nouveau().saison >= resource.data.saison
         && request.time >= resource.data.maj + duration.value(20 * (nouveau().fort - resource.data.fort) + 10 * (nouveau().saison - resource.data.saison), 's');
