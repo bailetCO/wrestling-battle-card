@@ -8,6 +8,7 @@ import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente, lirePrise, pu
 import { issuePrise } from '../invitations-classe';
 import { nouveauCode } from '../enligne';
 import { decider, dureeRecherche } from '../recherche';
+import { versionTest } from '../canal';
 import { connecter, ecranAmis } from './amis';
 import { ecranArene } from './carriere';
 import { S, app } from './commun';
@@ -95,6 +96,12 @@ export function ecranRecherche() {
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
     if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
+    // Version de test (01/12/2026) : jamais mise en relation avec les vrais joueurs (qui ont la version
+    // normale) ; combat contre l'ordinateur directement.
+    if (versionTest) {
+      etat.textContent = 'Version de test : pas de vrai adversaire, combat contre l\'ordinateur.';
+      return void setTimeout(() => { if (actif()) versOrdinateur(); }, 1500);
+    }
     try {
       await ecrireFicheAttente(fiche);
       const { file, maintenant, uid } = await lireFileAttente();

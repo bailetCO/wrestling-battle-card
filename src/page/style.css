@@ -3675,3 +3675,9 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .jc-form textarea { width: 100%; resize: none; font: inherit; }
 .jc-form button { min-height: 44px; }
 .jc-etat:empty { display: none; }
+/* Mise à jour du soir (01/12/2026) : bloc du tableau de bord et écran « Version de test réservée ». */
+.tb-versions { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.tb-pub-boutons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tb-pub-message { font-weight: 700; }
+.porte-test { min-height: 100dvh; display: grid; align-content: center; gap: 16px; padding: 24px 0; }
+.porte-test .lien-bouton { text-align: center; }
