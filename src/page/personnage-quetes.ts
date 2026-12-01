@@ -300,10 +300,12 @@ export const scorePerso = (c: Collection) => {
   if (!personnageComplet(p)) return 0;
   return p.cycle * 20 + p.cycleNations.length + (carrierePersoFinie(c) ? p.mini : 0);
 };
+// Affichage (1er/12/2026, demande de Corentin) : « Nation 7/12 » tant que la mini-saison du cycle n'est
+// pas débloquée, puis l'étape (« Qualif. Mondiaux »…) ; à partir du 2e cycle, un badge « 🥇×n » (Jeux gagnés).
 export function textePerso(score: number): string {
-  const cycle = Math.floor(score / 20) + 1, reste = score % 20;
+  const jeux = Math.floor(score / 20), reste = score % 20;
   const n = NATIONS.length;
-  return `Cycle ${cycle} · ${reste < n ? `Nation ${reste}/${n}` : ETAPES_MINI[reste - n]?.court ?? 'Jeux'}`;
+  return `${reste < n ? `Nation ${reste}/${n}` : ETAPES_MINI[reste - n]?.court ?? 'Jeux'}${jeux ? ` · 🥇×${jeux}` : ''}`;
 }
 
 // ---------- Fusion : une nouvelle action au choix à chaque niveau gagné ----------

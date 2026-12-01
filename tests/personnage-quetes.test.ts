@@ -203,11 +203,11 @@ test('Mini-saison du Personnage (1er/12/2026) : 4 étapes après les 12 nations,
   const ordre = q.ordreCarrierePerso();
   assert.equal(q.etapeMiniSaison(c), null); // cachée tant que les 12 nations ne sont pas battues
   assert.equal(q.creerMiniSaison(c, 1), null);
-  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 1 · Nation 0/12');
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Nation 0/12');
   c.personnage!.cycleNations = [...ordre];
   c.personnage!.nations = [...ordre];
   assert.equal(q.etapeMiniSaison(c), 0);
-  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 1 · Qualif. Mondiaux');
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Qualif. Mondiaux');
   // Tournoi de l'étape : avec lui, à la bonne taille.
   const t = q.creerMiniSaison(c, 7)!;
   assert.equal(t.lutteurs[0], ID_PERSONNAGE);
@@ -235,7 +235,7 @@ test('Mini-saison du Personnage (1er/12/2026) : 4 étapes après les 12 nations,
   assert.deepEqual(c.personnage!.cycleNations, []);
   assert.equal(q.prochaineNationPerso(c), ordre[0]);
   assert.equal(c.personnage!.nations.length, 12);
-  assert.equal(q.textePerso(q.scorePerso(c)), 'Cycle 2 · Nation 0/12');
+  assert.equal(q.textePerso(q.scorePerso(c)), 'Nation 0/12 · 🥇×1');
   // Le cadre n'est donné qu'une fois.
   c.personnage!.cycleNations = [...ordre];
   for (let i = 0; i < 3; i++) q.noterMiniSaison(c, i, 1, h);

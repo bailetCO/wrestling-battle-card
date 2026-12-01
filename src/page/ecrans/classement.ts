@@ -105,7 +105,7 @@ function blocMoi(): string {
   if (type === 'perso') {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
       <p class="mc-points">${S.collection.personnage ? `Ton lutteur : <b>${textePerso(scorePerso(S.collection))}</b>` : 'Crée ton lutteur pour entrer dans ce classement.'}</p>
-      <p class="note">Progression de la carte Personnage : cycles terminés (Jeux gagnés), puis nations de sa Carrière, puis étapes de sa mini-saison.</p></section>`;
+      <p class="note">Progression de la carte Personnage : Jeux gagnés (🥇), puis nations de sa Carrière, puis étapes de sa mini-saison une fois débloquée.</p></section>`;
   }
   if (type === 'saison') {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
