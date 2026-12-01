@@ -1,13 +1,14 @@
 // Événements cadeau dans le jeu (01/12/2026, demande de Corentin).
-// - Accueil : bannière de l'événement en cours (image public/ui/evenements/, titre, temps restant).
-//   Le joueur connecté reçoit le cadeau tout seul (le serveur le crédite une fois, puis le portefeuille
-//   l'ajoute à la collection) ; sans compte, la bannière propose d'en créer un.
+// - Accueil : bannière de l'événement en cours sous le profil (0.62.1), tout le long de l'événement, avec
+//   le statut du cadeau : Chargement… / À récupérer / Déjà récupéré / Connecte-toi pour l'avoir. Le joueur
+//   connecté reçoit le cadeau tout seul (le serveur le crédite une fois, puis le portefeuille l'ajoute à la
+//   collection). Dans « Récompenses à ouvrir », le cadeau garde la bannière de son événement.
 // - Profil de l'administrateur : créer un événement (cadeau, titre, durée) ou arrêter celui en cours.
 
 import { compteActuel } from '../compte';
 import { CARTES_OFFRABLES } from '../portefeuille';
-import { CADEAUX, ID_CADEAUX, LIMITES_EVENEMENT, tempsRestant, type Evenement } from '../../../functions/src/evenements-regles';
-import { arreterEvenement, cadeauRecu, creerEvenement, evenementsEnCours, lireEvenements, reclamerCadeaux } from '../evenements-en-ligne';
+import { CADEAUX, ID_CADEAUX, LIMITES_EVENEMENT, estCadeau, libelleCadeau, tempsRestant, type Evenement } from '../../../functions/src/evenements-regles';
+import { arreterEvenement, cadeauRecu, creerEvenement, evenementsEnCours, lireEvenements, reclamerCadeaux, statutCadeau, type StatutCadeau } from '../evenements-en-ligne';
 import { verifierPortefeuille } from './portefeuille';
 import { fenetreCompte } from './compte';
 import { route } from './navigation';
@@ -19,7 +20,7 @@ let derniereLecture = 0;
 const dejaDemandes = new Set<string>(); // événements dont le cadeau a déjà été demandé au serveur (cette visite)
 
 const surAccueil = () => ['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue');
-const signature = () => evenementsEnCours(liste).map((e) => `${e.id}:${cadeauRecu(S.collection, e)}`).join(',');
+const signature = () => evenementsEnCours(liste).map((e) => `${e.id}:${statutCadeau(S.collection, e, !!compteActuel())}`).join(',');
 
 // Lit les événements (au plus une fois par minute) et demande les cadeaux pas encore reçus.
 export async function verifierEvenements(forcer = false) {
@@ -27,6 +28,7 @@ export async function verifierEvenements(forcer = false) {
   derniereLecture = Date.now();
   const avant = signature();
   try { liste = await lireEvenements(); } catch { return; } // pas de réseau : on réessaiera plus tard
+  if (signature() !== avant) majBanniere(); // la bannière s'affiche tout de suite (« Chargement… »)
   const aDemander = compteActuel() ? evenementsEnCours(liste).filter((e) => !cadeauRecu(S.collection, e) && !dejaDemandes.has(e.id)) : [];
   if (aDemander.length) {
     aDemander.forEach((e) => dejaDemandes.add(e.id));
@@ -35,34 +37,50 @@ export async function verifierEvenements(forcer = false) {
       if (r.recus) await verifierPortefeuille(true);
     } catch { aDemander.forEach((e) => dejaDemandes.delete(e.id)); }
   }
-  if (signature() === avant) return;
-  if (surAccueil()) return route();
-  // Accueil affiché derrière une fenêtre : la bannière se glisse en bas sans tout redessiner.
-  const menu = document.querySelector('main.menu');
-  const html = bandeauEvenement();
-  if (!menu || !html || menu.querySelector('.lb-evenement')) return;
-  let bas = menu.querySelector('.accueil-bas');
-  if (!bas) { bas = document.createElement('div'); bas.className = 'accueil-bas'; menu.append(bas); }
-  bas.innerHTML = html;
-  brancherBandeauEvenement(bas);
+  majBanniere();
 }
 
-// Bannière de l'accueil : le premier événement en cours dont le joueur n'a pas encore reçu le cadeau.
+// Met la bannière de l'accueil à jour sans redessiner tout l'écran (une fenêtre peut être ouverte).
+export function majBanniere() {
+  const lobby = document.querySelector('main.menu .lobby');
+  if (!lobby) return;
+  const html = bandeauEvenement();
+  const actuelle = lobby.querySelector('.lb-evenement');
+  if (!html) { actuelle?.remove(); lobby.classList.remove('avec-evt'); return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html.trim();
+  const nouvelle = tmp.firstElementChild!;
+  if (actuelle) actuelle.replaceWith(nouvelle);
+  else lobby.querySelector('.lb-joueur-ligne')?.after(nouvelle);
+  lobby.classList.add('avec-evt');
+  brancherBandeauEvenement(lobby);
+}
+
+const STATUTS: Record<StatutCadeau, string> = {
+  compte: '<button class="lbe-statut compte" type="button" data-evt-compte>Connecte-toi pour l\'avoir</button>',
+  chargement: '<span class="lbe-statut chargement">⏳ Chargement…</span>',
+  'a-recuperer': '<a class="lbe-statut a-recuperer" href="#recompenses">🎁 À récupérer</a>',
+  recupere: '<span class="lbe-statut recupere">✓ Déjà récupéré</span>',
+};
+
+// Bannière de l'accueil, sous le profil : l'événement en cours qui finit le plus tôt, pendant toute sa
+// durée, avec le statut du cadeau.
 export function bandeauEvenement(): string {
-  const e = evenementsEnCours(liste).find((x) => !cadeauRecu(S.collection, x));
+  const e = evenementsEnCours(liste)[0];
   if (!e) return '';
-  const action = compteActuel()
-    ? '<span class="lbe-etat">Il arrive…</span>'
-    : '<button class="principal" type="button" data-evt-compte>Créer mon compte</button>';
   return `
     <div class="lb-evenement" style="--img-evt:url(${IMG}ui/evenements/evenement-${e.cadeau}.webp)" role="region" aria-label="Événement cadeau : ${echap(e.titre)}">
       <div class="lbe-texte">
-        <span class="lbe-tag">🎁 ${echap(e.titre)}</span>
-        <b class="wbc-o">${echap(CADEAUX[e.cadeau].nom.replace(/ \(.*\)$/, ''))} offert${CADEAUX[e.cadeau].nom.startsWith('Une') ? 'e' : ''}</b>
-        <div class="lbe-ligne"><span class="lbe-chrono" data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span>${action}</div>
+        <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
+        <b class="wbc-o">${echap(libelleCadeau(e))}</b>
       </div>
+      ${STATUTS[statutCadeau(S.collection, e, !!compteActuel())]}
     </div>`;
 }
+
+// Bannière d'un cadeau d'événement dans « Récompenses à ouvrir ».
+export const banniereRecompense = (cadeau: string | undefined) =>
+  cadeau && estCadeau(cadeau) ? `<div class="banniere-recompense" role="img" aria-label="${echap(CADEAUX[cadeau].nom)}" style="--img-evt:url(${IMG}ui/evenements/evenement-${cadeau}.webp)"></div>` : '';
 
 let minuterie: ReturnType<typeof setInterval> | null = null;
 export function brancherBandeauEvenement(racine: ParentNode) {

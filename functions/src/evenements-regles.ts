@@ -77,7 +77,7 @@ export const idCreditEvenement = (idEvenement: string) => `evt-${idEvenement}`;
 
 // Ce que l'événement crédite au portefeuille du joueur.
 export function creditEvenement(e: Pick<Evenement, 'cadeau' | 'titre' | 'quantite' | 'carte'>): DemandeCredit {
-  const base: DemandeCredit = { pieces: 0, passJours: 0, motif: `Événement : ${e.titre}`.slice(0, 100) };
+  const base: DemandeCredit = { pieces: 0, passJours: 0, motif: `Événement : ${e.titre}`.slice(0, 100), cadeau: e.cadeau };
   switch (e.cadeau) {
     case 'booster-classique': return { ...base, classiques: 1 };
     case 'booster-rare': return { ...base, rares: 1 };
@@ -103,3 +103,13 @@ export function tempsRestant(fin: string, maintenant: Date): string {
   if (h >= 48) return `${Math.floor(h / 24)} jours`;
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 }
+
+// « 500 pièces offertes », « Un booster épique offert »…
+export function libelleCadeau(e: Pick<Evenement, 'cadeau' | 'quantite'>): string {
+  if (e.cadeau === 'pieces') return `${e.quantite} pièces offertes`;
+  if (e.cadeau === 'pass') return `${e.quantite} jour${e.quantite > 1 ? 's' : ''} de Pass offert${e.quantite > 1 ? 's' : ''}`;
+  if (e.cadeau === 'pack-mystere') return 'Le pack mystère offert';
+  const nom = CADEAUX[e.cadeau].nom;
+  return `${nom} offert${nom.startsWith('Une') ? 'e' : ''}`;
+}
+

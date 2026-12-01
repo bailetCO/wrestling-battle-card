@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
 import { noterPersonnage } from '../personnage-quetes';
 import { chargementAvantCombat } from '../chargement';
@@ -36,7 +37,7 @@ import { icone } from './icones';
 // une seule boîte, gardée dans la sauvegarde. Les cartes sont déjà dans la collection : la boîte
 // sert à les découvrir.
 
-export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur', personnage: 'Ton lutteur', clan: 'Championnat par équipe' };
+export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur', personnage: 'Ton lutteur', clan: 'Championnat par équipe', evenement: 'Événement cadeau' };
 
 export function mettreEnBoite(titre: string, source: SourceRecompense, boosters: Booster[]) {
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
@@ -58,7 +59,7 @@ export function ecranRecompenses() {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Récompenses', liste.length ? `${liste.length} à ouvrir` : 'Rien à ouvrir pour l\'instant')}
-      ${S.paquetBoite ? `<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : `<section class="bloc"><p>Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !</p><a class="principal lien-bouton" href="#combat">Combattre</a></section>`}
+      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : `<section class="bloc"><p>Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !</p><a class="principal lien-bouton" href="#combat">Combattre</a></section>`}
       ${reste ? `<section class="bloc"><h2>Ensuite</h2><ol class="liste-boite">${reste}</ol></section>` : ''}
     </main>`;
   activerReflets(app);

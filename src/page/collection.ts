@@ -106,8 +106,9 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan';
-export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[] }
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement';
+// evenement / cadeau (0.62.1) : récompense d'un événement cadeau (identifiant de l'événement, cadeau : sa bannière).
+export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[]; evenement?: string; cadeau?: string }
 
 export interface Booster {
   type: TypeBooster | 'recompense';
@@ -297,7 +298,8 @@ function lireClassement(x: unknown): Classement {
 function recompenseValide(r: unknown): r is RecompenseAOuvrir {
   const x = r as RecompenseAOuvrir;
   const ids = (l: unknown) => Array.isArray(l) && l.every((id) => typeof id === 'string' && trouverLutteurOuNull(id));
-  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien', 'pass', 'personnage', 'clan'].includes(x.source)
+  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien', 'pass', 'personnage', 'clan', 'evenement'].includes(x.source)
+    && (x.evenement === undefined || typeof x.evenement === 'string') && (x.cadeau === undefined || typeof x.cadeau === 'string')
     && Array.isArray(x.boosters) && x.boosters.length > 0 && x.boosters.length <= 10
     && x.boosters.every((b) => b && ['classique', 'rare', 'epique', 'recompense'].includes(b.type) && ids(b.cartes) && ids(b.nouvelles));
 }

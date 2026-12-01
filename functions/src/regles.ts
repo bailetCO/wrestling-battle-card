@@ -9,7 +9,7 @@
 // champions / legendaires (étape C4) : cartes offertes (récompenses du mois de la guerre de clan).
 // classiques / buffs / cartes (01/12/2026, événements cadeau) : boosters classiques offerts, buffs à poser
 // (« 1 », « 2 », « 5 » : nombre de chaque) et cartes précises (identifiants), ajoutés une fois par le jeu.
-export interface CadeauxCredit { rares?: number; epiques?: number; champions?: number; legendaires?: number; classiques?: number; buffs?: Record<string, number>; cartes?: string[] }
+export interface CadeauxCredit { rares?: number; epiques?: number; champions?: number; legendaires?: number; classiques?: number; buffs?: Record<string, number>; cartes?: string[]; cadeau?: string }
 export interface Credit extends CadeauxCredit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string }
 export interface DemandeCredit extends CadeauxCredit { pieces: number; passJours: number; motif: string }
 

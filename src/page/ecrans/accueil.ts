@@ -241,8 +241,9 @@ export function heroLobby(): string {
   const e = etapeArene(c);
   const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
+  const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
   return `
-    <section class="lobby" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
+    <section class="lobby${evt ? ' avec-evt' : ''}" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
       <div class="lb-haut">
         <button type="button" class="lb-niveau" data-lb-niveau aria-label="Niveau de compte ${niveauCompte(c)} : encore ${parNiveau - (c.medailles % parNiveau)} médailles pour le niveau ${niveauCompte(c) + 1}">
           <span class="lb-blason wbc-o">${niveauCompte(c)}</span>
@@ -262,6 +263,7 @@ export function heroLobby(): string {
           ${(() => { const a = aPrendre(c, jourDe()); const n = a.gratuit.length + a.premium.length; return n ? `<span class="lb-pastille">${n}</span>` : ''; })()}
         </a>
       </div>
+      ${evt}
       <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
@@ -293,7 +295,6 @@ function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
   const n = S.collection.aOuvrir.length;
   const choix = [
     session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : '',
-    bandeauEvenement(), // événement cadeau en cours, pas encore reçu (01/12/2026)
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
     bandeauCompte(),
