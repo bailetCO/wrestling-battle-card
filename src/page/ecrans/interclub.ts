@@ -2,7 +2,9 @@
 // personnage de chaque membre volontaire, 10 au plus) et la guerre de clan de la semaine. Règles :
 // functions/src/clans-regles.ts ; la guerre se joue comme un tournoi par équipe (./tournois.ts).
 
-import { niveauCarte, trouverLutteur, type Niveau } from '../../moteur';
+import { niveauCarte, trouverLutteur, type DefLutteur, type Niveau, type NiveauCarte } from '../../moteur';
+import { PHOTOS_CARTES } from '../portrait';
+import { photoDe } from '../photos-cartes';
 import { NOM_RARETE } from '../carte';
 import { actionClan, lireGuerre, type ClanLu } from '../clan';
 import {
@@ -20,13 +22,36 @@ import { poserFond } from '../fonds';
 const grade = (m: Membre) => Number((m.perso as { gr?: unknown } | null)?.gr) || 1;
 const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
+// Photo acceptée du joueur (1er/12/2026) : dans les listes du pôle, son lutteur s'affiche avec sa photo
+// de profil (comme sa carte) au lieu de l'illustration choisie à la création. La vignette est d'abord
+// dessinée avec l'illustration, puis remplacée dès que la photo publique est lue (mémorisée ensuite).
+const vignettesMembres = new Map<string, { l: DefLutteur; niveau: NiveauCarte }>();
+export function vignetteMembre(u: string, l: DefLutteur, niveau: NiveauCarte): string {
+  const id = `membre-${u}`;
+  vignettesMembres.set(u, { l, niveau });
+  return `<span class="vignette" data-photo-membre="${echap(u)}">${vignette(PHOTOS_CARTES[id] ? { ...l, id } : l, niveau)}</span>`;
+}
+export function chargerPhotosMembres(racine: ParentNode) {
+  racine.querySelectorAll<HTMLElement>('[data-photo-membre]').forEach((el) => {
+    const u = el.dataset.photoMembre!;
+    const id = `membre-${u}`;
+    if (PHOTOS_CARTES[id] || !/^[A-Za-z0-9_-]{1,128}$/.test(u)) return;
+    void photoDe(u).then((p) => {
+      const v = vignettesMembres.get(u);
+      if (!p || !v || !el.isConnected) return;
+      PHOTOS_CARTES[id] = p;
+      el.innerHTML = vignette({ ...v.l, id }, v.niveau);
+    });
+  });
+}
+
 function ligneLutteur(clan: ClanLu, u: string, boutons: string) {
   const m = clan.membres[u];
   const d = m ? defDepuisFiche(m.perso, ID_PERSONNAGE, grade(m)) : null;
   const s = d ? trouverLutteur(String((m.perso as { s: string }).s)) : null;
   const l = d && s ? { ...d, id: s.id } : null;
   return `<li class="membre-clan">
-    <span class="vignette">${l ? vignette(l, niveauCarte(l, grade(m))) : ''}</span>
+    ${l ? vignetteMembre(u, l, niveauCarte(l, grade(m))) : '<span class="vignette"></span>'}
     <span class="mc-infos"><strong>${echap(d?.nom ?? m?.pseudo ?? '?')}</strong><small>de ${echap(m?.pseudo ?? '?')}</small>
       <small>${l ? `${echap(l.origine)} · ${NOM_RARETE[niveauCarte(l, grade(m))]}` : ''}</small></span>
     ${boutons ? `<span class="mc-actions">${boutons}</span>` : ''}
@@ -144,7 +169,7 @@ function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous
     const d = defDepuisFiche(m.perso, ID_PERSONNAGE, grade(m));
     const s = d ? trouverLutteur(String((m.perso as { s: string }).s)) : null;
     const l = d && s ? { ...d, id: s.id } : null;
-    return `<li class="ordre-ligne"><span class="ordre-n">${i + 1}</span><span class="vignette">${l ? vignette(l, niveauCarte(l, grade(m))) : ''}</span>
+    return `<li class="ordre-ligne"><span class="ordre-n">${i + 1}</span>${l ? vignetteMembre(u, l, niveauCarte(l, grade(m))) : '<span class="vignette"></span>'}
       <span class="ordre-nom"><b>${echap(d?.nom ?? m.pseudo)}</b><small>de ${echap(m.pseudo)}${l ? ` · ${NOM_RARETE[niveauCarte(l, grade(m))]}` : ''}</small></span>
       <button class="rond" data-monter="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
       <button class="rond" data-descendre="${i}" ${i === dernier ? 'disabled' : ''} aria-label="Descendre">↓</button></li>${i === DUELS_GUERRE - 1 && dernier > i ? '<li class="ordre-separation">Remplaçants : ils ne combattent pas. Fais-en monter un pour l\'aligner.</li>' : ''}`;
@@ -157,6 +182,7 @@ function ecranChoixGuerre(clan: ClanLu, semaine: string, choisis: string[], tous
         <button class="principal" data-partir-guerre>Lancer la rencontre</button>
         <p class="erreur" role="alert"></p></section>
     </main>`;
+  chargerPhotosMembres(app);
   const echanger = (i: number, j: number) => { const o = [...ordre]; [o[i], o[j]] = [o[j], o[i]]; ecranChoixGuerre(clan, semaine, o.slice(0, DUELS_GUERRE), tous); };
   app.querySelectorAll<HTMLButtonElement>('[data-monter]').forEach((b) => b.addEventListener('click', () => echanger(Number(b.dataset.monter), Number(b.dataset.monter) - 1)));
   app.querySelectorAll<HTMLButtonElement>('[data-descendre]').forEach((b) => b.addEventListener('click', () => echanger(Number(b.dataset.descendre), Number(b.dataset.descendre) + 1)));

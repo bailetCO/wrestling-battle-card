@@ -657,6 +657,7 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
   - **Ma carte** : la photo est relue à chaque ouverture du jeu (et gardée sur le téléphone pour s'afficher tout de suite) ; elle apparaît aussitôt après l'annonce « Ta photo est validée ». « Retirer ma photo » rend l'illustration tout de suite.
   - **Adversaire en ligne** : sa photo est retrouvée grâce à son compte dans la salle (garanti par les règles Firebase).
   - **Guerre de clan** : le serveur envoie les propriétaires des 5 lutteurs du clan adverse (`uids`) ; mes 5 lutteurs sont déjà connus. Chaque lutteur montre la photo de son propriétaire.
+  - **Listes du Pôle Espoir** (correction de Corentin, 1er/12/2026) : dans les membres, l'équipe du Championnat, les volontaires et le choix des 5 lutteurs, la vignette du lutteur de chaque joueur montre sa photo de profil acceptée (la 2e photo, sinon la seule envoyée) au lieu de l'illustration choisie à la création. Elle s'affiche d'abord avec l'illustration, puis la photo la remplace dès qu'elle est lue (mémorisée pour la partie).
   - Sans photo acceptée, la carte garde son illustration habituelle.
 - Plus tard : filtre « style carte ».
 
