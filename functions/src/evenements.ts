@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { ajouterCredit, estAdminComplet, type Credit } from './regles.js';
-import { creditEvenement, evenementActif, idCreditEvenement, nouvelEvenement, validerEvenement, type Evenement } from './evenements-regles.js';
+import { creditEvenement, evenementActif, evenementsAvent, fusionnerEvenements, idCreditEvenement, nouvelEvenement, validerEvenement, type Evenement } from './evenements-regles.js';
 import { OPTIONS } from './options.js';
 
 async function verifierAdmin(requete: CallableRequest) {
@@ -27,8 +27,10 @@ export const evenement = onCall(OPTIONS, async (requete) => {
     const id = typeof data.id === 'string' ? data.id : '';
     if (!/^[A-Za-z0-9-]{1,60}$/.test(id)) throw new HttpsError('invalid-argument', 'Événement inconnu.');
     const ref = getFirestore().doc(`evenements/${id}`);
-    if (!(await ref.get()).exists) throw new HttpsError('not-found', 'Événement inconnu.');
-    await ref.update({ arrete: true });
+    const programme = evenementsAvent().find((e) => e.id === id); // jour du calendrier de l'Avent
+    if ((await ref.get()).exists) await ref.update({ arrete: true });
+    else if (programme) await ref.set({ ...programme, arrete: true });
+    else throw new HttpsError('not-found', 'Événement inconnu.');
     return { ok: true };
   }
   const demande = validerEvenement(data);
@@ -46,7 +48,8 @@ export const reclamer = onCall(OPTIONS, async (requete) => {
   const maintenant = new Date();
   // Les événements pas encore finis (les dates ISO se comparent comme du texte).
   const docs = (await getFirestore().collection('evenements').where('fin', '>', maintenant.toISOString()).get()).docs;
-  const actifs = docs.map((d) => ({ ...(d.data() as Omit<Evenement, 'id'>), id: d.id })).filter((e) => evenementActif(e, maintenant));
+  const base = docs.map((d) => ({ ...(d.data() as Omit<Evenement, 'id'>), id: d.id }));
+  const actifs = fusionnerEvenements(base).filter((e) => evenementActif(e, maintenant)); // + calendrier de l'Avent
   if (!actifs.length) return { ok: true, recus: 0 };
   const ref = getFirestore().doc(`portefeuilles/${requete.auth.uid}`);
   const recus = await getFirestore().runTransaction(async (tx) => {

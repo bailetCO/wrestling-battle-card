@@ -4,7 +4,8 @@
 
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
-import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
+import { carteCocoach } from './saison';
 import type { Hasard } from '../moteur';
 
 export interface Portefeuille { credits: Credit[]; passJusqua: string }
@@ -54,7 +55,7 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     }
     for (const id of (Array.isArray(x.cartes) ? x.cartes : []).slice(0, 5)) {
       const def = carteConnue(id);
-      if (def) boosters.push(carteOfferte(c, [def], hasard));
+      if (def) boosters.push(def.id === ID_COCOACH ? carteCocoach(c, hasard) : carteOfferte(c, [def], hasard)); // Cocoach : avec ses 4 étoiles
     }
     if (boosters.length) {
       const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';
