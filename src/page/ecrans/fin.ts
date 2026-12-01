@@ -2,7 +2,7 @@ import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { niveauCompte } from '../collection';
 import { noterCombatAuto } from '../auto';
-import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } from '../classement';
+import { combatEnLigne, moisUTC, programmerPublication, programmerPublicationChallenge, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
 
 import { tuileVisible } from '../menu';
@@ -387,6 +387,7 @@ export function ecranFin() {
         const r = victoireRejeu(S.collection, Math.random);
         const n = NATIONS.find((x) => x.id === (S.areneCtx as { nation: string }).nation)?.nom ?? '';
         S.paquetSolo = { titre: r.finie ? `${n} battue avec ton lutteur : +${r.nation?.exemplaires ?? 0} exemplaire${(r.nation?.exemplaires ?? 0) > 1 ? 's' : ''}${r.nation?.buff ? ` et un buff +${r.nation.buff} %` : ''}` : `Victoire · ${n} avec ton lutteur`, boosters: r.boosters, ouvert: false };
+        if (r.finie) programmerPublication(S.collection); // classement « Progression personnage »
         if (r.finie) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${n} battue avec ton lutteur`, texte: `Mon lutteur a battu toute la nation ${n} !` };
       } else S.messageSolo = 'Défaite : retente ce combat, la nation continue là où tu en es.';
     } else if (gagne && S.areneCtx?.type === 'boss') {

@@ -25,6 +25,7 @@ import { icone } from './icones';
 import { enregistrerFiche } from '../personnage';
 import { appliquerPhoto, proprietaireGuerre } from '../photos-cartes';
 import { noterMiniSaison } from '../personnage-quetes';
+import { programmerPublication } from '../classement';
 import { annoncer } from './progression';
 import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
@@ -233,7 +234,8 @@ export function sectionFinTournoi(t: Tournoi, titre: string): string {
       const m = noterMiniSaison(S.collection, t.perso, placesI(t).get(0) ?? 99, Math.random);
       boosters.push(...m.boosters);
       if (m.finCycle) annoncer('Champion olympique !', '#personnage', `Ton lutteur a gagné les Jeux${m.cadre ? ' : nouveau cadre « Champion olympique »' : ''}. Un nouveau cycle commence.`);
-      else if (m.reussie) annoncer('Étape réussie !', '#personnage', 'Prochaine étape de sa mini-saison dans « Mon lutteur ».');
+      if (m.reussie) programmerPublication(S.collection); // classement « Progression personnage »
+      if (m.reussie && !m.finCycle) annoncer('Étape réussie !', '#personnage', 'Prochaine étape de sa mini-saison dans « Mon lutteur ».');
     }
     if (premiereFois && t.type === 'equipe') histoire({ type: 'tournoiEquipe', gagne: scoreEquipe(t)[0] >= R_.tournoi.equipe.victoiresPourGagner });
     sauver(S.collection);

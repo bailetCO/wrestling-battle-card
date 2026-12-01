@@ -14,6 +14,7 @@
 import { pseudoAffichable } from '../../functions/src/clans-regles';
 import { CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES } from '../moteur';
 import { PAR_NATION } from './arene';
+import { scorePerso } from './personnage-quetes';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { majChallenges } from './challenges';
 import { compteActuel } from './compte';
@@ -159,7 +160,7 @@ export const joursRestants = (maintenant = Date.now()) => {
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
-export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge';
+export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge' | 'perso'; // perso : progression de la carte Personnage (1er/12/2026)
 export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
@@ -182,7 +183,7 @@ export async function publier(c: Collection): Promise<boolean> {
   // encore ce champ, on renvoie la ligne sans lui.
   const palmares = { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } };
   // Nations de la Carrière en cours (2e critère de la saison depuis le 1er/12/2026).
-  const plus = { carrieres: { integerValue: String(c.carrieres) }, nations: { integerValue: String(nationsCarriere(c)) } };
+  const plus = { carrieres: { integerValue: String(c.carrieres) }, nations: { integerValue: String(nationsCarriere(c)) }, perso: { integerValue: String(scorePerso(c)) } };
   const ok = await envoyer(ecrire(`palmares/${s.uid}`, { ...palmares, ...plus }))
     || await envoyer(ecrire(`palmares/${s.uid}`, palmares));
   // Division Challenge du mois (28/11/2026) : publiée dès le premier défi relevé.
@@ -249,7 +250,7 @@ export type Vue = 'monde' | 'amis' | 'pays';
 export interface Resultat { lignes: Ligne[]; maPlace: number | null }
 
 // Ma valeur dans un classement (pour « ta place »).
-export const maValeur = (c: Collection, type: TypeClassement) => (type === 'enLigne' ? c.classement.points : type === 'fort' ? c.palmares.fort : type === 'challenge' ? c.challenges.points : scoreSaison(c));
+export const maValeur = (c: Collection, type: TypeClassement) => (type === 'enLigne' ? c.classement.points : type === 'fort' ? c.palmares.fort : type === 'challenge' ? c.challenges.points : type === 'perso' ? scorePerso(c) : scoreSaison(c));
 
 // Lit un classement. `maPlace` : rang du joueur (même s'il n'est pas dans la liste, pour « monde »).
 export async function lireClassement(c: Collection, vue: Vue, type: TypeClassement = 'enLigne', mois = moisUTC(Date.now())): Promise<Resultat> {
