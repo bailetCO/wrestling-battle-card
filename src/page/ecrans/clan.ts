@@ -264,12 +264,12 @@ export async function ecranClan(message = '') {
 // sous chaque part : le seuil et le bonus en guerre qu'il débloque.
 export function jaugePaliers(p: number): string {
   let avant = 0;
-  const parts = PALIERS_PUISSANCE.map((x, i) => {
+  const parts = PALIERS_PUISSANCE.map((x) => {
     const rempli = Math.max(0, Math.min(1, (p - avant) / (x.puissance - avant)));
     avant = x.puissance;
     const atteint = p >= x.puissance;
     return `<div class="jp-part${atteint ? ' atteint' : ''}"><div class="jp-barre"><i style="width:${Math.round(rempli * 100)}%"></i></div>
-      <small><b>P${i + 1}</b> ${x.puissance >= 1000 ? `${x.puissance / 1000} k` : x.puissance}<br>+${x.bonusGuerre} %</small></div>`;
+      <small>${x.puissance >= 1000 ? `${x.puissance / 1000} k` : x.puissance}<br>+${x.bonusGuerre} %</small></div>`;
   }).join('');
   return `<div class="jauge-paliers" role="meter" aria-label="Puissance du clan" aria-valuemin="0" aria-valuemax="${PALIERS_PUISSANCE[PALIERS_PUISSANCE.length - 1].puissance}" aria-valuenow="${p}">${parts}</div>`;
 }
