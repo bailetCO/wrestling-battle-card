@@ -14,7 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Chronomètres : 30 secondes pour choisir ta carte une fois le combat lancé, 10 secondes par action (20 pour une séquence). Sinon, le jeu choisit pour toi.',
       'Une fois le combat lancé, on ne peut plus le quitter par erreur : seul le bouton « Abandonner » fait sortir.',
       'En solo, touche « Combattre » quand tu es prêt : le chronomètre démarre à ce moment-là.',
-      'Combat classé : défaite −4 et abandon −7 contre un joueur ; contre l\'ordinateur, défaite −7 et abandon −10.',
+      'Seuls les combats classés (« Trouver un adversaire ») comptent au classement : défaite −4, abandon −7 (contre l\'ordinateur : −7 et −10). Les salles entre amis ne comptent plus.',
     ],
   },
   {

@@ -32,7 +32,7 @@ import { icone } from './icones';
 export const CLE_SESSION = 'wbc-ligne-session';
 export const clePresence = (code: string, role: Role) => `wbc-ligne-${code}-${role}`;
 
-export function sessionLigne(): { code: string; role: Role } | null {
+export function sessionLigne(): { code: string; role: Role; cl?: boolean } | null {
   try {
     const x = JSON.parse(localStorage.getItem(CLE_SESSION) ?? 'null');
     return x && codeValide(x.code) && (x.role === 'hote' || x.role === 'invite') ? x : null;
@@ -100,7 +100,7 @@ export function ecranAmis(message = '') {
       </section>
       <section class="bloc">
         <h2>Créer une salle</h2>
-        <p>Choisis comment vous jouez :</p>
+        <p>Entre amis : pour le plaisir et les récompenses, sans points de classement. Choisis comment vous jouez :</p>
         ${reglagesStyle('ligne', 'normal', 'periodes', [['periodes', '3 périodes', 'Le combat complet'], ['rapide', 'Rapide', 'Une période, sans booster'], ['infinie', 'Infinie', 'Jusqu\'au tombé, sans booster']])}
         <button class="principal" data-creer="collection">Avec nos collections<small>Vos cartes fusionnées · 2 boosters et 2 médailles par victoire</small></button>
         <button class="secondaire" data-creer="base">Cartes de base<small>Toutes les cartes, sans fusion · 2 médailles par victoire, pas de booster</small></button>
@@ -147,9 +147,12 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
   const salle: Salle = a === 'local' ? salleLocale(code) : perso ? salleRelais(code, [perso]) : salleEnLigne(code, () => salleRelais(code, RELAIS));
   S.salleActive = salle;
   let depart: Presence | null = null;
+  // Reprise d'un combat classé (page rechargée) : il reste classé (01/12/2026).
+  const avant = sessionLigne();
+  if (avant?.code === code && avant.cl) S.adversaireInconnu = true;
   try {
     depart = JSON.parse(localStorage.getItem(clePresence(code, role)) ?? 'null');
-    localStorage.setItem(CLE_SESSION, JSON.stringify({ code, role }));
+    localStorage.setItem(CLE_SESSION, JSON.stringify({ code, role, cl: S.adversaireInconnu }));
   } catch {
     depart = null;
   }
@@ -199,7 +202,7 @@ export function rafraichirLigne(v: Vue) {
     S.ORDI = S.HUMAIN === 0 ? 1 : 0;
     S.toursAffiches = -1;
     try {
-      localStorage.setItem(CLE_SESSION, JSON.stringify({ code: S.codeSalle, role: S.duel.role }));
+      localStorage.setItem(CLE_SESSION, JSON.stringify({ code: S.codeSalle, role: S.duel.role, cl: S.adversaireInconnu }));
     } catch {
       // pas de sauvegarde possible
     }
@@ -371,7 +374,7 @@ export function ecranSalle(v: Vue) {
       <div class="liste-l">${liste}</div>
       <p class="note">Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
       ${S.engage
-        ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat (−${pertesClassement(false).abandon} points de classement)</button>`
+        ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat${S.engage.mode === 'classe' ? ` (−${pertesClassement(false).abandon} points de classement)` : ''}</button>`
         : '<button class="lien" data-sortir>Quitter la salle</button>'}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
@@ -478,13 +481,13 @@ export function ecranFinLigne() {
       histoire({ type: 'victoire', nation: o.def.nation, niveau: null });
       histoire({ type: 'enLigne' });
       S.paquetLigne = { cle, paquet: { titre: 'Victoire en ligne', boosters: recompenser(S.collection, 'enLigne', Math.random, 1, v.modeSalle === 'collection' && !v.rapide), ouvert: false } };
-      combatEnLigneClassement(true);
+      if (S.adversaireInconnu) combatEnLigneClassement(true); // seuls les combats classés comptent (01/12/2026)
       sauver(S.collection);
     }
   }
   // Défaite en ligne (classement, 28/11/2026) : la barre de division baisse, une seule fois par combat.
   const clePerte = `perte-${cle}`;
-  if (!gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
+  if (S.adversaireInconnu && !gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-50);
     combatEnLigneClassement(false, false, v.abandon === 'moi');
     sauver(S.collection);
@@ -517,7 +520,7 @@ export function ecranFinLigne() {
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · ${echap(adv())} : ${echap(o.def.nom)} · ${e.tourGlobal} tours · salle ${echap(S.codeSalle.toUpperCase())}</p>
         ${v.auto ? '<p class="hist">' + icone('puissance') + ' Combat joué en automatique : l\'ordinateur a joué pour vous deux, selon vos niveaux de compte.</p>' : ''}
-        ${S.paquetLigne?.cle === cle || defaiteVue === clePerte ? lignePointsFin() : ''}
+        ${S.adversaireInconnu && (S.paquetLigne?.cle === cle || defaiteVue === clePerte) ? lignePointsFin() : ''}
       </section>
       ${booster}
       <div class="fin-boutons">
