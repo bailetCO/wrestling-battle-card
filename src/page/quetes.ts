@@ -227,6 +227,8 @@ function tirer(c: Collection, d: Difficulte, exclus: string[], h: Hasard): Quete
 
 // Prépare les quêtes du jour (nouveau jour : nouvelles quêtes ; les quêtes non finies disparaissent).
 export function quetesDuJour(c: Collection, jour: string): QueteDuJour[] {
+  // Date du téléphone reculée (audit du 1er/12/2026) : on garde les quêtes en cours, rien de nouveau.
+  if (c.quetes.jour && jour < c.quetes.jour && c.quetes.liste.length) return c.quetes.liste;
   if (c.quetes.jour === jour && c.quetes.liste.length && c.quetes.liste.every((q) => QUETES.some((d) => d.id === q.id))) return c.quetes.liste;
   const h = hasardDuJour(c, jour);
   const liste: QueteDuJour[] = [];

@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.64.0';
+export const VERSION = '0.64.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.64.1',
+    date: '2026-12-01',
+    lignes: [
+      'Jeu plus sûr : le combat en ligne vérifie tout ce que l\'adversaire envoie.',
+      '« Remettre la collection à zéro » demande maintenant une vraie confirmation : fini les effacements par erreur.',
+      'Jeu ouvert dans deux onglets : l\'un se met en pause pour ne rien perdre de ta progression.',
+      'Corrigé : un combat pouvait rester bloqué après « Quitter le combat ? » puis « Continuer ».',
+    ],
+  },
   {
     version: '0.64.0',
     date: '2026-12-01',

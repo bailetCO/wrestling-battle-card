@@ -9,7 +9,9 @@ export const CASES = Q.calendrier.length;
 
 const ecart = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 86_400_000);
 
-export const recompenseDisponible = (c: Collection, jour: string) => c.quotidien.jour !== jour;
+// Audit du 1er/12/2026 : seulement un jour APRÈS le dernier réclamé (avant, reculer puis avancer la date
+// du téléphone redonnait la récompense à chaque fois).
+export const recompenseDisponible = (c: Collection, jour: string) => !c.quotidien.jour || jour > c.quotidien.jour;
 
 // Récupère la récompense du jour : la case en cours du calendrier, puis on passe à la suivante.
 export function reclamer(c: Collection, jour: string, hasard: () => number = Math.random): { rang: number; boosters: Booster[] } | null {

@@ -2948,3 +2948,7 @@ body.engage .barre-onglets, body.engage .entete .retour { display: none !importa
 body.engage.avec-onglets { padding-bottom: 0; }
 .bouton-abandon { display: block; margin: 14px auto 24px; color: #ff8a94; }
 .trouver-classe { display: inline-block; margin: 0 0 6px; padding: 3px 12px; border-radius: 999px; font: 900 14px/1.3 var(--police); letter-spacing: .06em; text-transform: uppercase; color: #1b1200; background: linear-gradient(180deg, #ffe38a, #f2a33a); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+
+/* Deux onglets du jeu ouverts (audit du 1er/12/2026) : celui qui n'a plus la main est mis en pause. */
+.autre-onglet { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 24px; background: rgba(4, 10, 26, .94); color: #fff; text-align: center; }
+.autre-onglet > div { max-width: 360px; display: grid; gap: 14px; justify-items: center; }

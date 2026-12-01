@@ -24,6 +24,7 @@ import { accueillirRetour, ouvertureParLien, quandLibre } from './ecrans/retour'
 import { annoncerDecisionPhoto, noterGradePhoto, redessinerSiPossible } from './ecrans/photo';
 import { chargerMaPhoto } from './photos-cartes';
 import { adminConnu, verifierAdmin } from './admin';
+import { surveillerAutresOnglets } from './collection';
 const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
@@ -55,6 +56,16 @@ document.addEventListener('click', (ev) => {
 // Portrait uniquement (1er/12/2026) : verrouillage quand le navigateur le permet (Android, application
 // installée) ; sinon l'écran « Remets ton téléphone droit » prend le relais (style.css, #tourner).
 try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => {}); } catch { /* non permis */ }
+// Deux onglets du jeu ouverts (audit du 1er/12/2026) : quand l'autre enregistre, celui-ci s'arrête
+// (il n'enregistre plus) et propose de reprendre ici avec la sauvegarde à jour.
+surveillerAutresOnglets(() => {
+  const voile = document.createElement('div');
+  voile.className = 'autre-onglet';
+  voile.setAttribute('role', 'alertdialog');
+  voile.innerHTML = '<div><h2>Jeu ouvert ailleurs</h2><p>Wrestling Battle Card a été utilisé dans un autre onglet ou une autre fenêtre. Pour ne rien perdre, cet onglet est mis en pause.</p><button class="principal" type="button">Reprendre ici</button></div>';
+  voile.querySelector('button')!.addEventListener('click', () => location.reload());
+  document.body.append(voile);
+});
 route();
 void chargerMaPhoto(redessinerSiPossible).then(() => noterGradePhoto(false)); // photo acceptée sur ma carte Personnage (30/11/2026)
 void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossible(); }); // bouton « Tableau de bord » (administrateur)
