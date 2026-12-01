@@ -1,5 +1,6 @@
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
+import { pertesClassement } from '../engagement';
 import { niveauCompte } from '../collection';
 import { noterCombatAuto } from '../auto';
 import { combatEnLigne, moisUTC, programmerPublication, programmerPublicationChallenge, victoireFort } from '../classement';
@@ -280,8 +281,12 @@ function momentFin(): Moment | null {
 // Division en ligne (28/11/2026, 2e version) : la barre bouge après chaque combat en ligne.
 // Fanfare si la division monte ; la ligne sous le verdict montre le changement.
 let divisionFin: { gain: number; monte: string | null } | null = null;
-export function combatEnLigneClassement(gagne: boolean, demi = false) {
-  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), demi ? REGLES.classement.ordiSiPersonne : undefined);
+// `abandon` (01/12/2026) : abandonner coûte 3 points de plus qu'une défaite (−7 contre un joueur, −10
+// contre l'ordinateur quand personne n'est trouvé).
+export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false) {
+  const R = REGLES.classement, O = R.ordiSiPersonne;
+  const perte = pertesClassement(demi);
+  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: demi ? O.victoire : R.victoireEnLigne, defaite: abandon ? perte.abandon : perte.defaite });
   S.pointsFin = divisionFin.gain;
   if (divisionFin.monte) jouer('palier', 1.4);
   histoire({ type: 'etat' }); // quêtes « division Argent / Or »

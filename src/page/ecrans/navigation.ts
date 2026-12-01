@@ -12,6 +12,7 @@ import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club
 import { ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
 import { S } from './commun';
+import { arreterChrono } from './chrono';
 import { doitChoisirDepart, ecranBienvenue, ecranInvitation, invitationOk } from './beta';
 import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './progression';
 import { ecranTournois } from './tournois';
@@ -30,6 +31,9 @@ import { retenirSortie } from './quitter-combat';
 export function route() {
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
+  // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).
+  if (S.engage) return S.engage.rendu();
+  arreterChrono();
   const h = location.hash;
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée

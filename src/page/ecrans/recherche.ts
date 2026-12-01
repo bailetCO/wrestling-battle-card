@@ -92,5 +92,5 @@ export function ecranRecherche() {
 // Texte du bandeau du choix du lutteur quand personne n'a été trouvé.
 export const texteOrdiEnLigne = () => {
   const O = REGLES.classement.ordiSiPersonne;
-  return `Aucun joueur disponible pour l'instant : tu affrontes l'ordinateur. Ce combat compte à moitié pour ta division en ligne (victoire +${O.victoire}, défaite −${O.defaite}).`;
+  return `Aucun joueur disponible pour l'instant : tu affrontes l'ordinateur. Ce combat compte à moitié pour ta division en ligne (victoire +${O.victoire}, défaite −${O.defaite}, abandon −${O.abandon}).`;
 };
