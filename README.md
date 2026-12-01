@@ -28,6 +28,8 @@ Jeu de cartes de lutte olympique jouable dans le navigateur. Les règles sont da
 - `src/page/portrait.ts` : les portraits et scènes manga provisoires (une scène par niveau de carte), dessinés en code. Pour une vraie illustration, renseigner `image` dans `APPARENCE`.
 - `src/page/enligne.ts` : le combat entre amis (salle, choix secrets, initiative, pile ou face, reprise), sans affichage, et la connexion par relais public.
 - `.github/workflows/pages.yml` : publication automatique sur GitHub Pages (tests puis construction) ; sur une demande de fusion vers main, vérifie seulement, sans publier.
+- `functions/src/evenements-regles.ts`, `functions/src/evenements.ts` : les événements cadeau (01/12/2026) : règles (11 cadeaux, durée, une seule fois par joueur) et fonctions du serveur `evenement` (administrateur : lancer, arrêter) et `reclamer` (le jeu d'un joueur connecté demande ses cadeaux).
+- `src/page/evenements-en-ligne.ts`, `src/page/ecrans/evenements.ts` : lecture des événements, bannière de l'accueil (images dans `public/ui/evenements/`) et formulaire « Événement cadeau » du profil de l'administrateur.
 - `src/page/club.ts` : la section Social (amis, transfert de lutteur du jour, transfert entre amis), sans affichage.
 - `src/page/aide.ts` : la page Règles (textes tirés de la configuration) et le tutoriel (écrans et combat guidé).
 - `src/moteur/auto.ts` : le combat automatique (l'ordinateur joue pour les deux camps, force selon le niveau de compte).
