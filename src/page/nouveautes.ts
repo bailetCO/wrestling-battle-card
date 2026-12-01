@@ -11,7 +11,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.63.0',
     date: '2026-12-01',
     lignes: [
-      'Calendrier de l\'Avent : du 1er au 24 décembre, un cadeau t\'attend chaque jour à partir de 18 h (heure de France), pendant 24 h.',
+      'Calendrier de l\'Avent : du 1er au 24 décembre, un cadeau t\'attend chaque jour à partir de 6 h du matin (heure de France), pendant 24 h.',
       'Jours spéciaux le 5, le 12, le 19 et le 24 décembre : plusieurs cadeaux le même jour.',
       'La bannière de l\'accueil montre tous les cadeaux du jour et leur statut.',
     ],
