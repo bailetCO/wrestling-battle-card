@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.63.1';
+export const VERSION = '0.63.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.63.2',
+    date: '2026-12-01',
+    lignes: [
+      'Écrans de chargement : une phrase à chaque fois, avec des conseils de combat, des astuces et des anecdotes de lutte.',
+      'Jamais deux fois la même tant que tu ne les as pas toutes lues !',
+      'C\'est la bêta : merci de jouer, et signale le moindre problème dans le jeu ou sur nos réseaux.',
+    ],
+  },
   {
     version: '0.63.1',
     date: '2026-12-01',
