@@ -63,18 +63,23 @@ const STATUTS: Record<StatutCadeau, string> = {
   recupere: '<span class="lbe-statut recupere">✓ Déjà récupéré</span>',
 };
 
-// Bannière de l'accueil, sous le profil : l'événement en cours qui finit le plus tôt, pendant toute sa
-// durée, avec le statut du cadeau.
+// Bannière de l'accueil, sous le profil : les événements en cours (celui qui finit le plus tôt d'abord),
+// pendant toute leur durée, avec le statut des cadeaux.
 export function bandeauEvenement(): string {
-  const e = evenementsEnCours(liste)[0];
+  const actifs = evenementsEnCours(liste);
+  const e = actifs[0];
   if (!e) return '';
+  // Plusieurs événements en même temps (jour spécial de l'Avent) : une seule bannière, un seul statut.
+  const statuts = actifs.map((x) => statutCadeau(S.collection, x, !!compteActuel()));
+  const statut: StatutCadeau = (['compte', 'chargement', 'a-recuperer'] as const).find((x) => statuts.includes(x)) ?? 'recupere';
+  const titre = actifs.length > 1 ? `${actifs.length} cadeaux offerts` : libelleCadeau(e);
   return `
     <div class="lb-evenement" style="--img-evt:url(${IMG}ui/evenements/evenement-${e.cadeau}.webp)" role="region" aria-label="Événement cadeau : ${echap(e.titre)}">
       <div class="lbe-texte">
         <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
-        <b class="wbc-o">${echap(libelleCadeau(e))}</b>
+        <b class="wbc-o">${echap(titre)}</b>
       </div>
-      ${STATUTS[statutCadeau(S.collection, e, !!compteActuel())]}
+      ${STATUTS[statut]}
     </div>`;
 }
 

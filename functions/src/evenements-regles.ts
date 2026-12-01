@@ -113,3 +113,79 @@ export function libelleCadeau(e: Pick<Evenement, 'cadeau' | 'quantite'>): string
   return `${nom} offert${nom.startsWith('Une') ? 'e' : ''}`;
 }
 
+
+// ---------- Calendrier de l'Avent (0.63.0, 01/12/2026, choix de Corentin) ----------
+// Un événement cadeau par jour du 1er au 24 décembre, synchronisé avec la publication du jour sur les
+// réseaux : il s'ouvre tout seul à HEURE_AVENT (heure de Paris) et dure 24 h. Les jours spéciaux (5, 12,
+// 19 et 24) ont plusieurs cadeaux : un événement par cadeau. Pièces : 250 les jours « pièces », 500 le 24,
+// et 100 pièces en plus sur 10 jours (les 1 000 pièces retirées des jours à 500, réparties ; Corentin).
+// Rien à lancer à la main : le serveur (reclamer) et le jeu (bannière) connaissent ce calendrier. Pour en
+// arrêter un, l'administrateur touche « Arrêter » (une fiche evenements/<id> arrêtée le remplace).
+
+export const ANNEE_AVENT = 2026;
+export const HEURE_AVENT = 18; // heure de Paris : celle de la publication du jour (13 h à Saint-Barthélemy)
+export const JOURS_SPECIAUX_AVENT = [5, 12, 19, 24] as const;
+export const CARTE_PACK_AVENT = 'cocoach'; // carte spéciale du pack mystère du 24 décembre
+
+type CadeauAvent = { cadeau: IdCadeau; quantite?: number; carte?: string };
+const P = (quantite: number): CadeauAvent => ({ cadeau: 'pieces', quantite });
+const C = (cadeau: IdCadeau): CadeauAvent => ({ cadeau });
+
+export const CALENDRIER_AVENT: Record<number, CadeauAvent[]> = {
+  1: [C('booster-classique'), P(100)],
+  2: [P(250)],
+  3: [C('booster-rare'), P(100)],
+  4: [C('booster-classique')],
+  5: [C('booster-epique'), C('buff-2'), P(250)],
+  6: [C('buff-1'), P(100)],
+  7: [C('booster-classique')],
+  8: [C('booster-rare'), P(100)],
+  9: [C('buff-1')],
+  10: [C('buff-2'), P(100)],
+  11: [P(250)],
+  12: [C('booster-epique'), C('buff-5'), C('carte-legendaire')],
+  13: [C('booster-rare'), P(100)],
+  14: [C('booster-classique')],
+  15: [C('booster-rare'), P(100)],
+  16: [C('buff-2')],
+  17: [{ cadeau: 'pass', quantite: 3 }, P(100)],
+  18: [C('booster-classique')],
+  19: [C('booster-epique'), C('carte-legendaire'), { cadeau: 'pass', quantite: 3 }],
+  20: [P(250)],
+  21: [C('buff-5'), P(100)],
+  22: [C('booster-rare')],
+  23: [C('booster-epique'), P(100)],
+  24: [{ cadeau: 'pack-mystere', carte: CARTE_PACK_AVENT }, C('carte-champion'), P(500)],
+};
+
+// Date ISO d'une heure de Paris (le décalage avec UTC est calculé pour ce jour-là).
+export function heureDeParis(annee: number, mois: number, jour: number, heure: number): string {
+  const approx = new Date(Date.UTC(annee, mois - 1, jour, heure));
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(approx).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
+  const ecart = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - approx.getTime();
+  return new Date(approx.getTime() - ecart).toISOString();
+}
+
+// Les événements du calendrier de l'Avent (identifiants avent-AAAA-12-JJ-n, fixes : un joueur ne reçoit
+// chaque cadeau qu'une fois).
+export function evenementsAvent(annee = ANNEE_AVENT): Evenement[] {
+  return Object.entries(CALENDRIER_AVENT).flatMap(([j, cadeaux]) => {
+    const jour = Number(j);
+    const debut = heureDeParis(annee, 12, jour, HEURE_AVENT);
+    const fin = new Date(new Date(debut).getTime() + 24 * 3_600_000).toISOString();
+    const special = (JOURS_SPECIAUX_AVENT as readonly number[]).includes(jour);
+    return cadeaux.map((x, i) => ({
+      id: `avent-${annee}-12-${String(jour).padStart(2, '0')}-${i + 1}`,
+      cadeau: x.cadeau, quantite: x.quantite ?? 1, carte: x.carte ?? '', debut, fin, arrete: false,
+      titre: `${special ? 'Jour spécial' : 'Avent'} · ${jour} décembre`,
+    }));
+  });
+}
+
+// Événements de la base (admin) + calendrier : une fiche de la base au même identifiant remplace celle du
+// calendrier (sert à arrêter un jour de l'Avent).
+export function fusionnerEvenements(base: Evenement[], programmes: Evenement[] = evenementsAvent()): Evenement[] {
+  const ids = new Set(base.map((e) => e.id));
+  return [...base, ...programmes.filter((e) => !ids.has(e.id))];
+}
