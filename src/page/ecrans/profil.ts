@@ -2,7 +2,7 @@
 // ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
 
 import { LUTTEURS } from '../../moteur';
-import { DIVISIONS, scoreSaison, texteSaison } from '../classement';
+import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
 import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collection';
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
@@ -68,7 +68,7 @@ export function ecranProfil() {
           ${ligne('Mon Club', `niveau ${niveauClub(c)}`)}
           ${ligne('Division en ligne', `${ICONE_DIVISION[div?.id ?? ''] ?? ''} ${echap(div?.nom ?? '')} · ${c.classement.points} pts ce mois`)}
           ${ligne('Victoires contre l\'ordinateur fort', String(c.palmares.fort))}
-          ${ligne('Saison sportive', texteSaison(scoreSaison(c)))}
+          ${ligne('Saison sportive', texteSaison(scoreSaison(c), nationsCarriere(c)))}
           ${ligne('Carrières terminées', String(c.carrieres))}
           ${ligne('Challenges ce mois', pluriel(c.challenges.points, 'point'))}
           ${ligne('Mode histoire', `quête ${Math.min(c.histoire.etape + 1, 33)} sur 33`)}

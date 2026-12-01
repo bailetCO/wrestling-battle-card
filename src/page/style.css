@@ -2853,3 +2853,44 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .regles-salle .regles-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .choix-regle { padding: 8px 6px; border-radius: 10px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; font: inherit; font-weight: 600; }
 .choix-regle.pris { border-color: var(--orange); background: rgba(240, 124, 42, .2); }
+
+/* Haut de l'écran (1er/12/2026, retour de Corentin) : sur iPhone et certains Android, l'heure et la
+   caméra frontale recouvrent le haut. Une bande opaque fixe y reste toujours : en faisant défiler, rien
+   ne passe plus dessous. Hauteur nulle sur les écrans sans encoche. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 90; pointer-events: none;
+  height: env(safe-area-inset-top, 0px);
+  background: linear-gradient(180deg, #040a1a 70%, rgba(4, 10, 26, .85));
+}
+
+/* Accueil allégé (1er/12/2026) : rond « Modes » (4 petites icônes) et panneau de tous les modes. */
+.lb-modes { border: 0; cursor: pointer; padding: 0; }
+.lb-modes-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 62%; height: 62%; }
+.lb-modes-ico { width: 100%; height: 100%; object-fit: contain; }
+.modes-cat { margin: 14px 0 6px; font-size: 1em; color: var(--orange); text-transform: uppercase; letter-spacing: .04em; }
+.modes-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode-tuile { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; }
+.mode-tuile .mode-ico { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+.mode-tuile b { font-size: .95em; line-height: 1.15; }
+.mode-tuile small { font-size: .78em; opacity: .8; }
+.mode-tuile.verrouille { opacity: .55; }
+.mode-cadenas { width: 12px; height: 12px; vertical-align: -1px; }
+
+/* Jeu en portrait uniquement (1er/12/2026, demande de Corentin) : téléphone tourné en paysage, un écran
+   recouvre le jeu (l'iPhone ne permet pas de bloquer la rotation d'une page ; l'application installée
+   reste en portrait grâce au manifeste, et Android verrouille quand il le peut : src/page/main.ts). */
+#tourner { display: none; }
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  #tourner {
+    display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000; text-align: center;
+    background: radial-gradient(circle at 50% 40%, #12306a, #040a1a 70%); color: #fff; padding: 24px;
+  }
+  #tourner p { font-size: 22px; font-weight: 700; margin: 12px 0 4px; }
+  #tourner small { opacity: .8; }
+  .tourner-tel { display: inline-block; font-size: 56px; animation: tourner-tel 1.8s ease-in-out infinite; }
+  @keyframes tourner-tel { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }
+  body { overflow: hidden; }
+}
+/* Accueil allégé (1er/12/2026) : 3 ronds par côté, descendus et répartis dans la hauteur disponible
+   (plus collés au profil et au pass). */
+.lobby .lb-cotes { justify-content: space-evenly; padding-top: clamp(14px, 4dvh, 40px); }

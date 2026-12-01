@@ -197,11 +197,13 @@ service cloud.firestore {
       }
       function nouveau() { return request.resource.data; }
       function ligneValide() {
-        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'fort', 'saison', 'carrieres', 'maj'])
+        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'fort', 'saison', 'carrieres', 'nations', 'perso', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'fort', 'saison', 'maj'])
           && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
           && nouveau().fort is int && nouveau().fort >= 0
           && nouveau().saison is int && nouveau().saison >= 0
+          && (!('perso' in nouveau()) || (nouveau().perso is int && nouveau().perso >= 0 && nouveau().perso <= 100000))
+          && (!('nations' in nouveau()) || (nouveau().nations is int && nouveau().nations >= 0 && nouveau().nations <= 12))
           && (!('carrieres' in nouveau()) || (nouveau().carrieres is int && nouveau().carrieres >= 0 && nouveau().carrieres <= nouveau().saison / 10 + 1))
           && nouveau().maj == request.time;
       }

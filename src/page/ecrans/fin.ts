@@ -2,7 +2,7 @@ import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { niveauCompte } from '../collection';
 import { noterCombatAuto } from '../auto';
-import { combatEnLigne, moisUTC, programmerPublicationChallenge, victoireFort } from '../classement';
+import { combatEnLigne, moisUTC, programmerPublication, programmerPublicationChallenge, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
 
 import { tuileVisible } from '../menu';
@@ -15,7 +15,7 @@ import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, recompenseTousLesCreateurs, releverDefi } from '../challenges';
 import { codesCreateursExistants, lireCreateursActifs } from '../createurs';
 import { etapeArene, victoireArene, victoireBossRejoue } from '../arene';
-import { suivreCarriere, victoireRejeu } from '../personnage-quetes';
+import { victoireRejeu } from '../personnage-quetes';
 import { rivalBattu } from '../rival';
 import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
@@ -382,11 +382,12 @@ export function ecranFin() {
       else if (gagne) S.messageSolo = `Victoire, mais le défi ${i + 1} demande : ${DEFIS[i].titre.toLowerCase()}. Retente ta chance !`;
       else S.messageSolo = `La carte de ${nom} t'a battu. Règle tes actions et retente ta chance !`;
     } else if (S.areneCtx?.type === 'perso') {
-      // Nation rejouée avec le personnage : une médaille par victoire ; au 5e combat, elle compte pour lui.
+      // Carrière du Personnage (1er/12/2026) : une médaille par victoire ; au 5e combat, la nation compte pour lui.
       if (gagne) {
         const r = victoireRejeu(S.collection, Math.random);
         const n = NATIONS.find((x) => x.id === (S.areneCtx as { nation: string }).nation)?.nom ?? '';
         S.paquetSolo = { titre: r.finie ? `${n} battue avec ton lutteur : +${r.nation?.exemplaires ?? 0} exemplaire${(r.nation?.exemplaires ?? 0) > 1 ? 's' : ''}${r.nation?.buff ? ` et un buff +${r.nation.buff} %` : ''}` : `Victoire · ${n} avec ton lutteur`, boosters: r.boosters, ouvert: false };
+        if (r.finie) programmerPublication(S.collection); // classement « Progression personnage »
         if (r.finie) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${n} battue avec ton lutteur`, texte: `Mon lutteur a battu toute la nation ${n} !` };
       } else S.messageSolo = 'Défaite : retente ce combat, la nation continue là où tu en es.';
     } else if (gagne && S.areneCtx?.type === 'boss') {
@@ -398,14 +399,12 @@ export function ecranFin() {
       const bonus = x > 1 ? R_.collection.boostersParVictoire.arene * x : 0;
       const avant = etapeArene(S.collection);
       const r = victoireArene(S.collection, Math.random, bonus);
-      // Carte Personnage : la nation compte pour lui si ses 5 combats ont été gagnés avec lui.
-      const perso = avant.nation ? suivreCarriere(S.collection, avant.nation.id, avant.rang, idHumain) : null;
-      if (perso) r.boosters.unshift(...perso.boosters);
+      void avant; void idHumain; // (1er/12/2026 : la Carrière classique ne compte plus pour la carte Personnage, qui a sa propre Carrière)
       if (r.nationBattue) histoire({ type: 'nationArene' });
       quete({ type: 'arene' });
       if (r.nationBattue) championBattu = true;
       if (r.nationBattue) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${r.nationBattue.nom} battue en Carrière, champion compris`, texte: `J'ai battu toute la nation ${r.nationBattue.nom} en Carrière !` };
-      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}${perso ? (perso.exemplaires ? ` · ton lutteur gagne ${perso.exemplaires} exemplaire${perso.exemplaires > 1 ? 's' : ''}${perso.buff ? ` et un buff +${perso.buff} %` : ''}` : ' · 1re nation pour ton lutteur') : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
+      const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
       S.paquetSolo = { titre, boosters: r.boosters, ouvert: false };
     } else {
       const conso = consoler(S.collection, Math.random);

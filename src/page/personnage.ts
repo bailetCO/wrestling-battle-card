@@ -32,6 +32,11 @@ export interface EtatPersonnage {
   victoires: number; // combats gagnés avec lui (tous modes)
   jour: { jour: string; progres: number[]; faites: boolean[] }; // quêtes du jour du personnage
   semaine: { semaine: string; progres: number; faite: boolean }; // quête de la semaine
+  // Cycle de sa Carrière (1er/12/2026) : nations battues dans le cycle en cours, étape de la mini-saison
+  // (0 à 3, après les 12 nations), cycles terminés (Jeux gagnés).
+  cycleNations: string[];
+  mini: number;
+  cycle: number;
 }
 
 // L'état de départ (sans quêtes ni nations).
@@ -39,6 +44,7 @@ export function etatPersonnage(source: string, nation: string, actions: IdAction
   return {
     source, nation, actions: [...actions], deblocages: [], nations: [], carriere: null, rejeu: null, quete: 0, progres: 0, victoires: 0,
     jour: { jour: '', progres: [], faites: [] }, semaine: { semaine: '', progres: 0, faite: false },
+    cycleNations: [], mini: 0, cycle: 0,
   };
 }
 
@@ -122,6 +128,10 @@ export function personnageValide(x: unknown): EtatPersonnage | null {
   if (j && typeof j.jour === 'string') e.jour = { jour: j.jour, progres: Array.isArray(j.progres) ? j.progres.map((x) => entier(x)) : [], faites: Array.isArray(j.faites) ? j.faites.map((x) => x === true) : [] };
   const s = p.semaine as { semaine?: unknown; progres?: unknown; faite?: unknown } | null;
   if (s && typeof s.semaine === 'string') e.semaine = { semaine: s.semaine, progres: entier(s.progres), faite: s.faite === true };
+  // Cycle (1er/12/2026) : avant, pas de cycle : les nations déjà comptées forment le 1er cycle.
+  e.cycleNations = Array.isArray(p.cycleNations) ? [...new Set(p.cycleNations.filter(nation))] : [...e.nations];
+  e.mini = entier(p.mini, REGLES.personnage.miniSaison.length - 1);
+  e.cycle = entier(p.cycle, 10000);
   return e;
 }
 

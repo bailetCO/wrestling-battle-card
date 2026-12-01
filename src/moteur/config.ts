@@ -634,6 +634,17 @@ export const REGLES = {
     // la 8e, Légendaire à la 10e, Champion du Monde à la 12e (fusion : 5, 4, 3, 3 exemplaires).
     exemplairesPremiereNation: 0,
     exemplairesDerniereNation: 2, // la 12e nation
+    // Mini-saison du Personnage (1er/12/2026, choix de Corentin) : après les 12 nations de sa Carrière,
+    // 4 tournois individuels (double tableau) joués avec lui seul, inscription gratuite. Réussir une étape
+    // = finir à `placeMax` ou mieux. Après les Jeux, le cycle recommence (Carrière puis mini-saison).
+    // Récompense : buffs et exemplaires du lutteur, plus pièces et boosters ; aux Jeux, le cadre
+    // « Champion olympique » (la 1re fois).
+    miniSaison: [
+      { nom: 'Tournoi qualificatif aux Championnats du monde', court: 'Qualif. Mondiaux', participants: 15, niveau: 'normal', placeMax: 3, recompense: { buff: 1, dollars: 30, boosters: 1 } },
+      { nom: 'Championnats du monde', court: 'Mondiaux', participants: 30, niveau: 'fort', placeMax: 3, recompense: { exemplaires: 1, buff: 2, dollars: 60, boosters: 2 } },
+      { nom: 'Tournoi qualificatif aux Jeux', court: 'Qualif. Jeux', participants: 15, niveau: 'fort', placeMax: 2, recompense: { buff: 2, dollars: 40, rares: 1 } },
+      { nom: 'Les Jeux', court: 'Jeux', participants: 40, niveau: 'fort', placeMax: 1, recompense: { exemplaires: 2, buff: 5, dollars: 100, rares: 2 } },
+    ] as { nom: string; court: string; participants: number; niveau: 'normal' | 'fort'; placeMax: number; recompense: { dollars?: number; boosters?: number; rares?: number; epiques?: number; buff?: number; exemplaires?: number } }[],
     buffsNations: { 2: 1, 5: 1, 8: 2, 11: 2, 12: 5 } as Record<number, number>, // n-ième nation comptée → buff (%)
     seuilIconeRouge: 0.75, // part des 25 quêtes réussies pour que l'icône passe du bleu au rouge
     // Les 25 quêtes, dans l'ordre : but à atteindre et récompense (textes dans src/page/personnage-quetes.ts).

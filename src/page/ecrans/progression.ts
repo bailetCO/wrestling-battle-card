@@ -14,7 +14,7 @@ import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
-import { etapeArene, nationsArene } from '../arene';
+import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
 import { PERSONNAGES, SCENES, scenesEnCours, varianteScene, type Personnage } from '../dialogues';
 import { DEV } from '../dev';
@@ -448,7 +448,7 @@ export function ecranSaison() {
   const C = R_.tournoi.individuel;
   const olympique = saisonOlympique(S.collection.saison.numero);
   const num = S.collection.saison.numero;
-  const lignes = PALIERS.slice(0, nbPaliers(S.collection)).map((p, i) => {
+  const lignesPaliers = PALIERS.slice(0, nbPaliers(S.collection)).map((p, i) => {
     const etat = i < cours ? 'faite' : i === cours ? 'en-cours' : 'verrouillee';
     let action = '';
     if (i === cours) {
@@ -459,8 +459,7 @@ export function ecranSaison() {
         action = '<button class="principal" data-reprendre-competition>Reprendre la compétition</button>';
       } else if (palierBloque(S.collection)) {
         // Dernier palier (JO, ou championnats du monde) : la Carrière de la saison doit être finie (28/11/2026).
-        action = `<p class="alerte-douce">${icone('cadenas')} Termine d'abord ta Carrière de cette saison (${etapeArene(S.collection).nationsBattues.length}/${nationsArene(S.collection).length} nations battues).</p>
-          <a class="principal lien-bouton" href="#arene">Aller à la Carrière</a>`;
+        action = `<p class="alerte-douce">${icone('cadenas')} S'ouvre quand l'étape « Terminer la Carrière » est réussie.</p>`;
       } else {
         action = `<p class="note">Inscription ${C.inscription} pièces (tu as ${S.collection.dollars} pièces). Gains habituels du tournoi individuel, plus la récompense du palier.</p>
           <button class="principal" data-competition ${enCours ? 'disabled' : ''}>S'inscrire</button>
@@ -473,7 +472,19 @@ export function ecranSaison() {
         ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">💬 Revoir la scène</button>` : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-palier>⏭ Passer au palier suivant (test)</button>' : ''}
         <small class="gain">${icone('cadeau')} ${recompensePalier(i)}</small></div></li>`;
-  }).join('');
+  });
+  // Étape visible « Terminer la Carrière » (1er/12/2026, demande de Corentin), juste avant le dernier
+  // palier (les Jeux, ou les championnats du monde hors saison olympique) : c'est elle qui l'ouvre.
+  const dernier = nbPaliers(S.collection) - 1;
+  const finie = areneTerminee(S.collection);
+  const battues = etapeArene(S.collection).nationsBattues.length, total = nationsArene(S.collection).length;
+  const etatCarriere = finie ? 'faite' : cours === dernier ? 'en-cours' : 'verrouillee';
+  lignesPaliers.splice(dernier, 0, `<li class="etape-histoire etape-carriere ${etatCarriere}">
+      <span class="etape-n">${finie ? '✓' : icone('cadenas')}</span>
+      <div><b>Terminer la Carrière</b><p>Battre les ${total} nations de la Carrière de cette saison : elle ouvre ${PALIERS[dernier].nom === 'Les Jeux' ? 'les Jeux' : 'les championnats du monde'}.</p>
+        <p class="progres">${jauge([battues, total])} ${battues}/${total} nations</p>
+        ${!finie ? `<a class="${etatCarriere === 'en-cours' ? 'principal' : 'secondaire'} lien-bouton" href="#arene">Aller à la Carrière</a>` : ''}</div></li>`);
+  const lignes = lignesPaliers.join('');
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete(`Saison ${num}`, saisonFinie(S.collection) ? 'Saison terminée !' : `Palier ${cours + 1} sur ${nbPaliers(S.collection)} · ${PALIERS[cours].nom}`)}

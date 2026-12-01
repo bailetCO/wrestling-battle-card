@@ -3,10 +3,11 @@ import { blocInvitation, brancherInvitation } from './parrainage';
 // ordinateur fort et saison sportive à vie), chacun pour tous les joueurs, mes amis ou mon pays. Sans compte :
 // explication et bouton pour créer son compte. Fin de saison : récompense de la division, cadre et Top 10.
 
+import { scorePerso, textePerso } from '../personnage-quetes';
 import { REGLES } from '../../moteur';
 import {
   DIVISIONS, PAYS, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois,
-  moisUTC, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
+  moisUTC, nationsCarriere, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
 } from '../classement';
 import { tuileVisible } from '../menu';
 import { cloturerChallenges, majChallenges } from '../challenges';
@@ -80,6 +81,7 @@ export function blocDivision(compact = false): string {
 
 const ONGLETS: { type: TypeClassement; titre: string }[] = [
   { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
+  { type: 'perso', titre: '💪 Progression personnage' },
 ];
 let type: TypeClassement = 'enLigne';
 let clansActif = false; // onglet « Clans » (étape C4) : classement des clans par points de guerre
@@ -100,9 +102,14 @@ function blocMoi(): string {
       <p class="mc-points"><b>${ch.points}</b> point${ch.points > 1 ? 's' : ''} de challenge ce mois-ci</p>
       <p class="note">Défis relevés avec tes créateurs (<a href="#challenges">Challenge ton Créateur</a>) : facile 1 point, moyen 2, difficile 3, expert 5. Fin du mois : ${F.seuils.map((x) => `dès ${x.points} points, ${x.rares ? `${x.rares} booster rare` : `${x.epiques} booster épique`}`).join(' ; ')} ; Top ${F.top.places} : +${F.top.epiques} booster épique et le badge 🎯 Challenger.</p></section>`;
   }
+  if (type === 'perso') {
+    return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
+      <p class="mc-points">${S.collection.personnage ? `Ton lutteur : <b>${textePerso(scorePerso(S.collection))}</b>` : 'Crée ton lutteur pour entrer dans ce classement.'}</p>
+      <p class="note">Progression de la carte Personnage : Jeux gagnés (🥇), puis nations de sa Carrière, puis étapes de sa mini-saison une fois débloquée.</p></section>`;
+  }
   if (type === 'saison') {
     return `<section class="bloc mon-classement"><p class="mc-mois">Classement à vie</p>
-      <p class="mc-points">${tuileVisible(S.collection, 'saison') ? `Saison sportive : <b>${texteSaison(scoreSaison(S.collection))}</b>` : 'La saison sportive s\'ouvre au niveau 10 de Mon Club.'}</p>
+      <p class="mc-points">${tuileVisible(S.collection, 'saison') ? `Saison sportive : <b>${texteSaison(scoreSaison(S.collection), nationsCarriere(S.collection))}</b>` : 'La saison sportive s\'ouvre au niveau 10 de Mon Club.'}</p>
       <p class="note">Les joueurs sont classés selon leurs saisons terminées, puis le palier en cours.</p></section>`;
   }
   return `
@@ -165,10 +172,10 @@ function lignesHTML(r: Resultat): string {
     <li class="${l.moi ? 'moi' : ''} ${i < 3 ? `podium-${i + 1}` : ''}">
       <span class="cl-rang">${i + 1}</span>
       <span class="cl-nom">${drapeau(l.pays)} ${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
-      <span class="cl-points">${type === 'saison' ? texteSaison(l.points) : l.points}</span>
+      <span class="cl-points">${type === 'saison' ? texteSaison(l.points, l.departage ?? 0) : type === 'perso' ? textePerso(l.points) : l.points}</span>
     </li>`).join('');
   const horsListe = vue === 'monde' && r.maPlace && !r.lignes.some((l) => l.moi)
-    ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
+    ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type), nationsCarriere(S.collection)) : type === 'perso' ? textePerso(maValeur(S.collection, type)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
   return `<ol class="liste-classement">${lignes}</ol>${horsListe}`;
 }
 
@@ -218,7 +225,7 @@ export function ecranClassement() {
   }
   app.innerHTML = `
     <main class="sous-menu classement">
-      ${enTete('Classement', 'Trois classements : ta division en ligne du mois, tes victoires contre l\'ordinateur fort, et ta saison sportive.')}
+      ${enTete('Classement', 'Ta division en ligne du mois, tes défis, tes victoires contre l\'ordinateur fort, ta saison sportive, la progression de ton lutteur et les clans.')}
       ${types}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
