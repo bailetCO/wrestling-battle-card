@@ -381,6 +381,8 @@ export interface InfoGuerre {
   points?: number;
   gagnesServeur?: number; // duels gagnés recomptés par le serveur (guerre vérifiée)
   buffAdverse?: number; // % : buff temporaire de l'équipe de l'ordinateur, fixé par le serveur (30/11/2026)
+  bonusClan?: number; // % : bonus de puissance de mon clan sur mes lutteurs (1er/12/2026)
+  bonusEux?: number; // % : bonus de puissance du clan adverse
 }
 
 export interface TournoiEquipe {

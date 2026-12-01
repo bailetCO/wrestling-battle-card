@@ -197,7 +197,6 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#tournois', nom: 'Tournois', ico: 'tournois', detail: 'Individuel et par équipe', verrou: verrou('tournois') },
       { href: '#classement', nom: 'Classement', ico: 'classement', detail: `Division ${div.nom}`, verrou: verrou('classement') },
       { href: '#challenges', nom: 'Challenge ton Créateur', ico: 'createur', detail: soutenu ? `Tu soutiens ${echap(soutenu.nom)}` : 'Défie les créateurs', verrou: verrou('challenges') },
-      { href: '#pass', nom: R_.pass.nom, ico: 'pass', detail: `Palier ${palierDe(passDuMois(c, jourDe()).points)}` },
     ] },
     { titre: 'Ensemble', entrees: [
       { href: '#amis', nom: 'Combat entre amis', ico: 'combat', detail: 'Salle avec un code' },

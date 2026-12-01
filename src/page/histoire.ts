@@ -174,7 +174,7 @@ export function progression(c: Collection): [number, number] | null {
   const e = etapeEnCours(c);
   if (!e) return null;
   if (e.id.startsWith('nations-')) return [Math.min(nationsBattues(c), nbNations(e.id)), nbNations(e.id)];
-  if (e.id === 'club-10') return [niveauClub(c), REGLES.club.niveauSaison];
+  if (e.id === 'club-10') return [Math.min(niveauClub(c), REGLES.club.niveauSaison), REGLES.club.niveauSaison];
   if (e.id === 'club') return [Math.min(c.medailles, REGLES.club.medaillesOuverture), REGLES.club.medaillesOuverture];
   return null;
 }

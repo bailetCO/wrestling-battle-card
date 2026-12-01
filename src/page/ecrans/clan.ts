@@ -2,6 +2,7 @@
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
+import { MEDAILLES_PLAFOND, PALIERS_PUISSANCE, coffreClan, palierPuissance, puissanceClan } from '../../../functions/src/puissance-clan';
 import { niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import {
@@ -208,6 +209,7 @@ export async function ecranClan(message = '') {
       <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le clan</small></span>
       <span class="mc-actions"><button class="principal petit-bouton" data-accepter-dem="${d.uid}">Accepter</button><button class="secondaire petit-bouton" data-refuser-dem="${d.uid}">Refuser</button></span>
     </li>`).join('')}</ul></section>` : ''}
+    ${blocPuissance(clan)}
     <section class="bloc marge">
       <h2>Membres <small>${nbMembres(clan)}/${MAX_MEMBRES}</small></h2>
       <p class="note">Coach : le créateur · Coach adjoint : nommé par le Coach · Élève : membre depuis plus d'un jour · Stagiaire : nouveau.</p>
@@ -252,7 +254,25 @@ export async function ecranClan(message = '') {
   // Pseudo ou lutteur changés depuis l'entrée dans le clan : la fiche du membre est mise à jour.
   const p = profilClan(S.collection);
   const moi = clan.membres[uid];
-  if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso))) void actionClan('profil', { profil: p }).catch(() => undefined);
+  if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso) || (moi.medailles ?? 0) !== p.medailles)) void actionClan('profil', { profil: p }).catch(() => undefined); // médailles : puissance du clan (1er/12/2026)
+}
+
+// Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club des membres (chacune
+// plafonnée à celles du niveau 50) ; paliers : coffre chaque semaine et bonus en guerre de clan.
+function blocPuissance(clan: { membres: Record<string, { medailles?: number }> }): string {
+  const p = puissanceClan(clan.membres);
+  const n = palierPuissance(p);
+  const suivant = PALIERS_PUISSANCE[n];
+  const max = PALIERS_PUISSANCE[PALIERS_PUISSANCE.length - 1].puissance;
+  const coffre = coffreClan(p);
+  const texteCoffre = (x: (typeof PALIERS_PUISSANCE)[number]) => [`${x.pieces} pièces`, x.rares ? `${x.rares} booster rare` : '', x.epiques ? `${x.epiques} booster épique` : ''].filter(Boolean).join(' + ');
+  return `<section class="bloc marge clan-puissance">
+    <h2>Puissance du clan <small>${p.toLocaleString('fr-FR')} / ${max.toLocaleString('fr-FR')}</small></h2>
+    <div class="jauge-club"><i style="width:${Math.min(100, (p / max) * 100)}%"></i></div>
+    <p>${n ? `<b>Palier ${n}</b> : coffre de ${texteCoffre(coffre!)} pour chaque membre chaque semaine, et <b>+${coffre!.bonusGuerre} %</b> pour vos lutteurs en guerre de clan.` : 'Aucun palier atteint pour l\'instant.'}</p>
+    ${suivant ? `<p class="note">Palier ${n + 1} à ${suivant.puissance.toLocaleString('fr-FR')} : coffre de ${texteCoffre(suivant)}, +${suivant.bonusGuerre} % en guerre.</p>` : ''}
+    <p class="note">La puissance additionne les médailles de club de chaque membre (jusqu'au niveau 50 de son club, ${MEDAILLES_PLAFOND.toLocaleString('fr-FR')} médailles au plus). Le coffre arrive avec les récompenses de la guerre, le dimanche midi.</p>
+  </section>`;
 }
 
 // ---------- Onglet Chat (étape C2, 29/11/2026) ----------

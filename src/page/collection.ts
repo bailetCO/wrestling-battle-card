@@ -1,4 +1,5 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
+import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
 import { contientGrosMot } from '../../functions/src/clans-regles';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
@@ -356,21 +357,19 @@ export const niveauCompte = (c: Collection) => 1 + Math.floor(c.medailles / REGL
 
 // ---------- Mon Club ----------
 
-// Niveau du club : 0 tant qu'il est fermé, puis 1 à 5 selon les médailles.
-export function niveauClub(c: Collection): number {
-  const K = REGLES.club;
-  if (c.medailles < K.medaillesOuverture) return 0;
-  return Math.min(K.niveauMax, 1 + Math.floor((c.medailles - K.medaillesOuverture) / K.medaillesParNiveau));
-}
+// Niveau du club : 0 tant qu'il est fermé, puis 1 à 50 selon les médailles (1er/12/2026 : au-delà du
+// niveau 10, rien de plus pour le club ; ses médailles comptent pour la puissance du clan).
+export const niveauClub = (c: Collection): number => niveauDepuisMedailles(c.medailles);
+// Le niveau qui compte pour le club lui-même (places, boosters rares, saison) : 10 au plus.
+export const niveauUtileClub = (c: Collection) => Math.min(REGLES.club.niveauMax, niveauClub(c));
 
-export const placesClub = (c: Collection) => niveauClub(c) * REGLES.club.placesParNiveau;
+export const placesClub = (c: Collection) => niveauUtileClub(c) * REGLES.club.placesParNiveau;
 
-// Médailles à atteindre pour le niveau suivant (null au niveau maximum).
+// Médailles à atteindre pour le niveau suivant (null au niveau 50).
 export function medaillesNiveauSuivant(c: Collection): number | null {
-  const K = REGLES.club;
   const n = niveauClub(c);
-  if (n >= K.niveauMax) return null;
-  return K.medaillesOuverture + n * K.medaillesParNiveau;
+  if (n >= REGLES.club.niveauPlafond) return null;
+  return medaillesPourNiveau(n + 1);
 }
 
 // ---------- Combat automatique ----------
@@ -392,7 +391,7 @@ export function adversaireAuto(c: Collection, hasard: Hasard, sauf: (id: string)
 export function recompensesClub(c: Collection, hasard: Hasard): { niveau: number; booster: Booster }[] {
   const K = REGLES.club;
   const r: { niveau: number; booster: Booster }[] = [];
-  for (let n = Math.max(c.clubRecompense + 1, K.niveauBooster); n <= niveauClub(c); n++) {
+  for (let n = Math.max(c.clubRecompense + 1, K.niveauBooster); n <= niveauUtileClub(c); n++) {
     for (let k = 0; k < K.boostersRaresParNiveau; k++) r.push({ niveau: n, booster: ouvrirBooster(c, hasard, 'rare') });
     c.clubRecompense = n;
   }
