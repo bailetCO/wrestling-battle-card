@@ -11,7 +11,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.65.3',
     date: '2026-12-01',
     lignes: [
-      'Nouveau : le jeu compte ses visiteurs, de façon totalement anonyme (un numéro au hasard, rien sur toi), pour suivre la bêta.',
+      'Nouveau : le jeu compte ses visiteurs et les joueurs en ligne, de façon totalement anonyme (un numéro au hasard, rien sur toi), pour suivre la bêta.',
       'Tout est expliqué dans « Confidentialité », sous « Plus » en bas du menu.',
     ],
   },

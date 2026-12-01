@@ -427,6 +427,9 @@ export const REGLES = {
   // (sinon l'action est choisie comme le ferait l'ordinateur) et pour composer une séquence (Enchaînement).
   // fenetre (02/12/2026, demande de Corentin) : le chrono continue pendant la Vision de jeu et le pile ou
   // face, avec ce nombre de secondes en plus ; à zéro, l'action est gardée / la face tirée au hasard.
+  // Joueurs en ligne (02/12/2026) : signal toutes les intervalleS secondes ; actif = vu depuis actifMin minutes.
+  presence: { intervalleS: 120, actifMin: 5 },
+
   chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après

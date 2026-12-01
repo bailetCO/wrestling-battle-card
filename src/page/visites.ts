@@ -8,6 +8,7 @@
 // Tout le monde est compté (choix de Corentin) : mesure d'audience anonyme (pas de consentement
 // demandé, mais mention dans « Confidentialité »).
 
+import { REGLES } from '../moteur';
 import { FIREBASE, connexion } from './firebase';
 
 const CLE_APPAREIL = 'wbc-appareil';
@@ -86,4 +87,42 @@ export function resumeVisites(parJour: JourVisites[]) {
     semaine: { visites: somme(parJour.slice(-7), 'visiteurs'), nouveaux: somme(parJour.slice(-7), 'nouveaux') },
     mois: { visites: somme(parJour.slice(-30), 'visiteurs'), nouveaux: somme(parJour.slice(-30), 'nouveaux') },
   };
+}
+
+// ---------- Joueurs en ligne (02/12/2026, demande de Corentin) ----------
+// Tant que le jeu est ouvert et affiché, l'appareil écrit toutes les REGLES.presence.intervalleS secondes
+// presences/<numéro> = { vu: heure du serveur, combat: en combat en ligne ? }. L'administrateur compte
+// ceux vus depuis REGLES.presence.actifMin minutes. Même numéro au hasard que les visites.
+
+
+async function signaler(numero: string, combat: boolean) {
+  await fetch(`${BASE}:commit`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ writes: [{ update: { name: `${DOCS}/presences/${numero}`, fields: { combat: { booleanValue: combat } } }, updateTransforms: [{ fieldPath: 'vu', setToServerValue: 'REQUEST_TIME' }] }] }),
+  }).catch(() => undefined);
+}
+
+let minuteur: ReturnType<typeof setInterval> | null = null;
+export function demarrerPresence(enCombatLigne: () => boolean) {
+  const tic = () => {
+    if (document.hidden) return;
+    const numero = lire(CLE_APPAREIL);
+    if (numeroValide(numero)) void signaler(numero, enCombatLigne());
+  };
+  if (minuteur) clearInterval(minuteur);
+  minuteur = setInterval(tic, REGLES.presence.intervalleS * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tic(); });
+  setTimeout(tic, 3000); // après la visite du jour (qui crée le numéro)
+}
+
+// Administrateur : joueurs actifs ces dernières minutes, dont en combat en ligne.
+export async function lireEnLigne(maintenant = Date.now()): Promise<{ joueurs: number; enCombat: number }> {
+  const s = await connexion();
+  const depuis = new Date(maintenant - REGLES.presence.actifMin * 60_000).toISOString();
+  const q = { structuredQuery: { from: [{ collectionId: 'presences' }], select: { fields: [{ fieldPath: 'combat' }] },
+    where: { fieldFilter: { field: { fieldPath: 'vu' }, op: 'GREATER_THAN', value: { timestampValue: depuis } } }, limit: 5000 } };
+  const r = await fetch(`${BASE}:runQuery`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`Lecture refusée (${r.status})`);
+  const lignes = ((await r.json()) as { document?: { fields?: { combat?: { booleanValue?: boolean } } } }[]).filter((l) => l.document);
+  return { joueurs: lignes.length, enCombat: lignes.filter((l) => l.document!.fields?.combat?.booleanValue).length };
 }
