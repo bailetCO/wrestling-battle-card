@@ -16,7 +16,7 @@
 
 import { pseudoAffichable } from '../../functions/src/clans-regles';
 import {
-  ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
+  ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, REGLES, choixOrdinateur, sequenceOrdinateur, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
   type Choix, type EtatCombat, type Face, type IdAction, type Joueur, type NiveauCarte,
 } from '../moteur';
 import mqtt from 'mqtt';
@@ -117,6 +117,7 @@ export interface Presence {
   ck: string | null; // contrôle : résumé de l'état après le dernier tour
   jt?: string; // jeton tiré au hasard : départage deux joueurs qui ont le même rôle
   ar?: number; // heure d'arrivée dans la salle (ms, 1er/12/2026) : le premier arrivé garde la salle
+  rmp?: Record<string, number>; // tours joués à la place de l'ami parti (n° de tour → son code), 01/12/2026
 }
 
 export function presenceVide(role: Role, m = 0, moi?: { mo?: ModeSalle | null; co?: string | null; ic?: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean; ar?: number }): Presence {
@@ -172,6 +173,7 @@ export function lirePresence(p: Readonly<Record<string, unknown>>): Presence | n
     ck: txt(p.ck, 2000, /^[^<>"'`&]*$/),
     jt: txt(p.jt, 80) ?? undefined,
     ar: nombre(p.ar),
+    rmp: dico(p.rmp, (v) => ent(v, -1e9, 1e9)),
   };
 }
 
@@ -220,6 +222,21 @@ export const desaccordControle = (ckAmi: string | null | undefined, n: number, e
 // il ne doit pas décaler le hasard commun du combat.
 const hasardApercu = (graine: number, t: number) => creerHasard((graine * 31 + t * 7919 + 1) >>> 0);
 
+// Jouer à la place d'un joueur parti (01/12/2026) : comme l'ordinateur de niveau normal, avec un hasard
+// tiré du numéro du combat, du tour et du joueur. Le même calcul sur les deux téléphones : celui du
+// joueur qui revient vérifie qu'on a bien joué ce que le jeu aurait choisi.
+const graineRemplacement = (graine: number, t: number, j: number, cle = '') => {
+  let x = (graine * 131 + t * 7919 + j * 104729 + 7) >>> 0;
+  for (const ch of cle) x = (Math.imul(x ^ ch.charCodeAt(0), 2654435761)) >>> 0;
+  return x;
+};
+export function codeRemplacement(etat: EtatCombat, j: Joueur, graine: number, t: number): number {
+  const h = creerHasard(graineRemplacement(graine, t, j));
+  return etat.enchainement ? coderSequence(sequenceOrdinateur(etat, j, h, 'normal')) : coder(choixOrdinateur(etat, j, h, 'normal'));
+}
+export const faceRemplacement = (graine: number, t: number, cle: string, j: number): Face =>
+  (creerHasard(graineRemplacement(graine, t, j, cle))() < 0.5 ? 'pile' : 'face');
+
 class BesoinFace extends Error {
   constructor(readonly joueur: Joueur, readonly cle: string) {
     super('pile ou face');
@@ -264,6 +281,8 @@ export interface Vue {
   pileOuFace: boolean; // je dois annoncer pile ou face
   attente: string | null; // ce qu'on attend de l'ami
   abandon: 'moi' | 'ami' | null;
+  remplace: boolean; // le jeu a joué au moins un tour à ma place (j'étais parti) : victoire à moitié des points
+  amiRemplace: boolean; // l'ami est parti : le jeu joue à sa place
   revancheAmi: boolean;
   revancheMoi: boolean;
   desaccord: boolean; // les deux téléphones ne calculent pas la même chose
@@ -275,6 +294,19 @@ export class Duel {
   private moiP: Presence;
   private secret: { t: number; m: number; choix: Choix; sel: string; seq?: Choix[] } | null = null;
   private faceCle = ''; // l'annonce pile ou face attendue de moi (clé dans fc)
+  // Ami parti (01/12/2026) : sa dernière présence connue, le début du tour en cours (pour le délai), et
+  // les délais (secondes) avant de jouer à sa place : 1er tour manqué, puis tours suivants s'il est encore absent.
+  private dernierAmi: Presence | null = null;
+  private debutTour: { t: number; m: number; quand: number } | null = null;
+  private remplacementEnCours = '';
+  private minuterie: ReturnType<typeof setTimeout> | undefined;
+  horloge: () => number = () => Date.now();
+  delais = { premier: (REGLES.chrono.action + 10) * 1000, suivant: REGLES.chrono.action * 1000, facteurSequence: REGLES.chrono.sequence / REGLES.chrono.action };
+  private reveiller(quand: number) {
+    clearTimeout(this.minuterie);
+    this.minuterie = setTimeout(() => this.avancer(), Math.max(0, quand - this.horloge()) + 20);
+    (this.minuterie as { unref?: () => void }).unref?.();
+  }
   private enCours = false; // un calcul asynchrone (empreinte) est en cours
   private empreinteVerifiee = ''; // dernier choix de l'ami dont l'empreinte a été contrôlée
   private empreinteOk = true; // résultat de ce contrôle
@@ -465,7 +497,7 @@ export class Duel {
     return {
       phase: 'attente-ami', moi: this.moi, modeSalle: null, amiCoach: null, amiIdCoach: null, amiPresent: false, amiLutteur: null, monLutteur: null, amiStyle: 0, monStyle: 0, amiNiveau: null, rapide: false, enchainement: false, infini: false, epuisement: null, autoMoi: false, autoAmi: false, auto: false,
       etat: null, tours: [], graine: null, aChoisir: false, monChoix: null, maSequence: null, initiative: null, pileOuFace: false,
-      attente: null, abandon: null, revancheAmi: false, revancheMoi: false, desaccord: false,
+      attente: null, abandon: null, remplace: false, amiRemplace: false, revancheAmi: false, revancheMoi: false, desaccord: false,
     };
   }
 
@@ -530,6 +562,13 @@ export class Duel {
       this.publier();
     }
     if (ami && ami.m !== this.moiP.m) ami = null; // l'ami est encore dans l'ancienne manche
+    // Ami parti en plein combat (application fermée, 01/12/2026) : on garde sa dernière présence connue,
+    // et le jeu joue à sa place jusqu'à son retour.
+    const combatLance = (p: Presence | null) => !!p && !!p.lu && !!this.moiP.lu && (this.role === 'hote' ? this.moiP.g : p.g) !== null;
+    if (ami && combatLance(ami)) this.dernierAmi = ami;
+    else if (!ami && this.dernierAmi && this.dernierAmi.m === this.moiP.m && combatLance(this.dernierAmi)) ami = this.dernierAmi;
+    else if (!ami) this.dernierAmi = null;
+    const amiParti = !v.amiPresent && !!ami;
 
     const moi = this.moiP;
     v.modeSalle = this.role === 'hote' ? moi.mo ?? 'base' : ami?.mo ?? null;
@@ -615,8 +654,10 @@ export class Duel {
       const choisirFace = (j: Joueur): Face => {
         const cle = ench ? `${t}.${essais[j]++}` : String(t);
         const f = P[j].fc[cle];
-        if (!f) throw new BesoinFace(j, cle);
-        return f;
+        if (f) return f;
+        // Joueur remplacé ce tour-là : annonce calculée, la même sur les deux téléphones.
+        if (P[j === 0 ? 1 : 0].rmp?.[String(t)] !== undefined || this.remplacementEnCours === `${t}:${j}`) return faceRemplacement(graine, t, cle, j);
+        throw new BesoinFace(j, cle);
       };
       try {
         if (!ench) {
@@ -637,15 +678,37 @@ export class Duel {
         throw err;
       }
     };
+    // Historiques effectifs (01/12/2026) : les tours d'un joueur, complétés par ceux que l'autre a joués à sa
+    // place (rmp) ; ami parti après avoir dévoilé son choix : ce choix compte pour ce tour.
+    const H: [number[], number[]] = [hote, invite].map((p, j) => {
+      const autre = j === 0 ? invite : hote;
+      // Un tour joué à sa place compte, même s'il l'a joué lui-même en même temps (il était en retard).
+      const r: number[] = [];
+      for (;;) {
+        const k = String(r.length);
+        if (autre.rmp?.[k] !== undefined) r.push(autre.rmp[k]);
+        else if (r.length < p.h.length) r.push(p.h[r.length]);
+        // Choix dévoilé que l'autre a déjà joué (le joueur est parti ou bloqué avant de l'enregistrer) : il compte.
+        else if (p.t === r.length && p.rev && autre.h.length > r.length) r.push(p.rev.c);
+        else break;
+      }
+      return r;
+    }) as [number[], number[]];
     let n = 0;
     try {
-      while (!etat.termine && n < hote.h.length && n < invite.h.length) {
-        etat = jouerT(n, hote.h[n], invite.h[n]);
+      while (!etat.termine && n < H[0].length && n < H[1].length) {
+        // Un tour joué à la place d'un joueur : on vérifie que c'est bien le choix calculé (personne ne triche).
+        for (const j of [0, 1] as Joueur[]) {
+          if ((j === 0 ? invite : hote).rmp?.[String(n)] !== undefined && H[j][n] !== codeRemplacement(etat, j, graine, n)) throw new Error('remplacement');
+        }
+        etat = jouerT(n, H[0][n], H[1][n]);
         n++;
       }
     } catch {
       this.noterDesaccord(v); // un historique incohérent : on s'arrête là
     }
+    v.remplace = Object.keys(ami.rmp ?? {}).length > 0;
+    v.amiRemplace = amiParti || Object.keys(moi.rmp ?? {}).some((k) => Number(k) >= ami.h.length);
     v.etat = etat;
     v.tours = tours;
     if (ami.h.length === n && desaccordControle(ami.ck, n, etat)) this.noterDesaccord(v);
@@ -665,6 +728,16 @@ export class Duel {
 
     // ----- Le tour en cours : n -----
     const t = n;
+    // Retour après une absence (01/12/2026) : le jeu a joué des tours à ma place ; je les reprends dans
+    // mon historique, puis je rejoue normalement, directement au tour en cours.
+    const monH = H[this.moi];
+    if (moi.h.length < monH.length || monH.some((c, i) => c !== moi.h[i])) {
+      v.attente = 'En attente de synchronisation…';
+      this.secret = null;
+      this.maj({ h: monH, t: n, eng: null, rev: null, ap: null });
+      return;
+    }
+    if (!this.debutTour || this.debutTour.t !== t || this.debutTour.m !== moi.m) this.debutTour = { t, m: moi.m, quand: this.horloge() };
     if (moi.h.length > t) {
       // J'ai déjà joué ce tour, j'attends que l'ami publie le sien.
       v.attente = 'Ton ami termine le tour…';
@@ -706,9 +779,45 @@ export class Duel {
     const amiRev = amiFini ? { c: ami.h[t], s: '' } : ami.t === t ? ami.rev : null;
     const amiAp = ami.t === t ? ami.ap : null;
 
-    if (!amiEng) {
-      v.attente = 'Ton ami choisit son action…';
-      return this.emettre(v);
+    const bloque = !amiFini; // parti, ou présent mais qui ne joue plus (application en arrière-plan)
+    const dejaRemplace = moi.rmp?.[String(t - 1)] !== undefined && ami.h.length < t;
+    const finDelai = this.debutTour!.quand + (dejaRemplace ? this.delais.suivant : this.delais.premier) * (ench ? this.delais.facteurSequence : 1);
+    if (bloque && this.horloge() < finDelai) {
+      this.reveiller(finDelai); // on revient voir à la fin du délai
+      if (!amiEng) {
+        v.attente = amiParti ? 'Ton adversaire a quitté le combat : le jeu jouera à sa place…' : 'Ton ami choisit son action…';
+        return this.emettre(v);
+      }
+    }
+    if (bloque && this.horloge() >= finDelai) {
+      // Ami parti ou bloqué (01/12/2026) : à la fin du délai, le jeu joue à sa place (comme l'ordinateur).
+      const codeAmi = codeRemplacement(etat, amiJ, graine, t);
+      if (initMoi && !moi.rev) {
+        const choixAmi = ench ? decoderSequence(codeAmi) : [decoder(codeAmi)];
+        const derniere = choixAmi[choixAmi.length - 1].action;
+        v.initiative = ench ? [derniere] : apercuInitiative(etat, moiJ, derniere, hasardApercu(graine, t)) ?? [derniere];
+        v.attente = null;
+        return this.emettre(v);
+      }
+      const monCode = moi.rev ? moi.rev.c : secret.seq ? coderSequence(secret.seq) : coder(secret.choix);
+      this.remplacementEnCours = `${t}:${amiJ}`;
+      try {
+        jouerT(t, moiJ === 0 ? monCode : codeAmi, moiJ === 0 ? codeAmi : monCode, false);
+      } catch (err) {
+        if (err instanceof BesoinFace && err.joueur === moiJ) {
+          v.pileOuFace = true;
+          this.faceCle = err.cle;
+          if (ench) v.maSequence = decoderSequence(monCode); else v.monChoix = decoder(monCode);
+          return this.emettre(v);
+        }
+        this.noterDesaccord(v);
+        return this.emettre(v);
+      } finally {
+        this.remplacementEnCours = '';
+      }
+      this.secret = null;
+      this.maj({ h: [...moi.h, monCode], rmp: { ...(moi.rmp ?? {}), [String(t)]: codeAmi } });
+      return;
     }
 
     // Initiative

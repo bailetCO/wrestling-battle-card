@@ -283,10 +283,13 @@ function momentFin(): Moment | null {
 let divisionFin: { gain: number; monte: string | null } | null = null;
 // `abandon` (01/12/2026) : abandonner coûte 3 points de plus qu'une défaite (−7 contre un joueur, −10
 // contre l'ordinateur quand personne n'est trouvé).
-export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false) {
+// `moitieVictoire` (01/12/2026) : le jeu a joué à la place du joueur parti pendant le combat ; s'il gagne,
+// il ne reçoit que la moitié des points.
+export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false, moitieVictoire = false) {
   const R = REGLES.classement, O = R.ordiSiPersonne;
   const perte = pertesClassement(demi);
-  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: demi ? O.victoire : R.victoireEnLigne, defaite: abandon ? perte.abandon : perte.defaite });
+  const victoire = demi ? O.victoire : R.victoireEnLigne;
+  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite });
   S.pointsFin = divisionFin.gain;
   if (divisionFin.monte) jouer('palier', 1.4);
   histoire({ type: 'etat' }); // quêtes « division Argent / Or »
