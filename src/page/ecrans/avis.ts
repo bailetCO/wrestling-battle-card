@@ -21,6 +21,7 @@ import { VERSION } from '../nouveautes';
 import { compteActuel } from '../compte';
 import { fenetreCompte } from './compte';
 import { choisirPlace, type Rect } from '../place-bouton';
+import { chercherProblemes, visageJarvis } from '../support';
 
 const envoi = (d: Donnees) => envoyer(deposer, 'avis', d, 'avis');
 
@@ -159,23 +160,40 @@ export function fenetreAvis() {
 
 const imageVers = (b64: string) => `data:image/jpeg;base64,${b64}`;
 
+// Problèmes connus qui ressemblent à ce que tape le joueur (page Support, B) : JARVIS donne la solution avant l'envoi.
+export const blocConnus = (texte: string, theme: string) => {
+  const l = chercherProblemes(texte, theme, 2);
+  return !l.length ? '' : `<div class="sp-connus"><p class="sp-connus-titre">JARVIS connaît peut-être déjà ce problème :</p>${l.map((p) => `
+    <details class="sp-connu"><summary><img src="${visageJarvis(p.humeur)}" alt="" width="28" height="28"> ${echap(p.titre)}</summary><p>${echap(p.solution)}</p></details>`).join('')}</div>`;
+};
+
 // `capture` : l'écran photographié par le jeu juste avant (bouton 🐞), en base64 ; null si la capture a échoué.
-export function fenetreBug(description = '', capture: string | null = null) {
+// `options.theme` : thème déjà choisi (page Support) ; `options.idee` : proposer une idée (pas de capture exigée) ;
+// `options.depuisSupport` : ouvert depuis la page Support (pas de capture automatique : celle du téléphone est demandée).
+export function fenetreBug(description = '', capture: string | null = null, options: { theme?: string; idee?: boolean; depuisSupport?: boolean } = {}) {
   let capture2 = '';
+  const idee = options.idee === true;
+  const themeChoisi = idee ? 'idee' : options.theme ?? '';
+  const sansCapture = idee
+    ? '<p class="note">Une capture n\'est pas obligatoire pour une idée, mais tu peux en ajouter une.</p>'
+    : options.depuisSupport
+      ? '<p class="note">Ajoute une capture d\'écran du problème (prise avec ton téléphone). Astuce : sur l\'écran du problème, le bouton 🐞 la prend pour toi.</p>'
+      : '<p class="note">La capture automatique n\'a pas marché : ajoute ta capture d\'écran.</p>';
   const f = ouvrirFenetre(`
-    <h2>Signaler un problème</h2>
+    <h2>${idee ? 'Proposer une idée' : 'Signaler un problème'}</h2>
     <form class="av-form" novalidate>
-      <label class="av-libre">Thème
-        <select name="theme"><option value="">Choisis…</option>${THEMES_SIGNALEMENT.map((t) => `<option value="${t.id}">${echap(t.nom)}</option>`).join('')}</select></label>
-      <label class="av-libre">Que s'est-il passé ? Qu'est-ce que tu faisais juste avant ?
-        <textarea name="texte" maxlength="${LIMITES_SIGNALEMENT.texteMax}" rows="4" placeholder="Exemple : il y a un 1 sur le bouton Modes, mais rien dans la fenêtre.">${echap(description)}</textarea></label>
+      <label class="av-libre" ${idee ? 'hidden' : ''}>Thème
+        <select name="theme"><option value="">Choisis…</option>${THEMES_SIGNALEMENT.filter((t) => idee || t.id !== 'idee').map((t) => `<option value="${t.id}" ${t.id === themeChoisi ? 'selected' : ''}>${echap(t.nom)}</option>`).join('')}</select></label>
+      <label class="av-libre">${idee ? 'Ton idée pour le jeu' : 'Que s\'est-il passé ? Qu\'est-ce que tu faisais juste avant ?'}
+        <textarea name="texte" maxlength="${LIMITES_SIGNALEMENT.texteMax}" rows="4" placeholder="${idee ? 'Exemple : un mode entraînement à deux sur le même téléphone.' : 'Exemple : il y a un 1 sur le bouton Modes, mais rien dans la fenêtre.'}">${echap(description)}</textarea></label>
+      <div class="sg-connus-zone">${idee || options.depuisSupport ? '' : blocConnus(description, themeChoisi)}</div>
       <fieldset class="sg-sujets"><legend>Ce que tu aimerais voir s'améliorer (1 à ${SUJETS_MAX})</legend>
         <div class="av-cases">${SUJETS_AMELIORATION.map((t) => `<label class="av-case"><input type="checkbox" name="sujet" value="${t.id}"> ${echap(t.nom)}</label>`).join('')}</div></fieldset>
       <div class="sg-captures">
-        ${capture ? `<figure><img src="${imageVers(capture)}" alt="Capture du jeu"><figcaption>Capture du jeu</figcaption></figure>` : '<p class="note">La capture automatique n\'a pas marché : ajoute ta capture d\'écran.</p>'}
+        ${capture ? `<figure><img src="${imageVers(capture)}" alt="Capture du jeu"><figcaption>Capture du jeu</figcaption></figure>` : sansCapture}
         <figure class="sg-capture2" hidden><img alt="Ta capture d'écran"><figcaption>Ta capture</figcaption></figure>
       </div>
-      <label class="secondaire lien-bouton sg-choisir">Ajouter une capture d'écran (facultatif)<input type="file" accept="image/*" name="capture2" hidden></label>
+      <label class="secondaire lien-bouton sg-choisir">Ajouter une capture d'écran${capture || idee ? ' (facultatif)' : ''}<input type="file" accept="image/*" name="capture2" hidden></label>
       <p class="note">Seulement une capture d'écran du jeu (pas de photo). Le jeu joint la version, le type de téléphone, la taille de l'écran, l'écran où tu étais et ton dernier combat. Rien d'autre.</p>
       ${blocContact()}
       <div class="av-etat" role="status"></div>
@@ -184,6 +202,14 @@ export function fenetreBug(description = '', capture: string | null = null) {
     <button class="lien" data-fermer>Annuler</button>`, true);
   brancherContact(f);
   const etat = f.querySelector<HTMLElement>('.av-etat')!;
+  // Problèmes connus : mis à jour quand le joueur change de thème ou écrit (B).
+  if (!idee && !options.depuisSupport) { // depuis la page Support : les problèmes connus ont déjà été montrés
+    const zone = f.querySelector<HTMLElement>('.sg-connus-zone')!;
+    const majConnus = () => { zone.innerHTML = blocConnus(f.querySelector<HTMLTextAreaElement>('[name="texte"]')!.value, f.querySelector<HTMLSelectElement>('[name="theme"]')!.value); };
+    let attente = 0;
+    f.querySelector('[name="texte"]')!.addEventListener('input', () => { clearTimeout(attente); attente = window.setTimeout(majConnus, 400); });
+    f.querySelector('[name="theme"]')!.addEventListener('change', majConnus);
+  }
   // Au plus SUJETS_MAX sujets : les autres cases se grisent.
   const sujets = [...f.querySelectorAll<HTMLInputElement>('[name="sujet"]')];
   sujets.forEach((c) => c.addEventListener('change', () => {
@@ -223,7 +249,9 @@ export function fenetreBug(description = '', capture: string | null = null) {
     bouton.disabled = true; etat.textContent = 'Envoi…';
     const erreur = await envoyerSignalement(demande);
     if (erreur) { etat.textContent = erreur; bouton.disabled = false; return; }
-    f.querySelector('form')!.outerHTML = '<p class="av-merci">Ton signalement est bien arrivé. Merci de nous aider à corriger le jeu !</p>';
+    f.querySelector('form')!.outerHTML = `<p class="av-merci">${idee ? 'Ton idée est bien arrivée. Merci !' : 'Ton signalement est bien arrivé. Merci de nous aider à corriger le jeu !'}</p>
+      <p class="note">Tu peux suivre ${idee ? 'ton idée' : 'ton signalement'} dans la page Support, « Mes signalements ».</p>
+      <a class="secondaire lien-bouton" href="#support" data-fermer>Aller à la page Support</a>`;
   });
 }
 

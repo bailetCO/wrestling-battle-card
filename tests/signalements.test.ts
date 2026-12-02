@@ -11,7 +11,7 @@ test('signalement complet accepté (thème, commentaire, capture du jeu)', () =>
   const v = validerSignalement(base);
   assert.ok(typeof v !== 'string');
   assert.equal(v.theme, 'affichage');
-  assert.equal(THEMES_SIGNALEMENT.length, 7);
+  assert.equal(THEMES_SIGNALEMENT.length, 8); // + « idée » (page Support)
 });
 
 test('signalement : thème, commentaire et capture obligatoires ; capture du téléphone seule acceptée', () => {

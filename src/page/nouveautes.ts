@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.2';
+export const VERSION = '0.69.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.69.3',
+    date: '2026-12-02',
+    lignes: [
+      'Nouvelle page Support (Profil) : JARVIS, l\'assistant du jeu, répond aux questions fréquentes et connaît la solution des problèmes déjà repérés.',
+      'Signaler un problème ou proposer une idée en quelques appuis, puis suivre tes signalements dans « Mes signalements ».',
+      'Nouvel écran d\'ouverture STUDIO COCOACH en haute définition.',
+    ],
+  },
   {
     version: '0.69.2',
     date: '2026-12-02',

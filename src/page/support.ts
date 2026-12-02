@@ -1,0 +1,121 @@
+// Page Support avec JARVIS (Corentin, 02/12/2026, maquette C avec A et B) : sans IA payante. JARVIS répond avec
+// des textes écrits à l'avance : questions fréquentes, problèmes connus et leur solution, choix rapides qui
+// préparent le signalement. Ce fichier ne contient que les textes et les règles (aucun affichage) : il est
+// testé (tests/support.test.ts) et tenu à jour par JARVIS-admin (skill /jarvis) quand un problème est corrigé.
+
+import type { StatutSignalement, ThemeSignalement } from '../../functions/src/signalements-regles';
+
+// Les 7 visages de JARVIS (public/personnages/jarvis/visage-<humeur>.webp).
+export const HUMEURS_JARVIS = ['sourire', 'fier', 'rire', 'serieux', 'etonne', 'malin', 'reflechit'] as const;
+export type HumeurJarvis = (typeof HUMEURS_JARVIS)[number];
+export const visageJarvis = (h: HumeurJarvis) => `personnages/jarvis/visage-${h}.webp`;
+export const POSES_JARVIS = ['presente', 'bras-croises', 'accueil', 'tablette', 'idee', 'victoire', 'desole'] as const;
+export type PoseJarvis = (typeof POSES_JARVIS)[number];
+export const poseJarvis = (p: PoseJarvis) => `personnages/jarvis/pose-${p}.webp`;
+
+export const ACCUEIL_SUPPORT = 'Bonjour, coach. Je suis JARVIS, l\'assistant du jeu. Dis-moi ce qui t\'amène : je connais les questions les plus fréquentes et les problèmes déjà repérés.';
+
+// ---------- Questions fréquentes ----------
+
+export interface QuestionSupport { id: string; question: string; reponse: string; humeur: HumeurJarvis }
+
+export const FAQ_SUPPORT: QuestionSupport[] = [
+  { id: 'sauvegarde', humeur: 'serieux', question: 'Comment ne pas perdre ma collection ?',
+    reponse: 'Crée un compte (Profil, Plus, « Mon compte ») : ta collection est alors gardée en ligne. Sur un nouveau téléphone, choisis « J\'ai déjà un compte » et connecte-toi avec la même adresse.' },
+  { id: 'pieces', humeur: 'malin', question: 'Comment gagner des pièces et des boosters ?',
+    reponse: 'En gagnant des combats, avec les quêtes du jour et de la semaine, la saison, les tournois et les événements. La boutique propose aussi des offres chaque jour.' },
+  { id: 'classe', humeur: 'fier', question: 'C\'est quoi un combat classé ?',
+    reponse: 'Un combat en ligne qui compte pour le classement. Si aucun joueur n\'est libre, je te trouve un adversaire de ton niveau parmi les lutteurs des autres joueurs, joué par l\'ordinateur.' },
+  { id: 'semaine', humeur: 'fier', question: 'Comment gagner un code créateur ?',
+    reponse: 'Les meilleurs joueurs de chaque classement de la semaine reçoivent des cartes créateurs, le dimanche à midi. Les pôles les mieux classés du mois aussi.' },
+  { id: 'photo', humeur: 'sourire', question: 'Quand ma photo apparaîtra-t-elle sur ma carte ?',
+    reponse: 'Ta photo est transformée en illustration avant d\'apparaître sur ta carte Personnage. Ça peut prendre quelques jours. Ta photo d\'origine n\'est jamais montrée aux autres joueurs.' },
+  { id: 'noel', humeur: 'rire', question: 'Où trouver les cartes de Noël ?',
+    reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
+  { id: 'en-ligne', humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
+    reponse: 'Ajoute-les avec leur code (onglet Amis) ou depuis la liste des joueurs en ligne, puis lance un défi. Tu peux aussi rejoindre un pôle pour la guerre des pôles.' },
+  { id: 'bouton-bug', humeur: 'reflechit', question: 'À quoi sert le bouton 🐞 ?',
+    reponse: 'Il photographie l\'écran où tu es et ouvre le signalement : c\'est le meilleur moyen de me montrer un problème. Tu peux le masquer (Profil, Plus) et le remettre quand tu veux.' },
+];
+
+// ---------- Problèmes connus (B) ----------
+
+export interface ProblemeConnu {
+  id: string; theme: ThemeSignalement; titre: string; solution: string; humeur: HumeurJarvis;
+  mots: string[]; // mots qui le font reconnaître dans la description du joueur (sans accents, en minuscules)
+}
+
+// Tenu à jour par JARVIS-admin : un problème corrigé dans une version reste ici quelques semaines avec la
+// solution « mets le jeu à jour », puis est retiré.
+export const PROBLEMES_CONNUS: ProblemeConnu[] = [
+  { id: 'avent', theme: 'boutique', humeur: 'reflechit', titre: 'Le calendrier de l\'Avent ne s\'affiche pas',
+    solution: 'Le cadeau du jour arrive à minuit (heure de Paris). Si la bannière manque, le jeu réessaie tout seul toutes les 2 minutes : ferme et rouvre le jeu pour aller plus vite.',
+    mots: ['avent', 'calendrier', 'banniere', 'cadeau du jour'] },
+  { id: 'pastille', theme: 'affichage', humeur: 'etonne', titre: 'Un chiffre sur un bouton, mais rien dedans',
+    solution: 'C\'était un défaut d\'une ancienne version. Recharge le jeu (ferme-le et rouvre-le) pour avoir la dernière version.',
+    mots: ['pastille', 'chiffre', 'rien dedans', 'notification', 'badge', 'modes'] },
+  { id: 'photo', theme: 'cartes', humeur: 'sourire', titre: 'Ma photo n\'apparaît pas sur ma carte',
+    solution: 'Ta photo est d\'abord transformée en illustration, puis validée : ça prend quelques jours. Si le jeu te demande de la renvoyer, c\'est qu\'elle était trop petite pour une belle carte.',
+    mots: ['photo', 'ma carte', 'personnage', 'illustration', 'renvoyer'] },
+  { id: 'partie-arretee', theme: 'combat', humeur: 'serieux', titre: 'Ma partie s\'est arrêtée toute seule',
+    solution: 'Une mise à jour du jeu arrête la partie en cours : elle n\'est ni gagnée ni perdue, tu peux la relancer.',
+    mots: ['arrete', 'arretee', 'coupe', 'mise a jour', 'partie perdue'] },
+  { id: 'collection', theme: 'cartes', humeur: 'serieux', titre: 'J\'ai perdu ma collection',
+    solution: 'Sans compte, la collection reste sur le téléphone. Si tu avais un compte : « J\'ai déjà un compte » et connecte-toi avec la même adresse. Sinon, envoie un signalement avec ton pseudo.',
+    mots: ['perdu', 'collection', 'disparu', 'nouveau telephone', 'sauvegarde', 'efface'] },
+  { id: 'achat', theme: 'boutique', humeur: 'serieux', titre: 'J\'ai payé mais je n\'ai rien reçu',
+    solution: 'Vérifie que tu es connecté au compte qui a payé, puis recharge le jeu : l\'achat arrive en quelques secondes. Sinon, envoie un signalement avec l\'adresse de ton compte : on vérifie chaque paiement.',
+    mots: ['paye', 'achat', 'rien recu', 'pas recu', 'argent', 'euros', 'pass'] },
+  { id: 'reseau', theme: 'en-ligne', humeur: 'reflechit', titre: 'Pas d\'adversaire ou pas de connexion',
+    solution: 'Le jeu en ligne a besoin d\'internet. En combat classé, si personne n\'est libre, un adversaire joué par l\'ordinateur arrive. Tes messages partent tout seuls à la prochaine connexion.',
+    mots: ['connexion', 'reseau', 'internet', 'adversaire', 'attente', 'en ligne', 'charge'] },
+  { id: 'ecran-blanc', theme: 'affichage', humeur: 'etonne', titre: 'L\'écran reste blanc ou figé',
+    solution: 'Ferme complètement le jeu et rouvre-le. Si tu l\'as installé, ouvre-le depuis son icône. Ta collection est gardée.',
+    mots: ['blanc', 'fige', 'bloque', 'noir', 'plante', 'ne charge pas'] },
+  { id: 'capture', theme: 'autre', humeur: 'reflechit', titre: 'La capture automatique n\'a pas marché',
+    solution: 'Prends une capture d\'écran avec ton téléphone, puis ajoute-la dans le signalement avec « Ajouter une capture d\'écran ».',
+    mots: ['capture', 'photo de l\'ecran'] },
+];
+
+// Texte sans accents, en minuscules (pour reconnaître les mots du joueur).
+export const simplifier = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '\'');
+
+// Les problèmes connus qui ressemblent à ce que dit le joueur (thème choisi et/ou description), au plus `max`.
+// Chaque mot reconnu vaut 2 points, le même thème 1 point ; sans description, tous ceux du thème.
+export function chercherProblemes(texte: string, theme: string = '', max = 3): ProblemeConnu[] {
+  const t = simplifier(texte);
+  const notes = PROBLEMES_CONNUS.map((p, i) => {
+    const mots = p.mots.filter((m) => t.includes(simplifier(m))).length;
+    return { p, i, n: mots * 2 + (theme && p.theme === theme ? 1 : 0) };
+  });
+  return notes.filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, max).map((x) => x.p);
+}
+
+// ---------- Choix rapides (A) : préparent le signalement ----------
+
+export interface ChoixRapide { id: string; nom: string; theme: ThemeSignalement; debut: string }
+
+export const CHOIX_RAPIDES: ChoixRapide[] = [
+  { id: 'affichage', nom: 'Un écran s\'affiche mal', theme: 'affichage', debut: 'Sur l\'écran ' },
+  { id: 'combat', nom: 'Un souci pendant un combat', theme: 'combat', debut: 'Pendant le combat, ' },
+  { id: 'cartes', nom: 'Une carte manque ou est fausse', theme: 'cartes', debut: 'La carte ' },
+  { id: 'boutique', nom: 'Pièces, boosters, récompenses', theme: 'boutique', debut: 'Je n\'ai pas reçu ' },
+  { id: 'en-ligne', nom: 'En ligne, amis, pôles', theme: 'en-ligne', debut: 'En ligne, ' },
+  { id: 'textes', nom: 'Un texte est faux', theme: 'textes', debut: 'Le texte ' },
+  { id: 'autre', nom: 'Autre chose', theme: 'autre', debut: '' },
+];
+
+// Ce que JARVIS dit après un choix rapide, selon qu'il connaît déjà des problèmes de ce thème.
+export const repliqueChoix = (n: number) => n
+  ? 'Je connais déjà ces problèmes-là. L\'un d\'eux ressemble au tien ?'
+  : 'Je ne connais pas encore de problème de ce côté. Décris-moi ce qui s\'est passé : je transmets à Corentin.';
+
+export const REPLIQUE_REGLE = 'Parfait, ravi d\'avoir pu aider. Bon combat, coach !';
+
+// ---------- Mes signalements : ce que le joueur voit du suivi ----------
+
+export function etatPourJoueur(statut: StatutSignalement): { texte: string; humeur: HumeurJarvis } {
+  if (statut === 'traite') return { texte: 'Traité', humeur: 'fier' };
+  if (statut === 'en-cours') return { texte: 'JARVIS l\'étudie', humeur: 'reflechit' };
+  return { texte: 'Bien reçu', humeur: 'sourire' };
+}

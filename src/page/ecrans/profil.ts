@@ -86,6 +86,7 @@ export function ecranProfil() {
         <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
         <div class="pf-interrupteur fixe"><span>Langue</span><b>Français</b></div>
         <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
+        <a class="pf-interrupteur" href="#support"><span><img class="pf-ico" src="personnages/jarvis/visage-sourire.webp" alt="" width="22" height="22"> Aide et support (JARVIS)</span><i aria-hidden="true">›</i></a>
         <button type="button" class="pf-interrupteur" data-pf-avis><span>${icone('parrainage', 'pf-ico')} Contact : donner mon avis</span><i aria-hidden="true">›</i></button>
       </section>
       <section class="bloc">

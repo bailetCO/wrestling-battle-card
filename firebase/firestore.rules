@@ -485,7 +485,8 @@ service cloud.firestore {
     // Signalements des joueurs (02/12/2026) : écrits seulement par le serveur (fonction « signaler »), lus par
     // l'administrateur (tableau de bord), qui peut seulement changer leur statut et leur note.
     match /signalements/{id} {
-      allow read: if admin();
+      // Page Support (02/12/2026) : chaque joueur relit ses propres signalements (« Mes signalements »).
+      allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note'])
         && request.resource.data.statut in ['nouveau', 'en-cours', 'traite']

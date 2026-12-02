@@ -12,7 +12,7 @@ const PAR_ADRESSE: Record<string, string> = {
   '#personnage': 'carriere', '#photo': 'carriere',
   // Fond léger commun : écrans remplis de cartes et de listes.
   '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#collection-noel': 'leger', '#profil': 'leger',
-  '#tableau': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
+  '#tableau': 'leger', '#support': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
 };
 
 // Le fond de l'adresse (#collection…), ou null si l'écran n'en a pas.
