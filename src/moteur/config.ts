@@ -1158,7 +1158,15 @@ export const PAR_GROUPE_NOEL = 6;
 //   collection d'événement) ; mention « Team » sur la carte.
 export type CategorieCreateur = 'contenu' | 'lutteur' | 'equipe';
 export type MentionLutteur = 'Lutteur' | 'Légende de la lutte';
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur }[] = [
+// Nations d'affichage des créateurs (Corentin, 02/12/2026) : un créateur peut venir d'un pays qui n'est pas
+// une des 12 nations du jeu (ex. La Réunion). Le pays est écrit sur sa carte ; ses statistiques et ses
+// actions restent celles du Champion du Monde de sa nation de jeu (`nation`). Pas de filtre de Collection.
+export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion 🇷🇪' };
+// Nation de jeu (statistiques, actions) d'une nation de créateur ; une fiche Firebase peut écrire « reunion ».
+export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe' };
+// Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
+export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string }[] = [
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu' },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu' },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu' },
@@ -1168,6 +1176,8 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Groupe « maillot rouge » (dévoilé le 8 décembre) : Sofiane, lutteur connu (accord donné, Corentin, 02/12/2026).
   // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026.
   { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur' },
+  // TEAM WARRIOR (club CLOD 974, La Réunion) : club / équipe, maillot rouge du club (02/12/2026).
+  { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
@@ -1201,7 +1211,7 @@ export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 // Seules les cartes déjà illustrées existent dans le jeu.
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
-  return { ...base, id: c.id, nom: c.createur, origine: c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : 'Créateur', rarete: c.rarete, depart: false,
+  return { ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 

@@ -183,8 +183,25 @@ test('créateurs de la série Noël : créateurs de contenu (« Créateur ») et
     assert.ok(['contenu', 'lutteur', 'equipe'].includes(c.categorie), c.id);
     if (c.categorie === 'contenu') assert.equal(c.mention, undefined, `${c.id} : la mention ne sert qu'aux lutteurs connus`);
     const carte = CARTES_NOEL.find((l) => l.id === c.id);
-    if (carte) assert.equal(carte.origine, c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.mention ?? 'Lutteur', c.id);
+    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.mention ?? 'Lutteur'), c.id);
   }
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.origine, 'Lutteur');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.origine, 'Créateur');
+});
+
+test('TEAM WARRIOR : nation Réunion 🇷🇪 écrite sur ses cartes, statistiques de la nation de jeu', async () => {
+  const { CARTES_NOEL, CHAMPIONS } = await import('../src/moteur/config');
+  const { defCreateur } = await import('../src/moteur/createur');
+  const noel = CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!;
+  assert.equal(noel.origine, 'Team · Réunion 🇷🇪');
+  const cr = defCreateur({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'europe' });
+  assert.equal(cr.origine, 'Team · Réunion 🇷🇪');
+  assert.equal(cr.force, CHAMPIONS.find((c) => c.nation === 'europe')!.force);
+  // Fiche Firebase avec nation « reunion » : reconnue, mêmes statistiques, même mention.
+  const { createurValide } = await import('../src/page/createurs');
+  assert.ok(createurValide({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'reunion', image: '' }));
+  const cr2 = defCreateur({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'reunion' });
+  assert.equal(cr2.origine, 'Team · Réunion 🇷🇪');
+  assert.equal(cr2.force, cr.force);
+  assert.ok(!createurValide({ code: 'XX1', nom: 'X', nation: 'atlantide', image: '' }));
 });
