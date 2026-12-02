@@ -42,7 +42,7 @@ export function sessionLigne(): { code: string; role: Role; cl?: boolean; jeu?: 
   }
 }
 
-// Faille T3 (correctif 0.69.4, 02/12/2026) : un combat classé commencé est noté dans la session (`jeu`),
+// Faille T3 (correctif 0.69.5, 02/12/2026) : un combat classé commencé est noté dans la session (`jeu`),
 // pour que « Quitter ce combat » depuis l'accueil compte comme un abandon (et non 0 point perdu).
 export function noterCombatSession(enJeu: boolean) {
   try {

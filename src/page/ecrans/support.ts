@@ -11,8 +11,17 @@ import {
 } from '../support';
 import { lireMesSignalements } from '../mes-signalements';
 import { nomTheme } from '../signalements-admin';
+import { noterJarvisDecouvert } from '../bouton-jarvis';
 
-type Onglet = 'question' | 'probleme' | 'idee' | 'mes';
+export type Onglet = 'question' | 'probleme' | 'idee' | 'mes';
+
+// Ouvre la page Support sur une section (depuis la fenêtre du bouton JARVIS).
+let ongletDemande: Onglet | null = null;
+export function ouvrirSupport(o: Onglet) {
+  ongletDemande = o;
+  if (location.hash === '#support') ecranSupport();
+  else location.hash = '#support';
+}
 
 const ONGLETS: { id: Onglet; nom: string; icone: string }[] = [
   { id: 'question', nom: 'J\'ai une question sur le jeu', icone: '❓' },
@@ -33,6 +42,8 @@ export function ecranSupport() {
       <section class="bloc sp-zone" hidden></section>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => ouvrir(b.dataset.onglet as Onglet)));
+  noterJarvisDecouvert(); // plus besoin de l'annonce où JARVIS se présente
+  if (ongletDemande) { const o = ongletDemande; ongletDemande = null; ouvrir(o); }
 }
 
 function dire(texte: string, pose: PoseJarvis) {

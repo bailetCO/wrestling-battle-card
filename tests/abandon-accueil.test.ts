@@ -1,4 +1,4 @@
-// Faille T3 (correctif 0.69.4, 02/12/2026) : quitter un combat classé commencé depuis l'accueil compte
+// Faille T3 (correctif 0.69.5, 02/12/2026) : quitter un combat classé commencé depuis l'accueil compte
 // comme un abandon, au lieu de ne rien coûter.
 
 import { test } from 'node:test';

@@ -1,4 +1,4 @@
-// Correctif 0.69.4 (02/12/2026) : la Boutique affiche les vraies chances d'obtention par rareté.
+// Correctif 0.69.5 (02/12/2026) : la Boutique affiche les vraies chances d'obtention par rareté.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

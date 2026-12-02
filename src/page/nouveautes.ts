@@ -2,17 +2,25 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.4';
+export const VERSION = '0.69.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
   {
-    version: '0.69.4',
+    version: '0.69.5',
     date: '2026-12-02',
     lignes: [
       'Boutique : le tableau des chances montre maintenant les vraies chances d\'obtention (Commune 62 %, Rare 28 %, Épique 9 %, Légendaire 0,3 %).',
       'Classement : quitter depuis l\'accueil un combat classé déjà commencé compte comme un abandon, comme le bouton « Abandonner ».',
+    ],
+  },
+  {
+    version: '0.69.4',
+    date: '2026-12-02',
+    lignes: [
+      'Le petit rond porte maintenant le visage de JARVIS : touche-le pour signaler un problème, poser une question ou proposer une idée.',
+      'Sur l\'accueil, fais glisser le rond de JARVIS où tu veux : il garde sa place.',
     ],
   },
   {

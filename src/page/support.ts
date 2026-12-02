@@ -34,8 +34,8 @@ export const FAQ_SUPPORT: QuestionSupport[] = [
     reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
   { id: 'en-ligne', humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
     reponse: 'Ajoute-les avec leur code (onglet Amis) ou depuis la liste des joueurs en ligne, puis lance un défi. Tu peux aussi rejoindre un pôle pour la guerre des pôles.' },
-  { id: 'bouton-bug', humeur: 'reflechit', question: 'À quoi sert le bouton 🐞 ?',
-    reponse: 'Il photographie l\'écran où tu es et ouvre le signalement : c\'est le meilleur moyen de me montrer un problème. Tu peux le masquer (Profil, Plus) et le remettre quand tu veux.' },
+  { id: 'bouton-bug', humeur: 'reflechit', question: 'À quoi sert le petit rond avec mon visage ?',
+    reponse: 'Il m\'appelle depuis n\'importe quel écran. Si tu signales un problème, je joins une photo de l\'écran où tu étais : c\'est le meilleur moyen de me le montrer. Sur l\'accueil, fais-le glisser où tu veux. Tu peux aussi le masquer (Profil, Plus).' },
 ];
 
 // ---------- Problèmes connus (B) ----------
