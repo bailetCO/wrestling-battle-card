@@ -1157,6 +1157,10 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
   { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
 ];
+// Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
+// Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
+// puis 1 500 pièces (1re, 2e, 3e étoile de la même action). Toute l'année, pas seulement pendant l'événement.
+export const AMELIORATION_NOEL = { prixChampion: 3000, prixEtoiles: [500, 1000, 1500] };
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 
 // Événement de Noël (02/12/2026, choix de Corentin) : du 1er au 24 décembre (jours de Paris). Une quête par

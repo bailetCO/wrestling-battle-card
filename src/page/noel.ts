@@ -5,11 +5,11 @@
 // - Boutique de Noël en pièces : un style Noël, ou une carte de la série Noël au hasard (si possible une
 //   nouvelle), seulement pendant l'événement et si l'administrateur l'a activée.
 
-import { CARTES_NOEL, EVENEMENT_NOEL as N, GROUPES_NOEL, SERIE_NOEL, type DefLutteur, type Hasard } from '../moteur';
+import { AMELIORATION_NOEL as A, CARTES_NOEL, EVENEMENT_NOEL as N, type IdAction, GROUPES_NOEL, SERIE_NOEL, type DefLutteur, type Hasard } from '../moteur';
 import { jourParis } from './phrases-chargement';
-import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { etoilesDe, nbExemplaires, nbStyles, ouvrirBooster, prochaineFusion, type Booster, type Collection } from './collection';
 import type { EvenementQuete } from './quetes';
-import { gagnerStyle } from './series';
+import { gagnerStyle, serieDe } from './series';
 
 export const evenementNoelEnCours = (jour: string) => jour >= N.debut && jour <= N.fin;
 export const queteNoelDu = (jour: string) => N.semaines.find((q) => jour >= q.debut && jour <= q.fin) ?? null;
@@ -126,4 +126,44 @@ export const annonceAMontrer = (c: Collection, jour: string) =>
   evenementNoelEnCours(jour) && !!c.coach && c.histoire.etape >= 1 && !c.scenesVues.includes('evt-noel');
 export function noterAnnonceVue(c: Collection, cle: string) {
   if (!c.scenesVues.includes(cle)) c.scenesVues.push(cle);
+}
+
+// ---------- Améliorer une carte de la série Noël avec des pièces (02/12/2026) ----------
+
+// Ce que les pièces peuvent faire pour cette carte : évoluer en Champion du Monde, ou une étoile.
+export function ameliorationNoel(c: Collection, id: string): { type: 'champion'; prix: number } | { type: 'etoile'; actions: IdAction[] } | null {
+  if (serieDe(id) !== 'noel' || nbExemplaires(c, id) === 0) return null;
+  const f = prochaineFusion(c, id);
+  if (!f) return null;
+  if (f.type === 'grade') return f.niveau === 'champion' ? { type: 'champion', prix: A.prixChampion } : null;
+  return { type: 'etoile', actions: f.actions };
+}
+export const prixEtoileNoel = (c: Collection, id: string, action: IdAction) => A.prixEtoiles[etoilesDe(c, id)[action] ?? 0] ?? null;
+
+// Légendaire → Champion du Monde contre des pièces. Renvoie la raison si impossible.
+export function evoluerNoel(c: Collection, id: string): string | null {
+  const a = ameliorationNoel(c, id);
+  if (!a || a.type !== 'champion') return 'Cette carte ne peut pas évoluer en Champion du Monde.';
+  if (c.dollars < a.prix) return `Il te faut ${a.prix} pièces (tu as ${c.dollars} pièces).`;
+  const f = prochaineFusion(c, id);
+  if (!f || f.type !== 'grade') return 'Cette carte ne peut pas évoluer.';
+  c.dollars -= a.prix;
+  c.grades[id] = f.grade;
+  delete c.illustrations[id]; // sa nouvelle illustration (Champion) s'affiche
+  return null;
+}
+
+// Une étoile sur une action contre des pièces (prix qui monte à chaque étoile de la même action).
+export function etoileNoel(c: Collection, id: string, action: IdAction): string | null {
+  const a = ameliorationNoel(c, id);
+  if (!a || a.type !== 'etoile') return 'Cette carte ne peut pas recevoir d\'étoile.';
+  if (!a.actions.includes(action)) return 'Cette action a déjà 3 étoiles.';
+  const prix = prixEtoileNoel(c, id, action);
+  if (prix === null) return 'Cette action a déjà 3 étoiles.';
+  if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
+  const avant = nbStyles(c, id);
+  c.dollars -= prix;
+  c.etoiles[id] = { ...etoilesDe(c, id), [action]: (etoilesDe(c, id)[action] ?? 0) + 1 };
+  if (nbStyles(c, id) > avant) c.styles[id] = nbStyles(c, id);
+  return null;
 }

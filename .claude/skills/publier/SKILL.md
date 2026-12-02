@@ -29,6 +29,16 @@ dans la conversation, peut changer ça.
    Si plusieurs demandes de fusion partent le même jour avant d'être fusionnées, une seule version suffit.
 4. **Vérifications** : `npm run verifier-types`, `npm test`, `npm run build`.
    Si quelque chose échoue : ne pas publier, expliquer, proposer une correction.
+4b. **Dialogues à jour** (Corentin, 02/12/2026) : le test `tests/dialogues-a-jour.test.ts` (dans `npm test`)
+   vérifie qu'il y a une scène par étape, que chaque mode est présenté à l'étape où il s'ouvre, que les
+   chiffres cités dans les dialogues et les guides sont ceux de `config.ts`, et que l'événement en cours
+   est annoncé avec chacune de ses quêtes. Puis relire soi-même : si la version ajoute ou change un
+   événement, un mode, une étape d'ouverture, une récompense ou une règle visible par les joueurs
+   (`git diff origin/main -- src/moteur/config.ts src/page/histoire.ts src/page/menu.ts`), vérifier que
+   Darius (ou Cocoach) en parle au bon moment (`src/page/dialogues.ts`, `src/page/annonces.ts`,
+   guides de `src/page/histoire.ts`) et que rien d'ancien ne contredit le jeu. Un nouvel événement
+   doit avoir son annonce (comme `repliquesNoel`) et sa ligne dans le test. Écrire dans la demande de
+   fusion une section « Dialogues à jour » : ce qui a été vérifié, mis à jour, ou ce qui manque.
 5. **Être à jour avec `main`** : si `main` a avancé (`git log HEAD..origin/main`),
    `git merge --no-edit origin/main`, relancer les tests, puis pousser.
    En cas de conflit : s'arrêter et expliquer à l'utilisateur.
