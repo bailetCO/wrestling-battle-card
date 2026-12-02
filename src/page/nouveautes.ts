@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.68.2';
+export const VERSION = '0.68.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.68.3',
+    date: '2026-12-02',
+    lignes: [
+      'Petite mise à jour en coulisses pour mieux suivre et corriger les problèmes que tu signales avec le 🐞.',
+      'Merci à tous ceux qui signalent les bugs : chaque retour aide à améliorer le jeu !',
+    ],
+  },
   {
     version: '0.68.2',
     date: '2026-12-02',
