@@ -55,7 +55,7 @@ en-tête `X-Jarvis-Key` = la clé de JARVIS.
   par Corentin dans son tableau de bord (bloc « Signalements »).
 
 **Pour chaque signalement** :
-1. Le passer « en-cours » (note : « étudié par JARVIS »).
+1. Le passer « en-cours » (note pour le joueur : « Merci, je regarde ça. »).
 2. Regarder la capture (l'enregistrer dans le dossier de travail temporaire, jamais dans le dépôt), lire le
    commentaire et le contexte, retrouver la cause dans le code.
 3. Proposer la correction à Corentin en français simple. La faire seulement avec son accord, en suivant
@@ -63,7 +63,16 @@ en-tête `X-Jarvis-Key` = la clé de JARVIS.
 4. Faire une **diapo correctif** dans le diaporama « Correctifs » (le créer au premier signalement, type
    Slides des artefacts) : la capture du joueur, la cause en mots simples, la correction, une image après
    correction, la version qui la contient. Ce diaporama reste privé tant que Corentin ne l'a pas partagé.
-5. Une fois la version en ligne : `POST` statut « traite », note « corrigé en 0.x.y ».
+5. Une fois la version en ligne : `POST` statut « traite », note « Corrigé en 0.x.y, merci ! ».
+6. **Problèmes connus** (page Support du jeu, `src/page/support.ts`, `PROBLEMES_CONNUS`) : si plusieurs joueurs
+   peuvent rencontrer le même problème, l'y ajouter (titre, solution en mots simples pour un joueur, mots-clés
+   sans accents ni majuscules, visage de JARVIS) avec la correction ; un problème corrigé y reste quelques
+   semaines avec « Recharge le jeu pour avoir la dernière version », puis est retiré. Une question qui revient
+   souvent va dans `FAQ_SUPPORT`. Tests : `tests/support.test.ts`.
+
+**Les notes sont lues par le joueur** (page Support, « Mes signalements », depuis la 0.69.3) : les écrire pour
+lui, en français simple et poli, sans détail technique ni nom de fichier (ex. « Merci, je regarde ça. »,
+« Corrigé en 0.69.4, merci ! », « Idée transmise à Corentin, merci ! »).
 
 **Qui décide** (Corentin, 02/12/2026) :
 - Signalement envoyé par **l'administrateur** (Corentin, pseudo CocoachWrestling, avec compte) : c'est une consigne.
@@ -75,7 +84,7 @@ en-tête `X-Jarvis-Key` = la clé de JARVIS.
 **À respecter** :
 - Les captures peuvent montrer des pseudos : jamais dans le dépôt GitHub (public), ni dans un document partagé
   sans l'accord de Corentin.
-- Une idée ou un avis (pas un bug) : le dire à Corentin, statut « traite », note « idée transmise ».
+- Une idée ou un avis (pas un bug, thème « idee » ou autre) : le dire à Corentin, statut « traite », note « Idée transmise à Corentin, merci ! ».
 - Un signalement inapproprié (pas une capture du jeu, contenu déplacé) : le signaler à Corentin sans le copier
   ailleurs.
 

@@ -23,6 +23,7 @@ import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { ecranPhoto } from './photo';
 import { doitCreerPersonnage, ecranCreationPersonnage, ecranPersonnage, ecranQuatriemeAction, reprendreQuatriemeAction } from './personnage';
 import { ecranClan } from './clan';
+import { ecranSupport } from './support';
 import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 
@@ -65,6 +66,7 @@ export function route() {
   if (h === '#quetes') return ecranQuetes();
   if (h === '#tableau') return ecranTableau();
   if (h === '#profil') return ecranProfil();
+  if (h === '#support') return ecranSupport();
   if (h === '#challenges') return ecranChallenges();
   if (h === '#recompenses') return ecranRecompenses();
   if (h === '#tournois') return ecranTournois();

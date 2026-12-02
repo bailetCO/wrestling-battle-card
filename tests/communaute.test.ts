@@ -42,3 +42,11 @@ test('communauté : lien vers le compte Instagram du jeu (sans paramètres de su
   assert.equal(INSTAGRAM_JEU, 'https://www.instagram.com/wrestlingbattlecard/');
   assert.match(readFileSync(new URL('../src/page/ecrans/communaute.ts', import.meta.url), 'utf8'), /href="\$\{INSTAGRAM_JEU\}" target="_blank" rel="noopener"/);
 });
+
+test('écran d\'ouverture STUDIO COCOACH : durée réglée dans la configuration, image animée en place', () => {
+  assert.equal(REGLES.chargement.studioMs, 2600);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div id="studio"[^>]*><div class="st-logo"><img src="\.\/ui\/studio-cocoach-hd\.webp"/);
+  assert.match(html, /@keyframes st-allume/); // l'animation est faite par le jeu (allumage puis reflet)
+  assert.ok(readFileSync(new URL('../public/ui/studio-cocoach-hd.webp', import.meta.url)).length > 10_000);
+});

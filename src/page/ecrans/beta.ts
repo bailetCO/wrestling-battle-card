@@ -148,6 +148,7 @@ export const piedMenu = () => `
         <button class="lien" data-nouveautes>Nouveautés</button>
         <button class="lien" data-sauvegarde>Ma sauvegarde</button>
         <button class="lien" data-installer>Installer le jeu</button>
+        <a class="lien" href="#support">Aide et support (JARVIS)</a>
         <button class="lien" data-donner-avis>Donner mon avis</button>
         <button class="lien" data-signaler>Signaler un problème</button>
         <button class="lien" data-visible-en-ligne>${visibleEnLigne() ? 'Me cacher de la liste des joueurs en ligne' : 'Apparaître dans la liste des joueurs en ligne'}</button>

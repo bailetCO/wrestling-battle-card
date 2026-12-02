@@ -12,6 +12,8 @@ export const THEMES_SIGNALEMENT = [
   { id: 'en-ligne', nom: 'En ligne, amis, pôles' },
   { id: 'textes', nom: 'Textes et dialogues' },
   { id: 'autre', nom: 'Autre' },
+  // Idée pour le jeu (page Support, 02/12/2026) : la seule sans capture obligatoire.
+  { id: 'idee', nom: 'Une idée pour le jeu' },
 ] as const;
 export type ThemeSignalement = (typeof THEMES_SIGNALEMENT)[number]['id'];
 
@@ -74,7 +76,7 @@ export function validerSignalement(d: Record<string, unknown>): DemandeSignaleme
   // Au moins une capture : celle du jeu (prise par le jeu), et/ou celle du téléphone (si la première a échoué).
   const capture = typeof d.capture === 'string' ? d.capture : '';
   const capture2 = typeof d.capture2 === 'string' ? d.capture2 : '';
-  if (!capture && !capture2) return 'Il faut une capture du jeu : réessaie, ou ajoute ta capture d\'écran.';
+  if (!capture && !capture2 && theme !== 'idee') return 'Il faut une capture du jeu : réessaie, ou ajoute ta capture d\'écran.';
   if (capture && (!imageReconnue(capture) || octetsBase64(capture) > L.capture)) return 'La capture du jeu est trop lourde.';
   if (capture2 && (!imageReconnue(capture2) || octetsBase64(capture2) > L.capture2)) return 'Ta capture d\'écran est trop lourde ou n\'est pas une image.';
   const age15 = d.age15 === true;

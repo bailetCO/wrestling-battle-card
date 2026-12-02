@@ -3140,3 +3140,38 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .liste-en-ligne small { opacity: .7; margin-left: 4px; }
 .badge-en-ligne { border: 0; cursor: pointer; font: inherit; white-space: nowrap; }
 .communaute-voir { margin-top: 10px; display: flex; justify-content: center; }
+
+/* Page Support avec JARVIS (02/12/2026) */
+a.pf-interrupteur { text-decoration: none; }
+a.pf-interrupteur .pf-ico { border-radius: 50%; object-fit: cover; }
+[hidden].sp-zone { display: none; }
+.sp-jarvis { grid-template-columns: 110px 1fr; align-items: end; gap: 12px; }
+.sp-pose { width: 110px; height: auto; max-height: 160px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.sp-bulle { position: relative; margin: 0 0 18px; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: #eef6ff; color: #0d1b33 !important; font: 600 15px/1.35 var(--police-texte); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+.sp-bulle::before { content: ''; position: absolute; left: -8px; bottom: 6px; border: 8px solid transparent; border-right-color: #eef6ff; border-left: 0; }
+.sp-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px; }
+.sp-choix button { min-height: 64px; padding: 8px 10px; font-size: 15px; line-height: 1.2; }
+.sp-choix button span { display: block; font-size: 22px; }
+.sp-choix button.actif { outline: 3px solid #4fb3ff; }
+.sp-faq { border-radius: 10px; background: rgba(255, 255, 255, .05); padding: 8px 10px; }
+.sp-faq summary { font-weight: 800; cursor: pointer; }
+.sp-reponse { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 0 !important; color: var(--texte) !important; }
+.sp-reponse img, .sp-connu-carte h3 img, .sp-connu summary img { border-radius: 50%; object-fit: cover; flex: none; background: #1b2c4a; }
+.sp-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-puce { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--panneau-bord); background: rgba(255, 255, 255, .07); color: var(--texte); font: 700 14px var(--police-texte); }
+.sp-puce.actif { background: #2a7fd4; border-color: #4fb3ff; color: #fff; }
+.sp-suite { display: grid; gap: 10px; }
+.sp-suite input { width: 100%; }
+.sp-liste { display: grid; gap: 10px; }
+.sp-connu-carte { padding: 10px 12px; border-radius: 12px; background: rgba(79, 179, 255, .1); border: 1px solid rgba(79, 179, 255, .35); display: grid; gap: 6px; }
+.sp-connu-carte h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+.sp-connus { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(79, 179, 255, .1); }
+.sp-connus-titre { margin: 0; font-weight: 800; }
+.sp-connu summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; }
+.sp-connu p { margin: 6px 0 0; }
+.sp-mes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sp-mon { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); display: grid; gap: 4px; }
+.sp-mon-tete { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.sp-etat { padding: 2px 10px; border-radius: 999px; font: 800 13px var(--police-texte); background: #3a4a66; color: #fff; white-space: nowrap; }
+.sp-etat.en-cours { background: #c98a12; }
+.sp-etat.traite { background: #2f9e57; }

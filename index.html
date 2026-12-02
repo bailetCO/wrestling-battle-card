@@ -29,6 +29,9 @@
     <!-- Écran de chargement (29/11/2026) : une des deux illustrations de Quentin, tirée au hasard à
          chaque ouverture (hasard d'affichage seulement, sans lien avec les combats). Retiré par
          finirChargement() (src/page/chargement.ts) après REGLES.chargement.ouvertureMs (config.ts). -->
+    <!-- Écran d'ouverture « STUDIO COCOACH » (02/12/2026, illustration animée de Corentin) : par-dessus le
+         chargement, retiré par src/page/studio.ts après REGLES.chargement.studioMs ou d'un appui. -->
+    <div id="studio" aria-label="Studio Cocoach" role="img"><div class="st-logo"><img src="./ui/studio-cocoach-hd.webp" alt="" onerror="document.getElementById('studio').remove()" /></div></div>
     <div id="chargement" aria-label="Chargement du jeu" role="status">
       <img id="chargement-img" alt="" />
       <img class="ch-titre" src="./ui/titre.webp" alt="Wrestling Battle Card" />
@@ -38,6 +41,14 @@
       document.getElementById('chargement-img').src = './ui/chargement/quentin-' + (Math.random() < 0.5 ? 'bleu' : 'rouge') + '.webp';
     </script>
     <style>
+      #studio { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #000a1d; transition: opacity .45s ease; cursor: pointer; }
+      #studio.fini { opacity: 0; pointer-events: none; }
+      .st-logo { position: relative; width: min(84vw, 440px); aspect-ratio: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; }
+      .st-logo img { width: 100%; height: 100%; display: block; animation: st-allume 1.1s ease-out both; }
+      .st-logo::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255,240,190,.55) 50%, transparent 60%); mix-blend-mode: screen; transform: translateX(-100%); animation: st-reflet .9s ease-in-out 1.1s both; pointer-events: none; }
+      @keyframes st-allume { from { opacity: 0; transform: scale(.9); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+      @keyframes st-reflet { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+      @media (prefers-reduced-motion: reduce) { .st-logo img, .st-logo::after { animation: none; } }
       #chargement { position: fixed; inset: 0; z-index: 9999; background: #061127; overflow: hidden; transition: opacity .4s ease; }
       #chargement.fini { opacity: 0; pointer-events: none; }
       #chargement-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
