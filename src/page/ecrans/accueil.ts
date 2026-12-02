@@ -182,7 +182,9 @@ function rondModes(): string {
     </div>`;
 }
 
-interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string }
+interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
+// Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
+let photosEnAttente = 0;
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);
@@ -208,7 +210,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
-  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: 'Photos à vérifier, joueurs' }] });
+  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }] });
   return cat;
 }
 function fenetreModes() {
@@ -216,7 +218,7 @@ function fenetreModes() {
     <h3 class="modes-cat">${g.titre}</h3>
     <div class="modes-grille">${g.entrees.map((m) => m.verrou
       ? `<span class="mode-tuile verrouille">${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${icone('cadenas', 'mode-cadenas')} ${m.verrou}</small></span>`
-      : `<a class="mode-tuile" href="${m.href}" data-fermer>${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${m.detail}</small></a>`).join('')}</div>`).join('')}
+      : `<a class="mode-tuile" href="${m.href}" data-fermer>${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${m.detail}</small>${m.pastille ? `<span class="lb-pastille mode-pastille">${m.pastille}</span>` : ''}</a>`).join('')}</div>`).join('')}
     <button class="lien" data-fermer>Fermer</button>`, true);
   f.querySelectorAll<HTMLElement>('a[data-fermer]').forEach((a) => a.addEventListener('click', () => fermerFenetre()));
 }
@@ -334,7 +336,7 @@ export function ecranMenu() {
     </main>`;
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
   // Administrateur : photos en attente signalées sur le rond « Modes ».
-  if (adminConnu()) void lirePhotosEnAttente().then((l) => { const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
+  if (adminConnu()) void lirePhotosEnAttente().then((l) => { photosEnAttente = l.length; const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
     if (x) connecter(x.code, x.role);
