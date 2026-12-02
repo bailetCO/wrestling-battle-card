@@ -16,4 +16,11 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-quentin': createur('quentin', '50% 15%', '50% 0%'),
   'createur-malik': createur('malik', '50% 12%', '50% 0%'), // 30/11/2026
   'createur-cocoach': createur('cocoach', '50% 2%', '50% 0%'), // images verticales (28/11/2026)
+  // Série Noël (02/12/2026) : illustrations verticales pleine carte (800 × 1120) dans createurs/<code>/noel/.
+  'noel-cocoach': createur('cocoach/noel', '50% 20%', '50% 0%'),
+  'noel-quentin': createur('quentin/noel', '50% 20%', '50% 0%'),
+  'noel-malik': createur('malik/noel', '50% 20%', '50% 0%'),
+  'noel-resul': createur('resul/noel', '50% 15%', '50% 0%'),
+  'noel-tengiz': createur('tengiz/noel', '50% 15%', '50% 0%'),
+  'noel-christophe': createur('christophe/noel', '50% 20%', '50% 0%'),
 };

@@ -10,7 +10,7 @@ import { passDepuis, passVide, type EtatPass } from './pass-etat';
 import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import type { Rarete } from '../moteur';
-import {
+import { CARTES_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
@@ -126,7 +126,7 @@ export interface Booster {
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {

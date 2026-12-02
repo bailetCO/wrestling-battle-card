@@ -25,6 +25,8 @@ import { annoncerDecisionPhoto, noterGradePhoto, redessinerSiPossible } from './
 import { chargerMaPhoto } from './photos-cartes';
 import { adminConnu, verifierAdmin } from './admin';
 import { surveillerAutresOnglets } from './collection';
+import { brancherStylesSerie } from './carte';
+import { styleDe } from './series';
 import { demarrerPresence, noterVisite } from './visites';
 const adminAvant = adminConnu();
 
@@ -60,6 +62,7 @@ document.addEventListener('click', (ev) => {
 try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => {}); } catch { /* non permis */ }
 // Deux onglets du jeu ouverts (audit du 1er/12/2026) : quand l'autre enregistre, celui-ci s'arrête
 // (il n'enregistre plus) et propose de reprendre ici avec la sauvegarde à jour.
+brancherStylesSerie((id) => styleDe(S.collection.stylesSerie, id)); // cartes habillées d'un style (02/12/2026)
 surveillerAutresOnglets(() => {
   const voile = document.createElement('div');
   voile.className = 'autre-onglet';

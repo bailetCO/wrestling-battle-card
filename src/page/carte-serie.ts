@@ -1,0 +1,63 @@
+// Face de carte « séries » (étape 2, 02/12/2026, maquette validée par Corentin : direction-artistique/noel/).
+// Utilisée pour les cartes de la série Noël et pour toute carte habillée d'un style (aujourd'hui « noel »).
+// Placement façon Pokémon, style du jeu : badge du type (famille spéciale), nom, puissance ; illustration
+// (pleine carte en Légendaire et Champion du Monde, nom translucide) avec la catégorie de poids ; bande
+// nation · style ; Force, Récup., Endurance (en or dans le quart supérieur des 120 lutteurs) ; 4 actions,
+// coût aligné sous l'Endurance, badge du père Noël au centre ; spéciale ; crédit, n° de série, rareté.
+// Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir »).
+
+import { ACTIONS, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
+import { apparenceDe, portraitSVG } from './portrait';
+import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
+
+const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
+const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
+const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
+
+// Quart supérieur des 120 lutteurs (stat affichée en or au-dessus).
+const quart = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length * 0.75)]; };
+export const SEUILS_OR = {
+  force: quart(LUTTEURS.map((l) => l.force)),
+  recup: quart(LUTTEURS.map((l) => Math.round(l.recuperation * 100))),
+  endurance: quart(LUTTEURS.map((l) => l.enduranceMax)),
+};
+
+const echap = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+let compteur = 0;
+export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string }): string {
+  const plein = niveau === 'legendaire' || niveau === 'champion';
+  const serie = serieDe(def.id);
+  const noel = opts.style === 'noel' || serie === 'noel';
+  const a = apparenceDe(def);
+  const image = a.images?.[niveau] ?? a.image ?? null;
+  const fond = image ? `<img class="cs-img" src="${image}" alt="" loading="lazy" decoding="async" style="object-position:${a.cadrage ?? '50% 25%'}">`
+    : portraitSVG(def, opts.uid ?? `s${compteur++}`, { niveau, scene: true });
+  const kg = poidsDe(def.id);
+  const num = numeroSerie(def.id, niveau);
+  const rec = Math.round(def.recuperation * 100);
+  const cadre = serie === 'noel' && niveau === 'champion' ? 'champion-noel' : niveau;
+  const tailleNom = def.nom.length > 14 ? Math.max(5, 7 * 14 / def.nom.length) : 7;
+  const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant.webp')"></div>` : '';
+  const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss"><small>⚡</small>${opts.puissance ?? '·'}</span></div>`;
+  const sym = `<img class="cs-sym" src="${IMG}rarete-${niveau}.webp" alt="">`;
+  if (opts.mini) {
+    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}<div class="cs-pied-mini">${sym}</div></div></div>`;
+  }
+  const stat = (lab: string, v: number, aff: string, seuil: number) => `<span class="${v >= seuil ? 'cs-or' : ''}"><small>${lab}</small><b>${aff}</b></span>`;
+  const actions = def.actions.map((x) => `<li><span><i style="background:${COULEUR[ACTIONS[x].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, x))}</span><b>−${coutAction(def, x)}</b></li>`).join('');
+  return `
+    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}" data-rarete="${niveau}">
+      <div class="cs-int">
+        ${plein ? fond : ''}
+        ${neige}
+        ${tete}
+        <div class="cs-fenetre">${plein ? '' : fond}${kg ? `<span class="cs-poids">${kg} kg</span>` : ''}</div>
+        <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
+        <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}</ul>
+        <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
+        <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
+      </div>
+    </div>`;
+}

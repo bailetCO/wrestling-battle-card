@@ -1136,22 +1136,31 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // Légendaire, avec une 2e illustration Champion après fusion : 6 + 18 × 2 = 42 numéros quand la série
 // est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
 // pas encore distribuée).
-export const SERIE_NOEL: { id: string; createur: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
-  { id: 'noel-cocoach', createur: 'Cocoach', rarete: 'champion', illustree: true },
-  { id: 'noel-quentin', createur: 'Quentin', rarete: 'champion', illustree: true },
-  { id: 'noel-malik', createur: 'Malik', rarete: 'champion', illustree: true },
-  { id: 'noel-resul', createur: 'Resul', rarete: 'champion', illustree: true },
-  { id: 'noel-tengiz', createur: 'Tengiz', rarete: 'champion', illustree: true },
-  { id: 'noel-christophe', createur: 'Christophe', rarete: 'champion', illustree: true },
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
+  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true },
+  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true },
+  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true },
+  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true },
+  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
+  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
 ];
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.
 export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 
+// Cartes de la série Noël (étape 2, 02/12/2026) : comme une carte créateur (statistiques et actions du
+// Champion du Monde de sa nation ; Cocoach garde celles de sa carte secrète), avec son nom et sa rareté.
+// Seules les cartes déjà illustrées existent dans le jeu.
+export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
+  const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
+  return { ...base, id: c.id, nom: c.createur, origine: 'Créateur', rarete: c.rarete, depart: false,
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+});
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

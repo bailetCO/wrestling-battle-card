@@ -17,11 +17,14 @@ function tailleWebp(chemin: string): [number, number] {
 }
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
-  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), ['createur-christophe', 'createur-cocoach', 'createur-malik', 'createur-quentin', 'createur-resul', 'createur-tengiz']);
+  const noms = ['christophe', 'cocoach', 'malik', 'quentin', 'resul', 'tengiz'];
+  // Cartes créateurs, et leurs versions de la série Noël (02/12/2026 : pleine carte 800 × 1120, dossier noel/).
+  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), [...noms.map((n) => `createur-${n}`), ...noms.map((n) => `noel-${n}`)]);
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
-    assert.equal(s.dossier, `createurs/${id.replace('createur-', '')}/`);
+    const noel = id.startsWith('noel-');
+    assert.equal(s.dossier, noel ? `createurs/${id.replace('noel-', '')}/noel/` : `createurs/${id.replace('createur-', '')}/`);
     const vertical = tailleWebp(`public/${s.dossier}champion.webp`)[0] < tailleWebp(`public/${s.dossier}champion.webp`)[1];
-    assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), vertical ? [1024, 1536] : [1152, 768], id);
+    assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), noel ? [800, 1120] : vertical ? [1024, 1536] : [1152, 768], id);
     assert.deepEqual(tailleWebp(`public/${s.dossier}presentation-mini.webp`), [600, 400], id);
     assert.deepEqual(tailleWebp(`public/${s.dossier}visage.webp`), [200, 200], id);
   }

@@ -4,6 +4,8 @@ import { ACTIONS, NIVEAUX, REGLES, coutAction, niveauCarte, nomLocal, type DefLu
 import { APPARENCE, COULEURS_NATION, portraitSVG } from './portrait';
 import { EFFET_SPECIALE, ICONE, NOM_FAMILLE, effetAction } from './textes';
 import { puissanceDe } from './ecrans/filtres';
+import { faceSerie } from './carte-serie';
+import { serieDe, type IdStyle } from './series';
 
 export const NOM_RARETE: Record<NiveauCarte, string> = {
   commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', champion: 'Champion du Monde',
@@ -56,7 +58,14 @@ function ornementsStyle(style: number, teinte: string): string {
   return img('coins', 'cf-coins') + img('tampon', 'cf-tampon');
 }
 
+// Style de série posé sur une carte (branché par le jeu au démarrage : la collection du joueur).
+let stylePose: (id: string) => IdStyle | null = () => null;
+export function brancherStylesSerie(f: (id: string) => IdStyle | null) { stylePose = f; }
+
 export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; uid?: string; style?: number } = {}): string {
+  // Séries (02/12/2026) : carte de la série Noël ou carte habillée d'un style : nouvelle mise en page.
+  const st = stylePose(def.id);
+  if (st || serieDe(def.id) === 'noel') return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
   const g = GABARIT[niveau];
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];
