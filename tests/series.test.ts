@@ -95,3 +95,16 @@ test('style d\'événement posé : consommé, puis un des styles de la carte (af
   assert.equal(e.ranges, undefined);
   assert.deepEqual(lireStyles({ stock: {}, poses: { usa: 'noel' }, ranges: ['usa', 'autre', 3] }).ranges, ['usa']);
 });
+
+test('style Noël posé : l\'illustration choisie (une par rareté atteinte) reste celle qui s\'affiche', async () => {
+  const { faceSerie } = await import('../src/page/carte-serie');
+  const { apparenceDe } = await import('../src/page/portrait');
+  const def = LUTTEURS.find((l) => Object.keys(apparenceDe(l)?.images ?? {}).length >= 2)!;
+  assert.ok(def, 'un lutteur avec plusieurs illustrations');
+  const images = apparenceDe(def).images!;
+  const [ancienne, actuelle] = Object.keys(images) as (keyof typeof images)[];
+  const face = (ill?: typeof ancienne) => faceSerie(ill ? { ...def, illustration: ill } : def, actuelle, { style: 'noel', uid: 't' });
+  assert.ok(face(ancienne).includes(images[ancienne]!), 'illustration choisie');
+  assert.ok(!face(ancienne).includes(`src="${images[actuelle]}"`));
+  assert.ok(face().includes(images[actuelle]!), 'sans choix : celle de la rareté actuelle');
+});

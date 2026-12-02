@@ -2995,6 +2995,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-actions i { width: 3.9cqw; height: 3.9cqw; border-radius: 50%; flex: none; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.6); }
 .cs-actions b { font-weight: 900; font-size: 4.6cqw; color: var(--cs-accent); text-align: center; }
 .cs-pere-noel { position: absolute; left: 50%; top: 50%; width: 19cqw; height: 19cqw; transform: translate(-58%, -50%); z-index: 3; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0,0,0,.6)); }
+.cs-winter { position: absolute; left: 50%; top: calc(50% + 10.4cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; font: italic 600 2.5cqw/1 var(--police); letter-spacing: .35cqw; text-transform: uppercase; color: rgba(255,236,190,.9); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 .2cqw .8cqw rgba(0,0,0,.7); pointer-events: none; } /* sous le badge du père Noël, cartes de la série Noël (02/12/2026) */
 .cs-spe { position: relative; z-index: 2; display: flex; justify-content: space-between; margin: auto 3.5cqw 0; padding: 1cqw 2cqw; border-radius: 2cqw; background: rgba(0,0,0,.3); font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 3.3cqw; color: #e7eefc; }
 .cs-spe b { color: var(--cs-accent); }
 .cs-pied { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 1.4cqw 3.5cqw 2cqw; font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 2.6cqw; color: #b9c7e6; }
@@ -3006,13 +3007,16 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-plein .cs-bande, .cs-plein .cs-stats, .cs-plein .cs-actions, .cs-plein .cs-spe { background: rgba(8,12,28,.72); border-radius: 2.8cqw; }
 .cs-plein .cs-stats, .cs-plein .cs-actions { padding: 1cqw; }
 .cs-plein .cs-pied { background: rgba(0,0,0,.55); }
-.cs-plein .cs-nom { color: rgba(255,255,255,.55); text-shadow: 0 .35cqw .7cqw rgba(0,0,0,.35); }
+.cs-plein .cs-nom { color: rgba(255,255,255,.6); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 0 1.4cqw rgba(0,0,0,.75), 0 .4cqw 1.2cqw rgba(0,0,0,.6); } /* nom transparent, détaché par une ombre (02/12/2026) */
+.cs-plein .cs-type { filter: drop-shadow(0 0 .6cqw rgba(0,0,0,.85)) drop-shadow(0 .5cqw 1.4cqw rgba(0,0,0,.7)); } /* badge du type détaché de l'image (02/12/2026) */
 .cs-plein .cs-puiss { opacity: .75; }
 /* Raretés */
 .cs-commune { --cs-cadre: linear-gradient(145deg, #8a5a32, #3e2412 45%, #9b6a3c 60%, #4a2c16); --cs-f1: #2a1d16; --cs-f2: #120c08; --cs-filet: #b07a48; --cs-accent: #e3a06e; }
 .cs-rare { --cs-cadre: linear-gradient(145deg, #fff, #b9c4d3 35%, #f4f7fb 55%, #8e9bb0); --cs-f1: #24324d; --cs-f2: #0e1526; --cs-filet: #e6ecf5; --cs-accent: #f2f6ff; }
 .cs-epique { --cs-cadre: linear-gradient(145deg, #9be7b4, #1e6b45 40%, #b9f3cf 58%, #14513a); --cs-f1: #133b2c; --cs-f2: #071811; --cs-filet: #8fe0ad; --cs-accent: #a8f0c2; }
 .cs-epique .cs-fenetre::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,120,220,.28) 35%, rgba(120,220,255,.28) 50%, rgba(255,240,120,.25) 62%, transparent 78%); mix-blend-mode: screen; }
+.cs-plein.cs-epique .cs-fenetre::after { content: none; } /* image sur toute la carte : pas de reflet en rectangle (02/12/2026) */
+.cs-face.cs-plein::after { content: ""; position: absolute; inset: 3.2cqw; border-radius: 3.5cqw; pointer-events: none; z-index: 5; box-shadow: inset 0 0 0 .45cqw var(--cs-filet), inset 0 0 1.6cqw rgba(0,0,0,.45); } /* image sur toute la carte : le liseré de la rareté reste visible par-dessus (02/12/2026) */
 .cs-legendaire { --cs-cadre: linear-gradient(145deg, #ffe9a0, #b8861f 40%, #fff2c2 60%, #a8741a); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffd76a; --cs-accent: #ffd76a; }
 .cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #d9a630 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
 .cs-champion .cs-int::after, .cs-champion-noel .cs-int::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: screen; background: linear-gradient(125deg, transparent 15%, rgba(255,90,90,.18) 30%, rgba(255,230,90,.2) 42%, rgba(90,255,160,.18) 54%, rgba(90,170,255,.2) 66%, transparent 82%); }
@@ -3114,3 +3118,6 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .styles-carte .style-noel-puce[data-noel-afficher]:not(.actif) { background: transparent; color: #ffb3bb; border-color: #c8283a; }
 .styles-carte .style-noel-puce.actif { box-shadow: 0 0 0 3px #ffd76a; }
 .cs-bonus { position: relative; align-self: flex-end; margin: 0 4.2cqw -1cqw 0; padding: .4cqw 1.6cqw; border-radius: 3cqw; font: 800 3.4cqw var(--police); box-shadow: 0 0 0 .4cqw #ffd76a; z-index: 2; }
+/* Photos des joueurs (02/12/2026) : téléchargement et image stylisée déposée par l'administrateur. */
+.tb-stylisee img { width: 100%; max-width: 220px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; outline: 2px solid #ffd76a; }
+.photo-apercu.entiere img { aspect-ratio: auto; object-fit: contain; max-height: 320px; }

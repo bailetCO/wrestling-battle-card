@@ -33,11 +33,15 @@ export function etiquetteFamille(famille?: string): string {
 }
 
 export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string }): string {
-  const plein = niveau === 'legendaire' || niveau === 'champion';
+  const a = apparenceDe(def);
+  // Patron retenu (Corentin, 02/12/2026) : l'illustration couvre toute la carte (Légendaire et Champion, et
+  // l'image stylisée d'un joueur à toutes les raretés).
+  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte;
   const serie = serieDe(def.id);
   const noel = opts.style === 'noel' || serie === 'noel';
-  const a = apparenceDe(def);
-  const image = a.images?.[niveau] ?? a.image ?? null;
+  // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
+  // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
+  const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
   const fond = image ? `<img class="cs-img" src="${image}" alt="" loading="lazy" decoding="async" style="object-position:${a.cadrage ?? '50% 25%'}">`
     : portraitSVG(def, opts.uid ?? `s${compteur++}`, { niveau, scene: true });
   const kg = poidsDe(def.id);
@@ -63,7 +67,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${serie === 'noel' ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serie === 'noel' ? '<span class="cs-winter">Winter Collection</span>' : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>

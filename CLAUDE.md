@@ -23,6 +23,11 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   choisie dans src/page/fonds.ts), celle qui est en lien avec sa section. En cas de doute sur
   l'illustration à utiliser, demande-moi avant.
 
+## Patron des cartes (Corentin, 02/12/2026)
+- Le patron retenu pour les cartes est celui de la collection Noël : illustration sur toute la carte, mise en
+  page des séries (src/page/carte-serie.ts), avec un thème différent à chaque nouvelle collection. Les images
+  stylisées des joueurs (carte Personnage) suivent ce patron, sans recadrage.
+
 ## Plusieurs sessions Claude en parallèle
 - Je travaille parfois dans deux discussions Claude Code en même temps, chacune sur sa branche.
 - À chaque message, le hook `scripts/synchro.sh` (.claude/settings.json) récupère l'état de GitHub et

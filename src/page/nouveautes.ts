@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.7';
+export const VERSION = '0.67.8';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.8',
+    date: '2026-12-02',
+    lignes: [
+      'Ta photo devient une vraie illustration de carte, dessinée dans le style du jeu (en ce moment, le style Noël), sur toute la carte.',
+      'Envoie ta photo telle quelle : plus besoin de la recadrer.',
+      'Ta photo avait déjà été acceptée ? Renvoie-la pour avoir ta nouvelle illustration.',
+      'Les cartes Noël affichent « Winter Collection », et leur nom ressort mieux.',
+      'Correction : avec un style Noël posé, tu peux de nouveau choisir l’illustration de ta carte.',
+    ],
+  },
   {
     version: '0.67.7',
     date: '2026-12-02',

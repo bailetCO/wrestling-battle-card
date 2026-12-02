@@ -2,6 +2,9 @@
 // par un administrateur (document admins/<identifiant> dans Firebase). Sinon, l'écran explique comment
 // s'ajouter, avec l'identifiant du compte connecté.
 // Photos des joueurs (étape 2, 30/11/2026) : en haut, les photos en attente, à accepter ou refuser.
+// Depuis le 02/12/2026 : chaque photo se télécharge telle qu'envoyée ; l'administrateur la transforme en
+// illustration (ChatGPT, style Noël) et dépose l'image stylisée, la seule visible chez les joueurs. Les photos
+// déjà acceptées sont listées aussi, pour leur déposer une image stylisée.
 
 import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
@@ -19,7 +22,8 @@ export function brancherBoutonAdmin(racine: ParentNode) {
   const pastille = racine.querySelector<HTMLElement>('.tb-pastille');
   if (pastille) void lirePhotosEnAttente().then((l) => { if (l.length && pastille.isConnected) { pastille.textContent = `${l.length} photo${l.length > 1 ? 's' : ''}`; pastille.hidden = false; } }).catch(() => {});
 }
-import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, lirePhotosEnAttente, refuserPhoto, type PhotoAVerifier } from '../photos';
+import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
+import { preparerPleine } from '../photos-image';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -96,34 +100,86 @@ function remplirNoel(zone: HTMLElement) {
 // ---------- Photos à vérifier ----------
 
 const dateCourte = (ms: number) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const base64VersBlob = (b64: string, type: string) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) as BlobPart], { type });
+
 function fichePhoto(p: PhotoAVerifier, i: number): string {
+  const attente = p.statut === 'attente';
+  const telecharger = p.images.map((_, k) => `<button class="secondaire" data-telecharger="${k}">⬇ Télécharger la photo ${k + 1}</button>`).join('');
   return `<li class="tb-photo" data-i="${i}">
-    <div class="tb-photo-images"><img src="${adresseImage(p.format, p.carte)}" alt="Photo de la carte">${p.presentation ? `<img class="petite" src="${adresseImage(p.format, p.presentation)}" alt="2e photo">` : ''}</div>
-    <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · ${dateCourte(p.envoye)} · ${p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
-    <div class="fin-boutons"><button class="principal" data-accepter>Accepter</button><button class="secondaire" data-refuser>Refuser…</button></div>
-    <div class="tb-motifs" hidden><p class="note">Motif montré au joueur :</p>${MOTIFS_REFUS.map((m, k) => `<button class="choix-l" data-motif="${k}">${echap(m)}</button>`).join('')}</div>
-    <p class="note tb-photo-msg" role="status"></p>
+    <div class="tb-photo-images">${p.images.map((b, k) => `<img src="${adresseImage(p.format, b)}" alt="Photo ${k + 1}"${k ? ' class="petite"' : ''}>`).join('')}</div>
+    <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · envoyée ${dateCourte(p.envoye)} · ${p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
+    ${p.originales ? '' : '<p class="note">Ancienne photo : déjà filtrée et recadrée à l\'envoi (l\'originale n\'a pas été gardée).</p>'}
+    ${attente ? '' : `<p class="note">${p.stylisee ? `✓ Image stylisée déposée le ${dateCourte(p.stylisee)}.` : 'Pas encore d\'image stylisée : la carte montre l\'ancienne photo.'}</p>`}
+    <div class="fin-boutons tb-telecharger">${telecharger}</div>
+    <div class="tb-stylisee" hidden><p class="note">Image stylisée (toute la carte, ce que verront les joueurs) :</p><img alt="Image stylisée"></div>
+    <div class="fin-boutons">
+      <label class="secondaire lien-bouton">${p.stylisee || !attente ? 'Déposer une nouvelle image stylisée' : 'Déposer l\'image stylisée'}<input type="file" accept="image/*" data-stylisee hidden></label>
+      ${attente ? '<button class="principal" data-accepter disabled>Accepter</button><button class="secondaire" data-refuser>Refuser…</button>' : '<button class="principal" data-mettre disabled>Mettre sur sa carte</button>'}
+    </div>
+    ${attente ? `<div class="tb-motifs" hidden><p class="note">Motif montré au joueur :</p>${MOTIFS_REFUS.map((m, k) => `<button class="choix-l" data-motif="${k}">${echap(m)}</button>`).join('')}</div>` : ''}
+    <p class="note tb-photo-msg" role="status">${attente ? 'Télécharge la photo, transforme-la, puis dépose l\'image stylisée pour pouvoir accepter.' : ''}</p>
   </li>`;
 }
-function remplirPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
-  zone.innerHTML = `<section class="bloc tb-bloc"><h2>Photos à vérifier <small>${photos.length}</small></h2>${photos.length
-    ? `<p class="note">Vérifie que c'est bien un lutteur, sans texte, logo ou geste déplacé. Acceptée : elle apparaît sur sa carte chez tous les joueurs. Refusée : elle est effacée et le joueur peut en envoyer une autre.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
-    : '<p class="note">Aucune photo en attente.</p>'}</section>`;
+
+function brancherFiches(zone: HTMLElement, photos: PhotoAVerifier[]) {
   zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
     const p = photos[Number(li.dataset.i)];
     const msg = li.querySelector<HTMLElement>('.tb-photo-msg')!;
+    let stylisee: ImageStylisee | null = null;
     const fin = (ok: boolean, texte: string) => {
       msg.textContent = ok ? texte : 'Ça n\'a pas marché. Vérifie ta connexion et réessaie.';
-      if (ok) li.querySelectorAll('button').forEach((b) => b.remove());
-      else li.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      if (ok) li.querySelectorAll('button, label').forEach((b) => b.remove());
+      else li.querySelectorAll('button').forEach((b) => { b.disabled = !stylisee && (b.hasAttribute('data-accepter') || b.hasAttribute('data-mettre')); });
     };
     const occuper = () => { li.querySelectorAll('button').forEach((b) => { b.disabled = true; }); msg.textContent = 'Envoi…'; };
-    li.querySelector('[data-accepter]')!.addEventListener('click', async () => { occuper(); fin(await accepterPhoto(p), '✓ Acceptée.'); });
-    li.querySelector('[data-refuser]')!.addEventListener('click', () => { li.querySelector<HTMLElement>('.tb-motifs')!.hidden = false; });
+    li.querySelectorAll<HTMLButtonElement>('[data-telecharger]').forEach((b) => b.addEventListener('click', () => {
+      const k = Number(b.dataset.telecharger);
+      const url = URL.createObjectURL(base64VersBlob(p.images[k], `image/${p.format}`));
+      const a = document.createElement('a');
+      a.href = url; a.download = nomFichierPhoto(p.pseudo, k + 1, p.format);
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }));
+    const champ = li.querySelector<HTMLInputElement>('[data-stylisee]')!;
+    champ.addEventListener('change', () => {
+      const fichier = champ.files?.[0];
+      champ.value = '';
+      if (!fichier) return;
+      void (async () => {
+        msg.textContent = 'Préparation…';
+        const carte = await preparerPleine(fichier);
+        if (typeof carte === 'string') { msg.textContent = carte; return; }
+        stylisee = { carte };
+        const vue = li.querySelector<HTMLElement>('.tb-stylisee')!;
+        vue.querySelector('img')!.src = URL.createObjectURL(new Blob([carte.octets as BlobPart], { type: `image/${carte.format}` }));
+        vue.hidden = false;
+        li.querySelectorAll<HTMLButtonElement>('[data-accepter], [data-mettre]').forEach((b) => { b.disabled = false; });
+        msg.textContent = p.statut === 'attente' ? 'Image stylisée prête : tu peux accepter.' : 'Image stylisée prête : « Mettre sur sa carte » la remplace chez tous les joueurs.';
+      })();
+    });
+    li.querySelector('[data-accepter]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await accepterPhoto(p, stylisee), '✓ Acceptée : l\'image stylisée est sur sa carte.'); });
+    li.querySelector('[data-mettre]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await deposerStylisee(p, stylisee), '✓ L\'image stylisée est sur sa carte.'); });
+    li.querySelector('[data-refuser]')?.addEventListener('click', () => { li.querySelector<HTMLElement>('.tb-motifs')!.hidden = false; });
     li.querySelectorAll<HTMLButtonElement>('[data-motif]').forEach((b) => b.addEventListener('click', async () => {
       occuper(); fin(await refuserPhoto(p, MOTIFS_REFUS[Number(b.dataset.motif)]), '✗ Refusée : le joueur est prévenu.');
     }));
   });
+}
+
+function remplirPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>Photos à vérifier <small>${photos.length}</small></h2>${photos.length
+    ? `<p class="note">Vérifie que c'est bien un lutteur, sans texte, logo ou geste déplacé. Télécharge la photo, transforme-la en illustration de carte entière (discussion ChatGPT, format portrait 5:7 comme les cartes Noël, 800 × 1120), puis dépose l'image stylisée telle quelle : elle couvre toute sa carte, sans recadrage. Refusée : elle est effacée et le joueur peut en envoyer une autre.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
+    : '<p class="note">Aucune photo en attente.</p>'}</section>`;
+  brancherFiches(zone, photos);
+}
+
+// Photos déjà acceptées (02/12/2026) : à télécharger pour leur déposer une image stylisée. Dépliées à la demande.
+function remplirAcceptees(zone: HTMLElement, photos: PhotoAVerifier[]) {
+  const restent = photos.filter((p) => !p.stylisee).length;
+  zone.innerHTML = `<section class="bloc tb-bloc"><details><summary><h2>Photos déjà acceptées <small>${photos.length}${restent ? ` · ${restent} sans image stylisée` : ''}</small></h2></summary>${photos.length
+    ? `<p class="note">Les photos acceptées avant le 02/12/2026 ont été filtrées et réduites à l'envoi (qualité trop faible) : Darius demande à ces joueurs de renvoyer leur photo, qui arrivera dans « Photos à vérifier ». En attendant, tu peux quand même télécharger ce qui reste et « Mettre sur sa carte ». Les photos sans image stylisée sont en premier.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
+    : '<p class="note">Aucune photo acceptée.</p>'}</details></section>`;
+  brancherFiches(zone, photos);
 }
 
 const nomQuete = (q: number) => `${q}. ${ETAPES[q - 1]?.titre ?? '?'}`;
@@ -153,7 +209,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -166,6 +222,8 @@ export function ecranTableau() {
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
+  const zoneAcceptees = app.querySelector<HTMLElement>('.zone-photos-acceptees')!;
+  void pret.then(() => lirePhotosAdmin('acceptee')).then((p) => { if (zoneAcceptees.isConnected) remplirAcceptees(zoneAcceptees, p); }).catch(() => { /* pas administrateur */ });
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
   });

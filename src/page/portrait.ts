@@ -26,6 +26,7 @@ export interface Apparence {
   images?: Partial<Record<NiveauCarte, string>>; // une illustration par niveau de carte (passe devant `image`)
   cadrage?: string; // partie de l'image à garder quand elle est recadrée (object-position CSS)
   pleine?: string; // carte « pleine illustration » (cartes secrètes) : l'image couvre toute la carte
+  pleineCarte?: boolean; // image stylisée d'un joueur (02/12/2026) : carte au format des séries, illustration sur toute la carte
   vignette?: string; // petits cadres (collection, vignettes, face-à-face) : image légère à part
   cadrageVignette?: string; // partie de la vignette à garder dans les cadres carrés et ronds
   visage?: string; // visage et épaules seulement : les plus petites vignettes (34 à 52 px)
@@ -131,14 +132,15 @@ const PILOSITES: Pilosite[] = ['aucune', 'aucune', 'barbe', 'bouc', 'moustache']
 // Photos acceptées des joueurs sur leur carte Personnage (étape 4, 30/11/2026), par identifiant de carte
 // (la mienne, l'adversaire en ligne, les lutteurs d'une guerre de clan) : la photo remplace l'illustration
 // à tous les niveaux (le cadre reste celui de la rareté). Rempli par photos-cartes.ts.
-export const PHOTOS_CARTES: Record<string, { carte: string; vignette: string }> = {};
+export const PHOTOS_CARTES: Record<string, { carte: string; vignette: string; pleine?: boolean }> = {};
 
 export function apparenceDe(def: DefLutteur): Apparence {
   const base = APPARENCE[def.id] ?? apparenceDessinee(def);
   const photo = PHOTOS_CARTES[def.id];
   if (photo) {
     return {
-      ...base, image: photo.carte, cadrage: '50% 30%', vignette: photo.vignette, cadrageVignette: '50% 25%', visage: photo.vignette,
+      ...base, image: photo.carte, cadrage: photo.pleine ? '50% 20%' : '50% 30%', vignette: photo.vignette, cadrageVignette: '50% 25%', visage: photo.vignette,
+      ...(photo.pleine ? { pleineCarte: true } : {}),
       images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, photo.carte])),
     };
   }

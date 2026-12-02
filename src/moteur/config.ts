@@ -761,7 +761,16 @@ export const REGLES = {
     poidsFichierMax: 20_000_000, // octets : fichier choisi sur le téléphone (au-delà, refusé avant traitement)
     cadrageVertical: 0.25, // 0 = haut, 0,5 = milieu : on garde plutôt le haut (la tête) d'une photo en hauteur
     delaiEnvoi: 60, // secondes au moins entre deux envois (même limite dans les règles Firebase)
-    // Filtre « style carte » appliqué à chaque photo avant l'envoi (src/page/photos-style.ts, 30/11/2026).
+    // Photos envoyées telles quelles (Corentin, 02/12/2026) : ni filtre ni recadrage, seulement réduites si
+    // elles sont très grandes (une fiche Firebase ne dépasse pas 1 Mo). Corentin les télécharge depuis le
+    // tableau de bord, les transforme en illustration (style Noël, plus tard « style personnage ») et dépose
+    // l'image stylisée, recadrée au format de la carte : c'est elle seule qui apparaît chez les joueurs.
+    // Image stylisée déposée par Corentin (02/12/2026) : pas de recadrage, elle couvre toute la carte comme les
+    // cartes de la série Noël (800 × 1120, format 5:7) ; seulement réduite pour tenir dans ce cadre.
+    pleine: { largeur: 800, hauteur: 1120 },
+    original: { coteMax: 2048, cotesSecours: [1600, 1280], qualite: [0.9, 0.82, 0.72, 0.6], poidsMax: 450_000 },
+    // Filtre « style carte » (src/page/photos-style.ts, 30/11/2026) : plus appliqué aux photos envoyées (02/12/2026) ;
+    // sert encore aux illustrations de la carte Personnage sans photo (style-carte-affichage.ts).
     style: { saturation: 1.3, contraste: 1.1, niveaux: 7, lissage: 3, seuilTrait: 24, encre: 0.8, vignette: 0.4, chaleur: 0.6 },
   },
   histoire: {
