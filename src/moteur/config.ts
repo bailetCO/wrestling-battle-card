@@ -1168,6 +1168,8 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Groupe « maillot rouge » (dévoilé le 8 décembre) : Sofiane, lutteur connu (accord donné, Corentin, 02/12/2026).
   // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026.
   { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur' },
+  // TEAM WARRIOR (club CLOD 974, La Réunion) : club / équipe, maillot rouge du club (02/12/2026).
+  { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000

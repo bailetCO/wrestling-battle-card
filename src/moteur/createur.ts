@@ -8,7 +8,10 @@ export interface FicheCreateur { code: string; nom: string; nation: string; imag
 
 export const idCarteCreateur = (code: string) => `createur-${code.toLowerCase()}`;
 
+// Créateurs qui sont un club / une équipe (Corentin, 02/12/2026) : mention « Team » au lieu de « Créateur ».
+export const EQUIPES_CREATEURS = ['TEAMWARRIOR'];
+
 export function defCreateur(cr: FicheCreateur): DefLutteur {
   const ch = CHAMPIONS.find((c) => c.nation === cr.nation)!;
-  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: 'Créateur', actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
+  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: EQUIPES_CREATEURS.includes(cr.code.toUpperCase()) ? 'Team' : 'Créateur', actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
 }

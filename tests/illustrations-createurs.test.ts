@@ -18,8 +18,9 @@ function tailleWebp(chemin: string): [number, number] {
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
   const noms = ['christophe', 'cocoach', 'malik', 'quentin', 'resul', 'tengiz'];
+  const autres = ['createur-teamwarrior', 'noel-sofiane', 'noel-teamwarrior']; // 02/12/2026
   // Cartes créateurs, et leurs versions de la série Noël (02/12/2026 : pleine carte 800 × 1120, dossier noel/).
-  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), [...noms.map((n) => `createur-${n}`), ...noms.map((n) => `noel-${n}`), 'noel-sofiane'].sort());
+  assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), [...noms.map((n) => `createur-${n}`), ...noms.map((n) => `noel-${n}`), ...autres].sort());
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
     const noel = id.startsWith('noel-');
     assert.equal(s.dossier, noel ? `createurs/${id.replace('noel-', '')}/noel/` : `createurs/${id.replace('createur-', '')}/`);
