@@ -1,7 +1,9 @@
 import { noterFin } from '../combats-classes';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
-import { ID_PERSONNAGE } from '../personnage';
+import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
+import { monUid, personnagesDuJour, piocheOrdi, tirer } from '../adversaires-ordi';
+import { appliquerPhoto } from '../photos-cartes';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
 import { dessinArbitre, imageArbitre } from '../arbitre';
 import { evenementsDuTour, type EvenementTour } from '../evenements';
@@ -1268,13 +1270,25 @@ export function lancerDefi(idHumain: string, code: string) {
   S.defiCreateur = code;
 }
 
-// Recherche d'adversaire sans personne (28/11/2026) : combat complet contre l'ordinateur, adversaire au hasard.
-// L'ordinateur en ligne compte pour le classement : sans les buffs (29/11/2026).
+// Recherche d'adversaire sans personne (28/11/2026) : combat complet contre l'ordinateur. L'ordinateur en ligne
+// compte pour le classement : sans les buffs (29/11/2026). Adversaire (Corentin, 02/12/2026) : une seule pioche,
+// sans priorité, entre les cartes de ma collection (à mon niveau atteint, sans buffs) et les cartes Personnage
+// des joueurs venus dans la journée (avec leur image s'ils en ont une) ; sans réseau, ma collection seule.
 let sansBuff = false;
-export function lancerOrdiEnLigne(idHumain: string) {
-  const autres = LUTTEURS.filter((l) => l.id !== idHumain);
+let ordiImpose: DefLutteur | undefined;
+export const ID_PERSO_ORDI = 'personnage-ordi';
+export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
+  const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
+  const t = tirer(pioche, Math.random);
+  let idOrdi: string;
+  if (t?.type === 'personnage') {
+    const def = enregistrerFiche(t.p.fiche, ID_PERSO_ORDI, t.p.grade);
+    if (def) { await appliquerPhoto(ID_PERSO_ORDI, t.p.uid).catch(() => false); ordiImpose = def; idOrdi = ID_PERSO_ORDI; }
+    else idOrdi = miennes.find((id) => id !== idHumain) ?? LUTTEURS[0].id;
+  } else idOrdi = t?.id ?? LUTTEURS.filter((l) => l.id !== idHumain)[Math.floor(Math.random() * (LUTTEURS.length - 1))].id;
+  if (!ordiImpose) ordiImpose = defPossede(S.collection, idOrdi, false); // ma carte, à mon niveau atteint, sans buffs
   sansBuff = true;
-  lancer(idHumain, autres[Math.floor(Math.random() * autres.length)].id, nouvelleGraine(), false, niveauOrdiRecherche(S.collection.classement.division), false, null);
+  lancer(idHumain, idOrdi, nouvelleGraine(), false, niveauOrdiRecherche(S.collection.classement.division), false, null);
   S.ordiEnLigne = true;
 }
 
@@ -1319,7 +1333,8 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   // Partie d'essai guidée : actions (ou séquences) imposées à l'ordinateur sur les premiers tours.
   // Carrière : l'adversaire revient plus fort à chaque fois qu'il a été battu (28/11/2026).
   const renfort = ctx && !rapide && !essai ? renfortDe(S.collection, 'carriere', idOrdi) : 0;
-  const defOrdi = essai?.defOrdi ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
+  const defOrdi = essai?.defOrdi ?? ordiImpose ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
+  ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;

@@ -34,6 +34,8 @@ import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
 import { connecter, oublierSession, sessionLigne } from './amis';
 import { montrerNouveautes } from './beta';
+import { montrerCommunaute } from './communaute';
+import { publierMonPersonnage } from '../adversaires-ordi';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
@@ -365,6 +367,7 @@ export function ecranMenu() {
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
+  void publierMonPersonnage(S.collection); // ma carte Personnage dans la pioche de l'ordinateur en combat classé (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;
@@ -382,6 +385,8 @@ export function ecranMenu() {
     sauver(S.collection);
     annoncer(rattrapees.length > 1 ? `${rattrapees.length} cartes de créateurs t'attendent !` : `La carte de ${rattrapees[0].nom} t'attend !`, '#recompenses', 'Tu as réussi son premier défi : touche ici pour l\'ouvrir.');
   }
+  // Communauté (02/12/2026) : juste après « Quoi de neuf » (attend que sa fenêtre soit fermée), une fois par jour.
+  void montrerCommunaute();
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;
   if (montrerRetour()) return;

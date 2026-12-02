@@ -409,6 +409,27 @@ service cloud.firestore {
       allow delete: if admin() || (connecte() && request.auth.uid == joueur);
     }
 
+    // Cartes Personnage des joueurs (02/12/2026) : la fiche du lutteur (même format qu'en combat entre amis),
+    // déposée par son joueur une fois par jour ; lue par les joueurs connectés : l'ordinateur la joue en combat
+    // classé quand personne n'est trouvé. Pseudo de coach seulement, rien d'autre de personnel.
+    match /personnagesPublics/{joueur} {
+      function ficheValide(f) {
+        return f is map && f.keys().hasOnly(['s', 'n', 'a', 'd', 'no']) && f.keys().hasAll(['s', 'n', 'a', 'd', 'no'])
+          && f.s is string && f.s.size() <= 60 && f.n is string && f.n.size() <= 30
+          && f.a is list && f.a.size() <= 6 && f.d is list && f.d.size() <= 6
+          && f.no is string && f.no.size() <= 16;
+      }
+      allow read: if connecte();
+      allow create, update: if connecte() && request.auth.uid == joueur
+        && request.resource.data.keys().hasOnly(['fiche', 'grade', 'jour', 'maj']) && request.resource.data.keys().hasAll(['fiche', 'grade', 'jour', 'maj'])
+        && ficheValide(request.resource.data.fiche)
+        && request.resource.data.grade is int && request.resource.data.grade >= 1 && request.resource.data.grade <= 5
+        && request.resource.data.jour is string && request.resource.data.jour.size() == 10
+        && request.resource.data.maj == request.time
+        && (resource == null || request.time > resource.data.maj + duration.value(60, 's'));
+      allow delete: if connecte() && request.auth.uid == joueur;
+    }
+
     // Combats en ligne classés (02/12/2026) : comptage pour le tableau de bord. Une fiche par combat (« joueur »
     // ou « ordinateur »), créée au lancement par un joueur connecté, puis son issue notée une seule fois.
     // Lue seulement par l'administrateur ; rien de personnel.
