@@ -82,7 +82,7 @@ export function ecranAmis(message = '') {
           <p class="note">Adresse : ${ADRESSE_PUBLIQUE}</p>
           <p class="note">Ta collection est gardée séparément sur chaque version du jeu.</p>
         </section>
-        <a class="lien" href="#">Retour</a>
+        <a class="lien" href="#combat">Retour</a>
       </main>`;
     return;
   }
@@ -116,7 +116,7 @@ export function ecranAmis(message = '') {
         </form>
       </section>
       ${boutonTuto('amis')}
-      <a class="lien" href="#">Retour</a>
+      <a class="lien" href="#combat">Retour</a>
     </main>`;
   brancherTutos();
   brancherStyle('ligne', () => undefined);

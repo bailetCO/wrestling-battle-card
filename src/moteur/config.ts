@@ -483,14 +483,14 @@ export const REGLES = {
   },
 
   // etapeFonction (27/11/2026) : les réglages et modes avancés apparaissent aussi à l'étape du mode
-  // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (10),
+  // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (étape 2 depuis le 02/12/2026, Corentin : c'est ce qui donne envie de rester et d'inviter ses amis),
   // tutoriel des combos (13), format Enchaînement (14), durée infinie (15). Tutoriels et quêtes suivent.
   menu: {
     // Depuis le 28/11/2026 (Histoire en 33 quêtes) : la tuile ou le mode apparaît quand la quête qui
     // s'en sert devient la quête en cours. Récompenses : après la 1re victoire en Carrière, ou dès qu'il y a
     // quelque chose à ouvrir (point 16 : un menu très simple au tout début).
     etapeTuile: { combat: 0, collection: 0, tournois: 7, club: 4, saison: 23, social: 8, classement: 9, challenges: 8, fusion: 11, recompenses: 1 },
-    etapeFonction: { fort: 20, amis: 9, combos: 12, enchainement: 16, infini: 19, equipe: 17 },
+    etapeFonction: { fort: 20, amis: 1, combos: 12, enchainement: 16, infini: 19, equipe: 17 },
   },
 
   // Classement mensuel (27/11/2026) : points de combat gagnés dans le mois (remis à zéro le 1er, heure
