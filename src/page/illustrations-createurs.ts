@@ -17,6 +17,7 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-malik': createur('malik', '50% 12%', '50% 0%'), // 30/11/2026
   'createur-cocoach': createur('cocoach', '50% 2%', '50% 0%'), // images verticales (28/11/2026)
   'createur-teamwarrior': createur('teamwarrior', '50% 30%', '50% 10%'), // club CLOD 974 (02/12/2026)
+  'createur-coachdavilutte': createur('coachdavilutte', '30% 30%', '40% 10%'), // Coach David, coach renommé (02/12/2026)
   // Série Noël (02/12/2026) : illustrations verticales pleine carte (800 × 1120) dans createurs/<code>/noel/.
   'noel-cocoach': createur('cocoach/noel', '50% 20%', '50% 0%'),
   'noel-quentin': createur('quentin/noel', '50% 20%', '50% 0%'),
@@ -25,6 +26,7 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-tengiz': createur('tengiz/noel', '50% 15%', '50% 0%'),
   'noel-christophe': createur('christophe/noel', '50% 20%', '50% 0%'),
   // Nouveaux créateurs de la série Noël (Légendaire puis Champion du Monde) : legendaire.webp et champion.webp.
+  'noel-coachdavilutte': { ...createur('coachdavilutte/noel', '50% 25%', '35% 30%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-teamwarrior': { ...createur('teamwarrior/noel', '50% 30%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-sofiane': { ...createur('sofiane/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
 };

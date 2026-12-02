@@ -1179,8 +1179,8 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur' },
   // TEAM WARRIOR (club CLOD 974, La Réunion) : club / équipe, maillot rouge du club (02/12/2026).
   { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion' },
-  // Coach David (COACHDAVILUTTE), coach renommé, France (02/12/2026) : illustrations de Noël à venir.
-  { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: false, groupe: 'rouge', categorie: 'coach', pays: 'france' },
+  // Coach David (COACHDAVILUTTE), coach renommé, France (02/12/2026) : illustrations livrées le même jour.
+  { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
