@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.3';
+export const VERSION = '0.69.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.69.4',
+    date: '2026-12-02',
+    lignes: [
+      'Le petit rond porte maintenant le visage de JARVIS : touche-le pour signaler un problème, poser une question ou proposer une idée.',
+      'Sur l\'accueil, fais glisser le rond de JARVIS où tu veux : il garde sa place.',
+    ],
+  },
   {
     version: '0.69.3',
     date: '2026-12-02',

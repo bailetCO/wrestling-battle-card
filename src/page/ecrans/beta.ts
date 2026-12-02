@@ -152,7 +152,7 @@ export const piedMenu = () => `
         <button class="lien" data-donner-avis>Donner mon avis</button>
         <button class="lien" data-signaler>Signaler un problème</button>
         <button class="lien" data-visible-en-ligne>${visibleEnLigne() ? 'Me cacher de la liste des joueurs en ligne' : 'Apparaître dans la liste des joueurs en ligne'}</button>
-        <button class="lien" data-bouton-bug>${boutonBugMasque() ? 'Afficher le bouton 🐞' : 'Masquer le bouton 🐞'}</button>
+        <button class="lien" data-bouton-bug>${boutonBugMasque() ? 'Afficher le bouton JARVIS' : 'Masquer le bouton JARVIS'}</button>
         <button class="lien" data-confidentialite>Confidentialité</button>
         <a class="lien" href="#legal">Mentions légales et CGV</a>
       </div>
@@ -170,7 +170,7 @@ export function brancherPiedMenu() {
   app.querySelector<HTMLButtonElement>('[data-bouton-bug]')?.addEventListener('click', (ev) => {
     const montrer = boutonBugMasque();
     afficherBoutonBug(montrer);
-    (ev.currentTarget as HTMLButtonElement).textContent = montrer ? 'Masquer le bouton 🐞' : 'Afficher le bouton 🐞';
+    (ev.currentTarget as HTMLButtonElement).textContent = montrer ? 'Masquer le bouton JARVIS' : 'Afficher le bouton JARVIS';
   });
   app.querySelector('[data-sauvegarde]')?.addEventListener('click', () => fenetreSauvegarde());
   app.querySelector('[data-compte]')?.addEventListener('click', () => fenetreCompte());

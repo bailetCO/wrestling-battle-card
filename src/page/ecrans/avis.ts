@@ -22,6 +22,8 @@ import { compteActuel } from '../compte';
 import { fenetreCompte } from './compte';
 import { choisirPlace, type Rect } from '../place-bouton';
 import { chercherProblemes, visageJarvis } from '../support';
+import { collerAuBord, estAccueil, estGlisser, garderPlace, noterJarvisDecouvert, placeGardee, TAILLE_BOUTON } from '../bouton-jarvis';
+import { ouvrirSupport } from './support';
 
 const envoi = (d: Donnees) => envoyer(deposer, 'avis', d, 'avis');
 
@@ -255,20 +257,76 @@ export function fenetreBug(description = '', capture: string | null = null, opti
   });
 }
 
-// Bouton 🐞 sur chaque écran (02/12/2026) : photographie l'écran affiché, puis ouvre le signalement.
+// Fenêtre JARVIS (Corentin, 02/12/2026) : ouverte par le bouton rond, par-dessus l'écran où était le joueur.
+// `capture` : cet écran, photographié au moment de l'appui (jointe si le joueur signale un problème).
+export function fenetreJarvis(capture: string | null) {
+  noterJarvisDecouvert();
+  const f = ouvrirFenetre(`
+    <div class="fj-tete"><img src="${visageJarvis('sourire')}" alt="JARVIS" width="56" height="56">
+      <p class="sp-bulle">Oui, coach ? Que puis-je faire pour toi&nbsp;?</p></div>
+    <div class="fj-choix">
+      <button class="principal" data-fj="probleme">🐞 Signaler un problème sur cet écran</button>
+      <button class="secondaire" data-fj="question">❓ J'ai une question sur le jeu</button>
+      <button class="secondaire" data-fj="idee">💡 Proposer une idée</button>
+      <button class="secondaire" data-fj="mes">📋 Mes signalements</button>
+    </div>
+    <button class="lien" data-fermer>Fermer</button>`, true);
+  f.querySelectorAll<HTMLButtonElement>('[data-fj]').forEach((b) => b.addEventListener('click', () => {
+    const choix = b.dataset.fj;
+    fermerFenetre();
+    if (choix === 'probleme') fenetreBug('', capture);
+    else if (choix === 'idee') fenetreBug('', null, { idee: true });
+    else ouvrirSupport(choix === 'mes' ? 'mes' : 'question');
+  }));
+}
+
+// Bouton JARVIS sur chaque écran (ex-bouton 🐞, 02/12/2026) : photographie l'écran affiché, puis ouvre JARVIS.
+// Sur l'accueil, il se déplace en le faisant glisser (place gardée) ; ailleurs, il se place tout seul.
+let glisse = false;
 export function installerBoutonBug() {
   if (document.querySelector('.bouton-bug')) return;
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'bouton-bug';
-  b.setAttribute('aria-label', 'Signaler un problème sur cet écran');
-  b.textContent = '🐞';
+  b.setAttribute('aria-label', 'JARVIS : aide, questions et signaler un problème');
+  b.innerHTML = `<img src="${visageJarvis('sourire')}" alt="" draggable="false">`;
   b.hidden = boutonBugMasque();
+  let depart: { x: number; y: number; gx: number; gy: number; id: number } | null = null;
+  let vientDeGlisser = false;
+  b.addEventListener('pointerdown', (ev) => {
+    if (!estAccueil(location.hash)) return;
+    const r = b.getBoundingClientRect();
+    depart = { x: ev.clientX, y: ev.clientY, gx: r.left, gy: r.top, id: ev.pointerId };
+    b.setPointerCapture?.(ev.pointerId); // le doigt reste « attrapé » même s'il quitte vite le rond
+  });
+  b.addEventListener('pointermove', (ev) => {
+    if (!depart || ev.pointerId !== depart.id) return;
+    const dx = ev.clientX - depart.x, dy = ev.clientY - depart.y;
+    if (!glisse && !estGlisser(dx, dy)) return;
+    if (!glisse) { glisse = true; b.classList.add('glisse'); }
+    const x = Math.min(Math.max(depart.gx + dx, 0), innerWidth - TAILLE_BOUTON), y = Math.min(Math.max(depart.gy + dy, 0), innerHeight - TAILLE_BOUTON);
+    Object.assign(b.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' });
+  });
+  const lacher = () => {
+    if (glisse) {
+      const r = b.getBoundingClientRect();
+      const p = collerAuBord({ x: r.left, y: r.top }, innerWidth, innerHeight);
+      garderPlace(p, innerWidth, innerHeight);
+      Object.assign(b.style, { left: `${p.x}px`, top: `${p.y}px` });
+      b.classList.remove('glisse');
+      vientDeGlisser = true; // le « click » qui suit le lâcher n'ouvre pas JARVIS
+      setTimeout(() => { vientDeGlisser = false; }, 0);
+    }
+    glisse = false; depart = null;
+  };
+  b.addEventListener('pointerup', lacher);
+  b.addEventListener('pointercancel', lacher);
   b.addEventListener('click', async () => {
+    if (vientDeGlisser) return;
     b.disabled = true;
     const capture = await capturerEcran();
     b.disabled = false;
-    fenetreBug('', capture);
+    fenetreJarvis(capture);
   });
   document.body.append(b);
   surveillerPlace(b);
@@ -278,7 +336,10 @@ export function installerBoutonBug() {
 // libre (sans bouton, texte ni image dessous) parmi quelques emplacements au bord de l'écran.
 const OBSTACLES = 'button, a, input, select, textarea, label, [role="button"], [data-action], img, svg, canvas, h1, h2, h3, p, li, span, b, strong, small, .carte, [class*="tuile"], [class*="rond"], [class*="badge"]';
 function placerBouton(b: HTMLElement) {
-  if (b.hidden) return;
+  if (b.hidden || glisse) return;
+  // Accueil : la place choisie par le joueur, s'il a déjà déplacé le bouton.
+  const gardee = estAccueil(location.hash) ? placeGardee(innerWidth, innerHeight) : null;
+  if (gardee) { Object.assign(b.style, { left: `${gardee.x}px`, top: `${gardee.y}px`, right: 'auto', bottom: 'auto' }); return; }
   const L = innerWidth, H = innerHeight, t = 34;
   const bas = Math.max(0, H - 104 - t - 8);
   // Préférence : l'ancienne place (bas gauche), le bas droit, puis les bords en remontant (tous les 4 %).
