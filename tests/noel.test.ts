@@ -180,10 +180,10 @@ test('Sofiane (groupe maillot rouge) : dévoilé le 8 décembre, Légendaire, Ch
 test('créateurs de la série Noël : créateurs de contenu (« Créateur ») et lutteurs connus (« Lutteur » ou « Légende de la lutte »)', async () => {
   const { SERIE_NOEL, CARTES_NOEL } = await import('../src/moteur/config');
   for (const c of SERIE_NOEL) {
-    assert.ok(['contenu', 'lutteur', 'equipe'].includes(c.categorie), c.id);
+    assert.ok(['contenu', 'lutteur', 'equipe', 'coach'].includes(c.categorie), c.id);
     if (c.categorie === 'contenu') assert.equal(c.mention, undefined, `${c.id} : la mention ne sert qu'aux lutteurs connus`);
     const carte = CARTES_NOEL.find((l) => l.id === c.id);
-    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.mention ?? 'Lutteur'), c.id);
+    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : c.mention ?? 'Lutteur'), c.id);
   }
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.origine, 'Lutteur');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.origine, 'Créateur');
@@ -204,4 +204,24 @@ test('TEAM WARRIOR : nation Réunion 🇷🇪 écrite sur ses cartes, statistiqu
   assert.equal(cr2.origine, 'Team · Réunion 🇷🇪');
   assert.equal(cr2.force, cr.force);
   assert.ok(!createurValide({ code: 'XX1', nom: 'X', nation: 'atlantide', image: '' }));
+});
+
+test('Coach David (COACHDAVILUTTE) : mention « Coach · France 🇫🇷 », statistiques d\'Europe', async () => {
+  const { defCreateur } = await import('../src/moteur/createur');
+  const { createurValide } = await import('../src/page/createurs');
+  assert.ok(createurValide({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'france', image: '' }));
+  assert.equal(defCreateur({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'france' }).origine, 'Coach · France 🇫🇷');
+  assert.equal(defCreateur({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'europe' }).origine, 'Coach · France 🇫🇷');
+});
+
+test('premier défi d\'un créateur réussi = sa carte ; rattrapage dans la boîte si elle manque', async () => {
+  const { rattraperCartesCreateurs } = await import('../src/page/challenges');
+  const c = nouvelleCollection();
+  c.createurs = [{ code: 'MALIK', nom: 'Malik', nation: 'europe', image: '' }, { code: 'QUENTIN', nom: 'Quentin', nation: 'europe', image: '' }];
+  c.challenges.faits = { MALIK: 1 }; // défi réussi, carte absente
+  const r = rattraperCartesCreateurs(c);
+  assert.deepEqual(r.map((x) => x.nom), ['Malik']);
+  assert.equal(c.exemplaires['createur-malik'], 1);
+  assert.deepEqual(rattraperCartesCreateurs(c), []); // une seule fois
+  assert.equal(c.exemplaires['createur-quentin'] ?? 0, 0); // pas de défi réussi : rien
 });

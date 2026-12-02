@@ -88,6 +88,22 @@ export function releverDefi(c: Collection, code: string, i: number, r: ResultatD
   return { boosters, points: d.points, cadre, carte };
 }
 
+// Premier défi d'un créateur réussi = sa carte, toujours (Corentin, 02/12/2026). Rattrapage : un joueur qui a
+// réussi au moins un défi d'un créateur (ce mois-ci, ou tous ses défis un mois : son cadre) sans avoir sa
+// carte la reçoit dans sa boîte à récompenses. Renvoie un booster par carte rattrapée.
+export function rattraperCartesCreateurs(c: Collection): { nom: string; booster: Booster }[] {
+  const out: { nom: string; booster: Booster }[] = [];
+  for (const cr of c.createurs) {
+    const fait = (c.challenges.faits[cr.code] ?? 0) >= 1 || c.classement.cadres.includes(cadreCreateur(cr.code));
+    if (!fait) continue;
+    const def = enregistrerCreateur(cr);
+    if (nbExemplaires(c, def.id) > 0) continue;
+    c.exemplaires[def.id] = 1;
+    out.push({ nom: cr.nom, booster: { type: 'recompense', cartes: [def.id], nouvelles: [def.id] } });
+  }
+  return out;
+}
+
 // Créateurs débloqués parmi ceux qui existent (noms publics), pour le compteur « x / n ».
 export const createursDebloques = (c: Collection, existants: string[]) => existants.filter((code) => c.createurs.some((x) => x.code === code)).length;
 
