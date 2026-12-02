@@ -32,7 +32,8 @@ import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
-import { connecter, oublierSession, sessionLigne } from './amis';
+import { abandonSessionClassee, connecter, oublierSession, sessionLigne } from './amis';
+import { abandonEnQuittant, pertesClassement } from '../engagement';
 import { montrerNouveautes } from './beta';
 import { montrerCommunaute } from './communaute';
 import { publierMonPersonnage } from '../adversaires-ordi';
@@ -306,7 +307,7 @@ export function heroLobby(): string {
 function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
   const n = S.collection.aOuvrir.length;
   const choix = [
-    session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat</button></div>` : '',
+    session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat${abandonEnQuittant(session) ? ` (abandon : −${pertesClassement(false).abandon} points)` : ''}</button></div>` : '',
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
     bandeauCompte(),
@@ -338,6 +339,7 @@ export function ecranMenu() {
     if (x) connecter(x.code, x.role);
   });
   app.querySelector('[data-oublier]')?.addEventListener('click', () => {
+    abandonSessionClassee(); // combat classé commencé : compté comme un abandon (faille T3)
     oublierSession();
     ecranMenu();
   });

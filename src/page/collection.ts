@@ -248,6 +248,19 @@ export function verifierPseudo(p: string): string | null {
 
 // ---------- Boosters ----------
 
+// Pourcentage lisible : entier au-dessus de 1 %, une décimale en dessous (0,3 %).
+export const pourcentChance = (p: number) => p >= 0.01 ? `${Math.round(p * 100)} %` : `${(Math.round(p * 1000) / 10).toString().replace('.', ',')} %`;
+
+// Vraies chances d'obtention par rareté pour une carte de booster (02/12/2026, correctif 0.69.4) : le poids
+// de la configuration vaut pour CHAQUE carte, donc une rareté pèse « poids × nombre de cartes de cette rareté ».
+export function chancesRarete(): Partial<Record<Rarete, number>> {
+  const P = REGLES.collection.poidsRarete;
+  const total = LUTTEURS.reduce((n: number, l) => n + P[l.rarete], 0);
+  const res: Partial<Record<Rarete, number>> = {};
+  for (const l of LUTTEURS) if (P[l.rarete] > 0) res[l.rarete] = (res[l.rarete] ?? 0) + P[l.rarete] / total;
+  return res;
+}
+
 function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
   if (rarete) {
     const liste = LUTTEURS.filter((l) => l.rarete === rarete);

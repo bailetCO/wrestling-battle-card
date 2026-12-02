@@ -8,7 +8,7 @@ import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
-import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
+import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
@@ -161,13 +161,12 @@ function blocBoutiqueDuJour(): string {
     </section>`;
 }
 
-// Chances d'obtention par carte, calculées depuis la configuration (poids des raretés en booster).
+// Chances d'obtention par carte, calculées depuis la configuration et le nombre de cartes de chaque rareté.
 function tableauChances(): string {
-  const P = R_.collection.poidsRarete;
-  const raretes = (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => P[r] > 0);
-  const total = raretes.reduce((n, r) => n + P[r], 0);
+  const C = chancesRarete();
+  const raretes = (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => (C[r] ?? 0) > 0);
   const nom = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
-  return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${Math.round((P[r] / total) * 100)} %</b></li>`).join('')}</ul>
+  return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${pourcentChance(C[r] ?? 0)}</b></li>`).join('')}</ul>
     <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}</div>`;
 }
 

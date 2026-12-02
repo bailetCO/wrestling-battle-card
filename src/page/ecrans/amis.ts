@@ -8,7 +8,7 @@ import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe
 import { ecranRecherche } from './recherche';
 import { chronoChoixCarte, desengager, engager } from './engage';
 import { arreterChrono } from './chrono';
-import { carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
+import { abandonEnQuittant, carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -33,13 +33,33 @@ import { icone } from './icones';
 export const CLE_SESSION = 'wbc-ligne-session';
 export const clePresence = (code: string, role: Role) => `wbc-ligne-${code}-${role}`;
 
-export function sessionLigne(): { code: string; role: Role; cl?: boolean } | null {
+export function sessionLigne(): { code: string; role: Role; cl?: boolean; jeu?: boolean } | null {
   try {
     const x = JSON.parse(localStorage.getItem(CLE_SESSION) ?? 'null');
     return x && codeValide(x.code) && (x.role === 'hote' || x.role === 'invite') ? x : null;
   } catch {
     return null;
   }
+}
+
+// Faille T3 (correctif 0.69.4, 02/12/2026) : un combat classé commencé est noté dans la session (`jeu`),
+// pour que « Quitter ce combat » depuis l'accueil compte comme un abandon (et non 0 point perdu).
+export function noterCombatSession(enJeu: boolean) {
+  try {
+    const x = sessionLigne();
+    if (x && x.code === S.codeSalle && !!x.jeu !== enJeu) localStorage.setItem(CLE_SESSION, JSON.stringify({ ...x, jeu: enJeu }));
+  } catch {
+    // pas de sauvegarde possible
+  }
+}
+
+// Un combat classé en cours est quitté depuis l'accueil : abandon compté (−7). Renvoie vrai si compté.
+export function abandonSessionClassee(): boolean {
+  const x = sessionLigne();
+  if (!abandonEnQuittant(x)) return false;
+  combatEnLigneClassement(false, false, true);
+  sauver(S.collection);
+  return true;
 }
 
 export function oublierSession() {
@@ -201,6 +221,7 @@ export function rafraichirLigne(v: Vue) {
   if (S.mode !== 'ligne') return;
   if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0) chargementAvantCombat();
   enCombatLigne = v.phase === 'combat';
+  if (S.adversaireInconnu && (v.phase === 'combat' || v.phase === 'fin')) noterCombatSession(v.phase === 'combat');
   // Le rôle peut changer (ami revenu dans la salle avec le code) : on suit le duel.
   if (S.duel && S.HUMAIN !== (S.duel.role === 'hote' ? 0 : 1)) {
     S.HUMAIN = S.duel.role === 'hote' ? 0 : 1;
