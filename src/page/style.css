@@ -3085,3 +3085,27 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .avec-retour-haut { position: relative; padding-right: 112px; }
 .retour-haut { position: absolute; top: 4px; right: 16px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); color: #fff; font: 800 15px var(--police); text-decoration: none; }
 .retour-haut:active { transform: scale(.96); }
+
+/* Accueil (02/12/2026) : 4 boutons à gauche pendant un événement (quête de l'événement) : plus serrés. */
+.lobby .lb-cotes.gauche.quatre { gap: clamp(2px, .8dvh, 8px); padding-top: 0; justify-content: flex-start; }
+.lobby .lb-cotes.gauche.quatre .lb-rond { width: clamp(36px, 6.2dvh, 54px); height: clamp(36px, 6.2dvh, 54px); }
+.lobby.avec-evt .lb-cotes.gauche.quatre { gap: 2px; }
+.lobby.avec-evt .lb-cotes.gauche.quatre .lb-rond { width: clamp(32px, 5.4dvh, 48px); height: clamp(32px, 5.4dvh, 48px); }
+
+/* Écran d'annonce de l'événement (Noël, 02/12/2026) : une seule fois, à l'accueil. */
+.annonce-evt {
+  position: fixed; inset: 0; z-index: 55; overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, rgba(6, 17, 39, .55), rgba(6, 17, 39, .92) 70%), var(--fond-annonce) center / cover no-repeat, #061127;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+}
+.ae-cadre { width: min(100%, 460px); margin: 0 auto; display: grid; gap: 12px; }
+.ae-tete { display: flex; align-items: center; gap: 10px; }
+.ae-tete img { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.ae-tete small { color: #ffd76a; font-weight: 800; }
+.ae-tete h2 { margin: 0; font-size: 30px; color: #fff; }
+.ae-bulles { overflow: visible; align-content: start; }
+.ae-sous-titre { margin: 4px 0 0; font: 800 17px var(--police); color: #ffd76a; text-align: center; }
+.ae-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ae-carte { transform: rotate(var(--r, 0deg)); }
+.ae-carte:nth-child(1) { --r: -4deg; } .ae-carte:nth-child(3) { --r: 4deg; }
+.ae-boutons { display: grid; gap: 6px; padding-bottom: 8px; }

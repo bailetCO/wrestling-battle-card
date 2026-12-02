@@ -3,13 +3,13 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_NOEL, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_NOEL, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { queteNoelDu, texteRecompenseNoel } from '../noel';
+import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -172,6 +172,7 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 let ongletSerie: IdSerie = 'base';
+export function choisirSerie(s: IdSerie) { ongletSerie = s; }
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
@@ -197,7 +198,7 @@ function ongletsSeries(): string {
 }
 
 // Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
-function blocQueteNoel(): string {
+export function blocQueteNoel(): string {
   const q = queteNoelDu(jourDe());
   if (!q) return '';
   const fait = S.collection.noel.faites.includes(q.id);
@@ -209,12 +210,31 @@ function blocQueteNoel(): string {
     <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${texteRecompenseNoel(q.recompense)}</span></div>`;
 }
 
+// Améliorer ses cartes de la série Noël avec des pièces (02/12/2026) : évolution en Champion du Monde,
+// ou une étoile sur une action (en plus de la fusion avec des doubles).
+function blocAmeliorerNoel(): string {
+  const miennes = CARTES_NOEL.filter((l) => possede(S.collection, l.id));
+  if (!miennes.length) return '';
+  const lignes = miennes.map((l) => {
+    const a = ameliorationNoel(S.collection, l.id);
+    const niv = niveauDe(l.id);
+    const bouton = !a ? '<small>Au maximum ✓</small>'
+      : a.type === 'champion' ? `<button class="${S.collection.dollars >= a.prix ? 'principal' : 'secondaire'} petit-bouton" data-evoluer-noel="${l.id}" ${S.collection.dollars >= a.prix ? '' : 'disabled'}>Champion · ${a.prix} pièces</button>`
+      : `<button class="secondaire petit-bouton" data-etoile-noel="${l.id}">Étoile · dès ${Math.min(...a.actions.map((x) => prixEtoileNoel(S.collection, l.id, x) ?? Infinity))} pièces</button>`;
+    return `<li class="fusion-ligne"><span class="fusion-info"><b>${echap(l.nom)}</b><em>${NOM_RARETE[niv]} · ★${nbEtoiles(S.collection, l.id)}</em></span>${bouton}</li>`;
+  }).join('');
+  return `<section class="groupe ameliorer-noel"><h2>Améliorer avec des pièces <small>${S.collection.dollars} pièces</small></h2>
+    <p class="note">Une Légendaire devient Champion du Monde pour ${R_N.prixChampion} pièces. Un Champion gagne une étoile (−1 au coût d'une action) pour ${R_N.prixEtoiles.join(', ')} pièces (1re, 2e, 3e étoile de l'action). La fusion avec des doubles reste possible.</p>
+    <ul class="fusion-liste">${lignes}</ul></section>`;
+}
+
 // Onglet de la série Noël : ses cartes (possédées ou à gagner), les cartes à venir, les styles à poser
 // et les cartes habillées du style Noël (à la fin de la série).
 function contenuNoel(): string {
+  noterAnnonceVue(S.collection, 'evt-noel'); // le joueur a vu l'événement : plus d'écran d'annonce
   const st = S.collection.stylesSerie;
   const stock = st.stock.noel ?? 0;
-  const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.length;
+  const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.filter((x) => x.illustree && devoileeLe(x.id, jourDe())).length;
   const habillees = cartesHabillees(st, 'noel').filter((id) => carteConnue(id));
   return `
     <section class="groupe serie-noel">
@@ -222,8 +242,9 @@ function contenuNoel(): string {
       <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
       ${blocQueteNoel()}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
-      <div class="grille-mini miniatures">${CARTES_NOEL.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
+    ${blocAmeliorerNoel()}
     <section class="groupe">
       <h2>Cartes habillées <small>${habillees.length}</small></h2>
       ${habillees.length ? `<div class="grille-mini miniatures">${habillees.map((id) => miniCarteCollection(trouverLutteur(id))).join('')}</div>`
@@ -316,6 +337,8 @@ export function ecranCollection() {
     window.scrollTo(0, y);
   }));
   app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
+  app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
+  app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));
   app.querySelector('[data-habiller]')?.addEventListener('click', () => fenetreHabiller('noel'));
   app.querySelector('[data-noel-test]')?.addEventListener('click', () => {
     gagnerStyle(S.collection.stylesSerie, 'noel');
@@ -603,7 +626,7 @@ export function sectionFragments(): string {
 export function ecranFusion(message = '') {
   const E = R_.fusion.exemplairesParNiveau;
   S.partie = null;
-  const miens = cartes().filter((l) => nbExemplaires(S.collection, l.id) > 0)
+  const miens = [...cartes(), ...CARTES_NOEL].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
     .sort((a, b) => {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);
@@ -718,15 +741,38 @@ export function ecranFusion(message = '') {
   window.scrollTo(0, 0);
 }
 
+// Évolution d'une Légendaire de la série Noël en Champion du Monde contre des pièces (deux temps).
+function fenetreEvoluerNoel(id: string) {
+  const def = trouverLutteur(id);
+  const f = ouvrirFenetre(`<h2>${echap(def.nom)} en Champion du Monde ?</h2>
+    <div class="fenetre-carte">${carteJoueur(def)}</div>
+    <p>Pour <b>${R_N.prixChampion} pièces</b> (tu en as ${S.collection.dollars}), la carte devient Champion du Monde : nouvelle illustration, meilleures statistiques, toutes ses actions.</p>
+    <button class="principal" data-confirmer-evolution>Faire évoluer · ${R_N.prixChampion} pièces</button>
+    <button class="lien" data-fermer>Annuler</button>`, true);
+  activerReflets(f);
+  f.querySelector('[data-confirmer-evolution]')!.addEventListener('click', () => {
+    const erreur = evoluerNoel(S.collection, id);
+    f.closest('.voile')?.remove();
+    if (erreur) { ecranCollection(); ouvrirFenetre(`<p class="alerte">${echap(erreur)}</p><button class="principal" data-fermer>OK</button>`, true); return; }
+    sauver(S.collection);
+    ecranCollection();
+    const ok = ouvrirFenetre(`<h2 class="onomato rouge">CHAMPION DU MONDE !</h2><div class="fenetre-carte eclat-fusion">${carteJoueur(def)}</div>
+      <p><b>${echap(def.nom)}</b> est maintenant Champion du Monde.</p><button class="principal" data-fermer>Continuer</button>`, true);
+    activerReflets(ok);
+  });
+}
+
 // Étoile (Champion du Monde) : choisir l'action dont le coût baisse de 1.
-export function fenetreEtoile(id: string) {
+export function fenetreEtoile(id: string, enPieces = false) {
   const f = prochaineFusion(S.collection, id);
   if (!f || f.type !== 'etoile') return;
+  // enPieces (série Noël, 02/12/2026) : l'étoile s'achète avec des pièces au lieu de doubles.
+  const prixDe = (a: IdAction) => prixEtoileNoel(S.collection, id, a);
   const def = defPossede(S.collection, id);
   const et = etoilesDe(S.collection, id);
   const fe = ouvrirFenetre(`
     <h2>Étoile pour ${echap(def.nom)}</h2>
-    <p>${R_.fusion.doublesParEtoile} doubles pour une étoile : choisis l'action dont le coût baisse de 1 (3 étoiles maximum par action, coût minimum ${R_.fusion.coutMinimum}).</p>
+    <p>${enPieces ? `Avec tes pièces (${S.collection.dollars}) : 500, 1 000 puis 1 500 pièces pour la 1re, 2e et 3e étoile d'une action.` : `${R_.fusion.doublesParEtoile} doubles pour une étoile :`} Choisis l'action dont le coût baisse de 1 (3 étoiles maximum par action, coût minimum ${R_.fusion.coutMinimum}).</p>
     <div class="deck-liste">${def.actionsPossibles.map((a) => {
       const fam = ACTIONS[a].famille;
       const ok = f.actions.includes(a);
@@ -735,7 +781,7 @@ export function fenetreEtoile(id: string) {
         <button class="deck-action" ${ok ? `data-etoile="${a}"` : 'disabled'}>
           <span class="ico f-${fam}">${ICONE[fam]}</span>
           <span class="a-nom">${echap(nomLocal(def.nation, a))} <span class="etoiles-action">${'★'.repeat(et[a] ?? 0)}${'☆'.repeat(R_.fusion.etoilesMaxParAction - (et[a] ?? 0))}</span></span>
-          <span class="a-fr">${ok ? `Coût ${c} → ${Math.max(R_.fusion.coutMinimum, c - 1)}` : 'Déjà 3 étoiles'}</span>
+          <span class="a-fr">${ok ? `Coût ${c} → ${Math.max(R_.fusion.coutMinimum, c - 1)}${enPieces ? ` · ${prixDe(a)} pièces` : ''}` : 'Déjà 3 étoiles'}</span>
           <span class="a-cout">${c}</span>
         </button>`;
     }).join('')}</div>
@@ -758,11 +804,15 @@ export function fenetreEtoile(id: string) {
       if (!choisie) return;
       const a = choisie;
       const stylesAvant = nbStyles(S.collection, id);
-      const erreur = fusionner(S.collection, id, a);
-      if (erreur) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
+      const erreur = enPieces ? etoileNoel(S.collection, id, a) : fusionner(S.collection, id, a);
+      fe.closest('.voile')?.remove();
+      if (erreur) {
+        if (!enPieces) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
+        ecranCollection(); ouvrirFenetre(`<p class="alerte">${echap(erreur)}</p><button class="principal" data-fermer>OK</button>`, true); return;
+      }
       sauver(S.collection);
-      quete({ type: 'fusion', etoile: true });
-      ecranFusion();
+      if (!enPieces) quete({ type: 'fusion', etoile: true });
+      if (enPieces) ecranCollection(); else ecranFusion();
       const nouveau = nbStyles(S.collection, id) > stylesAvant;
       const ok = ouvrirFenetre(`
         <h2 class="onomato rouge">${nouveau ? 'NOUVEAU STYLE !' : 'ÉTOILE !'}</h2>

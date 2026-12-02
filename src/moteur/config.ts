@@ -500,7 +500,7 @@ export const REGLES = {
   // et bonus pour le Top 10 ; le badge s'affiche à côté du pseudo le mois suivant.
   // Classements (28/11/2026, 2e version) : trois classements au lieu d'un.
   // - Division en ligne (saison classée = le mois) : seuls les combats en ligne la font bouger,
-  //   victoire +25, défaite −15 (jamais sous le début de sa division). Barres de plus en plus longues.
+  //   victoire +25, défaite −4 depuis le 01/12/2026 (jamais sous le début de sa division). Barres de plus en plus longues.
   //   Le 1er du mois, tout le monde repart en Bronze. Récompense de fin de saison selon la division,
   //   si on a joué au moins un combat en ligne dans le mois, et un cadre « Saison N · Division ».
   // - Ordinateur fort (à vie) : victoires contre l'ordinateur fort, en jouant soi-même (pas en auto).
@@ -1139,7 +1139,17 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // Légendaire, avec une 2e illustration Champion après fusion : 6 + 18 × 2 = 42 numéros quand la série
 // est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
 // pas encore distribuée).
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
+// Les 18 nouveaux créateurs (Corentin, 02/12/2026) : 3 groupes de 6, chacun avec son thème de maillot de lutte
+// sur l'illustration de Noël, dévoilés un lundi (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
+// maillot aux couleurs du jeu (WBC) le 15, maillot de Noël le 22. Chaque carte du groupe porte `groupe`.
+export const GROUPES_NOEL = [
+  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge' },
+  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card' },
+  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël' },
+] as const;
+export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
+export const PAR_GROUPE_NOEL = 6;
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel }[] = [
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true },
@@ -1147,6 +1157,10 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
   { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
 ];
+// Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
+// Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
+// puis 1 500 pièces (1re, 2e, 3e étoile de la même action). Toute l'année, pas seulement pendant l'événement.
+export const AMELIORATION_NOEL = { prixChampion: 3000, prixEtoiles: [500, 1000, 1500] };
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 
 // Événement de Noël (02/12/2026, choix de Corentin) : du 1er au 24 décembre (jours de Paris). Une quête par

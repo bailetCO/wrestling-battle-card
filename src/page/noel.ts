@@ -5,22 +5,33 @@
 // - Boutique de Noël en pièces : un style Noël, ou une carte de la série Noël au hasard (si possible une
 //   nouvelle), seulement pendant l'événement et si l'administrateur l'a activée.
 
-import { CARTES_NOEL, EVENEMENT_NOEL as N, type Hasard } from '../moteur';
-import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { AMELIORATION_NOEL as A, CARTES_NOEL, EVENEMENT_NOEL as N, type IdAction, GROUPES_NOEL, SERIE_NOEL, type DefLutteur, type Hasard } from '../moteur';
+import { jourParis } from './phrases-chargement';
+import { etoilesDe, nbExemplaires, nbStyles, ouvrirBooster, prochaineFusion, type Booster, type Collection } from './collection';
 import type { EvenementQuete } from './quetes';
-import { gagnerStyle } from './series';
+import { gagnerStyle, serieDe } from './series';
 
 export const evenementNoelEnCours = (jour: string) => jour >= N.debut && jour <= N.fin;
 export const queteNoelDu = (jour: string) => N.semaines.find((q) => jour >= q.debut && jour <= q.fin) ?? null;
 
+// Cartes de la série Noël dévoilées ce jour-là (les 6 créateurs actuels : toujours ; les 18 nouveaux :
+// le lundi de leur groupe, GROUPES_NOEL). Seules celles-là se gagnent (quêtes, boutique, cadeaux).
+export function devoileeLe(id: string, jour: string): boolean {
+  const g = SERIE_NOEL.find((c) => c.id === id)?.groupe;
+  const d = g ? GROUPES_NOEL.find((x) => x.id === g)?.devoile : null;
+  return !d || jour >= d;
+}
+export const cartesNoelDevoilees = (jour: string = jourParis(Date.now())): DefLutteur[] => CARTES_NOEL.filter((l) => devoileeLe(l.id, jour));
+
 // Booster de Noël : n cartes de la série Noël, différentes, en priorité celles que le joueur n'a pas.
 export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster): Booster | null {
-  if (!CARTES_NOEL.length) return null;
+  const SERIE = cartesNoelDevoilees();
+  if (!SERIE.length) return null;
   const cartes: string[] = []; const nouvelles: string[] = [];
   for (let k = 0; k < n; k++) {
-    const libres = CARTES_NOEL.filter((l) => !cartes.includes(l.id));
+    const libres = SERIE.filter((l) => !cartes.includes(l.id));
     const manquantes = libres.filter((l) => nbExemplaires(c, l.id) === 0);
-    const pool = manquantes.length ? manquantes : libres.length ? libres : CARTES_NOEL;
+    const pool = manquantes.length ? manquantes : libres.length ? libres : SERIE;
     const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
     if (nbExemplaires(c, id) === 0) nouvelles.push(id);
     c.exemplaires[id] = nbExemplaires(c, id) + 1;
@@ -31,9 +42,10 @@ export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster):
 
 // Une carte de la série Noël au hasard, si possible une que le joueur n'a pas encore.
 export function donnerCarteNoel(c: Collection, hasard: Hasard): Booster | null {
-  if (!CARTES_NOEL.length) return null;
-  const manquantes = CARTES_NOEL.filter((l) => nbExemplaires(c, l.id) === 0);
-  const pool = manquantes.length ? manquantes : CARTES_NOEL;
+  const SERIE = cartesNoelDevoilees();
+  if (!SERIE.length) return null;
+  const manquantes = SERIE.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : SERIE;
   const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
   const nouvelle = nbExemplaires(c, id) === 0;
   c.exemplaires[id] = nbExemplaires(c, id) + 1;
@@ -85,7 +97,7 @@ export function acheterNoel(c: Collection, quoi: 'style' | 'carte', jour: string
   if (!boutiqueActive || !evenementNoelEnCours(jour)) return { erreur: 'La boutique de Noël est fermée.' };
   const prix = quoi === 'style' ? N.prixStyle : N.prixCarte;
   if (c.dollars < prix) return { erreur: `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).` };
-  if (quoi === 'carte' && !CARTES_NOEL.length) return { erreur: 'Aucune carte de Noël disponible.' };
+  if (quoi === 'carte' && !cartesNoelDevoilees(jour).length) return { erreur: 'Aucune carte de Noël disponible.' };
   c.dollars -= prix;
   if (quoi === 'style') { gagnerStyle(c.stylesSerie, 'noel'); return { booster: null }; }
   return { booster: donnerCarteNoel(c, hasard) };
@@ -106,4 +118,52 @@ export function lireNoel(x: unknown): EtatNoel {
   }
   if (Array.isArray(o.faites)) e.faites = o.faites.filter((id): id is string => typeof id === 'string' && ids.includes(id));
   return e;
+}
+
+// Écran d'annonce de l'événement (02/12/2026) : montré une seule fois, aux joueurs qui ne sont pas encore
+// allés voir l'onglet ❄ Noël de la Collection. La clé est gardée avec les scènes déjà vues.
+export const annonceAMontrer = (c: Collection, jour: string) =>
+  evenementNoelEnCours(jour) && !!c.coach && c.histoire.etape >= 1 && !c.scenesVues.includes('evt-noel');
+export function noterAnnonceVue(c: Collection, cle: string) {
+  if (!c.scenesVues.includes(cle)) c.scenesVues.push(cle);
+}
+
+// ---------- Améliorer une carte de la série Noël avec des pièces (02/12/2026) ----------
+
+// Ce que les pièces peuvent faire pour cette carte : évoluer en Champion du Monde, ou une étoile.
+export function ameliorationNoel(c: Collection, id: string): { type: 'champion'; prix: number } | { type: 'etoile'; actions: IdAction[] } | null {
+  if (serieDe(id) !== 'noel' || nbExemplaires(c, id) === 0) return null;
+  const f = prochaineFusion(c, id);
+  if (!f) return null;
+  if (f.type === 'grade') return f.niveau === 'champion' ? { type: 'champion', prix: A.prixChampion } : null;
+  return { type: 'etoile', actions: f.actions };
+}
+export const prixEtoileNoel = (c: Collection, id: string, action: IdAction) => A.prixEtoiles[etoilesDe(c, id)[action] ?? 0] ?? null;
+
+// Légendaire → Champion du Monde contre des pièces. Renvoie la raison si impossible.
+export function evoluerNoel(c: Collection, id: string): string | null {
+  const a = ameliorationNoel(c, id);
+  if (!a || a.type !== 'champion') return 'Cette carte ne peut pas évoluer en Champion du Monde.';
+  if (c.dollars < a.prix) return `Il te faut ${a.prix} pièces (tu as ${c.dollars} pièces).`;
+  const f = prochaineFusion(c, id);
+  if (!f || f.type !== 'grade') return 'Cette carte ne peut pas évoluer.';
+  c.dollars -= a.prix;
+  c.grades[id] = f.grade;
+  delete c.illustrations[id]; // sa nouvelle illustration (Champion) s'affiche
+  return null;
+}
+
+// Une étoile sur une action contre des pièces (prix qui monte à chaque étoile de la même action).
+export function etoileNoel(c: Collection, id: string, action: IdAction): string | null {
+  const a = ameliorationNoel(c, id);
+  if (!a || a.type !== 'etoile') return 'Cette carte ne peut pas recevoir d\'étoile.';
+  if (!a.actions.includes(action)) return 'Cette action a déjà 3 étoiles.';
+  const prix = prixEtoileNoel(c, id, action);
+  if (prix === null) return 'Cette action a déjà 3 étoiles.';
+  if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
+  const avant = nbStyles(c, id);
+  c.dollars -= prix;
+  c.etoiles[id] = { ...etoilesDe(c, id), [action]: (etoilesDe(c, id)[action] ?? 0) + 1 };
+  if (nbStyles(c, id) > avant) c.styles[id] = nbStyles(c, id);
+  return null;
 }

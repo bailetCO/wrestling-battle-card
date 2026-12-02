@@ -11,7 +11,7 @@ const PAR_ADRESSE: Record<string, string> = {
   // Mon lutteur et sa création (Corentin, 30/11/2026) : le lutteur seul sous les drapeaux des 12 nations.
   '#personnage': 'carriere', '#photo': 'carriere',
   // Fond léger commun : écrans remplis de cartes et de listes.
-  '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#profil': 'leger',
+  '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#collection-noel': 'leger', '#profil': 'leger',
   '#tableau': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
 };
 

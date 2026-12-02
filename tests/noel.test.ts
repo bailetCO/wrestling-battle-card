@@ -110,3 +110,52 @@ test('cadeaux d\'événement Noël : style, carte, et booster du 24 (3 cartes No
   assert.equal(col.aOuvrir.at(-1)!.boosters.length, 1); // un seul paquet
   assert.equal(CARTES_NOEL.filter((l) => (col.exemplaires[l.id] ?? 0) > 0).length, 3); // 3 cartes différentes
 });
+
+test('annonce de l\'événement : une fois, pendant Noël, après le tout début du jeu, plus après l\'onglet Noël', async () => {
+  const { annonceAMontrer, noterAnnonceVue } = await import('../src/page/noel');
+  const c = nouvelleCollection();
+  c.coach = 'Test';
+  c.histoire.etape = 0;
+  assert.equal(annonceAMontrer(c, '2026-12-05'), false); // pas pendant le tout premier combat
+  c.histoire.etape = 3;
+  assert.equal(annonceAMontrer(c, '2026-11-30'), false); // pas avant l'événement
+  assert.equal(annonceAMontrer(c, '2026-12-05'), true);
+  noterAnnonceVue(c, 'evt-noel');
+  assert.equal(annonceAMontrer(c, '2026-12-05'), false);
+  assert.deepEqual(c.scenesVues.filter((k) => k === 'evt-noel'), ['evt-noel']);
+});
+
+test('18 nouveaux créateurs Noël : 3 groupes de 6 maillots, dévoilés les 8, 15 et 22 décembre', async () => {
+  const { GROUPES_NOEL, PAR_GROUPE_NOEL, TAILLE_SERIE_NOEL, SERIE_NOEL } = await import('../src/moteur/config');
+  const { devoileeLe, cartesNoelDevoilees } = await import('../src/page/noel');
+  assert.deepEqual(GROUPES_NOEL.map((g) => [g.id, g.devoile]), [['rouge', '2026-12-08'], ['wbc', '2026-12-15'], ['noel', '2026-12-22']]);
+  assert.equal(GROUPES_NOEL.length * PAR_GROUPE_NOEL, TAILLE_SERIE_NOEL - 6);
+  // Au plus 6 cartes par groupe ; les 6 créateurs actuels sont toujours dévoilés.
+  for (const g of GROUPES_NOEL) assert.ok(SERIE_NOEL.filter((c) => c.groupe === g.id).length <= PAR_GROUPE_NOEL);
+  assert.ok(devoileeLe('noel-cocoach', '2026-12-01'));
+  assert.equal(cartesNoelDevoilees('2026-12-02').length, 6);
+});
+
+test('série Noël : étoiles achetées 500 / 1 000 / 1 500 pièces, jamais sur une autre série', async () => {
+  const { ameliorationNoel, etoileNoel, evoluerNoel, prixEtoileNoel } = await import('../src/page/noel');
+  const c = nouvelleCollection();
+  c.exemplaires['noel-quentin'] = 1;
+  const a = ameliorationNoel(c, 'noel-quentin');
+  assert.equal(a?.type, 'etoile'); // déjà Champion du Monde : des étoiles
+  assert.match(evoluerNoel(c, 'noel-quentin')!, /ne peut pas/);
+  const action = (a as { actions: string[] }).actions[0] as never;
+  c.dollars = 2999;
+  assert.equal(prixEtoileNoel(c, 'noel-quentin', action), 500);
+  assert.equal(etoileNoel(c, 'noel-quentin', action), null);
+  assert.equal(prixEtoileNoel(c, 'noel-quentin', action), 1000);
+  assert.equal(etoileNoel(c, 'noel-quentin', action), null);
+  assert.match(etoileNoel(c, 'noel-quentin', action)!, /1500 pièces/); // 1 499 pièces restantes
+  c.dollars += 1;
+  assert.equal(etoileNoel(c, 'noel-quentin', action), null);
+  assert.equal(c.dollars, 0);
+  assert.equal(c.etoiles['noel-quentin'][action], 3);
+  assert.match(etoileNoel(c, 'noel-quentin', action)!, /3 étoiles/);
+  // Une carte de la série de base ne s'achète pas avec des pièces.
+  c.exemplaires['usa'] = 1;
+  assert.equal(ameliorationNoel(c, 'usa'), null);
+});
