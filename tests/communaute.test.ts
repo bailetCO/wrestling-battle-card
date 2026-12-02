@@ -36,3 +36,9 @@ test('communauté : le serveur compte toutes les 10 minutes dans une fiche publi
   assert.match(r.slice(r.indexOf('match /reglages/{id}'), r.indexOf('match /presences/')), /allow read: if true/);
   assert.match(readFileSync(new URL('../.github/workflows/firebase.yml', import.meta.url), 'utf8'), /functions:compterJoueurs/);
 });
+
+test('communauté : lien vers le compte Instagram du jeu (sans paramètres de suivi)', async () => {
+  const { INSTAGRAM_JEU } = await import('../src/page/communaute');
+  assert.equal(INSTAGRAM_JEU, 'https://www.instagram.com/wrestlingbattlecard/');
+  assert.match(readFileSync(new URL('../src/page/ecrans/communaute.ts', import.meta.url), 'utf8'), /href="\$\{INSTAGRAM_JEU\}" target="_blank" rel="noopener"/);
+});
