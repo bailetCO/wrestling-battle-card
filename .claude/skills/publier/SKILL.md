@@ -79,6 +79,9 @@ sur GitHub le demande, sauf quand Corentin écrit « publie et fusionne » dans 
    boucle d'attente), vérifier qu'ils sont tous verts et qu'il n'y a pas de conflit, puis fusionner :
    `gh api -X PUT repos/bailetCO/wrestling-battle-card/pulls/<n>/merge -f merge_method=merge`.
    Test rouge ou conflit : ne pas fusionner, corriger ou expliquer à Corentin. Puis l'étape 10.
+   Après une fusion par Claude, les programmes « Publier le jeu » et « Mettre en ligne le serveur » peuvent mettre
+   plus de 10 minutes à apparaître (vu le 02/12/2026) : attendre leur passage sur le commit de fusion avant de les
+   relancer à la main (`workflow_dispatch`), pour ne pas tout publier deux fois.
 10. **Après la fusion** (si l'utilisateur le signale, ou par la surveillance) :
    - vérifier que la publication a réussi : outil `actions_list` (`list_workflow_runs`), dernier passage
      « Publier le jeu » sur `main`, `conclusion: success` ;
