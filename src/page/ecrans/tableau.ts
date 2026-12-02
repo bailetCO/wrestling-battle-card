@@ -8,7 +8,8 @@ import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
-import { REGLES } from '../../moteur';
+import { EVENEMENT_NOEL, REGLES } from '../../moteur';
+import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
@@ -77,6 +78,21 @@ function remplirEnLigne(zone: HTMLElement) {
   }).catch(() => { if (zone.isConnected) zone.innerHTML = ''; });
 }
 
+// Événement de Noël (02/12/2026) : ouvrir ou fermer la boutique de Noël pour tous les joueurs.
+function remplirNoel(zone: HTMLElement) {
+  void boutiqueNoelOuverte(true).then((ouverte) => {
+    if (!zone.isConnected) return;
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Boutique de Noël <small>${ouverte ? 'ouverte' : 'fermée'}</small></h2>
+      <p class="note">Quand elle est ouverte (et pendant l'événement, du 1er au 24 décembre), la Boutique propose un style Noël (${EVENEMENT_NOEL.prixStyle} pièces) et une carte de la série Noël (${EVENEMENT_NOEL.prixCarte} pièces). Fermée, elle n'apparaît pas.</p>
+      <button class="${ouverte ? 'secondaire' : 'principal'}" data-boutique-noel>${ouverte ? 'Fermer la boutique de Noël' : 'Ouvrir la boutique de Noël'}</button>
+      <p class="note tb-noel-msg" role="status"></p></section>`;
+    zone.querySelector<HTMLButtonElement>('[data-boutique-noel]')!.addEventListener('click', (ev) => {
+      (ev.currentTarget as HTMLButtonElement).disabled = true;
+      changerBoutiqueNoel(!ouverte).then(() => remplirNoel(zone)).catch((e) => { zone.querySelector('.tb-noel-msg')!.textContent = (e as Error).message; });
+    });
+  });
+}
+
 // ---------- Photos à vérifier ----------
 
 const dateCourte = (ms: number) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -137,14 +153,16 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
   const zoneVisites = app.querySelector<HTMLElement>('.zone-visites')!;
   const zoneEnLigne = app.querySelector<HTMLElement>('.zone-en-ligne')!;
+  const zoneNoel = app.querySelector<HTMLElement>('.zone-noel')!;
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
+  void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });

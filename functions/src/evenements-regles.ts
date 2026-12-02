@@ -13,7 +13,8 @@ export type IdCadeau =
   | 'booster-classique' | 'booster-rare' | 'booster-epique'
   | 'buff-1' | 'buff-2' | 'buff-5'
   | 'carte-legendaire' | 'carte-champion'
-  | 'pieces' | 'pass' | 'pack-mystere';
+  | 'pieces' | 'pass' | 'pack-mystere'
+  | 'style-noel' | 'carte-noel' | 'booster-noel'; // série Noël (02/12/2026)
 
 // Nom affiché et quantité par défaut (pièces, jours de pass) de chaque cadeau. L'image de la bannière est
 // public/ui/evenements/evenement-<id>.webp (créées le 30/11/2026, même style que les publications).
@@ -29,6 +30,11 @@ export const CADEAUX: Record<IdCadeau, { nom: string; quantite?: { defaut: numbe
   pieces: { nom: 'Des pièces', quantite: { defaut: 500, max: 100_000, unite: 'pièces' } },
   pass: { nom: 'Des jours de Pass Lutteur', quantite: { defaut: 3, max: 31, unite: 'jours de pass' } },
   'pack-mystere': { nom: 'Le pack mystère (booster épique, buff +5 % et une carte spéciale)' },
+  // Série Noël (02/12/2026, choix de Corentin) : style à poser sur une carte au choix, carte de la série
+  // Noël (si possible une nouvelle), et le booster de Noël du 24 décembre (2 cartes Noël et 1 style).
+  'style-noel': { nom: 'Un style Noël à poser' },
+  'carte-noel': { nom: 'Une carte de la série Noël' },
+  'booster-noel': { nom: 'Le booster de Noël (2 cartes Noël et un style Noël)' },
 };
 export const ID_CADEAUX = Object.keys(CADEAUX) as IdCadeau[];
 export const estCadeau = (x: unknown): x is IdCadeau => typeof x === 'string' && x in CADEAUX;
@@ -90,6 +96,9 @@ export function creditEvenement(e: Pick<Evenement, 'cadeau' | 'titre' | 'quantit
     case 'pieces': return { ...base, pieces: e.quantite };
     case 'pass': return { ...base, passJours: e.quantite };
     case 'pack-mystere': return { ...base, epiques: 1, buffs: { 5: 1 }, cartes: [e.carte] };
+    case 'style-noel': return { ...base, stylesNoel: 1 };
+    case 'carte-noel': return { ...base, cartesNoel: 1 };
+    case 'booster-noel': return { ...base, cartesNoel: 2, stylesNoel: 1 };
   }
 }
 
@@ -109,6 +118,7 @@ export function libelleCadeau(e: Pick<Evenement, 'cadeau' | 'quantite'>): string
   if (e.cadeau === 'pieces') return `${e.quantite} pièces offertes`;
   if (e.cadeau === 'pass') return `${e.quantite} jour${e.quantite > 1 ? 's' : ''} de Pass offert${e.quantite > 1 ? 's' : ''}`;
   if (e.cadeau === 'pack-mystere') return 'Le pack mystère offert';
+  if (e.cadeau === 'booster-noel') return 'Le booster de Noël offert';
   const nom = CADEAUX[e.cadeau].nom;
   return `${nom} offert${nom.startsWith('Une') ? 'e' : ''}`;
 }
@@ -155,7 +165,7 @@ export const CALENDRIER_AVENT: Record<number, CadeauAvent[]> = {
   21: [C('buff-5'), P(100)],
   22: [C('booster-rare')],
   23: [C('booster-epique'), P(100)],
-  24: [{ cadeau: 'pack-mystere', carte: CARTE_PACK_AVENT }, C('carte-champion'), P(500)],
+  24: [{ cadeau: 'pack-mystere', carte: CARTE_PACK_AVENT }, C('carte-champion'), P(500), C('booster-noel')], // booster de Noël : 02/12/2026
 };
 
 // Date ISO d'une heure de Paris (le décalage avec UTC est calculé pour ce jour-là).

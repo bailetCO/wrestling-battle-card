@@ -1146,6 +1146,20 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
 ];
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 
+// Événement de Noël (02/12/2026, choix de Corentin) : du 1er au 24 décembre (jours de Paris). Une quête par
+// semaine (récompense : un style Noël à poser ou une carte de la série Noël), et la boutique de Noël en
+// pièces, visible seulement quand l'administrateur l'active (tableau de bord).
+export const EVENEMENT_NOEL = {
+  debut: '2026-12-01', fin: '2026-12-24',
+  prixStyle: 500, prixCarte: 1500,
+  semaines: [
+    { id: 'noel-s1', debut: '2026-12-01', fin: '2026-12-07', titre: 'Gagne 10 combats', type: 'victoires', but: 10, recompense: 'style' },
+    { id: 'noel-s2', debut: '2026-12-08', fin: '2026-12-14', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6, recompense: 'carte' },
+    { id: 'noel-s3', debut: '2026-12-15', fin: '2026-12-21', titre: 'Gagne 5 combats en ligne', type: 'enLigne', but: 5, recompense: 'style' },
+    { id: 'noel-s4', debut: '2026-12-22', fin: '2026-12-24', titre: 'Gagne 6 combats', type: 'victoires', but: 6, recompense: 'carte' },
+  ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: 'style' | 'carte' }[],
+};
+
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.
 export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 

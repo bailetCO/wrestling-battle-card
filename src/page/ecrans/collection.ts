@@ -9,6 +9,8 @@ import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } fro
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
+import { queteNoelDu } from '../noel';
+import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 import { buffsPosables, poserBuff } from '../buffs';
@@ -194,6 +196,19 @@ function ongletsSeries(): string {
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
+// Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
+function blocQueteNoel(): string {
+  const q = queteNoelDu(jourDe());
+  if (!q) return '';
+  const fait = S.collection.noel.faites.includes(q.id);
+  const n = Math.min(q.but, S.collection.noel.progres[q.id] ?? 0);
+  const fin = new Date(`${q.fin}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return `<div class="quete-noel${fait ? ' faite' : ''}"><small>❄ Quête de Noël de la semaine · jusqu'au ${fin}</small>
+    <b>${echap(q.titre)}</b>
+    <span class="qn-jauge"><i style="width:${Math.round((n / q.but) * 100)}%"></i></span>
+    <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${q.recompense === 'style' ? 'un style Noël à poser' : 'une carte de la série Noël'}</span></div>`;
+}
+
 // Onglet de la série Noël : ses cartes (possédées ou à gagner), les cartes à venir, les styles à poser
 // et les cartes habillées du style Noël (à la fin de la série).
 function contenuNoel(): string {
@@ -205,6 +220,7 @@ function contenuNoel(): string {
     <section class="groupe serie-noel">
       <h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Série Noël <small>${CARTES_NOEL.filter((l) => possede(S.collection, l.id)).length}/${TAILLE_SERIE_NOEL} cartes</small></h2>
       <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
+      ${blocQueteNoel()}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
       <div class="grille-mini miniatures">${CARTES_NOEL.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>

@@ -3,7 +3,7 @@ import { blocInvitation, brancherInvitation, verifierParrainage } from './parrai
 
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
@@ -22,6 +22,9 @@ import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
+import { acheterNoel, evenementNoelEnCours } from '../noel';
+import { boutiqueNoelOuverte } from '../noel-en-ligne';
+const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 import { acheterBuff } from '../buffs';
 import { blocClanClub, blocClanSocial, remplirClanClub, remplirClanSocial } from './clan';
 
@@ -231,6 +234,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       ${page === 'social' && S.collection.coach ? blocInvitation() : ''}
       ${page === 'social' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `${blocBoutiqueDuJour()}
+      <div data-boutique-noel></div>
       <section class="bloc boutique">
         <h2>Boutique</h2>
         <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
@@ -309,6 +313,25 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       brancherInvitation(app);
     });
   }
+  // Boutique de Noël (02/12/2026) : seulement pendant l'événement et quand l'administrateur l'a ouverte.
+  const zoneNoel = app.querySelector<HTMLElement>('[data-boutique-noel]');
+  if (zoneNoel && evenementNoelEnCours(jour)) void boutiqueNoelOuverte().then((ouverte) => {
+    if (!ouverte || !zoneNoel.isConnected) return;
+    const offre = (quoi: 'style' | 'carte', titre: string, texte: string, prix: number, image: string) => `<div class="offre-noel"><img src="${IMAGES_NOEL}${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
+      <button class="${S.collection.dollars >= prix ? 'principal' : 'secondaire'} petit-bouton" data-acheter-noel="${quoi}" ${S.collection.dollars >= prix ? '' : 'disabled'}>${prix} pièces</button></div>`;
+    zoneNoel.innerHTML = `<section class="bloc boutique-noel"><h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Boutique de Noël</h2>
+      ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, 'badge-pere-noel.webp')}
+      ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', EVENEMENT_NOEL.prixCarte, 'serie-noel.webp')}</section>`;
+    zoneNoel.querySelectorAll<HTMLButtonElement>('[data-acheter-noel]').forEach((b) => b.addEventListener('click', () => {
+      b.disabled = true;
+      const quoi = b.dataset.acheterNoel as 'style' | 'carte';
+      const r = acheterNoel(S.collection, quoi, jourDe(), true, Math.random);
+      if ('erreur' in r) { refaire(`<p class="erreur marge">${echap(r.erreur)}</p>`); return; }
+      sauver(S.collection);
+      if (r.booster) revelerPaquet({ titre: 'Boutique de Noël', boosters: [r.booster], ouvert: false }, () => refaire());
+      else refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>');
+    }));
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
     b.addEventListener('click', () => {
       const i = Number(b.dataset.offre);

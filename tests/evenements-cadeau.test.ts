@@ -12,8 +12,8 @@ import { existsSync } from 'node:fs';
 
 const T0 = new Date('2026-12-01T10:00:00Z');
 
-test('11 cadeaux, chacun avec sa bannière dans le jeu', () => {
-  assert.equal(ID_CADEAUX.length, 11);
+test('14 cadeaux, chacun avec sa bannière dans le jeu (dont 3 de la série Noël)', () => {
+  assert.equal(ID_CADEAUX.length, 14);
   for (const id of ID_CADEAUX) assert.ok(existsSync(`public/ui/evenements/evenement-${id}.webp`), id);
 });
 

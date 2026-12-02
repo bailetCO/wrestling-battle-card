@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { noterNoel } from '../noel';
 import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
 import { noterPersonnage } from '../personnage-quetes';
@@ -211,6 +212,13 @@ export function quete(ev: EvenementQuete) {
     for (const x of gp) if (x.boosters.length) mettreEnBoite(`Ton lutteur : ${x.titre}`, 'personnage', x.boosters);
     sauver(S.collection);
     annoncer(gp.length > 1 ? `Ton lutteur : ${gp.length} quêtes réussies !` : `Ton lutteur : ${gp[0].titre} (${gp[0].texte})`, gp.some((x) => x.boosters.length) ? '#recompenses' : '#personnage', 'Touche ici pour voir');
+  }
+  // Quête de Noël de la semaine (02/12/2026) : un style Noël à poser ou une carte de la série Noël.
+  const gn = S.collection.coach && ev.type !== 'etat' ? noterNoel(S.collection, ev, jourDe(), Math.random) : null;
+  if (gn) {
+    if (gn.boosters.length) mettreEnBoite(`Quête de Noël : ${gn.titre}`, 'evenement', gn.boosters);
+    sauver(S.collection);
+    annoncer(gn.style ? 'Quête de Noël réussie : un style Noël à poser !' : 'Quête de Noël réussie : une carte de la série Noël !', gn.style ? '#collection' : '#recompenses', 'Touche ici pour voir');
   }
   if (!r.length) return;
   histoire({ type: 'queteDuJour' });
