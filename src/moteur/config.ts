@@ -1149,6 +1149,15 @@ export const GROUPES_NOEL = [
 ] as const;
 export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
 export const PAR_GROUPE_NOEL = 6;
+// Familles de la série Noël (Corentin, 02/12/2026) : un 2e critère à côté de la nation (la nation affichée reste
+// le pays). Chaque famille a son type d'attaque spéciale. Bleu = les 6 créateurs d'origine (maillot bleu) ;
+// les autres = les groupes de dévoilement. Plus tard : bonus de famille dans un club ou un pôle, comme une nation.
+export const FAMILLES_NOEL: Record<string, { nom: string; speciale: 'attaque' | 'defense' | 'feinte' | 'contre' }> = {
+  bleu: { nom: 'Bleu', speciale: 'defense' },
+  rouge: { nom: 'Rouge', speciale: 'attaque' },
+  wbc: { nom: 'WBC game', speciale: 'feinte' },
+  noel: { nom: 'Noël', speciale: 'contre' },
+};
 // Deux catégories de « créateurs » (Corentin, 02/12/2026), à préciser à chaque nouvelle carte :
 // - 'contenu' : créateur de contenu, avec son code et sa carte créateur ; il peut aussi entrer dans une
 //   collection d'événement (mention « Créateur » sur la carte) ;
@@ -1224,6 +1233,7 @@ const avecBonusNoel = (d: DefLutteur): DefLutteur => ({ ...d,
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
   return avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
+    familleNoel: c.groupe ?? 'bleu', familleSpeciale: FAMILLES_NOEL[c.groupe ?? 'bleu'].speciale,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] });
 });
 

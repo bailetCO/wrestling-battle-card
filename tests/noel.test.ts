@@ -250,3 +250,15 @@ test('série Noël : +3 % d\'endurance, de force et de récupération sur le mod
   assert.equal(sofiane.enduranceMax, Math.round(modele.enduranceMax * 1.03));
   assert.ok(sofiane.recuperation > modele.recuperation);
 });
+
+test('familles de la série Noël : même spéciale par famille, deck de départ valide, nation affichée inchangée', async () => {
+  const { CARTES_NOEL, FAMILLES_NOEL, verifierDeck } = await import('../src/moteur/config');
+  for (const l of CARTES_NOEL) {
+    assert.ok(l.familleNoel && FAMILLES_NOEL[l.familleNoel], l.id);
+    assert.equal(l.familleSpeciale, FAMILLES_NOEL[l.familleNoel!].speciale, l.id);
+    assert.equal(verifierDeck(l, l.actions), null, `${l.id} : il faut une action de sa spéciale`);
+  }
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.familleNoel, 'bleu');
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.familleNoel, 'rouge');
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.origine, 'Team · Réunion 🇷🇪');
+});
