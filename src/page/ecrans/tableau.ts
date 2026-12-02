@@ -25,7 +25,7 @@ export function brancherBoutonAdmin(racine: ParentNode) {
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
 import { preparerPleine } from '../photos-image';
 import { lireComptesClasses } from '../combats-classes';
-import { compterSujets, lireSignalements, nomSujet, nomTheme, suivreSignalement, type SignalementVu } from '../signalements-admin';
+import { compterSujets, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -211,6 +211,18 @@ function remplirSujets(zone: HTMLElement) {
   }).catch(() => { /* pas administrateur */ });
 }
 
+// Copie dans le presse-papiers ; si le navigateur la refuse, sélection d'une zone de texte (anciens Safari).
+async function copierTexte(t: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(t); return true; } catch { /* repli ci-dessous */ }
+  const z = document.createElement('textarea');
+  z.value = t; z.setAttribute('readonly', ''); z.style.position = 'fixed'; z.style.opacity = '0';
+  document.body.appendChild(z); z.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  z.remove();
+  return ok;
+}
+
 // Signalements des joueurs (02/12/2026) : captures, thème, commentaire ; « En cours » et « Traité ».
 function remplirSignalements(zone: HTMLElement, l: SignalementVu[]) {
   const img = (b: string | null, alt: string) => (b ? `<img src="data:image/jpeg;base64,${b}" alt="${alt}">` : '');
@@ -221,17 +233,21 @@ function remplirSignalements(zone: HTMLElement, l: SignalementVu[]) {
         ${x.sujets.length ? `<p class="note">À améliorer : ${x.sujets.map((y) => echap(nomSujet(y))).join(' · ')}</p>` : ''}
         <div class="tb-photo-images sg-captures">${img(x.capture, 'Capture du jeu')}${img(x.capture2, 'Capture du joueur')}</div>
         <p class="note">${echap(x.appareil.slice(0, 120))} · ${echap(x.ecran)}${x.email ? ` · ${echap(x.email)}` : ''}${x.note ? `<br>Note : ${echap(x.note)}` : ''}</p>
-        <div class="fin-boutons">${x.statut === 'nouveau' ? '<button class="secondaire" data-statut="en-cours">En cours</button>' : ''}<button class="principal" data-statut="traite">Traité</button></div>
+        <div class="fin-boutons"><button class="secondaire" data-copier>📋 Copier pour Claude</button>${x.statut === 'nouveau' ? '<button class="secondaire" data-statut="en-cours">En cours</button>' : ''}<button class="principal" data-statut="traite">Traité</button></div>
         <p class="note tb-photo-msg" role="status"></p></li>`).join('')}</ul>`
     : '<p class="note">Aucun signalement à traiter.</p>'}</details></section>`;
   zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
     const x = l[Number(li.dataset.i)];
+    li.querySelector<HTMLButtonElement>('[data-copier]')?.addEventListener('click', async () => {
+      const msg = li.querySelector<HTMLElement>('.tb-photo-msg')!;
+      msg.textContent = (await copierTexte(texteCopiePourClaude(x))) ? '📋 Copié : colle-le dans une discussion Claude (ajoute la capture si besoin).' : 'Copie impossible sur ce téléphone.';
+    });
     li.querySelectorAll<HTMLButtonElement>('[data-statut]').forEach((b) => b.addEventListener('click', async () => {
       const statut = b.dataset.statut as 'en-cours' | 'traite';
-      li.querySelectorAll('button').forEach((y) => { y.disabled = true; });
+      li.querySelectorAll<HTMLButtonElement>('button[data-statut]').forEach((y) => { y.disabled = true; });
       const ok = await suivreSignalement(x.id, statut, x.note);
       li.querySelector<HTMLElement>('.tb-photo-msg')!.textContent = ok ? (statut === 'traite' ? '✓ Traité.' : 'En cours.') : 'Ça n\'a pas marché. Réessaie.';
-      if (ok) li.querySelectorAll('button').forEach((y) => y.remove()); else li.querySelectorAll('button').forEach((y) => { y.disabled = false; });
+      if (ok) li.querySelectorAll('button[data-statut]').forEach((y) => y.remove()); else li.querySelectorAll<HTMLButtonElement>('button[data-statut]').forEach((y) => { y.disabled = false; });
     }));
   });
 }

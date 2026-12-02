@@ -83,3 +83,24 @@ test('signalement : 1 à 3 sujets à améliorer, pris dans la liste', async () =
   assert.ok(typeof v !== 'string');
   assert.deepEqual(v.sujets, ['combats', 'cartes']); // doublons et sujets inconnus retirés
 });
+
+test('« Copier pour Claude » : tout le signalement en texte, sans e-mail ni capture, combat coupé (02/12/2026)', async () => {
+  const { texteCopiePourClaude, COPIE_COMBAT_MAX } = await import('../src/page/signalements-admin');
+  const x = {
+    id: 'abc123', statut: 'en-cours' as const, theme: 'combat', texte: 'Le contre ne marche pas', pseudo: 'Coco', version: '0.69.0', ecranJeu: 'combat',
+    appareil: 'iPhone', ecran: '390×844', envoye: Date.parse('2026-12-02T16:30:00Z'), note: '', email: 'secret@exemple.fr',
+    capture: 'AAAA', capture2: null, compte: true, sujets: ['combats'], combat: 'x'.repeat(COPIE_COMBAT_MAX + 50),
+  };
+  const t = texteCopiePourClaude(x);
+  assert.match(t, /id abc123/);
+  assert.match(t, /Statut : en cours/);
+  assert.match(t, /Thème : Combat et règles/);
+  assert.match(t, /Le contre ne marche pas/);
+  assert.match(t, /0\.69\.0/);
+  assert.match(t, /17:30/); // heure de Paris
+  assert.match(t, /Captures : capture du jeu \(dans le tableau de bord\)/);
+  assert.ok(!t.includes('secret@exemple.fr'), "jamais l'e-mail du joueur");
+  assert.ok(!t.includes('AAAA'), 'jamais la capture elle-même');
+  assert.match(t, /… \(coupé\)/);
+  assert.ok(t.length < COPIE_COMBAT_MAX + 1000);
+});
