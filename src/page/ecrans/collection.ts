@@ -9,7 +9,7 @@ import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } fro
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { noterAnnonceVue, queteNoelDu, texteRecompenseNoel } from '../noel';
+import { devoileeLe, noterAnnonceVue, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -216,7 +216,7 @@ function contenuNoel(): string {
   noterAnnonceVue(S.collection, 'evt-noel'); // le joueur a vu l'événement : plus d'écran d'annonce
   const st = S.collection.stylesSerie;
   const stock = st.stock.noel ?? 0;
-  const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.length;
+  const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.filter((x) => x.illustree && devoileeLe(x.id, jourDe())).length;
   const habillees = cartesHabillees(st, 'noel').filter((id) => carteConnue(id));
   return `
     <section class="groupe serie-noel">
@@ -224,7 +224,7 @@ function contenuNoel(): string {
       <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
       ${blocQueteNoel()}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
-      <div class="grille-mini miniatures">${CARTES_NOEL.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
     <section class="groupe">
       <h2>Cartes habillées <small>${habillees.length}</small></h2>

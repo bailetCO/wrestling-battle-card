@@ -124,3 +124,14 @@ test('annonce de l\'événement : une fois, pendant Noël, après le tout début
   assert.equal(annonceAMontrer(c, '2026-12-05'), false);
   assert.deepEqual(c.scenesVues.filter((k) => k === 'evt-noel'), ['evt-noel']);
 });
+
+test('18 nouveaux créateurs Noël : 3 groupes de 6 maillots, dévoilés les 8, 15 et 22 décembre', async () => {
+  const { GROUPES_NOEL, PAR_GROUPE_NOEL, TAILLE_SERIE_NOEL, SERIE_NOEL } = await import('../src/moteur/config');
+  const { devoileeLe, cartesNoelDevoilees } = await import('../src/page/noel');
+  assert.deepEqual(GROUPES_NOEL.map((g) => [g.id, g.devoile]), [['rouge', '2026-12-08'], ['wbc', '2026-12-15'], ['noel', '2026-12-22']]);
+  assert.equal(GROUPES_NOEL.length * PAR_GROUPE_NOEL, TAILLE_SERIE_NOEL - 6);
+  // Au plus 6 cartes par groupe ; les 6 créateurs actuels sont toujours dévoilés.
+  for (const g of GROUPES_NOEL) assert.ok(SERIE_NOEL.filter((c) => c.groupe === g.id).length <= PAR_GROUPE_NOEL);
+  assert.ok(devoileeLe('noel-cocoach', '2026-12-01'));
+  assert.equal(cartesNoelDevoilees('2026-12-02').length, 6);
+});

@@ -1139,7 +1139,17 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // Légendaire, avec une 2e illustration Champion après fusion : 6 + 18 × 2 = 42 numéros quand la série
 // est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
 // pas encore distribuée).
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
+// Les 18 nouveaux créateurs (Corentin, 02/12/2026) : 3 groupes de 6, chacun avec son thème de maillot de lutte
+// sur l'illustration de Noël, dévoilés un lundi (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
+// maillot aux couleurs du jeu (WBC) le 15, maillot de Noël le 22. Chaque carte du groupe porte `groupe`.
+export const GROUPES_NOEL = [
+  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge' },
+  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card' },
+  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël' },
+] as const;
+export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
+export const PAR_GROUPE_NOEL = 6;
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel }[] = [
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true },

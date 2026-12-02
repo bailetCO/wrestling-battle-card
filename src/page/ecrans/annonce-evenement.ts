@@ -4,13 +4,13 @@
 // série Noël à gagner, la quête de la semaine, et « Voir l'événement » (onglet Noël de la Collection).
 // Fond : FOND_ANNONCE (fond « Récompenses » en attendant l'illustration de l'événement).
 
-import { CARTES_NOEL, EVENEMENT_NOEL } from '../../moteur';
+import { EVENEMENT_NOEL } from '../../moteur';
 import type { Humeur, Personnage } from '../dialogues';
 import { PERSONNAGES } from '../dialogues';
 import { faceCarte } from '../carte';
 import { jourDe } from '../club';
 import { sauver } from '../collection';
-import { annonceAMontrer, noterAnnonceVue, queteNoelDu, texteRecompenseNoel } from '../noel';
+import { annonceAMontrer, cartesNoelDevoilees, noterAnnonceVue, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 import { portraitPersonnage } from '../portrait';
 import { blocQueteNoel } from './collection';
@@ -56,7 +56,7 @@ export function annonceEvenement(): boolean {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Événement de Noël');
   el.style.setProperty('--fond-annonce', `url(${IMG}${FOND_ANNONCE})`);
-  const cartes = CARTES_NOEL.slice(0, 3).map((d) => `<div class="ae-carte">${faceCarte(d, 'champion', { mini: true, puissance: puissanceDe(d, 'champion') })}</div>`).join('');
+  const cartes = cartesNoelDevoilees(jourDe()).slice(0, 3).map((d) => `<div class="ae-carte">${faceCarte(d, 'champion', { mini: true, puissance: puissanceDe(d, 'champion') })}</div>`).join('');
   const rendre = (boutique: boolean) => {
     const haut = el.scrollTop;
     el.innerHTML = `
