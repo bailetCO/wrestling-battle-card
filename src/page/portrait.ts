@@ -55,7 +55,7 @@ const DOSSIER_DARIUS = `${IMAGES}${DARIUS_STUDIO?.dossier ?? 'personnages/darius
 
 // Portrait d'un personnage des dialogues, selon son expression (Cocoach ou Darius).
 // noel : portraits de Noël (bonnet, écharpe) des expressions déjà illustrées (PORTRAITS_NOEL), sinon les habituels.
-export const PORTRAITS_NOEL: Partial<Record<'darius' | 'cocoach', Humeur[]>> = {};
+export const PORTRAITS_NOEL: Partial<Record<'darius' | 'cocoach', Humeur[]>> = { darius: ['content', 'malin'], cocoach: ['arrogant', 'content'] }; // 02/12/2026
 export function portraitPersonnage(qui: 'darius' | 'cocoach', humeur: Humeur = 'neutre', noel = false): string {
   const dossier = qui === 'cocoach' ? `${IMAGES}cocoach/` : DOSSIER_DARIUS;
   const src = noel && PORTRAITS_NOEL[qui]?.includes(humeur) ? `${dossier}noel/${humeur}.webp` : `${dossier}expressions/${humeur}.webp`;

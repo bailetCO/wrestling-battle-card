@@ -1149,13 +1149,23 @@ export const GROUPES_NOEL = [
 ] as const;
 export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
 export const PAR_GROUPE_NOEL = 6;
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel }[] = [
-  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true },
-  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true },
-  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true },
-  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true },
-  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
-  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
+// Deux catégories de « créateurs » (Corentin, 02/12/2026), à préciser à chaque nouvelle carte :
+// - 'contenu' : créateur de contenu, avec son code et sa carte créateur ; il peut aussi entrer dans une
+//   collection d'événement (mention « Créateur » sur la carte) ;
+// - 'lutteur' : lutteur connu, seulement ajouté à une collection d'événement (pas de code ni de carte
+//   créateur) ; mention choisie pour chacun : « Lutteur » ou « Légende de la lutte ».
+export type CategorieCreateur = 'contenu' | 'lutteur';
+export type MentionLutteur = 'Lutteur' | 'Légende de la lutte';
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur }[] = [
+  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true, categorie: 'contenu' },
+  // Groupe « maillot rouge » (dévoilé le 8 décembre) : Sofiane, lutteur connu (accord donné, Corentin, 02/12/2026).
+  // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026.
+  { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
@@ -1189,7 +1199,7 @@ export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 // Seules les cartes déjà illustrées existent dans le jeu.
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
-  return { ...base, id: c.id, nom: c.createur, origine: 'Créateur', rarete: c.rarete, depart: false,
+  return { ...base, id: c.id, nom: c.createur, origine: c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : 'Créateur', rarete: c.rarete, depart: false,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 
