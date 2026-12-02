@@ -124,4 +124,7 @@ export interface OptionsTour {
   // Mode Enchaînement : l'action de ce joueur est annulée (chaîne brisée par une feinte) ;
   // elle est payée mais n'a aucun effet.
   annulee?: Joueur;
+  // Premier combat d'un débutant (0.69.7, choix de Corentin) : ce joueur (l'ordinateur) rate toutes ses
+  // actions, ses luttes et ses tombés ; sa première victoire est garantie au joueur.
+  rateTout?: Joueur;
 }

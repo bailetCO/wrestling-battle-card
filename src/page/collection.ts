@@ -37,6 +37,7 @@ export interface Collection {
   echangesFaits: string[]; // échanges déjà appliqués (pas de double application)
   marchand: { jour: string; faits: number[] }; // offres du marchand utilisées aujourd'hui
   boostersJour: BoostersJour; // boosters gagnés aujourd'hui en combat classé et contre chaque ami (plafonds, 0.69.6)
+  combatsOrdi: number; // combats terminés contre l'ordinateur (0.69.7 : pas de chrono pendant les premiers)
   boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
   creditsAppliques: string[]; // crédits du portefeuille en ligne déjà ajoutés (achats, cadeaux : une seule fois chacun)
   semaine: EtatSemaine; // classements de la semaine (02/12/2026)
@@ -170,7 +171,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -248,6 +249,9 @@ export function verifierPseudo(p: string): string | null {
 }
 
 // ---------- Boosters ----------
+
+// Pas de chrono d'action pendant les premiers combats contre l'ordinateur (0.69.7, choix de Corentin).
+export const chronoDebutant = (c: Collection) => c.combatsOrdi < REGLES.chrono.combatsSansChrono;
 
 // Combats en ligne déjà récompensés gardés en mémoire (B-F, 0.69.6 : 50 → 200).
 export const MAX_RECOMPENSES_EN_LIGNE = 200;
@@ -751,6 +755,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.combatsComptes)) c.combatsComptes = (b.combatsComptes as string[]).slice(-100);
   if (Array.isArray(b.echangesFaits)) c.echangesFaits = (b.echangesFaits as string[]).slice(-100);
   c.boostersJour = lireBoostersJour(b.boostersJour);
+  // Sauvegarde d'avant la 0.69.7 : un joueur qui a déjà gagné n'est plus un débutant (chrono normal).
+  c.combatsOrdi = typeof b.combatsOrdi === 'number' && Number.isFinite(b.combatsOrdi) && b.combatsOrdi >= 0 ? Math.floor(b.combatsOrdi) : (Number(b.victoires) > 0 ? REGLES.chrono.combatsSansChrono : 0);
   const m = b.marchand as { jour?: unknown; faits?: unknown } | undefined;
   if (m && typeof m.jour === 'string' && Array.isArray(m.faits)) c.marchand = { jour: m.jour, faits: m.faits.filter((x): x is number => typeof x === 'number') };
   const bq = b.boutique as { jour?: unknown; offre?: unknown; cartes?: unknown } | undefined;

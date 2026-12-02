@@ -4,7 +4,7 @@
 import {
   apercuInitiative, choixOrdinateur, creerCombat, creerHasard, jouerSequence, jouerTour, reactionOrdinateur, reactionSequence,
   sequenceOrdinateur, trouverLutteur,
-  type Choix, type DefLutteur, type EtatCombat, type Face, type Hasard, type IdAction, type Niveau, type ResultatSequence, type Sequence,
+  type Choix, type DefLutteur, type EtatCombat, type Face, type Hasard, type IdAction, type Niveau, type OptionsTour, type ResultatSequence, type Sequence,
 } from '../moteur';
 
 export const HUMAIN = 0;
@@ -54,7 +54,7 @@ export interface RapportCombat {
   v: 1;
   idHumain: string; idOrdi: string; graine: number; niveau: Niveau;
   defHumain: DefLutteur; defOrdi: DefLutteur;
-  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number };
+  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number; debutant?: boolean };
   tours: { m: number; h: Choix; o: Choix; f?: Face }[];
   sequences: { m: number; h: Sequence; o: Sequence; f: Face[] }[];
 }
@@ -64,6 +64,12 @@ export class Partie {
   readonly hasard: HasardRejouable;
   toursJoues = 0;
   readonly debut = Date.now(); // pour la durée du combat (statistiques)
+  // Premier combat de Carrière d'un débutant (0.69.7, choix de Corentin) : l'ordinateur rate tout, la
+  // première victoire est garantie (moteur : option `rateTout`).
+  private debutant = false;
+  rendreDebutant() { this.debutant = true; this.depart.options.debutant = true; }
+  get estDebutant() { return this.debutant; }
+  private get opts(): OptionsTour { return this.debutant ? { rateTout: ORDI } : {}; }
   private readonly depart: Omit<RapportCombat, 'tours' | 'sequences'>;
   private readonly rejeu: Pick<RapportCombat, 'tours' | 'sequences'> = { tours: [], sequences: [] };
 
@@ -90,6 +96,7 @@ export class Partie {
   static rejouer(r: RapportCombat): EtatCombat {
     const o = r.options;
     const p = new Partie(r.idHumain, r.idOrdi, r.graine, r.niveau, r.defHumain, [], o.rapide, r.defOrdi, o.enchainement, o.infini, o.epuisement);
+    if (o.debutant) p.rendreDebutant();
     for (const t of r.tours) {
       p.hasard.revenirA(t.m);
       if (p.resoudre(t.h, t.o, false, t.f) === 'pileOuFace') throw new Error('Rapport incomplet : annonce de pile ou face manquante.');
@@ -152,6 +159,7 @@ export class Partie {
     let n = 0;
     try {
       const r = jouerSequence(this.etat, seqHumain, seqOrdi, this.hasard.fn, {
+        ...this.opts,
         choisirFace: (j) => {
           if (j !== HUMAIN) return undefined as unknown as Face;
           if (n >= faces.length) throw new BesoinFace();
@@ -184,6 +192,7 @@ export class Partie {
     const avant = this.etat;
     try {
       const apres = jouerTour(avant, choixHumain, choixOrdi, this.hasard.fn, {
+        ...this.opts,
         choisirFace: (j) => {
           if (j !== HUMAIN) return undefined as unknown as Face; // l'ordinateur annonce au hasard
           if (!face) throw new BesoinFace();
@@ -203,3 +212,8 @@ export class Partie {
     }
   }
 }
+
+// Premier combat de Carrière d'un débutant (0.69.7) : la quête 1 « Premier combat » n'est pas encore faite,
+// combat de Carrière classique (pas rapide, pas une partie d'essai).
+export const premierCombatCarriere = (c: { histoire: { etape: number } }, carriere: boolean, rapide: boolean, essai: boolean): boolean =>
+  carriere && !rapide && !essai && c.histoire.etape === 0;
