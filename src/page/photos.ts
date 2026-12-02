@@ -115,6 +115,7 @@ export interface MaPhoto {
   envoye: number; // ms
   motif: string; // motif du refus
   verifie: number; // ms, 0 si pas encore vérifiée
+  ancienne: boolean; // envoyée avant le 02/12/2026 (filtrée et recadrée à l'envoi), sans image stylisée depuis
 }
 
 // Motifs de refus proposés à l'administrateur (texte montré au joueur).
@@ -180,6 +181,7 @@ export function lirePhoto(f: Champs): MaPhoto | null {
     envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0,
     motif: f.motif?.stringValue ?? '',
     verifie: Date.parse(f.verifie?.timestampValue ?? '') || 0,
+    ancienne: !f.photo1?.bytesValue && !!f.carte?.bytesValue && !f.stylisee?.timestampValue,
   };
 }
 
@@ -202,6 +204,16 @@ export const PROPOSITIONS_RARETE: Partial<Record<NiveauCarte, string>> = {
   legendaire: 'Ma première médaille internationale, je l\'ai gagnée sur une prise que je ratais toujours à l\'entraînement. Rien n\'est impossible ! Une photo de toi en compétition pour marquer le coup ?',
   champion: 'Champion du Monde ! J\'en ai eu les larmes aux yeux le jour où c\'est arrivé. Tu mérites ta plus belle photo de compétition sur cette carte : envoie-la-moi !',
 };
+
+// ---------- Nouveau style d'illustration (02/12/2026, demande de Corentin) ----------
+// Les photos acceptées avant le 02/12/2026 ont été filtrées et réduites à l'envoi : trop petites pour en faire
+// une belle illustration. Darius prévient une fois ces joueurs et leur demande de renvoyer leur photo
+// (le verrou « nouvelle photo après une montée de rareté » est levé pour eux).
+export const doitRenvoyer = (p: MaPhoto | null) => !!p && p.statut === 'acceptee' && p.ancienne;
+const CLE_RENVOI = 'wbc-photo-renvoi-vu';
+export const renvoiDejaDemande = () => { try { return localStorage.getItem(CLE_RENVOI) === '1'; } catch { return false; } };
+export const noterRenvoiDemande = () => { try { localStorage.setItem(CLE_RENVOI, '1'); } catch { /* navigation privée */ } };
+export const TEXTE_RENVOI = 'Grande nouvelle : les photos deviennent maintenant de vraies illustrations de carte, dessinées dans le style du jeu (en ce moment, le style Noël) ! Ta photo actuelle date d\'avant : renvoie-la-moi telle quelle, sans la recadrer, et on te prépare ton illustration. En attendant, ta carte garde ta photo actuelle.';
 
 // ---------- Prévenir le joueur de la décision (une seule fois) ----------
 

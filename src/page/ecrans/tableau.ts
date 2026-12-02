@@ -177,7 +177,7 @@ function remplirPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
 function remplirAcceptees(zone: HTMLElement, photos: PhotoAVerifier[]) {
   const restent = photos.filter((p) => !p.stylisee).length;
   zone.innerHTML = `<section class="bloc tb-bloc"><details><summary><h2>Photos déjà acceptées <small>${photos.length}${restent ? ` · ${restent} sans image stylisée` : ''}</small></h2></summary>${photos.length
-    ? `<p class="note">Les photos acceptées avant le 02/12/2026 ont été filtrées et recadrées à l'envoi : leur originale n'existe plus. Télécharge ce qui reste, transforme-le, puis « Mettre sur sa carte ». Les photos sans image stylisée sont en premier.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
+    ? `<p class="note">Les photos acceptées avant le 02/12/2026 ont été filtrées et réduites à l'envoi (qualité trop faible) : Darius demande à ces joueurs de renvoyer leur photo, qui arrivera dans « Photos à vérifier ». En attendant, tu peux quand même télécharger ce qui reste et « Mettre sur sa carte ». Les photos sans image stylisée sont en premier.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
     : '<p class="note">Aucune photo acceptée.</p>'}</details></section>`;
   brancherFiches(zone, photos);
 }

@@ -62,7 +62,7 @@ test('Photo : octets en texte et adresse d\'image', () => {
 
 test('Photo : lecture de la fiche Firebase', () => {
   const p = lirePhoto({ carte: { bytesValue: 'AAA' }, format: { stringValue: 'jpeg' }, statut: { stringValue: 'attente' }, envoye: { timestampValue: '2026-11-30T15:00:00Z' } });
-  assert.deepEqual(p, { statut: 'attente', carte: 'data:image/jpeg;base64,AAA', presentation: null, envoye: Date.parse('2026-11-30T15:00:00Z'), motif: '', verifie: 0 });
+  assert.deepEqual(p, { statut: 'attente', carte: 'data:image/jpeg;base64,AAA', presentation: null, envoye: Date.parse('2026-11-30T15:00:00Z'), motif: '', verifie: 0, ancienne: true });
   assert.equal(lirePhoto({ statut: { stringValue: 'attente' } }), null);
   // Refusée : les images sont effacées, il reste le motif.
   const r = lirePhoto({ statut: { stringValue: 'refusee' }, motif: { stringValue: MOTIFS_REFUS[0] }, verifie: { timestampValue: '2026-11-30T16:00:00Z' } })!;
@@ -235,4 +235,15 @@ test('Image stylisée : elle couvre toute la carte (mise en page des séries, co
       assert.ok(face.includes(p.carte));
     }
   } finally { delete PHOTOS_CARTES[def.id]; }
+});
+
+test('Ancienne photo acceptée (avant le 02/12/2026) : Darius demande une fois de la renvoyer, sauf si elle est déjà stylisée', async () => {
+  const { doitRenvoyer, TEXTE_RENVOI } = await import('../src/page/photos');
+  const lue = (f: Record<string, unknown>) => lirePhoto({ statut: { stringValue: 'acceptee' }, format: { stringValue: 'webp' }, ...f } as never);
+  assert.equal(doitRenvoyer(lue({ carte: { bytesValue: 'AAA' } })), true); // ancienne, filtrée et petite
+  assert.equal(doitRenvoyer(lue({ carte: { bytesValue: 'AAA' }, stylisee: { timestampValue: '2026-12-03T10:00:00Z' } })), false); // déjà stylisée
+  assert.equal(doitRenvoyer(lue({ photo1: { bytesValue: 'P1' } })), false); // nouvelle photo, envoyée telle quelle
+  assert.equal(doitRenvoyer(lirePhoto({ carte: { bytesValue: 'AAA' }, statut: { stringValue: 'attente' } })), false); // en attente
+  assert.equal(doitRenvoyer(null), false);
+  assert.match(TEXTE_RENVOI, /renvoie/);
 });

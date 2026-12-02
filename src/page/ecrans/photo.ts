@@ -6,7 +6,7 @@
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { PROPOSITIONS_RARETE, TEXTE_TYPE_PHOTO, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, TEXTE_RENVOI, TEXTE_TYPE_PHOTO, doitRenvoyer, noterRenvoiDemande, renvoiDejaDemande, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
 import { route } from './navigation';
@@ -27,6 +27,14 @@ import { niveauDe } from './accueil';
 const verrouillee = () => photoVerrouillee(gradeDe(S.collection, ID_PERSONNAGE), S.collection.photoGrade);
 const photoDemandee = () => TEXTE_TYPE_PHOTO[typePhoto(niveauDe(ID_PERSONNAGE))];
 const TEXTE_VERROU = '🔒 Ta photo est validée. Tu pourras en mettre une nouvelle quand ta carte montera de rareté : je te le proposerai.';
+
+// Ancienne photo (avant le 02/12/2026) : plus de verrou, le joueur peut la renvoyer. Rend vrai si ça a changé.
+function deverrouillerAncienne(): boolean {
+  if (!S.collection.photoGrade) return false;
+  S.collection.photoGrade = 0;
+  sauver(S.collection);
+  return true;
+}
 
 // Note le grade de la carte quand sa photo est acceptée (`force` : décision qui vient d'arriver ; sinon
 // seulement si rien n'est noté, pour les photos acceptées avant le 1er/12/2026).
@@ -87,6 +95,12 @@ export function brancherBlocPhoto() {
       : '<p class="note">Pas encore de photo : ta carte garde son illustration.</p>';
     const b = app.querySelector('[data-ma-photo]');
     if (b && p) b.textContent = p.statut === 'refusee' ? 'Envoyer une autre photo' : 'Changer de photo';
+    // Ancienne photo (avant le 02/12/2026) : le verrou est levé, Darius demande de la renvoyer.
+    if (doitRenvoyer(p)) {
+      if (deverrouillerAncienne()) return route();
+      zone.insertAdjacentHTML('beforeend', `<p class="note">✨ Nouveau style d'illustration : renvoie ta photo pour avoir ta vraie illustration de carte.</p>`);
+      if (b) b.textContent = 'Renvoyer ma photo';
+    }
   }).catch(() => { if (zone.isConnected) zone.innerHTML = '<p class="note">Impossible de vérifier ta photo pour le moment.</p>'; });
 }
 
@@ -197,7 +211,9 @@ function oublier() {
 // Darius le dit au joueur, une seule fois. `quandLibre` : attend qu'aucune autre fenêtre ne soit ouverte.
 export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) {
   if (!compteActuel()) return;
-  const p = decisionAAnnoncer(await lireMaPhoto().catch(() => null));
+  const ma = await lireMaPhoto().catch(() => null);
+  const p = decisionAAnnoncer(ma);
+  if (!p && doitRenvoyer(ma)) { deverrouillerAncienne(); if (!renvoiDejaDemande()) await demanderRenvoi(quandLibre); return; }
   if (!p || !(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
   noterDecisionVue(p);
   if (p.statut === 'acceptee') { noterGradePhoto(true); await chargerMaPhoto(redessinerSiPossible); }
@@ -207,6 +223,16 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
       <div class="fin-boutons"><a class="principal lien-bouton" href="#personnage" data-fermer-photo>Voir mon lutteur</a><button class="lien" data-fermer-photo>Fermer</button></div>`)
     : ouvrirFenetre(`${darius(`Ta photo n'a pas été retenue${p.motif ? ` : ${echap(p.motif)}` : '.'} Pas de souci, envoie-m'en une autre !`)}
       <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Envoyer une autre photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);
+  f.querySelectorAll('[data-fermer-photo]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
+}
+
+// Nouveau style d'illustration (02/12/2026) : une seule fois, Darius demande aux joueurs dont la photo a été
+// acceptée avant de la renvoyer telle quelle.
+async function demanderRenvoi(quandLibre: () => Promise<boolean>) {
+  if (!(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
+  noterRenvoiDemande();
+  const f = ouvrirFenetre(`${darius(TEXTE_RENVOI)}
+    <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Renvoyer ma photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);
   f.querySelectorAll('[data-fermer-photo]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
 }
 
