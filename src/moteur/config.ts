@@ -1140,7 +1140,7 @@ export const SERIE_NOEL: { id: string; createur: string; rarete: 'champion' | 'l
   { id: 'noel-cocoach', createur: 'Cocoach', rarete: 'champion', illustree: true },
   { id: 'noel-quentin', createur: 'Quentin', rarete: 'champion', illustree: true },
   { id: 'noel-malik', createur: 'Malik', rarete: 'champion', illustree: true },
-  { id: 'noel-resul', createur: 'Resul', rarete: 'champion', illustree: false },
+  { id: 'noel-resul', createur: 'Resul', rarete: 'champion', illustree: true },
   { id: 'noel-tengiz', createur: 'Tengiz', rarete: 'champion', illustree: true },
   { id: 'noel-christophe', createur: 'Christophe', rarete: 'champion', illustree: true },
 ];
