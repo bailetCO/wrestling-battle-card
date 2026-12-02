@@ -2,9 +2,10 @@
 // (Firestore portefeuilles/<uid>, que le jeu ne peut que lire). Chaque crédit est ajouté une seule
 // fois à la collection ; la fin du pass mensuel est recopiée.
 
+import { boosterNoel } from './noel';
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
-import { CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
 import { gagnerStyle } from './series';
 import { carteCocoach } from './saison';
 import type { Hasard } from '../moteur';
@@ -59,7 +60,8 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
       if (def) boosters.push(def.id === ID_COCOACH ? carteCocoach(c, hasard) : carteOfferte(c, [def], hasard)); // Cocoach : avec ses 4 étoiles
     }
     // Série Noël (02/12/2026) : cartes Noël au hasard (si possible nouvelles) et styles Noël à poser.
-    for (let i = 0; i < combien(x.cartesNoel); i++) if (CARTES_NOEL.length) boosters.push(carteOfferte(c, CARTES_NOEL, hasard));
+    // Plusieurs cartes Noël (booster de Noël) : un seul paquet de cartes différentes.
+    if (combien(x.cartesNoel)) { const b = boosterNoel(c, hasard, combien(x.cartesNoel)); if (b) boosters.push(b); }
     if (combien(x.stylesNoel)) gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel));
     if (boosters.length) {
       const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';

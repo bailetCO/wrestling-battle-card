@@ -213,12 +213,12 @@ export function quete(ev: EvenementQuete) {
     sauver(S.collection);
     annoncer(gp.length > 1 ? `Ton lutteur : ${gp.length} quêtes réussies !` : `Ton lutteur : ${gp[0].titre} (${gp[0].texte})`, gp.some((x) => x.boosters.length) ? '#recompenses' : '#personnage', 'Touche ici pour voir');
   }
-  // Quête de Noël de la semaine (02/12/2026) : un style Noël à poser ou une carte de la série Noël.
+  // Quête de Noël de la semaine (02/12/2026) : cartes et boosters dans la boîte, styles et pièces tout de suite.
   const gn = S.collection.coach && ev.type !== 'etat' ? noterNoel(S.collection, ev, jourDe(), Math.random) : null;
   if (gn) {
     if (gn.boosters.length) mettreEnBoite(`Quête de Noël : ${gn.titre}`, 'evenement', gn.boosters);
     sauver(S.collection);
-    annoncer(gn.style ? 'Quête de Noël réussie : un style Noël à poser !' : 'Quête de Noël réussie : une carte de la série Noël !', gn.style ? '#collection' : '#recompenses', 'Touche ici pour voir');
+    annoncer(`Quête de Noël réussie : ${gn.titre} !`, gn.boosters.length ? '#recompenses' : '#collection', 'Touche ici pour voir');
   }
   if (!r.length) return;
   histoire({ type: 'queteDuJour' });

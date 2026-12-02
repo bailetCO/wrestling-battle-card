@@ -1149,15 +1149,19 @@ export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (le
 // Événement de Noël (02/12/2026, choix de Corentin) : du 1er au 24 décembre (jours de Paris). Une quête par
 // semaine (récompense : un style Noël à poser ou une carte de la série Noël), et la boutique de Noël en
 // pièces, visible seulement quand l'administrateur l'active (tableau de bord).
+// Récompense d'une quête de Noël : cartes Noël, styles Noël, pièces, boosters de Noël, boosters épiques.
+export interface RecompenseNoel { cartes?: number; styles?: number; pieces?: number; boostersNoel?: number; boostersEpiques?: number }
 export const EVENEMENT_NOEL = {
   debut: '2026-12-01', fin: '2026-12-24',
   prixStyle: 500, prixCarte: 1500,
   semaines: [
-    { id: 'noel-s1', debut: '2026-12-01', fin: '2026-12-07', titre: 'Gagne 10 combats', type: 'victoires', but: 10, recompense: 'style' },
-    { id: 'noel-s2', debut: '2026-12-08', fin: '2026-12-14', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6, recompense: 'carte' },
-    { id: 'noel-s3', debut: '2026-12-15', fin: '2026-12-21', titre: 'Gagne 5 combats en ligne', type: 'enLigne', but: 5, recompense: 'style' },
-    { id: 'noel-s4', debut: '2026-12-22', fin: '2026-12-24', titre: 'Gagne 6 combats', type: 'victoires', but: 6, recompense: 'carte' },
-  ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: 'style' | 'carte' }[],
+    { id: 'noel-s1', debut: '2026-12-01', fin: '2026-12-07', titre: 'Gagne 10 combats', type: 'victoires', but: 10, recompense: { cartes: 1, styles: 1, pieces: 200 } },
+    { id: 'noel-s2', debut: '2026-12-08', fin: '2026-12-14', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6, recompense: { boostersNoel: 1, pieces: 200 } },
+    { id: 'noel-s3', debut: '2026-12-15', fin: '2026-12-21', titre: 'Gagne 5 combats en ligne', type: 'enLigne', but: 5, recompense: { styles: 1, boostersEpiques: 2, pieces: 300 } },
+    { id: 'noel-s4', debut: '2026-12-22', fin: '2026-12-24', titre: 'Gagne 6 combats', type: 'victoires', but: 6, recompense: { cartes: 1, styles: 2, boostersNoel: 1 } },
+  ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: RecompenseNoel }[],
+  // Booster de Noël (Corentin, 02/12/2026) : 3 cartes de la série Noël, différentes et si possible nouvelles.
+  cartesBooster: 3,
 };
 
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.

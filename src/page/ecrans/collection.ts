@@ -9,7 +9,7 @@ import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } fro
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { queteNoelDu } from '../noel';
+import { queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -206,7 +206,7 @@ function blocQueteNoel(): string {
   return `<div class="quete-noel${fait ? ' faite' : ''}"><small>❄ Quête de Noël de la semaine · jusqu'au ${fin}</small>
     <b>${echap(q.titre)}</b>
     <span class="qn-jauge"><i style="width:${Math.round((n / q.but) * 100)}%"></i></span>
-    <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${q.recompense === 'style' ? 'un style Noël à poser' : 'une carte de la série Noël'}</span></div>`;
+    <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${texteRecompenseNoel(q.recompense)}</span></div>`;
 }
 
 // Onglet de la série Noël : ses cartes (possédées ou à gagner), les cartes à venir, les styles à poser

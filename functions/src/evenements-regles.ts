@@ -31,10 +31,10 @@ export const CADEAUX: Record<IdCadeau, { nom: string; quantite?: { defaut: numbe
   pass: { nom: 'Des jours de Pass Lutteur', quantite: { defaut: 3, max: 31, unite: 'jours de pass' } },
   'pack-mystere': { nom: 'Le pack mystère (booster épique, buff +5 % et une carte spéciale)' },
   // Série Noël (02/12/2026, choix de Corentin) : style à poser sur une carte au choix, carte de la série
-  // Noël (si possible une nouvelle), et le booster de Noël du 24 décembre (2 cartes Noël et 1 style).
+  // Noël (si possible une nouvelle), et le booster de Noël du 24 décembre (3 cartes Noël).
   'style-noel': { nom: 'Un style Noël à poser' },
   'carte-noel': { nom: 'Une carte de la série Noël' },
-  'booster-noel': { nom: 'Le booster de Noël (2 cartes Noël et un style Noël)' },
+  'booster-noel': { nom: 'Le booster de Noël (3 cartes Noël)' },
 };
 export const ID_CADEAUX = Object.keys(CADEAUX) as IdCadeau[];
 export const estCadeau = (x: unknown): x is IdCadeau => typeof x === 'string' && x in CADEAUX;
@@ -98,7 +98,7 @@ export function creditEvenement(e: Pick<Evenement, 'cadeau' | 'titre' | 'quantit
     case 'pack-mystere': return { ...base, epiques: 1, buffs: { 5: 1 }, cartes: [e.carte] };
     case 'style-noel': return { ...base, stylesNoel: 1 };
     case 'carte-noel': return { ...base, cartesNoel: 1 };
-    case 'booster-noel': return { ...base, cartesNoel: 2, stylesNoel: 1 };
+    case 'booster-noel': return { ...base, cartesNoel: 3 };
   }
 }
 

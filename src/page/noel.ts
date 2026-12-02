@@ -1,16 +1,33 @@
 // Événement de Noël (étape 3 des séries, 02/12/2026, choix de Corentin ; sans affichage).
 // - Une quête par semaine (EVENEMENT_NOEL.semaines) : gagner des combats, ouvrir des boosters, gagner en
-//   ligne. Réussie : un style Noël à poser ou une carte de la série Noël (si possible une nouvelle).
+//   ligne. Réussie : récompense de EVENEMENT_NOEL.semaines (cartes Noël, styles, pièces, boosters de Noël
+//   de 3 cartes, boosters épiques), une seule fois.
 // - Boutique de Noël en pièces : un style Noël, ou une carte de la série Noël au hasard (si possible une
 //   nouvelle), seulement pendant l'événement et si l'administrateur l'a activée.
 
 import { CARTES_NOEL, EVENEMENT_NOEL as N, type Hasard } from '../moteur';
-import { nbExemplaires, type Booster, type Collection } from './collection';
+import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import type { EvenementQuete } from './quetes';
 import { gagnerStyle } from './series';
 
 export const evenementNoelEnCours = (jour: string) => jour >= N.debut && jour <= N.fin;
 export const queteNoelDu = (jour: string) => N.semaines.find((q) => jour >= q.debut && jour <= q.fin) ?? null;
+
+// Booster de Noël : n cartes de la série Noël, différentes, en priorité celles que le joueur n'a pas.
+export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster): Booster | null {
+  if (!CARTES_NOEL.length) return null;
+  const cartes: string[] = []; const nouvelles: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const libres = CARTES_NOEL.filter((l) => !cartes.includes(l.id));
+    const manquantes = libres.filter((l) => nbExemplaires(c, l.id) === 0);
+    const pool = manquantes.length ? manquantes : libres.length ? libres : CARTES_NOEL;
+    const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
+    if (nbExemplaires(c, id) === 0) nouvelles.push(id);
+    c.exemplaires[id] = nbExemplaires(c, id) + 1;
+    cartes.push(id);
+  }
+  return { type: 'recompense', cartes, nouvelles };
+}
 
 // Une carte de la série Noël au hasard, si possible une que le joueur n'a pas encore.
 export function donnerCarteNoel(c: Collection, hasard: Hasard): Booster | null {
@@ -30,7 +47,19 @@ function avance(type: (typeof N.semaines)[number]['type'], ev: EvenementQuete): 
   return 0;
 }
 
-export interface GainNoel { titre: string; style: boolean; boosters: Booster[] }
+export interface GainNoel { titre: string; styles: number; pieces: number; boosters: Booster[] }
+
+// Texte de la récompense d'une quête de Noël (« 1 carte Noël, 1 style Noël, 200 pièces »).
+export function texteRecompenseNoel(r: (typeof N.semaines)[number]['recompense']): string {
+  const p: string[] = [];
+  const s = (n: number) => (n > 1 ? 's' : '');
+  if (r.cartes) p.push(`${r.cartes} carte${s(r.cartes)} Noël`);
+  if (r.boostersNoel) p.push(`${r.boostersNoel} booster${s(r.boostersNoel)} de Noël (${N.cartesBooster} cartes)`);
+  if (r.styles) p.push(`${r.styles} style${s(r.styles)} Noël`);
+  if (r.boostersEpiques) p.push(`${r.boostersEpiques} booster${s(r.boostersEpiques)} épique${s(r.boostersEpiques)}`);
+  if (r.pieces) p.push(`${r.pieces} pièces`);
+  return p.join(', ');
+}
 
 // Note un événement pour la quête de Noël de la semaine. Renvoie la récompense si elle vient d'être réussie.
 export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasard: Hasard): GainNoel | null {
@@ -41,9 +70,14 @@ export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasar
   c.noel.progres[q.id] = Math.min(q.but, (c.noel.progres[q.id] ?? 0) + n);
   if (c.noel.progres[q.id] < q.but) return null;
   c.noel.faites.push(q.id);
-  if (q.recompense === 'style') { gagnerStyle(c.stylesSerie, 'noel'); return { titre: q.titre, style: true, boosters: [] }; }
-  const b = donnerCarteNoel(c, hasard);
-  return { titre: q.titre, style: false, boosters: b ? [b] : [] };
+  const r = q.recompense;
+  const boosters: Booster[] = [];
+  for (let k = 0; k < (r.cartes ?? 0); k++) { const b = donnerCarteNoel(c, hasard); if (b) boosters.push(b); }
+  for (let k = 0; k < (r.boostersNoel ?? 0); k++) { const b = boosterNoel(c, hasard); if (b) boosters.push(b); }
+  for (let k = 0; k < (r.boostersEpiques ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
+  if (r.styles) gagnerStyle(c.stylesSerie, 'noel', r.styles);
+  if (r.pieces) c.dollars += r.pieces;
+  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters };
 }
 
 // Boutique de Noël : renvoie un message d'erreur, ou null quand l'achat est fait.
