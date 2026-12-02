@@ -1,6 +1,8 @@
 // Écran « Trouver un adversaire » (28/11/2026) : recherche d'un joueur en ligne pendant 30 secondes
 // (voir ../recherche.ts), puis, si personne n'est disponible, combat contre l'ordinateur, annoncé.
 
+import { idCombatJoueur, idCombatOrdinateur, noterLancement } from '../combats-classes';
+import { sessionActuelle } from '../firebase';
 import { REGLES } from '../../moteur';
 import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente } from '../firebase';
 import { nouveauCode } from '../enligne';
@@ -50,7 +52,7 @@ export function ecranRecherche() {
   let debut: number | null = null;
   let proposeA: number | null = null;
   const debutLocal = Date.now(); // audit B4 : l'heure du téléphone, pour basculer même sans réseau
-  const versOrdinateur = () => { arreterRecherche(); S.ordiEnLigne = true; return ecranArene(false); };
+  const versOrdinateur = () => { arreterRecherche(); S.ordiEnLigne = true; S.idClasse = idCombatOrdinateur(sessionActuelle()?.uid ?? 'anonyme'); noterLancement(S.idClasse, 'ordinateur'); return ecranArene(false); };
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
     if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
@@ -68,6 +70,8 @@ export function ecranRecherche() {
         enCours = 0;
         fermerChargement();
         S.adversaireInconnu = true;
+        S.idClasse = idCombatJoueur(dec.code);
+        noterLancement(S.idClasse, 'joueur');
         if (dec.role === 'invite') {
           // J'accepte : ma fiche le dit à l'autre, puis elle disparaît un peu plus tard.
           await ecrireFicheAttente({ d, avec: dec.avec, code: dec.code });

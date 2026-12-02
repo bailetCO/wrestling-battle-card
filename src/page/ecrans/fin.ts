@@ -1,3 +1,4 @@
+import { noterFin } from '../combats-classes';
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { pertesClassement } from '../engagement';
@@ -384,6 +385,7 @@ export function ecranFin() {
       if (gagne) S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters: recompenser(S.collection, 'arene', Math.random), ouvert: false };
       else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false }; }
       combatEnLigneClassement(gagne, true);
+      noterFin(S.idClasse, 'fin'); S.idClasse = null; // comptage (tableau de bord)
     } else if (S.defiCreateur) {
       // Challenge ton Créateur : le défi en cours de ce créateur, ce mois-ci. Ni Carrière ni consolation.
       const code = S.defiCreateur;

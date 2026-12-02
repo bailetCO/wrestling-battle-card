@@ -1,3 +1,4 @@
+import { noterFin } from '../combats-classes';
 import { ID_PERSONNAGE, personnageComplet } from '../personnage';
 import { nationLanceeAvecLui } from '../personnage-quetes';
 // Menu Combat, Carrière et Entraînement (choix du lutteur et de l'adversaire).
@@ -272,6 +273,7 @@ export function ecranArene(rapide = false) {
     desengager();
     if (ordiLigne) {
       combatEnLigneClassement(false, true, true);
+      noterFin(S.idClasse, 'abandon'); S.idClasse = null; // comptage (tableau de bord)
       sauver(S.collection);
       S.ordiEnLigne = false;
       if (location.hash === '#amis') window.dispatchEvent(new HashChangeEvent('hashchange'));
