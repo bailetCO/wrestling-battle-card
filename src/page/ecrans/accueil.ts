@@ -153,7 +153,7 @@ export function ecranAccueil(message = '') {
 // ---------- Accueil « lobby » (refonte visuelle v1, étape 3, 29/11/2026) ----------
 // Fond d'arène, barre du haut (niveau de compte, médailles, pièces), bannière du joueur, boutons ronds
 // (quêtes du jour, récompense du jour, mode histoire, saison), carte vedette au centre du tapis, ticket
-// du mode en cours, gros bouton LUTTER entre Équipe et Tournois. Le reste du menu suit en dessous.
+// du mode en cours, gros bouton LUTTER entre Modes (02/12/2026, à la place d’Équipe) et Tournois. Le reste du menu suit en dessous.
 const IMG = import.meta.env?.BASE_URL ?? './';
 
 // La meilleure carte du joueur (la plus puissante à son niveau actuel).
@@ -171,15 +171,11 @@ function carteVedette(): { def: DefLutteur; niveau: ReturnType<typeof niveauDe> 
 // Accueil allégé (1er/12/2026, demande de Corentin) : 3 ronds de chaque côté ; les autres modes
 // (Saison sportive, Classement, Challenge ton Créateur, Pass, amis, club, social, tableau de bord)
 // sont regroupés par catégorie derrière le rond « Modes ».
-function rondModes(): string {
+// Bouton « Modes » en bas à gauche de l'accueil (Corentin, 02/12/2026) : à la place de « Équipe », qui
+// faisait doublon avec l'onglet Club de la barre du bas. Ouvre la fenêtre « Tous les modes ».
+function boutonModes(): string {
   const icones = ['saison', 'classement', 'createur', 'tournois'].map((n) => icone(n, 'lb-modes-ico')).join('');
-  return `
-    <div class="lb-rond-boite">
-      <button type="button" class="lb-rond violet lb-modes" data-modes aria-label="Tous les modes">
-        <span class="lb-modes-grille">${icones}</span>
-      </button>
-      <span class="lb-legende wbc-o">Modes</span>
-    </div>`;
+  return `<button type="button" class="lb-cote violet lb-modes" data-modes aria-label="Tous les modes"><span class="lb-modes-grille">${icones}</span><span class="wbc-o">Modes</span></button>`;
 }
 
 interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
@@ -254,7 +250,6 @@ export function heroLobby(): string {
   const cadeau = recompenseDisponible(c, jourDe());
   const vedette = carteVedette();
   const e = etapeArene(c);
-  const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
   const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
   return `
@@ -279,11 +274,10 @@ export function heroLobby(): string {
         </a>
       </div>
       ${evt}
-      <div class="lb-cotes gauche${queteNoelDu(jourDe()) ? ' quatre' : ''}">
+      <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rondQueteEvenement()}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
-        ${rondModes()}
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
@@ -296,7 +290,7 @@ export function heroLobby(): string {
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
       <div class="lb-actions">
-        <a class="lb-cote bleu${equipeOk ? '' : ' verrouille'}" href="${equipeOk ? '#club' : '#'}" aria-label="Mon équipe${equipeOk ? '' : ' (pas encore ouvert)'}">${icone(equipeOk ? 'club' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Équipe</span></a>
+        ${boutonModes()}
         <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>
         <a class="lb-cote rouge${tournoisOk ? '' : ' verrouille'}" href="${tournoisOk ? '#tournois' : '#'}" aria-label="Tournois${tournoisOk ? '' : ' (pas encore ouvert)'}">${icone(tournoisOk ? 'tournois' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Tournois</span></a>
       </div>

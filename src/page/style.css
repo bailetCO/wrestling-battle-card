@@ -3131,3 +3131,6 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .sg-captures figure { margin: 0; }
 .sg-captures img { display: block; max-height: 220px; max-width: 46vw; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); }
 .sg-captures figcaption { font-size: 12px; opacity: .75; text-align: center; margin-top: 4px; }
+/* Bouton « Modes » à la place de « Équipe » (02/12/2026). */
+.lb-cote.violet { position: relative; border: 0; cursor: pointer; font: inherit; font-weight: 900; font-size: 13px; background: linear-gradient(180deg, #a77bff, #6a3fd0); box-shadow: inset 0 -6px 0 #45238f, inset 0 2px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(0, 0, 0, .5); }
+.lb-cote.lb-modes .lb-modes-grille { width: clamp(30px, 4.8dvh, 42px); height: clamp(30px, 4.8dvh, 42px); }
