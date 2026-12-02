@@ -1,0 +1,97 @@
+// Signalements de problèmes par les joueurs (02/12/2026, demande de Corentin), règles partagées par le jeu
+// et le serveur (sans Firebase). Un signalement : un thème, un commentaire, une capture du jeu prise par le
+// jeu lui-même (et, en option, une capture du téléphone au format d'un écran), plus le contexte (version,
+// écran, appareil, dernier combat). Le serveur l'enregistre dans signalements/, prévient Corentin (ntfy) ;
+// JARVIS les lit par la fonction « signalements » (clé secrète) pour les étudier et proposer une correction.
+
+export const THEMES_SIGNALEMENT = [
+  { id: 'affichage', nom: 'Affichage (écran, boutons, images)' },
+  { id: 'combat', nom: 'Combat et règles' },
+  { id: 'cartes', nom: 'Cartes et collection' },
+  { id: 'boutique', nom: 'Boutique, pièces et récompenses' },
+  { id: 'en-ligne', nom: 'En ligne, amis, pôles' },
+  { id: 'textes', nom: 'Textes et dialogues' },
+  { id: 'autre', nom: 'Autre' },
+] as const;
+export type ThemeSignalement = (typeof THEMES_SIGNALEMENT)[number]['id'];
+
+export const LIMITES_SIGNALEMENT = {
+  texteMin: 5, texteMax: 1000,
+  capture: 300_000, // octets : capture prise par le jeu
+  capture2: 450_000, // octets : capture du téléphone (facultative)
+  delaiS: 120, // secondes entre deux signalements d'un même joueur
+  // Capture du téléphone : format d'un écran (hauteur / largeur), en hauteur ou en largeur.
+  ratioMin: 1.6, ratioMax: 2.4,
+  noteMax: 500,
+} as const;
+
+export type StatutSignalement = 'nouveau' | 'en-cours' | 'traite';
+export const STATUTS_SIGNALEMENT: StatutSignalement[] = ['nouveau', 'en-cours', 'traite'];
+
+export interface DemandeSignalement {
+  theme: ThemeSignalement; texte: string; pseudo: string; age15: boolean; email: string;
+  version: string; ecranJeu: string; appareil: string; ecran: string; combat: string;
+  capture: string; capture2: string; // images en base64 (jpeg, png ou webp), capture2 peut être vide
+}
+
+const couper = (t: unknown, max: number) => (typeof t === 'string' ? t.trim().replace(/\s+\n/g, '\n').slice(0, max) : '');
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i;
+
+// Taille en octets d'une image en base64 (sans la décoder).
+export const octetsBase64 = (b64: string) => Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+// Le début d'une image jpeg, png ou webp (en base64) : refuse tout autre fichier.
+export const imageReconnue = (b64: string) => /^(\/9j\/|iVBORw0KGgo|UklGR)/.test(b64);
+// Une capture d'écran a le format d'un écran de téléphone (ou de tablette tenue en largeur).
+export function formatEcran(largeur: number, hauteur: number): boolean {
+  if (!(largeur > 0 && hauteur > 0)) return false;
+  const r = Math.max(largeur, hauteur) / Math.min(largeur, hauteur);
+  return r >= LIMITES_SIGNALEMENT.ratioMin && r <= LIMITES_SIGNALEMENT.ratioMax;
+}
+
+// Vérifie un signalement reçu : la demande propre, ou une phrase pour le joueur.
+export function validerSignalement(d: Record<string, unknown>): DemandeSignalement | string {
+  const L = LIMITES_SIGNALEMENT;
+  const theme = THEMES_SIGNALEMENT.find((t) => t.id === d.theme)?.id;
+  if (!theme) return 'Choisis le thème du problème.';
+  const texte = couper(d.texte, L.texteMax);
+  if (texte.length < L.texteMin) return 'Décris le problème en quelques mots.';
+  // Au moins une capture : celle du jeu (prise par le jeu), et/ou celle du téléphone (si la première a échoué).
+  const capture = typeof d.capture === 'string' ? d.capture : '';
+  const capture2 = typeof d.capture2 === 'string' ? d.capture2 : '';
+  if (!capture && !capture2) return 'Il faut une capture du jeu : réessaie, ou ajoute ta capture d\'écran.';
+  if (capture && (!imageReconnue(capture) || octetsBase64(capture) > L.capture)) return 'La capture du jeu est trop lourde.';
+  if (capture2 && (!imageReconnue(capture2) || octetsBase64(capture2) > L.capture2)) return 'Ta capture d\'écran est trop lourde ou n\'est pas une image.';
+  const age15 = d.age15 === true;
+  const email = age15 ? couper(d.email, 120) : '';
+  if (email && !EMAIL.test(email)) return 'Ton adresse e-mail a l\'air incomplète.';
+  let combat = couper(d.combat, 20_000);
+  if (combat.length >= 20_000) combat = '';
+  return {
+    theme, texte, pseudo: couper(d.pseudo, 16) || 'Sans pseudo', age15, email,
+    version: couper(d.version, 20), ecranJeu: couper(d.ecranJeu, 40) || 'menu', appareil: couper(d.appareil, 300), ecran: couper(d.ecran, 20), combat,
+    capture, capture2,
+  };
+}
+
+// Texte de la notification envoyée sur le téléphone de Corentin (ntfy).
+export function texteNotification(d: Pick<DemandeSignalement, 'theme' | 'texte' | 'pseudo' | 'version'>): { titre: string; message: string } {
+  const theme = THEMES_SIGNALEMENT.find((t) => t.id === d.theme)?.nom ?? d.theme;
+  return { titre: `🐞 Signalement : ${theme}`, message: `${d.pseudo} (v${d.version}) : ${d.texte.slice(0, 200)}` };
+}
+
+// Changement de statut demandé par JARVIS ou l'administrateur.
+export function validerSuivi(d: Record<string, unknown>): { id: string; statut: StatutSignalement; note: string } | string {
+  const id = typeof d.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(d.id) ? d.id : '';
+  if (!id) return 'Signalement inconnu.';
+  const statut = STATUTS_SIGNALEMENT.find((s) => s === d.statut);
+  if (!statut) return 'Statut inconnu.';
+  return { id, statut, note: couper(d.note, LIMITES_SIGNALEMENT.noteMax) };
+}
+
+// Comparaison de clés en temps constant (la porte d'accès de JARVIS).
+export function memeCle(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}

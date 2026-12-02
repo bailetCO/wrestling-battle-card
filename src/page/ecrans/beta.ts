@@ -1,3 +1,5 @@
+import { boutonBugMasque } from '../signalement';
+import { afficherBoutonBug } from './avis';
 import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
 import { fenetreInvitation } from './parrainage';
@@ -146,7 +148,8 @@ export const piedMenu = () => `
         <button class="lien" data-sauvegarde>Ma sauvegarde</button>
         <button class="lien" data-installer>Installer le jeu</button>
         <button class="lien" data-donner-avis>Donner mon avis</button>
-        <button class="lien" data-signaler>Signaler un bug</button>
+        <button class="lien" data-signaler>Signaler un problème</button>
+        <button class="lien" data-bouton-bug>${boutonBugMasque() ? 'Afficher le bouton 🐞' : 'Masquer le bouton 🐞'}</button>
         <button class="lien" data-confidentialite>Confidentialité</button>
         <a class="lien" href="#legal">Mentions légales et CGV</a>
       </div>
@@ -155,6 +158,11 @@ export const piedMenu = () => `
 
 export function brancherPiedMenu() {
   app.querySelector('[data-nouveautes]')?.addEventListener('click', () => fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés'));
+  app.querySelector<HTMLButtonElement>('[data-bouton-bug]')?.addEventListener('click', (ev) => {
+    const montrer = boutonBugMasque();
+    afficherBoutonBug(montrer);
+    (ev.currentTarget as HTMLButtonElement).textContent = montrer ? 'Masquer le bouton 🐞' : 'Afficher le bouton 🐞';
+  });
   app.querySelector('[data-sauvegarde]')?.addEventListener('click', () => fenetreSauvegarde());
   app.querySelector('[data-compte]')?.addEventListener('click', () => fenetreCompte());
   app.querySelector('[data-inviter-ami]')?.addEventListener('click', () => fenetreInvitation());

@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "firebase": "13.3.0",
+    "html-to-image": "1.11.11",
     "mqtt": "^5.16.1"
   }
 }
