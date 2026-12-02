@@ -2,6 +2,7 @@
 // par minute), le jeu lit le portefeuille en ligne et ajoute les nouveaux crédits (achats, cadeaux),
 // une seule fois chacun. Formulaire « Créditer un joueur » pour l'administrateur (profil).
 
+import { offrirCreateurs } from '../createurs-offerts';
 import { compteActuel } from '../compte';
 import { sauver } from '../collection';
 import { achatDe, appliquerPortefeuille } from '../portefeuille';
@@ -25,6 +26,9 @@ export async function verifierPortefeuille(forcer = false) {
   const passAvant = S.collection.passJusqua;
   const soldeAvant = S.collection.dollars;
   const nouveaux = appliquerPortefeuille(S.collection, p);
+  // Créateurs gagnés aux classements (02/12/2026) : débloqués tout de suite, annoncés par Darius.
+  const gagnes = await offrirCreateurs(S.collection);
+  if (gagnes.length) { sauver(S.collection); annoncer(`🏆 Classement : tu gagnes ${gagnes.join(', ')} !`, '#recompenses', 'Ta place dans le top de la semaine te rapporte un créateur : ouvre ta récompense.'); }
   if (!nouveaux.length && passAvant === S.collection.passJusqua) return;
   sauver(S.collection);
   if (['', '#', '#menu', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();

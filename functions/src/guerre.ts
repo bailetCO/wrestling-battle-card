@@ -9,6 +9,7 @@ import { coffreClan, palierPuissance, puissanceClan } from './puissance-clan.js'
 import { classerGuerre, recompenseGuerre, recompenseMois, semaineDe, moisGuerre, dernierDimancheDuMois, FUSEAU_CLANS, type Clan, type GuerreClan, type MoisClan } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
+import { TOP_POLES_MOIS, TOP_POLES_SEMAINE, recompenserPoles, recompenserSemaineJoueurs } from './createurs-gagnes.js';
 
 export async function recompenser(semaine: string) {
   const db = getFirestore();
@@ -29,6 +30,8 @@ export async function recompenser(semaine: string) {
       });
     }
     await x.ref.update({ recompense: true, place });
+    // Créateur gagné (02/12/2026) : membres des pôles du top 5 de la semaine.
+    if (place <= TOP_POLES_SEMAINE) await recompenserPoles(Object.keys(x.l.participants), `createur-${semaine}-pole`, `Championnat par équipe, top ${TOP_POLES_SEMAINE} de la semaine : un créateur à débloquer`);
   }
 }
 
@@ -42,6 +45,8 @@ export async function recompenserMois(mois: string) {
     const x = lignes.get(clan)!;
     if (x.l.recompense) continue;
     const r = recompenseMois(place);
+    // Créateur gagné (02/12/2026) : membres des pôles du top 3 du mois.
+    if (place <= TOP_POLES_MOIS) await recompenserPoles(Object.keys(x.l.participants), `createur-mois-${mois}-pole`, `Championnat par équipe, top ${TOP_POLES_MOIS} du mois : un créateur à débloquer`);
     if (r) {
       for (const uid of Object.keys(x.l.participants)) {
         const ref = db.doc(`portefeuilles/${uid}`);
@@ -83,6 +88,7 @@ export async function recompenserCoffres(semaine: string) {
 export const recompenserGuerres = onSchedule({ ...OPTIONS, schedule: '5 12 * * 0', timeZone: FUSEAU_CLANS }, async () => {
   const maintenant = Date.now();
   await recompenser(semaineDe(maintenant));
+  await recompenserSemaineJoueurs(semaineDe(maintenant)); // créateurs gagnés : top 5 des classements de la semaine (02/12/2026)
   await recompenserCoffres(semaineDe(maintenant)); // coffre du clan selon sa puissance (1er/12/2026)
   if (dernierDimancheDuMois(maintenant)) await recompenserMois(moisGuerre(maintenant));
 });

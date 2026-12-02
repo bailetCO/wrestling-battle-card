@@ -63,6 +63,8 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     // Plusieurs cartes Noël (booster de Noël) : un seul paquet de cartes différentes.
     if (combien(x.cartesNoel)) { const b = boosterNoel(c, hasard, combien(x.cartesNoel)); if (b) boosters.push(b); }
     if (combien(x.stylesNoel)) gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel));
+    // Créateurs gagnés aux classements (02/12/2026) : débloqués ensuite par offrirCreateurs (il faut leur liste).
+    c.createursAOffrir = Math.min(20, (c.createursAOffrir ?? 0) + combien(x.createurs));
     if (boosters.length) {
       const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';
       c.aOuvrir.push(evt
@@ -94,7 +96,7 @@ export function depuisFirestore(fields: Record<string, ValeurFS> | undefined): P
     ...(nombreFS(f.classiques) ? { classiques: nombreFS(f.classiques) } : {}), ...(texteFS(f.cadeau) ? { cadeau: texteFS(f.cadeau) } : {}),
     ...(f.buffs?.mapValue ? { buffs: Object.fromEntries(Object.entries(f.buffs.mapValue.fields ?? {}).map(([k, v]) => [k, nombreFS(v)])) } : {}),
     ...(f.cartes?.arrayValue ? { cartes: (f.cartes.arrayValue.values ?? []).map(texteFS).filter(Boolean) } : {}),
-    ...(nombreFS(f.stylesNoel) ? { stylesNoel: nombreFS(f.stylesNoel) } : {}), ...(nombreFS(f.cartesNoel) ? { cartesNoel: nombreFS(f.cartesNoel) } : {}),
+    ...(nombreFS(f.stylesNoel) ? { stylesNoel: nombreFS(f.stylesNoel) } : {}), ...(nombreFS(f.cartesNoel) ? { cartesNoel: nombreFS(f.cartesNoel) } : {}), ...(nombreFS(f.createurs) ? { createurs: nombreFS(f.createurs) } : {}),
   })).filter((x) => x.id);
   return { credits, passJusqua: texteFS(fields?.passJusqua) };
 }

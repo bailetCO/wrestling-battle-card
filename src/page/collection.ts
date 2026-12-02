@@ -11,6 +11,7 @@ import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageVali
 import { passDepuis, passVide, type EtatPass } from './pass-etat';
 import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
+import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import type { Rarete } from '../moteur';
 import { CARTES_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
@@ -37,6 +38,8 @@ export interface Collection {
   marchand: { jour: string; faits: number[] }; // offres du marchand utilisées aujourd'hui
   boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
   creditsAppliques: string[]; // crédits du portefeuille en ligne déjà ajoutés (achats, cadeaux : une seule fois chacun)
+  semaine: EtatSemaine; // classements de la semaine (02/12/2026)
+  createursAOffrir: number; // créateurs gagnés au classement de la semaine ou du mois, à débloquer (02/12/2026)
   photoGrade: number; // Ma photo (1er/12/2026) : grade de la carte Personnage quand sa photo a été acceptée (0 : aucune) ; nouvelle photo seulement après une montée de rareté
   passJusqua: string; // fin du pass mensuel (date ISO, '' : pas de pass), recopiée du portefeuille en ligne
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
@@ -166,7 +169,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -697,6 +700,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (bq && typeof bq.jour === 'string') c.boutique = { jour: bq.jour, offre: bq.offre === true, cartes: Array.isArray(bq.cartes) ? bq.cartes.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] };
   if (Array.isArray(b.creditsAppliques)) c.creditsAppliques = (b.creditsAppliques as unknown[]).filter((x): x is string => typeof x === 'string').slice(-500);
   if (typeof b.passJusqua === 'string') c.passJusqua = b.passJusqua;
+  c.semaine = lireSemaine(b.semaine);
+  if (typeof b.createursAOffrir === 'number' && Number.isFinite(b.createursAOffrir)) c.createursAOffrir = Math.max(0, Math.min(20, Math.floor(b.createursAOffrir)));
   if (typeof b.photoGrade === 'number' && Number.isFinite(b.photoGrade)) c.photoGrade = Math.max(0, Math.min(10, Math.floor(b.photoGrade)));
   c.pass = passDepuis(b.pass);
   // Carte Personnage. Tutoriel fini : noté depuis le 29/11/2026 ; avant, on le déduit des traces

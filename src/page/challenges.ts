@@ -6,6 +6,7 @@
 // Cocoach est le premier créateur : code COCOACH, intégré au jeu (pas de fiche Firebase), avec une
 // carte « créateur » à part de sa carte secrète des Jeux.
 
+import { noterSemaine } from './semaine';
 import { CHAMPIONS, NIVEAUX, REGLES, type Hasard } from '../moteur';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { enregistrerCreateur, type Createur } from './createurs';
@@ -76,6 +77,7 @@ export function releverDefi(c: Collection, code: string, i: number, r: ResultatD
   k.faits[code] = i + 1;
   k.points += d.points;
   k.derniere = maintenant;
+  noterSemaine(c, 'challenge', d.points, maintenant); // classement de la semaine
   const def = enregistrerCreateur(cr);
   const carte = nbExemplaires(c, def.id) === 0;
   c.exemplaires[def.id] = nbExemplaires(c, def.id) + d.exemplaires;
