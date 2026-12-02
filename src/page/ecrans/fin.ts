@@ -13,7 +13,7 @@ import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
 import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
 import { dosDe } from '../series';
-import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
+import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, texteBoostersDuJour, type Booster } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, recompenseTousLesCreateurs, releverDefi } from '../challenges';
 import { codesCreateursExistants, lireCreateursActifs } from '../createurs';
@@ -44,6 +44,7 @@ export interface Paquet {
   boosters: Booster[];
   ouvert: boolean;
   sansRecap?: boolean; // pas de récapitulatif des cartes à la fin (récompenses des modes histoire)
+  note?: string; // ligne sous le paquet (0.69.6 : « Boosters du jour en classé : 2/5 »)
 }
 
 // Moment à partager à l'ouverture d'un booster : une carte légendaire, ou une carte secrète
@@ -149,10 +150,10 @@ export function sectionPaquet(p: Paquet | null, message = ''): string {
         <button class="paquet-bouton" data-ouvrir-paquet aria-label="Ouvrir le booster">
           ${visuelPaquet(p.boosters[0], p.boosters.length > 1 ? `<span class="paquet-x">×${p.boosters.length}</span>` : '')}
         </button>
-        <p class="note">Touche le booster pour l'ouvrir.</p>
+        <p class="note">Touche le booster pour l'ouvrir.</p>${p.note ? `<p class="note">${echap(p.note)}</p>` : ''}
       </section>`;
   }
-  return `<section class="booster"><h2>${echap(p.titre)} : ${cartesDuPaquet(p).length ? 'tes cartes' : 'tes gains'}</h2>${recapPaquet(p)}</section>`;
+  return `<section class="booster"><h2>${echap(p.titre)} : ${cartesDuPaquet(p).length ? 'tes cartes' : 'tes gains'}</h2>${recapPaquet(p)}${p.note ? `<p class="note">${echap(p.note)}</p>` : ''}</section>`;
 }
 
 // Ouverture en plein écran : le paquet, puis une carte par appui, puis le récapitulatif.
@@ -382,7 +383,7 @@ export function ecranFin() {
     } else if (S.ordiEnLigne) {
       // Recherche d'adversaire sans personne : récompense d'une victoire de Carrière (sans avancer),
       // et la moitié d'un combat en ligne pour la division.
-      if (gagne) S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters: recompenser(S.collection, 'arene', Math.random), ouvert: false };
+      if (gagne) { const boosters = recompenser(S.collection, 'arene', Math.random, 1, true, { type: 'classe' }); S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters, ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'classe' }) }; }
       else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false }; }
       combatEnLigneClassement(gagne, true);
       noterFin(S.idClasse, 'fin'); S.idClasse = null; // comptage (tableau de bord)

@@ -17,7 +17,7 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
+import { MAX_RECOMPENSES_EN_LIGNE, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { cartes } from './collection';
@@ -118,7 +118,8 @@ export function ecranAmis(message = '') {
       <section class="bloc trouver">
         <p class="trouver-classe">Combat classé</p>
         <h2>${icone('puissance')} Trouver un adversaire</h2>
-        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié).</p>
+        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour.</p>
+        <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>
       <section class="bloc">
@@ -503,10 +504,13 @@ export function ecranFinLigne() {
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
   if (gagne && (!v.abandon || e.tourGlobal >= 5) && S.paquetLigne?.cle !== cle) {
     if (!S.collection.recompensesEnLigne.includes(cle)) {
-      S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cle].slice(-50);
+      S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
       histoire({ type: 'victoire', nation: o.def.nation, niveau: null });
       histoire({ type: 'enLigne' });
-      S.paquetLigne = { cle, paquet: { titre: 'Victoire en ligne', boosters: recompenser(S.collection, 'enLigne', Math.random, 1, v.modeSalle === 'collection' && !v.rapide), ouvert: false } };
+      const sourceBoosters: SourceBoosters = S.adversaireInconnu ? { type: 'classe' } : { type: 'ami', id: v.amiIdCoach || v.amiCoach || S.codeSalle || '?' };
+      const avecBoosters = v.modeSalle === 'collection' && !v.rapide;
+      const boosters = recompenser(S.collection, 'enLigne', Math.random, 1, avecBoosters, sourceBoosters);
+      S.paquetLigne = { cle, paquet: { titre: 'Victoire en ligne', boosters, ouvert: false, note: avecBoosters ? texteBoostersDuJour(S.collection, sourceBoosters) : undefined } };
       // Seuls les combats classés comptent ; joueur remplacé (parti pendant le combat) : moitié des points.
       if (S.adversaireInconnu) combatEnLigneClassement(true, false, false, v.remplace);
       sauver(S.collection);
@@ -515,7 +519,7 @@ export function ecranFinLigne() {
   // Défaite en ligne (classement, 28/11/2026) : la barre de division baisse, une seule fois par combat.
   const clePerte = `perte-${cle}`;
   if (S.adversaireInconnu && !gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
-    S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-50);
+    S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-MAX_RECOMPENSES_EN_LIGNE);
     combatEnLigneClassement(false, false, v.abandon === 'moi');
     sauver(S.collection);
     defaiteVue = clePerte;

@@ -152,6 +152,16 @@ export function cloturerMois(c: Collection, mois: string, top: boolean, hasard: 
 }
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+// Bug B-B (0.69.6) : la saison suit le mois en heure universelle (UTC) ; on annonce sa fin à l'heure du
+// téléphone du joueur (20 h la veille à Saint-Barth, 1 h du matin le 1er à Paris en hiver).
+export function finDeSaison(mois: string, fuseau?: string): string {
+  const fin = new Date(Date.UTC(Number(mois.slice(0, 4)), Number(mois.slice(5, 7)), 1));
+  const o: Intl.DateTimeFormatOptions = { timeZone: fuseau };
+  const jour = fin.toLocaleDateString('fr-FR', { ...o, weekday: 'long', day: 'numeric', month: 'long' });
+  const h = Number(fin.toLocaleTimeString('fr-FR', { ...o, hour: '2-digit', hourCycle: 'h23' }).slice(0, 2));
+  const m = Number(fin.toLocaleTimeString('fr-FR', { ...o, minute: '2-digit' }).slice(-2));
+  return `${jour.replace(/ 1 /, ' 1er ')} à ${h} h${m ? String(m).padStart(2, '0') : ''}`;
+}
 export const nomMois = (mois: string) => `${MOIS[Number(mois.slice(5, 7)) - 1] ?? ''} ${mois.slice(0, 4)}`.trim();
 export const joursRestants = (maintenant = Date.now()) => {
   const d = new Date(maintenant);
