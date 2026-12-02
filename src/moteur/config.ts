@@ -1137,12 +1137,12 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
 // pas encore distribuée).
 export const SERIE_NOEL: { id: string; createur: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
-  { id: 'noel-cocoach', createur: 'Cocoach', rarete: 'champion', illustree: false },
-  { id: 'noel-quentin', createur: 'Quentin', rarete: 'champion', illustree: false },
-  { id: 'noel-malik', createur: 'Malik', rarete: 'champion', illustree: false },
+  { id: 'noel-cocoach', createur: 'Cocoach', rarete: 'champion', illustree: true },
+  { id: 'noel-quentin', createur: 'Quentin', rarete: 'champion', illustree: true },
+  { id: 'noel-malik', createur: 'Malik', rarete: 'champion', illustree: true },
   { id: 'noel-resul', createur: 'Resul', rarete: 'champion', illustree: false },
-  { id: 'noel-tengiz', createur: 'Tengiz', rarete: 'champion', illustree: false },
-  { id: 'noel-christophe', createur: 'Christophe', rarete: 'champion', illustree: false },
+  { id: 'noel-tengiz', createur: 'Tengiz', rarete: 'champion', illustree: true },
+  { id: 'noel-christophe', createur: 'Christophe', rarete: 'champion', illustree: true },
 ];
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 
