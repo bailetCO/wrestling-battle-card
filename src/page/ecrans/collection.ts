@@ -7,7 +7,7 @@ import { CARTES_NOEL, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, 
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
-import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
+import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
 import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
@@ -15,7 +15,6 @@ import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, pose
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
-import { afficherBandeauTest, bonusDeTest } from '../test';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
@@ -321,7 +320,6 @@ export function ecranCollection() {
         <button class="secondaire" data-booster-test>Ouvrir un booster (test)</button>
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
-        <button class="lien" data-raz>Remettre la collection à zéro</button>
       </section>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
@@ -385,37 +383,7 @@ export function ecranCollection() {
     sauver(S.collection);
     revelerPaquet({ titre: 'Booster de test', boosters: [b], ouvert: false }, () => ecranCollection());
   });
-  // Audit du 1er/12/2026 : avant, deux appuis rapides au même endroit effaçaient tout. Maintenant une
-  // vraie fenêtre, « Annuler » en premier, et « Tout effacer » ne répond qu'après 3 secondes.
-  app.querySelector<HTMLButtonElement>('[data-raz]')!.addEventListener('click', () => {
-    const f = ouvrirFenetre(`
-      <h2>Tout effacer ?</h2>
-      <p>Tes cartes, grades, decks, pièces, victoires et ta progression seront <b>définitivement effacés</b> sur ce téléphone. Impossible de revenir en arrière.</p>
-      <div class="fin-boutons"><button class="principal" data-annuler-raz>Annuler</button><button class="lien danger" data-confirmer-raz disabled>Tout effacer (3)</button></div>`, true);
-    const ok = f.querySelector<HTMLButtonElement>('[data-confirmer-raz]')!;
-    let reste = 3;
-    const minuteur = setInterval(() => {
-      reste -= 1;
-      if (!ok.isConnected) { clearInterval(minuteur); return; }
-      if (reste > 0) { ok.textContent = `Tout effacer (${reste})`; return; }
-      clearInterval(minuteur);
-      ok.disabled = false;
-      ok.textContent = 'Tout effacer';
-    }, 1000);
-    f.querySelector('[data-annuler-raz]')!.addEventListener('click', () => { clearInterval(minuteur); fermerFenetre(); });
-    ok.addEventListener('click', () => {
-      if (ok.disabled) return;
-      clearInterval(minuteur);
-      fermerFenetre();
-      const coach = S.collection.coach;
-      S.collection = nouvelleCollection();
-      S.collection.coach = coach;
-      const bonus = coach ? bonusDeTest(S.collection, coach) : null; // le bonus de test revient après une remise à zéro
-      sauver(S.collection);
-      ecranCollection();
-      if (bonus) afficherBandeauTest(bonus);
-    });
-  });
+  // Bouton « Remettre la collection à zéro » retiré (Corentin, 02/12/2026) : il ne sert plus.
   activerReflets(app);
   window.scrollTo(0, 0);
 }
