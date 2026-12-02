@@ -15,7 +15,7 @@ const ONGLETS: Onglet[] = [
   // Boutique ouverte dès le début (1er/12/2026, demande de Corentin) : même déblocage que Combat (quête 0) ;
   // la quête 9 « La boutique » reste une simple quête d'achat de booster.
   { id: 'boutique', nom: 'Boutique', icone: 'boutique', adresse: '#boutique', tuile: 'combat', actifSur: ['#boutique'] },
-  { id: 'collection', nom: 'Collection', icone: 'collection', adresse: '#collection', tuile: 'collection', actifSur: ['#collection', '#galerie', '#fusion'] },
+  { id: 'collection', nom: 'Collection', icone: 'collection', adresse: '#collection', tuile: 'collection', actifSur: ['#collection', '#galerie', '#fusion', '#collection-noel'] },
   { id: 'combat', nom: 'Combat', icone: 'combat', adresse: '#', tuile: 'combat', actifSur: ['', '#', '#menu', '#combat'] },
   { id: 'club', nom: 'Club', icone: 'club', adresse: '#club', tuile: 'club', actifSur: ['#club'] },
   { id: 'social', nom: 'Social', icone: 'social', adresse: '#social', tuile: 'social', actifSur: ['#social', '#amis'] },

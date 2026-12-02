@@ -172,6 +172,7 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 let ongletSerie: IdSerie = 'base';
+export function choisirSerie(s: IdSerie) { ongletSerie = s; }
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {

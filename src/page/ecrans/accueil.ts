@@ -21,6 +21,7 @@ import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
 import { jourDe } from '../club';
+import { queteNoelDu } from '../noel';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
@@ -218,16 +219,26 @@ function fenetreModes() {
   f.querySelectorAll<HTMLElement>('a[data-fermer]').forEach((a) => a.addEventListener('click', () => fermerFenetre()));
 }
 
-function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string } = {}): string {
+function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string; img?: string } = {}): string {
   return `
     <div class="lb-rond-boite">
       <a class="lb-rond ${teinte}${opts.verrou ? ' verrouille' : ''}" href="${href}" aria-label="${titre}${opts.verrou ? ` (${opts.verrou})` : ''}" ${opts.attrs ?? ''}>
-        ${icone(ico, 'lb-rond-ico')}
+        ${opts.img ? `<img class="lb-rond-ico" src="${opts.img}" alt="" aria-hidden="true">` : icone(ico, 'lb-rond-ico')}
         ${opts.pastille ? `<span class="lb-pastille">${opts.pastille}</span>` : ''}
         ${opts.verrou ? icone('cadenas', 'lb-cadenas') : ''}
       </a>
       <span class="lb-legende wbc-o">${legende}</span>
     </div>`;
+}
+
+// Quête de l'événement en cours (Noël, 02/12/2026, Corentin) : petit bouton sur le côté de l'accueil,
+// qui ouvre l'onglet ❄ Noël de la Collection (la quête de la semaine, sa jauge, sa récompense).
+function rondQueteEvenement(): string {
+  const q = queteNoelDu(jourDe());
+  if (!q) return '';
+  const fait = S.collection.noel.faites.includes(q.id);
+  const n = Math.min(q.but, S.collection.noel.progres[q.id] ?? 0);
+  return rond('#collection-noel', `Quête de Noël : ${q.titre}`, '', 'rouge', fait ? 'Noël ✓' : `Noël ${n}/${q.but}`, { img: `${IMG}ui/noel/serie-noel.webp` });
 }
 
 export function heroLobby(): string {
@@ -264,8 +275,9 @@ export function heroLobby(): string {
         </a>
       </div>
       ${evt}
-      <div class="lb-cotes gauche">
+      <div class="lb-cotes gauche${queteNoelDu(jourDe()) ? ' quatre' : ''}">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
+        ${rondQueteEvenement()}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
         ${rondModes()}
       </div>

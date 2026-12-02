@@ -9,7 +9,7 @@ import { ecranAccueil, ecranMenu } from './accueil';
 import { ecranAmis } from './amis';
 import { ecranArene, ecranCombatMenu } from './carriere';
 import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club';
-import { ecranCollection, ecranFusion } from './collection';
+import { choisirSerie, ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
 import { S } from './commun';
 import { arreterChrono } from './chrono';
@@ -49,6 +49,7 @@ export function route() {
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
   if (S.mode === 'ligne') return; // un combat en ligne est en cours : on n'y touche pas
   if (h === '#collection' || h === '#galerie') return ecranCollection();
+  if (h === '#collection-noel') { choisirSerie('noel'); return ecranCollection(); } // bouton de la quête de Noël (accueil)
   if (h === '#fusion') return ecranFusion();
   if (h === '#social') return ecranSocial();
   // Onglet Boutique : sa propre page depuis le 29/11/2026 (avant, une partie de Social).
