@@ -17,7 +17,10 @@ import { S, echap } from './commun';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
-const dejaDemandes = new Set<string>(); // événements dont le cadeau a déjà été demandé au serveur (cette visite)
+// Événements dont le cadeau a été demandé au serveur, avec l'heure de la demande : redemandé au bout de
+// 2 minutes s'il n'est toujours pas arrivé (02/12/2026 : avant, une demande ratée ne repartait jamais).
+const dejaDemandes = new Map<string, number>();
+const REDEMANDE_MS = 120_000;
 
 const surAccueil = () => ['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue');
 const signature = () => evenementsEnCours(liste).map((e) => `${e.id}:${statutCadeau(S.collection, e, !!compteActuel())}`).join(',');
@@ -29,9 +32,9 @@ export async function verifierEvenements(forcer = false) {
   const avant = signature();
   try { liste = await lireEvenements(); } catch { return; } // pas de réseau : on réessaiera plus tard
   if (signature() !== avant) majBanniere(); // la bannière s'affiche tout de suite (« Chargement… »)
-  const aDemander = compteActuel() ? evenementsEnCours(liste).filter((e) => !cadeauRecu(S.collection, e) && !dejaDemandes.has(e.id)) : [];
+  const aDemander = compteActuel() ? evenementsEnCours(liste).filter((e) => !cadeauRecu(S.collection, e) && Date.now() - (dejaDemandes.get(e.id) ?? 0) > REDEMANDE_MS) : [];
   if (aDemander.length) {
-    aDemander.forEach((e) => dejaDemandes.add(e.id));
+    aDemander.forEach((e) => dejaDemandes.set(e.id, Date.now()));
     try {
       const r = await reclamerCadeaux();
       if (r.recus) await verifierPortefeuille(true);
@@ -95,9 +98,23 @@ export function brancherBandeauEvenement(racine: ParentNode) {
     const el = document.querySelector<HTMLElement>('[data-evt-fin]');
     if (!el) { if (minuterie) clearInterval(minuterie); minuterie = null; return; }
     const fin = el.dataset.evtFin ?? '';
-    if (new Date(fin) <= new Date()) { if (surAccueil()) route(); return; }
+    // Fin du cadeau du jour (6 h, heure de France) : le cadeau suivant est lu et demandé tout de suite.
+    if (new Date(fin) <= new Date()) { if (surAccueil()) route(); void verifierEvenements(true); return; }
     el.textContent = `⏱ ${tempsRestant(fin, new Date())}`;
   }, 30_000);
+}
+
+// Retour sur le jeu après une mise en veille du téléphone (02/12/2026) : le jour a pu changer pendant la
+// veille ; la bannière et le cadeau du jour sont relus tout de suite, sans attendre.
+let retourBranche = false;
+export function suivreRetourEvenements() {
+  if (retourBranche || typeof document === 'undefined') return;
+  retourBranche = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    majBanniere();
+    void verifierEvenements(true);
+  });
 }
 
 // ---------- Administrateur ----------

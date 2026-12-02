@@ -24,6 +24,7 @@ export function brancherBoutonAdmin(racine: ParentNode) {
 }
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
 import { preparerPleine } from '../photos-image';
+import { lireSignalements, nomTheme, suivreSignalement, type SignalementVu } from '../signalements-admin';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -182,6 +183,30 @@ function remplirAcceptees(zone: HTMLElement, photos: PhotoAVerifier[]) {
   brancherFiches(zone, photos);
 }
 
+// Signalements des joueurs (02/12/2026) : captures, thème, commentaire ; « En cours » et « Traité ».
+function remplirSignalements(zone: HTMLElement, l: SignalementVu[]) {
+  const img = (b: string | null, alt: string) => (b ? `<img src="data:image/jpeg;base64,${b}" alt="${alt}">` : '');
+  zone.innerHTML = `<section class="bloc tb-bloc"><details${l.some((x) => x.statut === 'nouveau') ? ' open' : ''}><summary><h2>Signalements <small>${l.length}</small></h2></summary>${l.length
+    ? `<p class="note">Envoyés avec le bouton 🐞. JARVIS les lit aussi et les marque « en cours » puis « traité ».</p><ul class="tb-photos">${l.map((x, i) => `<li class="tb-photo" data-i="${i}">
+        <p><b>${echap(nomTheme(x.theme))}</b> · ${echap(x.pseudo)} · v${echap(x.version)} · écran « ${echap(x.ecranJeu)} » · ${dateCourte(x.envoye)} · <i>${x.statut === 'nouveau' ? 'nouveau' : 'en cours'}</i></p>
+        <p>${echap(x.texte)}</p>
+        <div class="tb-photo-images sg-captures">${img(x.capture, 'Capture du jeu')}${img(x.capture2, 'Capture du joueur')}</div>
+        <p class="note">${echap(x.appareil.slice(0, 120))} · ${echap(x.ecran)}${x.email ? ` · ${echap(x.email)}` : ''}${x.note ? `<br>Note : ${echap(x.note)}` : ''}</p>
+        <div class="fin-boutons">${x.statut === 'nouveau' ? '<button class="secondaire" data-statut="en-cours">En cours</button>' : ''}<button class="principal" data-statut="traite">Traité</button></div>
+        <p class="note tb-photo-msg" role="status"></p></li>`).join('')}</ul>`
+    : '<p class="note">Aucun signalement à traiter.</p>'}</details></section>`;
+  zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
+    const x = l[Number(li.dataset.i)];
+    li.querySelectorAll<HTMLButtonElement>('[data-statut]').forEach((b) => b.addEventListener('click', async () => {
+      const statut = b.dataset.statut as 'en-cours' | 'traite';
+      li.querySelectorAll('button').forEach((y) => { y.disabled = true; });
+      const ok = await suivreSignalement(x.id, statut, x.note);
+      li.querySelector<HTMLElement>('.tb-photo-msg')!.textContent = ok ? (statut === 'traite' ? '✓ Traité.' : 'En cours.') : 'Ça n\'a pas marché. Réessaie.';
+      if (ok) li.querySelectorAll('button').forEach((y) => y.remove()); else li.querySelectorAll('button').forEach((y) => { y.disabled = false; });
+    }));
+  });
+}
+
 const nomQuete = (q: number) => `${q}. ${ETAPES[q - 1]?.titre ?? '?'}`;
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—');
 const barre = (n: number, max: number) => `<span class="tb-barre"><i style="width:${max ? (n / max) * 100 : 0}%"></i></span>`;
@@ -209,7 +234,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -223,6 +248,8 @@ export function ecranTableau() {
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   const zoneAcceptees = app.querySelector<HTMLElement>('.zone-photos-acceptees')!;
+  const zoneSignalements = app.querySelector<HTMLElement>('.zone-signalements')!;
+  void pret.then(() => lireSignalements()).then((l) => { if (zoneSignalements.isConnected) remplirSignalements(zoneSignalements, l); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lirePhotosAdmin('acceptee')).then((p) => { if (zoneAcceptees.isConnected) remplirAcceptees(zoneAcceptees, p); }).catch(() => { /* pas administrateur */ });
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';

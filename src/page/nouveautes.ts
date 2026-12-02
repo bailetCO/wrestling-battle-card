@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.8';
+export const VERSION = '0.67.9';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.9',
+    date: '2026-12-02',
+    lignes: [
+      'Un problème dans le jeu ? Appuie sur le petit 🐞 en bas à gauche : le jeu prend une capture de l’écran, choisis un thème et décris ce qui se passe.',
+      'Le bouton « Modes » prend la place de « Équipe » à côté de LUTTER (ton club reste dans l’onglet Club).',
+      'Calendrier de l’Avent : à 6 h, le cadeau du jour s’affiche et se demande tout seul, même si le jeu était resté ouvert.',
+    ],
+  },
   {
     version: '0.67.8',
     date: '2026-12-02',

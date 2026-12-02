@@ -3,15 +3,21 @@
 import { CONTACT } from './stats';
 import { LUTTEURS } from '../../moteur';
 import {
-  QUESTIONS, avisEnvoye, avisInvite, compterCombat, construireAvis, construireBug, contact, envoyer, garderContact, inviterAvis, viderFile,
+  QUESTIONS, avisEnvoye, avisInvite, compterCombat, construireAvis, contact, envoyer, garderContact, inviterAvis, viderFile,
   type ContexteBug, type Donnees, type Pratique,
   erreurExterieure,
 } from '../avis';
 import { dernierEnvoi, deposer } from '../firebase';
 import { garderPratique } from '../stats';
 import type { Partie, RapportCombat } from '../partie';
-import { ouvrirFenetre } from './combat';
+import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap } from './commun';
+import { LIMITES_SIGNALEMENT, THEMES_SIGNALEMENT, formatEcran, validerSignalement } from '../../../functions/src/signalements-regles';
+import { capturerEcran } from '../capture';
+import { boutonBugMasque, envoyerSignalement, masquerBoutonBug } from '../signalement';
+import { preparerOriginal } from '../photos-image';
+import { versBase64 } from '../photos';
+import { VERSION } from '../nouveautes';
 
 const envoi = (d: Donnees) => envoyer(deposer, 'avis', d, 'avis');
 
@@ -133,27 +139,90 @@ export function fenetreAvis() {
   });
 }
 
-// ---------- Signaler un bug ----------
+// ---------- Signaler un problème (02/12/2026 : thème, capture du jeu, capture du téléphone en option) ----------
 
-export function fenetreBug(description = '') {
+const imageVers = (b64: string) => `data:image/jpeg;base64,${b64}`;
+
+// `capture` : l'écran photographié par le jeu juste avant (bouton 🐞), en base64 ; null si la capture a échoué.
+export function fenetreBug(description = '', capture: string | null = null) {
+  let capture2 = '';
   const f = ouvrirFenetre(`
-    <h2>Signaler un bug</h2>
+    <h2>Signaler un problème</h2>
     <form class="av-form" novalidate>
+      <label class="av-libre">Thème
+        <select name="theme"><option value="">Choisis…</option>${THEMES_SIGNALEMENT.map((t) => `<option value="${t.id}">${echap(t.nom)}</option>`).join('')}</select></label>
       <label class="av-libre">Que s'est-il passé ? Qu'est-ce que tu faisais juste avant ?
-        <textarea name="texte" maxlength="1000" rows="4" placeholder="Exemple : en tournoi, après le pile ou face, l'écran est resté bloqué.">${echap(description)}</textarea></label>
-      <p class="note">Le jeu joint automatiquement la version, le type de téléphone, la taille de l'écran, l'écran où tu étais et ton dernier combat contre l'ordinateur (pour le rejouer à l'identique). Rien d'autre.</p>
+        <textarea name="texte" maxlength="${LIMITES_SIGNALEMENT.texteMax}" rows="4" placeholder="Exemple : il y a un 1 sur le bouton Modes, mais rien dans la fenêtre.">${echap(description)}</textarea></label>
+      <div class="sg-captures">
+        ${capture ? `<figure><img src="${imageVers(capture)}" alt="Capture du jeu"><figcaption>Capture du jeu</figcaption></figure>` : '<p class="note">La capture automatique n\'a pas marché : ajoute ta capture d\'écran.</p>'}
+        <figure class="sg-capture2" hidden><img alt="Ta capture d'écran"><figcaption>Ta capture</figcaption></figure>
+      </div>
+      <label class="secondaire lien-bouton sg-choisir">Ajouter une capture d'écran (facultatif)<input type="file" accept="image/*" name="capture2" hidden></label>
+      <p class="note">Seulement une capture d'écran du jeu (pas de photo). Le jeu joint la version, le type de téléphone, la taille de l'écran, l'écran où tu étais et ton dernier combat. Rien d'autre.</p>
       ${blocContact()}
       <div class="av-etat" role="status"></div>
       <button class="principal" type="submit" data-envoyer>Envoyer le signalement</button>
     </form>
     <button class="lien" data-fermer>Annuler</button>`, true);
   brancherContact(f);
-  f.querySelector('form')!.addEventListener('submit', (ev) => {
+  const etat = f.querySelector<HTMLElement>('.av-etat')!;
+  const champ = f.querySelector<HTMLInputElement>('[name="capture2"]')!;
+  champ.addEventListener('change', async () => {
+    const fichier = champ.files?.[0];
+    champ.value = '';
+    if (!fichier) return;
+    etat.textContent = 'Préparation…';
+    const dims = await createImageBitmap(fichier).then((i) => { const d = { l: i.width, h: i.height }; i.close(); return d; }).catch(() => null);
+    if (!dims || !formatEcran(dims.l, dims.h)) { etat.textContent = 'Ce n\'est pas une capture d\'écran de téléphone : choisis une capture du jeu.'; return; }
+    const img = await preparerOriginal(fichier);
+    if (typeof img === 'string') { etat.textContent = img; return; }
+    capture2 = versBase64(img.octets);
+    const fig = f.querySelector<HTMLElement>('.sg-capture2')!;
+    fig.querySelector('img')!.src = imageVers(capture2);
+    fig.hidden = false;
+    etat.textContent = '';
+  });
+  f.querySelector('form')!.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const c = lireContact(f);
-    const d = construireBug(f.querySelector<HTMLTextAreaElement>('[name="texte"]')!.value, S.collection.coach ?? '', c.age15, c.email, contexte());
-    envoyerEtConclure(f, d, 'Ton signalement est bien arrivé. Merci de nous aider à corriger le jeu !');
+    const x = contexte();
+    const demande = {
+      theme: f.querySelector<HTMLSelectElement>('[name="theme"]')!.value, texte: f.querySelector<HTMLTextAreaElement>('[name="texte"]')!.value,
+      pseudo: S.collection.coach ?? '', age15: c.age15, email: c.email, version: VERSION, ecranJeu: x.ecranJeu, appareil: x.appareil, ecran: x.ecran,
+      combat: x.combat ? JSON.stringify(x.combat) : '', capture: capture ?? '', capture2,
+    };
+    const v = validerSignalement(demande);
+    if (typeof v === 'string') { etat.textContent = v; return; }
+    garderContact(c.email, c.age15);
+    const bouton = f.querySelector<HTMLButtonElement>('[data-envoyer]')!;
+    bouton.disabled = true; etat.textContent = 'Envoi…';
+    const erreur = await envoyerSignalement(demande);
+    if (erreur) { etat.textContent = erreur; bouton.disabled = false; return; }
+    f.querySelector('form')!.outerHTML = '<p class="av-merci">Ton signalement est bien arrivé. Merci de nous aider à corriger le jeu !</p>';
   });
+}
+
+// Bouton 🐞 sur chaque écran (02/12/2026) : photographie l'écran affiché, puis ouvre le signalement.
+export function installerBoutonBug() {
+  if (document.querySelector('.bouton-bug')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bouton-bug';
+  b.setAttribute('aria-label', 'Signaler un problème sur cet écran');
+  b.textContent = '🐞';
+  b.hidden = boutonBugMasque();
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    const capture = await capturerEcran();
+    b.disabled = false;
+    fenetreBug('', capture);
+  });
+  document.body.append(b);
+}
+export function afficherBoutonBug(oui: boolean) {
+  masquerBoutonBug(!oui);
+  const b = document.querySelector<HTMLElement>('.bouton-bug');
+  if (b) b.hidden = !oui;
 }
 
 // ---------- Invitation dans le menu (une fois, après le 5e combat) ----------
@@ -168,7 +237,7 @@ export function brancherAvis() {
   app.querySelector('[data-avis-oui]')?.addEventListener('click', () => { app.querySelector('.av-invitation')?.remove(); fenetreAvis(); });
   app.querySelector('[data-avis-non]')?.addEventListener('click', () => { avisInvite(); app.querySelector('.av-invitation')?.remove(); });
   app.querySelector('[data-donner-avis]')?.addEventListener('click', () => fenetreAvis());
-  app.querySelector('[data-signaler]')?.addEventListener('click', () => fenetreBug());
+  app.querySelector('[data-signaler]')?.addEventListener('click', async () => fenetreBug('', await capturerEcran()));
 }
 
 // ---------- Démarrage : envois en attente, page qui plante ----------
@@ -185,7 +254,7 @@ export function demarrerAvis() {
       <button class="principal" data-rapport>Envoyer un rapport</button>
       <button class="secondaire" data-recharger>Recharger le jeu</button>
       <button class="lien" data-fermer>Continuer quand même</button>`, true);
-    f.querySelector('[data-rapport]')!.addEventListener('click', () => fenetreBug(`Erreur du jeu : ${message.slice(0, 300)}\n\nCe que je faisais : `));
+    f.querySelector('[data-rapport]')!.addEventListener('click', async () => { fermerFenetre(); fenetreBug(`Erreur du jeu : ${message.slice(0, 300)}\n\nCe que je faisais : `, await capturerEcran()); });
     f.querySelector('[data-recharger]')!.addEventListener('click', () => location.reload());
   };
   window.addEventListener('error', (ev) => {

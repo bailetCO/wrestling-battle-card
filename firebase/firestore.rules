@@ -409,6 +409,16 @@ service cloud.firestore {
       allow delete: if admin() || (connecte() && request.auth.uid == joueur);
     }
 
+    // Signalements des joueurs (02/12/2026) : écrits seulement par le serveur (fonction « signaler »), lus par
+    // l'administrateur (tableau de bord), qui peut seulement changer leur statut et leur note.
+    match /signalements/{id} {
+      allow read: if admin();
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note'])
+        && request.resource.data.statut in ['nouveau', 'en-cours', 'traite']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500;
+    }
+
     // Événements cadeau (01/12/2026) : lus par tous pour la bannière de l'accueil, écrits seulement par
     // le serveur (fonction « evenement », administrateur). Ils ne contiennent rien de privé.
     match /evenements/{id} {

@@ -1,0 +1,91 @@
+// Signalements de problèmes par les joueurs (02/12/2026). Règles : signalements-regles.ts.
+//
+// signaler : appelé par le jeu (tout joueur connecté, même sans compte). Vérifie le signalement, l'enregistre
+//   dans signalements/<id> (lisible seulement par l'administrateur), un toutes les 2 minutes par joueur, puis
+//   prévient Corentin sur son téléphone (application ntfy).
+// signalements : la porte d'accès de JARVIS, protégée par une clé (en-tête X-Jarvis-Key).
+//   GET  ?statut=nouveau|en-cours|traite&limite=1..20 : les signalements, avec leurs captures (base64).
+//   POST { id, statut, note } : change le statut (« en-cours », « traite ») et garde une note de JARVIS.
+// Réglages privés (créés à la main dans la console Firebase, jamais dans le dépôt) :
+//   reglagesPrives/serveur : { ntfy: "<nom du sujet ntfy>", jarvis: "<clé de JARVIS>" }.
+//   Sans ntfy : pas de notification. Sans clé : la porte de JARVIS reste fermée.
+
+import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { LIMITES_SIGNALEMENT, memeCle, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
+import { OPTIONS } from './options.js';
+
+interface ReglagesPrives { ntfy?: string; jarvis?: string }
+async function reglagesPrives(): Promise<ReglagesPrives> {
+  const d = (await getFirestore().doc('reglagesPrives/serveur').get()).data() ?? {};
+  return { ntfy: typeof d.ntfy === 'string' ? d.ntfy : undefined, jarvis: typeof d.jarvis === 'string' ? d.jarvis : undefined };
+}
+
+// Notification sur le téléphone de Corentin (application ntfy) ; une erreur ne bloque jamais le signalement.
+export async function notifier(titre: string, message: string, lien = 'https://bailetco.github.io/wrestling-battle-card/#tableau'): Promise<void> {
+  try {
+    const { ntfy } = await reglagesPrives();
+    if (!ntfy || !/^[A-Za-z0-9_-]{6,64}$/.test(ntfy)) return;
+    // Publication en JSON : accents et émojis passent dans le titre (pas dans un en-tête HTTP).
+    await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: ntfy, title: titre, message, click: lien, tags: ['wrestling'] }) });
+  } catch { /* pas de notification : tant pis */ }
+}
+
+export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete) => {
+  if (!requete.auth) throw new HttpsError('unauthenticated', 'Connexion au serveur impossible : recharge le jeu et réessaie.');
+  const d = validerSignalement((requete.data ?? {}) as Record<string, unknown>);
+  if (typeof d === 'string') throw new HttpsError('invalid-argument', d);
+  const db = getFirestore();
+  const limite = db.doc(`limitesSignalements/${requete.auth.uid}`);
+  const ref = db.collection('signalements').doc();
+  await db.runTransaction(async (tx) => {
+    const avant = (await tx.get(limite)).data()?.dernier as Timestamp | undefined;
+    if (avant && Date.now() - avant.toMillis() < LIMITES_SIGNALEMENT.delaiS * 1000) {
+      throw new HttpsError('resource-exhausted', 'Tu viens d\'envoyer un signalement : attends 2 minutes avant le suivant.');
+    }
+    tx.set(limite, { dernier: FieldValue.serverTimestamp() });
+    tx.set(ref, {
+      uid: requete.auth!.uid, compte: requete.auth!.token.firebase?.sign_in_provider !== 'anonymous',
+      theme: d.theme, texte: d.texte, pseudo: d.pseudo, age15: d.age15, email: d.email || null,
+      version: d.version, ecranJeu: d.ecranJeu, appareil: d.appareil, ecran: d.ecran, combat: d.combat || null,
+      ...(d.capture ? { capture: Buffer.from(d.capture, 'base64') } : {}), ...(d.capture2 ? { capture2: Buffer.from(d.capture2, 'base64') } : {}),
+      statut: 'nouveau', note: '', envoye: FieldValue.serverTimestamp(),
+    });
+  });
+  const n = texteNotification(d);
+  await notifier(n.titre, n.message);
+  return { ok: true, id: ref.id };
+});
+
+const base64 = (x: unknown) => (x instanceof Uint8Array ? Buffer.from(x).toString('base64') : null);
+const date = (x: unknown) => (x instanceof Timestamp ? x.toDate().toISOString() : null);
+
+export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (req, res) => {
+  const { jarvis } = await reglagesPrives();
+  if (!jarvis || !memeCle(String(req.get('x-jarvis-key') ?? ''), jarvis)) { res.status(403).json({ erreur: 'Clé refusée.' }); return; }
+  const db = getFirestore();
+  if (req.method === 'GET') {
+    const statut = (STATUTS_SIGNALEMENT.find((s) => s === req.query.statut) ?? 'nouveau') as StatutSignalement;
+    const limite = Math.min(20, Math.max(1, Number(req.query.limite) || 10));
+    const docs = (await db.collection('signalements').where('statut', '==', statut).limit(limite).get()).docs;
+    res.json({ signalements: docs.map((doc) => {
+      const x = doc.data();
+      return {
+        id: doc.id, statut: x.statut, theme: x.theme, texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
+        appareil: x.appareil, ecran: x.ecran, combat: x.combat ?? null, note: x.note ?? '', envoye: date(x.envoye),
+        capture: base64(x.capture), capture2: base64(x.capture2),
+      };
+    }) });
+    return;
+  }
+  if (req.method === 'POST') {
+    const s = validerSuivi((req.body ?? {}) as Record<string, unknown>);
+    if (typeof s === 'string') { res.status(400).json({ erreur: s }); return; }
+    const ref = db.doc(`signalements/${s.id}`);
+    if (!(await ref.get()).exists) { res.status(404).json({ erreur: 'Signalement inconnu.' }); return; }
+    await ref.update({ statut: s.statut, note: s.note, suivi: FieldValue.serverTimestamp() });
+    res.json({ ok: true });
+    return;
+  }
+  res.status(405).json({ erreur: 'Méthode non prise en charge.' });
+});

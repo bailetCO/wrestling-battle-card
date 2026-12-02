@@ -1,6 +1,6 @@
 {
   "name": "wrestling-battle-card",
-  "version": "0.67.8",
+  "version": "0.67.9",
   "private": true,
   "type": "module",
   "description": "Jeu de cartes de lutte olympique jouable dans le navigateur",
@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "firebase": "13.3.0",
+    "html-to-image": "1.11.11",
     "mqtt": "^5.16.1"
   }
 }

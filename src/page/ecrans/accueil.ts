@@ -6,7 +6,7 @@ import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
-import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements } from './evenements';
+import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
@@ -153,7 +153,7 @@ export function ecranAccueil(message = '') {
 // ---------- Accueil « lobby » (refonte visuelle v1, étape 3, 29/11/2026) ----------
 // Fond d'arène, barre du haut (niveau de compte, médailles, pièces), bannière du joueur, boutons ronds
 // (quêtes du jour, récompense du jour, mode histoire, saison), carte vedette au centre du tapis, ticket
-// du mode en cours, gros bouton LUTTER entre Équipe et Tournois. Le reste du menu suit en dessous.
+// du mode en cours, gros bouton LUTTER entre Modes (02/12/2026, à la place d’Équipe) et Tournois. Le reste du menu suit en dessous.
 const IMG = import.meta.env?.BASE_URL ?? './';
 
 // La meilleure carte du joueur (la plus puissante à son niveau actuel).
@@ -171,25 +171,23 @@ function carteVedette(): { def: DefLutteur; niveau: ReturnType<typeof niveauDe> 
 // Accueil allégé (1er/12/2026, demande de Corentin) : 3 ronds de chaque côté ; les autres modes
 // (Saison sportive, Classement, Challenge ton Créateur, Pass, amis, club, social, tableau de bord)
 // sont regroupés par catégorie derrière le rond « Modes ».
-function rondModes(): string {
+// Bouton « Modes » en bas à gauche de l'accueil (Corentin, 02/12/2026) : à la place de « Équipe », qui
+// faisait doublon avec l'onglet Club de la barre du bas. Ouvre la fenêtre « Tous les modes ».
+function boutonModes(): string {
   const icones = ['saison', 'classement', 'createur', 'tournois'].map((n) => icone(n, 'lb-modes-ico')).join('');
-  return `
-    <div class="lb-rond-boite">
-      <button type="button" class="lb-rond violet lb-modes" data-modes aria-label="Tous les modes">
-        <span class="lb-modes-grille">${icones}</span>
-      </button>
-      <span class="lb-legende wbc-o">Modes</span>
-    </div>`;
+  return `<button type="button" class="lb-cote violet lb-modes" data-modes aria-label="Tous les modes"><span class="lb-modes-grille">${icones}</span><span class="wbc-o">Modes</span></button>`;
 }
 
-interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string }
+interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
+// Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
+let photosEnAttente = 0;
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);
   const div = DIVISIONS[c.classement.division];
   const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
   const verrou = (t: Parameters<typeof tuileVisible>[1]) => (tuileVisible(c, t) ? undefined : `Quête ${R_.menu.etapeTuile[t] + 1}`);
-  const cat = [
+  const cat: { titre: string; entrees: EntreeMode[] }[] = [
     { titre: 'Progresser', entrees: [
       { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
       { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
@@ -208,7 +206,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
-  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: 'Photos à vérifier, joueurs' }] });
+  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }] });
   return cat;
 }
 function fenetreModes() {
@@ -216,7 +214,7 @@ function fenetreModes() {
     <h3 class="modes-cat">${g.titre}</h3>
     <div class="modes-grille">${g.entrees.map((m) => m.verrou
       ? `<span class="mode-tuile verrouille">${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${icone('cadenas', 'mode-cadenas')} ${m.verrou}</small></span>`
-      : `<a class="mode-tuile" href="${m.href}" data-fermer>${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${m.detail}</small></a>`).join('')}</div>`).join('')}
+      : `<a class="mode-tuile" href="${m.href}" data-fermer>${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${m.detail}</small>${m.pastille ? `<span class="lb-pastille mode-pastille">${m.pastille}</span>` : ''}</a>`).join('')}</div>`).join('')}
     <button class="lien" data-fermer>Fermer</button>`, true);
   f.querySelectorAll<HTMLElement>('a[data-fermer]').forEach((a) => a.addEventListener('click', () => fermerFenetre()));
 }
@@ -252,7 +250,6 @@ export function heroLobby(): string {
   const cadeau = recompenseDisponible(c, jourDe());
   const vedette = carteVedette();
   const e = etapeArene(c);
-  const equipeOk = tuileVisible(c, 'club');
   const tournoisOk = tuileVisible(c, 'tournois');
   const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
   return `
@@ -277,11 +274,10 @@ export function heroLobby(): string {
         </a>
       </div>
       ${evt}
-      <div class="lb-cotes gauche${queteNoelDu(jourDe()) ? ' quatre' : ''}">
+      <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rondQueteEvenement()}
         ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
-        ${rondModes()}
       </div>
       <div class="lb-cotes droite">
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
@@ -294,7 +290,7 @@ export function heroLobby(): string {
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
       <div class="lb-actions">
-        <a class="lb-cote bleu${equipeOk ? '' : ' verrouille'}" href="${equipeOk ? '#club' : '#'}" aria-label="Mon équipe${equipeOk ? '' : ' (pas encore ouvert)'}">${icone(equipeOk ? 'club' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Équipe</span></a>
+        ${boutonModes()}
         <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>
         <a class="lb-cote rouge${tournoisOk ? '' : ' verrouille'}" href="${tournoisOk ? '#tournois' : '#'}" aria-label="Tournois${tournoisOk ? '' : ' (pas encore ouvert)'}">${icone(tournoisOk ? 'tournois' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Tournois</span></a>
       </div>
@@ -334,7 +330,7 @@ export function ecranMenu() {
     </main>`;
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
   // Administrateur : photos en attente signalées sur le rond « Modes ».
-  if (adminConnu()) void lirePhotosEnAttente().then((l) => { const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
+  if (adminConnu()) void lirePhotosEnAttente().then((l) => { photosEnAttente = l.length; const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
     const x = sessionLigne();
     if (x) connecter(x.code, x.role);
@@ -368,6 +364,7 @@ export function ecranMenu() {
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
+  suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;

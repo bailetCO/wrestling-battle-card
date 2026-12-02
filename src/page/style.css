@@ -2873,6 +2873,8 @@ body::before {
 .modes-cat { margin: 14px 0 6px; font-size: 1em; color: var(--orange); text-transform: uppercase; letter-spacing: .04em; }
 .modes-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mode-tuile { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; }
+.mode-tuile { position: relative; }
+.mode-pastille { top: -6px; right: -6px; } /* photos à vérifier (administrateur), comme sur le rond « Modes » */
 .mode-tuile .mode-ico { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
 .mode-tuile b { font-size: .95em; line-height: 1.15; }
 .mode-tuile small { font-size: .78em; opacity: .8; }
@@ -3121,3 +3123,14 @@ body.engage.avec-onglets { padding-bottom: 0; }
 /* Photos des joueurs (02/12/2026) : téléchargement et image stylisée déposée par l'administrateur. */
 .tb-stylisee img { width: 100%; max-width: 220px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; outline: 2px solid #ffd76a; }
 .photo-apercu.entiere img { aspect-ratio: auto; object-fit: contain; max-height: 320px; }
+/* Signaler un problème (02/12/2026) : bouton 🐞 sur chaque écran, discret, et captures dans la fenêtre. */
+.bouton-bug { position: fixed; left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); z-index: 900; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(8,12,28,.55); font-size: 17px; line-height: 1; display: grid; place-items: center; opacity: .6; padding: 0; cursor: pointer; }
+.bouton-bug:hover, .bouton-bug:focus-visible { opacity: 1; }
+.bouton-bug[disabled] { opacity: .3; }
+.sg-captures { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.sg-captures figure { margin: 0; }
+.sg-captures img { display: block; max-height: 220px; max-width: 46vw; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); }
+.sg-captures figcaption { font-size: 12px; opacity: .75; text-align: center; margin-top: 4px; }
+/* Bouton « Modes » à la place de « Équipe » (02/12/2026). */
+.lb-cote.violet { position: relative; border: 0; cursor: pointer; font: inherit; font-weight: 900; font-size: 13px; background: linear-gradient(180deg, #a77bff, #6a3fd0); box-shadow: inset 0 -6px 0 #45238f, inset 0 2px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(0, 0, 0, .5); }
+.lb-cote.lb-modes .lb-modes-grille { width: clamp(30px, 4.8dvh, 42px); height: clamp(30px, 4.8dvh, 42px); }

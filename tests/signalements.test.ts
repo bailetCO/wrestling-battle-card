@@ -1,0 +1,75 @@
+// Signalements des joueurs (02/12/2026) : thème, commentaire, captures, suivi par JARVIS.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LIMITES_SIGNALEMENT, THEMES_SIGNALEMENT, formatEcran, imageReconnue, memeCle, octetsBase64, texteNotification, validerSignalement, validerSuivi } from '../functions/src/signalements-regles';
+
+const JPEG = '/9j/4AAQSkZJRgABAQ';
+const base = { theme: 'affichage', texte: 'Il y a un 1 sur Modes mais rien dedans', pseudo: 'Coach', age15: true, email: '', version: '0.67.8', ecranJeu: 'menu', appareil: 'iPhone', ecran: '390×844', combat: '', capture: JPEG, capture2: '' };
+
+test('signalement complet accepté (thème, commentaire, capture du jeu)', () => {
+  const v = validerSignalement(base);
+  assert.ok(typeof v !== 'string');
+  assert.equal(v.theme, 'affichage');
+  assert.equal(THEMES_SIGNALEMENT.length, 7);
+});
+
+test('signalement : thème, commentaire et capture obligatoires ; capture du téléphone seule acceptée', () => {
+  assert.match(validerSignalement({ ...base, theme: '' }) as string, /thème/);
+  assert.match(validerSignalement({ ...base, texte: 'bug' }) as string, /quelques mots/);
+  assert.match(validerSignalement({ ...base, capture: '' }) as string, /capture/);
+  assert.ok(typeof validerSignalement({ ...base, capture: '', capture2: 'iVBORw0KGgoAAA' }) !== 'string'); // capture du jeu ratée : celle du téléphone suffit
+});
+
+test('signalement : seulement des images (jpeg, png, webp), pas trop lourdes', () => {
+  assert.equal(imageReconnue(JPEG), true);
+  assert.equal(imageReconnue('iVBORw0KGgoAAAA'), true); // png
+  assert.equal(imageReconnue('UklGRiQAAABXRUJQ'), true); // webp
+  assert.equal(imageReconnue('JVBERi0xLjQK'), false); // pdf
+  assert.match(validerSignalement({ ...base, capture: 'JVBERi0xLjQK' }) as string, /trop lourde/);
+  const gros = JPEG + 'A'.repeat(Math.ceil((LIMITES_SIGNALEMENT.capture * 4) / 3));
+  assert.ok(octetsBase64(gros) > LIMITES_SIGNALEMENT.capture);
+  assert.match(validerSignalement({ ...base, capture: gros }) as string, /trop lourde/);
+  assert.equal(octetsBase64('SGk='), 2);
+});
+
+test('capture du téléphone : format d\'un écran de téléphone, en hauteur ou en largeur', () => {
+  assert.equal(formatEcran(1170, 2532), true); // iPhone
+  assert.equal(formatEcran(2532, 1170), true);
+  assert.equal(formatEcran(1080, 1920), true); // Android
+  assert.equal(formatEcran(3024, 4032), false); // photo d'appareil (4:3)
+  assert.equal(formatEcran(1000, 1000), false);
+  assert.equal(formatEcran(0, 100), false);
+});
+
+test('signalement : e-mail seulement à 15 ans ou plus, textes coupés', () => {
+  const v = validerSignalement({ ...base, age15: false, email: 'a@b.fr', pseudo: 'x'.repeat(40) });
+  assert.ok(typeof v !== 'string');
+  assert.equal(v.email, '');
+  assert.equal(v.pseudo.length, 16);
+  assert.match(validerSignalement({ ...base, email: 'pas-un-mail' }) as string, /e-mail/);
+});
+
+test('notification et suivi par JARVIS', () => {
+  const n = texteNotification({ theme: 'combat', texte: 'Le combat bloque', pseudo: 'Zoé', version: '0.67.8' });
+  assert.match(n.titre, /Combat et règles/);
+  assert.match(n.message, /Zoé \(v0\.67\.8\) : Le combat bloque/);
+  assert.deepEqual(validerSuivi({ id: 'abc123', statut: 'traite', note: 'Corrigé en 0.67.9' }), { id: 'abc123', statut: 'traite', note: 'Corrigé en 0.67.9' });
+  assert.match(validerSuivi({ id: '../admins', statut: 'traite' }) as string, /inconnu/);
+  assert.match(validerSuivi({ id: 'abc', statut: 'supprime' }) as string, /Statut/);
+  assert.equal(memeCle('cle-secrete', 'cle-secrete'), true);
+  assert.equal(memeCle('cle-secrete', 'cle-secretE'), false);
+  assert.equal(memeCle('', ''), false);
+});
+
+test('règles Firestore et mise en ligne : signalements lus par l\'administrateur, écrits par le serveur', () => {
+  const r = readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8');
+  const bloc = r.slice(r.indexOf('match /signalements/{id}'), r.indexOf('// Événements cadeau'));
+  assert.match(bloc, /allow read: if admin\(\)/);
+  assert.doesNotMatch(bloc, /allow create/); // seulement le serveur (fonction « signaler »)
+  assert.match(bloc, /hasOnly\(\['statut', 'note'\]\)/);
+  const w = readFileSync(new URL('../.github/workflows/firebase.yml', import.meta.url), 'utf8');
+  assert.match(w, /functions:signaler,functions:signalements/);
+  const idx = readFileSync(new URL('../functions/src/index.ts', import.meta.url), 'utf8');
+  assert.match(idx, /export \{ signaler, signalements \}/);
+});

@@ -108,3 +108,25 @@ test('« plus frais » sans point : l\'arbitre bras à l\'horizontale (22) ; s\'
   const personne = evenementsDuTour([tete, 'Même famille et personne n\'est plus frais (2 fois plus d\'endurance) : personne ne marque.'], R, B, c('feinte'), c('feinte'));
   assert.deepEqual(personne.map((x) => [x.texte, x.image]), [['BLOCAGE', '22']]);
 });
+
+test('Avent : le cadeau de la veille reçu ne rend pas « déjà récupéré » celui du jour (changement à 6 h, heure de France)', async () => {
+  const { evenementsAvent } = await import('../functions/src/evenements-regles');
+  const { evenementsEnCours, statutCadeau, cadeauRecu } = await import('../src/page/evenements-en-ligne');
+  const { nouvelleCollection } = await import('../src/page/collection');
+  const tous = evenementsAvent(2026);
+  const c = nouvelleCollection();
+  // Le joueur a reçu (et ouvert) le cadeau du 1er décembre.
+  const jour1 = evenementsEnCours(tous, new Date('2026-12-01T12:00:00Z'));
+  assert.ok(jour1.length && jour1.every((e) => e.titre.includes('1 décembre')));
+  for (const e of jour1) c.creditsAppliques.push(`evt-${e.id}`);
+  assert.ok(jour1.every((e) => statutCadeau(c, e, true) === 'recupere'));
+  // Le 2 décembre à 5 h 59 (France) : encore le cadeau du 1er.
+  assert.ok(evenementsEnCours(tous, new Date('2026-12-02T04:59:00Z')).every((e) => e.titre.includes('1 décembre')));
+  // Le 2 décembre à 6 h (France) : seulement le cadeau du 2, pas encore reçu → à demander, jamais « déjà récupéré ».
+  const jour2 = evenementsEnCours(tous, new Date('2026-12-02T05:00:00Z'));
+  assert.ok(jour2.length && jour2.every((e) => e.titre.includes('2 décembre')));
+  assert.ok(jour2.every((e) => !cadeauRecu(c, e) && statutCadeau(c, e, true) === 'chargement'));
+  // Une fois le cadeau du 2 crédité, il est « déjà récupéré ».
+  for (const e of jour2) c.creditsAppliques.push(`evt-${e.id}`);
+  assert.ok(jour2.every((e) => statutCadeau(c, e, true) === 'recupere'));
+});
