@@ -95,3 +95,18 @@ Placer les gros flocons surtout sur les bords et dans les coins, presque aucun a
 L'image doit être RACCORDABLE verticalement : le bord haut et le bord bas se continuent sans coupure (motif qui boucle quand on le répète vers le bas).
 Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun objet ni décor : seulement la neige sur noir.
 ```
+
+## Prompt N5 : le dos de carte de la série Noël (02/12/2026)
+Dos habituel (rappel) : cadre en acier bleu aux coins coupés, tapis de lutte vu de dessus (disque bleu,
+anneau orange de passivité, petit cercle blanc au centre), motif discret en losanges.
+```
+[coller la fiche de style]
+Crée le DOS d'une carte à collectionner de la série « Noël », image VERTICALE 1060 × 1484 px. La carte occupe toute l'image, sauf une fine bordure de fond gris neutre uni #808080 d'environ 20 px tout autour (pour le découpage). Coins arrondis (rayon d'environ 50 px), comme une vraie carte.
+Même construction que le dos habituel du jeu (cadre épais + tapis de lutte vu de dessus au centre), en version Noël :
+- CADRE épais en volume : noir mat, bordé d'un double liseré or étincelant (#E8B64C) avec de petites étincelles dorées, et une bande intérieure rouge sang profond ; biseaux, lumière d'en haut à gauche.
+- CENTRE : un tapis de lutte vu exactement de dessus, bien centré : grand disque bleu tapis (#0E2A5A à #17396F), anneau orange de passivité (#F2A33A), petit cercle central blanc ; une fine couche de neige poudreuse sur les bords du tapis, quelques flocons qui tombent, légère lueur dorée.
+- Dans le petit cercle central : un emblème en relief, un flocon de neige blanc cassé coiffé d'un petit bonnet de père Noël rouge et blanc (le même symbole que la série Noël), métal émaillé, gros contour sombre (#0b1020).
+- Fond derrière le tapis : nuit d'arène (#061127) avec un motif discret de losanges et de petits flocons, très sombre, vignettage sur les bords.
+- Symétrie parfaite haut/bas et gauche/droite (la carte doit être pareille à l'endroit et à l'envers).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun personnage.
+```
