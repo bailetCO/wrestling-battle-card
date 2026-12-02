@@ -65,6 +65,12 @@ export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; 
 }
 export const texteNumero = (n: { numero: number; total: number }) => `${String(n.numero).padStart(3, '0')}/${String(n.total).padStart(3, '0')}`;
 
+// Dos de carte de chaque série (Corentin, 02/12/2026) : une série sans dos à elle prend le dos habituel.
+// C'est la série de la carte qui compte (une carte habillée du style Noël garde le dos de sa série).
+const DOS_SERIE: Partial<Record<IdSerie, string>> = { noel: 'ui/noel/dos.webp' };
+export const DOS_DEFAUT = 'ui/cadres/dos.webp';
+export const dosDe = (id: string): string => DOS_SERIE[serieDe(id)] ?? DOS_DEFAUT;
+
 // Catégorie de poids d'un lutteur (null pour les cartes sans catégorie : Personnage, créateurs…).
 export const poidsDe = (id: string): number | null => POIDS_LUTTEURS[id] ?? null;
 

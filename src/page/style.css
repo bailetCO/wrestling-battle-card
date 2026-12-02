@@ -3056,3 +3056,27 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .offre-noel img { width: 46px; height: 46px; flex: none; }
 .offre-noel span { flex: 1; display: grid; gap: 2px; }
 .offre-noel small { color: var(--doux); }
+
+/* Révélation en 2 touches (02/12/2026) : dos de la série, lueur de la rareté, puis la face. */
+.rev-carte.rv-phase-0, .rev-carte.rv-phase-1 { cursor: pointer; }
+.rv-dos, .rev-carte .rev-face { grid-area: 1 / 1; }
+.rv-dos { position: relative; z-index: 2; width: 100%; aspect-ratio: 760 / 1064; border-radius: 6%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
+.rv-lueur { position: absolute; z-index: 0; left: 50%; top: 50%; width: 164%; max-width: none; transform: translate(-50%, -49%) scale(.5); opacity: 0; pointer-events: none; transition: opacity .35s ease-out, transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+.rv-phase-0 .rev-face, .rv-phase-1 .rev-face, .rv-phase-0 .rev-eclat, .rv-phase-1 .rev-eclat,
+.rv-phase-0 > .pastille, .rv-phase-1 > .pastille, .rv-phase-0 .rev-legende, .rv-phase-1 .rev-legende,
+.rv-phase-0 .bouton-partage, .rv-phase-1 .bouton-partage { visibility: hidden; }
+.rv-phase-2 .rv-dos { display: none; }
+.rv-phase-0 .rv-dos { animation: rv-attente 1.8s ease-in-out infinite; }
+.rv-phase-1 .rv-lueur { opacity: 1; transform: translate(-50%, -49%) scale(1); animation: rv-pulse 1.4s ease-in-out .45s infinite; }
+.rv-phase-2 .rv-lueur { opacity: .55; transform: translate(-50%, -49%) scale(1.05); }
+.rv-phase-1 .rv-dos { animation: rv-tremble .5s ease-in-out infinite; }
+.rv-phase-1.rv-legendaire .rv-dos, .rv-phase-1.rv-champion .rv-dos { animation: rv-tremble-fort .35s ease-in-out infinite; }
+.rv-phase-1.rv-commune .rv-dos { animation: none; }
+/* Le texte du haut reste lisible au-dessus de la lueur. */
+.revelation .rev-tete, .revelation .rev-aide { position: relative; z-index: 5; text-shadow: 0 2px 6px rgba(0, 0, 0, .9); }
+.revelation .rev-aide { justify-self: center; padding: 4px 14px; border-radius: 999px; background: rgba(6, 17, 39, .72); }
+@keyframes rv-attente { 50% { transform: translateY(-6px); } }
+@keyframes rv-pulse { 50% { filter: brightness(1.25); } }
+@keyframes rv-tremble { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
+@keyframes rv-tremble-fort { 20% { transform: translate(-3px, 1px) rotate(-2deg) scale(1.02); } 60% { transform: translate(3px, -1px) rotate(2deg) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .rv-dos, .rv-phase-1 .rv-lueur { animation: none !important; } }

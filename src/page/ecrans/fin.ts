@@ -11,6 +11,7 @@ import { ACTIONS, NATIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, nive
 import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
 import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
+import { dosDe } from '../series';
 import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, type Booster } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, recompenseTousLesCreateurs, releverDefi } from '../challenges';
@@ -170,6 +171,8 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   });
   etapes.push({ type: 'recap' });
   let i = 0;
+  let phase = 2; // carte en cours : 0 de dos, 1 lueur de la rareté, 2 de face
+  let aideFace = '';
   const el = document.createElement('div');
   el.className = 'revelation';
   el.setAttribute('role', 'dialog');
@@ -217,20 +220,25 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     } else {
       const c = cartes[e.k];
       const def = trouverLutteur(c.id);
-      sonCarte(def.rarete);
-      // Refonte v1 (étape 5) : la face seule (toucher l'écran passe à la suite), halo et rayons de la
-      // couleur de la rareté, « LÉGENDAIRE ! » à l'encre, pile des cartes restantes en dos de carte.
+      const niv = def.niveau ?? def.rarete;
+      // Révélation en 2 touches (Corentin, 02/12/2026, toutes les cartes) : la carte arrive de dos (dos de
+      // sa série) ; 1re touche : lueur de la couleur de sa rareté derrière le dos ; 2e touche : elle se
+      // retourne (halo et rayons, « LÉGENDAIRE ! », pile des cartes restantes, chacune avec le dos de sa série).
+      phase = 0;
       const restantes = dansBooster.length - rang;
       scene = `
-        <div class="rev-carte r-${def.rarete} rev-retourne">
+        <div class="rev-carte r-${def.rarete} rv-${niv} rv-phase-0">
+          <img class="rv-lueur" src="${IMAGES_UI}ui/revelation/lueur-${niv}.webp" alt="" aria-hidden="true" decoding="async">
+          <img class="rv-dos" src="${IMAGES_UI}${dosDe(c.id)}" alt="Carte de dos">
           <div class="rev-eclat" aria-hidden="true"></div>
           ${def.rarete === 'legendaire' ? '<p class="onomato rev-legende">LÉGENDAIRE !</p>' : ''}
           <span class="pastille ${c.nouvelle ? 'nouvelle' : 'nombre'}">${c.nouvelle ? 'Nouvelle !' : 'Double'}</span>
           <div class="rev-face">${faceCarte(def, def.niveau ?? def.rarete, { puissance: puissanceDe(def, def.niveau ?? def.rarete) })}</div>
           ${momentCarte(c.id, c.nouvelle) ? boutonPartage() : ''}
         </div>
-        ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${Array.from({ length: Math.min(restantes, 5) }, (_, k) => `<img src="${IMAGES_UI}ui/cadres/dos.webp" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
-      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
+        ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${dansBooster.slice(rang, rang + 5).reverse().map((x, k) => `<img src="${IMAGES_UI}${dosDe(x.id)}" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
+      aide = 'Touche la carte pour découvrir sa rareté';
+      aideFace = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
       <header class="rev-tete"><span>${info}</span><button class="lien" data-tout>Tout voir</button></header>
@@ -247,6 +255,16 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   };
   const suivant = () => {
     if (etapes[i].type === 'recap') return;
+    const e = etapes[i];
+    if (e.type === 'carte' && phase < 2) {
+      phase++;
+      const carte = el.querySelector('.rev-carte');
+      carte?.classList.replace(`rv-phase-${phase - 1}`, `rv-phase-${phase}`);
+      const def = trouverLutteur(cartes[e.k].id);
+      if (phase === 1) { sonCarte(def.rarete); el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !'; }
+      else { jouer('booster'); carte?.classList.add('rev-retourne'); el.querySelector('.rev-aide')!.textContent = aideFace; }
+      return;
+    }
     i++;
     afficher();
   };

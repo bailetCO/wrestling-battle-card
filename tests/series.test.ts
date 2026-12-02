@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CATEGORIES_POIDS, CHAMPIONS, LUTTEURS, NATIONS, POIDS_LUTTEURS, SERIE_NOEL } from '../src/moteur/config';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import {
-  TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, lireStyles, numeroSerie, poidsDe, poserStyle, serieDe, stylesVides, texteNumero,
+  DOS_DEFAUT, TOTAL_BASE, TOTAL_NOEL, cartesHabillees, dosDe, gagnerStyle, lireStyles, numeroSerie, poidsDe, poserStyle, serieDe, stylesVides, texteNumero,
 } from '../src/page/series';
 
 test('séries : chaque carte est rangée dans la bonne série', () => {
@@ -67,4 +67,11 @@ test('styles : gagner, poser (une fois, pas sur sa propre série), retrouver dan
   assert.deepEqual(relue.stylesSerie, { stock: { noel: 1 }, poses: { usa: 'noel' } });
   assert.deepEqual(lireStyles({ stock: { noel: -3, autre: 2 }, poses: { a: 'inconnu', b: 'noel' } }), { stock: {}, poses: { b: 'noel' } });
   assert.deepEqual(depuisSauvegarde({}).stylesSerie, { stock: {}, poses: {} });
+});
+
+test('dos de carte : celui de la série, sinon le dos habituel (même pour une carte habillée)', () => {
+  assert.equal(dosDe('noel-cocoach'), 'ui/noel/dos.webp');
+  assert.equal(dosDe(LUTTEURS[0].id), DOS_DEFAUT);
+  assert.equal(dosDe('personnage'), DOS_DEFAUT);
+  assert.equal(dosDe('createur-quentin'), DOS_DEFAUT);
 });

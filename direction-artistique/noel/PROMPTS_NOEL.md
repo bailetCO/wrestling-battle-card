@@ -110,3 +110,8 @@ Même construction que le dos habituel du jeu (cadre épais + tapis de lutte vu 
 - Symétrie parfaite haut/bas et gauche/droite (la carte doit être pareille à l'endroit et à l'envers).
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun personnage.
 ```
+
+## Lueurs de révélation des raretés (02/12/2026)
+Générées par Corentin avec les prompts donnés dans la conversation (fond noir, zone de carte au centre,
+intensité qui monte avec la rareté), installées dans `public/ui/revelation/lueur-<rareté>.webp`
+(noir rendu transparent par Claude). Affichées derrière le dos de la carte à la 1re touche.
