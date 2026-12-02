@@ -1167,20 +1167,20 @@ export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion �
 export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string }[] = [
-  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu' },
-  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu' },
-  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu' },
-  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true, categorie: 'contenu' },
-  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true, categorie: 'contenu' },
-  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true, categorie: 'contenu' },
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string }[] = [
+  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'cocoach' },
+  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kirghizistan' },
+  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kazakhstan' },
+  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-russie' },
+  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-georgie' },
+  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-afrique' },
   // Groupe « maillot rouge » (dévoilé le 8 décembre) : Sofiane, lutteur connu (accord donné, Corentin, 02/12/2026).
   // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026.
-  { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur' },
+  { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', modele: 'azerbaidjan-1' },
   // TEAM WARRIOR (club CLOD 974, La Réunion) : club / équipe, maillot rouge du club (02/12/2026).
-  { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion' },
+  { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion', modele: 'japon-5' },
   // Coach David (COACHDAVILUTTE), coach renommé, France (02/12/2026) : illustrations livrées le même jour.
-  { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france' },
+  { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france', modele: 'ouzbekistan-3' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
@@ -1209,11 +1209,13 @@ export const EVENEMENT_NOEL = {
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.
 export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 
-// Cartes de la série Noël (étape 2, 02/12/2026) : comme une carte créateur (statistiques et actions du
-// Champion du Monde de sa nation ; Cocoach garde celles de sa carte secrète), avec son nom et sa rareté.
+// Cartes de la série Noël (étape 2, 02/12/2026), avec leur nom et leur rareté ; statistiques et actions : `modele`.
 // Seules les cartes déjà illustrées existent dans le jeu.
+// Modèle de chaque carte de la série Noël (Corentin, 02/12/2026) : statistiques et actions d'une vraie carte
+// de sa rareté (un Champion du Monde de nation pour une carte Champion, un lutteur Légendaire pour une carte
+// Légendaire), et un modèle différent pour chacune (styles de lutte variés). Le joueur règle ensuite ses actions.
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
-  const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
+  const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
   return { ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });

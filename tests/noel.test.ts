@@ -225,3 +225,18 @@ test('premier défi d\'un créateur réussi = sa carte ; rattrapage dans la boî
   assert.deepEqual(rattraperCartesCreateurs(c), []); // une seule fois
   assert.equal(c.exemplaires['createur-quentin'] ?? 0, 0); // pas de défi réussi : rien
 });
+
+test('série Noël : statistiques et actions de leur rareté, un modèle différent pour chaque carte', async () => {
+  const { CARTES_NOEL, SERIE_NOEL, CHAMPIONS, LUTTEURS } = await import('../src/moteur/config');
+  const modeles = SERIE_NOEL.map((c) => c.modele);
+  assert.equal(new Set(modeles).size, modeles.length, 'deux cartes Noël ont le même modèle');
+  for (const c of SERIE_NOEL) {
+    if (c.modele === 'cocoach') continue;
+    const m = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele);
+    assert.ok(m, `${c.id} : modèle inconnu`);
+    assert.equal(m!.rarete, c.rarete, `${c.id} : modèle d'une autre rareté`);
+  }
+  const jeux = CARTES_NOEL.map((l) => [...l.actions].sort().join(','));
+  assert.ok(new Set(jeux).size >= CARTES_NOEL.length - 1, 'actions trop semblables');
+  assert.ok(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.force !== CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.force);
+});
