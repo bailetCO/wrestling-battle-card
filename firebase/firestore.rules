@@ -50,6 +50,13 @@ service cloud.firestore {
     }
     // Joueurs en ligne (02/12/2026) : presences/<numéro> = { vu, combat }, réécrite toutes les 2 minutes
     // par l'appareil, sans connexion ; une fois par minute au plus ; lue par un administrateur seulement.
+    // Réglages de l'événement de Noël (02/12/2026) : reglages/noel = { boutique } (boutique de Noël ouverte),
+    // lu par tous les joueurs, même sans connexion ; changé seulement par un administrateur.
+    match /reglages/{id} {
+      allow read: if true;
+      allow write: if id == 'noel' && admin()
+        && request.resource.data.keys().hasOnly(['boutique']) && request.resource.data.boutique is bool;
+    }
     match /presences/{appareil} {
       allow read: if admin();
       allow create, update: if appareil.matches('^[a-z0-9]{20}$')

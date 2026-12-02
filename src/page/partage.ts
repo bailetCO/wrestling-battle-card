@@ -7,6 +7,7 @@
 import { NIVEAUX, type DefLutteur, type NiveauCarte } from '../moteur';
 import { NOM_RARETE } from './carte';
 import { portraitSVG } from './portrait';
+import { partagerSysteme } from './recaler';
 
 export const LIEN_JEU = 'https://bailetco.github.io/wrestling-battle-card/';
 
@@ -166,7 +167,7 @@ export async function partager(m: Moment): Promise<'partage' | 'telechargement' 
   const texte = `${m.texte} ${LIEN_JEU}`;
   if (navigator.canShare?.({ files: [fichier] })) {
     try {
-      await navigator.share({ files: [fichier], title: 'Wrestling Battle Card', text: texte });
+      await partagerSysteme({ files: [fichier], title: 'Wrestling Battle Card', text: texte });
       return 'partage';
     } catch {
       return 'annule'; // le joueur a fermé le menu de partage

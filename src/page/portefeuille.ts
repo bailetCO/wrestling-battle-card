@@ -2,9 +2,11 @@
 // (Firestore portefeuilles/<uid>, que le jeu ne peut que lire). Chaque crédit est ajouté une seule
 // fois à la collection ; la fin du pass mensuel est recopiée.
 
+import { boosterNoel } from './noel';
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
+import { gagnerStyle } from './series';
 import { carteCocoach } from './saison';
 import type { Hasard } from '../moteur';
 
@@ -57,6 +59,10 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
       const def = carteConnue(id);
       if (def) boosters.push(def.id === ID_COCOACH ? carteCocoach(c, hasard) : carteOfferte(c, [def], hasard)); // Cocoach : avec ses 4 étoiles
     }
+    // Série Noël (02/12/2026) : cartes Noël au hasard (si possible nouvelles) et styles Noël à poser.
+    // Plusieurs cartes Noël (booster de Noël) : un seul paquet de cartes différentes.
+    if (combien(x.cartesNoel)) { const b = boosterNoel(c, hasard, combien(x.cartesNoel)); if (b) boosters.push(b); }
+    if (combien(x.stylesNoel)) gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel));
     if (boosters.length) {
       const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';
       c.aOuvrir.push(evt
@@ -88,6 +94,7 @@ export function depuisFirestore(fields: Record<string, ValeurFS> | undefined): P
     ...(nombreFS(f.classiques) ? { classiques: nombreFS(f.classiques) } : {}), ...(texteFS(f.cadeau) ? { cadeau: texteFS(f.cadeau) } : {}),
     ...(f.buffs?.mapValue ? { buffs: Object.fromEntries(Object.entries(f.buffs.mapValue.fields ?? {}).map(([k, v]) => [k, nombreFS(v)])) } : {}),
     ...(f.cartes?.arrayValue ? { cartes: (f.cartes.arrayValue.values ?? []).map(texteFS).filter(Boolean) } : {}),
+    ...(nombreFS(f.stylesNoel) ? { stylesNoel: nombreFS(f.stylesNoel) } : {}), ...(nombreFS(f.cartesNoel) ? { cartesNoel: nombreFS(f.cartesNoel) } : {}),
   })).filter((x) => x.id);
   return { credits, passJusqua: texteFS(fields?.passJusqua) };
 }

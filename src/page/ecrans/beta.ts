@@ -13,6 +13,7 @@ import { S, app, echap } from './commun';
 import { fenetreConfidentialite } from './stats';
 import { brancherCompteExistant, fenetreCompte, lienCompteExistant } from './compte';
 import { compteActuel } from '../compte';
+import { partagerSysteme } from '../recaler';
 
 const CLE_INVITATION = 'wbc-invitation';
 const CLE_VERSION = 'wbc-version-vue';
@@ -255,7 +256,7 @@ function fenetreSauvegarde() {
     }
   });
   f.querySelector('[data-partager]')?.addEventListener('click', () => {
-    navigator.share({ title: 'Ma sauvegarde Wrestling Battle Card', text: code }).catch(() => {});
+    partagerSysteme({ title: 'Ma sauvegarde Wrestling Battle Card', text: code }).catch(() => {});
   });
   q('[data-telecharger]').addEventListener('click', () => {
     const a = document.createElement('a');

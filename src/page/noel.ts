@@ -1,0 +1,109 @@
+// Événement de Noël (étape 3 des séries, 02/12/2026, choix de Corentin ; sans affichage).
+// - Une quête par semaine (EVENEMENT_NOEL.semaines) : gagner des combats, ouvrir des boosters, gagner en
+//   ligne. Réussie : récompense de EVENEMENT_NOEL.semaines (cartes Noël, styles, pièces, boosters de Noël
+//   de 3 cartes, boosters épiques), une seule fois.
+// - Boutique de Noël en pièces : un style Noël, ou une carte de la série Noël au hasard (si possible une
+//   nouvelle), seulement pendant l'événement et si l'administrateur l'a activée.
+
+import { CARTES_NOEL, EVENEMENT_NOEL as N, type Hasard } from '../moteur';
+import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import type { EvenementQuete } from './quetes';
+import { gagnerStyle } from './series';
+
+export const evenementNoelEnCours = (jour: string) => jour >= N.debut && jour <= N.fin;
+export const queteNoelDu = (jour: string) => N.semaines.find((q) => jour >= q.debut && jour <= q.fin) ?? null;
+
+// Booster de Noël : n cartes de la série Noël, différentes, en priorité celles que le joueur n'a pas.
+export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster): Booster | null {
+  if (!CARTES_NOEL.length) return null;
+  const cartes: string[] = []; const nouvelles: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const libres = CARTES_NOEL.filter((l) => !cartes.includes(l.id));
+    const manquantes = libres.filter((l) => nbExemplaires(c, l.id) === 0);
+    const pool = manquantes.length ? manquantes : libres.length ? libres : CARTES_NOEL;
+    const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
+    if (nbExemplaires(c, id) === 0) nouvelles.push(id);
+    c.exemplaires[id] = nbExemplaires(c, id) + 1;
+    cartes.push(id);
+  }
+  return { type: 'recompense', cartes, nouvelles };
+}
+
+// Une carte de la série Noël au hasard, si possible une que le joueur n'a pas encore.
+export function donnerCarteNoel(c: Collection, hasard: Hasard): Booster | null {
+  if (!CARTES_NOEL.length) return null;
+  const manquantes = CARTES_NOEL.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : CARTES_NOEL;
+  const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
+  const nouvelle = nbExemplaires(c, id) === 0;
+  c.exemplaires[id] = nbExemplaires(c, id) + 1;
+  return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
+}
+
+function avance(type: (typeof N.semaines)[number]['type'], ev: EvenementQuete): number {
+  if (type === 'victoires') return ev.type === 'combat' && ev.gagne ? 1 : 0;
+  if (type === 'enLigne') return ev.type === 'combat' && ev.gagne && ev.mode === 'enLigne' ? 1 : 0;
+  if (type === 'boosters') return ev.type === 'booster' ? ev.n : 0;
+  return 0;
+}
+
+export interface GainNoel { titre: string; styles: number; pieces: number; boosters: Booster[] }
+
+// Texte de la récompense d'une quête de Noël (« 1 carte Noël, 1 style Noël, 200 pièces »).
+export function texteRecompenseNoel(r: (typeof N.semaines)[number]['recompense']): string {
+  const p: string[] = [];
+  const s = (n: number) => (n > 1 ? 's' : '');
+  if (r.cartes) p.push(`${r.cartes} carte${s(r.cartes)} Noël`);
+  if (r.boostersNoel) p.push(`${r.boostersNoel} booster${s(r.boostersNoel)} de Noël (${N.cartesBooster} cartes)`);
+  if (r.styles) p.push(`${r.styles} style${s(r.styles)} Noël`);
+  if (r.boostersEpiques) p.push(`${r.boostersEpiques} booster${s(r.boostersEpiques)} épique${s(r.boostersEpiques)}`);
+  if (r.pieces) p.push(`${r.pieces} pièces`);
+  return p.join(', ');
+}
+
+// Note un événement pour la quête de Noël de la semaine. Renvoie la récompense si elle vient d'être réussie.
+export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasard: Hasard): GainNoel | null {
+  const q = queteNoelDu(jour);
+  if (!q || c.noel.faites.includes(q.id)) return null;
+  const n = avance(q.type, ev);
+  if (!n) return null;
+  c.noel.progres[q.id] = Math.min(q.but, (c.noel.progres[q.id] ?? 0) + n);
+  if (c.noel.progres[q.id] < q.but) return null;
+  c.noel.faites.push(q.id);
+  const r = q.recompense;
+  const boosters: Booster[] = [];
+  for (let k = 0; k < (r.cartes ?? 0); k++) { const b = donnerCarteNoel(c, hasard); if (b) boosters.push(b); }
+  for (let k = 0; k < (r.boostersNoel ?? 0); k++) { const b = boosterNoel(c, hasard); if (b) boosters.push(b); }
+  for (let k = 0; k < (r.boostersEpiques ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
+  if (r.styles) gagnerStyle(c.stylesSerie, 'noel', r.styles);
+  if (r.pieces) c.dollars += r.pieces;
+  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters };
+}
+
+// Boutique de Noël : renvoie un message d'erreur, ou null quand l'achat est fait.
+export function acheterNoel(c: Collection, quoi: 'style' | 'carte', jour: string, boutiqueActive: boolean, hasard: Hasard): { erreur: string } | { booster: Booster | null } {
+  if (!boutiqueActive || !evenementNoelEnCours(jour)) return { erreur: 'La boutique de Noël est fermée.' };
+  const prix = quoi === 'style' ? N.prixStyle : N.prixCarte;
+  if (c.dollars < prix) return { erreur: `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).` };
+  if (quoi === 'carte' && !CARTES_NOEL.length) return { erreur: 'Aucune carte de Noël disponible.' };
+  c.dollars -= prix;
+  if (quoi === 'style') { gagnerStyle(c.stylesSerie, 'noel'); return { booster: null }; }
+  return { booster: donnerCarteNoel(c, hasard) };
+}
+
+export interface EtatNoel { progres: Record<string, number>; faites: string[] }
+export const noelVide = (): EtatNoel => ({ progres: {}, faites: [] });
+export function lireNoel(x: unknown): EtatNoel {
+  const e = noelVide();
+  if (!x || typeof x !== 'object') return e;
+  const o = x as { progres?: unknown; faites?: unknown };
+  const ids = N.semaines.map((q) => q.id);
+  if (o.progres && typeof o.progres === 'object') {
+    for (const id of ids) {
+      const v = (o.progres as Record<string, unknown>)[id];
+      if (typeof v === 'number' && Number.isInteger(v) && v > 0) e.progres[id] = Math.min(v, 1000);
+    }
+  }
+  if (Array.isArray(o.faites)) e.faites = o.faites.filter((id): id is string => typeof id === 'string' && ids.includes(id));
+  return e;
+}

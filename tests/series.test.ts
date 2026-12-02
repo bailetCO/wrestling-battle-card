@@ -1,0 +1,77 @@
+// Séries de cartes, numéros de série, poids et styles (étape 1, 02/12/2026).
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CATEGORIES_POIDS, CHAMPIONS, LUTTEURS, NATIONS, POIDS_LUTTEURS, SERIE_NOEL } from '../src/moteur/config';
+import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
+import {
+  DOS_DEFAUT, TOTAL_BASE, TOTAL_NOEL, cartesHabillees, dosDe, gagnerStyle, lireStyles, numeroSerie, poidsDe, poserStyle, serieDe, stylesVides, texteNumero,
+} from '../src/page/series';
+
+test('séries : chaque carte est rangée dans la bonne série', () => {
+  assert.equal(serieDe(LUTTEURS[0].id), 'base');
+  assert.equal(serieDe(CHAMPIONS[0].id), 'base');
+  assert.equal(serieDe('personnage'), 'personnage');
+  assert.equal(serieDe('createur-quentin'), 'createurs');
+  assert.equal(serieDe('noel-cocoach'), 'noel');
+});
+
+test('numéros : un par illustration (rareté de départ → Champion), sans doublon, de 1 au total', () => {
+  // 120 lutteurs : 480 illustrations ; + 12 Champions du Monde ; + Darius et Cocoach.
+  assert.equal(TOTAL_BASE, 480 + CHAMPIONS.length + 2);
+  const vus = new Set<number>();
+  for (const l of LUTTEURS) for (const r of ['commune', 'rare', 'epique', 'legendaire', 'champion'] as const) {
+    const n = numeroSerie(l.id, r);
+    if (!n) continue;
+    assert.ok(!vus.has(n.numero)); vus.add(n.numero);
+  }
+  assert.equal(vus.size, 480);
+  const premier = LUTTEURS.find((l) => l.nation === NATIONS[0].id)!;
+  assert.equal(numeroSerie(premier.id, premier.rarete)!.numero, 1);
+  // Pas de numéro pour une rareté sans illustration (une carte Rare n'a pas d'illustration Commune).
+  const rare = LUTTEURS.find((l) => l.rarete === 'rare')!;
+  assert.equal(numeroSerie(rare.id, 'commune'), null);
+  assert.equal(texteNumero({ numero: 7, total: 494 }), '007/494');
+});
+
+test('série Noël : 6 créateurs Champions maintenant, 42 numéros quand les 24 cartes seront là', () => {
+  assert.equal(SERIE_NOEL.length, 6);
+  assert.equal(TOTAL_NOEL, 6 + 18 * 2);
+  assert.deepEqual(numeroSerie('noel-cocoach', 'champion'), { serie: 'noel', numero: 1, total: 42 });
+  assert.equal(numeroSerie('noel-christophe', 'champion')!.numero, 6);
+});
+
+test('poids : 2 lutteurs par catégorie dans chaque nation, catégories olympiques', () => {
+  assert.equal(Object.keys(POIDS_LUTTEURS).length, LUTTEURS.length);
+  for (const n of NATIONS) {
+    const l = LUTTEURS.filter((x) => x.nation === n.id);
+    for (const kg of CATEGORIES_POIDS) assert.equal(l.filter((x) => poidsDe(x.id) === kg).length, 2, `${n.id} ${kg} kg`);
+  }
+  assert.equal(poidsDe('personnage'), null);
+});
+
+test('styles : gagner, poser (une fois, pas sur sa propre série), retrouver dans la sauvegarde', () => {
+  const e = stylesVides();
+  assert.match(poserStyle(e, 'noel', 'usa', true)!, /pas de style/);
+  gagnerStyle(e, 'noel', 2);
+  assert.match(poserStyle(e, 'noel', 'usa', false)!, /possèdes pas/);
+  assert.match(poserStyle(e, 'noel', 'noel-cocoach', true)!, /déjà ce style/);
+  assert.equal(poserStyle(e, 'noel', 'usa', true), null);
+  assert.match(poserStyle(e, 'noel', 'usa', true)!, /déjà habillée/);
+  assert.equal(e.stock.noel, 1);
+  assert.deepEqual(cartesHabillees(e, 'noel'), ['usa']);
+  // Sauvegarde : relue telle quelle ; les valeurs abîmées sont ignorées.
+  const c = nouvelleCollection();
+  c.stylesSerie = e;
+  const relue = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
+  assert.deepEqual(relue.stylesSerie, { stock: { noel: 1 }, poses: { usa: 'noel' } });
+  assert.deepEqual(lireStyles({ stock: { noel: -3, autre: 2 }, poses: { a: 'inconnu', b: 'noel' } }), { stock: {}, poses: { b: 'noel' } });
+  assert.deepEqual(depuisSauvegarde({}).stylesSerie, { stock: {}, poses: {} });
+});
+
+test('dos de carte : celui de la série, sinon le dos habituel (même pour une carte habillée)', () => {
+  assert.equal(dosDe('noel-cocoach'), 'ui/noel/dos.webp');
+  assert.equal(dosDe(LUTTEURS[0].id), DOS_DEFAUT);
+  assert.equal(dosDe('personnage'), DOS_DEFAUT);
+  assert.equal(dosDe('createur-quentin'), DOS_DEFAUT);
+});

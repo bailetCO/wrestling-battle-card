@@ -483,14 +483,14 @@ export const REGLES = {
   },
 
   // etapeFonction (27/11/2026) : les réglages et modes avancés apparaissent aussi à l'étape du mode
-  // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (10),
+  // histoire qui les présente (0 = étape 1) : ordinateur fort (étape 9), combat entre amis (étape 2 depuis le 02/12/2026, Corentin : c'est ce qui donne envie de rester et d'inviter ses amis),
   // tutoriel des combos (13), format Enchaînement (14), durée infinie (15). Tutoriels et quêtes suivent.
   menu: {
     // Depuis le 28/11/2026 (Histoire en 33 quêtes) : la tuile ou le mode apparaît quand la quête qui
     // s'en sert devient la quête en cours. Récompenses : après la 1re victoire en Carrière, ou dès qu'il y a
     // quelque chose à ouvrir (point 16 : un menu très simple au tout début).
     etapeTuile: { combat: 0, collection: 0, tournois: 7, club: 4, saison: 23, social: 8, classement: 9, challenges: 8, fusion: 11, recompenses: 1 },
-    etapeFonction: { fort: 20, amis: 9, combos: 12, enchainement: 16, infini: 19, equipe: 17 },
+    etapeFonction: { fort: 20, amis: 1, combos: 12, enchainement: 16, infini: 19, equipe: 17 },
   },
 
   // Classement mensuel (27/11/2026) : points de combat gagnés dans le mois (remis à zéro le 1er, heure
@@ -520,6 +520,9 @@ export const REGLES = {
     abandonEnLigne: 7,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
+    // Tout premier combat classé du joueur (Corentin, 02/12/2026) : recherche d'adversaire raccourcie à
+    // 15 secondes (au lieu de 30) pour lancer plus vite son premier combat, puis l'ordinateur si personne.
+    premiereRechercheS: 15,
     // Anti-triche (vérifié aussi par les règles de Firebase) : temps minimum entre deux combats comptés.
     // Un combat trop rapproché du précédent n'est pas compté (même règle côté Firebase).
     secondesParCombatEnLigne: 60,
@@ -1123,12 +1126,62 @@ export const COCOACH: DefLutteur = {
 };
 export const ETOILES_COCOACH = 4; // étoiles offertes avec la carte, sur 4 actions différentes
 
+// ---------- Séries de cartes et style Noël (étape 1 des séries, 02/12/2026, décisions de Corentin) ----------
+
+// Catégories de poids de la lutte libre (catégories olympiques), affichées sur toutes les cartes. Chaque
+// nation a 2 lutteurs par catégorie, placés d'après le gabarit visible sur leurs illustrations (liste
+// validée par Corentin le 02/12/2026, modifiable : direction-artistique/noel/poids-illustrations.txt).
+export const CATEGORIES_POIDS = [57, 65, 74, 86, 125] as const;
+export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explosif': 57, 'usa-defenseur': 65, 'usa-8': 65, 'usa-9': 74, 'usa-10': 74, 'usa-6': 86, 'usa-4': 86, usa: 125, 'usa-7': 125, 'russie-6': 57, russie: 57, 'russie-9': 65, 'russie-4': 65, 'russie-contre': 74, 'russie-10': 74, 'russie-pression': 86, 'russie-8': 86, 'russie-5': 125, 'russie-7': 125, japon: 57, 'japon-10': 57, 'japon-contre': 65, 'japon-7': 65, 'japon-technicien': 74, 'japon-9': 74, 'japon-4': 86, 'japon-6': 86, 'japon-5': 125, 'japon-8': 125, 'iran-6': 57, 'iran-9': 57, 'iran-5': 65, 'iran-3': 65, 'iran-7': 74, 'iran-8': 74, 'iran-2': 86, 'iran-1': 86, 'iran-10': 125, 'iran-4': 125, 'georgie-9': 57, 'georgie-3': 57, 'georgie-6': 65, 'georgie-10': 65, 'georgie-4': 74, 'georgie-1': 74, 'georgie-8': 86, 'georgie-7': 86, 'georgie-5': 125, 'georgie-2': 125, 'azerbaidjan-10': 57, 'azerbaidjan-7': 57, 'azerbaidjan-8': 65, 'azerbaidjan-2': 65, 'azerbaidjan-4': 74, 'azerbaidjan-1': 74, 'azerbaidjan-9': 86, 'azerbaidjan-5': 86, 'azerbaidjan-6': 125, 'azerbaidjan-3': 125, 'turquie-6': 57, 'turquie-3': 57, 'turquie-5': 65, 'turquie-2': 65, 'turquie-8': 74, 'turquie-9': 74, 'turquie-10': 86, 'turquie-7': 86, 'turquie-1': 125, 'turquie-4': 125, 'ouzbekistan-9': 57, 'ouzbekistan-6': 57, 'ouzbekistan-7': 65, 'ouzbekistan-5': 65, 'ouzbekistan-3': 74, 'ouzbekistan-10': 74, 'ouzbekistan-2': 86, 'ouzbekistan-8': 86, 'ouzbekistan-4': 125, 'ouzbekistan-1': 125, 'kazakhstan-2': 57, 'kazakhstan-5': 57, 'kazakhstan-3': 65, 'kazakhstan-8': 65, 'kazakhstan-9': 74, 'kazakhstan-6': 74, 'kazakhstan-4': 86, 'kazakhstan-1': 86, 'kazakhstan-10': 125, 'kazakhstan-7': 125, 'kirghizistan-7': 57, 'kirghizistan-10': 57, 'kirghizistan-1': 65, 'kirghizistan-4': 65, 'kirghizistan-2': 74, 'kirghizistan-8': 74, 'kirghizistan-5': 86, 'kirghizistan-9': 86, 'kirghizistan-3': 125, 'kirghizistan-6': 125, 'afrique-8': 57, 'afrique-explosif': 57, 'afrique-5': 65, 'afrique-9': 65, afrique: 74, 'afrique-7': 74, 'afrique-defenseur': 86, 'afrique-10': 86, 'afrique-4': 125, 'afrique-6': 125, 'europe-5': 57, 'europe-4': 57, 'europe-technicien': 65, 'europe-8': 65, 'europe-7': 74, europe: 74, 'europe-10': 86, 'europe-9': 86, 'europe-puissant': 125, 'europe-6': 125 };
+
+// Série Noël (❄) : versions Noël des cartes créateurs, dans l'ordre d'ajout choisi par Corentin. Les 6
+// créateurs actuels en Champion du Monde (1 illustration chacun) ; les suivants (jusqu'à 24 cartes) en
+// Légendaire, avec une 2e illustration Champion après fusion : 6 + 18 × 2 = 42 numéros quand la série
+// est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
+// pas encore distribuée).
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean }[] = [
+  { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true },
+  { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true },
+  { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true },
+  { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true },
+  { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
+  { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
+];
+export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
+
+// Événement de Noël (02/12/2026, choix de Corentin) : du 1er au 24 décembre (jours de Paris). Une quête par
+// semaine (récompense : un style Noël à poser ou une carte de la série Noël), et la boutique de Noël en
+// pièces, visible seulement quand l'administrateur l'active (tableau de bord).
+// Récompense d'une quête de Noël : cartes Noël, styles Noël, pièces, boosters de Noël, boosters épiques.
+export interface RecompenseNoel { cartes?: number; styles?: number; pieces?: number; boostersNoel?: number; boostersEpiques?: number }
+export const EVENEMENT_NOEL = {
+  debut: '2026-12-01', fin: '2026-12-24',
+  prixStyle: 500, prixCarte: 1500,
+  semaines: [
+    { id: 'noel-s1', debut: '2026-12-01', fin: '2026-12-07', titre: 'Gagne 10 combats', type: 'victoires', but: 10, recompense: { cartes: 1, styles: 1, pieces: 200 } },
+    { id: 'noel-s2', debut: '2026-12-08', fin: '2026-12-14', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6, recompense: { boostersNoel: 1, pieces: 200 } },
+    { id: 'noel-s3', debut: '2026-12-15', fin: '2026-12-21', titre: 'Gagne 5 combats en ligne', type: 'enLigne', but: 5, recompense: { styles: 1, boostersEpiques: 2, pieces: 300 } },
+    { id: 'noel-s4', debut: '2026-12-22', fin: '2026-12-24', titre: 'Gagne 6 combats', type: 'victoires', but: 6, recompense: { cartes: 1, styles: 2, boostersNoel: 1 } },
+  ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: RecompenseNoel }[],
+  // Booster de Noël (Corentin, 02/12/2026) : 3 cartes de la série Noël, différentes et si possible nouvelles.
+  cartesBooster: 3,
+};
+
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.
 export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 
+// Cartes de la série Noël (étape 2, 02/12/2026) : comme une carte créateur (statistiques et actions du
+// Champion du Monde de sa nation ; Cocoach garde celles de sa carte secrète), avec son nom et sa rareté.
+// Seules les cartes déjà illustrées existent dans le jeu.
+export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
+  const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
+  return { ...base, id: c.id, nom: c.createur, origine: 'Créateur', rarete: c.rarete, depart: false,
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+});
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

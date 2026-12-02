@@ -2966,3 +2966,122 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .tb-val { font-size: 10px; color: #fff; }
 .tb-legende { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
 .tb-l-anciens { background: #3f6fc4; } .tb-l-nouveaux { background: var(--orange); }
+
+/* ---------- Face de carte « séries » (02/12/2026, src/page/carte-serie.ts) ----------
+   Mêmes proportions que les cadres ; toutes les tailles en cqw (largeur de la carte). */
+.cs-face { position: relative; width: 100%; aspect-ratio: 1060 / 1484; container-type: inline-size; border-radius: 5.6cqw; padding: 3.2cqw; box-sizing: border-box;
+  background: var(--cs-cadre); box-shadow: 0 3cqw 6cqw rgba(0,0,0,.55), inset 0 0 0 .7cqw rgba(255,255,255,.25); font-family: var(--police); font-stretch: condensed; color: #fff; text-align: left; }
+.cs-int { position: absolute; inset: 3.2cqw; border-radius: 3.5cqw; overflow: hidden; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--cs-f1), var(--cs-f2)); box-shadow: inset 0 0 0 .7cqw var(--cs-filet); }
+.cs-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cs-tete { position: relative; z-index: 2; display: flex; align-items: center; gap: 2cqw; padding: 2.4cqw 3cqw 1.6cqw; }
+.cs-type { width: 10cqw; height: 10cqw; flex: none; filter: drop-shadow(0 .7cqw 1cqw rgba(0,0,0,.6)); }
+.cs-nom { flex: 1; min-width: 0; font-weight: 900; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-shadow: 0 .7cqw 1cqw rgba(0,0,0,.6); }
+.cs-puiss { display: flex; align-items: baseline; gap: .6cqw; font-weight: 900; font-size: 8cqw; line-height: 1; color: var(--cs-accent); text-shadow: 0 .7cqw 1cqw rgba(0,0,0,.6); }
+.cs-puiss small { font-size: 3.6cqw; color: #fff; }
+.cs-fenetre { position: relative; margin: 0 3.2cqw; height: 46%; border-radius: 2cqw; overflow: hidden; background: #0b1730; box-shadow: 0 0 0 1cqw var(--cs-filet), 0 0 0 1.8cqw rgba(0,0,0,.35); }
+.cs-fenetre .cs-img, .cs-fenetre > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-poids { position: absolute; left: 2cqw; bottom: 2cqw; padding: 1cqw 2.8cqw; border-radius: 2.4cqw; background: rgba(5,11,28,.82); font-weight: 900; font-size: 5.6cqw; box-shadow: 0 0 0 .5cqw var(--cs-filet); }
+.cs-bande { position: relative; z-index: 2; margin: 2cqw 4.2cqw 0; padding: 1cqw 2.8cqw; border-radius: 7cqw; background: rgba(0,0,0,.35); font-family: Inter, Arial, sans-serif; font-style: italic; font-weight: 600; font-size: 3.5cqw; line-height: 1.2; color: #e7eefc; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; margin: 2cqw 3.5cqw 0; }
+.cs-stats span { display: grid; justify-items: center; padding: 1cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .35cqw rgba(255,255,255,.14); }
+.cs-stats small { font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 2.6cqw; letter-spacing: .2cqw; color: #c9d6f2; }
+.cs-stats b { font-weight: 900; font-size: 6cqw; line-height: 1; }
+.cs-stats .cs-or { box-shadow: inset 0 0 0 .5cqw #ffd23f; }
+.cs-stats .cs-or b { color: #ffd23f; text-shadow: 0 0 2cqw rgba(255,200,40,.6); }
+.cs-actions { position: relative; z-index: 2; list-style: none; margin: 2cqw 3.5cqw 0; padding: 0; display: grid; }
+.cs-actions li { display: grid; grid-template-columns: 2fr 1fr; column-gap: 1.4cqw; align-items: center; padding: .7cqw 1.4cqw; border-bottom: .35cqw solid rgba(255,255,255,.12); font-weight: 700; font-size: 4.2cqw; }
+.cs-actions li span { display: flex; align-items: center; gap: 2cqw; min-width: 0; white-space: nowrap; overflow: hidden; }
+.cs-actions i { width: 3.9cqw; height: 3.9cqw; border-radius: 50%; flex: none; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.6); }
+.cs-actions b { font-weight: 900; font-size: 4.6cqw; color: var(--cs-accent); text-align: center; }
+.cs-pere-noel { position: absolute; left: 50%; top: 50%; width: 19cqw; height: 19cqw; transform: translate(-58%, -50%); z-index: 3; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0,0,0,.6)); }
+.cs-spe { position: relative; z-index: 2; display: flex; justify-content: space-between; margin: auto 3.5cqw 0; padding: 1cqw 2cqw; border-radius: 2cqw; background: rgba(0,0,0,.3); font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 3.3cqw; color: #e7eefc; }
+.cs-spe b { color: var(--cs-accent); }
+.cs-pied { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 1.4cqw 3.5cqw 2cqw; font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 2.6cqw; color: #b9c7e6; }
+.cs-num { display: inline-flex; align-items: center; gap: 1cqw; color: #fff; }
+.cs-num img { width: 4.2cqw; height: 4.2cqw; }
+.cs-sym { height: 4.6cqw; width: auto; }
+/* Pleine carte (Légendaire, Champion du Monde) : panneaux translucides, nom translucide. */
+.cs-plein .cs-fenetre { background: none; box-shadow: none; }
+.cs-plein .cs-bande, .cs-plein .cs-stats, .cs-plein .cs-actions, .cs-plein .cs-spe { background: rgba(8,12,28,.72); border-radius: 2.8cqw; }
+.cs-plein .cs-stats, .cs-plein .cs-actions { padding: 1cqw; }
+.cs-plein .cs-pied { background: rgba(0,0,0,.55); }
+.cs-plein .cs-nom { color: rgba(255,255,255,.55); text-shadow: 0 .35cqw .7cqw rgba(0,0,0,.35); }
+.cs-plein .cs-puiss { opacity: .75; }
+/* Raretés */
+.cs-commune { --cs-cadre: linear-gradient(145deg, #8a5a32, #3e2412 45%, #9b6a3c 60%, #4a2c16); --cs-f1: #2a1d16; --cs-f2: #120c08; --cs-filet: #b07a48; --cs-accent: #e3a06e; }
+.cs-rare { --cs-cadre: linear-gradient(145deg, #fff, #b9c4d3 35%, #f4f7fb 55%, #8e9bb0); --cs-f1: #24324d; --cs-f2: #0e1526; --cs-filet: #e6ecf5; --cs-accent: #f2f6ff; }
+.cs-epique { --cs-cadre: linear-gradient(145deg, #9be7b4, #1e6b45 40%, #b9f3cf 58%, #14513a); --cs-f1: #133b2c; --cs-f2: #071811; --cs-filet: #8fe0ad; --cs-accent: #a8f0c2; }
+.cs-epique .cs-fenetre::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,120,220,.28) 35%, rgba(120,220,255,.28) 50%, rgba(255,240,120,.25) 62%, transparent 78%); mix-blend-mode: screen; }
+.cs-legendaire { --cs-cadre: linear-gradient(145deg, #ffe9a0, #b8861f 40%, #fff2c2 60%, #a8741a); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffd76a; --cs-accent: #ffd76a; }
+.cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #d9a630 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
+.cs-champion .cs-int::after, .cs-champion-noel .cs-int::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: screen; background: linear-gradient(125deg, transparent 15%, rgba(255,90,90,.18) 30%, rgba(255,230,90,.2) 42%, rgba(90,255,160,.18) 54%, rgba(90,170,255,.2) 66%, transparent 82%); }
+/* Champion du Monde de la série Noël : rouge sang, noir mat, or étincelant */
+.cs-champion-noel { --cs-cadre: repeating-linear-gradient(135deg, #121214 0 3cqw, #0a0a0b 3cqw 6cqw); --cs-f1: #120305; --cs-f2: #050102; --cs-filet: #ffd76a; --cs-accent: #ffe17a; padding: 5cqw;
+  box-shadow: 0 3cqw 6cqw rgba(0,0,0,.55), 0 0 0 .7cqw #ffe17a, 0 0 5cqw .7cqw rgba(255,200,60,.55), inset 0 0 0 1cqw #e8b64c, inset 0 0 0 2.1cqw #0b0b0c, inset 0 0 0 3.5cqw #8a0010, inset 0 0 0 3.9cqw #ffd76a; }
+.cs-champion-noel .cs-int { inset: 4.9cqw; box-shadow: inset 0 0 0 .7cqw #ffd76a, inset 0 0 0 1.4cqw #0d0d0f; }
+.cs-champion-noel .cs-int::after { background: linear-gradient(125deg, transparent 20%, rgba(255,215,106,.22) 40%, rgba(176,0,26,.18) 55%, transparent 75%); }
+.cs-champion-noel .cs-nom { color: rgba(255,225,122,.6); }
+/* Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir ») */
+.cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
+.cs-n-fond { opacity: .75; animation-duration: 22s; }
+.cs-n-devant { opacity: .8; animation-duration: 11s; }
+@keyframes cs-neige { from { background-position: 0 0; } to { background-position: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .cs-neige { animation: none; } }
+/* Petite carte : illustration, nom, puissance, rareté seulement */
+.cs-mini .cs-int .cs-img { position: absolute; inset: 0; }
+.cs-mini .cs-nom { font-size: 9cqw !important; }
+.cs-mini .cs-n-devant { display: none; }
+.cs-pied-mini { position: absolute; right: 3cqw; bottom: 3cqw; z-index: 2; }
+.cs-pied-mini .cs-sym { height: 9cqw; }
+/* Collection : onglets de séries (02/12/2026) */
+.onglets-series button { display: grid; justify-items: center; gap: 1px; }
+.onglets-series button small { font-size: 11px; opacity: .8; font-weight: 600; }
+.titre-serie { width: 22px; height: 22px; vertical-align: -4px; }
+.mini-carte.a-venir { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 1060 / 1484; border-radius: 12px; border: 2px dashed rgba(255,255,255,.18); color: var(--doux); background: rgba(255,255,255,.03); }
+.mini-carte.a-venir span { font-size: 26px; opacity: .6; }
+.style-a-poser { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.miniatures.habiller { max-height: 60vh; overflow-y: auto; }
+.mini-carte.a-confirmer { outline: 3px solid var(--orange); border-radius: 12px; }
+
+/* Événement de Noël (02/12/2026) : quête de la semaine, boutique de Noël, interrupteur admin */
+.quete-noel { display: grid; gap: 4px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(138,0,16,.45), rgba(14,42,92,.6)); box-shadow: inset 0 0 0 1.5px rgba(255,215,106,.5); }
+.quete-noel small { color: #ffd76a; font-weight: 700; }
+.quete-noel b { font: 800 18px var(--police); }
+.quete-noel.faite { opacity: .75; }
+.qn-jauge { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.qn-jauge i { display: block; height: 100%; background: linear-gradient(90deg, #e5394a, #ffd76a); }
+.boutique-noel { background: linear-gradient(160deg, rgba(138,0,16,.35), rgba(6,17,39,.9)); box-shadow: inset 0 0 0 1.5px rgba(255,215,106,.45); }
+.offre-noel { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.offre-noel img { width: 46px; height: 46px; flex: none; }
+.offre-noel span { flex: 1; display: grid; gap: 2px; }
+.offre-noel small { color: var(--doux); }
+
+/* Révélation en 2 touches (02/12/2026) : dos de la série, lueur de la rareté, puis la face. */
+.rev-carte.rv-phase-0, .rev-carte.rv-phase-1 { cursor: pointer; }
+.rv-dos, .rev-carte .rev-face { grid-area: 1 / 1; }
+.rv-dos { position: relative; z-index: 2; width: 100%; aspect-ratio: 760 / 1064; border-radius: 6%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
+.rv-lueur { position: absolute; z-index: 0; left: 50%; top: 50%; width: 164%; max-width: none; transform: translate(-50%, -49%) scale(.5); opacity: 0; pointer-events: none; transition: opacity .35s ease-out, transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+.rv-phase-0 .rev-face, .rv-phase-1 .rev-face, .rv-phase-0 .rev-eclat, .rv-phase-1 .rev-eclat,
+.rv-phase-0 > .pastille, .rv-phase-1 > .pastille, .rv-phase-0 .rev-legende, .rv-phase-1 .rev-legende,
+.rv-phase-0 .bouton-partage, .rv-phase-1 .bouton-partage { visibility: hidden; }
+.rv-phase-2 .rv-dos { display: none; }
+.rv-phase-0 .rv-dos { animation: rv-attente 1.8s ease-in-out infinite; }
+.rv-phase-1 .rv-lueur { opacity: 1; transform: translate(-50%, -49%) scale(1); animation: rv-pulse 1.4s ease-in-out .45s infinite; }
+.rv-phase-2 .rv-lueur { opacity: .55; transform: translate(-50%, -49%) scale(1.05); }
+.rv-phase-1 .rv-dos { animation: rv-tremble .5s ease-in-out infinite; }
+.rv-phase-1.rv-legendaire .rv-dos, .rv-phase-1.rv-champion .rv-dos { animation: rv-tremble-fort .35s ease-in-out infinite; }
+.rv-phase-1.rv-commune .rv-dos { animation: none; }
+/* Le texte du haut reste lisible au-dessus de la lueur. */
+.revelation .rev-tete, .revelation .rev-aide { position: relative; z-index: 5; text-shadow: 0 2px 6px rgba(0, 0, 0, .9); }
+.revelation .rev-aide { justify-self: center; padding: 4px 14px; border-radius: 999px; background: rgba(6, 17, 39, .72); }
+@keyframes rv-attente { 50% { transform: translateY(-6px); } }
+@keyframes rv-pulse { 50% { filter: brightness(1.25); } }
+@keyframes rv-tremble { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
+@keyframes rv-tremble-fort { 20% { transform: translate(-3px, 1px) rotate(-2deg) scale(1.02); } 60% { transform: translate(3px, -1px) rotate(2deg) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .rv-dos, .rv-phase-1 .rv-lueur { animation: none !important; } }
+
+/* Combat entre amis (02/12/2026) : bouton Retour en haut à droite, vers le choix du combat. */
+.avec-retour-haut { position: relative; padding-right: 112px; }
+.retour-haut { position: absolute; top: 4px; right: 16px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); color: #fff; font: 800 15px var(--police); text-decoration: none; }
+.retour-haut:active { transform: scale(.96); }

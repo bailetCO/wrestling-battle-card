@@ -25,7 +25,10 @@ import { annoncerDecisionPhoto, noterGradePhoto, redessinerSiPossible } from './
 import { chargerMaPhoto } from './photos-cartes';
 import { adminConnu, verifierAdmin } from './admin';
 import { surveillerAutresOnglets } from './collection';
+import { brancherStylesSerie } from './carte';
+import { styleDe } from './series';
 import { demarrerPresence, noterVisite } from './visites';
+import { surveillerRecalage } from './recaler';
 const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
@@ -43,6 +46,7 @@ demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();
 demarrerOnglets(); // barre d'onglets du bas (refonte visuelle v1)
+surveillerRecalage(); // barre du bas remise en place au retour du menu de partage (iPhone, 02/12/2026)
 demarrerCartes(); // cartes : fiche détaillée au toucher, inclinaison 3D
 window.addEventListener('hashchange', route);
 // Un lien vers l'écran dont l'adresse est déjà affichée ne déclenche pas « hashchange » : sans ceci,
@@ -60,6 +64,7 @@ document.addEventListener('click', (ev) => {
 try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => {}); } catch { /* non permis */ }
 // Deux onglets du jeu ouverts (audit du 1er/12/2026) : quand l'autre enregistre, celui-ci s'arrête
 // (il n'enregistre plus) et propose de reprendre ici avec la sauvegarde à jour.
+brancherStylesSerie((id) => styleDe(S.collection.stylesSerie, id)); // cartes habillées d'un style (02/12/2026)
 surveillerAutresOnglets(() => {
   const voile = document.createElement('div');
   voile.className = 'autre-onglet';

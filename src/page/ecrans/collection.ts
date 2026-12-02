@@ -3,12 +3,16 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_NOEL, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
-import { buffDe, ouvrirBooster } from '../collection';
+import { buffDe, carteConnue, ouvrirBooster } from '../collection';
+import { queteNoelDu, texteRecompenseNoel } from '../noel';
+import { jourDe } from '../club';
+import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
+const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
 import { afficherBandeauTest, bonusDeTest } from '../test';
@@ -166,9 +170,102 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
   return ORDRE_RARETE.map((r) => ({ titre: NOM_RARETE[r], liste: LUTTEURS.filter((l) => l.rarete === r) }));
 }
 
+// ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
+let ongletSerie: IdSerie = 'base';
+const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
+// Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
+function illustrationsObtenues(liste: DefLutteur[]): number {
+  let n = 0;
+  for (const l of liste) {
+    if (!possede(S.collection, l.id) || S.collection.toutDebloque) continue;
+    const max = NIVEAUX.indexOf(niveauDe(l.id));
+    for (let i = NIVEAUX.indexOf(l.rarete); i <= max; i++) if (numeroSerie(l.id, NIVEAUX[i])) n++;
+  }
+  return n;
+}
+function ongletsSeries(): string {
+  const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
+  const createurs = groupesCollection().some((g) => g.titre === 'Créateurs');
+  const liste: { id: IdSerie; nom: string; info: string }[] = [
+    { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
+    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
+    ...(createurs ? [{ id: 'createurs' as IdSerie, nom: 'Créateurs', info: '' }] : []),
+    { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
+  ];
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = 'base';
+  return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
+}
+
+// Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
+function blocQueteNoel(): string {
+  const q = queteNoelDu(jourDe());
+  if (!q) return '';
+  const fait = S.collection.noel.faites.includes(q.id);
+  const n = Math.min(q.but, S.collection.noel.progres[q.id] ?? 0);
+  const fin = new Date(`${q.fin}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return `<div class="quete-noel${fait ? ' faite' : ''}"><small>❄ Quête de Noël de la semaine · jusqu'au ${fin}</small>
+    <b>${echap(q.titre)}</b>
+    <span class="qn-jauge"><i style="width:${Math.round((n / q.but) * 100)}%"></i></span>
+    <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${texteRecompenseNoel(q.recompense)}</span></div>`;
+}
+
+// Onglet de la série Noël : ses cartes (possédées ou à gagner), les cartes à venir, les styles à poser
+// et les cartes habillées du style Noël (à la fin de la série).
+function contenuNoel(): string {
+  const st = S.collection.stylesSerie;
+  const stock = st.stock.noel ?? 0;
+  const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.length;
+  const habillees = cartesHabillees(st, 'noel').filter((id) => carteConnue(id));
+  return `
+    <section class="groupe serie-noel">
+      <h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Série Noël <small>${CARTES_NOEL.filter((l) => possede(S.collection, l.id)).length}/${TAILLE_SERIE_NOEL} cartes</small></h2>
+      <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
+      ${blocQueteNoel()}
+      ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
+      <div class="grille-mini miniatures">${CARTES_NOEL.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+    </section>
+    <section class="groupe">
+      <h2>Cartes habillées <small>${habillees.length}</small></h2>
+      ${habillees.length ? `<div class="grille-mini miniatures">${habillees.map((id) => miniCarteCollection(trouverLutteur(id))).join('')}</div>`
+        : '<p class="note">Les cartes que tu habilles du style Noël (neige et père Noël) apparaissent aussi ici. Elles restent dans leur série.</p>'}
+    </section>`;
+}
+
+// Choix de la carte à habiller : toutes les cartes possédées, sauf celles de la série du style et les
+// cartes déjà habillées. Pose définitive, après confirmation.
+export function fenetreHabiller(style: IdStyle) {
+  const st = S.collection.stylesSerie;
+  const candidates = [...cartes(), ...CARTES_NOEL].filter((l) => possede(S.collection, l.id) && !S.collection.toutDebloque && !refusStyle(st, style, l.id, true));
+  const f = ouvrirFenetre(`
+    <h2>Habiller une carte</h2>
+    <p>Choisis la carte qui reçoit le style Noël : neige qui tombe et badge du père Noël. <b>C'est pour toujours</b> (un style par carte).</p>
+    ${candidates.length ? `<div class="grille-mini miniatures habiller">${candidates.map((l) => `<button class="mini-carte nouvelle" data-habiller-carte="${l.id}" aria-label="Habiller ${echap(l.nom)}">${faceCarte(avecIllustration(l), niveauDe(l.id), { mini: true, puissance: puissanceDe(l, niveauDe(l.id)) })}<span class="mc-bas">${echap(l.nom)}</span></button>`).join('')}</div>`
+      : '<p class="note">Aucune carte à habiller pour l\'instant.</p>'}
+    <button class="secondaire" data-fermer>Fermer</button>`, true);
+  f.querySelectorAll<HTMLButtonElement>('[data-habiller-carte]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.habillerCarte!;
+    if (!b.dataset.confirme) {
+      f.querySelectorAll<HTMLButtonElement>('[data-confirme]').forEach((x) => { delete x.dataset.confirme; x.classList.remove('a-confirmer'); });
+      b.dataset.confirme = '1';
+      b.classList.add('a-confirmer');
+      b.querySelector('.mc-bas')!.textContent = 'Touche encore pour habiller';
+      return;
+    }
+    const pb = poserStyle(st, style, id, possede(S.collection, id));
+    fermerFenetre();
+    if (!pb) sauver(S.collection);
+    ongletSerie = 'noel';
+    ecranCollection();
+    if (pb) ouvrirFenetre(`<h2>Impossible</h2><p>${echap(pb)}</p><button class="principal" data-fermer>OK</button>`, true);
+    else fenetreCarteCollection(trouverLutteur(id));
+  }));
+}
+
 export function ecranCollection() {
   S.partie = null;
-  const groupes = groupesCollection().map(({ titre, liste, replie }) => {
+  const onglets = ongletsSeries();
+  const groupes = ongletSerie === 'noel' ? contenuNoel() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+    : ongletSerie === 'createurs' ? g.titre === 'Créateurs' : g.titre !== TITRE_PERSONNAGE && g.titre !== 'Créateurs')).map(({ titre, liste, replie }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
     const n = liste.filter((l) => possede(S.collection, l.id)).length - speciales;
@@ -183,19 +280,22 @@ export function ecranCollection() {
     if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
+  const groupesTexte = typeof groupes === 'string' ? groupes : groupes;
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
       <p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
-      <nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>
-      ${groupes}
+      ${onglets}
+      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
+      ${groupesTexte}
       <section class="groupe reglages">
         <h2>Réglages</h2>
         ${DEV ? `<p class="note">Mode développeur · tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces.</p>
         <div class="boutons-test">
           <button class="secondaire" data-medailles-test>+10 médailles (test)</button>
           <button class="secondaire" data-dollars-test>+50 pièces (test)</button>
+          <button class="secondaire" data-noel-test>+1 style Noël et les cartes Noël (test)</button>
         </div>
         <button class="secondaire" data-booster-test>Ouvrir un booster (test)</button>
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
@@ -215,6 +315,15 @@ export function ecranCollection() {
     ecranCollection();
     window.scrollTo(0, y);
   }));
+  app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
+  app.querySelector('[data-habiller]')?.addEventListener('click', () => fenetreHabiller('noel'));
+  app.querySelector('[data-noel-test]')?.addEventListener('click', () => {
+    gagnerStyle(S.collection.stylesSerie, 'noel');
+    for (const l of CARTES_NOEL) S.collection.exemplaires[l.id] = Math.max(1, S.collection.exemplaires[l.id] ?? 0);
+    sauver(S.collection);
+    ongletSerie = 'noel';
+    ecranCollection();
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-tri]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.tri = b.dataset.tri as TriCollection;
@@ -363,6 +472,7 @@ function blocCadres(def: DefLutteur): string {
 
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
+  if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
   if (CHAMPIONS.includes(def)) return `Récompense de fin de saison, ou à acheter dans la boutique de Mon Club (${R_.saison.prixChampion} pièces).`;
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';
   const nation = NATIONS.find((n) => n.id === def.nation)?.nom ?? '';

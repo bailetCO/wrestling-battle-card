@@ -1,0 +1,112 @@
+// Événement de Noël (étape 3 des séries, 02/12/2026) : quête de la semaine, boutique de Noël,
+// cadeaux d'événement (style, carte, booster du 24) et sauvegarde.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CARTES_NOEL, EVENEMENT_NOEL } from '../src/moteur/config';
+import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
+import { acheterNoel, evenementNoelEnCours, lireNoel, noterNoel, queteNoelDu } from '../src/page/noel';
+import { ajouterCredit } from '../functions/src/regles';
+import { CALENDRIER_AVENT, creditEvenement } from '../functions/src/evenements-regles';
+import { appliquerPortefeuille } from '../src/page/portefeuille';
+
+const T0 = new Date('2026-12-02T10:00:00Z');
+const victoire = { type: 'combat', mode: 'arene', gagne: true, niveau: null, auto: false, tombe: false, ecart: 0 } as never;
+const defaite = { type: 'combat', mode: 'arene', gagne: false, niveau: null, auto: false, tombe: false, ecart: 0 } as never;
+const enLigne = { type: 'combat', mode: 'enLigne', gagne: true, niveau: null, auto: false, tombe: false, ecart: 0 } as never;
+
+test('Noël : une quête par semaine, du 1er au 24 décembre, sans trou', () => {
+  assert.ok(evenementNoelEnCours('2026-12-01') && evenementNoelEnCours('2026-12-24'));
+  assert.ok(!evenementNoelEnCours('2026-11-30') && !evenementNoelEnCours('2026-12-25'));
+  for (let j = 1; j <= 24; j++) assert.ok(queteNoelDu(`2026-12-${String(j).padStart(2, '0')}`), `jour ${j}`);
+  assert.equal(queteNoelDu('2026-12-25'), null);
+  assert.equal(queteNoelDu('2026-12-08')!.id, 'noel-s2');
+});
+
+test('quête 1 : victoires comptées, défaites non ; 1 carte Noël, 1 style, 200 pièces, une seule fois', () => {
+  const c = nouvelleCollection();
+  const p0 = c.dollars;
+  for (let i = 0; i < 9; i++) assert.equal(noterNoel(c, victoire, '2026-12-03', () => 0), null);
+  assert.equal(noterNoel(c, defaite, '2026-12-03', () => 0), null);
+  const g = noterNoel(c, victoire, '2026-12-03', () => 0)!;
+  assert.equal(g.boosters.length, 1);
+  assert.ok(g.boosters[0].cartes[0].startsWith('noel-'));
+  assert.equal(c.stylesSerie.stock.noel, 1);
+  assert.equal(c.dollars, p0 + 200);
+  assert.equal(noterNoel(c, victoire, '2026-12-03', () => 0), null); // déjà réussie
+  assert.equal(c.stylesSerie.stock.noel, 1);
+  assert.equal(c.dollars, p0 + 200);
+});
+
+test('quête 2 : booster de Noël de 3 cartes différentes (nouvelles d\'abord) et 200 pièces', () => {
+  const c = nouvelleCollection();
+  c.exemplaires['noel-cocoach'] = 1;
+  const p0 = c.dollars;
+  const g = noterNoel(c, { type: 'booster', n: 6 } as never, '2026-12-10', () => 0)!;
+  assert.equal(g.boosters.length, 1);
+  const cartes = g.boosters[0].cartes;
+  assert.equal(cartes.length, 3);
+  assert.equal(new Set(cartes).size, 3);
+  assert.ok(!cartes.includes('noel-cocoach'));
+  assert.deepEqual(g.boosters[0].nouvelles, cartes);
+  assert.equal(c.dollars, p0 + 200);
+});
+
+test('quête 3 : seulement les victoires en ligne ; 1 style, 2 boosters épiques, 300 pièces', () => {
+  const c = nouvelleCollection();
+  const p0 = c.dollars;
+  assert.equal(noterNoel(c, victoire, '2026-12-16', () => 0), null);
+  assert.equal(c.noel.progres['noel-s3'] ?? 0, 0);
+  let g = null;
+  for (let i = 0; i < 5; i++) g = noterNoel(c, enLigne, '2026-12-16', () => 0.5);
+  assert.equal(g!.boosters.length, 2);
+  assert.ok(g!.boosters.every((b) => b.type === 'epique'));
+  assert.equal(c.stylesSerie.stock.noel, 1);
+  assert.equal(c.dollars, p0 + 300);
+});
+
+test('quête 4 : 1 carte Noël (nouvelle si possible), 2 styles, 1 booster de Noël', () => {
+  const c = nouvelleCollection();
+  for (const l of CARTES_NOEL) c.exemplaires[l.id] = 1; // il les a toutes : une carte au hasard quand même
+  let g = null;
+  for (let i = 0; i < 6; i++) g = noterNoel(c, victoire, '2026-12-23', () => 0);
+  assert.equal(g!.boosters.length, 2);
+  assert.equal(g!.boosters[0].cartes.length, 1);
+  assert.equal(g!.boosters[1].cartes.length, 3);
+  assert.equal(c.stylesSerie.stock.noel, 2);
+});
+
+test('boutique de Noël : fermée, trop chère, puis achat d\'un style et d\'une carte', () => {
+  const c = nouvelleCollection();
+  c.dollars = EVENEMENT_NOEL.prixStyle + EVENEMENT_NOEL.prixCarte;
+  assert.ok('erreur' in acheterNoel(c, 'style', '2026-12-05', false, () => 0));
+  assert.ok('erreur' in acheterNoel(c, 'style', '2026-12-26', true, () => 0));
+  assert.ok(!('erreur' in acheterNoel(c, 'style', '2026-12-05', true, () => 0)));
+  assert.equal(c.stylesSerie.stock.noel, 1);
+  const r = acheterNoel(c, 'carte', '2026-12-05', true, () => 0);
+  assert.ok('booster' in r && r.booster!.cartes[0].startsWith('noel-'));
+  assert.equal(c.dollars, 0);
+  assert.match((acheterNoel(c, 'style', '2026-12-05', true, () => 0) as { erreur: string }).erreur, /500 pièces/);
+});
+
+test('sauvegarde Noël : relue telle quelle, valeurs abîmées ignorées', () => {
+  const c = nouvelleCollection();
+  noterNoel(c, victoire, '2026-12-03', () => 0);
+  assert.deepEqual(depuisSauvegarde(JSON.parse(JSON.stringify(c))).noel, { progres: { 'noel-s1': 1 }, faites: [] });
+  assert.deepEqual(lireNoel({ progres: { 'noel-s1': -2, inconnu: 4, 'noel-s2': 3 }, faites: ['noel-s1', 'triche', 3] }), { progres: { 'noel-s2': 3 }, faites: ['noel-s1'] });
+  assert.deepEqual(depuisSauvegarde({}).noel, { progres: {}, faites: [] });
+});
+
+test('cadeaux d\'événement Noël : style, carte, et booster du 24 (3 cartes Noël)', () => {
+  const c = (cadeau: string) => creditEvenement({ cadeau: cadeau as never, titre: 'Noël', quantite: 1, carte: '' });
+  assert.equal(c('style-noel').stylesNoel, 1);
+  assert.equal(c('carte-noel').cartesNoel, 1);
+  assert.equal(c('booster-noel').cartesNoel, 3);
+  assert.equal(c('booster-noel').stylesNoel, undefined);
+  assert.ok(JSON.stringify(CALENDRIER_AVENT).includes('booster-noel'));
+  const col = nouvelleCollection();
+  const p = ajouterCredit(null, c('booster-noel'), 'evt-noel-24', T0);
+  const recus = appliquerPortefeuille(col, p, () => 0);
+  assert.equal(recus.length, 1);
+  assert.equal(col.aOuvrir.at(-1)!.boosters.length, 1); // un seul paquet
+  assert.equal(CARTES_NOEL.filter((l) => (col.exemplaires[l.id] ?? 0) > 0).length, 3); // 3 cartes différentes
+});

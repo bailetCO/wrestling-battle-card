@@ -205,7 +205,7 @@ test('menus : chaque tuile ou mode apparaît quand la quête qui s\'en sert est 
   assert.ok(!tuileVisible(vu('invitation'), 'fusion') && tuileVisible(vu('fusion'), 'fusion'));
   assert.ok(fonctionVisible(vu('combos'), 'combos') && fonctionVisible(vu('enchainement'), 'enchainement'));
   assert.ok(fonctionVisible(vu('equipe'), 'equipe') && fonctionVisible(vu('rival'), 'infini'));
-  assert.ok(fonctionVisible(vu('fort'), 'fort') && fonctionVisible(vu('argent'), 'amis') && !fonctionVisible(vu('achat'), 'amis'));
+  assert.ok(fonctionVisible(vu('fort'), 'fort') && fonctionVisible(vu('deck'), 'amis') && !fonctionVisible(vu('carriere'), 'amis'));
   assert.ok(tuileVisible(vu('club-10'), 'saison'));
 });
 

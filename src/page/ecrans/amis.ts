@@ -72,8 +72,9 @@ export function ecranAmis(message = '') {
   if (acces() === 'ailleurs') {
     app.innerHTML = `
       <main class="amis">
-        <header class="titre">
-          <h1>Combat entre amis</h1>
+        <header class="titre avec-retour-haut">
+          <a class="retour-haut" href="#combat" aria-label="Retour au choix du combat">‹ Retour</a>
+        <h1>Combat entre amis</h1>
           <p>Le combat entre amis se joue sur la version du jeu ouverte à tous : pas besoin de compte, il suffit du lien. Ouvre-la sur ton téléphone et envoie le même lien à ton ami.</p>
         </header>
         <section class="bloc">
@@ -81,13 +82,14 @@ export function ecranAmis(message = '') {
           <p class="note">Adresse : ${ADRESSE_PUBLIQUE}</p>
           <p class="note">Ta collection est gardée séparément sur chaque version du jeu.</p>
         </section>
-        <a class="lien" href="#">Retour</a>
+        <a class="lien" href="#combat">Retour</a>
       </main>`;
     return;
   }
   app.innerHTML = `
     <main class="amis">
-      <header class="titre">
+      <header class="titre avec-retour-haut">
+        <a class="retour-haut" href="#combat" aria-label="Retour au choix du combat">‹ Retour</a>
         <h1>Combat entre amis</h1>
         <p>Toi et ton ami ouvrez ce même lien sur vos téléphones. L'un crée une salle, l'autre tape son code. Toutes les cartes sont permises entre amis.</p>
       </header>
@@ -114,7 +116,7 @@ export function ecranAmis(message = '') {
         </form>
       </section>
       ${boutonTuto('amis')}
-      <a class="lien" href="#">Retour</a>
+      <a class="lien" href="#combat">Retour</a>
     </main>`;
   brancherTutos();
   brancherStyle('ligne', () => undefined);
