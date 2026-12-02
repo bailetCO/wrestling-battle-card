@@ -77,6 +77,11 @@ maillot de lutte (singlet) sur ses illustrations de Noël, et chaque groupe est 
 - **Groupe 3, 22 décembre** : maillot de lutte **sur le thème de Noël** : rouge et blanc façon père Noël, motifs de flocons
   et de sapins, liseré blanc façon fourrure, sans aucun texte.
 Dans le prompt ci-dessous, remplacer « il porte … » par le maillot de son groupe.
+
+**À préciser pour chaque nouveau (Corentin, 02/12/2026)** : sa catégorie, **créateur de contenu** (code créateur et carte
+créateur, mention « Créateur ») ou **lutteur connu** (seulement la carte de l'événement, mention « Lutteur » ou
+« Légende de la lutte », à choisir). Un lutteur connu n'a pas encore d'illustration dans le jeu : joindre ses photos
+au prompt (elles restent chez Corentin, jamais dans le dépôt), sans reproduire aucun logo.
 Pour chaque nouveau créateur, 2 cartes (en plus de la présentation) :
 ```
 Version Noël de la carte de <NOM> (illustration actuelle jointe).
