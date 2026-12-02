@@ -262,3 +262,52 @@ test('familles de la série Noël : même spéciale par famille, deck de départ
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.familleNoel, 'rouge');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.origine, 'Team · Réunion 🇷🇪');
 });
+
+test('étiquette « ❄ Famille · +3 % » aux couleurs de sa famille (4 couleurs différentes)', async () => {
+  const { FAMILLES_NOEL } = await import('../src/moteur/config');
+  const { etiquetteFamille } = await import('../src/page/carte-serie');
+  const fonds = new Set<string>();
+  for (const [id, f] of Object.entries(FAMILLES_NOEL)) {
+    const html = etiquetteFamille(id);
+    assert.ok(html.includes(f.couleurs.fond[1]) && html.includes(`color:${f.couleurs.texte}`), id);
+    assert.ok(html.includes(`❄ ${f.nom} · +3 %`), id);
+    fonds.add(f.couleurs.fond[1]);
+  }
+  assert.equal(fonds.size, 4);
+  assert.ok(etiquetteFamille(undefined).includes(FAMILLES_NOEL.bleu.couleurs.fond[1]));
+});
+
+test('cartes Noël dans les boosters : une chance par booster (1 %, 3 %, 5 %), seulement en décembre, en priorité une carte manquante', async () => {
+  const { EVENEMENT_NOEL, creerHasard } = await import('../src/moteur');
+  const { nouvelleCollection, ouvrirBooster, nbExemplaires } = await import('../src/page/collection');
+  const { cartesNoelDevoilees } = await import('../src/page/noel');
+  const D = EVENEMENT_NOEL.dansBoosters;
+  assert.deepEqual(D.chances, { classique: 0.01, rare: 0.03, epique: 0.05 });
+  assert.equal(D.fin, '2026-12-31');
+  const essai = (type: 'classique' | 'rare' | 'epique', jour: string, n = 20000) => {
+    const c = nouvelleCollection(); const h = creerHasard(7); let avecNoel = 0;
+    for (let i = 0; i < n; i++) {
+      const b = ouvrirBooster(c, h, type, jour);
+      const nb = b.cartes.filter((id) => id.startsWith('noel-')).length;
+      assert.ok(nb <= 1, 'jamais plus d\'une carte Noël par booster');
+      assert.equal(b.cartes.length, { classique: 3, rare: 5, epique: 8 }[type], 'le booster garde son nombre de cartes');
+      if (nb) { avecNoel++; assert.ok(b.cartes.at(-1)!.startsWith('noel-'), 'la carte Noël s\'ouvre en dernier'); }
+    }
+    return avecNoel / n;
+  };
+  for (const [type, p] of Object.entries(D.chances) as ['classique' | 'rare' | 'epique', number][]) {
+    const f = essai(type, '2026-12-20');
+    assert.ok(f > p * 0.7 && f < p * 1.3, `${type} : ${f}`);
+    assert.equal(essai(type, '2027-01-01', 2000), 0, `${type} : plus rien après le 31 décembre`);
+    assert.equal(essai(type, '2026-11-30', 2000), 0, `${type} : rien avant le 1er décembre`);
+  }
+  // Le 31 décembre compte encore ; avant le 8 décembre, seules les cartes dévoilées (pas Sofiane) peuvent sortir.
+  assert.ok(essai('epique', '2026-12-31', 4000) > 0);
+  const c = nouvelleCollection(); const h = creerHasard(3); const vues = new Set<string>();
+  for (let i = 0; i < 6000; i++) for (const id of ouvrirBooster(c, h, 'epique', '2026-12-05').cartes) if (id.startsWith('noel-')) vues.add(id);
+  const devoilees = cartesNoelDevoilees('2026-12-05').map((l) => l.id);
+  assert.ok([...vues].every((id) => devoilees.includes(id)) && !vues.has('noel-sofiane'));
+  // Priorité aux cartes manquantes : toutes les cartes dévoilées finissent par sortir.
+  assert.equal(vues.size, devoilees.length);
+  assert.ok(devoilees.every((id) => nbExemplaires(c, id) >= 1));
+});

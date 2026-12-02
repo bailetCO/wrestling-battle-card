@@ -44,11 +44,11 @@ test('ancienne sauvegarde : complétée jusqu\'à 20 cartes différentes, une se
   assert.deepEqual(encore.exemplaires, r.exemplaires);
 });
 
-test('boosters : légendaires très rares (environ 1 carte sur 100)', () => {
+test('boosters : légendaires très rares (environ 1 carte sur 100, hors période des cartes Noël)', () => {
   const c = nouvelleCollection();
   const h = creerHasard(9);
   let leg = 0, total = 0;
-  for (let i = 0; i < 4000; i++) for (const id of ouvrirBooster(c, h).cartes) { total++; if (LUTTEURS.find((l) => l.id === id)!.rarete === 'legendaire') leg++; }
+  for (let i = 0; i < 4000; i++) for (const id of ouvrirBooster(c, h, undefined, '2027-01-15').cartes) { total++; if (LUTTEURS.find((l) => l.id === id)!.rarete === 'legendaire') leg++; }
   assert.ok(leg / total > 0.003 && leg / total < 0.02, `${leg}/${total}`);
 });
 

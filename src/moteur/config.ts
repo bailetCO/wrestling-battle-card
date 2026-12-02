@@ -1152,11 +1152,12 @@ export const PAR_GROUPE_NOEL = 6;
 // Familles de la série Noël (Corentin, 02/12/2026) : un 2e critère à côté de la nation (la nation affichée reste
 // le pays). Chaque famille a son type d'attaque spéciale. Bleu = les 6 créateurs d'origine (maillot bleu) ;
 // les autres = les groupes de dévoilement. Plus tard : bonus de famille dans un club ou un pôle, comme une nation.
-export const FAMILLES_NOEL: Record<string, { nom: string; speciale: 'attaque' | 'defense' | 'feinte' | 'contre' }> = {
-  bleu: { nom: 'Bleu', speciale: 'defense' },
-  rouge: { nom: 'Rouge', speciale: 'attaque' },
-  wbc: { nom: 'WBC game', speciale: 'feinte' },
-  noel: { nom: 'Noël', speciale: 'contre' },
+// Couleurs de l'étiquette « ❄ Famille · +3 % » (Corentin, 02/12/2026) : dégradé de fond et couleur du texte.
+export const FAMILLES_NOEL: Record<string, { nom: string; speciale: 'attaque' | 'defense' | 'feinte' | 'contre'; couleurs: { fond: [string, string]; texte: string } }> = {
+  bleu: { nom: 'Bleu', speciale: 'defense', couleurs: { fond: ['#0d3a8c', '#2a6fdb'], texte: '#fff' } },
+  rouge: { nom: 'Rouge', speciale: 'attaque', couleurs: { fond: ['#8a0010', '#d23a4a'], texte: '#fff' } },
+  wbc: { nom: 'WBC game', speciale: 'feinte', couleurs: { fond: ['#c9921e', '#f2c14e'], texte: '#0b1430' } },
+  noel: { nom: 'Noël', speciale: 'contre', couleurs: { fond: ['#0f5a30', '#1f8a4c'], texte: '#fff' } },
 };
 // Deux catégories de « créateurs » (Corentin, 02/12/2026), à préciser à chaque nouvelle carte :
 // - 'contenu' : créateur de contenu, avec son code et sa carte créateur ; il peut aussi entrer dans une
@@ -1213,6 +1214,10 @@ export const EVENEMENT_NOEL = {
   ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: RecompenseNoel }[],
   // Booster de Noël (Corentin, 02/12/2026) : 3 cartes de la série Noël, différentes et si possible nouvelles.
   cartesBooster: 3,
+  // Cartes Noël dans les boosters de la boutique et des récompenses (Corentin, 02/12/2026) : une chance par
+  // booster (pas par carte) qu'une de ses cartes soit remplacée par une carte Noël dévoilée, en priorité une
+  // que le joueur n'a pas. Du début de l'événement jusqu'au 31 décembre inclus (jours de Paris).
+  dansBoosters: { fin: '2026-12-31', chances: { classique: 0.01, rare: 0.03, epique: 0.05 } },
 };
 
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.

@@ -1,6 +1,7 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
 import { lireStyles, stylesVides, type EtatStyles } from './series';
-import { lireNoel, noelVide, type EtatNoel } from './noel';
+import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
+import { jourParis } from './phrases-chargement';
 import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
 import { contientGrosMot } from '../../functions/src/clans-regles';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
@@ -257,7 +258,7 @@ function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
 }
 
 // Ouvre un booster (classique ou rare, au hasard) et ajoute ses cartes à la collection.
-export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooster): Booster {
+export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooster, jour: string = jourParis(Date.now())): Booster {
   const B = REGLES.collection.boosters;
   const type: TypeBooster = impose ?? (hasard() < B.chanceRare ? 'rare' : 'classique');
   // Booster épique : les cartes garanties en dernier (la meilleure à la fin de l'ouverture).
@@ -267,6 +268,9 @@ export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooste
     ...Array.from({ length: B[type].cartes - garanties.length }, () => tirerCarte(hasard)),
     ...garanties.map((r) => tirerCarte(hasard, r)),
   ];
+  // Carte Noël (décembre) : elle remplace la 1re carte tirée au hasard et s'ouvre en dernier.
+  const noel = carteNoelEnBooster(c, type, hasard, jour);
+  if (noel) { cartes.shift(); cartes.push(noel); }
   const nouvelles: string[] = [];
   for (const id of cartes) {
     if (nbExemplaires(c, id) === 0) nouvelles.push(id);

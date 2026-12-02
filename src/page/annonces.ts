@@ -26,6 +26,7 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
     { qui: 'darius', humeur: 'content', texte: `Coach ! L'arène s'est habillée pour Noël. Jusqu'au ${fin}, il y a de quoi gagner : écoute bien.` },
     { qui: 'darius', humeur: 'malin', texte: 'Nouveau : la série Noël, dans un nouvel onglet de ta Collection. Les créateurs du jeu y sont déjà, en Champions du Monde.' },
     { qui: 'darius', humeur: 'content', texte: arrivants(jour) },
+    { qui: 'darius', humeur: 'malin', texte: 'Ouvre l\'œil : jusqu\'au 31 décembre, une carte Noël peut se cacher dans tes boosters, même un simple booster classique.' },
     { qui: 'darius', humeur: 'content', texte: 'Et le style Noël : de la neige qui tombe et le badge du père Noël, à poser sur la carte de ton choix. Elle le garde pour toujours.' },
     { qui: 'cocoach', humeur: 'arrogant', texte: 'Ma carte de Noël est la plus belle de la série. Essaie de l\'avoir, pour voir.' },
   ];
