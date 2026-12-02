@@ -7,6 +7,9 @@ import type { Humeur } from './dialogues';
 
 export interface Communaute { joueurs: number; enLigne: number }
 
+// Compte Instagram du jeu (Corentin, 02/12/2026) : « Soutenir le créateur du jeu » dans la fenêtre Communauté.
+export const INSTAGRAM_JEU = 'https://www.instagram.com/wrestlingbattlecard/';
+
 // Le palier atteint (index dans REGLES.communaute.paliers).
 export function palierDe(joueurs: number): number {
   const P = REGLES.communaute.paliers;

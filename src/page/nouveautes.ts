@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.68.1';
+export const VERSION = '0.68.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.68.2',
+    date: '2026-12-02',
+    lignes: [
+      'Suis le jeu sur Instagram depuis la fenêtre de la communauté : c’est le meilleur moyen de soutenir son créateur !',
+      'L’étiquette « Combat classé » de l’écran des combats en ligne est de nouveau lisible.',
+    ],
+  },
   {
     version: '0.68.1',
     date: '2026-12-02',

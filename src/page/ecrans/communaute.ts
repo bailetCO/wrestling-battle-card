@@ -3,7 +3,7 @@
 // joueurs ayant joué et en ligne ; Darius et Cocoach de plus en plus contents ; bouton pour partager le jeu.
 
 import { REGLES } from '../../moteur';
-import { REPLIQUES_COMMUNAUTE, aMontrer, lireCommunaute, palierDe, texteCommunaute } from '../communaute';
+import { INSTAGRAM_JEU, REPLIQUES_COMMUNAUTE, aMontrer, lireCommunaute, palierDe, texteCommunaute } from '../communaute';
 import { jourParis } from '../phrases-chargement';
 import { portraitPersonnage } from '../portrait';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -48,7 +48,10 @@ export async function montrerCommunaute() {
       ${bulle('darius', r.darius[0], texteCommunaute(r.darius[1], c.joueurs))}
       ${bulle('cocoach', r.cocoach[0], texteCommunaute(r.cocoach[1], c.joueurs))}
       <p class="note etat-partage" role="status"></p>
-      <div class="fin-boutons"><button class="principal" data-partager-jeu>📣 Partager le jeu</button><button class="lien" data-fermer>Plus tard</button></div>`, true);
+      <div class="fin-boutons"><button class="principal" data-partager-jeu>📣 Partager le jeu</button>
+        <a class="secondaire lien-bouton" href="${INSTAGRAM_JEU}" target="_blank" rel="noopener">📷 Suivre le jeu sur Instagram</a>
+        <button class="lien" data-fermer>Plus tard</button></div>
+      <p class="note communaute-insta">Un abonnement, un like, un partage : c'est le meilleur moyen de soutenir le créateur du jeu 🙏</p>`, true);
     f.querySelector('[data-partager-jeu]')!.addEventListener('click', async () => {
       const etat = f.querySelector<HTMLElement>('.etat-partage')!;
       const res = await partagerLien();
