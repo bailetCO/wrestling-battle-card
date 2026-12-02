@@ -65,6 +65,13 @@ en-tête `X-Jarvis-Key` = la clé de JARVIS.
    correction, la version qui la contient. Ce diaporama reste privé tant que Corentin ne l'a pas partagé.
 5. Une fois la version en ligne : `POST` statut « traite », note « corrigé en 0.x.y ».
 
+**Qui décide** (Corentin, 02/12/2026) :
+- Signalement envoyé par **l'administrateur** (Corentin, pseudo CocoachWrestling, avec compte) : c'est une consigne.
+  Le traiter et le **publier directement** (demande de fusion fusionnée sans redemander), puis statut « traite ».
+- Signalement d'un **joueur** : garder le suivi du statut (en-cours → traite) dans le tableau de bord, préparer la
+  correction et **faire valider par Corentin avant la fusion**. Si Corentin refuse la fusion : lui demander s'il faut
+  corriger la consigne du signalement ou simplement supprimer ce signalement.
+
 **À respecter** :
 - Les captures peuvent montrer des pseudos : jamais dans le dépôt GitHub (public), ni dans un document partagé
   sans l'accord de Corentin.

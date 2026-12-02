@@ -18,6 +18,9 @@ import { boutonBugMasque, envoyerSignalement, masquerBoutonBug } from '../signal
 import { preparerOriginal } from '../photos-image';
 import { versBase64 } from '../photos';
 import { VERSION } from '../nouveautes';
+import { compteActuel } from '../compte';
+import { fenetreCompte } from './compte';
+import { choisirPlace, type Rect } from '../place-bouton';
 
 const envoi = (d: Donnees) => envoyer(deposer, 'avis', d, 'avis');
 
@@ -48,25 +51,38 @@ function contexte(): ContexteBug {
 
 const cases = (nom: string, choix: string[]) => `<div class="av-cases">${choix.map((c) => `<label class="av-case"><input type="checkbox" name="${nom}" value="${echap(c)}"> ${echap(c)}</label>`).join('')}</div>`;
 
+// E-mail de réponse (Corentin, 02/12/2026) : avec un compte, c'est celui du compte (affiché, non modifiable ;
+// le serveur prend de toute façon l'adresse de la connexion) ; sans compte, le champ (15 ans et plus) et un lien
+// « Créer mon compte ».
 const blocContact = () => {
   const c = contact();
+  const compte = compteActuel();
+  if (compte?.email) return `<div class="av-contact">
+    <p class="note">Réponse envoyée à l'adresse de ton compte : <b>${echap(compte.email)}</b>.<br>Signé de ton pseudo de coach (${echap(S.collection.coach ?? '')}). L'adresse n'est jamais affichée dans le jeu.</p>
+  </div>`;
   return `<div class="av-contact">
     <label class="av-case"><input type="checkbox" name="age15" ${c.age15 ? 'checked' : ''}> J'ai 15 ans ou plus</label>
     <label class="av-email" ${c.age15 ? '' : 'hidden'}>${QUESTIONS.email}
       <input type="email" name="email" maxlength="120" autocomplete="email" value="${echap(c.email)}" placeholder="toi@exemple.fr"></label>
-    <p class="note">Signé de ton pseudo de coach (${echap(S.collection.coach ?? '')}). L'adresse sert seulement à te répondre, elle n'est jamais affichée dans le jeu.</p>
+    <p class="note">Signé de ton pseudo de coach (${echap(S.collection.coach ?? '')}). L'adresse sert seulement à te répondre, elle n'est jamais affichée dans le jeu.
+      <button type="button" class="lien" data-creer-compte>Créer mon compte</button> : on te répondra à son adresse.</p>
   </div>`;
 };
 
 function brancherContact(f: HTMLElement) {
-  const age = f.querySelector<HTMLInputElement>('[name="age15"]')!;
-  age.addEventListener('change', () => { f.querySelector<HTMLElement>('.av-email')!.hidden = !age.checked; });
+  const age = f.querySelector<HTMLInputElement>('[name="age15"]');
+  age?.addEventListener('change', () => { f.querySelector<HTMLElement>('.av-email')!.hidden = !age.checked; });
+  f.querySelector('[data-creer-compte]')?.addEventListener('click', () => { fermerFenetre(); fenetreCompte(); });
 }
 
-const lireContact = (f: HTMLElement) => ({
-  age15: f.querySelector<HTMLInputElement>('[name="age15"]')!.checked,
-  email: f.querySelector<HTMLInputElement>('[name="email"]')!.value,
-});
+const lireContact = (f: HTMLElement) => {
+  const compte = compteActuel();
+  if (compte?.email) return { age15: contact().age15, email: compte.email };
+  return {
+    age15: f.querySelector<HTMLInputElement>('[name="age15"]')!.checked,
+    email: f.querySelector<HTMLInputElement>('[name="email"]')!.value,
+  };
+};
 
 async function envoyerEtConclure(f: HTMLElement, d: Donnees | string, merci: string, apres = () => {}) {
   const zone = f.querySelector('.av-etat')!;
@@ -227,11 +243,46 @@ export function installerBoutonBug() {
     fenetreBug('', capture);
   });
   document.body.append(b);
+  surveillerPlace(b);
+}
+
+// Place du bouton 🐞 (Corentin, 02/12/2026) : à chaque changement d'écran, il se pose dans la première place
+// libre (sans bouton, texte ni image dessous) parmi quelques emplacements au bord de l'écran.
+const OBSTACLES = 'button, a, input, select, textarea, label, [role="button"], [data-action], img, svg, canvas, h1, h2, h3, p, li, span, b, strong, small, .carte, [class*="tuile"], [class*="rond"], [class*="badge"]';
+function placerBouton(b: HTMLElement) {
+  if (b.hidden) return;
+  const L = innerWidth, H = innerHeight, t = 34;
+  const bas = Math.max(0, H - 104 - t - 8);
+  // Préférence : l'ancienne place (bas gauche), le bas droit, puis les bords en remontant (tous les 4 %).
+  const cands: Rect[] = [{ x: 8, y: bas, w: t, h: t }, { x: L - t - 8, y: bas, w: t, h: t }];
+  for (let p = 0.84; p >= 0.12; p -= 0.04) {
+    const y = Math.round(H * p);
+    if (y + t < bas) cands.push({ x: 4, y, w: t, h: t }, { x: L - t - 4, y, w: t, h: t });
+  }
+  const obstacles: Rect[] = [];
+  for (const e of document.querySelectorAll<HTMLElement>(OBSTACLES)) {
+    if (e === b || b.contains(e)) continue;
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > H || r.right < 0 || r.left > L) continue;
+    if (r.width * r.height > L * H * 0.4) continue; // fonds et grands conteneurs : pas des obstacles
+    obstacles.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+  }
+  const c = cands[choisirPlace(cands, obstacles)];
+  Object.assign(b.style, { left: `${c.x}px`, top: `${c.y}px`, right: 'auto', bottom: 'auto' });
+}
+function surveillerPlace(b: HTMLElement) {
+  let attente = 0;
+  const plus_tard = () => { clearTimeout(attente); attente = window.setTimeout(() => placerBouton(b), 300); };
+  addEventListener('hashchange', plus_tard);
+  addEventListener('resize', plus_tard);
+  new MutationObserver((l) => { if (l.some((m) => m.target !== b && !b.contains(m.target as Node))) plus_tard(); })
+    .observe(document.body, { childList: true, subtree: true });
+  plus_tard();
 }
 export function afficherBoutonBug(oui: boolean) {
   masquerBoutonBug(!oui);
   const b = document.querySelector<HTMLElement>('.bouton-bug');
-  if (b) b.hidden = !oui;
+  if (b) { b.hidden = !oui; if (oui) placerBouton(b); }
 }
 
 // ---------- Invitation dans le menu (une fois, après le 5e combat) ----------

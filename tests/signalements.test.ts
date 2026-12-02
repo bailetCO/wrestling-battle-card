@@ -104,3 +104,11 @@ test('« Copier pour Claude » : tout le signalement en texte, sans e-mail ni ca
   assert.match(t, /… \(coupé\)/);
   assert.ok(t.length < COPIE_COMBAT_MAX + 1000);
 });
+
+test('E-mail du signalement : celui du compte, sinon celui du formulaire (02/12/2026)', async () => {
+  const { emailRetenu } = await import('../functions/src/signalements-regles');
+  assert.equal(emailRetenu(true, 'coco@exemple.fr', 'autre@exemple.fr'), 'coco@exemple.fr');
+  assert.equal(emailRetenu(false, 'coco@exemple.fr', 'autre@exemple.fr'), 'autre@exemple.fr');
+  assert.equal(emailRetenu(true, undefined, ''), null);
+  assert.equal(emailRetenu(true, 'pas-un-mail', 'autre@exemple.fr'), 'autre@exemple.fr');
+});
