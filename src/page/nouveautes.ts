@@ -12,6 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-02',
     lignes: [
       'Sur les cartes Noël, l’étiquette « ❄ Famille · +3 % » prend la couleur de sa famille : Bleu en bleu, Rouge en rouge, WBC game en or, Noël en vert sapin.',
+      'Jusqu’au 31 décembre, une carte Noël peut se cacher dans tes boosters : 1 % en classique, 3 % en rare, 5 % en épique.',
       'Coach David est arrivé : entre son code COACHDAVILUTTE dans Collection › Créateurs pour gagner sa carte et un booster épique.',
     ],
   },
