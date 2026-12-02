@@ -2,8 +2,9 @@
 // - preparerOriginal : la photo du joueur, envoyée telle quelle (02/12/2026, demande de Corentin) : ni filtre
 //   ni recadrage ; seulement réduite (grand côté ≤ REGLES.photos.original.coteMax) et allégée pour tenir
 //   dans une fiche Firebase. Corentin la télécharge pour la transformer en illustration.
-// - preparerImage : l'image stylisée déposée par Corentin, recadrée au format de la carte (3:2), réduite
-//   et allégée (REGLES.photos.poidsMax). Plus aucun filtre automatique.
+// - preparerPleine : l'image stylisée déposée par Corentin, sans recadrage (elle couvre toute la carte, comme
+//   les cartes de la série Noël), réduite pour tenir dans REGLES.photos.pleine et allégée (REGLES.photos.poidsMax).
+// - preparerImage : une image recadrée au format 3:2 (plus utilisée pour les photos des joueurs).
 // Format webp si le navigateur sait le fabriquer, sinon jpeg (anciens iPhone) ; les originales en jpeg.
 
 import { REGLES } from '../moteur';
@@ -47,6 +48,29 @@ export async function preparerOriginal(fichier: File): Promise<ImagePhoto | stri
   } finally {
     image.close();
   }
+}
+
+// L'image entière, réduite pour tenir dans le cadre de la carte, sous le poids maximal.
+export async function preparerPleine(fichier: File): Promise<ImagePhoto | string> {
+  const P = REGLES.photos;
+  const image = await lire(fichier);
+  if (typeof image === 'string') return image;
+  const k = Math.min(1, P.pleine.largeur / image.width, P.pleine.hauteur / image.height);
+  const toile = document.createElement('canvas');
+  toile.width = Math.max(1, Math.round(image.width * k));
+  toile.height = Math.max(1, Math.round(image.height * k));
+  const ctx = toile.getContext('2d');
+  if (!ctx) { image.close(); return 'Ton navigateur ne sait pas préparer l\'image.'; }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, toile.width, toile.height);
+  image.close();
+  for (const q of P.qualite) {
+    let b = await enBlob(toile, 'image/webp', q);
+    if (!b || b.type !== 'image/webp') b = await enBlob(toile, 'image/jpeg', q);
+    if (!b) break;
+    if (b.size <= P.poidsMax) return { octets: new Uint8Array(await b.arrayBuffer()), format: b.type === 'image/webp' ? 'webp' : 'jpeg' };
+  }
+  return 'Cette image est trop lourde, même allégée. Essaie une autre image.';
 }
 
 // Rend l'image recadrée prête à envoyer, ou une phrase d'erreur.

@@ -23,8 +23,7 @@ export function brancherBoutonAdmin(racine: ParentNode) {
   if (pastille) void lirePhotosEnAttente().then((l) => { if (l.length && pastille.isConnected) { pastille.textContent = `${l.length} photo${l.length > 1 ? 's' : ''}`; pastille.hidden = false; } }).catch(() => {});
 }
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
-import { preparerImage } from '../photos-image';
-import { recadrer } from './recadreur';
+import { preparerPleine } from '../photos-image';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -112,7 +111,7 @@ function fichePhoto(p: PhotoAVerifier, i: number): string {
     ${p.originales ? '' : '<p class="note">Ancienne photo : déjà filtrée et recadrée à l\'envoi (l\'originale n\'a pas été gardée).</p>'}
     ${attente ? '' : `<p class="note">${p.stylisee ? `✓ Image stylisée déposée le ${dateCourte(p.stylisee)}.` : 'Pas encore d\'image stylisée : la carte montre l\'ancienne photo.'}</p>`}
     <div class="fin-boutons tb-telecharger">${telecharger}</div>
-    <div class="tb-stylisee" hidden><p class="note">Image stylisée (ce que verront les joueurs) :</p><img alt="Image stylisée"></div>
+    <div class="tb-stylisee" hidden><p class="note">Image stylisée (toute la carte, ce que verront les joueurs) :</p><img alt="Image stylisée"></div>
     <div class="fin-boutons">
       <label class="secondaire lien-bouton">${p.stylisee || !attente ? 'Déposer une nouvelle image stylisée' : 'Déposer l\'image stylisée'}<input type="file" accept="image/*" data-stylisee hidden></label>
       ${attente ? '<button class="principal" data-accepter disabled>Accepter</button><button class="secondaire" data-refuser>Refuser…</button>' : '<button class="principal" data-mettre disabled>Mettre sur sa carte</button>'}
@@ -146,19 +145,17 @@ function brancherFiches(zone: HTMLElement, photos: PhotoAVerifier[]) {
       const fichier = champ.files?.[0];
       champ.value = '';
       if (!fichier) return;
-      recadrer(fichier, async (z) => {
+      void (async () => {
         msg.textContent = 'Préparation…';
-        const P = REGLES.photos;
-        const carte = await preparerImage(fichier, P.largeur, P.hauteur, z);
-        const presentation = typeof carte === 'string' ? carte : await preparerImage(fichier, P.largeurPresentation, P.hauteurPresentation, z);
-        if (typeof carte === 'string' || typeof presentation === 'string') { msg.textContent = typeof carte === 'string' ? carte : String(presentation); return; }
-        stylisee = { carte, presentation };
+        const carte = await preparerPleine(fichier);
+        if (typeof carte === 'string') { msg.textContent = carte; return; }
+        stylisee = { carte };
         const vue = li.querySelector<HTMLElement>('.tb-stylisee')!;
         vue.querySelector('img')!.src = URL.createObjectURL(new Blob([carte.octets as BlobPart], { type: `image/${carte.format}` }));
         vue.hidden = false;
         li.querySelectorAll<HTMLButtonElement>('[data-accepter], [data-mettre]').forEach((b) => { b.disabled = false; });
         msg.textContent = p.statut === 'attente' ? 'Image stylisée prête : tu peux accepter.' : 'Image stylisée prête : « Mettre sur sa carte » la remplace chez tous les joueurs.';
-      }, (e) => { msg.textContent = e; }, 'Cadre l\'image stylisée', 'Fais glisser l\'image pour la placer dans le cadre de la carte. Ce qui est en dehors ne sera pas gardé.');
+      })();
     });
     li.querySelector('[data-accepter]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await accepterPhoto(p, stylisee), '✓ Acceptée : l\'image stylisée est sur sa carte.'); });
     li.querySelector('[data-mettre]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await deposerStylisee(p, stylisee), '✓ L\'image stylisée est sur sa carte.'); });
@@ -171,7 +168,7 @@ function brancherFiches(zone: HTMLElement, photos: PhotoAVerifier[]) {
 
 function remplirPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
   zone.innerHTML = `<section class="bloc tb-bloc"><h2>Photos à vérifier <small>${photos.length}</small></h2>${photos.length
-    ? `<p class="note">Vérifie que c'est bien un lutteur, sans texte, logo ou geste déplacé. Télécharge la photo, transforme-la en illustration (discussion ChatGPT), puis dépose l'image stylisée : c'est elle seule qui apparaît sur sa carte. Refusée : elle est effacée et le joueur peut en envoyer une autre.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
+    ? `<p class="note">Vérifie que c'est bien un lutteur, sans texte, logo ou geste déplacé. Télécharge la photo, transforme-la en illustration de carte entière (discussion ChatGPT, format portrait 5:7 comme les cartes Noël, 800 × 1120), puis dépose l'image stylisée telle quelle : elle couvre toute sa carte, sans recadrage. Refusée : elle est effacée et le joueur peut en envoyer une autre.</p><ul class="tb-photos">${photos.map(fichePhoto).join('')}</ul>`
     : '<p class="note">Aucune photo en attente.</p>'}</section>`;
   brancherFiches(zone, photos);
 }

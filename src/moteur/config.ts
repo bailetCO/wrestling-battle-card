@@ -765,6 +765,9 @@ export const REGLES = {
     // elles sont très grandes (une fiche Firebase ne dépasse pas 1 Mo). Corentin les télécharge depuis le
     // tableau de bord, les transforme en illustration (style Noël, plus tard « style personnage ») et dépose
     // l'image stylisée, recadrée au format de la carte : c'est elle seule qui apparaît chez les joueurs.
+    // Image stylisée déposée par Corentin (02/12/2026) : pas de recadrage, elle couvre toute la carte comme les
+    // cartes de la série Noël (800 × 1120, format 5:7) ; seulement réduite pour tenir dans ce cadre.
+    pleine: { largeur: 800, hauteur: 1120 },
     original: { coteMax: 2048, cotesSecours: [1600, 1280], qualite: [0.9, 0.82, 0.72, 0.6], poidsMax: 450_000 },
     // Filtre « style carte » (src/page/photos-style.ts, 30/11/2026) : plus appliqué aux photos envoyées (02/12/2026) ;
     // sert encore aux illustrations de la carte Personnage sans photo (style-carte-affichage.ts).

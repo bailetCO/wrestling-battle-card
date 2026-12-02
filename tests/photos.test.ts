@@ -214,3 +214,25 @@ test('Photo : recadrage à la main (glisser et agrandir), la photo couvre toujou
   assert.equal(borner(3000, 4000, 300, 200, { zoom: 9, ox: 0, oy: 0 }).zoom, 3);
   assert.equal(borner(3000, 4000, 300, 200, { zoom: 0.2, ox: 0, oy: 0 }).zoom, 1);
 });
+
+test('Image stylisée : elle couvre toute la carte (mise en page des séries, comme la série Noël), sans recadrage', async () => {
+  const { lirePhotoPublique } = await import('../src/page/photos-cartes');
+  const { PHOTOS_CARTES, apparenceDe } = await import('../src/page/portrait');
+  const { faceSerie } = await import('../src/page/carte-serie');
+  const { LUTTEURS } = await import('../src/moteur');
+  assert.deepEqual(REGLES.photos.pleine, { largeur: 800, hauteur: 1120 }); // format des cartes Noël (5:7)
+  const p = lirePhotoPublique({ carte: { bytesValue: 'S1' }, format: { stringValue: 'webp' }, pleine: { booleanValue: true } })!;
+  assert.equal(p.pleine, true);
+  assert.equal(p.vignette, p.carte); // la même image sert aussi pour les petits cadres
+  assert.equal(lirePhotoPublique({ carte: { bytesValue: 'S1' } })!.pleine, undefined); // ancienne photo : affichage habituel
+  const def = { ...LUTTEURS[0], id: 'essai-pleine' };
+  PHOTOS_CARTES[def.id] = p;
+  try {
+    assert.equal(apparenceDe(def).pleineCarte, true);
+    for (const n of ['commune', 'rare', 'epique'] as const) {
+      const face = faceSerie(def, n, { style: null, uid: 't' });
+      assert.match(face, /cs-plein/, `${n} : illustration sur toute la carte`);
+      assert.ok(face.includes(p.carte));
+    }
+  } finally { delete PHOTOS_CARTES[def.id]; }
+});

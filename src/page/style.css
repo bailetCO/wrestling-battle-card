@@ -3013,6 +3013,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-rare { --cs-cadre: linear-gradient(145deg, #fff, #b9c4d3 35%, #f4f7fb 55%, #8e9bb0); --cs-f1: #24324d; --cs-f2: #0e1526; --cs-filet: #e6ecf5; --cs-accent: #f2f6ff; }
 .cs-epique { --cs-cadre: linear-gradient(145deg, #9be7b4, #1e6b45 40%, #b9f3cf 58%, #14513a); --cs-f1: #133b2c; --cs-f2: #071811; --cs-filet: #8fe0ad; --cs-accent: #a8f0c2; }
 .cs-epique .cs-fenetre::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,120,220,.28) 35%, rgba(120,220,255,.28) 50%, rgba(255,240,120,.25) 62%, transparent 78%); mix-blend-mode: screen; }
+.cs-plein.cs-epique .cs-fenetre::after { content: none; } /* image sur toute la carte : pas de reflet en rectangle (02/12/2026) */
 .cs-legendaire { --cs-cadre: linear-gradient(145deg, #ffe9a0, #b8861f 40%, #fff2c2 60%, #a8741a); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffd76a; --cs-accent: #ffd76a; }
 .cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #d9a630 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-f1: #1a1305; --cs-f2: #0b0802; --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
 .cs-champion .cs-int::after, .cs-champion-noel .cs-int::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: screen; background: linear-gradient(125deg, transparent 15%, rgba(255,90,90,.18) 30%, rgba(255,230,90,.2) 42%, rgba(90,255,160,.18) 54%, rgba(90,170,255,.2) 66%, transparent 82%); }
@@ -3115,5 +3116,5 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .styles-carte .style-noel-puce.actif { box-shadow: 0 0 0 3px #ffd76a; }
 .cs-bonus { position: relative; align-self: flex-end; margin: 0 4.2cqw -1cqw 0; padding: .4cqw 1.6cqw; border-radius: 3cqw; font: 800 3.4cqw var(--police); box-shadow: 0 0 0 .4cqw #ffd76a; z-index: 2; }
 /* Photos des joueurs (02/12/2026) : téléchargement et image stylisée déposée par l'administrateur. */
-.tb-stylisee img { width: 100%; max-width: 320px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; outline: 2px solid #ffd76a; }
+.tb-stylisee img { width: 100%; max-width: 220px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; outline: 2px solid #ffd76a; }
 .photo-apercu.entiere img { aspect-ratio: auto; object-fit: contain; max-height: 320px; }

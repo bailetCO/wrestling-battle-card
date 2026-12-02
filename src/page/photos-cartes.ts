@@ -10,14 +10,16 @@ import { PHOTOS_CARTES } from './portrait';
 import { ID_PERSONNAGE } from './personnage';
 import { adresseImage, type FormatPhoto } from './photos';
 
-export interface PhotoCarte { carte: string; vignette: string }
+export interface PhotoCarte { carte: string; vignette: string; pleine?: boolean } // pleine : image stylisée qui couvre toute la carte (02/12/2026)
 
 // Traduit la fiche Firestore d'une copie publique en images à afficher (null si elle est abîmée).
-export function lirePhotoPublique(f: Record<string, { stringValue?: string; bytesValue?: string }> | undefined): PhotoCarte | null {
+export function lirePhotoPublique(f: Record<string, { stringValue?: string; bytesValue?: string; booleanValue?: boolean }> | undefined): PhotoCarte | null {
   if (!f?.carte?.bytesValue) return null;
   const format: FormatPhoto = f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp';
   const carte = adresseImage(format, f.carte.bytesValue);
-  return { carte, vignette: f.presentation?.bytesValue ? adresseImage(format, f.presentation.bytesValue) : carte };
+  const p: PhotoCarte = { carte, vignette: f.presentation?.bytesValue ? adresseImage(format, f.presentation.bytesValue) : carte };
+  if (f.pleine?.booleanValue === true) p.pleine = true;
+  return p;
 }
 
 // Lit la photo publique d'un joueur : null s'il n'en a pas ; erreur si Firebase ne répond pas.
@@ -26,7 +28,7 @@ async function lireUne(uid: string): Promise<PhotoCarte | null> {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/photosPubliques/${encodeURIComponent(uid)}`, { headers: { authorization: `Bearer ${s.jeton}` } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Lecture refusée (${r.status})`);
-  return lirePhotoPublique(((await r.json()) as { fields?: Record<string, { stringValue?: string; bytesValue?: string }> }).fields);
+  return lirePhotoPublique(((await r.json()) as { fields?: Record<string, { stringValue?: string; bytesValue?: string; booleanValue?: boolean }> }).fields);
 }
 
 // Photo publique d'un joueur (null : pas de photo acceptée, ou illisible). Mémorisée pendant la partie.
@@ -63,7 +65,10 @@ const CLE = 'wbc-ma-photo';
 function lireCache(uid: string): PhotoCarte | null {
   try {
     const x = JSON.parse(localStorage.getItem(CLE) ?? 'null') as (PhotoCarte & { uid: string }) | null;
-    return x && x.uid === uid && typeof x.carte === 'string' && x.carte.startsWith('data:image/') ? { carte: x.carte, vignette: typeof x.vignette === 'string' && x.vignette.startsWith('data:image/') ? x.vignette : x.carte } : null;
+    if (!(x && x.uid === uid && typeof x.carte === 'string' && x.carte.startsWith('data:image/'))) return null;
+    const p: PhotoCarte = { carte: x.carte, vignette: typeof x.vignette === 'string' && x.vignette.startsWith('data:image/') ? x.vignette : x.carte };
+    if (x.pleine === true) p.pleine = true;
+    return p;
   } catch { return null; }
 }
 function ecrireCache(uid: string, p: PhotoCarte | null) {

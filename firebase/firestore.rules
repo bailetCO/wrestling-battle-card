@@ -394,12 +394,14 @@ service cloud.firestore {
     }
 
     // Photos acceptées (étape 2) : la copie visible par tous les joueurs connectés (étape 4 : affichage
-    // sur les cartes). Écrite seulement par un administrateur ; le joueur peut la retirer.
+    // sur les cartes). Écrite seulement par un administrateur ; le joueur peut la retirer. `pleine` (02/12/2026) :
+    // image stylisée qui couvre toute la carte, comme les cartes de la série Noël.
     match /photosPubliques/{joueur} {
       allow read: if connecte();
       allow create, update: if admin()
         && request.resource.data.keys().hasAll(['carte', 'format', 'accepte'])
-        && request.resource.data.keys().hasOnly(['carte', 'presentation', 'format', 'accepte'])
+        && request.resource.data.keys().hasOnly(['carte', 'presentation', 'format', 'accepte', 'pleine'])
+        && (!a('pleine') || request.resource.data.pleine is bool)
         && request.resource.data.carte is bytes && request.resource.data.carte.size() <= 180000
         && (!a('presentation') || (request.resource.data.presentation is bytes && request.resource.data.presentation.size() <= 180000))
         && request.resource.data.format in ['webp', 'jpeg']

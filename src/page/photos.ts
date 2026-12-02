@@ -272,9 +272,10 @@ export async function lirePhotosAdmin(statut: 'attente' | 'acceptee'): Promise<P
 export const lirePhotosEnAttente = () => lirePhotosAdmin('attente');
 export const trierPhotosAdmin = (l: PhotoAVerifier[]) => [...l].sort((a, b) => (a.statut === 'attente' ? a.envoye - b.envoye : Number(a.stylisee > 0) - Number(b.stylisee > 0) || b.verifie - a.verifie));
 
-// Image stylisée déposée par l'administrateur, aux deux tailles de la carte (même cadrage).
-export interface ImageStylisee { carte: ImagePhoto; presentation: ImagePhoto }
-const champsPublics = (st: ImageStylisee) => ({ carte: { bytesValue: versBase64(st.carte.octets) }, presentation: { bytesValue: versBase64(st.presentation.octets) }, format: { stringValue: st.carte.format } });
+// Image stylisée déposée par l'administrateur (02/12/2026) : entière, sans recadrage ; elle couvre toute la
+// carte (`pleine`), comme les cartes de la série Noël, et sert aussi pour les petits cadres.
+export interface ImageStylisee { carte: ImagePhoto }
+const champsPublics = (st: ImageStylisee) => ({ carte: { bytesValue: versBase64(st.carte.octets) }, format: { stringValue: st.carte.format }, pleine: { booleanValue: true } });
 
 // Accepte une photo en attente avec son image stylisée : la photo passe « acceptée », l'image stylisée part
 // dans photosPubliques (visible par tous). Sans image stylisée, rien n'est accepté.

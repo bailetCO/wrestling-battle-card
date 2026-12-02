@@ -33,10 +33,12 @@ export function etiquetteFamille(famille?: string): string {
 }
 
 export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string }): string {
-  const plein = niveau === 'legendaire' || niveau === 'champion';
+  const a = apparenceDe(def);
+  // Patron retenu (Corentin, 02/12/2026) : l'illustration couvre toute la carte (Légendaire et Champion, et
+  // l'image stylisée d'un joueur à toutes les raretés).
+  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte;
   const serie = serieDe(def.id);
   const noel = opts.style === 'noel' || serie === 'noel';
-  const a = apparenceDe(def);
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
   // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
   const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
