@@ -12,7 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-02',
     lignes: [
       'Plus besoin de code pour entrer dans le jeu : tout le monde peut jouer tout de suite !',
-      'Le code COCOACHGAME sert seulement au défi créateur (Collection, onglet Créateurs, ou Challenge ton Créateur).',
+      'Tu as le code COCOACHGAME ? Entre-le comme code créateur (Collection, onglet Créateurs) : il débloque Cocoach et un booster épique.',
     ],
   },
   {
