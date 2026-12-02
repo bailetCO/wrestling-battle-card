@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.4';
+export const VERSION = '0.67.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.5',
+    date: '2026-12-02',
+    lignes: [
+      'Nouveau : TEAM WARRIOR, le club CLOD 974 de La Réunion 🇷🇪, a sa carte « Team ». Code créateur : TEAMWARRIOR.',
+      'Mardi 8 décembre, leur carte Noël « sous les cocotiers » rejoint la série Noël avec celle de Sofiane.',
+    ],
+  },
   {
     version: '0.67.4',
     date: '2026-12-02',
