@@ -3111,3 +3111,5 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .ae-boutons { display: grid; gap: 6px; padding-bottom: 8px; }
 .ae-banniere { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 2px rgba(255, 215, 106, .55), 0 8px 18px rgba(0, 0, 0, .55); }
 .style-noel-puce { background: linear-gradient(135deg, #8a0010, #c8283a); color: #fff; border-color: #ffd76a; }
+.styles-carte .style-noel-puce[data-noel-afficher]:not(.actif) { background: transparent; color: #ffb3bb; border-color: #c8283a; }
+.styles-carte .style-noel-puce.actif { box-shadow: 0 0 0 3px #ffd76a; }

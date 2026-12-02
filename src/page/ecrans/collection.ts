@@ -11,7 +11,7 @@ import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMeda
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
 import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, styleDe as styleDeSerie, type IdSerie, type IdStyle } from '../series';
+import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
@@ -442,7 +442,13 @@ export function miniCarteCollection(l: DefLutteur): string {
 function blocStyleSerie(def: DefLutteur): string {
   if (!possede(S.collection, def.id)) return '';
   const st = S.collection.stylesSerie;
-  if (styleDeSerie(st, def.id) === 'noel') return '<div class="styles-carte"><p class="note">Style de série · <b>❄ Noël</b> équipé (neige et badge du père Noël, pour toujours).</p></div>';
+  if (stylePose(st, def.id) === 'noel' && serieDe(def.id) !== 'noel') {
+    // Style Noël posé : il fait partie des styles de la carte ; on peut le remettre ou en choisir un autre.
+    const actif = styleDeSerie(st, def.id) === 'noel';
+    const champion = niveauDe(def.id) === 'champion';
+    return `<div class="styles-carte"><p class="note">Style d'événement · <b>❄ Noël</b> à cette carte pour toujours.${champion ? ' Tu peux aussi choisir un de ses styles de Champion ci-dessous.' : ''}</p>
+      <div class="puces"><button class="puce style-noel-puce${actif ? ' actif' : ''}" data-noel-afficher="1" aria-pressed="${actif}">❄ Noël</button>${champion ? '' : `<button class="puce${actif ? '' : ' actif'}" data-noel-afficher="0" aria-pressed="${!actif}">Sans style</button>`}</div></div>`;
+  }
   const stock = st.stock.noel ?? 0;
   if (!stock || refusStyle(st, 'noel', def.id, true)) return '';
   return `<div class="styles-carte"><p class="note">Style de série · tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser.</p>
@@ -454,13 +460,14 @@ export function blocStyles(def: DefLutteur): string {
   if (nbExemplaires(S.collection, def.id) === 0 || niveauDe(def.id) !== 'champion') return '';
   const n = nbStyles(S.collection, def.id);
   const choisi = styleDe(S.collection, def.id);
+  const noelAffiche = styleDeSerie(S.collection.stylesSerie, def.id) !== null; // le style d'événement passe devant
   const palier = etoilesPossibles(def) / R_.fusion.stylesCarte;
   const et = nbEtoiles(S.collection, def.id);
   const suite = n < R_.fusion.stylesCarte
     ? `Prochain style à ${Math.ceil(palier * (n + 1))} étoiles (tu en as ${et}).`
     : 'Tous les styles sont débloqués.';
   const boutons = STYLES_CARTE.map((nom, i) => i <= n
-    ? `<button class="puce ${i === choisi ? 'actif' : ''}" data-style="${i}" aria-pressed="${i === choisi}">${nom}</button>`
+    ? `<button class="puce ${i === choisi && !noelAffiche ? 'actif' : ''}" data-style="${i}" aria-pressed="${i === choisi && !noelAffiche}">${nom}</button>`
     : `<button class="puce" disabled>${icone('cadenas')} ${nom}</button>`).join('');
   return `<div class="styles-carte"><p class="note">Style de la carte · ${n}/${R_.fusion.stylesCarte} débloqués. ${suite}</p><div class="puces">${boutons}</div></div>`;
 }
@@ -543,6 +550,12 @@ export function fenetreCarteCollection(def: DefLutteur) {
     </div>`, true);
   activerReflets(f2);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
+    afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
+    sauver(S.collection);
+    ecranCollection();
+    fenetreCarteCollection(def);
+  }));
   const equiper = f2.querySelector<HTMLButtonElement>('[data-equiper-noel]');
   equiper?.addEventListener('click', () => {
     if (!equiper.dataset.confirme) { equiper.dataset.confirme = '1'; equiper.textContent = '❄ Pour toujours ? Touche encore pour équiper'; return; }
@@ -587,6 +600,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   f2.querySelectorAll<HTMLButtonElement>('button[data-style]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.styles[def.id] = Number(b.dataset.style);
+      afficherStylePose(S.collection.stylesSerie, def.id, false); // un style de Champion choisi : le style d'événement est rangé
       sauver(S.collection);
       ecranCollection();
       fenetreCarteCollection(def);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CATEGORIES_POIDS, CHAMPIONS, LUTTEURS, NATIONS, POIDS_LUTTEURS, SERIE_NOEL } from '../src/moteur/config';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import {
-  DOS_DEFAUT, TOTAL_BASE, TOTAL_NOEL, cartesHabillees, dosDe, gagnerStyle, lireStyles, numeroSerie, poidsDe, poserStyle, serieDe, stylesVides, texteNumero,
+  DOS_DEFAUT, TOTAL_BASE, TOTAL_NOEL, afficherStylePose, styleDe, stylePose, cartesHabillees, dosDe, gagnerStyle, lireStyles, numeroSerie, poidsDe, poserStyle, serieDe, stylesVides, texteNumero,
 } from '../src/page/series';
 
 test('séries : chaque carte est rangée dans la bonne série', () => {
@@ -59,7 +59,7 @@ test('styles : gagner, poser (une fois, pas sur sa propre série), retrouver dan
   assert.match(poserStyle(e, 'noel', 'usa', false)!, /possèdes pas/);
   assert.match(poserStyle(e, 'noel', 'noel-cocoach', true)!, /déjà ce style/);
   assert.equal(poserStyle(e, 'noel', 'usa', true), null);
-  assert.match(poserStyle(e, 'noel', 'usa', true)!, /déjà habillée/);
+  assert.match(poserStyle(e, 'noel', 'usa', true)!, /déjà ce style/);
   assert.equal(e.stock.noel, 1);
   assert.deepEqual(cartesHabillees(e, 'noel'), ['usa']);
   // Sauvegarde : relue telle quelle ; les valeurs abîmées sont ignorées.
@@ -76,4 +76,22 @@ test('dos de carte : celui de la série, sinon le dos habituel (même pour une c
   assert.equal(dosDe(LUTTEURS[0].id), DOS_DEFAUT);
   assert.equal(dosDe('personnage'), DOS_DEFAUT);
   assert.equal(dosDe('createur-quentin'), DOS_DEFAUT);
+});
+
+test('style d\'événement posé : consommé, puis un des styles de la carte (affiché ou rangé)', () => {
+  const e = stylesVides();
+  gagnerStyle(e, 'noel', 1);
+  assert.equal(poserStyle(e, 'noel', 'usa', true), null);
+  assert.equal(e.stock.noel, undefined); // le style est utilisé : il faut en gagner un autre
+  assert.match(poserStyle(e, 'noel', 'japon', true)!, /pas de style/);
+  assert.equal(styleDe(e, 'usa'), 'noel');
+  afficherStylePose(e, 'usa', false); // le joueur choisit un style de Champion
+  assert.equal(styleDe(e, 'usa'), null);
+  assert.equal(stylePose(e, 'usa'), 'noel'); // la carte le garde
+  assert.deepEqual(cartesHabillees(e, 'noel'), ['usa']);
+  assert.deepEqual(lireStyles(JSON.parse(JSON.stringify(e))).ranges, ['usa']);
+  afficherStylePose(e, 'usa', true);
+  assert.equal(styleDe(e, 'usa'), 'noel');
+  assert.equal(e.ranges, undefined);
+  assert.deepEqual(lireStyles({ stock: {}, poses: { usa: 'noel' }, ranges: ['usa', 'autre', 3] }).ranges, ['usa']);
 });
