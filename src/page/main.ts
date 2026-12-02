@@ -10,6 +10,7 @@ import { demarrerBeta } from './ecrans/beta';
 import { demarrerParrainage } from './ecrans/parrainage';
 import { demarrerQuotidien } from './ecrans/quotidien';
 import { demarrerAvis, installerBoutonBug } from './ecrans/avis';
+import { finirStudio } from './studio';
 import { signalerMaPresence } from './joueurs-en-ligne';
 import { demarrerStats } from './ecrans/stats';
 import { demarrerCompte } from './ecrans/compte';
@@ -40,6 +41,7 @@ demarrerQuotidien(); // visite du jour, cadeau de retour après une longue absen
 demarrerParrainage(); // lien de parrainage (fait entrer dans la bêta), récompenses du parrain
 // Lien d'invitation de clan (?clan=CODE) : gardé pour la session, proposé dans Social (étape C1, 29/11/2026).
 if (lireLienClan()) setTimeout(() => annoncer('Invitation dans un pôle', '#social', 'Touche ici pour la voir'), 2500);
+finirStudio(); // écran d'ouverture STUDIO COCOACH (02/12/2026)
 demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 installerBoutonBug(); // bouton 🐞 sur chaque écran : signaler un problème avec une capture (02/12/2026)
 demarrerStats(); // statistiques anonymes en attente d'envoi

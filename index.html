@@ -29,6 +29,9 @@
     <!-- Écran de chargement (29/11/2026) : une des deux illustrations de Quentin, tirée au hasard à
          chaque ouverture (hasard d'affichage seulement, sans lien avec les combats). Retiré par
          finirChargement() (src/page/chargement.ts) après REGLES.chargement.ouvertureMs (config.ts). -->
+    <!-- Écran d'ouverture « STUDIO COCOACH » (02/12/2026, illustration animée de Corentin) : par-dessus le
+         chargement, retiré par src/page/studio.ts après REGLES.chargement.studioMs ou d'un appui. -->
+    <div id="studio" aria-label="Studio Cocoach" role="img"><img src="./ui/studio-cocoach.webp" alt="" onerror="this.parentNode.remove()" /></div>
     <div id="chargement" aria-label="Chargement du jeu" role="status">
       <img id="chargement-img" alt="" />
       <img class="ch-titre" src="./ui/titre.webp" alt="Wrestling Battle Card" />
@@ -38,6 +41,9 @@
       document.getElementById('chargement-img').src = './ui/chargement/quentin-' + (Math.random() < 0.5 ? 'bleu' : 'rouge') + '.webp';
     </script>
     <style>
+      #studio { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #000a1b; transition: opacity .45s ease; cursor: pointer; }
+      #studio.fini { opacity: 0; pointer-events: none; }
+      #studio img { width: min(86vw, 460px); height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
       #chargement { position: fixed; inset: 0; z-index: 9999; background: #061127; overflow: hidden; transition: opacity .4s ease; }
       #chargement.fini { opacity: 0; pointer-events: none; }
       #chargement-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
