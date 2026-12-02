@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.68.3';
+export const VERSION = '0.69.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.69.0',
+    date: '2026-12-02',
+    lignes: [
+      'Classements de la semaine : le top 5 en combats classés, en défis créateurs et en progression de ton lutteur gagne un créateur chaque dimanche midi !',
+      'Pôles : les membres du top 5 du Championnat de la semaine, et du top 3 du mois, gagnent aussi un créateur.',
+      'Vois qui joue en ce moment et ajoute-les en ami depuis la fenêtre de la communauté (ou l’écran Combat).',
+      'Quand tu signales un problème avec le 🐞, choisis aussi ce que tu aimerais voir s’améliorer.',
+    ],
+  },
   {
     version: '0.68.3',
     date: '2026-12-02',
