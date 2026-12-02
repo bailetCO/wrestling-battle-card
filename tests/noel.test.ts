@@ -240,3 +240,13 @@ test('série Noël : statistiques et actions de leur rareté, un modèle différ
   assert.ok(new Set(jeux).size >= CARTES_NOEL.length - 1, 'actions trop semblables');
   assert.ok(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.force !== CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.force);
 });
+
+test('série Noël : +3 % d\'endurance, de force et de récupération sur le modèle', async () => {
+  const { CARTES_NOEL, LUTTEURS, BONUS_SERIE_NOEL } = await import('../src/moteur/config');
+  assert.equal(BONUS_SERIE_NOEL, 0.03);
+  const sofiane = CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!;
+  const modele = LUTTEURS.find((l) => l.id === 'azerbaidjan-1')!;
+  assert.equal(sofiane.force, Math.round(modele.force * 1.03));
+  assert.equal(sofiane.enduranceMax, Math.round(modele.enduranceMax * 1.03));
+  assert.ok(sofiane.recuperation > modele.recuperation);
+});

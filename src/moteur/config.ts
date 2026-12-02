@@ -1214,10 +1214,17 @@ export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 // Modèle de chaque carte de la série Noël (Corentin, 02/12/2026) : statistiques et actions d'une vraie carte
 // de sa rareté (un Champion du Monde de nation pour une carte Champion, un lutteur Légendaire pour une carte
 // Légendaire), et un modèle différent pour chacune (styles de lutte variés). Le joueur règle ensuite ses actions.
+// Bonus de la série Noël (Corentin, 02/12/2026) : +3 % d'endurance, de force et de récupération sur toutes ses
+// cartes, partout (en ligne aussi), en plus des buffs (hors de leur plafond). Inclus dans leurs statistiques.
+export const BONUS_SERIE_NOEL = 0.03;
+const avecBonusNoel = (d: DefLutteur): DefLutteur => ({ ...d,
+  force: Math.round(d.force * (1 + BONUS_SERIE_NOEL)),
+  enduranceMax: Math.round(d.enduranceMax * (1 + BONUS_SERIE_NOEL)),
+  recuperation: Math.round(d.recuperation * (1 + BONUS_SERIE_NOEL) * 1000) / 1000 });
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
-  return { ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
-    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+  return avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] });
 });
 
 export function trouverLutteur(id: string): DefLutteur {

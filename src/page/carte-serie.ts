@@ -6,7 +6,7 @@
 // coût aligné sous l'Endurance, badge du père Noël au centre ; spéciale ; crédit, n° de série, rareté.
 // Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir »).
 
-import { ACTIONS, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
+import { ACTIONS, BONUS_SERIE_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
 import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
@@ -53,6 +53,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${neige}
         ${tete}
         <div class="cs-fenetre">${plein ? '' : fond}${kg ? `<span class="cs-poids">${kg} kg</span>` : ''}</div>
+        ${serie === 'noel' ? `<span class="cs-bonus" title="Bonus de la série Noël : endurance, force et récupération">❄ +${Math.round(BONUS_SERIE_NOEL * 100)} %</span>` : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
         <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}</ul>

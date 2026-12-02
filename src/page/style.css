@@ -3113,3 +3113,4 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .style-noel-puce { background: linear-gradient(135deg, #8a0010, #c8283a); color: #fff; border-color: #ffd76a; }
 .styles-carte .style-noel-puce[data-noel-afficher]:not(.actif) { background: transparent; color: #ffb3bb; border-color: #c8283a; }
 .styles-carte .style-noel-puce.actif { box-shadow: 0 0 0 3px #ffd76a; }
+.cs-bonus { position: relative; align-self: flex-end; margin: 0 4.2cqw -1cqw 0; padding: .4cqw 1.6cqw; border-radius: 3cqw; background: linear-gradient(135deg, #8a0010, #d23a4a); color: #fff; font: 800 3.4cqw var(--police); box-shadow: 0 0 0 .4cqw #ffd76a; z-index: 2; }
