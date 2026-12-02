@@ -42,6 +42,8 @@ import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
 import { annoncer, histoire, mettreEnBoite, quete, recompenseClub, scenesAuto } from './progression';
 import { rattraperCartesCreateurs } from '../challenges';
+import { PRESENTATION_JARVIS, annonceJarvisAMontrer, jarvisDecouvert, noterJarvisDecouvert } from '../bouton-jarvis';
+import { poseJarvis } from '../support';
 
 // ---------- Accueil, menu principal ----------
 
@@ -395,6 +397,22 @@ export function ecranMenu() {
   if (demanderAccord()) return;
   // On présente au joueur son objectif du moment (scène de dialogue pas encore vue).
   if (scenesAuto()) return;
+  // Une fois : JARVIS se présente aux joueurs qui ne l'ont pas encore découvert (02/12/2026).
+  if (presenterJarvis()) return;
   // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
   annonceEvenement();
+}
+
+// Annonce « JARVIS se présente » (Corentin, 02/12/2026) : une seule fois (« Plus tard » compris).
+function presenterJarvis(): boolean {
+  if (!annonceJarvisAMontrer(jarvisDecouvert(), S.collection.tutorielFini === true, S.collection.histoire?.etape ?? 0)) return false;
+  if (document.querySelector('.voile, .scene-dialogue, .revelation')) return false; // une autre fenêtre est ouverte : la prochaine fois
+  noterJarvisDecouvert();
+  const f = ouvrirFenetre(`
+    <h2>Voici JARVIS, ton assistant</h2>
+    <div class="aj-jarvis"><img src="${poseJarvis('presente')}" alt="JARVIS" width="110" height="150">
+      <p class="sp-bulle">${PRESENTATION_JARVIS.map((t) => `<span>${echap(t).replace(/ ([?!:;])/g, '&nbsp;$1')}</span>`).join('')}</p></div>
+    <div class="fin-boutons"><button class="principal" data-decouvrir-jarvis>Découvrir JARVIS</button><button class="lien" data-fermer>Plus tard</button></div>`, true);
+  f.querySelector('[data-decouvrir-jarvis]')!.addEventListener('click', () => { fermerFenetre(); location.hash = '#support'; });
+  return true;
 }
