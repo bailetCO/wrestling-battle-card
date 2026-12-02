@@ -6,7 +6,7 @@
 // de sa nation, avec le nom et l'image du créateur). Son « créateur soutenu » est le dernier code
 // entré ; chaque soutien est noté en ligne (soutiens/<joueur>_<code>) pour les statistiques.
 
-import { CARTES_SPECIALES, CHAMPIONS, NATIONS, defCreateur, idCarteCreateur, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, NATIONS, NATION_DE_JEU, defCreateur, idCarteCreateur, type DefLutteur } from '../moteur';
 import { APPARENCE, apparenceDe } from './portrait';
 import { FIREBASE, connexion, type Session } from './firebase';
 
@@ -14,7 +14,8 @@ export interface Createur { code: string; nom: string; nation: string; image: st
 
 export const normaliserCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const codeValide = (code: string) => /^[A-Z0-9]{3,20}$/.test(code);
-export const nationValide = (n: string) => NATIONS.some((x) => x.id === n) && CHAMPIONS.some((c) => c.nation === n);
+// Une nation du jeu avec son Champion du Monde, ou une nation de créateur (ex. « reunion », 02/12/2026).
+export const nationValide = (n: string) => (NATIONS.some((x) => x.id === n) && CHAMPIONS.some((c) => c.nation === n)) || !!NATION_DE_JEU[n];
 const imageValide = (u: string) => u === '' || /^https:\/\/[^\s"'<>]+$/.test(u);
 
 export function createurValide(x: unknown): x is Createur {

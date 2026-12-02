@@ -1,7 +1,7 @@
 // La carte d'un créateur de contenu (28/11/2026) : le Champion du Monde de sa nation, avec son nom.
 // Dans le moteur (sans affichage) pour que le serveur de la guerre de clan la reconstruise aussi.
 
-import { CHAMPIONS, mentionCarte } from './config';
+import { CHAMPIONS, NATION_DE_JEU, mentionCarte } from './config';
 import type { DefLutteur } from './types';
 
 export interface FicheCreateur { code: string; nom: string; nation: string; image?: string }
@@ -14,6 +14,10 @@ export const EQUIPES_CREATEURS = ['TEAMWARRIOR'];
 export const PAYS_CREATEURS: Record<string, string> = { TEAMWARRIOR: 'reunion' };
 
 export function defCreateur(cr: FicheCreateur): DefLutteur {
-  const ch = CHAMPIONS.find((c) => c.nation === cr.nation)!;
-  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: mentionCarte(EQUIPES_CREATEURS.includes(cr.code.toUpperCase()) ? 'Team' : 'Créateur', PAYS_CREATEURS[cr.code.toUpperCase()]), actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
+  // Nation de créateur (ex. « reunion » dans la fiche Firebase) : statistiques de sa nation de jeu, pays écrit sur la carte.
+  const code = cr.code.toUpperCase();
+  const pays = NATION_DE_JEU[cr.nation] ? cr.nation : PAYS_CREATEURS[code];
+  const nation = NATION_DE_JEU[cr.nation] ?? cr.nation;
+  const ch = CHAMPIONS.find((c) => c.nation === nation)!;
+  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: mentionCarte(EQUIPES_CREATEURS.includes(code) ? 'Team' : 'Créateur', pays), actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
 }

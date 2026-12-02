@@ -197,4 +197,11 @@ test('TEAM WARRIOR : nation Réunion 🇷🇪 écrite sur ses cartes, statistiqu
   const cr = defCreateur({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'europe' });
   assert.equal(cr.origine, 'Team · Réunion 🇷🇪');
   assert.equal(cr.force, CHAMPIONS.find((c) => c.nation === 'europe')!.force);
+  // Fiche Firebase avec nation « reunion » : reconnue, mêmes statistiques, même mention.
+  const { createurValide } = await import('../src/page/createurs');
+  assert.ok(createurValide({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'reunion', image: '' }));
+  const cr2 = defCreateur({ code: 'TEAMWARRIOR', nom: 'TEAM WARRIOR', nation: 'reunion' });
+  assert.equal(cr2.origine, 'Team · Réunion 🇷🇪');
+  assert.equal(cr2.force, cr.force);
+  assert.ok(!createurValide({ code: 'XX1', nom: 'X', nation: 'atlantide', image: '' }));
 });
