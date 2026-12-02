@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.65.4';
+export const VERSION = '0.67.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.0',
+    date: '2026-12-02',
+    lignes: [
+      '❄ Événement de Noël jusqu\'au 24 décembre : une quête de Noël chaque semaine (onglet ❄ Noël de la Collection) et la nouvelle série de cartes Noël des créateurs.',
+      'Style Noël : habille la carte de ton choix (neige qui tombe, badge du père Noël). À gagner en quête, en cadeau ou dans la boutique de Noël.',
+      'Nouveau : chaque carte révélée arrive de dos. Touche une fois pour voir la lueur de sa rareté, une deuxième fois pour la retourner !',
+      'Le combat en ligne s\'ouvre dès la 2e étape du mode histoire, et ton tout premier combat classé se lance plus vite (15 secondes de recherche).',
+      'Combat entre amis : bouton Retour en haut à droite ; la barre du bas reste en place après un partage sur iPhone.',
+    ],
+  },
   {
     version: '0.65.4',
     date: '2026-12-01',
