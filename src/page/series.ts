@@ -78,7 +78,10 @@ export const poidsDe = (id: string): number | null => POIDS_LUTTEURS[id] ?? null
 
 export interface EtatStyles {
   stock: Partial<Record<IdStyle, number>>; // styles gagnés, pas encore posés
-  poses: Record<string, IdStyle>; // carte → style posé (pour toujours)
+  poses: Record<string, IdStyle>; // carte → style posé (pour toujours : un style posé est consommé)
+  // Cartes dont le style posé est rangé (Corentin, 02/12/2026) : la carte le garde et peut le remettre,
+  // mais affiche à la place un style de carte débloqué (Champion du Monde) ou aucun style.
+  ranges?: string[];
 }
 export const stylesVides = (): EtatStyles => ({ stock: {}, poses: {} });
 
@@ -98,10 +101,24 @@ export function lireStyles(x: unknown): EtatStyles {
       if (carte !== '__proto__' && STYLES.includes(st as IdStyle)) s.poses[carte] = st as IdStyle;
     }
   }
+  if (Array.isArray((o as { ranges?: unknown }).ranges)) {
+    const r = ((o as { ranges: unknown[] }).ranges).filter((c): c is string => typeof c === 'string' && !!s.poses[c]);
+    if (r.length) s.ranges = [...new Set(r)];
+  }
   return s;
 }
 
-export const styleDe = (e: EtatStyles, carte: string): IdStyle | null => e.poses[carte] ?? null;
+// Style affiché sur la carte : le style posé, sauf s'il est rangé.
+export const styleDe = (e: EtatStyles, carte: string): IdStyle | null => (e.ranges?.includes(carte) ? null : e.poses[carte] ?? null);
+// La carte possède ce style (posé), qu'il soit affiché ou rangé.
+export const stylePose = (e: EtatStyles, carte: string): IdStyle | null => e.poses[carte] ?? null;
+// Affiche ou range le style posé d'une carte (il reste à elle dans les deux cas).
+export function afficherStylePose(e: EtatStyles, carte: string, afficher: boolean) {
+  if (!e.poses[carte]) return;
+  const r = (e.ranges ?? []).filter((c) => c !== carte);
+  if (!afficher) r.push(carte);
+  if (r.length) e.ranges = r; else delete e.ranges;
+}
 
 export function gagnerStyle(e: EtatStyles, style: IdStyle, n = 1) {
   e.stock[style] = Math.min(999, (e.stock[style] ?? 0) + n);
@@ -112,7 +129,7 @@ export function refusStyle(e: EtatStyles, style: IdStyle, carte: string, possede
   if (!(e.stock[style] ?? 0)) return 'Tu n\'as pas de style à poser.';
   if (!possede) return 'Tu ne possèdes pas cette carte.';
   if (serieDe(carte) === SERIE_DU_STYLE[style]) return 'Cette carte a déjà ce style : elle fait partie de sa série.';
-  if (e.poses[carte]) return 'Cette carte est déjà habillée.';
+  if (e.poses[carte]) return 'Cette carte a déjà ce style.';
   return null;
 }
 

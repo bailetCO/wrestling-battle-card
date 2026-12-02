@@ -179,7 +179,9 @@ test('reprise : un joueur qui recharge la page retrouve le combat et le termine'
   await attendre(2);
   const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
   joueurAuto(b2, 3);
-  await attendre(2);
+  // 02/12/2026 : attendre que le duel repris ait retrouvé le combat (2 ms ne suffisaient pas sur une
+  // machine chargée : « Cannot read properties of null (reading 'tourGlobal') » sur GitHub).
+  await attendreQue(() => !!b2.vue.etat);
   assert.ok(b2.vue.etat!.tourGlobal >= tourAvant - 1, 'le combat reprend où il en était');
   await attendreQue(() => a.vue.phase === 'fin' && b2.vue.phase === 'fin');
   assert.equal(b2.vue.phase, 'fin');

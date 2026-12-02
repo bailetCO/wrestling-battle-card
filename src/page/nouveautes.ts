@@ -2,17 +2,26 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.2';
+export const VERSION = '0.67.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
   {
+    version: '0.67.3',
+    date: '2026-12-02',
+    lignes: [
+      'Le bouton « Remettre la collection à zéro » disparaît de la Collection : ta progression ne peut plus être effacée par erreur.',
+      'Collection, onglet Créateurs : entre directement le code d\'un créateur, et retrouve ceux que tu as débloqués.',
+      'Un style Noël à poser ? Ouvre n\'importe quelle carte de ta Collection et touche « Équiper le style Noël ».',
+    ],
+  },
+  {
     version: '0.67.2',
     date: '2026-12-02',
     lignes: [
       '❄ Darius et Cocoach ont sorti leur tenue de Noël : l\'annonce de l\'événement se fait maintenant dans l\'arène décorée.',
-      'Lundi 8 décembre, de nouvelles cartes Noël arrivent en maillot rouge, dont celle du lutteur Sofiane.',
+      'Mardi 8 décembre, de nouvelles cartes Noël arrivent en maillot rouge, dont celle du lutteur Sofiane.',
       'Les cartes Noël des lutteurs connus portent la mention « Lutteur », celles des créateurs « Créateur ».',
     ],
   },
@@ -22,7 +31,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       '❄ Darius te présente l\'événement de Noël, et un bouton « Noël » sur l\'accueil montre ta quête de la semaine.',
       'Améliore tes cartes de la série Noël avec tes pièces : une étoile dès 500 pièces, et bientôt les Légendaires en Champion du Monde.',
-      'De nouveaux créateurs en version Noël arrivent chaque lundi jusqu\'à Noël, par groupe de 6.',
+      'De nouveaux créateurs en version Noël arrivent chaque mardi jusqu\'à Noël, par groupe de 6.',
       'La boutique de Noël s\'affiche en premier dans la Boutique, et Darius annonce le combat en ligne dès le début.',
     ],
   },

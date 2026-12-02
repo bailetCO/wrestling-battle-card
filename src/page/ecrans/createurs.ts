@@ -124,7 +124,8 @@ export function blocDefi(code: string): string {
     </section>`;
 }
 
-export function brancherCodeCreateur(racine: ParentNode) {
+// apres : l'écran affiché après le déblocage (Challenge ton Créateur, ou l'onglet Créateurs de la Collection).
+export function brancherCodeCreateur(racine: ParentNode, apres: () => void = () => ecranChallenges()) {
   racine.querySelectorAll<HTMLButtonElement>('[data-defi]').forEach((b) => b.addEventListener('click', () => {
     fermerFenetre();
     S.defiChoisi = b.dataset.defi!;
@@ -137,7 +138,7 @@ export function brancherCodeCreateur(racine: ParentNode) {
     ev.preventDefault();
     const code = normaliserCode(form.querySelector<HTMLInputElement>('[name=code]')!.value);
     if (!codeValide(code)) { etat.textContent = 'Ce code n\'est pas valide : 3 à 20 lettres ou chiffres.'; return; }
-    if (S.collection.createurs.some((x) => x.code === code)) { etat.textContent = 'Tu as déjà débloqué ce créateur : ses défis sont plus bas.'; return; }
+    if (S.collection.createurs.some((x) => x.code === code)) { etat.textContent = 'Tu as déjà débloqué ce créateur : ses défis sont dans « Challenge ton Créateur ».'; return; }
     const bouton = form.querySelector<HTMLButtonElement>('button')!;
     bouton.disabled = true;
     etat.textContent = 'Vérification…';
@@ -149,7 +150,7 @@ export function brancherCodeCreateur(racine: ParentNode) {
       sauver(S.collection);
       if (cr !== COCOACH_CREATEUR) void noterSoutien(code, S.collection.idCoach).catch(() => false);
       fermerFenetre();
-      revelerPaquet({ titre: `${cr.nom} débloqué : à toi ses défis !`, boosters, ouvert: false }, () => ecranChallenges());
+      revelerPaquet({ titre: `${cr.nom} débloqué : à toi ses défis !`, boosters, ouvert: false }, apres);
     } catch {
       etat.textContent = 'Vérification impossible pour le moment. Vérifie ta connexion internet et réessaie.';
       bouton.disabled = false;

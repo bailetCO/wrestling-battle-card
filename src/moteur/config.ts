@@ -1140,12 +1140,12 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // est complète. `illustree` : l'illustration de Noël existe déjà dans le jeu (sinon la carte est prévue,
 // pas encore distribuée).
 // Les 18 nouveaux créateurs (Corentin, 02/12/2026) : 3 groupes de 6, chacun avec son thème de maillot de lutte
-// sur l'illustration de Noël, dévoilés un lundi (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
+// sur l'illustration de Noël, dévoilés un mardi, début de chaque semaine de l'événement (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
 // maillot aux couleurs du jeu (WBC) le 15, maillot de Noël le 22. Chaque carte du groupe porte `groupe`.
 export const GROUPES_NOEL = [
-  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge' },
-  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card' },
-  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël' },
+  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge' },
+  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC' },
+  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël' },
 ] as const;
 export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
 export const PAR_GROUPE_NOEL = 6;

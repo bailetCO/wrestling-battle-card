@@ -47,3 +47,14 @@ test('dialogues à jour : l\'événement de Noël est annoncé, avec chaque quê
   assert.ok(repliquesNoel(EVENEMENT_NOEL.debut, true).some((r) => /boutique de Noël/.test(r.texte)), 'boutique ouverte : Darius la mentionne');
   assert.ok(!repliquesNoel(EVENEMENT_NOEL.debut, false).some((r) => /boutique de Noël/.test(r.texte)), 'boutique fermée : pas un mot');
 });
+
+test('dialogues à jour : l\'annonce présente les nouveaux venus de la semaine (Légendaires) et la date des suivants', async () => {
+  const { GROUPES_NOEL } = await import('../src/moteur/config');
+  const { arrivants } = await import('../src/page/annonces');
+  assert.match(arrivants(EVENEMENT_NOEL.debut), /Légendaires/);
+  for (const g of GROUPES_NOEL) assert.match(arrivants(g.devoile), new RegExp(g.court), g.id);
+  for (const g of GROUPES_NOEL) {
+    const jourSemaine = new Date(`${g.devoile}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long' });
+    assert.ok(arrivants(EVENEMENT_NOEL.debut).includes(jourSemaine) || g !== GROUPES_NOEL[0], 'le bon jour de la semaine est annoncé');
+  }
+});
