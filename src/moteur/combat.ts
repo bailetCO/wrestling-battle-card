@@ -411,7 +411,7 @@ function tenterTombe(
     endDebut[j] > endDebut[o] ? T.plusEndurance : endDebut[j] === endDebut[o] ? T.egalite : T.moinsEndurance;
   const nom = e.joueurs[j].def.nom;
   const nomAdv = e.joueurs[o].def.nom;
-  if (!reussit(hasard, chance)) {
+  if (!reussit(hasard, chance) || options.rateTout === j) {
     log(e, `${nom} tente un tombé, sans succès.`);
     return false;
   }
@@ -433,9 +433,11 @@ function finirCombat(e: EtatCombat, vainqueur: Joueur, par: 'periodes' | 'tombe'
 }
 
 // Gagnant d'une période terminée à égalité de points ou non.
-export function gagnantPeriode(e: EtatCombat, hasard: Hasard): Joueur {
+export function gagnantPeriode(e: EtatCombat, hasard: Hasard, rateTout?: Joueur): Joueur {
   const [a, b] = e.joueurs;
   if (a.score !== b.score) return a.score > b.score ? 0 : 1;
+  // Premier combat d'un débutant : une période à égalité revient au joueur, jamais à l'ordinateur.
+  if (rateTout !== undefined) return rateTout === 0 ? 1 : 0;
   // 1. Le plus de prises de la plus haute valeur, puis de la suivante, etc.
   const valeurs = [...new Set([...a.prises, ...b.prises])].sort((x, y) => y - x);
   for (const v of valeurs) {
@@ -478,7 +480,7 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
 }
 
 // Combat rapide : une seule période, puis mort subite en cas d'égalité.
-function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard): EtatCombat {
+function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard, rateTout?: Joueur): EtatCombat {
   const meneur: Joueur = ecart > 0 ? 0 : 1;
   if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
     log(e, `Supériorité technique (${e.joueurs[0].score} - ${e.joueurs[1].score}).`);
@@ -487,7 +489,7 @@ function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard): EtatCombat
     log(e, `Mort subite : ${e.joueurs[meneur].def.nom} marque le premier.`);
     finirCombat(e, meneur, 'periodes');
   } else if (e.mortSubite && e.tour >= toursPeriode(e) + REGLES.rapide.mortSubiteMax) {
-    const g = gagnantPeriode(e, hasard);
+    const g = gagnantPeriode(e, hasard, rateTout);
     log(e, `Toujours personne en mort subite : ${e.joueurs[g].def.nom} l'emporte au départage.`);
     finirCombat(e, g, 'periodes');
   } else if (!e.mortSubite && e.tour >= toursPeriode(e)) {
@@ -578,6 +580,7 @@ export function jouerTour(
     passe[j] = reussit(hasard, chances[j]);
     if (!passe[j]) log(e, `${J[j].def.nom} rate son action (précision ${p.toFixed(2).replace('.', ',')}) : action dans le vent.`);
   }
+  if (options.rateTout !== undefined && passe[options.rateTout]) { passe[options.rateTout] = false; chances[options.rateTout] = 0; log(e, `${J[options.rateTout].def.nom} rate son action : action dans le vent.`); }
   for (const l of J) if (l.malusPrecisionTours > 0) l.malusPrecisionTours--;
 
   // 3. Comparaison des familles.
@@ -639,7 +642,7 @@ export function jouerTour(
     if (options.annulee === j) continue; // action annulée (chaîne brisée) : aucun effet
 
     if (c.action === 'lutte') {
-      if (reussit(hasard, REGLES.lutte.chance)) {
+      if (reussit(hasard, REGLES.lutte.chance) && options.rateTout !== j) {
         const pts = reussit(hasard, 0.5) ? REGLES.lutte.pointsMin : REGLES.lutte.pointsMax;
         marquer(e, j, pts, 'Lutte');
       } else {
@@ -797,7 +800,7 @@ export function jouerTour(
       l.toursSansAttaque = 0;
     } else if (++l.toursSansAttaque >= REGLES.pression.tours) {
       log(e, `Pénalité de passivité pour ${l.def.nom}.`);
-      marquer(e, autre(j), REGLES.pression.points, 'passivité adverse');
+      if (options.rateTout !== autre(j)) marquer(e, autre(j), REGLES.pression.points, 'passivité adverse');
       l.toursSansAttaque = 0;
     }
   }
@@ -817,7 +820,7 @@ export function jouerTour(
     const aBout = l.endurance <= 0
       || (!!e.infini && e.tourGlobal >= (e.epuisementDes ?? REGLES.infini.debutEpuisement) && actionsJouables(e, j).length === 0);
     l.toursSansEndurance = aBout ? l.toursSansEndurance + 1 : 0;
-    if (l.toursSansEndurance >= REGLES.toursSansEnduranceAvantTombe) {
+    if (l.toursSansEndurance >= REGLES.toursSansEnduranceAvantTombe && options.rateTout !== autre(j)) {
       log(e, `${l.def.nom} est épuisé depuis 3 tours et se fait tomber.`);
       finirCombat(e, autre(j), 'tombe');
       return e;
@@ -859,11 +862,11 @@ export function jouerTour(
     e.tour++;
     return e;
   }
-  if (e.rapide) return finTourRapide(e, ecart, hasard);
+  if (e.rapide) return finTourRapide(e, ecart, hasard, options.rateTout);
   if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
     finirPeriode(e, ecart > 0 ? 0 : 1, 'supériorité technique');
   } else if (e.tour >= toursPeriode(e)) {
-    finirPeriode(e, gagnantPeriode(e, hasard), 'fin de la période');
+    finirPeriode(e, gagnantPeriode(e, hasard, options.rateTout), 'fin de la période');
   } else {
     e.tour++;
   }

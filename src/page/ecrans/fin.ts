@@ -324,9 +324,14 @@ export function lignePointsFin(): string {
   return d.gain > 0 ? `<a class="points-fin" href="#classement">${icone('tournois')} Division en ligne +${d.gain}</a>` : '';
 }
 
+const combatsComptes = new WeakSet<object>();
 export function ecranFin() {
   if (!S.partie) return;
   noterFinCombat(S.partie); // pour un signalement de bug, et l'invitation à donner son avis
+  if (!S.tuto && !S.essaiSolo && !combatsComptes.has(S.partie)) {
+    combatsComptes.add(S.partie);
+    S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
+  }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';
     noterStatsCombat(S.partie, { etat: S.partie.etat, moi: S.HUMAIN, tours: S.tours, mode, niveau: S.partie.niveau, auto: S.combatEnAuto, dureeMs: Date.now() - S.partie.debut });
