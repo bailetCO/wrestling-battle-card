@@ -37,7 +37,9 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const serie = serieDe(def.id);
   const noel = opts.style === 'noel' || serie === 'noel';
   const a = apparenceDe(def);
-  const image = a.images?.[niveau] ?? a.image ?? null;
+  // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
+  // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
+  const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
   const fond = image ? `<img class="cs-img" src="${image}" alt="" loading="lazy" decoding="async" style="object-position:${a.cadrage ?? '50% 25%'}">`
     : portraitSVG(def, opts.uid ?? `s${compteur++}`, { niveau, scene: true });
   const kg = poidsDe(def.id);
