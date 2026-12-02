@@ -20,6 +20,7 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
   ];
   if (q) l.push({ qui: 'darius', humeur: 'malin', texte: `Chaque semaine, une quête de Noël. Cette semaine : « ${q.titre} ». À la clé : ${texteRecompenseNoel(q.recompense)}.` });
   l.push({ qui: 'darius', humeur: 'content', texte: `${boutique ? 'La boutique de Noël est ouverte : styles et cartes Noël contre tes pièces. ' : ''}Et le 24 décembre, un booster de Noël t'attend en cadeau. Allez, au travail !` });
+  l.push({ qui: 'cocoach', humeur: 'content', texte: 'Joyeux Noël, Coach. On se retrouve sur le tapis : je ne te ferai pas de cadeau !' });
   return l;
 }
 

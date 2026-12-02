@@ -2,7 +2,8 @@
 // l'accueil, aux joueurs qui ne sont pas encore allés voir l'onglet ❄ Noël de la Collection. Darius
 // présente ce qui est nouveau et ce qu'on peut gagner (Cocoach le taquine), puis : 3 cartes de la
 // série Noël à gagner, la quête de la semaine, et « Voir l'événement » (onglet Noël de la Collection).
-// Fond : FOND_ANNONCE (fond « Récompenses » en attendant l'illustration de l'événement).
+// Illustrations de Corentin (02/12/2026) : fond de l'arène de Noël, bannière de Darius et Cocoach en
+// tenue de Noël, portraits de Noël des bulles (PORTRAITS_NOEL dans portrait.ts).
 
 import { PERSONNAGES } from '../dialogues';
 import { faceCarte } from '../carte';
@@ -17,8 +18,8 @@ import { S, echap } from './commun';
 import { puissanceDe } from './filtres';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
-// Fond de l'écran : l'illustration de l'événement quand elle sera livrée (ui/fonds/evenement-noel.webp).
-export const FOND_ANNONCE = 'ui/fonds/recompenses.webp';
+export const FOND_ANNONCE = 'ui/fonds/evenement-noel.webp';
+export const BANNIERE_ANNONCE = 'ui/evenements/annonce-noel.webp';
 
 const bulle = (r: Ligne) => `
   <div class="replique r-${r.qui}">
@@ -44,6 +45,7 @@ export function annonceEvenement(): boolean {
     el.innerHTML = `
       <div class="ae-cadre">
         <header class="ae-tete"><img src="${IMG}ui/noel/serie-noel.webp" alt=""><div><small>Événement · jusqu'au 24 décembre</small><h2 class="wbc-o">Noël sur le tapis</h2></div></header>
+        <img class="ae-banniere" src="${IMG}${BANNIERE_ANNONCE}" alt="Darius et Cocoach en tenue de Noël" decoding="async">
         <div class="scene-bulles ae-bulles">${repliquesNoel(jourDe(), boutique).map(bulle).join('')}</div>
         <h3 class="ae-sous-titre">À gagner : les cartes de la série Noël</h3>
         <div class="ae-cartes">${cartes}</div>

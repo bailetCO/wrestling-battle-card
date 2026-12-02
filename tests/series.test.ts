@@ -35,7 +35,9 @@ test('numéros : un par illustration (rareté de départ → Champion), sans dou
 });
 
 test('série Noël : 6 créateurs Champions maintenant, 42 numéros quand les 24 cartes seront là', () => {
-  assert.equal(SERIE_NOEL.length, 6);
+  assert.equal(SERIE_NOEL.filter((c) => c.rarete === 'champion').length, 6);
+  assert.deepEqual(numeroSerie('noel-sofiane', 'legendaire'), { serie: 'noel', numero: 7, total: 42 }); // 1er nouveau créateur : Légendaire puis Champion
+  assert.equal(numeroSerie('noel-sofiane', 'champion')!.numero, 8);
   assert.equal(TOTAL_NOEL, 6 + 18 * 2);
   assert.deepEqual(numeroSerie('noel-cocoach', 'champion'), { serie: 'noel', numero: 1, total: 42 });
   assert.equal(numeroSerie('noel-christophe', 'champion')!.numero, 6);

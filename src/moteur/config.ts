@@ -1156,6 +1156,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-resul', nation: 'europe', createur: 'Resul', rarete: 'champion', illustree: true },
   { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true },
   { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true },
+  // Groupe « maillot rouge » (dévoilé le 8 décembre) : 1er des 18 nouveaux créateurs, accord donné (Corentin, 02/12/2026).
+  // illustree: false tant que ses illustrations de Noël (Légendaire et Champion) ne sont pas dans le jeu.
+  { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: false, groupe: 'rouge' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
