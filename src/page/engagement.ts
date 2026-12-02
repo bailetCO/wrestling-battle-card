@@ -26,3 +26,7 @@ export function pertesClassement(contreOrdi: boolean): { defaite: number; abando
   const R = REGLES.classement;
   return contreOrdi ? { defaite: R.ordiSiPersonne.defaite, abandon: R.ordiSiPersonne.abandon } : { defaite: R.defaiteEnLigne, abandon: R.abandonEnLigne };
 }
+
+// Faille T3 (correctif 0.69.5, 02/12/2026) : quitter depuis l'accueil un combat classé déjà commencé (et pas
+// encore terminé) compte comme un abandon. Salle d'attente, combat entre amis ou combat fini : rien.
+export const abandonEnQuittant = (session: { cl?: boolean; jeu?: boolean } | null): boolean => !!session?.cl && !!session.jeu;
