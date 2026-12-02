@@ -10,7 +10,7 @@ type Champs = Record<string, { stringValue?: string; bytesValue?: string; timest
 export interface SignalementVu {
   id: string; statut: StatutSignalement; theme: string; texte: string; pseudo: string; version: string; ecranJeu: string;
   appareil: string; ecran: string; envoye: number; note: string; email: string; capture: string | null; capture2: string | null; compte: boolean;
-  sujets: string[];
+  sujets: string[]; combat: string;
 }
 
 export const nomTheme = (id: string) => THEMES_SIGNALEMENT.find((t) => t.id === id)?.nom ?? id;
@@ -24,8 +24,29 @@ export function lireSignalement(nom: string, f: Champs): SignalementVu | null {
     id: nom.split('/').pop() ?? '', statut, theme: t('theme'), texte: t('texte'), pseudo: t('pseudo'), version: t('version'), ecranJeu: t('ecranJeu'),
     appareil: t('appareil'), ecran: t('ecran'), envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0, note: t('note'), email: t('email'),
     capture: f.capture?.bytesValue ?? null, capture2: f.capture2?.bytesValue ?? null, compte: f.compte?.booleanValue === true,
-    sujets: (f.sujets?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean),
+    sujets: (f.sujets?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean), combat: t('combat'),
   };
+}
+
+// « Copier pour Claude » (Corentin, 02/12/2026) : tout le signalement en texte, à coller dans une discussion Claude.
+// Sans l'e-mail du joueur ni les captures (la capture s'envoie à part si besoin). Dernier combat coupé à 3 000 caractères.
+export const COPIE_COMBAT_MAX = 3000;
+export function texteCopiePourClaude(x: SignalementVu): string {
+  const combat = x.combat.length > COPIE_COMBAT_MAX ? `${x.combat.slice(0, COPIE_COMBAT_MAX)}… (coupé)` : x.combat;
+  return [
+    `🐞 Signalement à traiter (Wrestling Battle Card) — id ${x.id}`,
+    `Statut : ${x.statut === 'nouveau' ? 'nouveau' : x.statut === 'en-cours' ? 'en cours' : 'traité'}`,
+    `Thème : ${nomTheme(x.theme)}`,
+    `Envoyé le : ${x.envoye ? new Date(x.envoye).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) : '?'} (heure de Paris)`,
+    `Joueur : ${x.pseudo || '?'}${x.compte ? ' (avec compte)' : ' (sans compte)'}`,
+    `Version : ${x.version} · écran du jeu : ${x.ecranJeu}`,
+    `Appareil : ${x.appareil} · taille d'écran : ${x.ecran}`,
+    x.sujets.length ? `À améliorer selon le joueur : ${x.sujets.map(nomSujet).join(', ')}` : '',
+    '', 'Commentaire du joueur :', x.texte,
+    x.note ? `\nNote : ${x.note}` : '',
+    combat ? `\nDernier combat :\n${combat}` : '',
+    '', `Captures : ${[x.capture ? 'capture du jeu' : '', x.capture2 ? 'capture du téléphone' : ''].filter(Boolean).join(' + ') || 'aucune'} (dans le tableau de bord).`,
+  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
 }
 
 // Les signalements à traiter (nouveaux et en cours), les plus récents d'abord.
