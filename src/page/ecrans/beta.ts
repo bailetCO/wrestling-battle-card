@@ -16,6 +16,8 @@ import { compteActuel } from '../compte';
 import { partagerSysteme } from '../recaler';
 
 const CLE_INVITATION = 'wbc-invitation';
+// Remettre à true pour redemander le code d'invitation à l'entrée du jeu (bêta fermée).
+export const BETA_FERMEE = false;
 const CLE_VERSION = 'wbc-version-vue';
 
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -38,7 +40,8 @@ export function demarrerBeta() {
     }
   } catch { /* adresse illisible : on demandera le code */ }
   // Les joueurs d'avant la bêta (pseudo déjà choisi) gardent l'accès.
-  invitationAccordee = DEV || lire(CLE_INVITATION) === '1' || !!S.collection.coach;
+  // Bêta ouverte (Corentin, 02/12/2026) : plus de code d'invitation à l'entrée, tout le monde entre.
+  invitationAccordee = !BETA_FERMEE || DEV || lire(CLE_INVITATION) === '1' || !!S.collection.coach;
   // Nouveau joueur : il découvre le jeu, pas besoin de lui montrer les nouveautés.
   if (!lire(CLE_VERSION) && !S.collection.coach) ecrire(CLE_VERSION, VERSION);
   // Demande au navigateur de ne pas effacer les données du jeu (Safari peut le faire après 7 jours).
