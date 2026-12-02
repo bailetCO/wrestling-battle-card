@@ -12,7 +12,7 @@
 
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { LIMITES_SIGNALEMENT, memeCle, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
+import { emailRetenu, LIMITES_SIGNALEMENT, memeCle, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
 import { OPTIONS } from './options.js';
 
 interface ReglagesPrives { ntfy?: string; jarvis?: string }
@@ -38,6 +38,8 @@ export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete)
   const db = getFirestore();
   const limite = db.doc(`limitesSignalements/${requete.auth.uid}`);
   const ref = db.collection('signalements').doc();
+  const compte = requete.auth.token.firebase?.sign_in_provider !== 'anonymous';
+  const email = emailRetenu(compte, requete.auth.token.email, d.email);
   await db.runTransaction(async (tx) => {
     const avant = (await tx.get(limite)).data()?.dernier as Timestamp | undefined;
     if (avant && Date.now() - avant.toMillis() < LIMITES_SIGNALEMENT.delaiS * 1000) {
@@ -45,8 +47,8 @@ export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete)
     }
     tx.set(limite, { dernier: FieldValue.serverTimestamp() });
     tx.set(ref, {
-      uid: requete.auth!.uid, compte: requete.auth!.token.firebase?.sign_in_provider !== 'anonymous',
-      theme: d.theme, texte: d.texte, sujets: d.sujets, pseudo: d.pseudo, age15: d.age15, email: d.email || null,
+      uid: requete.auth!.uid, compte,
+      theme: d.theme, texte: d.texte, sujets: d.sujets, pseudo: d.pseudo, age15: d.age15, email,
       version: d.version, ecranJeu: d.ecranJeu, appareil: d.appareil, ecran: d.ecran, combat: d.combat || null,
       ...(d.capture ? { capture: Buffer.from(d.capture, 'base64') } : {}), ...(d.capture2 ? { capture2: Buffer.from(d.capture2, 'base64') } : {}),
       statut: 'nouveau', note: '', envoye: FieldValue.serverTimestamp(),

@@ -113,3 +113,10 @@ export function memeCle(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return x === 0;
 }
+
+// E-mail gardé avec le signalement (Corentin, 02/12/2026) : avec un compte, l'adresse de la connexion (donnée par
+// Firebase, pas par le joueur) ; sans compte, celle du formulaire (seulement à 15 ans et plus : déjà vérifié).
+export function emailRetenu(compte: boolean, emailConnexion: unknown, emailFormulaire: string): string | null {
+  if (compte && typeof emailConnexion === 'string' && EMAIL.test(emailConnexion)) return emailConnexion.slice(0, 120);
+  return emailFormulaire || null;
+}
