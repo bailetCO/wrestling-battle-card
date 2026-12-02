@@ -262,3 +262,17 @@ test('familles de la série Noël : même spéciale par famille, deck de départ
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.familleNoel, 'rouge');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.origine, 'Team · Réunion 🇷🇪');
 });
+
+test('étiquette « ❄ Famille · +3 % » aux couleurs de sa famille (4 couleurs différentes)', async () => {
+  const { FAMILLES_NOEL } = await import('../src/moteur/config');
+  const { etiquetteFamille } = await import('../src/page/carte-serie');
+  const fonds = new Set<string>();
+  for (const [id, f] of Object.entries(FAMILLES_NOEL)) {
+    const html = etiquetteFamille(id);
+    assert.ok(html.includes(f.couleurs.fond[1]) && html.includes(`color:${f.couleurs.texte}`), id);
+    assert.ok(html.includes(`❄ ${f.nom} · +3 %`), id);
+    fonds.add(f.couleurs.fond[1]);
+  }
+  assert.equal(fonds.size, 4);
+  assert.ok(etiquetteFamille(undefined).includes(FAMILLES_NOEL.bleu.couleurs.fond[1]));
+});

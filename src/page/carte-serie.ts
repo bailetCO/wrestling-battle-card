@@ -25,6 +25,13 @@ export const SEUILS_OR = {
 const echap = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let compteur = 0;
+// Étiquette « ❄ Famille · +3 % » d'une carte Noël, aux couleurs de sa famille (FAMILLES_NOEL).
+export function etiquetteFamille(famille?: string): string {
+  const f = FAMILLES_NOEL[famille ?? 'bleu'] ?? FAMILLES_NOEL.bleu;
+  const style = `background:linear-gradient(135deg,${f.couleurs.fond[0]},${f.couleurs.fond[1]});color:${f.couleurs.texte}`;
+  return `<span class="cs-bonus" data-famille="${famille ?? 'bleu'}" style="${style}" title="Famille de la série Noël ; bonus : endurance, force et récupération">❄ ${f.nom} · +${Math.round(BONUS_SERIE_NOEL * 100)} %</span>`;
+}
+
 export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string }): string {
   const plein = niveau === 'legendaire' || niveau === 'champion';
   const serie = serieDe(def.id);
@@ -53,7 +60,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${neige}
         ${tete}
         <div class="cs-fenetre">${plein ? '' : fond}${kg ? `<span class="cs-poids">${kg} kg</span>` : ''}</div>
-        ${serie === 'noel' ? `<span class="cs-bonus" title="Famille de la série Noël ; bonus : endurance, force et récupération">❄ ${FAMILLES_NOEL[def.familleNoel ?? 'bleu']?.nom ?? ''} · +${Math.round(BONUS_SERIE_NOEL * 100)} %</span>` : ''}
+        ${serie === 'noel' ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
         <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}</ul>
