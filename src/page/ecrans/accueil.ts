@@ -35,6 +35,7 @@ import { tuileVisible } from '../menu';
 import { connecter, oublierSession, sessionLigne } from './amis';
 import { montrerNouveautes } from './beta';
 import { montrerCommunaute } from './communaute';
+import { publierMonPersonnage } from '../adversaires-ordi';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
@@ -366,6 +367,7 @@ export function ecranMenu() {
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
+  void publierMonPersonnage(S.collection); // ma carte Personnage dans la pioche de l'ordinateur en combat classé (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;

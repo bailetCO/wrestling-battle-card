@@ -229,7 +229,7 @@ export function ecranArene(rapide = false) {
     sauver(S.collection);
     desengager();
     if (defi) return lancerDefi(id, defi.code);
-    if (ordiLigne) return lancerOrdiEnLigne(id);
+    if (ordiLigne) return void lancerOrdiEnLigne(id, toutesLesCartes().filter((l) => possede(S.collection, l.id) && l.id !== ID_PERSONNAGE).map((l) => l.id));
     if (!rapide) return lancerArene(id, auto);
     const autres = LUTTEURS.filter((l) => l.id !== id);
     // En auto (hors Cocoach), l'adversaire est tiré parmi les lutteurs déjà battus à la main.
