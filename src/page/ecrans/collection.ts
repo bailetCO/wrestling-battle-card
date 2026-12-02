@@ -308,10 +308,12 @@ export function ecranCollection() {
     const bouton = !aGagner.length || titre === 'À gagner' ? ''
       : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
     if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
-    return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
+    // Créateurs : leurs cartes comptent parmi les cartes à part ; on affiche simplement combien on en a.
+    const compte = titre === 'Créateurs' ? `${n + speciales} carte${n + speciales > 1 ? 's' : ''}` : `${n}/${total}${secretes}`;
+    return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.
-  const groupesTexte = ongletSerie === 'createurs' ? `${blocCodeCreateur()}${blocCreateursDebloques()}${groupes}` : groupes;
+  const groupesTexte = ongletSerie === 'createurs' ? `${groupes}${blocCreateursDebloques()}${blocCodeCreateur()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
     <main class="galerie">
