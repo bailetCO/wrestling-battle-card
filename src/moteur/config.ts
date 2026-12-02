@@ -1214,6 +1214,10 @@ export const EVENEMENT_NOEL = {
   ] as { id: string; debut: string; fin: string; titre: string; type: 'victoires' | 'boosters' | 'enLigne'; but: number; recompense: RecompenseNoel }[],
   // Booster de Noël (Corentin, 02/12/2026) : 3 cartes de la série Noël, différentes et si possible nouvelles.
   cartesBooster: 3,
+  // Cartes Noël dans les boosters de la boutique et des récompenses (Corentin, 02/12/2026) : une chance par
+  // booster (pas par carte) qu'une de ses cartes soit remplacée par une carte Noël dévoilée, en priorité une
+  // que le joueur n'a pas. Du début de l'événement jusqu'au 31 décembre inclus (jours de Paris).
+  dansBoosters: { fin: '2026-12-31', chances: { classique: 0.01, rare: 0.03, epique: 0.05 } },
 };
 
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.

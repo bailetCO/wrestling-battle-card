@@ -40,6 +40,20 @@ export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster):
   return { type: 'recompense', cartes, nouvelles };
 }
 
+// Carte Noël glissée dans un booster classique, rare ou épique (EVENEMENT_NOEL.dansBoosters) : une chance par
+// booster, du 1er au 31 décembre. Renvoie la carte tirée (en priorité une que le joueur n'a pas), ou null.
+// Le hasard n'est tiré que pendant cette période (les combats rejoués à l'identique hors période ne changent pas).
+export function carteNoelEnBooster(c: Collection, type: 'classique' | 'rare' | 'epique', hasard: Hasard, jour: string): string | null {
+  const D = N.dansBoosters;
+  if (jour < N.debut || jour > D.fin) return null;
+  if (hasard() >= D.chances[type]) return null;
+  const SERIE = cartesNoelDevoilees(jour);
+  if (!SERIE.length) return null;
+  const manquantes = SERIE.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : SERIE;
+  return pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
+}
+
 // Une carte de la série Noël au hasard, si possible une que le joueur n'a pas encore.
 export function donnerCarteNoel(c: Collection, hasard: Hasard): Booster | null {
   const SERIE = cartesNoelDevoilees();

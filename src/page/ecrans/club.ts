@@ -22,6 +22,7 @@ import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
+import { jourParis } from '../phrases-chargement';
 import { acheterNoel, evenementNoelEnCours } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -167,7 +168,15 @@ function tableauChances(): string {
   const total = raretes.reduce((n, r) => n + P[r], 0);
   const nom = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
   return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${Math.round((P[r] / total) * 100)} %</b></li>`).join('')}</ul>
-    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p></div>`;
+    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}</div>`;
+}
+
+// Chances d'une carte Noël par booster (décembre), depuis EVENEMENT_NOEL.dansBoosters.
+function noelEnBoosters(jour = jourParis(Date.now())): string {
+  const D = EVENEMENT_NOEL.dansBoosters;
+  if (jour < EVENEMENT_NOEL.debut || jour > D.fin) return '';
+  const pc = (x: number) => `${Math.round(x * 100)} %`;
+  return `<p class="note">❄ Jusqu'au 31 décembre, chaque booster peut contenir une carte de la série Noël : classique ${pc(D.chances.classique)}, rare ${pc(D.chances.rare)}, épique ${pc(D.chances.epique)}.</p>`;
 }
 
 // Petite carte simple (portrait, nom, rareté) avec une ligne en dessous.
