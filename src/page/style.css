@@ -3110,3 +3110,4 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .ae-carte:nth-child(1) { --r: -4deg; } .ae-carte:nth-child(3) { --r: 4deg; }
 .ae-boutons { display: grid; gap: 6px; padding-bottom: 8px; }
 .ae-banniere { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 2px rgba(255, 215, 106, .55), 0 8px 18px rgba(0, 0, 0, .55); }
+.style-noel-puce { background: linear-gradient(135deg, #8a0010, #c8283a); color: #fff; border-color: #ffd76a; }

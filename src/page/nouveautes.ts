@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Le bouton « Remettre la collection à zéro » disparaît de la Collection : ta progression ne peut plus être effacée par erreur.',
       'Collection, onglet Créateurs : entre directement le code d\'un créateur, et retrouve ceux que tu as débloqués.',
+      'Un style Noël à poser ? Ouvre n\'importe quelle carte de ta Collection et touche « Équiper le style Noël ».',
     ],
   },
   {
