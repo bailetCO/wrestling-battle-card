@@ -12,7 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-02',
     lignes: [
       'Le bouton « Remettre la collection à zéro » disparaît de la Collection : ta progression ne peut plus être effacée par erreur.',
-      'Petites retouches pour la suite de l\'événement de Noël.',
+      'Collection, onglet Créateurs : entre directement le code d\'un créateur, et retrouve ceux que tu as débloqués.',
     ],
   },
   {

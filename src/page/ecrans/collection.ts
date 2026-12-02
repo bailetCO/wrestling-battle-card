@@ -24,6 +24,7 @@ import { histoire, quete } from './progression';
 import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
+import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 
 // ---------- Choix du deck ----------
 
@@ -185,11 +186,10 @@ function illustrationsObtenues(liste: DefLutteur[]): number {
 }
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
-  const createurs = groupesCollection().some((g) => g.titre === 'Créateurs');
   const liste: { id: IdSerie; nom: string; info: string }[] = [
     { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
-    ...(createurs ? [{ id: 'createurs' as IdSerie, nom: 'Créateurs', info: '' }] : []),
+    { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
     { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
   ];
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = 'base';
@@ -197,6 +197,16 @@ function ongletsSeries(): string {
 }
 
 // Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
+// Onglet Créateurs : les créateurs débloqués par un code, et le chemin vers leurs défis (leur carte se gagne
+// en les battant dans « Challenge ton Créateur »).
+function blocCreateursDebloques(): string {
+  const crs = S.collection.createurs;
+  if (!crs.length) return '<p class="note marge">Entre le code d\'un créateur pour débloquer ses défis : bats-le pour gagner sa carte.</p>';
+  const sans = crs.filter((cr) => !possede(S.collection, `createur-${cr.code.toLowerCase()}`));
+  return `<section class="bloc"><p>Créateurs débloqués : <b>${crs.map((cr) => echap(cr.nom)).join(', ')}</b>.${sans.length ? ` Bats ${sans.map((cr) => echap(cr.nom)).join(', ')} pour gagner ${sans.length > 1 ? 'leurs cartes' : 'sa carte'}.` : ''}</p>
+    <a class="principal lien-bouton" href="#challenges">Relever leurs défis</a></section>`;
+}
+
 export function blocQueteNoel(): string {
   const q = queteNoelDu(jourDe());
   if (!q) return '';
@@ -300,7 +310,8 @@ export function ecranCollection() {
     if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     return `<section class="groupe"><h2>${titre} <small>${n}/${total}${secretes}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
-  const groupesTexte = typeof groupes === 'string' ? groupes : groupes;
+  // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.
+  const groupesTexte = ongletSerie === 'createurs' ? `${blocCodeCreateur()}${blocCreateursDebloques()}${groupes}` : groupes;
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
     <main class="galerie">
@@ -334,6 +345,7 @@ export function ecranCollection() {
     ecranCollection();
     window.scrollTo(0, y);
   }));
+  if (ongletSerie === 'createurs') brancherCodeCreateur(app, () => ecranCollection());
   app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
   app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
   app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));
