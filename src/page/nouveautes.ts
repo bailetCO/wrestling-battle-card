@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.68.0';
+export const VERSION = '0.68.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.68.1',
+    date: '2026-12-02',
+    lignes: [
+      'Chaque jour, découvre combien de lutteurs ont déjà joué et combien sont en ligne : Darius et Cocoach comptent sur toi pour partager le jeu !',
+      'Combat classé sans adversaire : l’ordinateur joue une carte de ta collection, à ton niveau, ou le lutteur d’un joueur venu aujourd’hui.',
+    ],
+  },
   {
     version: '0.68.0',
     date: '2026-12-02',
