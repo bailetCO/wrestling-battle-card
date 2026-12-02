@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { LIMITES_SIGNALEMENT, THEMES_SIGNALEMENT, formatEcran, imageReconnue, memeCle, octetsBase64, texteNotification, validerSignalement, validerSuivi } from '../functions/src/signalements-regles';
 
 const JPEG = '/9j/4AAQSkZJRgABAQ';
-const base = { theme: 'affichage', texte: 'Il y a un 1 sur Modes mais rien dedans', pseudo: 'Coach', age15: true, email: '', version: '0.67.8', ecranJeu: 'menu', appareil: 'iPhone', ecran: '390×844', combat: '', capture: JPEG, capture2: '' };
+const base = { sujets: ['combats'], theme: 'affichage', texte: 'Il y a un 1 sur Modes mais rien dedans', pseudo: 'Coach', age15: true, email: '', version: '0.67.8', ecranJeu: 'menu', appareil: 'iPhone', ecran: '390×844', combat: '', capture: JPEG, capture2: '' };
 
 test('signalement complet accepté (thème, commentaire, capture du jeu)', () => {
   const v = validerSignalement(base);
@@ -72,4 +72,14 @@ test('règles Firestore et mise en ligne : signalements lus par l\'administrateu
   assert.match(w, /functions:signaler,functions:signalements/);
   const idx = readFileSync(new URL('../functions/src/index.ts', import.meta.url), 'utf8');
   assert.match(idx, /export \{ signaler, signalements \}/);
+});
+
+test('signalement : 1 à 3 sujets à améliorer, pris dans la liste', async () => {
+  const { SUJETS_AMELIORATION } = await import('../functions/src/signalements-regles');
+  assert.ok(SUJETS_AMELIORATION.length >= 6);
+  assert.match(validerSignalement({ ...base, sujets: [] }) as string, /de 1 à 3 sujets/);
+  assert.match(validerSignalement({ ...base, sujets: ['combats', 'cartes', 'histoire', 'boutique-inconnu', 'en-ligne'] }) as string, /de 1 à 3 sujets/);
+  const v = validerSignalement({ ...base, sujets: ['combats', 'combats', 'inconnu', 'cartes'] });
+  assert.ok(typeof v !== 'string');
+  assert.deepEqual(v.sujets, ['combats', 'cartes']); // doublons et sujets inconnus retirés
 });

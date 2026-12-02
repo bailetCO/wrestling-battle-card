@@ -12,7 +12,7 @@ import { garderPratique } from '../stats';
 import type { Partie, RapportCombat } from '../partie';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap } from './commun';
-import { LIMITES_SIGNALEMENT, THEMES_SIGNALEMENT, formatEcran, validerSignalement } from '../../../functions/src/signalements-regles';
+import { LIMITES_SIGNALEMENT, SUJETS_AMELIORATION, SUJETS_MAX, THEMES_SIGNALEMENT, formatEcran, validerSignalement } from '../../../functions/src/signalements-regles';
 import { capturerEcran } from '../capture';
 import { boutonBugMasque, envoyerSignalement, masquerBoutonBug } from '../signalement';
 import { preparerOriginal } from '../photos-image';
@@ -153,6 +153,8 @@ export function fenetreBug(description = '', capture: string | null = null) {
         <select name="theme"><option value="">Choisis…</option>${THEMES_SIGNALEMENT.map((t) => `<option value="${t.id}">${echap(t.nom)}</option>`).join('')}</select></label>
       <label class="av-libre">Que s'est-il passé ? Qu'est-ce que tu faisais juste avant ?
         <textarea name="texte" maxlength="${LIMITES_SIGNALEMENT.texteMax}" rows="4" placeholder="Exemple : il y a un 1 sur le bouton Modes, mais rien dans la fenêtre.">${echap(description)}</textarea></label>
+      <fieldset class="sg-sujets"><legend>Ce que tu aimerais voir s'améliorer (1 à ${SUJETS_MAX})</legend>
+        <div class="av-cases">${SUJETS_AMELIORATION.map((t) => `<label class="av-case"><input type="checkbox" name="sujet" value="${t.id}"> ${echap(t.nom)}</label>`).join('')}</div></fieldset>
       <div class="sg-captures">
         ${capture ? `<figure><img src="${imageVers(capture)}" alt="Capture du jeu"><figcaption>Capture du jeu</figcaption></figure>` : '<p class="note">La capture automatique n\'a pas marché : ajoute ta capture d\'écran.</p>'}
         <figure class="sg-capture2" hidden><img alt="Ta capture d'écran"><figcaption>Ta capture</figcaption></figure>
@@ -166,6 +168,12 @@ export function fenetreBug(description = '', capture: string | null = null) {
     <button class="lien" data-fermer>Annuler</button>`, true);
   brancherContact(f);
   const etat = f.querySelector<HTMLElement>('.av-etat')!;
+  // Au plus SUJETS_MAX sujets : les autres cases se grisent.
+  const sujets = [...f.querySelectorAll<HTMLInputElement>('[name="sujet"]')];
+  sujets.forEach((c) => c.addEventListener('change', () => {
+    const n = sujets.filter((x) => x.checked).length;
+    sujets.forEach((x) => { x.disabled = !x.checked && n >= SUJETS_MAX; });
+  }));
   const champ = f.querySelector<HTMLInputElement>('[name="capture2"]')!;
   champ.addEventListener('change', async () => {
     const fichier = champ.files?.[0];
@@ -190,6 +198,7 @@ export function fenetreBug(description = '', capture: string | null = null) {
       theme: f.querySelector<HTMLSelectElement>('[name="theme"]')!.value, texte: f.querySelector<HTMLTextAreaElement>('[name="texte"]')!.value,
       pseudo: S.collection.coach ?? '', age15: c.age15, email: c.email, version: VERSION, ecranJeu: x.ecranJeu, appareil: x.appareil, ecran: x.ecran,
       combat: x.combat ? JSON.stringify(x.combat) : '', capture: capture ?? '', capture2,
+      sujets: [...f.querySelectorAll<HTMLInputElement>('[name="sujet"]:checked')].map((i) => i.value),
     };
     const v = validerSignalement(demande);
     if (typeof v === 'string') { etat.textContent = v; return; }

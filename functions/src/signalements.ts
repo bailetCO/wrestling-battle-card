@@ -46,7 +46,7 @@ export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete)
     tx.set(limite, { dernier: FieldValue.serverTimestamp() });
     tx.set(ref, {
       uid: requete.auth!.uid, compte: requete.auth!.token.firebase?.sign_in_provider !== 'anonymous',
-      theme: d.theme, texte: d.texte, pseudo: d.pseudo, age15: d.age15, email: d.email || null,
+      theme: d.theme, texte: d.texte, sujets: d.sujets, pseudo: d.pseudo, age15: d.age15, email: d.email || null,
       version: d.version, ecranJeu: d.ecranJeu, appareil: d.appareil, ecran: d.ecran, combat: d.combat || null,
       ...(d.capture ? { capture: Buffer.from(d.capture, 'base64') } : {}), ...(d.capture2 ? { capture2: Buffer.from(d.capture2, 'base64') } : {}),
       statut: 'nouveau', note: '', envoye: FieldValue.serverTimestamp(),
@@ -71,7 +71,7 @@ export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (r
     res.json({ signalements: docs.map((doc) => {
       const x = doc.data();
       return {
-        id: doc.id, statut: x.statut, theme: x.theme, texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
+        id: doc.id, statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
         appareil: x.appareil, ecran: x.ecran, combat: x.combat ?? null, note: x.note ?? '', envoye: date(x.envoye),
         capture: base64(x.capture), capture2: base64(x.capture2),
       };
