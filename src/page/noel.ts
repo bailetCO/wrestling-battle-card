@@ -107,3 +107,11 @@ export function lireNoel(x: unknown): EtatNoel {
   if (Array.isArray(o.faites)) e.faites = o.faites.filter((id): id is string => typeof id === 'string' && ids.includes(id));
   return e;
 }
+
+// Écran d'annonce de l'événement (02/12/2026) : montré une seule fois, aux joueurs qui ne sont pas encore
+// allés voir l'onglet ❄ Noël de la Collection. La clé est gardée avec les scènes déjà vues.
+export const annonceAMontrer = (c: Collection, jour: string) =>
+  evenementNoelEnCours(jour) && !!c.coach && c.histoire.etape >= 1 && !c.scenesVues.includes('evt-noel');
+export function noterAnnonceVue(c: Collection, cle: string) {
+  if (!c.scenesVues.includes(cle)) c.scenesVues.push(cle);
+}

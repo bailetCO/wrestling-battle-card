@@ -22,6 +22,7 @@ import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
 import { jourDe } from '../club';
 import { queteNoelDu } from '../noel';
+import { annonceEvenement } from './annonce-evenement';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
@@ -383,5 +384,7 @@ export function ecranMenu() {
   // Une fois : l'accord pour les statistiques anonymes.
   if (demanderAccord()) return;
   // On présente au joueur son objectif du moment (scène de dialogue pas encore vue).
-  scenesAuto();
+  if (scenesAuto()) return;
+  // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
+  annonceEvenement();
 }

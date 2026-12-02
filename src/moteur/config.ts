@@ -500,7 +500,7 @@ export const REGLES = {
   // et bonus pour le Top 10 ; le badge s'affiche à côté du pseudo le mois suivant.
   // Classements (28/11/2026, 2e version) : trois classements au lieu d'un.
   // - Division en ligne (saison classée = le mois) : seuls les combats en ligne la font bouger,
-  //   victoire +25, défaite −15 (jamais sous le début de sa division). Barres de plus en plus longues.
+  //   victoire +25, défaite −4 depuis le 01/12/2026 (jamais sous le début de sa division). Barres de plus en plus longues.
   //   Le 1er du mois, tout le monde repart en Bronze. Récompense de fin de saison selon la division,
   //   si on a joué au moins un combat en ligne dans le mois, et un cadre « Saison N · Division ».
   // - Ordinateur fort (à vie) : victoires contre l'ordinateur fort, en jouant soi-même (pas en auto).

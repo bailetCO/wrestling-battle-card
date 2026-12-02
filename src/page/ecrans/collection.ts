@@ -9,7 +9,7 @@ import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } fro
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, nouvelleCollection, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { queteNoelDu, texteRecompenseNoel } from '../noel';
+import { noterAnnonceVue, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -198,7 +198,7 @@ function ongletsSeries(): string {
 }
 
 // Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
-function blocQueteNoel(): string {
+export function blocQueteNoel(): string {
   const q = queteNoelDu(jourDe());
   if (!q) return '';
   const fait = S.collection.noel.faites.includes(q.id);
@@ -213,6 +213,7 @@ function blocQueteNoel(): string {
 // Onglet de la série Noël : ses cartes (possédées ou à gagner), les cartes à venir, les styles à poser
 // et les cartes habillées du style Noël (à la fin de la série).
 function contenuNoel(): string {
+  noterAnnonceVue(S.collection, 'evt-noel'); // le joueur a vu l'événement : plus d'écran d'annonce
   const st = S.collection.stylesSerie;
   const stock = st.stock.noel ?? 0;
   const aVenir = TAILLE_SERIE_NOEL - SERIE_NOEL.length;

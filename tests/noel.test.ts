@@ -110,3 +110,17 @@ test('cadeaux d\'événement Noël : style, carte, et booster du 24 (3 cartes No
   assert.equal(col.aOuvrir.at(-1)!.boosters.length, 1); // un seul paquet
   assert.equal(CARTES_NOEL.filter((l) => (col.exemplaires[l.id] ?? 0) > 0).length, 3); // 3 cartes différentes
 });
+
+test('annonce de l\'événement : une fois, pendant Noël, après le tout début du jeu, plus après l\'onglet Noël', async () => {
+  const { annonceAMontrer, noterAnnonceVue } = await import('../src/page/noel');
+  const c = nouvelleCollection();
+  c.coach = 'Test';
+  c.histoire.etape = 0;
+  assert.equal(annonceAMontrer(c, '2026-12-05'), false); // pas pendant le tout premier combat
+  c.histoire.etape = 3;
+  assert.equal(annonceAMontrer(c, '2026-11-30'), false); // pas avant l'événement
+  assert.equal(annonceAMontrer(c, '2026-12-05'), true);
+  noterAnnonceVue(c, 'evt-noel');
+  assert.equal(annonceAMontrer(c, '2026-12-05'), false);
+  assert.deepEqual(c.scenesVues.filter((k) => k === 'evt-noel'), ['evt-noel']);
+});

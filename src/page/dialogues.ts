@@ -30,6 +30,9 @@ export const SCENES: Record<string, Replique[]> = {
   ],
   h1: [
     { qui: 'darius', humeur: 'content', texte: 'Première victoire, bravo ! Un bon coach choisit les actions de ses lutteurs. Dans la Collection, règle celles d\'un de tes lutteurs.' },
+    // Combat en ligne ouvert dès cette étape (Corentin, 02/12/2026) : Darius l'annonce.
+    { qui: 'darius', humeur: 'malin', texte: 'Bonne nouvelle : le combat en ligne est ouvert ! Dans Combat : « Combat classé » contre un coach, ou « Combat entre amis ». Invite tes potes !' },
+    { qui: 'cocoach', humeur: 'arrogant', texte: 'En ligne ? Viens me chercher, si tu oses.' },
   ],
   h2: [
     { qui: 'darius', texte: 'À l\'entraînement, il n\'y a qu\'une période : parfait pour essayer une action ou un lutteur. Gagne un combat d\'entraînement.' },
@@ -60,7 +63,7 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', humeur: 'content', texte: 'Sur le podium ! Tes pièces servent aussi à acheter des boosters : la boutique est dans l\'onglet Boutique, en bas de l\'écran. Offre-toi un booster.' },
   ],
   h9: [
-    { qui: 'darius', texte: 'Place au jeu en ligne ! Chaque victoire contre un coach fait monter ta division, de Bronze à Maître. Chaque mois, tout le monde repart en Bronze.' },
+    { qui: 'darius', texte: 'Passons au classé pour de bon : chaque victoire en ligne fait monter ta division, de Bronze à Maître. Chaque mois, tout le monde repart en Bronze.' },
     { qui: 'darius', texte: 'Objectif : atteindre la division Argent en ligne. Tu joues seul ? Passe cette quête : tu pourras la réussir plus tard.' },
     { qui: 'cocoach', humeur: 'malin', texte: 'Tu verras mon nom tout en haut du classement. Essaie de ne pas trop le regarder.' },
   ],

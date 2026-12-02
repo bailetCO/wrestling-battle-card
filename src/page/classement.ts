@@ -1,6 +1,6 @@
 // Classements (28/11/2026, 2e version), sans affichage. Trois classements :
 // - Division en ligne (saison classée = le mois) : seuls les combats en ligne la font bouger (victoire
-//   +25, défaite −15, jamais sous le début de sa division ; barres de plus en plus longues). Le 1er du
+//   +25, défaite −4 (01/12/2026), jamais sous le début de sa division ; barres de plus en plus longues). Le 1er du
 //   mois, tout le monde repart en Bronze. Fin de saison (si au moins un combat en ligne dans le mois) :
 //   récompense de la division, cadre de saison, et un booster rare pour le Top 10. Le badge s'affiche
 //   à côté du pseudo la saison suivante. Publication : classements/<mois>/joueurs/<identifiant>.
@@ -60,7 +60,7 @@ export function progresser(c: Collection, gain: number): { monte: boolean } {
   return { monte: k.division > debut };
 }
 
-// Combat en ligne terminé : victoire +25, défaite −15 (jamais sous le début de la division).
+// Combat en ligne terminé : victoire +25, défaite −4 (jamais sous le début de la division).
 // Renvoie le changement de la barre et la nouvelle division si elle monte.
 export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.now(), gains: { victoire: number; defaite: number } = { victoire: R.victoireEnLigne, defaite: R.defaiteEnLigne }): { gain: number; monte: string | null } {
   majPeriode(c, maintenant);
