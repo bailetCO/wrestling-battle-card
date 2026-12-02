@@ -159,3 +159,20 @@ test('série Noël : étoiles achetées 500 / 1 000 / 1 500 pièces, jamais sur 
   c.exemplaires['usa'] = 1;
   assert.equal(ameliorationNoel(c, 'usa'), null);
 });
+
+test('Sofiane (groupe maillot rouge) : dévoilé le 8 décembre, Légendaire, Champion du Monde pour 3 000 pièces', async () => {
+  const { cartesNoelDevoilees, ameliorationNoel, evoluerNoel } = await import('../src/page/noel');
+  const { gradeDe } = await import('../src/page/collection');
+  assert.ok(!cartesNoelDevoilees('2026-12-07').some((l) => l.id === 'noel-sofiane'));
+  assert.ok(cartesNoelDevoilees('2026-12-08').some((l) => l.id === 'noel-sofiane'));
+  const c = nouvelleCollection();
+  c.exemplaires['noel-sofiane'] = 1;
+  assert.deepEqual(ameliorationNoel(c, 'noel-sofiane'), { type: 'champion', prix: 3000 });
+  c.dollars = 2999;
+  assert.match(evoluerNoel(c, 'noel-sofiane')!, /3000 pièces/);
+  c.dollars = 3000;
+  assert.equal(evoluerNoel(c, 'noel-sofiane'), null);
+  assert.equal(gradeDe(c, 'noel-sofiane'), 2);
+  assert.equal(c.dollars, 0);
+  assert.equal(ameliorationNoel(c, 'noel-sofiane')?.type, 'etoile');
+});

@@ -23,4 +23,6 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-resul': createur('resul/noel', '50% 15%', '50% 0%'),
   'noel-tengiz': createur('tengiz/noel', '50% 15%', '50% 0%'),
   'noel-christophe': createur('christophe/noel', '50% 20%', '50% 0%'),
+  // Nouveaux créateurs de la série Noël (Légendaire puis Champion du Monde) : legendaire.webp et champion.webp.
+  'noel-sofiane': { ...createur('sofiane/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
 };
