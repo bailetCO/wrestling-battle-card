@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.5';
+export const VERSION = '0.67.6';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.6',
+    date: '2026-12-02',
+    lignes: [
+      'Nouveau : Coach David, premier coach renommé (France 🇫🇷). Code créateur : COACHDAVILUTTE.',
+      'Ton premier défi créateur réussi te donne toujours sa carte (si elle te manque, elle t’attend dans la boîte).',
+      'Les cartes Noël ont maintenant les vraies statistiques de leur rareté, avec +3 % d’endurance, de force et de récupération.',
+      'Chaque famille Noël a sa spéciale : Bleu Défense, Rouge Attaque, WBC game Feinte, Noël Contre.',
+    ],
+  },
   {
     version: '0.67.5',
     date: '2026-12-02',
