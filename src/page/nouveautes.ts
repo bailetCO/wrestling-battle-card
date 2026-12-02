@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.1';
+export const VERSION = '0.67.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.2',
+    date: '2026-12-02',
+    lignes: [
+      '❄ Darius et Cocoach ont sorti leur tenue de Noël : l\'annonce de l\'événement se fait maintenant dans l\'arène décorée.',
+      'Lundi 8 décembre, de nouvelles cartes Noël arrivent en maillot rouge, dont celle du lutteur Sofiane.',
+      'Les cartes Noël des lutteurs connus portent la mention « Lutteur », celles des créateurs « Créateur ».',
+    ],
+  },
   {
     version: '0.67.1',
     date: '2026-12-02',
