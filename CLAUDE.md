@@ -29,3 +29,8 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   signale ce qui est nouveau. Si main a avancé : fusionne origin/main dans ta branche avant de
   travailler (tests relancés). Si une autre branche active touche les mêmes fichiers que toi : préviens-moi.
 - Ne modifie jamais la branche de travail d'une autre session ; tout passe par main (demande de fusion).
+
+## Grosses mises à jour (Corentin, 02/12/2026)
+- Quand beaucoup d'éléments changent : vérifier la cohérence des dialogues et des quêtes, qu'aucun élément ne manque
+  d'illustration (sinon, prompt ChatGPT à demander à Corentin), et surtout mettre à jour les slides du Kit
+  communication WBC et des annonces (skill /publier, étape 4c). Même consigne transmise à JARVIS (son journal).
