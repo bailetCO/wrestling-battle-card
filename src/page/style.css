@@ -3007,6 +3007,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-plein .cs-stats, .cs-plein .cs-actions { padding: 1cqw; }
 .cs-plein .cs-pied { background: rgba(0,0,0,.55); }
 .cs-plein .cs-nom { color: rgba(255,255,255,.6); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 0 1.4cqw rgba(0,0,0,.75), 0 .4cqw 1.2cqw rgba(0,0,0,.6); } /* nom transparent, détaché par une ombre (02/12/2026) */
+.cs-plein .cs-type { filter: drop-shadow(0 0 .6cqw rgba(0,0,0,.85)) drop-shadow(0 .5cqw 1.4cqw rgba(0,0,0,.7)); } /* badge du type détaché de l'image (02/12/2026) */
 .cs-plein .cs-puiss { opacity: .75; }
 /* Raretés */
 .cs-commune { --cs-cadre: linear-gradient(145deg, #8a5a32, #3e2412 45%, #9b6a3c 60%, #4a2c16); --cs-f1: #2a1d16; --cs-f2: #120c08; --cs-filet: #b07a48; --cs-accent: #e3a06e; }
