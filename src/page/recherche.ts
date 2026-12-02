@@ -17,7 +17,13 @@ export type Decision =
   | { action: 'annuler' } // ma proposition est restée sans réponse
   | { action: 'rejoindre'; code: string; role: 'hote' | 'invite'; avec: string };
 
+import { REGLES } from '../moteur';
+
 export const RECHERCHE = { dureeMs: 30_000, fraicheMs: 15_000, reponseMs: 6_000, ecartDivision: [[0, 0], [10_000, 1], [20_000, 99]] as [number, number][] };
+
+// Durée de la recherche (02/12/2026) : 15 s pour le tout premier combat classé (aucun combat en ligne
+// compté jusque-là), 30 s ensuite.
+export const dureeRecherche = (derniereEnLigne: number) => (derniereEnLigne ? RECHERCHE.dureeMs : REGLES.classement.premiereRechercheS * 1000);
 
 const ecartPermis = (ecoule: number) => RECHERCHE.ecartDivision.filter(([t]) => ecoule >= t).at(-1)![1];
 

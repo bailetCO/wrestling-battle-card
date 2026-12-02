@@ -116,3 +116,9 @@ test('combat contre l\'ordinateur après une recherche sans personne : compte à
   assert.equal(combatEnLigne(c, false, t0 + 2 * MIN, O).gain, -7);
   assert.deepEqual([c.classement.progression, c.classement.enLigne], [5, 2]);
 });
+
+test('tout premier combat classé : recherche de 15 secondes, puis 30 secondes', async () => {
+  const { dureeRecherche } = await import('../src/page/recherche');
+  assert.equal(dureeRecherche(0), 15_000);
+  assert.equal(dureeRecherche(Date.now()), 30_000);
+});

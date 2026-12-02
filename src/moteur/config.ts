@@ -520,6 +520,9 @@ export const REGLES = {
     abandonEnLigne: 7,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
+    // Tout premier combat classé du joueur (Corentin, 02/12/2026) : recherche d'adversaire raccourcie à
+    // 15 secondes (au lieu de 30) pour lancer plus vite son premier combat, puis l'ordinateur si personne.
+    premiereRechercheS: 15,
     // Anti-triche (vérifié aussi par les règles de Firebase) : temps minimum entre deux combats comptés.
     // Un combat trop rapproché du précédent n'est pas compté (même règle côté Firebase).
     secondesParCombatEnLigne: 60,
