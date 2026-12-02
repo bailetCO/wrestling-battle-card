@@ -10,6 +10,7 @@ import { demarrerBeta } from './ecrans/beta';
 import { demarrerParrainage } from './ecrans/parrainage';
 import { demarrerQuotidien } from './ecrans/quotidien';
 import { demarrerAvis, installerBoutonBug } from './ecrans/avis';
+import { signalerMaPresence } from './joueurs-en-ligne';
 import { demarrerStats } from './ecrans/stats';
 import { demarrerCompte } from './ecrans/compte';
 import { demarrerClassement } from './ecrans/classement';
@@ -42,7 +43,7 @@ if (lireLienClan()) setTimeout(() => annoncer('Invitation dans un pôle', '#soci
 demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 installerBoutonBug(); // bouton 🐞 sur chaque écran : signaler un problème avec une capture (02/12/2026)
 demarrerStats(); // statistiques anonymes en attente d'envoi
-void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
+void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel, () => void signalerMaPresence(S.collection)); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();

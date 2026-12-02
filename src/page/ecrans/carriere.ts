@@ -1,3 +1,5 @@
+import { lireCommunaute } from '../communaute';
+import { fenetreJoueursEnLigne } from './communaute';
 import { noterFin } from '../combats-classes';
 import { ID_PERSONNAGE, personnageComplet } from '../personnage';
 import { nationLanceeAvecLui } from '../personnage-quetes';
@@ -35,6 +37,7 @@ export function ecranCombatMenu() {
       <nav class="aide-barre" aria-label="Aide">
         <a class="aide-btn" href="#regles"><span aria-hidden="true">?</span>Règles</a>
         <a class="aide-btn" href="#tutoriel">Tutoriel<span aria-hidden="true">▶</span></a>
+        <button class="aide-btn badge-en-ligne" type="button" data-joueurs-en-ligne hidden>🟢 <b>·</b> en ligne</button>
       </nav>
       <section class="bloc">
         <h2>Carrière</h2>
@@ -59,6 +62,14 @@ export function ecranCombatMenu() {
         ${(Object.keys(TUTOS) as IdTuto[]).map((id) => boutonTuto(id)).join('')}
       </section>
     </main>`;
+  // Badge « 🟢 N en ligne » (02/12/2026) : même nombre que la fenêtre Communauté ; un appui ouvre la liste.
+  void lireCommunaute().then((cm) => {
+    const b = app.querySelector<HTMLButtonElement>('[data-joueurs-en-ligne]');
+    if (!cm || !b) return;
+    b.querySelector('b')!.textContent = String(Math.max(1, cm.enLigne));
+    b.hidden = false;
+    b.addEventListener('click', () => void fenetreJoueursEnLigne());
+  });
   brancherTutos();
   app.querySelector('[data-classe-direct]')?.addEventListener('click', () => lancerClasseDirect());
   app.querySelectorAll<HTMLButtonElement>('[data-niveau]').forEach((b) =>

@@ -9,6 +9,9 @@ import { portraitPersonnage } from '../portrait';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { partagerLien } from './parrainage';
+import { lireJoueursEnLigne } from '../joueurs-en-ligne';
+import { ajouterAmi } from '../parrainage';
+import { sauver } from '../collection';
 
 const CLE = 'wbc-communaute-vue';
 const lireVu = (): { jour: string; palier: number } | null => { try { return JSON.parse(localStorage.getItem(CLE) ?? 'null'); } catch { return null; } };
@@ -45,6 +48,7 @@ export async function montrerCommunaute() {
         <div class="tb-chiffre"><small>Joueurs ayant joué</small><b>${c.joueurs.toLocaleString('fr-FR')}</b><small>🤼 depuis le lancement</small></div>
         <div class="tb-chiffre"><small>En ligne maintenant</small><b>${Math.max(1, c.enLigne).toLocaleString('fr-FR')}</b><small>🟢 toi compris</small></div>
       </div>
+      <div class="communaute-voir"><button class="secondaire" data-voir-joueurs>👀 Voir les joueurs en ligne</button></div>
       ${bulle('darius', r.darius[0], texteCommunaute(r.darius[1], c.joueurs))}
       ${bulle('cocoach', r.cocoach[0], texteCommunaute(r.cocoach[1], c.joueurs))}
       <p class="note etat-partage" role="status"></p>
@@ -58,5 +62,27 @@ export async function montrerCommunaute() {
       etat.textContent = res === 'copie' ? 'Lien copié : colle-le dans un message !' : res === 'partage' ? 'Merci de faire grandir la communauté !' : '';
     });
     f.querySelectorAll('[data-fermer]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
+    f.querySelector('[data-voir-joueurs]')!.addEventListener('click', () => void fenetreJoueursEnLigne());
   });
+}
+
+// Joueurs en ligne (02/12/2026) : pseudo, niveau, « Ajouter en ami » (ou « ✓ Ami »).
+export async function fenetreJoueursEnLigne() {
+  const fen = ouvrirFenetre('<div class="jl-contenu"><h2>Joueurs en ligne</h2><p class="note">Chargement…</p></div>', true);
+  const l = await lireJoueursEnLigne();
+  const f = fen.querySelector<HTMLElement>('.jl-contenu');
+  if (!f || !f.isConnected) return;
+  const ami = (id: string) => !!S.collection.amis[id];
+  f.innerHTML = `<h2>Joueurs en ligne <small>${l.length}</small></h2>
+    ${l.length ? `<ul class="liste-en-ligne">${l.map((j, i) => `<li><span>🟢 <b>${echap(j.pseudo)}</b> <small>niveau ${j.niveau}</small></span>${ami(j.idCoach) ? '<span class="note">✓ Ami</span>' : `<button class="secondaire" data-ami="${i}">Ajouter en ami</button>`}</li>`).join('')}</ul>`
+      : '<p class="note">Personne d\'autre pour l\'instant. Reviens un peu plus tard, ou invite un ami !</p>'}
+    <p class="note">Tu peux te cacher de cette liste dans le Profil.</p>
+    <div class="fin-boutons"><button class="lien" data-fermer>Fermer</button></div>`;
+  f.querySelectorAll<HTMLButtonElement>('[data-ami]').forEach((b) => b.addEventListener('click', () => {
+    const j = l[Number(b.dataset.ami)];
+    ajouterAmi(S.collection, j.idCoach, j.pseudo);
+    sauver(S.collection);
+    b.outerHTML = '<span class="note">✓ Ami</span>';
+  }));
+  f.querySelectorAll('[data-fermer]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
 }
