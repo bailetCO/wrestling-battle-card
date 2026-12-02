@@ -191,7 +191,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const div = DIVISIONS[c.classement.division];
   const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
   const verrou = (t: Parameters<typeof tuileVisible>[1]) => (tuileVisible(c, t) ? undefined : `Quête ${R_.menu.etapeTuile[t] + 1}`);
-  const cat = [
+  const cat: { titre: string; entrees: EntreeMode[] }[] = [
     { titre: 'Progresser', entrees: [
       { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
       { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
