@@ -1,7 +1,8 @@
 // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026, demande de Corentin).
 // - Seuls les joueurs connectés à un vrai compte (Google ou e-mail) peuvent envoyer une photo.
-// - Une ou deux images : la carte, et en option la présentation (petits cadres). Avec une seule
-//   image, elle sert pour les deux.
+// - Une ou deux photos, envoyées telles quelles depuis le 02/12/2026 (ni filtre ni recadrage, seulement
+//   réduites si elles sont très grandes) : Corentin les télécharge, les transforme en illustration et
+//   dépose l'image stylisée (tableau de bord). C'est elle seule qui apparaît sur la carte.
 // - Le joueur certifie que c'est lui et accepte qu'elle soit vue ; moins de 15 ans : un parent est d'accord.
 // - La photo part « en attente » dans Firebase (photos/<joueur>) : Corentin l'accepte ou la refuse
 //   (étape 2, tableau de bord). Tant qu'elle n'est pas acceptée, personne d'autre ne la voit et la
@@ -23,30 +24,30 @@ export interface EnvoiPhoto {
   accord: boolean; // « c'est moi, et j'accepte qu'elle soit vue »
   age15: boolean;
   parent: boolean; // moins de 15 ans : un parent est d'accord
-  carte: ImagePhoto | null;
-  presentation?: ImagePhoto | null;
+  photo1: ImagePhoto | null; // 1re photo (profil)
+  photo2?: ImagePhoto | null; // 2e photo, facultative (carte)
 }
 
-// Ordre des photos (30/11/2026, demande de Corentin) : 1re photo = profil (présentation), 2e = carte.
-// Ce qui part dans Firebase : carte = 2e photo (sinon la 1re) ; présentation = 1re photo s'il y en a deux.
-export function imagesAEnvoyer(premiere: { carte: ImagePhoto; presentation: ImagePhoto } | null, deuxieme: { carte: ImagePhoto } | null): { carte: ImagePhoto | null; presentation: ImagePhoto | null } {
-  if (!premiere) return { carte: null, presentation: null };
-  return deuxieme ? { carte: deuxieme.carte, presentation: premiere.presentation } : { carte: premiere.carte, presentation: null };
-}
 // Ce qui empêche l'envoi (null : tout est bon). Les mêmes règles sont vérifiées par Firebase.
 export function verifierEnvoi(e: EnvoiPhoto): string | null {
-  const P = REGLES.photos;
+  const P = REGLES.photos.original;
   if (!e.compte) return 'Connecte-toi à ton compte (Mon compte) pour envoyer une photo.';
-  if (!e.carte) return 'Choisis une photo.';
-  for (const i of [e.carte, e.presentation]) {
+  if (!e.photo1) return 'Choisis une photo.';
+  for (const i of [e.photo1, e.photo2]) {
     if (!i) continue;
     if (!i.octets.length) return 'Cette photo n\'a pas pu être lue. Essaie une autre photo.';
     if (i.octets.length > P.poidsMax) return 'Cette photo est trop lourde, même allégée. Essaie une autre photo.';
   }
-  if (e.presentation && e.presentation.format !== e.carte.format) return 'Les deux photos doivent être du même format. Choisis-les à nouveau.';
+  if (e.photo2 && e.photo2.format !== e.photo1.format) return 'Les deux photos doivent être du même format. Choisis-les à nouveau.';
   if (!e.accord) return 'Coche la case : c\'est toi sur la photo et tu acceptes qu\'elle soit vue.';
   if (!e.age15 && !e.parent) return 'Tu as moins de 15 ans : il faut l\'accord d\'un parent.';
   return null;
+}
+
+// Taille d'une photo réduite pour l'envoi : le grand côté ramené à `cote` pixels au plus, sans recadrer.
+export function tailleReduite(largeur: number, hauteur: number, cote: number): { l: number; h: number } {
+  const k = Math.min(1, cote / Math.max(largeur, hauteur));
+  return { l: Math.max(1, Math.round(largeur * k)), h: Math.max(1, Math.round(hauteur * k)) };
 }
 
 // La partie de l'image d'origine à garder pour obtenir le format voulu (largeur × hauteur cible) :
@@ -132,15 +133,15 @@ export async function envoyerPhoto(e: EnvoiPhoto, pseudo: string): Promise<strin
   if (!s.compte) return verifierEnvoi({ ...e, compte: false });
   const champs: Record<string, unknown> = {
     uid: { stringValue: s.uid },
-    carte: { bytesValue: versBase64(e.carte!.octets) },
-    format: { stringValue: e.carte!.format },
+    photo1: { bytesValue: versBase64(e.photo1!.octets) },
+    format: { stringValue: e.photo1!.format },
     statut: { stringValue: 'attente' },
     accord: { booleanValue: true },
     age15: { booleanValue: e.age15 },
     parent: { booleanValue: e.parent },
     pseudo: { stringValue: (pseudo || 'Coach').slice(0, 16) },
   };
-  if (e.presentation) champs.presentation = { bytesValue: versBase64(e.presentation.octets) };
+  if (e.photo2) champs.photo2 = { bytesValue: versBase64(e.photo2.octets) };
   const corps = { writes: [{ update: { name: `${DOC()}/${s.uid}`, fields: champs }, updateTransforms: [{ fieldPath: 'envoye', setToServerValue: 'REQUEST_TIME' }] }] };
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOC().replace(/\/photos$/, '')}:commit`, {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify(corps),
@@ -168,11 +169,14 @@ export function lirePhoto(f: Champs): MaPhoto | null {
   const format: FormatPhoto = f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp';
   const statut = f.statut?.stringValue;
   if (!(statut === 'attente' || statut === 'acceptee' || statut === 'refusee')) return null;
-  if (!f.carte?.bytesValue && statut !== 'refusee') return null;
+  // Photos d'avant le 02/12/2026 : carte et présentation déjà préparées ; depuis : photo1 et photo2 telles quelles.
+  const carte = f.carte?.bytesValue ?? f.photo2?.bytesValue ?? f.photo1?.bytesValue;
+  const presentation = f.carte?.bytesValue ? f.presentation?.bytesValue : f.photo2?.bytesValue ? f.photo1?.bytesValue : undefined;
+  if (!carte && statut !== 'refusee') return null;
   return {
     statut,
-    carte: f.carte?.bytesValue ? adresseImage(format, f.carte.bytesValue) : null,
-    presentation: f.presentation?.bytesValue ? adresseImage(format, f.presentation.bytesValue) : null,
+    carte: carte ? adresseImage(format, carte) : null,
+    presentation: presentation ? adresseImage(format, presentation) : null,
     envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0,
     motif: f.motif?.stringValue ?? '',
     verifie: Date.parse(f.verifie?.timestampValue ?? '') || 0,
@@ -222,42 +226,73 @@ const commit = (jeton: string, writes: unknown[]) => fetch(`https://firestore.go
 
 // ---------- Vérification par un administrateur (étape 2, tableau de bord) ----------
 
+// Une photo vue par l'administrateur : en attente, ou déjà acceptée (pour y déposer l'image stylisée).
 export interface PhotoAVerifier {
-  uid: string; pseudo: string; age15: boolean; parent: boolean; envoye: number; format: FormatPhoto;
-  carte: string; presentation: string | null; // images en base64 (sans l'en-tête « data: »)
+  uid: string; pseudo: string; age15: boolean; parent: boolean; envoye: number; verifie: number; format: FormatPhoto;
+  statut: 'attente' | 'acceptee';
+  images: string[]; // les photos à télécharger, en base64 (sans l'en-tête « data: ») : 1re puis 2e
+  originales: boolean; // vrai : envoyées telles quelles (depuis le 02/12/2026) ; faux : ancienne version filtrée et recadrée
+  stylisee: number; // ms : dernière image stylisée déposée par l'administrateur (0 : jamais)
 }
 export class PasAdminPhotos extends Error { constructor() { super('pas administrateur'); } }
 
 export function lireAVerifier(f: Champs): PhotoAVerifier | null {
-  if (f.statut?.stringValue !== 'attente' || !f.carte?.bytesValue || !f.uid?.stringValue) return null;
+  const statut = f.statut?.stringValue;
+  if (!(statut === 'attente' || statut === 'acceptee') || !f.uid?.stringValue) return null;
+  const originales = !!f.photo1?.bytesValue;
+  const images = (originales ? [f.photo1, f.photo2] : [f.carte, f.presentation]).flatMap((x) => (x?.bytesValue ? [x.bytesValue] : []));
+  if (!images.length) return null;
+  const date = (x?: { timestampValue?: string }) => Date.parse(x?.timestampValue ?? '') || 0;
   return {
     uid: f.uid.stringValue, pseudo: f.pseudo?.stringValue ?? '', age15: f.age15?.booleanValue === true,
-    parent: f.parent?.booleanValue === true, envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0,
-    format: f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp', carte: f.carte.bytesValue, presentation: f.presentation?.bytesValue ?? null,
+    parent: f.parent?.booleanValue === true, envoye: date(f.envoye), verifie: date(f.verifie), stylisee: date(f.stylisee),
+    format: f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp', statut, images, originales,
   };
 }
 
-// Les photos en attente, les plus anciennes d'abord. PasAdminPhotos : ce compte n'a pas le droit.
-export async function lirePhotosEnAttente(): Promise<PhotoAVerifier[]> {
+// Nom de fichier d'une photo téléchargée (« coach-photo-1.jpg ») : lettres simples, chiffres et tirets.
+export function nomFichierPhoto(pseudo: string, n: number, format: FormatPhoto): string {
+  const nom = pseudo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'joueur';
+  return `${nom}-photo-${n}.${format === 'jpeg' ? 'jpg' : 'webp'}`;
+}
+
+// Les photos d'un statut : en attente (les plus anciennes d'abord), ou acceptées (sans image stylisée
+// d'abord). PasAdminPhotos : ce compte n'a pas le droit.
+export async function lirePhotosAdmin(statut: 'attente' | 'acceptee'): Promise<PhotoAVerifier[]> {
   const s = await connexion();
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOC().replace(/\/photos$/, '')}:runQuery`, {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'photos' }], where: { fieldFilter: { field: { fieldPath: 'statut' }, op: 'EQUAL', value: { stringValue: 'attente' } } }, limit: 50 } }),
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'photos' }], where: { fieldFilter: { field: { fieldPath: 'statut' }, op: 'EQUAL', value: { stringValue: statut } } }, limit: statut === 'attente' ? 50 : 100 } }),
   });
   if (r.status === 403) throw new PasAdminPhotos();
   if (!r.ok) throw new Error(`Lecture impossible (${r.status})`);
   const liste = ((await r.json()) as { document?: { fields?: Champs } }[]).flatMap((x) => { const p = lireAVerifier(x.document?.fields ?? {}); return p ? [p] : []; });
-  return liste.sort((a, b) => a.envoye - b.envoye);
+  return trierPhotosAdmin(liste);
+}
+export const lirePhotosEnAttente = () => lirePhotosAdmin('attente');
+export const trierPhotosAdmin = (l: PhotoAVerifier[]) => [...l].sort((a, b) => (a.statut === 'attente' ? a.envoye - b.envoye : Number(a.stylisee > 0) - Number(b.stylisee > 0) || b.verifie - a.verifie));
+
+// Image stylisée déposée par l'administrateur, aux deux tailles de la carte (même cadrage).
+export interface ImageStylisee { carte: ImagePhoto; presentation: ImagePhoto }
+const champsPublics = (st: ImageStylisee) => ({ carte: { bytesValue: versBase64(st.carte.octets) }, presentation: { bytesValue: versBase64(st.presentation.octets) }, format: { stringValue: st.carte.format } });
+
+// Accepte une photo en attente avec son image stylisée : la photo passe « acceptée », l'image stylisée part
+// dans photosPubliques (visible par tous). Sans image stylisée, rien n'est accepté.
+export async function accepterPhoto(p: PhotoAVerifier, st: ImageStylisee): Promise<boolean> {
+  const s = await connexion();
+  const r = await commit(s.jeton, [
+    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'acceptee' } } }, updateMask: { fieldPaths: ['statut', 'motif'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }, { fieldPath: 'stylisee', setToServerValue: 'REQUEST_TIME' }] },
+    { update: { name: `${DOC()}Publiques/${p.uid}`, fields: champsPublics(st) }, updateTransforms: [{ fieldPath: 'accepte', setToServerValue: 'REQUEST_TIME' }] },
+  ]).catch(() => null);
+  return !!r?.ok;
 }
 
-// Accepte : la photo passe « acceptée » et sa copie part dans photosPubliques (visible par tous).
-export async function accepterPhoto(p: PhotoAVerifier): Promise<boolean> {
+// Photo déjà acceptée : remplace l'image visible sur sa carte par une nouvelle image stylisée.
+export async function deposerStylisee(p: PhotoAVerifier, st: ImageStylisee): Promise<boolean> {
   const s = await connexion();
-  const publique: Record<string, unknown> = { carte: { bytesValue: p.carte }, format: { stringValue: p.format } };
-  if (p.presentation) publique.presentation = { bytesValue: p.presentation };
   const r = await commit(s.jeton, [
-    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'acceptee' } } }, updateMask: { fieldPaths: ['statut', 'motif'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }] },
-    { update: { name: `${DOC()}Publiques/${p.uid}`, fields: publique }, updateTransforms: [{ fieldPath: 'accepte', setToServerValue: 'REQUEST_TIME' }] },
+    { transform: { document: `${DOC()}/${p.uid}`, fieldTransforms: [{ fieldPath: 'stylisee', setToServerValue: 'REQUEST_TIME' }] }, currentDocument: { exists: true } },
+    { update: { name: `${DOC()}Publiques/${p.uid}`, fields: champsPublics(st) }, updateTransforms: [{ fieldPath: 'accepte', setToServerValue: 'REQUEST_TIME' }] },
   ]).catch(() => null);
   return !!r?.ok;
 }
@@ -266,7 +301,7 @@ export async function accepterPhoto(p: PhotoAVerifier): Promise<boolean> {
 export async function refuserPhoto(p: PhotoAVerifier, motif: string): Promise<boolean> {
   const s = await connexion();
   const r = await commit(s.jeton, [
-    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'refusee' }, motif: { stringValue: motif.slice(0, 120) } } }, updateMask: { fieldPaths: ['statut', 'motif', 'carte', 'presentation'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }] },
+    { update: { name: `${DOC()}/${p.uid}`, fields: { statut: { stringValue: 'refusee' }, motif: { stringValue: motif.slice(0, 120) } } }, updateMask: { fieldPaths: ['statut', 'motif', 'carte', 'presentation', 'photo1', 'photo2'] }, currentDocument: { exists: true }, updateTransforms: [{ fieldPath: 'verifie', setToServerValue: 'REQUEST_TIME' }] },
   ]).catch(() => null);
   return !!r?.ok;
 }

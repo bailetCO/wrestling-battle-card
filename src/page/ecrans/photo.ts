@@ -6,11 +6,11 @@
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
 import { accord } from '../stats';
-import { ZOOM_MAX, borner, echelle, placementDepart, rectSource, type Placement, PROPOSITIONS_RARETE, TEXTE_TYPE_PHOTO, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, imagesAEnvoyer, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, TEXTE_TYPE_PHOTO, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
 import { route } from './navigation';
-import { preparerImage } from '../photos-image';
+import { preparerOriginal } from '../photos-image';
 import { portraitPersonnage } from '../portrait';
 import { fenetreCompte } from './compte';
 import { S, app, echap, enTete } from './commun';
@@ -37,18 +37,18 @@ export function noterGradePhoto(force: boolean) {
   sauver(c);
 }
 
-// Ordre des photos (30/11/2026, demande de Corentin) : la 1re est la photo de profil (présentation :
-// petits cadres, face-à-face, listes), la 2e (facultative) la photo de la carte. Avec une seule photo,
-// elle sert pour les deux. Chaque photo est préparée aux deux tailles au moment du choix.
-interface Choisie { carte: ImagePhoto; presentation: ImagePhoto; apercu: string }
+// Ordre des photos (30/11/2026, demande de Corentin) : la 1re est la photo de profil, la 2e (facultative)
+// celle de la carte. Envoyées telles quelles depuis le 02/12/2026 (ni filtre ni recadrage) : Corentin en fait
+// l'illustration de la carte.
+interface Choisie { image: ImagePhoto; apercu: string }
 const etat: { premiere: Choisie | null; deuxieme: Choisie | null; accord: boolean; age15: boolean; parent: boolean; message: string; envoi: boolean } = {
   premiere: null, deuxieme: null, accord: false, age15: accord().age15, parent: false, message: '', envoi: false,
 };
-const envoi = () => ({ compte: true, ...imagesAEnvoyer(etat.premiere, etat.deuxieme), accord: etat.accord, age15: etat.age15, parent: etat.parent });
+const envoi = () => ({ compte: true, photo1: etat.premiere?.image ?? null, photo2: etat.deuxieme?.image ?? null, accord: etat.accord, age15: etat.age15, parent: etat.parent });
 
 const STATUTS: Record<MaPhoto['statut'], string> = {
-  attente: 'En vérification : elle apparaîtra sur ta carte dès qu\'elle sera acceptée.',
-  acceptee: 'Acceptée : elle est sur ta carte.',
+  attente: 'En préparation : elle est vérifiée, puis transformée en illustration de carte avant d\'apparaître.',
+  acceptee: 'Acceptée : son illustration est sur ta carte.',
   refusee: 'Pas retenue : tu peux en envoyer une autre.',
 };
 const etatPhoto = (p: MaPhoto) => `${STATUTS[p.statut]}${p.statut === 'refusee' && p.motif ? `<small>${echap(p.motif)}</small>` : ''}`;
@@ -67,7 +67,7 @@ export function blocPhoto(): string {
 export function blocPhotoCreation(): string {
   const compte = !!compteActuel();
   return `${darius(compte
-    ? `Tu veux mettre ta propre photo sur ta carte ? Envoie-moi ${photoDemandee()} : je la vérifie, puis elle remplace l'illustration.`
+    ? `Tu veux mettre ta propre photo sur ta carte ? Envoie-moi ${photoDemandee()} : je la vérifie, puis on la transforme en illustration pour ta carte.`
     : 'Tu pourras aussi mettre ta propre photo sur ta carte ! Il faut juste être connecté à ton compte.')}
     <div class="fin-boutons marge"><button class="secondaire" data-photo-creation>${compte ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></div>
     <p class="note marge">Tu peux aussi le faire plus tard, dans « Mon lutteur ».</p>`;
@@ -109,18 +109,18 @@ export function ecranPhoto() {
 
 function contenuEnvoi(erreurEnvoi: string | null): string {
   return `
-      ${darius(`Montre-nous le vrai lutteur ! Envoie-moi ${photoDemandee()}. Je la vérifie avant qu'elle apparaisse sur ta carte.`)}
+      ${darius(`Montre-nous le vrai lutteur ! Envoie-moi ${photoDemandee()}. Je la vérifie, puis on la transforme en illustration de carte, dans le style du jeu.`)}
       <section class="bloc marge">
         <h2>1. Ta photo de profil</h2>
-        <p class="note">Elle sert dans les petits cadres (face-à-face, listes, pôle). Seule, elle sert aussi pour la carte.</p>
+        <p class="note">Envoie-la telle quelle : pas besoin de la recadrer ni de la retoucher. Seule, elle sert pour la carte et les petits cadres.</p>
         <label class="secondaire lien-bouton photo-choisir">Choisir une photo<input type="file" accept="image/*" data-fichier="premiere" hidden></label>
-        ${etat.premiere ? `<div class="photo-apercu petite"><img src="${etat.premiere.apercu}" alt="Aperçu de ta photo de profil"></div>` : ''}
+        ${etat.premiere ? `<div class="photo-apercu entiere"><img src="${etat.premiere.apercu}" alt="Aperçu de ta 1re photo"></div>` : ''}
       </section>
       <section class="bloc marge">
         <h2>2. Ta photo pour la carte <small>(facultatif)</small></h2>
-        <p class="note">Elle remplace l'illustration de ta carte. Sans 2e photo, ta photo de profil sert aussi pour la carte.</p>
+        <p class="note">Une autre photo pour l'illustration de ta carte. Sans 2e photo, la 1re sert pour tout.</p>
         <label class="secondaire lien-bouton photo-choisir">Choisir une 2e photo<input type="file" accept="image/*" data-fichier="deuxieme" hidden></label>
-        ${etat.deuxieme ? `<div class="photo-apercu"><img src="${etat.deuxieme.apercu}" alt="Aperçu de ta carte"></div><button class="lien" data-sans-deuxieme>Enlever la 2e photo</button>` : ''}
+        ${etat.deuxieme ? `<div class="photo-apercu entiere"><img src="${etat.deuxieme.apercu}" alt="Aperçu de ta 2e photo"></div><button class="lien" data-sans-deuxieme>Enlever la 2e photo</button>` : ''}
       </section>
       <section class="bloc marge">
         <h2>3. Ton accord</h2>
@@ -138,92 +138,26 @@ function contenuEnvoi(erreurEnvoi: string | null): string {
         <a class="lien" href="#personnage">Retour</a>
       </div>
       ${erreurEnvoi && etat.premiere ? `<p class="note marge">${echap(erreurEnvoi)}</p>` : ''}
-      <p class="note marge">Taille maximale après allègement : ${Math.round(REGLES.photos.poidsMax / 1000)} Ko par photo.</p>`;
+      <p class="note marge">Très grande photo : elle est seulement réduite (${REGLES.photos.original.coteMax} pixels au plus), jamais coupée ni retouchée.</p>`;
 }
 
 function brancher() {
   app.querySelectorAll<HTMLInputElement>('[data-fichier]').forEach((champ) => champ.addEventListener('change', () => {
     const fichier = champ.files?.[0];
     if (!fichier) return;
-    recadrer(fichier, (zone) => void traiterFichier(fichier, champ.dataset.fichier as 'premiere' | 'deuxieme', zone));
+    void traiterFichier(fichier, champ.dataset.fichier as 'premiere' | 'deuxieme');
   }));
   brancherSuite();
 }
 
-// Photo choisie et recadrée : préparée aux deux tailles (carte et profil, même format 3:2).
-async function traiterFichier(fichier: File, quoi: 'premiere' | 'deuxieme', zone: { x: number; y: number; l: number; h: number }) {
-  {
-    const P = REGLES.photos;
-    const carte = await preparerImage(fichier, P.largeur, P.hauteur, zone);
-    const presentation = typeof carte === 'string' ? carte : await preparerImage(fichier, P.largeurPresentation, P.hauteurPresentation, zone);
-    if (typeof carte === 'string' || typeof presentation === 'string') { etat.message = typeof carte === 'string' ? carte : String(presentation); return ecranPhoto(); }
-    if (etat[quoi]) URL.revokeObjectURL(etat[quoi]!.apercu);
-    const vue = quoi === 'premiere' ? presentation : carte;
-    etat[quoi] = { carte, presentation, apercu: URL.createObjectURL(new Blob([vue.octets as BlobPart], { type: `image/${vue.format}` })) };
-    etat.message = '';
-    ecranPhoto();
-  }
-}
-
-// Recadrage à la main (1er/12/2026, demande de Corentin) : la photo glisse derrière un cadre fixe au
-// format de la carte ; ce qui dépasse est assombri (ne sera pas gardé) ; une réglette l'agrandit.
-function recadrer(fichier: File, valider: (zone: { x: number; y: number; l: number; h: number }) => void) {
-  const url = URL.createObjectURL(fichier);
-  const f = ouvrirFenetre(`
-    <h2>Place ta photo</h2>
-    <p class="note">Fais glisser ta photo pour la placer dans le cadre. Ce qui est en dehors ne sera pas gardé.</p>
-    <div class="recadreur"><img class="rc-img" alt="Ta photo" draggable="false"><div class="rc-cadre" aria-hidden="true"></div></div>
-    <label class="rc-zoom">Agrandir <input type="range" min="1" max="${ZOOM_MAX}" step="0.01" value="1" data-zoom></label>
-    <div class="fin-boutons"><button class="principal" data-valider-cadre disabled>Valider le cadrage</button><button class="lien" data-annuler-cadre>Annuler</button></div>`);
-  const boite = f.querySelector<HTMLElement>('.recadreur')!;
-  const img = f.querySelector<HTMLImageElement>('.rc-img')!;
-  const cadre = f.querySelector<HTMLElement>('.rc-cadre')!;
-  const zoom = f.querySelector<HTMLInputElement>('[data-zoom]')!;
-  let p: Placement = { zoom: 1, ox: 0, oy: 0 };
-  const mesures = () => {
-    const L = boite.clientWidth, cadreL = Math.round(L * 0.86), cadreH = Math.round(cadreL * REGLES.photos.hauteur / REGLES.photos.largeur);
-    return { L, H: boite.clientHeight, cadreL, cadreH, fx: Math.round((L - cadreL) / 2), fy: Math.round((boite.clientHeight - cadreH) / 2) };
-  };
-  const dessiner = () => {
-    const m = mesures();
-    p = borner(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH, p);
-    const e = echelle(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH, p.zoom);
-    Object.assign(cadre.style, { left: `${m.fx}px`, top: `${m.fy}px`, width: `${m.cadreL}px`, height: `${m.cadreH}px` });
-    Object.assign(img.style, { left: `${m.fx + p.ox}px`, top: `${m.fy + p.oy}px`, width: `${img.naturalWidth * e}px`, height: `${img.naturalHeight * e}px` });
-  };
-  img.addEventListener('load', () => {
-    const m = mesures();
-    p = placementDepart(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH);
-    dessiner();
-    f.querySelector<HTMLButtonElement>('[data-valider-cadre]')!.disabled = false;
-  });
-  img.addEventListener('error', () => { fermer(); etat.message = 'Cette photo n\'a pas pu être lue. Essaie une photo en JPEG ou PNG.'; ecranPhoto(); });
-  img.src = url;
-  // Glisser au doigt ou à la souris.
-  let depart: { x: number; y: number; ox: number; oy: number } | null = null;
-  boite.addEventListener('pointerdown', (ev) => { depart = { x: ev.clientX, y: ev.clientY, ox: p.ox, oy: p.oy }; boite.setPointerCapture(ev.pointerId); ev.preventDefault(); });
-  boite.addEventListener('pointermove', (ev) => { if (!depart) return; p = { ...p, ox: depart.ox + ev.clientX - depart.x, oy: depart.oy + ev.clientY - depart.y }; dessiner(); });
-  const lacher = () => { depart = null; };
-  boite.addEventListener('pointerup', lacher);
-  boite.addEventListener('pointercancel', lacher);
-  // Agrandir en gardant le centre du cadre au même endroit de la photo.
-  zoom.addEventListener('input', () => {
-    const m = mesures();
-    const avant = echelle(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH, p.zoom);
-    const z = Number(zoom.value);
-    const apres = echelle(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH, z);
-    const cx = (m.cadreL / 2 - p.ox) / avant, cy = (m.cadreH / 2 - p.oy) / avant;
-    p = { zoom: z, ox: m.cadreL / 2 - cx * apres, oy: m.cadreH / 2 - cy * apres };
-    dessiner();
-  });
-  const fermer = () => { URL.revokeObjectURL(url); fermerFenetre(); };
-  f.querySelector('[data-annuler-cadre]')!.addEventListener('click', fermer);
-  f.querySelector('[data-valider-cadre]')!.addEventListener('click', () => {
-    const m = mesures();
-    const zone = rectSource(img.naturalWidth, img.naturalHeight, m.cadreL, m.cadreH, p);
-    fermer();
-    valider(zone);
-  });
+// Photo choisie : gardée entière, seulement réduite et allégée pour l'envoi.
+async function traiterFichier(fichier: File, quoi: 'premiere' | 'deuxieme') {
+  const image = await preparerOriginal(fichier);
+  if (typeof image === 'string') { etat.message = image; return ecranPhoto(); }
+  if (etat[quoi]) URL.revokeObjectURL(etat[quoi]!.apercu);
+  etat[quoi] = { image, apercu: URL.createObjectURL(new Blob([image.octets as BlobPart], { type: 'image/jpeg' })) };
+  etat.message = '';
+  ecranPhoto();
 }
 
 function brancherSuite() {
@@ -268,8 +202,8 @@ export async function annoncerDecisionPhoto(quandLibre: () => Promise<boolean>) 
   noterDecisionVue(p);
   if (p.statut === 'acceptee') { noterGradePhoto(true); await chargerMaPhoto(redessinerSiPossible); }
   const f = p.statut === 'acceptee'
-    ? ouvrirFenetre(`${darius('Ta photo est validée ! Elle apparaît maintenant sur ta carte Personnage. Tes adversaires vont voir à qui ils ont affaire.')}
-      ${p.carte ? `<div class="photo-apercu"><img src="${p.carte}" alt="Ta photo acceptée"></div>` : ''}
+    ? ouvrirFenetre(`${darius('Ta photo est validée ! Son illustration apparaît maintenant sur ta carte Personnage. Tes adversaires vont voir à qui ils ont affaire.')}
+      ${PHOTOS_CARTES[ID_PERSONNAGE]?.carte ? `<div class="photo-apercu"><img src="${PHOTOS_CARTES[ID_PERSONNAGE]!.carte}" alt="L'illustration de ta carte"></div>` : ''}
       <div class="fin-boutons"><a class="principal lien-bouton" href="#personnage" data-fermer-photo>Voir mon lutteur</a><button class="lien" data-fermer-photo>Fermer</button></div>`)
     : ouvrirFenetre(`${darius(`Ta photo n'a pas été retenue${p.motif ? ` : ${echap(p.motif)}` : '.'} Pas de souci, envoie-m'en une autre !`)}
       <div class="fin-boutons"><a class="principal lien-bouton" href="#photo" data-fermer-photo>Envoyer une autre photo</a><button class="lien" data-fermer-photo>Plus tard</button></div>`);

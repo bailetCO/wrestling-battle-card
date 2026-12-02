@@ -6,23 +6,35 @@ import { REGLES } from '../src/moteur';
 import { MOTIFS_REFUS, adresseImage, cadrage, decisionAAnnoncer, lireAVerifier, lirePhoto, verifierEnvoi, versBase64, type EnvoiPhoto } from '../src/page/photos';
 
 const img = (n = 1000, format: 'webp' | 'jpeg' = 'webp') => ({ octets: new Uint8Array(n), format });
-const base: EnvoiPhoto = { compte: true, accord: true, age15: true, parent: false, carte: img() };
+const base: EnvoiPhoto = { compte: true, accord: true, age15: true, parent: false, photo1: img() };
 
 test('Photo : un envoi complet est accepté', () => {
   assert.equal(verifierEnvoi(base), null);
-  assert.equal(verifierEnvoi({ ...base, presentation: img(500) }), null);
+  assert.equal(verifierEnvoi({ ...base, photo2: img(500) }), null);
 });
 
 test('Photo : seulement avec un vrai compte', () => {
   assert.match(verifierEnvoi({ ...base, compte: false })!, /Connecte-toi/);
 });
 
-test('Photo : il faut une photo, pas trop lourde', () => {
-  assert.match(verifierEnvoi({ ...base, carte: null })!, /Choisis une photo/);
-  assert.match(verifierEnvoi({ ...base, carte: img(REGLES.photos.poidsMax + 1) })!, /trop lourde/);
-  assert.match(verifierEnvoi({ ...base, presentation: img(REGLES.photos.poidsMax + 1) })!, /trop lourde/);
-  assert.match(verifierEnvoi({ ...base, carte: img(0) })!, /pas pu être lue/);
-  assert.match(verifierEnvoi({ ...base, presentation: img(100, 'jpeg') })!, /même format/);
+test('Photo : il faut une photo, pas trop lourde (originale réduite : 450 Ko au plus)', () => {
+  const max = REGLES.photos.original.poidsMax;
+  assert.equal(max, 450_000);
+  assert.match(verifierEnvoi({ ...base, photo1: null })!, /Choisis une photo/);
+  assert.equal(verifierEnvoi({ ...base, photo1: img(max) }), null);
+  assert.match(verifierEnvoi({ ...base, photo1: img(max + 1) })!, /trop lourde/);
+  assert.match(verifierEnvoi({ ...base, photo2: img(max + 1) })!, /trop lourde/);
+  assert.match(verifierEnvoi({ ...base, photo1: img(0) })!, /pas pu être lue/);
+  assert.match(verifierEnvoi({ ...base, photo2: img(100, 'jpeg') })!, /même format/);
+});
+
+test('Photo envoyée telle quelle : seulement réduite (grand côté 2048), jamais recadrée', async () => {
+  const { tailleReduite } = await import('../src/page/photos');
+  assert.deepEqual(tailleReduite(3000, 4000, 2048), { l: 1536, h: 2048 }); // en hauteur : proportions gardées
+  assert.deepEqual(tailleReduite(4032, 3024, 2048), { l: 2048, h: 1536 });
+  assert.deepEqual(tailleReduite(1200, 800, 2048), { l: 1200, h: 800 }); // petite : inchangée
+  // Deux originales au maximum tiennent dans une fiche Firebase (1 Mo au plus).
+  assert.ok(2 * REGLES.photos.original.poidsMax < 1_000_000);
 });
 
 test('Photo : accord obligatoire, et accord d\'un parent avant 15 ans', () => {
@@ -70,11 +82,44 @@ test('Photo : la décision est annoncée une seule fois au joueur', () => {
   assert.equal(decisionAAnnoncer({ ...p, statut: 'refusee', verifie: p.verifie + 1000 }, p.verifie)?.statut, 'refusee');
 });
 
-test('Photo : fiches à vérifier pour le tableau de bord', () => {
-  const v = lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' }, carte: { bytesValue: 'AAA' }, pseudo: { stringValue: 'Coach' }, age15: { booleanValue: false }, parent: { booleanValue: true } });
-  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', age15: false, parent: true, envoye: 0, format: 'webp', carte: 'AAA', presentation: null });
-  assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'AAA' } }), null);
+test('Photo : fiches du tableau de bord (en attente, acceptées ; originales ou anciennes)', () => {
+  const v = lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' }, photo1: { bytesValue: 'AAA' }, photo2: { bytesValue: 'BBB' }, format: { stringValue: 'jpeg' }, pseudo: { stringValue: 'Coach' }, age15: { booleanValue: false }, parent: { booleanValue: true } });
+  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', age15: false, parent: true, envoye: 0, verifie: 0, stylisee: 0, format: 'jpeg', statut: 'attente', images: ['AAA', 'BBB'], originales: true });
+  // Ancienne photo acceptée (filtrée et recadrée à l'envoi) : carte puis présentation, à télécharger aussi.
+  const ancienne = lireAVerifier({ uid: { stringValue: 'u2' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'CCC' }, presentation: { bytesValue: 'DDD' }, stylisee: { timestampValue: '2026-12-02T10:00:00Z' } })!;
+  assert.deepEqual(ancienne.images, ['CCC', 'DDD']);
+  assert.equal(ancienne.originales, false);
+  assert.equal(ancienne.stylisee, Date.parse('2026-12-02T10:00:00Z'));
+  assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'refusee' } }), null);
+  assert.equal(lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' } }), null); // sans image
   assert.ok(MOTIFS_REFUS.every((m) => m.length <= 120)); // limite des règles Firebase
+});
+
+test('Photo : nom du fichier téléchargé et ordre des photos acceptées (sans image stylisée d\'abord)', async () => {
+  const { nomFichierPhoto, trierPhotosAdmin } = await import('../src/page/photos');
+  assert.equal(nomFichierPhoto('Zoé Lutte 974', 1, 'jpeg'), 'zoe-lutte-974-photo-1.jpg');
+  assert.equal(nomFichierPhoto('', 2, 'webp'), 'joueur-photo-2.webp');
+  const p = (uid: string, stylisee: number, verifie: number) => ({ uid, pseudo: '', age15: true, parent: false, envoye: 0, verifie, stylisee, format: 'jpeg' as const, statut: 'acceptee' as const, images: ['A'], originales: true });
+  assert.deepEqual(trierPhotosAdmin([p('a', 5, 1), p('b', 0, 1), p('c', 0, 9)]).map((x) => x.uid), ['c', 'b', 'a']);
+});
+
+test('Photo : la photo envoyée telle quelle est lue pour le joueur (2e photo pour la carte, sinon la 1re)', () => {
+  const deux = lirePhoto({ photo1: { bytesValue: 'P1' }, photo2: { bytesValue: 'P2' }, format: { stringValue: 'jpeg' }, statut: { stringValue: 'attente' } })!;
+  assert.equal(deux.carte, 'data:image/jpeg;base64,P2');
+  assert.equal(deux.presentation, 'data:image/jpeg;base64,P1');
+  const une = lirePhoto({ photo1: { bytesValue: 'P1' }, format: { stringValue: 'jpeg' }, statut: { stringValue: 'attente' } })!;
+  assert.equal(une.carte, 'data:image/jpeg;base64,P1');
+  assert.equal(une.presentation, null);
+});
+
+test('règles Firestore : photos originales (450 000 octets), image stylisée déposée par l\'administrateur', async () => {
+  const { readFileSync } = await import('node:fs');
+  const r = readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8');
+  const photos = r.slice(r.indexOf('match /photos/{joueur}'), r.indexOf('match /photosPubliques/'));
+  assert.match(photos, /size\(\) <= 450000/);
+  assert.match(photos, /hasAll\(\['uid', 'photo1'/);
+  assert.match(photos, /affectedKeys\(\)\.hasOnly\(\['stylisee'\]\)/);
+  assert.ok(String(REGLES.photos.original.poidsMax) === '450000');
 });
 
 test('Photo : Darius a un texte pour chaque montée de rareté (rare, épique, légendaire, Champion du Monde)', async () => {
@@ -131,15 +176,6 @@ test('Photo : nouvel adversaire, l\'ancienne photo disparaît tout de suite', as
     assert.equal(await p, false);
     assert.equal(await appliquerPhoto('personnage-ami', 'pas un identifiant/../'), false);
   } finally { globalThis.fetch = vraiFetch; fb.changerSession(null); }
-});
-
-test('ordre des photos : 1re = profil (présentation), 2e = carte ; seule, la 1re sert pour la carte', async () => {
-  const { imagesAEnvoyer } = await import('../src/page/photos');
-  const img = (n: number) => ({ octets: new Uint8Array([n]), format: 'webp' as const });
-  const premiere = { carte: img(1), presentation: img(2) }, deuxieme = { carte: img(3) };
-  assert.deepEqual(imagesAEnvoyer(premiere, deuxieme), { carte: img(3), presentation: img(2) });
-  assert.deepEqual(imagesAEnvoyer(premiere, null), { carte: img(1), presentation: null });
-  assert.deepEqual(imagesAEnvoyer(null, deuxieme), { carte: null, presentation: null });
 });
 
 test('Photo verrouillée après validation : nouvelle photo seulement après une montée de rareté (1er/12/2026)', async () => {

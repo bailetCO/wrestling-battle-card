@@ -3114,3 +3114,6 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .styles-carte .style-noel-puce[data-noel-afficher]:not(.actif) { background: transparent; color: #ffb3bb; border-color: #c8283a; }
 .styles-carte .style-noel-puce.actif { box-shadow: 0 0 0 3px #ffd76a; }
 .cs-bonus { position: relative; align-self: flex-end; margin: 0 4.2cqw -1cqw 0; padding: .4cqw 1.6cqw; border-radius: 3cqw; font: 800 3.4cqw var(--police); box-shadow: 0 0 0 .4cqw #ffd76a; z-index: 2; }
+/* Photos des joueurs (02/12/2026) : téléchargement et image stylisée déposée par l'administrateur. */
+.tb-stylisee img { width: 100%; max-width: 320px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; outline: 2px solid #ffd76a; }
+.photo-apercu.entiere img { aspect-ratio: auto; object-fit: contain; max-height: 320px; }
