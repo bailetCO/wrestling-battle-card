@@ -20,7 +20,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-02',
     lignes: [
       '❄ Darius et Cocoach ont sorti leur tenue de Noël : l\'annonce de l\'événement se fait maintenant dans l\'arène décorée.',
-      'Lundi 8 décembre, de nouvelles cartes Noël arrivent en maillot rouge, dont celle du lutteur Sofiane.',
+      'Mardi 8 décembre, de nouvelles cartes Noël arrivent en maillot rouge, dont celle du lutteur Sofiane.',
       'Les cartes Noël des lutteurs connus portent la mention « Lutteur », celles des créateurs « Créateur ».',
     ],
   },
@@ -30,7 +30,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       '❄ Darius te présente l\'événement de Noël, et un bouton « Noël » sur l\'accueil montre ta quête de la semaine.',
       'Améliore tes cartes de la série Noël avec tes pièces : une étoile dès 500 pièces, et bientôt les Légendaires en Champion du Monde.',
-      'De nouveaux créateurs en version Noël arrivent chaque lundi jusqu\'à Noël, par groupe de 6.',
+      'De nouveaux créateurs en version Noël arrivent chaque mardi jusqu\'à Noël, par groupe de 6.',
       'La boutique de Noël s\'affiche en premier dans la Boutique, et Darius annonce le combat en ligne dès le début.',
     ],
   },

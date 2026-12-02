@@ -70,7 +70,7 @@ Scène : il réussit une projection spectaculaire sur un partenaire d'entraînem
 ## Les 18 créateurs suivants (modèle, Légendaire puis Champion du Monde)
 
 **Maillots (Corentin, 02/12/2026)** : les 18 nouveaux créateurs forment 3 groupes de 6, chacun avec un thème de
-maillot de lutte (singlet) sur ses illustrations de Noël, et chaque groupe est dévoilé un lundi (visible et gagnable) :
+maillot de lutte (singlet) sur ses illustrations de Noël, et chaque groupe est dévoilé un mardi (8, 15, 22 décembre, début de chaque semaine de l'événement) (visible et gagnable) :
 - **Groupe 1, 8 décembre** : maillot de lutte **rouge** uni (rouge coin #E5394A), touche de Noël discrète (bonnet, liseré blanc).
 - **Groupe 2, 15 décembre** : maillot aux **couleurs du jeu Wrestling Battle Card** : bleu tapis (#0E2A5A à #17396F),
   bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre.

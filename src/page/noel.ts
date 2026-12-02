@@ -15,7 +15,7 @@ export const evenementNoelEnCours = (jour: string) => jour >= N.debut && jour <=
 export const queteNoelDu = (jour: string) => N.semaines.find((q) => jour >= q.debut && jour <= q.fin) ?? null;
 
 // Cartes de la série Noël dévoilées ce jour-là (les 6 créateurs actuels : toujours ; les 18 nouveaux :
-// le lundi de leur groupe, GROUPES_NOEL). Seules celles-là se gagnent (quêtes, boutique, cadeaux).
+// le jour de leur groupe, un mardi, GROUPES_NOEL). Seules celles-là se gagnent (quêtes, boutique, cadeaux).
 export function devoileeLe(id: string, jour: string): boolean {
   const g = SERIE_NOEL.find((c) => c.id === id)?.groupe;
   const d = g ? GROUPES_NOEL.find((x) => x.id === g)?.devoile : null;
