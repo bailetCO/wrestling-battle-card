@@ -19,6 +19,7 @@ import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete } from './commun';
 import { brancherInterclub, chargerPhotosMembres, corpsInterclub, vignetteMembre } from './interclub';
 import { corpsInfosClan } from './clan-infos';
+import { partagerSysteme } from '../recaler';
 
 // Le portrait d'un membre : l'illustration de la commune d'origine de son lutteur, avec son nom.
 function lutteurDe(m: Membre): DefLutteur | null {
@@ -155,8 +156,8 @@ function brancherInviterClan(racine: ParentNode) {
     const lien = lienClan(code);
     const texte = 'Rejoins mon pôle dans Wrestling Battle Card !';
     const etat = racine.querySelector('.etat-clan');
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Wrestling Battle Card', text: texte, url: lien }); return; } catch { /* fermé : on copie */ }
+    if ('share' in navigator) {
+      try { await partagerSysteme({ title: 'Wrestling Battle Card', text: texte, url: lien }); return; } catch { /* fermé : on copie */ }
     }
     try { await navigator.clipboard.writeText(`${texte} ${lien}`); if (etat) etat.textContent = 'Lien copié : colle-le dans un message.'; } catch { if (etat) etat.textContent = `Ton lien : ${lien}`; }
   }));

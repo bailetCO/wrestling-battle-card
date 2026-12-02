@@ -9,6 +9,7 @@ import { ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { annoncer, histoire, mettreEnBoite } from './progression';
 import { icone } from './icones';
+import { partagerSysteme } from '../recaler';
 
 const P = REGLES.parrainage;
 
@@ -78,8 +79,8 @@ export async function partagerLien(): Promise<'partage' | 'copie' | 'annule'> {
   c.parrainage.partage = true;
   sauver(c);
   histoire({ type: 'etat' });
-  if (navigator.share) {
-    try { await navigator.share({ title: 'Wrestling Battle Card', text: texteInvitation(c), url: lien }); return 'partage'; } catch { /* fermé, ou refusé : on copie */ }
+  if ('share' in navigator) {
+    try { await partagerSysteme({ title: 'Wrestling Battle Card', text: texteInvitation(c), url: lien }); return 'partage'; } catch { /* fermé, ou refusé : on copie */ }
   }
   try { await navigator.clipboard.writeText(`${texteInvitation(c)} ${lien}`); return 'copie'; } catch { return 'annule'; }
 }
