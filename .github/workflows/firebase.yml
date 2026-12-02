@@ -49,7 +49,7 @@ jobs:
           printf '%s' "$CLE" > "$RUNNER_TEMP/cle.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cle.json"
           FB="npx --yes firebase-tools@15"
-          CIBLES="functions:crediter,functions:clan,functions:recompenserGuerres,functions:createurs,functions:evenement,functions:reclamer,functions:signaler,functions:signalements,firestore:rules,firestore:indexes" # clans : C1 (29/11/2026), guerre C3, classement C4 (30/11/2026)
+          CIBLES="functions:crediter,functions:clan,functions:recompenserGuerres,functions:createurs,functions:evenement,functions:reclamer,functions:signaler,functions:signalements,functions:compterJoueurs,firestore:rules,firestore:indexes" # clans : C1 (29/11/2026), guerre C3, classement C4 (30/11/2026)
           # Paiements Stripe (étape 8b) : seulement quand la clé secrète Stripe est dans les secrets GitHub.
           # La clé de signature (whsec_…) n'existe qu'une fois l'adresse de stripeWebhook déclarée dans
           # Stripe : en attendant, une valeur provisoire (les messages de Stripe seront refusés).

@@ -429,6 +429,9 @@ export const REGLES = {
   // face, avec ce nombre de secondes en plus ; à zéro, l'action est gardée / la face tirée au hasard.
   // Joueurs en ligne (02/12/2026) : signal toutes les intervalleS secondes ; actif = vu depuis actifMin minutes.
   presence: { intervalleS: 120, actifMin: 5 },
+  // Fenêtre « Communauté » à l'ouverture (Corentin, 02/12/2026) : nombre de joueurs ayant joué et en ligne,
+  // recalculé par le serveur toutes les majMin minutes ; Darius et Cocoach plus contents à chaque palier franchi.
+  communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
 
   chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5 },
 
