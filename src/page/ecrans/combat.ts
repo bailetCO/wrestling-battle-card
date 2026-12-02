@@ -1,3 +1,4 @@
+import { noterFin } from '../combats-classes';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE } from '../personnage';
@@ -1049,6 +1050,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
     else if (S.ordiEnLigne) {
       // Combat classé contre l'ordinateur (personne trouvé) : abandonner coûte des points (01/12/2026).
       combatEnLigneClassement(false, true, true);
+      noterFin(S.idClasse, 'abandon'); S.idClasse = null; // comptage (tableau de bord)
       sauver(S.collection);
       S.partie = null;
       S.ordiEnLigne = false;

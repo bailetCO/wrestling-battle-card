@@ -24,6 +24,7 @@ export function brancherBoutonAdmin(racine: ParentNode) {
 }
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
 import { preparerPleine } from '../photos-image';
+import { lireComptesClasses } from '../combats-classes';
 import { lireSignalements, nomTheme, suivreSignalement, type SignalementVu } from '../signalements-admin';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
@@ -81,6 +82,24 @@ function remplirEnLigne(zone: HTMLElement) {
       <button class="secondaire" data-actualiser-en-ligne>Actualiser</button></section>`;
     zone.querySelector('[data-actualiser-en-ligne]')!.addEventListener('click', () => remplirEnLigne(zone));
   }).catch(() => { if (zone.isConnected) zone.innerHTML = ''; });
+}
+
+// Combats en ligne classés (Corentin, 02/12/2026) : lancés (dont joueur contre joueur), terminés.
+function remplirClasses(zone: HTMLElement) {
+  zone.innerHTML = '<section class="bloc tb-bloc"><h2>Combats en ligne classés</h2><p class="note">Chargement…</p></section>';
+  void lireComptesClasses().then((c) => {
+    if (!zone.isConnected) return;
+    const pc = (a: number, b: number) => (b ? ` (${Math.round((a / b) * 100)} %)` : '');
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Combats en ligne classés</h2>
+      <div class="tb-chiffres">
+        <div class="tb-chiffre"><small>Lancés au total</small><b>${c.lances}</b><small>joueur ou ordinateur</small></div>
+        <div class="tb-chiffre"><small>Joueur contre joueur</small><b>${c.joueurs}</b><small>adversaire trouvé${pc(c.joueurs, c.lances)}</small></div>
+        <div class="tb-chiffre"><small>Terminés</small><b>${c.termines}</b><small>dont ${c.abandons} par abandon${pc(c.termines, c.lances)}</small></div>
+      </div>
+      <p class="note">Contre l'ordinateur (personne trouvé) : ${c.ordinateur}. Un combat entre deux joueurs compte une fois. Compté depuis la version 0.68.0 ; un combat quitté sans fin (jeu fermé, réseau coupé) est lancé mais pas terminé.</p>
+      <button class="secondaire" data-actualiser-classes>Actualiser</button></section>`;
+    zone.querySelector('[data-actualiser-classes]')!.addEventListener('click', () => remplirClasses(zone));
+  }).catch(() => { if (zone.isConnected) zone.innerHTML = '<section class="bloc tb-bloc"><h2>Combats en ligne classés</h2><p class="note">Lecture impossible pour le moment (règles Firebase pas encore en ligne ?).</p></section>'; });
 }
 
 // Événement de Noël (02/12/2026) : ouvrir ou fermer la boutique de Noël pour tous les joueurs.
@@ -234,7 +253,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -245,6 +264,8 @@ export function ecranTableau() {
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
+  const zoneClasses = app.querySelector<HTMLElement>('.zone-classes')!;
+  void pret.then((oui) => { if (oui && zoneClasses.isConnected) remplirClasses(zoneClasses); });
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   const zoneAcceptees = app.querySelector<HTMLElement>('.zone-photos-acceptees')!;

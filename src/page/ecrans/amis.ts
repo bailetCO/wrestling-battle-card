@@ -1,3 +1,4 @@
+import { idCombatJoueur, noterFin } from '../combats-classes';
 import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
@@ -477,6 +478,7 @@ export function ecranFinLigne() {
   // Récompense : +2 médailles (et les pièces des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
   // Une victoire par abandon ne compte qu'après 5 tours joués.
   const cle = `${S.codeSalle}-${v.graine}`;
+  if (S.adversaireInconnu && S.codeSalle) noterFin(idCombatJoueur(S.codeSalle), v.abandon ? 'abandon' : 'fin'); // comptage (tableau de bord)
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
   if (gagne && (!v.abandon || e.tourGlobal >= 5) && S.paquetLigne?.cle !== cle) {
     if (!S.collection.recompensesEnLigne.includes(cle)) {

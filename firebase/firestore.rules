@@ -409,6 +409,21 @@ service cloud.firestore {
       allow delete: if admin() || (connecte() && request.auth.uid == joueur);
     }
 
+    // Combats en ligne classés (02/12/2026) : comptage pour le tableau de bord. Une fiche par combat (« joueur »
+    // ou « ordinateur »), créée au lancement par un joueur connecté, puis son issue notée une seule fois.
+    // Lue seulement par l'administrateur ; rien de personnel.
+    match /combatsClasses/{id} {
+      allow create: if connecte() && id.size() <= 60
+        && request.resource.data.keys().hasOnly(['type', 'debut'])
+        && request.resource.data.type in ['joueur', 'ordinateur']
+        && request.resource.data.debut == request.time;
+      allow update: if connecte() && !('issue' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['issue', 'fin'])
+        && request.resource.data.issue in ['fin', 'abandon']
+        && request.resource.data.fin == request.time;
+      allow read: if admin();
+    }
+
     // Signalements des joueurs (02/12/2026) : écrits seulement par le serveur (fonction « signaler »), lus par
     // l'administrateur (tableau de bord), qui peut seulement changer leur statut et leur note.
     match /signalements/{id} {
