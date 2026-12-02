@@ -103,11 +103,12 @@ async function signaler(numero: string, combat: boolean) {
 }
 
 let minuteur: ReturnType<typeof setInterval> | null = null;
-export function demarrerPresence(enCombatLigne: () => boolean) {
+export function demarrerPresence(enCombatLigne: () => boolean, aussi?: () => void) {
   const tic = () => {
     if (document.hidden) return;
     const numero = lire(CLE_APPAREIL);
     if (numeroValide(numero)) void signaler(numero, enCombatLigne());
+    aussi?.(); // ma fiche « joueurs en ligne » visible (02/12/2026)
   };
   if (minuteur) clearInterval(minuteur);
   minuteur = setInterval(tic, REGLES.presence.intervalleS * 1000);

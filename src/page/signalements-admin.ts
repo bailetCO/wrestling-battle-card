@@ -2,17 +2,19 @@
 // Écrits par le serveur (fonction « signaler ») ; JARVIS les lit par sa propre porte (fonction « signalements »).
 
 import { FIREBASE, connexion } from './firebase';
-import { THEMES_SIGNALEMENT, type StatutSignalement } from '../../functions/src/signalements-regles';
+import { SUJETS_AMELIORATION, THEMES_SIGNALEMENT, type StatutSignalement } from '../../functions/src/signalements-regles';
 
 const RACINE = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
-type Champs = Record<string, { stringValue?: string; bytesValue?: string; timestampValue?: string; booleanValue?: boolean }>;
+type Champs = Record<string, { stringValue?: string; bytesValue?: string; timestampValue?: string; booleanValue?: boolean; arrayValue?: { values?: { stringValue?: string }[] } }>;
 
 export interface SignalementVu {
   id: string; statut: StatutSignalement; theme: string; texte: string; pseudo: string; version: string; ecranJeu: string;
   appareil: string; ecran: string; envoye: number; note: string; email: string; capture: string | null; capture2: string | null; compte: boolean;
+  sujets: string[];
 }
 
 export const nomTheme = (id: string) => THEMES_SIGNALEMENT.find((t) => t.id === id)?.nom ?? id;
+export const nomSujet = (id: string) => SUJETS_AMELIORATION.find((t) => t.id === id)?.nom ?? id;
 
 export function lireSignalement(nom: string, f: Champs): SignalementVu | null {
   const statut = f.statut?.stringValue as StatutSignalement | undefined;
@@ -22,6 +24,7 @@ export function lireSignalement(nom: string, f: Champs): SignalementVu | null {
     id: nom.split('/').pop() ?? '', statut, theme: t('theme'), texte: t('texte'), pseudo: t('pseudo'), version: t('version'), ecranJeu: t('ecranJeu'),
     appareil: t('appareil'), ecran: t('ecran'), envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0, note: t('note'), email: t('email'),
     capture: f.capture?.bytesValue ?? null, capture2: f.capture2?.bytesValue ?? null, compte: f.compte?.booleanValue === true,
+    sujets: (f.sujets?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean),
   };
 }
 
@@ -47,4 +50,19 @@ export async function suivreSignalement(id: string, statut: StatutSignalement, n
     body: JSON.stringify({ fields: { statut: { stringValue: statut }, note: { stringValue: note.slice(0, 500) } } }),
   }).catch(() => null);
   return !!r?.ok;
+}
+
+// Ce que les joueurs veulent voir s'améliorer (02/12/2026) : nombre de signalements par sujet (tous statuts).
+export async function compterSujets(): Promise<{ id: string; nom: string; n: number }[]> {
+  const s = await connexion();
+  const compter = async (id: string) => {
+    const r = await fetch(`https://firestore.googleapis.com/v1/${RACINE}:runAggregationQuery`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
+      body: JSON.stringify({ structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'signalements' }], where: { fieldFilter: { field: { fieldPath: 'sujets' }, op: 'ARRAY_CONTAINS', value: { stringValue: id } } } } } }),
+    });
+    if (!r.ok) throw new Error(`Lecture impossible (${r.status})`);
+    return Number(((await r.json()) as { result?: { aggregateFields?: { n?: { integerValue?: string } } } }[])[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
+  };
+  const l = await Promise.all(SUJETS_AMELIORATION.map(async (t) => ({ id: t.id, nom: t.nom, n: await compter(t.id) })));
+  return l.sort((a, b) => b.n - a.n);
 }

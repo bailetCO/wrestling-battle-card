@@ -17,6 +17,7 @@ import { PAR_NATION } from './arene';
 import { scorePerso } from './personnage-quetes';
 import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { majChallenges } from './challenges';
+import { noterSemaine, scoresSemaine } from './semaine';
 import { compteActuel } from './compte';
 import { FIREBASE, connexion, type Session } from './firebase';
 
@@ -70,12 +71,14 @@ export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.n
   k.derniereEnLigne = maintenant;
   if (gagne) {
     const { monte } = progresser(c, gains.victoire);
+    noterSemaine(c, 'enLigne', gains.victoire, maintenant); // classement de la semaine
     programmerPublication(c);
     return { gain: gains.victoire, monte: monte ? DIVISIONS[k.division].nom : null };
   }
   const avant = k.progression;
   k.progression = Math.max(0, k.progression - gains.defaite);
   k.points = scoreEnLigne(k.division, k.progression);
+  noterSemaine(c, 'enLigne', k.progression - avant, maintenant);
   programmerPublication(c);
   return { gain: k.progression - avant, monte: null };
 }
@@ -190,8 +193,11 @@ export async function publier(c: Collection): Promise<boolean> {
   majChallenges(c, k.mois);
   const ch = c.challenges;
   const okCh = ch.points > 0 ? await envoyer(ecrire(`challenges/${ch.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(ch.points) } })) : true;
-  if (k.enLigne === 0) return ok && okCh;
-  return (await envoyer(ecrire(`classements/${k.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(k.points) }, enLigne: { integerValue: String(k.enLigne) } }))) && ok;
+  const okMois = k.enLigne === 0 ? true : await envoyer(ecrire(`classements/${k.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(k.points) }, enLigne: { integerValue: String(k.enLigne) } }));
+  // Classements de la semaine (02/12/2026) : publiés dès qu'un score est positif (après les autres lignes).
+  const sem = scoresSemaine(c);
+  if (sem.enLigne + sem.challenge + sem.perso > 0) await envoyer(ecrire(`semaines/${sem.id}/joueurs/${s.uid}`, { ...ident(c), enLigne: { integerValue: String(sem.enLigne) }, challenge: { integerValue: String(sem.challenge) }, perso: { integerValue: String(sem.perso) } }));
+  return k.enLigne === 0 ? ok && okCh : okMois && ok;
 }
 
 export const programmerPublicationChallenge = (c: Collection) => programmerPublication(c, 1500);

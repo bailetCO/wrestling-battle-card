@@ -64,6 +64,19 @@ service cloud.firestore {
         && request.resource.data.combat is bool && request.resource.data.vu == request.time
         && (resource == null || request.time > resource.data.vu + duration.value(60, 's'));
     }
+    // Joueurs en ligne visibles (02/12/2026) : joueursEnLigne/<uid> = pseudo, identifiant de coach, niveau, vu ;
+    // écrite par son joueur avec la présence (une fois par minute au plus), effacée s'il se cache ; lue par les
+    // joueurs connectés (fenêtre Communauté : liste et « Ajouter en ami »).
+    match /joueursEnLigne/{joueur} {
+      allow read: if connecte();
+      allow create, update: if connecte() && request.auth.uid == joueur
+        && request.resource.data.keys().hasOnly(['idCoach', 'pseudo', 'niveau', 'vu']) && request.resource.data.keys().hasAll(['idCoach', 'pseudo', 'niveau', 'vu'])
+        && texte('idCoach', 40) && texte('pseudo', 16)
+        && request.resource.data.niveau is int && request.resource.data.niveau >= 1 && request.resource.data.niveau <= 999
+        && request.resource.data.vu == request.time
+        && (resource == null || request.time > resource.data.vu + duration.value(60, 's'));
+      allow delete: if connecte() && request.auth.uid == joueur;
+    }
     match /appareils/{appareil} {
       allow read: if admin();
       allow create: if appareil.matches('^[a-z0-9]{20}$')
@@ -202,6 +215,30 @@ service cloud.firestore {
         && nouveau().points - resource.data.points <= 25 * combats()
         && resource.data.points - nouveau().points <= 15 * combats()
         && request.time >= resource.data.maj + duration.value(60 * combats(), 's');
+    }
+
+    // 1 ter. Classements de la semaine (02/12/2026) : semaines/<semaine>/joueurs/<identifiant> = points gagnés en
+    //    combat classé, points des défis créateurs, progression de la carte Personnage pendant la semaine. Le top 5
+    //    de chaque classement gagne un créateur (serveur, dimanche 12 h 05). Une ligne par minute au plus.
+    match /semaines/{semaine}/joueurs/{joueur} {
+      function vraiCompte() {
+        return connecte() && request.auth.uid == joueur && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      function nouveau() { return request.resource.data; }
+      function ligneValide() {
+        return semaine.matches('^[0-9]{4}-S[0-9]{2}$')
+          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'enLigne', 'challenge', 'perso', 'maj'])
+          && nouveau().keys().hasAll(['idCoach', 'pseudo', 'enLigne', 'challenge', 'perso', 'maj'])
+          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
+          && nouveau().enLigne is int && nouveau().enLigne >= 0 && nouveau().enLigne <= 6000
+          && nouveau().challenge is int && nouveau().challenge >= 0 && nouveau().challenge <= 300
+          && nouveau().perso is int && nouveau().perso >= 0 && nouveau().perso <= 1000
+          && nouveau().maj == request.time;
+      }
+      allow read: if connecte();
+      allow create: if vraiCompte() && ligneValide();
+      allow update: if vraiCompte() && ligneValide() && request.time > resource.data.maj + duration.value(60, 's')
+        && nouveau().enLigne - resource.data.enLigne <= 25 * ((request.time.toMillis() - resource.data.maj.toMillis()) / 120000 + 1);
     }
 
     // 1 bis. Division Challenge du mois (28/11/2026) : challenges/<mois>/joueurs/<identifiant>. Points des

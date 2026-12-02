@@ -1,3 +1,4 @@
+import { scoresSemaine } from '../semaine';
 import { blocInvitation, brancherInvitation } from './parrainage';
 // Écran « Classement » (28/11/2026, 2e version) : trois classements en onglets (division en ligne du mois,
 // ordinateur fort et saison sportive à vie), chacun pour tous les joueurs, mes amis ou mon pays. Sans compte :
@@ -201,6 +202,15 @@ async function chargerListe() {
   }
 }
 
+// Classements de la semaine (02/12/2026) : mes scores et la récompense (un créateur pour le top 5).
+function blocSemaine(): string {
+  const w = scoresSemaine(S.collection);
+  return `<section class="bloc marge semaine-bloc"><h2>🏆 Cette semaine <small>jusqu'à dimanche midi</small></h2>
+    <p class="note">Top 5 de chaque classement de la semaine : <b>un créateur gagné</b> (sa carte + un booster épique). Pôles : top 5 du Championnat de la semaine, et top 3 du mois.</p>
+    <div class="tb-chiffres"><div class="tb-chiffre"><small>Combats classés</small><b>${w.enLigne}</b><small>points</small></div><div class="tb-chiffre"><small>Défis créateurs</small><b>${w.challenge}</b><small>points</small></div><div class="tb-chiffre"><small>Ton lutteur</small><b>${w.perso}</b><small>progression</small></div></div>
+    ${compteActuel() ? '' : '<p class="note">Connecte-toi à ton compte pour apparaître dans les classements.</p>'}</section>`;
+}
+
 export function ecranClassement() {
   S.partie = null;
   majPeriode(S.collection);
@@ -227,6 +237,7 @@ export function ecranClassement() {
     <main class="sous-menu classement">
       ${enTete('Classement', 'Ta division en ligne du mois, tes défis, tes victoires contre l\'ordinateur fort, ta saison sportive, la progression de ton lutteur et les pôles.')}
       ${types}
+      ${blocSemaine()}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
         <div class="onglets-classement" role="tablist">${onglet('monde', '🌍 Tous')}${onglet('amis', '🤝 Amis')}${onglet('pays', `${drapeau(S.collection.pays) || '🏳️'} Pays`)}</div>

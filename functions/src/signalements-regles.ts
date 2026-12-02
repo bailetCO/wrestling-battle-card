@@ -15,6 +15,21 @@ export const THEMES_SIGNALEMENT = [
 ] as const;
 export type ThemeSignalement = (typeof THEMES_SIGNALEMENT)[number]['id'];
 
+// Sujets que le joueur aimerait voir s'améliorer (Corentin, 02/12/2026) : 1 à 3 au choix dans le signalement.
+export const SUJETS_AMELIORATION = [
+  { id: 'combats', nom: 'Les combats' },
+  { id: 'cartes', nom: 'Les cartes et la collection' },
+  { id: 'histoire', nom: 'Le mode histoire' },
+  { id: 'en-ligne', nom: 'Le jeu en ligne' },
+  { id: 'poles', nom: 'Les pôles et les amis' },
+  { id: 'recompenses', nom: 'Les récompenses et la boutique' },
+  { id: 'evenements', nom: 'Les événements' },
+  { id: 'graphismes', nom: 'Les graphismes et l\'affichage' },
+  { id: 'rapidite', nom: 'La rapidité du jeu' },
+] as const;
+export const SUJETS_MIN = 1;
+export const SUJETS_MAX = 3;
+
 export const LIMITES_SIGNALEMENT = {
   texteMin: 5, texteMax: 1000,
   capture: 300_000, // octets : capture prise par le jeu
@@ -32,6 +47,7 @@ export interface DemandeSignalement {
   theme: ThemeSignalement; texte: string; pseudo: string; age15: boolean; email: string;
   version: string; ecranJeu: string; appareil: string; ecran: string; combat: string;
   capture: string; capture2: string; // images en base64 (jpeg, png ou webp), capture2 peut être vide
+  sujets: string[]; // 1 à 3 sujets à améliorer (SUJETS_AMELIORATION)
 }
 
 const couper = (t: unknown, max: number) => (typeof t === 'string' ? t.trim().replace(/\s+\n/g, '\n').slice(0, max) : '');
@@ -64,12 +80,14 @@ export function validerSignalement(d: Record<string, unknown>): DemandeSignaleme
   const age15 = d.age15 === true;
   const email = age15 ? couper(d.email, 120) : '';
   if (email && !EMAIL.test(email)) return 'Ton adresse e-mail a l\'air incomplète.';
+  const sujets = [...new Set(Array.isArray(d.sujets) ? d.sujets.filter((x): x is string => SUJETS_AMELIORATION.some((t) => t.id === x)) : [])];
+  if (sujets.length < SUJETS_MIN || sujets.length > SUJETS_MAX) return `Choisis de ${SUJETS_MIN} à ${SUJETS_MAX} sujets que tu aimerais voir s'améliorer.`;
   let combat = couper(d.combat, 20_000);
   if (combat.length >= 20_000) combat = '';
   return {
     theme, texte, pseudo: couper(d.pseudo, 16) || 'Sans pseudo', age15, email,
     version: couper(d.version, 20), ecranJeu: couper(d.ecranJeu, 40) || 'menu', appareil: couper(d.appareil, 300), ecran: couper(d.ecran, 20), combat,
-    capture, capture2,
+    capture, capture2, sujets,
   };
 }
 

@@ -10,7 +10,7 @@
 // classiques / buffs / cartes (01/12/2026, événements cadeau) : boosters classiques offerts, buffs à poser
 // (« 1 », « 2 », « 5 » : nombre de chaque) et cartes précises (identifiants), ajoutés une fois par le jeu.
 // stylesNoel / cartesNoel (02/12/2026, série Noël) : styles Noël à poser et cartes de la série Noël au hasard.
-export interface CadeauxCredit { rares?: number; epiques?: number; champions?: number; legendaires?: number; classiques?: number; buffs?: Record<string, number>; cartes?: string[]; cadeau?: string; stylesNoel?: number; cartesNoel?: number }
+export interface CadeauxCredit { rares?: number; epiques?: number; champions?: number; legendaires?: number; classiques?: number; buffs?: Record<string, number>; cartes?: string[]; cadeau?: string; stylesNoel?: number; cartesNoel?: number; createurs?: number } // createurs : créateurs à débloquer (classements, 02/12/2026)
 export interface Credit extends CadeauxCredit { id: string; pieces: number; passJours: number; motif: string; date: string; passFin?: string }
 export interface DemandeCredit extends CadeauxCredit { pieces: number; passJours: number; motif: string }
 

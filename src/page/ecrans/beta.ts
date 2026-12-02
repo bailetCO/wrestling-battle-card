@@ -1,4 +1,5 @@
 import { boutonBugMasque } from '../signalement';
+import { changerVisibilite, visibleEnLigne } from '../joueurs-en-ligne';
 import { afficherBoutonBug } from './avis';
 import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
@@ -149,6 +150,7 @@ export const piedMenu = () => `
         <button class="lien" data-installer>Installer le jeu</button>
         <button class="lien" data-donner-avis>Donner mon avis</button>
         <button class="lien" data-signaler>Signaler un problème</button>
+        <button class="lien" data-visible-en-ligne>${visibleEnLigne() ? 'Me cacher de la liste des joueurs en ligne' : 'Apparaître dans la liste des joueurs en ligne'}</button>
         <button class="lien" data-bouton-bug>${boutonBugMasque() ? 'Afficher le bouton 🐞' : 'Masquer le bouton 🐞'}</button>
         <button class="lien" data-confidentialite>Confidentialité</button>
         <a class="lien" href="#legal">Mentions légales et CGV</a>
@@ -158,6 +160,12 @@ export const piedMenu = () => `
 
 export function brancherPiedMenu() {
   app.querySelector('[data-nouveautes]')?.addEventListener('click', () => fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés'));
+  app.querySelector<HTMLButtonElement>('[data-visible-en-ligne]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    const visible = !visibleEnLigne();
+    void changerVisibilite(S.collection, visible);
+    b.textContent = visible ? 'Me cacher de la liste des joueurs en ligne' : 'Apparaître dans la liste des joueurs en ligne';
+  });
   app.querySelector<HTMLButtonElement>('[data-bouton-bug]')?.addEventListener('click', (ev) => {
     const montrer = boutonBugMasque();
     afficherBoutonBug(montrer);
