@@ -42,7 +42,7 @@ export function ecranCombatMenu() {
       <section class="bloc">
         <h2>Carrière</h2>
         ${S.collection.bonusTutoriel ? '<p class="bandeau-bonus">Tutoriel terminé : ta prochaine victoire en Carrière rapporte 2 boosters en bonus.</p>' : ''}
-        <p>${areneTerminee(S.collection) ? 'Carrière terminée : réaffronte les boss pour gagner leur carte.' : `En cours : <b>${echap(etapeArene(S.collection).nation!.nom)}</b>, adversaire ${etapeArene(S.collection).rang + 1}/${PAR_NATION}.`} Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles. Toutes les 2 défaites d'affilée, un booster de consolation.</p>
+        <p>${areneTerminee(S.collection) ? 'Carrière terminée : réaffronte les boss pour gagner leur carte.' : `En cours : <b>${echap(etapeArene(S.collection).nation!.nom)}</b>, adversaire ${etapeArene(S.collection).rang + 1}/${PAR_NATION}.`} Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire, et 1 booster pour chacune de tes ${R_.collection.boostersParJour.carriere} premières victoires du jour (ensuite +${R_.collection.dollarsApresPlafondCarriere} pièces) ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles.</p>
         <a class="principal lien-bouton" href="#arene">Aller en Carrière</a>
       </section>
       <section class="bloc">
@@ -141,7 +141,7 @@ export function blocArene(): string {
       <ol class="etapes-arene">${etapes}</ol>
       <p class="prochain">${e.rang === PAR_NATION - 1 ? '👑 Boss : ' : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
       ${presentationAdversaire(adv)}
-      <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
+      <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire, et un booster pour chacune des ${R_.collection.boostersParJour.carriere} premières du jour). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
     </section>
     ${boss}`;
 }

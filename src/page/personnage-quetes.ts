@@ -245,7 +245,6 @@ export function victoireRejeu(c: Collection, hasard: Hasard): { boosters: Booste
   const r = p?.rejeu;
   if (!p || !r) return { boosters: [], finie: false, nation: null };
   c.victoires++;
-  c.defaitesDeSuite = 0;
   const g = gagnerMedailles(c, REGLES.economie.medaillesParVictoire.arene);
   r.rang++;
   if (r.rang < PAR_NATION) return { boosters: joindreGains([], g), finie: false, nation: null };

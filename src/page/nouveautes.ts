@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.7';
+export const VERSION = '0.69.8';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.69.8',
+    date: '2026-12-02',
+    lignes: [
+      'Carrière : tes 5 premières victoires du jour rapportent chacune un booster, puis 3 pièces par victoire.',
+      'Consolation : 2 défaites d\'affilée en combat classé = un booster RARE (3 par jour au plus). Il n\'y en a plus en Carrière.',
+    ],
+  },
   {
     version: '0.69.7',
     date: '2026-12-02',

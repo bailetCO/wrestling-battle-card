@@ -51,9 +51,9 @@ test('compteur du jour gardé dans la sauvegarde, valeurs abîmées ignorées', 
   const c = nouvelleCollection();
   prendreBoostersDuJour(c, { type: 'ami', id: 'A' }, 2, '2026-12-03');
   const relu = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
-  assert.deepEqual(relu.boostersJour, { jour: '2026-12-03', classe: 0, amis: { A: 2 } });
+  assert.deepEqual(relu.boostersJour, { jour: '2026-12-03', classe: 0, amis: { A: 2 }, carriere: 0, consolation: 0 });
   const abime = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), boostersJour: { jour: 'demain', classe: -4, amis: 'x' } });
-  assert.deepEqual(abime.boostersJour, { jour: '', classe: 0, amis: {} });
+  assert.deepEqual(abime.boostersJour, { jour: '', classe: 0, amis: {}, carriere: 0, consolation: 0 });
 });
 
 test('mémoire des combats en ligne récompensés : 200 entrées (B-F)', () => {

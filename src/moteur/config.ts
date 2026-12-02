@@ -377,8 +377,11 @@ export const REGLES = {
     boosters: { classique: { cartes: 3 }, rare: { cartes: 5 }, epique: { cartes: 8, garanties: { epique: 1, rare: 3 } }, chanceRare: 0.25 },
     boostersParVictoire: { arene: 1, enLigne: 2 },
     // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (5) et contre un même ami (3).
-    boostersParJour: { classe: 5, parAmi: 3 },
-    // Booster de consolation (arène) : toutes les 2 défaites d'affilée.
+    // Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières victoires du jour, puis
+    // `dollarsApresPlafond` $ par victoire. Consolation : seulement en classé, booster rare, 3 par jour au plus.
+    boostersParJour: { classe: 5, parAmi: 3, carriere: 5, consolation: 3 },
+    dollarsApresPlafondCarriere: 3,
+    // Booster de consolation (combat classé seulement depuis la 0.69.8) : un booster rare toutes les 2 défaites d'affilée.
     defaitesPourConsolation: 2,
     poidsRarete: { commune: 50, rare: 30, epique: 15, legendaire: 1, champion: 0 }, // chances relatives (légendaire : très rare ; Champion du Monde : jamais en booster)
     cartesDeDepart: 20, // tirées au hasard parmi les cartes débloquées dès le départ

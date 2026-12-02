@@ -259,8 +259,9 @@ export const MAX_RECOMPENSES_EN_LIGNE = 200;
 // Plafonds de boosters par jour (0.69.6, choix de Corentin, façon Clash Royale) : en combat classé, les
 // boosters des 5 premiers du jour ; entre amis, 3 boosters par adversaire et par jour (contre la « ferme à
 // boosters » entre deux comptes complices, faille T7). Au-delà, la victoire rapporte encore ses médailles.
-export interface BoostersJour { jour: string; classe: number; amis: Record<string, number> }
-export const boostersJourVide = (): BoostersJour => ({ jour: '', classe: 0, amis: {} });
+// 0.69.8 : aussi la Carrière (5 boosters du jour) et la consolation du classé (3 boosters rares par jour).
+export interface BoostersJour { jour: string; classe: number; amis: Record<string, number>; carriere: number; consolation: number }
+export const boostersJourVide = (): BoostersJour => ({ jour: '', classe: 0, amis: {}, carriere: 0, consolation: 0 });
 function lireBoostersJour(x: unknown): BoostersJour {
   const v = boostersJourVide();
   if (!x || typeof x !== 'object') return v;
@@ -268,28 +269,31 @@ function lireBoostersJour(x: unknown): BoostersJour {
   const n = (y: unknown) => (typeof y === 'number' && Number.isFinite(y) && y >= 0 ? Math.floor(y) : 0);
   if (typeof o.jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.jour)) v.jour = o.jour;
   v.classe = n(o.classe);
+  v.carriere = n(o.carriere);
+  v.consolation = n(o.consolation);
   if (o.amis && typeof o.amis === 'object') for (const [k, y] of Object.entries(o.amis as Record<string, unknown>).slice(0, 50)) if (k.length <= 60) v.amis[k] = n(y);
   return v;
 }
-export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string };
-const plafondBoosters = (s: SourceBoosters) => s.type === 'classe' ? REGLES.collection.boostersParJour.classe : REGLES.collection.boostersParJour.parAmi;
+export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string } | { type: 'carriere' } | { type: 'consolation' };
+const plafondBoosters = (s: SourceBoosters) => s.type === 'ami' ? REGLES.collection.boostersParJour.parAmi : REGLES.collection.boostersParJour[s.type];
 // Boosters déjà gagnés aujourd'hui pour cette source (remis à zéro chaque jour, heure de Paris).
 export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): { pris: number; plafond: number } {
   const b = c.boostersJour.jour === jour ? c.boostersJour : boostersJourVide();
-  return { pris: s.type === 'classe' ? b.classe : b.amis[s.id] ?? 0, plafond: plafondBoosters(s) };
+  return { pris: s.type === 'ami' ? b.amis[s.id] ?? 0 : b[s.type], plafond: plafondBoosters(s) };
 }
 // Texte du compteur pour le joueur : « Boosters du jour en classé : 2/5 ».
 export function texteBoostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): string {
   const { pris, plafond } = boostersDuJour(c, s, jour);
-  return `Boosters du jour ${s.type === 'classe' ? 'en classé' : 'contre cet ami'} : ${Math.min(pris, plafond)}/${plafond}${pris >= plafond ? ' (les suivants demain)' : ''}`;
+  const ou = { classe: 'en classé', ami: 'contre cet ami', carriere: 'en Carrière', consolation: 'de consolation' }[s.type];
+  return `Boosters du jour ${ou} : ${Math.min(pris, plafond)}/${plafond}${pris >= plafond ? ' (les suivants demain)' : ''}`;
 }
 // Combien des `demandes` boosters peuvent être donnés (et les compte).
 export function prendreBoostersDuJour(c: Collection, s: SourceBoosters, demandes: number, jour = jourParis(Date.now())): number {
   if (c.boostersJour.jour !== jour) c.boostersJour = { ...boostersJourVide(), jour };
   const { pris, plafond } = boostersDuJour(c, s, jour);
   const n = Math.max(0, Math.min(demandes, plafond - pris));
-  if (s.type === 'classe') c.boostersJour.classe = pris + n;
-  else c.boostersJour.amis[s.id] = pris + n;
+  if (s.type === 'ami') c.boostersJour.amis[s.id] = pris + n;
+  else c.boostersJour[s.type] = pris + n;
   return n;
 }
 
@@ -508,19 +512,30 @@ export function acheterChampion(c: Collection, id: string): Booster | string {
 // `plafond` (0.69.6) : boosters limités par jour pour le combat classé ou contre un même ami.
 export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasard, multiplicateur = 1, boosters = true, plafond?: SourceBoosters): Booster[] {
   c.victoires++;
-  if (ou === 'arene') c.defaitesDeSuite = 0;
+  if (plafond?.type === 'classe') c.defaitesDeSuite = 0; // série de défaites du classé (consolation)
   const voulus = boosters ? REGLES.collection.boostersParVictoire[ou] * multiplicateur : 0;
   const n = plafond ? prendreBoostersDuJour(c, plafond, voulus) : voulus;
   const liste = Array.from({ length: n }, () => ouvrirBooster(c, hasard));
   return joindreGains(liste, gagnerMedailles(c, REGLES.economie.medaillesParVictoire[ou]));
 }
 
-// Défaite en arène. Toutes les 2 défaites d'affilée : booster de consolation.
-export function consoler(c: Collection, hasard: Hasard): Booster | null {
+// Défaite en combat classé (seulement, depuis la 0.69.8, choix de Corentin). Toutes les 2 défaites
+// d'affilée : un booster RARE de consolation, 3 par jour au plus.
+export function consoler(c: Collection, hasard: Hasard, jour = jourParis(Date.now())): Booster | null {
   c.defaitesDeSuite++;
   if (c.defaitesDeSuite < REGLES.collection.defaitesPourConsolation) return null;
   c.defaitesDeSuite = 0;
-  return ouvrirBooster(c, hasard);
+  if (!prendreBoostersDuJour(c, { type: 'consolation' }, 1, jour)) return null;
+  return ouvrirBooster(c, hasard, 'rare');
+}
+
+// Victoire de Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières du jour,
+// puis quelques $ par victoire. Les boosters « nation battue » restent en plus, hors plafond.
+export function boosterCarriere(c: Collection, hasard: Hasard, jour = jourParis(Date.now())): { boosters: Booster[]; dollars: number } {
+  if (prendreBoostersDuJour(c, { type: 'carriere' }, 1, jour)) return { boosters: [ouvrirBooster(c, hasard)], dollars: 0 };
+  const d = REGLES.collection.dollarsApresPlafondCarriere;
+  c.dollars += d;
+  return { boosters: [], dollars: d };
 }
 
 // ---------- Fusion ----------

@@ -389,7 +389,7 @@ export function ecranFin() {
       // Recherche d'adversaire sans personne : récompense d'une victoire de Carrière (sans avancer),
       // et la moitié d'un combat en ligne pour la division.
       if (gagne) { const boosters = recompenser(S.collection, 'arene', Math.random, 1, true, { type: 'classe' }); S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters, ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'classe' }) }; }
-      else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false }; }
+      else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster rare de consolation', boosters: [conso], ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'consolation' }) }; }
       combatEnLigneClassement(gagne, true);
       noterFin(S.idClasse, 'fin'); S.idClasse = null; // comptage (tableau de bord)
     } else if (S.defiCreateur) {
@@ -426,7 +426,7 @@ export function ecranFin() {
       } else S.messageSolo = 'Défaite : retente ce combat, la nation continue là où tu en es.';
     } else if (gagne && S.areneCtx?.type === 'boss') {
       const r = victoireBossRejoue(S.collection, S.areneCtx.nation, Math.random);
-      S.paquetSolo = { titre: r.carteBoss ? 'Victoire et carte du boss gagnée' : 'Victoire', boosters: r.boosters, ouvert: false };
+      S.paquetSolo = { titre: r.carteBoss ? 'Victoire et carte du boss gagnée' : 'Victoire', boosters: r.boosters, ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'carriere' }) };
     } else if (gagne) {
       // Arène : +1 médaille ; nation battue : 2 ou 3 boosters, 3 médailles, peut-être la carte du boss.
       // Bonus du tutoriel : des boosters en plus sur cette victoire.
@@ -439,11 +439,10 @@ export function ecranFin() {
       if (r.nationBattue) championBattu = true;
       if (r.nationBattue) S.exploitFin = { titre: 'NATION BATTUE !', sousTitre: `${r.nationBattue.nom} battue en Carrière, champion compris`, texte: `J'ai battu toute la nation ${r.nationBattue.nom} en Carrière !` };
       const titre = r.nationBattue ? `${r.nationBattue.nom} battue${r.carteBoss ? ' et carte du boss gagnée' : ''}` : bonus ? 'Victoire · bonus du tutoriel' : 'Victoire';
-      S.paquetSolo = { titre, boosters: r.boosters, ouvert: false };
-    } else {
-      const conso = consoler(S.collection, Math.random);
-      if (conso) S.paquetSolo = { titre: 'Booster de consolation', boosters: [conso], ouvert: false };
-      else S.messageSolo = 'Encore une défaite d\'affilée et tu reçois un booster de consolation.';
+      S.paquetSolo = { titre, boosters: r.boosters, ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'carriere' }) };
+    } else if (!S.tuto && !S.essaiSolo) {
+      // Défaite de Carrière : plus de consolation depuis la 0.69.8 (seulement en combat classé).
+      S.messageSolo = 'Défaite : retente ta chance ! Les boosters de consolation se gagnent en combat classé.';
     }
     queteCombat(e, e.rapide || S.defiCreateur || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
