@@ -3080,3 +3080,8 @@ body.engage.avec-onglets { padding-bottom: 0; }
 @keyframes rv-tremble { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
 @keyframes rv-tremble-fort { 20% { transform: translate(-3px, 1px) rotate(-2deg) scale(1.02); } 60% { transform: translate(3px, -1px) rotate(2deg) scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .rv-dos, .rv-phase-1 .rv-lueur { animation: none !important; } }
+
+/* Combat entre amis (02/12/2026) : bouton Retour en haut à droite, vers le choix du combat. */
+.avec-retour-haut { position: relative; padding-right: 112px; }
+.retour-haut { position: absolute; top: 4px; right: 16px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); color: #fff; font: 800 15px var(--police); text-decoration: none; }
+.retour-haut:active { transform: scale(.96); }
