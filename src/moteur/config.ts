@@ -376,6 +376,8 @@ export const REGLES = {
     // Booster épique (28/11/2026) : 8 cartes, dont au moins 1 épique et 3 rares (les autres au hasard).
     boosters: { classique: { cartes: 3 }, rare: { cartes: 5 }, epique: { cartes: 8, garanties: { epique: 1, rare: 3 } }, chanceRare: 0.25 },
     boostersParVictoire: { arene: 1, enLigne: 2 },
+    // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (5) et contre un même ami (3).
+    boostersParJour: { classe: 5, parAmi: 3 },
     // Booster de consolation (arène) : toutes les 2 défaites d'affilée.
     defaitesPourConsolation: 2,
     poidsRarete: { commune: 50, rare: 30, epique: 15, legendaire: 1, champion: 0 }, // chances relatives (légendaire : très rare ; Champion du Monde : jamais en booster)

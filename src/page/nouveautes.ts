@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.5';
+export const VERSION = '0.69.6';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.69.6',
+    date: '2026-12-02',
+    lignes: [
+      'Combat classé : gagne tes 5 boosters du jour ! Un compteur « Boosters du jour en classé » te montre où tu en es. Après, les victoires rapportent toujours médailles et points.',
+      'Entre amis : jusqu\'à 3 boosters par jour contre un même ami.',
+      'Classement : l\'heure exacte de fin de saison s\'affiche, à l\'heure de ton téléphone.',
+    ],
+  },
   {
     version: '0.69.5',
     date: '2026-12-02',

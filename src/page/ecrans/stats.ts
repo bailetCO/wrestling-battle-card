@@ -2,7 +2,7 @@
 // et envoi des fiches à la fin des combats.
 
 import { deposerLot, supprimerMesDonnees } from '../firebase';
-import { accord, accordDemande, choisirAccord, enAttente, enregistrer, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
+import { accord, accordDemande, choisirAccord, enAttente, enregistrer, envoiPermis, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
 import { ouvrirFenetre } from './combat';
 import { S } from './commun';
 import { niveauCompte } from '../collection';
@@ -46,16 +46,19 @@ const aujourdhui = () => { const t = new Date(); return `${t.getFullYear()}-${St
 const ecart = (a: string, b: string) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86_400_000);
 
 // Une fiche « ouverture » par jour : jour depuis l'arrivée, quête en cours, niveau, jours passés sur la quête.
+// Bug B-D (0.69.6) : le jour d'arrivée et la quête en cours sont notés sur le téléphone dès la première
+// ouverture, mais « ouverture du jour comptée » seulement quand la fiche peut vraiment partir (accord
+// donné) ; l'accord donné, la fiche du jour est faite tout de suite (`apresAccord`).
 function noterOuverture() {
   const jour = aujourdhui();
-  if (lireLocal('wbc-ouverture-jour', '') === jour) return;
-  ecrireLocal('wbc-ouverture-jour', jour);
   const arrivee = lireLocal('wbc-arrivee', '') || jour;
   ecrireLocal('wbc-arrivee', arrivee);
   const etape = S.collection.histoire.etape;
   const depuis = lireLocal<{ etape: number; jour: string } | null>('wbc-quete-depuis', null);
   const debutQuete = depuis && depuis.etape === etape ? depuis.jour : jour;
   ecrireLocal('wbc-quete-depuis', { etape, jour: debutQuete });
+  if (!envoiPermis() || lireLocal('wbc-ouverture-jour', '') === jour) return;
+  ecrireLocal('wbc-ouverture-jour', jour);
   noterParcours('ouverture', valeurOuverture({ j: Math.max(0, ecart(arrivee, jour)), q: etape + 1, n: niveauCompte(S.collection), s: Math.max(0, ecart(debutQuete, jour)) }));
 }
 
@@ -112,7 +115,7 @@ function fenetreAccord() {
   const age = f.querySelector<HTMLInputElement>('[data-age]')!;
   const oui = f.querySelector<HTMLButtonElement>('[data-oui]')!;
   age.addEventListener('change', () => { oui.disabled = !age.checked; });
-  oui.addEventListener('click', () => { choisirAccord(true, age.checked); f.remove(); });
+  oui.addEventListener('click', () => { choisirAccord(true, age.checked); f.remove(); noterOuverture(); });
   f.querySelector('[data-non]')!.addEventListener('click', () => { choisirAccord(false, age.checked); f.remove(); });
   f.querySelector('[data-confidentialite]')!.addEventListener('click', () => fenetreConfidentialite(true));
 }

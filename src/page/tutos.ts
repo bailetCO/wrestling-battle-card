@@ -170,7 +170,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
     id: 'amis', titre: 'Le combat entre amis',
     ecrans: [
       { titre: 'Une salle, un code', html: `<p>L'un de vous crée une salle et reçoit un code de 4 lettres ; l'autre ouvre le même lien, touche « Combat entre amis » et tape le code. Choisissez le format et la durée en créant la salle.</p>` },
-      { titre: 'Pas de triche', html: `<p>Chacun choisit en secret : le choix est envoyé caché, puis dévoilé quand les deux ont joué. Une victoire rapporte 2 médailles (et 2 boosters en mode « Avec nos collections »).</p>` },
+      { titre: 'Pas de triche', html: `<p>Chacun choisit en secret : le choix est envoyé caché, puis dévoilé quand les deux ont joué. Une victoire rapporte 2 médailles (et 2 boosters en mode « Avec nos collections », jusqu'à ${R.collection.boostersParJour.parAmi} boosters par jour contre un même ami, ${R.collection.boostersParJour.classe} par jour en combat classé).</p>` },
     ],
     essai: null,
     conseils: [],

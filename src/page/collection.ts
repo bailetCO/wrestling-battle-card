@@ -36,6 +36,7 @@ export interface Collection {
   combatsComptes: string[]; // combats en ligne déjà comptés dans la liste d'amis
   echangesFaits: string[]; // échanges déjà appliqués (pas de double application)
   marchand: { jour: string; faits: number[] }; // offres du marchand utilisées aujourd'hui
+  boostersJour: BoostersJour; // boosters gagnés aujourd'hui en combat classé et contre chaque ami (plafonds, 0.69.6)
   boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
   creditsAppliques: string[]; // crédits du portefeuille en ligne déjà ajoutés (achats, cadeaux : une seule fois chacun)
   semaine: EtatSemaine; // classements de la semaine (02/12/2026)
@@ -169,7 +170,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -247,6 +248,46 @@ export function verifierPseudo(p: string): string | null {
 }
 
 // ---------- Boosters ----------
+
+// Combats en ligne déjà récompensés gardés en mémoire (B-F, 0.69.6 : 50 → 200).
+export const MAX_RECOMPENSES_EN_LIGNE = 200;
+
+// Plafonds de boosters par jour (0.69.6, choix de Corentin, façon Clash Royale) : en combat classé, les
+// boosters des 5 premiers du jour ; entre amis, 3 boosters par adversaire et par jour (contre la « ferme à
+// boosters » entre deux comptes complices, faille T7). Au-delà, la victoire rapporte encore ses médailles.
+export interface BoostersJour { jour: string; classe: number; amis: Record<string, number> }
+export const boostersJourVide = (): BoostersJour => ({ jour: '', classe: 0, amis: {} });
+function lireBoostersJour(x: unknown): BoostersJour {
+  const v = boostersJourVide();
+  if (!x || typeof x !== 'object') return v;
+  const o = x as Record<string, unknown>;
+  const n = (y: unknown) => (typeof y === 'number' && Number.isFinite(y) && y >= 0 ? Math.floor(y) : 0);
+  if (typeof o.jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.jour)) v.jour = o.jour;
+  v.classe = n(o.classe);
+  if (o.amis && typeof o.amis === 'object') for (const [k, y] of Object.entries(o.amis as Record<string, unknown>).slice(0, 50)) if (k.length <= 60) v.amis[k] = n(y);
+  return v;
+}
+export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string };
+const plafondBoosters = (s: SourceBoosters) => s.type === 'classe' ? REGLES.collection.boostersParJour.classe : REGLES.collection.boostersParJour.parAmi;
+// Boosters déjà gagnés aujourd'hui pour cette source (remis à zéro chaque jour, heure de Paris).
+export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): { pris: number; plafond: number } {
+  const b = c.boostersJour.jour === jour ? c.boostersJour : boostersJourVide();
+  return { pris: s.type === 'classe' ? b.classe : b.amis[s.id] ?? 0, plafond: plafondBoosters(s) };
+}
+// Texte du compteur pour le joueur : « Boosters du jour en classé : 2/5 ».
+export function texteBoostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): string {
+  const { pris, plafond } = boostersDuJour(c, s, jour);
+  return `Boosters du jour ${s.type === 'classe' ? 'en classé' : 'contre cet ami'} : ${Math.min(pris, plafond)}/${plafond}${pris >= plafond ? ' (les suivants demain)' : ''}`;
+}
+// Combien des `demandes` boosters peuvent être donnés (et les compte).
+export function prendreBoostersDuJour(c: Collection, s: SourceBoosters, demandes: number, jour = jourParis(Date.now())): number {
+  if (c.boostersJour.jour !== jour) c.boostersJour = { ...boostersJourVide(), jour };
+  const { pris, plafond } = boostersDuJour(c, s, jour);
+  const n = Math.max(0, Math.min(demandes, plafond - pris));
+  if (s.type === 'classe') c.boostersJour.classe = pris + n;
+  else c.boostersJour.amis[s.id] = pris + n;
+  return n;
+}
 
 // Pourcentage lisible : entier au-dessus de 1 %, une décimale en dessous (0,3 %).
 export const pourcentChance = (p: number) => p >= 0.01 ? `${Math.round(p * 100)} %` : `${(Math.round(p * 1000) / 10).toString().replace('.', ',')} %`;
@@ -460,10 +501,12 @@ export function acheterChampion(c: Collection, id: string): Booster | string {
 // Victoire : 1 booster en arène, 2 en ligne (mode collection), plus les médailles (+1 en arène,
 // +2 en ligne) et les pièces des paliers franchis. `multiplicateur` : 2 pour le combat d'arène qui suit
 // le tutoriel (boosters doublés). `boosters` : false en ligne avec les cartes de base (médailles seules).
-export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasard, multiplicateur = 1, boosters = true): Booster[] {
+// `plafond` (0.69.6) : boosters limités par jour pour le combat classé ou contre un même ami.
+export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasard, multiplicateur = 1, boosters = true, plafond?: SourceBoosters): Booster[] {
   c.victoires++;
   if (ou === 'arene') c.defaitesDeSuite = 0;
-  const n = boosters ? REGLES.collection.boostersParVictoire[ou] * multiplicateur : 0;
+  const voulus = boosters ? REGLES.collection.boostersParVictoire[ou] * multiplicateur : 0;
+  const n = plafond ? prendreBoostersDuJour(c, plafond, voulus) : voulus;
   const liste = Array.from({ length: n }, () => ouvrirBooster(c, hasard));
   return joindreGains(liste, gagnerMedailles(c, REGLES.economie.medaillesParVictoire[ou]));
 }
@@ -703,10 +746,11 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (pg && Array.isArray(pg.vus) && typeof pg.recompenses === 'number') c.parrainage = { vus: pg.vus.filter((x): x is string => typeof x === 'string').slice(-200), recompenses: Math.max(0, Math.floor(pg.recompenses)), partage: pg.partage === true };
   if (typeof b.pays === 'string' && /^[A-Z]{2}$/.test(b.pays)) c.pays = b.pays;
   if (Array.isArray(b.aOuvrir)) c.aOuvrir = b.aOuvrir.filter(recompenseValide).slice(0, 60);
-  if (Array.isArray(b.recompensesEnLigne)) c.recompensesEnLigne = (b.recompensesEnLigne as string[]).slice(-50);
+  if (Array.isArray(b.recompensesEnLigne)) c.recompensesEnLigne = (b.recompensesEnLigne as string[]).slice(-MAX_RECOMPENSES_EN_LIGNE);
   if (b.amis && typeof b.amis === 'object') c.amis = { ...(b.amis as Record<string, Ami>) };
   if (Array.isArray(b.combatsComptes)) c.combatsComptes = (b.combatsComptes as string[]).slice(-100);
   if (Array.isArray(b.echangesFaits)) c.echangesFaits = (b.echangesFaits as string[]).slice(-100);
+  c.boostersJour = lireBoostersJour(b.boostersJour);
   const m = b.marchand as { jour?: unknown; faits?: unknown } | undefined;
   if (m && typeof m.jour === 'string' && Array.isArray(m.faits)) c.marchand = { jour: m.jour, faits: m.faits.filter((x): x is number => typeof x === 'number') };
   const bq = b.boutique as { jour?: unknown; offre?: unknown; cartes?: unknown } | undefined;
