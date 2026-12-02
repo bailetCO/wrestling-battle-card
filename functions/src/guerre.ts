@@ -9,7 +9,8 @@ import { coffreClan, palierPuissance, puissanceClan } from './puissance-clan.js'
 import { classerGuerre, recompenseGuerre, recompenseMois, semaineDe, moisGuerre, dernierDimancheDuMois, FUSEAU_CLANS, type Clan, type GuerreClan, type MoisClan } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
-import { TOP_POLES_MOIS, TOP_POLES_SEMAINE, recompenserPoles, recompenserSemaineJoueurs } from './createurs-gagnes.js';
+import { recompenserPoles, recompenserSemaineJoueurs } from './createurs-gagnes.js';
+import { TOP_POLES_MOIS, TOP_POLES_SEMAINE } from './createurs-gagnes-regles.js';
 
 export async function recompenser(semaine: string) {
   const db = getFirestore();

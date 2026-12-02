@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOP_POLES_MOIS, TOP_POLES_SEMAINE, TOP_SEMAINE, topN } from '../functions/src/createurs-gagnes';
+import { TOP_POLES_MOIS, TOP_POLES_SEMAINE, TOP_SEMAINE, topN } from '../functions/src/createurs-gagnes-regles';
 import { nouvelleCollection, depuisSauvegarde } from '../src/page/collection';
 import { majSemaine, noterSemaine, scoresSemaine } from '../src/page/semaine';
 import { offrirCreateursAvec } from '../src/page/createurs-offerts';
