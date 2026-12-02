@@ -6,7 +6,7 @@ import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
-import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements } from './evenements';
+import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
@@ -364,6 +364,7 @@ export function ecranMenu() {
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
+  suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;
