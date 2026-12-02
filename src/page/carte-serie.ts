@@ -67,7 +67,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${serie === 'noel' ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serie === 'noel' ? '<span class="cs-winter">Winter Collection</span>' : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>

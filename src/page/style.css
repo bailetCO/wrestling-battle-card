@@ -2995,6 +2995,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-actions i { width: 3.9cqw; height: 3.9cqw; border-radius: 50%; flex: none; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.6); }
 .cs-actions b { font-weight: 900; font-size: 4.6cqw; color: var(--cs-accent); text-align: center; }
 .cs-pere-noel { position: absolute; left: 50%; top: 50%; width: 19cqw; height: 19cqw; transform: translate(-58%, -50%); z-index: 3; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0,0,0,.6)); }
+.cs-winter { position: absolute; left: 50%; top: calc(50% + 10.4cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; font: italic 600 2.5cqw/1 var(--police); letter-spacing: .35cqw; text-transform: uppercase; color: rgba(255,236,190,.9); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 .2cqw .8cqw rgba(0,0,0,.7); pointer-events: none; } /* sous le badge du père Noël, cartes de la série Noël (02/12/2026) */
 .cs-spe { position: relative; z-index: 2; display: flex; justify-content: space-between; margin: auto 3.5cqw 0; padding: 1cqw 2cqw; border-radius: 2cqw; background: rgba(0,0,0,.3); font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 3.3cqw; color: #e7eefc; }
 .cs-spe b { color: var(--cs-accent); }
 .cs-pied { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 1.4cqw 3.5cqw 2cqw; font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 2.6cqw; color: #b9c7e6; }
