@@ -1153,8 +1153,10 @@ export const PAR_GROUPE_NOEL = 6;
 // - 'contenu' : créateur de contenu, avec son code et sa carte créateur ; il peut aussi entrer dans une
 //   collection d'événement (mention « Créateur » sur la carte) ;
 // - 'lutteur' : lutteur connu, seulement ajouté à une collection d'événement (pas de code ni de carte
-//   créateur) ; mention choisie pour chacun : « Lutteur » ou « Légende de la lutte ».
-export type CategorieCreateur = 'contenu' | 'lutteur';
+//   créateur) ; mention choisie pour chacun : « Lutteur » ou « Légende de la lutte » ;
+// - 'equipe' : club ou équipe (ex. TEAM WARRIOR), comme un créateur de contenu (code et carte créateur,
+//   collection d'événement) ; mention « Team » sur la carte.
+export type CategorieCreateur = 'contenu' | 'lutteur' | 'equipe';
 export type MentionLutteur = 'Lutteur' | 'Légende de la lutte';
 export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur }[] = [
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu' },
@@ -1199,7 +1201,7 @@ export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 // Seules les cartes déjà illustrées existent dans le jeu.
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.id === 'noel-cocoach' ? COCOACH : CHAMPIONS.find((x) => x.nation === c.nation)!;
-  return { ...base, id: c.id, nom: c.createur, origine: c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : 'Créateur', rarete: c.rarete, depart: false,
+  return { ...base, id: c.id, nom: c.createur, origine: c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : 'Créateur', rarete: c.rarete, depart: false,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 

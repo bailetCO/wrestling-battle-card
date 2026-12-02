@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.67.3';
+export const VERSION = '0.67.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.67.4',
+    date: '2026-12-02',
+    lignes: [
+      'Plus besoin de code pour entrer dans le jeu : tout le monde peut jouer tout de suite !',
+      'Tu as le code COCOACHGAME ? Entre-le comme code créateur (Collection, onglet Créateurs) : il débloque Cocoach et un booster épique.',
+    ],
+  },
   {
     version: '0.67.3',
     date: '2026-12-02',

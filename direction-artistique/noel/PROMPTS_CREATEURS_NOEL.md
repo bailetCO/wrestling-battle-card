@@ -78,7 +78,7 @@ maillot de lutte (singlet) sur ses illustrations de Noël, et chaque groupe est 
   et de sapins, liseré blanc façon fourrure, sans aucun texte.
 Dans le prompt ci-dessous, remplacer « il porte … » par le maillot de son groupe.
 
-**À préciser pour chaque nouveau (Corentin, 02/12/2026)** : sa catégorie, **créateur de contenu** (code créateur et carte
+**À préciser pour chaque nouveau (Corentin, 02/12/2026)** : sa catégorie, **club / équipe** (mention « Team », code et carte créateur), **créateur de contenu** (code créateur et carte
 créateur, mention « Créateur ») ou **lutteur connu** (seulement la carte de l'événement, mention « Lutteur » ou
 « Légende de la lutte », à choisir). Un lutteur connu n'a pas encore d'illustration dans le jeu : joindre ses photos
 au prompt (elles restent chez Corentin, jamais dans le dépôt), sans reproduire aucun logo.

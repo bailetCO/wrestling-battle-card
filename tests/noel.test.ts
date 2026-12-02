@@ -180,10 +180,10 @@ test('Sofiane (groupe maillot rouge) : dévoilé le 8 décembre, Légendaire, Ch
 test('créateurs de la série Noël : créateurs de contenu (« Créateur ») et lutteurs connus (« Lutteur » ou « Légende de la lutte »)', async () => {
   const { SERIE_NOEL, CARTES_NOEL } = await import('../src/moteur/config');
   for (const c of SERIE_NOEL) {
-    assert.ok(c.categorie === 'contenu' || c.categorie === 'lutteur', c.id);
+    assert.ok(['contenu', 'lutteur', 'equipe'].includes(c.categorie), c.id);
     if (c.categorie === 'contenu') assert.equal(c.mention, undefined, `${c.id} : la mention ne sert qu'aux lutteurs connus`);
     const carte = CARTES_NOEL.find((l) => l.id === c.id);
-    if (carte) assert.equal(carte.origine, c.categorie === 'contenu' ? 'Créateur' : c.mention ?? 'Lutteur', c.id);
+    if (carte) assert.equal(carte.origine, c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.mention ?? 'Lutteur', c.id);
   }
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.origine, 'Lutteur');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.origine, 'Créateur');

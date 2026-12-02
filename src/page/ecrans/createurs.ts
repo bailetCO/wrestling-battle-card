@@ -136,7 +136,9 @@ export function brancherCodeCreateur(racine: ParentNode, apres: () => void = () 
   const etat = racine.querySelector<HTMLElement>('.etat-code')!;
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const code = normaliserCode(form.querySelector<HTMLInputElement>('[name=code]')!.value);
+    // COCOACHGAME (ancien code d'entrée publié par Corentin, 02/12/2026) : compris comme le code créateur COCOACH.
+    const saisi = normaliserCode(form.querySelector<HTMLInputElement>('[name=code]')!.value);
+    const code = saisi === 'COCOACHGAME' ? COCOACH_CREATEUR.code : saisi;
     if (!codeValide(code)) { etat.textContent = 'Ce code n\'est pas valide : 3 à 20 lettres ou chiffres.'; return; }
     if (S.collection.createurs.some((x) => x.code === code)) { etat.textContent = 'Tu as déjà débloqué ce créateur : ses défis sont dans « Challenge ton Créateur ».'; return; }
     const bouton = form.querySelector<HTMLButtonElement>('button')!;
