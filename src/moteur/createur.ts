@@ -11,7 +11,9 @@ export const idCarteCreateur = (code: string) => `createur-${code.toLowerCase()}
 // Créateurs qui sont un club / une équipe (Corentin, 02/12/2026) : mention « Team » au lieu de « Créateur ».
 export const EQUIPES_CREATEURS = ['TEAMWARRIOR'];
 // Pays d'affichage d'un créateur qui n'est pas une nation du jeu (NATIONS_CREATEURS dans config.ts).
-export const PAYS_CREATEURS: Record<string, string> = { TEAMWARRIOR: 'reunion' };
+export const PAYS_CREATEURS: Record<string, string> = { TEAMWARRIOR: 'reunion', COACHDAVILUTTE: 'france' };
+// Coachs renommés (02/12/2026) : mention « Coach ».
+export const COACHS_CREATEURS = ['COACHDAVILUTTE'];
 
 export function defCreateur(cr: FicheCreateur): DefLutteur {
   // Nation de créateur (ex. « reunion » dans la fiche Firebase) : statistiques de sa nation de jeu, pays écrit sur la carte.
@@ -19,5 +21,5 @@ export function defCreateur(cr: FicheCreateur): DefLutteur {
   const pays = NATION_DE_JEU[cr.nation] ? cr.nation : PAYS_CREATEURS[code];
   const nation = NATION_DE_JEU[cr.nation] ?? cr.nation;
   const ch = CHAMPIONS.find((c) => c.nation === nation)!;
-  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: mentionCarte(EQUIPES_CREATEURS.includes(code) ? 'Team' : 'Créateur', pays), actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
+  return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: mentionCarte(EQUIPES_CREATEURS.includes(code) ? 'Team' : COACHS_CREATEURS.includes(code) ? 'Coach' : 'Créateur', pays), actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
 }

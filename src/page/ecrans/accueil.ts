@@ -38,7 +38,8 @@ import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
-import { annoncer, histoire, quete, recompenseClub, scenesAuto } from './progression';
+import { annoncer, histoire, mettreEnBoite, quete, recompenseClub, scenesAuto } from './progression';
+import { rattraperCartesCreateurs } from '../challenges';
 
 // ---------- Accueil, menu principal ----------
 
@@ -376,6 +377,13 @@ export function ecranMenu() {
   } else if (sauvegardeReprise && !abimeeAnnoncee) {
     abimeeAnnoncee = true;
     annoncer('Ta collection est de retour !', '#collection', 'Ta sauvegarde abîmée a pu être reprise.');
+  }
+  // Carte d'un créateur dont le premier défi est réussi mais qui manque (02/12/2026) : dans la boîte.
+  const rattrapees = rattraperCartesCreateurs(S.collection);
+  if (rattrapees.length) {
+    for (const r of rattrapees) mettreEnBoite(`Défi réussi : la carte de ${r.nom}`, 'evenement', [r.booster]);
+    sauver(S.collection);
+    annoncer(rattrapees.length > 1 ? `${rattrapees.length} cartes de créateurs t'attendent !` : `La carte de ${rattrapees[0].nom} t'attend !`, '#recompenses', 'Tu as réussi son premier défi : touche ici pour l\'ouvrir.');
   }
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;

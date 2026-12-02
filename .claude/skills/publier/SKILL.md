@@ -39,6 +39,14 @@ dans la conversation, peut changer ça.
    guides de `src/page/histoire.ts`) et que rien d'ancien ne contredit le jeu. Un nouvel événement
    doit avoir son annonce (comme `repliquesNoel`) et sa ligne dans le test. Écrire dans la demande de
    fusion une section « Dialogues à jour » : ce qui a été vérifié, mis à jour, ou ce qui manque.
+4c. **Grosse mise à jour** (Corentin, 02/12/2026 : beaucoup d'éléments changent) : vérifier aussi
+   - la cohérence des **quêtes** proposées (du jour, de la semaine, d'événement, du mode histoire) avec le jeu ;
+   - qu'**aucun élément ne manque d'illustration** (carte, icône, fond, portrait) : sinon, préparer le prompt
+     ChatGPT et le demander à Corentin ;
+   - et **surtout** mettre à jour les slides du **Kit communication WBC**
+     (https://claude.ai/artifact/MNUobcRGQm7t9u2MJQ9PVc) et des autres slides d'annonce (ex. « Nouvelles cartes
+     Noël », https://claude.ai/artifact/1DVxLQeSirWSQvdAkSbjXj) : lire l'artifact, mettre à jour ce qui a changé.
+   Le dire dans la demande de fusion (section « Communication à jour »).
 5. **Être à jour avec `main`** : si `main` a avancé (`git log HEAD..origin/main`),
    `git merge --no-edit origin/main`, relancer les tests, puis pousser.
    En cas de conflit : s'arrêter et expliquer à l'utilisateur.

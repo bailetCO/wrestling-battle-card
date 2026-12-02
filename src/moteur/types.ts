@@ -63,6 +63,7 @@ export interface DefLutteur {
   couts?: Partial<Record<IdAction, number>>; // coûts propres à cette carte (grade, étoiles)
   actionChampion?: IdAction; // nouvelle action débloquée au niveau Champion du Monde
   familleSpeciale: Famille; // famille de l'action spéciale
+  familleNoel?: string; // série Noël : sa famille (bleu, rouge, wbc, noel), 2e critère à côté de la nation (02/12/2026)
 }
 
 // « lutte » : seule action possible à 0 d'endurance ; « souffle » : second souffle (une fois par combat).

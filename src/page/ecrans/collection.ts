@@ -118,12 +118,15 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
 const TITRE_PERSONNAGE = 'Mon lutteur';
+const FAMILLES = ['Créateurs', 'Teams', 'Coachs renommés'];
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
   // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
   // dans les tris par rareté (même sans en posséder) ; les cartes de créateurs et la carte secrète de
   // Darius (n'apparaît qu'une fois gagnée) ont leur propre section, « Créateurs ».
   const speciales = CARTES_SPECIALES.filter((l) => possede(S.collection, l.id) && l.id !== ID_PERSONNAGE);
-  const createurs = speciales.length ? [{ titre: 'Créateurs', liste: speciales }] : [];
+  // Familles de l'onglet Créateurs (02/12/2026) : créateurs de contenu, clubs (« Team »), coachs renommés (« Coach »).
+  const famille = (l: DefLutteur) => (l.origine.startsWith('Team') ? 'Teams' : l.origine.startsWith('Coach') ? 'Coachs renommés' : 'Créateurs');
+  const createurs = ['Créateurs', 'Teams', 'Coachs renommés'].map((t) => ({ titre: t, liste: speciales.filter((l) => famille(l) === t) })).filter((g) => g.liste.length);
   // La carte Personnage (29/11/2026) a sa section, tout en haut, quel que soit le tri.
   const perso = CARTES_SPECIALES.filter((l) => l.id === ID_PERSONNAGE && possede(S.collection, l.id));
   const monLutteur = perso.length ? [{ titre: TITRE_PERSONNAGE, liste: perso }] : [];
@@ -295,7 +298,7 @@ export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
   const groupes = ongletSerie === 'noel' ? contenuNoel() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
-    : ongletSerie === 'createurs' ? g.titre === 'Créateurs' : g.titre !== TITRE_PERSONNAGE && g.titre !== 'Créateurs')).map(({ titre, liste, replie }) => {
+    : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre))).map(({ titre, liste, replie }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
     const n = liste.filter((l) => possede(S.collection, l.id)).length - speciales;
@@ -309,7 +312,7 @@ export function ecranCollection() {
       : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
     if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
     // Créateurs : leurs cartes comptent parmi les cartes à part ; on affiche simplement combien on en a.
-    const compte = titre === 'Créateurs' ? `${n + speciales} carte${n + speciales > 1 ? 's' : ''}` : `${n}/${total}${secretes}`;
+    const compte = FAMILLES.includes(titre) ? `${n + speciales} carte${n + speciales > 1 ? 's' : ''}` : `${n}/${total}${secretes}`;
     return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.

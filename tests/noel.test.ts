@@ -180,10 +180,10 @@ test('Sofiane (groupe maillot rouge) : dévoilé le 8 décembre, Légendaire, Ch
 test('créateurs de la série Noël : créateurs de contenu (« Créateur ») et lutteurs connus (« Lutteur » ou « Légende de la lutte »)', async () => {
   const { SERIE_NOEL, CARTES_NOEL } = await import('../src/moteur/config');
   for (const c of SERIE_NOEL) {
-    assert.ok(['contenu', 'lutteur', 'equipe'].includes(c.categorie), c.id);
+    assert.ok(['contenu', 'lutteur', 'equipe', 'coach'].includes(c.categorie), c.id);
     if (c.categorie === 'contenu') assert.equal(c.mention, undefined, `${c.id} : la mention ne sert qu'aux lutteurs connus`);
     const carte = CARTES_NOEL.find((l) => l.id === c.id);
-    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.mention ?? 'Lutteur'), c.id);
+    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : c.mention ?? 'Lutteur'), c.id);
   }
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.origine, 'Lutteur');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.origine, 'Créateur');
@@ -204,4 +204,61 @@ test('TEAM WARRIOR : nation Réunion 🇷🇪 écrite sur ses cartes, statistiqu
   assert.equal(cr2.origine, 'Team · Réunion 🇷🇪');
   assert.equal(cr2.force, cr.force);
   assert.ok(!createurValide({ code: 'XX1', nom: 'X', nation: 'atlantide', image: '' }));
+});
+
+test('Coach David (COACHDAVILUTTE) : mention « Coach · France 🇫🇷 », statistiques d\'Europe', async () => {
+  const { defCreateur } = await import('../src/moteur/createur');
+  const { createurValide } = await import('../src/page/createurs');
+  assert.ok(createurValide({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'france', image: '' }));
+  assert.equal(defCreateur({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'france' }).origine, 'Coach · France 🇫🇷');
+  assert.equal(defCreateur({ code: 'COACHDAVILUTTE', nom: 'Coach David', nation: 'europe' }).origine, 'Coach · France 🇫🇷');
+});
+
+test('premier défi d\'un créateur réussi = sa carte ; rattrapage dans la boîte si elle manque', async () => {
+  const { rattraperCartesCreateurs } = await import('../src/page/challenges');
+  const c = nouvelleCollection();
+  c.createurs = [{ code: 'MALIK', nom: 'Malik', nation: 'europe', image: '' }, { code: 'QUENTIN', nom: 'Quentin', nation: 'europe', image: '' }];
+  c.challenges.faits = { MALIK: 1 }; // défi réussi, carte absente
+  const r = rattraperCartesCreateurs(c);
+  assert.deepEqual(r.map((x) => x.nom), ['Malik']);
+  assert.equal(c.exemplaires['createur-malik'], 1);
+  assert.deepEqual(rattraperCartesCreateurs(c), []); // une seule fois
+  assert.equal(c.exemplaires['createur-quentin'] ?? 0, 0); // pas de défi réussi : rien
+});
+
+test('série Noël : statistiques et actions de leur rareté, un modèle différent pour chaque carte', async () => {
+  const { CARTES_NOEL, SERIE_NOEL, CHAMPIONS, LUTTEURS } = await import('../src/moteur/config');
+  const modeles = SERIE_NOEL.map((c) => c.modele);
+  assert.equal(new Set(modeles).size, modeles.length, 'deux cartes Noël ont le même modèle');
+  for (const c of SERIE_NOEL) {
+    if (c.modele === 'cocoach') continue;
+    const m = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele);
+    assert.ok(m, `${c.id} : modèle inconnu`);
+    assert.equal(m!.rarete, c.rarete, `${c.id} : modèle d'une autre rareté`);
+  }
+  const jeux = CARTES_NOEL.map((l) => [...l.actions].sort().join(','));
+  assert.ok(new Set(jeux).size >= CARTES_NOEL.length - 1, 'actions trop semblables');
+  assert.ok(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.force !== CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.force);
+});
+
+test('série Noël : +3 % d\'endurance, de force et de récupération sur le modèle', async () => {
+  const { CARTES_NOEL, LUTTEURS, BONUS_SERIE_NOEL } = await import('../src/moteur/config');
+  assert.equal(BONUS_SERIE_NOEL, 0.03);
+  const sofiane = CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!;
+  const modele = LUTTEURS.find((l) => l.id === 'azerbaidjan-1')!;
+  assert.equal(sofiane.force, Math.round(modele.force * 1.03));
+  assert.equal(sofiane.enduranceMax, Math.round(modele.enduranceMax * 1.03));
+  assert.ok(sofiane.recuperation > modele.recuperation);
+});
+
+test('familles de la série Noël : même spéciale par famille, deck de départ valide, nation affichée inchangée', async () => {
+  const { CARTES_NOEL, FAMILLES_NOEL, verifierDeck } = await import('../src/moteur/config');
+  for (const l of CARTES_NOEL) {
+    assert.ok(l.familleNoel && FAMILLES_NOEL[l.familleNoel], l.id);
+    assert.equal(l.familleSpeciale, FAMILLES_NOEL[l.familleNoel!].speciale, l.id);
+    assert.equal(verifierDeck(l, l.actions), null, `${l.id} : il faut une action de sa spéciale`);
+  }
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.familleNoel, 'bleu');
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.familleNoel, 'rouge');
+  assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.origine, 'Team · Réunion 🇷🇪');
 });
