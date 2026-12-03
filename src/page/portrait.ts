@@ -144,7 +144,7 @@ export function apparenceDe(def: DefLutteur): Apparence {
       images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, photo.carte])),
     };
   }
-  const studio = ILLUSTRATIONS_STUDIO[def.id];
+  const studio = ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id];
   if (studio) return { ...base, ...illustrationsStudio(studio) };
   // Créateurs : une seule illustration, montrée quel que soit le niveau affiché.
   const createur = ILLUSTRATIONS_CREATEURS[def.id];
@@ -152,11 +152,6 @@ export function apparenceDe(def: DefLutteur): Apparence {
   return base;
 }
 
-// Apparence de la carte dans la collection classique (03/12/2026, étape 2) : ses images classiques, ou null.
-export function apparenceClassique(def: DefLutteur): Apparence | null {
-  const s = ILLUSTRATIONS_CLASSIQUE[def.id];
-  return s ? { ...apparenceDe(def), ...illustrationsStudio(s) } : null;
-}
 
 // Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par
 // niveau atteignable (dès la rareté de départ) et la présentation en petit pour les vignettes.

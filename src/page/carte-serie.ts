@@ -8,10 +8,10 @@
 // Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir »).
 // Thème « classique » (03/12/2026, collection classique, étape 2) : même mise en page, logo WBC au centre,
 // « Classic Collection », petit logo WBC devant le numéro, sans neige ni étiquette de famille, cadre Champion
-// habituel. Option `theme: 'classique'` ; sans elle, le rendu ne change pas.
+// habituel. Les cartes classique-* l'ont toujours (étape 3) ; l'option `theme: 'classique'` le force.
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
-import { apparenceClassique, apparenceDe, portraitSVG } from './portrait';
+import { apparenceDe, portraitSVG } from './portrait';
 import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -39,12 +39,12 @@ export function etiquetteFamille(famille?: string): string {
 }
 
 export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string; theme?: 'classique' }): string {
-  const classique = opts.theme === 'classique';
-  const a = (classique && apparenceClassique(def)) || apparenceDe(def);
+  const a = apparenceDe(def);
   // Patron retenu (Corentin, 02/12/2026) : l'illustration couvre toute la carte (Légendaire et Champion, et
   // l'image stylisée d'un joueur à toutes les raretés).
   const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte;
   const serie = serieDe(def.id);
+  const classique = opts.theme === 'classique' || serie === 'classique';
   const noel = !classique && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
@@ -77,7 +77,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
         <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
-        <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num && !classique ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
+        <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>
     </div>`;
 }

@@ -165,7 +165,7 @@ export function noterAnnonceVue(c: Collection, cle: string) {
 
 // Ce que les pièces peuvent faire pour cette carte : évoluer en Champion du Monde, ou une étoile.
 export function ameliorationNoel(c: Collection, id: string): { type: 'champion'; prix: number } | { type: 'etoile'; actions: IdAction[] } | null {
-  if (serieDe(id) !== 'noel' || nbExemplaires(c, id) === 0) return null;
+  if ((serieDe(id) !== 'noel' && serieDe(id) !== 'classique') || nbExemplaires(c, id) === 0) return null; // classique aussi (03/12/2026)
   const f = prochaineFusion(c, id);
   if (!f) return null;
   if (f.type === 'grade') return f.niveau === 'champion' ? { type: 'champion', prix: A.prixChampion } : null;
