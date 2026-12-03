@@ -39,12 +39,12 @@ test('victoire : 1 booster en arène, 2 en ligne', () => {
   assert.equal(c.victoires, 2);
 });
 
-test('consolation : un booster toutes les 2 défaites d\'affilée, remis à zéro par une victoire en arène', () => {
+test('consolation : un booster toutes les 2 défaites d\'affilée, remis à zéro par une victoire en classé', () => {
   const c = nouvelleCollection();
   assert.equal(consoler(c, creerHasard(1)), null);
   assert.ok(consoler(c, creerHasard(2)));
   assert.equal(consoler(c, creerHasard(3)), null);
-  recompenser(c, 'arene', creerHasard(4));
+  recompenser(c, 'arene', creerHasard(4), 1, true, { type: 'classe' });
   assert.equal(consoler(c, creerHasard(5)), null);
 });
 

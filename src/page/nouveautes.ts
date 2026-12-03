@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.69.7';
+export const VERSION = '0.70.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.70.0',
+    date: '2026-12-03',
+    lignes: [
+      'Toutes tes récompenses s\'ouvrent maintenant avec une animation : pièces, buffs, styles, cadres, badges, fragments…',
+      'Nouveau mode ou nouvelle section ? Un écran « Débloqué ! » te le présente, avec un bouton pour y aller.',
+      'Carrière : tes 5 premières victoires du jour rapportent chacune un booster, puis 3 pièces par victoire.',
+      'Combat classé : jusqu\'à 8 boosters par jour, et un booster RARE toutes les 2 défaites d\'affilée (3 par jour). Plus de consolation en Carrière.',
+      'Tes compteurs « Boosters du jour » sont à la fin des Quêtes du jour.',
+    ],
+  },
   {
     version: '0.69.7',
     date: '2026-12-02',

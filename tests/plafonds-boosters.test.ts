@@ -14,15 +14,16 @@ import { finDeSaison } from '../src/page/classement';
 const lire = (f: string) => readFileSync(new URL(`../src/page/${f}`, import.meta.url), 'utf8');
 const cartes = (b: { cartes: string[] }[]) => b.filter((x) => x.cartes.length > 0).length;
 
-test('combat classé : 5 boosters par jour au plus, puis les médailles seulement', () => {
-  assert.equal(REGLES.collection.boostersParJour.classe, 5);
+test('combat classé : 8 boosters par jour (0.70.0) au plus, puis les médailles seulement', () => {
+  assert.equal(REGLES.collection.boostersParJour.classe, 8);
   const c = nouvelleCollection();
   const jour = '2026-12-03';
   assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 2, jour), 2);
   assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 2, jour), 2);
+  assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 3, jour), 3);
   assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 2, jour), 1, 'il n\'en reste qu\'un');
   assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 2, jour), 0);
-  assert.equal(texteBoostersDuJour(c, { type: 'classe' }, jour), 'Boosters du jour en classé : 5/5 (les suivants demain)');
+  assert.equal(texteBoostersDuJour(c, { type: 'classe' }, jour), 'Boosters du jour en classé : 8/8 (les suivants demain)');
   assert.equal(prendreBoostersDuJour(c, { type: 'classe' }, 2, '2026-12-04'), 2, 'remis à zéro le lendemain');
 });
 
@@ -34,12 +35,12 @@ test('entre amis : 3 boosters par adversaire et par jour (ferme à boosters, T7)
   assert.equal(prendreBoostersDuJour(c, { type: 'ami', id: 'A' }, 2, jour), 1);
   assert.equal(prendreBoostersDuJour(c, { type: 'ami', id: 'A' }, 2, jour), 0);
   assert.equal(prendreBoostersDuJour(c, { type: 'ami', id: 'B' }, 2, jour), 2, 'un autre ami a son propre compteur');
-  assert.deepEqual(boostersDuJour(c, { type: 'classe' }, jour), { pris: 0, plafond: 5 }, 'le classé est à part');
+  assert.deepEqual(boostersDuJour(c, { type: 'classe' }, jour), { pris: 0, plafond: 8 }, 'le classé est à part');
 });
 
 test('une victoire au-delà du plafond rapporte encore ses médailles', () => {
   const c = nouvelleCollection();
-  for (let k = 0; k < 3; k++) recompenser(c, 'enLigne', Math.random, 1, true, { type: 'classe' });
+  for (let k = 0; k < 4; k++) recompenser(c, 'enLigne', Math.random, 1, true, { type: 'classe' }); // 4 × 2 = les 8 du jour
   const medailles = c.medailles;
   const b = recompenser(c, 'enLigne', Math.random, 1, true, { type: 'classe' });
   assert.equal(cartes(b), 0, 'plus de booster aujourd\'hui');
@@ -51,9 +52,9 @@ test('compteur du jour gardé dans la sauvegarde, valeurs abîmées ignorées', 
   const c = nouvelleCollection();
   prendreBoostersDuJour(c, { type: 'ami', id: 'A' }, 2, '2026-12-03');
   const relu = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
-  assert.deepEqual(relu.boostersJour, { jour: '2026-12-03', classe: 0, amis: { A: 2 } });
+  assert.deepEqual(relu.boostersJour, { jour: '2026-12-03', classe: 0, amis: { A: 2 }, carriere: 0, consolation: 0 });
   const abime = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), boostersJour: { jour: 'demain', classe: -4, amis: 'x' } });
-  assert.deepEqual(abime.boostersJour, { jour: '', classe: 0, amis: {} });
+  assert.deepEqual(abime.boostersJour, { jour: '', classe: 0, amis: {}, carriere: 0, consolation: 0 });
 });
 
 test('mémoire des combats en ligne récompensés : 200 entrées (B-F)', () => {

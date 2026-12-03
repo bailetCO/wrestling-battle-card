@@ -9,7 +9,7 @@ import { programmerPublication } from '../classement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 import { ACTIONS, LUTTEURS, LUTTEUR_TEST, REGLES, ID_COCOACH, ID_RIVAL, trouverLutteur, REGLES as R_, type DefLutteur, type EtatCombat, type Niveau } from '../../moteur';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { recompensesClub, noterBattuMain, adversaireAuto, nbExemplaires, niveauClub, possede, sauver, type Booster, type RecompenseAOuvrir, type SourceRecompense } from '../collection';
+import { recompensesClub, lignesBoostersDuJour, noterBattuMain, adversaireAuto, nbExemplaires, niveauClub, possede, sauver, type Booster, type RecompenseAOuvrir, type SourceRecompense } from '../collection';
 import { portraitPersonnage } from '../portrait';
 import { jourDe } from '../club';
 import { recompenseDisponible } from '../quotidien';
@@ -316,6 +316,7 @@ export function ecranQuetes(message = '') {
       <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : S.collection.quetes.semaineEpique === semaineDe(jour) ? '1 booster rare en bonus' : '1 booster épique en bonus (1re fois de la semaine, ensuite un rare)'}.
         ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
         Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>
+      ${blocBoostersDuJour()}
     </main>`;
   activerReflets(app);
   // « Aller à la quête » : l'écran où la faire, avec le bon réglage déjà choisi à l'Entraînement.
@@ -565,4 +566,13 @@ export function lancerInterclub(id: string, auto: boolean) {
   // En auto : un adversaire d'une autre nation déjà battu à la main (sinon le combat se joue à la main).
   const ordi = (auto ? adversaireAuto(S.collection, Math.random, (x) => trouverLutteur(x).nation === nation) : null) ?? autres[Math.floor(Math.random() * autres.length)].id;
   lancer(id, ordi, nouvelleGraine(), true, PALIERS[0].niveau as Niveau, auto, null, true);
+}
+
+// Boosters du jour (0.70.0, choix de Corentin) : à la fin des Quêtes du jour, ce qu'il reste à gagner aujourd'hui.
+function blocBoostersDuJour(): string {
+  const lignes = lignesBoostersDuJour(S.collection).map((l) => `
+    <li><span>${echap(l.nom)}</span> <b>${l.pris}/${l.plafond}</b>${l.pris >= l.plafond ? ' <small>(les suivants demain)</small>' : ''}
+      <p class="progres">${jauge([l.pris, l.plafond])}</p></li>`).join('');
+  return `<section class="bloc boosters-jour"><h2>${icone('cadeau')} Boosters du jour</h2><ul class="liste-regles boosters-jour-liste">${lignes}</ul>
+    <p class="note">Entre amis : ${R_.collection.boostersParJour.parAmi} boosters par jour contre un même ami. Après 5 victoires de Carrière : +${R_.collection.dollarsApresPlafondCarriere} pièces par victoire. Remis à zéro chaque jour à minuit (heure de Paris).</p></section>`;
 }

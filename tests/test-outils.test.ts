@@ -32,7 +32,7 @@ test('passer l\'étape (test) : tout le mode histoire puis toute la saison, avec
   for (let i = 0; i < REGLES.histoire.nbEtapes; i++) {
     const r = passerEtape(c, h);
     assert.ok(r.length >= 1);
-    boosters += r.reduce((n, x) => n + x.boosters.length, 0);
+    boosters += r.reduce((n, x) => n + x.boosters.filter((b) => b.cartes.length).length, 0); // 0.70.0 : les pièces seules arrivent dans un paquet « récompense » sans carte
   }
   assert.equal(c.histoire.etape, REGLES.histoire.nbEtapes);
   // Boosters de toutes les quêtes, plus les cartes légendaires et la carte de Darius.

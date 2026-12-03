@@ -1,6 +1,6 @@
 {
   "name": "wrestling-battle-card",
-  "version": "0.69.7",
+  "version": "0.70.0",
   "private": true,
   "type": "module",
   "description": "Jeu de cartes de lutte olympique jouable dans le navigateur",

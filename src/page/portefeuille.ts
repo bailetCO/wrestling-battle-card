@@ -4,7 +4,7 @@
 
 import { boosterNoel } from './noel';
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
-import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { joindreObjets, nbExemplaires, objetBuff, objetStyleNoel, ouvrirBooster, type Booster, type Collection, type ObjetGagne } from './collection';
 import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
 import { gagnerStyle } from './series';
 import { carteCocoach } from './saison';
@@ -43,8 +43,10 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
   const nouveaux = p.credits.filter((x) => x && typeof x.id === 'string' && !c.creditsAppliques.includes(x.id));
   const combien = (n: unknown) => Math.max(0, Math.min(5, Math.floor(Number(n) || 0)));
   for (const x of nouveaux) {
-    c.dollars += Math.max(0, Math.floor(Number(x.pieces) || 0));
-    const boosters: Booster[] = [];
+    const pieces = Math.max(0, Math.floor(Number(x.pieces) || 0));
+    c.dollars += pieces;
+    const objets: ObjetGagne[] = []; // 0.70.0 : cadeaux révélés à l'ouverture (les achats en euros gardent leur fenêtre)
+    let boosters: Booster[] = [];
     for (let i = 0; i < combien(x.epiques); i++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
     for (let i = 0; i < combien(x.rares); i++) boosters.push(ouvrirBooster(c, hasard, 'rare'));
     for (let i = 0; i < combien(x.champions); i++) boosters.push(carteOfferte(c, CHAMPIONS, hasard));
@@ -54,6 +56,7 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     for (const t of REGLES.buffs.tailles) {
       const n = combien(x.buffs?.[String(t)]);
       if (n) c.buffs[String(t)] = (c.buffs[String(t)] ?? 0) + n;
+      for (let k = 0; k < n; k++) objets.push(objetBuff(t));
     }
     for (const id of (Array.isArray(x.cartes) ? x.cartes : []).slice(0, 5)) {
       const def = carteConnue(id);
@@ -62,9 +65,14 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     // Série Noël (02/12/2026) : cartes Noël au hasard (si possible nouvelles) et styles Noël à poser.
     // Plusieurs cartes Noël (booster de Noël) : un seul paquet de cartes différentes.
     if (combien(x.cartesNoel)) { const b = boosterNoel(c, hasard, combien(x.cartesNoel)); if (b) boosters.push(b); }
-    if (combien(x.stylesNoel)) gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel));
+    if (combien(x.stylesNoel)) { gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel)); objets.push(objetStyleNoel(combien(x.stylesNoel))); }
     // Créateurs gagnés aux classements (02/12/2026) : débloqués ensuite par offrirCreateurs (il faut leur liste).
     c.createursAOffrir = Math.min(20, (c.createursAOffrir ?? 0) + combien(x.createurs));
+    if (!achatDe(x)) {
+      const jours = Math.max(0, Math.floor(Number(x.passJours) || 0));
+      if (jours) objets.push({ icone: 'pass', titre: `${jours} jour${jours > 1 ? 's' : ''} de pass`, texte: 'Pass Lutteur offert' });
+      boosters = joindreObjets(boosters, objets, pieces, x.motif || 'Cadeau');
+    }
     if (boosters.length) {
       const evt = x.id.startsWith('evt-') ? x.id.slice(4) : '';
       c.aOuvrir.push(evt

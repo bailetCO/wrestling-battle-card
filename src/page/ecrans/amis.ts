@@ -17,7 +17,7 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { MAX_RECOMPENSES_EN_LIGNE, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
+import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { cartes } from './collection';
@@ -118,7 +118,7 @@ export function ecranAmis(message = '') {
       <section class="bloc trouver">
         <p class="trouver-classe">Combat classé</p>
         <h2>${icone('puissance')} Trouver un adversaire</h2>
-        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour.</p>
+        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>
@@ -521,6 +521,11 @@ export function ecranFinLigne() {
   if (S.adversaireInconnu && !gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-MAX_RECOMPENSES_EN_LIGNE);
     combatEnLigneClassement(false, false, v.abandon === 'moi');
+    // Consolation du classé (0.69.8) : un booster rare toutes les 2 défaites d'affilée, 3 par jour ; pas sur un abandon.
+    if (v.abandon !== 'moi' && v.modeSalle === 'collection') {
+      const conso = consoler(S.collection, Math.random);
+      if (conso) S.paquetLigne = { cle, paquet: { titre: 'Booster rare de consolation', boosters: [conso], ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'consolation' }) } };
+    }
     sauver(S.collection);
     defaiteVue = clePerte;
   }

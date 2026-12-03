@@ -15,7 +15,7 @@ import { pseudoAffichable } from '../../functions/src/clans-regles';
 import { CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES } from '../moteur';
 import { PAR_NATION } from './arene';
 import { scorePerso } from './personnage-quetes';
-import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { joindreGains, joindreObjets, nbExemplaires, objetCadre, ouvrirBooster, type Booster, type Collection } from './collection';
 import { majChallenges } from './challenges';
 import { noterSemaine, scoresSemaine } from './semaine';
 import { compteActuel } from './compte';
@@ -147,7 +147,11 @@ export function cloturerMois(c: Collection, mois: string, top: boolean, hasard: 
   if (!c.classement.badge || c.classement.badge.mois <= mois) c.classement.badge = { palier: d.id, top, mois };
   const cadre = `${mois}:${d.id}`;
   if (!c.classement.cadres.includes(cadre)) c.classement.cadres.push(cadre);
-  const boosters = recompenseMois(c, division, top, hasard);
+  // 0.70.0 : cadre de saison et badge révélés à l'ouverture de la récompense.
+  const boosters = joindreObjets(recompenseMois(c, division, top, hasard), [
+    objetCadre(`Saison ${numeroSaison(mois)} · ${d.nom}`),
+    { icone: 'classement', titre: `Badge ${d.nom}${top ? ' · Top 10' : ''}`, texte: 'À côté de ton pseudo le mois prochain' },
+  ]);
   return { titre: `Saison ${numeroSaison(mois)} (${nomMois(mois)}) : division ${d.nom}${top ? ' et Top 10' : ''}`, boosters, cadre };
 }
 

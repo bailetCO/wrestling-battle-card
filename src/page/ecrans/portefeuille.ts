@@ -42,7 +42,7 @@ export async function verifierPortefeuille(forcer = false) {
   const cartes = nouveaux.reduce((t, x) => t + (x.champions ?? 0) + (x.legendaires ?? 0) + (x.cartes?.length ?? 0), 0);
   const buffs = nouveaux.reduce((t, x) => t + Object.values(x.buffs ?? {}).reduce((a, b) => a + (Number(b) || 0), 0), 0);
   const quoi = [pieces ? pluriel(pieces, 'pièce') : '', jours ? `${pluriel(jours, 'jour')} de pass` : '', boosters ? pluriel(boosters, 'booster') : '', cartes ? pluriel(cartes, 'carte') : '', buffs ? pluriel(buffs, 'buff') : ''].filter(Boolean).join(' et ');
-  annoncer(`🎁 Tu as reçu ${quoi} !`, '#profil', nouveaux.map((x) => x.motif).filter(Boolean).join(' · ') || 'Merci !');
+  annoncer(`🎁 Tu as reçu ${quoi} !`, '#recompenses', nouveaux.map((x) => x.motif).filter(Boolean).join(' · ') || 'Merci !');
 }
 
 // Ligne du profil : état du pass mensuel.

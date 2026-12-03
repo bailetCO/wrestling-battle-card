@@ -1,7 +1,7 @@
 // Arène par nation, sans affichage : ordre des nations, adversaires, progression et récompenses.
 
 import { LUTTEURS, NATIONS, REGLES, type DefNation, type Hasard, type Niveau } from '../moteur';
-import { gagnerMedailles, joindreGains, ouvrirBooster, type Booster, type Collection } from './collection';
+import { boosterCarriere, gagnerMedailles, joindreGains, joindreObjets, ouvrirBooster, type Booster, type Collection } from './collection';
 
 const A = REGLES.arene;
 export const PAR_NATION = A.niveaux.length;
@@ -74,10 +74,11 @@ export function victoireArene(c: Collection, hasard: Hasard, bonus = 0): { boost
   const e = etapeArene(c);
   if (!e.nation) return { boosters: [], nationBattue: null, carteBoss: false };
   c.victoires++;
-  c.defaitesDeSuite = 0;
   c.arene++;
   let medailles = REGLES.economie.medaillesParVictoire.arene;
   const boosters: Booster[] = Array.from({ length: bonus }, () => ouvrirBooster(c, hasard));
+  const jour = boosterCarriere(c, hasard); // 5 boosters du jour, puis des pièces (0.69.8)
+  boosters.push(...jour.boosters);
   let carte: Booster[] = [];
   const battue = e.rang === PAR_NATION - 1;
   if (battue) {
@@ -90,14 +91,16 @@ export function victoireArene(c: Collection, hasard: Hasard, bonus = 0): { boost
     if (areneTerminee(c)) c.carrieres++; // dernière nation battue : carrière terminée
   }
   const g = gagnerMedailles(c, medailles);
-  return { boosters: [...carte, ...joindreGains(boosters, g)], nationBattue: battue ? e.nation : null, carteBoss: carte.length > 0 };
+  const plafond = `${REGLES.collection.boostersParJour.carriere} boosters du jour déjà gagnés en Carrière`;
+  return { boosters: [...carte, ...joindreObjets(joindreGains(boosters, g), [], jour.dollars, plafond)], nationBattue: battue ? e.nation : null, carteBoss: carte.length > 0 };
 }
 
 // Revanche contre le boss d'une nation déjà battue : +1 médaille, et 1 chance sur 3 d'avoir sa carte.
 export function victoireBossRejoue(c: Collection, nation: string, hasard: Hasard): { boosters: Booster[]; carteBoss: boolean } {
   c.victoires++;
-  c.defaitesDeSuite = 0;
   const carte = tenterCarteBoss(c, nation, hasard);
+  const jour = boosterCarriere(c, hasard); // 5 boosters du jour, puis des pièces (0.69.8)
   const g = gagnerMedailles(c, REGLES.economie.medaillesParVictoire.arene);
-  return { boosters: [...carte, ...joindreGains([], g)], carteBoss: carte.length > 0 };
+  const plafond = `${REGLES.collection.boostersParJour.carriere} boosters du jour déjà gagnés en Carrière`;
+  return { boosters: [...carte, ...joindreObjets(joindreGains(jour.boosters, g), [], jour.dollars, plafond)], carteBoss: carte.length > 0 };
 }

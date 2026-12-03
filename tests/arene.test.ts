@@ -29,20 +29,20 @@ test('arène : niveaux facile, facile, normal, normal, fort ; une défaite ne fa
   assert.equal(etapeArene(c).rang, 0);
 });
 
-test('arène : +1 médaille par victoire ; nation battue : 2 ou 3 boosters, 1 épique et 3 médailles', () => {
+test('arène : +1 médaille et 1 booster du jour par victoire (0.69.8) ; nation battue : 2 ou 3 boosters en plus, 1 épique et 3 médailles', () => {
   const c = nouvelleCollection();
   const h = creerHasard(4);
   for (let i = 0; i < PAR_NATION - 1; i++) {
     const r = victoireArene(c, h);
     assert.equal(r.nationBattue, null);
     assert.equal(r.boosters.length, 1);
-    assert.equal(r.boosters[0].type, 'recompense');
+    assert.ok(r.boosters[0].cartes.length > 0, 'booster du jour (5 premières victoires)');
   }
   assert.equal(c.medailles, 4);
   const r = victoireArene(c, h);
   assert.equal(r.nationBattue?.id, 'afrique');
   const avecCartes = r.boosters.filter((b) => b.type !== 'recompense' && b.type !== 'epique');
-  assert.ok(avecCartes.length === 2 || avecCartes.length === 3);
+  assert.ok(avecCartes.length === 3 || avecCartes.length === 4, '2 ou 3 boosters de nation + le booster du jour');
   assert.equal(r.boosters.filter((b) => b.type === 'epique').length, 1); // depuis le 28/11/2026
   assert.equal(c.medailles, 4 + 1 + REGLES.arene.medaillesParNation);
   assert.equal(etapeArene(c).nation!.id, nationsArene()[1].id);
