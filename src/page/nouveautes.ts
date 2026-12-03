@@ -12,6 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-03',
     lignes: [
       'Le booster de Noël a maintenant son propre sachet rouge et or (récompense du Tournoi de Noël, des quêtes de Noël et du 24 décembre).',
+      'Il contient toujours 3 cartes de la série Noël, en priorité celles que tu n\'as pas encore.',
     ],
   },
   {
