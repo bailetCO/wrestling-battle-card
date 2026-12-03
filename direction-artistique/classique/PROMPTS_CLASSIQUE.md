@@ -125,6 +125,8 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
+Images de la reprise reçues le 03/12/2026 (maillot bleu ; écusson de lutteurs à la place du logo WBC sur le maillot), dans `public/createurs/coachdavilutte/classique/` ; cartes à valider.
+
 ### 10. Jo (Légendaire et Champion du Monde)
 ```
 Cartes classiques de Jo, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux blonds visibles sans bonnet, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle plonge sur une attaque DOUBLE JAMBES, basse et explosive, contre son adversaire (maillot bleu, visage peu visible, vue entière), regard déterminé. 2) CHAMPION DU MONDE : elle brandit sa médaille d'or vers la foule d'une main, l'autre poing serré, cri de joie. Puis sa PRÉSENTATION.
