@@ -112,9 +112,17 @@ Cartes (Légendaire : consignes du coach ; Champion : photo d'équipe et trophé
 Cartes classiques de Coach David (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : au sol sur le tapis, il contrôle son adversaire (maillot bleu, visage peu visible) sur le dos, en pont, regard concentré vers l'arbitre hors champ. 2) CHAMPION DU MONDE : debout, il applaudit la foule, sourire chaleureux, médaille d'or au cou, sous les projecteurs. Puis sa PRÉSENTATION.
 ```
 
-Correction du 03/12/2026 : la 1re Légendaire avait un visage trop proche de Christophe et une prise peu lisible. Prompt de remplacement (joindre la carte Champion et la présentation de David, déjà réussies) :
+Reprise complète le 03/12/2026 (1er essai : visage trop proche de Christophe). NOUVELLE discussion ChatGPT, joindre le logo (`public/ui/logo.webp`), la carte Noël Champion et la présentation d'origine de David (`public/createurs/coachdavilutte/presentation-mini.webp`) :
 ```
-Refais UNIQUEMENT la carte LÉGENDAIRE de Coach David. Le visage doit être EXACTEMENT celui des 2 images jointes (sa carte Champion et sa présentation) : visage fin et allongé, pommettes marquées, rides du sourire, cheveux courts bruns légèrement dégarnis sur les tempes, barbe de 3 jours poivre et sel, silhouette sèche et athlétique (pas de visage carré, pas de barbe épaisse). Même maillot WBC BLEU et or que sur les images jointes. POSE : au sol sur le tapis, il plaque son adversaire allongé SUR LE DOS (maillot rouge, visage peu visible), les deux épaules collées au tapis, son buste en travers de la poitrine de l'adversaire, un bras passé sous sa nuque ; David relève la tête et regarde l'arbitre hors champ, concentré. Arène WBC, foule et projecteurs. Format portrait vertical (2:3), sans texte ni cadre.
+Tu vas créer 3 images de Coach David pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : le logo du jeu, et 2 images de référence de David.
+VISAGE (le plus important) : EXACTEMENT celui des 2 images de référence, parfaitement reconnaissable : homme d'environ 45 ans, visage fin et allongé, pommettes marquées, grand sourire avec rides du sourire, cheveux courts bruns légèrement dégarnis sur les tempes, barbe de 3 jours poivre et sel, silhouette sèche et athlétique. Pas de visage carré, pas de barbe épaisse, ne le rajeunis pas. Même rendu (style de dessin, contours, couleurs, ombres) que les références.
+TENUE : maillot de lutte WBC BLEU (#1F4FA8) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine. Chaussures de lutte sans marque. Aucune autre marque, aucun drapeau. L'adversaire porte la même coupe en rouge (#C8202F), visage peu visible.
+DÉCOR : l'arène WBC de nuit : tapis bleu avec l'anneau orange (#F2A33A), projecteurs, foule dans la pénombre, écrans géants flous qui montrent le logo joint. AUCUN élément de Noël.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, chiffre, cadre ni bandeau.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : au sol, il plaque son adversaire allongé SUR LE DOS, les deux épaules collées au tapis, son buste en travers de la poitrine de l'adversaire, un bras sous sa nuque ; David relève la tête et regarde l'arbitre hors champ, concentré. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : debout, il applaudit la foule, grand sourire, médaille d'or au cou, confettis dorés. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, regard vers nous, sourire, fond flou de l'arène. Sans cadre, sans texte, sans vignette.
+Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
 ### 10. Jo (Légendaire et Champion du Monde)
