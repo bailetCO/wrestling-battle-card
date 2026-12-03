@@ -82,12 +82,17 @@ test('tournoi de Noël : la route se rejoue à l\'identique depuis les seuls cho
     places.add(route.place!);
     // Le serveur, avec les mêmes choix, trouve la même route.
     const encore = routeNoel(tab, e.uid, JSON.parse(JSON.stringify(rapports)))!;
-    assert.deepEqual([encore.place, encore.points, encore.tours], [route.place, route.points, route.tours]);
+    assert.deepEqual([encore.place, encore.points, encore.tours, encore.tombes, encore.periodes], [route.place, route.points, route.tours, route.tombes, route.periodes]);
+    // Tombés et périodes jouées (03/12/2026) : comptés combat par combat.
+    assert.equal(route.tombes, route.combats.filter((c) => c.tombe).length);
+    assert.ok(route.combats.every((c) => c.periodes >= 1 && c.periodes <= 3 && (!c.tombe || c.gagne)));
+    assert.equal(route.periodes, route.combats.reduce((s, c) => s + c.periodes, 0));
     // Triche : un combat aux choix inventés (ou abandonné) compte comme perdu, sans points.
     const k = Object.keys(rapports)[0];
     const triche = routeNoel(tab, e.uid, { [k]: [{ h: { action: 'inexistante' } }] })!;
     assert.equal(triche.combats[0].gagne, false);
     assert.equal(triche.combats[0].points, 0);
+    assert.equal(triche.combats[0].periodes, 3); // un abandon compte 3 périodes
   }
   assert.ok(places.size > 1); // des joueurs finissent à des places différentes
 });
@@ -113,7 +118,15 @@ test('tournoi de Noël : classement, premier quart et récompenses', () => {
     { uid: 'c', nom: 'C', place: 2, points: 30, tours: 35 },
     { uid: 'd', nom: 'D', place: 2, points: 31, tours: 60 },
   ]);
-  assert.deepEqual(r.map((x) => x.uid), ['b', 'd', 'c', 'a']);
+  assert.deepEqual(r.map((x) => x.uid), ['b', 'd', 'c', 'a']); // anciens résultats (sans tombés ni périodes)
+  // Ordre de Corentin (03/12/2026) : place, tombés, points, périodes jouées (moins = mieux).
+  const n = classerNoel([
+    { uid: 'points', nom: '', place: 2, tombes: 1, points: 40, periodes: 9, tours: 90 },
+    { uid: 'tombes', nom: '', place: 2, tombes: 2, points: 10, periodes: 9, tours: 90 },
+    { uid: 'rapide', nom: '', place: 2, tombes: 1, points: 40, periodes: 6, tours: 99 },
+    { uid: 'premier', nom: '', place: 1, tombes: 0, points: 0, periodes: 12, tours: 120 },
+  ]);
+  assert.deepEqual(n.map((x) => x.uid), ['premier', 'tombes', 'rapide', 'points']);
   assert.equal(premierQuart(6), 2);
   assert.equal(premierQuart(10), 3);
   assert.equal(premierQuart(13), 4);

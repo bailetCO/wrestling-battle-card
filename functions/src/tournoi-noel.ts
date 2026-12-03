@@ -35,7 +35,7 @@ function compteReel(requete: CallableRequest): string {
   return requete.auth.uid;
 }
 
-interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; rapports?: Record<string, Rapport>; fini?: boolean; place?: number; points?: number; tours?: number; recupere?: boolean }
+interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; rapports?: Record<string, Rapport>; fini?: boolean; place?: number; points?: number; tours?: number; tombes?: number; periodes?: number; recupere?: boolean }
 
 const versTournoi = (id: string, d: FirebaseFirestore.DocumentData): TournoiNoel => ({
   id, titre: d.titre, ouverture: d.ouverture, finInscriptions: d.finInscriptions, finCombats: d.finCombats,
@@ -150,8 +150,8 @@ export const tournoi = onCall(OPTIONS, async (requete) => {
       const route = routeNoel(t!.tableau!, uid, rapports)!;
       const maj: Partial<JoueurDoc> = { rapports };
       if (route.place !== null && !j.fini) {
-        Object.assign(maj, { fini: true, place: route.place, points: route.points, tours: route.tours });
-        const r: ResultatNoel = { uid, nom: j.nom, place: route.place, points: route.points, tours: route.tours };
+        Object.assign(maj, { fini: true, place: route.place, points: route.points, tours: route.tours, tombes: route.tombes, periodes: route.periodes });
+        const r: ResultatNoel = { uid, nom: j.nom, place: route.place, points: route.points, tours: route.tours, tombes: route.tombes, periodes: route.periodes };
         tx.update(refT, { resultats: FieldValue.arrayUnion(r) });
       }
       tx.update(refJ, maj);

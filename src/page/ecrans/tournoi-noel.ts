@@ -152,7 +152,7 @@ export function ecranTournoiNoel() {
           <li><b>Récompenses</b> à récupérer ensuite</li>
         </ul>
         <p>Tu inscris <b>ta carte Personnage</b>. À la fin des inscriptions, le tableau est dévoilé : le même pour tous, en double tableau (une défaite t'envoie dans le tableau des perdants, une deuxième t'élimine). Tu affrontes les cartes Personnage des autres inscrits, jouées par l'ordinateur.</p>
-        <p>Tu es classé dans le <b>Résultat du Tournoi</b> quand tu as joué <b>tous</b> tes combats : d'abord ta place dans le tableau, puis le total de points marqués, puis le nombre de tours de combat (moins, c'est mieux).</p>
+        <p>Tu es classé dans le <b>Résultat du Tournoi</b> quand tu as joué <b>tous</b> tes combats : d'abord ta place dans le tableau, puis le nombre de <b>tombés</b>, puis le total de <b>points marqués</b>, puis le nombre de <b>périodes jouées</b> (moins, c'est mieux : tu as fini tes combats vite).</p>
       </section>
       ${blocRecompenses(inscrits)}
     </main>`;
@@ -177,7 +177,7 @@ function blocCombats(t: TournoiNoel, route: Route | null): string {
   const moi = moiNoel();
   if (!moi?.inscrit) return '<section class="bloc"><h2>Inscriptions closes</h2><p>Tu n\'es pas inscrit à ce tournoi. Suis le Résultat du Tournoi ci-dessous !</p></section>';
   if (!route) return '<section class="bloc"><p class="note">Préparation du tableau…</p></section>';
-  if (route.prochain === null) return `<section class="bloc tn-fini"><h2>Tous tes combats sont joués ✓</h2><p>Tu finis <b>${place(route.place!)}</b> du tableau · ${route.points} points marqués · ${route.tours} tours de combat.</p><p class="note">Ton classement final est connu ${quand(t.finCombats)}.</p></section>`;
+  if (route.prochain === null) return `<section class="bloc tn-fini"><h2>Tous tes combats sont joués ✓</h2><p>Tu finis <b>${place(route.place!)}</b> du tableau · ${route.tombes} tombé${route.tombes > 1 ? 's' : ''} · ${route.points} points marqués · ${route.periodes} période${route.periodes > 1 ? 's' : ''} jouée${route.periodes > 1 ? 's' : ''}.</p><p class="note">Ton classement final est connu ${quand(t.finCombats)}.</p></section>`;
   const m = route.t.matchs[route.prochain];
   const lui = m.a === 0 ? m.b! : m.a!;
   const idLui = route.t.lutteurs[lui];
@@ -206,8 +206,8 @@ function blocResultat(t: TournoiNoel): string {
   const quart = premierQuart(t.tableau.entrants.length);
   return `<section class="bloc tn-resultat"><h2>Résultat du Tournoi</h2>
     <p class="note">Un joueur apparaît ici quand il a joué tous ses combats. Les ${quart} premier${quart > 1 ? 's' : ''} gagne${quart > 1 ? 'nt' : ''} une récompense de Noël.</p>
-    ${liste.length ? `<table class="tn-table"><thead><tr><th>#</th><th>Lutteur</th><th>Place</th><th>Pts</th><th>Tours</th></tr></thead><tbody>
-      ${liste.map((r, i) => `<tr class="${r.uid === moi ? 'moi' : ''}${i < quart ? ' recompense' : ''}"><td>${i + 1}</td><td>${echap(r.nom)}</td><td>${place(r.place)}</td><td>${r.points}</td><td>${r.tours}</td></tr>`).join('')}
+    ${liste.length ? `<table class="tn-table"><thead><tr><th>#</th><th>Lutteur</th><th>Place</th><th title="Tombés">Tombés</th><th>Pts</th><th title="Périodes jouées">Pér.</th></tr></thead><tbody>
+      ${liste.map((r, i) => `<tr class="${r.uid === moi ? 'moi' : ''}${i < quart ? ' recompense' : ''}"><td>${i + 1}</td><td>${echap(r.nom)}</td><td>${place(r.place)}</td><td>${r.tombes ?? 0}</td><td>${r.points}</td><td>${r.periodes ?? '–'}</td></tr>`).join('')}
     </tbody></table>` : '<p>Personne n\'a encore fini ses combats.</p>'}</section>`;
 }
 
