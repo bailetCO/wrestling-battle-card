@@ -513,6 +513,20 @@ service cloud.firestore {
         && (!('jarvis' in request.resource.data) || request.resource.data.jarvis in ['approuve', 'refuse']);
     }
 
+    // Questions de JARVIS à l'administrateur (03/12/2026) : écrites par le serveur (porte à clé de JARVIS), lues
+    // par l'administrateur, qui peut seulement répondre (tant que JARVIS ne l'a pas prise) et marquer « vu ».
+    match /questionsJarvis/{id} {
+      allow read: if admin();
+      allow update: if admin() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'reponseChoix', 'reponseTexte', 'reponduLe'])
+          && resource.data.statut in ['attente', 'repondu'] && request.resource.data.statut == 'repondu'
+          && request.resource.data.reponseChoix is int && request.resource.data.reponseChoix >= -1
+          && request.resource.data.reponseChoix < resource.data.choix.size()
+          && request.resource.data.reponseTexte is string && request.resource.data.reponseTexte.size() <= 500
+          && request.resource.data.reponduLe == request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu']) && request.resource.data.vu == true));
+    }
+
     // Événements cadeau (01/12/2026) : lus par tous pour la bannière de l'accueil, écrits seulement par
     // le serveur (fonction « evenement », administrateur). Ils ne contiennent rien de privé.
     match /evenements/{id} {

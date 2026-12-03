@@ -27,6 +27,12 @@ import { preparerPleine } from '../photos-image';
 import { lireComptesClasses } from '../combats-classes';
 import { compterSujets, deciderPourJarvis, deLAdmin, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
 import { sessionActuelle } from '../firebase';
+import { remplirQuestionsJarvis } from './questions-jarvis';
+import { LUTTEURS } from '../../moteur';
+import { faceCarte } from '../carte';
+import { PHOTOS_CARTES } from '../portrait';
+import { photoDe } from '../photos-cartes';
+import { fermerFenetre, ouvrirFenetre } from './combat';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -214,6 +220,38 @@ function remplirAcceptees(zone: HTMLElement, photos: PhotoAVerifier[]) {
   brancherFiches(zone, photos);
 }
 
+// Mini-collection des cartes Personnage illustrées (03/12/2026, signalement de Corentin) : le rendu final de
+// chaque carte qui porte une image stylisée (celle que voient les joueurs), avec le pseudo du joueur. Seule
+// l'image publique est lue, jamais la sauvegarde du joueur : la petite carte n'affiche ni nation ni chiffres.
+function remplirCollectionPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
+  const avec = photos.filter((p) => p.stylisee > 0);
+  const base = LUTTEURS.find((l) => l.rarete === 'commune') ?? LUTTEURS[0];
+  zone.innerHTML = `<section class="bloc tb-bloc"><details><summary><h2>Cartes Personnage illustrées <small>${avec.length}</small></h2></summary>
+    ${avec.length ? '<p class="note">Le rendu final de chaque carte avec son image stylisée, comme le voient les joueurs. Touche une carte pour la voir en grand.</p><div class="tb-mini-collection"></div>' : '<p class="note">Aucune carte illustrée pour l\'instant.</p>'}</details></section>`;
+  const grille = zone.querySelector<HTMLElement>('.tb-mini-collection');
+  if (!grille) return;
+  zone.querySelector('details')!.addEventListener('toggle', () => {
+    if (grille.childElementCount) return; // images chargées au premier dépliage seulement
+    for (const p of avec) {
+      const id = `tb-photo-${p.uid}`;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tb-mini-carte'; b.setAttribute('aria-label', `Carte de ${p.pseudo}`);
+      b.innerHTML = `<span class="note">${echap(p.pseudo || 'Sans pseudo')}…</span>`;
+      grille.appendChild(b);
+      void photoDe(p.uid).then((ph) => {
+        if (!ph) { b.innerHTML = `<span class="note">${echap(p.pseudo)} : image introuvable</span>`; return; }
+        PHOTOS_CARTES[id] = ph;
+        const def = { ...base, id, nom: p.pseudo || 'Coach' };
+        b.innerHTML = `${faceCarte(def, 'commune', { mini: true, puissance: null })}<small>${echap(p.pseudo)} · ${dateCourte(p.stylisee)}</small>`;
+        b.addEventListener('click', () => {
+          const f = ouvrirFenetre(`<h2>${echap(p.pseudo)}</h2><img class="tb-grande-carte" src="${ph.carte}" alt="Image stylisée de ${echap(p.pseudo)}"><button class="secondaire" data-fermer>Fermer</button>`, true);
+          f.querySelector('[data-fermer]')?.addEventListener('click', () => fermerFenetre());
+        });
+      });
+    }
+  });
+}
+
 // Ce que les joueurs veulent voir s'améliorer (02/12/2026) : total par sujet, d'après les signalements.
 function remplirSujets(zone: HTMLElement) {
   void compterSujets().then((l) => {
@@ -312,7 +350,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -331,9 +369,12 @@ export function ecranTableau() {
   const zoneAcceptees = app.querySelector<HTMLElement>('.zone-photos-acceptees')!;
   const zoneSignalements = app.querySelector<HTMLElement>('.zone-signalements')!;
   const zoneSujets = app.querySelector<HTMLElement>('.zone-sujets')!;
+  const zoneQuestions = app.querySelector<HTMLElement>('.zone-questions-jarvis')!;
+  void pret.then((oui) => { if (oui && zoneQuestions.isConnected) remplirQuestionsJarvis(zoneQuestions); });
   void pret.then((oui) => { if (oui && zoneSujets.isConnected) remplirSujets(zoneSujets); });
   void pret.then(() => lireSignalements()).then((l) => { if (zoneSignalements.isConnected) remplirSignalements(zoneSignalements, l); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
-  void pret.then(() => lirePhotosAdmin('acceptee')).then((p) => { if (zoneAcceptees.isConnected) remplirAcceptees(zoneAcceptees, p); }).catch(() => { /* pas administrateur */ });
+  const zoneCollection = app.querySelector<HTMLElement>('.zone-collection-photos')!;
+  void pret.then(() => lirePhotosAdmin('acceptee')).then((p) => { if (zoneAcceptees.isConnected) { remplirAcceptees(zoneAcceptees, p); remplirCollectionPhotos(zoneCollection, p); } }).catch(() => { /* pas administrateur */ });
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
   });
