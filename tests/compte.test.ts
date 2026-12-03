@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { changerSession, sessionActuelle } from '../src/page/firebase';
-import { collectionNeuve, connexionGoogle, creerCompteEmail, decision, ecrireEnLigne, messageErreur, resumeDe, type SauvegardeEnLigne } from '../src/page/compte';
+import { collectionNeuve, connexionGoogle, creerCompteEmail, decision, ecrireEnLigne, lireEnLigne, messageErreur, resumeDe, type SauvegardeEnLigne } from '../src/page/compte';
 import { nouvelleCollection } from '../src/page/collection';
 import { exporterSauvegarde } from '../src/page/beta';
 
@@ -53,12 +53,13 @@ test('messages d\'erreur en français simple', () => {
 });
 
 test('sauvegarde en ligne : écrite dans comptes/<identifiant>, avec l\'heure du serveur', async () => {
-  simuler([jetons('anon-3', 't0'), jetons('anon-3', 't1'), {}]);
+  simuler([jetons('anon-3', 't0'), jetons('anon-3', 't1'), { updateTime: '2026-12-03T10:00:00Z', fields: {} }, { writeResults: [{ updateTime: '2026-12-03T10:01:00Z' }] }]);
   await creerCompteEmail('a@b.fr', 'secret1');
   const c = nouvelleCollection();
   c.coach = 'Corentin';
-  assert.ok(await ecrireEnLigne(c));
-  const ecriture = appels[2];
+  await lireEnLigne(); // 0.70.1 : on n'écrit qu'après avoir lu la sauvegarde du compte
+  assert.equal(await ecrireEnLigne(c), true);
+  const ecriture = appels[3];
   assert.match(ecriture.url, /documents:commit$/);
   assert.equal(ecriture.entetes.authorization, 'Bearer t1');
   const w = (ecriture.corps!.writes as { update: { name: string; fields: Record<string, { stringValue?: string }> }; updateTransforms: { fieldPath: string }[] }[])[0];
@@ -66,6 +67,7 @@ test('sauvegarde en ligne : écrite dans comptes/<identifiant>, avec l\'heure du
   assert.equal(w.update.fields.code.stringValue, await exporterSauvegarde(c));
   assert.equal(w.update.fields.coach.stringValue, 'Corentin');
   assert.deepEqual(w.updateTransforms.map((x) => x.fieldPath), ['maj']);
+  assert.deepEqual((w as unknown as { currentDocument: unknown }).currentDocument, { updateTime: '2026-12-03T10:00:00Z' });
 });
 
 test('sans compte, rien n\'est envoyé', async () => {
