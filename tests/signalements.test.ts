@@ -14,10 +14,10 @@ test('signalement complet accepté (thème, commentaire, capture du jeu)', () =>
   assert.equal(THEMES_SIGNALEMENT.length, 8); // + « idée » (page Support)
 });
 
-test('signalement : thème, commentaire et capture obligatoires ; capture du téléphone seule acceptée', () => {
+test('signalement : thème et commentaire obligatoires ; capture facultative (03/12/2026) ; capture du téléphone seule acceptée', () => {
   assert.match(validerSignalement({ ...base, theme: '' }) as string, /thème/);
   assert.match(validerSignalement({ ...base, texte: 'bug' }) as string, /quelques mots/);
-  assert.match(validerSignalement({ ...base, capture: '' }) as string, /capture/);
+  assert.ok(typeof validerSignalement({ ...base, capture: '' }) !== 'string'); // sans aucune capture : accepté
   assert.ok(typeof validerSignalement({ ...base, capture: '', capture2: 'iVBORw0KGgoAAA' }) !== 'string'); // capture du jeu ratée : celle du téléphone suffit
 });
 
@@ -67,18 +67,18 @@ test('règles Firestore et mise en ligne : signalements lus par l\'administrateu
   const bloc = r.slice(r.indexOf('match /signalements/{id}'), r.indexOf('// Événements cadeau'));
   assert.match(bloc, /allow read: if admin\(\)/);
   assert.doesNotMatch(bloc, /allow create/); // seulement le serveur (fonction « signaler »)
-  assert.match(bloc, /hasOnly\(\['statut', 'note'\]\)/);
+  assert.match(bloc, /hasOnly\(\['statut', 'note', 'jarvis'\]\)/); // + accord pour JARVIS (03/12/2026)
   const w = readFileSync(new URL('../.github/workflows/firebase.yml', import.meta.url), 'utf8');
   assert.match(w, /functions:signaler,functions:signalements/);
   const idx = readFileSync(new URL('../functions/src/index.ts', import.meta.url), 'utf8');
   assert.match(idx, /export \{ signaler, signalements \}/);
 });
 
-test('signalement : 1 à 3 sujets à améliorer, pris dans la liste', async () => {
+test('signalement : 0 à 3 sujets à améliorer (facultatifs depuis le 03/12/2026), pris dans la liste', async () => {
   const { SUJETS_AMELIORATION } = await import('../functions/src/signalements-regles');
   assert.ok(SUJETS_AMELIORATION.length >= 6);
-  assert.match(validerSignalement({ ...base, sujets: [] }) as string, /de 1 à 3 sujets/);
-  assert.match(validerSignalement({ ...base, sujets: ['combats', 'cartes', 'histoire', 'boutique-inconnu', 'en-ligne'] }) as string, /de 1 à 3 sujets/);
+  assert.ok(typeof validerSignalement({ ...base, sujets: [] }) !== 'string');
+  assert.match(validerSignalement({ ...base, sujets: ['combats', 'cartes', 'histoire', 'boutique-inconnu', 'en-ligne'] }) as string, /au plus 3 sujets/);
   const v = validerSignalement({ ...base, sujets: ['combats', 'combats', 'inconnu', 'cartes'] });
   assert.ok(typeof v !== 'string');
   assert.deepEqual(v.sujets, ['combats', 'cartes']); // doublons et sujets inconnus retirés
@@ -90,6 +90,7 @@ test('« Copier pour Claude » : tout le signalement en texte, sans e-mail ni ca
     id: 'abc123', statut: 'en-cours' as const, theme: 'combat', texte: 'Le contre ne marche pas', pseudo: 'Coco', version: '0.69.0', ecranJeu: 'combat',
     appareil: 'iPhone', ecran: '390×844', envoye: Date.parse('2026-12-02T16:30:00Z'), note: '', email: 'secret@exemple.fr',
     capture: 'AAAA', capture2: null, compte: true, sujets: ['combats'], combat: 'x'.repeat(COPIE_COMBAT_MAX + 50),
+    uid: 'u1', admin: null, jarvis: null,
   };
   const t = texteCopiePourClaude(x);
   assert.match(t, /id abc123/);
@@ -111,4 +112,26 @@ test('E-mail du signalement : celui du compte, sinon celui du formulaire (02/12/
   assert.equal(emailRetenu(false, 'coco@exemple.fr', 'autre@exemple.fr'), 'autre@exemple.fr');
   assert.equal(emailRetenu(true, undefined, ''), null);
   assert.equal(emailRetenu(true, 'pas-un-mail', 'autre@exemple.fr'), 'autre@exemple.fr');
+});
+
+test('accord de Corentin (03/12/2026) : JARVIS ne voit que les signalements de l\'admin et ceux approuvés', async () => {
+  const { visiblePourJarvis, DECISIONS_JARVIS } = await import('../functions/src/signalements-regles');
+  assert.equal(visiblePourJarvis(true, undefined), true); // administrateur : traité automatiquement
+  assert.equal(visiblePourJarvis(false, undefined), false); // joueur pas encore lu : invisible
+  assert.equal(visiblePourJarvis(false, 'refuse'), false);
+  assert.equal(visiblePourJarvis(false, 'approuve'), true);
+  assert.deepEqual(DECISIONS_JARVIS, ['approuve', 'refuse']);
+  const { deLAdmin } = await import('../src/page/signalements-admin');
+  assert.equal(deLAdmin({ admin: true, uid: 'x', compte: true }, 'moi'), true);
+  assert.equal(deLAdmin({ admin: false, uid: 'moi', compte: true }, 'moi'), false); // le serveur a le dernier mot
+  assert.equal(deLAdmin({ admin: null, uid: 'moi', compte: true }, 'moi'), true); // ancien signalement, mon compte
+  assert.equal(deLAdmin({ admin: null, uid: 'autre', compte: true }, 'moi'), false);
+});
+
+test('serveur : le pseudo ne fait pas l\'administrateur, et JARVIS ne touche pas un signalement non approuvé', () => {
+  const src = readFileSync('functions/src/signalements.ts', 'utf8');
+  assert.match(src, /estAdminComplet\(requete\.auth\.token\.email, requete\.auth\.token\.email_verified, fiche\)/);
+  assert.ok((src.match(/visiblePourJarvis\(admin, x\.jarvis\)/g) ?? []).length >= 2); // lecture (GET) et suivi (POST)
+  const regles = readFileSync('firebase/firestore.rules', 'utf8');
+  assert.match(regles, /hasOnly\(\['statut', 'note', 'jarvis'\]\)/);
 });

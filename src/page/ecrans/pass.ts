@@ -162,7 +162,7 @@ function fenetreDebloquer() {
       <li>les récompenses des paliers <b>déjà atteints</b> ce mois-ci.</li>
     </ul>
     <p class="note">Le pass ne rend pas les lutteurs plus forts : la rangée gratuite reste ouverte à tous.</p>
-    <button class="principal" data-acheter ${paiementsFermes() ? 'disabled' : ''}>${paiementsFermes() ? 'Paiement en euros : bientôt dispo' : `Acheter · ${P().prixEuros.toFixed(2).replace('.', ',')} €`}</button>
+    <button class="principal${paiementsFermes() ? ' bientot-dispo' : ''}" data-acheter ${paiementsFermes() ? 'disabled' : ''}>${paiementsFermes() ? 'Paiement en euros · Bientôt disponible' : `Acheter · ${P().prixEuros.toFixed(2).replace('.', ',')} €`}</button>
     <p class="separateur"><span>ou</span></p>
     <button class="secondaire ps-achat-pieces" data-pieces ${S.collection.dollars < P().prixPieces ? 'aria-disabled="true"' : ''}>Échanger ${P().prixPieces} ${icone('piece', 'ps-mini-piece')} pièces <small>(tu en as ${S.collection.dollars})</small></button>
     <p class="note">Avec des pièces, le pass est valable jusqu'à la fin de la saison en cours : mieux vaut l'acheter en début de mois.</p>

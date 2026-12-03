@@ -25,7 +25,8 @@ export function brancherBoutonAdmin(racine: ParentNode) {
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
 import { preparerPleine } from '../photos-image';
 import { lireComptesClasses } from '../combats-classes';
-import { compterSujets, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
+import { compterSujets, deciderPourJarvis, deLAdmin, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
+import { sessionActuelle } from '../firebase';
 
 // ---------- Joueurs avec un compte (30/11/2026) ----------
 
@@ -234,21 +235,42 @@ async function copierTexte(t: string): Promise<boolean> {
   return ok;
 }
 
+// Accord pour JARVIS (03/12/2026, demande de Corentin) : un signalement de joueur ne déclenche rien (serveur,
+// GitHub, Claude) tant qu'il n'est pas approuvé ici. Les signalements de Corentin sont traités automatiquement.
+function blocAccord(x: SignalementVu): string {
+  if (deLAdmin(x, sessionActuelle()?.uid)) return '<div class="tb-accord"><p class="note">🛡️ <b>Ton signalement</b> : JARVIS le traite automatiquement.</p></div>';
+  if (x.jarvis === 'approuve') return '<div class="tb-accord"><p class="note">✅ Approuvé pour JARVIS.</p></div>';
+  return `<div class="tb-accord"><p class="note">🔒 <b>En attente de ton accord</b> : JARVIS ne le voit pas et rien n'est lancé tant que tu ne l'as pas approuvé.</p>
+    <div class="fin-boutons"><button class="principal" data-accord="approuve">✅ Approuver pour JARVIS</button><button class="secondaire" data-accord="refuse">🚫 Refuser</button></div></div>`;
+}
+
 // Signalements des joueurs (02/12/2026) : captures, thème, commentaire ; « En cours » et « Traité ».
 function remplirSignalements(zone: HTMLElement, l: SignalementVu[]) {
   const img = (b: string | null, alt: string) => (b ? `<img src="data:image/jpeg;base64,${b}" alt="${alt}">` : '');
   zone.innerHTML = `<section class="bloc tb-bloc"><details${l.some((x) => x.statut === 'nouveau') ? ' open' : ''}><summary><h2>Signalements <small>${l.length}</small></h2></summary>${l.length
-    ? `<p class="note">Envoyés avec le bouton 🐞. JARVIS les lit aussi et les marque « en cours » puis « traité ».</p><ul class="tb-photos">${l.map((x, i) => `<li class="tb-photo" data-i="${i}">
+    ? `<p class="note">Envoyés avec le bouton JARVIS. Les tiens (🛡️) sont traités automatiquement par /signalement. Ceux des joueurs restent invisibles pour JARVIS tant que tu ne les as pas approuvés.</p><ul class="tb-photos">${l.map((x, i) => `<li class="tb-photo" data-i="${i}">
         <p><b>${echap(nomTheme(x.theme))}</b> · ${echap(x.pseudo)} · v${echap(x.version)} · écran « ${echap(x.ecranJeu)} » · ${dateCourte(x.envoye)} · <i>${x.statut === 'nouveau' ? 'nouveau' : 'en cours'}</i></p>
         <p>${echap(x.texte)}</p>
         ${x.sujets.length ? `<p class="note">À améliorer : ${x.sujets.map((y) => echap(nomSujet(y))).join(' · ')}</p>` : ''}
         <div class="tb-photo-images sg-captures">${img(x.capture, 'Capture du jeu')}${img(x.capture2, 'Capture du joueur')}</div>
         <p class="note">${echap(x.appareil.slice(0, 120))} · ${echap(x.ecran)}${x.email ? ` · ${echap(x.email)}` : ''}${x.note ? `<br>Note : ${echap(x.note)}` : ''}</p>
+        ${blocAccord(x)}
         <div class="fin-boutons"><button class="secondaire" data-copier>📋 Copier pour Claude</button>${x.statut === 'nouveau' ? '<button class="secondaire" data-statut="en-cours">En cours</button>' : ''}<button class="principal" data-statut="traite">Traité</button></div>
         <p class="note tb-photo-msg" role="status"></p></li>`).join('')}</ul>`
     : '<p class="note">Aucun signalement à traiter.</p>'}</details></section>`;
   zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
     const x = l[Number(li.dataset.i)];
+    li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((b) => b.addEventListener('click', async () => {
+      const decision = b.dataset.accord as 'approuve' | 'refuse';
+      if (decision === 'refuse' && !b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Refuser ? Appuie encore'; return; }
+      li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((y) => { y.disabled = true; });
+      const ok = await deciderPourJarvis(x.id, decision);
+      const msg = li.querySelector<HTMLElement>('.tb-accord')!;
+      if (!ok) { msg.querySelector('p')!.textContent = 'Ça n\'a pas marché. Réessaie.'; li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((y) => { y.disabled = false; }); return; }
+      msg.innerHTML = decision === 'approuve'
+        ? '<p class="note">✅ Approuvé : JARVIS le verra au prochain passage de /signalement (diagnostic et plan, puis ton accord avant toute correction).</p>'
+        : '<p class="note">🚫 Refusé : clos, avec un mot poli pour le joueur. JARVIS ne le verra jamais.</p>';
+    }));
     li.querySelector<HTMLButtonElement>('[data-copier]')?.addEventListener('click', async () => {
       const msg = li.querySelector<HTMLElement>('.tb-photo-msg')!;
       msg.textContent = (await copierTexte(texteCopiePourClaude(x))) ? '📋 Copié : colle-le dans une discussion Claude (ajoute la capture si besoin).' : 'Copie impossible sur ce téléphone.';

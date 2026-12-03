@@ -454,7 +454,7 @@ export const REGLES = {
   // On les reprend ici pour l'affichage.
   boutiqueEuros: PRODUITS,
   // Démo (1er/12/2026, choix de Corentin) : paiements en euros fermés aux joueurs (« Paiements bientôt
-  // disponibles ») tant que Stripe est en mode test. L'administrateur garde le paiement de test.
+  // disponibles ») tant que Stripe est en mode test. Fermés aussi pour l'administrateur depuis le 03/12/2026.
   // Passer à true pour le lancement officiel, une fois Stripe en mode réel.
   paiementsOuverts: false,
 

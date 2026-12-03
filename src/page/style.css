@@ -3240,3 +3240,11 @@ a.lb-evenement { color: inherit; text-decoration: none; }
 .tournoi-noel .tn-table tr.recompense td:first-child { color: #f2c14e; font-weight: 900; }
 .tournoi-noel .tn-table tr.moi { background: rgba(242, 193, 78, .16); font-weight: 700; }
 .tournoi-noel .tableau-tournoi h3 { margin: 10px 0 4px; font-size: 14px; }
+
+/* Bouton à confirmer d'un 2e appui (03/12/2026, signalement de Corentin) : partout où le 1er appui affiche
+   « Appuie encore… » (data-confirme), le bouton change de couleur et pulse, pour qu'on voie la demande. */
+button[data-confirme]:not(.mini-carte) { background: linear-gradient(180deg, #ffb347, #e8590c) !important; color: #fff !important; border-color: #b8440a !important; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: 0 0 0 3px rgba(255,159,67,.4); animation: a-confirmer .9s ease-in-out infinite alternate; }
+@keyframes a-confirmer { from { box-shadow: 0 0 0 2px rgba(255,159,67,.35); } to { box-shadow: 0 0 0 6px rgba(255,159,67,.15); } }
+@media (prefers-reduced-motion: reduce) { button[data-confirme] { animation: none; } }
+/* Achat en euros fermé (03/12/2026) : bouton grisé « Bientôt disponible ». */
+button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !important; border-color: #343b4a !important; opacity: .85; box-shadow: none; }

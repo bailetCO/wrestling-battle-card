@@ -12,12 +12,13 @@ export const THEMES_SIGNALEMENT = [
   { id: 'en-ligne', nom: 'En ligne, amis, pôles' },
   { id: 'textes', nom: 'Textes et dialogues' },
   { id: 'autre', nom: 'Autre' },
-  // Idée pour le jeu (page Support, 02/12/2026) : la seule sans capture obligatoire.
+  // Idée pour le jeu (page Support, 02/12/2026). Depuis le 03/12/2026, la capture est facultative pour tous.
   { id: 'idee', nom: 'Une idée pour le jeu' },
 ] as const;
 export type ThemeSignalement = (typeof THEMES_SIGNALEMENT)[number]['id'];
 
-// Sujets que le joueur aimerait voir s'améliorer (Corentin, 02/12/2026) : 1 à 3 au choix dans le signalement.
+// Sujets que le joueur aimerait voir s'améliorer (Corentin, 02/12/2026) : jusqu'à 3 au choix dans le signalement,
+// facultatifs depuis le 03/12/2026 (signalement de Corentin).
 export const SUJETS_AMELIORATION = [
   { id: 'combats', nom: 'Les combats' },
   { id: 'cartes', nom: 'Les cartes et la collection' },
@@ -29,7 +30,7 @@ export const SUJETS_AMELIORATION = [
   { id: 'graphismes', nom: 'Les graphismes et l\'affichage' },
   { id: 'rapidite', nom: 'La rapidité du jeu' },
 ] as const;
-export const SUJETS_MIN = 1;
+export const SUJETS_MIN = 0;
 export const SUJETS_MAX = 3;
 
 export const LIMITES_SIGNALEMENT = {
@@ -49,7 +50,7 @@ export interface DemandeSignalement {
   theme: ThemeSignalement; texte: string; pseudo: string; age15: boolean; email: string;
   version: string; ecranJeu: string; appareil: string; ecran: string; combat: string;
   capture: string; capture2: string; // images en base64 (jpeg, png ou webp), capture2 peut être vide
-  sujets: string[]; // 1 à 3 sujets à améliorer (SUJETS_AMELIORATION)
+  sujets: string[]; // 0 à 3 sujets à améliorer (SUJETS_AMELIORATION)
 }
 
 const couper = (t: unknown, max: number) => (typeof t === 'string' ? t.trim().replace(/\s+\n/g, '\n').slice(0, max) : '');
@@ -73,17 +74,17 @@ export function validerSignalement(d: Record<string, unknown>): DemandeSignaleme
   if (!theme) return 'Choisis le thème du problème.';
   const texte = couper(d.texte, L.texteMax);
   if (texte.length < L.texteMin) return 'Décris le problème en quelques mots.';
-  // Au moins une capture : celle du jeu (prise par le jeu), et/ou celle du téléphone (si la première a échoué).
+  // Captures facultatives (03/12/2026, signalement de Corentin) : celle du jeu (prise par le jeu), et/ou celle du
+  // téléphone. Elles aident à voir le problème, mais un signalement sans capture est accepté.
   const capture = typeof d.capture === 'string' ? d.capture : '';
   const capture2 = typeof d.capture2 === 'string' ? d.capture2 : '';
-  if (!capture && !capture2 && theme !== 'idee') return 'Il faut une capture du jeu : réessaie, ou ajoute ta capture d\'écran.';
   if (capture && (!imageReconnue(capture) || octetsBase64(capture) > L.capture)) return 'La capture du jeu est trop lourde.';
   if (capture2 && (!imageReconnue(capture2) || octetsBase64(capture2) > L.capture2)) return 'Ta capture d\'écran est trop lourde ou n\'est pas une image.';
   const age15 = d.age15 === true;
   const email = age15 ? couper(d.email, 120) : '';
   if (email && !EMAIL.test(email)) return 'Ton adresse e-mail a l\'air incomplète.';
   const sujets = [...new Set(Array.isArray(d.sujets) ? d.sujets.filter((x): x is string => SUJETS_AMELIORATION.some((t) => t.id === x)) : [])];
-  if (sujets.length < SUJETS_MIN || sujets.length > SUJETS_MAX) return `Choisis de ${SUJETS_MIN} à ${SUJETS_MAX} sujets que tu aimerais voir s'améliorer.`;
+  if (sujets.length < SUJETS_MIN || sujets.length > SUJETS_MAX) return `Choisis au plus ${SUJETS_MAX} sujets que tu aimerais voir s'améliorer.`;
   let combat = couper(d.combat, 20_000);
   if (combat.length >= 20_000) combat = '';
   return {
@@ -107,6 +108,15 @@ export function validerSuivi(d: Record<string, unknown>): { id: string; statut: 
   if (!statut) return 'Statut inconnu.';
   return { id, statut, note: couper(d.note, LIMITES_SIGNALEMENT.noteMax) };
 }
+
+// Accord de Corentin (03/12/2026) : le signalement ou l'idée d'un joueur ne déclenche AUCUNE action (serveur,
+// GitHub, Claude) tant que Corentin ne l'a pas approuvé dans son tableau de bord (champ « jarvis »). JARVIS (sa
+// porte à clé, et donc le passage automatique de /signalement) ne voit que ceux de l'administrateur et ceux
+// approuvés : le texte d'un joueur n'arrive jamais à Claude avant que Corentin l'ait lu.
+export type DecisionJarvis = 'approuve' | 'refuse';
+export const DECISIONS_JARVIS: DecisionJarvis[] = ['approuve', 'refuse'];
+export const visiblePourJarvis = (admin: boolean, decision: unknown) => admin === true || decision === 'approuve';
+export const NOTE_REFUS = 'Merci pour ton message ! Ce n\'est pas prévu pour l\'instant.';
 
 // Comparaison de clés en temps constant (la porte d'accès de JARVIS).
 export function memeCle(a: string, b: string): boolean {

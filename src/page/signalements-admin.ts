@@ -2,7 +2,7 @@
 // Écrits par le serveur (fonction « signaler ») ; JARVIS les lit par sa propre porte (fonction « signalements »).
 
 import { FIREBASE, connexion } from './firebase';
-import { SUJETS_AMELIORATION, THEMES_SIGNALEMENT, type StatutSignalement } from '../../functions/src/signalements-regles';
+import { NOTE_REFUS, SUJETS_AMELIORATION, THEMES_SIGNALEMENT, type DecisionJarvis, type StatutSignalement } from '../../functions/src/signalements-regles';
 
 const RACINE = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 type Champs = Record<string, { stringValue?: string; bytesValue?: string; timestampValue?: string; booleanValue?: boolean; arrayValue?: { values?: { stringValue?: string }[] } }>;
@@ -11,6 +11,7 @@ export interface SignalementVu {
   id: string; statut: StatutSignalement; theme: string; texte: string; pseudo: string; version: string; ecranJeu: string;
   appareil: string; ecran: string; envoye: number; note: string; email: string; capture: string | null; capture2: string | null; compte: boolean;
   sujets: string[]; combat: string;
+  uid: string; admin: boolean | null; jarvis: DecisionJarvis | null; // 03/12/2026 : auteur administrateur, accord pour JARVIS
 }
 
 export const nomTheme = (id: string) => THEMES_SIGNALEMENT.find((t) => t.id === id)?.nom ?? id;
@@ -25,6 +26,8 @@ export function lireSignalement(nom: string, f: Champs): SignalementVu | null {
     appareil: t('appareil'), ecran: t('ecran'), envoye: Date.parse(f.envoye?.timestampValue ?? '') || 0, note: t('note'), email: t('email'),
     capture: f.capture?.bytesValue ?? null, capture2: f.capture2?.bytesValue ?? null, compte: f.compte?.booleanValue === true,
     sujets: (f.sujets?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean), combat: t('combat'),
+    uid: t('uid'), admin: typeof f.admin?.booleanValue === 'boolean' ? f.admin.booleanValue : null,
+    jarvis: t('jarvis') === 'approuve' || t('jarvis') === 'refuse' ? t('jarvis') as DecisionJarvis : null,
   };
 }
 
@@ -86,4 +89,23 @@ export async function compterSujets(): Promise<{ id: string; nom: string; n: num
   };
   const l = await Promise.all(SUJETS_AMELIORATION.map(async (t) => ({ id: t.id, nom: t.nom, n: await compter(t.id) })));
   return l.sort((a, b) => b.n - a.n);
+}
+
+// Signalement envoyé par l'administrateur lui-même (03/12/2026) : champ « admin » du serveur, ou, pour les anciens,
+// envoyé depuis son propre compte. Seulement pour l'affichage : le serveur refait sa propre vérification.
+export const deLAdmin = (x: Pick<SignalementVu, 'admin' | 'uid' | 'compte'>, monUid: string | undefined) =>
+  x.admin ?? (x.compte && !!monUid && x.uid === monUid);
+
+// Accord de Corentin pour JARVIS (03/12/2026). Refus : le signalement est clos avec une note polie pour le joueur.
+export async function deciderPourJarvis(id: string, decision: DecisionJarvis): Promise<boolean> {
+  const s = await connexion();
+  const champs = decision === 'refuse'
+    ? { jarvis: { stringValue: decision }, statut: { stringValue: 'traite' }, note: { stringValue: NOTE_REFUS } }
+    : { jarvis: { stringValue: decision } };
+  const masque = Object.keys(champs).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+  const r = await fetch(`https://firestore.googleapis.com/v1/${RACINE}/signalements/${encodeURIComponent(id)}?${masque}&currentDocument.exists=true`, {
+    method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
+    body: JSON.stringify({ fields: champs }),
+  }).catch(() => null);
+  return !!r?.ok;
 }

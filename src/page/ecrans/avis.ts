@@ -177,10 +177,10 @@ export function fenetreBug(description = '', capture: string | null = null, opti
   const idee = options.idee === true;
   const themeChoisi = idee ? 'idee' : options.theme ?? '';
   const sansCapture = idee
-    ? '<p class="note">Une capture n\'est pas obligatoire pour une idée, mais tu peux en ajouter une.</p>'
+    ? '<p class="note">Une capture n\'est pas obligatoire, mais tu peux en ajouter une.</p>'
     : options.depuisSupport
-      ? '<p class="note">Ajoute une capture d\'écran du problème (prise avec ton téléphone). Astuce : sur l\'écran du problème, le bouton 🐞 la prend pour toi.</p>'
-      : '<p class="note">La capture automatique n\'a pas marché : ajoute ta capture d\'écran.</p>';
+      ? '<p class="note">Si tu peux, ajoute une capture d\'écran du problème (prise avec ton téléphone) : elle aide à le voir. Ce n\'est pas obligatoire.</p>'
+      : '<p class="note">La capture automatique n\'a pas marché. Tu peux ajouter ta capture d\'écran si tu veux (facultatif).</p>';
   const f = ouvrirFenetre(`
     <h2>${idee ? 'Proposer une idée' : 'Signaler un problème'}</h2>
     <form class="av-form" novalidate>
@@ -189,13 +189,13 @@ export function fenetreBug(description = '', capture: string | null = null, opti
       <label class="av-libre">${idee ? 'Ton idée pour le jeu' : 'Que s\'est-il passé ? Qu\'est-ce que tu faisais juste avant ?'}
         <textarea name="texte" maxlength="${LIMITES_SIGNALEMENT.texteMax}" rows="4" placeholder="${idee ? 'Exemple : un mode entraînement à deux sur le même téléphone.' : 'Exemple : il y a un 1 sur le bouton Modes, mais rien dans la fenêtre.'}">${echap(description)}</textarea></label>
       <div class="sg-connus-zone">${idee || options.depuisSupport ? '' : blocConnus(description, themeChoisi)}</div>
-      <fieldset class="sg-sujets"><legend>Ce que tu aimerais voir s'améliorer (1 à ${SUJETS_MAX})</legend>
+      <fieldset class="sg-sujets"><legend>Ce que tu aimerais voir s'améliorer (facultatif, jusqu'à ${SUJETS_MAX})</legend>
         <div class="av-cases">${SUJETS_AMELIORATION.map((t) => `<label class="av-case"><input type="checkbox" name="sujet" value="${t.id}"> ${echap(t.nom)}</label>`).join('')}</div></fieldset>
       <div class="sg-captures">
         ${capture ? `<figure><img src="${imageVers(capture)}" alt="Capture du jeu"><figcaption>Capture du jeu</figcaption></figure>` : sansCapture}
         <figure class="sg-capture2" hidden><img alt="Ta capture d'écran"><figcaption>Ta capture</figcaption></figure>
       </div>
-      <label class="secondaire lien-bouton sg-choisir">Ajouter une capture d'écran${capture || idee ? ' (facultatif)' : ''}<input type="file" accept="image/*" name="capture2" hidden></label>
+      <label class="secondaire lien-bouton sg-choisir">Ajouter une capture d'écran (facultatif)<input type="file" accept="image/*" name="capture2" hidden></label>
       <p class="note">Seulement une capture d'écran du jeu (pas de photo). Le jeu joint la version, le type de téléphone, la taille de l'écran, l'écran où tu étais et ton dernier combat. Rien d'autre.</p>
       ${blocContact()}
       <div class="av-etat" role="status"></div>

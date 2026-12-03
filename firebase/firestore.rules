@@ -505,10 +505,12 @@ service cloud.firestore {
     match /signalements/{id} {
       // Page Support (02/12/2026) : chaque joueur relit ses propres signalements (« Mes signalements »).
       allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      // 03/12/2026 : l'administrateur approuve (ou refuse) aussi le signalement d'un joueur pour JARVIS (« jarvis »).
       allow update: if admin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note', 'jarvis'])
         && request.resource.data.statut in ['nouveau', 'en-cours', 'traite']
-        && request.resource.data.note is string && request.resource.data.note.size() <= 500;
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && (!('jarvis' in request.resource.data) || request.resource.data.jarvis in ['approuve', 'refuse']);
     }
 
     // Événements cadeau (01/12/2026) : lus par tous pour la bannière de l'accueil, écrits seulement par

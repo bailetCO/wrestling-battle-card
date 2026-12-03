@@ -8,6 +8,8 @@
 //   Chaque signalement porte « admin » (03/12/2026, skill /signalement) : vrai seulement si l'auteur est
 //   l'administrateur (même double vérification que ses autres pouvoirs : e-mail vérifié + fiche admins/<uid>).
 //   Le pseudo, tapé sur le téléphone, ne compte pas : n'importe qui peut prendre le même.
+//   Ceux des joueurs restent invisibles (GET) et intouchables (POST) tant que Corentin ne les a pas approuvés
+//   (champ « jarvis » = « approuve », posé depuis son tableau de bord).
 //   POST { id, statut, note } : change le statut (« en-cours », « traite ») et garde une note de JARVIS.
 // Réglages privés (créés à la main dans la console Firebase, jamais dans le dépôt) :
 //   reglagesPrives/serveur : { ntfy: "<nom du sujet ntfy>", jarvis: "<clé de JARVIS>" }.
@@ -15,7 +17,7 @@
 
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { emailRetenu, LIMITES_SIGNALEMENT, memeCle, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
+import { emailRetenu, LIMITES_SIGNALEMENT, memeCle, visiblePourJarvis, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
 import { OPTIONS } from './options.js';
 import { estAdminComplet } from './regles.js';
 
@@ -75,7 +77,8 @@ export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (r
   if (req.method === 'GET') {
     const statut = (STATUTS_SIGNALEMENT.find((s) => s === req.query.statut) ?? 'nouveau') as StatutSignalement;
     const limite = Math.min(20, Math.max(1, Number(req.query.limite) || 10));
-    const docs = (await db.collection('signalements').where('statut', '==', statut).limit(limite).get()).docs;
+    // Plus large que la limite : ceux des joueurs pas encore approuvés par Corentin sont retirés ensuite.
+    const docs = (await db.collection('signalements').where('statut', '==', statut).limit(100).get()).docs;
     // Signalements d'avant le 03/12/2026 (sans « admin ») : auteur administrateur si sa fiche admins/<uid> existe.
     const fiches = new Map<string, Promise<boolean>>();
     const ficheAdmin = (uid: unknown) => {
@@ -83,22 +86,27 @@ export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (r
       if (!fiches.has(uid)) fiches.set(uid, db.doc(`admins/${uid}`).get().then((f) => f.exists));
       return fiches.get(uid)!;
     };
-    res.json({ signalements: await Promise.all(docs.map(async (doc) => {
+    const lus = await Promise.all(docs.map(async (doc) => {
       const x = doc.data();
       const admin = typeof x.admin === 'boolean' ? x.admin : x.compte === true && await ficheAdmin(x.uid);
+      if (!visiblePourJarvis(admin, x.jarvis)) return null; // joueur pas encore approuvé : invisible pour JARVIS
       return {
         id: doc.id, admin, statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
         appareil: x.appareil, ecran: x.ecran, combat: x.combat ?? null, note: x.note ?? '', envoye: date(x.envoye),
         capture: base64(x.capture), capture2: base64(x.capture2),
       };
-    })) });
+    }));
+    res.json({ signalements: lus.filter((x) => x !== null).slice(0, limite) });
     return;
   }
   if (req.method === 'POST') {
     const s = validerSuivi((req.body ?? {}) as Record<string, unknown>);
     if (typeof s === 'string') { res.status(400).json({ erreur: s }); return; }
     const ref = db.doc(`signalements/${s.id}`);
-    if (!(await ref.get()).exists) { res.status(404).json({ erreur: 'Signalement inconnu.' }); return; }
+    const x = (await ref.get()).data();
+    if (!x) { res.status(404).json({ erreur: 'Signalement inconnu.' }); return; }
+    const admin = typeof x.admin === 'boolean' ? x.admin : x.compte === true && (await db.doc(`admins/${x.uid}`).get()).exists;
+    if (!visiblePourJarvis(admin, x.jarvis)) { res.status(404).json({ erreur: 'Signalement inconnu.' }); return; } // pas encore approuvé
     await ref.update({ statut: s.statut, note: s.note, suivi: FieldValue.serverTimestamp() });
     res.json({ ok: true });
     return;

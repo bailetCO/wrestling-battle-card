@@ -275,7 +275,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre${paiementsFermes() ? ' bientot' : ''}" data-achat="${p.id}">
           ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
           <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}
-          <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt dispo' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
+          <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
         <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>
