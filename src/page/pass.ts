@@ -8,6 +8,7 @@
 // Les chiffres sont dans REGLES.pass (src/moteur/config.ts).
 
 import { REGLES, type Hasard, type RecompensePass } from '../moteur';
+import { maintenant as heureJeu } from './heure'; // 0.70.2, T8
 import type { Booster, Collection } from './collection';
 import { avancerQuete, donner, quetesDuJour, quetesPassDuJour, type EvenementQuete } from './quetes';
 import { passVide, type EtatPass, type QuetePass } from './pass-etat';
@@ -29,12 +30,12 @@ export function semaineDe(jour: string): string {
 const jourLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // Pass actif : acheté en euros (passJusqua, écrit par le serveur dans le portefeuille) ou acheté avec
 // des pièces pour la saison en cours.
-export const passPaye = (c: Collection, maintenant = new Date()) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
-export const passPieces = (c: Collection, maintenant = new Date()) => !!c.pass?.achete && c.pass.mois === moisDe(jourLocal(maintenant));
-export const passActif = (c: Collection, maintenant = new Date()) => passPaye(c, maintenant) || passPieces(c, maintenant);
+export const passPaye = (c: Collection, maintenant = new Date(heureJeu())) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
+export const passPieces = (c: Collection, maintenant = new Date(heureJeu())) => !!c.pass?.achete && c.pass.mois === moisDe(jourLocal(maintenant));
+export const passActif = (c: Collection, maintenant = new Date(heureJeu())) => passPaye(c, maintenant) || passPieces(c, maintenant);
 
 // Achète le pass de la saison en cours avec des pièces (REGLES.pass.prixPieces). Renvoie un message d'erreur ou null.
-export function acheterPassPieces(c: Collection, jour: string, maintenant = new Date()): string | null {
+export function acheterPassPieces(c: Collection, jour: string, maintenant = new Date(heureJeu())): string | null {
   passDuMois(c, jour);
   if (passActif(c, maintenant)) return 'Ton pass est déjà actif.';
   if (c.dollars < P().prixPieces) return `Il te manque ${P().prixPieces - c.dollars} pièces (il en faut ${P().prixPieces}).`;
@@ -73,7 +74,7 @@ export interface GainPass { points: number; quetes: string[]; palierAvant: numbe
 
 // Note un événement pour le pass. `quetesDuJourReussies` : quêtes du jour (normales) réussies par cet
 // événement, qui rapportent aussi des points. Renvoie les points gagnés et les quêtes du pass réussies.
-export function noterPass(c: Collection, ev: EvenementQuete, jour: string, quetesDuJourReussies = 0, maintenant = new Date()): GainPass {
+export function noterPass(c: Collection, ev: EvenementQuete, jour: string, quetesDuJourReussies = 0, maintenant = new Date(heureJeu())): GainPass {
   const p = passDuMois(c, jour);
   const palierAvant = palierDe(p.points);
   let points = quetesDuJourReussies * P().points.queteJour;
@@ -96,7 +97,7 @@ export const recompenseGratuite = (palier: number): RecompensePass | undefined =
 export const recompensePremium = (palier: number): RecompensePass | undefined => P().premium[palier];
 
 // Récompenses que le joueur peut prendre maintenant (paliers atteints, pas encore prises).
-export function aPrendre(c: Collection, jour: string, maintenant = new Date()): { gratuit: number[]; premium: number[] } {
+export function aPrendre(c: Collection, jour: string, maintenant = new Date(heureJeu())): { gratuit: number[]; premium: number[] } {
   const p = passDuMois(c, jour);
   const atteint = palierDe(p.points);
   const paliers = Array.from({ length: atteint }, (_, i) => i + 1);
@@ -107,7 +108,7 @@ export function aPrendre(c: Collection, jour: string, maintenant = new Date()): 
 }
 
 // Prend la récompense d'un palier. Renvoie les boosters et pièces gagnés, ou un message d'erreur.
-export function reclamer(c: Collection, rangee: 'gratuit' | 'premium', palier: number, jour: string, hasard: Hasard, maintenant = new Date()): { boosters: Booster[]; dollars: number } | string {
+export function reclamer(c: Collection, rangee: 'gratuit' | 'premium', palier: number, jour: string, hasard: Hasard, maintenant = new Date(heureJeu())): { boosters: Booster[]; dollars: number } | string {
   const p = passDuMois(c, jour);
   const r = rangee === 'gratuit' ? recompenseGratuite(palier) : recompensePremium(palier);
   if (!r) return 'Pas de récompense à ce palier.';
@@ -132,7 +133,7 @@ export function texteRecompensePass(r: RecompensePass): string {
 }
 
 // Temps restant avant la fin de la saison (fin du mois, heure locale) : « 7 j 16 h », « 5 h 12 min ».
-export function tempsRestant(maintenant = new Date()): string {
+export function tempsRestant(maintenant = new Date(heureJeu())): string {
   const fin = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 1);
   const min = Math.max(0, Math.floor((fin.getTime() - maintenant.getTime()) / 60_000));
   const j = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60);

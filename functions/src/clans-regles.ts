@@ -477,7 +477,16 @@ export function limiter(l: Partial<Limites> | undefined, action: string, mainten
 // S6 : une guerre jouée trop vite pour un humain est refusée. Au moins SECONDES_MIN_PAR_TOUR secondes
 // par tour joué depuis le début de la guerre (un tour réel en prend 5 à 10 avec les animations).
 export const SECONDES_MIN_PAR_TOUR = 2;
-export function guerreTropRapide(debut: number, maintenant: number, rapports: unknown): boolean {
+export function guerreTropRapide(debut: number, maintenant: number, rapports: unknown, parfaite = false): boolean {
   const tours = (Array.isArray(rapports) ? rapports : []).reduce((n: number, r) => n + (Array.isArray(r) ? r.length : 0), 0);
-  return maintenant - debut < tours * SECONDES_MIN_PAR_TOUR * 1000;
+  // T4 (0.70.2) : une rencontre parfaite (tous les duels gagnés) doit avoir pris plus de temps, car les
+  // graines du hasard sont connues du téléphone et une suite gagnante peut être calculée d'avance.
+  return maintenant - debut < tours * SECONDES_MIN_PAR_TOUR * (parfaite ? FACTEUR_PARFAITE : 1) * 1000;
+}
+export const FACTEUR_PARFAITE = 1.5;
+// T4 (0.70.2) : à partir de ce nombre de rencontres parfaites de suite, une alerte apparaît dans le tableau
+// de bord de l'administrateur (alertes/<joueur>).
+export const PARFAITES_ALERTE = 3;
+export function suiteParfaites(avant: number, gagnes: number, duels: number): number {
+  return gagnes >= duels ? avant + 1 : 0;
 }

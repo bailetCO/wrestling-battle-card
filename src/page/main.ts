@@ -1,3 +1,4 @@
+import { chargerHeureServeur } from './firebase';
 import { lireLienClan } from './clan';
 import { annoncer } from './ecrans/progression';
 // La page du jeu : point d'entrée. Les écrans sont dans le dossier « ecrans » ; ici, la navigation.
@@ -47,6 +48,7 @@ installerBoutonBug(); // bouton 🐞 sur chaque écran : signaler un problème a
 demarrerStats(); // statistiques anonymes en attente d'envoi
 void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel, () => void signalerMaPresence(S.collection)); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
+void chargerHeureServeur(); // 0.70.2 (T8) : le jour des récompenses suit l'heure du serveur
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();
 demarrerOnglets(); // barre d'onglets du bas (refonte visuelle v1)

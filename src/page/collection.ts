@@ -2,6 +2,7 @@ import { createurValide, enregistrerCreateur, type Createur } from './createurs'
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { jourParis } from './phrases-chargement';
+import { maintenant } from './heure';
 import { deblocagesOuverts } from './menu';
 import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
 import { contientGrosMot } from '../../functions/src/clans-regles';
@@ -310,23 +311,23 @@ function lireBoostersJour(x: unknown): BoostersJour {
 export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string } | { type: 'carriere' } | { type: 'consolation' };
 const plafondBoosters = (s: SourceBoosters) => s.type === 'ami' ? REGLES.collection.boostersParJour.parAmi : REGLES.collection.boostersParJour[s.type];
 // Boosters déjà gagnés aujourd'hui pour cette source (remis à zéro chaque jour, heure de Paris).
-export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): { pris: number; plafond: number } {
+export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(maintenant())): { pris: number; plafond: number } {
   const b = c.boostersJour.jour === jour ? c.boostersJour : boostersJourVide();
   return { pris: s.type === 'ami' ? b.amis[s.id] ?? 0 : b[s.type], plafond: plafondBoosters(s) };
 }
 // Texte du compteur pour le joueur : « Boosters du jour en classé : 2/5 ».
-export function texteBoostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(Date.now())): string {
+export function texteBoostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(maintenant())): string {
   const { pris, plafond } = boostersDuJour(c, s, jour);
   const ou = { classe: 'en classé', ami: 'contre cet ami', carriere: 'en Carrière', consolation: 'de consolation' }[s.type];
   return `Boosters du jour ${ou} : ${Math.min(pris, plafond)}/${plafond}${pris >= plafond ? ' (les suivants demain)' : ''}`;
 }
 // Les compteurs du jour pour l'écran Quêtes du jour (0.70.0, choix de Corentin) : Carrière, classé, consolation.
-export function lignesBoostersDuJour(c: Collection, jour = jourParis(Date.now())): { nom: string; pris: number; plafond: number }[] {
+export function lignesBoostersDuJour(c: Collection, jour = jourParis(maintenant())): { nom: string; pris: number; plafond: number }[] {
   const ligne = (nom: string, s: SourceBoosters) => { const b = boostersDuJour(c, s, jour); return { nom, pris: Math.min(b.pris, b.plafond), plafond: b.plafond }; };
   return [ligne('Victoires en Carrière', { type: 'carriere' }), ligne('Victoires en combat classé', { type: 'classe' }), ligne('Consolation en classé (booster rare)', { type: 'consolation' })];
 }
 // Combien des `demandes` boosters peuvent être donnés (et les compte).
-export function prendreBoostersDuJour(c: Collection, s: SourceBoosters, demandes: number, jour = jourParis(Date.now())): number {
+export function prendreBoostersDuJour(c: Collection, s: SourceBoosters, demandes: number, jour = jourParis(maintenant())): number {
   if (c.boostersJour.jour !== jour) c.boostersJour = { ...boostersJourVide(), jour };
   const { pris, plafond } = boostersDuJour(c, s, jour);
   const n = Math.max(0, Math.min(demandes, plafond - pris));
@@ -361,7 +362,7 @@ function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
 }
 
 // Ouvre un booster (classique ou rare, au hasard) et ajoute ses cartes à la collection.
-export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooster, jour: string = jourParis(Date.now())): Booster {
+export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooster, jour: string = jourParis(maintenant())): Booster {
   const B = REGLES.collection.boosters;
   const type: TypeBooster = impose ?? (hasard() < B.chanceRare ? 'rare' : 'classique');
   // Booster épique : les cartes garanties en dernier (la meilleure à la fin de l'ouverture).
@@ -561,7 +562,7 @@ export function recompenser(c: Collection, ou: 'arene' | 'enLigne', hasard: Hasa
 
 // Défaite en combat classé (seulement, depuis la 0.69.8, choix de Corentin). Toutes les 2 défaites
 // d'affilée : un booster RARE de consolation, 3 par jour au plus.
-export function consoler(c: Collection, hasard: Hasard, jour = jourParis(Date.now())): Booster | null {
+export function consoler(c: Collection, hasard: Hasard, jour = jourParis(maintenant())): Booster | null {
   c.defaitesDeSuite++;
   if (c.defaitesDeSuite < REGLES.collection.defaitesPourConsolation) return null;
   c.defaitesDeSuite = 0;
@@ -571,7 +572,7 @@ export function consoler(c: Collection, hasard: Hasard, jour = jourParis(Date.no
 
 // Victoire de Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières du jour,
 // puis quelques $ par victoire. Les boosters « nation battue » restent en plus, hors plafond.
-export function boosterCarriere(c: Collection, hasard: Hasard, jour = jourParis(Date.now())): { boosters: Booster[]; dollars: number } {
+export function boosterCarriere(c: Collection, hasard: Hasard, jour = jourParis(maintenant())): { boosters: Booster[]; dollars: number } {
   if (prendreBoostersDuJour(c, { type: 'carriere' }, 1, jour)) return { boosters: [ouvrirBooster(c, hasard)], dollars: 0 };
   const d = REGLES.collection.dollarsApresPlafondCarriere;
   c.dollars += d;

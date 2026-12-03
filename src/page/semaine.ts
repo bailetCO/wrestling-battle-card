@@ -4,6 +4,7 @@
 // semaines/<semaine>/joueurs/<identifiant>.
 
 import { semaineDe } from '../../functions/src/clans-regles';
+import { maintenant as heureJeu } from './heure'; // 0.70.2, T8
 import type { Collection } from './collection';
 import { scorePerso } from './personnage-quetes';
 
@@ -11,17 +12,17 @@ export interface EtatSemaine { id: string; enLigne: number; challenge: number; p
 export const semaineVide = (): EtatSemaine => ({ id: '', enLigne: 0, challenge: 0, persoDebut: 0 });
 
 // Nouvelle semaine : les scores repartent de zéro ; la progression du Personnage part de son score actuel.
-export function majSemaine(c: Collection, maintenant = Date.now()): EtatSemaine {
+export function majSemaine(c: Collection, maintenant = heureJeu()): EtatSemaine {
   const id = semaineDe(maintenant);
   if (c.semaine.id !== id) c.semaine = { id, enLigne: 0, challenge: 0, persoDebut: scorePerso(c) };
   return c.semaine;
 }
 // Points gagnés (ou perdus) cette semaine ; jamais sous zéro.
-export function noterSemaine(c: Collection, quoi: 'enLigne' | 'challenge', points: number, maintenant = Date.now()) {
+export function noterSemaine(c: Collection, quoi: 'enLigne' | 'challenge', points: number, maintenant = heureJeu()) {
   const s = majSemaine(c, maintenant);
   s[quoi] = Math.max(0, s[quoi] + Math.round(points));
 }
-export const scoresSemaine = (c: Collection, maintenant = Date.now()) => {
+export const scoresSemaine = (c: Collection, maintenant = heureJeu()) => {
   const s = majSemaine(c, maintenant);
   return { id: s.id, enLigne: s.enLigne, challenge: s.challenge, perso: Math.max(0, scorePerso(c) - s.persoDebut) };
 };

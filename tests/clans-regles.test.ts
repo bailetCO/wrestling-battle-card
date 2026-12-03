@@ -284,3 +284,19 @@ test('audit S8 : pseudos insultants refusés à la saisie, masqués quand ils vi
   assert.equal(pseudoAffichable('Malik'), 'Malik');
   assert.match(verifierProfil({ pseudo: mot, idCoach: 'id-x', perso: { s: 'usa-explosif' } }) as string, /pas permis/);
 });
+
+test('T4 (0.70.2) : une rencontre parfaite (5/5) doit avoir pris plus de temps, et la suite est comptée', async () => {
+  const { guerreTropRapide, SECONDES_MIN_PAR_TOUR, FACTEUR_PARFAITE, suiteParfaites, PARFAITES_ALERTE } = await import('../functions/src/clans-regles');
+  const T0 = 1_000_000;
+  const rapports = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => ({ h: 'attaque' })));
+  const juste = T0 + 50 * SECONDES_MIN_PAR_TOUR * 1000; // assez lent pour une rencontre ordinaire
+  assert.ok(!guerreTropRapide(T0, juste, rapports, false));
+  assert.ok(guerreTropRapide(T0, juste, rapports, true)); // mais trop rapide pour un 5/5
+  assert.ok(!guerreTropRapide(T0, T0 + 50 * SECONDES_MIN_PAR_TOUR * FACTEUR_PARFAITE * 1000, rapports, true));
+  assert.equal(suiteParfaites(2, 5, 5), 3);
+  assert.equal(suiteParfaites(4, 4, 5), 0); // une rencontre non parfaite remet à zéro
+  assert.equal(PARFAITES_ALERTE, (await import('../src/page/admin')).PARFAITES_ALERTE); // même seuil des deux côtés
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync('firebase/firestore.rules', 'utf8'), /match \/alertes\/\{joueur\} \{\s*allow read: if admin\(\);\s*allow write: if false;/);
+  assert.match(readFileSync('functions/src/clans.ts', 'utf8'), /guerreTropRapide\(enCours!\.debut, Date\.now\(\), d\.rapports, parfaite\)/);
+});

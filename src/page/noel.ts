@@ -7,6 +7,7 @@
 
 import { AMELIORATION_NOEL as A, CARTES_NOEL, EVENEMENT_NOEL as N, type IdAction, GROUPES_NOEL, SERIE_NOEL, type DefLutteur, type Hasard } from '../moteur';
 import { jourParis } from './phrases-chargement';
+import { maintenant } from './heure';
 import { etoilesDe, joindreObjets, nbExemplaires, objetStyleNoel, nbStyles, ouvrirBooster, prochaineFusion, type Booster, type Collection } from './collection';
 import type { EvenementQuete } from './quetes';
 import { gagnerStyle, serieDe } from './series';
@@ -21,7 +22,7 @@ export function devoileeLe(id: string, jour: string): boolean {
   const d = g ? GROUPES_NOEL.find((x) => x.id === g)?.devoile : null;
   return !d || jour >= d;
 }
-export const cartesNoelDevoilees = (jour: string = jourParis(Date.now())): DefLutteur[] => CARTES_NOEL.filter((l) => devoileeLe(l.id, jour));
+export const cartesNoelDevoilees = (jour: string = jourParis(maintenant())): DefLutteur[] => CARTES_NOEL.filter((l) => devoileeLe(l.id, jour));
 
 // Booster de Noël : n cartes de la série Noël, différentes, en priorité celles que le joueur n'a pas.
 export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster): Booster | null {

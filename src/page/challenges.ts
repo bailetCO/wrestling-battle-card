@@ -7,6 +7,7 @@
 // carte « créateur » à part de sa carte secrète des Jeux.
 
 import { noterSemaine } from './semaine';
+import { maintenant as heureJeu } from './heure'; // 0.70.2, T8
 import { CHAMPIONS, NIVEAUX, REGLES, type Hasard } from '../moteur';
 import { joindreGains, joindreObjets, nbExemplaires, objetCadre, ouvrirBooster, type Booster, type Collection } from './collection';
 import { enregistrerCreateur, type Createur } from './createurs';
@@ -68,7 +69,7 @@ export function defiReussi(i: number, r: ResultatDefi): boolean {
 
 // Défi relevé : récompenses, points du mois et (défi 4, la 1re fois) le cadre « Créateur ».
 // null : pas le bon défi, conditions non remplies, ou trop rapproché du précédent.
-export function releverDefi(c: Collection, code: string, i: number, r: ResultatDefi, mois: string, hasard: Hasard, maintenant = Date.now()): { boosters: Booster[]; points: number; cadre: boolean; carte: boolean } | null {
+export function releverDefi(c: Collection, code: string, i: number, r: ResultatDefi, mois: string, hasard: Hasard, maintenant = heureJeu()): { boosters: Booster[]; points: number; cadre: boolean; carte: boolean } | null {
   const cr = c.createurs.find((x) => x.code === code);
   if (!cr || prochainDefi(c, code, mois) !== i || !defiReussi(i, r)) return null;
   if (maintenant - c.challenges.derniere < C.secondesParDefi * 1000) return null;

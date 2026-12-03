@@ -8,6 +8,7 @@
 // Ces réglages ne sont pas secrets : Google les prévoit pour être visibles dans le jeu.
 
 import type { Pair, Salle } from './enligne';
+import { noterHeureServeur } from './heure';
 
 export const FIREBASE = {
   apiKey: 'AIzaSyC4n2njBnh7ajyXX75veCIQeoszSSj77oY',
@@ -224,18 +225,27 @@ export function salleFirebase(code: string): Salle {
 
 // ---------- File d'attente de la recherche d'adversaire (28/11/2026) ----------
 
-let decalageServeur: number | null = null;
+// Écart entre l'heure du téléphone et celle du serveur, lu une fois (0.70.2 : partagé avec heure.ts pour
+// le jour des récompenses, faille T8 ; avant, seulement pour la file d'attente).
+let lectureHeure: Promise<number> | null = null;
+export function chargerHeureServeur(): Promise<number> {
+  if (!lectureHeure) {
+    lectureHeure = connexion()
+      .then((s) => fetch(`${FIREBASE.base}/.info/serverTimeOffset.json?auth=${encodeURIComponent(s.jeton)}`))
+      .then((r) => r.json())
+      .then((d) => { if (typeof d !== 'number') throw new Error('heure illisible'); noterHeureServeur(d); return d; })
+      .catch(() => { lectureHeure = null; return 0; }); // hors ligne : on réessaiera
+  }
+  return lectureHeure;
+}
 // Lit toute la file, avec l'heure du serveur (pour juger la fraîcheur des fiches) et mon identifiant.
 export async function lireFileAttente(): Promise<{ file: Record<string, { t: number; d: number; avec?: string; code?: string }>; maintenant: number; uid: string }> {
   const s = await connexion();
   const q = `auth=${encodeURIComponent(s.jeton)}`;
-  if (decalageServeur === null) {
-    const d = await fetch(`${FIREBASE.base}/.info/serverTimeOffset.json?${q}`).then((r) => r.json()).catch(() => 0);
-    decalageServeur = typeof d === 'number' ? d : 0;
-  }
+  const decalage = await chargerHeureServeur();
   const r = await fetch(`${FIREBASE.base}/attente.json?${q}`);
   if (!r.ok) throw new Error(`File illisible (${r.status})`);
-  return { file: ((await r.json()) ?? {}) as Record<string, { t: number; d: number; avec?: string; code?: string }>, maintenant: Date.now() + decalageServeur, uid: s.uid };
+  return { file: ((await r.json()) ?? {}) as Record<string, { t: number; d: number; avec?: string; code?: string }>, maintenant: Date.now() + decalage, uid: s.uid };
 }
 export async function ecrireFicheAttente(f: { d: number; avec?: string; code?: string }): Promise<void> {
   const s = await connexion();

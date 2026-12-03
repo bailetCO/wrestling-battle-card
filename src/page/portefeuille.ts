@@ -3,6 +3,7 @@
 // fois à la collection ; la fin du pass mensuel est recopiée.
 
 import { boosterNoel } from './noel';
+import { maintenant as heureJeu } from './heure'; // 0.70.2, T8
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { joindreObjets, nbExemplaires, objetBuff, objetStyleNoel, ouvrirBooster, type Booster, type Collection, type ObjetGagne } from './collection';
 import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
@@ -86,7 +87,7 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
   return nouveaux;
 }
 
-export const passActif = (c: Collection, maintenant = new Date()) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
+export const passActif = (c: Collection, maintenant = new Date(heureJeu())) => !!c.passJusqua && new Date(c.passJusqua) > maintenant;
 
 // ---------- Lecture en ligne (Firestore, format REST) ----------
 

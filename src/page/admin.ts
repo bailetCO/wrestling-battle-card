@@ -43,7 +43,7 @@ export async function verifierAdmin(): Promise<boolean> {
 // ---------- Joueurs avec un compte ----------
 
 export interface JoueurCompte { uid: string; pseudo: string; cartes: number; victoires: number; etape: number; maj: number }
-type Champs = Record<string, { stringValue?: string; integerValue?: string; timestampValue?: string }>;
+type Champs = Record<string, { stringValue?: string; integerValue?: string; timestampValue?: string; doubleValue?: number }>;
 
 export function lireJoueur(nom: string, f: Champs): JoueurCompte {
   return {
@@ -79,3 +79,25 @@ export const trierJoueurs = (l: JoueurCompte[]) => [...l].sort((a, b) => b.maj -
 // Filtre de la liste (recherche par pseudo, sans tenir compte des majuscules ni des accents).
 const simple = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export const filtrerJoueurs = (l: JoueurCompte[], recherche: string) => (recherche.trim() ? l.filter((j) => simple(j.pseudo).includes(simple(recherche.trim()))) : l);
+
+// ---------- Championnat par équipe : rencontres parfaites répétées (0.70.2, faille T4) ----------
+// Le serveur compte, pour chaque joueur, les rencontres gagnées 5/5 de suite (alertes/<joueur>). À partir
+// de PARFAITES_ALERTE, le tableau de bord le signale : un tricheur peut calculer une suite gagnante.
+export const PARFAITES_ALERTE = 3; // même chiffre que functions/src/clans-regles.ts
+export interface AlerteParfaites { uid: string; deSuite: number; total: number; derniere: number }
+export async function lireAlertesParfaites(): Promise<AlerteParfaites[]> {
+  const s = await connexion();
+  const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}:runQuery`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: 'alertes' }],
+      where: { fieldFilter: { field: { fieldPath: 'parfaitesDeSuite' }, op: 'GREATER_THAN_OR_EQUAL', value: { integerValue: String(PARFAITES_ALERTE) } } },
+      limit: 100,
+    } }),
+  });
+  if (!r.ok) throw new Error(`Lecture impossible (${r.status})`);
+  const n = (f: Champs | undefined, k: string) => Number(f?.[k]?.integerValue ?? f?.[k]?.doubleValue ?? 0);
+  return ((await r.json()) as { document?: { name: string; fields?: Champs } }[])
+    .flatMap((x) => (x.document ? [{ uid: x.document.name.split('/').pop() ?? '', deSuite: n(x.document.fields, 'parfaitesDeSuite'), total: n(x.document.fields, 'parfaites'), derniere: n(x.document.fields, 'derniere') }] : []))
+    .sort((a, b) => b.deSuite - a.deSuite);
+}
