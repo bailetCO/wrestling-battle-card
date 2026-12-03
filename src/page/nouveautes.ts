@@ -12,6 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-03',
     lignes: [
       'Cartes de vraies personnes (série Noël, Créateurs) : un bouton « Voir son Instagram » dans la fiche de la carte, quand la personne a choisi de partager son compte.',
+      'Un appui ouvre son compte Instagram dans un nouvel onglet : de quoi suivre les lutteurs et créateurs de la collection.',
     ],
   },
   {
