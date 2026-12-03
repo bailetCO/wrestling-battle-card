@@ -17,7 +17,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, guerreTropRapide, limiter, type Limites, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
-  verifierNom, verifierProfil, MAX_MEMBRES, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
+  verifierNom, verifierProfil, MAX_MEMBRES, suiteParfaites, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
   proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
@@ -174,8 +174,17 @@ export const clan = onCall(OPTIONS, async (requete) => {
     const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
     if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.');
     // Audit S6 (30/11/2026) : des duels joués plus vite qu'un humain ne le peut sont refusés.
-    if (guerreTropRapide(enCours!.debut, Date.now(), d.rapports)) erreur('Résultat refusé : ces duels ont été joués trop vite. Réessaie dans quelques minutes.');
     gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
+    const parfaite = gagnesVerifies >= enCours!.graines.length;
+    if (guerreTropRapide(enCours!.debut, Date.now(), d.rapports, parfaite)) erreur('Résultat refusé : ces duels ont été joués trop vite. Réessaie dans quelques minutes.');
+    // T4 (0.70.2) : les rencontres parfaites de suite sont comptées ; l'administrateur les voit à partir de
+    // PARFAITES_ALERTE (tableau de bord). Hors transaction : une simple trace, jamais bloquante.
+    try {
+      const refAlerte = db().doc(`alertes/${uid}`);
+      const avant = ((await refAlerte.get()).data() as { parfaitesDeSuite?: number } | undefined)?.parfaitesDeSuite ?? 0;
+      const suite = suiteParfaites(avant, gagnesVerifies, enCours!.graines.length);
+      if (suite !== avant) await refAlerte.set({ parfaitesDeSuite: suite, ...(parfaite ? { parfaites: FieldValue.increment(1), derniere: Date.now() } : {}) }, { merge: true });
+    } catch { /* trace seulement */ }
   }
 
   const resultat = await db().runTransaction(async (tx) => {

@@ -13,7 +13,7 @@ import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
 import { EVENEMENT_NOEL, REGLES } from '../../moteur';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
-import { adminConnu, verifierAdmin, filtrerJoueurs, lireJoueursAvecCompte, type JoueurCompte } from '../admin';
+import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
 // nombre de photos en attente.
@@ -82,6 +82,17 @@ function remplirEnLigne(zone: HTMLElement) {
       <button class="secondaire" data-actualiser-en-ligne>Actualiser</button></section>`;
     zone.querySelector('[data-actualiser-en-ligne]')!.addEventListener('click', () => remplirEnLigne(zone));
   }).catch(() => { if (zone.isConnected) zone.innerHTML = ''; });
+}
+
+// Championnat par équipe (0.70.2, faille T4) : joueurs qui gagnent 5/5 plusieurs rencontres de suite.
+function remplirAlertes(zone: HTMLElement, joueurs: JoueurCompte[]) {
+  void lireAlertesParfaites().then((l) => {
+    if (!zone.isConnected || !l.length) return; // rien à signaler : pas de bloc
+    const pseudo = (uid: string) => joueurs.find((j) => j.uid === uid)?.pseudo || `${uid.slice(0, 6)}…`;
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Championnat : 5/5 répétés <small>${l.length}</small></h2>
+      <p class="note">Rencontres gagnées 5 duels sur 5, ${PARFAITES_ALERTE} fois de suite ou plus. Peut-être un très bon joueur, peut-être une suite de coups calculée d'avance : à surveiller.</p>
+      <ul>${l.map((a) => `<li><b>${echap(pseudo(a.uid))}</b> : ${a.deSuite} de suite (${a.total} en tout)${a.derniere ? `, dernière le ${new Date(a.derniere).toLocaleDateString('fr-FR')}` : ''}</li>`).join('')}</ul></section>`;
+  }).catch(() => { /* règles pas encore en ligne : rien à montrer */ });
 }
 
 // Combats en ligne classés (Corentin, 02/12/2026) : lancés (dont joueur contre joueur), terminés.
@@ -279,7 +290,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -293,7 +304,8 @@ export function ecranTableau() {
   const zoneClasses = app.querySelector<HTMLElement>('.zone-classes')!;
   void pret.then((oui) => { if (oui && zoneClasses.isConnected) remplirClasses(zoneClasses); });
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
-  void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
+  const zoneAlertes = app.querySelector<HTMLElement>('.zone-alertes')!;
+  void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); remplirAlertes(zoneAlertes, j); }).catch(() => { /* pas administrateur : rien à montrer */ });
   const zoneAcceptees = app.querySelector<HTMLElement>('.zone-photos-acceptees')!;
   const zoneSignalements = app.querySelector<HTMLElement>('.zone-signalements')!;
   const zoneSujets = app.querySelector<HTMLElement>('.zone-sujets')!;

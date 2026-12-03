@@ -3,8 +3,9 @@
 // rien de la personne et n'est relié ni au pseudo, ni au compte, ni aux statistiques de jeu.
 // À la première ouverture du jeu de la journée (jour UTC), l'appareil crée une seule fiche
 // visites/<jour>/appareils/<numéro> ({ premiere, quand }) ; la toute première fois, aussi
-// appareils/<numéro> ({ jour, quand }). Sans connexion ni compte : les règles Firebase acceptent ces
-// créations (une fois chacune, le jour même) et seul un administrateur peut les lire.
+// appareils/<numéro> ({ jour, quand }). Sans compte, mais avec la session invisible de l'appareil
+// (0.70.2, faille T10 : avant, n'importe qui pouvait écrire sans session) : les règles Firebase acceptent
+// ces créations (une fois chacune, le jour même) et seul un administrateur peut les lire.
 // Tout le monde est compté (choix de Corentin) : mesure d'audience anonyme (pas de consentement
 // demandé, mais mention dans « Confidentialité »).
 
@@ -28,9 +29,15 @@ const lire = (k: string) => { try { return localStorage.getItem(k); } catch { re
 const ecrire = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } };
 
 // Une création, refusée sans bruit si la fiche existe déjà (le serveur garde la première).
+// En-têtes avec le jeton de la session invisible de l'appareil (T10).
+async function entetes(): Promise<Record<string, string>> {
+  const s = await connexion();
+  return { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` };
+}
+
 async function creer(chemin: string, fields: Record<string, unknown>): Promise<boolean> {
   const r = await fetch(`${BASE}:commit`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', headers: await entetes(),
     body: JSON.stringify({ writes: [{ update: { name: `${DOCS}/${chemin}`, fields }, currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'quand', setToServerValue: 'REQUEST_TIME' }] }] }),
   });
   return r.ok || r.status === 409 || r.status === 400; // déjà là : rien à refaire
@@ -96,8 +103,10 @@ export function resumeVisites(parJour: JourVisites[]) {
 
 
 async function signaler(numero: string, combat: boolean) {
+  const h = await entetes().catch(() => null);
+  if (!h) return; // pas de session (hors ligne) : rien à écrire
   await fetch(`${BASE}:commit`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', headers: h,
     body: JSON.stringify({ writes: [{ update: { name: `${DOCS}/presences/${numero}`, fields: { combat: { booleanValue: combat } } }, updateTransforms: [{ fieldPath: 'vu', setToServerValue: 'REQUEST_TIME' }] }] }),
   }).catch(() => undefined);
 }

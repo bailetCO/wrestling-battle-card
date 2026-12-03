@@ -23,3 +23,14 @@ test('visites : résumé aujourd\'hui, hier, 7 et 30 jours', () => {
   assert.equal(r.mois.visites, (30 * 31) / 2);
   assert.equal(resumeVisites([]).aujourdhui.visiteurs, 0);
 });
+
+test('T10 (0.70.2) : visites et présences s\'écrivent avec la session de l\'appareil', async () => {
+  const { readFileSync } = await import('node:fs');
+  const regles = readFileSync('firebase/firestore.rules', 'utf8');
+  assert.match(regles, /allow create: if connecte\(\) && jour == jourCourant\(\) && appareil\.matches/);
+  assert.match(regles, /match \/presences\/\{appareil\} \{[\s\S]*?allow create, update: if connecte\(\) && appareil\.matches/);
+  assert.match(regles, /match \/appareils\/\{appareil\} \{[\s\S]*?allow create: if connecte\(\) && appareil\.matches/);
+  const src = readFileSync('src/page/visites.ts', 'utf8');
+  assert.equal((src.match(/headers: \{ 'content-type': 'application\/json' \}/g) ?? []).length, 0); // plus d'écriture sans jeton
+  assert.match(src, /authorization: `Bearer \$\{s\.jeton\}`/);
+});

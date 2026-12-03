@@ -2,6 +2,7 @@
 // Sans affichage : les écrans sont dans main.ts.
 
 import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
+import { maintenant } from './heure';
 import { nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
 
@@ -37,8 +38,8 @@ export interface Offre {
   demande: string; // le double que le marchand veut, de même rareté
 }
 
-// Date du jour (heure du téléphone), sous la forme 2026-11-24.
-export function jourDe(d = new Date()): string {
+// Date du jour, sous la forme 2026-11-24 : heure du téléphone corrigée par celle du serveur (0.70.2, T8).
+export function jourDe(d = new Date(maintenant())): string {
   const deux = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
 }
