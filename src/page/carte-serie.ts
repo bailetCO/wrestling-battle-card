@@ -4,6 +4,7 @@
 // (pleine carte en Légendaire et Champion du Monde, nom translucide) avec la catégorie de poids ; bande
 // nation · style ; Force, Récup., Endurance (en or dans le quart supérieur des 120 lutteurs) ; 4 actions,
 // coût aligné sous l'Endurance, badge du père Noël au centre ; spéciale ; crédit, n° de série, rareté.
+// Puissance : médaillon doré en haut à droite (esquisse 1 choisie par Corentin, 03/12/2026).
 // Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir »).
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
@@ -11,6 +12,7 @@ import { apparenceDe, portraitSVG } from './portrait';
 import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
+const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
 const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
 
@@ -50,7 +52,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const cadre = serie === 'noel' && niveau === 'champion' ? 'champion-noel' : niveau;
   const tailleNom = def.nom.length > 14 ? Math.max(5, 7 * 14 / def.nom.length) : 7;
   const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant.webp')"></div>` : '';
-  const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss"><small>⚡</small>${opts.puissance ?? '·'}</span></div>`;
+  const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss" aria-label="Puissance ${opts.puissance ?? 'inconnue'}"><img src="${ICONES}puissance.webp" alt=""><b>${opts.puissance ?? '·'}</b></span></div>`;
   const sym = `<img class="cs-sym" src="${IMG}rarete-${niveau}.webp" alt="">`;
   if (opts.mini) {
     return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}<div class="cs-pied-mini">${sym}</div></div></div>`;

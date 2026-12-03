@@ -478,7 +478,7 @@ export function ecranFin() {
         </div>
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
         ${S.scoresPeriodes.length ? `<p class="hist">${S.scoresPeriodes.map(([a, b], i) => `Période ${i + 1} : ${a} - ${b}`).join('<br>')}</p>` : ''}
-        <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tours</p>
+        <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tour${e.tourGlobal > 1 ? 's' : ''}</p>
         ${S.combatEnAuto ? `<p class="hist">${texteAuto()}</p>` : ''}
         ${idOrdi === ID_RIVAL && S.rivalFin ? `<p class="rival-fin">${S.rivalFin.monte
           ? `Cocoach passe au niveau <b>${NOM_RARETE[niveauCarte(COCOACH_RIVAL, S.rivalFin.grade)]}</b> ! Il sera plus fort au prochain combat. Tu gagnes ${R_.rival.boostersRaresParMontee} booster rare.`
