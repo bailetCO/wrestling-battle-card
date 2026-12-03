@@ -5,6 +5,12 @@ la collection de base (120 lutteurs IA, 12 nations) et accueille d'abord les **1
 illustrées dans la série Noël. Patron des cartes : celui des séries (`src/page/carte-serie.ts`), **image sur
 toute la carte**, avec le **logo du jeu WBC** au centre (à la place du médaillon du père Noël), sans neige.
 
+**Jeu différent de la carte Noël** (Corentin, 03/12/2026) : les actions et les statistiques (force, récupération,
+endurance) d'une carte classique ne sont pas celles de la carte Noël de la même personne. Proposition, à valider
+à l'étape 3 : les actions suivent l'action dessinée sur l'illustration classique (ex. Malik en double jambe →
+double jambe dans ses actions), les chiffres viennent d'un autre modèle de la même rareté, et l'équilibre est
+vérifié par simulation (puissance comparable à la carte Noël).
+
 ## Thème (décidé par Corentin)
 - **Décor : l'arène WBC**, la même pour tout le monde. Grande salle de championnat de nuit, en « prime time » :
   tapis de lutte bleu avec l'anneau orange, projecteurs venant du haut, foule dans les gradins dans la pénombre,
