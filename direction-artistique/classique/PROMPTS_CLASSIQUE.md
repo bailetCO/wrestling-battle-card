@@ -16,7 +16,7 @@ vérifié par simulation (puissance comparable à la carte Noël).
   tapis de lutte bleu avec l'anneau orange, projecteurs venant du haut, foule dans les gradins dans la pénombre,
   écrans géants qui montrent le logo WBC (flou, en arrière-plan). Aucun élément de saison (ni Noël, ni neige,
   ni cadeaux, ni guirlandes).
-- **Tenue : le maillot WBC** pour tout le monde. Maillot de lutte (singlet) **rouge profond (#C8202F)** avec deux
+- **Tenue : le maillot WBC** pour tout le monde (rouge par défaut ; bleu accepté au cas par cas, ex. Quentin). Maillot de lutte (singlet) **rouge profond (#C8202F)** avec deux
   bandes latérales **or (#E8B64C)**, petit logo WBC brodé sur la poitrine, sobre (pas de fourrure, pas de
   flocon : c'est ce qui le distingue du maillot festif du groupe « WBC » de la série Noël). L'adversaire porte
   la même coupe en **bleu (#1F4FA8)**. Aucune autre marque, aucun drapeau de fédération.
@@ -56,10 +56,13 @@ nouvelle pose.
 Images dans `public/createurs/cocoach/classique/` (ceinture WBC levée au-dessus de la tête ; pose gardée, c'était
 avant la consigne de la pose différente).
 
-### 2. Quentin (Champion du Monde)
+### 2. Quentin (Champion du Monde) : carte validée
 ```
 Carte classique de Quentin (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : debout au centre du tapis, bras croisés sur la poitrine, sourire confiant, regard droit vers nous, médaille d'or au cou, sans écharpe, en maillot WBC ; confettis dorés et projecteurs derrière lui. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
+
+Validée le 03/12/2026 avec un maillot WBC **bleu** et or (Corentin garde le bleu pour Quentin, déjà en bleu sur
+sa carte Noël). Image dans `public/createurs/quentin/classique/` ; présentation encore à recevoir.
 
 ### 3. Malik (Champion du Monde)
 ```
