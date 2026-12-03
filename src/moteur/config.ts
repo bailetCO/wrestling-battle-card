@@ -1208,7 +1208,7 @@ export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion �
 export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string }[] = [
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'cocoach' },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kirghizistan' },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kazakhstan' },
@@ -1224,7 +1224,7 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france', modele: 'ouzbekistan-3' },
   // Jo, lutteuse connue, France (Corentin, 03/12/2026) : décor du groupe rouge, la lutte sur sable à La Réunion
   // (Légendaire : en garde dans un cercle tracé dans le sable ; Champion : victoire sur la plateforme flottante).
-  { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa' },
+  { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa', style: 'Lutteuse de pression, très physique' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
@@ -1300,7 +1300,7 @@ const avecBonusNoel = (d: DefLutteur): DefLutteur => ({ ...d,
   recuperation: Math.round(d.recuperation * (1 + BONUS_SERIE_NOEL) * 1000) / 1000 });
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
-  return avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false,
+  return avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
     familleNoel: c.groupe ?? 'bleu', familleSpeciale: FAMILLES_NOEL[c.groupe ?? 'bleu'].speciale,
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] });
 });

@@ -48,3 +48,10 @@ test('un créateur sans illustration garde son portrait dessiné', () => {
   assert.equal(a.studio, undefined);
   assert.equal(a.image, undefined);
 });
+
+test('Jo (série Noël) : mention et style au féminin', async () => {
+  const { trouverLutteur } = await import('../src/moteur/config');
+  const jo = trouverLutteur('noel-jo');
+  assert.equal(jo.style, 'Lutteuse de pression, très physique');
+  assert.match(jo.origine ?? '', /^Lutteuse · France/);
+});
