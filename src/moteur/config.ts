@@ -1199,7 +1199,7 @@ export const FAMILLES_NOEL: Record<string, { nom: string; speciale: 'attaque' | 
 //   collection d'événement) ; mention « Team » sur la carte.
 // - 'coach' : coach renommé (ex. Coach David, COACHDAVILUTTE), comme un créateur de contenu ; mention « Coach ».
 export type CategorieCreateur = 'contenu' | 'lutteur' | 'equipe' | 'coach';
-export type MentionLutteur = 'Lutteur' | 'Légende de la lutte';
+export type MentionLutteur = 'Lutteur' | 'Lutteuse' | 'Légende de la lutte'; // Lutteuse : Jo (03/12/2026)
 // Nations d'affichage des créateurs (Corentin, 02/12/2026) : un créateur peut venir d'un pays qui n'est pas
 // une des 12 nations du jeu (ex. La Réunion). Le pays est écrit sur sa carte ; ses statistiques et ses
 // actions restent celles du Champion du Monde de sa nation de jeu (`nation`). Pas de filtre de Collection.
@@ -1222,6 +1222,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion', modele: 'japon-5' },
   // Coach David (COACHDAVILUTTE), coach renommé, France (02/12/2026) : illustrations livrées le même jour.
   { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france', modele: 'ouzbekistan-3' },
+  // Jo, lutteuse connue, France (Corentin, 03/12/2026) : décor du groupe rouge, la lutte sur sable à La Réunion
+  // (Légendaire : en garde dans un cercle tracé dans le sable ; Champion : victoire sur la plateforme flottante).
+  { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000

@@ -147,4 +147,5 @@ export const PUISSANCES: Record<string, Partial<Record<NiveauCarte, number>>> = 
   'noel-sofiane': { legendaire: 68, champion: 72 },
   'noel-teamwarrior': { legendaire: 72, champion: 78 },
   'noel-coachdavilutte': { legendaire: 67, champion: 68 },
+  'noel-jo': { legendaire: 66, champion: 73 },
 };
