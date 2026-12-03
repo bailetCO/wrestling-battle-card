@@ -25,6 +25,9 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
+import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
+
+const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
 // ---------- Choix du deck ----------
 
@@ -511,14 +514,28 @@ export function ouObtenir(def: DefLutteur): string {
   }
 }
 
+// Compte Instagram d'une personne réelle (03/12/2026) : petit bouton sous la carte, seulement si l'administrateur
+// a posé un lien (reglages/instagram). Ouvre le compte dans un nouvel onglet.
+function remplirInstagram(fenetre: HTMLElement, id: string) {
+  if (!cartePersonneReelle(id)) return;
+  void lireLiensInstagram().then((liens) => {
+    const zone = fenetre.querySelector<HTMLElement>('.zone-instagram');
+    const lien = liens[id];
+    if (!zone || !zone.isConnected || !lien) return;
+    zone.innerHTML = `<a class="bouton-instagram" href="${lien}" target="_blank" rel="noopener noreferrer">${ICONE_INSTAGRAM} Voir son Instagram</a>`;
+  });
+}
+
 // Carte pas encore gagnée : on la voit en entier, grisée, avec l'endroit où l'obtenir.
 export function fenetreCarteVerrouillee(def: DefLutteur) {
   const f = ouvrirFenetre(`
     <div class="fenetre-carte carte-grisee"><span class="cadenas" aria-hidden="true">${icone('cadenas')}</span>${carteJoueur(def)}</div>
     <p class="note"><b>Pas encore dans ta collection</b> · ${NOM_RARETE[def.rarete]}</p>
     <p class="note"><b>Où l'obtenir :</b> ${ouObtenir(def)}</p>
+    <div class="zone-instagram"></div>
     <div class="deck-boutons"><button class="lien" data-fermer>Fermer</button></div>`, true);
   activerReflets(f);
+  remplirInstagram(f, def.id);
 }
 
 // Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
@@ -540,6 +557,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   const n = nbExemplaires(S.collection, def.id);
   const f2 = ouvrirFenetre(`
     <div class="fenetre-carte">${carteJoueur(def)}</div>
+    <div class="zone-instagram"></div>
     <p class="note">${n > 0 ? `${n} exemplaire${n > 1 ? 's' : ''} · ${NOM_RARETE[niveauDe(def.id)]}${niveauDe(def.id) !== def.rarete ? ` (au départ ${NOM_RARETE[def.rarete].toLowerCase()})` : ''}` : 'Carte du mode test'}${f ? (f.doublesDispo >= f.doublesNecessaires ? ` · fusion possible (${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'})` : ` · ${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'} : ${f.doublesDispo}/${f.doublesNecessaires} doubles`) : ''}</p>
     ${blocIllustrations(def)}
     ${blocStyleSerie(def)}
@@ -552,6 +570,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
       <button class="lien" data-fermer>Fermer</button>
     </div>`, true);
   activerReflets(f2);
+  remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');

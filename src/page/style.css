@@ -3315,3 +3315,11 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
   .bouton-revanche.scintille { animation: none; box-shadow: 0 0 0 3px #ffd76a; }
   .bouton-revanche.scintille-rouge { animation: none; box-shadow: 0 0 0 3px #ff4d4d; }
 }
+
+/* Compte Instagram d'une personne réelle (03/12/2026), sous la carte dans la Collection. */
+.zone-instagram { display: flex; justify-content: center; }
+.zone-instagram:empty { display: none; }
+.bouton-instagram { display: inline-flex; align-items: center; gap: 6px; margin: 6px auto 2px; padding: 6px 14px; border-radius: 999px;
+  color: #fff; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+  background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.bouton-instagram:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
