@@ -64,7 +64,15 @@ export function donnerCarteNoel(c: Collection, hasard: Hasard): Booster | null {
   const id = pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
   const nouvelle = nbExemplaires(c, id) === 0;
   c.exemplaires[id] = nbExemplaires(c, id) + 1;
-  return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
+  return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [], serie: 'noel' };
+}
+
+// Toutes les récompenses de Noël s'ouvrent dans le sachet de Noël (Corentin, 03/12/2026) : le paquet qui porte
+// les styles et pièces de Noël (le 1er) prend la série Noël ; un booster épique gagné en plus reste « ÉPIQUE ».
+export function marquerNoel(boosters: Booster[]): Booster[] {
+  const b = boosters[0];
+  if (b && b.type === 'recompense' && !b.serie) b.serie = 'noel';
+  return boosters;
 }
 
 function avance(type: (typeof N.semaines)[number]['type'], ev: EvenementQuete): number {
@@ -101,11 +109,13 @@ export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasar
   const boosters: Booster[] = [];
   for (let k = 0; k < (r.cartes ?? 0); k++) { const b = donnerCarteNoel(c, hasard); if (b) boosters.push(b); }
   for (let k = 0; k < (r.boostersNoel ?? 0); k++) { const b = boosterNoel(c, hasard); if (b) boosters.push(b); }
+  // Sachet de Noël en premier pour les styles et pièces, même sans carte Noël (les épiques restent « ÉPIQUE »).
+  if (!boosters.length && (r.styles || r.pieces)) boosters.push({ type: 'recompense', cartes: [], nouvelles: [], serie: 'noel' });
   for (let k = 0; k < (r.boostersEpiques ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
   if (r.styles) gagnerStyle(c.stylesSerie, 'noel', r.styles);
   if (r.pieces) c.dollars += r.pieces;
   // 0.70.0 : styles et pièces révélés à l'ouverture, avec les cartes et les boosters.
-  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters: joindreObjets(boosters, r.styles ? [objetStyleNoel(r.styles)] : [], r.pieces ?? 0, 'Quête de Noël') };
+  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters: marquerNoel(joindreObjets(boosters, r.styles ? [objetStyleNoel(r.styles)] : [], r.pieces ?? 0, 'Quête de Noël')) };
 }
 
 // Boutique de Noël : renvoie un message d'erreur, ou null quand l'achat est fait.

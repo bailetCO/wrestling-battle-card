@@ -161,6 +161,33 @@ test('revanche : nouvelle manche quand les deux la demandent', async () => {
   assert.equal(b.vue.phase, 'choix-lutteur');
 });
 
+test('revanche (03/12/2026) : un 2e appui annule la demande ; un adversaire parti ne compte plus', async () => {
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote');
+  const sb = salle('b');
+  const b = new Duel(sb, 'invite');
+  await attendre();
+  a.choisirLutteur('usa', undefined);
+  b.choisirLutteur('japon', undefined);
+  await attendreQue(() => a.vue.phase === 'combat' && b.vue.phase === 'combat');
+  a.abandonner();
+  await attendreQue(() => a.vue.phase === 'fin' && b.vue.phase === 'fin');
+  a.revanche();
+  await attendreQue(() => b.vue.revancheAmi);
+  assert.ok(a.vue.revancheMoi && b.vue.revancheAmi, 'demande vue par l\'adversaire');
+  a.revanche();
+  await attendreQue(() => !b.vue.revancheAmi);
+  assert.ok(!a.vue.revancheMoi && !b.vue.revancheAmi, 'demande annulée pour les deux');
+  b.revanche();
+  await attendreQue(() => a.vue.revancheAmi);
+  assert.equal(a.vue.phase, 'fin', 'une seule demande ne relance rien');
+  b.fermer();
+  await attendreQue(() => !a.vue.amiPresent);
+  assert.equal(a.vue.amiPresent, false, 'adversaire parti');
+  assert.equal(a.vue.revancheAmi, false, 'sa demande ne compte plus');
+  assert.equal(a.vue.phase, 'fin');
+});
+
 test('reprise : un joueur qui recharge la page retrouve le combat et le termine', async () => {
   const salle = salleMemoire();
   const a = new Duel(salle('a'), 'hote');

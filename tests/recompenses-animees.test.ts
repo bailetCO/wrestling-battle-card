@@ -96,7 +96,7 @@ test('Quêtes du jour : bloc « Boosters du jour » (Carrière, classé, consola
 test('écrans : buff acheté, style Noël, fragment, pass débloqué et transfert s\'ouvrent avec l\'animation', () => {
   const club = lire('ecrans/club.ts');
   assert.match(club, /revelerPaquet\(\{ titre: 'Buff acheté'/);
-  assert.match(club, /revelerPaquet\(\{ titre: 'Boutique de Noël', boosters: joindreObjets/);
+  assert.match(club, /revelerPaquet\(\{ titre: 'Boutique de Noël', boosters: marquerNoel\(joindreObjets/);
   assert.match(club, /revelerPaquet\(\{ titre: 'Transfert réussi'/);
   assert.match(lire('ecrans/collection.ts'), /revelerPaquet\(\{ titre: 'Double transformé'/);
   assert.match(lire('ecrans/pass.ts'), /revelerPaquet\(\{ titre: `\$\{P\(\)\.nom\} débloqué`/);

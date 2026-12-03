@@ -23,7 +23,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { jourParis } from '../phrases-chargement';
-import { acheterNoel, boosterNoelAchete, evenementNoelEnCours, type AchatNoel } from '../noel';
+import { acheterNoel, boosterNoelAchete, evenementNoelEnCours, marquerNoel, type AchatNoel } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
@@ -344,7 +344,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       if ('erreur' in r) { refaire(`<p class="erreur marge">${echap(r.erreur)}</p>`); return; }
       sauver(S.collection);
       if (r.booster) revelerPaquet({ titre: 'Boutique de Noël', boosters: [r.booster], ouvert: false }, () => refaire());
-      else revelerPaquet({ titre: 'Boutique de Noël', boosters: joindreObjets([], [objetStyleNoel(1)]), ouvert: false }, () => refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>'));
+      else revelerPaquet({ titre: 'Boutique de Noël', boosters: marquerNoel(joindreObjets([], [objetStyleNoel(1)])), ouvert: false }, () => refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>'));
     }));
   });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>

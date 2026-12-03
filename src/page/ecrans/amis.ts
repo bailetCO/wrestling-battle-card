@@ -544,9 +544,14 @@ export function ecranFinLigne() {
     noterAmi(S.collection, v.amiIdCoach, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);
   }
-  const revanche = v.revancheMoi
-    ? (v.revancheAmi ? 'Nouvelle manche…' : 'Revanche demandée : en attente de ton ami…')
-    : v.revancheAmi ? 'Ton ami veut une revanche !' : '';
+  // Revanche (03/12/2026) : 1er appui = demande (le bouton scintille), 2e appui = annulation ; la demande
+  // de l'adversaire fait scintiller mon bouton en rouge ; adversaire parti : le bouton se grise.
+  const nomAdv = S.adversaireInconnu ? 'ton adversaire' : 'ton ami';
+  const parti = !v.amiPresent;
+  const revanche = parti ? `${S.adversaireInconnu ? 'Adversaire' : 'Ton ami est'} parti.`
+    : v.revancheMoi ? (v.revancheAmi ? 'Nouvelle manche…' : `Revanche demandée : en attente de ${nomAdv}… (appuie encore pour annuler)`)
+    : v.revancheAmi ? `${S.adversaireInconnu ? 'Ton adversaire veut' : 'Ton ami veut'} une revanche !` : '';
+  const classeBouton = parti ? 'parti' : v.revancheMoi ? 'scintille' : v.revancheAmi ? 'scintille-rouge' : '';
   app.innerHTML = `
     <main class="fin">
       <section class="verdict ${gagne ? 'rouge' : 'bleu'}">
@@ -557,11 +562,14 @@ export function ecranFinLigne() {
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · ${echap(adv())} : ${echap(o.def.nom)} · ${e.tourGlobal} tour${e.tourGlobal > 1 ? 's' : ''} · salle ${echap(S.codeSalle.toUpperCase())}</p>
         ${v.auto ? '<p class="hist">' + icone('puissance') + ' Combat joué en automatique : l\'ordinateur a joué pour vous deux, selon vos niveaux de compte.</p>' : ''}
         ${S.adversaireInconnu && (S.paquetLigne?.cle === cle || defaiteVue === clePerte) ? lignePointsFin() : ''}
+        <div class="fin-relance">
+          <button class="principal bouton-revanche ${classeBouton}" data-revanche ${parti ? 'disabled' : ''} aria-pressed="${v.revancheMoi}">${parti ? 'Adversaire parti' : 'Revanche ⚔️🤼‍♂️'}</button>
+          ${S.adversaireInconnu ? '<button class="principal" data-relancer>Relancer ?</button>' : ''}
+          ${revanche ? `<p class="statut">${revanche}</p>` : ''}
+        </div>
       </section>
       ${booster}
       <div class="fin-boutons">
-        ${revanche ? `<p class="statut">${revanche}</p>` : ''}
-        <button class="principal" data-revanche ${v.revancheMoi ? 'disabled' : ''}>Revanche</button>
         ${S.adversaireInconnu && v.amiIdCoach && !S.collection.amis[v.amiIdCoach] ? '<button class="secondaire" data-ajouter-ami>Ajouter en ami</button>' : ''}
         <button class="secondaire" data-sortir>Quitter la salle</button>
       </div>
@@ -569,6 +577,12 @@ export function ecranFinLigne() {
     </main>`;
   activerReflets(app);
   app.querySelector('[data-revanche]')!.addEventListener('click', () => S.duel?.revanche());
+  // Relancer (03/12/2026) : on quitte la salle (l'adversaire voit « Adversaire parti »), puis nouvelle recherche.
+  app.querySelector('[data-relancer]')?.addEventListener('click', () => {
+    oublierSession();
+    quitterLigne();
+    ecranRecherche();
+  });
   app.querySelector('[data-ajouter-ami]')?.addEventListener('click', (ev) => {
     noterAmi(S.collection, v.amiIdCoach!, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);

@@ -468,8 +468,9 @@ export class Duel {
     this.maj({ ab: true });
   }
 
+  // Revanche (03/12/2026) : 1er appui = je la demande ; 2e appui = j'annule ma demande.
   revanche() {
-    this.maj({ rv: true });
+    this.maj({ rv: !this.moiP.rv });
   }
 
   // ----- Interne -----
@@ -590,7 +591,7 @@ export class Duel {
     if (v.amiLutteur === ID_ADVERSE) void appliquerPhoto(ID_ADVERSE, this.amiPeer);
     v.monStyle = moi.sy ?? 0;
     v.amiStyle = ami?.sy ?? 0;
-    v.revancheAmi = !!ami?.rv;
+    v.revancheAmi = v.amiPresent && !!ami?.rv; // ami parti : sa demande ne compte plus
     if (!ami) {
       v.phase = v.amiPresent ? 'choix-lutteur' : 'attente-ami';
       if (moi.lu && moi.g === null && !v.amiPresent) v.phase = 'attente-ami';
