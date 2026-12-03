@@ -8,7 +8,7 @@
 
 import { noterSemaine } from './semaine';
 import { CHAMPIONS, NIVEAUX, REGLES, type Hasard } from '../moteur';
-import { joindreGains, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { joindreGains, joindreObjets, nbExemplaires, objetCadre, ouvrirBooster, type Booster, type Collection } from './collection';
 import { enregistrerCreateur, type Createur } from './createurs';
 
 const C = REGLES.challenges;
@@ -87,7 +87,7 @@ export function releverDefi(c: Collection, code: string, i: number, r: ResultatD
   for (let n = 0; n < d.epiques; n++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
   const cadre = i === DEFIS.length - 1 && !c.classement.cadres.includes(cadreCreateur(code));
   if (cadre) c.classement.cadres.push(cadreCreateur(code));
-  return { boosters, points: d.points, cadre, carte };
+  return { boosters: cadre ? joindreObjets(boosters, [objetCadre('Créateur')]) : boosters, points: d.points, cadre, carte };
 }
 
 // Premier défi d'un créateur réussi = sa carte, toujours (Corentin, 02/12/2026). Rattrapage : un joueur qui a
@@ -124,7 +124,7 @@ export function recompenseTousLesCreateurs(c: Collection, existants: string[], m
   const boosters: Booster[] = [{ type: 'recompense', cartes: champions, nouvelles }, ...Array.from({ length: T.epiques }, () => ouvrirBooster(c, hasard, 'epique'))];
   const cadre = !c.classement.cadres.includes(CADRE_CHASSEUR);
   if (cadre) c.classement.cadres.push(CADRE_CHASSEUR);
-  return { boosters, cadre };
+  return { boosters: cadre ? joindreObjets(boosters, [objetCadre('Chasseur de créateurs')]) : boosters, cadre };
 }
 
 // Fin d'un mois : récompense selon les points, plus le Top 10 (badge « Challenger »).
@@ -140,6 +140,7 @@ export function cloturerChallenges(c: Collection, mois: string, top: boolean, ha
     ...Array.from({ length: rares }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: epiques }, () => ouvrirBooster(c, hasard, 'epique')),
   ];
-  return { titre: `Challenges du mois : ${points} point${points > 1 ? 's' : ''}${top ? ' · Top 10, badge Challenger' : ''}`, boosters: joindreGains(boosters, { medailles: 0, dollars: 0 }) };
+  const objets = top ? [{ icone: 'createur', titre: 'Badge Challenger', texte: 'Top 10 des Challenges : à côté de ton pseudo' }] : [];
+  return { titre: `Challenges du mois : ${points} point${points > 1 ? 's' : ''}${top ? ' · Top 10, badge Challenger' : ''}`, boosters: joindreObjets(joindreGains(boosters, { medailles: 0, dollars: 0 }), objets) };
 }
 

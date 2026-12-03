@@ -4,7 +4,7 @@
 
 import { ACTIONS, NATIONS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
 import { PAR_NATION, adversairesDe, etapeArene } from './arene';
-import { gagnerMedailles, gradeDe, joindreGains, ouvrirBooster, type Booster, type Collection } from './collection';
+import { gagnerMedailles, gradeDe, joindreGains, joindreObjets, objetBuff, objetCadre, ouvrirBooster, type Booster, type Collection } from './collection';
 import { ID_PERSONNAGE, deblocagesPossibles, enregistrerPersonnage, personnageComplet, type EtatPersonnage } from './personnage';
 import type { EvenementQuete } from './quetes';
 import { jourDe } from './club';
@@ -102,12 +102,14 @@ export function donnerPerso(c: Collection, r: Recompense, hasard: Hasard): Boost
   // Exemplaires de la carte Personnage (quête de la semaine, 30/11/2026) : pour ses fusions et ses étoiles.
   const ex = personnageComplet(c.personnage) ? r.exemplaires ?? 0 : 0;
   if (ex) c.exemplaires[ID_PERSONNAGE] = (c.exemplaires[ID_PERSONNAGE] ?? 0) + ex;
-  return [
+  const boosters: Booster[] = [
     ...(ex ? [{ type: 'recompense' as const, cartes: Array.from({ length: ex }, () => ID_PERSONNAGE), nouvelles: [] }] : []),
     ...Array.from({ length: r.boosters ?? 0 }, () => ouvrirBooster(c, hasard, 'classique')),
     ...Array.from({ length: r.rares ?? 0 }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: r.epiques ?? 0 }, () => ouvrirBooster(c, hasard, 'epique')),
   ];
+  // 0.70.0 : pièces et buff révélés à l'ouverture (avant : donnés sans animation).
+  return joindreObjets(boosters, r.buff ? [objetBuff(r.buff)] : [], r.dollars ?? 0, 'Récompense de ton lutteur');
 }
 
 export interface GainPerso { titre: string; texte: string; boosters: Booster[] }
@@ -176,7 +178,8 @@ export function compterNation(c: Collection, nation: string): { boosters: Booste
   c.exemplaires[ID_PERSONNAGE] = (c.exemplaires[ID_PERSONNAGE] ?? 0) + exemplaires;
   const buff = P.buffsNations[n] ?? 0;
   if (buff) c.buffs[String(buff)] = (c.buffs[String(buff)] ?? 0) + 1;
-  return { boosters: exemplaires ? [{ type: 'recompense', cartes: Array.from({ length: exemplaires }, () => ID_PERSONNAGE), nouvelles: [] }] : [], buff, exemplaires };
+  const boosters: Booster[] = exemplaires ? [{ type: 'recompense', cartes: Array.from({ length: exemplaires }, () => ID_PERSONNAGE), nouvelles: [] }] : [];
+  return { boosters: joindreObjets(boosters, buff ? [objetBuff(buff)] : []), buff, exemplaires };
 }
 
 // Victoire en Carrière (progression) contre l'adversaire n° `rang` (0 à 4) de `nation`, avec la carte
@@ -289,7 +292,7 @@ export function noterMiniSaison(c: Collection, etape: number, place: number, has
     p.rejeu = null;
     if (!c.classement.cadres.includes(CADRE_OLYMPIQUE)) { c.classement.cadres.push(CADRE_OLYMPIQUE); cadre = true; }
   }
-  return { reussie: true, boosters, finCycle, cadre };
+  return { reussie: true, boosters: cadre ? joindreObjets(boosters, [objetCadre('Champion olympique')]) : boosters, finCycle, cadre };
 }
 
 // Score du classement « Progression personnage » : cycles terminés, puis nations du cycle (0 à 12),

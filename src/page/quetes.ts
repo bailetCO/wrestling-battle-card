@@ -7,7 +7,7 @@ import { CHAMPIONS, LUTTEURS, NATIONS, REGLES, creerHasard, niveauCarte, trouver
 import { fonctionVisible, type IdFonction } from './menu';
 import { semaineDe } from './pass';
 import {
-  carteConnue, cartesPossedees, gagnerMedailles, gradeDe, nbExemplaires, nbStyles, niveauClub, niveauCompte, ouvrirBooster, placesClub, prochaineFusion,
+  carteConnue, cartesPossedees, gagnerMedailles, gradeDe, joindreGains, joindreObjets, nbExemplaires, nbStyles, niveauClub, niveauCompte, ouvrirBooster, placesClub, prochaineFusion,
   type Booster, type Collection,
 } from './collection';
 
@@ -273,8 +273,10 @@ export function donner(c: Collection, r: NonNullable<DefQuete['recompense']>, ha
     boosters.push({ type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] });
   }
   c.dollars += r.dollars ?? 0;
-  if (r.medailles) gagnerMedailles(c, r.medailles);
-  return { boosters, dollars: r.dollars ?? 0, medailles: r.medailles ?? 0 };
+  // 0.70.0 : pièces et médailles révélées à l'ouverture de la récompense (avant : données sans rien montrer).
+  const avecPieces = joindreObjets(boosters, [], r.dollars ?? 0, 'Récompense de quête');
+  const tout = r.medailles ? joindreGains(avecPieces, gagnerMedailles(c, r.medailles)) : avecPieces;
+  return { boosters: tout, dollars: r.dollars ?? 0, medailles: r.medailles ?? 0 };
 }
 
 // Pass Lutteur (29/11/2026) : 3 quêtes du jour en plus (une facile, une moyenne, une difficile), tirées

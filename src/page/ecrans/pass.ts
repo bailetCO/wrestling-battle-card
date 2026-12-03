@@ -10,6 +10,7 @@
 import { fenetreAchat, paiementsFermes } from './achat';
 import { REGLES, type RecompensePass } from '../../moteur';
 import { sauver } from '../collection';
+import { revelerPaquet } from './fin';
 import { jourDe } from '../club';
 import { acheterPassPieces, aPrendre, defSemaine, palierDe, passActif, passDuMois, passPaye, reclamer, recompenseGratuite, recompensePremium, tempsRestant, texteRecompensePass, type QuetePass } from '../pass';
 import { queteDe } from '../quetes';
@@ -140,13 +141,13 @@ function prendre(liste: { rangee: 'gratuit' | 'premium'; palier: number }[]) {
     const r = reclamer(S.collection, x.rangee, x.palier, jourDe(), Math.random);
     if (typeof r === 'string') continue;
     pieces += r.dollars;
-    boosters += r.boosters.length;
+    boosters += r.boosters.filter((b) => b.cartes.length).length;
     mettreEnBoite(`${P().nom} : palier ${x.palier}${x.rangee === 'premium' ? ' (pass)' : ''}`, 'pass', r.boosters);
   }
   sauver(S.collection);
   ecranPass();
   const quoi = [pieces ? `${pieces} pièces` : '', boosters ? `${boosters} booster${boosters > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ');
-  if (quoi) annoncer(`Récompense prise : ${quoi} !`, boosters ? '#recompenses' : '#pass', boosters ? 'Touche ici pour ouvrir tes boosters' : '');
+  if (quoi) annoncer(`Récompense prise : ${quoi} !`, '#recompenses', 'Touche ici pour ouvrir ta récompense');
 }
 
 function fenetreDebloquer() {
@@ -175,7 +176,8 @@ function fenetreDebloquer() {
     sauver(S.collection);
     fermerFenetre();
     ecranPass();
-    annoncer(`${P().nom} débloqué !`, '#pass', 'Prends tes récompenses et fais les quêtes du pass');
+    // 0.70.0 : le pass débloqué s'ouvre comme une récompense.
+    revelerPaquet({ titre: `${P().nom} débloqué`, boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [{ icone: 'pass', titre: `${P().nom} débloqué !`, texte: 'Prends tes récompenses et fais les quêtes du pass' }] }], ouvert: false, sansRecap: true }, () => ecranPass());
   });
   f.querySelector('[data-fermer]')?.addEventListener('click', () => fermerFenetre());
 }

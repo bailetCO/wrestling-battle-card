@@ -483,6 +483,7 @@ export function recompenserTournoi(c: Collection, t: Tournoi, hasard: Hasard): B
     medailles: g.medailles + t.gainsCombats.medailles,
     dollars: g.dollars + dollars + t.gainsCombats.dollars,
   });
+  if (dollars && t.recompense[0]) t.recompense[0].motifDollars = 'Récompense du tournoi'; // 0.70.0 : la bonne légende
   return t.recompense;
 }
 

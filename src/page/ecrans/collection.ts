@@ -707,8 +707,15 @@ export function ecranFusion(message = '') {
   app.querySelectorAll<HTMLButtonElement>('[data-fragment]').forEach((b) =>
     b.addEventListener('click', () => {
       const erreur = enFragment(S.collection, b.dataset.fragment!);
-      if (!erreur) { sauver(S.collection); histoire({ type: 'fragment' }); }
-      ecranFusion(erreur ? `<p class="alerte">${echap(erreur)}</p>` : '');
+      if (erreur) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
+      sauver(S.collection);
+      histoire({ type: 'fragment' });
+      // 0.70.0 : le fragment obtenu s'ouvre comme une récompense.
+      const l = trouverLutteur(b.dataset.fragment!);
+      const leg = legendaireDe(l.nation);
+      const n = S.collection.fragments[l.nation] ?? 0;
+      const objet = { icone: 'amelioration', titre: 'Fragment de légende', texte: `${Math.min(n, R_.collection.fragmentsPourLegendaire)}/${R_.collection.fragmentsPourLegendaire} pour ${leg ? leg.nom : 'la légendaire'}` };
+      revelerPaquet({ titre: 'Double transformé', boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [objet] }], ouvert: false, sansRecap: true }, () => ecranFusion());
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-legende]').forEach((b) =>

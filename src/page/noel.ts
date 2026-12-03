@@ -7,7 +7,7 @@
 
 import { AMELIORATION_NOEL as A, CARTES_NOEL, EVENEMENT_NOEL as N, type IdAction, GROUPES_NOEL, SERIE_NOEL, type DefLutteur, type Hasard } from '../moteur';
 import { jourParis } from './phrases-chargement';
-import { etoilesDe, nbExemplaires, nbStyles, ouvrirBooster, prochaineFusion, type Booster, type Collection } from './collection';
+import { etoilesDe, joindreObjets, nbExemplaires, objetStyleNoel, nbStyles, ouvrirBooster, prochaineFusion, type Booster, type Collection } from './collection';
 import type { EvenementQuete } from './quetes';
 import { gagnerStyle, serieDe } from './series';
 
@@ -103,7 +103,8 @@ export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasar
   for (let k = 0; k < (r.boostersEpiques ?? 0); k++) boosters.push(ouvrirBooster(c, hasard, 'epique'));
   if (r.styles) gagnerStyle(c.stylesSerie, 'noel', r.styles);
   if (r.pieces) c.dollars += r.pieces;
-  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters };
+  // 0.70.0 : styles et pièces révélés à l'ouverture, avec les cartes et les boosters.
+  return { titre: q.titre, styles: r.styles ?? 0, pieces: r.pieces ?? 0, boosters: joindreObjets(boosters, r.styles ? [objetStyleNoel(r.styles)] : [], r.pieces ?? 0, 'Quête de Noël') };
 }
 
 // Boutique de Noël : renvoie un message d'erreur, ou null quand l'achat est fait.

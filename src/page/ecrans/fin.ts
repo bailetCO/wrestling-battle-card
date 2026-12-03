@@ -13,7 +13,7 @@ import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
 import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
 import { dosDe } from '../series';
-import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, texteBoostersDuJour, type Booster } from '../collection';
+import { gagnerMedailles, joindreGains, consoler, recompenser, sauver, texteBoostersDuJour, type Booster, type ObjetGagne } from '../collection';
 import { ouvrirBooster } from '../collection';
 import { DEFIS, prochainDefi, recompenseTousLesCreateurs, releverDefi } from '../challenges';
 import { codesCreateursExistants, lireCreateursActifs } from '../createurs';
@@ -77,11 +77,12 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
 export const nomBooster = (b: Booster) =>
   b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
 
-// Ce que contient le booster en plus des cartes : médailles et pièces.
-export function texteGains(g: { medailles?: number; dollars?: number }): string {
+// Ce que contient le booster en plus des cartes : médailles, pièces et objets (0.70.0).
+export function texteGains(g: { medailles?: number; dollars?: number; objets?: ObjetGagne[] }): string {
   const t: string[] = [];
   if (g.medailles) t.push(`+${g.medailles} médaille${g.medailles > 1 ? 's' : ''}`);
   if (g.dollars) t.push(`+${g.dollars} pièces`);
+  for (const o of g.objets ?? []) t.push(o.titre);
   return t.join(' · ');
 }
 
@@ -89,7 +90,7 @@ const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
 export function visuelPaquet(b: Booster, extra = ''): string {
   const contenu = b.type === 'recompense' && !b.cartes.length
     ? texteGains(b)
-    : `${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}${b.medailles || b.dollars ? ` · ${texteGains(b)}` : ''}`;
+    : `${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}${b.medailles || b.dollars || b.objets?.length ? ` · ${texteGains(b)}` : ''}`;
   // Refonte v1 (étape 5) : vrais sachets peints (public/ui/boosters/), le nom du jeu et du booster
   // écrits en code dans les bandes vides. Les récompenses gardent le paquet dessiné.
   if (b.type !== 'recompense') {
@@ -112,11 +113,15 @@ export function visuelPaquet(b: Booster, extra = ''): string {
 }
 
 // Le jeton d'un gain, révélé comme une carte : médaille d'or ou billet.
-export function jetonGain(type: 'medailles' | 'dollars', n: number): string {
+export function jetonGain(type: 'medailles' | 'dollars', n: number, motif?: string): string {
   return type === 'medailles'
     ? `<div class="jeton jeton-medaille">${ICONE_MEDAILLE}<b>+${n}</b><span>médaille${n > 1 ? 's' : ''}</span><small>Total : ${S.collection.medailles}</small></div>`
-    : `<div class="jeton jeton-dollars">${icone('piece', 'jeton-ico')}<b>+${n} pièces</b><span>Palier de ${R_.economie.medaillesParPalier} médailles atteint</span><small>Total : ${S.collection.dollars} pièces</small></div>`;
+    : `<div class="jeton jeton-dollars">${icone('piece', 'jeton-ico')}<b>+${n} pièces</b><span>${echap(motif ?? `Palier de ${R_.economie.medaillesParPalier} médailles atteint`)}</span><small>Total : ${S.collection.dollars} pièces</small></div>`;
 }
+
+// Le jeton d'un objet gagné (0.70.0) : buff, style, cadre, badge, pass, fragment…
+export const jetonObjet = (o: ObjetGagne): string =>
+  `<div class="jeton jeton-objet">${icone(o.icone, 'jeton-ico')}<b>${echap(o.titre)}</b>${o.texte ? `<span>${echap(o.texte)}</span>` : ''}</div>`;
 
 export function recapPaquet(p: Paquet): string {
   const cartes = cartesDuPaquet(p);
@@ -125,10 +130,11 @@ export function recapPaquet(p: Paquet): string {
     medailles: p.boosters.reduce((n, b) => n + (b.medailles ?? 0), 0),
     dollars: p.boosters.reduce((n, b) => n + (b.dollars ?? 0), 0),
   };
-  const ligneGains = gains.medailles || gains.dollars
+  const objets = p.boosters.flatMap((b) => b.objets ?? []);
+  const ligneGains = (gains.medailles || gains.dollars
     ? `<p class="recap-gains">${ICONE_MEDAILLE}<b>${texteGains(gains)}</b> <small>· tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces</small></p>`
-    : '';
-  if (!cartes.length) return `${ligneGains}<p class="note">Dépense tes pièces en boosters dans la Boutique.</p>`;
+    : '') + (objets.length ? `<ul class="recap-objets">${objets.map((o) => `<li>${icone(o.icone)} <b>${echap(o.titre)}</b>${o.texte ? ` <small>${echap(o.texte)}</small>` : ''}</li>`).join('')}</ul>` : '');
+  if (!cartes.length) return `${ligneGains}${gains.dollars ? '<p class="note">Dépense tes pièces en boosters dans la Boutique.</p>' : ''}`;
   return `
     ${ligneGains}
     <p class="recap-resume"><b>${nouvelles}</b> nouvelle${nouvelles > 1 ? 's' : ''} carte${nouvelles > 1 ? 's' : ''} · <b>${cartes.length - nouvelles}</b> double${cartes.length - nouvelles > 1 ? 's' : ''}</p>
@@ -163,13 +169,14 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   if (!p.ouvert && nb) setTimeout(() => quete({ type: 'booster', n: nb }), 0);
   if (!p.ouvert && nb) noterParcours('premier_booster', '', true);
   const cartes = cartesDuPaquet(p);
-  type Etape = { type: 'paquet'; b: number } | { type: 'carte'; k: number } | { type: 'gain'; b: number; quoi: 'medailles' | 'dollars' } | { type: 'recap' };
+  type Etape = { type: 'paquet'; b: number } | { type: 'carte'; k: number } | { type: 'gain'; b: number; quoi: 'medailles' | 'dollars' } | { type: 'objet'; b: number; o: number } | { type: 'recap' };
   const etapes: Etape[] = [];
   p.boosters.forEach((bo, b) => {
     etapes.push({ type: 'paquet', b });
     cartes.forEach((c, k) => { if (c.booster === b) etapes.push({ type: 'carte', k }); });
     if (bo.medailles) etapes.push({ type: 'gain', b, quoi: 'medailles' });
     if (bo.dollars) etapes.push({ type: 'gain', b, quoi: 'dollars' });
+    (bo.objets ?? []).forEach((_, o) => etapes.push({ type: 'objet', b, o }));
   });
   etapes.push({ type: 'recap' });
   let i = 0;
@@ -217,7 +224,11 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     } else if (e.type === 'gain') {
       const bo = p.boosters[b];
       jouer('gain');
-      scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonGain(e.quoi, (e.quoi === 'medailles' ? bo.medailles : bo.dollars) ?? 0)}</div>`;
+      scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonGain(e.quoi, (e.quoi === 'medailles' ? bo.medailles : bo.dollars) ?? 0, bo.motifDollars)}</div>`;
+      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
+    } else if (e.type === 'objet') {
+      jouer('gain');
+      scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonObjet(p.boosters[b].objets![e.o])}</div>`;
       aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
     } else {
       const c = cartes[e.k];

@@ -1,3 +1,4 @@
+import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -334,6 +335,8 @@ export function ecranMenu() {
       ${bandeauAccueil(session)}
     </main>`;
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
+  // 0.70.0 : tuile ou mode qui vient de s'ouvrir → écran « Débloqué ! » (après les bulles et dialogues).
+  setTimeout(() => { if (location.hash === '' || location.hash === '#' || location.hash === '#menu') annoncerDeblocages(); }, 700);
   // Administrateur : photos en attente signalées sur le rond « Modes ».
   if (adminConnu()) void lirePhotosEnAttente().then((l) => { photosEnAttente = l.length; const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {

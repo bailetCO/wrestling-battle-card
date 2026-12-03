@@ -8,7 +8,7 @@ import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
-import { acheterBooster, acheterChampion, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
+import { acheterBooster, acheterChampion, joindreObjets, objetBuff, objetStyleNoel, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
@@ -337,7 +337,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       if ('erreur' in r) { refaire(`<p class="erreur marge">${echap(r.erreur)}</p>`); return; }
       sauver(S.collection);
       if (r.booster) revelerPaquet({ titre: 'Boutique de Noël', boosters: [r.booster], ouvert: false }, () => refaire());
-      else refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>');
+      else revelerPaquet({ titre: 'Boutique de Noël', boosters: joindreObjets([], [objetStyleNoel(1)]), ouvert: false }, () => refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>'));
     }));
   });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
@@ -362,7 +362,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       const erreur = acheterBuff(S.collection, t);
       if (erreur) return refaire(`<p class="alerte">${echap(erreur)}</p>`);
       sauver(S.collection);
-      refaire(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`);
+      // 0.70.0 : le buff acheté s'ouvre comme une récompense.
+      revelerPaquet({ titre: 'Buff acheté', boosters: joindreObjets([], [objetBuff(t)]), ouvert: false }, () => refaire(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`));
     }),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-acheter]').forEach((b) =>
@@ -436,8 +437,16 @@ const TRIS_ECHANGE: { id: TriEchange; nom: string }[] = [
 let triEchange: TriEchange = 'puissance';
 const ORDRE_RARETES = ['legendaire', 'epique', 'rare', 'commune'];
 
+// Échanges déjà révélés (0.70.0 : la carte reçue d'un ami s'ouvre comme une récompense, une seule fois).
+const echangesReveles = new WeakSet<object>();
+
 export function ecranEchange(v: VueEchange, connecte: boolean) {
   if (!S.echange) return;
+  if (v.dernier && !echangesReveles.has(v.dernier)) {
+    echangesReveles.add(v.dernier);
+    const id = v.dernier.recoit;
+    if (!document.querySelector('.revelation')) revelerPaquet({ titre: 'Transfert réussi', boosters: [{ type: 'recompense', cartes: [id], nouvelles: nbExemplaires(S.collection, id) === 1 ? [id] : [] }], ouvert: false }, () => {});
+  }
   const mes = Object.entries(v.mesDoubles).map(([id, n]) => ({ l: trouverLutteur(id), n }));
   const nationRang = (x: string) => NATIONS.findIndex((nn) => nn.id === x);
   mes.sort((a, b) => triEchange === 'rarete' ? ORDRE_RARETES.indexOf(a.l.rarete) - ORDRE_RARETES.indexOf(b.l.rarete) || a.l.nom.localeCompare(b.l.nom)

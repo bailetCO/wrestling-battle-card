@@ -115,9 +115,13 @@ test('bannière : statut du cadeau pendant tout l\'événement (0.62.1)', () => 
   assert.equal(r?.cadeau, 'booster-epique'); // pour afficher sa bannière dans « Récompenses à ouvrir »
   col.aOuvrir = col.aOuvrir.filter((x) => x !== r); // ouvert
   assert.equal(statutCadeau(col, e, true), 'recupere');
-  // Pièces : rien à ouvrir, donc « Déjà récupéré » dès l'arrivée.
+  // Pièces : depuis la 0.70.0, elles aussi s'ouvrent avec l'animation (rangées dans la boîte).
   const p = nouvelEvenement({ cadeau: 'pieces', titre: 'x', quantite: 500, carte: '', heures: 1 }, 'e10', T0);
   appliquerPortefeuille(col, ajouterCredit(null, creditEvenement(p), idCreditEvenement(p.id), T0));
+  assert.equal(statutCadeau(col, p, true), 'a-recuperer');
+  const rp = col.aOuvrir.find((x) => x.evenement === p.id);
+  assert.equal(rp?.boosters[0].dollars, 500);
+  col.aOuvrir = col.aOuvrir.filter((x) => x !== rp);
   assert.equal(statutCadeau(col, p, true), 'recupere');
 });
 

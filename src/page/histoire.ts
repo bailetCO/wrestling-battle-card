@@ -9,7 +9,7 @@
 
 import { DARIUS, ETOILES_DARIUS, ID_DARIUS, LUTTEURS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
 import { PAR_NATION, areneTerminee, nationsArene } from './arene';
-import { gradeDe, nbExemplaires, nbEtoiles, niveauClub, ouvrirBooster, type Booster, type Collection } from './collection';
+import { gradeDe, joindreObjets, nbExemplaires, nbEtoiles, niveauClub, ouvrirBooster, type Booster, type Collection } from './collection';
 
 const H = REGLES.histoire;
 
@@ -256,7 +256,8 @@ function recompense(c: Collection, i: number, hasard: Hasard): Booster[] {
   ];
   if (r.legendaire) boosters.push(legendaireOfferte(c, hasard));
   if (r.darius) boosters.push(carteDarius(c, hasard));
-  return boosters;
+  // 0.70.0 : les pièces de l'étape sont révélées avec le reste (avant : seulement une bulle).
+  return joindreObjets(boosters, [], r.dollars ?? 0, 'Récompense du mode histoire');
 }
 
 // La carte de Darius, Champion du Monde avec 2 étoiles sur 2 actions différentes tirées au hasard

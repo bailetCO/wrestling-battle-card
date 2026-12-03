@@ -376,10 +376,10 @@ export const REGLES = {
     // Booster épique (28/11/2026) : 8 cartes, dont au moins 1 épique et 3 rares (les autres au hasard).
     boosters: { classique: { cartes: 3 }, rare: { cartes: 5 }, epique: { cartes: 8, garanties: { epique: 1, rare: 3 } }, chanceRare: 0.25 },
     boostersParVictoire: { arene: 1, enLigne: 2 },
-    // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (5) et contre un même ami (3).
+    // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (8 depuis la 0.70.0) et contre un même ami (3).
     // Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières victoires du jour, puis
     // `dollarsApresPlafond` $ par victoire. Consolation : seulement en classé, booster rare, 3 par jour au plus.
-    boostersParJour: { classe: 5, parAmi: 3, carriere: 5, consolation: 3 },
+    boostersParJour: { classe: 8, parAmi: 3, carriere: 5, consolation: 3 }, // classé : 5 → 8 (0.70.0, choix de Corentin)
     dollarsApresPlafondCarriere: 3,
     // Booster de consolation (combat classé seulement depuis la 0.69.8) : un booster rare toutes les 2 défaites d'affilée.
     defaitesPourConsolation: 2,
