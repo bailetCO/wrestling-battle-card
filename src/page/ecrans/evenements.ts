@@ -14,6 +14,7 @@ import { fenetreCompte } from './compte';
 import { route } from './navigation';
 import { S, echap } from './commun';
 
+import { bandeauTournoiNoel, ligneDecompteNoel } from './tournoi-noel';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
@@ -48,7 +49,7 @@ export function majBanniere() {
   const lobby = document.querySelector('main.menu .lobby');
   if (!lobby) return;
   const html = bandeauEvenement();
-  const actuelle = lobby.querySelector('.lb-evenement');
+  const actuelle = lobby.querySelector('.lb-evts');
   if (!html) { actuelle?.remove(); lobby.classList.remove('avec-evt'); return; }
   const tmp = document.createElement('div');
   tmp.innerHTML = html.trim();
@@ -66,9 +67,37 @@ const STATUTS: Record<StatutCadeau, string> = {
   recupere: '<span class="lbe-statut recupere">✓ Déjà récupéré</span>',
 };
 
-// Bannière de l'accueil, sous le profil : les événements en cours (celui qui finit le plus tôt d'abord),
-// pendant toute leur durée, avec le statut des cadeaux.
+// Bannières de l'accueil, sous le profil (03/12/2026, demande de Corentin) : quand plusieurs événements ont lieu
+// en même temps (cadeau de Noël et tournoi), on glisse du doigt d'une bannière à l'autre ; des points dessous.
+let bannierePrecedente = 0;
 export function bandeauEvenement(): string {
+  const bannieres = [banniereCadeau(), bandeauTournoiNoel()].filter(Boolean);
+  if (!bannieres.length) return '';
+  const n = bannieres.length;
+  const actif = Math.min(bannierePrecedente, n - 1);
+  return `
+    <div class="lb-evts${n > 1 ? ' plusieurs' : ''}" data-evts>
+      <div class="lb-evts-piste" data-evts-piste>${bannieres.join('')}</div>
+      ${n > 1 ? `<div class="lb-evts-points" aria-hidden="true">${bannieres.map((_, i) => `<i class="${i === actif ? 'actif' : ''}"></i>`).join('')}</div>` : ''}
+    </div>`;
+}
+
+// Carrousel : garde la bannière affichée d'un rendu à l'autre et allume le bon point.
+function brancherCarrousel(racine: ParentNode) {
+  const piste = racine.querySelector<HTMLElement>('[data-evts-piste]');
+  if (!piste || piste.children.length < 2) return;
+  const points = [...(racine.querySelector('.lb-evts-points')?.children ?? [])];
+  const largeur = () => piste.clientWidth || 1;
+  if (bannierePrecedente) piste.scrollLeft = bannierePrecedente * largeur();
+  piste.addEventListener('scroll', () => {
+    const i = Math.round(piste.scrollLeft / largeur());
+    bannierePrecedente = i;
+    points.forEach((p, j) => p.classList.toggle('actif', j === i));
+  }, { passive: true });
+}
+
+// Bannière des cadeaux d'événement en cours (celui qui finit le plus tôt d'abord), avec le statut des cadeaux.
+function banniereCadeau(): string {
   const actifs = evenementsEnCours(liste);
   const e = actifs[0];
   if (!e) return '';
@@ -93,10 +122,17 @@ export const banniereRecompense = (cadeau: string | undefined) =>
 let minuterie: ReturnType<typeof setInterval> | null = null;
 export function brancherBandeauEvenement(racine: ParentNode) {
   racine.querySelector('[data-evt-compte]')?.addEventListener('click', () => fenetreCompte(''));
+  brancherCarrousel(racine);
   if (minuterie) clearInterval(minuterie);
   minuterie = setInterval(() => {
+    const tn = document.querySelector<HTMLElement>('[data-tn-decompte]');
+    if (tn) {
+      const avant = tn.textContent;
+      tn.textContent = ligneDecompteNoel();
+      if (avant && !avant.startsWith(tn.textContent.slice(0, 6)) && surAccueil()) route(); // phase suivante du tournoi
+    }
     const el = document.querySelector<HTMLElement>('[data-evt-fin]');
-    if (!el) { if (minuterie) clearInterval(minuterie); minuterie = null; return; }
+    if (!el) { if (!tn && minuterie) { clearInterval(minuterie); minuterie = null; } return; }
     const fin = el.dataset.evtFin ?? '';
     // Fin du cadeau du jour (6 h, heure de France) : le cadeau suivant est lu et demandé tout de suite.
     if (new Date(fin) <= new Date()) { if (surAccueil()) route(); void verifierEvenements(true); return; }
