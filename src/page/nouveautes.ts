@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.8';
+export const VERSION = '0.76.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.76.0',
+    date: '2026-12-03',
+    lignes: [
+      'Nouveau : la collection classique ! 12 cartes des créateurs et lutteurs de la communauté, dans l\'arène WBC, avec de nouvelles poses.',
+      'Elles ont leurs propres statistiques et actions, différentes de leur carte Noël.',
+      'Toute l\'année, un booster peut en contenir une : 1 % pour un classique, 3 % pour un rare, 5 % pour un épique.',
+      'Nouvel onglet « Classique » dans ta Collection. Une Légendaire devient Champion du Monde par la fusion ou avec des pièces.',
+    ],
+  },
   {
     version: '0.75.8',
     date: '2026-12-03',
