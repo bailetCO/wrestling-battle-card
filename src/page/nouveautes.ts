@@ -2,11 +2,18 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.3';
+export const VERSION = '0.75.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.75.4',
+    date: '2026-12-03',
+    lignes: [
+      'Cartes de vraies personnes (série Noël, Créateurs) : un bouton « Voir son Instagram » dans la fiche de la carte, quand la personne a choisi de partager son compte.',
+    ],
+  },
   {
     version: '0.75.3',
     date: '2026-12-03',
