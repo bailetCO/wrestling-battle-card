@@ -62,7 +62,7 @@ Carte classique de Quentin (illustration jointe = référence pour la personne e
 ```
 
 Validée le 03/12/2026 avec un maillot WBC **bleu** et or (Corentin garde le bleu pour Quentin, déjà en bleu sur
-sa carte Noël). Image dans `public/createurs/quentin/classique/` ; présentation encore à recevoir.
+sa carte Noël). Carte, présentation et visage dans `public/createurs/quentin/classique/`.
 
 ### 3. Malik (Champion du Monde) : carte validée
 ```
@@ -70,12 +70,14 @@ Carte classique de Malik (illustration jointe = référence pour la personne et 
 ```
 
 Validée le 03/12/2026 telle quelle (quelques guirlandes et cadeaux discrets restent dans le fond, gardés par
-Corentin). Image dans `public/createurs/malik/classique/` ; présentation encore à recevoir.
+Corentin). Carte, présentation et visage dans `public/createurs/malik/classique/`.
 
 ### 4. Resul (Champion du Monde)
 ```
 Carte classique de Resul (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement), un genou posé au centre du tapis, il embrasse sa médaille d'or, le poing serré, les yeux fermés d'émotion ; confettis dorés et projecteurs. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
+
+Carte (médaille embrassée, à genoux) et présentation reçues le 03/12/2026, dans `public/createurs/resul/classique/` ; carte à valider.
 
 ### 5. Tengiz (Champion du Monde)
 ```
