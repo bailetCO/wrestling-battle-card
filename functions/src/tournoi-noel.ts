@@ -15,6 +15,7 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { ajouterCredit, estAdminComplet, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
+import { verifierCoach } from './clans-regles.js';
 import { TOURNOI_NOEL } from '../../src/moteur/index.js';
 import {
   classerNoel, idCreditNoel, phaseNoel, recompenseNoel, routeNoel, texteRecompense, tirerTableau, verifierCalendrier,
@@ -35,7 +36,8 @@ function compteReel(requete: CallableRequest): string {
   return requete.auth.uid;
 }
 
-interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; rapports?: Record<string, Rapport>; fini?: boolean; place?: number; points?: number; tours?: number; tombes?: number; periodes?: number; recupere?: boolean }
+// coach : pseudo et identifiant de coach (03/12/2026), pour « Ajouter en ami » depuis la liste des inscrits.
+interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; coach?: { pseudo: string; idCoach: string }; rapports?: Record<string, Rapport>; fini?: boolean; place?: number; points?: number; tours?: number; tombes?: number; periodes?: number; recupere?: boolean }
 
 const versTournoi = (id: string, d: FirebaseFirestore.DocumentData): TournoiNoel => ({
   id, titre: d.titre, ouverture: d.ouverture, finInscriptions: d.finInscriptions, finCombats: d.finCombats,
@@ -123,13 +125,22 @@ export const tournoi = onCall(OPTIONS, async (requete) => {
       const avant = await tx.get(refJ);
       const dt = await tx.get(refT);
       const fiche = { ...p.fiche };
-      const doc: JoueurDoc = { uid, nom: String(p.fiche?.no ?? 'Lutteur').slice(0, 16), fiche, grade: Math.max(1, Math.min(5, Number(p.grade) || 1)), inscrit: maintenant.toISOString() };
-      if (avant.exists) { tx.update(refJ, { nom: doc.nom, fiche, grade: doc.grade }); return; } // carte mise à jour avant la fin des inscriptions
+      const coach = verifierCoach(data.coach);
+      const doc: JoueurDoc = { uid, nom: String(p.fiche?.no ?? 'Lutteur').slice(0, 16), fiche, grade: Math.max(1, Math.min(5, Number(p.grade) || 1)), inscrit: maintenant.toISOString(), ...(coach ? { coach } : {}) };
+      if (avant.exists) { tx.update(refJ, { nom: doc.nom, fiche, grade: doc.grade, ...(coach ? { coach } : {}) }); return; } // carte mise à jour avant la fin des inscriptions
       if ((Number(dt.data()?.nbInscrits) || 0) >= TOURNOI_NOEL.maximum) throw new HttpsError('resource-exhausted', 'Le tableau est complet.');
       tx.set(refJ, doc);
       tx.update(refT, { nbInscrits: FieldValue.increment(1) });
     });
     return { ok: true };
+  }
+
+  // Liste des inscrits, pour un inscrit (Corentin, 03/12/2026) : nom de la carte, pseudo et identifiant de coach
+  // (pour « Ajouter en ami »), position (pour « Inviter dans mon pôle ») ; jamais l'uid des autres joueurs.
+  if (action === 'participants') {
+    const joueurs = (await refT.collection('joueurs').orderBy('inscrit').get()).docs.map((x) => x.data() as JoueurDoc);
+    if (!joueurs.some((j) => j.uid === uid)) throw new HttpsError('permission-denied', 'Inscris-toi pour voir les autres inscrits.');
+    return { ok: true, participants: joueurs.map((j, n) => ({ n, nom: j.nom, pseudo: j.coach?.pseudo ?? null, idCoach: j.coach?.idCoach ?? null, moi: j.uid === uid })) };
   }
 
   if (action === 'rapport') {

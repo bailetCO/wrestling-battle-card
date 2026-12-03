@@ -300,3 +300,21 @@ test('T4 (0.70.2) : une rencontre parfaite (5/5) doit avoir pris plus de temps, 
   assert.match(readFileSync('firebase/firestore.rules', 'utf8'), /match \/alertes\/\{joueur\} \{\s*allow read: if admin\(\);\s*allow write: if false;/);
   assert.match(readFileSync('functions/src/clans.ts', 'utf8'), /guerreTropRapide\(enCours!\.debut, Date\.now\(\), d\.rapports, parfaite\)/);
 });
+
+test('invitations au pôle depuis un tournoi (03/12/2026) : refus, limites, invitations valables, coach vérifié', async () => {
+  const { refusInvitation, invitationsValables, verifierCoach, INVITATIONS_PAR_JOUR, DUREE_INVITATION, MAX_MEMBRES } = await import('../functions/src/clans-regles');
+  const ok = { soiMeme: false, pleins: false, cibleDansPole: false, dejaInvite: false, envoyeesAujourdhui: 0 };
+  assert.equal(refusInvitation(ok), null);
+  assert.match(refusInvitation({ ...ok, soiMeme: true })!, /toi-même/);
+  assert.match(refusInvitation({ ...ok, pleins: true })!, new RegExp(String(MAX_MEMBRES)));
+  assert.match(refusInvitation({ ...ok, cibleDansPole: true })!, /déjà partie/);
+  assert.match(refusInvitation({ ...ok, dejaInvite: true })!, /déjà une invitation/);
+  assert.equal(refusInvitation({ ...ok, envoyeesAujourdhui: INVITATIONS_PAR_JOUR - 1 }), null);
+  assert.match(refusInvitation({ ...ok, envoyeesAujourdhui: INVITATIONS_PAR_JOUR })!, /demain/);
+  const m = 10 * DUREE_INVITATION;
+  const v = invitationsValables({ a: { nom: 'A', de: 'x', quand: m - 1000 }, b: { nom: 'B', de: 'y', quand: m - 10 }, vieux: { nom: 'V', de: 'z', quand: m - DUREE_INVITATION } }, m);
+  assert.deepEqual(v.map((x) => x.id), ['b', 'a']); // plus récente d'abord, la trop vieille disparaît
+  assert.deepEqual(invitationsValables(undefined, m), []);
+  assert.deepEqual(verifierCoach({ pseudo: ' Tony ', idCoach: 'abc123def' }), { pseudo: 'Tony', idCoach: 'abc123def' });
+  for (const x of [null, {}, { pseudo: 'To', idCoach: 'abc123def' }, { pseudo: 'Tony', idCoach: 'a/b' }, { pseudo: 'Tony', idCoach: 'abc' }]) assert.equal(verifierCoach(x), null);
+});

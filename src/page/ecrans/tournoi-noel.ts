@@ -18,8 +18,11 @@ import {
 } from '../tournoi-noel';
 import {
   actionAFaire, arreterTournoiNoel, creerTournoiNoel, dejaLu, erreurNoel, inscrireNoel, inscritsNoel, lireTournoiNoel, maRoute,
-  moiNoel, noterCombat, noterDuelEnCours, phaseActuelle, recupererNoel, tournoiNoel,
+  moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
 } from '../tournoi-noel-en-ligne';
+import { ajouterAmi, signalerAmitie } from '../parrainage';
+import { sauver } from '../collection';
+import { actionClan, lireMonClan } from '../clan';
 import { exemption, type MatchI } from '../tournoi';
 import { S, app, echap, enTete, portrait } from './commun';
 import { demarrer, htmlTourAncien } from './combat';
@@ -166,7 +169,8 @@ function blocInscription(t: TournoiNoel): string {
   if (p === 'avant') return `<section class="bloc"><h2>Bientôt</h2><p>Les inscriptions ouvrent ${quand(t.ouverture)}.</p></section>`;
   if (moi?.inscrit) {
     return `<section class="bloc tn-inscrit"><h2>✓ Tu es inscrit</h2><p>Ta carte Personnage est enregistrée. Si tu changes ton lutteur avant la fin des inscriptions, touche « Mettre à jour ma carte ».</p>
-      <p>Le tableau sera dévoilé ${quand(t.finInscriptions)}.</p><button class="secondaire" data-tn-inscrire>Mettre à jour ma carte</button><p class="etat-compte" role="status" data-tn-etat></p></section>`;
+      <p>Le tableau sera dévoilé ${quand(t.finInscriptions)}.</p><button class="secondaire" data-tn-inscrire>Mettre à jour ma carte</button><p class="etat-compte" role="status" data-tn-etat></p></section>
+      ${blocInscrits()}`;
   }
   if (!compteActuel()) return `<section class="bloc"><h2>Inscription</h2><p>Il faut un compte pour participer (ta carte est affrontée par les autres joueurs).</p><button class="principal" data-tn-compte>Me connecter</button></section>`;
   if (!S.collection.personnage) return `<section class="bloc"><h2>Inscription</h2><p>Crée d'abord ton lutteur : c'est ta carte Personnage qui participe.</p><a class="principal lien-bouton" href="#personnage">Créer mon lutteur</a></section>`;
@@ -247,7 +251,55 @@ function etat(msg: string, erreur = false) {
   if (el) { el.textContent = msg; el.classList.toggle('erreur', erreur); }
 }
 
+// ---------- Les inscrits (Corentin, 03/12/2026) ----------
+// Un inscrit voit les autres inscrits : il peut les ajouter en ami et les inviter dans son pôle.
+const blocInscrits = () => `<section class="bloc tn-inscrits" data-tn-inscrits><h2>Les inscrits</h2>
+  <p class="note">Ajoute-les en ami, ou invite-les dans ton pôle s'ils n'en ont pas.</p>
+  <button class="secondaire" data-tn-voir-inscrits>Voir les inscrits</button></section>`;
+
+async function remplirInscrits(bloc: HTMLElement, t: TournoiNoel) {
+  bloc.innerHTML = '<h2>Les inscrits</h2><p class="note">Chargement…</p>';
+  let liste: Participant[];
+  let pole = false;
+  try {
+    [liste, pole] = await Promise.all([participantsNoel(), lireMonClan().then((c) => !!c).catch(() => false)]);
+  } catch (e) { bloc.innerHTML = `<h2>Les inscrits</h2><p class="erreur">${echap((e as Error).message)}</p>`; return; }
+  const moi = liste.find((p) => p.moi);
+  const ligne = (p: Participant) => {
+    const ami = !!(p.idCoach && S.collection.amis[p.idCoach]);
+    const boutons = p.moi ? '<span class="note">Toi</span>' : `${!p.idCoach ? '' : ami ? '<span class="note">✓ Ami</span>' : `<button class="secondaire petit-bouton" data-tn-ami="${p.n}">Ajouter en ami</button>`}${pole ? `<button class="secondaire petit-bouton" data-tn-pole="${p.n}">Inviter dans mon pôle</button>` : ''}`;
+    return `<li><span><b>${echap(p.nom)}</b>${p.pseudo ? ` <small>Coach ${echap(p.pseudo)}</small>` : ''}</span><span class="tn-boutons">${boutons}</span></li>`;
+  };
+  bloc.innerHTML = `<h2>Les inscrits <small>${liste.length}</small></h2>
+    ${moi && !moi.idCoach ? '<p class="note">Pour que les autres puissent t\'ajouter en ami, touche « Mettre à jour ma carte ».</p>' : ''}
+    <ul class="liste-en-ligne">${liste.map(ligne).join('')}</ul>
+    ${pole ? '' : '<p class="note">Rejoins ou crée un pôle (Social) pour inviter des inscrits.</p>'}
+    <p class="etat-compte" role="status" data-tn-etat-inscrits></p>`;
+  const etatI = bloc.querySelector<HTMLElement>('[data-tn-etat-inscrits]')!;
+  bloc.querySelectorAll<HTMLButtonElement>('[data-tn-ami]').forEach((b) => b.addEventListener('click', () => {
+    const p = liste.find((x) => x.n === Number(b.dataset.tnAmi));
+    if (!p?.idCoach) return;
+    ajouterAmi(S.collection, p.idCoach, p.pseudo ?? p.nom);
+    sauver(S.collection);
+    void signalerAmitie(S.collection, p.idCoach).catch(() => false);
+    b.outerHTML = '<span class="note">✓ Ami</span>';
+  }));
+  bloc.querySelectorAll<HTMLButtonElement>('[data-tn-pole]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    etatI.textContent = 'Invitation…';
+    try {
+      await actionClan('inviterInscrit', { tournoi: t.id, n: Number(b.dataset.tnPole) });
+      b.outerHTML = '<span class="note">✓ Invité</span>';
+      etatI.textContent = 'Invitation envoyée : il la verra dans Social › Pôle Espoir.';
+    } catch (e) { etatI.textContent = (e as Error).message; b.disabled = false; }
+  }));
+}
+
 function brancher(t: TournoiNoel, route: Route | null) {
+  app.querySelector('[data-tn-voir-inscrits]')?.addEventListener('click', () => {
+    const bloc = app.querySelector<HTMLElement>('[data-tn-inscrits]');
+    if (bloc) void remplirInscrits(bloc, t);
+  });
   app.querySelector('[data-tn-compte]')?.addEventListener('click', () => fenetreCompte(''));
   app.querySelector<HTMLButtonElement>('[data-tn-inscrire]')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
@@ -256,7 +308,7 @@ function brancher(t: TournoiNoel, route: Route | null) {
     try {
       try { localStorage.removeItem('wbc-perso-public'); } catch { /* navigation privée */ } // carte publiée à jour tout de suite
       await publierMonPersonnage(S.collection);
-      await inscrireNoel();
+      await inscrireNoel(S.collection.coach ? { pseudo: S.collection.coach, idCoach: S.collection.idCoach } : undefined);
       if (location.hash === '#tournoi-noel') ecranTournoiNoel();
     } catch (e) { etat((e as Error).message, true); b.disabled = false; }
   });

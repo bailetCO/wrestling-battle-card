@@ -11,6 +11,7 @@
 //   joueursClan/<uid>             { clan, guerre } : le clan du joueur (un seul à la fois), sa dernière semaine de guerre
 //   guerresClans/<semaine>_<id>   points du clan pour la guerre de la semaine (étape C3) et ses participants
 //   guerresClansMois/<mois>_<id>  total du clan pour le mois (étape C4 : classement et récompenses du mois)
+//   invitationsPole/<uid>         { recues : { <id du pôle> : { nom, de, quand } } } : invitations reçues (03/12/2026)
 
 import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -19,6 +20,7 @@ import {
   ajouterMembre, cleNom, codeValide, guerreTropRapide, limiter, type Limites, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, suiteParfaites, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
   proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
+  refusInvitation, invitationsValables, type InvitationPole,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { OPTIONS } from './options.js';
@@ -424,6 +426,62 @@ export const clan = onCall(OPTIONS, async (requete) => {
         tx.set(refM, ajouterAuMois(gm.exists ? (gm.data() as MoisClan) : null, mois, id!, c.nom, uid, c.membres[uid].pseudo, points, maintenant));
         tx.set(refLien, { guerre: semaine, guerreEnCours: FieldValue.delete() }, { merge: true });
         return { ok: true, points, gagnes, total: ligne.points };
+      }
+      // ----- Invitations depuis la liste des inscrits d'un tournoi (Corentin, 03/12/2026) -----
+      case 'inviterInscrit': {
+        // Le joueur invité est désigné par sa position dans la liste des inscrits (son uid n'est jamais montré).
+        const idT = texte(d.tournoi);
+        const n = Number(d.n);
+        if (!/^[0-9a-f-]{36}$/.test(idT) || !Number.isInteger(n) || n < 0 || n > 1000) erreur('Joueur inconnu.');
+        const id = await monClan(tx, uid);
+        if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
+        const c = await clanDe(tx, id!);
+        if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun pôle.');
+        const inscrits = (await tx.get(db().collection(`tournois/${idT}/joueurs`).orderBy('inscrit'))).docs.map((x) => x.id);
+        if (!inscrits.includes(uid)) erreur('Inscris-toi d\'abord au tournoi.');
+        const cible = inscrits[n];
+        if (!cible) erreur('Joueur inconnu.');
+        const refLien = db().doc(`joueursClan/${uid}`);
+        const lien = (await tx.get(refLien)).data() as { invitations?: { jour: string; n: number } } | undefined;
+        const refInv = db().doc(`invitationsPole/${cible}`);
+        const inv = (await tx.get(refInv)).data() as { recues?: Record<string, InvitationPole> } | undefined;
+        const jour = new Date(maintenant).toISOString().slice(0, 10);
+        const envoyees = lien?.invitations?.jour === jour ? lien.invitations.n : 0;
+        const pb = refusInvitation({
+          soiMeme: cible === uid, pleins: nbMembres(c) >= MAX_MEMBRES, cibleDansPole: !!(await monClan(tx, cible!)),
+          dejaInvite: invitationsValables(inv?.recues, maintenant).some((x) => x.id === id), envoyeesAujourdhui: envoyees,
+        });
+        if (pb) erreur(pb);
+        const recues = Object.fromEntries(invitationsValables(inv?.recues, maintenant).map(({ id: k, ...v }) => [k, v]));
+        recues[id!] = { nom: c.nom, de: c.membres[uid].pseudo, quand: maintenant };
+        tx.set(refInv, { recues });
+        tx.set(refLien, { invitations: { jour, n: envoyees + 1 } }, { merge: true });
+        return { ok: true };
+      }
+      case 'mesInvitations': {
+        const inv = (await tx.get(db().doc(`invitationsPole/${uid}`))).data() as { recues?: Record<string, InvitationPole> } | undefined;
+        return { ok: true, invitations: invitationsValables(inv?.recues, maintenant) };
+      }
+      case 'accepterInvitation':
+      case 'refuserInvitation': {
+        const id = texte(d.id);
+        const refInv = db().doc(`invitationsPole/${uid}`);
+        const inv = (await tx.get(refInv)).data() as { recues?: Record<string, InvitationPole> } | undefined;
+        const valables = invitationsValables(inv?.recues, maintenant);
+        if (!valables.some((x) => x.id === id)) erreur('Cette invitation n\'existe plus.');
+        const reste = Object.fromEntries(valables.filter((x) => x.id !== id).map(({ id: k, ...v }) => [k, v]));
+        if (action === 'accepterInvitation') {
+          const p = profil();
+          if (await monClan(tx, uid)) erreur('Tu fais déjà partie d\'un pôle : quitte-le d\'abord.');
+          const c = await clanDe(tx, id);
+          const pb = ajouterMembre(c, uid, p, maintenant);
+          if (pb) erreur(pb);
+          ecrireClan(tx, id, c);
+          tx.set(db().doc(`joueursClan/${uid}`), { clan: id });
+          tx.delete(db().doc(`clans/${id}/demandes/${uid}`));
+        }
+        tx.set(refInv, { recues: reste });
+        return { ok: true, id };
       }
       default:
         throw new HttpsError('invalid-argument', 'Action inconnue.');
