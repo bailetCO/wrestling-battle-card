@@ -6,6 +6,9 @@
 // - La collection est enregistrée en ligne dans Firestore, comptes/<identifiant>, automatiquement,
 //   quelques secondes après chaque changement. Le format est celui du code de sauvegarde (compressé).
 // - Si le téléphone et le compte ont deux sauvegardes différentes, le joueur choisit.
+// - Deux appareils ouverts en même temps (0.70.1, bug B-A) : chaque écriture n'est acceptée que si la
+//   sauvegarde du compte n'a pas changé depuis la dernière lecture ou écriture de CET appareil. Sinon,
+//   l'appareil en retard n'écrase rien : le jeu s'y bloque et demande de le recharger (choix de Corentin).
 // Le jeu parle à Firebase par de simples appels web, sans la bibliothèque Firebase.
 
 import { exporterSauvegarde, importerSauvegarde } from './beta';
@@ -90,6 +93,7 @@ export async function connexionGoogle(jetonGoogle: string, adresse: string): Pro
 // Déconnexion : la collection reste sur ce téléphone ; une nouvelle session anonyme sera créée.
 export function deconnexion() {
   changerSession(null);
+  versionConnue = null;
 }
 
 // ---------- La sauvegarde en ligne ----------
@@ -98,7 +102,43 @@ export interface Resume { cartes: number; medailles: number; victoires: number; 
 export const resumeDe = (c: Collection): Resume => ({
   cartes: cartesPossedees(c), medailles: c.medailles, victoires: c.victoires, etape: c.histoire.etape, coach: c.coach ?? '',
 });
-export interface SauvegardeEnLigne { code: string; resume: Resume; maj: string }
+export interface SauvegardeEnLigne { code: string; resume: Resume; maj: string; version?: string }
+
+// Version de la sauvegarde du compte que cet appareil connaît (heure de dernière modification donnée par
+// Firestore) : '' = le compte n'a pas encore de sauvegarde ; null = pas encore lue (pas d'écriture).
+let versionConnue: { uid: string; version: string } | null = null;
+// Cet appareil est en retard sur un autre : plus aucune écriture jusqu'au rechargement du jeu.
+let perime = false;
+export const appareilPerime = () => perime;
+const CLE_PERIME = 'wbc-compte-perime';
+let surConflit: () => void = () => {};
+export function quandConflit(f: () => void) { surConflit = f; }
+export function signalerConflit() {
+  if (perime) return;
+  perime = true;
+  try { localStorage.setItem(CLE_PERIME, '1'); } catch { /* navigation privée */ }
+  surConflit();
+}
+// Au lancement suivant : l'appareil était en retard, il reprend la sauvegarde du compte sans demander.
+// Le dernier code envoyé par cet appareil (même si la réponse n'est pas encore arrivée).
+let dernierEnvoi: string | null = null;
+// Au retour sur le jeu : la sauvegarde du compte vient-elle d'un autre appareil ? `synchro` = le code
+// de la dernière sauvegarde envoyée ou reprise ici ; `local` = la collection de cet appareil.
+export function vientDAilleurs(enLigne: SauvegardeEnLigne, synchro: string | null, local: string): boolean {
+  if (!enLigne.code || !synchro) return false;
+  return ![synchro, local, dernierEnvoi].includes(enLigne.code);
+}
+
+export function etaitPerime(): boolean {
+  try { const v = localStorage.getItem(CLE_PERIME) === '1'; localStorage.removeItem(CLE_PERIME); return v; } catch { return false; }
+}
+
+// La condition jointe à chaque écriture : la sauvegarde du compte doit être celle que l'appareil connaît.
+export function condition(version: string): { updateTime: string } | { exists: false } {
+  return version ? { updateTime: version } : { exists: false };
+}
+// Réponse de Firestore à une écriture refusée parce que la condition n'est plus vraie.
+export const estConflit = (statut: number, corps: string) => (statut === 400 || statut === 409) && /FAILED_PRECONDITION|ABORTED|NOT_FOUND|ALREADY_EXISTS/.test(corps);
 
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 const champ = (f: Record<string, { stringValue?: string; integerValue?: string; timestampValue?: string }>, k: string) =>
@@ -108,27 +148,43 @@ export async function lireEnLigne(): Promise<SauvegardeEnLigne | null> {
   const s = await connexion();
   if (!s.compte) return null;
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/comptes/${s.uid}`, { headers: entete(s) });
-  if (r.status === 404) return null;
+  if (r.status === 404) { versionConnue = { uid: s.uid, version: '' }; return null; }
   if (!r.ok) throw new Error(`Lecture de la sauvegarde refusée (${r.status})`);
-  const f = ((await r.json()) as { fields?: Record<string, never> }).fields ?? {};
+  const doc = (await r.json()) as { fields?: Record<string, never>; updateTime?: string };
+  const f = doc.fields ?? {};
+  const version = doc.updateTime ?? '';
+  versionConnue = { uid: s.uid, version };
   return {
-    code: champ(f, 'code'), maj: champ(f, 'maj'),
+    code: champ(f, 'code'), maj: champ(f, 'maj'), version,
     resume: { cartes: Number(champ(f, 'cartes')), medailles: Number(champ(f, 'medailles')), victoires: Number(champ(f, 'victoires')), etape: Number(champ(f, 'etape')), coach: champ(f, 'coach') },
   };
 }
 
-export async function ecrireEnLigne(c: Collection): Promise<boolean> {
+// 'conflit' : un autre appareil a enregistré entre-temps ; rien n'est écrasé (et l'appareil se bloque).
+export async function ecrireEnLigne(c: Collection): Promise<boolean | 'conflit'> {
   const s = await connexion();
-  if (!s.compte) return false;
+  if (!s.compte || perime) return false;
+  // Jamais lue (lancement hors ligne…) : on n'écrit pas à l'aveugle, « Recharger ma progression » relit d'abord.
+  if (!versionConnue || versionConnue.uid !== s.uid) return false;
   const r0 = resumeDe(c);
+  const code = await exporterSauvegarde(c);
+  dernierEnvoi = code;
   const fields = {
-    code: { stringValue: await exporterSauvegarde(c) },
+    code: { stringValue: code },
     cartes: { integerValue: String(r0.cartes) }, medailles: { integerValue: String(r0.medailles) },
     victoires: { integerValue: String(r0.victoires) }, etape: { integerValue: String(r0.etape) }, coach: { stringValue: r0.coach },
   };
-  const corps = { writes: [{ update: { name: `${DOCS}/comptes/${s.uid}`, fields }, updateTransforms: [{ fieldPath: 'maj', setToServerValue: 'REQUEST_TIME' }] }] };
+  const corps = { writes: [{ update: { name: `${DOCS}/comptes/${s.uid}`, fields }, updateTransforms: [{ fieldPath: 'maj', setToServerValue: 'REQUEST_TIME' }], currentDocument: condition(versionConnue.version) }] };
   const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify(corps) });
-  return r.ok;
+  if (!r.ok) {
+    if (estConflit(r.status, await r.text().catch(() => ''))) { signalerConflit(); return 'conflit'; }
+    return false;
+  }
+  const rep = (await r.json().catch(() => ({}))) as { writeResults?: { updateTime?: string }[]; commitTime?: string };
+  const v = rep.writeResults?.[0]?.updateTime ?? rep.commitTime;
+  if (v) versionConnue = { uid: s.uid, version: v };
+  else versionConnue = null; // version inconnue : la prochaine écriture attendra une relecture
+  return true;
 }
 
 // Une collection « neuve » : rien joué sur ce téléphone (on prend alors la sauvegarde du compte sans demander).
@@ -174,7 +230,7 @@ export function programmerEnregistrement(c: Collection) {
   minuteur = setTimeout(async () => {
     minuteur = null;
     ecouteurs.forEach((f) => f('en-cours'));
-    const ok = await ecrireEnLigne(c).catch(() => false);
+    const ok = (await ecrireEnLigne(c).catch(() => false)) === true;
     if (ok) derniereSauvegarde = Date.now();
     ecouteurs.forEach((f) => f(ok ? 'ok' : 'erreur'));
   }, DELAI_ENREGISTREMENT);

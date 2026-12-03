@@ -5,7 +5,7 @@ import { brancherPays, choixPays } from './classement';
 // garder si le téléphone et le compte en ont deux différentes, proposition après quelques victoires,
 // indicateur « Sauvegardé ».
 
-import { collectionEnLigne, compteActuel, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
+import { appareilPerime, collectionEnLigne, compteActuel, etaitPerime, quandConflit, signalerConflit, vientDAilleurs, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
 import { exporterSauvegarde } from '../beta';
 import { accorderInvitation, invitationOk } from './beta';
 import { nouvelleCollection, sauver, surSauvegarde } from '../collection';
@@ -26,7 +26,10 @@ const texteResume = (r: Resume) => `${r.cartes} cartes · ${r.medailles} médail
 
 // Au démarrage : l'enregistrement automatique, et la synchronisation avec le compte.
 export function demarrerCompte() {
+  quandConflit(bloquerAppareil);
   surSauvegarde((c) => programmerEnregistrement(c));
+  // Retour sur le jeu (onglet ou appli remis au premier plan) : un autre appareil a-t-il joué entre-temps ?
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void verifierAutreAppareil(); });
   surEtatSauvegarde((e) => {
     document.querySelectorAll('.etat-cloud').forEach((x) => { x.textContent = e === 'en-cours' ? '☁ Sauvegarde…' : e === 'ok' ? '☁ Sauvegardé ✓' : '☁ Hors ligne'; });
     if (e === 'ok') void exporterSauvegarde(S.collection).then(noterSynchro);
@@ -53,17 +56,49 @@ async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | nul
   }
   etatSynchro = 'ok';
   const local = await exporterSauvegarde(S.collection);
+  // Bloqué au lancement précédent parce qu'un autre appareil avait joué : on reprend le compte sans demander.
+  if (etaitPerime() && enLigne?.code) return reprendre(enLigne);
   const d = await decision(S.collection, enLigne, changement);
   if (d === 'neuf') { S.collection = nouvelleCollection(); sauver(S.collection); noterSynchro(''); return route(); }
   if (d === 'identiques') return noterSynchro(local);
-  if (d === 'envoyer') { if (await ecrireEnLigne(S.collection).catch(() => false)) noterSynchro(local); return; }
+  if (d === 'envoyer') { if ((await ecrireEnLigne(S.collection).catch(() => false)) === true) noterSynchro(local); return; }
   if (d === 'reprendre') return reprendre(enLigne!);
   // Deux sauvegardes différentes. Hors connexion : si un seul côté a changé depuis la dernière synchro,
   // on suit ce côté sans rien demander.
   const synchro = lireSynchro();
   if (!connexion && synchro === local) return reprendre(enLigne!); // le téléphone n'a pas bougé : le compte est plus récent
-  if (!connexion && synchro === enLigne!.code) { if (await ecrireEnLigne(S.collection).catch(() => false)) noterSynchro(local); return; }
+  if (!connexion && synchro === enLigne!.code) { if ((await ecrireEnLigne(S.collection).catch(() => false)) === true) noterSynchro(local); return; }
   fenetreChoix(enLigne!);
+}
+
+// ---------- Deux appareils en même temps (0.70.1, bug B-A ; choix de Corentin, 03/12/2026) ----------
+// L'appareil en retard ne doit rien écraser : un message bloque le jeu et demande de le recharger.
+// Au rechargement, il reprend la collection du compte (etaitPerime, plus haut).
+function bloquerAppareil() {
+  if (document.querySelector('.blocage-appareil')) return;
+  const d = document.createElement('div');
+  d.className = 'blocage-appareil';
+  d.setAttribute('role', 'alertdialog');
+  d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="blocage-boite">
+    <h2>Ta collection a changé ailleurs</h2>
+    <p>Tu as joué avec ton compte sur un autre appareil. Pour ne rien perdre, ce jeu est en pause : recharge-le pour retrouver ta collection à jour.</p>
+    <p class="note">Ce qui a été fait ici depuis n'est pas gardé.</p>
+    <button class="principal" data-recharger-jeu>Recharger le jeu</button>
+  </div>`;
+  d.querySelector('[data-recharger-jeu]')!.addEventListener('click', () => location.reload());
+  document.body.appendChild(d);
+}
+
+let verificationEnCours = false;
+async function verifierAutreAppareil() {
+  if (!compteActuel() || appareilPerime() || verificationEnCours || etatSynchro !== 'ok') return;
+  verificationEnCours = true;
+  try {
+    const enLigne = await lireEnLigne().catch(() => null);
+    // Le compte a une sauvegarde que cet appareil n'a jamais envoyée ni reprise : un autre appareil a joué.
+    if (enLigne && vientDAilleurs(enLigne, lireSynchro(), await exporterSauvegarde(S.collection))) signalerConflit();
+  } finally { verificationEnCours = false; }
 }
 
 async function reprendre(enLigne: SauvegardeEnLigne) {
@@ -86,7 +121,7 @@ function fenetreChoix(enLigne: SauvegardeEnLigne) {
   f.querySelector('[data-garder="compte"]')!.addEventListener('click', () => { fermerFenetre(); void reprendre(enLigne); });
   f.querySelector('[data-garder="telephone"]')!.addEventListener('click', async () => {
     fermerFenetre();
-    if (await ecrireEnLigne(S.collection).catch(() => false)) noterSynchro(await exporterSauvegarde(S.collection));
+    if ((await ecrireEnLigne(S.collection).catch(() => false)) === true) noterSynchro(await exporterSauvegarde(S.collection));
     route(); // le menu affiche maintenant « Sauvegardé »
   });
 }
@@ -262,7 +297,7 @@ let changementEnCours = false;
 export async function changerDeCompte(etat: (t: string, erreur?: boolean) => void = () => {}) {
   if (compteActuel()) {
     etat('Enregistrement de ta collection sur ce compte…');
-    const ok = await ecrireEnLigne(S.collection).catch(() => false);
+    const ok = (await ecrireEnLigne(S.collection).catch(() => false)) === true;
     if (!ok) return etat('Ta collection n\'a pas pu être enregistrée en ligne (pas de réseau ?). Réessaie avant de changer de compte, pour ne rien perdre.', true);
     deconnexion();
     changementEnCours = true;
