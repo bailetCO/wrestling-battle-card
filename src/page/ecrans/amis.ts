@@ -554,7 +554,7 @@ export function ecranFinLigne() {
         <div class="verdict-portrait">${portrait(vainqueur.def)}</div>
         <h1 class="onomato ${gagne ? 'rouge' : 'bleu'}">${gagne ? 'VICTOIRE !' : 'DÉFAITE…'}</h1>
         <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
-        <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · ${echap(adv())} : ${echap(o.def.nom)} · ${e.tourGlobal} tours · salle ${echap(S.codeSalle.toUpperCase())}</p>
+        <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · ${echap(adv())} : ${echap(o.def.nom)} · ${e.tourGlobal} tour${e.tourGlobal > 1 ? 's' : ''} · salle ${echap(S.codeSalle.toUpperCase())}</p>
         ${v.auto ? '<p class="hist">' + icone('puissance') + ' Combat joué en automatique : l\'ordinateur a joué pour vous deux, selon vos niveaux de compte.</p>' : ''}
         ${S.adversaireInconnu && (S.paquetLigne?.cle === cle || defaiteVue === clePerte) ? lignePointsFin() : ''}
       </section>

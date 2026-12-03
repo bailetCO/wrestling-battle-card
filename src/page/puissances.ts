@@ -138,4 +138,13 @@ export const PUISSANCES: Record<string, Partial<Record<NiveauCarte, number>>> = 
   'champion-europe': { champion: 63 },
   'darius': { champion: 65 },
   'cocoach': { champion: 56 },
+  'noel-cocoach': { champion: 72 },
+  'noel-quentin': { champion: 73 },
+  'noel-malik': { champion: 76 },
+  'noel-resul': { champion: 64 },
+  'noel-tengiz': { champion: 63 },
+  'noel-christophe': { champion: 51 },
+  'noel-sofiane': { legendaire: 68, champion: 72 },
+  'noel-teamwarrior': { legendaire: 72, champion: 78 },
+  'noel-coachdavilutte': { legendaire: 67, champion: 68 },
 };
