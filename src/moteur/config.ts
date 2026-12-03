@@ -1250,6 +1250,9 @@ export interface RecompenseNoel { cartes?: number; styles?: number; pieces?: num
 export const EVENEMENT_NOEL = {
   debut: '2026-12-01', fin: '2026-12-24',
   prixStyle: 500, prixCarte: 1500,
+  // Booster de Noël en boutique (Corentin, 03/12/2026) : très cher exprès, pour que les cartes Noël se gagnent
+  // surtout en jouant ; un seul achat par jour.
+  prixBooster: 10000,
   semaines: [
     { id: 'noel-s1', debut: '2026-12-01', fin: '2026-12-07', titre: 'Gagne 10 combats', type: 'victoires', but: 10, recompense: { cartes: 1, styles: 1, pieces: 200 } },
     { id: 'noel-s2', debut: '2026-12-08', fin: '2026-12-14', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6, recompense: { boostersNoel: 1, pieces: 200 } },

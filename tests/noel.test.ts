@@ -58,8 +58,10 @@ test('quête 3 : seulement les victoires en ligne ; 1 style, 2 boosters épiques
   assert.equal(c.noel.progres['noel-s3'] ?? 0, 0);
   let g = null;
   for (let i = 0; i < 5; i++) g = noterNoel(c, enLigne, '2026-12-16', () => 0.5);
-  assert.equal(g!.boosters.length, 2);
-  assert.ok(g!.boosters.every((b) => b.type === 'epique'));
+  // 03/12/2026 : sachet de Noël (style + pièces) en premier, puis les 2 épiques.
+  assert.equal(g!.boosters.length, 3);
+  assert.equal(g!.boosters[0].serie, 'noel');
+  assert.ok(g!.boosters.slice(1).every((b) => b.type === 'epique'));
   assert.equal(c.stylesSerie.stock.noel, 1);
   assert.equal(c.dollars, p0 + 300);
 });

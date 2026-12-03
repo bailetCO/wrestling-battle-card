@@ -2,11 +2,30 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.0';
+export const VERSION = '0.75.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.75.2',
+    date: '2026-12-03',
+    lignes: [
+      'Fin d\'un combat classé : nouveau bouton « Relancer ? » juste sous le résultat, pour chercher tout de suite un autre adversaire.',
+      'Revanche ⚔️🤼‍♂️ : ton bouton scintille quand tu la demandes, et en rouge quand ton adversaire la demande. Appuie une 2e fois pour annuler.',
+      'Si ton adversaire quitte la salle, le bouton se grise : « Adversaire parti ».',
+      'Toutes les récompenses de Noël (quêtes, Tournoi, Boutique, cadeaux) s\'ouvrent maintenant dans le sachet de Noël rouge et or.',
+    ],
+  },
+  {
+    version: '0.75.1',
+    date: '2026-12-03',
+    lignes: [
+      'Le booster de Noël a maintenant son propre sachet rouge et or (récompense du Tournoi de Noël, des quêtes de Noël et du 24 décembre).',
+      'Il contient toujours 3 cartes de la série Noël, en priorité celles que tu n\'as pas encore.',
+      'Nouveau dans la Boutique de Noël : le booster de Noël, à 10 000 pièces (un par jour).',
+    ],
+  },
   {
     version: '0.75.0',
     date: '2026-12-03',
