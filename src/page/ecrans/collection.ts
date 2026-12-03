@@ -9,7 +9,9 @@ import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } fro
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
+import { jourParis } from '../phrases-chargement';
+import { maintenant } from '../heure';
+import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
@@ -178,7 +180,8 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 }
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
-let ongletSerie: IdSerie = 'base';
+// null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
+let ongletSerie: IdSerie | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; }
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
@@ -193,14 +196,16 @@ function illustrationsObtenues(liste: DefLutteur[]): number {
 }
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
+  // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string }[] = [
-    { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
+    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues(CARTES_CLASSIQUE)}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
+    { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
     { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
-    { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
-    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues(CARTES_CLASSIQUE)}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
+    { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
   ];
-  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = 'base';
+  // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
