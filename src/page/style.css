@@ -2180,6 +2180,8 @@ main.combat {
 .sachet-nb { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font: 700 10px var(--police); text-shadow: 0 1px 0 var(--contour); }
 .s-rare { filter: drop-shadow(0 0 10px rgba(220, 235, 255, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
 .s-epique { filter: drop-shadow(0 0 14px rgba(176, 108, 255, .8)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.s-noel { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .7)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); } /* booster de Noël (03/12/2026) */
+.s-noel .sachet-logo { top: 12.5%; }
 .rev-paquet .sachet { width: min(56vw, 230px); }
 .rev-paquet .sachet-logo { font-size: 15px; }
 .rev-paquet .sachet-type { font-size: 30px; }

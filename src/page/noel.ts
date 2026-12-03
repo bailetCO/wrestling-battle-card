@@ -38,7 +38,7 @@ export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster):
     c.exemplaires[id] = nbExemplaires(c, id) + 1;
     cartes.push(id);
   }
-  return { type: 'recompense', cartes, nouvelles };
+  return { type: 'recompense', cartes, nouvelles, serie: 'noel' };
 }
 
 // Carte Noël glissée dans un booster classique, rare ou épique (EVENEMENT_NOEL.dansBoosters) : une chance par

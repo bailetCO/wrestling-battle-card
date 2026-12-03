@@ -132,6 +132,7 @@ export interface Booster {
   dollars?: number;
   motifDollars?: string; // d'où viennent les pièces (0.70.0) ; sans motif : palier de médailles
   objets?: ObjetGagne[]; // le reste de la récompense, révélé comme une carte (0.70.0)
+  serie?: 'noel'; // booster de Noël (03/12/2026) : son propre sachet (public/ui/boosters/noel.webp)
 }
 
 // Toute récompense qui n'est ni une carte, ni des médailles, ni des pièces (0.70.0, choix de Corentin :
