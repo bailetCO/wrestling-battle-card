@@ -12,22 +12,26 @@ import { jourParis, prochainePhrase } from './phrases-chargement';
 const C = REGLES.chargement;
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 export const FONDS = ['quentin-bleu', 'quentin-rouge'];
+// Recherche d'un adversaire classé (03/12/2026, Corentin) : 45 s d'attente, donc 5 illustrations qui défilent,
+// les 2 de Quentin et 3 de Corentin (chaussures Nemea) : le coach et son groupe, le jeune lutteur qui entre
+// dans la salle de compétition, Cocoach dans son hamac à la plage.
+export const FONDS_RECHERCHE = [...FONDS, 'coach-salle', 'jeune-competition', 'cocoach-plage'];
 const adresseFond = (nom: string) => `${IMAGES}ui/chargement/${nom}.webp`;
 
 // Fait défiler les illustrations de l'écran (fondu entre deux images superposées).
-function defiler(ecran: HTMLElement): ReturnType<typeof setInterval> | null {
+function defiler(ecran: HTMLElement, fonds: string[]): ReturnType<typeof setInterval> | null {
   const a = ecran.querySelector<HTMLImageElement>('#chargement-img');
-  if (!a || FONDS.length < 2) return null;
+  if (!a || fonds.length < 2) return null;
   const b = a.cloneNode() as HTMLImageElement;
   b.removeAttribute('id');
   a.classList.add('ch-fond');
   b.classList.add('ch-fond', 'ch-cache');
   a.after(b);
-  let i = Math.max(0, FONDS.findIndex((f) => a.src.includes(f)));
+  let i = Math.max(0, fonds.findIndex((f) => a.src.includes(`/${f}.webp`)));
   let visible = a, cache = b;
   return setInterval(() => {
-    i = (i + 1) % FONDS.length;
-    cache.src = adresseFond(FONDS[i]);
+    i = (i + 1) % fonds.length;
+    cache.src = adresseFond(fonds[i]);
     // Audit B7 (30/11/2026) : le fondu ne commence qu'une fois la nouvelle image prête (avant, il
     // pouvait montrer deux images à moitié, ou une image encore en chargement).
     const [entrant, sortant] = [cache, visible];
@@ -105,7 +109,7 @@ function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | 
 export function finirChargement() {
   const ecran = document.getElementById('chargement');
   if (!ecran) return;
-  const minuteur = defiler(ecran);
+  const minuteur = defiler(ecran, FONDS);
   const minuteurPhrases = phrases(ecran);
   const duree = Math.max(500, C.ouvertureMs - C.studioMs - C.studioFonduMs);
   const fermer = () => retirer(ecran, minuteur, minuteurPhrases);
@@ -118,13 +122,14 @@ export interface Chargement { texte(t: string): void; fermer(): void }
 
 // Écran de chargement par-dessus le jeu. barreMs : durée de remplissage de la barre (null : barre
 // qui va et vient, pour une attente de durée inconnue). annuler : bouton « Annuler ».
-export function afficherChargement(o: { texte?: string; barreMs?: number | null; annuler?: () => void } = {}): Chargement {
+export function afficherChargement(o: { texte?: string; barreMs?: number | null; annuler?: () => void; fonds?: string[] } = {}): Chargement {
+  const fonds = o.fonds ?? FONDS;
   document.getElementById('chargement')?.remove();
   const ecran = document.createElement('div');
   ecran.id = 'chargement';
   ecran.setAttribute('role', 'status');
   ecran.setAttribute('aria-label', o.texte ?? 'Chargement');
-  const premier = FONDS[Math.floor(Math.random() * FONDS.length)];
+  const premier = fonds[Math.floor(Math.random() * fonds.length)];
   ecran.innerHTML = `
     <img id="chargement-img" alt="" src="${adresseFond(premier)}" />
     <img class="ch-titre" src="${IMAGES}ui/titre.webp" alt="Wrestling Battle Card" />
@@ -134,7 +139,7 @@ export function afficherChargement(o: { texte?: string; barreMs?: number | null;
       <div class="ch-barre${o.barreMs ? '' : ' ch-continue'}"><i></i>${o.barreMs ? '<b class="ch-pourcent">0%</b>' : ''}</div>
     </div>`;
   document.body.append(ecran);
-  const minuteur = defiler(ecran);
+  const minuteur = defiler(ecran, fonds);
   const minuteurPhrases = phrases(ecran);
   if (o.barreMs) remplirBarre(ecran, o.barreMs);
   let ferme = false;
