@@ -2355,7 +2355,9 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
 #chargement .ch-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: opacity .6s ease; }
 #chargement .ch-fond.ch-cache { opacity: 0; }
 /* Phrases de chargement (1er/12/2026) : au-dessus de la barre, en fondu. */
-#chargement .ch-phrase { margin: 0 0 6px; max-width: min(88vw, 420px); min-height: 2.7em; text-align: center; font: 600 15px/1.35 "Roboto", Arial, sans-serif; color: #fff; text-shadow: 0 2px 6px #000; transition: opacity .3s ease; }
+/* Ouverture (03/12/2026) : phrase en gros, blanc bordé de noir, juste au-dessus de la barre. */
+#chargement .ch-phrase { margin: 0 14px; max-width: min(92vw, 460px); min-height: 2.6em; text-align: center; font: 800 17px/1.3 var(--police); color: #fff; -webkit-text-stroke: .6px #050b1c; text-shadow: 0 2px 0 #050b1c, 0 0 8px rgba(0, 0, 0, .9); transition: opacity .3s ease; }
+#chargement .ch-bas small { margin: 0 14px; }
 #chargement .ch-phrase.ch-cache { opacity: 0; }
 #chargement .ch-barre.ch-continue i { width: 35%; animation: ch-va-vient 1.4s ease-in-out infinite alternate; }
 @keyframes ch-va-vient { from { transform: translateX(-10%); } to { transform: translateX(195%); } }
@@ -3238,3 +3240,37 @@ a.lb-evenement { color: inherit; text-decoration: none; }
 .tournoi-noel .tn-table tr.recompense td:first-child { color: #f2c14e; font-weight: 900; }
 .tournoi-noel .tn-table tr.moi { background: rgba(242, 193, 78, .16); font-weight: 700; }
 .tournoi-noel .tableau-tournoi h3 { margin: 10px 0 4px; font-size: 14px; }
+
+/* Bouton à confirmer d'un 2e appui (03/12/2026, signalement de Corentin) : partout où le 1er appui affiche
+   « Appuie encore… » (data-confirme), le bouton change de couleur et pulse, pour qu'on voie la demande. */
+button[data-confirme]:not(.mini-carte) { background: linear-gradient(180deg, #ffb347, #e8590c) !important; color: #fff !important; border-color: #b8440a !important; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: 0 0 0 3px rgba(255,159,67,.4); animation: a-confirmer .9s ease-in-out infinite alternate; }
+@keyframes a-confirmer { from { box-shadow: 0 0 0 2px rgba(255,159,67,.35); } to { box-shadow: 0 0 0 6px rgba(255,159,67,.15); } }
+@media (prefers-reduced-motion: reduce) { button[data-confirme] { animation: none; } }
+/* Achat en euros fermé (03/12/2026) : bouton grisé « Bientôt disponible ». */
+button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !important; border-color: #343b4a !important; opacity: .85; box-shadow: none; }
+
+/* Questions de JARVIS à l'administrateur (03/12/2026) : fenêtre prioritaire, au-dessus de toutes les autres. */
+.voile-jarvis { position: fixed; inset: 0; z-index: 950; background: rgba(4, 12, 30, .86); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.qj-fenetre { width: min(100%, 460px); max-height: calc(100dvh - 24px); overflow-y: auto; border: 3px solid var(--orange); border-radius: 18px; }
+.qj-haut { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; }
+.qj-haut img { border-radius: 50%; flex: none; }
+.qj-haut span { display: grid; }
+.qj-haut small { opacity: .8; }
+.qj-question { white-space: pre-line; }
+.qj-form { display: grid; gap: 8px; }
+.qj-choix { display: grid; gap: 6px; }
+.qj-option { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; cursor: pointer; }
+.qj-option:has(input:checked) { border-color: var(--orange); background: rgba(255,159,67,.14); }
+.qj-option input { margin-top: 3px; }
+.qj-form textarea { width: 100%; box-sizing: border-box; font: 500 15px/1.35 var(--police); padding: 8px; border-radius: 10px; }
+.qj-nav { display: flex; gap: 8px; justify-content: space-between; margin-top: 10px; }
+.qj-nav button { flex: 1; }
+
+/* Tableau de bord : mini-collection des cartes Personnage illustrées (03/12/2026). */
+.tb-mini-collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.tb-mini-carte { display: grid; gap: 4px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: center; }
+.tb-mini-carte .cs-face { width: 100%; }
+.tb-mini-carte small { font-size: 11px; opacity: .85; overflow-wrap: anywhere; }
+.tb-grande-carte { display: block; width: min(100%, 360px); margin: 0 auto 10px; border-radius: 14px; }
+.qj-prochain { margin: 0 0 8px; font-size: 14px; }
+.qj-prochain b { color: var(--orange); }

@@ -64,6 +64,8 @@ sur GitHub le demande, sauf quand Corentin écrit « publie et fusionne » dans 
    - **description en français simple** : ce qui change pour les joueurs, puis ce qui change
      dans les outils (s'il y en a), les vérifications faites (nombre de tests),
      et comment tester après publication ;
+   - si des signalements sont traités : section « Signalements traités » (skill `/signalement`, étape 6),
+     ceux de l'administrateur **en gras** avec 🛡️ Admin, ceux des joueurs en texte normal sans pseudo ;
    - terminer par les lignes d'attribution demandées par la session.
    - Si les outils GitHub ne répondent pas : donner à l'utilisateur ce lien, à ouvrir pour créer
      la demande lui-même :

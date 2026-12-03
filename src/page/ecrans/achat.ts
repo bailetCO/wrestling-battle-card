@@ -5,7 +5,6 @@
 
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
-import { adminConnu } from '../admin';
 import { FIREBASE, connexion } from '../firebase';
 import { passActif, tempsRestant } from '../pass';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -36,13 +35,14 @@ async function creerPaiement(produit: string): Promise<string> {
   return rep.result.url;
 }
 
-// Démo (1er/12/2026) : achats en euros fermés aux joueurs (l'administrateur garde le paiement de test).
-export const paiementsFermes = () => !REGLES.paiementsOuverts && !adminConnu();
+// Démo (1er/12/2026) : achats en euros fermés. Depuis le 03/12/2026 (signalement de Corentin), fermés aussi pour
+// l'administrateur : partout un bouton grisé « Bientôt disponible », et l'achat en pièces quand il existe.
+export const paiementsFermes = () => !REGLES.paiementsOuverts;
 
 export function fenetreAchat(produitId: string) {
   const p = REGLES.boutiqueEuros[produitId];
   if (!p) return;
-  // Démo : paiements fermés aux joueurs (REGLES.paiementsOuverts), sauf pour l'administrateur (tests).
+  // Démo : paiements en euros fermés pour tous (REGLES.paiementsOuverts).
   if (paiementsFermes()) {
     const f = ouvrirFenetre(`
       <h2>Paiements bientôt disponibles</h2>

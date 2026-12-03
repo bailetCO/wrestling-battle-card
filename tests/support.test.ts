@@ -42,10 +42,10 @@ test('support : les mots du joueur font reconnaître un problème connu (accents
   assert.match(repliqueChoix(2), /ressemble/);
 });
 
-test('support : une idée part sans capture ; un problème en demande toujours une', () => {
+test('support : une idée comme un problème part sans capture (facultative depuis le 03/12/2026)', () => {
   const base = { sujets: ['combats'], texte: 'Un mode à deux sur le même téléphone', pseudo: 'Coach', age15: false, email: '', version: '0.69.3', ecranJeu: 'support', appareil: 'x', ecran: '390×844', combat: '', capture: '', capture2: '' };
   assert.ok(typeof validerSignalement({ ...base, theme: 'idee' }) !== 'string');
-  assert.match(validerSignalement({ ...base, theme: 'autre' }) as string, /capture/);
+  assert.ok(typeof validerSignalement({ ...base, theme: 'autre' }) !== 'string');
 });
 
 test('mes signalements : statut lisible, lecture des champs, règle « chacun lit les siens »', () => {

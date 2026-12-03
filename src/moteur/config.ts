@@ -422,7 +422,12 @@ export const REGLES = {
   // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :
   // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
-  chargement: { studioMs: 2600, ouvertureMs: 4000, // studioMs : écran d'ouverture « STUDIO COCOACH » (02/12/2026)
+  // Ouverture (03/12/2026, Corentin, inspirée de Clash Royale) : 5 s au total ; logo 2,2 s, extinction vers le noir
+  // studioFonduMs, puis la barre de chargement se remplit jusqu'à ouvertureMs.
+  // Passage automatique du skill /signalement (03/12/2026) : tâches planifiées toutes les heures, à cette minute
+  // (heure de Paris, décalage d'heures entières : même minute partout). Affiché au tableau de bord de l'admin.
+  jarvisPassage: { minute: 7, intervalleMin: 60 },
+  chargement: { studioMs: 2200, studioFonduMs: 300, ouvertureMs: 5000, // studioMs : écran d'ouverture « STUDIO COCOACH » (02/12/2026)
     avantCombatMs: 3000, defilementMs: 5000 },
   // Phrases des écrans de chargement (1er/12/2026) : à partir de `debut` (jour à Paris), une phrase au-dessus
   // de la barre, changée toutes les `changementMs` ; les phrases de la bêta jusqu'à `finBeta` inclus, puis
@@ -452,7 +457,7 @@ export const REGLES = {
   // On les reprend ici pour l'affichage.
   boutiqueEuros: PRODUITS,
   // Démo (1er/12/2026, choix de Corentin) : paiements en euros fermés aux joueurs (« Paiements bientôt
-  // disponibles ») tant que Stripe est en mode test. L'administrateur garde le paiement de test.
+  // disponibles ») tant que Stripe est en mode test. Fermés aussi pour l'administrateur depuis le 03/12/2026.
   // Passer à true pour le lancement officiel, une fois Stripe en mode réel.
   paiementsOuverts: false,
 
