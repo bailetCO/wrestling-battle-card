@@ -490,3 +490,35 @@ export const PARFAITES_ALERTE = 3;
 export function suiteParfaites(avant: number, gagnes: number, duels: number): number {
   return gagnes >= duels ? avant + 1 : 0;
 }
+
+// ---------- Invitations depuis la liste des inscrits d'un tournoi (Corentin, 03/12/2026) ----------
+// Tout membre d'un pôle peut inviter un inscrit du même tournoi ; l'invité accepte ou refuse (Social › Pôle).
+// invitationsPole/<uid de l'invité> : { recues: { <id du pôle>: InvitationPole } }, lu seulement par le serveur.
+export interface InvitationPole { nom: string; de: string; quand: number }
+export const INVITATIONS_PAR_JOUR = 20; // par membre qui invite
+export const DUREE_INVITATION = 7 * JOUR; // une invitation plus ancienne n'est plus montrée
+
+// Pourquoi l'invitation est refusée (null : elle peut partir).
+export function refusInvitation(o: { soiMeme: boolean; pleins: boolean; cibleDansPole: boolean; dejaInvite: boolean; envoyeesAujourdhui: number }): string | null {
+  if (o.soiMeme) return 'Tu ne peux pas t\'inviter toi-même.';
+  if (o.pleins) return `Ton pôle est complet (${MAX_MEMBRES} membres).`;
+  if (o.cibleDansPole) return 'Ce joueur fait déjà partie d\'un pôle.';
+  if (o.dejaInvite) return 'Ce joueur a déjà une invitation de ton pôle.';
+  if (o.envoyeesAujourdhui >= INVITATIONS_PAR_JOUR) return `Tu as déjà envoyé ${INVITATIONS_PAR_JOUR} invitations aujourd'hui : réessaie demain.`;
+  return null;
+}
+
+// Invitations encore valables, les plus récentes d'abord.
+export function invitationsValables(recues: Record<string, InvitationPole> | undefined, maintenant: number): (InvitationPole & { id: string })[] {
+  return Object.entries(recues ?? {}).filter(([, v]) => v && maintenant - v.quand < DUREE_INVITATION)
+    .map(([id, v]) => ({ id, ...v })).sort((a, b) => b.quand - a.quand);
+}
+
+// Identifiant de coach et pseudo envoyés à l'inscription d'un tournoi (null : absents ou invalides).
+export function verifierCoach(x: unknown): { pseudo: string; idCoach: string } | null {
+  if (!x || typeof x !== 'object') return null;
+  const p = x as Record<string, unknown>;
+  if (typeof p.idCoach !== 'string' || !/^[a-z0-9]{6,40}$/i.test(p.idCoach)) return null;
+  if (typeof p.pseudo !== 'string' || p.pseudo.trim().length < 3 || p.pseudo.trim().length > 16) return null;
+  return { pseudo: pseudoAffichable(p.pseudo.trim()), idCoach: p.idCoach };
+}

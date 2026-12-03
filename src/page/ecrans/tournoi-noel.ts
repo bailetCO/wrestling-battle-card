@@ -10,16 +10,22 @@ import { enregistrerFiche } from '../personnage';
 import { appliquerPhoto } from '../photos-cartes';
 import { poserFond } from '../fonds';
 import { sonFin } from '../son';
-import { publierMonPersonnage } from '../adversaires-ordi';
+import { personnagesDuJour, publierMonPersonnage } from '../adversaires-ordi';
+import { PREFIXE_CHAMPION, TAILLE_ENTRAINEMENT, UID_MOI, classementEntrainement, tableauEntrainement } from '../entrainement-noel';
+import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
+import { gradeDe } from '../collection';
 import { maintenant } from '../heure';
 import {
-  classerNoel, decompte, graineCombat, idEntrant, premierQuart, texteRecompense, cartesTableau,
-  type Rapport, type Route, type TournoiNoel,
+  classerNoel, decompte, graineCombat, idEntrant, premierQuart, routeNoel, texteRecompense, cartesTableau,
+  type Rapport, type ResultatNoel, type Route, type TableauNoel, type TournoiNoel,
 } from '../tournoi-noel';
 import {
   actionAFaire, arreterTournoiNoel, creerTournoiNoel, dejaLu, erreurNoel, inscrireNoel, inscritsNoel, lireTournoiNoel, maRoute,
-  moiNoel, noterCombat, noterDuelEnCours, phaseActuelle, recupererNoel, tournoiNoel,
+  moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
 } from '../tournoi-noel-en-ligne';
+import { ajouterAmi, signalerAmitie } from '../parrainage';
+import { sauver } from '../collection';
+import { actionClan, lireMonClan } from '../clan';
 import { exemption, type MatchI } from '../tournoi';
 import { S, app, echap, enTete, portrait } from './commun';
 import { demarrer, htmlTourAncien } from './combat';
@@ -140,6 +146,7 @@ export function ecranTournoiNoel() {
     <main class="sous-menu tournoi-noel">
       ${enTete(`🏆 ${echap(t.titre)}`, sous)}
       ${p === 'inscriptions' || p === 'avant' ? blocInscription(t) : ''}
+      ${p === 'inscriptions' && fichePersonnage(S.collection.personnage, S.collection.coach) ? blocEntrainement() : ''}
       ${p === 'combats' ? blocCombats(t, route) : ''}
       ${p === 'fini' ? blocFin() : ''}
       ${blocResultat(t)}
@@ -152,7 +159,7 @@ export function ecranTournoiNoel() {
           <li><b>Récompenses</b> à récupérer ensuite</li>
         </ul>
         <p>Tu inscris <b>ta carte Personnage</b>. À la fin des inscriptions, le tableau est dévoilé : le même pour tous, en double tableau (une défaite t'envoie dans le tableau des perdants, une deuxième t'élimine). Tu affrontes les cartes Personnage des autres inscrits, jouées par l'ordinateur.</p>
-        <p>Tu es classé dans le <b>Résultat du Tournoi</b> quand tu as joué <b>tous</b> tes combats : d'abord ta place dans le tableau, puis le total de points marqués, puis le nombre de tours de combat (moins, c'est mieux).</p>
+        <p>Tu es classé dans le <b>Résultat du Tournoi</b> quand tu as joué <b>tous</b> tes combats : d'abord ta place dans le tableau, puis le nombre de <b>tombés</b>, puis le total de <b>points marqués</b>, puis le nombre de <b>périodes jouées</b> (moins, c'est mieux : tu as fini tes combats vite).</p>
       </section>
       ${blocRecompenses(inscrits)}
     </main>`;
@@ -166,7 +173,8 @@ function blocInscription(t: TournoiNoel): string {
   if (p === 'avant') return `<section class="bloc"><h2>Bientôt</h2><p>Les inscriptions ouvrent ${quand(t.ouverture)}.</p></section>`;
   if (moi?.inscrit) {
     return `<section class="bloc tn-inscrit"><h2>✓ Tu es inscrit</h2><p>Ta carte Personnage est enregistrée. Si tu changes ton lutteur avant la fin des inscriptions, touche « Mettre à jour ma carte ».</p>
-      <p>Le tableau sera dévoilé ${quand(t.finInscriptions)}.</p><button class="secondaire" data-tn-inscrire>Mettre à jour ma carte</button><p class="etat-compte" role="status" data-tn-etat></p></section>`;
+      <p>Le tableau sera dévoilé ${quand(t.finInscriptions)}.</p><button class="secondaire" data-tn-inscrire>Mettre à jour ma carte</button><p class="etat-compte" role="status" data-tn-etat></p></section>
+      ${blocInscrits()}`;
   }
   if (!compteActuel()) return `<section class="bloc"><h2>Inscription</h2><p>Il faut un compte pour participer (ta carte est affrontée par les autres joueurs).</p><button class="principal" data-tn-compte>Me connecter</button></section>`;
   if (!S.collection.personnage) return `<section class="bloc"><h2>Inscription</h2><p>Crée d'abord ton lutteur : c'est ta carte Personnage qui participe.</p><a class="principal lien-bouton" href="#personnage">Créer mon lutteur</a></section>`;
@@ -177,7 +185,7 @@ function blocCombats(t: TournoiNoel, route: Route | null): string {
   const moi = moiNoel();
   if (!moi?.inscrit) return '<section class="bloc"><h2>Inscriptions closes</h2><p>Tu n\'es pas inscrit à ce tournoi. Suis le Résultat du Tournoi ci-dessous !</p></section>';
   if (!route) return '<section class="bloc"><p class="note">Préparation du tableau…</p></section>';
-  if (route.prochain === null) return `<section class="bloc tn-fini"><h2>Tous tes combats sont joués ✓</h2><p>Tu finis <b>${place(route.place!)}</b> du tableau · ${route.points} points marqués · ${route.tours} tours de combat.</p><p class="note">Ton classement final est connu ${quand(t.finCombats)}.</p></section>`;
+  if (route.prochain === null) return `<section class="bloc tn-fini"><h2>Tous tes combats sont joués ✓</h2><p>Tu finis <b>${place(route.place!)}</b> du tableau · ${route.tombes} tombé${route.tombes > 1 ? 's' : ''} · ${route.points} points marqués · ${route.periodes} période${route.periodes > 1 ? 's' : ''} jouée${route.periodes > 1 ? 's' : ''}.</p><p class="note">Ton classement final est connu ${quand(t.finCombats)}.</p></section>`;
   const m = route.t.matchs[route.prochain];
   const lui = m.a === 0 ? m.b! : m.a!;
   const idLui = route.t.lutteurs[lui];
@@ -206,8 +214,8 @@ function blocResultat(t: TournoiNoel): string {
   const quart = premierQuart(t.tableau.entrants.length);
   return `<section class="bloc tn-resultat"><h2>Résultat du Tournoi</h2>
     <p class="note">Un joueur apparaît ici quand il a joué tous ses combats. Les ${quart} premier${quart > 1 ? 's' : ''} gagne${quart > 1 ? 'nt' : ''} une récompense de Noël.</p>
-    ${liste.length ? `<table class="tn-table"><thead><tr><th>#</th><th>Lutteur</th><th>Place</th><th>Pts</th><th>Tours</th></tr></thead><tbody>
-      ${liste.map((r, i) => `<tr class="${r.uid === moi ? 'moi' : ''}${i < quart ? ' recompense' : ''}"><td>${i + 1}</td><td>${echap(r.nom)}</td><td>${place(r.place)}</td><td>${r.points}</td><td>${r.tours}</td></tr>`).join('')}
+    ${liste.length ? `<table class="tn-table"><thead><tr><th>#</th><th>Lutteur</th><th>Place</th><th title="Tombés">Tombés</th><th>Pts</th><th title="Périodes jouées">Pér.</th></tr></thead><tbody>
+      ${liste.map((r, i) => `<tr class="${r.uid === moi ? 'moi' : ''}${i < quart ? ' recompense' : ''}"><td>${i + 1}</td><td>${echap(r.nom)}</td><td>${place(r.place)}</td><td>${r.tombes ?? 0}</td><td>${r.points}</td><td>${r.periodes ?? '–'}</td></tr>`).join('')}
     </tbody></table>` : '<p>Personne n\'a encore fini ses combats.</p>'}</section>`;
 }
 
@@ -247,7 +255,92 @@ function etat(msg: string, erreur = false) {
   if (el) { el.textContent = msg; el.classList.toggle('erreur', erreur); }
 }
 
+// ---------- Tournoi d'entraînement (Corentin, 03/12/2026) ----------
+// Pendant les inscriptions : un tableau de 8 cartes joué comme le vrai, puis le même classement. Sur le téléphone.
+let entr: { tab: TableauNoel; rapports: Record<string, Rapport>; classement?: ReturnType<typeof classementEntrainement> } | null = null;
+
+const champ = (r: ResultatNoel) => r.uid.startsWith(PREFIXE_CHAMPION); // Champion du Monde ajouté (entraînement)
+function blocEntrainement(): string {
+  if (!entr) {
+    return `<section class="bloc tn-entrainement"><h2>🎯 Tournoi d'entraînement</h2>
+      <p>Pour comprendre comment ça marche avant le vrai : un tableau de ${TAILLE_ENTRAINEMENT} cartes de joueurs du jour, les mêmes combats, puis le même classement. Sans récompense, autant de fois que tu veux.</p>
+      <button class="secondaire" data-tn-entrainer>S'entraîner</button></section>`;
+  }
+  const route = routeNoel(entr.tab, UID_MOI, entr.rapports);
+  if (!route) return '';
+  const tete = '<h2>🎯 Tournoi d\'entraînement</h2>';
+  if (route.prochain !== null) {
+    const m = route.t.matchs[route.prochain];
+    const idLui = route.t.lutteurs[m.a === 0 ? m.b! : m.a!];
+    return `<section class="bloc tn-entrainement prochain-combat">${tete}<h3>${echap(nomMatch(route, m))}</h3>
+      <div class="tn-duel">${portrait(trouverLutteur(route.t.lutteurs[0]))}<i>contre</i>${portrait(trouverLutteur(idLui))}</div>
+      <p><b class="moi">${echap(nomLutteur(route.t.lutteurs[0]))}</b> contre <b>${echap(nomLutteur(idLui))}</b></p>
+      <p class="note">Comme dans le vrai tournoi, quitter un combat le compte comme perdu.</p>
+      <div class="fin-boutons"><button class="principal" data-tn-combattre-entr>Combattre</button><button class="lien" data-tn-arreter-entr>Arrêter l'entraînement</button></div></section>
+      ${blocTableau(route)}`;
+  }
+  const liste = entr.classement ??= classementEntrainement(entr.tab, entr.rapports); // calculé une fois
+  const rang = liste.findIndex((r) => r.uid === UID_MOI) + 1;
+  return `<section class="bloc tn-entrainement tn-resultat">${tete}
+    <p>Tu finis <b>${rangTexte(rang)}</b> du classement d'entraînement · ${route.tombes} tombé${route.tombes > 1 ? 's' : ''} · ${route.points} points · ${route.periodes} période${route.periodes > 1 ? 's' : ''}.</p>
+    <p class="note">Entraînement : pas de récompense. Dans le vrai tournoi, le premier quart du classement est récompensé.</p>
+    <table class="tn-table"><thead><tr><th>#</th><th>Lutteur</th><th>Place</th><th>Tombés</th><th>Pts</th><th>Pér.</th></tr></thead><tbody>
+      ${liste.map((r, i) => `<tr class="${r.uid === UID_MOI ? 'moi' : ''}${i < premierQuart(entr!.tab.entrants.length) ? ' recompense' : ''}"><td>${i + 1}</td><td>${echap(r.nom)}</td><td>${place(r.place)}</td><td>${champ(r) ? '–' : r.tombes ?? 0}</td><td>${champ(r) ? '–' : r.points}</td><td>${champ(r) ? '–' : r.periodes ?? '–'}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="note">Les Champions du Monde ajoutés pour compléter le tableau sont classés à leur place, sans détail.</p>
+    <div class="fin-boutons"><button class="principal" data-tn-entrainer>Recommencer</button><button class="lien" data-tn-arreter-entr>Fermer</button></div></section>
+    ${blocTableau(route)}`;
+}
+
+// ---------- Les inscrits (Corentin, 03/12/2026) ----------
+// Un inscrit voit les autres inscrits : il peut les ajouter en ami et les inviter dans son pôle.
+const blocInscrits = () => `<section class="bloc tn-inscrits" data-tn-inscrits><h2>Les inscrits</h2>
+  <p class="note">Ajoute-les en ami, ou invite-les dans ton pôle s'ils n'en ont pas.</p>
+  <button class="secondaire" data-tn-voir-inscrits>Voir les inscrits</button></section>`;
+
+async function remplirInscrits(bloc: HTMLElement, t: TournoiNoel) {
+  bloc.innerHTML = '<h2>Les inscrits</h2><p class="note">Chargement…</p>';
+  let liste: Participant[];
+  let pole = false;
+  try {
+    [liste, pole] = await Promise.all([participantsNoel(), lireMonClan().then((c) => !!c).catch(() => false)]);
+  } catch (e) { bloc.innerHTML = `<h2>Les inscrits</h2><p class="erreur">${echap((e as Error).message)}</p>`; return; }
+  const moi = liste.find((p) => p.moi);
+  const ligne = (p: Participant) => {
+    const ami = !!(p.idCoach && S.collection.amis[p.idCoach]);
+    const boutons = p.moi ? '<span class="note">Toi</span>' : `${!p.idCoach ? '' : ami ? '<span class="note">✓ Ami</span>' : `<button class="secondaire petit-bouton" data-tn-ami="${p.n}">Ajouter en ami</button>`}${pole ? `<button class="secondaire petit-bouton" data-tn-pole="${p.n}">Inviter dans mon pôle</button>` : ''}`;
+    return `<li><span><b>${echap(p.nom)}</b>${p.pseudo ? ` <small>Coach ${echap(p.pseudo)}</small>` : ''}</span><span class="tn-boutons">${boutons}</span></li>`;
+  };
+  bloc.innerHTML = `<h2>Les inscrits <small>${liste.length}</small></h2>
+    ${moi && !moi.idCoach ? '<p class="note">Pour que les autres puissent t\'ajouter en ami, touche « Mettre à jour ma carte ».</p>' : ''}
+    <ul class="liste-en-ligne">${liste.map(ligne).join('')}</ul>
+    ${pole ? '' : '<p class="note">Rejoins ou crée un pôle (Social) pour inviter des inscrits.</p>'}
+    <p class="etat-compte" role="status" data-tn-etat-inscrits></p>`;
+  const etatI = bloc.querySelector<HTMLElement>('[data-tn-etat-inscrits]')!;
+  bloc.querySelectorAll<HTMLButtonElement>('[data-tn-ami]').forEach((b) => b.addEventListener('click', () => {
+    const p = liste.find((x) => x.n === Number(b.dataset.tnAmi));
+    if (!p?.idCoach) return;
+    ajouterAmi(S.collection, p.idCoach, p.pseudo ?? p.nom);
+    sauver(S.collection);
+    void signalerAmitie(S.collection, p.idCoach).catch(() => false);
+    b.outerHTML = '<span class="note">✓ Ami</span>';
+  }));
+  bloc.querySelectorAll<HTMLButtonElement>('[data-tn-pole]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    etatI.textContent = 'Invitation…';
+    try {
+      await actionClan('inviterInscrit', { tournoi: t.id, n: Number(b.dataset.tnPole) });
+      b.outerHTML = '<span class="note">✓ Invité</span>';
+      etatI.textContent = 'Invitation envoyée : il la verra dans Social › Pôle Espoir.';
+    } catch (e) { etatI.textContent = (e as Error).message; b.disabled = false; }
+  }));
+}
+
 function brancher(t: TournoiNoel, route: Route | null) {
+  app.querySelector('[data-tn-voir-inscrits]')?.addEventListener('click', () => {
+    const bloc = app.querySelector<HTMLElement>('[data-tn-inscrits]');
+    if (bloc) void remplirInscrits(bloc, t);
+  });
   app.querySelector('[data-tn-compte]')?.addEventListener('click', () => fenetreCompte(''));
   app.querySelector<HTMLButtonElement>('[data-tn-inscrire]')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
@@ -256,7 +349,7 @@ function brancher(t: TournoiNoel, route: Route | null) {
     try {
       try { localStorage.removeItem('wbc-perso-public'); } catch { /* navigation privée */ } // carte publiée à jour tout de suite
       await publierMonPersonnage(S.collection);
-      await inscrireNoel();
+      await inscrireNoel(S.collection.coach ? { pseudo: S.collection.coach, idCoach: S.collection.idCoach } : undefined);
       if (location.hash === '#tournoi-noel') ecranTournoiNoel();
     } catch (e) { etat((e as Error).message, true); b.disabled = false; }
   });
@@ -270,19 +363,40 @@ function brancher(t: TournoiNoel, route: Route | null) {
       if (location.hash === '#tournoi-noel') ecranTournoiNoel();
     } catch (e) { etat((e as Error).message, true); b.disabled = false; }
   });
-  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route) lancerCombatNoel(t, route); });
+  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route && t.tableau) lancerCombatNoel(t.tableau, route); });
+  // Tournoi d'entraînement
+  app.querySelector<HTMLButtonElement>('[data-tn-entrainer]')?.addEventListener('click', async (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    b.disabled = true;
+    b.textContent = 'Préparation du tableau…';
+    const fiche = fichePersonnage(S.collection.personnage, S.collection.coach);
+    if (!fiche) { b.textContent = 'Termine d\'abord ta carte Personnage'; return; }
+    try {
+      const autres = (await personnagesDuJour()).filter((x) => x.uid !== uid()).map((x) => ({ uid: x.uid, nom: x.fiche.no || 'Lutteur', fiche: x.fiche, grade: x.grade }));
+      const tab = tableauEntrainement({ nom: fiche.no || 'Mon lutteur', fiche, grade: gradeDe(S.collection, ID_PERSONNAGE) }, autres, Math.floor(Math.random() * 2 ** 31));
+      tab.entrants.forEach((e, i) => { enregistrerFiche(e.fiche, idEntrant(i), e.grade); });
+      enregistre = ''; // le vrai tableau sera réenregistré à son tirage
+      entr = { tab, rapports: {} };
+    } catch { b.disabled = false; b.textContent = 'Réessayer'; return; }
+    if (location.hash === '#tournoi-noel') ecranTournoiNoel();
+  });
+  app.querySelector('[data-tn-combattre-entr]')?.addEventListener('click', () => {
+    const r = entr ? routeNoel(entr.tab, UID_MOI, entr.rapports) : null;
+    if (entr && r && r.prochain !== null) lancerCombatNoel(entr.tab, r, true);
+  });
+  app.querySelector('[data-tn-arreter-entr]')?.addEventListener('click', () => { entr = null; ecranTournoiNoel(); });
 }
 
 // ---------- Combat ----------
 
-let combat: { k: number; nom: string } | null = null;
+let combat: { k: number; nom: string; entrainement: boolean } | null = null;
 export const combatNoelEnCours = () => combat !== null;
 export const etapeCombatNoel = () => (combat ? echap(combat.nom) : '');
 
-function lancerCombatNoel(t: TournoiNoel, route: Route) {
+function lancerCombatNoel(tab: TableauNoel, route: Route, entrainement = false) {
   const k = route.prochain!;
   const m = route.t.matchs[k];
-  const cartes = cartesTableau(t.tableau!);
+  const cartes = cartesTableau(tab);
   if (!cartes) return;
   const idMoi = route.t.lutteurs[0];
   const idLui = route.t.lutteurs[m.a === 0 ? m.b! : m.a!];
@@ -291,7 +405,7 @@ function lancerCombatNoel(t: TournoiNoel, route: Route) {
   S.HUMAIN = 0;
   S.ORDI = 1;
   S.bonusEnCours = null;
-  S.partie = new Partie(idMoi, idLui, graineCombat(t.tableau!, k), TOURNOI_NOEL.niveau, cartes.get(idMoi)!, [], false, cartes.get(idLui)!);
+  S.partie = new Partie(idMoi, idLui, graineCombat(tab, k), TOURNOI_NOEL.niveau, cartes.get(idMoi)!, [], false, cartes.get(idLui)!);
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -300,8 +414,8 @@ function lancerCombatNoel(t: TournoiNoel, route: Route) {
   S.tuto = false;
   S.enTournoi = k;
   S.interclubEnCours = false;
-  combat = { k, nom: nomMatch(route, m) };
-  noterDuelEnCours(k);
+  combat = { k, nom: nomMatch(route, m), entrainement };
+  if (!entrainement) noterDuelEnCours(k);
   demarrer(false);
 }
 
@@ -315,7 +429,7 @@ export function finCombatNoel(abandon: boolean) {
   const gagne = !abandon && e.vainqueur === S.HUMAIN;
   if (!abandon) sonFin(`tournoi-noel-${S.partie.debut}`, gagne, e.finPar === 'tombe');
   const tours: Rapport = abandon ? [] : S.partie.rapport().tours.map((x) => ({ h: x.h, ...(x.f ? { f: x.f } : {}) }));
-  void noterCombat(c.k, tours);
+  if (c.entrainement) { if (entr) entr.rapports[String(c.k)] = tours; } else void noterCombat(c.k, tours);
   const detail = abandon ? 'par abandon' : e.finPar === 'tombe' ? 'par tombé'
     : `${Math.max(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)} périodes à ${Math.min(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)}`;
   const lutteur = e.joueurs[gagne ? S.HUMAIN : S.ORDI].def;
@@ -328,9 +442,9 @@ export function finCombatNoel(abandon: boolean) {
         <div class="verdict-portrait">${portrait(lutteur)}</div>
         <h1 class="onomato ${gagne ? 'rouge' : 'bleu'}">${gagne ? 'VICTOIRE !' : 'DÉFAITE…'}</h1>
         <p>${echap(lutteur.nom)} gagne ${detail}.</p>
-        <p class="hist">${echap(c.nom)} · Tournoi de Noël</p>
+        <p class="hist">${echap(c.nom)} · ${c.entrainement ? 'Entraînement' : 'Tournoi de Noël'}</p>
       </section>
-      <div class="fin-boutons"><a class="principal lien-bouton" href="#tournoi-noel">Voir le tournoi</a></div>
+      <div class="fin-boutons"><a class="principal lien-bouton" href="#tournoi-noel">${c.entrainement ? 'Voir l\'entraînement' : 'Voir le tournoi'}</a></div>
       ${anciens ? `<section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>` : ''}
     </main>`;
   window.scrollTo(0, 0);

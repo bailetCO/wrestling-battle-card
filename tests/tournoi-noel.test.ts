@@ -82,12 +82,17 @@ test('tournoi de Noël : la route se rejoue à l\'identique depuis les seuls cho
     places.add(route.place!);
     // Le serveur, avec les mêmes choix, trouve la même route.
     const encore = routeNoel(tab, e.uid, JSON.parse(JSON.stringify(rapports)))!;
-    assert.deepEqual([encore.place, encore.points, encore.tours], [route.place, route.points, route.tours]);
+    assert.deepEqual([encore.place, encore.points, encore.tours, encore.tombes, encore.periodes], [route.place, route.points, route.tours, route.tombes, route.periodes]);
+    // Tombés et périodes jouées (03/12/2026) : comptés combat par combat.
+    assert.equal(route.tombes, route.combats.filter((c) => c.tombe).length);
+    assert.ok(route.combats.every((c) => c.periodes >= 1 && c.periodes <= 3 && (!c.tombe || c.gagne)));
+    assert.equal(route.periodes, route.combats.reduce((s, c) => s + c.periodes, 0));
     // Triche : un combat aux choix inventés (ou abandonné) compte comme perdu, sans points.
     const k = Object.keys(rapports)[0];
     const triche = routeNoel(tab, e.uid, { [k]: [{ h: { action: 'inexistante' } }] })!;
     assert.equal(triche.combats[0].gagne, false);
     assert.equal(triche.combats[0].points, 0);
+    assert.equal(triche.combats[0].periodes, 3); // un abandon compte 3 périodes
   }
   assert.ok(places.size > 1); // des joueurs finissent à des places différentes
 });
@@ -113,7 +118,15 @@ test('tournoi de Noël : classement, premier quart et récompenses', () => {
     { uid: 'c', nom: 'C', place: 2, points: 30, tours: 35 },
     { uid: 'd', nom: 'D', place: 2, points: 31, tours: 60 },
   ]);
-  assert.deepEqual(r.map((x) => x.uid), ['b', 'd', 'c', 'a']);
+  assert.deepEqual(r.map((x) => x.uid), ['b', 'd', 'c', 'a']); // anciens résultats (sans tombés ni périodes)
+  // Ordre de Corentin (03/12/2026) : place, tombés, points, périodes jouées (moins = mieux).
+  const n = classerNoel([
+    { uid: 'points', nom: '', place: 2, tombes: 1, points: 40, periodes: 9, tours: 90 },
+    { uid: 'tombes', nom: '', place: 2, tombes: 2, points: 10, periodes: 9, tours: 90 },
+    { uid: 'rapide', nom: '', place: 2, tombes: 1, points: 40, periodes: 6, tours: 99 },
+    { uid: 'premier', nom: '', place: 1, tombes: 0, points: 0, periodes: 12, tours: 120 },
+  ]);
+  assert.deepEqual(n.map((x) => x.uid), ['premier', 'tombes', 'rapide', 'points']);
   assert.equal(premierQuart(6), 2);
   assert.equal(premierQuart(10), 3);
   assert.equal(premierQuart(13), 4);
@@ -134,4 +147,34 @@ test('tournoi de Noël : pastille de l\'accueil tant qu\'il reste une action', (
   assert.equal(actionNoel('combats', moi), null);
   assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true }), 'recompense');
   assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true, recupere: true }), null);
+});
+
+test('tournoi d\'entraînement (03/12/2026) : 8 cartes, mêmes règles, classement de tous les inscrits', async () => {
+  const { PREFIXE_CHAMPION, TAILLE_ENTRAINEMENT, UID_MOI, classementEntrainement, jouerParOrdi, tableauEntrainement } = await import('../src/page/entrainement-noel');
+  const { uid: _u, ...moi } = inscrit(0);
+  // Assez de joueurs du jour : 1 + 7 inscrits ; pas assez : complété par des Champions du Monde.
+  const plein = tableauEntrainement(moi, Array.from({ length: 20 }, (_, i) => inscrit(i + 1)), 42);
+  assert.equal(plein.entrants.length, TAILLE_ENTRAINEMENT);
+  assert.equal(plein.completes.length, 0);
+  assert.ok(plein.entrants.some((e) => e.uid === UID_MOI));
+  const vide = tableauEntrainement(moi, [inscrit(1)], 43);
+  assert.equal(vide.entrants.length + vide.completes.length, TAILLE_ENTRAINEMENT);
+  assert.equal(new Set(vide.completes).size, vide.completes.length);
+  // Le joueur (ici joué par l'ordinateur) finit sa route ; toutes les cartes du tableau sont classées.
+  const rapports = jouerParOrdi(plein, UID_MOI, 7);
+  assert.equal(routeNoel(plein, UID_MOI, rapports)!.prochain, null);
+  const c = classementEntrainement(plein, rapports);
+  assert.equal(c.length, TAILLE_ENTRAINEMENT);
+  assert.deepEqual(c, classerNoel(c)); // même ordre que le vrai tournoi
+  // Avec des Champions ajoutés : eux aussi sont classés (à leur place du tableau), le joueur à sa vraie place.
+  const rv = jouerParOrdi(vide, UID_MOI, 8);
+  const cv = classementEntrainement(vide, rv);
+  assert.equal(cv.length, TAILLE_ENTRAINEMENT);
+  assert.equal(cv.filter((r) => r.uid.startsWith(PREFIXE_CHAMPION)).length, vide.completes.length);
+  assert.equal(cv.find((r) => r.uid === UID_MOI)!.place, routeNoel(vide, UID_MOI, rv)!.place);
+  assert.deepEqual(cv.map((r) => r.place), [...cv.map((r) => r.place)].sort((a, b) => a - b));
+  // À égalité de place, un joueur passe devant un Champion.
+  for (let i = 1; i < cv.length; i++) {
+    if (cv[i].place === cv[i - 1].place) assert.ok(!(cv[i - 1].uid.startsWith(PREFIXE_CHAMPION) && !cv[i].uid.startsWith(PREFIXE_CHAMPION)));
+  }
 });

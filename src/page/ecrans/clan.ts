@@ -54,6 +54,7 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
     ${message}
     <p>Comme dans la vraie lutte, un Pôle Espoir regroupe les lutteurs de plusieurs clubs (jusqu'à ${MAX_MEMBRES} coachs) et sélectionne les meilleurs pour représenter la région au Championnat par équipe. On y discute et on échange aussi ses cartes.</p>
     ${lien ? `<div class="bloc-lien-clan"><p>Tu as reçu une invitation dans un pôle.</p><button class="principal" data-rejoindre-code="${lien}">Rejoindre ce pôle</button></div>` : ''}
+    <div data-invitations-pole></div>
     <form class="form-clan" data-chercher-clan>
       <label for="cherche-clan">Rejoindre un pôle : cherche son nom</label>
       <div class="ligne-form"><input id="cherche-clan" maxlength="20" autocomplete="off" placeholder="Nom du pôle"><button class="secondaire" type="submit">Chercher</button></div>
@@ -74,6 +75,22 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
     oublierLienClan();
     location.hash = '#clan';
   }));
+  // Invitations reçues d'un membre de pôle (depuis la liste des inscrits d'un tournoi, 03/12/2026).
+  void (async () => {
+    const zone = bloc.querySelector<HTMLElement>('[data-invitations-pole]');
+    let invitations: { id: string; nom: string; de: string }[] = [];
+    try { invitations = ((await actionClan('mesInvitations')).invitations ?? []) as typeof invitations; } catch { return; }
+    if (!zone || !invitations.length) return;
+    zone.innerHTML = `<div class="bloc-lien-clan"><p>Invitation${invitations.length > 1 ? 's' : ''} dans un pôle :</p><ul class="liste-clans">${invitations.map((x) => `<li><span><b>${echap(x.nom)}</b> <small>de ${echap(x.de)}</small></span><span><button class="principal petit-bouton" data-accepter-inv="${echap(x.id)}">Accepter</button> <button class="secondaire petit-bouton" data-refuser-inv="${echap(x.id)}">Refuser</button></span></li>`).join('')}</ul></div>`;
+    zone.querySelectorAll<HTMLButtonElement>('[data-accepter-inv]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
+      await actionClan('accepterInvitation', { id: b.dataset.accepterInv, profil: profilClan(S.collection) });
+      location.hash = '#clan';
+    })));
+    zone.querySelectorAll<HTMLButtonElement>('[data-refuser-inv]').forEach((b) => b.addEventListener('click', () => occupe(async () => {
+      await actionClan('refuserInvitation', { id: b.dataset.refuserInv });
+      await remplirClanSocial(racine);
+    })));
+  })();
   bloc.querySelector('[data-creer-clan]')!.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const nom = bloc.querySelector<HTMLInputElement>('#nom-clan')!.value;
