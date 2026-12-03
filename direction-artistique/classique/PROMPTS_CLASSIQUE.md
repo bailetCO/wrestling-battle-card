@@ -1,5 +1,7 @@
 # Collection classique : thème et prompts ChatGPT (03/12/2026)
 
+**Étape 1 (images des 12 vraies personnes) : TERMINÉE le 03/12/2026, 12/12 validées.** Suite : gabarit de carte classique dans le code (étape 2), puis entrée dans le jeu (étape 3).
+
 Nouvelle **collection classique** (Corentin, 03/12/2026). Elle prendra à terme la place des images actuelles de
 la collection de base (120 lutteurs IA, 12 nations) et accueille d'abord les **12 vraies personnes** déjà
 illustrées dans la série Noël. Patron des cartes : celui des séries (`src/page/carte-serie.ts`), **image sur
@@ -147,7 +149,7 @@ Fais les 3 images l'une après l'autre, en gardant le même visage.
 
 Images reçues le 03/12/2026 (écusson de lutteurs à la place du logo WBC, comme Coach David), dans `public/createurs/jo/classique/` ; validées le 03/12/2026 (écusson gardé).
 
-### 11. Rifat (Légendaire et Champion du Monde)
+### 11. Rifat (Légendaire et Champion du Monde) : cartes validées
 ```
 Cartes classiques de Rifat, jeune lutteur (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux noirs courts visibles sans bonnet. Respecte son âge et sa silhouette réels (bras un peu costauds comme sur la 2e image, sans exagération). NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il attaque en SIMPLE JAMBE, un genou au sol, les deux mains sur la jambe de son adversaire (maillot bleu, visage peu visible, vu entier, en déséquilibre sur un pied). 2) CHAMPION DU MONDE : il montre fièrement sa médaille d'or à la caméra, grand sourire, l'autre main sur la poitrine. Puis sa PRÉSENTATION.
 ```
@@ -165,9 +167,9 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
-Images reçues le 03/12/2026 (présentation Noël retouchée jointe ; écusson de lutteurs comme David et Jo), dans `public/createurs/rifat/classique/` ; cartes à valider.
+Images reçues le 03/12/2026 (présentation Noël retouchée jointe ; écusson de lutteurs comme David et Jo), dans `public/createurs/rifat/classique/` ; validées le 03/12/2026 (écusson gardé).
 
-### 12. Améline (Légendaire et Champion du Monde)
+### 12. Améline (Légendaire et Champion du Monde) : cartes validées
 ```
 Cartes classiques d'Améline, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux châtains tressés visibles sans bonnet. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle projette son adversaire (maillot bleu, visage peu visible, vu entier) par-dessus sa hanche, l'adversaire en l'air, regard concentré. 2) CHAMPION DU MONDE : les deux bras levés en V vers les projecteurs, cri de joie, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
 ```
@@ -189,6 +191,8 @@ Le 03/12/2026, ChatGPT a refusé la projection (« contenus violents »). Image 
 ```
 On change la pose de l'image 1 pour une scène sportive calme. Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : Améline et son adversaire debout face à face en position de lutte, en équilibre, chacune tient le poignet et la nuque de l'autre (prise de garde classique de la lutte olympique, comme au début d'un combat) ; Améline au premier plan, de trois quarts, regard concentré et déterminé ; l'adversaire de dos ou de profil, visage peu visible. Ambiance d'une compétition sportive officielle, fair-play. Son visage dans la moitié haute. Puis fais l'image 2 et l'image 3 comme demandé.
 ```
+
+Images reçues et validées le 03/12/2026 (Légendaire : garde face à face ; écusson gardé), dans `public/createurs/ameline/classique/`.
 
 ## Les 120 lutteurs IA (plus tard, nation par nation)
 Ils ne sont basés sur aucune vraie personne. Un prompt type sera rempli automatiquement pour chacun à partir de
