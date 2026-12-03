@@ -14,6 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Fin d\'un combat classé : nouveau bouton « Relancer ? » juste sous le résultat, pour chercher tout de suite un autre adversaire.',
       'Revanche ⚔️🤼‍♂️ : ton bouton scintille quand tu la demandes, et en rouge quand ton adversaire la demande. Appuie une 2e fois pour annuler.',
       'Si ton adversaire quitte la salle, le bouton se grise : « Adversaire parti ».',
+      'Toutes les récompenses de Noël (quêtes, Tournoi, Boutique, cadeaux) s\'ouvrent maintenant dans le sachet de Noël rouge et or.',
     ],
   },
   {

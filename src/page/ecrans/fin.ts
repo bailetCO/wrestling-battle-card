@@ -75,7 +75,7 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
 }
 
 export const nomBooster = (b: Booster) =>
-  b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
+  b.serie === 'noel' ? `Booster de Noël${b.cartes.length ? ` · ${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}` : ''}` : b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
 
 // Ce que contient le booster en plus des cartes : médailles, pièces et objets (0.70.0).
 export function texteGains(g: { medailles?: number; dollars?: number; objets?: ObjetGagne[] }): string {

@@ -65,8 +65,12 @@ export function appliquerPortefeuille(c: Collection, p: Portefeuille, hasard: Ha
     }
     // Série Noël (02/12/2026) : cartes Noël au hasard (si possible nouvelles) et styles Noël à poser.
     // Plusieurs cartes Noël (booster de Noël) : un seul paquet de cartes différentes.
-    if (combien(x.cartesNoel)) { const b = boosterNoel(c, hasard, combien(x.cartesNoel)); if (b) boosters.push(b); }
+    // Sachet de Noël (03/12/2026) : le paquet de Noël passe en premier, pour porter styles et pièces ; les boosters
+    // épiques gagnés en plus (Tournoi de Noël) gardent leur sachet « ÉPIQUE » et s'ouvrent après.
+    const paquetNoel = combien(x.cartesNoel) ? boosterNoel(c, hasard, combien(x.cartesNoel)) : null;
     if (combien(x.stylesNoel)) { gagnerStyle(c.stylesSerie, 'noel', combien(x.stylesNoel)); objets.push(objetStyleNoel(combien(x.stylesNoel))); }
+    if (paquetNoel) boosters.unshift(paquetNoel);
+    else if (combien(x.stylesNoel) && !achatDe(x)) boosters.unshift({ type: 'recompense', cartes: [], nouvelles: [], serie: 'noel' });
     // Créateurs gagnés aux classements (02/12/2026) : débloqués ensuite par offrirCreateurs (il faut leur liste).
     c.createursAOffrir = Math.min(20, (c.createursAOffrir ?? 0) + combien(x.createurs));
     if (!achatDe(x)) {
