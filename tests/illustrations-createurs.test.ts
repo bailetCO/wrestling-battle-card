@@ -52,7 +52,7 @@ test('un créateur sans illustration garde son portrait dessiné', () => {
 test('Jo (série Noël) : mention et style au féminin', async () => {
   const { trouverLutteur } = await import('../src/moteur/config');
   const jo = trouverLutteur('noel-jo');
-  assert.equal(jo.style, 'Lutteuse de pression, très physique');
+  assert.equal(jo.style, 'Lutteuse de pression'); // court, pour tenir sur la carte (03/12/2026)
   assert.match(jo.origine ?? '', /^Lutteuse · France/);
 });
 

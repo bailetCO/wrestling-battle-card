@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Nouvelle carte de la série Noël : Améline, lutteuse française, dans le groupe maillot rouge (dévoilé le mardi 8 décembre).',
       'Sa carte Légendaire la montre en pleine attaque dans les vagues de La Réunion ; fusionne-la pour sa version Champion du Monde, sous le feu d\'artifice.',
+      'Le style de la carte de Jo est raccourci (« Lutteuse de pression ») pour s\'afficher en entier.',
     ],
   },
   {
