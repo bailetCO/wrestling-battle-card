@@ -88,13 +88,19 @@ publiés) ne change pas.
   chaud, quelques cadeaux posés dans le sable. Variante (2e image ou une carte du groupe) : une **plateforme de
   lutte flottante sur l'eau**, le lutteur réussit une **attaque double jambes** et projette son adversaire dans
   le lagon, grande gerbe d'eau.
+  Les cartes déjà faites y sont : TEAM WARRIOR (cocotiers) et Coach David (projection dans les vagues) ;
+  **Sofiane est refait** dans ce thème (prompt : `direction-artistique/createurs/SOFIANE.md`).
 - **WBC game (15 déc., Feinte) : le marché de Noël WBC.** Chaque lutteur **tient le stand** d'un sponsor ou
   partenaire (un stand différent par carte : Nemea, Yalouz, Rinkage, …), chalet en bois décoré, lanternes
   orange et or, neige. **En arrière-plan, décalés sur la gauche** : d'autres stands du marché ; **au fond à
   gauche**, une **patinoire** avec le **logo WBC au centre de la glace, un peu usé** par le passage des
   patineurs, où des lutteurs en maillot essaient le patin à glace sans y arriver, certains tombent.
-  Le nom ou le logo du partenaire sur son stand : **seule exception** à la règle « aucun logo », avec
-  l'accord du partenaire (logo fourni par Corentin).
+  Le **logo du partenaire** sur son stand (validé par Corentin, 03/12/2026) : **seule exception** à la règle
+  « aucun logo », avec l'accord du partenaire et le logo fourni par Corentin. Les 6 partenaires et le lutteur
+  de chaque stand sont choisis au moment de créer chaque carte.
+  Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
+  03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand
+  sourire, content**.
 - **Noël (22 déc., Contre) : la forêt du bûcheron** (décor de la carte StickiFlo). Grande forêt enneigée, un
   **sapin géant abattu**, des cadeaux à son pied et coincés dans quelques branches, le **traîneau du père Noël**
   au fond. Une des 6 cartes du groupe montre son lutteur **dans le traîneau**.

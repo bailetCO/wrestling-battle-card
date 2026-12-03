@@ -1180,7 +1180,7 @@ export const GROUPES_NOEL = [
   { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge',
     theme: 'Lutte sur sable à La Réunion 🇷🇪 : plage de sable noir et blanc, cocotiers décorés de guirlandes, lagon turquoise ; en variante, une plateforme de lutte posée sur l\'eau où le lutteur projette son adversaire dans le lagon sur une attaque double jambes' },
   { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC',
-    theme: 'Marché de Noël WBC : chaque lutteur tient le stand d\'un sponsor ou partenaire (Nemea, Yalouz, Rinkage…) ; d\'autres stands décalés sur la gauche, et au fond à gauche une patinoire au logo WBC usé au centre, où des lutteurs maladroits tentent le patin à glace et tombent' },
+    theme: 'Marché de Noël WBC : chaque lutteur tient le stand d\'un sponsor ou partenaire (Nemea, Yalouz, Rinkage…) ; d\'autres stands décalés sur la gauche, et au fond à gauche une patinoire au logo WBC usé au centre, où des lutteurs maladroits tentent le patin à glace et tombent ; logo du partenaire sur son stand (avec son accord) ; en Champion du Monde, la foule s\'arrache ses articles et il a un grand sourire' },
   { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël',
     theme: 'La forêt du bûcheron (carte StickiFlo) : grande forêt enneigée, sapin géant abattu, cadeaux à son pied et dans quelques branches, traîneau du père Noël au fond ; une des cartes montre son lutteur dans le traîneau' },
 ] as const;
