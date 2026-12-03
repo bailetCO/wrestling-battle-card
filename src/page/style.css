@@ -3302,3 +3302,17 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .tb-evt-nb { margin: 4px 0; }
 .tb-evt-nb b { font-size: 20px; color: var(--or); }
 .tb-evt-liste { margin: 6px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Fin de combat (03/12/2026) : « Relancer ? » et « Revanche » sous le résultat. */
+.fin-relance { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; position: relative; }
+.fin-relance .principal { flex: 1 1 140px; max-width: 220px; }
+.fin-relance .statut { flex-basis: 100%; margin: 0; font-size: 14px; }
+.bouton-revanche.scintille { animation: scintille-or 1.1s ease-in-out infinite; }
+.bouton-revanche.scintille-rouge { animation: scintille-rouge 1.1s ease-in-out infinite; }
+.bouton-revanche.parti { filter: grayscale(1); opacity: .55; }
+@keyframes scintille-or { 50% { box-shadow: 0 0 0 3px #ffd76a, 0 0 22px 6px rgba(255, 215, 106, .75); } }
+@keyframes scintille-rouge { 50% { box-shadow: 0 0 0 3px #ff4d4d, 0 0 22px 6px rgba(255, 77, 77, .75); } }
+@media (prefers-reduced-motion: reduce) {
+  .bouton-revanche.scintille { animation: none; box-shadow: 0 0 0 3px #ffd76a; }
+  .bouton-revanche.scintille-rouge { animation: none; box-shadow: 0 0 0 3px #ff4d4d; }
+}
