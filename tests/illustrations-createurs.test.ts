@@ -61,6 +61,6 @@ test('Rinat (série Noël) : lutteur français du groupe rouge, technicien des c
   const r = trouverLutteur('noel-rinat');
   assert.equal(r.nom, 'Rinat');
   assert.equal(r.familleNoel, 'rouge');
-  assert.equal(r.style, 'Technicien, feintes et ceintures');
+  assert.equal(r.style, 'Technicien des ceintures');
   assert.match(r.origine ?? '', /^Lutteur · France/);
 });
