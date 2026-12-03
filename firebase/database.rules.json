@@ -41,6 +41,47 @@
           ".validate": false
         }
       }
+    },
+    "invitations": {
+      ".read": "auth != null",
+      "$hote": {
+        ".write": "auth != null && auth.uid === $hote",
+        ".validate": "newData.hasChildren(['t', 'code', 'pseudo', 'd'])",
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4}$/)"
+        },
+        "pseudo": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
+    "invitationsPrises": {
+      "$hote": {
+        ".read": "auth != null && auth.uid === $hote",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('invitations').child($hote).exists()) || (auth.uid === $hote && !newData.exists()))",
+        ".validate": "newData.hasChildren(['uid', 't', 'code'])",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val() === root.child('invitations').child($hote).child('code').val()"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
     }
   }
 }

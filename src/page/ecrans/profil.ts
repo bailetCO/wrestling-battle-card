@@ -20,6 +20,7 @@ import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille }
 import { blocAdminEvenement, brancherAdminEvenement } from './evenements';
 import { blocAdminTournoi, brancherAdminTournoi } from './tournoi-noel';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
+import { changerInvitations, invitationsActivees } from '../invitations-classe';
 
 const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -59,6 +60,11 @@ export function ecranProfil() {
         <h2>Pseudo</h2>
         <p>Tes amis et les classements te voient sous le nom <b>${echap(c.coach ?? '')}</b>.</p>
         <a class="secondaire lien-bouton" href="#pseudo">Changer de pseudo</a>
+      </section>
+      <section class="bloc">
+        <h2>Invitations au combat classé</h2>
+        <label class="case"><input type="checkbox" data-pf-invitations ${invitationsActivees() ? 'checked' : ''}> ⚔️ Me prévenir quand un joueur cherche un adversaire classé</label>
+        <p class="note">Une petite fenêtre « Combattre » s'affiche en haut de l'écran (jamais pendant un combat, un dialogue ou une récompense). Le premier qui la touche affronte ce joueur.</p>
       </section>
       <section class="bloc">
         <h2>Statistiques</h2>
@@ -104,6 +110,7 @@ export function ecranProfil() {
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
   void verifierPortefeuille();
+  app.querySelector<HTMLInputElement>('[data-pf-invitations]')?.addEventListener('change', (ev) => changerInvitations((ev.target as HTMLInputElement).checked));
   app.querySelector('[data-pf-recharger]')?.addEventListener('click', () => void rechargerProgression());
   app.querySelector('[data-pf-changer]')?.addEventListener('click', () => void changerDeCompte());
   app.querySelector('[data-pf-retour]')?.addEventListener('click', () => fenetreCompte('', true));

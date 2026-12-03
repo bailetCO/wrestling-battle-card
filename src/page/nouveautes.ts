@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.73.0';
+export const VERSION = '0.74.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.74.0',
+    date: '2026-12-03',
+    lignes: [
+      'Combat classé mis en avant : quand un joueur cherche un adversaire, tu vois une petite fenêtre « Combattre » en haut de l\'écran. Le premier qui la touche l\'affronte !',
+      'Trop tard ? Tu restes là où tu étais, avec le message « Un autre lutteur a été plus rapide ».',
+      'La recherche d\'un adversaire classé dure maintenant 45 secondes avant de proposer l\'ordinateur.',
+      'Tu ne veux pas de ces fenêtres ? Décoche « Invitations au combat classé » dans ton Profil.',
+    ],
+  },
   {
     version: '0.73.0',
     date: '2026-12-03',
