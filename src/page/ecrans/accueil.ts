@@ -3,8 +3,9 @@ import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quet
 import { adminConnu } from '../admin';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { lirePhotosEnAttente } from '../photos';
-import { enregistrerPersonnage } from '../personnage';
-import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
+import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet } from '../personnage';
+import { offrirStylePersonnage } from '../series';
+import { darius, doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
@@ -390,6 +391,8 @@ export function ecranMenu() {
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   void verifierTournoiNoel(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // tournoi en ligne (03/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
+  // Style Noël offert à la carte Personnage (03/12/2026) : posé une fois pendant Noël, annoncé par Darius.
+  if (offrirStylePersonnage(S.collection.stylesSerie, personnageComplet(S.collection.personnage), jourDe(), true)) sauver(S.collection);
   void publierMonPersonnage(S.collection); // ma carte Personnage dans la pioche de l'ordinateur en combat classé (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
@@ -416,12 +419,31 @@ export function ecranMenu() {
   if (proposerNotifications()) return; // après la 1re récompense du jour
   // Une fois : l'accord pour les statistiques anonymes.
   if (demanderAccord()) return;
+  // Une fois : sa carte Personnage passe au style Noël (03/12/2026).
+  if (annoncerStylePersonnage()) return;
   // On présente au joueur son objectif du moment (scène de dialogue pas encore vue).
   if (scenesAuto()) return;
   // Une fois : JARVIS se présente aux joueurs qui ne l'ont pas encore découvert (02/12/2026).
   if (presenterJarvis()) return;
   // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
   annonceEvenement();
+}
+
+// Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : une fenêtre de Darius dévoile la nouvelle
+// carte, une seule fois ; « Sans style » (Mon lutteur ou fiche de la carte) rend l'ancienne version.
+function annoncerStylePersonnage(): boolean {
+  const st = S.collection.stylesSerie;
+  if (!st.offertAAnnoncer || S.tuto || S.mode === 'ligne') return false;
+  if (document.querySelector('.voile, .scene-dialogue, .revelation')) return false; // une autre fenêtre : la prochaine fois
+  delete st.offertAAnnoncer;
+  sauver(S.collection);
+  const f = ouvrirFenetre(`
+    <h2>Ta carte passe en mode Noël ! ❄</h2>
+    ${darius('Surprise ! Pour Noël, ta carte Personnage reçoit le style Noël : neige qui tombe et badge du père Noël, offerts. Tu préfères l\'ancienne version ? Dans « Mon lutteur », choisis « Sans style » sous ta carte : tu pourras remettre le style Noël quand tu veux.', 'content')}
+    <div class="fenetre-carte">${carteJoueur(trouverLutteur(ID_PERSONNAGE))}</div>
+    <div class="fin-boutons"><a class="principal lien-bouton" href="#personnage" data-fermer-noel>Voir ma carte</a><button class="lien" data-fermer-noel>Super !</button></div>`);
+  f.querySelectorAll('[data-fermer-noel]').forEach((b) => b.addEventListener('click', () => fermerFenetre()));
+  return true;
 }
 
 // Annonce « JARVIS se présente » (Corentin, 02/12/2026) : une seule fois (« Plus tard » compris).

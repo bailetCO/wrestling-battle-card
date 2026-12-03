@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.72.0';
+export const VERSION = '0.73.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.73.0',
+    date: '2026-12-03',
+    lignes: [
+      'Cadeau de Noël : ta carte Personnage passe au style Noël, avec de la neige qui tombe et le badge du père Noël, même sans photo.',
+      'Tu préfères l’ancienne version ? Dans « Mon lutteur », choisis « Sans style » sous ta carte, et remets le style Noël quand tu veux.',
+    ],
+  },
   {
     version: '0.72.0',
     date: '2026-12-03',

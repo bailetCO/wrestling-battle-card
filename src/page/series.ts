@@ -9,7 +9,7 @@
 //   l'habille pour toujours. La carte reste dans sa série (affichée habillée) et apparaît aussi à la fin
 //   de la série du style. Une carte ne reçoit pas le style de sa propre série.
 
-import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_NOEL, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
 export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel';
@@ -82,6 +82,8 @@ export interface EtatStyles {
   // Cartes dont le style posé est rangé (Corentin, 02/12/2026) : la carte le garde et peut le remettre,
   // mais affiche à la place un style de carte débloqué (Champion du Monde) ou aucun style.
   ranges?: string[];
+  // Style offert à la carte Personnage (03/12/2026) : à annoncer par une fenêtre de Darius (une fois).
+  offertAAnnoncer?: boolean;
 }
 export const stylesVides = (): EtatStyles => ({ stock: {}, poses: {} });
 
@@ -105,6 +107,7 @@ export function lireStyles(x: unknown): EtatStyles {
     const r = ((o as { ranges: unknown[] }).ranges).filter((c): c is string => typeof c === 'string' && !!s.poses[c]);
     if (r.length) s.ranges = [...new Set(r)];
   }
+  if ((o as { offertAAnnoncer?: unknown }).offertAAnnoncer === true && s.poses[ID_PERSONNAGE]) s.offertAAnnoncer = true;
   return s;
 }
 
@@ -145,3 +148,14 @@ export function poserStyle(e: EtatStyles, style: IdStyle, carte: string, possede
 
 // Cartes habillées d'un style : montrées à la fin de la série du style.
 export const cartesHabillees = (e: EtatStyles, style: IdStyle) => Object.keys(e.poses).filter((c) => e.poses[c] === style);
+
+// Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : pendant STYLE_NOEL_PERSONNAGE, une carte
+// Personnage sans style reçoit le style Noël, sans toucher au stock. Une seule fois : un style déjà posé
+// (affiché ou rangé avec « Sans style ») n'est jamais reposé. `annoncer` : l'ancien joueur verra une fenêtre.
+export function offrirStylePersonnage(e: EtatStyles, aPersonnage: boolean, jour: string, annoncer: boolean): boolean {
+  if (!aPersonnage || jour < STYLE_NOEL_PERSONNAGE.debut || jour > STYLE_NOEL_PERSONNAGE.fin) return false;
+  if (e.poses[ID_PERSONNAGE]) return false;
+  e.poses[ID_PERSONNAGE] = 'noel';
+  if (annoncer) e.offertAAnnoncer = true;
+  return true;
+}
