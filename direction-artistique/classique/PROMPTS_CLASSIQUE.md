@@ -107,7 +107,7 @@ Cartes classiques de TEAM WARRIOR, club de lutte (2 illustrations jointes = réf
 
 Cartes (Légendaire : consignes du coach ; Champion : photo d'équipe et trophée), présentation et visage validés le 03/12/2026, dans `public/createurs/teamwarrior/classique/` (images presque carrées : les côtés sont recadrés).
 
-### 9. Coach David (Légendaire et Champion du Monde)
+### 9. Coach David (Légendaire et Champion du Monde) : cartes validées
 ```
 Cartes classiques de Coach David (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : au sol sur le tapis, il contrôle son adversaire (maillot bleu, visage peu visible) sur le dos, en pont, regard concentré vers l'arbitre hors champ. 2) CHAMPION DU MONDE : debout, il applaudit la foule, sourire chaleureux, médaille d'or au cou, sous les projecteurs. Puis sa PRÉSENTATION.
 ```
@@ -125,7 +125,7 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
-Images de la reprise reçues le 03/12/2026 (maillot bleu ; écusson de lutteurs à la place du logo WBC sur le maillot), dans `public/createurs/coachdavilutte/classique/` ; cartes à valider.
+Images de la reprise reçues le 03/12/2026 (maillot bleu ; écusson de lutteurs à la place du logo WBC sur le maillot), dans `public/createurs/coachdavilutte/classique/` ; validées le 03/12/2026 (écusson gardé).
 
 ### 10. Jo (Légendaire et Champion du Monde)
 ```
