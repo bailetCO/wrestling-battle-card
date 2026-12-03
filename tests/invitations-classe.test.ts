@@ -80,3 +80,12 @@ test('écrans : l\'hôte verrouille son invitation avant l\'ordinateur ou la fil
   assert.match(fen, /if \(!ok\) return perdue\(\);/);
   assert.match(readFileSync('src/page/ecrans/profil.ts', 'utf8'), /data-pf-invitations/);
 });
+
+test('écran de la recherche : 5 illustrations qui défilent (2 de Quentin, 3 de Corentin avec chaussures Nemea), fichiers présents', async () => {
+  const { existsSync } = await import('node:fs');
+  const { FONDS, FONDS_RECHERCHE } = await import('../src/page/chargement');
+  assert.deepEqual(FONDS, ['quentin-bleu', 'quentin-rouge']);
+  assert.equal(FONDS_RECHERCHE.length, 5);
+  for (const f of FONDS_RECHERCHE) assert.ok(existsSync(`public/ui/chargement/${f}.webp`), f);
+  assert.match(readFileSync('src/page/ecrans/recherche.ts', 'utf8'), /fonds: FONDS_RECHERCHE/);
+});
