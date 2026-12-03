@@ -4,7 +4,7 @@
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
-import { ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
+import { ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
 import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
 
 // Audit S5 (30/11/2026) : le nom vient parfois d'un autre joueur (fiche en ligne, membre de clan) :
@@ -150,6 +150,12 @@ export function apparenceDe(def: DefLutteur): Apparence {
   const createur = ILLUSTRATIONS_CREATEURS[def.id];
   if (createur) { const a = illustrationsStudio(createur); return { ...base, ...a, image: Object.values(a.images ?? {})[0] }; }
   return base;
+}
+
+// Apparence de la carte dans la collection classique (03/12/2026, étape 2) : ses images classiques, ou null.
+export function apparenceClassique(def: DefLutteur): Apparence | null {
+  const s = ILLUSTRATIONS_CLASSIQUE[def.id];
+  return s ? { ...apparenceDe(def), ...illustrationsStudio(s) } : null;
 }
 
 // Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par

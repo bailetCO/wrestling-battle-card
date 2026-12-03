@@ -33,3 +33,22 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-rifat': { ...createur('rifat/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteur, maillot rouge, 8 décembre (03/12/2026)
   'noel-ameline': { ...createur('ameline/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
 };
+
+// Collection classique (03/12/2026, étape 2) : arène WBC, maillot WBC, nouvelles poses, images validées par
+// Corentin dans createurs/<code>/classique/ (direction-artistique/classique/PROMPTS_CLASSIQUE.md). Clé : la carte
+// Noël de la même personne. Pas encore dans le jeu : la table sera branchée à l'étape 3.
+const deux = (x: IllustrationsStudio): IllustrationsStudio => ({ ...x, niveaux: ['legendaire', 'champion'] });
+export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
+  'noel-cocoach': createur('cocoach/classique', '50% 20%', '50% 0%'),
+  'noel-quentin': createur('quentin/classique', '50% 20%', '50% 0%'),
+  'noel-malik': createur('malik/classique', '50% 20%', '50% 0%'),
+  'noel-resul': createur('resul/classique', '50% 20%', '50% 0%'),
+  'noel-tengiz': createur('tengiz/classique', '50% 20%', '50% 0%'),
+  'noel-christophe': createur('christophe/classique', '50% 20%', '50% 0%'),
+  'noel-sofiane': deux(createur('sofiane/classique', '50% 20%', '50% 0%')),
+  'noel-teamwarrior': deux(createur('teamwarrior/classique', '50% 20%', '50% 0%')),
+  'noel-coachdavilutte': deux(createur('coachdavilutte/classique', '50% 20%', '50% 0%')),
+  'noel-jo': deux(createur('jo/classique', '50% 20%', '50% 0%')),
+  'noel-rifat': deux(createur('rifat/classique', '50% 20%', '50% 0%')),
+  'noel-ameline': deux(createur('ameline/classique', '50% 20%', '50% 0%')),
+};

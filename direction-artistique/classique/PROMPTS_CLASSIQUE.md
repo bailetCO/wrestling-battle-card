@@ -1,6 +1,6 @@
 # Collection classique : thème et prompts ChatGPT (03/12/2026)
 
-**Étape 1 (images des 12 vraies personnes) : TERMINÉE le 03/12/2026, 12/12 validées.** Suite : gabarit de carte classique dans le code (étape 2), puis entrée dans le jeu (étape 3).
+**Étape 1 (images des 12 vraies personnes) : TERMINÉE le 03/12/2026, 12/12 validées.** **Étape 2 (modèle de carte dans le code) : FAITE le 03/12/2026** : `faceSerie(..., { theme: 'classique' })`, logo WBC rond au centre, « Classic Collection », cadre Champion doré habituel, images dans `ILLUSTRATIONS_CLASSIQUE`. Suite : entrée dans le jeu (étape 3).
 
 Nouvelle **collection classique** (Corentin, 03/12/2026). Elle prendra à terme la place des images actuelles de
 la collection de base (120 lutteurs IA, 12 nations) et accueille d'abord les **12 vraies personnes** déjà
