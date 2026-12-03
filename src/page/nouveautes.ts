@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.74.0';
+export const VERSION = '0.74.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.74.1',
+    date: '2026-12-03',
+    lignes: [
+      'Pendant la recherche d\'un adversaire classé, 5 illustrations défilent maintenant pour te faire patienter.',
+      '3 nouvelles : le coach et son groupe, le jeune lutteur qui découvre sa première compétition, et Cocoach qui se repose à la plage.',
+    ],
+  },
   {
     version: '0.74.0',
     date: '2026-12-03',
