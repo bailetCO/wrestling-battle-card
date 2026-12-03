@@ -199,3 +199,36 @@ export function fusionnerEvenements(base: Evenement[], programmes: Evenement[] =
   const ids = new Set(base.map((e) => e.id));
   return [...base, ...programmes.filter((e) => !ids.has(e.id))];
 }
+
+// ---------- Bilan des cadeaux récupérés (03/12/2026, demande de Corentin) ----------
+// Tableau de bord de l'administrateur : pour chaque événement commencé, combien de joueurs ont reçu son cadeau
+// (crédit evt-<id> dans leur portefeuille), et leurs pseudos. Seuls les joueurs connectés à un compte pendant
+// l'événement le reçoivent : ceux qui n'ont pas ouvert le jeu pendant ce temps n'ont rien.
+
+export interface LigneBilan { id: string; titre: string; cadeau: string; debut: string; fin: string; arrete: boolean; enCours: boolean; nb: number; pseudos: string[] }
+
+// Pour chaque événement : les joueurs (identifiants) qui ont son crédit dans leur portefeuille.
+export function joueursParEvenement(portefeuilles: { uid: string; credits: string[] }[]): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const p of portefeuilles) {
+    for (const id of new Set(p.credits)) {
+      if (!id.startsWith('evt-')) continue;
+      const e = id.slice(4);
+      m.set(e, [...(m.get(e) ?? []), p.uid]);
+    }
+  }
+  return m;
+}
+
+// Les événements déjà commencés, le plus récent en haut, avec le nombre et les pseudos (ordre alphabétique ;
+// « (sans pseudo) » si le joueur n'a pas de fiche de compte).
+export function bilanEvenements(evenements: Evenement[], parEvenement: Map<string, string[]>, pseudos: Map<string, string>, maintenant: Date): LigneBilan[] {
+  return evenements
+    .filter((e) => new Date(e.debut) <= maintenant)
+    .sort((a, b) => b.debut.localeCompare(a.debut) || a.titre.localeCompare(b.titre))
+    .map((e) => {
+      const uids = parEvenement.get(e.id) ?? [];
+      const noms = uids.map((u) => pseudos.get(u) || '(sans pseudo)').sort((a, b) => a.localeCompare(b, 'fr'));
+      return { id: e.id, titre: e.titre, cadeau: libelleCadeau(e), debut: e.debut, fin: e.fin, arrete: e.arrete, enCours: evenementActif(e, maintenant), nb: uids.length, pseudos: noms };
+    });
+}

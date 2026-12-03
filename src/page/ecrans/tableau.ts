@@ -28,6 +28,7 @@ import { lireComptesClasses } from '../combats-classes';
 import { compterSujets, deciderPourJarvis, deLAdmin, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
 import { sessionActuelle } from '../firebase';
 import { remplirQuestionsJarvis } from './questions-jarvis';
+import { bilanCadeaux } from '../evenements-en-ligne';
 import { LUTTEURS } from '../../moteur';
 import { faceCarte } from '../carte';
 import { PHOTOS_CARTES } from '../portrait';
@@ -223,6 +224,33 @@ function remplirAcceptees(zone: HTMLElement, photos: PhotoAVerifier[]) {
 // Mini-collection des cartes Personnage illustrées (03/12/2026, signalement de Corentin) : le rendu final de
 // chaque carte qui porte une image stylisée (celle que voient les joueurs), avec le pseudo du joueur. Seule
 // l'image publique est lue, jamais la sauvegarde du joueur : la petite carte n'affiche ni nation ni chiffres.
+// Cadeaux d'événement récupérés (03/12/2026, demande de Corentin) : pour chaque événement commencé, le nombre
+// de joueurs qui ont reçu le cadeau (connectés à un compte pendant l'événement), et un bouton qui dévoile
+// leurs pseudos.
+function remplirCadeauxEvenements(zone: HTMLElement) {
+  const titre = '<h2>🎁 Cadeaux d\'événement récupérés</h2>';
+  zone.innerHTML = `<section class="bloc tb-bloc">${titre}<p class="note">Chargement…</p></section>`;
+  const date = (iso: string) => new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  void bilanCadeaux().then((l) => {
+    if (!zone.isConnected) return;
+    zone.innerHTML = `<section class="bloc tb-bloc"><details open><summary>${titre}</summary>
+      <p class="note">Seuls les joueurs connectés à un compte pendant l'événement reçoivent le cadeau.</p>
+      ${l.length ? `<ul class="tb-photos">${l.map((e, k) => `<li class="tb-photo tb-evt">
+        <p><b>${echap(e.titre)}</b> · ${echap(e.cadeau)}${e.enCours ? ' · <i>en cours</i>' : e.arrete ? ' · arrêté' : ''}</p>
+        <p class="note">${date(e.debut)} → ${date(e.fin)}</p>
+        <p class="tb-evt-nb"><b>${e.nb}</b> joueur${e.nb > 1 ? 's' : ''} l'${e.nb > 1 ? 'ont' : 'a'} récupéré</p>
+        ${e.nb ? `<button class="secondaire" type="button" data-evt-pseudos="${k}">Voir les pseudos</button><p class="tb-evt-liste" hidden>${e.pseudos.map(echap).join(', ')}</p>` : ''}
+      </li>`).join('')}</ul>` : '<p class="note">Aucun événement pour l\'instant.</p>'}</details></section>`;
+    zone.querySelectorAll<HTMLButtonElement>('[data-evt-pseudos]').forEach((b) => b.addEventListener('click', () => {
+      const liste = b.nextElementSibling as HTMLElement;
+      liste.hidden = !liste.hidden;
+      b.textContent = liste.hidden ? 'Voir les pseudos' : 'Cacher les pseudos';
+    }));
+  }).catch((e) => {
+    if (zone.isConnected) zone.innerHTML = `<section class="bloc tb-bloc">${titre}<p class="note">Lecture impossible pour le moment (${echap(e instanceof Error ? e.message : 'erreur')}).</p></section>`;
+  });
+}
+
 function remplirCollectionPhotos(zone: HTMLElement, photos: PhotoAVerifier[]) {
   const avec = photos.filter((p) => p.stylisee > 0);
   const base = LUTTEURS.find((l) => l.rarete === 'commune') ?? LUTTEURS[0];
@@ -350,7 +378,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -360,6 +388,8 @@ export function ecranTableau() {
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
+  const zoneCadeaux = app.querySelector<HTMLElement>('.zone-cadeaux-evt')!;
+  void pret.then((oui) => { if (oui && zoneCadeaux.isConnected) remplirCadeauxEvenements(zoneCadeaux); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
   const zoneClasses = app.querySelector<HTMLElement>('.zone-classes')!;
   void pret.then((oui) => { if (oui && zoneClasses.isConnected) remplirClasses(zoneClasses); });
