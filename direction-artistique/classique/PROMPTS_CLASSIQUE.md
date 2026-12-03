@@ -145,6 +145,8 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
+Images reçues le 03/12/2026 (écusson de lutteurs à la place du logo WBC, comme Coach David), dans `public/createurs/jo/classique/` ; cartes à valider.
+
 ### 11. Rifat (Légendaire et Champion du Monde)
 ```
 Cartes classiques de Rifat, jeune lutteur (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux noirs courts visibles sans bonnet. Respecte son âge et sa silhouette réels (bras un peu costauds comme sur la 2e image, sans exagération). NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il attaque en SIMPLE JAMBE, un genou au sol, les deux mains sur la jambe de son adversaire (maillot bleu, visage peu visible, vu entier, en déséquilibre sur un pied). 2) CHAMPION DU MONDE : il montre fièrement sa médaille d'or à la caméra, grand sourire, l'autre main sur la poitrine. Puis sa PRÉSENTATION.
