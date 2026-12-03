@@ -173,4 +173,8 @@ test('tournoi d\'entraînement (03/12/2026) : 8 cartes, mêmes règles, classeme
   assert.equal(cv.filter((r) => r.uid.startsWith(PREFIXE_CHAMPION)).length, vide.completes.length);
   assert.equal(cv.find((r) => r.uid === UID_MOI)!.place, routeNoel(vide, UID_MOI, rv)!.place);
   assert.deepEqual(cv.map((r) => r.place), [...cv.map((r) => r.place)].sort((a, b) => a - b));
+  // À égalité de place, un joueur passe devant un Champion.
+  for (let i = 1; i < cv.length; i++) {
+    if (cv[i].place === cv[i - 1].place) assert.ok(!(cv[i - 1].uid.startsWith(PREFIXE_CHAMPION) && !cv[i].uid.startsWith(PREFIXE_CHAMPION)));
+  }
 });

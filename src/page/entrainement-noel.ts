@@ -67,5 +67,7 @@ export function classementEntrainement(tab: TableauNoel, rapportsMoi: Record<str
       res.push({ uid: PREFIXE_CHAMPION + id, nom: CHAMPIONS.find((c) => c.id === id)?.nom ?? id, place, points: 0, tours: 0 });
     }
   }
-  return classerNoel(res);
+  // À égalité de place, les joueurs passent devant les Champions ajoutés (Corentin, 03/12/2026).
+  const champion = (r: ResultatNoel) => (r.uid.startsWith(PREFIXE_CHAMPION) ? 1 : 0);
+  return classerNoel(res).sort((a, b) => a.place - b.place || champion(a) - champion(b));
 }
