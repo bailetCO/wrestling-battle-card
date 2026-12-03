@@ -185,6 +185,11 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
+Le 03/12/2026, ChatGPT a refusé la projection (« contenus violents »). Image 1 de remplacement, dans la même discussion :
+```
+On change la pose de l'image 1 pour une scène sportive calme. Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : Améline et son adversaire debout face à face en position de lutte, en équilibre, chacune tient le poignet et la nuque de l'autre (prise de garde classique de la lutte olympique, comme au début d'un combat) ; Améline au premier plan, de trois quarts, regard concentré et déterminé ; l'adversaire de dos ou de profil, visage peu visible. Ambiance d'une compétition sportive officielle, fair-play. Son visage dans la moitié haute. Puis fais l'image 2 et l'image 3 comme demandé.
+```
+
 ## Les 120 lutteurs IA (plus tard, nation par nation)
 Ils ne sont basés sur aucune vraie personne. Un prompt type sera rempli automatiquement pour chacun à partir de
 ses données (nom, nation, style, rareté, actions) ; on commencera par une nation test pour valider le rendu.
