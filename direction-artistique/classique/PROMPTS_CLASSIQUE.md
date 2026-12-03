@@ -72,19 +72,19 @@ Carte classique de Malik (illustration jointe = référence pour la personne et 
 Validée le 03/12/2026 telle quelle (quelques guirlandes et cadeaux discrets restent dans le fond, gardés par
 Corentin). Carte, présentation et visage dans `public/createurs/malik/classique/`.
 
-### 4. Resul (Champion du Monde)
+### 4. Resul (Champion du Monde) : carte validée
 ```
 Carte classique de Resul (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement), un genou posé au centre du tapis, il embrasse sa médaille d'or, le poing serré, les yeux fermés d'émotion ; confettis dorés et projecteurs. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
-Carte (médaille embrassée, à genoux) et présentation reçues le 03/12/2026, dans `public/createurs/resul/classique/` ; carte à valider.
+Carte (médaille embrassée, à genoux) et présentation reçues le 03/12/2026, dans `public/createurs/resul/classique/` ; validée le 03/12/2026.
 
-### 5. Tengiz (Champion du Monde)
+### 5. Tengiz (Champion du Monde) : carte validée
 ```
 Carte classique de Tengiz (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement ni de sac), en garde de lutte face à nous au bord de l'anneau orange, regard dur ; il vient de remonter ses lunettes de soleil sur son front ; médaille d'or au cou. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
-Carte (en garde, lunettes sur le front), présentation et visage reçus le 03/12/2026, dans `public/createurs/tengiz/classique/` ; carte à valider.
+Carte (en garde, lunettes sur le front), présentation et visage reçus le 03/12/2026, dans `public/createurs/tengiz/classique/` ; validée le 03/12/2026.
 
 ### 6. Christophe (Champion du Monde) : carte validée
 ```
@@ -93,12 +93,12 @@ Carte classique de Christophe (illustration jointe = référence pour la personn
 
 Pose changée le 03/12/2026 (la pose à genoux était trop proche de Resul). Carte (maillot bleu, bras levé par l'arbitre), présentation (maillot rouge) et visage dans `public/createurs/christophe/classique/`. Validée le 03/12/2026 : Corentin garde les deux couleurs telles quelles.
 
-### 7. Sofiane (Légendaire et Champion du Monde)
+### 7. Sofiane (Légendaire et Champion du Monde) : cartes validées
 ```
 Cartes classiques de Sofiane (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il pousse son adversaire (maillot bleu, visage peu visible) vers le bord de l'anneau orange, front contre front, mains sur sa nuque, regard féroce. 2) CHAMPION DU MONDE : il soulève à deux mains le trophée doré de la compétition au-dessus de sa tête, grand sourire, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
 ```
 
-Cartes (Légendaire : front contre front ; Champion : trophée levé), présentation et visage reçus le 03/12/2026 (2e essai : bonnet de Noël retiré, présentation seule), dans `public/createurs/sofiane/classique/` ; cartes à valider.
+Cartes (Légendaire : front contre front ; Champion : trophée levé), présentation et visage reçus le 03/12/2026 (2e essai : bonnet de Noël retiré, présentation seule), dans `public/createurs/sofiane/classique/` ; validées le 03/12/2026.
 
 ### 8. TEAM WARRIOR (Légendaire et Champion du Monde)
 ```
