@@ -23,9 +23,10 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { jourParis } from '../phrases-chargement';
-import { acheterNoel, evenementNoelEnCours } from '../noel';
+import { acheterNoel, boosterNoelAchete, evenementNoelEnCours, type AchatNoel } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
+const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
 import { acheterBuff } from '../buffs';
 import { blocClanClub, blocClanSocial, remplirClanClub, remplirClanSocial } from './clan';
 
@@ -325,14 +326,20 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   const zoneNoel = app.querySelector<HTMLElement>('[data-boutique-noel]');
   if (zoneNoel && evenementNoelEnCours(jour)) void boutiqueNoelOuverte().then((ouverte) => {
     if (!ouverte || !zoneNoel.isConnected) return;
-    const offre = (quoi: 'style' | 'carte', titre: string, texte: string, prix: number, image: string) => `<div class="offre-noel"><img src="${IMAGES_NOEL}${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
-      <button class="${S.collection.dollars >= prix ? 'principal' : 'secondaire'} petit-bouton" data-acheter-noel="${quoi}" ${S.collection.dollars >= prix ? '' : 'disabled'}>${prix} pièces</button></div>`;
+    // Booster de Noël (Corentin, 03/12/2026) : 10 000 pièces, un par jour (« Acheté » jusqu'à demain).
+    const offre = (quoi: AchatNoel, titre: string, texte: string, prix: number, image: string) => {
+      const pris = quoi === 'booster' && boosterNoelAchete(S.collection, jour);
+      const ok = !pris && S.collection.dollars >= prix;
+      return `<div class="offre-noel"><img src="${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
+      <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-acheter-noel="${quoi}" ${ok ? '' : 'disabled'}>${pris ? 'Acheté' : `${prix.toLocaleString('fr-FR')} pièces`}</button></div>`;
+    };
     zoneNoel.innerHTML = `<section class="bloc boutique-noel"><h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Boutique de Noël</h2>
-      ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, 'badge-pere-noel.webp')}
-      ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', EVENEMENT_NOEL.prixCarte, 'serie-noel.webp')}</section>`;
+      ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, `${IMAGES_NOEL}badge-pere-noel.webp`)}
+      ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', EVENEMENT_NOEL.prixCarte, `${IMAGES_NOEL}serie-noel.webp`)}
+      ${offre('booster', 'Booster de Noël', `${EVENEMENT_NOEL.cartesBooster} cartes Noël différentes, en priorité des nouvelles. Un par jour.`, EVENEMENT_NOEL.prixBooster, `${IMAGES_UI}ui/boosters/noel.webp`)}</section>`;
     zoneNoel.querySelectorAll<HTMLButtonElement>('[data-acheter-noel]').forEach((b) => b.addEventListener('click', () => {
       b.disabled = true;
-      const quoi = b.dataset.acheterNoel as 'style' | 'carte';
+      const quoi = b.dataset.acheterNoel as AchatNoel;
       const r = acheterNoel(S.collection, quoi, jourDe(), true, Math.random);
       if ('erreur' in r) { refaire(`<p class="erreur marge">${echap(r.erreur)}</p>`); return; }
       sauver(S.collection);

@@ -38,7 +38,7 @@ export function boosterNoel(c: Collection, hasard: Hasard, n = N.cartesBooster):
     c.exemplaires[id] = nbExemplaires(c, id) + 1;
     cartes.push(id);
   }
-  return { type: 'recompense', cartes, nouvelles };
+  return { type: 'recompense', cartes, nouvelles, serie: 'noel' };
 }
 
 // Carte Noël glissée dans un booster classique, rare ou épique (EVENEMENT_NOEL.dansBoosters) : une chance par
@@ -109,17 +109,22 @@ export function noterNoel(c: Collection, ev: EvenementQuete, jour: string, hasar
 }
 
 // Boutique de Noël : renvoie un message d'erreur, ou null quand l'achat est fait.
-export function acheterNoel(c: Collection, quoi: 'style' | 'carte', jour: string, boutiqueActive: boolean, hasard: Hasard): { erreur: string } | { booster: Booster | null } {
+export type AchatNoel = 'style' | 'carte' | 'booster';
+export const prixNoel = (quoi: AchatNoel) => (quoi === 'style' ? N.prixStyle : quoi === 'carte' ? N.prixCarte : N.prixBooster);
+export const boosterNoelAchete = (c: Collection, jour: string) => c.noel.boosterJour === jour;
+export function acheterNoel(c: Collection, quoi: AchatNoel, jour: string, boutiqueActive: boolean, hasard: Hasard): { erreur: string } | { booster: Booster | null } {
   if (!boutiqueActive || !evenementNoelEnCours(jour)) return { erreur: 'La boutique de Noël est fermée.' };
-  const prix = quoi === 'style' ? N.prixStyle : N.prixCarte;
+  if (quoi === 'booster' && boosterNoelAchete(c, jour)) return { erreur: 'Un booster de Noël par jour : reviens demain.' };
+  const prix = prixNoel(quoi);
   if (c.dollars < prix) return { erreur: `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).` };
-  if (quoi === 'carte' && !cartesNoelDevoilees(jour).length) return { erreur: 'Aucune carte de Noël disponible.' };
+  if (quoi !== 'style' && !cartesNoelDevoilees(jour).length) return { erreur: 'Aucune carte de Noël disponible.' };
   c.dollars -= prix;
   if (quoi === 'style') { gagnerStyle(c.stylesSerie, 'noel'); return { booster: null }; }
+  if (quoi === 'booster') { c.noel.boosterJour = jour; return { booster: boosterNoel(c, hasard) }; }
   return { booster: donnerCarteNoel(c, hasard) };
 }
 
-export interface EtatNoel { progres: Record<string, number>; faites: string[] }
+export interface EtatNoel { progres: Record<string, number>; faites: string[]; boosterJour?: string } // boosterJour : jour du dernier booster de Noël acheté (un par jour)
 export const noelVide = (): EtatNoel => ({ progres: {}, faites: [] });
 export function lireNoel(x: unknown): EtatNoel {
   const e = noelVide();
@@ -133,6 +138,8 @@ export function lireNoel(x: unknown): EtatNoel {
     }
   }
   if (Array.isArray(o.faites)) e.faites = o.faites.filter((id): id is string => typeof id === 'string' && ids.includes(id));
+  const bj = (o as { boosterJour?: unknown }).boosterJour;
+  if (typeof bj === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(bj)) e.boosterJour = bj;
   return e;
 }
 
