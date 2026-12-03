@@ -132,14 +132,53 @@ Images de la reprise reçues le 03/12/2026 (maillot bleu ; écusson de lutteurs 
 Cartes classiques de Jo, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux blonds visibles sans bonnet, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle plonge sur une attaque DOUBLE JAMBES, basse et explosive, contre son adversaire (maillot bleu, visage peu visible, vue entière), regard déterminé. 2) CHAMPION DU MONDE : elle brandit sa médaille d'or vers la foule d'une main, l'autre poing serré, cri de joie. Puis sa PRÉSENTATION.
 ```
 
+Prompt complet (règle du 03/12/2026 : une NOUVELLE discussion ChatGPT par personne, avec le logo `public/ui/logo.webp`, la carte Noël Légendaire et la présentation Noël jointes) :
+```
+Tu vas créer 3 images de Jo (lutteuse) pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : le logo du jeu, et 2 images de référence de Jo.
+VISAGE (le plus important) : EXACTEMENT celui des images de référence, parfaitement reconnaissable : femme d'environ 30 ans, longs cheveux blonds ondulés (lâchés ou en queue de cheval), yeux bleus, visage fin, lèvres fines, regard intense, silhouette très musclée et athlétique, genouillère blanche au genou droit. Même rendu (style de dessin, contours, couleurs, ombres) que les références.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine (le logo WBC, pas un autre écusson). Chaussures de lutte sans marque. Aucune autre marque, aucun drapeau. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible.
+DÉCOR : l'arène WBC de nuit : tapis bleu avec l'anneau orange (#F2A33A), projecteurs, foule dans la pénombre, écrans géants flous qui montrent le logo joint. AUCUN élément de Noël (ni bonnet, ni fourrure, ni flocon, ni sapin, ni cadeau, ni plage).
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, chiffre, cadre ni bandeau.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : elle plonge sur une attaque DOUBLE JAMBES, très basse et explosive, les bras serrés autour des cuisses de son adversaire (vu entier), regard déterminé. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : elle brandit sa médaille d'or vers la foule d'une main, l'autre poing serré, cri de joie, confettis dorés. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, regard vers nous, léger sourire confiant, fond flou de l'arène. Sans cadre, sans texte, sans vignette.
+Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
 ### 11. Rifat (Légendaire et Champion du Monde)
 ```
 Cartes classiques de Rifat, jeune lutteur (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux noirs courts visibles sans bonnet. Respecte son âge et sa silhouette réels (bras un peu costauds comme sur la 2e image, sans exagération). NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il attaque en SIMPLE JAMBE, un genou au sol, les deux mains sur la jambe de son adversaire (maillot bleu, visage peu visible, vu entier, en déséquilibre sur un pied). 2) CHAMPION DU MONDE : il montre fièrement sa médaille d'or à la caméra, grand sourire, l'autre main sur la poitrine. Puis sa PRÉSENTATION.
 ```
 
+Prompt complet (règle du 03/12/2026 : une NOUVELLE discussion ChatGPT par personne, avec le logo `public/ui/logo.webp`, la carte Noël Légendaire et la présentation Noël jointes) :
+```
+Tu vas créer 3 images de Rifat (jeune lutteur) pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : le logo du jeu, et 2 images de référence de Rifat.
+VISAGE (le plus important) : EXACTEMENT celui des images de référence, parfaitement reconnaissable : adolescent d'environ 16 ans (respecte son âge réel, ne le vieillis pas), cheveux noirs courts, sourcils épais, yeux sombres, visage fin, silhouette jeune et sèche avec des bras un peu costauds, sans exagération. Même rendu (style de dessin, contours, couleurs, ombres) que les références.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine (le logo WBC, pas un autre écusson). Chaussures de lutte sans marque. Aucune autre marque, aucun drapeau. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible.
+DÉCOR : l'arène WBC de nuit : tapis bleu avec l'anneau orange (#F2A33A), projecteurs, foule dans la pénombre, écrans géants flous qui montrent le logo joint. AUCUN élément de Noël (ni bonnet, ni fourrure, ni flocon, ni sapin, ni cadeau, ni plage).
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, chiffre, cadre ni bandeau.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : il attaque en SIMPLE JAMBE, un genou au sol, les deux mains sur la jambe de son adversaire (vu entier, en déséquilibre sur un pied). Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : il montre fièrement sa médaille d'or à la caméra, grand sourire, l'autre main sur la poitrine, confettis dorés. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, regard vers nous, léger sourire, fond flou de l'arène. Sans cadre, sans texte, sans vignette.
+Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
 ### 12. Améline (Légendaire et Champion du Monde)
 ```
 Cartes classiques d'Améline, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux châtains tressés visibles sans bonnet. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle projette son adversaire (maillot bleu, visage peu visible, vu entier) par-dessus sa hanche, l'adversaire en l'air, regard concentré. 2) CHAMPION DU MONDE : les deux bras levés en V vers les projecteurs, cri de joie, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
+```
+
+Prompt complet (règle du 03/12/2026 : une NOUVELLE discussion ChatGPT par personne, avec le logo `public/ui/logo.webp`, la carte Noël Légendaire et la présentation Noël jointes) :
+```
+Tu vas créer 3 images de Améline (lutteuse) pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : le logo du jeu, et 2 images de référence de Améline.
+VISAGE (le plus important) : EXACTEMENT celui des images de référence, parfaitement reconnaissable : jeune femme d'environ 25 ans, cheveux châtain foncé attachés en arrière (tresse ou queue serrée), yeux marron, visage rond aux pommettes marquées, sourire discret, silhouette très musclée et puissante. Même rendu (style de dessin, contours, couleurs, ombres) que les références.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine (le logo WBC, pas un autre écusson). Chaussures de lutte sans marque. Aucune autre marque, aucun drapeau. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible.
+DÉCOR : l'arène WBC de nuit : tapis bleu avec l'anneau orange (#F2A33A), projecteurs, foule dans la pénombre, écrans géants flous qui montrent le logo joint. AUCUN élément de Noël (ni bonnet, ni fourrure, ni flocon, ni sapin, ni cadeau, ni plage).
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, chiffre, cadre ni bandeau.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : elle projette son adversaire (vu entier) par-dessus sa hanche, l'adversaire en l'air, regard concentré. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : les deux bras levés en V vers les projecteurs, cri de joie, médaille d'or au cou, confettis dorés. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, regard vers nous, sourire discret, fond flou de l'arène. Sans cadre, sans texte, sans vignette.
+Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
 ## Les 120 lutteurs IA (plus tard, nation par nation)
