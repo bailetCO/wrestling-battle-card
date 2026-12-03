@@ -98,6 +98,8 @@ Pose changée le 03/12/2026 (la pose à genoux était trop proche de Resul). Car
 Cartes classiques de Sofiane (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il pousse son adversaire (maillot bleu, visage peu visible) vers le bord de l'anneau orange, front contre front, mains sur sa nuque, regard féroce. 2) CHAMPION DU MONDE : il soulève à deux mains le trophée doré de la compétition au-dessus de sa tête, grand sourire, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
 ```
 
+Cartes (Légendaire : front contre front ; Champion : trophée levé), présentation et visage reçus le 03/12/2026 (2e essai : bonnet de Noël retiré, présentation seule), dans `public/createurs/sofiane/classique/` ; cartes à valider.
+
 ### 8. TEAM WARRIOR (Légendaire et Champion du Monde)
 ```
 Cartes classiques de TEAM WARRIOR, club de lutte (2 illustrations jointes = référence pour les personnes et le rendu). Tous les lutteurs du club portent le maillot WBC ; le coach porte un t-shirt technique noir avec le petit logo joint. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : le coach, un genou au sol au bord du tapis de l'arène WBC, donne ses consignes à deux de ses lutteurs qui l'écoutent, concentrés, face à nous. 2) CHAMPION DU MONDE : photo d'équipe sur le podium, tous avec une médaille d'or au cou, le coach au centre bras croisés et souriant, confettis dorés. Puis la PRÉSENTATION (le coach, buste de face).
