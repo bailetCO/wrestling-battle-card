@@ -257,6 +257,12 @@ function rondTournoi(): string {
   const i = infoRondTournoi();
   return i ? rond('#tournoi-noel', `Tournoi en ligne : ${i.legende}`, 'tournois', 'rouge', `Tournoi · ${i.legende}`, { pastille: i.pastille }) : '';
 }
+// Rond « Saison sportive » (03/12/2026) : à la place du rond « Lutteur » quand la carte du personnage est au centre.
+function rondSaison(): string {
+  const c = S.collection;
+  const ouverte = saisonOuverte(c);
+  return rond(ouverte ? '#saison' : '#', 'Saison sportive', 'saison', 'bleu', ouverte ? `Saison ${c.saison.numero}` : 'Saison', { verrou: ouverte ? undefined : `Club niveau ${R_.club.niveauSaison}` });
+}
 function rondCadeau(): string {
   const cadeau = recompenseDisponible(S.collection, jourDe());
   return rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${S.collection.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' });
@@ -269,6 +275,10 @@ export function heroLobby(): string {
   const quetes = c.quetes.liste;
   const faites = quetes.filter((q) => q.faite).length;
   const vedette = carteVedette();
+  // Carte du personnage au centre du tapis (03/12/2026, Corentin) : elle remplace la carte vedette dès que le
+  // personnage a ses 4 actions ; le rond « Lutteur » devient alors le rond « Saison sportive ».
+  const perso = personnageComplet(c.personnage) ? trouverLutteur(ID_PERSONNAGE) : null;
+  const rappelPerso = !!c.personnage && (actionsAChoisir(c) > 0 || c.personnage.actions.length < 4);
   const e = etapeArene(c);
   const tournoisOk = tuileVisible(c, 'tournois');
   const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
@@ -304,11 +314,14 @@ export function heroLobby(): string {
         ${tournoiVisible() ? rondCadeau() : ''}
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
         ${rond('#arene', 'Carrière', 'carriere', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
-        ${c.personnage ? rond('#personnage', 'Mon lutteur', iconeRouge(c) ? 'personnage-rouge' : 'personnage-bleu', 'bleu', `Lutteur ${c.personnage.quete}/${NB_QUETES_PERSO}`, { pastille: actionsAChoisir(c) > 0 || c.personnage.actions.length < 4 ? '!' : '' }) : ''}
+        ${perso ? rondSaison()
+          : c.personnage ? rond('#personnage', 'Mon lutteur', iconeRouge(c) ? 'personnage-rouge' : 'personnage-bleu', 'bleu', `Lutteur ${c.personnage.quete}/${NB_QUETES_PERSO}`, { pastille: rappelPerso ? '!' : '' }) : ''}
       </div>
       <div class="lb-vedette">
         <div class="lb-halo" aria-hidden="true"></div>
-        ${vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
+        ${perso ? `<a class="lb-carte" href="#personnage" aria-label="Mon lutteur : ${echap(perso.nom)}">${faceCarte(avecIllustration(perso), niveauDe(perso.id), { mini: true, puissance: puissanceDe(perso, niveauDe(perso.id)) })}${rappelPerso ? '<span class="lb-pastille">!</span>' : ''}</a>
+        <span class="lb-vedette-titre wbc-o">MON LUTTEUR</span>`
+        : vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
       <div class="lb-actions">
