@@ -1220,6 +1220,10 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
 // puis 1 500 pièces (1re, 2e, 3e étoile de la même action). Toute l'année, pas seulement pendant l'événement.
+// Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : pendant ces jours (Paris), la carte Personnage
+// de chaque joueur reçoit d'office le style Noël (neige et badge du père Noël), sans utiliser un style gagné,
+// photo ou pas. Les anciens joueurs le découvrent par une fenêtre de Darius ; « Sans style » le range.
+export const STYLE_NOEL_PERSONNAGE = { debut: '2026-12-01', fin: '2026-12-31' };
 export const AMELIORATION_NOEL = { prixChampion: 3000, prixEtoiles: [500, 1000, 1500] };
 export const TAILLE_SERIE_NOEL = 24; // cartes prévues dans la série Noël (les 18 suivantes en Légendaire)
 

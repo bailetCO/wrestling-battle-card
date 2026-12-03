@@ -4,6 +4,7 @@
 import { ACTIONS, NATIONS, REGLES, TAILLE_DECK, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
 import { nbExemplaires, prochaineFusion, sauver } from '../collection';
 import { jourDe } from '../club';
+import { afficherStylePose, offrirStylePersonnage, styleDe as styleSerieDe, stylePose } from '../series';
 import { semaineDe } from '../pass';
 import { NOM_RARETE, carteHTML } from '../carte';
 import { drapeauSVG, portraitPersonnage } from '../portrait';
@@ -37,7 +38,7 @@ export const doitCreerPersonnage = () => !!S.collection.coach && !S.collection.p
 // alors que le tutoriel est fini) : au retour sur l'accueil, Darius lui fait choisir sa 4e action.
 export const reprendreQuatriemeAction = () => !!S.collection.personnage && attendQuatriemeAction(S.collection);
 
-function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
+export function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
   return `<section class="darius-bulle marge">
     <span class="db-medaillon">${portraitPersonnage('darius', humeur)}</span>
     <p class="db-texte"><b>Darius</b>${texte}</p>
@@ -156,6 +157,7 @@ function brancher() {
   app.querySelector('[data-creer]')?.addEventListener('click', () => {
     const erreur = creerPersonnage(S.collection, etat.source!, etat.nation!, etat.actions);
     if (erreur) { etat.message = erreur; return ecranCreationPersonnage(); }
+    offrirStylePersonnage(S.collection.stylesSerie, true, jourDe(), false); // né en style Noël (03/12/2026)
     sauver(S.collection);
     ecranPersonnageCree();
   });
@@ -262,6 +264,7 @@ export function ecranPersonnage() {
       ${enTete('Mon lutteur', `${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}`)}
       ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur passe au niveau ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
       <div class="fenetre-carte marge">${carteJoueur(def)}</div>
+      ${blocStylePerso()}
       ${blocPhoto()}
       <section class="bloc marge">
         <h2>Progression</h2>
@@ -298,6 +301,7 @@ export function ecranPersonnage() {
       <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
     </main>`;
   brancherBlocPhoto();
+  brancherStylePerso();
   app.querySelector('[data-nouvelle-action]')?.addEventListener('click', () => ecranNouvelleAction());
   app.querySelector('[data-rejeu-suite]')?.addEventListener('click', () => lancerRejeuPerso());
   app.querySelector('[data-mini-reprendre]')?.addEventListener('click', () => ecranTournoiEnCours());
@@ -357,4 +361,23 @@ function ecranNouvelleAction(choisie: IdAction | null = null, message = '') {
     if (actionsAChoisir(c) > 0 || !proposerPhotoRarete(niveauDe(ID_PERSONNAGE), () => ecranPersonnage())) ecranPersonnage();
   });
   window.scrollTo(0, 0);
+}
+
+// Style de la carte Personnage (03/12/2026) : le style Noël posé (offert ou gagné) s'affiche ou se range.
+function blocStylePerso(): string {
+  const st = S.collection.stylesSerie;
+  if (stylePose(st, ID_PERSONNAGE) !== 'noel') return '';
+  const actif = styleSerieDe(st, ID_PERSONNAGE) === 'noel';
+  return `<section class="bloc marge styles-carte"><h2>Style de la carte</h2>
+    <div class="puces"><button class="puce style-noel-puce${actif ? ' actif' : ''}" data-perso-noel="1" aria-pressed="${actif}">❄ Noël</button><button class="puce${actif ? '' : ' actif'}" data-perso-noel="0" aria-pressed="${!actif}">Sans style</button></div>
+    <p class="note">Le style Noël est à ta carte pour toujours : tu peux le ranger ou le remettre quand tu veux.</p></section>`;
+}
+function brancherStylePerso() {
+  app.querySelectorAll<HTMLButtonElement>('[data-perso-noel]').forEach((b) => b.addEventListener('click', () => {
+    afficherStylePose(S.collection.stylesSerie, ID_PERSONNAGE, b.dataset.persoNoel === '1');
+    sauver(S.collection);
+    const y = window.scrollY;
+    ecranPersonnage();
+    window.scrollTo(0, y);
+  }));
 }
