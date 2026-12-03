@@ -421,7 +421,9 @@ export const REGLES = {
   // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :
   // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
-  chargement: { studioMs: 2600, ouvertureMs: 4000, // studioMs : écran d'ouverture « STUDIO COCOACH » (02/12/2026)
+  // Ouverture (03/12/2026, Corentin, inspirée de Clash Royale) : 5 s au total ; logo 2,2 s, extinction vers le noir
+  // studioFonduMs, puis la barre de chargement se remplit jusqu'à ouvertureMs.
+  chargement: { studioMs: 2200, studioFonduMs: 300, ouvertureMs: 5000, // studioMs : écran d'ouverture « STUDIO COCOACH » (02/12/2026)
     avantCombatMs: 3000, defilementMs: 5000 },
   // Phrases des écrans de chargement (1er/12/2026) : à partir de `debut` (jour à Paris), une phrase au-dessus
   // de la barre, changée toutes les `changementMs` ; les phrases de la bêta jusqu'à `finBeta` inclus, puis

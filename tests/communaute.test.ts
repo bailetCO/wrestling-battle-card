@@ -44,7 +44,7 @@ test('communauté : lien vers le compte Instagram du jeu (sans paramètres de su
 });
 
 test('écran d\'ouverture STUDIO COCOACH : durée réglée dans la configuration, image animée en place', () => {
-  assert.equal(REGLES.chargement.studioMs, 2600);
+  assert.equal(REGLES.chargement.studioMs, 2200); // 03/12/2026 : ouverture de 5 s au total (logo 2,2 s)
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<div id="studio"[^>]*><div class="st-logo"><img src="\.\/ui\/studio-cocoach-hd\.webp"/);
   assert.match(html, /@keyframes st-allume/); // l'animation est faite par le jeu (allumage puis reflet)

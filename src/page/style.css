@@ -2355,7 +2355,9 @@ button.lb-niveau { font: inherit; border: 0; cursor: pointer; }
 #chargement .ch-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: opacity .6s ease; }
 #chargement .ch-fond.ch-cache { opacity: 0; }
 /* Phrases de chargement (1er/12/2026) : au-dessus de la barre, en fondu. */
-#chargement .ch-phrase { margin: 0 0 6px; max-width: min(88vw, 420px); min-height: 2.7em; text-align: center; font: 600 15px/1.35 "Roboto", Arial, sans-serif; color: #fff; text-shadow: 0 2px 6px #000; transition: opacity .3s ease; }
+/* Ouverture (03/12/2026) : phrase en gros, blanc bordé de noir, juste au-dessus de la barre. */
+#chargement .ch-phrase { margin: 0 14px; max-width: min(92vw, 460px); min-height: 2.6em; text-align: center; font: 800 17px/1.3 var(--police); color: #fff; -webkit-text-stroke: .6px #050b1c; text-shadow: 0 2px 0 #050b1c, 0 0 8px rgba(0, 0, 0, .9); transition: opacity .3s ease; }
+#chargement .ch-bas small { margin: 0 14px; }
 #chargement .ch-phrase.ch-cache { opacity: 0; }
 #chargement .ch-barre.ch-continue i { width: 35%; animation: ch-va-vient 1.4s ease-in-out infinite alternate; }
 @keyframes ch-va-vient { from { transform: translateX(-10%); } to { transform: translateX(195%); } }

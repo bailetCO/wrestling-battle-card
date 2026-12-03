@@ -63,23 +63,55 @@ function phrases(ecran: HTMLElement): ReturnType<typeof setInterval> | null {
   }, REGLES.phrasesChargement.changementMs);
 }
 
+// Pourcentage de la barre (03/12/2026) : monte vite puis ralentit à l'approche de 100 %, comme les grands jeux
+// mobiles. `ecoule` et `duree` en millisecondes ; 100 % pile à la fin.
+export function pourcentChargement(ecoule: number, duree: number): number {
+  if (!(duree > 0) || ecoule >= duree) return 100;
+  const x = Math.max(0, ecoule) / duree;
+  return Math.min(99, Math.floor(100 * (1 - (1 - x) * (1 - x))));
+}
+
+// Remplit la barre et écrit le pourcentage dedans. `attendre` : tant qu'il répond vrai, la barre reste à 0 %
+// (ouverture : pendant le logo STUDIO COCOACH). `fin` : appelé une fois à 100 %.
+function remplirBarre(ecran: HTMLElement, duree: number, attendre: () => boolean = () => false, fin?: () => void) {
+  const barre = ecran.querySelector<HTMLElement>('.ch-barre i');
+  const texte = ecran.querySelector<HTMLElement>('.ch-pourcent');
+  if (!barre) return;
+  barre.style.animation = 'none';
+  let debut: number | null = null;
+  const pas = (t: number) => {
+    if (!ecran.isConnected) return;
+    if (attendre()) { requestAnimationFrame(pas); return; }
+    debut ??= t;
+    const p = pourcentChargement(t - debut, duree);
+    barre.style.width = `${p}%`;
+    if (texte) texte.textContent = `${p}%`;
+    if (p < 100) requestAnimationFrame(pas);
+    else fin?.();
+  };
+  requestAnimationFrame(pas);
+}
+
 function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | null, minuteurPhrases: ReturnType<typeof setInterval> | null = null) {
   if (minuteur) clearInterval(minuteur);
   if (minuteurPhrases) clearInterval(minuteurPhrases);
+  if (ecran.classList.contains('fini')) return;
   ecran.classList.add('fini');
   setTimeout(() => ecran.remove(), 450);
 }
 
-// Ouverture du jeu : l'écran de index.html reste au moins ouvertureMs, puis s'efface.
+// Ouverture du jeu (03/12/2026) : la barre reste à 0 % tant que le logo STUDIO COCOACH est affiché, puis se
+// remplit jusqu'à ouvertureMs (5 s depuis l'ouverture) ; l'écran s'efface juste après 100 %.
 export function finirChargement() {
   const ecran = document.getElementById('chargement');
   if (!ecran) return;
-  const barre = ecran.querySelector<HTMLElement>('.ch-barre i');
-  if (barre) barre.style.animationDuration = `${C.ouvertureMs}ms`;
   const minuteur = defiler(ecran);
   const minuteurPhrases = phrases(ecran);
-  const reste = Math.max(0, C.ouvertureMs - performance.now());
-  setTimeout(() => retirer(ecran, minuteur, minuteurPhrases), reste);
+  const duree = Math.max(500, C.ouvertureMs - C.studioMs - C.studioFonduMs);
+  const fermer = () => retirer(ecran, minuteur, minuteurPhrases);
+  remplirBarre(ecran, duree, () => !!document.getElementById('studio'), () => setTimeout(fermer, 250));
+  // Filet de sécurité : onglet en arrière-plan (les images d'animation y sont suspendues).
+  setTimeout(fermer, Math.max(0, C.ouvertureMs + 4000 - performance.now()));
 }
 
 export interface Chargement { texte(t: string): void; fermer(): void }
@@ -97,13 +129,14 @@ export function afficherChargement(o: { texte?: string; barreMs?: number | null;
     <img id="chargement-img" alt="" src="${adresseFond(premier)}" />
     <img class="ch-titre" src="${IMAGES}ui/titre.webp" alt="Wrestling Battle Card" />
     <div class="ch-bas">
-      <div class="ch-barre${o.barreMs ? '' : ' ch-continue'}"><i${o.barreMs ? ` style="animation-duration:${o.barreMs}ms"` : ''}></i></div>
       <small data-ch-texte>${o.texte ?? 'Chargement…'}</small>
       ${o.annuler ? '<button type="button" class="ch-annuler">Annuler</button>' : ''}
+      <div class="ch-barre${o.barreMs ? '' : ' ch-continue'}"><i></i>${o.barreMs ? '<b class="ch-pourcent">0%</b>' : ''}</div>
     </div>`;
   document.body.append(ecran);
   const minuteur = defiler(ecran);
   const minuteurPhrases = phrases(ecran);
+  if (o.barreMs) remplirBarre(ecran, o.barreMs);
   let ferme = false;
   const h: Chargement = {
     texte: (t) => { const s = ecran.querySelector('[data-ch-texte]'); if (s) s.textContent = t; },
