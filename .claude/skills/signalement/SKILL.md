@@ -1,6 +1,6 @@
 ---
 name: signalement
-description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) pour Wrestling Battle Card - relève les signalements visibles par JARVIS (ceux de l'administrateur et ceux qu'il a approuvés), traite automatiquement ceux de l'administrateur (en gras dans la demande de publication), pose ses questions à l'administrateur dans le jeu et lit ses réponses, et prépare un plan à valider pour ceux des joueurs. Lancé aussi automatiquement par une tâche planifiée. À utiliser quand l'utilisateur dit « /signalement », « /signalements », « regarde les signalements », « diagnostic des signalements », « est-ce qu'il y a des signalements ».
+description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) pour Wrestling Battle Card - relève les signalements visibles par JARVIS (ceux de l'administrateur et ceux qu'il a approuvés), traite automatiquement ceux de l'administrateur (en gras dans la demande de publication), pose ses questions à l'administrateur dans le jeu et lit ses réponses, et prépare un plan à valider pour ceux des joueurs. Lancé aussi automatiquement toutes les heures par une tâche planifiée. À utiliser quand l'utilisateur dit « /signalement », « /signalements », « regarde les signalements », « diagnostic des signalements », « est-ce qu'il y a des signalements ».
 ---
 
 # /signalement : diagnostic des signalements
@@ -13,9 +13,11 @@ Support ou fenêtre de signalement).
 - **Ceux des joueurs** ne déclenchent rien tant que Corentin ne les a pas approuvés dans son tableau de bord.
   Une fois approuvés, ils reçoivent un diagnostic et un plan, qui attendent sa validation.
 
-**Passage automatique** : une tâche planifiée lance ce skill, à l'heure de Paris :
-- toutes les heures de 4 h à 16 h ;
-- toutes les 30 minutes de 16 h à 4 h.
+**Passage automatique** : deux tâches planifiées lancent ce skill toutes les heures, jour et nuit, à
+7 minutes après l'heure (heure de Paris).
+- Corentin voulait toutes les 30 minutes de 16 h à 4 h, mais le système impose au moins une heure entre deux
+  lancements.
+- Ne pas contourner cette limite (par exemple avec une 3e tâche décalée).
 
 Sans rien de nouveau (aucun signalement à traiter, aucune réponse de Corentin), le passage s'arrête en une
 ligne, sans rien modifier ni publier.
