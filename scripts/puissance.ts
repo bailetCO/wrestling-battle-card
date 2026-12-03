@@ -6,14 +6,14 @@
 // Les combats sont rejouables : mêmes chiffres = mêmes notes.
 
 import { writeFileSync } from 'node:fs';
-import { CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NIVEAUX, avecGrade, gradeMaxDe, niveauCarte } from '../src/moteur/config';
+import { CARTES_CLASSIQUE, CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NIVEAUX, avecGrade, gradeMaxDe, niveauCarte } from '../src/moteur/config';
 import { creerCombat, jouerTour } from '../src/moteur/combat';
 import { choixAleatoire, choixFort } from '../src/moteur/ia';
 import { creerHasard } from '../src/moteur/hasard';
 import type { DefLutteur } from '../src/moteur/types';
 
 const n = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 400); // combats par carte et par niveau
-const CARTES = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL]; // cartes Noël ajoutées le 03/12/2026 (à la fin : les notes des autres ne bougent pas)
+const CARTES = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE]; // cartes Noël puis classiques ajoutées le 03/12/2026 (à la fin : les notes des autres ne bougent pas)
 
 function mesurer(a: DefLutteur, graine: number): number {
   let v = 0;

@@ -2,13 +2,13 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NIVEAUX, gradeMaxDe, niveauCarte } from '../src/moteur';
+import { CARTES_CLASSIQUE, CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NIVEAUX, gradeMaxDe, niveauCarte } from '../src/moteur';
 import { PUISSANCES } from '../src/page/puissances';
 import { FILTRES, barreFiltres, puissanceDe } from '../src/page/ecrans/filtres';
 import { defCreateur } from '../src/page/createurs';
 
 test('chaque carte a une puissance (de 0 à 100) à chaque niveau qu\'elle peut atteindre, et seulement à ceux-là', () => {
-  for (const def of [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL]) { // cartes Noël : 03/12/2026
+  for (const def of [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE]) { // cartes Noël et classiques : 03/12/2026
     const attendus = Array.from({ length: gradeMaxDe(def) }, (_, g) => niveauCarte(def, g + 1));
     assert.deepEqual(Object.keys(PUISSANCES[def.id] ?? {}), attendus, def.id);
     for (const p of Object.values(PUISSANCES[def.id])) assert.ok(Number.isInteger(p) && p >= 0 && p <= 100, `${def.id} : ${p}`);
