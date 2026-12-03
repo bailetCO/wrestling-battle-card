@@ -539,6 +539,12 @@ export const REGLES = {
     // Tout premier combat classé du joueur (Corentin, 02/12/2026) : recherche d'adversaire raccourcie à
     // 15 secondes (au lieu de 30) pour lancer plus vite son premier combat, puis l'ordinateur si personne.
     premiereRechercheS: 15,
+    // Durée de la recherche d'un adversaire classé (Corentin, 03/12/2026 : 45 s au lieu de 30), puis l'ordinateur.
+    rechercheS: 45,
+    // Invitations au combat classé (Corentin, 03/12/2026) : pendant la recherche, les joueurs libres en ligne
+    // reçoivent une petite fenêtre « Combattre ». Le premier qui clique est pris (vérifié par Firebase).
+    // dureeS : âge maximum d'une invitation montrée ; activeesParDefaut : réglage du Profil au départ.
+    invitations: { dureeS: 45, activeesParDefaut: true },
     // Anti-triche (vérifié aussi par les règles de Firebase) : temps minimum entre deux combats comptés.
     // Un combat trop rapproché du précédent n'est pas compté (même règle côté Firebase).
     secondesParCombatEnLigne: 60,

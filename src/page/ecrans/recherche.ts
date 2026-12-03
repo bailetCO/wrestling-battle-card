@@ -1,10 +1,11 @@
-// Écran « Trouver un adversaire » (28/11/2026) : recherche d'un joueur en ligne pendant 30 secondes
+// Écran « Trouver un adversaire » (28/11/2026) : recherche d'un joueur en ligne pendant 45 secondes
 // (voir ../recherche.ts), puis, si personne n'est disponible, combat contre l'ordinateur, annoncé.
 
 import { idCombatJoueur, idCombatOrdinateur, noterLancement } from '../combats-classes';
 import { sessionActuelle } from '../firebase';
 import { REGLES } from '../../moteur';
-import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente } from '../firebase';
+import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente, lirePrise, publierInvitation, retirerInvitation, verrouillerInvitation } from '../firebase';
+import { issuePrise } from '../invitations-classe';
 import { nouveauCode } from '../enligne';
 import { decider, dureeRecherche } from '../recherche';
 import { connecter, ecranAmis } from './amis';
@@ -19,11 +20,24 @@ let enCours = 0; // numéro de la recherche en cours (0 : aucune)
 let chargement: Chargement | null = null;
 const fermerChargement = () => { chargement?.fermer(); chargement = null; };
 
+// Mon invitation au combat classé (03/12/2026) : le code de la salle où le premier joueur qui clique me
+// rejoint. Avant de partir ailleurs (annulation, adversaire de la file, ordinateur), je la verrouille.
+let monInvitation: string | null = null;
+async function fermerInvitation(): Promise<'moi' | 'adversaire'> {
+  const code = monInvitation;
+  if (!code) return 'moi';
+  monInvitation = null;
+  const issue = await verrouillerInvitation(code).catch(() => 'moi' as const);
+  void retirerInvitation().catch(() => {});
+  return issue;
+}
+
 export function arreterRecherche() {
   fermerChargement();
   if (!enCours) return;
   enCours = 0;
   void effacerFicheAttente().catch(() => {});
+  void fermerInvitation();
 }
 
 export function ecranRecherche() {
@@ -52,7 +66,32 @@ export function ecranRecherche() {
   let debut: number | null = null;
   let proposeA: number | null = null;
   const debutLocal = Date.now(); // audit B4 : l'heure du téléphone, pour basculer même sans réseau
-  const versOrdinateur = () => { arreterRecherche(); S.ordiEnLigne = true; S.idClasse = idCombatOrdinateur(sessionActuelle()?.uid ?? 'anonyme'); noterLancement(S.idClasse, 'ordinateur'); return ecranArene(false); };
+  // Un joueur a cliqué sur mon invitation : je l'accueille dans ma salle.
+  const avecInvite = (code: string) => {
+    enCours = 0;
+    monInvitation = null;
+    fermerChargement();
+    void effacerFicheAttente().catch(() => {});
+    void retirerInvitation().catch(() => {});
+    S.adversaireInconnu = true;
+    S.idClasse = idCombatJoueur(code);
+    noterLancement(S.idClasse, 'joueur');
+    return connecter(code, 'hote', 'collection');
+  };
+  // Avant de partir ailleurs : si quelqu'un a pris mon invitation juste avant, c'est lui que j'affronte.
+  const partir = async (sinon: () => unknown) => {
+    const code = monInvitation;
+    if (code && (await fermerInvitation()) === 'adversaire') return avecInvite(code);
+    return sinon();
+  };
+  const versOrdinateur = () => partir(() => { arreterRecherche(); S.ordiEnLigne = true; S.idClasse = idCombatOrdinateur(sessionActuelle()?.uid ?? 'anonyme'); noterLancement(S.idClasse, 'ordinateur'); return ecranArene(false); });
+  // Invitation envoyée aux joueurs libres en ligne (l'ancienne, s'il en reste une, est d'abord verrouillée).
+  void fermerInvitation().then(() => {
+    if (enCours !== num) return;
+    const code = nouveauCode();
+    monInvitation = code;
+    return publierInvitation(code, S.collection.coach ?? 'Coach', d);
+  }).catch(() => {});
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
     if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
@@ -60,6 +99,13 @@ export function ecranRecherche() {
       await ecrireFicheAttente(fiche);
       const { file, maintenant, uid } = await lireFileAttente();
       if (!actif()) return;
+      // Quelqu'un a cliqué sur mon invitation (le premier arrivé, vérifié par Firebase) ?
+      const code = monInvitation;
+      if (code) {
+        const p = issuePrise(await lirePrise().catch(() => null), uid, code);
+        if (!actif() || monInvitation !== code) return;
+        if (p.etat === 'adversaire') return avecInvite(code);
+      }
       debut ??= maintenant;
       const ecoule = maintenant - debut;
       etat.textContent = `Recherche en cours… ${Math.max(0, Math.ceil((dureeMs - ecoule) / 1000))} s`;
@@ -67,6 +113,10 @@ export function ecranRecherche() {
       if (dec.action === 'proposer') { fiche = { d, avec: dec.avec, code: dec.code }; proposeA = maintenant; etat.textContent = 'Un joueur est disponible…'; }
       else if (dec.action === 'annuler') { fiche = { d }; proposeA = null; }
       else if (dec.action === 'rejoindre') {
+        // Mon invitation d'abord verrouillée : si un joueur l'a prise juste avant, c'est lui que j'affronte
+        // (l'autre joueur de la file, sans réponse, repart chercher tout seul).
+        const c = monInvitation;
+        if (c && (await fermerInvitation()) === 'adversaire') return avecInvite(c);
         enCours = 0;
         fermerChargement();
         S.adversaireInconnu = true;

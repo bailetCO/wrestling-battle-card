@@ -256,6 +256,78 @@ export async function effacerFicheAttente(): Promise<void> {
   await fetch(`${FIREBASE.base}/attente/${s.uid}.json?auth=${encodeURIComponent(s.jeton)}`, { method: 'DELETE', keepalive: true });
 }
 
+// ---------- Invitations au combat classé (03/12/2026, voir invitations-classe.ts) ----------
+
+const adr = (s: Session, chemin: string) => `${FIREBASE.base}/${chemin}.json?auth=${encodeURIComponent(s.jeton)}`;
+
+// L'hôte publie son invitation (après avoir effacé l'ancienne inscription, pour qu'on puisse la prendre).
+export async function publierInvitation(code: string, pseudo: string, d: number): Promise<void> {
+  const s = await connexion();
+  await fetch(adr(s, `invitationsPrises/${s.uid}`), { method: 'DELETE' });
+  await fetch(adr(s, `invitations/${s.uid}`), { method: 'PUT', body: JSON.stringify({ code, pseudo: pseudo.slice(0, 20), d, t: { '.sv': 'timestamp' } }) });
+}
+// L'hôte efface son invitation (l'inscription reste, comme verrou, jusqu'à la prochaine recherche).
+export async function retirerInvitation(): Promise<void> {
+  const s = await connexion();
+  await fetch(adr(s, `invitations/${s.uid}`), { method: 'DELETE', keepalive: true });
+}
+// L'hôte lit qui a pris son invitation (null : personne).
+export async function lirePrise(): Promise<unknown> {
+  const s = await connexion();
+  const r = await fetch(adr(s, `invitationsPrises/${s.uid}`));
+  if (!r.ok) throw new Error(`Inscription illisible (${r.status})`);
+  return r.json();
+}
+// S'inscrire sur l'invitation de `hote` (ou sur la sienne, pour la verrouiller). Firebase n'accepte que la
+// première inscription : vrai si c'est la mienne.
+export async function prendreInvitation(hote: string, code: string): Promise<boolean> {
+  const s = await connexion();
+  const r = await fetch(adr(s, `invitationsPrises/${hote}`), { method: 'PUT', body: JSON.stringify({ uid: s.uid, code, t: { '.sv': 'timestamp' } }) });
+  return r.ok;
+}
+// L'hôte verrouille sa propre invitation avant de partir ailleurs : 'moi' (personne ne pourra plus la
+// prendre), 'adversaire' (quelqu'un l'a prise juste avant : il faut le rejoindre).
+export async function verrouillerInvitation(code: string): Promise<'moi' | 'adversaire'> {
+  const s = await connexion();
+  if (await prendreInvitation(s.uid, code)) return 'moi';
+  const p = (await lirePrise()) as { uid?: string; code?: string } | null;
+  return p && p.code === code && p.uid !== s.uid ? 'adversaire' : 'moi';
+}
+// Écoute en direct de toutes les invitations : `fn(toutes, maintenant, moi)` à chaque changement.
+// Renvoie la fonction qui arrête l'écoute.
+export function ecouterInvitations(fn: (toutes: Record<string, unknown> | null, maintenant: number, moi: string) => void): () => void {
+  let flux: EventSource | null = null;
+  let arbre: Arbre = null;
+  let fini = false;
+  let relance: ReturnType<typeof setTimeout> | null = null;
+  let moi = '';
+  let decalage = 0;
+  const signaler = () => fn((arbre && typeof arbre === 'object' ? arbre : null) as Record<string, unknown> | null, Date.now() + decalage, moi);
+  const ouvrir = async () => {
+    if (fini) return;
+    try {
+      const s = await connexion();
+      moi = s.uid;
+      decalage = await chargerHeureServeur();
+      if (fini) return;
+      flux?.close();
+      flux = new EventSource(adr(s, 'invitations'));
+      const recu = (type: 'put' | 'patch') => (ev: MessageEvent) => {
+        try { const { path, data } = JSON.parse(ev.data) as { path: string; data: unknown }; arbre = appliquer(arbre, type, path, data); signaler(); } catch { /* message illisible */ }
+      };
+      flux.addEventListener('put', recu('put'));
+      flux.addEventListener('patch', recu('patch'));
+      const relancer = () => { flux?.close(); relance = setTimeout(ouvrir, 5000); };
+      flux.addEventListener('auth_revoked', relancer);
+      flux.addEventListener('cancel', relancer);
+    } catch {
+      relance = setTimeout(ouvrir, 30_000);
+    }
+  };
+  void ouvrir();
+  return () => { fini = true; if (relance) clearTimeout(relance); flux?.close(); };
+}
+
 // ---------- Firebase d'abord, relais publics en secours ----------
 
 // Les relais publics ne s'ouvrent que si Firebase ne répond pas (8 s), ou si l'ami n'apparaît pas

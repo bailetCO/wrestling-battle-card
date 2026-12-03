@@ -8,7 +8,7 @@
 //   2. l'autre voit la proposition, accepte (il écrit « avec » à son tour) et rejoint la salle ;
 //      le premier voit l'acceptation et ouvre la salle (hôte). Une proposition sans réponse expire.
 // Adversaire : d'abord la même division, puis ±1 après 10 s, puis n'importe qui après 20 s.
-// Après 30 s sans adversaire : combat contre l'ordinateur (annoncé clairement).
+// Après 45 s sans adversaire : combat contre l'ordinateur (annoncé clairement).
 
 export interface Fiche { t: number; d: number; avec?: string; code?: string }
 export type Decision =
@@ -19,10 +19,10 @@ export type Decision =
 
 import { REGLES } from '../moteur';
 
-export const RECHERCHE = { dureeMs: 30_000, fraicheMs: 15_000, reponseMs: 6_000, ecartDivision: [[0, 0], [10_000, 1], [20_000, 99]] as [number, number][] };
+export const RECHERCHE = { dureeMs: REGLES.classement.rechercheS * 1000, fraicheMs: 15_000, reponseMs: 6_000, ecartDivision: [[0, 0], [10_000, 1], [20_000, 99]] as [number, number][] };
 
 // Durée de la recherche (02/12/2026) : 15 s pour le tout premier combat classé (aucun combat en ligne
-// compté jusque-là), 30 s ensuite.
+// compté jusque-là), 45 s ensuite (REGLES.classement.rechercheS).
 export const dureeRecherche = (derniereEnLigne: number) => (derniereEnLigne ? RECHERCHE.dureeMs : REGLES.classement.premiereRechercheS * 1000);
 
 const ecartPermis = (ecoule: number) => RECHERCHE.ecartDivision.filter(([t]) => ecoule >= t).at(-1)![1];

@@ -118,7 +118,7 @@ export function ecranAmis(message = '') {
       <section class="bloc trouver">
         <p class="trouver-classe">Combat classé</p>
         <h2>${icone('puissance')} Trouver un adversaire</h2>
-        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après 30 secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>
+        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après ${R_.classement.rechercheS} secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>

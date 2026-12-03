@@ -120,5 +120,5 @@ test('combat contre l\'ordinateur après une recherche sans personne : compte à
 test('tout premier combat classé : recherche de 15 secondes, puis 30 secondes', async () => {
   const { dureeRecherche } = await import('../src/page/recherche');
   assert.equal(dureeRecherche(0), 15_000);
-  assert.equal(dureeRecherche(Date.now()), 30_000);
+  assert.equal(dureeRecherche(Date.now()), 45_000);
 });
