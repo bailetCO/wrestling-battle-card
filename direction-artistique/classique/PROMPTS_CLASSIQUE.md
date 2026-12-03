@@ -165,6 +165,8 @@ Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste 
 Fais les 3 images l'une après l'autre, en gardant le même visage.
 ```
 
+Images reçues le 03/12/2026 (présentation Noël retouchée jointe ; écusson de lutteurs comme David et Jo), dans `public/createurs/rifat/classique/` ; cartes à valider.
+
 ### 12. Améline (Légendaire et Champion du Monde)
 ```
 Cartes classiques d'Améline, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux châtains tressés visibles sans bonnet. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle projette son adversaire (maillot bleu, visage peu visible, vu entier) par-dessus sa hanche, l'adversaire en l'air, regard concentré. 2) CHAMPION DU MONDE : les deux bras levés en V vers les projecteurs, cri de joie, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
