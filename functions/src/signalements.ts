@@ -5,6 +5,9 @@
 //   prévient Corentin sur son téléphone (application ntfy).
 // signalements : la porte d'accès de JARVIS, protégée par une clé (en-tête X-Jarvis-Key).
 //   GET  ?statut=nouveau|en-cours|traite&limite=1..20 : les signalements, avec leurs captures (base64).
+//   Chaque signalement porte « admin » (03/12/2026, skill /signalement) : vrai seulement si l'auteur est
+//   l'administrateur (même double vérification que ses autres pouvoirs : e-mail vérifié + fiche admins/<uid>).
+//   Le pseudo, tapé sur le téléphone, ne compte pas : n'importe qui peut prendre le même.
 //   POST { id, statut, note } : change le statut (« en-cours », « traite ») et garde une note de JARVIS.
 // Réglages privés (créés à la main dans la console Firebase, jamais dans le dépôt) :
 //   reglagesPrives/serveur : { ntfy: "<nom du sujet ntfy>", jarvis: "<clé de JARVIS>" }.
@@ -14,6 +17,7 @@ import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { emailRetenu, LIMITES_SIGNALEMENT, memeCle, STATUTS_SIGNALEMENT, texteNotification, validerSignalement, validerSuivi, type StatutSignalement } from './signalements-regles.js';
 import { OPTIONS } from './options.js';
+import { estAdminComplet } from './regles.js';
 
 interface ReglagesPrives { ntfy?: string; jarvis?: string }
 async function reglagesPrives(): Promise<ReglagesPrives> {
@@ -40,6 +44,8 @@ export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete)
   const ref = db.collection('signalements').doc();
   const compte = requete.auth.token.firebase?.sign_in_provider !== 'anonymous';
   const email = emailRetenu(compte, requete.auth.token.email, d.email);
+  const fiche = compte ? (await db.doc(`admins/${requete.auth.uid}`).get()).data() : undefined;
+  const admin = compte && estAdminComplet(requete.auth.token.email, requete.auth.token.email_verified, fiche);
   await db.runTransaction(async (tx) => {
     const avant = (await tx.get(limite)).data()?.dernier as Timestamp | undefined;
     if (avant && Date.now() - avant.toMillis() < LIMITES_SIGNALEMENT.delaiS * 1000) {
@@ -47,7 +53,7 @@ export const signaler = onCall({ ...OPTIONS, memory: '512MiB' }, async (requete)
     }
     tx.set(limite, { dernier: FieldValue.serverTimestamp() });
     tx.set(ref, {
-      uid: requete.auth!.uid, compte,
+      uid: requete.auth!.uid, compte, admin,
       theme: d.theme, texte: d.texte, sujets: d.sujets, pseudo: d.pseudo, age15: d.age15, email,
       version: d.version, ecranJeu: d.ecranJeu, appareil: d.appareil, ecran: d.ecran, combat: d.combat || null,
       ...(d.capture ? { capture: Buffer.from(d.capture, 'base64') } : {}), ...(d.capture2 ? { capture2: Buffer.from(d.capture2, 'base64') } : {}),
@@ -70,14 +76,22 @@ export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (r
     const statut = (STATUTS_SIGNALEMENT.find((s) => s === req.query.statut) ?? 'nouveau') as StatutSignalement;
     const limite = Math.min(20, Math.max(1, Number(req.query.limite) || 10));
     const docs = (await db.collection('signalements').where('statut', '==', statut).limit(limite).get()).docs;
-    res.json({ signalements: docs.map((doc) => {
+    // Signalements d'avant le 03/12/2026 (sans « admin ») : auteur administrateur si sa fiche admins/<uid> existe.
+    const fiches = new Map<string, Promise<boolean>>();
+    const ficheAdmin = (uid: unknown) => {
+      if (typeof uid !== 'string' || !uid) return Promise.resolve(false);
+      if (!fiches.has(uid)) fiches.set(uid, db.doc(`admins/${uid}`).get().then((f) => f.exists));
+      return fiches.get(uid)!;
+    };
+    res.json({ signalements: await Promise.all(docs.map(async (doc) => {
       const x = doc.data();
+      const admin = typeof x.admin === 'boolean' ? x.admin : x.compte === true && await ficheAdmin(x.uid);
       return {
-        id: doc.id, statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
+        id: doc.id, admin, statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
         appareil: x.appareil, ecran: x.ecran, combat: x.combat ?? null, note: x.note ?? '', envoye: date(x.envoye),
         capture: base64(x.capture), capture2: base64(x.capture2),
       };
-    }) });
+    })) });
     return;
   }
   if (req.method === 'POST') {
