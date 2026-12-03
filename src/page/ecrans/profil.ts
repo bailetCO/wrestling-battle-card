@@ -25,6 +25,11 @@ import { changerInvitations, invitationsActivees } from '../invitations-classe';
 const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
+// Raccourci du tableau de bord (03/12/2026, demande de Corentin) : ouvre le Profil directement sur le bloc
+// « Administration : tournoi en ligne ».
+let viserTournoi = false;
+export function allerAuBlocTournoi() { viserTournoi = true; location.hash = '#profil'; }
+
 export function ecranProfil() {
   const c = S.collection;
   const compte = compteActuel();
@@ -109,6 +114,11 @@ export function ecranProfil() {
   brancherAdminCredit(app);
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
+  if (viserTournoi) {
+    viserTournoi = false;
+    const bloc = app.querySelector<HTMLElement>('.admin-tournoi');
+    if (bloc) requestAnimationFrame(() => { bloc.scrollIntoView({ behavior: 'smooth', block: 'start' }); bloc.classList.add('tb-vise'); });
+  }
   void verifierPortefeuille();
   app.querySelector<HTMLInputElement>('[data-pf-invitations]')?.addEventListener('change', (ev) => changerInvitations((ev.target as HTMLInputElement).checked));
   app.querySelector('[data-pf-recharger]')?.addEventListener('click', () => void rechargerProgression());

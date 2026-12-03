@@ -29,6 +29,7 @@ import { compterSujets, deciderPourJarvis, deLAdmin, lireSignalements, nomSujet,
 import { sessionActuelle } from '../firebase';
 import { remplirQuestionsJarvis } from './questions-jarvis';
 import { bilanCadeaux } from '../evenements-en-ligne';
+import { allerAuBlocTournoi } from './profil';
 import { LUTTEURS } from '../../moteur';
 import { faceCarte } from '../carte';
 import { PHOTOS_CARTES } from '../portrait';
@@ -378,7 +379,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -388,6 +389,15 @@ export function ecranTableau() {
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
+  // Raccourci vers le bloc tournoi du Profil (03/12/2026, demande de Corentin).
+  const zoneTournoi = app.querySelector<HTMLElement>('.zone-tournoi-admin')!;
+  void pret.then((oui) => {
+    if (!oui || !zoneTournoi.isConnected) return;
+    zoneTournoi.innerHTML = `<section class="bloc tb-bloc"><h2>🏆 Tournoi en ligne</h2>
+      <p class="note">Créer un tournoi (titre, ouverture et fin des inscriptions, fin des combats), voir les inscrits ou l'arrêter : ça se passe dans ton Profil.</p>
+      <button class="principal" type="button" data-tb-tournoi>Ouvrir le bloc tournoi</button></section>`;
+    zoneTournoi.querySelector('[data-tb-tournoi]')!.addEventListener('click', () => allerAuBlocTournoi());
+  });
   const zoneCadeaux = app.querySelector<HTMLElement>('.zone-cadeaux-evt')!;
   void pret.then((oui) => { if (oui && zoneCadeaux.isConnected) remplirCadeauxEvenements(zoneCadeaux); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
