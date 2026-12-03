@@ -84,6 +84,8 @@ Carte (médaille embrassée, à genoux) et présentation reçues le 03/12/2026, 
 Carte classique de Tengiz (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement ni de sac), en garde de lutte face à nous au bord de l'anneau orange, regard dur ; il vient de remonter ses lunettes de soleil sur son front ; médaille d'or au cou. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
+Carte (en garde, lunettes sur le front), présentation et visage reçus le 03/12/2026, dans `public/createurs/tengiz/classique/` ; carte à valider.
+
 ### 6. Christophe (Champion du Monde)
 ```
 Carte classique de Christophe (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : à genoux au centre du tapis, les deux poings levés vers les projecteurs, il crie sa victoire, médaille d'or au cou, maillot WBC ; confettis dorés, foule debout derrière. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
