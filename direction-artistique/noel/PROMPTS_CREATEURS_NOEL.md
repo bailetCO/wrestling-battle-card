@@ -78,6 +78,27 @@ maillot de lutte (singlet) sur ses illustrations de Noël, et chaque groupe est 
   et de sapins, liseré blanc façon fourrure, sans aucun texte.
 Dans le prompt ci-dessous, remplacer « il porte … » par le maillot de son groupe.
 
+**Thème de carte par groupe (Corentin, 03/12/2026)** : les 6 lutteurs d'un même maillot partagent le **même
+décor**, chacun avec **sa propre scène**. Ce thème remplace le décor « arène de Noël » des consignes communes
+(à préciser dans le prompt : « Décor : <thème du groupe> à la place de l'arène »). Il est aussi enregistré
+dans le jeu (`GROUPES_NOEL`, champ `theme`, src/moteur/config.ts). Le groupe bleu (6 créateurs d'origine,
+publiés) ne change pas.
+- **Rouge (8 déc., Attaque) : la lutte sur sable à La Réunion 🇷🇪.** Plage de sable au bord du lagon turquoise,
+  cocotiers décorés de guirlandes lumineuses et de boules de Noël, montagnes de l'île au loin, coucher de soleil
+  chaud, quelques cadeaux posés dans le sable. Variante (2e image ou une carte du groupe) : une **plateforme de
+  lutte flottante sur l'eau**, le lutteur réussit une **attaque double jambes** et projette son adversaire dans
+  le lagon, grande gerbe d'eau.
+- **WBC game (15 déc., Feinte) : le marché de Noël WBC.** Chaque lutteur **tient le stand** d'un sponsor ou
+  partenaire (un stand différent par carte : Nemea, Yalouz, Rinkage, …), chalet en bois décoré, lanternes
+  orange et or, neige. **En arrière-plan, décalés sur la gauche** : d'autres stands du marché ; **au fond à
+  gauche**, une **patinoire** avec le **logo WBC au centre de la glace, un peu usé** par le passage des
+  patineurs, où des lutteurs en maillot essaient le patin à glace sans y arriver, certains tombent.
+  Le nom ou le logo du partenaire sur son stand : **seule exception** à la règle « aucun logo », avec
+  l'accord du partenaire (logo fourni par Corentin).
+- **Noël (22 déc., Contre) : la forêt du bûcheron** (décor de la carte StickiFlo). Grande forêt enneigée, un
+  **sapin géant abattu**, des cadeaux à son pied et coincés dans quelques branches, le **traîneau du père Noël**
+  au fond. Une des 6 cartes du groupe montre son lutteur **dans le traîneau**.
+
 **À préciser pour chaque nouveau (Corentin, 02/12/2026)** : sa catégorie, **club / équipe** (mention « Team », code et carte créateur), **créateur de contenu** (code créateur et carte
 créateur, mention « Créateur ») ou **lutteur connu** (seulement la carte de l'événement, mention « Lutteur » ou
 « Légende de la lutte », à choisir). Un lutteur connu n'a pas encore d'illustration dans le jeu : joindre ses photos

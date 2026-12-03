@@ -1173,10 +1173,16 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // Les 18 nouveaux créateurs (Corentin, 02/12/2026) : 3 groupes de 6, chacun avec son thème de maillot de lutte
 // sur l'illustration de Noël, dévoilés un mardi, début de chaque semaine de l'événement (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
 // maillot aux couleurs du jeu (WBC) le 15, maillot de Noël le 22. Chaque carte du groupe porte `groupe`.
+// Thème de carte (Corentin, 03/12/2026) : les lutteurs d'un même groupe de maillot partagent le même décor,
+// chacun avec sa propre scène. Repris dans les prompts ChatGPT (direction-artistique/noel/PROMPTS_CREATEURS_NOEL.md).
+// Le groupe bleu (les 6 créateurs d'origine, déjà publiés) garde ses illustrations : pas de thème imposé.
 export const GROUPES_NOEL = [
-  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge' },
-  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC' },
-  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël' },
+  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge',
+    theme: 'Lutte sur sable à La Réunion 🇷🇪 : plage de sable noir et blanc, cocotiers décorés de guirlandes, lagon turquoise ; en variante, une plateforme de lutte posée sur l\'eau où le lutteur projette son adversaire dans le lagon sur une attaque double jambes' },
+  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC',
+    theme: 'Marché de Noël WBC : chaque lutteur tient le stand d\'un sponsor ou partenaire (Nemea, Yalouz, Rinkage…) ; d\'autres stands décalés sur la gauche, et au fond à gauche une patinoire au logo WBC usé au centre, où des lutteurs maladroits tentent le patin à glace et tombent' },
+  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël',
+    theme: 'La forêt du bûcheron (carte StickiFlo) : grande forêt enneigée, sapin géant abattu, cadeaux à son pied et dans quelques branches, traîneau du père Noël au fond ; une des cartes montre son lutteur dans le traîneau' },
 ] as const;
 export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
 export const PAR_GROUPE_NOEL = 6;
