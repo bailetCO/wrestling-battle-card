@@ -86,12 +86,12 @@ Carte classique de Tengiz (illustration jointe = référence pour la personne et
 
 Carte (en garde, lunettes sur le front), présentation et visage reçus le 03/12/2026, dans `public/createurs/tengiz/classique/` ; carte à valider.
 
-### 6. Christophe (Champion du Monde)
+### 6. Christophe (Champion du Monde) : carte validée
 ```
 Carte classique de Christophe (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : debout au centre du tapis, l'arbitre (de dos, visage non visible) lui lève le bras en signe de victoire, l'autre poing serré, il crie sa joie ; médaille d'or au cou, maillot WBC ; confettis dorés, foule debout derrière. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
-Pose changée le 03/12/2026 (la pose à genoux était trop proche de Resul). Carte (maillot bleu, bras levé par l'arbitre), présentation (maillot rouge) et visage reçus, dans `public/createurs/christophe/classique/` ; carte à valider.
+Pose changée le 03/12/2026 (la pose à genoux était trop proche de Resul). Carte (maillot bleu, bras levé par l'arbitre), présentation (maillot rouge) et visage dans `public/createurs/christophe/classique/`. Validée le 03/12/2026 : Corentin garde les deux couleurs telles quelles.
 
 ### 7. Sofiane (Légendaire et Champion du Monde)
 ```
