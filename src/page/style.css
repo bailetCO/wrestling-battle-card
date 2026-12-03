@@ -2175,13 +2175,17 @@ main.combat {
 /* Sachets de boosters peints, nom du jeu et du booster écrits en code. */
 .sachet { position: relative; display: block; width: 120px; aspect-ratio: 512 / 768; container-type: inline-size; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); font-family: var(--police); font-stretch: condensed; color: #fff; }
 .sachet img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sachet-logo { position: absolute; left: 0; right: 0; top: 10%; padding: 0 7%; text-align: center; white-space: nowrap; font: 900 6.4cqw/1 var(--police); letter-spacing: 0; text-shadow: 0 1px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
+.sachet-logo { position: absolute; left: 11.1%; right: 5.9%; top: 15.6%; transform: translateY(-50%); text-align: center; white-space: nowrap; font: 900 6.4cqw/1 var(--police); letter-spacing: 0; text-shadow: 0 1px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
 .sachet-type { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font: 900 13cqw/1 var(--police); letter-spacing: .5cqw; text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour); }
-.sachet-nb { position: absolute; left: 0; right: 0; bottom: 4%; padding: 0 8%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 7.4cqw var(--police); text-shadow: 0 1px 0 var(--contour); }
+.sachet-nb { position: absolute; left: 0; right: 0; bottom: 4%; padding: 0 3%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 7.4cqw var(--police); text-shadow: 0 1px 0 var(--contour); }
 .s-rare { filter: drop-shadow(0 0 10px rgba(220, 235, 255, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
 .s-epique { filter: drop-shadow(0 0 14px rgba(176, 108, 255, .8)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
 .s-noel { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .7)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); } /* booster de Noël (03/12/2026) */
-.s-noel .sachet-logo { top: 12.5%; }
+.s-noel .sachet-logo { top: 15.8%; }
+/* Bandes mesurées sur les images (03/12/2026) : classique, rare et épique ont l'emballage de x 57 à 482 (sur 512),
+   centré à 52,6 % ; Noël de x 43 à 469, centré. Les 3 textes sont centrés sur l'emballage. */
+.sachet-type, .sachet-nb { left: 11.1% !important; right: 5.9% !important; }
+.s-noel .sachet-logo, .s-noel .sachet-type, .s-noel .sachet-nb { left: 8.4% !important; right: 8.4% !important; }
 .rev-paquet .sachet { width: min(56vw, 230px); }
 .boutique-offre { background: none; border: 0; }
 .prix-bouton { display: inline-flex; align-items: center; gap: 4px; min-width: 96px; height: 40px; justify-content: center; border-radius: 10px; font: 900 18px var(--police); color: #fff; text-shadow: 0 2px 0 var(--contour); }
