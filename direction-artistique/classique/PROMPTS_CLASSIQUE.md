@@ -112,6 +112,11 @@ Cartes (Légendaire : consignes du coach ; Champion : photo d'équipe et trophé
 Cartes classiques de Coach David (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : au sol sur le tapis, il contrôle son adversaire (maillot bleu, visage peu visible) sur le dos, en pont, regard concentré vers l'arbitre hors champ. 2) CHAMPION DU MONDE : debout, il applaudit la foule, sourire chaleureux, médaille d'or au cou, sous les projecteurs. Puis sa PRÉSENTATION.
 ```
 
+Correction du 03/12/2026 : la 1re Légendaire avait un visage trop proche de Christophe et une prise peu lisible. Prompt de remplacement (joindre la carte Champion et la présentation de David, déjà réussies) :
+```
+Refais UNIQUEMENT la carte LÉGENDAIRE de Coach David. Le visage doit être EXACTEMENT celui des 2 images jointes (sa carte Champion et sa présentation) : visage fin et allongé, pommettes marquées, rides du sourire, cheveux courts bruns légèrement dégarnis sur les tempes, barbe de 3 jours poivre et sel, silhouette sèche et athlétique (pas de visage carré, pas de barbe épaisse). Même maillot WBC BLEU et or que sur les images jointes. POSE : au sol sur le tapis, il plaque son adversaire allongé SUR LE DOS (maillot rouge, visage peu visible), les deux épaules collées au tapis, son buste en travers de la poitrine de l'adversaire, un bras passé sous sa nuque ; David relève la tête et regarde l'arbitre hors champ, concentré. Arène WBC, foule et projecteurs. Format portrait vertical (2:3), sans texte ni cadre.
+```
+
 ### 10. Jo (Légendaire et Champion du Monde)
 ```
 Cartes classiques de Jo, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux blonds visibles sans bonnet, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle plonge sur une attaque DOUBLE JAMBES, basse et explosive, contre son adversaire (maillot bleu, visage peu visible, vue entière), regard déterminé. 2) CHAMPION DU MONDE : elle brandit sa médaille d'or vers la foule d'une main, l'autre poing serré, cri de joie. Puis sa PRÉSENTATION.
