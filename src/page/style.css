@@ -3288,3 +3288,8 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .invit-classe .invit-fermer { width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: var(--texte); font-size: 15px; }
 .invit-classe.invit-perdue { border-color: rgba(255, 255, 255, .4); justify-content: center; text-align: center; }
 @keyframes invit-arrivee { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Tableau de bord : cadeaux d'événement récupérés (03/12/2026). */
+.tb-evt-nb { margin: 4px 0; }
+.tb-evt-nb b { font-size: 20px; color: var(--or); }
+.tb-evt-liste { margin: 6px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
