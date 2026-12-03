@@ -1225,9 +1225,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Jo, lutteuse connue, France (Corentin, 03/12/2026) : décor du groupe rouge, la lutte sur sable à La Réunion
   // (Légendaire : en garde dans un cercle tracé dans le sable ; Champion : victoire sur la plateforme flottante).
   { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa', style: 'Lutteuse de pression' },
-  // Rinat, jeune lutteur français (Corentin, 03/12/2026, accord des parents) : décor du groupe rouge, plage de La Réunion
+  // Rifat, jeune lutteur français (Corentin, 03/12/2026, accord des parents) : décor du groupe rouge, plage de La Réunion
   // (Légendaire : il soulève son adversaire en ceinture ; Champion : médaille d'or, bras levés devant la foule).
-  { id: 'noel-rinat', nation: 'europe', createur: 'Rinat', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', pays: 'france', modele: 'europe-technicien', style: 'Technicien des ceintures' },
+  { id: 'noel-rifat', nation: 'europe', createur: 'Rifat', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', pays: 'france', modele: 'europe-technicien', style: 'Technicien des ceintures' },
   // Améline, lutteuse française (Corentin, 03/12/2026) : décor du groupe rouge, La Réunion (Légendaire : simple jambe
   // dans les vagues ; Champion : médaille d'or, main sur le cœur, feu d'artifice sur le lagon).
   { id: 'noel-ameline', nation: 'europe', createur: 'Améline', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'kirghizistan-1', style: 'Lutteuse rapide et explosive' },
