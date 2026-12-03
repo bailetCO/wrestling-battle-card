@@ -3,6 +3,7 @@
 
 import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, Rarete } from './types';
+import type { Niveau } from './ia';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
 // Depuis le 25/11/2026 (2e version) : le coût suit la puissance. Attaque à 1 point : 3 ; à 2 points : 4 ;
@@ -1239,6 +1240,28 @@ export const EVENEMENT_NOEL = {
   // booster (pas par carte) qu'une de ses cartes soit remplacée par une carte Noël dévoilée, en priorité une
   // que le joueur n'a pas. Du début de l'événement jusqu'au 31 décembre inclus (jours de Paris).
   dansBoosters: { fin: '2026-12-31', chances: { classique: 0.01, rare: 0.03, epique: 0.05 } },
+};
+
+// Tournoi de Noël (03/12/2026, choix de Corentin) : événement en ligne créé par l'administrateur. Chaque joueur
+// inscrit sa carte Personnage ; à la fin des inscriptions, le serveur tire un tableau (double tableau, comme le
+// tournoi individuel) commun à tous ; chacun joue SA route contre les cartes Personnage des autres, jouées par
+// l'ordinateur. Classé après tous ses combats : place, puis points marqués, puis tours de combat (moins = mieux).
+// Récompenses : le premier quart du classement (inscrits ÷ 4, arrondi au-dessus), plus la participation.
+export interface RecompenseTournoi { cartesNoel?: number; stylesNoel?: number; pieces?: number; epiques?: number }
+export const TOURNOI_NOEL = {
+  minimum: 6, // moins d'inscrits : le tableau est complété par des Champions du Monde (jamais classés)
+  maximum: 64,
+  niveau: 'fort' as Niveau, // l'ordinateur qui joue les cartes des autres
+  // Valeurs boutique : carte Noël 1 500 pièces, style Noël 500 ; booster de Noël = 3 cartes Noël.
+  places: {
+    1: { cartesNoel: 3, stylesNoel: 1, pieces: 500 }, // un booster de Noël + un style + 500 pièces
+    2: { cartesNoel: 2, stylesNoel: 1 },
+    3: { cartesNoel: 1, stylesNoel: 1, pieces: 300 },
+  } as Record<number, RecompenseTournoi>,
+  premierQuart: { cartesNoel: 1 } as RecompenseTournoi, // 4e jusqu'à la fin du premier quart
+  participation: { epiques: 1 } as RecompenseTournoi, // tout joueur classé (tous ses combats joués)
+  resultatsVisibles: 48, // heures : bannière des résultats après la fin des combats
+  recompenseVisible: 7 * 24, // heures : bannière tant que la récompense n'est pas récupérée
 };
 
 // Cartes à part : jouables partout, mais jamais distribuées au hasard.

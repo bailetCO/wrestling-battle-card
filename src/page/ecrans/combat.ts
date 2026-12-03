@@ -38,6 +38,7 @@ import { arreterChrono, chrono } from './chrono';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { chargementAvantCombat } from '../chargement';
 import { finCombatTournoi } from './tournois';
+import { combatNoelEnCours, etapeCombatNoel } from './tournoi-noel';
 import { bulleCoach, ecranFinTutoriel, etapeGuidee, guiderBoutons } from './tutoriel';
 import { bulleConseil, tourGuideEssai } from './tutos-courts';
 import { icone } from './icones';
@@ -786,6 +787,7 @@ export function gainsDuTour(lignesPts: string[], e: EtatCombat): string {
 // Étape du tournoi en cours (1/8, 1/4, 1/2 finale, Finale, repêchage…), affichée pendant le combat
 // (retour de Corentin du 28/11/2026). Tournoi par équipes : le numéro du duel.
 export function etapeTournoi(): string {
+  if (combatNoelEnCours()) return etapeCombatNoel(); // Tournoi de Noël (03/12/2026)
   const t = S.tournoi, k = S.enTournoi;
   if (!t || k === null) return '';
   if (t.type === 'individuel' && typeof k === 'number') return echap(t.matchs[k]?.nom ?? '');

@@ -201,17 +201,20 @@ export const nombreParticipants = (n: number, min: number = I.minimum, max: numb
 // Taille du tableau principal : la plus petite puissance de 2 (8 au moins) qui contient tout le monde.
 export const tailleTableau = (n: number) => Math.max(8, 2 ** Math.ceil(Math.log2(n)));
 
-export interface OptionsIndividuel { minimum?: number; maximum?: number; nom?: string; niveaux?: NiveauxTournoi; saison?: number; perso?: number }
+// tirage (Tournoi de Noël, 03/12/2026) : tous les lutteurs, dans l'ordre du tirage fait par le serveur (le joueur
+// compris, n'importe où) ; le tableau est alors le même pour tous les inscrits, seul l'indice 0 (le joueur) change.
+export interface OptionsIndividuel { minimum?: number; maximum?: number; nom?: string; niveaux?: NiveauxTournoi; saison?: number; perso?: number; tirage?: string[] }
 
 export function creerIndividuel(idJoueur: string, nombre: number, graine: number, o: OptionsIndividuel = {}): Individuel {
   const h = creerHasard(graine);
-  const n = nombreParticipants(nombre, o.minimum, o.maximum);
-  const lutteurs = [idJoueur, ...tirer(n - 1, [idJoueur], h)];
+  const tirage = o.tirage;
+  const n = tirage ? tirage.length : nombreParticipants(nombre, o.minimum, o.maximum);
+  const lutteurs = tirage ? [idJoueur, ...tirage.filter((id) => id !== idJoueur)] : [idJoueur, ...tirer(n - 1, [idJoueur], h)];
   const S = tailleTableau(n); // taille du tableau principal
   const paires = S / 2;
   // Tirage : chaque paire du premier tour reçoit un lutteur ; n − paires paires (au hasard) en
   // reçoivent un second. Les autres lutteurs sont exemptés du premier tour.
-  const ordre = melanger([...Array(n).keys()], h);
+  const ordre = tirage ? tirage.map((id) => lutteurs.indexOf(id)) : melanger([...Array(n).keys()], h);
   const doubles = new Set(melanger([...Array(paires).keys()], h).slice(0, n - paires));
   const places: Source[] = [];
   let k = 0;

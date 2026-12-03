@@ -30,6 +30,7 @@ import { annoncer } from './progression';
 import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
+import { combatNoelEnCours, finCombatNoel } from './tournoi-noel';
 
 // ---------- Tournois ----------
 
@@ -462,6 +463,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
 
 // Fin d'un combat du joueur dans un tournoi : on note le résultat, +1 médaille s'il gagne.
 export function finCombatTournoi(abandon: boolean) {
+  if (combatNoelEnCours()) return finCombatNoel(abandon); // Tournoi de Noël en ligne (03/12/2026)
   const cle = S.enTournoi;
   if (S.tournoi) delete (S.tournoi as { duelEnCours?: unknown }).duelEnCours;
   S.enTournoi = null;

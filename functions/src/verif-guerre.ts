@@ -68,6 +68,13 @@ export function choixPermis(e: EtatCombat, h: unknown): h is Choix {
 // Rejoue un duel (le joueur est le joueur 0) : 0 si le joueur gagne, 1 si l'ordinateur gagne, null si
 // les choix envoyés ne mènent pas à la fin du combat ou sont impossibles.
 export function rejouerDuel(moi: DefLutteur, lui: DefLutteur, graine: number, niveau: Niveau, tours: unknown): 0 | 1 | null {
+  const e = rejouerCombat(moi, lui, graine, niveau, tours);
+  return e ? (e.vainqueur === 0 ? 0 : e.vainqueur === 1 ? 1 : null) : null;
+}
+
+// Même rejeu, mais renvoie l'état final du combat (Tournoi de Noël, 03/12/2026 : points et tours) ; null si
+// les choix envoyés sont impossibles ou ne mènent pas à la fin du combat.
+export function rejouerCombat(moi: DefLutteur, lui: DefLutteur, graine: number, niveau: Niveau, tours: unknown): EtatCombat | null {
   if (!Array.isArray(tours) || tours.length > 500) return null;
   const p = new Partie(moi.id, lui.id, graine, niveau, moi, [], false, lui);
   for (const t of tours as TourJoueur[]) {
@@ -80,7 +87,7 @@ export function rejouerDuel(moi: DefLutteur, lui: DefLutteur, graine: number, ni
     const final = p.reactionOrdi(h, o);
     if (p.resoudre(h, final, final.action !== o.action, face) === 'pileOuFace') return null;
   }
-  return p.etat.termine ? (p.etat.vainqueur === 0 ? 0 : p.etat.vainqueur === 1 ? 1 : null) : null;
+  return p.etat.termine ? p.etat : null;
 }
 
 // Les duels gagnés, recalculés : un duel sans enregistrement valide compte comme perdu.
