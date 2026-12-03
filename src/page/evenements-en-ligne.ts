@@ -3,7 +3,7 @@
 // création et arrêt par l'administrateur (fonction « evenement »). Règles : functions/src/evenements-regles.ts.
 
 import { FIREBASE, connexion } from './firebase';
-import { evenementActif, estCadeau, fusionnerEvenements, idCreditEvenement, type Evenement } from '../../functions/src/evenements-regles';
+import { evenementActif, estCadeau, fusionnerEvenements, idCreditEvenement, type Evenement, type LigneBilan } from '../../functions/src/evenements-regles';
 import type { Collection } from './collection';
 
 const DOCS = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -69,3 +69,5 @@ export const reclamerCadeaux = () => appeler<{ recus: number }>('reclamer', {});
 export const creerEvenement = (d: { cadeau: string; titre: string; heures: number; quantite: number; carte: string }) =>
   appeler<{ evenement: Evenement }>('evenement', { action: 'creer', ...d });
 export const arreterEvenement = (id: string) => appeler<{ ok: boolean }>('evenement', { action: 'arreter', id });
+// Tableau de bord (03/12/2026) : combien de joueurs ont récupéré le cadeau de chaque événement, et leurs pseudos.
+export const bilanCadeaux = () => appeler<{ bilan: LigneBilan[] }>('evenement', { action: 'bilan' }).then((r) => r.bilan);

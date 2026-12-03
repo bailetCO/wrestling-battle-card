@@ -17,6 +17,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.74.2',
+    date: '2026-12-03',
+    lignes: [
+      'Rappel : pour recevoir le cadeau d\'un événement, ouvre le jeu connecté à ton compte pendant que l\'événement est en cours.',
+      'Petites améliorations des outils de l\'équipe du jeu.',
+    ],
+  },
+  {
     version: '0.74.1',
     date: '2026-12-03',
     lignes: [
