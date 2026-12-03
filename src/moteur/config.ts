@@ -1203,9 +1203,9 @@ export type MentionLutteur = 'Lutteur' | 'Légende de la lutte';
 // Nations d'affichage des créateurs (Corentin, 02/12/2026) : un créateur peut venir d'un pays qui n'est pas
 // une des 12 nations du jeu (ex. La Réunion). Le pays est écrit sur sa carte ; ses statistiques et ses
 // actions restent celles du Champion du Monde de sa nation de jeu (`nation`). Pas de filtre de Collection.
-export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion 🇷🇪', france: 'France 🇫🇷' };
+export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion 🇷🇪', france: 'France 🇫🇷', polenord: 'Pôle Nord 🎅🏻' };
 // Nation de jeu (statistiques, actions) d'une nation de créateur ; une fiche Firebase peut écrire « reunion ».
-export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe' };
+export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe', polenord: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
 export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string }[] = [
@@ -1222,6 +1222,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion', modele: 'japon-5' },
   // Coach David (COACHDAVILUTTE), coach renommé, France (02/12/2026) : illustrations livrées le même jour.
   { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france', modele: 'ouzbekistan-3' },
+  // Groupe « maillot de Noël » (dévoilé le 22 décembre) : StickiFlo, lutteur connu, « le bûcheron fou » (accord donné,
+  // Corentin, 03/12/2026), nation affichée Pôle Nord 🎅🏻 ; modèle : le poids lourd géorgien au suplex dévastateur.
+  { id: 'noel-stickiflo', nation: 'europe', createur: 'StickiFlo', rarete: 'legendaire', illustree: true, groupe: 'noel', categorie: 'lutteur', mention: 'Lutteur', pays: 'polenord', modele: 'georgie-2' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000

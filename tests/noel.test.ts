@@ -311,3 +311,14 @@ test('cartes Noël dans les boosters : une chance par booster (1 %, 3 %, 5 %), s
   assert.equal(vues.size, devoilees.length);
   assert.ok(devoilees.every((id) => nbExemplaires(c, id) >= 1));
 });
+
+test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de Noël (22 décembre), ❄ 013 puis 014/042', async () => {
+  const { numeroSerie } = await import('../src/page/series');
+  const { SERIE_NOEL, GROUPES_NOEL } = await import('../src/moteur/config');
+  const c = CARTES_NOEL.find((l) => l.id === 'noel-stickiflo')!;
+  assert.equal(c.origine, 'Lutteur · Pôle Nord 🎅🏻');
+  assert.equal(c.familleNoel, 'noel');
+  assert.equal(SERIE_NOEL.find((x) => x.id === 'noel-stickiflo')!.groupe, 'noel');
+  assert.equal(GROUPES_NOEL.find((g) => g.id === 'noel')!.devoile, '2026-12-22');
+  assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [13, 14]);
+});
