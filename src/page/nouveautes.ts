@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.74.1';
+export const VERSION = '0.75.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.75.0',
+    date: '2026-12-03',
+    lignes: [
+      'Ta carte Personnage prend la place de la carte vedette sur l\'accueil : touche-la pour ouvrir « Mon lutteur ».',
+      'Le rond « Lutteur » devient le rond « Saison sportive », pour ne plus avoir deux boutons vers ton lutteur.',
+      'Les cartes Noël et ta carte Personnage affichent enfin leur puissance, dans un médaillon doré en haut à droite.',
+    ],
+  },
   {
     version: '0.74.1',
     date: '2026-12-03',
