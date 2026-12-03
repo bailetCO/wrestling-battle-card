@@ -238,8 +238,10 @@ test('série Noël : statistiques et actions de leur rareté, un modèle différ
     assert.ok(m, `${c.id} : modèle inconnu`);
     assert.equal(m!.rarete, c.rarete, `${c.id} : modèle d'une autre rareté`);
   }
-  const jeux = CARTES_NOEL.map((l) => [...l.actions].sort().join(','));
-  assert.ok(new Set(jeux).size >= CARTES_NOEL.length - 1, 'actions trop semblables');
+  // Deux cartes Noël peuvent avoir les mêmes actions (Corentin, 03/12/2026 : il n'y a pas assez de Légendaires aux
+  // actions différentes), jamais le même modèle (contrôlé plus haut) : leurs chiffres restent différents.
+  const chiffres = CARTES_NOEL.map((l) => `${l.rarete}:${l.force}:${l.enduranceMax}:${l.recuperation}:${[...l.actions].sort().join(',')}`);
+  assert.equal(new Set(chiffres).size, CARTES_NOEL.length, 'deux cartes Noël sont identiques');
   assert.ok(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.force !== CARTES_NOEL.find((l) => l.id === 'noel-teamwarrior')!.force);
 });
 

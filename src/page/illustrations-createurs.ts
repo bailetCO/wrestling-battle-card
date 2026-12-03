@@ -31,4 +31,5 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-sofiane': { ...createur('sofiane/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-jo': { ...createur('jo/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
   'noel-rinat': { ...createur('rinat/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteur, maillot rouge, 8 décembre (03/12/2026)
+  'noel-ameline': { ...createur('ameline/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
 };
