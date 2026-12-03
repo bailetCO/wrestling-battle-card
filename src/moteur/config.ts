@@ -424,6 +424,9 @@ export const REGLES = {
   // de chaque illustration quand elles défilent (recherche d'adversaire en ligne). En millisecondes.
   // Ouverture (03/12/2026, Corentin, inspirée de Clash Royale) : 5 s au total ; logo 2,2 s, extinction vers le noir
   // studioFonduMs, puis la barre de chargement se remplit jusqu'à ouvertureMs.
+  // Passage automatique du skill /signalement (03/12/2026) : tâches planifiées toutes les heures, à cette minute
+  // (heure de Paris, décalage d'heures entières : même minute partout). Affiché au tableau de bord de l'admin.
+  jarvisPassage: { minute: 7, intervalleMin: 60 },
   chargement: { studioMs: 2200, studioFonduMs: 300, ouvertureMs: 5000, // studioMs : écran d'ouverture « STUDIO COCOACH » (02/12/2026)
     avantCombatMs: 3000, defilementMs: 5000 },
   // Phrases des écrans de chargement (1er/12/2026) : à partir de `debut` (jour à Paris), une phrase au-dessus

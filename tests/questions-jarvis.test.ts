@@ -74,3 +74,17 @@ test('sécurité : questions lues et répondues seulement par l\'administrateur,
   assert.match(fen, /Sans répondre \? Appuie encore/); // double appui pour quitter
   assert.match(fen, /if \(!adminConnu\(\)/);
 });
+
+test('tableau de bord : compte à rebours jusqu\'au prochain passage de /signalement (toutes les heures à :07)', async () => {
+  const { prochainPassage, texteAttente } = await import('../functions/src/questions-jarvis-regles');
+  const { REGLES } = await import('../src/moteur');
+  assert.deepEqual(REGLES.jarvisPassage, { minute: 7, intervalleMin: 60 });
+  const t = (h: string) => Date.parse(`2026-12-03T${h}Z`);
+  assert.equal(prochainPassage(t('03:30:00'), 7), t('04:07:00'));
+  assert.equal(prochainPassage(t('04:05:10'), 7), t('04:07:00'));
+  assert.equal(prochainPassage(t('04:07:00'), 7), t('05:07:00')); // pile à l'heure : le suivant
+  assert.equal(prochainPassage(t('23:59:00'), 7), Date.parse('2026-12-04T00:07:00Z'));
+  assert.equal(texteAttente(23 * 60_000), 'dans 23 min');
+  assert.equal(texteAttente(30_000), 'dans 1 min');
+  assert.equal(texteAttente(0), 'maintenant');
+});

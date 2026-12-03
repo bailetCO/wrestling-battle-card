@@ -92,3 +92,21 @@ export function aMontrer(l: QuestionJarvis[]): QuestionJarvis[] {
 
 // Fenêtre prioritaire : pour la quitter sans répondre, il faut appuyer deux fois sur « Retour » ou « Suivant ».
 export const APPUIS_POUR_QUITTER = 2;
+
+// Prochain passage automatique de /signalement (tâches planifiées toutes les `intervalleMin` minutes, à `minute`
+// après l'heure) : l'heure du prochain passage, en ms, strictement après `maintenant`.
+export function prochainPassage(maintenant: number, minute: number, intervalleMin = 60): number {
+  const d = new Date(maintenant);
+  d.setUTCSeconds(0, 0);
+  d.setUTCMinutes(minute);
+  let t = d.getTime();
+  while (t <= maintenant) t += intervalleMin * 60_000;
+  while (t - intervalleMin * 60_000 > maintenant) t -= intervalleMin * 60_000;
+  return t;
+}
+
+// « dans 23 min », « dans 1 min », « maintenant ».
+export const texteAttente = (ms: number) => {
+  const min = Math.ceil(ms / 60_000);
+  return min <= 0 ? 'maintenant' : `dans ${min} min`;
+};

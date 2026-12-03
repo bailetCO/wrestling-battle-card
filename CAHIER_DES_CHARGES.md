@@ -679,7 +679,8 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
     `/signalement`, publiés et fusionnés, en gras (🛡️ Admin) dans la demande de publication.
   - **Passage automatique** : une tâche planifiée lance `/signalement` toutes les heures, jour et nuit (à 7 minutes
     après l'heure, heure de Paris ; les 30 minutes demandées pour 16 h à 4 h sont refusées par le système, minimum
-    une heure) ; sans rien de nouveau, il s'arrête sans rien modifier.
+    une heure). Le bloc « Questions de JARVIS » du tableau de bord affiche le **temps avant le prochain passage**
+    (« ⏱️ Prochain passage de JARVIS : dans 23 min (à 05:07) », mis à jour toutes les 15 s ; `REGLES.jarvisPassage`) ; sans rien de nouveau, il s'arrête sans rien modifier.
   - **Questions de JARVIS** (`questionsJarvis/`, lues et répondues seulement par l'administrateur) : quand
     `/signalement` a besoin d'une validation ou d'une précision, il envoie une question à choix (2 à 6 choix +
     « Autre » avec une case pour écrire). Dans le jeu de Corentin, une **fenêtre prioritaire** (au-dessus de

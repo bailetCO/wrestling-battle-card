@@ -3272,3 +3272,5 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .tb-mini-carte .cs-face { width: 100%; }
 .tb-mini-carte small { font-size: 11px; opacity: .85; overflow-wrap: anywhere; }
 .tb-grande-carte { display: block; width: min(100%, 360px); margin: 0 auto 10px; border-radius: 14px; }
+.qj-prochain { margin: 0 0 8px; font-size: 14px; }
+.qj-prochain b { color: var(--orange); }

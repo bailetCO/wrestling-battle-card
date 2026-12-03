@@ -7,7 +7,8 @@
 import { S, echap } from './commun';
 import { adminConnu } from '../admin';
 import { lireQuestions, marquerVue, repondreQuestion } from '../questions-jarvis';
-import { AUTRE, LIMITES_QUESTION, aMontrer, texteReponse, validerReponse, type QuestionJarvis } from '../../../functions/src/questions-jarvis-regles';
+import { AUTRE, LIMITES_QUESTION, aMontrer, prochainPassage, texteAttente, texteReponse, validerReponse, type QuestionJarvis } from '../../../functions/src/questions-jarvis-regles';
+import { REGLES } from '../../moteur';
 import { visageJarvis } from '../support';
 
 const SURVEILLANCE_MS = 5 * 60 * 1000;
@@ -108,12 +109,30 @@ export function fenetreQuestionsJarvis(liste: QuestionJarvis[]) {
 
 const ETATS: Record<QuestionJarvis['statut'], string> = { attente: '❓ À répondre', repondu: '✓ Répondu', 'en-cours': '⚙️ JARVIS s\'en occupe', fait: '✅ En ligne' };
 
+// Compte à rebours jusqu'au prochain passage automatique de /signalement (03/12/2026, demande de Corentin).
+function minuterie(): string {
+  return '<p class="qj-prochain" role="timer">⏱️ Prochain passage de JARVIS (/signalement) : <b class="qj-dans"></b></p>';
+}
+function brancherMinuterie(zone: HTMLElement) {
+  const P = REGLES.jarvisPassage;
+  const maj = () => {
+    const el = zone.querySelector<HTMLElement>('.qj-dans');
+    if (!el) return false;
+    const t = prochainPassage(Date.now(), P.minute, P.intervalleMin);
+    const heure = new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+    el.textContent = `${texteAttente(t - Date.now())} (à ${heure})`;
+    return true;
+  };
+  maj();
+  const id = window.setInterval(() => { if (!zone.isConnected || !maj()) window.clearInterval(id); }, 15_000);
+}
+
 export function remplirQuestionsJarvis(zone: HTMLElement) {
   zone.innerHTML = '<section class="bloc tb-bloc"><h2>Questions de JARVIS</h2><p class="note">Chargement…</p></section>';
   void lireQuestions().then((l) => {
     if (!zone.isConnected) return;
     const attente = l.filter((q) => q.statut === 'attente').length;
-    zone.innerHTML = `<section class="bloc tb-bloc"><details${attente ? ' open' : ''}><summary><h2>Questions de JARVIS <small>${attente ? `${attente} à répondre` : l.length}</small></h2></summary>
+    zone.innerHTML = `<section class="bloc tb-bloc"><details${attente ? ' open' : ''}><summary><h2>Questions de JARVIS <small>${attente ? `${attente} à répondre` : l.length}</small></h2>${minuterie()}</summary>
       ${l.length ? `<p class="note">Posées par /signalement quand il traite un de tes signalements. Tu peux changer ta réponse tant que JARVIS ne l'a pas prise.</p><ul class="tb-photos">${l.map((q, k) => `<li class="tb-photo qj-ligne" data-k="${k}">
         <p><b>${echap(q.titre)}</b> · <i>${ETATS[q.statut]}</i></p>
         ${q.question ? `<p>${echap(q.question)}</p>` : ''}
@@ -121,9 +140,14 @@ export function remplirQuestionsJarvis(zone: HTMLElement) {
         ${q.statut === 'en-cours' ? `<p class="note">Ta réponse : ${echap(texteReponse(q))}${q.resultat ? `<br>${echap(q.resultat)}` : ''}</p>` : ''}
         ${q.statut === 'fait' ? `<p class="note">${q.reponseChoix !== null ? `Ta réponse : ${echap(texteReponse(q))}<br>` : ''}✅ ${echap(q.resultat)} (version ${echap(q.version)})</p>` : ''}
       </li>`).join('')}</ul>` : '<p class="note">Aucune question pour l\'instant.</p>'}</details></section>`;
+    brancherMinuterie(zone);
     zone.querySelectorAll<HTMLElement>('.qj-ligne').forEach((li) => {
       const q = l[Number(li.dataset.k)];
       if (li.querySelector('.qj-form')) brancherReponse(li, q, () => remplirQuestionsJarvis(zone));
     });
-  }).catch(() => { if (zone.isConnected) zone.innerHTML = '<section class="bloc tb-bloc"><h2>Questions de JARVIS</h2><p class="note">Lecture impossible pour le moment (règles Firebase pas encore en ligne ?).</p></section>'; });
+  }).catch(() => {
+    if (!zone.isConnected) return;
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Questions de JARVIS</h2>${minuterie()}<p class="note">Lecture impossible pour le moment (règles Firebase pas encore en ligne ?).</p></section>`;
+    brancherMinuterie(zone);
+  });
 }
