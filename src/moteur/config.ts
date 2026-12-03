@@ -1225,6 +1225,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Jo, lutteuse connue, France (Corentin, 03/12/2026) : décor du groupe rouge, la lutte sur sable à La Réunion
   // (Légendaire : en garde dans un cercle tracé dans le sable ; Champion : victoire sur la plateforme flottante).
   { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa', style: 'Lutteuse de pression, très physique' },
+  // Rinat, jeune lutteur français (Corentin, 03/12/2026, accord des parents) : décor du groupe rouge, plage de La Réunion
+  // (Légendaire : il soulève son adversaire en ceinture ; Champion : médaille d'or, bras levés devant la foule).
+  { id: 'noel-rinat', nation: 'europe', createur: 'Rinat', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', pays: 'france', modele: 'europe-technicien' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
