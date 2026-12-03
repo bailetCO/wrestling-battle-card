@@ -42,64 +42,67 @@ Tu vas créer la COLLECTION CLASSIQUE de Wrestling Battle Card, un jeu mobile de
 Un message par personne, avec ses illustrations Noël jointes. Les 6 créateurs ont 1 carte (Champion du Monde) ;
 les 6 du groupe rouge en ont 2 (Légendaire et Champion du Monde).
 
-### 1. Cocoach (Champion du Monde)
-```
-Carte classique de Cocoach (illustration jointe), niveau CHAMPION DU MONDE. Même scène : il soulève au-dessus de sa tête une ceinture de champion rouge et or (avec le logo joint au centre, sans flocon), au centre du tapis, sous une pluie de confettis dorés, sourire de vainqueur. Puis sa PRÉSENTATION.
-```
+**Pose différente de la carte Noël** (Corentin, 03/12/2026, à partir de la 2e personne) : l'image Noël jointe sert
+de référence pour la personne et le rendu, mais la pose et l'action changent. Chaque prompt ci-dessous décrit la
+nouvelle pose.
+
+### 1. Cocoach (Champion du Monde) : FAIT, validé le 03/12/2026
+Images dans `public/createurs/cocoach/classique/` (ceinture WBC levée au-dessus de la tête ; pose gardée, c'était
+avant la consigne de la pose différente).
 
 ### 2. Quentin (Champion du Monde)
 ```
-Carte classique de Quentin (illustration jointe), niveau CHAMPION DU MONDE. Même scène : il crie sa victoire, poing levé, médaille d'or au cou, sans écharpe, en maillot WBC. Puis sa PRÉSENTATION.
+Carte classique de Quentin (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : debout au centre du tapis, bras croisés sur la poitrine, sourire confiant, regard droit vers nous, médaille d'or au cou, sans écharpe, en maillot WBC ; confettis dorés et projecteurs derrière lui. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
 ### 3. Malik (Champion du Monde)
 ```
-Carte classique de Malik (illustration jointe), niveau CHAMPION DU MONDE. Même scène : en garde basse au centre du tapis, regard intense vers nous, médaille d'or au cou, en maillot WBC. Puis sa PRÉSENTATION.
+Carte classique de Malik (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : il plonge sur une attaque DOUBLE JAMBES, très bas et dynamique, la tête contre le flanc de son adversaire (maillot bleu, visage peu visible, vu entier), les bras serrés autour de ses cuisses ; son visage concentré bien visible dans la moitié haute ; médaille d'or au cou, maillot WBC. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
 ### 4. Resul (Champion du Monde)
 ```
-Carte classique de Resul (illustration jointe), niveau CHAMPION DU MONDE. Même scène, en survêtement de lutte rouge et or aux couleurs WBC (petit logo joint sur la poitrine), debout sur la plus haute marche du podium, poing levé, médaille d'or au cou ; il tient le trophée doré de la compétition à la place du cadeau. Puis sa PRÉSENTATION (en maillot WBC).
+Carte classique de Resul (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement), un genou posé au centre du tapis, il embrasse sa médaille d'or, le poing serré, les yeux fermés d'émotion ; confettis dorés et projecteurs. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
 ### 5. Tengiz (Champion du Monde)
 ```
-Carte classique de Tengiz (illustration jointe), niveau CHAMPION DU MONDE. Même scène : il entre dans l'arène en survêtement rouge et or aux couleurs WBC (petit logo joint sur la poitrine, sans fourrure), lunettes de soleil, médaille d'or au cou, un sac de sport noir sur l'épaule à la place de la hotte. Puis sa PRÉSENTATION (en maillot WBC).
+Carte classique de Tengiz (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : en maillot WBC (plus de survêtement ni de sac), en garde de lutte face à nous au bord de l'anneau orange, regard dur ; il vient de remonter ses lunettes de soleil sur son front ; médaille d'or au cou. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
 ### 6. Christophe (Champion du Monde)
 ```
-Carte classique de Christophe (illustration jointe), niveau CHAMPION DU MONDE. Même scène : il soulève son adversaire (maillot bleu) en ceinture avant une projection, médaille d'or au cou, regard concentré, en maillot WBC. Puis sa PRÉSENTATION.
+Carte classique de Christophe (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : à genoux au centre du tapis, les deux poings levés vers les projecteurs, il crie sa victoire, médaille d'or au cou, maillot WBC ; confettis dorés, foule debout derrière. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
 
 ### 7. Sofiane (Légendaire et Champion du Monde)
 ```
-Cartes classiques de Sofiane (2 illustrations jointes). 1) LÉGENDAIRE : même scène que la 1re image jointe (en garde, regard féroce), en maillot WBC, dans l'arène WBC. 2) CHAMPION DU MONDE : même scène que la 2e image jointe (cri de victoire, bras levé, médaille d'or), en maillot WBC. Puis sa PRÉSENTATION.
+Cartes classiques de Sofiane (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il pousse son adversaire (maillot bleu, visage peu visible) vers le bord de l'anneau orange, front contre front, mains sur sa nuque, regard féroce. 2) CHAMPION DU MONDE : il soulève à deux mains le trophée doré de la compétition au-dessus de sa tête, grand sourire, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
 ```
 
 ### 8. TEAM WARRIOR (Légendaire et Champion du Monde)
 ```
-Cartes classiques de TEAM WARRIOR, club de lutte (2 illustrations jointes). Tous les membres du club portent le maillot WBC. 1) LÉGENDAIRE : même scène que la 1re image jointe (le coach de dos qui regarde ses lutteurs s'entraîner), mais sur les tapis de l'arène WBC au lieu de la plage ; sa veste de coach devient un t-shirt technique noir avec le petit logo joint. 2) CHAMPION DU MONDE : même scène que la 2e image jointe (le club soulève un trophée doré, médailles au cou, confettis dorés), dans l'arène WBC. Puis la PRÉSENTATION (le coach, buste de face).
+Cartes classiques de TEAM WARRIOR, club de lutte (2 illustrations jointes = référence pour les personnes et le rendu). Tous les lutteurs du club portent le maillot WBC ; le coach porte un t-shirt technique noir avec le petit logo joint. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : le coach, un genou au sol au bord du tapis de l'arène WBC, donne ses consignes à deux de ses lutteurs qui l'écoutent, concentrés, face à nous. 2) CHAMPION DU MONDE : photo d'équipe sur le podium, tous avec une médaille d'or au cou, le coach au centre bras croisés et souriant, confettis dorés. Puis la PRÉSENTATION (le coach, buste de face).
 ```
 
 ### 9. Coach David (Légendaire et Champion du Monde)
 ```
-Cartes classiques de Coach David (2 illustrations jointes). 1) LÉGENDAIRE : il projette son adversaire (maillot bleu) d'un grand souplesse au-dessus du tapis de l'arène WBC (au lieu de la mer), éclats de lumière des projecteurs. 2) CHAMPION DU MONDE : même scène que la 2e image jointe (il pointe du doigt la foule, médaille d'or au cou, sourire), en maillot WBC, dans l'arène WBC. Puis sa PRÉSENTATION.
+Cartes classiques de Coach David (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : au sol sur le tapis, il contrôle son adversaire (maillot bleu, visage peu visible) sur le dos, en pont, regard concentré vers l'arbitre hors champ. 2) CHAMPION DU MONDE : debout, il applaudit la foule, sourire chaleureux, médaille d'or au cou, sous les projecteurs. Puis sa PRÉSENTATION.
 ```
 
 ### 10. Jo (Légendaire et Champion du Monde)
 ```
-Cartes classiques de Jo, lutteuse (2 illustrations jointes). 1) LÉGENDAIRE : même pose que la 1re image jointe (en garde, regard concentré), en maillot WBC, sur le tapis de l'arène WBC au lieu du sable. 2) CHAMPION DU MONDE : même pose que la 2e image jointe (poings levés, biceps contractés, cri de victoire, médaille d'or), en maillot WBC, dans l'arène WBC. Cheveux blonds visibles, sans bonnet. Puis sa PRÉSENTATION.
+Cartes classiques de Jo, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux blonds visibles sans bonnet, NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle plonge sur une attaque DOUBLE JAMBES, basse et explosive, contre son adversaire (maillot bleu, visage peu visible, vue entière), regard déterminé. 2) CHAMPION DU MONDE : elle brandit sa médaille d'or vers la foule d'une main, l'autre poing serré, cri de joie. Puis sa PRÉSENTATION.
 ```
 
 ### 11. Rifat (Légendaire et Champion du Monde)
 ```
-Cartes classiques de Rifat, jeune lutteur (2 illustrations jointes). Respecte son âge et sa silhouette réels (bras un peu costauds comme sur la 2e image, sans exagération). 1) LÉGENDAIRE : même action que la 1re image jointe (il soulève son adversaire en maillot bleu en ceinture), sur le tapis de l'arène WBC au lieu du sable. 2) CHAMPION DU MONDE : même pose que la 2e image jointe (bras levés, grand sourire, médaille d'or), dans l'arène WBC, confettis dorés. Cheveux noirs courts visibles, sans bonnet. Puis sa PRÉSENTATION.
+Cartes classiques de Rifat, jeune lutteur (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux noirs courts visibles sans bonnet. Respecte son âge et sa silhouette réels (bras un peu costauds comme sur la 2e image, sans exagération). NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : il attaque en SIMPLE JAMBE, un genou au sol, les deux mains sur la jambe de son adversaire (maillot bleu, visage peu visible, vu entier, en déséquilibre sur un pied). 2) CHAMPION DU MONDE : il montre fièrement sa médaille d'or à la caméra, grand sourire, l'autre main sur la poitrine. Puis sa PRÉSENTATION.
 ```
 
 ### 12. Améline (Légendaire et Champion du Monde)
 ```
-Cartes classiques d'Améline, lutteuse (2 illustrations jointes). 1) LÉGENDAIRE : même action que la 1re image jointe (attaque simple jambe, l'adversaire en maillot bleu), sur le tapis de l'arène WBC au lieu des vagues. 2) CHAMPION DU MONDE : même pose que la 2e image jointe (main sur le cœur, regard fier vers le haut, médaille d'or), dans l'arène WBC, sous les projecteurs au lieu du feu d'artifice. Cheveux châtains tressés visibles, sans bonnet. Puis sa PRÉSENTATION.
+Cartes classiques d'Améline, lutteuse (2 illustrations jointes = référence pour la personne et le rendu), en maillot WBC, cheveux châtains tressés visibles sans bonnet. NOUVELLES POSES différentes des images jointes. 1) LÉGENDAIRE : elle projette son adversaire (maillot bleu, visage peu visible, vu entier) par-dessus sa hanche, l'adversaire en l'air, regard concentré. 2) CHAMPION DU MONDE : les deux bras levés en V vers les projecteurs, cri de joie, médaille d'or au cou, confettis dorés. Puis sa PRÉSENTATION.
 ```
 
 ## Les 120 lutteurs IA (plus tard, nation par nation)
