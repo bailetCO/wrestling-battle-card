@@ -7,6 +7,7 @@ import { enregistrerPersonnage } from '../personnage';
 import { doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
+import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
 import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { quetesNouvelles } from '../quetes';
@@ -247,13 +248,25 @@ function rondQueteEvenement(): string {
   return rond('#collection-noel', `Quête de Noël : ${q.titre}`, '', 'rouge', fait ? 'Noël ✓' : `Noël ${n}/${q.but}`, { img: `${IMG}ui/noel/serie-noel.webp` });
 }
 
+// Tournoi en ligne (Tournoi de Noël, 03/12/2026) : icône sous celle de Noël, avec une pastille tant que le
+// joueur a quelque chose à faire (s'inscrire, combattre, récupérer sa récompense). La récompense du jour passe
+// alors en haut de la colonne de droite, pour garder 3 icônes à gauche.
+const tournoiVisible = () => infoRondTournoi() !== null;
+function rondTournoi(): string {
+  const i = infoRondTournoi();
+  return i ? rond('#tournoi-noel', `Tournoi en ligne : ${i.legende}`, 'tournois', 'rouge', `Tournoi · ${i.legende}`, { pastille: i.pastille }) : '';
+}
+function rondCadeau(): string {
+  const cadeau = recompenseDisponible(S.collection, jourDe());
+  return rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${S.collection.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' });
+}
+
 export function heroLobby(): string {
   const c = S.collection;
   const parNiveau = R_.compte.medaillesParNiveau;
   const div = DIVISIONS[c.classement.division];
   const quetes = c.quetes.liste;
   const faites = quetes.filter((q) => q.faite).length;
-  const cadeau = recompenseDisponible(c, jourDe());
   const vedette = carteVedette();
   const e = etapeArene(c);
   const tournoisOk = tuileVisible(c, 'tournois');
@@ -283,9 +296,11 @@ export function heroLobby(): string {
       <div class="lb-cotes gauche">
         ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
         ${rondQueteEvenement()}
-        ${rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${c.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' })}
+        ${rondTournoi()}
+        ${tournoiVisible() ? '' : rondCadeau()}
       </div>
       <div class="lb-cotes droite">
+        ${tournoiVisible() ? rondCadeau() : ''}
         ${rond('#histoire', 'Mode histoire', 'histoire', 'or', `Histoire ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}`)}
         ${rond('#arene', 'Carrière', 'carriere', 'violet', e.nation ? `Carrière ${e.rang + 1}/${PAR_NATION}` : 'Carrière ✓')}
         ${c.personnage ? rond('#personnage', 'Mon lutteur', iconeRouge(c) ? 'personnage-rouge' : 'personnage-bleu', 'bleu', `Lutteur ${c.personnage.quete}/${NB_QUETES_PERSO}`, { pastille: actionsAChoisir(c) > 0 || c.personnage.actions.length < 4 ? '!' : '' }) : ''}
@@ -373,6 +388,7 @@ export function ecranMenu() {
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
+  void verifierTournoiNoel(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // tournoi en ligne (03/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
   void publierMonPersonnage(S.collection); // ma carte Personnage dans la pioche de l'ordinateur en combat classé (02/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.

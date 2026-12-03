@@ -1,0 +1,137 @@
+// Tournoi de Noël (03/12/2026) : tableau commun tiré par le serveur, route de chaque joueur rejouée depuis
+// ses seuls choix, classement (place, points, tours), premier quart et barème des récompenses.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Partie, HUMAIN } from '../src/page/partie';
+import { TOURNOI_NOEL, actionsJouables, creerHasard, peutJouerSpeciale, souffleDispo, type Choix, type Face } from '../src/moteur';
+import {
+  actionNoel, cartesTableau, classerNoel, decompte, graineCombat, idEntrant, idsTirage, phaseNoel, pointsCombat, premierQuart,
+  recompenseNoel, routeNoel, texteRecompense, tirerTableau, verifierCalendrier, type Inscrit, type Rapport,
+} from '../src/page/tournoi-noel';
+import { creerIndividuel } from '../src/page/tournoi';
+
+const NATIONS = ['japon', 'iran', 'usa'];
+const inscrit = (i: number): Inscrit => ({ uid: `u${i}`, nom: `Lutteur ${i}`, grade: 1 + (i % 3), fiche: { s: 'usa-explosif', n: NATIONS[i % NATIONS.length], a: ['german_suplex', 'sprawl', 'feinte', 'contre'], d: ['parade'], no: `Lutteur ${i}` } });
+
+// Joue la route d'un joueur comme le téléphone (joueur au hasard), en envoyant ses choix combat après combat.
+function jouerRoute(tab: ReturnType<typeof tirerTableau>, uid: string, graine: number) {
+  const h = creerHasard(graine);
+  const rapports: Record<string, Rapport> = {};
+  const cartes = cartesTableau(tab)!;
+  for (let r = routeNoel(tab, uid, rapports)!; r.prochain !== null; r = routeNoel(tab, uid, rapports)!) {
+    const m = r.t.matchs[r.prochain];
+    const lui = r.t.lutteurs[m.a === 0 ? m.b! : m.a!];
+    const p = new Partie(r.t.lutteurs[0], lui, graineCombat(tab, r.prochain), TOURNOI_NOEL.niveau, cartes.get(r.t.lutteurs[0])!, [], false, cartes.get(lui)!);
+    while (!p.etat.termine) {
+      const e = p.etat;
+      const j = actionsJouables(e, HUMAIN);
+      const spe = j.filter((a) => peutJouerSpeciale(e, HUMAIN, a));
+      const choix: Choix = souffleDispo(e, HUMAIN) && h() < 0.2 ? { action: 'souffle' } : !j.length ? { action: 'lutte' }
+        : spe.length && h() < 0.3 ? { action: spe[0], speciale: true } : { action: j[Math.floor(h() * j.length)] };
+      const o = p.choixOrdi();
+      p.apercuPourHumain(o.action);
+      const fin = p.reactionOrdi(choix, o);
+      if (p.resoudre(choix, fin, fin.action !== o.action) === 'pileOuFace') p.resoudre(choix, fin, fin.action !== o.action, (h() < 0.5 ? 'pile' : 'face') as Face);
+    }
+    rapports[String(r.prochain)] = p.rapport().tours.map((t) => ({ h: t.h, ...(t.f ? { f: t.f } : {}) }));
+  }
+  return { rapports, route: routeNoel(tab, uid, rapports)! };
+}
+
+test('tournoi de Noël : calendrier et phases', () => {
+  const t = { ouverture: '2026-12-03T10:00:00.000Z', finInscriptions: '2026-12-05T09:00:00.000Z', finCombats: '2026-12-06T19:00:00.000Z' };
+  assert.equal(phaseNoel(t, new Date('2026-12-03T09:00:00Z')), 'avant');
+  assert.equal(phaseNoel(t, new Date('2026-12-04T09:00:00Z')), 'inscriptions');
+  assert.equal(phaseNoel(t, new Date('2026-12-05T09:00:00Z')), 'combats');
+  assert.equal(phaseNoel(t, new Date('2026-12-06T19:00:00Z')), 'fini');
+  assert.equal(phaseNoel({ ...t, arrete: true }, new Date('2026-12-04T09:00:00Z')), 'fini');
+  assert.equal(verifierCalendrier({ titre: 'Tournoi de Noël', ...t }), null);
+  assert.match(verifierCalendrier({ titre: 'x', ...t, finCombats: '2026-12-04T00:00:00Z' })!, /se suivre/);
+  assert.match(verifierCalendrier({ titre: '', ...t })!, /Titre/);
+  assert.equal(decompte('2026-12-05T09:00:00Z', new Date('2026-12-03T07:30:00Z')), '2 j 1 h');
+  assert.equal(decompte('2026-12-05T09:00:00Z', new Date('2026-12-05T07:30:00Z')), '1 h 30 min');
+});
+
+test('tournoi de Noël : tableau commun, complété par des Champions du Monde', () => {
+  const petit = tirerTableau([inscrit(1), inscrit(2), inscrit(3)], 42);
+  assert.equal(petit.entrants.length, 3);
+  assert.equal(petit.completes.length, TOURNOI_NOEL.minimum - 3);
+  const tab = tirerTableau(Array.from({ length: 11 }, (_, i) => inscrit(i)), 7);
+  assert.equal(tab.completes.length, 0);
+  assert.ok(cartesTableau(tab));
+  // Même tableau pour tous : le premier tour vu par deux joueurs différents oppose les mêmes lutteurs.
+  const vu = (uid: string) => {
+    const i = tab.entrants.findIndex((e) => e.uid === uid);
+    const t = creerIndividuel(idEntrant(i), 0, tab.graine, { tirage: idsTirage(tab) });
+    return t.matchs.filter((m) => m.tableau === 'principal' && m.tour === 1).map((m) => [m.a, m.b].map((x) => (x === null || x < 0 ? '-' : t.lutteurs[x])).join('/'));
+  };
+  assert.deepEqual(vu('u0'), vu('u7'));
+  assert.equal(routeNoel(tab, 'inconnu', {}), null);
+});
+
+test('tournoi de Noël : la route se rejoue à l\'identique depuis les seuls choix du joueur', () => {
+  const tab = tirerTableau(Array.from({ length: 9 }, (_, i) => inscrit(i)), 99);
+  const places = new Set<number>();
+  for (const [n, e] of tab.entrants.entries()) {
+    const { rapports, route } = jouerRoute(tab, e.uid, 500 + n);
+    assert.equal(route.prochain, null);
+    assert.ok(route.place !== null && route.place >= 1);
+    assert.ok(route.combats.length >= 2);
+    assert.ok(route.tours > 0);
+    places.add(route.place!);
+    // Le serveur, avec les mêmes choix, trouve la même route.
+    const encore = routeNoel(tab, e.uid, JSON.parse(JSON.stringify(rapports)))!;
+    assert.deepEqual([encore.place, encore.points, encore.tours], [route.place, route.points, route.tours]);
+    // Triche : un combat aux choix inventés (ou abandonné) compte comme perdu, sans points.
+    const k = Object.keys(rapports)[0];
+    const triche = routeNoel(tab, e.uid, { [k]: [{ h: { action: 'inexistante' } }] })!;
+    assert.equal(triche.combats[0].gagne, false);
+    assert.equal(triche.combats[0].points, 0);
+  }
+  assert.ok(places.size > 1); // des joueurs finissent à des places différentes
+});
+
+test('tournoi de Noël : points marqués sur tout le combat', () => {
+  const tab = tirerTableau([inscrit(1), inscrit(2)], 3);
+  const cartes = cartesTableau(tab)!;
+  const p = new Partie(idEntrant(0), idEntrant(1), 5, 'normal', cartes.get(idEntrant(0))!, [], false, cartes.get(idEntrant(1))!);
+  p.etat.journal.push('Période 1 gagnée par A (points) : 4 - 2.', 'Période 2 gagnée par B (points) : 1 - 3.');
+  p.etat.periode = 3;
+  p.etat.joueurs[0].score = 5;
+  p.etat.joueurs[1].score = 0;
+  assert.equal(pointsCombat(p.etat, 0), 10);
+  assert.equal(pointsCombat(p.etat, 1), 5);
+  p.etat.journal.push('Période 3 gagnée par A (points) : 5 - 0.');
+  assert.equal(pointsCombat(p.etat, 0), 10); // déjà notée : pas comptée deux fois
+});
+
+test('tournoi de Noël : classement, premier quart et récompenses', () => {
+  const r = classerNoel([
+    { uid: 'a', nom: 'A', place: 2, points: 30, tours: 40 },
+    { uid: 'b', nom: 'B', place: 1, points: 10, tours: 50 },
+    { uid: 'c', nom: 'C', place: 2, points: 30, tours: 35 },
+    { uid: 'd', nom: 'D', place: 2, points: 31, tours: 60 },
+  ]);
+  assert.deepEqual(r.map((x) => x.uid), ['b', 'd', 'c', 'a']);
+  assert.equal(premierQuart(6), 2);
+  assert.equal(premierQuart(10), 3);
+  assert.equal(premierQuart(13), 4);
+  assert.equal(premierQuart(30), 8);
+  assert.deepEqual(recompenseNoel(1, 13), { epiques: 1, cartesNoel: 3, stylesNoel: 1, pieces: 500 });
+  assert.deepEqual(recompenseNoel(2, 13), { epiques: 1, cartesNoel: 2, stylesNoel: 1 });
+  assert.deepEqual(recompenseNoel(4, 13), { epiques: 1, cartesNoel: 1 });
+  assert.deepEqual(recompenseNoel(5, 13), { epiques: 1 }); // hors du premier quart : la participation
+  assert.deepEqual(recompenseNoel(3, 6), { epiques: 1 }); // 6 inscrits : 2 récompensés
+  assert.equal(texteRecompense(recompenseNoel(1, 13)), 'un booster de Noël + 1 style Noël + 500 pièces + 1 booster épique');
+});
+
+test('tournoi de Noël : pastille de l\'accueil tant qu\'il reste une action', () => {
+  const moi = { inscrit: false, fini: false, recompense: false, recupere: false };
+  assert.equal(actionNoel('inscriptions', moi), 'inscription');
+  assert.equal(actionNoel('inscriptions', { ...moi, inscrit: true }), null);
+  assert.equal(actionNoel('combats', { ...moi, inscrit: true }), 'combat');
+  assert.equal(actionNoel('combats', moi), null);
+  assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true }), 'recompense');
+  assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true, recupere: true }), null);
+});

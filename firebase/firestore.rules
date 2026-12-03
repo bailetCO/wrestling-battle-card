@@ -518,6 +518,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Tournoi de Noël (03/12/2026) : tout passe par la fonction « tournoi » du serveur (inscription, tableau,
+    // combats rejoués, résultat, récompense). Personne ne lit ni n'écrit ici directement.
+    match /tournois/{id} {
+      allow read, write: if false;
+      match /joueurs/{joueur} {
+        allow read, write: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

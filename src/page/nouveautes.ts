@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.70.2';
+export const VERSION = '0.71.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.71.0',
+    date: '2026-12-03',
+    lignes: [
+      'Nouveau : le Tournoi de Noël en ligne ! Inscris ta carte Personnage et affronte les lutteurs des autres joueurs.',
+      'Le premier quart du classement gagne des cartes, des styles ou un booster de Noël ; chaque joueur classé gagne un booster épique.',
+      'Sur l\'accueil, glisse la bannière du doigt pour passer d\'un événement à l\'autre.',
+    ],
+  },
   {
     version: '0.70.2',
     date: '2026-12-03',
