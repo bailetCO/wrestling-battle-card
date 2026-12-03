@@ -148,3 +148,29 @@ test('tournoi de Noël : pastille de l\'accueil tant qu\'il reste une action', (
   assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true }), 'recompense');
   assert.equal(actionNoel('fini', { ...moi, inscrit: true, fini: true, recompense: true, recupere: true }), null);
 });
+
+test('tournoi d\'entraînement (03/12/2026) : 8 cartes, mêmes règles, classement de tous les inscrits', async () => {
+  const { PREFIXE_CHAMPION, TAILLE_ENTRAINEMENT, UID_MOI, classementEntrainement, jouerParOrdi, tableauEntrainement } = await import('../src/page/entrainement-noel');
+  const { uid: _u, ...moi } = inscrit(0);
+  // Assez de joueurs du jour : 1 + 7 inscrits ; pas assez : complété par des Champions du Monde.
+  const plein = tableauEntrainement(moi, Array.from({ length: 20 }, (_, i) => inscrit(i + 1)), 42);
+  assert.equal(plein.entrants.length, TAILLE_ENTRAINEMENT);
+  assert.equal(plein.completes.length, 0);
+  assert.ok(plein.entrants.some((e) => e.uid === UID_MOI));
+  const vide = tableauEntrainement(moi, [inscrit(1)], 43);
+  assert.equal(vide.entrants.length + vide.completes.length, TAILLE_ENTRAINEMENT);
+  assert.equal(new Set(vide.completes).size, vide.completes.length);
+  // Le joueur (ici joué par l'ordinateur) finit sa route ; toutes les cartes du tableau sont classées.
+  const rapports = jouerParOrdi(plein, UID_MOI, 7);
+  assert.equal(routeNoel(plein, UID_MOI, rapports)!.prochain, null);
+  const c = classementEntrainement(plein, rapports);
+  assert.equal(c.length, TAILLE_ENTRAINEMENT);
+  assert.deepEqual(c, classerNoel(c)); // même ordre que le vrai tournoi
+  // Avec des Champions ajoutés : eux aussi sont classés (à leur place du tableau), le joueur à sa vraie place.
+  const rv = jouerParOrdi(vide, UID_MOI, 8);
+  const cv = classementEntrainement(vide, rv);
+  assert.equal(cv.length, TAILLE_ENTRAINEMENT);
+  assert.equal(cv.filter((r) => r.uid.startsWith(PREFIXE_CHAMPION)).length, vide.completes.length);
+  assert.equal(cv.find((r) => r.uid === UID_MOI)!.place, routeNoel(vide, UID_MOI, rv)!.place);
+  assert.deepEqual(cv.map((r) => r.place), [...cv.map((r) => r.place)].sort((a, b) => a - b));
+});
