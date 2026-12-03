@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.7';
+export const VERSION = '0.75.8';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.75.8',
+    date: '2026-12-03',
+    lignes: [
+      'Carte Champion du Monde de Rifat retouchée à la demande du lutteur : des bras un peu plus costauds.',
+      'Sa carte arrive toujours avec le groupe maillot rouge, le mardi 8 décembre.',
+    ],
+  },
   {
     version: '0.75.7',
     date: '2026-12-03',
