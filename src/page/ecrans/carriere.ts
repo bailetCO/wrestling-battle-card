@@ -193,7 +193,7 @@ export function ecranArene(rapide = false) {
   app.innerHTML = `
     <main class="choix">
       ${rapide
-        ? `${enTete('Entraînement', `Ordinateur ${niveauOrdi(S.collection.niveau)} · l'adversaire est tiré au hasard parmi les ${LUTTEURS.length} lutteurs.`, '#combat')}
+        ? `${enTete('Entraînement', `Ordinateur ${niveauOrdi(S.collection.niveau)} · l'adversaire est tiré au hasard parmi les lutteurs de la série de base.`, '#combat')}
            <div class="marge">${choixNiveau(S.collection.niveau, fonctionVisible(S.collection, 'fort'))}
              ${reglagesStyle('solo', S.enchainementChoisi ? 'enchainement' : 'normal', S.infiniChoisi ? 'infinie' : 'normale', [['normale', 'Normale', 'Une période'], ['infinie', 'Infinie', 'Jusqu\'au tombé contre Cocoach']])}
              ${encartRival()}

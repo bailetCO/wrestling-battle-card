@@ -14,6 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Ta carte Personnage prend la place de la carte vedette sur l\'accueil : touche-la pour ouvrir « Mon lutteur ».',
       'Le rond « Lutteur » devient le rond « Saison sportive », pour ne plus avoir deux boutons vers ton lutteur.',
       'Les cartes Noël et ta carte Personnage affichent enfin leur puissance, dans un médaillon doré en haut à droite.',
+      'Petites corrections de textes : « 1 tour » (et non « 1 tours ») à la fin d\'un combat.',
     ],
   },
   {
