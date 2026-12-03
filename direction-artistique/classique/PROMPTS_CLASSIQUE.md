@@ -64,10 +64,13 @@ Carte classique de Quentin (illustration jointe = référence pour la personne e
 Validée le 03/12/2026 avec un maillot WBC **bleu** et or (Corentin garde le bleu pour Quentin, déjà en bleu sur
 sa carte Noël). Image dans `public/createurs/quentin/classique/` ; présentation encore à recevoir.
 
-### 3. Malik (Champion du Monde)
+### 3. Malik (Champion du Monde) : carte validée
 ```
 Carte classique de Malik (illustration jointe = référence pour la personne et le rendu). NOUVELLE POSE, différente de l'image jointe : il plonge sur une attaque DOUBLE JAMBES, très bas et dynamique, la tête contre le flanc de son adversaire (maillot bleu, visage peu visible, vu entier), les bras serrés autour de ses cuisses ; son visage concentré bien visible dans la moitié haute ; médaille d'or au cou, maillot WBC. Niveau CHAMPION DU MONDE. Puis sa PRÉSENTATION.
 ```
+
+Validée le 03/12/2026 telle quelle (quelques guirlandes et cadeaux discrets restent dans le fond, gardés par
+Corentin). Image dans `public/createurs/malik/classique/` ; présentation encore à recevoir.
 
 ### 4. Resul (Champion du Monde)
 ```
