@@ -28,6 +28,7 @@ import { miniCarteLutteur } from './club';
 import { niveauDe } from './accueil';
 import { heureFranceVersIso } from './tournoi-noel';
 import { verifierPortefeuille } from './portefeuille';
+import { icone } from './icones';
 
 const C = CHAMPIONNAT;
 const DATE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -139,7 +140,7 @@ function blocEquipe(): string {
       ${(moi.changements ?? 0) < C.changements ? `<button class="lien" data-ch-changer="${i}">Changer</button>` : ''}</li>`;
   }).join('');
   return `<section class="bloc">
-    <h2>🔒 Mon équipe engagée</h2>
+    <h2>${icone('cadenas')} Mon équipe engagée</h2>
     <p class="note">Changements faits : ${moi.changements ?? 0}/${C.changements}.</p>
     <ul class="champ-forme">${lignes}</ul>
     <p>🎽 Coach : <b>${echap(nomCarte(moi.equipe.coach.id))}</b> · ${moi.classe ?? 0} victoire${(moi.classe ?? 0) > 1 ? 's' : ''} en combat classé en ligne pendant la D1.</p>
@@ -201,7 +202,7 @@ function brancher() {
     try {
       const recu = await recupererChamp();
       await verifierPortefeuille();
-      ecranChampionnat(`<p class="ok">🎁 ${echap(recu)} ajouté${recu.includes('+') ? 's' : ''} à ton compte.</p>`, false);
+      ecranChampionnat(`<p class="ok">${icone('cadeau')} ${echap(recu)} ajouté${recu.includes('+') ? 's' : ''} à ton compte.</p>`, false);
     } catch (e) { b.disabled = false; b.textContent = (e as Error).message; }
   });
 }

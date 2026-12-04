@@ -108,7 +108,7 @@ export function ecranProfil() {
       </section>
       <section class="bloc">
         <h2>Créateur soutenu</h2>
-        <p>${soutenu ? `🎯 Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
+        <p>${soutenu ? `${icone('createur')} Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
         <a class="secondaire lien-bouton" href="#challenges">${soutenu ? 'Voir ses défis' : 'Entrer un code créateur'}</a>
       </section>
       ${piedMenu()}

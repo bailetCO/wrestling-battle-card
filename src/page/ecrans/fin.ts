@@ -34,6 +34,9 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { CARTES_SPECIALES } from '../../moteur';
 import { icone } from './icones';
+import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
+import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
+import { jourDe } from '../club';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -66,7 +69,8 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
   const liste: CarteTiree[] = [];
   p.boosters.forEach((b, k) => {
     const nouvelles = new Set(b.nouvelles);
-    for (const id of b.cartes) {
+    // La plus rare en dernier (audit visuel du 04/12/2026, étape 3).
+    for (const id of ordreRevelation(b.cartes.map((id) => ({ id }))).map((x) => x.id)) {
       const nouvelle = nouvelles.has(id);
       nouvelles.delete(id);
       liste.push({ id, nouvelle, booster: k });
@@ -214,8 +218,9 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     const derniere = etapes[i + 1]?.type === 'recap';
     if (e.type === 'paquet') {
       jouer('booster');
-      scene = `<div class="rev-paquet">${visuelPaquet(p.boosters[b])}</div>`;
-      aide = 'Touche l\'écran pour ouvrir le booster';
+      // Déchirer le sachet d'un glissé (audit visuel du 04/12/2026, étape 3) ; un simple appui l'ouvre aussi.
+      scene = `<div class="rev-paquet" data-dechirer><div class="rp-sachet">${visuelPaquet(p.boosters[b])}<div class="rp-haut" aria-hidden="true">${visuelPaquet(p.boosters[b])}</div><span class="rp-ligne" aria-hidden="true"></span></div></div>`;
+      aide = 'Fais glisser ton doigt sur le haut du sachet pour le déchirer (ou touche-le)';
     } else if (e.type === 'gain') {
       const bo = p.boosters[b];
       jouer('gain');
@@ -258,11 +263,41 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       afficher();
     });
     activerReflets(el);
+    if (e.type === 'paquet') brancherDechirure();
     if (e.type === 'carte') brancherPartage(el, () => momentCarte(cartes[e.k].id, cartes[e.k].nouvelle));
     el.focus();
   };
+  // Le glissé sur le sachet : la ligne de déchirure suit le doigt ; assez loin, le haut s'envole.
+  let glisse = false;
+  const brancherDechirure = () => {
+    const zone = el.querySelector<HTMLElement>('.rp-sachet');
+    if (!zone) return;
+    let depart: number | null = null;
+    zone.addEventListener('pointerdown', (ev) => { depart = ev.clientX; glisse = false; zone.setPointerCapture?.(ev.pointerId); });
+    zone.addEventListener('pointermove', (ev) => {
+      if (depart === null) return;
+      const r = zone.getBoundingClientRect();
+      const pr = progresDechirure(depart, ev.clientX, r.width);
+      if (pr > 0.05) glisse = true;
+      zone.style.setProperty('--dechire', `${Math.round(pr * 100)}%`);
+      if (sachetDechire(pr)) { depart = null; dechirer(); }
+    });
+    const lacher = () => { if (depart !== null) { depart = null; zone.style.setProperty('--dechire', '0%'); } };
+    zone.addEventListener('pointerup', lacher);
+    zone.addEventListener('pointercancel', lacher);
+  };
+  let enDechirure = false;
+  const dechirer = () => {
+    if (enDechirure) return;
+    enDechirure = true;
+    el.querySelector('.rev-paquet')?.classList.add('dechire');
+    jouer('gain');
+    setTimeout(() => { enDechirure = false; i++; afficher(); }, 520);
+  };
   const suivant = () => {
-    if (etapes[i].type === 'recap') return;
+    if (etapes[i].type === 'recap' || enDechirure) return;
+    if (glisse) { glisse = false; return; } // la fin d'un glissé n'est pas un appui
+    if (etapes[i].type === 'paquet' && !matchMedia('(prefers-reduced-motion: reduce)').matches) return dechirer();
     const e = etapes[i];
     if (e.type === 'carte' && phase < 2) {
       phase++;
@@ -333,6 +368,30 @@ export function lignePointsFin(): string {
 }
 
 const combatsComptes = new WeakSet<object>();
+// Progrès en fin de combat (audit visuel du 04/12/2026) : l'état d'avant les récompenses, noté une fois par combat.
+let avantFin: AvantCombat | null = null;
+let jaugesAnimees: object | null = null;
+
+// Le bandeau télé du score final : toi en rouge, l'adversaire en bleu, le score en gros.
+function bandeauScore(moi: string, adv: string, a: number, b: number, mention: string): string {
+  return `<div class="score-fin" role="img" aria-label="${echap(moi)} ${a}, ${echap(adv)} ${b}${mention ? `, ${mention}` : ''}">
+    <span class="sf-nom rouge">${echap(moi)}</span><b class="sf-pts rouge">${a}</b><b class="sf-pts bleu">${b}</b><span class="sf-nom bleu">${echap(adv)}</span>
+  </div>${mention ? `<p class="sf-mention">${echap(mention)}</p>` : ''}`;
+}
+
+// Les trois jauges (médailles, quêtes du jour, Pass) ; elles se remplissent à la première vue de l'écran.
+function blocProgres(): string {
+  if (!avantFin) return '';
+  const anim = jaugesAnimees !== S.partie;
+  jaugesAnimees = S.partie;
+  return `<section class="progres-fin" aria-label="Tes progrès">${jaugesFin(S.collection, jourDe(), avantFin).map((j) => `
+    <a class="pf-ligne pf-${j.cle}" href="${j.lien}">
+      ${icone(j.cle === 'medailles' ? 'medaille' : j.cle === 'quetes' ? 'quetes' : 'pass', 'pf-ico')}
+      <span class="pf-corps"><span class="pf-haut"><b>${echap(j.titre)}</b>${j.gain ? `<em>${echap(j.gain)}</em>` : ''}</span>
+        <span class="pf-jauge${anim ? ' anime' : ''}" style="--avant:${(j.avant * 100).toFixed(1)}%;--p:${(j.apres * 100).toFixed(1)}%"><i></i></span>
+        <small>${echap(j.texte)}</small></span>
+    </a>`).join('')}</section>`;
+}
 export function ecranFin() {
   if (!S.partie) return;
   noterFinCombat(S.partie); // pour un signalement de bug, et l'invitation à donner son avis
@@ -351,14 +410,11 @@ export function ecranFin() {
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
-  const comment = e.finPar === 'tombe'
-    ? 'par tombé'
-    : e.rapide ? `${Math.max(h.score, o.score)} à ${Math.min(h.score, o.score)}${e.mortSubite ? ' en mort subite' : ''}`
-    : `${Math.max(h.periodesGagnees, o.periodesGagnees)} périodes à ${Math.min(h.periodesGagnees, o.periodesGagnees)}`;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   const { idHumain, idOrdi } = S.partie;
   const enArene = !e.rapide && S.areneCtx !== null;
   if (!S.recompenseDonnee) {
+    avantFin = S.tuto || S.essaiSolo ? null : avantCombat(S.collection, jourDe());
     S.recompenseDonnee = true;
     S.exploitFin = null;
     const x = S.bonusCeCombat ? REGLES.collection.multiplicateurApresTutoriel : 1;
@@ -473,7 +529,7 @@ export function ecranFin() {
           <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
           ${imageArbitre(gagne ? 'rouge' : 'bleu', 'verdict-arbitre')}
         </div>
-        <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
+        ${bandeauScore(h.def.nom, o.def.nom, e.rapide ? h.score : h.periodesGagnees, e.rapide ? o.score : o.periodesGagnees, `${e.rapide ? 'Points' : 'Périodes'}${e.finPar === 'tombe' ? ' · fin par tombé' : e.mortSubite ? ' · mort subite' : ''}`)}
         ${S.scoresPeriodes.length ? `<p class="hist">${S.scoresPeriodes.map(([a, b], i) => `Période ${i + 1} : ${a} - ${b}`).join('<br>')}</p>` : ''}
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tour${e.tourGlobal > 1 ? 's' : ''}</p>
         ${S.combatEnAuto ? `<p class="hist">${texteAuto()}</p>` : ''}
@@ -483,6 +539,7 @@ export function ecranFin() {
         ${lignePointsFin()}
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
+      ${S.tuto || S.essaiSolo ? '' : blocProgres()}
       ${booster}
       ${S.tuto || S.essaiSolo ? '' : blocObjectif()}
       <div class="fin-boutons">
@@ -493,8 +550,8 @@ export function ecranFin() {
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
-        <button class="secondaire" data-changer>${enArene ? 'Retour à la Carrière' : 'Changer de lutteur'}</button>
-        <button class="lien" data-menu>Retour au menu</button>
+        ${enArene ? '<button class="secondaire" data-changer>Retour à la Carrière</button><button class="lien" data-menu>Accueil</button>'
+          : '<button class="secondaire" data-menu>Accueil</button><button class="lien" data-changer>Changer de lutteur</button>'}
       </div>
       <section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>
     </main>`;

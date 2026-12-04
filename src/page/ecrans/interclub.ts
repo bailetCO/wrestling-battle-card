@@ -18,6 +18,7 @@ import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { createurValide, enregistrerCreateur, idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { miniCarteLutteur } from './club';
 import { poserFond } from '../fonds';
+import { icone } from './icones';
 
 const grade = (m: Membre) => Number((m.perso as { gr?: unknown } | null)?.gr) || 1;
 const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -85,7 +86,7 @@ export function corpsInterclub(clan: ClanLu, uid: string): string {
     ${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<section class="bloc marge createurs-guerre" data-createurs-guerre><h2>🎬 L\'équipe à affronter</h2><p class="note">Chargement des créateurs…</p></section>' : ''}
     <section class="bloc marge" data-guerre><h2>Rencontre de la semaine</h2><p class="note">Chargement…</p></section>
     <section class="bloc marge">
-      <h2>Lutteurs de l'équipe du Championnat <small>${ic.length}/${MAX_INTERCLUB}</small>${ouvert ? '' : ' 🔒'}</h2>
+      <h2>Lutteurs de l'équipe du Championnat <small>${ic.length}/${MAX_INTERCLUB}</small>${ouvert ? '' : ` ${icone('cadenas')}`}</h2>
       <p class="note">Les ${MAX_INTERCLUB} membres inscrits pour la rencontre de la semaine, avec leur lutteur : eux seuls la jouent. Il en faut au moins ${DUELS_GUERRE}. L'équipe du Championnat repart de zéro chaque lundi ; inscriptions et désinscriptions jusqu'à mardi minuit, puis il est verrouillé jusqu'à la semaine suivante. Équipe pleine : le Coach et les adjoints choisissent parmi les volontaires (retirer un lutteur libère sa place).</p>
       ${ic.length ? `<ul class="membres-clan">${lignes}</ul>` : `<p>${ouvert ? 'Aucun lutteur inscrit pour l\'instant.' : 'Aucun lutteur inscrit cette semaine.'}</p>`}
       ${dedans || !ouvert ? '' : `<button class="principal" data-proposer-lutteur>${ic.length < MAX_INTERCLUB ? 'Inscrire mon lutteur à l\'équipe du Championnat' : 'Proposer mon lutteur'}</button>`}

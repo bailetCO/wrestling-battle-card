@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Partie, HUMAIN } from '../src/page/partie';
 import { TOURNOI_NOEL, actionsJouables, creerHasard, peutJouerSpeciale, souffleDispo, type Choix, type Face } from '../src/moteur';
 import {
-  actionNoel, cartesTableau, classerNoel, decompte, graineCombat, idEntrant, idsTirage, phaseNoel, pointsCombat, premierQuart,
+  actionNoel, cartesTableau, decisionCommencer, rapportAccepte, classerNoel, decompte, graineCombat, idEntrant, idsTirage, phaseNoel, pointsCombat, premierQuart,
   recompenseNoel, routeNoel, texteRecompense, tirerTableau, verifierCalendrier, type Inscrit, type Rapport,
 } from '../src/page/tournoi-noel';
 import { creerIndividuel } from '../src/page/tournoi';
@@ -177,4 +177,25 @@ test('tournoi d\'entraînement (03/12/2026) : 8 cartes, mêmes règles, classeme
   for (let i = 1; i < cv.length; i++) {
     if (cv[i].place === cv[i - 1].place) assert.ok(!(cv[i - 1].uid.startsWith(PREFIXE_CHAMPION) && !cv[i].uid.startsWith(PREFIXE_CHAMPION)));
   }
+});
+
+// Rejeu d'un combat perdu (contrôle JARVIS du 03/12/2026, point 1).
+test('commencer : 1er appel note le début, 2e sans rapport = perdu, rapport seulement pour un combat commencé', () => {
+  assert.equal(decisionCommencer(3, 3, {}, {}), 'commencer');
+  assert.equal(decisionCommencer(3, 3, {}, { 3: '2026-12-05T09:00:00Z' }), 'perdu');
+  assert.equal(decisionCommencer(4, 3, { 3: [] }, { 3: 'x' }), 'deja-joue');
+  assert.equal(decisionCommencer(3, 5, {}, {}), 'pas-ton-tour');
+  assert.equal(decisionCommencer(null, 3, {}, {}), 'pas-ton-tour');
+  assert.equal(rapportAccepte(3, {}), false);
+  assert.equal(rapportAccepte(3, { 3: 'x' }), true);
+});
+
+test('un combat compté perdu par un 2e « commencer » fait avancer la route comme un abandon', () => {
+  const tab = tirerTableau(Array.from({ length: 6 }, (_, i) => inscrit(i)), 4242);
+  const r0 = routeNoel(tab, 'u0', {})!;
+  const k = r0.prochain!;
+  const r1 = routeNoel(tab, 'u0', { [String(k)]: [] })!;
+  assert.equal(r1.combats[0].gagne, false);
+  assert.equal(r1.combats[0].points, 0);
+  assert.notEqual(r1.prochain, k);
 });

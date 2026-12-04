@@ -124,7 +124,7 @@ function banniereCadeau(): string {
   return `
     <div class="lb-evenement" style="--img-evt:url(${IMG}ui/evenements/evenement-${e.cadeau}.webp)" role="region" aria-label="Événement cadeau : ${echap(e.titre)}">
       <div class="lbe-texte">
-        <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
+        <span class="lbe-tag">${icone('cadeau')} ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
         <b class="wbc-o">${echap(titre)}</b>
       </div>
       ${statut === 'chargement' && essais >= 3 ? `<button class="lbe-statut chargement" type="button" data-evt-reessayer>${icone('statut-chargement')} Chargement… Réessayer</button>` : STATUTS[statut]}

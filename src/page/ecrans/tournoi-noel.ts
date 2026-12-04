@@ -22,7 +22,7 @@ import {
 } from '../tournoi-noel';
 import {
   actionAFaire, arreterTournoiNoel, creerTournoiNoel, dejaLu, erreurNoel, inscrireNoel, inscritsNoel, lireTournoiNoel, maRoute,
-  moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
+  commencerCombatNoel, moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
 } from '../tournoi-noel-en-ligne';
 import { ajouterAmi, signalerAmitie } from '../parrainage';
 import { sauver } from '../collection';
@@ -33,6 +33,7 @@ import { demarrer, htmlTourAncien } from './combat';
 import { fenetreCompte } from './compte';
 import { annoncer } from './progression';
 import { verifierPortefeuille } from './portefeuille';
+import { icone } from './icones';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const uid = () => sessionActuelle()?.uid ?? null;
@@ -74,12 +75,12 @@ export function bandeauTournoiNoel(): string {
     : action === 'recompense' ? `tu es ${rangTexte(moi!.rang!)} !` : 'résultats';
   const statut = action === 'inscription' ? '<span class="lbe-statut compte">S\'inscrire</span>'
     : action === 'combat' ? '<span class="lbe-statut a-recuperer">Combattre</span>'
-    : action === 'recompense' ? '<span class="lbe-statut a-recuperer">🎁 À récupérer</span>'
+    : action === 'recompense' ? `<span class="lbe-statut a-recuperer">${icone('statut-a-recuperer')} À récupérer</span>`
     : '<span class="lbe-statut recupere">Voir</span>';
   return `
     <a class="lb-evenement lb-evt-tournoi" href="#tournoi-noel" style="--img-evt:url(${IMG}ui/fonds/tournois.webp)" aria-label="${echap(t.titre)}">
       <div class="lbe-texte">
-        <span class="lbe-tag">🏆 <span data-tn-decompte>${ligne}</span></span>
+        <span class="lbe-tag">${icone('tournois')} <span data-tn-decompte>${ligne}</span></span>
         <b class="wbc-o">${echap(t.titre)} : ${titre}</b>
       </div>
       ${statut}
@@ -366,7 +367,7 @@ function brancher(t: TournoiNoel, route: Route | null) {
       if (location.hash === '#tournoi-noel') ecranTournoiNoel();
     } catch (e) { etat((e as Error).message, true); b.disabled = false; }
   });
-  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route && t.tableau) lancerCombatNoel(t.tableau, route); });
+  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route && t.tableau) void commencerPuisLancer(t.tableau, route); });
   // Tournoi d'entraînement
   app.querySelector<HTMLButtonElement>('[data-tn-entrainer]')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
@@ -395,6 +396,16 @@ function brancher(t: TournoiNoel, route: Route | null) {
 let combat: { k: number; nom: string; entrainement: boolean } | null = null;
 export const combatNoelEnCours = () => combat !== null;
 export const etapeCombatNoel = () => (combat ? echap(combat.nom) : '');
+
+// Vrai combat : le serveur note d'abord le début (un combat relancé sans rapport compte perdu).
+async function commencerPuisLancer(tab: TableauNoel, route: Route) {
+  const k = route.prochain!;
+  try {
+    const r = await commencerCombatNoel(k);
+    if (r.perdu) { ecranTournoiNoel(); etat('Ce combat avait déjà été commencé sans être fini : il compte perdu. Ton prochain combat t\'attend.', true); return; }
+  } catch (e) { etat((e as Error).message, true); return; }
+  lancerCombatNoel(tab, route);
+}
 
 function lancerCombatNoel(tab: TableauNoel, route: Route, entrainement = false) {
   const k = route.prochain!;

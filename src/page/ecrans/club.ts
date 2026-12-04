@@ -35,6 +35,14 @@ import { blocChatGeneral, choisirOngletSocial, demarrerChatGeneral, majPastilles
 
 // ---------- Mon Club ----------
 
+// Bouton de prix en pièces (audit visuel du 04/12/2026) : vert « achat » quand le joueur peut payer (DA : vert = achat),
+// gris sinon, avec ce qu'il lui manque. `ok` : autre condition d'achat (par défaut, avoir assez de pièces).
+function boutonPrix(prix: number, attributs: string, ok = true): string {
+  const manque = prix - S.collection.dollars;
+  if (ok && manque <= 0) return `<button class="achat petit-bouton" ${attributs}>${prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}</button>`;
+  return `<span class="prix-indispo"><button class="secondaire petit-bouton" ${attributs} disabled>${prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}</button>${manque > 0 ? `<small>Il te manque ${manque.toLocaleString('fr-FR')} pièces</small>` : ''}</span>`;
+}
+
 export function ecranMonClub(message = '') {
   S.partie = null;
   recompenseClub();
@@ -289,7 +297,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           const ok = S.collection.dollars >= R_.saison.prixChampion;
           return `<li><span class="vignette">${vignette(l, 'champion')}</span>
             <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '' + icone('cadenas') + ' verrouillée'}</small></span>
-            <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-champion="${l.id}" ${ok ? '' : 'disabled'}>${R_.saison.prixChampion} pièces</button></li>`;
+            ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
         }).join('')}</ul>
       </section>
       <section class="bloc">
@@ -336,9 +344,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     // Booster de Noël (Corentin, 03/12/2026) : 10 000 pièces, un par jour (« Acheté » jusqu'à demain).
     const offre = (quoi: AchatNoel, titre: string, texte: string, prix: number, image: string) => {
       const pris = quoi === 'booster' && boosterNoelAchete(S.collection, jour);
-      const ok = !pris && S.collection.dollars >= prix;
       return `<div class="offre-noel"><img src="${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
-      <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-acheter-noel="${quoi}" ${ok ? '' : 'disabled'}>${pris ? 'Acheté' : `${prix.toLocaleString('fr-FR')} pièces`}</button></div>`;
+      ${pris ? '<button class="secondaire petit-bouton" disabled>Acheté</button>' : boutonPrix(prix, `data-acheter-noel="${quoi}"`)}</div>`;
     };
     zoneNoel.innerHTML = `<section class="bloc boutique-noel"><h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Boutique de Noël</h2>
       ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, `${IMAGES_NOEL}badge-pere-noel.webp`)}
