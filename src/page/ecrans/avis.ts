@@ -349,8 +349,11 @@ function placerBouton(b: HTMLElement) {
   const L = innerWidth, H = innerHeight, t = 34;
   const bas = Math.max(0, H - 104 - t - 8);
   // Préférence : l'ancienne place (bas gauche), le bas droit, puis les bords en remontant (tous les 4 %).
-  const cands: Rect[] = [{ x: 8, y: bas, w: t, h: t }, { x: L - t - 8, y: bas, w: t, h: t }];
-  for (let p = 0.84; p >= 0.12; p -= 0.04) {
+  // Audit visuel du 04/12/2026 : hors accueil, plus de place sur les bords (il se posait sur les textes) : coin
+  // bas droit, juste au-dessus des onglets, ou bas gauche s'il y a un bouton dessous ; la page garde une marge en bas.
+  const cands: Rect[] = estAccueil(location.hash) ? [{ x: 8, y: bas, w: t, h: t }, { x: L - t - 8, y: bas, w: t, h: t }]
+    : [{ x: L - t - 8, y: bas, w: t, h: t }, { x: 8, y: bas, w: t, h: t }];
+  if (estAccueil(location.hash)) for (let p = 0.84; p >= 0.12; p -= 0.04) {
     const y = Math.round(H * p);
     if (y + t < bas) cands.push({ x: 4, y, w: t, h: t }, { x: L - t - 4, y, w: t, h: t });
   }

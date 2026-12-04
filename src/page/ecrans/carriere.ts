@@ -93,7 +93,7 @@ const defCarriere = (id: string) => defRenforcee(trouverLutteur(id), renfortDe(S
 function ligneRenfort(id: string): string {
   const r = renfortDe(S.collection, 'carriere', id);
   const n = S.collection.auto.carriere.victoires[id] ?? 0;
-  return r ? `<p class="renfort-adv">💪 Renforcé : +${Math.round(r * 100)} % d'endurance et de force (battu ${n} fois${r >= R_.auto.renfortMax ? ', maximum atteint' : ''})</p>` : '';
+  return r ? `<p class="renfort-adv">${icone('puissance')} Renforcé : +${Math.round(r * 100)} % d'endurance et de force (battu ${n} fois${r >= R_.auto.renfortMax ? ', maximum atteint' : ''})</p>` : '';
 }
 function presentationAdversaire(base: DefLutteur, toujoursCarte = false): string {
   const def = defCarriere(base.id);
@@ -141,7 +141,7 @@ export function blocArene(): string {
     <section class="bloc arene-nation">
       <div class="arene-titre">${drapeauSVG(e.nation.id)}<h2>${echap(e.nation.nom)}</h2><small>Nation ${nationsArene(S.collection).indexOf(e.nation) + 1}/${nationsArene(S.collection).length}</small></div>
       <ol class="etapes-arene">${etapes}</ol>
-      <p class="prochain">${e.rang === PAR_NATION - 1 ? '👑 Boss : ' : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
+      <p class="prochain">${e.rang === PAR_NATION - 1 ? `${icone('ceinture')} Boss : ` : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
       ${presentationAdversaire(adv)}
       <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire, et un booster pour chacune des ${R_.collection.boostersParJour.carriere} premières du jour). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
     </section>

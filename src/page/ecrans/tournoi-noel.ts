@@ -33,6 +33,7 @@ import { demarrer, htmlTourAncien } from './combat';
 import { fenetreCompte } from './compte';
 import { annoncer } from './progression';
 import { verifierPortefeuille } from './portefeuille';
+import { icone } from './icones';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const uid = () => sessionActuelle()?.uid ?? null;
@@ -74,12 +75,12 @@ export function bandeauTournoiNoel(): string {
     : action === 'recompense' ? `tu es ${rangTexte(moi!.rang!)} !` : 'résultats';
   const statut = action === 'inscription' ? '<span class="lbe-statut compte">S\'inscrire</span>'
     : action === 'combat' ? '<span class="lbe-statut a-recuperer">Combattre</span>'
-    : action === 'recompense' ? '<span class="lbe-statut a-recuperer">🎁 À récupérer</span>'
+    : action === 'recompense' ? `<span class="lbe-statut a-recuperer">${icone('statut-a-recuperer')} À récupérer</span>`
     : '<span class="lbe-statut recupere">Voir</span>';
   return `
     <a class="lb-evenement lb-evt-tournoi" href="#tournoi-noel" style="--img-evt:url(${IMG}ui/fonds/tournois.webp)" aria-label="${echap(t.titre)}">
       <div class="lbe-texte">
-        <span class="lbe-tag">🏆 <span data-tn-decompte>${ligne}</span></span>
+        <span class="lbe-tag">${icone('tournois')} <span data-tn-decompte>${ligne}</span></span>
         <b class="wbc-o">${echap(t.titre)} : ${titre}</b>
       </div>
       ${statut}

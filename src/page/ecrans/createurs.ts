@@ -72,7 +72,7 @@ export function ecranChallenges(message = '') {
     <main class="sous-menu challenges">
       ${enTete('Challenge ton Créateur', 'Relève les défis de tes créateurs de contenu préférés. Nouveaux défis chaque mois !')}
       ${message}
-      <section class="bloc"><p>🎯 Ce mois-ci : <b>${k.points} point${k.points > 1 ? 's' : ''}</b> de challenge. <a href="#classement">Voir la division Challenge</a></p></section>
+      <section class="bloc"><p>${icone('createur')} Ce mois-ci : <b>${k.points} point${k.points > 1 ? 's' : ''}</b> de challenge. <a class="secondaire lien-bouton" href="#classement">Voir la division Challenge</a></p></section>
       <section class="bloc chasse-createurs" data-chasse><p class="note">Chargement des créateurs…</p></section>
       ${blocCodeCreateur()}
       ${S.collection.createurs.map((x) => blocCreateur(x.code)).join('')}

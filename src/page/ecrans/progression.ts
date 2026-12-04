@@ -163,7 +163,7 @@ export function objectifEnCours(): Objectif | null {
 export function blocObjectif(): string {
   const o = objectifEnCours();
   if (!o) return '';
-  return `<a class="bandeau-histoire objectif-fin" href="${o.lien}"><small>🎯 ${echap(o.titre)}</small><b>${echap(o.texte)}</b>${o.p ? `${jauge(o.p)}<span>${o.p[0]}/${o.p[1]}</span>` : ''}<span class="bouton-objectif">${echap(o.bouton)} ▶</span></a>`;
+  return `<a class="bandeau-histoire objectif-fin" href="${o.lien}"><small>${icone('quetes')} ${echap(o.titre)}</small><b>${echap(o.texte)}</b>${o.p ? `${jauge(o.p)}<span>${o.p[0]}/${o.p[1]}</span>` : ''}<span class="bouton-objectif">${echap(o.bouton)} ▶</span></a>`;
 }
 
 export const jauge = (p: [number, number]) => `<span class="jauge-histoire" style="--p:${(p[0] / p[1]) * 100}%"><i></i></span>`;
@@ -412,7 +412,7 @@ export function ecranHistoire() {
       <span class="etape-n">${passee ? '⏭' : i < cours ? '✓' : i + 1}</span>
       <div><span class="type-quete">${e.type === 'principale' ? '★ Quête principale' : 'Quête secondaire'}</span><b>${echap(e.titre)}</b><p>${echap(e.objectif)}</p>
         ${i === cours ? `<p class="guide">${echap(e.guide)}</p>${p ? `<p class="progres">${jauge(p)} ${p[0]}/${p[1]}</p>` : ''}<a class="principal lien-bouton bouton-etape" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
-        ${i <= cours ? `<button class="lien revoir-scene" data-scene="h${i}">💬 Revoir la scène</button>` : ''}
+        ${i <= cours ? `<button class="lien revoir-scene" data-scene="h${i}">${icone('chat')} Revoir la scène</button>` : ''}
         ${passee ? `<p class="guide">⏭ Quête passée : réussis-la quand tu veux, sa récompense t'attend.</p><a class="secondaire lien-bouton" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
         ${i === cours && e.passable ? '<button class="lien" data-passer-quete>Passer cette quête (tu pourras la réussir plus tard)</button>' : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-etape>⏭ Passer à l\'étape suivante (test)</button>' : ''}
@@ -486,7 +486,7 @@ export function ecranSaison() {
     return `<li class="etape-histoire ${etat}">
       <span class="etape-n">${i < cours ? '✓' : i + 1}</span>
       <div><b>${echap(p.nom)}</b><p>${echap(objectifPalier(i))}</p>${action}
-        ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">💬 Revoir la scène</button>` : ''}
+        ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">${icone('chat')} Revoir la scène</button>` : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-palier>⏭ Passer au palier suivant (test)</button>' : ''}
         <small class="gain">${icone('cadeau')} ${recompensePalier(i)}</small></div></li>`;
   });
@@ -510,7 +510,7 @@ export function ecranSaison() {
         <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
         <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux' : 'aux championnats du monde'}.</p>
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
-        <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
+        <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">${icone('chat')} Revoir la scène finale</button></section>` : ''}
       <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${olympique ? R_.saison.cartesFinSaisonJO : R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : des exemplaires d'une même carte, ou des cartes différentes).</p></section>
       <ol class="etapes-histoire route-saison">${lignes}</ol>
     </main>`;

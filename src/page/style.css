@@ -1921,7 +1921,7 @@ b.moi { color: #ff8a95; }
 .renfort-adv { text-align: center; font-size: 13px; margin: 2px 0 6px; color: #ffd76a; }
 
 /* ---------- Barre d'onglets du bas (refonte v1, 29/11/2026) ---------- */
-body.avec-onglets { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+body.avec-onglets { padding-bottom: calc(130px + env(safe-area-inset-bottom)); /* 84 px d'onglets + la place du bouton JARVIS (audit du 04/12/2026) */ }
 .barre-onglets {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
@@ -3538,3 +3538,7 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 
 /* Fenêtre « Rafraîchir » obligatoire (étape 7, 04/12/2026) */
 .fenetre-rafraichir .rafraichir-ico { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
+/* Prix en pièces (audit visuel du 04/12/2026) : bouton vert quand on peut payer, sinon gris avec ce qu'il manque. */
+.prix-indispo { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.prix-indispo small { font-size: 12px; color: #ffb4a8; white-space: nowrap; }
+.petit-bouton .prix-ico { width: 18px; height: 18px; vertical-align: -3px; }
