@@ -1,4 +1,5 @@
 import { idCombatJoueur, noterFin } from '../combats-classes';
+import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { coachDe, monBonusEquipe } from '../mon-equipe';
 import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
@@ -118,8 +119,14 @@ export function ecranAmis(message = '') {
       ${message ? `<p class="alerte" role="alert">${message}</p>` : ''}
       <section class="bloc trouver">
         <p class="trouver-classe">Combat classé</p>
-        <h2>${icone('puissance')} Trouver un adversaire</h2>
-        <p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après ${R_.classement.rechercheS} secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>
+        ${titreBloc(`${icone('puissance')} Trouver un adversaire`, boutonAide('combat-classe', 'Combat classé', `<p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après ${R_.classement.rechercheS} secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>`))}
+        <p>Un joueur de ta division : les points comptent au <b>classement</b>.</p>
+        ${pastilles([
+          { texte: `Victoire +${R_.classement.victoireEnLigne}`, ton: 'vert' },
+          { texte: `Défaite −${R_.classement.defaiteEnLigne}`, ton: 'rouge' },
+          { texte: `Abandon −${R_.classement.abandonEnLigne}`, ton: 'rouge' },
+          { texte: `Jusqu'à ${R_.collection.boostersParJour.classe} boosters / jour`, ton: 'bleu' },
+        ])}
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>

@@ -129,11 +129,12 @@ export const vignette = (def: DefLutteur, niveau?: NiveauCarte) => portraitSVG(d
 
 
 
-export function enTete(titre: string, sous = '', retour = '#') {
+// `aide` (04/12/2026) : bouton « ? » (aide-ecran.ts) placé à côté du titre.
+export function enTete(titre: string, sous = '', retour = '#', aide = '') {
   return `
     <header class="titre entete">
       <a class="retour" href="${retour}" aria-label="Retour">‹</a>
-      <div><h1>${titre}</h1>${sous ? `<p>${sous}</p>` : ''}</div>
+      <div><h1${aide ? ' class="titre-aide"' : ''}>${titre}${aide}</h1>${sous ? `<p>${sous}</p>` : ''}</div>
     </header>`;
 }
 

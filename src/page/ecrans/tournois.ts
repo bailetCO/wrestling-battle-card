@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
@@ -116,8 +117,9 @@ export function ecranTournois(message = '') {
       ${message}
       ${enCours ? `<section class="bloc reprise-tournoi"><h2>Tournoi en cours</h2><p>${NOM_TOURNOI[S.tournoi!.type]} : reprends là où tu t'es arrêté.</p><button class="principal" data-reprendre-tournoi>Reprendre</button></section>` : ''}
       <section class="bloc">
-        <h2>Tournoi individuel <small>${C.inscription} pièces</small></h2>
-        <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>
+        ${titreBloc(`Tournoi individuel <small>${C.inscription} pièces</small>`, boutonAide('tournoi-individuel', 'Tournoi individuel', `<p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>`))}
+        <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires : 2 défaites et tu sors.</p>
+        ${pastilles([{ texte: `+${R_.tournoi.medaillesParCombatGagne} médaille / combat gagné`, ton: 'or' }])}
         <ul class="podium-tuiles" aria-label="Gains du podium">
           <li class="pt-or"><b>1er</b><span>${C.medailles[1]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[1]} ${icone('piece', 'pt-ico')}</span><small>+ booster épique</small></li>
           <li class="pt-argent"><b>2e</b><span>${C.medailles[2]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[2]} ${icone('piece', 'pt-ico')}</span></li>
@@ -128,8 +130,9 @@ export function ecranTournois(message = '') {
         ${boutonTuto('individuel')}
       </section>
       <section class="bloc">
-        <h2>Tournoi par équipe <small>${Q.inscription} pièces</small></h2>
-        <p>Les 5 lutteurs de Mon équipe (Collection) contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>
+        ${titreBloc(`Tournoi par équipe <small>${Q.inscription} pièces</small>`, boutonAide('tournoi-equipe', 'Tournoi par équipe', `<p>Les 5 lutteurs de Mon équipe (Collection) contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>`))}
+        <p>Mon équipe contre un club adverse, un duel par lutteur.</p>
+        ${pastilles([{ texte: `${Q.victoiresPourGagner} victoires pour gagner`, ton: 'bleu' }, { texte: `${Q.medailles} médailles`, ton: 'or' }, { texte: `${Q.dollars} pièces`, ton: 'or' }, { texte: 'Booster épique', ton: 'violet' }])}
         ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} et ${Q.duels} lutteurs dans Mon équipe (Collection) : club ${niv ? `niveau ${niv}` : 'fermé'}, équipe ${equipeDe(S.collection).length}/${Q.duels}.</p>`}
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
         ${equipeEnLigne ? '<a class="secondaire lien-bouton" href="#clan" data-championnat>En ligne · Championnat par équipe</a>' : '<button class="secondaire" disabled>En ligne · pendant le Championnat</button>'}

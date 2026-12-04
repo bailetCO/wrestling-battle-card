@@ -1084,6 +1084,15 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 - Étape 1 (moteur et tests) faite le 25/11/2026. Mesures sur 2 000 combats rapides (2e version des ruptures) : 29 % des séquences sont touchées par une rupture, 11 % des combats finissent par tombé, l'ordinateur fort bat le normal 54 % du temps. Étape 2 (écran en combat rapide contre l'ordinateur) faite le 25/11/2026 : case « Mode Enchaînement » sur l'écran du combat rapide ; trois cases à remplir en touchant les actions dans l'ordre (une case remplie se retire d'un toucher, avec celles qui suivent) ; endurance restante après la séquence affichée ; actions trop chères grisées, « Lutte » seulement quand plus rien n'est payable ; bouton « Valider la séquence » ; fenêtre de Vision de jeu avec la dernière action de l'ordinateur ; pile ou face pendant la séquence ; les duels se révèlent l'un après l'autre, puis « CHAÎNE BRISÉE ! » en cas de rupture ; le Récap sépare les séquences. Le combat auto reste disponible (il joue tour par tour sur 12 tours).
 - Étape 3 (entre amis) faite le 26/11/2026 : à la création de la salle, case « Mode Enchaînement » (combinable avec « Combat rapide »). Chaque séquence est envoyée d'abord sous forme d'empreinte, puis dévoilée (une séquence modifiée après l'envoi est détectée) ; elle tient dans un seul nombre. La Vision de jeu montre la dernière action de l'ami et permet de changer la sienne. Les annonces pile ou face sont numérotées dans la séquence (il peut y en avoir plusieurs). Correction du 30/11/2026 : en ligne, deux appuis rapides sur deux actions différentes ne comptent qu'une fois (le premier) ; avant, le téléphone pouvait sceller un choix et en dévoiler un autre, et l'ami voyait un faux « désaccord ». Le combat entre amis n'a pas pu être essayé en vrai depuis l'environnement de développement (les relais en ligne n'y sont pas joignables) : il est vérifié par des tests où deux joueurs simulés jouent des dizaines de combats complets.
 
+### Textes courts et bouton « ? » (04/12/2026, audit visuel, choix de Corentin)
+
+Sur Fusion, Combat (Carrière, Entraînement, En ligne, Tutoriels courts), Combat classé, Tournois et Mode histoire,
+les longs paragraphes sont remplacés par **une seule ligne** sous le titre et **les chiffres en pastilles
+colorées** (ex. « Victoire +25 », « Défaite −4 », « Rare · 5 cartes · 10 pièces »). Un **bouton rond « ? »**
+jaune, à côté du titre, ouvre une fenêtre avec le texte complet d'avant (rien n'est supprimé), fermée par
+« Compris ». Les chiffres des pastilles et des textes viennent toujours de `config.ts`.
+Code : `src/page/ecrans/aide-ecran.ts` (`boutonAide`, `pastilles`, `titreBloc`), tests `tests/aide-ecran.test.ts`.
+
 ### Fonds d'écran des sections (30/11/2026)
 Chaque section a une illustration de fond (public/ui/fonds/, prompts dans direction-artistique/fonds-ecrans/),
 fixe derrière l'écran, sous un voile sombre (léger en haut, fort en bas) : Combat et Entraînement (Darius
