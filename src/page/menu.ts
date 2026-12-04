@@ -64,12 +64,12 @@ const INFOS_TUILE: Partial<Record<IdTuile, Omit<Deblocage, 'id'>>> = {
   fusion: { nom: 'Fusion', icone: 'fusion', texte: 'Fusionne tes doubles pour faire monter tes cartes.', lien: '#fusion' },
 };
 const INFOS_FONCTION: Record<IdFonction, Omit<Deblocage, 'id'>> = {
-  fort: { nom: 'Ordinateur fort', icone: 'puissance', texte: 'Un adversaire plus coriace, pour les vrais coachs.', lien: '#combat' },
-  amis: { nom: 'Combat entre amis', icone: 'social', texte: 'Défie un ami en ligne avec un code de salle.', lien: '#amis' },
+  fort: { nom: 'Ordinateur fort', icone: 'ordinateur-fort', texte: 'Un adversaire plus coriace, pour les vrais coachs.', lien: '#combat' },
+  amis: { nom: 'Combat entre amis', icone: 'combat-amis', texte: 'Défie un ami en ligne avec un code de salle.', lien: '#amis' },
   combos: { nom: 'Combos', icone: 'combat', texte: 'Enchaîne les bonnes actions pour des points en plus.', lien: '#combat' },
-  enchainement: { nom: 'Mode Enchaînement', icone: 'combat', texte: 'Compose des séquences de 3 actions.', lien: '#combat' },
+  enchainement: { nom: 'Mode Enchaînement', icone: 'enchainement', texte: 'Compose des séquences de 3 actions.', lien: '#combat' },
   infini: { nom: 'Durée infinie', icone: 'temps', texte: 'Un combat sans limite de périodes.', lien: '#combat' },
-  equipe: { nom: 'Championnat par équipe', icone: 'tournois', texte: 'Combats en équipe avec tes amis.', lien: '#tournois' },
+  equipe: { nom: 'Championnat par équipe', icone: 'equipe', texte: 'Combats en équipe avec tes amis.', lien: '#tournois' },
 };
 
 export function deblocagesOuverts(c: Collection): string[] {

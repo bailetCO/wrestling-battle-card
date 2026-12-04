@@ -81,6 +81,7 @@ function bloquerAppareil() {
   d.setAttribute('role', 'alertdialog');
   d.setAttribute('aria-modal', 'true');
   d.innerHTML = `<div class="blocage-boite">
+    <img class="blocage-image" src="${import.meta.env?.BASE_URL ?? './'}ui/compte/deux-appareils.webp" alt="" aria-hidden="true">
     <h2>Ta collection a changé ailleurs</h2>
     <p>Tu as joué avec ton compte sur un autre appareil. Pour ne rien perdre, ce jeu est en pause : recharge-le pour retrouver ta collection à jour.</p>
     <p class="note">Ce qui a été fait ici depuis n'est pas gardé.</p>
@@ -115,7 +116,7 @@ function fenetreChoix(enLigne: SauvegardeEnLigne) {
     <h2>Deux sauvegardes différentes</h2>
     <p>Ce téléphone et ton compte n'ont pas la même collection. Laquelle veux-tu garder ? L'autre sera remplacée.</p>
     <div class="choix-sauvegardes">
-      <button class="carte-choix" data-garder="compte"><b>☁ Mon compte</b><small>${echap(enLigne.resume.coach ? `Coach ${enLigne.resume.coach}` : '')}</small><span>${texteResume(enLigne.resume)}</span></button>
+      <button class="carte-choix" data-garder="compte"><b>${icone('sauvegarde')} Mon compte</b><small>${echap(enLigne.resume.coach ? `Coach ${enLigne.resume.coach}` : '')}</small><span>${texteResume(enLigne.resume)}</span></button>
       <button class="carte-choix" data-garder="telephone"><b>📱 Ce téléphone</b><small>${echap(S.collection.coach ? `Coach ${S.collection.coach}` : '')}</small><span>${texteResume(resumeDe(S.collection))}</span></button>
     </div>`, false);
   f.querySelector('[data-garder="compte"]')!.addEventListener('click', () => { fermerFenetre(); void reprendre(enLigne); });

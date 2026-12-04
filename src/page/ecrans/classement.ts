@@ -1,4 +1,5 @@
 import { scoresSemaine } from '../semaine';
+import { icone } from './icones';
 import { blocInvitation, brancherInvitation } from './parrainage';
 // Écran « Classement » (28/11/2026, 2e version) : trois classements en onglets (division en ligne du mois,
 // ordinateur fort et saison sportive à vie), chacun pour tous les joueurs, mes amis ou mon pays. Sans compte :
@@ -81,8 +82,8 @@ export function blocDivision(compact = false): string {
 }
 
 const ONGLETS: { type: TypeClassement; titre: string }[] = [
-  { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
-  { type: 'perso', titre: '💪 Progression personnage' },
+  { type: 'enLigne', titre: `${icone('en-ligne')} En ligne` }, { type: 'challenge', titre: `${icone('createur')} Challenge` }, { type: 'fort', titre: `${icone('ordinateur-fort')} Ordinateur fort` }, { type: 'saison', titre: `${icone('saison')} Saison sportive` },
+  { type: 'perso', titre: `${icone('personnage-rouge')} Progression personnage` },
 ];
 let type: TypeClassement = 'enLigne';
 let clansActif = false; // onglet « Clans » (étape C4) : classement des clans par points de guerre
@@ -206,7 +207,7 @@ async function chargerListe() {
 // Classements de la semaine (02/12/2026) : mes scores et la récompense (un créateur pour le top 5).
 function blocSemaine(): string {
   const w = scoresSemaine(S.collection);
-  return `<section class="bloc marge semaine-bloc"><h2>🏆 Cette semaine <small>jusqu'à dimanche midi</small></h2>
+  return `<section class="bloc marge semaine-bloc"><div class="semaine-banniere" style="background-image:url('${IMG_DIV}ui/evenements/createur-semaine.webp')"><h2>Cette semaine</h2><small>Jusqu'à dimanche midi</small><p>Un créateur à gagner</p></div>
     <p class="note">Top 5 de chaque classement de la semaine : <b>un créateur gagné</b> (sa carte + un booster épique). Pôles : top 5 du Championnat de la semaine, et top 3 du mois.</p>
     <div class="tb-chiffres"><div class="tb-chiffre"><small>Combats classés</small><b>${w.enLigne}</b><small>points</small></div><div class="tb-chiffre"><small>Défis créateurs</small><b>${w.challenge}</b><small>points</small></div><div class="tb-chiffre"><small>Ton lutteur</small><b>${w.perso}</b><small>progression</small></div></div>
     ${compteActuel() ? '' : '<p class="note">Connecte-toi à ton compte pour apparaître dans les classements.</p>'}</section>`;
@@ -217,7 +218,7 @@ export function ecranClassement() {
   majPeriode(S.collection);
   const compte = compteActuel();
   const onglet = (v: Vue, t: string) => `<button type="button" role="tab" data-vue="${v}" class="${vue === v ? 'actif' : ''}" aria-selected="${vue === v}">${t}</button>`;
-  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">🛡 Pôles Espoir</button></div>`;
+  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">${icone('ceinture')} Pôles Espoir</button></div>`;
   const brancherTypes = () => {
     app.querySelector('[data-type-clans]')?.addEventListener('click', () => { clansActif = true; ecranClassement(); });
     app.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((b) => b.addEventListener('click', () => { if (clansActif) { clansActif = false; type = b.dataset.type as TypeClassement; ecranClassement(); } }));
@@ -241,7 +242,7 @@ export function ecranClassement() {
       ${blocSemaine()}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
-        <div class="onglets-classement" role="tablist">${onglet('monde', '🌍 Tous')}${onglet('amis', '🤝 Amis')}${onglet('pays', `${drapeau(S.collection.pays) || '🏳️'} Pays`)}</div>
+        <div class="onglets-classement" role="tablist">${onglet('monde', `${icone('classement-tous')} Tous`)}${onglet('amis', `${icone('classement-amis')} Amis`)}${onglet('pays', `${drapeau(S.collection.pays) || icone('classement-pays')} Pays`)}</div>
         <section class="zone-classement" aria-live="polite"></section>`
       : `<section class="bloc classement-compte">
           <p>🔒 <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>

@@ -979,8 +979,8 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         </section>
       </div>
       <section class="badges-ligne">
-        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus('🚩', `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
-        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus('🚩', `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
+        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
+        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
         <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
       </section>
       ${caseDernierTour(e)}

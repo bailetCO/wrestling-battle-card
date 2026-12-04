@@ -20,8 +20,8 @@ import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type Id
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
 const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
-// Badge du modèle personnage : à remplacer par ui/personnage/badge-personnage.webp quand Corentin l'aura fait.
-export const BADGE_PERSONNAGE = `${CLASSIQUE}badge-wbc.webp`;
+// Badge Player du modèle personnage (ChatGPT, 04/12/2026).
+export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
 const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
 
