@@ -1,6 +1,6 @@
 # Classique · série de base : 96 scènes sans doublon (04/12/2026)
 
-**À VALIDER par Corentin** avant tout prompt.
+**Validé par Corentin le 04/12/2026.** Nation test : USA (prompts en bas du fichier).
 
 Les 36 cartes de la sous-section « Série de base » de l'onglet Classique (24 épiques, 12 légendaires) ont 96
 illustrations. Aujourd'hui elles ne racontent que 9 scènes (87 doublons). Ce tableau donne une scène différente à
@@ -242,3 +242,64 @@ des vraies personnes.
 - **Épique** : Il signe des autographes aux jeunes fans penchés par-dessus la barrière.
 - **Légendaire** : Bras-tête : il tire la nuque et le bras, l'adversaire part vers l'avant.
 - **Champion du Monde** : Assis au bord du tapis, serviette sur les épaules, médaille à la main, épuisé et heureux.
+
+---
+
+# Prompts ChatGPT : nation test USA (04/12/2026)
+
+Tableau validé par Corentin le 04/12/2026. Règle : **une NOUVELLE discussion ChatGPT par lutteur**. Joindre dans
+l'ordre :
+1. le logo du jeu, `public/ui/logo.webp` ;
+2. la présentation actuelle du lutteur, `public/lutteurs/usa/<id>/presentation-mini.webp`, qui sert de référence
+   pour le visage ;
+3. l'image source de chaque scène reprise, indiquée dans le prompt.
+
+Pour chaque lutteur, on refait aussi la **présentation**, sans drapeau, pour la vignette.
+
+## Marcus Stonewell (usa) : Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/usa/usa/presentation-mini.webp`, `public/lutteurs/usa/usa/champion.webp`
+(scène reprise CH03).
+```
+Tu vas créer 3 images de Marcus Stonewell pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Marcus (référence du visage), 3) une scène de référence pour l'image 2.
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme noir d'environ 30 ans, cheveux courts bouclés, barbe pleine bien taillée, sourcils épais, regard dur et sérieux ; poids lourd (125 kg), carrure massive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine. Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau dans le public ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : il vient de finir une attaque DOUBLE JAMBES et soulève son adversaire du tapis, les deux pieds de l'adversaire en l'air, bras serrés autour de ses cuisses ; Marcus de trois quarts, visage concentré bien visible dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : reprends la scène de la 3e image jointe (tombé en finale, il plaque les épaules de l'adversaire au tapis et regarde l'arbitre), mais dans l'arène WBC et en maillot WBC ; le tableau d'affichage est flou, SANS chiffres ni texte. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
+## Tucker Holloway (usa-7) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/usa/usa-7/presentation-mini.webp`, `public/lutteurs/usa/usa-defenseur/commune.webp`
+(scène C02), `public/lutteurs/usa/usa-7/legendaire.webp` (scène L02), `public/lutteurs/usa/usa-7/champion.webp`
+(scène CH01).
+```
+Tu vas créer 4 images de Tucker Holloway pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Tucker (référence du visage), 3) 4) 5) des scènes de référence pour les images 1, 2 et 3.
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 28 ans, cheveux châtains courts coiffés vers le haut, mâchoire carrée, rasé de près, sourcils froncés, regard déterminé ; poids lourd (125 kg), cou épais, carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine. Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Son coach porte un survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond, ni sur le podium.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : reprends la scène de la 3e image jointe : dans la salle d'échauffement de l'arène WBC, il fait un développé couché très lourd, son coach pare la barre derrière lui. Son visage, rouge d'effort, dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : reprends la scène de la 4e image jointe (soulevé face à face, l'adversaire hissé contre sa poitrine, au-dessus de son épaule), dans l'arène WBC et en maillot WBC. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : reprends la scène de la 5e image jointe : il est debout sur la plus haute marche du podium, médaille d'or au cou, dans l'arène WBC ; les 2e et 3e en maillot bleu, sans drapeau. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+## Mason Blackridge (usa-6) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/usa/usa-6/presentation-mini.webp`, `public/lutteurs/usa/usa-10/rare.webp` (scène
+R01), `public/lutteurs/usa/usa-6/champion.webp` (scène CH02).
+```
+Tu vas créer 4 images de Mason Blackridge pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Mason (référence du visage), 3) 4) des scènes de référence pour les images 2 et 3.
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 32 ans, cheveux roux-auburn coiffés sur le côté, épaisse moustache rousse, oreilles de lutteur, regard calme et dur ; 86 kg, silhouette solide et dense. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine. Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Ses coéquipiers et son coach portent un survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; aucun texte, aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : assis sur la chaise de coin au bord du tapis, une serviette blanche sur la tête et les épaules, immobile et concentré, regard fixe vers le tapis, juste avant d'entrer. Son visage bien visible sous la serviette, dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : reprends la scène de la 3e image jointe (en défense, hanches basses, il contrôle la tête de son adversaire au sol), dans l'arène WBC et en maillot WBC. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : reprends la scène de la 4e image jointe : il est porté en triomphe et lancé en l'air par son équipe, médaille d'or au cou, dans l'arène WBC. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
