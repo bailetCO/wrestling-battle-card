@@ -147,7 +147,9 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun drapeau de pa
 
 ---
 
-## Lot C : bannières et tuiles (6 images, une par message)
+## Lot C : bannières et tuiles (6 images, une par message) — ✅ intégré le 04/12/2026
+Branchées : quête de Noël de la semaine (Collection › Noël), fenêtre de la communauté, bloc « Cette semaine » du
+Classement, message « Ta collection a changé ailleurs », tuiles « cartes à venir » (Noël et Classique).
 
 ### C1. Bannière « Quête de Noël de la semaine »
 - **Où** : Collection › onglet ❄ Noël. Aujourd'hui un cadre au dégradé rouge et bleu, sans image.

@@ -81,6 +81,7 @@ function bloquerAppareil() {
   d.setAttribute('role', 'alertdialog');
   d.setAttribute('aria-modal', 'true');
   d.innerHTML = `<div class="blocage-boite">
+    <img class="blocage-image" src="${import.meta.env?.BASE_URL ?? './'}ui/compte/deux-appareils.webp" alt="" aria-hidden="true">
     <h2>Ta collection a changé ailleurs</h2>
     <p>Tu as joué avec ton compte sur un autre appareil. Pour ne rien perdre, ce jeu est en pause : recharge-le pour retrouver ta collection à jour.</p>
     <p class="note">Ce qui a été fait ici depuis n'est pas gardé.</p>

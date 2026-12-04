@@ -206,7 +206,7 @@ async function chargerListe() {
 // Classements de la semaine (02/12/2026) : mes scores et la récompense (un créateur pour le top 5).
 function blocSemaine(): string {
   const w = scoresSemaine(S.collection);
-  return `<section class="bloc marge semaine-bloc"><h2>🏆 Cette semaine <small>jusqu'à dimanche midi</small></h2>
+  return `<section class="bloc marge semaine-bloc"><div class="semaine-banniere" style="background-image:url('${IMG_DIV}ui/evenements/createur-semaine.webp')"><h2>Cette semaine</h2><small>Jusqu'à dimanche midi</small><p>Un créateur à gagner</p></div>
     <p class="note">Top 5 de chaque classement de la semaine : <b>un créateur gagné</b> (sa carte + un booster épique). Pôles : top 5 du Championnat de la semaine, et top 3 du mois.</p>
     <div class="tb-chiffres"><div class="tb-chiffre"><small>Combats classés</small><b>${w.enLigne}</b><small>points</small></div><div class="tb-chiffre"><small>Défis créateurs</small><b>${w.challenge}</b><small>points</small></div><div class="tb-chiffre"><small>Ton lutteur</small><b>${w.perso}</b><small>progression</small></div></div>
     ${compteActuel() ? '' : '<p class="note">Connecte-toi à ton compte pour apparaître dans les classements.</p>'}</section>`;
