@@ -9,6 +9,7 @@ import { darius, doitCreerPersonnage, ecranCreationPersonnage } from './personna
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
+import { allerAuMenuPlus } from './profil';
 import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
 import { quetesNouvelles } from '../quetes';
@@ -25,6 +26,10 @@ import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
 import { jourDe } from '../club';
 import { queteNoelDu } from '../noel';
+import { dureeCourte, resteJusqua } from '../temps-restant';
+import { maintenant } from '../heure';
+import { NOUVEAUTES } from '../nouveautes';
+
 import { annonceEvenement } from './annonce-evenement';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
@@ -37,7 +42,7 @@ import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
 import { abandonSessionClassee, connecter, oublierSession, sessionLigne } from './amis';
 import { abandonEnQuittant, pertesClassement } from '../engagement';
-import { montrerNouveautes } from './beta';
+import { fenetreNouveautes, montrerNouveautes } from './beta';
 import { montrerCommunaute } from './communaute';
 import { publierMonPersonnage } from '../adversaires-ordi';
 import { majMaCarte } from '../cartes-joueurs';
@@ -257,7 +262,7 @@ function fenetreModes() {
   f.querySelectorAll<HTMLElement>('a[data-fermer]').forEach((a) => a.addEventListener('click', () => fermerFenetre()));
 }
 
-function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string; img?: string } = {}): string {
+function rond(href: string, titre: string, ico: string, teinte: string, legende: string, opts: { pastille?: string; verrou?: string; attrs?: string; img?: string; minuteur?: string } = {}): string {
   return `
     <div class="lb-rond-boite">
       <a class="lb-rond ${teinte}${opts.verrou ? ' verrouille' : ''}" href="${href}" aria-label="${titre}${opts.verrou ? ` (${opts.verrou})` : ''}" ${opts.attrs ?? ''}>
@@ -266,6 +271,7 @@ function rond(href: string, titre: string, ico: string, teinte: string, legende:
         ${opts.verrou ? icone('cadenas', 'lb-cadenas') : ''}
       </a>
       <span class="lb-legende wbc-o">${legende}</span>
+      ${opts.minuteur ? `<span class="lb-minuteur" aria-label="Temps restant : ${opts.minuteur}">⏱ ${opts.minuteur}</span>` : ''}
     </div>`;
 }
 
@@ -276,7 +282,7 @@ function rondQueteEvenement(): string {
   if (!q) return '';
   const fait = S.collection.noel.faites.includes(q.id);
   const n = Math.min(q.but, S.collection.noel.progres[q.id] ?? 0);
-  return rond('#collection-noel', `Quête de Noël : ${q.titre}`, '', 'rouge', fait ? 'Noël ✓' : `Noël ${n}/${q.but}`, { img: `${IMG}ui/noel/serie-noel.webp` });
+  return rond('#collection-noel', `Quête de Noël : ${q.titre}`, '', 'rouge', fait ? 'Noël ✓' : `Noël ${n}/${q.but}`, { img: `${IMG}ui/noel/serie-noel.webp`, minuteur: dureeCourte(resteJusqua(q.fin, maintenant())) });
 }
 
 // Tournoi en ligne (Tournoi de Noël, 03/12/2026) : icône sous celle de Noël, avec une pastille tant que le
@@ -295,7 +301,17 @@ function rondSaison(): string {
 }
 function rondCadeau(): string {
   const cadeau = recompenseDisponible(S.collection, jourDe());
-  return rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${S.collection.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau' });
+  return rond('#', 'Récompense du jour', 'cadeau', 'vert', cadeau ? `Jour ${S.collection.quotidien.rang + 1}/7` : 'Demain', { pastille: cadeau ? '!' : '', attrs: 'data-lobby-cadeau', minuteur: cadeau ? undefined : dureeCourte(resteJusqua(jourDe(), maintenant())) });
+}
+
+// Jauge de la prochaine récompense (étape 2, Corentin, 04/12/2026) : toutes les N médailles, des pièces en plus.
+function jaugeRecompense(): string {
+  const E = R_.economie, m = S.collection.medailles % E.medaillesParPalier, reste = E.medaillesParPalier - m;
+  return `
+      <div class="lb-jauge-recompense" aria-label="Prochaine récompense : ${E.dollarsParPalier} pièces dans ${reste} médaille${reste > 1 ? 's' : ''}">
+        <span class="lb-jr-barre"><i style="width:${Math.round((m / E.medaillesParPalier) * 100)}%"></i></span>
+        <span class="lb-jr-texte wbc-o">${icone('piece', 'lb-jr-ico')} +${E.dollarsParPalier} dans ${reste} ${icone('medaille', 'lb-jr-ico')}</span>
+      </div>`;
 }
 
 export function heroLobby(): string {
@@ -317,17 +333,24 @@ export function heroLobby(): string {
       <div class="lb-joueur-ligne">
   <a class="lb-joueur" href="#profil" aria-label="Mon profil">
         <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
-        <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small>Division ${ICONE_DIVISION[div.id] ?? ''} ${div.nom} · ${c.classement.points} pts</small></span>
+        <span class="lb-qui"><b class="wbc-o">${echap(c.coach ?? '')} ${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</b><small><span class="nw">${ICONE_DIVISION[div.id] ?? ''} ${div.nom}</span> · <span class="nw">${c.classement.points} pts</span></small></span>
       </a>
-        <a class="lb-pass${passActif(c) ? ' actif' : ''}" href="#pass" aria-label="${R_.pass.nom} : palier ${palierDe(passDuMois(c, jourDe()).points)}">
-          ${icone(passActif(c) ? 'pass' : 'pass-bronze', 'lb-pass-ico')}
-          <span class="lb-pass-palier wbc-o">${palierDe(passDuMois(c, jourDe()).points)}</span>
-          ${(() => { const a = aPrendre(c, jourDe()); const n = a.gratuit.length + a.premium.length; return n ? `<span class="lb-pastille">${n}</span>` : ''; })()}
-        </a>
+        <div class="lb-outils">
+          <div class="lb-outils-ligne">
+            <a class="lb-outil" href="#social" aria-label="Mes amis">${icone('social', 'lb-outil-ico')}</a>
+            <button type="button" class="lb-outil" data-lb-nouveautes aria-label="Les dernières nouveautés">${icone('notification', 'lb-outil-ico')}</button>
+            <button type="button" class="lb-outil" data-lb-menu aria-label="Menu : profil, réglages, aide">${icone('reglages', 'lb-outil-ico')}</button>
+          </div>
+          <a class="lb-pass${passActif(c) ? ' actif' : ''}" href="#pass" aria-label="${R_.pass.nom} : palier ${palierDe(passDuMois(c, jourDe()).points)}">
+            ${icone(passActif(c) ? 'pass' : 'pass-bronze', 'lb-pass-ico')}
+            <span class="lb-pass-palier wbc-o">${palierDe(passDuMois(c, jourDe()).points)}</span>
+            ${(() => { const a = aPrendre(c, jourDe()); const n = a.gratuit.length + a.premium.length; return n ? `<span class="lb-pastille">${n}</span>` : ''; })()}
+          </a>
+        </div>
       </div>
       ${evt}
       <div class="lb-cotes gauche">
-        ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '' })}
+        ${rond('#quetes', 'Quêtes du jour', 'quetes', 'bleu', `${faites}/${quetes.length || 3}`, { pastille: quetesNouvelles(c) ? '!' : '', minuteur: dureeCourte(resteJusqua(jourDe(), maintenant())) })}
         ${rondQueteEvenement()}
         ${rondTournoi()}
         ${tournoiVisible() ? '' : rondCadeau()}
@@ -346,6 +369,7 @@ export function heroLobby(): string {
         : vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
+      ${jaugeRecompense()}
       <div class="lb-actions">
         ${boutonModes()}
         <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>
@@ -408,6 +432,8 @@ export function ecranMenu() {
     if (recompenseDisponible(S.collection, jourDe())) reclamerQuotidien();
     else (ev.currentTarget as HTMLElement).closest('.lb-rond-boite')?.querySelector('.lb-legende')?.replaceChildren('Déjà reçue !');
   });
+  app.querySelector('[data-lb-nouveautes]')?.addEventListener('click', () => fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés'));
+  app.querySelector('[data-lb-menu]')?.addEventListener('click', () => allerAuMenuPlus());
   window.scrollTo(0, 0);
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)
   brancherBandeauEvenement(app);

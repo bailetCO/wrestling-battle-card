@@ -29,6 +29,9 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 // « Administration : tournoi en ligne ».
 let viserTournoi = false;
 export function allerAuBlocTournoi() { viserTournoi = true; location.hash = '#profil'; }
+// Bouton « menu » de l'accueil (étape 2, 04/12/2026) : ouvre le Profil sur le menu « Plus », déplié.
+let viserPlus = false;
+export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil'; }
 
 export function ecranProfil() {
   const c = S.collection;
@@ -115,6 +118,11 @@ export function ecranProfil() {
   brancherAdminCredit(app);
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
+  if (viserPlus) {
+    viserPlus = false;
+    const plus = app.querySelector<HTMLDetailsElement>('.pied-plus');
+    if (plus) { plus.open = true; requestAnimationFrame(() => plus.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
+  }
   if (viserTournoi) {
     viserTournoi = false;
     const bloc = app.querySelector<HTMLElement>('.admin-tournoi');
