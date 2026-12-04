@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import type { Ligne } from '../annonces';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterNoel } from '../noel';
 import { banniereRecompense } from './evenements';
@@ -19,7 +20,7 @@ import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quet
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
-import { PERSONNAGES, SCENES, scenesEnCours, varianteScene, type Personnage } from '../dialogues';
+import { PERSONNAGES, SCENES, scenesEnCours, varianteScene, type Personnage, type Replique } from '../dialogues';
 import { DEV } from '../dev';
 import { niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -359,10 +360,11 @@ export function scenesAuto(): boolean {
 }
 
 // Une scène façon BD : les bulles apparaissent une à une (« Suite »), « Passer » ferme tout.
-export function montrerScene(cles: string[]) {
+// propres : répliques calculées ailleurs (annonces de la D1 et du pôle), notées vues sous la clé donnée.
+export function montrerScene(cles: string[], propres?: Ligne[]) {
   // Cocoach devenu ami (il a donné sa carte) : version « ami » des scènes, cercle doré.
   const ami = S.collection.scenesVues.includes('hcocoach');
-  const repliques = cles.flatMap((k) => SCENES[varianteScene(k, ami)] ?? []);
+  const repliques: Replique[] = propres ?? cles.flatMap((k) => SCENES[varianteScene(k, ami)] ?? []);
   if (!repliques.length) return;
   document.querySelector('.scene-dialogue')?.remove();
   const voile = document.createElement('div');

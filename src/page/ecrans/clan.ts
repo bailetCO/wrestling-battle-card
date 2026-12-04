@@ -2,6 +2,7 @@
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
+import { annoncerPole } from './annonces-d1-pole';
 import { lireFichesPole, type FicheLue } from '../entrainement-pole-en-ligne';
 import { classerPole, plafondDe, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
 import { MEDAILLES_PLAFOND, PALIERS_PUISSANCE, coffreClan, palierPuissance, puissanceClan } from '../../../functions/src/puissance-clan';
@@ -263,7 +264,7 @@ export async function ecranClan(message = '') {
   if (onglet === 'interclub') brancherInterclub(clan, uid, (m) => void ecranClan(m));
   brancherInviterClan(app);
   chargerPhotosMembres(app);
-  if (onglet === 'clan') void remplirEntrainementPole(clan.id, uid);
+  if (onglet === 'clan') { void remplirEntrainementPole(clan.id, uid); annoncerPole(true); }
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
     actionClan(action, donnees).then(() => ecranClan(apres)).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));

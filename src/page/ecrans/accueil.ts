@@ -32,6 +32,7 @@ import { maintenant } from '../heure';
 import { NOUVEAUTES } from '../nouveautes';
 
 import { annonceEvenement } from './annonce-evenement';
+import { annoncerD1, annoncerPole } from './annonces-d1-pole';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
@@ -478,6 +479,9 @@ export function ecranMenu() {
   if (scenesAuto()) return;
   // Une fois : JARVIS se présente aux joueurs qui ne l'ont pas encore découvert (02/12/2026).
   if (presenterJarvis()) return;
+  // Une fois : la D1 par équipe (inscriptions ouvertes) et l'entraînement du pôle (04/12/2026).
+  if (annoncerD1()) return;
+  annoncerPole();
   // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
   annonceEvenement();
 }
