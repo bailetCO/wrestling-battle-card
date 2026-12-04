@@ -29,5 +29,6 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-coachdavilutte': { ...createur('coachdavilutte/noel', '50% 25%', '35% 30%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-teamwarrior': { ...createur('teamwarrior/noel', '50% 30%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-sofiane': { ...createur('sofiane/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
+  'noel-jo': { ...createur('jo/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
   'noel-stickiflo': { ...createur('stickiflo/noel', '50% 25%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot de Noël, 22 décembre
 };

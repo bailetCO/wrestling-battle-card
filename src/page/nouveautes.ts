@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.2';
+export const VERSION = '0.75.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.75.3',
+    date: '2026-12-03',
+    lignes: [
+      'Nouvelle carte de la série Noël : Jo, lutteuse française, dans le groupe maillot rouge (dévoilé le mardi 8 décembre).',
+      'Sa carte Légendaire la montre en garde sur le sable de La Réunion ; fusionne-la pour sa version Champion du Monde.',
+    ],
+  },
   {
     version: '0.75.2',
     date: '2026-12-03',

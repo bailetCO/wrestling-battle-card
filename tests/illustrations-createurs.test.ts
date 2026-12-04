@@ -18,7 +18,7 @@ function tailleWebp(chemin: string): [number, number] {
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
   const noms = ['christophe', 'cocoach', 'malik', 'quentin', 'resul', 'tengiz'];
-  const autres = ['createur-teamwarrior', 'noel-sofiane', 'noel-teamwarrior', 'createur-coachdavilutte', 'noel-coachdavilutte', 'noel-stickiflo']; // 02/12/2026 ; StickiFlo 03/12/2026
+  const autres = ['createur-teamwarrior', 'noel-sofiane', 'noel-teamwarrior', 'createur-coachdavilutte', 'noel-coachdavilutte', 'noel-jo', 'noel-stickiflo']; // 02/12/2026 ; Jo et StickiFlo 03/12/2026
   // Cartes créateurs, et leurs versions de la série Noël (02/12/2026 : pleine carte 800 × 1120, dossier noel/).
   assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), [...noms.map((n) => `createur-${n}`), ...noms.map((n) => `noel-${n}`), ...autres].sort());
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
@@ -47,4 +47,11 @@ test('un créateur sans illustration garde son portrait dessiné', () => {
   const a = apparenceDe(defCreateur({ code: 'INCONNU', nom: 'Inconnu', nation: 'europe', image: '' }));
   assert.equal(a.studio, undefined);
   assert.equal(a.image, undefined);
+});
+
+test('Jo (série Noël) : mention et style au féminin', async () => {
+  const { trouverLutteur } = await import('../src/moteur/config');
+  const jo = trouverLutteur('noel-jo');
+  assert.equal(jo.style, 'Lutteuse de pression, très physique');
+  assert.match(jo.origine ?? '', /^Lutteuse · France/);
 });
