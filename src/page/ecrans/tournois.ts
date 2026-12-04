@@ -10,7 +10,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { niveauClub, possede, sauver } from '../collection';
 import { NOM_MATCH, perdreDuelInterrompu, avancer, creerTournoiEquipe, enregistrer, enregistrerDuel, equipeFinie, finie, gagnerCombatTournoi, payerInscription, places, prochainDuel, recompenserTournoi, scoreEquipe, avancerI, creerIndividuel, niveauMatchI, enregistrerI, exemptes, exemption, finieI, nombreParticipants, placesI, joueurInvaincu, type CleMatch, type Competition, type Individuel, type MatchI, type Tournoi, type TournoiEquipe } from '../tournoi';
 import { DEV } from '../dev';
-import { ICONE_MEDAILLE, defJoueur, niveauDe, porteMonnaie } from './accueil';
+import { ICONE_MEDAILLE, defJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
 import { noterCombatAuto, renfortDe, defRenforcee } from '../auto';
@@ -31,7 +31,10 @@ import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
 import { combatNoelEnCours, finCombatNoel, tournoiNoelAffiche } from './tournoi-noel';
+import { boutonChampionnat, combatChampionnatEnCours, finCombatChampionnat } from './championnat';
+import { lireChampionnat } from '../championnat-en-ligne';
 import { tournoiEquipeEnLigne } from '../tournois-en-ligne';
+import { bonusEquipe, avecBonusEquipe, coachDe, equipeDe, monBonusEquipe } from '../mon-equipe';
 import { lireTournoiNoel } from '../tournoi-noel-en-ligne';
 import { maintenant } from '../heure';
 import { ouvrirChampionnat } from './clan';
@@ -90,6 +93,9 @@ export function texteBonusNation(ids: string[]): string {
   return `<b>+${Math.round(b.bonus * 100)} %</b> sur les statistiques de toute l'équipe (${b.nombre} lutteurs ${nom === 'USA' ? 'des USA' : `de ${nom}`})`;
 }
 
+// Bonus d'équipe des lutteurs inscrits et de mon coach (étape 3, 04/12/2026), en %.
+const bonusMesDuels = (mes: string[]) => { const c = coachDe(S.collection); return bonusEquipe([...mes, ...(c && !mes.includes(c) ? [c] : [])]).total; };
+
 // La carte de mes lutteurs (avec fusion et deck) ; celles de l'ordinateur sont les cartes de base.
 export const defTournoi = (id: string, moi: boolean) => (moi ? defJoueur(trouverLutteur(id)) : trouverLutteur(id));
 
@@ -98,7 +104,7 @@ export function ecranTournois(message = '') {
   const C = R_.tournoi.individuel;
   const Q = R_.tournoi.equipe;
   const niv = niveauClub(S.collection);
-  const equipeOk = niv >= R_.club.niveauTournoiEquipe && S.collection.club.length >= Q.duels;
+  const equipeOk = niv >= R_.club.niveauTournoiEquipe && equipeDe(S.collection).length >= Q.duels;
   const enCours = S.tournoi && !S.tournoi.recompense;
   // « En ligne » : seulement pendant un événement (Corentin, 04/12/2026).
   const noelEnLigne = tournoiNoelAffiche();
@@ -106,7 +112,6 @@ export function ecranTournois(message = '') {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Tournois', 'Inscription en pièces, médailles à chaque combat gagné.')}
-      ${porteMonnaie()}
       ${message}
       ${enCours ? `<section class="bloc reprise-tournoi"><h2>Tournoi en cours</h2><p>${NOM_TOURNOI[S.tournoi!.type]} : reprends là où tu t'es arrêté.</p><button class="principal" data-reprendre-tournoi>Reprendre</button></section>` : ''}
       <section class="bloc">
@@ -123,10 +128,11 @@ export function ecranTournois(message = '') {
       </section>
       <section class="bloc">
         <h2>Tournoi par équipe <small>${Q.inscription} pièces</small></h2>
-        <p>Tes 5 lutteurs de Mon Club contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>
-        ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} avec ${Q.duels} lutteurs (niveau actuel : ${niv || 'fermé'}, ${S.collection.club.length} lutteur${S.collection.club.length > 1 ? 's' : ''}).</p>`}
+        <p>Les 5 lutteurs de Mon équipe (Collection) contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>
+        ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} et ${Q.duels} lutteurs dans Mon équipe (Collection) : club ${niv ? `niveau ${niv}` : 'fermé'}, équipe ${equipeDe(S.collection).length}/${Q.duels}.</p>`}
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
         ${equipeEnLigne ? '<a class="secondaire lien-bouton" href="#clan" data-championnat>En ligne · Championnat par équipe</a>' : '<button class="secondaire" disabled>En ligne · pendant le Championnat</button>'}
+        ${boutonChampionnat()}
         ${boutonTuto('equipe', false)}
       </section>
     </main>`;
@@ -135,8 +141,9 @@ export function ecranTournois(message = '') {
   app.querySelector('[data-championnat]')?.addEventListener('click', ouvrirChampionnat);
   // Tournoi de Noël pas encore lu (écran ouvert directement) : on le lit, puis on redessine si besoin.
   void lireTournoiNoel().then((change) => { if (change && location.hash === '#tournois') ecranTournois(message); }).catch(() => { /* pas de réseau */ });
+  void lireChampionnat().then((change) => { if (change && location.hash === '#tournois') ecranTournois(message); }).catch(() => { /* pas de réseau */ });
   app.querySelector('[data-individuel]')?.addEventListener('click', () => ecranInscriptionIndividuel(R_.tournoi.individuel.parDefaut));
-  app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe([...S.collection.club]));
+  app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe(equipeDe(S.collection)));
   window.scrollTo(0, 0);
   if (!S.collection.tutosVus.includes('individuel')) tutoAuto('individuel'); else tutoAuto('equipe');
 }
@@ -147,7 +154,9 @@ export function ecranInscriptionIndividuel(nombre: number) {
   const C = R_.tournoi.individuel;
   const n = nombreParticipants(nombre);
   // En tournoi, seulement les lutteurs de Mon Club (retours de Corentin du 28/11/2026).
-  const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => S.collection.club.includes(l.id) && possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
+  // Mode solo (étape 3, 04/12/2026) : c'est le coach qui s'inscrit.
+  const coach = coachDe(S.collection);
+  const miens = coach ? [trouverLutteur(coach)] : [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => S.collection.club.includes(l.id) && possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Tournoi individuel', `Inscription ${C.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#tournois')}
@@ -161,7 +170,7 @@ export function ecranInscriptionIndividuel(nombre: number) {
         <p class="note">Toi et ${n - 1} lutteurs de l'ordinateur, de ${C.minimum} à ${C.maximum}. ${n === 8 ? 'Pas d\'exemption.' : `${(n <= 8 ? 8 : 16) - n} lutteur${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} tiré${(n <= 8 ? 8 : 16) - n > 1 ? 's' : ''} au sort passe${(n <= 8 ? 8 : 16) - n > 1 ? 'nt' : ''} directement au tour suivant (exemption).`}</p>
       </section>
       ${miens.length ? '' : `<section class="bloc"><p class="alerte-douce">Ajoute des cartes à ton club pour jouer en tournoi.</p><a class="principal lien-bouton" href="#club">Aller à Mon Club</a></section>`}
-      ${miens.length ? `<section class="bloc"><h2>Choisis ton lutteur de Mon Club</h2>${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
+      ${miens.length ? `<section class="bloc"><h2>${coach ? 'Inscris ton coach' : 'Choisis ton lutteur de Mon Club'}</h2>${coach ? '<p class="note">Le tournoi individuel se joue avec ton coach : change-le en haut de la Collection.</p>' : ''}${barreFiltres(miens.map((l) => niveauDe(l.id)))}</section>
       <div class="liste-recrues marge">${miens.map((l, i) => `<button data-inscrire="${l.id}" ${attrsFiltre(l, niveauDe(l.id), i)} aria-label="Inscrire ${echap(l.nom)}">${badgePuissance(puissanceDe(l, niveauDe(l.id)))}${miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`, '', niveauDe(l.id))}</button>`).join('')}</div>` : ''}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-recrues'));
@@ -195,8 +204,8 @@ export function ecranInscriptionEquipe(ordre: string[]) {
     <main class="sous-menu">
       ${enTete('Tournoi par équipe', `Ordre des duels · inscription ${R_.tournoi.equipe.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#tournois')}
       <section class="bloc"><p>Ton lutteur n°1 affronte leur n°1, etc. Place tes meilleurs où tu veux.</p>
-        <p class="bonus-nation">${icone('bonus-nation')} Bonus de nation : ${texteBonusNation(ordre.slice(0, n))}</p>
-        <p class="note">3 lutteurs d'une même nation : +5 % · 4 : +7 % · 5 : +10 %, pour toute l'équipe. Compose ton équipe dans Mon Club.</p>
+        <p class="bonus-nation">${icone('bonus-nation')} Bonus d'équipe : <b>+${monBonusEquipe(S.collection).total} % de force</b> (tes 5 lutteurs et ton coach : même nation, même spéciale, même série)</p>
+        <p class="note">L'équipe de l'ordinateur a aussi le sien. Compose ton équipe et ton coach en haut de la Collection.</p>
         <ol class="ordre-liste">${liste}</ol>
         <button class="principal" data-valider-equipe>Inscrire mon équipe</button></section>
     </main>`;
@@ -387,8 +396,10 @@ export function ecranEquipe(t: TournoiEquipe) {
         : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
       ${avisFin}${blocGuerre}
-      <section class="bloc"><p class="bonus-nation">${icone('bonus-nation')} Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
-        <p class="bonus-nation adverse">${icone('bonus-nation')} ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
+      ${g ? `<section class="bloc"><p class="bonus-nation">${icone('bonus-nation')} Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
+        <p class="bonus-nation adverse">${icone('bonus-nation')} ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>`
+        : `<section class="bloc"><p class="bonus-nation">${icone('bonus-nation')} Ton bonus d'équipe : <b>+${bonusMesDuels(t.mes)} % de force</b></p>
+        <p class="bonus-nation adverse">${icone('bonus-nation')} ${echap(t.nomAdverse)} : <b>+${bonusEquipe(t.leurs).total} % de force</b></p></section>`}
       ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${g ? '' : boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
       ${fin ? sectionFinTournoi(t, g ? 'Championnat par équipe' : gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
       <section class="bloc"><h2>Les duels</h2><ul class="matchs">${duels}</ul></section>
@@ -446,10 +457,14 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   S.ORDI = 1;
   // Tournoi par équipe : le bonus de nation de chaque équipe s'applique à ses lutteurs.
   const equipe = S.tournoi?.type === 'equipe' ? S.tournoi : null;
-  const bMoi = equipe ? bonusNation(equipe.mes).bonus : 0;
-  const bLui = equipe ? bonusNation(equipe.leurs).bonus : 0;
-  S.bonusEnCours = equipe ? { moi: bMoi, lui: bLui } : null;
+  // Hors guerre de clan (étape 3, 04/12/2026) : le bonus d'équipe (force) remplace le bonus de nation,
+  // pour mon équipe (5 + coach) comme pour celle de l'ordinateur ; tournoi individuel : celui de mon coach.
   const guerre = equipe?.guerre;
+  const bMoi = guerre ? bonusNation(equipe!.mes).bonus : 0;
+  const bLui = guerre ? bonusNation(equipe!.leurs).bonus : 0;
+  const eqMoi = guerre ? 0 : equipe ? bonusMesDuels(equipe.mes) : monBonusEquipe(S.collection).total;
+  const eqLui = guerre || !equipe ? 0 : bonusEquipe(equipe.leurs).total;
+  S.bonusEnCours = equipe ? { moi: guerre ? bMoi : eqMoi / 100, lui: guerre ? bLui : eqLui / 100, equipe: !guerre } : null;
   const niveau = guerre ? guerre.niveau : S.tournoi?.type === 'individuel' && typeof cle === 'number' ? niveauMatchI(S.tournoi, cle, S.collection.niveau) : S.collection.niveau;
   // Guerre de clan : les lutteurs des fiches tels quels (pas de buff, pas de renfort), sauf le buff
   // temporaire de l'équipe de l'ordinateur fixé par le serveur.
@@ -458,7 +473,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
   const defLui = guerre ? avecBuffTemporaire(trouverLutteur(idLui), (guerre.buffAdverse ?? 0) + (guerre.bonusEux ?? 0)) : defRenforcee(defTournoi(idLui, false), renfortDe(S.collection, 'tournoi', idLui)); // renforcé à chaque victoire (28/11/2026)
   // Guerre de clan : le numéro de hasard du duel vient du serveur (il rejouera le duel pour le vérifier).
   const graine = guerre?.graines && typeof cle === 'number' ? guerre.graines[cle] : nouvelleGraine();
-  S.partie = new Partie(idMoi, idLui, graine, niveau, avecBonus(defMoi, bMoi), [], false, avecBonus(defLui, bLui));
+  S.partie = new Partie(idMoi, idLui, graine, niveau, avecBonusEquipe(avecBonus(defMoi, bMoi), eqMoi), [], false, avecBonusEquipe(avecBonus(defLui, bLui), eqLui));
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -474,6 +489,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
 // Fin d'un combat du joueur dans un tournoi : on note le résultat, +1 médaille s'il gagne.
 export function finCombatTournoi(abandon: boolean) {
   if (combatNoelEnCours()) return finCombatNoel(abandon); // Tournoi de Noël en ligne (03/12/2026)
+  if (combatChampionnatEnCours()) return finCombatChampionnat(abandon); // championnat entre joueurs (04/12/2026)
   const cle = S.enTournoi;
   if (S.tournoi) delete (S.tournoi as { duelEnCours?: unknown }).duelEnCours;
   S.enTournoi = null;

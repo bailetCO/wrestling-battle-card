@@ -1,4 +1,5 @@
 import { idCombatJoueur, noterFin } from '../combats-classes';
+import { coachDe, monBonusEquipe } from '../mon-equipe';
 import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
@@ -357,7 +358,9 @@ export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
   // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
   const perso = possede(S.collection, ID_PERSONNAGE) ? [trouverLutteur(ID_PERSONNAGE)] : [];
-  const dispo = enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : [...perso, ...LUTTEURS];
+  // Coach (étape 3, 04/12/2026) : en mode « vos collections », seul le coach joue.
+  const coach = enCollection ? coachDe(S.collection) : null;
+  const dispo = coach ? [trouverLutteur(coach)] : enCollection ? cartes().filter((l) => possede(S.collection, l.id)) : [...perso, ...LUTTEURS];
   const niveaux = dispo.map((l) => niveauCarte(l, enCollection ? gradeDe(S.collection, l.id) : 1));
   const liste = dispo.map((l, i) => {
     const niv = niveaux[i];
@@ -396,7 +399,7 @@ export function ecranSalle(v: Vue) {
       </section>` : ''}
       <div class="marge">${barreFiltres(niveaux)}</div>
       <div class="liste-l">${liste}</div>
-      <p class="note">Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
+      <p class="note">${coach ? `Ton coach joue ce combat${monBonusEquipe(S.collection).total ? ` (bonus d'équipe +${monBonusEquipe(S.collection).total} % de force)` : ''} : change-le en haut de la Collection. ` : ''}Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
       ${S.engage
         ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat${S.engage.mode === 'classe' ? ` (−${pertesClassement(false).abandon} points de classement)` : ''}</button>`
         : '<button class="lien" data-sortir>Quitter la salle</button>'}
@@ -404,11 +407,13 @@ export function ecranSalle(v: Vue) {
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   const choisirL = (id: string) => {
     if (S.engage) { noterDerniereCarte(S.collection, S.engage.mode, id); sauver(S.collection); }
-    S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null);
+    S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null, enCollection ? monBonusEquipe(S.collection).total : 0);
   };
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) => b.addEventListener('click', () => choisirL(b.dataset.l!)));
   // Combat engagé (01/12/2026) : 30 s pour choisir, puis la dernière carte jouée dans ce mode.
-  if (S.engage && !v.monLutteur) chronoChoixCarte(dispo.map((l) => l.id), choisirL);
+  // Le coach part tout de suite, sauf si le combat automatique peut encore être coché (avant le choix).
+  if (S.engage && !v.monLutteur && coach && !autoDispo() && !v.autoAmi) choisirL(coach);
+  else if (S.engage && !v.monLutteur) chronoChoixCarte(dispo.map((l) => l.id), choisirL);
   else if (S.engage) arreterChrono();
   app.querySelector('[data-abandon-salle]')?.addEventListener('click', (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;

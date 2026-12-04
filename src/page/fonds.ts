@@ -7,6 +7,7 @@ const PAR_ADRESSE: Record<string, string> = {
   '#combat': 'entrainement', '#rapide': 'entrainement', '#arene': 'carriere',
   '#histoire': 'histoire', '#tournois': 'tournois', '#saison': 'saison', '#amis': 'amis',
   '#challenges': 'createurs', '#club': 'club', '#clan': 'clan', '#pass': 'pass',
+  '#championnat': 'tournois', // championnat entre joueurs (04/12/2026)
   '#recompenses': 'recompenses', '#quetes': 'recompenses', '#classement': 'classement',
   // Mon lutteur et sa création (Corentin, 30/11/2026) : le lutteur seul sous les drapeaux des 12 nations.
   '#personnage': 'carriere', '#photo': 'carriere',

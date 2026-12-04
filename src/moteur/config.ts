@@ -441,6 +441,11 @@ export const REGLES = {
   // face, avec ce nombre de secondes en plus ; à zéro, l'action est gardée / la face tirée au hasard.
   // Joueurs en ligne (02/12/2026) : signal toutes les intervalleS secondes ; actif = vu depuis actifMin minutes.
   presence: { intervalleS: 120, actifMin: 5 },
+  // Amis en ligne (Corentin, 04/12/2026) : deux amis mutuels en ligne voient à côté du pseudo ⚔️ combat amical,
+  // 🔄 échange de doubles et 💬 message privé. Invitation valable appelS secondes ; liste relue toutes les
+  // rafraichirS secondes quand elle est affichée ; messages privés : les messagesGardes derniers de chaque
+  // conversation, un toutes les delaiMessageS secondes au plus.
+  amisEnLigne: { appelS: 45, rafraichirS: 30, messagesGardes: 50, delaiMessageS: 2 },
   // Fenêtre « Communauté » à l'ouverture (Corentin, 02/12/2026) : nombre de joueurs ayant joué et en ligne,
   // recalculé par le serveur toutes les majMin minutes ; Darius et Cocoach plus contents à chaque palier franchi.
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
@@ -608,6 +613,17 @@ export const REGLES = {
     niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10,
     niveauPlafond: 50,
     tranches: [{ jusqua: 10, medailles: 10 }, { jusqua: 20, medailles: 25 }, { jusqua: 35, medailles: 50 }, { jusqua: 50, medailles: 100 }],
+  },
+
+  // Mon équipe (étape 3 des idées « façon jeu mobile », Corentin, 04/12/2026) : 5 lutteurs pour les tournois
+  // par équipe, en plus de Mon Club, et un coach, la carte jouée dans tous les modes solo (carte Personnage
+  // par défaut). Places : `placesDepart` au départ, puis une de plus par quête du mode histoire réussie
+  // dans `quetesPlaces` (dans l'ordre). Bonus d'équipe sur les 6 cartes (5 + coach), en % de force :
+  // par famille (même nation, même famille d'action spéciale, même série), le palier atteint selon le
+  // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
+  equipe: {
+    places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],
   },
 
   // Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club de ses membres
@@ -1282,6 +1298,35 @@ export const EVENEMENT_NOEL = {
 // tournoi individuel) commun à tous ; chacun joue SA route contre les cartes Personnage des autres, jouées par
 // l'ordinateur. Classé après tous ses combats : place, puis points marqués, puis tours de combat (moins = mieux).
 // Récompenses : le premier quart du classement (inscrits ÷ 4, arrondi au-dessus), plus la participation.
+// Championnat par équipe entre joueurs (étape 4, Corentin, 04/12/2026) : événement programmé par
+// l'administrateur (src/page/championnat.ts, serveur functions/src/championnat.ts). Inscriptions, puis un tour par
+// période (`tourJours` par défaut ; réglable au tableau de bord pour tester vite). Jusqu'à `toutesRencontresJusqua`
+// équipes : tout le monde se rencontre (un match par tour) ; au-delà : tableau à double élimination (tableau des
+// perdants). Un match : chaque joueur joue ses 5 duels contre l'équipe adverse jouée par l'ordinateur ; le plus
+// de duels gagnés passe (égalité : tombés, puis points). Blessure : à partir de `desDefaites` défaites d'un
+// lutteur, `chance` puis `parDefaite` de plus par défaite ; blessé = `force` % au tour suivant.
+export const CHAMPIONNAT = {
+  nom: 'D1 par équipe 🇫🇷', // nom choisi par Corentin (04/12/2026)
+  inscription: 30, // pièces
+  maximum: 64, minimum: 2,
+  toutesRencontresJusqua: 7,
+  niveau: 'fort' as Niveau, // l'ordinateur qui joue l'équipe adverse
+  inscriptionsJours: 5, tourJours: 7,
+  match: { medailles: 10, pieces: 30 }, // chaque match gagné
+  places: {
+    1: { epiques: 2, pieces: 300 }, 2: { epiques: 1, pieces: 100 }, 3: { rares: 1, pieces: 50 }, 4: { rares: 1, pieces: 50 },
+  } as Record<number, { epiques?: number; rares?: number; pieces?: number }>,
+  participation: { pieces: 20 } as { epiques?: number; rares?: number; pieces?: number },
+  blessure: { desDefaites: 3, chance: 0.15, parDefaite: 0.1, force: -10 },
+  changements: 3, // remplacements au plus par championnat
+  // Coach (Corentin, 04/12/2026) : ses victoires en combat classé en ligne (contre un joueur) pendant la D1
+  // départagent les égalités de matchs gagnés, et classent les meilleurs coachs (Top 3 récompensé).
+  coachs: {
+    1: { epiques: 1, pieces: 200 }, 2: { rares: 1, pieces: 100 }, 3: { rares: 1, pieces: 50 },
+  } as Record<number, { epiques?: number; rares?: number; pieces?: number }>,
+  visibleApres: 72, // heures : résultats visibles après la fin
+};
+
 export interface RecompenseTournoi { cartesNoel?: number; stylesNoel?: number; pieces?: number; epiques?: number }
 export const TOURNOI_NOEL = {
   minimum: 6, // moins d'inscrits : le tableau est complété par des Champions du Monde (jamais classés)

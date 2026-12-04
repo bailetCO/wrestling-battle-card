@@ -78,7 +78,7 @@ et les **règles Firestore** (`firebase/firestore.rules`) à chaque fusion dans 
 (`.github/workflows/firebase.yml`). Plus besoin de coller les règles Firestore à la main.
 Les règles de la Realtime Database (`database.rules.json`) se collent toujours à la main
 (console Firebase → Realtime Database → Règles → tout remplacer par le fichier → Publier). Dernier
-changement : 03/12/2026, invitations au combat classé (`invitations`, `invitationsPrises`).
+changement : 04/12/2026, amis en ligne (`amisUid` : amitiés mutuelles, `appelsAmis` : invitations entre amis). Avant : 03/12/2026, invitations au combat classé (`invitations`, `invitationsPrises`).
 
 Réglages à faire **une fois** (sans eux, GitHub saute la mise en ligne du serveur, sans erreur) :
 

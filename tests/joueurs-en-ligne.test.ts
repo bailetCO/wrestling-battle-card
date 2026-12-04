@@ -25,7 +25,8 @@ test('règles Firestore : chacun écrit et efface seulement sa fiche « en ligne
   const r = readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8');
   const bloc = r.slice(r.indexOf('match /joueursEnLigne/{joueur}'), r.indexOf('match /appareils/{appareil}'));
   assert.match(bloc, /request\.auth\.uid == joueur/);
-  assert.match(bloc, /hasOnly\(\['idCoach', 'pseudo', 'niveau', 'vu'\]\)/);
+  assert.match(bloc, /hasOnly\(\['idCoach', 'pseudo', 'niveau', 'vu', 'occupe'\]\)/); // occupe : en combat (amis en ligne, 04/12/2026)
+  assert.match(bloc, /occupe is bool/);
   assert.match(bloc, /allow delete: if connecte\(\) && request\.auth\.uid == joueur/);
   assert.match(bloc, /allow read: if connecte\(\)/);
 });

@@ -59,6 +59,8 @@ export interface Collection {
   illustrations: Record<string, NiveauCarte>; // illustration choisie par carte (une rareté déjà atteinte ; absente : la rareté actuelle)
   medailles: number; // médailles gagnées (progression, jamais dépensées)
   club: string[]; // lutteurs recrutés dans Mon Club (une place, la carte reste utilisable partout)
+  championnats?: Record<string, number[]>; // championnat entre joueurs (04/12/2026) : tours dont le match gagné a déjà rapporté ses médailles
+  equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
   clubRecompense: number; // dernier niveau de Mon Club dont le booster rare a été donné (niveaux 6 à 10)
   fragments: Record<string, number>; // fragments de la légendaire de chaque nation
   arene: number; // progression dans l'arène : nation × 5 + rang de l'adversaire en cours
@@ -114,6 +116,7 @@ export interface Ami {
   victoires: number; // mes victoires contre lui
   defaites: number;
   echanges: number;
+  uid?: string; // son compte Firebase, appris quand il est en ligne (amis mutuels, messages privés, 04/12/2026)
 }
 
 export type TypeBooster = 'classique' | 'rare' | 'epique';
@@ -807,6 +810,15 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
+  const eq = b.equipe as { lutteurs?: unknown; coach?: unknown } | undefined;
+  if (eq && typeof eq === 'object') c.equipe = {
+    lutteurs: [...new Set((Array.isArray(eq.lutteurs) ? eq.lutteurs : []).filter((x): x is string => typeof x === 'string' && carteConnue(x)))].slice(0, REGLES.equipe.places),
+    coach: typeof eq.coach === 'string' && carteConnue(eq.coach) ? eq.coach : null,
+  };
+  if (b.championnats && typeof b.championnats === 'object') {
+    c.championnats = Object.fromEntries(Object.entries(b.championnats as Record<string, unknown>).slice(-10)
+      .map(([id, l]) => [id, (Array.isArray(l) ? l : []).filter((x): x is number => Number.isInteger(x))]));
+  }
   c.dollars = entier(b.dollars);
   if (b.dernieresCartes && typeof b.dernieresCartes === 'object') {
     c.dernieresCartes = Object.fromEntries(Object.entries(b.dernieresCartes as Record<string, unknown>)

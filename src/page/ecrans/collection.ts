@@ -28,6 +28,7 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
+import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -184,7 +185,9 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 // null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
 let ongletSerie: IdSerie | null = null;
-export function choisirSerie(s: IdSerie) { ongletSerie = s; }
+export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
+// Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
+let collectionOuverte = false;
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
@@ -334,16 +337,15 @@ export function fenetreHabiller(style: IdStyle) {
     <p>Choisis la carte qui reçoit le style Noël : neige qui tombe et badge du père Noël. <b>C'est pour toujours</b> (un style par carte).</p>
     ${candidates.length ? `<div class="grille-mini miniatures habiller">${candidates.map((l) => `<button class="mini-carte nouvelle" data-habiller-carte="${l.id}" aria-label="Habiller ${echap(l.nom)}">${faceCarte(avecIllustration(l), niveauDe(l.id), { mini: true, puissance: puissanceDe(l, niveauDe(l.id)) })}<span class="mc-bas">${echap(l.nom)}</span></button>`).join('')}</div>`
       : '<p class="note">Aucune carte à habiller pour l\'instant.</p>'}
-    <button class="secondaire" data-fermer>Fermer</button>`, true);
-  f.querySelectorAll<HTMLButtonElement>('[data-habiller-carte]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.habillerCarte!;
-    if (!b.dataset.confirme) {
-      f.querySelectorAll<HTMLButtonElement>('[data-confirme]').forEach((x) => { delete x.dataset.confirme; x.classList.remove('a-confirmer'); });
-      b.dataset.confirme = '1';
-      b.classList.add('a-confirmer');
-      b.querySelector('.mc-bas')!.textContent = 'Touche encore pour habiller';
-      return;
-    }
+    <div class="barre-habiller">
+      <button class="principal" data-habiller-ok disabled>Touche une carte pour la choisir</button>
+      <button class="secondaire" data-fermer>Fermer</button>
+    </div>`, true);
+  // Un toucher choisit la carte ; le bouton « Habiller » collé en bas valide (Corentin, 04/12/2026 :
+  // toucher deux fois la carte n'était pas intuitif, et « Fermer » était caché tout en bas).
+  const ok = f.querySelector<HTMLButtonElement>('[data-habiller-ok]')!;
+  let choisie = '';
+  const habiller = (id: string) => {
     const pb = poserStyle(st, style, id, possede(S.collection, id));
     fermerFenetre();
     if (!pb) sauver(S.collection);
@@ -351,7 +353,17 @@ export function fenetreHabiller(style: IdStyle) {
     ecranCollection();
     if (pb) ouvrirFenetre(`<h2>Impossible</h2><p>${echap(pb)}</p><button class="principal" data-fermer>OK</button>`, true);
     else fenetreCarteCollection(trouverLutteur(id));
+  };
+  f.querySelectorAll<HTMLButtonElement>('[data-habiller-carte]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.habillerCarte!;
+    if (choisie === id) { habiller(id); return; }
+    f.querySelectorAll<HTMLButtonElement>('.a-confirmer').forEach((x) => x.classList.remove('a-confirmer'));
+    b.classList.add('a-confirmer');
+    choisie = id;
+    ok.disabled = false;
+    ok.textContent = `✨ Habiller ${trouverLutteur(id).nom}`;
   }));
+  ok.addEventListener('click', () => { if (choisie) habiller(choisie); });
 }
 
 // Cartes Personnage collectionnables de mes amis (Corentin, 04/12/2026) : vues seulement.
@@ -405,10 +417,11 @@ export function ecranCollection() {
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
-      <p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
+      ${blocMonEquipe(collectionOuverte)}
+      ${collectionOuverte ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
       ${onglets}
       ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
-      ${groupesTexte}
+      ${groupesTexte}` : ''}
       <section class="groupe reglages">
         <h2>Réglages</h2>
         ${DEV ? `<p class="note">Mode développeur · tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces.</p>
@@ -422,6 +435,8 @@ export function ecranCollection() {
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
     </main>`;
+  brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
+    () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
@@ -651,6 +666,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocStyles(def)}
     ${blocCadres(def)}
     ${blocBuffs(def)}
+    ${blocEquipeCarte(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
       ${f ? `<a class="secondaire lien-bouton" href="#fusion" data-fermer>Aller à la fusion</a>` : ''}
@@ -659,6 +675,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);

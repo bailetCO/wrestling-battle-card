@@ -16,13 +16,14 @@ const CLE = 'wbc-visible-en-ligne';
 export const visibleEnLigne = () => { try { return localStorage.getItem(CLE) !== 'non'; } catch { return true; } };
 
 // Ma fiche « en ligne » (à chaque présence) ; effacée si je me cache. Un échec ne gêne jamais le jeu.
-export async function signalerMaPresence(c: Collection) {
+// occupe (04/12/2026) : en combat ; mes amis ne peuvent alors pas m'inviter.
+export async function signalerMaPresence(c: Collection, occupe = false) {
   if (!c.coach || !c.idCoach) return;
   try {
     const s = await connexion();
     const nom = `${RACINE}/joueursEnLigne/${s.uid}`;
     const write = visibleEnLigne()
-      ? { update: { name: nom, fields: { idCoach: { stringValue: c.idCoach.slice(0, 40) }, pseudo: { stringValue: (pseudoAffichable(c.coach) || 'Coach').slice(0, 16) }, niveau: { integerValue: String(Math.min(999, niveauCompte(c))) } } }, updateTransforms: [{ fieldPath: 'vu', setToServerValue: 'REQUEST_TIME' }] }
+      ? { update: { name: nom, fields: { idCoach: { stringValue: c.idCoach.slice(0, 40) }, pseudo: { stringValue: (pseudoAffichable(c.coach) || 'Coach').slice(0, 16) }, niveau: { integerValue: String(Math.min(999, niveauCompte(c))) }, occupe: { booleanValue: occupe } } }, updateTransforms: [{ fieldPath: 'vu', setToServerValue: 'REQUEST_TIME' }] }
       : { delete: nom };
     await fetch(`${API}:commit`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` }, body: JSON.stringify({ writes: [write] }) });
   } catch { /* pas de réseau */ }

@@ -75,11 +75,13 @@ service cloud.firestore {
     // Joueurs en ligne visibles (02/12/2026) : joueursEnLigne/<uid> = pseudo, identifiant de coach, niveau, vu ;
     // écrite par son joueur avec la présence (une fois par minute au plus), effacée s'il se cache ; lue par les
     // joueurs connectés (fenêtre Communauté : liste et « Ajouter en ami »).
+    // occupe (04/12/2026) : en combat (ses amis ne peuvent pas l'inviter).
     match /joueursEnLigne/{joueur} {
       allow read: if connecte();
       allow create, update: if connecte() && request.auth.uid == joueur
-        && request.resource.data.keys().hasOnly(['idCoach', 'pseudo', 'niveau', 'vu']) && request.resource.data.keys().hasAll(['idCoach', 'pseudo', 'niveau', 'vu'])
+        && request.resource.data.keys().hasOnly(['idCoach', 'pseudo', 'niveau', 'vu', 'occupe']) && request.resource.data.keys().hasAll(['idCoach', 'pseudo', 'niveau', 'vu'])
         && texte('idCoach', 40) && texte('pseudo', 16)
+        && (!('occupe' in request.resource.data) || request.resource.data.occupe is bool)
         && request.resource.data.niveau is int && request.resource.data.niveau >= 1 && request.resource.data.niveau <= 999
         && request.resource.data.vu == request.time
         && (resource == null || request.time > resource.data.vu + duration.value(60, 's'));
@@ -542,6 +544,17 @@ service cloud.firestore {
     match /chatJoueurs/{uid} { allow read, write: if false; }
     // Annonces de JARVIS programmées au tableau de bord (04/12/2026) : serveur seulement (fonction « chat »).
     match /annoncesProgrammees/{id} { allow read, write: if false; }
+    // Messages privés entre amis mutuels (04/12/2026) : conversations/<uidA_uidB> = { membres, dernier } et ses
+    // messages ; écrits seulement par le serveur (fonction « messagePrive » : amitié mutuelle, filtre du chat,
+    // 50 derniers gardés) ; lus seulement par les deux membres.
+    match /conversations/{id} {
+      allow read: if connecte() && request.auth.uid in resource.data.membres;
+      allow write: if false;
+      match /messages/{m} {
+        allow read: if connecte() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.membres;
+        allow write: if false;
+      }
+    }
     match /limitesChat/{uid} { allow read, write: if false; }
 
     // Combats en ligne classés (02/12/2026) : comptage pour le tableau de bord. Une fiche par combat (« joueur »

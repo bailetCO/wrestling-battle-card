@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.80.1';
+export const VERSION = '0.81.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.81.0',
+    date: '2026-12-04',
+    lignes: [
+      'Nouveau : la D1 par équipe 🇫🇷, un championnat entre joueurs ! Inscris Mon équipe, joue tes 5 duels à chaque tour contre l\'équipe d\'un autre coach, attention aux blessures, et vise le podium.',
+      'Mon équipe : 5 lutteurs et un coach, en haut de la Collection. Le coach joue tous tes combats solo, et le bonus d\'équipe (même nation, même famille spéciale, même série) donne jusqu\'à +21 % de force.',
+      'Amis en ligne : ⚔️ combat amical, 🔄 échange et 💬 message privé à côté du pseudo d\'un ami.',
+      'Tes niveau, médailles et pièces restent en haut de tous les onglets, et l\'accueil est réorganisé.',
+      'Habiller une carte est plus simple : un toucher choisit le style, les boutons restent visibles en bas.',
+    ],
+  },
   {
     version: '0.80.1',
     date: '2026-12-04',

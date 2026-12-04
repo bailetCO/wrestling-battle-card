@@ -3370,3 +3370,112 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .tb-annonce { display: grid; gap: 4px; margin: 8px 0; }
 .tb-annonce .cg-image { max-width: 220px; }
 .cg-epingles .cg-image { max-width: 170px; }
+/* Amis en ligne (04/12/2026) : icônes à côté du pseudo d'un ami mutuel, conversation privée. */
+.ami-actions { display: inline-flex; gap: 4px; margin-left: auto; }
+.ami-actions:empty { display: none; }
+.icone-ami { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--tapis-ligne); background: rgba(255, 255, 255, .07); font-size: 20px; line-height: 1; cursor: pointer; position: relative; }
+.icone-ami:active { transform: translateY(2px); }
+.icone-ami.non-lu::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d5e; }
+.ami-statut { font-size: 11px; }
+.conv-prive .conv-messages { max-height: 46vh; overflow-y: auto; }
+.amis-liste li { grid-template-columns: auto 1fr auto auto; }
+.ami-actions:not(:empty) ~ .ami-date { display: none; }
+.ami-info { min-width: 0; }
+.ami-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.invit-classe [data-appel-oui] { width: auto; margin: 0; padding: 10px 14px; white-space: nowrap; animation: a-confirmer 1s ease-in-out infinite alternate; }
+
+/* Fenêtre « Habiller une carte » : bouton de validation et « Fermer » toujours visibles en bas (04/12/2026). */
+.barre-habiller {
+  position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); z-index: 6; display: grid; gap: 6px;
+  margin: 8px -14px calc(-14px - env(safe-area-inset-bottom)); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(8, 18, 44, .92), rgba(4, 10, 26, .98)); border-top: 1px solid var(--panneau-bord);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
+}
+.barre-habiller button { margin: 0; }
+.barre-habiller .principal:not(:disabled) { animation: a-confirmer .9s ease-in-out infinite alternate; }
+
+/* Barre des ressources fixée en haut de l'accueil et de tous les onglets (étape 1, Corentin, 04/12/2026) :
+   niveau de compte, médailles, pièces (+ vers la boutique). Posée hors de #app (onglets.ts), comme la barre
+   d'onglets du bas, et cachée aux mêmes moments (combat, fin de combat, écrans de départ). */
+.barre-ressources {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; box-sizing: border-box;
+  width: min(100%, 588px); padding: calc(12px + env(safe-area-inset-top)) 10px 8px;
+  background: linear-gradient(180deg, rgba(4, 10, 26, .98), rgba(4, 10, 26, .9));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .4); border-radius: 0 0 16px 16px;
+  font-family: var(--police); font-stretch: condensed; color: #fff;
+}
+.barre-ressources .lb-haut { position: relative; }
+body.avec-onglets { padding-top: 72px; }
+body.avec-onglets:has(#app > main.menu) { padding-top: 0; }
+body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: none; }
+.lb-place { height: 48px; }
+/* Petits téléphones : le nombre de pièces ne passe plus sous le « + » (vérification du 04/12/2026). */
+.barre-ressources .lb-monnaie b { font-size: clamp(14px, 4.4vw, 18px); min-width: 0; }
+.barre-ressources .lb-monnaie-ico { width: clamp(24px, 7.5vw, 30px); height: clamp(24px, 7.5vw, 30px); }
+
+/* Accueil réorganisé (étape 2, Corentin, 04/12/2026) : trois petits boutons (amis, nouveautés, menu) au-dessus
+   du Pass, comptes à rebours sous les ronds, jauge de la prochaine récompense sous la carte du centre. */
+.lb-outils { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-right: 4px; }
+.lb-outils-ligne { display: flex; gap: 6px; }
+.lb-outil { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px;
+  background: linear-gradient(180deg, #2b4f9a, #17305f); box-shadow: inset 0 0 0 2px #5f86d6, 0 3px 0 #0b1a3a; cursor: pointer; }
+.lb-outil:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #5f86d6; }
+.lb-outil-ico { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.lb-outils .lb-pass { width: auto; height: 34px; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; }
+.lb-outils .lb-pass-ico { width: 28px; height: 28px; }
+.lb-outils .lb-pass-palier { position: static; transform: none; box-shadow: none; background: rgba(6, 17, 39, .8); }
+.lb-outils .lb-pass .lb-pastille { top: -8px; right: -8px; }
+.lb-minuteur { font: 800 11px var(--police); color: #ffd76a; white-space: nowrap; text-shadow: 0 1px 2px #000; margin-top: -2px; }
+.lb-jauge-recompense { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(3, 8, 22, .7); box-shadow: inset 0 0 0 2px var(--panneau-bord); }
+.lb-jr-barre { width: 90px; height: 10px; border-radius: 5px; background: #0a1430; overflow: hidden; }
+.lb-jr-barre i { display: block; height: 100%; background: linear-gradient(180deg, #ffe08a, #e0a020); }
+.lb-jr-texte { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+.lb-jr-ico { width: 18px; height: 18px; object-fit: contain; }
+@media (max-height: 640px) { .lb-minuteur { display: none; } }
+@media (max-width: 380px) { .lb-outil { width: 34px; height: 34px; } .lb-outil-ico { width: 26px; height: 26px; } .lb-outils .lb-pass { height: 30px; } }
+.lb-qui small .nw { white-space: nowrap; }
+
+/* ---------- Mon équipe (étape 3, 04/12/2026) ---------- */
+.mon-equipe { display: grid; gap: 10px; }
+.mon-equipe h3 { margin: 0; font: 800 17px var(--police); }
+.eq-places { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.eq-place { padding: 0; border: 0; background: none; display: grid; }
+.eq-place .mini-carte { width: 100%; }
+.eq-places .place-vide { font-size: 12px; padding: 4px; }
+.eq-coach { display: grid; grid-template-columns: minmax(84px, 26%) 1fr; gap: 12px; align-items: center;
+  padding: 10px; border-radius: 14px; background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .45); }
+.eq-coach .place-vide { aspect-ratio: 3 / 4; }
+.eq-bonus { padding: 10px 12px; border-radius: 14px; background: var(--nuit); display: grid; gap: 6px; }
+.eq-bonus h3 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.eq-bonus h3 b { color: var(--orange); }
+.eq-bonus ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.eq-bonus li { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; opacity: .6; }
+.eq-bonus li.actif { opacity: 1; }
+.eq-bonus li small { text-align: right; color: var(--doux); }
+.eq-etoiles { color: #ffd76a; letter-spacing: 1px; }
+.eq-voir { justify-self: stretch; }
+.eq-carte { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.bloc-coach { display: grid; gap: 10px; }
+.coach-rappel { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px;
+  border-radius: 14px; background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .45); }
+.coach-rappel small { display: block; color: var(--doux); }
+
+/* Championnat entre joueurs (étape 4, 04/12/2026) */
+.championnat .vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.champ-duels { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.champ-duels li { display: grid; grid-template-columns: auto 1fr auto 28px; gap: 10px; align-items: center; padding: 6px 8px;
+  border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.champ-duels li.joue { opacity: .6; }
+.champ-duels li.prochain { border-color: var(--orange); }
+.champ-duels .vignette { width: 42px; height: 42px; }
+.cd-noms { min-width: 0; }
+.cd-noms b { overflow-wrap: anywhere; }
+.cd-noms small { display: block; color: var(--doux); }
+.cd-noms small.blesse, .champ-forme .blesse { color: #ff8a8a; }
+.cd-etat { text-align: center; font-weight: 700; }
+.champ-forme, .champ-equipe, .champ-recompenses, .champ-classement { padding: 0; list-style: none; display: grid; gap: 4px; margin: 8px 0; }
+.champ-forme li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.champ-recompenses li b, .champ-classement li b { display: inline-block; min-width: 4.5em; }
+.champ-classement li.moi { color: var(--orange); }
+.championnat details summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.championnat details ul { margin: 4px 0 8px; padding-left: 18px; }

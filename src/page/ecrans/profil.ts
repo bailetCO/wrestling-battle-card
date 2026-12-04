@@ -19,6 +19,7 @@ import { sessionActuelle } from '../firebase';
 import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille } from './portefeuille';
 import { blocAdminEvenement, brancherAdminEvenement } from './evenements';
 import { blocAdminTournoi, brancherAdminTournoi } from './tournoi-noel';
+import { blocAdminChampionnat, brancherAdminChampionnat } from './championnat';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 import { changerInvitations, invitationsActivees } from '../invitations-classe';
 
@@ -29,6 +30,9 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 // « Administration : tournoi en ligne ».
 let viserTournoi = false;
 export function allerAuBlocTournoi() { viserTournoi = true; location.hash = '#profil'; }
+// Bouton « menu » de l'accueil (étape 2, 04/12/2026) : ouvre le Profil sur le menu « Plus », déplié.
+let viserPlus = false;
+export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil'; }
 
 export function ecranProfil() {
   const c = S.collection;
@@ -60,7 +64,7 @@ export function ecranProfil() {
           : '<button class="secondaire" data-pf-retour>J\'ai déjà un compte : récupérer ma progression</button>'}
       </section>
       ${textePass() ? `<section class="bloc pf-pass"><h2>Pass mensuel</h2><p>⭐ ${textePass()}.</p></section>` : ''}
-      ${adminConnu() ? blocAdminCredit() + blocAdminEvenement() + blocAdminTournoi() : ficheAdminManquante() ? blocFicheAdminManquante() : ''}
+      ${adminConnu() ? blocAdminCredit() + blocAdminEvenement() + blocAdminTournoi() + blocAdminChampionnat() : ficheAdminManquante() ? blocFicheAdminManquante() : ''}
       <section class="bloc">
         <h2>Pseudo</h2>
         <p>Tes amis et les classements te voient sous le nom <b>${echap(c.coach ?? '')}</b>.</p>
@@ -115,6 +119,12 @@ export function ecranProfil() {
   brancherAdminCredit(app);
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
+  brancherAdminChampionnat(app);
+  if (viserPlus) {
+    viserPlus = false;
+    const plus = app.querySelector<HTMLDetailsElement>('.pied-plus');
+    if (plus) { plus.open = true; requestAnimationFrame(() => plus.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
+  }
   if (viserTournoi) {
     viserTournoi = false;
     const bloc = app.querySelector<HTMLElement>('.admin-tournoi');
