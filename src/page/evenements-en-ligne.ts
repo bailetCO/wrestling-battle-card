@@ -38,6 +38,12 @@ export function statutCadeau(c: Collection, e: Evenement, compte: boolean): Stat
   return compte ? 'chargement' : 'compte';
 }
 
+// « Chargement… » : un cadeau d'un événement en cours est demandé mais pas encore dans la collection (04/12/2026).
+export const cadeauEnAttente = (liste: Evenement[], c: Collection, compte: boolean, maintenant = new Date()) =>
+  compte && evenementsEnCours(liste, maintenant).some((e) => statutCadeau(c, e, true) === 'chargement');
+// Nouvel essai automatique tant que le cadeau n'est pas arrivé : 10 s, 20 s, 30 s… puis chaque minute.
+export const delaiRelance = (essai: number) => Math.min(10_000 * Math.max(1, essai), 60_000);
+
 // Tous les événements : ceux de la base (50 au plus) et ceux du calendrier de l'Avent.
 export async function lireEvenements(): Promise<Evenement[]> {
   const s = await connexion();

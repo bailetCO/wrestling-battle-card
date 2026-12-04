@@ -8,7 +8,7 @@
 import { compteActuel } from '../compte';
 import { CARTES_OFFRABLES } from '../portefeuille';
 import { CADEAUX, ID_CADEAUX, LIMITES_EVENEMENT, estCadeau, libelleCadeau, tempsRestant, type Evenement } from '../../../functions/src/evenements-regles';
-import { arreterEvenement, cadeauRecu, creerEvenement, evenementsEnCours, lireEvenements, reclamerCadeaux, statutCadeau, type StatutCadeau } from '../evenements-en-ligne';
+import { arreterEvenement, cadeauEnAttente, cadeauRecu, delaiRelance, creerEvenement, evenementsEnCours, lireEvenements, reclamerCadeaux, statutCadeau, type StatutCadeau } from '../evenements-en-ligne';
 import { verifierPortefeuille } from './portefeuille';
 import { fenetreCompte } from './compte';
 import { route } from './navigation';
@@ -36,12 +36,27 @@ export async function verifierEvenements(forcer = false) {
   const aDemander = compteActuel() ? evenementsEnCours(liste).filter((e) => !cadeauRecu(S.collection, e) && Date.now() - (dejaDemandes.get(e.id) ?? 0) > REDEMANDE_MS) : [];
   if (aDemander.length) {
     aDemander.forEach((e) => dejaDemandes.set(e.id, Date.now()));
-    try {
-      const r = await reclamerCadeaux();
-      if (r.recus) await verifierPortefeuille(true);
-    } catch { aDemander.forEach((e) => dejaDemandes.delete(e.id)); }
+    try { await reclamerCadeaux(); } catch { aDemander.forEach((e) => dejaDemandes.delete(e.id)); }
   }
+  // Cadeau demandé mais pas encore dans la collection (04/12/2026, « Chargement… » bloqué jusqu'au rechargement) :
+  // le serveur a pu le créditer plus tôt (réponse perdue, autre appareil) en répondant « déjà reçu » ; on relit
+  // donc toujours le portefeuille, où il attend.
+  if (enAttente()) await verifierPortefeuille(true);
   majBanniere();
+  programmerRelance();
+}
+
+// Tant que la bannière affiche « Chargement… », nouvel essai tout seul (10 s, 20 s, 30 s… puis chaque minute),
+// sans que le joueur ait à recharger le jeu. Au 3e essai, un bouton « Réessayer » apparaît aussi.
+const enAttente = () => cadeauEnAttente(liste, S.collection, !!compteActuel());
+const MAX_ESSAIS = 30;
+let essais = 0;
+let relance: ReturnType<typeof setTimeout> | null = null;
+function programmerRelance() {
+  if (relance) { clearTimeout(relance); relance = null; }
+  if (!enAttente() || essais >= MAX_ESSAIS) { if (!enAttente()) essais = 0; return; }
+  essais++;
+  relance = setTimeout(() => { relance = null; void verifierEvenements(true); }, delaiRelance(essais));
 }
 
 // Met la bannière de l'accueil à jour sans redessiner tout l'écran (une fenêtre peut être ouverte).
@@ -111,7 +126,7 @@ function banniereCadeau(): string {
         <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
         <b class="wbc-o">${echap(titre)}</b>
       </div>
-      ${STATUTS[statut]}
+      ${statut === 'chargement' && essais >= 3 ? '<button class="lbe-statut chargement" type="button" data-evt-reessayer>⏳ Chargement… Réessayer</button>' : STATUTS[statut]}
     </div>`;
 }
 
@@ -122,6 +137,7 @@ export const banniereRecompense = (cadeau: string | undefined) =>
 let minuterie: ReturnType<typeof setInterval> | null = null;
 export function brancherBandeauEvenement(racine: ParentNode) {
   racine.querySelector('[data-evt-compte]')?.addEventListener('click', () => fenetreCompte(''));
+  racine.querySelector('[data-evt-reessayer]')?.addEventListener('click', () => { essais = 0; void verifierEvenements(true); });
   brancherCarrousel(racine);
   if (minuterie) clearInterval(minuterie);
   minuterie = setInterval(() => {

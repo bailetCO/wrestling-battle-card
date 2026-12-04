@@ -25,6 +25,14 @@ export const SERIES: { id: IdSerie; nom: string }[] = [
   { id: 'classique', nom: 'Classique' },
 ];
 
+// Série de base habillée en classique (Corentin, 03/12/2026) : les 24 épiques et 12 légendaires de la série de
+// base prennent le modèle classique partout (logo WBC, « Classic Collection ») en gardant leur illustration, et
+// rejoignent l'onglet et la numérotation de la collection classique. Elles restent des cartes de la série de base
+// pour tout le reste (boosters, fusion, améliorations) : seuls l'habillage, le numéro et l'onglet changent.
+export const LUTTEURS_CLASSIQUES = LUTTEURS.filter((l) => l.rarete === 'epique' || l.rarete === 'legendaire');
+const IDS_LUTTEURS_CLASSIQUES = new Set(LUTTEURS_CLASSIQUES.map((l) => l.id));
+export const baseClassique = (id: string) => IDS_LUTTEURS_CLASSIQUES.has(id);
+
 export function serieDe(id: string): IdSerie {
   if (id === ID_PERSONNAGE || id === ID_ADVERSE || id.startsWith(`${ID_PERSONNAGE}-`)) return 'personnage';
   if (id.startsWith('noel-')) return 'noel';
@@ -32,6 +40,10 @@ export function serieDe(id: string): IdSerie {
   if (id.startsWith('createur-')) return 'createurs';
   return 'base';
 }
+
+// Carte au modèle classique : la collection classique et la série de base habillée. Toujours classique : le
+// style Noël ne s'y pose pas (Corentin, 03/12/2026).
+export const habillageClassique = (id: string) => serieDe(id) === 'classique' || baseClassique(id);
 
 // Raretés illustrées d'une carte : de sa rareté de départ jusqu'au Champion du Monde.
 const raretesDe = (rarete: NiveauCarte) => NIVEAUX.slice(NIVEAUX.indexOf(rarete));
@@ -41,7 +53,7 @@ const NUMEROS_BASE = (() => {
   const m = new Map<string, number>();
   let n = 0;
   for (const nation of NATIONS) {
-    for (const l of LUTTEURS.filter((x) => x.nation === nation.id)) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
+    for (const l of LUTTEURS.filter((x) => x.nation === nation.id && !baseClassique(x.id))) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
   }
   for (const l of [...CHAMPIONS, ...CARTES_SPECIALES]) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
   return m;
@@ -58,8 +70,9 @@ const NUMEROS_NOEL = (() => {
 // Total prévu quand la série est complète : les cartes déjà listées, plus les suivantes en Légendaire (2 chacune).
 export const TOTAL_NOEL = NUMEROS_NOEL.size + Math.max(0, TAILLE_SERIE_NOEL - SERIE_NOEL.length) * 2;
 
-// Collection classique (Corentin, 03/12/2026) : même règle, dans l'ordre de SERIE_CLASSIQUE ; le total est le
-// nombre d'illustrations déjà là (il s'ajuste tout seul à chaque carte ajoutée).
+// Collection classique (Corentin, 03/12/2026) : même règle, dans l'ordre de SERIE_CLASSIQUE, puis les épiques et
+// légendaires de la série de base (ordre nation, lutteur, rareté) ; le total est le nombre d'illustrations déjà là
+// (il s'ajuste tout seul à chaque carte ajoutée).
 const NUMEROS_CLASSIQUE = (() => {
   const m = new Map<string, number>();
   let n = 0;
@@ -67,13 +80,16 @@ const NUMEROS_CLASSIQUE = (() => {
     const rarete = SERIE_NOEL.find((x) => x.id === c.noel)!.rarete;
     for (const r of raretesDe(rarete)) m.set(`${c.id}|${r}`, ++n);
   }
+  for (const nation of NATIONS) {
+    for (const l of LUTTEURS_CLASSIQUES.filter((x) => x.nation === nation.id)) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
+  }
   return m;
 })();
 export const TOTAL_CLASSIQUE = NUMEROS_CLASSIQUE.size;
 
 // Numéro de l'illustration d'une carte à une rareté (null : pas de numéro, ex. carte Personnage ou créateur).
 export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; numero: number; total: number } | null {
-  const serie = serieDe(id);
+  const serie = baseClassique(id) ? 'classique' : serieDe(id);
   if (serie === 'base') { const n = NUMEROS_BASE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_BASE } : null; }
   if (serie === 'noel') { const n = NUMEROS_NOEL.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NOEL } : null; }
   if (serie === 'classique') { const n = NUMEROS_CLASSIQUE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_CLASSIQUE } : null; }
@@ -116,7 +132,10 @@ export function lireStyles(x: unknown): EtatStyles {
   }
   if (o.poses && typeof o.poses === 'object') {
     for (const [carte, st] of Object.entries(o.poses as Record<string, unknown>)) {
-      if (carte !== '__proto__' && STYLES.includes(st as IdStyle)) s.poses[carte] = st as IdStyle;
+      if (carte === '__proto__' || !STYLES.includes(st as IdStyle)) continue;
+      // Carte devenue classique (03/12/2026) : le style déjà posé revient dans le stock, pour ne pas le perdre.
+      if (habillageClassique(carte)) gagnerStyle(s, st as IdStyle);
+      else s.poses[carte] = st as IdStyle;
     }
   }
   if (Array.isArray((o as { ranges?: unknown }).ranges)) {
@@ -148,6 +167,7 @@ export function refusStyle(e: EtatStyles, style: IdStyle, carte: string, possede
   if (!(e.stock[style] ?? 0)) return 'Tu n\'as pas de style à poser.';
   if (!possede) return 'Tu ne possèdes pas cette carte.';
   if (serieDe(carte) === SERIE_DU_STYLE[style]) return 'Cette carte a déjà ce style : elle fait partie de sa série.';
+  if (habillageClassique(carte)) return 'Les cartes classiques gardent toujours leur habillage.';
   if (e.poses[carte]) return 'Cette carte a déjà ce style.';
   return null;
 }

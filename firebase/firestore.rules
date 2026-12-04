@@ -488,6 +488,60 @@ service cloud.firestore {
       allow delete: if connecte() && request.auth.uid == joueur;
     }
 
+    // Cartes Personnage collectionnables (Corentin, 04/12/2026) : un joueur dont l'image stylisée est acceptée
+    // (photosPubliques/<uid>) peut rendre sa carte collectionnable (« actif ») ; ses amis la reçoivent dans leur
+    // onglet Personnage, toujours à jour (fiche et grade réécrits par le joueur à chaque changement). Accord : le
+    // joueur coche lui-même s'il a déclaré 15 ans ou plus à l'envoi de sa photo ; sinon un administrateur doit
+    // d'abord poser « autorise » (accord des parents). Décocher (actif: false) ou effacer est toujours possible.
+    // Lue par les joueurs connectés : pseudo de coach, identifiant de coach et carte, rien d'autre de personnel.
+    match /cartesJoueurs/{joueur} {
+      function ficheValide(f) {
+        return f is map && f.keys().hasOnly(['s', 'n', 'a', 'd', 'no']) && f.keys().hasAll(['s', 'n', 'a', 'd', 'no'])
+          && f.s is string && f.s.size() <= 60 && f.n is string && f.n.size() <= 30
+          && f.a is list && f.a.size() <= 6 && f.d is list && f.d.size() <= 6
+          && f.no is string && f.no.size() <= 16;
+      }
+      function autoriseAvant() { return resource != null && resource.data.get('autorise', false) == true; }
+      function accordValide() {
+        return request.resource.data.actif == false
+          || (exists(/databases/$(database)/documents/photosPubliques/$(joueur))
+            && (autoriseAvant() || get(/databases/$(database)/documents/photos/$(joueur)).data.get('age15', false) == true));
+      }
+      allow read: if connecte();
+      allow create, update: if connecte() && request.auth.uid == joueur
+        && request.resource.data.keys().hasOnly(['idCoach', 'pseudo', 'fiche', 'grade', 'actif', 'maj', 'autorise'])
+        && request.resource.data.keys().hasAll(['idCoach', 'pseudo', 'fiche', 'grade', 'actif', 'maj'])
+        && request.resource.data.idCoach is string && request.resource.data.idCoach.matches('^[A-Za-z0-9]{6,40}$')
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() >= 1 && request.resource.data.pseudo.size() <= 16
+        && ficheValide(request.resource.data.fiche)
+        && request.resource.data.grade is int && request.resource.data.grade >= 1 && request.resource.data.grade <= 5
+        && request.resource.data.actif is bool && accordValide()
+        && request.resource.data.get('autorise', false) == (resource == null ? false : resource.data.get('autorise', false))
+        && request.resource.data.maj == request.time
+        && (resource == null || !('maj' in resource.data) || request.time > resource.data.maj + duration.value(20, 's'));
+      // Administrateur : seulement l'autorisation (accord des parents d'un joueur de moins de 15 ans), ou son retrait.
+      allow create: if admin() && request.resource.data.keys().hasOnly(['autorise', 'actif']) && request.resource.data.autorise is bool
+        && request.resource.data.get('actif', false) == false;
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['autorise', 'actif'])
+        && request.resource.data.autorise is bool
+        && (request.resource.data.autorise == true || request.resource.data.get('actif', false) == false);
+      allow delete: if (connecte() && request.auth.uid == joueur) || admin();
+    }
+
+    // Chat général tenu par JARVIS (04/12/2026) : écrit seulement par le serveur (fonction « chat », filtre et
+    // modération) ; lu par les joueurs connectés. Texte d'un message masqué : administrateur seulement.
+    // chatJoueurs (dernier message, muet) et limitesChat : serveur seulement.
+    match /chatGeneral/{id} {
+      allow read: if connecte();
+      allow write: if false;
+    }
+    match /chatMasques/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /chatJoueurs/{uid} { allow read, write: if false; }
+    match /limitesChat/{uid} { allow read, write: if false; }
+
     // Combats en ligne classés (02/12/2026) : comptage pour le tableau de bord. Une fiche par combat (« joueur »
     // ou « ordinateur »), créée au lancement par un joueur connecté, puis son issue notée une seule fois.
     // Lue seulement par l'administrateur ; rien de personnel.

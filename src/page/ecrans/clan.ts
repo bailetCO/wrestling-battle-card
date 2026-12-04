@@ -184,6 +184,8 @@ function brancherInviterClan(racine: ParentNode) {
 
 type Onglet = 'chat' | 'clan' | 'interclub' | 'infos';
 let onglet: Onglet = 'clan';
+// Ouvre le pôle sur l'onglet Championnat (bouton « En ligne » du tournoi par équipe, 04/12/2026).
+export function ouvrirChampionnat() { onglet = 'interclub'; }
 const ONGLETS: { id: Onglet; nom: string }[] = [{ id: 'chat', nom: 'Chat' }, { id: 'clan', nom: 'Pôle Espoir' }, { id: 'interclub', nom: 'Championnat' }, { id: 'infos', nom: 'Infos' }];
 const ORDRE_ROLE = { coach: 0, adjoint: 1, membre: 2 };
 

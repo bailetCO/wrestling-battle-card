@@ -8,10 +8,12 @@ import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
-import { buffDe, carteConnue, ouvrirBooster } from '../collection';
-import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
+import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
+import { jourParis } from '../phrases-chargement';
+import { maintenant } from '../heure';
+import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
@@ -27,6 +29,8 @@ import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
+import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
+import { niveauCarte } from '../../moteur';
 
 const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
@@ -121,7 +125,7 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // par rareté seulement). Dans chaque groupe, les cartes à gagner sont cachées derrière « Voir plus »
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
-const TITRE_PERSONNAGE = 'Mon lutteur';
+const TITRE_PERSONNAGE = 'Mon lutteur'; // section de ma carte, dans l'onglet « Personnage » (04/12/2026)
 const FAMILLES = ['Créateurs', 'Teams', 'Coachs renommés'];
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
   // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
@@ -178,9 +182,10 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 }
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
-let ongletSerie: IdSerie = 'base';
+// null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
+let ongletSerie: IdSerie | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; }
-const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
+const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
   let n = 0;
@@ -191,16 +196,31 @@ function illustrationsObtenues(liste: DefLutteur[]): number {
   }
   return n;
 }
-function ongletsSeries(): string {
-  const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
-  const liste: { id: IdSerie; nom: string; info: string }[] = [
-    { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
-    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
-    { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
-    { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
-    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues(CARTES_CLASSIQUE)}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
+// Compteurs des collections (Profil › Statistiques et onglets de la Collection, 04/12/2026) : illustrations
+// obtenues sur le total, pour chaque collection qui en compte.
+export function compteCollections(): { id: IdSerie; nom: string; n: number; total: number }[] {
+  return [
+    { id: 'classique', nom: 'Classique', n: illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES]), total: TOTAL_CLASSIQUE },
+    { id: 'noel', nom: 'Noël', n: illustrationsObtenues(CARTES_NOEL), total: TOTAL_NOEL },
+    { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
   ];
-  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = 'base';
+}
+// Doubles de toutes les collections (exemplaires en plus du premier).
+export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].map((l) => [l.id, l])).keys()]
+  .reduce((n, id) => n + Math.max(0, nbExemplaires(S.collection, id) - 1), 0);
+function ongletsSeries(): string {
+  const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
+  // Du plus récent au plus ancien (Corentin, 03/12/2026).
+  const liste: { id: IdSerie; nom: string; info: string }[] = [
+    ...(() => { const [cl, no] = compteCollections(); return [
+      { id: cl.id, nom: 'Classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
+      { id: no.id, nom: '❄ Noël', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
+    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
+    { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
+    { id: 'base', nom: 'Série de base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
+  ];
+  // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
@@ -272,16 +292,35 @@ function contenuNoel(): string {
 
 // Onglet de la collection classique (Corentin, 03/12/2026) : les 12 cartes (possédées ou à gagner), toute l'année
 // dans les boosters, et l'amélioration avec des pièces.
+// Épiques et légendaires de la série de base, au modèle classique (Corentin, 03/12/2026) : elles se gagnent
+// comme avant (boosters, fusion) ; celles à gagner sont derrière « Voir plus », comme dans la série de base.
+const TITRE_BASE_CLASSIQUE = 'Série de base';
+function groupeBaseClassique(): string {
+  const n = LUTTEURS_CLASSIQUES.filter((l) => possede(S.collection, l.id)).length;
+  const liste = trierParPuissance(LUTTEURS_CLASSIQUES);
+  const aGagner = liste.filter((l) => !possede(S.collection, l.id));
+  const replie = !groupesDeplies.has(TITRE_BASE_CLASSIQUE);
+  const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...(replie ? [] : aGagner)];
+  const bouton = aGagner.length ? `<button class="lien voir-plus" data-voir="${TITRE_BASE_CLASSIQUE}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>` : '';
+  return `<section class="groupe serie-classique"><h2>${TITRE_BASE_CLASSIQUE} <small>${n}/${LUTTEURS_CLASSIQUES.length} cartes</small></h2>
+    <p class="note">Les épiques et légendaires de la série de base, au modèle classique. Elles se gagnent toujours dans les boosters et par la fusion.</p>
+    <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>${bouton}</section>`;
+}
+
 function contenuClassique(): string {
   const pc = (x: number) => `${Math.round(x * 100)} %`;
-  const n = CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)).length;
-  const triees = [...CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)), ...CARTES_CLASSIQUE.filter((l) => !possede(S.collection, l.id))];
+  // Cartes dévoilées avec leur carte Noël (04/12/2026) : les autres « à venir », sauf celles déjà gagnées.
+  const visibles = CARTES_CLASSIQUE.filter((l) => classiqueDevoilee(l.id, jourDe()) || possede(S.collection, l.id));
+  const aVenir = CARTES_CLASSIQUE.length - visibles.length;
+  const n = visibles.filter((l) => possede(S.collection, l.id)).length;
+  const triees = [...visibles.filter((l) => possede(S.collection, l.id)), ...visibles.filter((l) => !possede(S.collection, l.id))];
   return `
     <section class="groupe serie-classique">
-      <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${CARTES_CLASSIQUE.length} cartes</small></h2>
+      <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${visibles.length} cartes</small></h2>
       <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
-      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>
+      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>★</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
+    ${groupeBaseClassique()}
     ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
 }
 
@@ -315,11 +354,33 @@ export function fenetreHabiller(style: IdStyle) {
   }));
 }
 
+// Cartes Personnage collectionnables de mes amis (Corentin, 04/12/2026) : vues seulement.
+function blocCartesAmis(): string {
+  if (!CARTES_AMIS.length) return '<p class="note marge">Quand un ami rend sa carte Personnage collectionnable, elle apparaît ici, toujours à jour.</p>';
+  const cartes = CARTES_AMIS.map((c) => {
+    const def = trouverLutteur(c.id);
+    const niv = niveauCarte(def, c.grade);
+    return `<button class="mini-carte" data-rarete="${niv}" data-ami="${c.id}" aria-label="Carte de ${echap(c.pseudo)}, ${NOM_RARETE[niv].toLowerCase()} : voir la carte">${faceCarte(def, niv, { mini: true, puissance: puissanceDe(def, niv) })}<span class="mc-bas">${echap(c.pseudo)}</span></button>`;
+  }).join('');
+  return `<section class="groupe"><h2>Cartes de mes amis <small>${CARTES_AMIS.length}</small></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
+}
+function fenetreCarteAmi(id: string) {
+  const c = CARTES_AMIS.find((x) => x.id === id);
+  if (!c) return;
+  const def = trouverLutteur(id);
+  const niv = niveauCarte(def, c.grade);
+  ouvrirFenetre(`<div class="fenetre-carte">${faceCarte(def, niv, { puissance: puissanceDe(def, niv) })}</div>
+    <p class="note">La carte Personnage de <b>${echap(c.pseudo)}</b>, de tes amis. Elle se met à jour toute seule à chacun de ses progrès.</p>
+    <button class="principal" data-fermer>Fermer</button>`, true);
+}
+
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
   const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
-    : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre))).map(({ titre, liste, replie }) => {
+    : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
+    // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
+    .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
     const n = liste.filter((l) => possede(S.collection, l.id)).length - speciales;
@@ -337,7 +398,9 @@ export function ecranCollection() {
     return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.
-  const groupesTexte = ongletSerie === 'createurs' ? `${groupes}${blocCreateursDebloques()}${blocCodeCreateur()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
+  // Onglet Personnage (04/12/2026) : ma carte, puis les cartes collectionnables de mes amis.
+  const groupesTexte = ongletSerie === 'createurs' ? `${groupes}${blocCreateursDebloques()}${blocCodeCreateur()}`
+    : ongletSerie === 'personnage' ? `${groupes}${blocCartesAmis()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
     <main class="galerie">
@@ -372,6 +435,11 @@ export function ecranCollection() {
     window.scrollTo(0, y);
   }));
   if (ongletSerie === 'createurs') brancherCodeCreateur(app, () => ecranCollection());
+  app.querySelectorAll<HTMLButtonElement>('[data-ami]').forEach((b) => b.addEventListener('click', () => fenetreCarteAmi(b.dataset.ami!)));
+  // Cartes des amis : rechargées à l'ouverture de la Collection (au plus une fois par minute), toujours à jour.
+  void chargerCartesAmis(Object.keys(S.collection.amis)).then((change) => {
+    if (change && app.querySelector('.galerie [data-serie]')) { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+  }).catch(() => { /* pas de réseau : rien à montrer */ });
   app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
   app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
   app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));

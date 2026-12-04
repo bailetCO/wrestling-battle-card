@@ -12,6 +12,8 @@ import {
 import { lireMesSignalements } from '../mes-signalements';
 import { nomTheme } from '../signalements-admin';
 import { noterJarvisDecouvert } from '../bouton-jarvis';
+import { pastilleChat } from '../chat-general';
+import { ouvrirChatGeneral } from './chat-general';
 
 export type Onglet = 'question' | 'probleme' | 'idee' | 'mes';
 
@@ -38,10 +40,11 @@ export function ecranSupport() {
         <img class="sp-pose" src="${poseJarvis('accueil')}" alt="JARVIS" width="120" height="160">
         <p class="sp-bulle">${echap(ACCUEIL_SUPPORT).replace(/ ([?!:;])/g, '&nbsp;$1')}</p>
       </section>
-      <nav class="sp-choix">${ONGLETS.map((o) => `<button class="secondaire" data-onglet="${o.id}"><span aria-hidden="true">${o.icone}</span> ${o.nom}</button>`).join('')}</nav>
+      <nav class="sp-choix"><button class="principal" data-chat-general-ouvrir><span aria-hidden="true">💬</span> Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>${ONGLETS.map((o) => `<button class="secondaire" data-onglet="${o.id}"><span aria-hidden="true">${o.icone}</span> ${o.nom}</button>`).join('')}</nav>
       <section class="bloc sp-zone" hidden></section>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => ouvrir(b.dataset.onglet as Onglet)));
+  app.querySelector('[data-chat-general-ouvrir]')?.addEventListener('click', () => ouvrirChatGeneral());
   noterJarvisDecouvert(); // plus besoin de l'annonce où JARVIS se présente
   if (ongletDemande) { const o = ongletDemande; ongletDemande = null; ouvrir(o); }
 }

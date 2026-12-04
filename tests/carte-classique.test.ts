@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_CLASSIQUE, SERIE_NOEL, creerHasard, trouverLutteur } from '../src/moteur';
+import { CARTES_CLASSIQUE, LUTTEURS, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_CLASSIQUE, SERIE_NOEL, creerHasard, trouverLutteur } from '../src/moteur';
 import { faceSerie } from '../src/page/carte-serie';
 import { ILLUSTRATIONS_CLASSIQUE } from '../src/page/illustrations-createurs';
-import { TOTAL_CLASSIQUE, dosDe, numeroSerie, serieDe, texteNumero } from '../src/page/series';
+import { LUTTEURS_CLASSIQUES, TOTAL_CLASSIQUE, habillageClassique, dosDe, numeroSerie, serieDe, texteNumero } from '../src/page/series';
 import { carteConnue, depuisSauvegarde, nbExemplaires, nouvelleCollection, ouvrirBooster } from '../src/page/collection';
 import { ameliorationNoel, evoluerNoel } from '../src/page/noel';
 
@@ -81,13 +81,26 @@ test('classique : les mêmes 12 personnes que Noël, avec d\'autres chiffres et 
   assert.ok(CARTES_NOEL.every((l) => l.familleNoel));
 });
 
-test('classique : numérotation à part, le total suit le nombre d\'illustrations (aujourd\'hui 018)', () => {
-  assert.equal(TOTAL_CLASSIQUE, 6 + 6 * 2);
-  assert.equal(texteNumero(numeroSerie('classique-cocoach', 'champion')!), '001/018');
-  assert.equal(texteNumero(numeroSerie('classique-sofiane', 'legendaire')!), '007/018');
-  assert.equal(texteNumero(numeroSerie('classique-sofiane', 'champion')!), '008/018');
-  assert.equal(texteNumero(numeroSerie('classique-ameline', 'champion')!), '018/018');
+test('classique : numérotation à part ; les épiques et légendaires de la série de base suivent (114 au total)', () => {
+  // 6 Champions (1 numéro) + 6 Légendaires (2) ; puis 24 épiques (3) et 12 légendaires (2) de la série de base.
+  assert.equal(TOTAL_CLASSIQUE, 6 + 6 * 2 + 24 * 3 + 12 * 2);
+  assert.equal(texteNumero(numeroSerie('classique-cocoach', 'champion')!), '001/114');
+  assert.equal(texteNumero(numeroSerie('classique-sofiane', 'legendaire')!), '007/114');
+  assert.equal(texteNumero(numeroSerie('classique-sofiane', 'champion')!), '008/114');
+  assert.equal(texteNumero(numeroSerie('classique-ameline', 'champion')!), '018/114');
   assert.equal(numeroSerie('classique-cocoach', 'legendaire'), null);
+  const vus = new Set<number>();
+  for (const l of LUTTEURS_CLASSIQUES) for (const r of ['epique', 'legendaire', 'champion'] as const) {
+    const n = numeroSerie(l.id, r);
+    if (!n) continue;
+    assert.equal(n.serie, 'classique');
+    assert.ok(n.numero > 18 && n.numero <= 114 && !vus.has(n.numero)); vus.add(n.numero);
+  }
+  assert.equal(vus.size, 96);
+  assert.equal(LUTTEURS_CLASSIQUES.length, 36);
+  // Toujours au modèle classique ; elles restent des cartes de la série de base pour le reste du jeu.
+  for (const l of LUTTEURS_CLASSIQUES) { assert.ok(habillageClassique(l.id)); assert.equal(serieDe(l.id), 'base'); }
+  assert.ok(!habillageClassique(LUTTEURS.find((l) => l.rarete === 'commune')!.id));
 });
 
 test('classique : dans les boosters toute l\'année (1 %, 3 %, 5 %), une au plus, en priorité une carte manquante', () => {

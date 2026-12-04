@@ -17,24 +17,24 @@ export const ACCUEIL_SUPPORT = 'Bonjour, coach. Je suis JARVIS, l\'assistant du 
 
 // ---------- Questions fréquentes ----------
 
-export interface QuestionSupport { id: string; question: string; reponse: string; humeur: HumeurJarvis }
+export interface QuestionSupport { id: string; question: string; reponse: string; humeur: HumeurJarvis; mots?: string[] } // mots : reconnus dans le chat général (sans accents, en minuscules)
 
 export const FAQ_SUPPORT: QuestionSupport[] = [
-  { id: 'sauvegarde', humeur: 'serieux', question: 'Comment ne pas perdre ma collection ?',
+  { id: 'sauvegarde', mots: ['perdre ma collection','perdu ma collection','sauvegarde','nouveau telephone','changer de telephone','mon compte'], humeur: 'serieux', question: 'Comment ne pas perdre ma collection ?',
     reponse: 'Crée un compte (Profil, Plus, « Mon compte ») : ta collection est alors gardée en ligne. Sur un nouveau téléphone, choisis « J\'ai déjà un compte » et connecte-toi avec la même adresse.' },
-  { id: 'pieces', humeur: 'malin', question: 'Comment gagner des pièces et des boosters ?',
+  { id: 'pieces', mots: ['pieces','gagner des boosters','avoir des boosters','gagner des cartes','argent'], humeur: 'malin', question: 'Comment gagner des pièces et des boosters ?',
     reponse: 'En gagnant des combats, avec les quêtes du jour et de la semaine, la saison, les tournois et les événements. La boutique propose aussi des offres chaque jour.' },
-  { id: 'classe', humeur: 'fier', question: 'C\'est quoi un combat classé ?',
+  { id: 'classe', mots: ['combat classe','classes','classement','division'], humeur: 'fier', question: 'C\'est quoi un combat classé ?',
     reponse: 'Un combat en ligne qui compte pour le classement. Si aucun joueur n\'est libre, je te trouve un adversaire de ton niveau parmi les lutteurs des autres joueurs, joué par l\'ordinateur.' },
-  { id: 'semaine', humeur: 'fier', question: 'Comment gagner un code créateur ?',
+  { id: 'semaine', mots: ['code createur','carte createur','codes createurs'], humeur: 'fier', question: 'Comment gagner un code créateur ?',
     reponse: 'Les meilleurs joueurs de chaque classement de la semaine reçoivent des cartes créateurs, le dimanche à midi. Les pôles les mieux classés du mois aussi.' },
-  { id: 'photo', humeur: 'sourire', question: 'Quand ma photo apparaîtra-t-elle sur ma carte ?',
+  { id: 'photo', mots: ['ma photo','photo sur ma carte','illustration','image stylisee'], humeur: 'sourire', question: 'Quand ma photo apparaîtra-t-elle sur ma carte ?',
     reponse: 'Ta photo est transformée en illustration avant d\'apparaître sur ta carte Personnage. Ça peut prendre quelques jours. Ta photo d\'origine n\'est jamais montrée aux autres joueurs.' },
-  { id: 'noel', humeur: 'rire', question: 'Où trouver les cartes de Noël ?',
+  { id: 'noel', mots: ['cartes de noel','carte noel','cartes noel','serie noel'], humeur: 'rire', question: 'Où trouver les cartes de Noël ?',
     reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
-  { id: 'en-ligne', humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
+  { id: 'en-ligne', mots: ['jouer avec mes amis','jouer avec un ami','ajouter un ami','ajouter des amis','defier'], humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
     reponse: 'Ajoute-les avec leur code (onglet Amis) ou depuis la liste des joueurs en ligne, puis lance un défi. Tu peux aussi rejoindre un pôle pour la guerre des pôles.' },
-  { id: 'bouton-bug', humeur: 'reflechit', question: 'À quoi sert le petit rond avec mon visage ?',
+  { id: 'bouton-bug', mots: ['petit rond','bouton jarvis','bouton rond'], humeur: 'reflechit', question: 'À quoi sert le petit rond avec mon visage ?',
     reponse: 'Il m\'appelle depuis n\'importe quel écran. Si tu signales un problème, je joins une photo de l\'écran où tu étais : c\'est le meilleur moyen de me le montrer. Sur l\'accueil, fais-le glisser où tu veux. Tu peux aussi le masquer (Profil, Plus).' },
 ];
 
@@ -89,6 +89,23 @@ export function chercherProblemes(texte: string, theme: string = '', max = 3): P
     return { p, i, n: mots * 2 + (theme && p.theme === theme ? 1 : 0) };
   });
   return notes.filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, max).map((x) => x.p);
+}
+
+// Chat général (04/12/2026) : JARVIS répond quand il reconnaît une question sur le jeu (un « ? » ou un mot de
+// question, et au moins un mot connu de sa FAQ ou d'un problème connu). null : il laisse les joueurs discuter.
+const MOTS_QUESTION = ['?', 'comment', 'pourquoi', 'ou trouver', 'ou est', 'quand', 'c\'est quoi', 'cest quoi', 'qu\'est-ce', 'quest ce', 'aide', 'help', 'bug', 'marche pas', 'fonctionne pas', 'je comprends pas', 'je trouve pas'];
+export function reponseChatJarvis(texte: string): string | null {
+  const t = simplifier(texte);
+  if (!MOTS_QUESTION.some((m) => t.includes(m))) return null;
+  let meilleur: { n: number; r: string } | null = null;
+  for (const q of FAQ_SUPPORT) {
+    const n = (q.mots ?? []).filter((m) => t.includes(simplifier(m))).length;
+    if (n && (!meilleur || n > meilleur.n)) meilleur = { n, r: q.reponse };
+  }
+  const p = chercherProblemes(texte, '', 1)[0];
+  const np = p ? p.mots.filter((m) => t.includes(simplifier(m))).length : 0;
+  if (p && np >= 2 && (!meilleur || np > meilleur.n)) meilleur = { n: np, r: `${p.titre} ? ${p.solution}` };
+  return meilleur ? meilleur.r : null;
 }
 
 // ---------- Choix rapides (A) : préparent le signalement ----------

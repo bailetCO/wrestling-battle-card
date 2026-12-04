@@ -9,14 +9,19 @@
 // Thème « classique » (03/12/2026, collection classique, étape 2) : même mise en page, logo WBC au centre,
 // « Classic Collection », petit logo WBC devant le numéro, sans neige ni étiquette de famille, cadre Champion
 // habituel. Les cartes classique-* l'ont toujours (étape 3) ; l'option `theme: 'classique'` le force.
+// Modèle « personnage » (04/12/2026) : carte Personnage avec l'image stylisée d'un joueur : badge Player au
+// centre (logo WBC en attendant le badge de Corentin) et « Player Collection ». Avec le style Noël posé : badge du
+// père Noël et neige, mais toujours « Player Collection ».
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
-import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
+import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
 const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
+// Badge du modèle personnage : à remplacer par ui/personnage/badge-personnage.webp quand Corentin l'aura fait.
+export const BADGE_PERSONNAGE = `${CLASSIQUE}badge-wbc.webp`;
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
 const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
 
@@ -44,9 +49,10 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   // l'image stylisée d'un joueur à toutes les raretés).
   const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte;
   const serie = serieDe(def.id);
-  const classique = opts.theme === 'classique' || serie === 'classique';
+  const classique = opts.theme === 'classique' || habillageClassique(def.id); // série de base habillée aussi (03/12/2026)
   const noel = !classique && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
+  const joueur = !classique && serie === 'personnage' && !!a.pleineCarte;
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
   // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
   const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
@@ -75,7 +81,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${serieNoel ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>

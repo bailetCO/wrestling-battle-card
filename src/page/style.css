@@ -3325,3 +3325,24 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
   color: #fff; font-weight: 700; font-size: 0.9rem; text-decoration: none;
   background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .bouton-instagram:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+
+/* Chat général tenu par JARVIS (04/12/2026) : onglets Amis | Chat de Social, pastille des nouveaux messages. */
+.onglets-social { grid-template-columns: repeat(2, 1fr); }
+.onglets-social button, .sp-choix button, .fj-choix button { position: relative; }
+.pastille-chat { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #e53935; color: #fff; font: 700 11px/18px var(--police); text-align: center; box-shadow: 0 0 0 2px rgba(8,12,28,.9); pointer-events: none; }
+.bouton-bug.avec-pastille { overflow: visible; opacity: 1; }
+.bouton-bug.avec-pastille img { border-radius: 50%; }
+.bouton-bug .pastille-chat { top: -5px; right: -6px; min-width: 15px; height: 15px; font-size: 9px; line-height: 15px; }
+.chat-general h2 small { font-size: 12px; color: var(--doux); font-weight: 600; }
+.cg-infos, .cg-epingles { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.cg-info { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(79,179,255,.12); border: 1px solid rgba(79,179,255,.45); color: var(--texte); text-decoration: none; }
+.cg-info img { border-radius: 50%; flex: none; }
+.cg-info span { display: grid; gap: 2px; }
+.cg-info small { color: var(--doux); }
+.cg-epingles .cg-message { max-width: 100%; }
+.cg-message.jarvis { border-color: rgba(79,179,255,.7); background: rgba(79,179,255,.14); }
+.cg-message.equipe { border: 2px solid var(--or, #f5c542); }
+.cg-message .mc-tete img { vertical-align: middle; border-radius: 50%; }
+.cg-cite { margin: 2px 0; padding: 2px 8px; border-left: 3px solid rgba(255,255,255,.3); font-size: 12px; color: var(--doux); overflow-wrap: anywhere; }
+.cg-admin { grid-column: 1 / -1; display: flex; gap: 14px; font-size: 13px; }
+.cg-admin label { display: flex; gap: 4px; align-items: center; }
