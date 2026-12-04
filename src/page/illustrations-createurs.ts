@@ -75,4 +75,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'japon-5': baseClassique('japon', 'japon-5', LEGENDAIRE),
   'japon-8': baseClassique('japon', 'japon-8', EPIQUE),
   'japon-contre': baseClassique('japon', 'japon-contre', EPIQUE),
+  // Iran (04/12/2026).
+  'iran-2': baseClassique('iran', 'iran-2', LEGENDAIRE),
+  'iran-10': baseClassique('iran', 'iran-10', EPIQUE),
+  'iran-1': baseClassique('iran', 'iran-1', EPIQUE),
 };

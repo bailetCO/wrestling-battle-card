@@ -421,6 +421,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Iran
 
+**✅ Iran intégré le 04/12/2026** (11 images, complet). Écussons du maillot gardés tels quels.
+
 ### Kian Rostavari (iran-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/iran/iran-2/presentation-mini.webp`.
 ```
