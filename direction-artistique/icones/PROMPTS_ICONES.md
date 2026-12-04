@@ -320,3 +320,32 @@ De gauche à droite :
 3. PAYS : un drapeau neutre sans motif national (tissu blanc et doré) sur un mât doré planté dans un petit socle.
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun vrai drapeau de pays.
 ```
+
+---
+
+## Lot F : icônes de profil par niveau de compte (5 images) — ✅ générées le 04/12/2026
+Idée de Corentin (04/12/2026) : l'avatar rond du joueur change avec son niveau de compte. Paliers : départ, 2, 3, 5,
+7, 10, 13, 15, 20, 25, 30, 35, 40. Niveau 5 : visage de son personnage ; 10, 20, 30, 40 : un créateur ; 15, 25, 35 :
+une carte classique (visages découpés en rond dans les cartes existantes, rien à générer). Les 5 paliers « libres »
+sont des médaillons, de plus en plus précieux :
+
+| Palier | Sujet | Cadre | Fichier |
+|---|---|---|---|
+| Départ | maillot de lutte rouge | acier brossé | `public/ui/profil/niveau-depart.webp` |
+| 2 | chaussons de lutte bleus | acier, liseré cuivre | `public/ui/profil/niveau-2.webp` |
+| 3 | médaille de bronze | bronze | `public/ui/profil/niveau-3.webp` |
+| 7 | ceinture de champion | argent, laurier | `public/ui/profil/niveau-7.webp` |
+| 13 | trophée en or | or, laurier, étincelles | `public/ui/profil/niveau-13.webp` |
+
+Format : 256 × 256 px, WebP transparent (fond gris retiré). Branchement dans le jeu : à faire par la session
+`amelioration-personnage` (fonction pas encore codée).
+
+Prompt commun (un message par palier, fiche de style collée avant, `public/ui/icones/medaille.webp` joint) :
+```
+Crée UNE icône d'avatar de jeu mobile, PNG 1024 × 1024 px : un médaillon ROND qui remplit presque toute l'image, posé sur un fond gris neutre uni #808080 (le gris ne doit apparaître qu'autour du rond).
+Style (même famille que l'icône jointe) : objet en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 40 px.
+Cadre du médaillon : [voir tableau].
+Fond intérieur : [bleu tapis #17396F, ou nuit d'arène #0E2A5A / #061127 pour les paliers élevés].
+Sujet au centre : [voir tableau].
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun personnage.
+```
