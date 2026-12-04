@@ -15,6 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Les épiques et légendaires de la série de base rejoignent l\'onglet Classique, avec l\'habillage classique.',
       'Ta photo est devenue une illustration ? Coche « Rendre ma carte collectionnable » : tes amis la voient dans l\'onglet « Personnage » de leur Collection, toujours à jour.',
       'Les cartes Personnage illustrées portent maintenant la mention « Player Collection ».',
+      'Nouveau : le chat général, tenu par JARVIS (Social › Chat, ou depuis JARVIS) : infos des événements, discussion entre coachs, et JARVIS répond à tes questions sur le jeu.',
       'Tournois : le bouton « En ligne » s\'allume pendant un événement (Tournoi de Noël en individuel, Championnat par équipe de ton pôle).',
     ],
   },
