@@ -45,7 +45,7 @@ export function depuisValeur(v: Valeur): unknown {
 }
 export const depuisChamps = (f: Record<string, Valeur>): Record<string, unknown> => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, depuisValeur(v)]));
 
-async function lireDoc(chemin: string): Promise<Record<string, unknown> | null> {
+export async function lireDoc(chemin: string): Promise<Record<string, unknown> | null> {
   const s = await connexion();
   const r = await fetch(`${BASE}/${chemin}`, { headers: { authorization: `Bearer ${s.jeton}` } });
   if (r.status === 404) return null;
@@ -64,7 +64,15 @@ export async function lireMonClan(): Promise<ClanLu | null> {
   const s = await connexion();
   const lien = await lireDoc(`joueursClan/${s.uid}`);
   const id = typeof lien?.clan === 'string' ? lien.clan : null;
+  poleConnu = id ?? '';
   return id ? lireClan(id) : null;
+}
+// Le pôle du joueur (étape 6) : '' s'il n'en a pas, null tant qu'on ne l'a pas lu pendant cette visite.
+let poleConnu: string | null = null;
+export async function monPole(): Promise<string | null> {
+  if (!compteActuel()) return null;
+  if (poleConnu === null) await lireMonClan().catch(() => null);
+  return poleConnu || null;
 }
 
 // Recherche par le début du nom (sans accents ni espaces), 10 clans au plus.

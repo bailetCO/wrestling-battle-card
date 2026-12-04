@@ -142,6 +142,7 @@ test('Carrière du Personnage (1er/12/2026) : les nations une à une, avec lui s
 
 test('les 12 nations : 13 exemplaires (Champion du Monde à la 12e) et les buffs 2, 5, 8, 11, 12', () => {
   const c = avecPerso();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   for (const n of NATIONS) compterNation(c, n.id);
   assert.equal(compterNation(c, NATIONS[0].id), null); // une nation ne compte qu'une fois
   assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1 + 0 + 10 + 2); // 1re nation 0, puis 1, la 12e 2

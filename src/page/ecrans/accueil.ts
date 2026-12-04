@@ -16,11 +16,12 @@ import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
+import { rafraichirEnAttente } from '../rafraichir';
 import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../classement';
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
-import { LUTTEURS, trouverLutteur, niveauCarte, avecDeck, REGLES as R_, type DefLutteur } from '../../moteur';
+import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, trouverLutteur, niveauCarte, avecDeck, REGLES as R_, type DefLutteur } from '../../moteur';
 import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
@@ -34,7 +35,7 @@ import { annonceEvenement } from './annonce-evenement';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { buffDe, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -235,6 +236,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
       { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
       { href: '#saison', nom: 'Saison sportive', ico: 'saison', detail: `Saison ${c.saison.numero}`, verrou: saisonOuverte(c) ? undefined : `Club niveau ${R_.club.niveauSaison}` },
+      { href: '#fusion', nom: 'Fusion', ico: 'fusion', detail: (() => { const n = [...LUTTEURS, ...CHAMPIONS, ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => fusionPrete(c, l.id)).length; return n ? `${n} fusion${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}` : 'Monte tes cartes'; })(), verrou: verrou('fusion') }, // accès direct (Corentin, 04/12/2026)
       ...(c.personnage ? [{ href: '#personnage', nom: 'Mon lutteur', ico: 'personnage-bleu', detail: `Quêtes ${c.personnage.quete}/${NB_QUETES_PERSO}` }] : []),
     ] },
     { titre: 'Compétitions', entrees: [
@@ -399,6 +401,7 @@ let abimeeAnnoncee = false;
 export function ecranMenu() {
   S.partie = null;
   void verifierMiseAJour(() => (S.mode === 'ligne' ? 'enLigne' : 'libre'));
+  rafraichirEnAttente(); // fenêtre « Rafraîchir » restée en attente pendant un combat en ligne (étape 7)
   majPeriode(S.collection);
   recompenseClub();
   histoire({ type: 'etat' });

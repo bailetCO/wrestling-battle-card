@@ -6,7 +6,7 @@ import { boosterNoel } from './noel';
 import { maintenant as heureJeu } from './heure'; // 0.70.2, T8
 import { PRODUITS, type Credit, type Produit } from '../../functions/src/regles';
 import { joindreObjets, nbExemplaires, objetBuff, objetStyleNoel, ouvrirBooster, type Booster, type Collection, type ObjetGagne } from './collection';
-import { CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
+import { CARTES_CLASSIQUE, CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, ID_COCOACH, LUTTEURS, REGLES, type DefLutteur } from '../moteur';
 import { gagnerStyle } from './series';
 import { carteCocoach } from './saison';
 import type { Hasard } from '../moteur';
@@ -33,9 +33,11 @@ function carteOfferte(c: Collection, liste: DefLutteur[], hasard: Hasard): Boost
   return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
 }
 
-// Une carte qu'un cadeau peut donner : lutteur, Champion du Monde ou carte à part (Darius, Cocoach).
+// Une carte qu'un cadeau peut donner : lutteur, Champion du Monde ou carte à part (Darius, Cocoach), et depuis
+// l'étape 5 (dons au pôle, 04/12/2026) les cartes Noël et de la collection classique.
 export const CARTES_OFFRABLES: DefLutteur[] = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES];
-export const carteConnue = (id: unknown) => (typeof id === 'string' ? CARTES_OFFRABLES.find((l) => l.id === id) ?? null : null);
+const offrable = (id: string) => CARTES_OFFRABLES.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? null;
+export const carteConnue = (id: unknown) => (typeof id === 'string' && id !== 'personnage' ? offrable(id) : null);
 
 // Boosters offerts (guerre de clan, étape C3) et cartes offertes (Champion du Monde, légendaire :
 // classement du mois, étape C4) : ouverts tout de suite et rangés dans la boîte à récompenses (5 au

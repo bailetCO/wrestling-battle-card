@@ -7,7 +7,7 @@ import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SE
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
-import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
+import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, prixFusion, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
 import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
@@ -29,6 +29,7 @@ import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
+import { coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -386,6 +387,44 @@ function fenetreCarteAmi(id: string) {
     <button class="principal" data-fermer>Fermer</button>`, true);
 }
 
+// « Changer » une carte de l'équipe (Corentin, 04/12/2026) : la fiche se ferme, l'écran descend aux cartes de la
+// collection et un bandeau guide : 1er appui sur une carte = la choisir (surbrillance), 2e appui = valider.
+let echangeEquipe: { ancien: string; choisi: string | null; message: string } | null = null;
+window.addEventListener('hashchange', () => { echangeEquipe = null; });
+function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+function commencerEchange(ancien: string) {
+  fermerFenetre();
+  echangeEquipe = { ancien, choisi: null, message: '' };
+  collectionOuverte = true;
+  ecranCollection();
+  app.querySelector('.onglets-series')?.scrollIntoView({ block: 'start' });
+}
+function bandeauEchange(): string {
+  const e = echangeEquipe!;
+  const texte = e.choisi
+    ? `Touche encore <b>${echap(trouverLutteur(e.choisi).nom)}</b> pour valider l'échange.`
+    : `Choisis la carte qui remplace <b>${echap(trouverLutteur(e.ancien).nom)}</b> : touche-la une fois pour la choisir, puis une deuxième fois pour valider.`;
+  return `<div class="bandeau-echange-equipe" role="status"><p>${texte}${e.message ? `<br><span class="alerte">${echap(e.message)}</span>` : ''}</p><button class="secondaire petit-bouton" data-echange-annuler>Annuler</button></div>`;
+}
+function choixEchange(id: string, refus?: string) {
+  const e = echangeEquipe!;
+  if (refus) { e.choisi = null; e.message = refus; return rafraichirSurPlace(); }
+  if (e.choisi !== id) {
+    const eq = equipeDe(S.collection);
+    e.message = id === e.ancien ? 'C\'est la carte que tu remplaces : choisis-en une autre.'
+      : eq.includes(id) ? 'Cette carte est déjà dans ton équipe.' : id === coachDe(S.collection) ? 'C\'est ton coach : il ne peut pas aussi lutter dans l\'équipe.' : '';
+    e.choisi = e.message ? null : id;
+    return rafraichirSurPlace();
+  }
+  const erreur = remplacerEquipe(S.collection, e.ancien, id);
+  if (erreur) { e.choisi = null; e.message = erreur; return rafraichirSurPlace(); }
+  sauver(S.collection);
+  const ancien = trouverLutteur(e.ancien).nom, nouveau = trouverLutteur(id).nom;
+  echangeEquipe = null;
+  ecranCollection();
+  ouvrirFenetre(`<h2>Équipe changée</h2><p><b>${echap(nouveau)}</b> prend la place de <b>${echap(ancien)}</b> dans ton équipe.</p><button class="principal" data-fermer>OK</button>`, true);
+}
+
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
@@ -434,14 +473,17 @@ export function ecranCollection() {
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
+      ${echangeEquipe ? bandeauEchange() : ''}
     </main>`;
   brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
     () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
-    b.addEventListener('click', () => fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!))));
+    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
-    b.addEventListener('click', () => fenetreCarteCollection(trouverLutteur(b.dataset.carte!))),
+    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.carte!) : fenetreCarteCollection(trouverLutteur(b.dataset.carte!)))),
   );
+  if (echangeEquipe?.choisi) app.querySelectorAll(`[data-carte="${echangeEquipe.choisi}"]`).forEach((x) => x.classList.add('eq-choisie'));
+  app.querySelector('[data-echange-annuler]')?.addEventListener('click', () => { echangeEquipe = null; rafraichirSurPlace(); });
   app.querySelectorAll<HTMLButtonElement>('[data-voir]').forEach((b) => b.addEventListener('click', () => {
     const y = window.scrollY;
     const t = b.dataset.voir!;
@@ -455,7 +497,8 @@ export function ecranCollection() {
   void chargerCartesAmis(Object.keys(S.collection.amis)).then((change) => {
     if (change && app.querySelector('.galerie [data-serie]')) { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
   }).catch(() => { /* pas de réseau : rien à montrer */ });
-  app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
+  // On reste au niveau des séries (Corentin, 04/12/2026 : l'écran remontait tout en haut).
+  app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { const y = window.scrollY; ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); window.scrollTo(0, y); }));
   app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
   app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));
   app.querySelector('[data-habiller]')?.addEventListener('click', () => fenetreHabiller('noel'));
@@ -675,7 +718,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);
@@ -781,7 +824,9 @@ export function ecranFusion(message = '') {
     // Les 5 niveaux de Commune à Champion du Monde ; remplis jusqu'au niveau atteint.
     const rangAtteint = NIVEAUX.indexOf(niv);
     const etoiles = NIVEAUX.map((_, i) => `<i class="${i <= rangAtteint ? 'plein' : ''}"></i>`).join('');
-    const pret = f && f.doublesDispo >= f.doublesNecessaires;
+    const prix = prixFusion(f);
+    const assezDoubles = !!f && f.doublesDispo >= f.doublesNecessaires;
+    const pret = assezDoubles && S.collection.dollars >= prix;
     const prog = f ? Math.min(100, (f.doublesDispo / f.doublesNecessaires) * 100) : 100;
     return `
       <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}">
@@ -789,20 +834,24 @@ export function ecranFusion(message = '') {
         <span class="fusion-info">
           <b>${echap(l.nom)}</b>
           <span class="grades" aria-label="${NOM_RARETE[niv]}, niveau ${rangAtteint + 1} sur ${NIVEAUX.length}">${etoiles}<em>${NOM_RARETE[niv]}</em></span>
-          <small>${f ? `${f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(S.collection, l.id)})`} : ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''}` : 'Maximum atteint : toutes les actions ont 3 étoiles'}</small>
+          <small>${f ? `${f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(S.collection, l.id)})`} : ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''} · ${prix} pièces${assezDoubles && !pret ? ' (pas assez de pièces)' : ''}` : 'Maximum atteint : toutes les actions ont 3 étoiles'}</small>
           <span class="jauge"><i style="width:${prog}%"></i></span>
         </span>
-        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}</button>
+        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}${f ? `<small>${prix} 🪙</small>` : ''}</button>
       </li>`;
   }).join('');
   // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté.
   const pretesGrade = () => miens.filter((l) => { const f = prochaineFusion(S.collection, l.id); return f?.type === 'grade' && f.doublesDispo >= f.doublesNecessaires; });
-  const nbPretes = pretesGrade().length;
+  // Le prix total des fusions de « Tout fusionner » (seulement celles qu'on peut payer, dans l'ordre).
+  const lotPayable = () => { let reste = S.collection.dollars; return pretesGrade().filter((l) => { const p = prixFusion(prochaineFusion(S.collection, l.id)); if (p > reste) return false; reste -= p; return true; }); };
+  const lot0 = lotPayable();
+  const prixLot = lot0.reduce((t, l) => t + prixFusion(prochaineFusion(S.collection, l.id)), 0);
+  const nbPretes = lot0.length;
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte.`)}
+      ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.`)}
       ${message}
-      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''})</button><p class="note">Fait toutes les fusions de rareté possibles. Les étoiles se choisissent une par une.</p></div>` : ''}
+      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''} · ${prixLot} pièces)</button><p class="note">Fait les fusions de rareté prêtes que tes pièces (${S.collection.dollars}) peuvent payer. Les étoiles se choisissent une par une.</p></div>` : ''}
       ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
       ${sectionFragments()}
     </main>`;

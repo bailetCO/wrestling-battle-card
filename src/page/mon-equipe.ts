@@ -68,6 +68,19 @@ export function ajouterEquipe(c: Collection, id: string): string | null {
 export function retirerEquipe(c: Collection, id: string) {
   assurer(c).lutteurs = equipeDe(c).filter((x) => x !== id);
 }
+// Remplace une carte de l'équipe par une autre, à la même place (bouton « Changer », 04/12/2026).
+export function remplacerEquipe(c: Collection, ancien: string, nouveau: string): string | null {
+  if (!possede(c, nouveau)) return 'Tu ne possèdes pas cette carte.';
+  const eq = equipeDe(c);
+  const i = eq.indexOf(ancien);
+  if (i < 0) return 'Cette carte n\'est plus dans ton équipe.';
+  if (eq.includes(nouveau)) return 'Ce lutteur est déjà dans ton équipe.';
+  if (nouveau === coachDe(c)) return 'C\'est ton coach : il ne peut pas aussi lutter dans l\'équipe.';
+  const l = [...eq];
+  l[i] = nouveau;
+  assurer(c).lutteurs = l;
+  return null;
+}
 // Change de coach (une carte de l'équipe devenue coach quitte l'équipe).
 export function choisirCoach(c: Collection, id: string): string | null {
   if (!possede(c, id)) return 'Tu ne possèdes pas cette carte.';
