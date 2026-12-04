@@ -290,16 +290,17 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
-        <h2 class="ruban or">Champions du Monde du jour</h2>
-        <p class="note">Ces cartes ne sortent jamais des boosters : gagne-les en fin de saison sportive, ou achète-les ici. ${R_.saison.championsParJour} Champions chaque jour, les mêmes pour tous. Les doubles servent à leur donner des étoiles et des styles de carte.</p>
+        <h2 class="ruban or">Légendaires en Champion du Monde</h2>
+        <p class="note">Chaque jour, ${R_.saison.championsParJour} Légendaires de la série de base, vendues directement au niveau Champion du Monde, les mêmes pour tous. Déjà Légendaire chez toi : elle passe Champion. Déjà Champion : un double pour ses étoiles.</p>
         <ul class="cartes-jour">${championsDuJour(jourDe()).map((id) => {
           const l = trouverLutteur(id);
           const n = nbExemplaires(S.collection, l.id);
           const ok = S.collection.dollars >= R_.saison.prixChampion;
-          return `<li class="carte-du-jour">${miniCarteLutteur(l, n ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Nouvelle carte', '', 'champion')}
+          const bas = !n ? 'Nouvelle carte' : niveauDe(l.id) === 'champion' ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Passe Champion';
+          return `<li class="carte-du-jour">${miniCarteLutteur(l, bas, '', 'champion')}
             ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
         }).join('')}</ul>
-        <p class="note">De nouveaux Champions demain.</p>
+        <p class="note">De nouvelles Légendaires demain.</p>
       </section>
       <section class="bloc">
         <h2>Transfert de lutteur</h2>
@@ -422,7 +423,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Champion du Monde acheté', boosters: [r], ouvert: false }, () => refaire());
+      revelerPaquet({ titre: 'Légendaire en Champion du Monde', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));

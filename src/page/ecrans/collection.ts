@@ -650,14 +650,14 @@ function blocCadres(def: DefLutteur): string {
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
-  if (CHAMPIONS.includes(def)) return `Récompense de fin de saison, ou à acheter dans la boutique de Mon Club (${R_.saison.prixChampion} pièces).`;
+  if (CHAMPIONS.includes(def)) return 'Récompense de fin de saison sportive.';
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';
   const nation = NATIONS.find((n) => n.id === def.nation)?.nom ?? '';
   switch (def.rarete) {
     case 'commune': return 'Dans tous les boosters (classique, rare, épique), surtout les classiques.';
     case 'rare': return 'Dans tous les boosters ; plus souvent dans les boosters rares et épiques (3 rares garanties dans un booster épique).';
     case 'epique': return 'Dans les boosters, surtout les boosters épiques (1 épique garantie).';
-    default: return `Très rare dans les boosters. Ou avec ${R_.collection.fragmentsPourLegendaire} fragments de légende${nation ? ` de la nation ${nation}` : ''} (page Fusion : tes doubles de cette nation deviennent des fragments).`;
+    default: return `Très rare dans les boosters. Ou avec ${R_.collection.fragmentsPourLegendaire} fragments de légende${nation ? ` de la nation ${nation}` : ''} (page Fusion : tes doubles de cette nation deviennent des fragments). Ou directement en Champion du Monde dans la Boutique, les jours où elle y est (${R_.saison.prixChampion} pièces).`;
   }
 }
 

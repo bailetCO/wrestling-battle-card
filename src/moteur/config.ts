@@ -887,9 +887,10 @@ export const REGLES = {
     joTousLes: 4,
     cartesFinSaison: 2,
     cartesFinSaisonJO: 5,
-    // Achat d'une carte Champion du Monde (un exemplaire) dans la boutique. 200 → 3 000 (Corentin, 04/12/2026 :
-    // comme l'évolution d'une Légendaire Noël en Champion) ; chaque jour, seuls championsParJour des 12
-    // Champions sont en vente, tirés au hasard (les mêmes pour tous).
+    // Boutique (Corentin, 04/12/2026) : une Légendaire de la série de base vendue directement en Champion du Monde,
+    // 3 000 pièces (comme l'évolution d'une Légendaire Noël en Champion) ; chaque jour, championsParJour des 12
+    // Légendaires sont en vente, tirées au hasard (les mêmes pour tous). Les 12 Champions du Monde ne se vendent
+    // plus (fin de saison seulement).
     prixChampion: 3000,
     championsParJour: 3,
     paliers: [
