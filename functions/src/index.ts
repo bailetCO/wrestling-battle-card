@@ -52,3 +52,4 @@ export { evenement, reclamer } from './evenements.js'; // événements cadeau (0
 export { signaler, signalements } from './signalements.js'; // signalements des joueurs et porte de JARVIS (02/12/2026)
 export { compterJoueurs } from './communaute.js'; // nombre de joueurs pour la fenêtre « Communauté » (02/12/2026)
 export { tournoi } from './tournoi-noel.js'; // Tournoi de Noël (03/12/2026)
+export { chat } from './chat-general.js'; // chat général tenu par JARVIS (04/12/2026)

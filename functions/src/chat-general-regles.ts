@@ -1,0 +1,86 @@
+// Chat général, tenu par JARVIS (Corentin, 04/12/2026). Règles pures, partagées par le serveur et le jeu.
+// - Tout joueur avec un compte écrit (pas les visiteurs sans compte). Messages de 300 caractères au plus, un toutes
+//   les 3 secondes, les 100 derniers gardés (les messages épinglés restent).
+// - Filtre pour tous (comme le chat du pôle) : gros mots, liens, réseaux sociaux, numéros de téléphone.
+// - Moins de 15 ans (âge déclaré dans le jeu) : filtre plus strict, pour ne rien dire de soi à des inconnus :
+//   ni âge, ni ville ou école, ni adresse, ni « ajoute-moi » ou rendez-vous en privé.
+// - Signalement par les joueurs : au 3e joueur différent, le message est masqué en attendant la décision de
+//   l'administrateur (son texte part dans chatMasques/, lisible seulement par lui).
+// - Administrateur : message « Équipe WBC », épingler / désépingler, supprimer, rendre muet 24 h ou pour toujours,
+//   rétablir un message masqué.
+
+import { TAILLE_MESSAGE, verifierMessage } from './clans-regles.js';
+
+export const MAX_MESSAGES_CHAT = 100;
+export const DELAI_CHAT = 3000; // ms entre deux messages d'un même joueur
+export const SEUIL_MASQUE = 3; // signalements de joueurs différents avant de masquer un message
+export const MUET_TOUJOURS = -1;
+export const DUREE_MUET_24H = 24 * 3_600_000;
+export const PSEUDO_EQUIPE = 'Équipe WBC';
+export const PSEUDO_JARVIS = 'JARVIS';
+
+export type TypeMessageChat = 'joueur' | 'jarvis' | 'equipe';
+export interface MessageChat {
+  uid: string; // auteur ('jarvis' pour JARVIS)
+  pseudo: string;
+  texte: string;
+  quand: number;
+  type: TypeMessageChat;
+  epingle?: boolean;
+  cite?: { pseudo: string; texte: string }; // JARVIS répond à un joueur
+  signalePar?: string[];
+  masque?: boolean;
+}
+
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '\'');
+
+// Moins de 15 ans : ce qui dit qui l'on est ou où l'on est, ou invite à se retrouver ailleurs.
+const AGE = /\b(j'?ai|jai|g|age|âge)\s*:?\s*\d{1,2}\s*ans\b|\b\d{1,2}\s*ans\b/;
+const LIEU = /\b(j'?habite|jhabite|je (vis|suis) (a|au|en|dans)|ma ville|mon village|mon quartier|mon adresse|mon ecole|mon college|mon lycee|ma classe|en (cm\d|6e|5e|4e|3e|6eme|5eme|4eme|3eme|sixieme|cinquieme|quatrieme|troisieme)|rue |avenue|boulevard)\b/;
+const CONTACT = /\b(ajoute[- ]?moi|ajoutez[- ]?moi|add[- ]?moi|en (mp|prive)|message prive|ecris[- ]?moi (sur|en)|mon (numero|tel|telephone|mail|e-?mail|adresse)|on se voit|rendez[- ]?vous|rdv)\b/;
+const EMAIL = /[a-z0-9._-]+\s?(@|\(at\)|\[at\])\s?[a-z0-9-]+\s?(\.|\(point\)|point)\s?[a-z]{2,}/;
+
+// Le texte d'un message, nettoyé, ou la raison du refus (dite par JARVIS au joueur).
+export function verifierMessageChat(x: unknown, moins15: boolean): { texte: string } | string {
+  const m = verifierMessage(x);
+  if (typeof m === 'string') return m;
+  const t = sansAccents(m.texte);
+  if (EMAIL.test(t)) return 'Les adresses e-mail ne sont pas permises dans le chat.';
+  if (moins15) {
+    if (AGE.test(t)) return 'Ici, on ne donne pas son âge : c\'est pour te protéger.';
+    if (LIEU.test(t)) return 'Ici, on ne dit pas où l\'on habite ni son école : c\'est pour te protéger.';
+    if (CONTACT.test(t)) return 'Ici, on ne se donne pas rendez-vous ailleurs : reste dans le chat du jeu.';
+  }
+  return m;
+}
+export { TAILLE_MESSAGE };
+
+// Pseudo affiché : celui du profil, 3 à 16 caractères ; les noms réservés sont refusés.
+export function verifierPseudoChat(x: unknown): string | null {
+  if (typeof x !== 'string') return null;
+  const p = x.replace(/\s+/g, ' ').trim();
+  if (p.length < 3 || p.length > 16) return null;
+  const s = sansAccents(p).replace(/\s/g, '');
+  if (s.includes('jarvis') || s.includes('equipewbc') || s === 'admin' || s === 'moderateur') return null;
+  return p;
+}
+
+// Muet : -1 = pour toujours, sinon jusqu'à cette date (ms).
+export const estMuet = (muetJusqua: number | undefined, maintenant: number) => muetJusqua === MUET_TOUJOURS || (typeof muetJusqua === 'number' && muetJusqua > maintenant);
+export function finMuet(duree: unknown, maintenant: number): number | null {
+  if (duree === '24h') return maintenant + DUREE_MUET_24H;
+  if (duree === 'toujours') return MUET_TOUJOURS;
+  if (duree === 'aucun') return 0;
+  return null;
+}
+
+// Signalement d'un message : un seul par joueur, jamais le sien ni celui de JARVIS ou de l'équipe ;
+// masqué au SEUIL_MASQUE-ième joueur différent.
+export function signalerMessage(m: MessageChat, par: string): { signalePar: string[]; masque: boolean } | string {
+  if (m.type !== 'joueur') return 'Ce message ne peut pas être signalé.';
+  if (m.uid === par) return 'Tu ne peux pas signaler ton propre message.';
+  const liste = [...new Set([...(m.signalePar ?? []), par])];
+  return { signalePar: liste, masque: m.masque === true || liste.length >= SEUIL_MASQUE };
+}
+
+export const peutSupprimerChat = (m: MessageChat, uid: string, admin: boolean) => admin || (m.type === 'joueur' && m.uid === uid);
