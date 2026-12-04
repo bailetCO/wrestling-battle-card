@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { ANNONCES_BOUTON, ANNONCES_CHAT, ANNONCES_DATEES, annoncesDues, imageAnnonce, idMessageAnnonce } from '../src/page/annonces-chat';
-import { TAILLE_MESSAGE, estEpingle, imageAnnonceValide, lienAnnonceValide, DUREE_EPINGLE_ANNONCE } from '../functions/src/chat-general-regles';
+import { TAILLE_MESSAGE, estEpingle, epinglesVisibles, imageAnnonceValide, lienAnnonceValide, verifierProgrammation, DUREE_EPINGLE_ANNONCE, PROGRAMMATION_MAX } from '../functions/src/chat-general-regles';
 
 test('chaque annonce : texte court, image présente et sûre, lien vers un écran du jeu', () => {
   const ids = new Set<string>();
@@ -30,8 +30,14 @@ test('le calendrier de l\'Avent part chaque jour, du 1er au 25 à 18 h, le cadea
   assert.ok(ANNONCES_BOUTON.every((a) => !a.jour));
 });
 
-test('une annonce reste épinglée 24 h, un message épinglé à la main reste épinglé', () => {
+test('les 3 dernières annonces restent épinglées, 5 jours au plus ; un épinglé à la main reste', () => {
   const t = 1_000_000;
+  const J = 24 * 3_600_000;
+  assert.equal(DUREE_EPINGLE_ANNONCE, 5 * J);
+  const an = (n: number, age: number) => ({ id: `a${n}`, annonce: `a${n}`, epingle: true, quand: t - age, epingleJusqua: t - age + DUREE_EPINGLE_ANNONCE });
+  const main = { id: 'm', epingle: true, quand: t - 10 * J };
+  const vus = epinglesVisibles([an(1, 4 * J), an(2, 3 * J), an(3, 2 * J), an(4, J), main, an(5, 6 * J)], t).map((m) => m.id);
+  assert.deepEqual(vus, ['a4', 'a3', 'a2', 'm']);
   assert.ok(estEpingle({ epingle: true, epingleJusqua: t + DUREE_EPINGLE_ANNONCE }, t + 3_600_000));
   assert.ok(!estEpingle({ epingle: true, epingleJusqua: t + DUREE_EPINGLE_ANNONCE }, t + DUREE_EPINGLE_ANNONCE));
   assert.ok(estEpingle({ epingle: true }, t * 1000));
@@ -44,4 +50,12 @@ test('seules les images d\'annonce et les écrans du jeu sont acceptés', () => 
   assert.ok(!lienAnnonceValide('https://site.com'));
   assert.ok(!lienAnnonceValide('javascript:alert(1)'));
   assert.ok(lienAnnonceValide('#collection'));
+});
+
+test('une annonce se programme dans le futur, 90 jours au plus', () => {
+  const t = 1_700_000_000_000;
+  assert.equal(verifierProgrammation(t + 3_600_000, t), t + 3_600_000);
+  assert.equal(verifierProgrammation(t - 3_600_000, t), null);
+  assert.equal(verifierProgrammation(t + PROGRAMMATION_MAX + 1, t), null);
+  assert.equal(verifierProgrammation('demain', t), null);
 });

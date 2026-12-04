@@ -2,11 +2,11 @@
 // communication, illustrées par leur image (public/annonces/<image>.webp) et réécrites en court avec le ton
 // de JARVIS (300 caractères au plus, la limite du chat). Sans affichage : lu par le jeu (tableau de bord) et
 // par le serveur (functions/src/chat-general.ts), testé par tests/annonces-chat.test.ts.
-// - Publications « au bouton » : l'administrateur touche « Annoncer dans le chat » au tableau de bord, le jour
-//   où il poste sur Instagram.
+// - Publications « programmées » : l'administrateur choisit au tableau de bord la date et l'heure où JARVIS
+//   l'annonce (le serveur l'envoie tout seul), ou l'annonce tout de suite.
 // - Publications datées (calendrier de l'Avent à 18 h, cadeau de l'Avent à 6 h, heure de France) : envoyées
-//   toutes seules par le serveur (tâche « annoncerChat », chaque heure).
-// Chaque annonce reste épinglée 24 h en haut du chat (DUREE_EPINGLE_ANNONCE), puis devient un message normal.
+//   toutes seules par le serveur (tâche « annoncerChat », toutes les 15 minutes).
+// Épinglage : les 3 dernières annonces restent en haut du chat, 5 jours au plus (chat-general-regles.ts).
 
 export interface AnnonceChat {
   id: string;
@@ -19,7 +19,7 @@ export interface AnnonceChat {
   heure?: number; // … à partir de cette heure
 }
 
-// Publications Instagram envoyées au bouton (tableau de bord), dans l'ordre du Kit communication.
+// Publications Instagram programmées au tableau de bord, dans l'ordre du Kit communication.
 export const ANNONCES_BOUTON: AnnonceChat[] = [
   { id: 'classique', titre: 'Collection classique', image: 'classique-post', lien: '#collection', bouton: 'Voir la collection',
     texte: '🏟 Nouveau, coach : la collection classique ! 12 cartes des créateurs et lutteurs de la communauté dans l\'arène WBC, avec leurs propres actions. Toute l\'année, un booster peut en cacher une. Onglet « Classique » de ta Collection.' },

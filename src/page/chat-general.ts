@@ -5,7 +5,7 @@
 // sur l'onglet « Chat » de Social et sur le badge rond de JARVIS.
 
 import { FIREBASE, connexion } from './firebase';
-import { estEpingle, imageAnnonceValide, lienAnnonceValide, type MessageChat } from '../../functions/src/chat-general-regles';
+import { epinglesVisibles, imageAnnonceValide, lienAnnonceValide, type MessageChat } from '../../functions/src/chat-general-regles';
 import { EVENEMENT_NOEL, GROUPES_NOEL } from '../moteur';
 import { evenementNoelEnCours, queteNoelDu, texteRecompenseNoel } from './noel';
 
@@ -50,10 +50,11 @@ export async function lireChat(): Promise<{ messages: MessageLu[]; epingles: Mes
     requete({ from: [{ collectionId: 'chatGeneral' }], orderBy: [{ field: { fieldPath: 'quand' }, direction: 'DESCENDING' }], limit: 100 }),
     requete({ from: [{ collectionId: 'chatGeneral' }], where: { fieldFilter: { field: { fieldPath: 'epingle' }, op: 'EQUAL', value: { booleanValue: true } } }, limit: 10 }),
   ]);
-  // Une annonce de plus de 24 h n'est plus épinglée, même si le serveur ne l'a pas encore désépinglée.
-  const maintenant = Date.now();
-  const enFil = (m: MessageLu): MessageLu => (m.epingle && !estEpingle(m, maintenant) ? { ...m, epingle: false } : m);
-  return { messages: derniers.reverse().map(enFil), epingles: epingles.filter((m) => estEpingle(m, maintenant)).sort((a, b) => b.quand - a.quand) };
+  // Seules les 3 dernières annonces (5 jours au plus) restent en haut, même si le serveur ne les a pas encore rangées.
+  const haut = epinglesVisibles(epingles, Date.now());
+  const ids = new Set(haut.map((m) => m.id));
+  const enFil = (m: MessageLu): MessageLu => (m.epingle && !ids.has(m.id) ? { ...m, epingle: false } : m);
+  return { messages: derniers.reverse().map(enFil), epingles: haut };
 }
 
 // ---------- Pastille des nouveaux messages ----------
