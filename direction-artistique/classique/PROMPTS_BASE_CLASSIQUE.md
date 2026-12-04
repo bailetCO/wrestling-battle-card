@@ -530,6 +530,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Azerbaïdjan
 
+**✅ Azerbaïdjan intégré le 04/12/2026** (11 images, complet).
+
 ### Elvin Narzade (azerbaidjan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/azerbaidjan/azerbaidjan-1/presentation-mini.webp`.
 ```
