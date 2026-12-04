@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.84.2';
+export const VERSION = '0.85.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.85.0',
+    date: '2026-12-04',
+    lignes: [
+      'Boutique : chaque jour, 3 Légendaires de la série de base sont en vente directement au niveau Champion du Monde, avec leur illustration Champion (3 000 pièces).',
+      'Tu l\'as déjà en Légendaire ? Elle passe Champion. Déjà Champion ? Tu reçois un double pour ses étoiles.',
+      'Les 12 Champions du Monde ne se vendent plus : ils se gagnent en fin de saison sportive.',
+    ],
+  },
   {
     version: '0.84.2',
     date: '2026-12-04',
