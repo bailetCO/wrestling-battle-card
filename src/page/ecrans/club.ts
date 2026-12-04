@@ -5,20 +5,20 @@ import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
 import { acheterBooster, acheterChampion, joindreObjets, objetBuff, objetStyleNoel, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
-import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
+import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
 import { avecIllustration, carteJoueur, niveauDe } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete, vignette } from './commun';
+import { S, app, echap, enTete } from './commun';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
@@ -290,15 +290,17 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
-        <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>
-        <p>Ces cartes ne sortent jamais des boosters : gagne-les en fin de saison sportive, ou achète-les ici (${R_.saison.prixChampion} pièces l'exemplaire). Les doubles servent à leur donner des étoiles et des styles de carte.</p>
-        <ul class="liste-champions">${CHAMPIONS.map((l) => {
+        <h2 class="ruban or">Légendaires en Champion du Monde</h2>
+        <p class="note">Chaque jour, ${R_.saison.championsParJour} Légendaires de la série de base, vendues directement au niveau Champion du Monde, les mêmes pour tous. Déjà Légendaire chez toi : elle passe Champion. Déjà Champion : un double pour ses étoiles.</p>
+        <ul class="cartes-jour">${championsDuJour(jourDe()).map((id) => {
+          const l = trouverLutteur(id);
           const n = nbExemplaires(S.collection, l.id);
           const ok = S.collection.dollars >= R_.saison.prixChampion;
-          return `<li><span class="vignette">${vignette(l, 'champion')}</span>
-            <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '' + icone('cadenas') + ' verrouillée'}</small></span>
+          const bas = !n ? 'Nouvelle carte' : niveauDe(l.id) === 'champion' ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Passe Champion';
+          return `<li class="carte-du-jour">${miniCarteLutteur(l, bas, '', 'champion')}
             ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
         }).join('')}</ul>
+        <p class="note">De nouvelles Légendaires demain.</p>
       </section>
       <section class="bloc">
         <h2>Transfert de lutteur</h2>
@@ -417,11 +419,11 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   app.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
   app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
     b.addEventListener('click', () => {
-      const r = acheterChampion(S.collection, b.dataset.champion!);
+      const r = acheterChampion(S.collection, b.dataset.champion!, championsDuJour(jourDe()));
       if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Champion du Monde acheté', boosters: [r], ouvert: false }, () => refaire());
+      revelerPaquet({ titre: 'Légendaire en Champion du Monde', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));

@@ -140,7 +140,7 @@ test('saisons suivantes : fin aux Mondiaux, JO toutes les 4 saisons, cartes Cham
   }
 });
 
-test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200 $, étoiles avec les doubles', async () => {
+test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat au prix de la boutique, étoiles avec les doubles', async () => {
   const { CHAMPIONS, NATIONS, niveauCarte } = await import('../src/moteur/config');
   const { acheterChampion, gradeDe, ouvrirBooster, possede, prochaineFusion, fusionner } = await import('../src/page/collection');
   assert.equal(CHAMPIONS.length, 12);
@@ -154,13 +154,10 @@ test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200
   const hh = creerHasard(9);
   for (let i = 0; i < 300; i++) for (const id of ouvrirBooster(c, hh).cartes) assert.ok(!id.startsWith('champion-'));
   const id = CHAMPIONS[0].id;
-  c.dollars = 199;
+  // Plus en boutique (04/12/2026) : fin de saison seulement.
+  c.dollars = 1e6;
   assert.equal(typeof acheterChampion(c, id), 'string');
-  c.dollars = 400;
-  assert.notEqual(typeof acheterChampion(c, id), 'string');
-  assert.notEqual(typeof acheterChampion(c, id), 'string');
-  assert.equal(c.dollars, 0);
-  assert.equal(c.exemplaires[id], 2);
+  c.exemplaires[id] = 2;
   assert.ok(possede(c, id));
   // Les doubles servent aux étoiles (la carte est déjà au niveau Champion du Monde).
   const f = prochaineFusion(c, id)!;
