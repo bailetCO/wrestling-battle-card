@@ -30,7 +30,11 @@ import { annoncer } from './progression';
 import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
-import { combatNoelEnCours, finCombatNoel } from './tournoi-noel';
+import { combatNoelEnCours, finCombatNoel, tournoiNoelAffiche } from './tournoi-noel';
+import { tournoiEquipeEnLigne } from '../tournois-en-ligne';
+import { lireTournoiNoel } from '../tournoi-noel-en-ligne';
+import { maintenant } from '../heure';
+import { ouvrirChampionnat } from './clan';
 
 // ---------- Tournois ----------
 
@@ -96,6 +100,9 @@ export function ecranTournois(message = '') {
   const niv = niveauClub(S.collection);
   const equipeOk = niv >= R_.club.niveauTournoiEquipe && S.collection.club.length >= Q.duels;
   const enCours = S.tournoi && !S.tournoi.recompense;
+  // « En ligne » : seulement pendant un événement (Corentin, 04/12/2026).
+  const noelEnLigne = tournoiNoelAffiche();
+  const equipeEnLigne = tournoiEquipeEnLigne(maintenant());
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Tournois', 'Inscription en pièces, médailles à chaque combat gagné.')}
@@ -111,7 +118,7 @@ export function ecranTournois(message = '') {
           <li class="pt-bronze"><b>3e</b><span>${C.medailles[3]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[3]} ${icone('piece', 'pt-ico')}</span></li>
         </ul>
         <button class="principal" data-individuel ${enCours ? 'disabled' : ''}>Contre l'ordinateur</button>
-        <button class="secondaire" disabled>En ligne · bientôt</button>
+        ${noelEnLigne ? '<a class="secondaire lien-bouton" href="#tournoi-noel">En ligne · Tournoi de Noël</a>' : '<button class="secondaire" disabled>En ligne · pendant un événement</button>'}
         ${boutonTuto('individuel')}
       </section>
       <section class="bloc">
@@ -119,12 +126,15 @@ export function ecranTournois(message = '') {
         <p>Tes 5 lutteurs de Mon Club contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>
         ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} avec ${Q.duels} lutteurs (niveau actuel : ${niv || 'fermé'}, ${S.collection.club.length} lutteur${S.collection.club.length > 1 ? 's' : ''}).</p>`}
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
-        <button class="secondaire" disabled>En ligne · bientôt</button>
+        ${equipeEnLigne ? '<a class="secondaire lien-bouton" href="#clan" data-championnat>En ligne · Championnat par équipe</a>' : '<button class="secondaire" disabled>En ligne · pendant le Championnat</button>'}
         ${boutonTuto('equipe', false)}
       </section>
     </main>`;
   brancherTutos();
   app.querySelector('[data-reprendre-tournoi]')?.addEventListener('click', ecranTournoiEnCours);
+  app.querySelector('[data-championnat]')?.addEventListener('click', ouvrirChampionnat);
+  // Tournoi de Noël pas encore lu (écran ouvert directement) : on le lit, puis on redessine si besoin.
+  void lireTournoiNoel().then((change) => { if (change && location.hash === '#tournois') ecranTournois(message); }).catch(() => { /* pas de réseau */ });
   app.querySelector('[data-individuel]')?.addEventListener('click', () => ecranInscriptionIndividuel(R_.tournoi.individuel.parDefaut));
   app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe([...S.collection.club]));
   window.scrollTo(0, 0);

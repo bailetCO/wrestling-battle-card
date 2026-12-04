@@ -15,7 +15,7 @@ import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import type { Rarete } from '../moteur';
-import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE,
+import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
@@ -365,10 +365,22 @@ function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
 // Ouvre un booster (classique ou rare, au hasard) et ajoute ses cartes à la collection.
 // Carte de la collection classique glissée dans un booster classique, rare ou épique (CHANCES_CLASSIQUE, Corentin,
 // 03/12/2026) : une chance par booster, toute l'année ; en priorité une carte que le joueur n'a pas.
-export function carteClassiqueEnBooster(c: Collection, type: 'classique' | 'rare' | 'epique', hasard: Hasard): string | null {
+// Une carte classique est dévoilée le même jour que sa carte Noël (Corentin, 04/12/2026) : avant, elle n'est ni
+// montrée dans l'onglet Classique (sauf si le joueur l'a déjà), ni gagnable dans un booster.
+export function classiqueDevoilee(id: string, jour: string): boolean {
+  const noel = SERIE_CLASSIQUE.find((x) => x.id === id)?.noel;
+  const g = noel ? SERIE_NOEL.find((x) => x.id === noel)?.groupe : undefined;
+  const d = g ? GROUPES_NOEL.find((x) => x.id === g)?.devoile : undefined;
+  return !d || jour >= d;
+}
+export const cartesClassiquesDevoilees = (jour: string) => CARTES_CLASSIQUE.filter((l) => classiqueDevoilee(l.id, jour));
+
+export function carteClassiqueEnBooster(c: Collection, type: 'classique' | 'rare' | 'epique', hasard: Hasard, jour: string = jourParis(maintenant())): string | null {
   if (hasard() >= CHANCES_CLASSIQUE[type]) return null;
-  const manquantes = CARTES_CLASSIQUE.filter((l) => nbExemplaires(c, l.id) === 0);
-  const pool = manquantes.length ? manquantes : CARTES_CLASSIQUE;
+  const serie = cartesClassiquesDevoilees(jour);
+  if (!serie.length) return null;
+  const manquantes = serie.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : serie;
   return pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
 }
 
@@ -386,7 +398,7 @@ export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooste
   const noel = carteNoelEnBooster(c, type, hasard, jour);
   // Carte classique (toute l'année) : elle remplace une autre carte tirée au hasard et s'ouvre en dernier (juste
   // avant la carte Noël s'il y en a une aussi).
-  const classique = carteClassiqueEnBooster(c, type, hasard);
+  const classique = carteClassiqueEnBooster(c, type, hasard, jour);
   if (classique) { cartes.shift(); cartes.push(classique); }
   if (noel) { cartes.shift(); cartes.push(noel); }
   const nouvelles: string[] = [];

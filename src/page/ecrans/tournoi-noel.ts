@@ -7,6 +7,7 @@ import { Partie } from '../partie';
 import { sessionActuelle } from '../firebase';
 import { compteActuel } from '../compte';
 import { enregistrerFiche } from '../personnage';
+import { tournoiIndividuelEnLigne } from '../tournois-en-ligne';
 import { appliquerPhoto } from '../photos-cartes';
 import { poserFond } from '../fonds';
 import { sonFin } from '../son';
@@ -53,18 +54,20 @@ const nomLutteur = (id: string) => { try { return trouverLutteur(id).nom; } catc
 
 // ---------- Accueil : bannière, icône ----------
 
+// Le tournoi se montre (bannière, bouton « En ligne » de l'écran Tournois) des inscriptions à la fin de l'affichage
+// du résultat, ou tant que la récompense attend.
+export function tournoiNoelAffiche(): boolean {
+  const t = tournoiNoel();
+  return tournoiIndividuelEnLigne(phaseActuelle(), t?.finCombats ?? null, actionAFaire(uid()) === 'recompense', maintenant());
+}
+
 // Bannière du tournoi dans le carrousel des événements (vide : pas de tournoi à montrer).
 export function bandeauTournoiNoel(): string {
   const t = tournoiNoel();
   const p = phaseActuelle();
-  if (!t || !p || p === 'avant') return '';
+  if (!t || !tournoiNoelAffiche()) return '';
   const moi = moiNoel();
-  const now = new Date(maintenant());
   const action = actionAFaire(uid());
-  if (p === 'fini') {
-    const finVisible = new Date(t.finCombats).getTime() + TOURNOI_NOEL.resultatsVisibles * 3_600_000;
-    if (action !== 'recompense' && now.getTime() > finVisible) return '';
-  }
   const ligne = ligneDecompteNoel();
   const titre = p === 'inscriptions' ? (moi?.inscrit ? 'inscrit ✓' : 'inscris-toi !')
     : p === 'combats' ? (moi?.inscrit ? (action === 'combat' ? 'à toi de jouer !' : 'combats joués ✓') : 'c\'est parti !')

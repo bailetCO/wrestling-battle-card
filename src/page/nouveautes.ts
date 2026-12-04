@@ -15,6 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Les épiques et légendaires de la série de base rejoignent l\'onglet Classique, avec l\'habillage classique.',
       'Ta photo est devenue une illustration ? Coche « Rendre ma carte collectionnable » : tes amis la voient dans l\'onglet « Personnage » de leur Collection, toujours à jour.',
       'Les cartes Personnage illustrées portent maintenant la mention « Player Collection ».',
+      'Tournois : le bouton « En ligne » s\'allume pendant un événement (Tournoi de Noël en individuel, Championnat par équipe de ton pôle).',
     ],
   },
   {

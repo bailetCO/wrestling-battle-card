@@ -8,7 +8,7 @@ import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
-import { buffDe, carteConnue, ouvrirBooster } from '../collection';
+import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
 import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
@@ -296,13 +296,16 @@ function groupeBaseClassique(): string {
 
 function contenuClassique(): string {
   const pc = (x: number) => `${Math.round(x * 100)} %`;
-  const n = CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)).length;
-  const triees = [...CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)), ...CARTES_CLASSIQUE.filter((l) => !possede(S.collection, l.id))];
+  // Cartes dévoilées avec leur carte Noël (04/12/2026) : les autres « à venir », sauf celles déjà gagnées.
+  const visibles = CARTES_CLASSIQUE.filter((l) => classiqueDevoilee(l.id, jourDe()) || possede(S.collection, l.id));
+  const aVenir = CARTES_CLASSIQUE.length - visibles.length;
+  const n = visibles.filter((l) => possede(S.collection, l.id)).length;
+  const triees = [...visibles.filter((l) => possede(S.collection, l.id)), ...visibles.filter((l) => !possede(S.collection, l.id))];
   return `
     <section class="groupe serie-classique">
-      <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${CARTES_CLASSIQUE.length} cartes</small></h2>
+      <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${visibles.length} cartes</small></h2>
       <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
-      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>
+      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>★</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
     ${groupeBaseClassique()}
     ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
