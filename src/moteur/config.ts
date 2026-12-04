@@ -1231,7 +1231,13 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-coachdavilutte', nation: 'europe', createur: 'Coach David', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'coach', pays: 'france', modele: 'ouzbekistan-3' },
   // Jo, lutteuse connue, France (Corentin, 03/12/2026) : décor du groupe rouge, la lutte sur sable à La Réunion
   // (Légendaire : en garde dans un cercle tracé dans le sable ; Champion : victoire sur la plateforme flottante).
-  { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa', style: 'Lutteuse de pression, très physique' },
+  { id: 'noel-jo', nation: 'europe', createur: 'Jo', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'usa', style: 'Lutteuse de pression' },
+  // Rifat, jeune lutteur français (Corentin, 03/12/2026, accord des parents) : décor du groupe rouge, plage de La Réunion
+  // (Légendaire : il soulève son adversaire en ceinture ; Champion : médaille d'or, bras levés devant la foule).
+  { id: 'noel-rifat', nation: 'europe', createur: 'Rifat', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', pays: 'france', modele: 'europe-technicien', style: 'Technicien des ceintures' },
+  // Améline, lutteuse française (Corentin, 03/12/2026) : décor du groupe rouge, La Réunion (Légendaire : simple jambe
+  // dans les vagues ; Champion : médaille d'or, main sur le cœur, feu d'artifice sur le lagon).
+  { id: 'noel-ameline', nation: 'europe', createur: 'Améline', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'kirghizistan-1', style: 'Lutteuse rapide et explosive' },
   // Groupe « maillot de Noël » (dévoilé le 22 décembre) : StickiFlo, lutteur connu, « le bûcheron fou » (accord donné,
   // Corentin, 03/12/2026), nation affichée Pôle Nord 🎅🏻 ; modèle : le poids lourd géorgien au suplex dévastateur.
   { id: 'noel-stickiflo', nation: 'europe', createur: 'StickiFlo', rarete: 'legendaire', illustree: true, groupe: 'noel', categorie: 'lutteur', mention: 'Lutteur', pays: 'polenord', modele: 'georgie-2' },
@@ -1315,9 +1321,36 @@ export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).m
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] });
 });
 
+// Collection classique (Corentin, 03/12/2026) : les mêmes 12 personnes que la série Noël, en arène WBC et maillot
+// WBC (illustrations dans createurs/<code>/classique/). Statistiques et actions d'un AUTRE modèle que leur carte Noël
+// (tableau validé le 03/12/2026), sans le bonus de Noël. Ordre = numérotation ; le total s'ajuste à chaque ajout.
+export const SERIE_CLASSIQUE: { id: string; noel: string; modele: string; style?: string }[] = [
+  { id: 'classique-cocoach', noel: 'noel-cocoach', modele: 'champion-japon' },
+  { id: 'classique-quentin', noel: 'noel-quentin', modele: 'champion-usa' },
+  { id: 'classique-malik', noel: 'noel-malik', modele: 'champion-iran' },
+  { id: 'classique-resul', noel: 'noel-resul', modele: 'champion-azerbaidjan' },
+  { id: 'classique-tengiz', noel: 'noel-tengiz', modele: 'champion-turquie' },
+  { id: 'classique-christophe', noel: 'noel-christophe', modele: 'champion-ouzbekistan' },
+  { id: 'classique-sofiane', noel: 'noel-sofiane', modele: 'georgie-2' },
+  { id: 'classique-teamwarrior', noel: 'noel-teamwarrior', modele: 'russie-pression' },
+  { id: 'classique-coachdavilutte', noel: 'noel-coachdavilutte', modele: 'afrique-4' },
+  { id: 'classique-jo', noel: 'noel-jo', modele: 'kazakhstan-2' },
+  { id: 'classique-rifat', noel: 'noel-rifat', modele: 'iran-2' },
+  { id: 'classique-ameline', noel: 'noel-ameline', modele: 'turquie-1' },
+];
+// Cartes classiques dans les boosters ordinaires (Corentin, 03/12/2026) : toute l'année, une chance par booster qu'une
+// de ses cartes soit remplacée par une carte classique, en priorité une que le joueur n'a pas.
+export const CHANCES_CLASSIQUE = { classique: 0.01, rare: 0.03, epique: 0.05 };
+export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
+  const noel = SERIE_NOEL.find((x) => x.id === c.noel)!;
+  const base = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
+  return { ...base, id: c.id, nom: noel.createur, origine: mentionCarte(noel.categorie === 'lutteur' ? (noel.mention ?? 'Lutteur') : noel.categorie === 'equipe' ? 'Team' : noel.categorie === 'coach' ? 'Coach' : 'Créateur', noel.pays), rarete: noel.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+});
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

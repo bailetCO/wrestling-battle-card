@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_NOEL, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -11,8 +11,9 @@ import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMeda
 import { buffDe, carteConnue, ouvrirBooster } from '../collection';
 import { ameliorationNoel, devoileeLe, etoileNoel, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { TOTAL_BASE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
+import { TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
+const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
 import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
@@ -25,6 +26,9 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
+import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
+
+const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
 // ---------- Choix du deck ----------
 
@@ -194,6 +198,7 @@ function ongletsSeries(): string {
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
     { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
     { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
+    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues(CARTES_CLASSIQUE)}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
   ];
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = 'base';
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
@@ -224,8 +229,9 @@ export function blocQueteNoel(): string {
 
 // Améliorer ses cartes de la série Noël avec des pièces (02/12/2026) : évolution en Champion du Monde,
 // ou une étoile sur une action (en plus de la fusion avec des doubles).
-function blocAmeliorerNoel(): string {
-  const miennes = CARTES_NOEL.filter((l) => possede(S.collection, l.id));
+// Aussi pour la collection classique (Corentin, 03/12/2026 : mêmes prix).
+function blocAmeliorerNoel(serie: DefLutteur[] = CARTES_NOEL): string {
+  const miennes = serie.filter((l) => possede(S.collection, l.id));
   if (!miennes.length) return '';
   const lignes = miennes.map((l) => {
     const a = ameliorationNoel(S.collection, l.id);
@@ -264,11 +270,26 @@ function contenuNoel(): string {
     </section>`;
 }
 
+// Onglet de la collection classique (Corentin, 03/12/2026) : les 12 cartes (possédées ou à gagner), toute l'année
+// dans les boosters, et l'amélioration avec des pièces.
+function contenuClassique(): string {
+  const pc = (x: number) => `${Math.round(x * 100)} %`;
+  const n = CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)).length;
+  const triees = [...CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)), ...CARTES_CLASSIQUE.filter((l) => !possede(S.collection, l.id))];
+  return `
+    <section class="groupe serie-classique">
+      <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${CARTES_CLASSIQUE.length} cartes</small></h2>
+      <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
+      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>
+    </section>
+    ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
+}
+
 // Choix de la carte à habiller : toutes les cartes possédées, sauf celles de la série du style et les
 // cartes déjà habillées. Pose définitive, après confirmation.
 export function fenetreHabiller(style: IdStyle) {
   const st = S.collection.stylesSerie;
-  const candidates = [...cartes(), ...CARTES_NOEL].filter((l) => possede(S.collection, l.id) && !S.collection.toutDebloque && !refusStyle(st, style, l.id, true));
+  const candidates = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => possede(S.collection, l.id) && !S.collection.toutDebloque && !refusStyle(st, style, l.id, true));
   const f = ouvrirFenetre(`
     <h2>Habiller une carte</h2>
     <p>Choisis la carte qui reçoit le style Noël : neige qui tombe et badge du père Noël. <b>C'est pour toujours</b> (un style par carte).</p>
@@ -297,7 +318,7 @@ export function fenetreHabiller(style: IdStyle) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'noel' ? contenuNoel() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre))).map(({ titre, liste, replie }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
@@ -499,6 +520,7 @@ function blocCadres(def: DefLutteur): string {
 
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
+  if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
   if (CHAMPIONS.includes(def)) return `Récompense de fin de saison, ou à acheter dans la boutique de Mon Club (${R_.saison.prixChampion} pièces).`;
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';
@@ -511,14 +533,28 @@ export function ouObtenir(def: DefLutteur): string {
   }
 }
 
+// Compte Instagram d'une personne réelle (03/12/2026) : petit bouton sous la carte, seulement si l'administrateur
+// a posé un lien (reglages/instagram). Ouvre le compte dans un nouvel onglet.
+function remplirInstagram(fenetre: HTMLElement, id: string) {
+  if (!cartePersonneReelle(id)) return;
+  void lireLiensInstagram().then((liens) => {
+    const zone = fenetre.querySelector<HTMLElement>('.zone-instagram');
+    const lien = liens[id];
+    if (!zone || !zone.isConnected || !lien) return;
+    zone.innerHTML = `<a class="bouton-instagram" href="${lien}" target="_blank" rel="noopener noreferrer">${ICONE_INSTAGRAM} Voir son Instagram</a>`;
+  });
+}
+
 // Carte pas encore gagnée : on la voit en entier, grisée, avec l'endroit où l'obtenir.
 export function fenetreCarteVerrouillee(def: DefLutteur) {
   const f = ouvrirFenetre(`
     <div class="fenetre-carte carte-grisee"><span class="cadenas" aria-hidden="true">${icone('cadenas')}</span>${carteJoueur(def)}</div>
     <p class="note"><b>Pas encore dans ta collection</b> · ${NOM_RARETE[def.rarete]}</p>
     <p class="note"><b>Où l'obtenir :</b> ${ouObtenir(def)}</p>
+    <div class="zone-instagram"></div>
     <div class="deck-boutons"><button class="lien" data-fermer>Fermer</button></div>`, true);
   activerReflets(f);
+  remplirInstagram(f, def.id);
 }
 
 // Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
@@ -540,6 +576,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   const n = nbExemplaires(S.collection, def.id);
   const f2 = ouvrirFenetre(`
     <div class="fenetre-carte">${carteJoueur(def)}</div>
+    <div class="zone-instagram"></div>
     <p class="note">${n > 0 ? `${n} exemplaire${n > 1 ? 's' : ''} · ${NOM_RARETE[niveauDe(def.id)]}${niveauDe(def.id) !== def.rarete ? ` (au départ ${NOM_RARETE[def.rarete].toLowerCase()})` : ''}` : 'Carte du mode test'}${f ? (f.doublesDispo >= f.doublesNecessaires ? ` · fusion possible (${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'})` : ` · ${f.type === 'grade' ? NOM_RARETE[f.niveau] : 'étoile'} : ${f.doublesDispo}/${f.doublesNecessaires} doubles`) : ''}</p>
     ${blocIllustrations(def)}
     ${blocStyleSerie(def)}
@@ -552,6 +589,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
       <button class="lien" data-fermer>Fermer</button>
     </div>`, true);
   activerReflets(f2);
+  remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
@@ -647,7 +685,7 @@ export function sectionFragments(): string {
 export function ecranFusion(message = '') {
   const E = R_.fusion.exemplairesParNiveau;
   S.partie = null;
-  const miens = [...cartes(), ...CARTES_NOEL].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
+  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
     .sort((a, b) => {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);

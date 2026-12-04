@@ -30,5 +30,26 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-teamwarrior': { ...createur('teamwarrior/noel', '50% 30%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-sofiane': { ...createur('sofiane/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // maillot rouge, 8 décembre
   'noel-jo': { ...createur('jo/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
+  'noel-rifat': { ...createur('rifat/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteur, maillot rouge, 8 décembre (03/12/2026)
+  'noel-ameline': { ...createur('ameline/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
   'noel-stickiflo': { ...createur('stickiflo/noel', '50% 25%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot de Noël, 22 décembre
+};
+
+// Collection classique (03/12/2026, étape 2) : arène WBC, maillot WBC, nouvelles poses, images validées par
+// Corentin dans createurs/<code>/classique/ (direction-artistique/classique/PROMPTS_CLASSIQUE.md). Clé : la carte
+// classique (classique-<code>, SERIE_CLASSIQUE dans config.ts ; étape 3, cartes dans le jeu).
+const deux = (x: IllustrationsStudio): IllustrationsStudio => ({ ...x, niveaux: ['legendaire', 'champion'] });
+export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
+  'classique-cocoach': createur('cocoach/classique', '50% 20%', '50% 0%'),
+  'classique-quentin': createur('quentin/classique', '50% 20%', '50% 0%'),
+  'classique-malik': createur('malik/classique', '50% 20%', '50% 0%'),
+  'classique-resul': createur('resul/classique', '50% 20%', '50% 0%'),
+  'classique-tengiz': createur('tengiz/classique', '50% 20%', '50% 0%'),
+  'classique-christophe': createur('christophe/classique', '50% 20%', '50% 0%'),
+  'classique-sofiane': deux(createur('sofiane/classique', '50% 20%', '50% 0%')),
+  'classique-teamwarrior': deux(createur('teamwarrior/classique', '50% 20%', '50% 0%')),
+  'classique-coachdavilutte': deux(createur('coachdavilutte/classique', '50% 20%', '50% 0%')),
+  'classique-jo': deux(createur('jo/classique', '50% 20%', '50% 0%')),
+  'classique-rifat': deux(createur('rifat/classique', '50% 20%', '50% 0%')),
+  'classique-ameline': deux(createur('ameline/classique', '50% 20%', '50% 0%')),
 };

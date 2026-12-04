@@ -83,9 +83,16 @@ export async function lireTournoiNoel(forcer = false): Promise<boolean> {
   return JSON.stringify([etat.tournoi, etat.moi]) !== avant;
 }
 
-export async function inscrireNoel() {
-  await appeler({ action: 'inscrire' });
+// coach : pseudo et identifiant de coach, pour que les autres inscrits puissent l'ajouter en ami (03/12/2026).
+export async function inscrireNoel(coach?: { pseudo: string; idCoach: string }) {
+  await appeler({ action: 'inscrire', ...(coach ? { coach } : {}) });
   await lireTournoiNoel(true);
+}
+
+// Les inscrits (seulement pour un inscrit) : n = position, pour l'invitation au pôle (03/12/2026).
+export interface Participant { n: number; nom: string; pseudo: string | null; idCoach: string | null; moi: boolean }
+export async function participantsNoel(): Promise<Participant[]> {
+  return (await appeler<{ participants: Participant[] }>({ action: 'participants' })).participants;
 }
 
 // Un duel commencé : s'il n'est pas fini (page rechargée, téléphone fermé), il compte comme perdu.

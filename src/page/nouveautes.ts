@@ -2,11 +2,71 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.75.3';
+export const VERSION = '0.77.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.77.0',
+    date: '2026-12-03',
+    lignes: [
+      'Tournoi de Noël : entraîne-toi pendant les inscriptions ! Un tournoi de 8 cartes, avec les mêmes combats et le même classement, sans récompense.',
+      'Vois les autres inscrits : ajoute-les en ami, ou invite-les dans ton pôle (Social › Pôle pour accepter une invitation).',
+      'Nouveau classement du tournoi : la place d\'abord, puis les tombés, puis les points, puis les périodes jouées (moins, c\'est mieux).',
+    ],
+  },
+  {
+    version: '0.76.0',
+    date: '2026-12-03',
+    lignes: [
+      'Nouveau : la collection classique ! 12 cartes des créateurs et lutteurs de la communauté, dans l\'arène WBC, avec de nouvelles poses.',
+      'Elles ont leurs propres statistiques et actions, différentes de leur carte Noël.',
+      'Toute l\'année, un booster peut en contenir une : 1 % pour un classique, 3 % pour un rare, 5 % pour un épique.',
+      'Nouvel onglet « Classique » dans ta Collection. Une Légendaire devient Champion du Monde par la fusion ou avec des pièces.',
+    ],
+  },
+  {
+    version: '0.75.8',
+    date: '2026-12-03',
+    lignes: [
+      'Carte Champion du Monde de Rifat retouchée à la demande du lutteur : des bras un peu plus costauds.',
+      'Sa carte arrive toujours avec le groupe maillot rouge, le mardi 8 décembre.',
+    ],
+  },
+  {
+    version: '0.75.7',
+    date: '2026-12-03',
+    lignes: [
+      'Correction : le jeune lutteur français de la série Noël s\'appelle Rifat (et non Rinat).',
+      'Sa carte arrive toujours avec le groupe maillot rouge, le mardi 8 décembre.',
+    ],
+  },
+  {
+    version: '0.75.6',
+    date: '2026-12-03',
+    lignes: [
+      'Nouvelle carte de la série Noël : Améline, lutteuse française, dans le groupe maillot rouge (dévoilé le mardi 8 décembre).',
+      'Sa carte Légendaire la montre en pleine attaque dans les vagues de La Réunion ; fusionne-la pour sa version Champion du Monde, sous le feu d\'artifice.',
+      'Le style de la carte de Jo est raccourci (« Lutteuse de pression ») pour s\'afficher en entier.',
+    ],
+  },
+  {
+    version: '0.75.5',
+    date: '2026-12-03',
+    lignes: [
+      'Nouvelle carte de la série Noël : Rifat, jeune lutteur français, dans le groupe maillot rouge (dévoilé le mardi 8 décembre).',
+      'Sa carte Légendaire le montre soulevant son adversaire sur le sable de La Réunion ; fusionne-la pour sa version Champion du Monde, médaille d\'or au cou.',
+    ],
+  },
+  {
+    version: '0.75.4',
+    date: '2026-12-03',
+    lignes: [
+      'Cartes de vraies personnes (série Noël, Créateurs) : un bouton « Voir son Instagram » dans la fiche de la carte, quand la personne a choisi de partager son compte.',
+      'Un appui ouvre son compte Instagram dans un nouvel onglet : de quoi suivre les lutteurs et créateurs de la collection.',
+    ],
+  },
   {
     version: '0.75.3',
     date: '2026-12-03',

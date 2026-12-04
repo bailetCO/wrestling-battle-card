@@ -4,7 +4,7 @@
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
-import { ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
+import { ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
 import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
 
 // Audit S5 (30/11/2026) : le nom vient parfois d'un autre joueur (fiche en ligne, membre de clan) :
@@ -144,13 +144,14 @@ export function apparenceDe(def: DefLutteur): Apparence {
       images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, photo.carte])),
     };
   }
-  const studio = ILLUSTRATIONS_STUDIO[def.id];
+  const studio = ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id];
   if (studio) return { ...base, ...illustrationsStudio(studio) };
   // Créateurs : une seule illustration, montrée quel que soit le niveau affiché.
   const createur = ILLUSTRATIONS_CREATEURS[def.id];
   if (createur) { const a = illustrationsStudio(createur); return { ...base, ...a, image: Object.values(a.images ?? {})[0] }; }
   return base;
 }
+
 
 // Illustrations officielles WBC Studio (outils/importer_studio.py) : une image grand format par
 // niveau atteignable (dès la rareté de départ) et la présentation en petit pour les vignettes.

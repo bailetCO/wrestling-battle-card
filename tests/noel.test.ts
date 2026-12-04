@@ -238,6 +238,10 @@ test('série Noël : statistiques et actions de leur rareté, un modèle différ
     assert.ok(m, `${c.id} : modèle inconnu`);
     assert.equal(m!.rarete, c.rarete, `${c.id} : modèle d'une autre rareté`);
   }
+  // Deux cartes Noël peuvent avoir les mêmes actions (Corentin, 03/12/2026 : il n'y a pas assez de Légendaires aux
+  // actions différentes), jamais le même modèle (contrôlé plus haut) : leurs chiffres restent différents.
+  const chiffres = CARTES_NOEL.map((l) => `${l.rarete}:${l.force}:${l.enduranceMax}:${l.recuperation}:${[...l.actions].sort().join(',')}`);
+  assert.equal(new Set(chiffres).size, CARTES_NOEL.length, 'deux cartes Noël sont identiques');
   // Des actions en double sont permises dans la série, mais pas dans une même famille (Corentin, 04/12/2026).
   for (const f of new Set(CARTES_NOEL.map((l) => l.familleNoel))) {
     const jeux = CARTES_NOEL.filter((l) => l.familleNoel === f).map((l) => [...l.actions].sort().join(','));
@@ -325,5 +329,5 @@ test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de No
   assert.equal(c.familleNoel, 'noel');
   assert.equal(SERIE_NOEL.find((x) => x.id === 'noel-stickiflo')!.groupe, 'noel');
   assert.equal(GROUPES_NOEL.find((g) => g.id === 'noel')!.devoile, '2026-12-22');
-  assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [15, 16]); // après Jo (13, 14)
+  assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [19, 20]); // après Jo, Rifat et Améline
 });

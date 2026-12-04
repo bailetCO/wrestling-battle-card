@@ -5,6 +5,24 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 
 ## En attente
 
+### À faire après le Tournoi de Noël (noté le 03/12/2026)
+Corentin a choisi de faire d'abord les idées du tournoi ; celles-ci suivent, dans cet ordre conseillé.
+- **Ordre des collections** · petite : onglets du plus récent au plus ancien (Classique, Noël, Mon lutteur,
+  Créateurs, Série de base) ; à confirmer : l'onglet ouvert par défaut.
+- **Carte de l'accueil qui pivote** · petite : on la touche et elle tourne sur elle-même en suivant le doigt, sans
+  bouger du centre du tapis. À trancher : montrer le dos et revenir de face au lâcher (conseillé), ou rester
+  où on la lâche, ou petite inclinaison seulement. Un simple appui ouvre toujours la carte.
+- **Boutique, Champions du Monde** · petite à moyenne : vraies illustrations au lieu des anciens portraits dessinés,
+  3 Champions au hasard chaque jour (les mêmes pour tous), prix plus haut (aujourd'hui 200 pièces ; conseillé
+  3 000, comme une Légendaire Noël → Champion). À trancher : parmi les 12 Champions du Monde ou parmi les 120
+  lutteurs en version Champion ; le prix.
+- **Social** · moyenne : « Mes amis » en premier ; bouton « Voir le profil » (pseudo, niveau, carte Personnage) ;
+  il faut une petite lecture serveur de la carte d'un ami. Montrée seulement aux amis.
+- **Collection classique + série de base** · grosse : les 24 épiques et 12 légendaires de la série de base (96
+  illustrations déjà faites) prennent le modèle classique (logo WBC, Classic Collection, numéro) en gardant
+  leur illustration ; total 018 → environ 114. À trancher : mêmes cartes habillées (conseillé) ou nouvelles
+  cartes à gagner.
+
 ### JARVIS dans le jeu (noté le 02/12/2026) · grosse
 - **Joueur** : dans la fenêtre 🐞, « Discuter avec JARVIS » : il pose des questions pour comprendre le
   problème, connaît les problèmes déjà connus et leurs solutions, guide le joueur, puis joint le résumé au

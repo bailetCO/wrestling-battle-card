@@ -60,7 +60,10 @@ service cloud.firestore {
     match /reglages/{id} {
       allow read: if true;
       allow write: if id == 'noel' && admin()
-        && request.resource.data.keys().hasOnly(['boutique']) && request.resource.data.boutique is bool;
+        && request.resource.data.keys().hasOnly(['boutique']) && request.resource.data.boutique is bool
+        || id == 'instagram' && admin()
+        && request.resource.data.keys().hasOnly(['liens']) && request.resource.data.liens is map
+        && request.resource.data.liens.size() <= 300;
     }
     match /presences/{appareil} {
       allow read: if admin();

@@ -15,7 +15,7 @@ import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import type { Rarete } from '../moteur';
-import { CARTES_NOEL,
+import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
@@ -169,7 +169,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
@@ -363,6 +363,15 @@ function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
 }
 
 // Ouvre un booster (classique ou rare, au hasard) et ajoute ses cartes à la collection.
+// Carte de la collection classique glissée dans un booster classique, rare ou épique (CHANCES_CLASSIQUE, Corentin,
+// 03/12/2026) : une chance par booster, toute l'année ; en priorité une carte que le joueur n'a pas.
+export function carteClassiqueEnBooster(c: Collection, type: 'classique' | 'rare' | 'epique', hasard: Hasard): string | null {
+  if (hasard() >= CHANCES_CLASSIQUE[type]) return null;
+  const manquantes = CARTES_CLASSIQUE.filter((l) => nbExemplaires(c, l.id) === 0);
+  const pool = manquantes.length ? manquantes : CARTES_CLASSIQUE;
+  return pool[Math.min(pool.length - 1, Math.floor(hasard() * pool.length))].id;
+}
+
 export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooster, jour: string = jourParis(maintenant())): Booster {
   const B = REGLES.collection.boosters;
   const type: TypeBooster = impose ?? (hasard() < B.chanceRare ? 'rare' : 'classique');
@@ -375,6 +384,10 @@ export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooste
   ];
   // Carte Noël (décembre) : elle remplace la 1re carte tirée au hasard et s'ouvre en dernier.
   const noel = carteNoelEnBooster(c, type, hasard, jour);
+  // Carte classique (toute l'année) : elle remplace une autre carte tirée au hasard et s'ouvre en dernier (juste
+  // avant la carte Noël s'il y en a une aussi).
+  const classique = carteClassiqueEnBooster(c, type, hasard);
+  if (classique) { cartes.shift(); cartes.push(classique); }
   if (noel) { cartes.shift(); cartes.push(noel); }
   const nouvelles: string[] = [];
   for (const id of cartes) {

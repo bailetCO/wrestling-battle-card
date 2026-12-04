@@ -11,7 +11,9 @@ import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
-import { EVENEMENT_NOEL, REGLES } from '../../moteur';
+import { CARTES_NOEL, EVENEMENT_NOEL, REGLES } from '../../moteur';
+import { changerLienInstagram, lireLiensInstagram } from '../instagram';
+import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
 
@@ -134,6 +136,38 @@ function remplirNoel(zone: HTMLElement) {
       (ev.currentTarget as HTMLButtonElement).disabled = true;
       changerBoutiqueNoel(!ouverte).then(() => remplirNoel(zone)).catch((e) => { zone.querySelector('.tb-noel-msg')!.textContent = (e as Error).message; });
     });
+  });
+}
+
+// ---------- Instagram des cartes de personnes réelles (03/12/2026) ----------
+
+function remplirInstagramAdmin(zone: HTMLElement, choisie = '') {
+  void Promise.all([lireLiensInstagram(true), lireCreateursActifs().catch(() => [])]).then(([liens, createurs]) => {
+    if (!zone.isConnected) return;
+    const cartes = [...CARTES_NOEL.map((c) => ({ id: c.id, nom: `${c.nom} (Noël)` })),
+      ...createurs.map((cr) => ({ id: idCarteCreateur(cr.code), nom: `${cr.nom} (Créateur)` }))];
+    const id = cartes.some((c) => c.id === choisie) ? choisie : cartes[0]?.id ?? '';
+    const options = cartes.map((c) => `<option value="${c.id}"${c.id === id ? ' selected' : ''}>${echap(c.nom)}${liens[c.id] ? ' · 📸' : ''}</option>`).join('');
+    const avec = cartes.filter((c) => liens[c.id]).length;
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Instagram des cartes <small>${avec} lien${avec > 1 ? 's' : ''}</small></h2>
+      <p class="note">Cartes de personnes réelles (série Noël et Créateurs). Avec un lien, la fiche de la carte dans la Collection montre un bouton « Voir son Instagram ». Sans lien, pas de bouton.</p>
+      <label class="note">Carte <select data-ig-carte>${options}</select></label>
+      <label class="note">Lien <input type="url" data-ig-lien placeholder="https://www.instagram.com/pseudo" value="${echap(liens[id] ?? '')}"></label>
+      <div class="fin-boutons"><button class="principal" data-ig-enregistrer>Enregistrer</button>${liens[id] ? '<button class="secondaire" data-ig-retirer>Retirer le lien</button>' : ''}</div>
+      <p class="note tb-ig-msg" role="status"></p></section>`;
+    const msg = zone.querySelector<HTMLElement>('.tb-ig-msg')!;
+    const carte = () => zone.querySelector<HTMLSelectElement>('[data-ig-carte]')!.value;
+    zone.querySelector('[data-ig-carte]')!.addEventListener('change', () => remplirInstagramAdmin(zone, carte()));
+    const changer = (lien: string | null) => {
+      zone.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      const c = carte();
+      changerLienInstagram(c, lien).then(() => remplirInstagramAdmin(zone, c)).catch((e) => {
+        msg.textContent = (e as Error).message;
+        zone.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      });
+    };
+    zone.querySelector('[data-ig-enregistrer]')!.addEventListener('click', () => changer(zone.querySelector<HTMLInputElement>('[data-ig-lien]')!.value));
+    zone.querySelector('[data-ig-retirer]')?.addEventListener('click', () => changer(null));
   });
 }
 
@@ -379,7 +413,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -398,6 +432,8 @@ export function ecranTableau() {
       <button class="principal" type="button" data-tb-tournoi>Ouvrir le bloc tournoi</button></section>`;
     zoneTournoi.querySelector('[data-tb-tournoi]')!.addEventListener('click', () => allerAuBlocTournoi());
   });
+  const zoneInstagram = app.querySelector<HTMLElement>('.zone-instagram-admin')!;
+  void pret.then((oui) => { if (oui && zoneInstagram.isConnected) remplirInstagramAdmin(zoneInstagram); });
   const zoneCadeaux = app.querySelector<HTMLElement>('.zone-cadeaux-evt')!;
   void pret.then((oui) => { if (oui && zoneCadeaux.isConnected) remplirCadeauxEvenements(zoneCadeaux); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });

@@ -1,7 +1,7 @@
 // Séries de cartes et styles (étape 1, 02/12/2026, décisions de Corentin ; sans affichage).
 // - Séries : Base (les 120 lutteurs, les 12 Champions du Monde, Darius et Cocoach), Personnage (la carte
 //   Personnage ; bientôt une 2e possible), Créateurs (cartes des codes créateurs), Noël (❄ : versions Noël
-//   des créateurs, SERIE_NOEL dans config.ts).
+//   des créateurs, SERIE_NOEL dans config.ts), Classique (collection classique, SERIE_CLASSIQUE, 03/12/2026).
 // - Numéro de série : un numéro par ILLUSTRATION (une par rareté atteignable, de la rareté de départ de
 //   la carte jusqu'au Champion du Monde), dans l'ordre : nation, lutteur, rareté ; puis les Champions du
 //   Monde et les cartes à part. Série Noël : numérotation à part, dans l'ordre de SERIE_NOEL.
@@ -9,10 +9,10 @@
 //   l'habille pour toujours. La carte reste dans sa série (affichée habillée) et apparaît aussi à la fin
 //   de la série du style. Une carte ne reçoit pas le style de sa propre série.
 
-import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
-export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel';
+export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique';
 export type IdStyle = 'noel';
 export const STYLES: IdStyle[] = ['noel'];
 export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
@@ -22,11 +22,13 @@ export const SERIES: { id: IdSerie; nom: string }[] = [
   { id: 'personnage', nom: 'Mon lutteur' },
   { id: 'createurs', nom: 'Créateurs' },
   { id: 'noel', nom: 'Noël' },
+  { id: 'classique', nom: 'Classique' },
 ];
 
 export function serieDe(id: string): IdSerie {
   if (id === ID_PERSONNAGE || id === ID_ADVERSE || id.startsWith(`${ID_PERSONNAGE}-`)) return 'personnage';
   if (id.startsWith('noel-')) return 'noel';
+  if (id.startsWith('classique-')) return 'classique';
   if (id.startsWith('createur-')) return 'createurs';
   return 'base';
 }
@@ -56,11 +58,25 @@ const NUMEROS_NOEL = (() => {
 // Total prévu quand la série est complète : les cartes déjà listées, plus les suivantes en Légendaire (2 chacune).
 export const TOTAL_NOEL = NUMEROS_NOEL.size + Math.max(0, TAILLE_SERIE_NOEL - SERIE_NOEL.length) * 2;
 
+// Collection classique (Corentin, 03/12/2026) : même règle, dans l'ordre de SERIE_CLASSIQUE ; le total est le
+// nombre d'illustrations déjà là (il s'ajuste tout seul à chaque carte ajoutée).
+const NUMEROS_CLASSIQUE = (() => {
+  const m = new Map<string, number>();
+  let n = 0;
+  for (const c of SERIE_CLASSIQUE) {
+    const rarete = SERIE_NOEL.find((x) => x.id === c.noel)!.rarete;
+    for (const r of raretesDe(rarete)) m.set(`${c.id}|${r}`, ++n);
+  }
+  return m;
+})();
+export const TOTAL_CLASSIQUE = NUMEROS_CLASSIQUE.size;
+
 // Numéro de l'illustration d'une carte à une rareté (null : pas de numéro, ex. carte Personnage ou créateur).
 export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; numero: number; total: number } | null {
   const serie = serieDe(id);
   if (serie === 'base') { const n = NUMEROS_BASE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_BASE } : null; }
   if (serie === 'noel') { const n = NUMEROS_NOEL.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NOEL } : null; }
+  if (serie === 'classique') { const n = NUMEROS_CLASSIQUE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_CLASSIQUE } : null; }
   return null;
 }
 export const texteNumero = (n: { numero: number; total: number }) => `${String(n.numero).padStart(3, '0')}/${String(n.total).padStart(3, '0')}`;

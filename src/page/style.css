@@ -3006,8 +3006,8 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-actions li span { display: flex; align-items: center; gap: 2cqw; min-width: 0; white-space: nowrap; overflow: hidden; }
 .cs-actions i { width: 3.9cqw; height: 3.9cqw; border-radius: 50%; flex: none; box-shadow: 0 0 0 .5cqw rgba(255,255,255,.6); }
 .cs-actions b { font-weight: 900; font-size: 4.6cqw; color: var(--cs-accent); text-align: center; }
-.cs-pere-noel { position: absolute; left: 50%; top: 50%; width: 19cqw; height: 19cqw; transform: translate(-58%, -50%); z-index: 3; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0,0,0,.6)); }
-.cs-winter { position: absolute; left: 50%; top: calc(50% + 10.4cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; font: italic 600 2.5cqw/1 var(--police); letter-spacing: .35cqw; text-transform: uppercase; color: rgba(255,236,190,.9); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 .2cqw .8cqw rgba(0,0,0,.7); pointer-events: none; } /* sous le badge du père Noël, cartes de la série Noël (02/12/2026) */
+.cs-pere-noel, .cs-badge-wbc { position: absolute; left: 50%; top: 50%; width: 19cqw; height: 19cqw; transform: translate(-58%, -50%); z-index: 3; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0,0,0,.6)); }
+.cs-winter, .cs-collection { position: absolute; left: 50%; top: calc(50% + 10.4cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; font: italic 600 2.5cqw/1 var(--police); letter-spacing: .35cqw; text-transform: uppercase; color: rgba(255,236,190,.9); text-shadow: 0 0 .5cqw rgba(0,0,0,.9), 0 .2cqw .8cqw rgba(0,0,0,.7); pointer-events: none; } /* sous le badge du père Noël, cartes de la série Noël (02/12/2026) */
 .cs-spe { position: relative; z-index: 2; display: flex; justify-content: space-between; margin: auto 3.5cqw 0; padding: 1cqw 2cqw; border-radius: 2cqw; background: rgba(0,0,0,.3); font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 3.3cqw; color: #e7eefc; }
 .cs-spe b { color: var(--cs-accent); }
 .cs-pied { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 1.4cqw 3.5cqw 2cqw; font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 2.6cqw; color: #b9c7e6; }
@@ -3317,3 +3317,11 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
   .bouton-revanche.scintille { animation: none; box-shadow: 0 0 0 3px #ffd76a; }
   .bouton-revanche.scintille-rouge { animation: none; box-shadow: 0 0 0 3px #ff4d4d; }
 }
+
+/* Compte Instagram d'une personne réelle (03/12/2026), sous la carte dans la Collection. */
+.zone-instagram { display: flex; justify-content: center; }
+.zone-instagram:empty { display: none; }
+.bouton-instagram { display: inline-flex; align-items: center; gap: 6px; margin: 6px auto 2px; padding: 6px 14px; border-radius: 999px;
+  color: #fff; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+  background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.bouton-instagram:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }

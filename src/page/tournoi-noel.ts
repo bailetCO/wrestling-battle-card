@@ -17,7 +17,8 @@ const TN = TOURNOI_NOEL;
 
 export interface Inscrit { uid: string; nom: string; fiche: unknown; grade: number }
 export interface TableauNoel { graine: number; entrants: Inscrit[]; completes: string[] } // completes : Champions du Monde
-export interface ResultatNoel { uid: string; nom: string; place: number; points: number; tours: number }
+// tombes et periodes : critères ajoutés le 03/12/2026 (absents des anciens résultats : 0).
+export interface ResultatNoel { uid: string; nom: string; place: number; points: number; tours: number; tombes?: number; periodes?: number }
 export interface TournoiNoel {
   id: string;
   titre: string;
@@ -100,13 +101,15 @@ export function pointsCombat(e: EtatCombat, joueur: 0 | 1 = 0): number {
   return total;
 }
 
-export interface CombatJoue { k: number; gagne: boolean; points: number; tours: number }
+export interface CombatJoue { k: number; gagne: boolean; points: number; tours: number; tombe: boolean; periodes: number }
 export interface Route {
   t: Individuel; // le tableau vu par ce joueur (indice 0 : lui)
   prochain: number | null; // son prochain combat (null : route finie)
   combats: CombatJoue[];
   points: number;
   tours: number;
+  tombes: number; // combats gagnés par tombé
+  periodes: number; // périodes jouées (un abandon compte 3)
   place: number | null; // sa place, une fois tous ses combats joués
 }
 
@@ -130,20 +133,24 @@ export function routeNoel(tab: TableauNoel, uid: string, rapports: Record<string
     const detail = !e ? 'par abandon' : e.finPar === 'tombe' ? 'par tombé'
       : `${Math.max(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)} périodes à ${Math.min(e.joueurs[0].periodesGagnees, e.joueurs[1].periodesGagnees)}`;
     enregistrerI(t, k, gagne ? 0 : lui, detail);
-    combats.push({ k, gagne, points: e ? pointsCombat(e, 0) : 0, tours: e ? e.tourGlobal : 0 });
+    combats.push({ k, gagne, points: e ? pointsCombat(e, 0) : 0, tours: e ? e.tourGlobal : 0, tombe: gagne && e?.finPar === 'tombe', periodes: e ? e.periode : 3 });
   }
   const fini = prochain === null && finieI(t);
   return {
     t, prochain, combats,
     points: combats.reduce((s, c) => s + c.points, 0),
     tours: combats.reduce((s, c) => s + c.tours, 0),
+    tombes: combats.filter((c) => c.tombe).length,
+    periodes: combats.reduce((s, c) => s + c.periodes, 0),
     place: fini ? placesI(t).get(0) ?? null : null,
   };
 }
 
-// Classement « Résultat du Tournoi » : place, puis points marqués (plus = mieux), puis tours de combat (moins = mieux).
+// Classement « Résultat du Tournoi » (Corentin, 03/12/2026) : place au tournoi, puis tombés (plus = mieux), puis points
+// marqués (plus = mieux), puis périodes jouées (moins = mieux : ses combats finis vite), puis tours de combat.
 export const classerNoel = (r: ResultatNoel[]) =>
-  [...r].sort((a, b) => a.place - b.place || b.points - a.points || a.tours - b.tours);
+  [...r].sort((a, b) => a.place - b.place || (b.tombes ?? 0) - (a.tombes ?? 0) || b.points - a.points
+    || (a.periodes ?? 0) - (b.periodes ?? 0) || a.tours - b.tours);
 
 // Nombre de joueurs récompensés : le premier quart des inscrits, arrondi au-dessus.
 export const premierQuart = (inscrits: number) => Math.ceil(Math.max(0, inscrits) / 4);
