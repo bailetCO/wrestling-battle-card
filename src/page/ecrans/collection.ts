@@ -334,16 +334,15 @@ export function fenetreHabiller(style: IdStyle) {
     <p>Choisis la carte qui reçoit le style Noël : neige qui tombe et badge du père Noël. <b>C'est pour toujours</b> (un style par carte).</p>
     ${candidates.length ? `<div class="grille-mini miniatures habiller">${candidates.map((l) => `<button class="mini-carte nouvelle" data-habiller-carte="${l.id}" aria-label="Habiller ${echap(l.nom)}">${faceCarte(avecIllustration(l), niveauDe(l.id), { mini: true, puissance: puissanceDe(l, niveauDe(l.id)) })}<span class="mc-bas">${echap(l.nom)}</span></button>`).join('')}</div>`
       : '<p class="note">Aucune carte à habiller pour l\'instant.</p>'}
-    <button class="secondaire" data-fermer>Fermer</button>`, true);
-  f.querySelectorAll<HTMLButtonElement>('[data-habiller-carte]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.habillerCarte!;
-    if (!b.dataset.confirme) {
-      f.querySelectorAll<HTMLButtonElement>('[data-confirme]').forEach((x) => { delete x.dataset.confirme; x.classList.remove('a-confirmer'); });
-      b.dataset.confirme = '1';
-      b.classList.add('a-confirmer');
-      b.querySelector('.mc-bas')!.textContent = 'Touche encore pour habiller';
-      return;
-    }
+    <div class="barre-habiller">
+      <button class="principal" data-habiller-ok disabled>Touche une carte pour la choisir</button>
+      <button class="secondaire" data-fermer>Fermer</button>
+    </div>`, true);
+  // Un toucher choisit la carte ; le bouton « Habiller » collé en bas valide (Corentin, 04/12/2026 :
+  // toucher deux fois la carte n'était pas intuitif, et « Fermer » était caché tout en bas).
+  const ok = f.querySelector<HTMLButtonElement>('[data-habiller-ok]')!;
+  let choisie = '';
+  const habiller = (id: string) => {
     const pb = poserStyle(st, style, id, possede(S.collection, id));
     fermerFenetre();
     if (!pb) sauver(S.collection);
@@ -351,7 +350,17 @@ export function fenetreHabiller(style: IdStyle) {
     ecranCollection();
     if (pb) ouvrirFenetre(`<h2>Impossible</h2><p>${echap(pb)}</p><button class="principal" data-fermer>OK</button>`, true);
     else fenetreCarteCollection(trouverLutteur(id));
+  };
+  f.querySelectorAll<HTMLButtonElement>('[data-habiller-carte]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.habillerCarte!;
+    if (choisie === id) { habiller(id); return; }
+    f.querySelectorAll<HTMLButtonElement>('.a-confirmer').forEach((x) => x.classList.remove('a-confirmer'));
+    b.classList.add('a-confirmer');
+    choisie = id;
+    ok.disabled = false;
+    ok.textContent = `✨ Habiller ${trouverLutteur(id).nom}`;
   }));
+  ok.addEventListener('click', () => { if (choisie) habiller(choisie); });
 }
 
 // Cartes Personnage collectionnables de mes amis (Corentin, 04/12/2026) : vues seulement.

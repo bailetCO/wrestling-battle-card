@@ -3366,3 +3366,13 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .ami-info { min-width: 0; }
 .ami-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .invit-classe [data-appel-oui] { width: auto; margin: 0; padding: 10px 14px; white-space: nowrap; animation: a-confirmer 1s ease-in-out infinite alternate; }
+
+/* Fenêtre « Habiller une carte » : bouton de validation et « Fermer » toujours visibles en bas (04/12/2026). */
+.barre-habiller {
+  position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); z-index: 6; display: grid; gap: 6px;
+  margin: 8px -14px calc(-14px - env(safe-area-inset-bottom)); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(8, 18, 44, .92), rgba(4, 10, 26, .98)); border-top: 1px solid var(--panneau-bord);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
+}
+.barre-habiller button { margin: 0; }
+.barre-habiller .principal:not(:disabled) { animation: a-confirmer .9s ease-in-out infinite alternate; }
