@@ -5,6 +5,14 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 
 ## En attente
 
+### Audit visuel du 04/12/2026 (skill /promptcheck)
+Rapport : https://claude.ai/artifact/NwSaW2dqdMd5WNb29cYhVA. Corentin a choisi de faire les 3 petites, la fin de
+combat, les onglets, la fusion et le booster ; ces deux-là attendent.
+- **Murs de texte** · moyenne : sous le titre, une seule ligne ; les chiffres en pastilles (« Victoire +25 »…) ;
+  le détail derrière un bouton rond « ? » (Fusion, Combat, Tournois, Combat classé, Mode histoire).
+- **Vitrine des écrans verrouillés** · moyenne : un modèle commun (fond de la section, cadenas peint, 3 vignettes
+  de ce qu'on y trouvera, jauge or, bouton jaune) pour Mon Club fermé, Saison, Pôle sans compte, Récompenses vides.
+
 ### À faire après le Tournoi de Noël (noté le 03/12/2026)
 Corentin a choisi de faire d'abord les idées du tournoi ; celles-ci suivent, dans cet ordre conseillé.
 - **Ordre des collections** · petite : onglets du plus récent au plus ancien (Classique, Noël, Mon lutteur,
