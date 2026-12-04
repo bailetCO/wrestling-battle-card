@@ -19,7 +19,7 @@
 
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { OPTIONS } from './options.js';
 import { estAdminComplet } from './regles.js';
 import { limiter, type Limites } from './clans-regles.js';
@@ -40,7 +40,7 @@ async function nettoyer() {
   const vieux = await db().collection('chatGeneral').orderBy('quand', 'desc').offset(MAX_MESSAGES_CHAT).limit(50).get();
   const lot = db().batch();
   let n = 0;
-  vieux.docs.forEach((d) => { if (d.data().epingle !== true) { lot.delete(d.ref); n++; } });
+  vieux.docs.forEach((d) => { if (d.data().epingle !== true) { lot.delete(d.ref); lot.delete(db().doc(`chatSignales/${d.id}`)); n++; } });
   if (n) await lot.commit();
 }
 
@@ -106,7 +106,7 @@ export const chat = onCall(OPTIONS, async (requete) => {
     if (!admin && maintenant - Number(j?.dernier ?? 0) < DELAI_CHAT) refus('Doucement : attends quelques secondes entre deux messages.');
     const m = verifierMessageChat(d.texte, !admin && d.age15 !== true);
     if (typeof m === 'string') refus(m);
-    const pseudo = equipe ? PSEUDO_EQUIPE : verifierPseudoChat(d.pseudo);
+    const pseudo = equipe ? PSEUDO_EQUIPE : verifierPseudoChat(d.pseudo, admin);
     if (!pseudo) refus('Pseudo invalide : change-le dans ton profil.');
     const t = (m as { texte: string }).texte;
     const msg: MessageChat = { uid, pseudo: pseudo!, texte: t, quand: maintenant, type: equipe ? 'equipe' : 'joueur', ...(equipe && d.epingle === true ? { epingle: true } : {}) };
@@ -130,14 +130,19 @@ export const chat = onCall(OPTIONS, async (requete) => {
     if (!s.exists) refus('Ce message n\'existe plus.');
     const m = s.data() as MessageChat;
     if (action === 'signaler') {
-      const r = signalerMessage(m, uid);
+      // Qui a signalé : gardé dans chatSignales/<id>, lu seulement par le serveur (contrôle JARVIS, 04/12/2026).
+      // Le message, lu par tous les joueurs, ne garde que le nombre de signalements.
+      const refS = db().doc(`chatSignales/${id}`);
+      const deja = ((await refS.get()).data()?.par as string[] | undefined) ?? m.signalePar ?? [];
+      const r = signalerMessage({ ...m, signalePar: deja }, uid);
       if (typeof r === 'string') refus(r);
       const { signalePar, masque } = r as { signalePar: string[]; masque: boolean };
+      await refS.set({ par: signalePar });
       if (masque && !m.masque) {
         await db().doc(`chatMasques/${id}`).set({ texte: m.texte, uid: m.uid, pseudo: m.pseudo, quand: maintenant });
-        await ref.update({ signalePar, masque: true, texte: '' });
+        await ref.update({ signalePar: FieldValue.delete(), nbSignales: signalePar.length, masque: true, texte: '' });
         await notifier('Chat : message masqué', `${m.pseudo} : ${m.texte.slice(0, 120)}`).catch(() => undefined);
-      } else await ref.update({ signalePar });
+      } else await ref.update({ signalePar: FieldValue.delete(), nbSignales: signalePar.length });
       await db().collection('signalements').add({ type: 'chat-general', message: id, auteur: m.uid, pseudoAuteur: m.pseudo, texte: m.texte, par: uid, quand: maintenant });
       return { ok: true, masque };
     }
@@ -145,14 +150,16 @@ export const chat = onCall(OPTIONS, async (requete) => {
       if (!peutSupprimerChat(m, uid, admin)) refus('Seuls son auteur et l\'équipe du jeu suppriment un message.');
       await ref.delete();
       await db().doc(`chatMasques/${id}`).delete().catch(() => undefined);
+      await db().doc(`chatSignales/${id}`).delete().catch(() => undefined);
       return { ok: true };
     }
     if (!admin) refus('Réservé à l\'équipe du jeu.');
     if (action === 'epingler') { await ref.update({ epingle: d.epingle === true }); return { ok: true }; }
     // retablir : le message revient, les signalements sont effacés.
     const cache = (await db().doc(`chatMasques/${id}`).get()).data() as { texte?: string } | undefined;
-    await ref.update({ masque: false, signalePar: [], texte: cache?.texte ?? m.texte });
+    await ref.update({ masque: false, signalePar: FieldValue.delete(), nbSignales: 0, texte: cache?.texte ?? m.texte });
     await db().doc(`chatMasques/${id}`).delete().catch(() => undefined);
+    await db().doc(`chatSignales/${id}`).delete().catch(() => undefined);
     return { ok: true };
   }
 

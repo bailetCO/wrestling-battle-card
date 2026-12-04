@@ -462,6 +462,8 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   - Pas encore : les bannières du jeu, le forum WhatsApp, la planche « Le jeu en 6 écrans » et les messages aux partenaires (pas des publications Instagram).
   - **Technique** : liste et textes dans `src/page/annonces-chat.ts` (testés par `tests/annonces-chat.test.ts`) ; actions `annonce`, `programmer` et `programmees` de la fonction `chat` (administrateur) ; programmation gardée dans `annoncesProgrammees/<annonce>` (serveur seulement) ; tâche `annoncerChat` (toutes les 15 minutes) qui envoie les annonces programmées et datées, puis range les épinglés. Le jeu n'accepte qu'une image du dossier des annonces et un lien vers un écran du jeu.
 
+- **Correctif 0.80.2 de JARVIS (04/12/2026)** : la liste des joueurs qui ont signalé un message est rangée à part (`chatSignales/<id>`, illisible par les joueurs) ; le message ne garde que le nombre de signalements. Les pseudos contenant « cocoach » ou « darius » sont réservés à l'administrateur.
+
 ### Clans (étape C1, 29/11/2026)
 
 > **Noms affichés (Corentin, 1er/12/2026, version 0.61.2)** : pour ne plus confondre club et clan, le **clan** s'appelle
@@ -540,6 +542,8 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - **Résultat du Tournoi** : un joueur y entre quand il a joué **tous** ses combats. Classement (Corentin, 03/12/2026) : sa place dans le tableau, puis le nombre de **tombés** (combats gagnés par tombé, plus = mieux), puis le total de **points marqués** en combat (plus = mieux), puis le nombre de **périodes jouées** (moins = mieux : le joueur a fini ses combats vite ; un abandon compte 3 périodes), puis le nombre de tours de combat (compté en périodes et en tours et non en secondes, pour que le serveur puisse le vérifier).
 - **Récompenses** (`TOURNOI_NOEL` dans config.ts), après la fin des combats, avec le bouton « Récupérer » : le premier quart du classement (inscrits ÷ 4, arrondi au-dessus) : 1er un booster de Noël (3 cartes Noël) + 1 style Noël + 500 pièces ; 2e 2 cartes Noël + 1 style Noël ; 3e 1 carte Noël + 1 style Noël + 300 pièces ; 4e jusqu'à la fin du premier quart 1 carte Noël. Chaque joueur classé : 1 booster épique (participation). Créditées une seule fois (crédit `tournoi-<id>` du portefeuille).
 - **Accueil** : la bannière d'événement devient un carrousel (on glisse du doigt d'un événement à l'autre, des points dessous). Bannière du tournoi : décompte de la fin des inscriptions, puis de la fin des combats, puis « À récupérer » tant que la récompense n'est pas récupérée (résultats visibles 48 h, récompense 7 jours). Icône ronde « Tournoi » sous celle de Noël, avec une pastille tant qu'il reste une action (s'inscrire, combattre, récupérer) ; la récompense du jour passe en haut de la colonne de droite. Darius annonce chaque étape une fois.
+
+- **Combat lancé = combat compté (correctif 0.80.2, 04/12/2026)** : avant de lancer un combat de sa route, le jeu prévient le serveur (action `commencer`, il faut internet). Le serveur refuse un résultat pour un combat qui n'a pas été commencé. Si le joueur quitte et relance le même combat sans avoir envoyé de résultat, ce combat compte comme perdu et sa route avance.
 
 ### Saison sportive (mode à part)
 

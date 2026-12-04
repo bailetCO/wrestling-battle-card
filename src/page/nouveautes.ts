@@ -14,8 +14,8 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Ouvre tes boosters du bout du doigt : fais glisser sur le haut du sachet pour le déchirer. La carte la plus rare arrive en dernier.',
       'La fusion devient un vrai moment : tes doubles volent vers la carte, le cadre change de matière et tu vois ton bonus et ta nouvelle action.',
       'Après chaque combat, le score s\'affiche façon télé et trois jauges montrent tes progrès : médailles, quêtes du jour, Pass Lutteur.',
-      'Boutique : les prix sont en vert quand tu peux acheter, et le jeu te dit combien il te manque sinon.',
-      'Partout : des icônes du jeu à la place des emojis, des onglets qui se ressemblent, et JARVIS qui ne cache plus le texte.',
+      'Boutique : prix en vert quand tu peux acheter. Partout : des icônes du jeu à la place des emojis, des onglets qui se ressemblent, et JARVIS qui ne cache plus le texte.',
+      'Tournoi de Noël : un combat lancé compte, même si tu quittes avant la fin (internet nécessaire pour le lancer). Chat général : personne ne voit qui a signalé un message.',
     ],
   },
   {

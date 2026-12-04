@@ -22,7 +22,7 @@ import {
 } from '../tournoi-noel';
 import {
   actionAFaire, arreterTournoiNoel, creerTournoiNoel, dejaLu, erreurNoel, inscrireNoel, inscritsNoel, lireTournoiNoel, maRoute,
-  moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
+  commencerCombatNoel, moiNoel, noterCombat, noterDuelEnCours, participantsNoel, phaseActuelle, recupererNoel, tournoiNoel, type Participant,
 } from '../tournoi-noel-en-ligne';
 import { ajouterAmi, signalerAmitie } from '../parrainage';
 import { sauver } from '../collection';
@@ -367,7 +367,7 @@ function brancher(t: TournoiNoel, route: Route | null) {
       if (location.hash === '#tournoi-noel') ecranTournoiNoel();
     } catch (e) { etat((e as Error).message, true); b.disabled = false; }
   });
-  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route && t.tableau) lancerCombatNoel(t.tableau, route); });
+  app.querySelector('[data-tn-combattre]')?.addEventListener('click', () => { if (route?.prochain !== null && route && t.tableau) void commencerPuisLancer(t.tableau, route); });
   // Tournoi d'entraînement
   app.querySelector<HTMLButtonElement>('[data-tn-entrainer]')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
@@ -396,6 +396,16 @@ function brancher(t: TournoiNoel, route: Route | null) {
 let combat: { k: number; nom: string; entrainement: boolean } | null = null;
 export const combatNoelEnCours = () => combat !== null;
 export const etapeCombatNoel = () => (combat ? echap(combat.nom) : '');
+
+// Vrai combat : le serveur note d'abord le début (un combat relancé sans rapport compte perdu).
+async function commencerPuisLancer(tab: TableauNoel, route: Route) {
+  const k = route.prochain!;
+  try {
+    const r = await commencerCombatNoel(k);
+    if (r.perdu) { ecranTournoiNoel(); etat('Ce combat avait déjà été commencé sans être fini : il compte perdu. Ton prochain combat t\'attend.', true); return; }
+  } catch (e) { etat((e as Error).message, true); return; }
+  lancerCombatNoel(tab, route);
+}
 
 function lancerCombatNoel(tab: TableauNoel, route: Route, entrainement = false) {
   const k = route.prochain!;

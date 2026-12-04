@@ -104,6 +104,15 @@ export function noterDuelEnCours(k: number | null) {
   ecrireLocal(l);
 }
 
+// Avant chaque vrai combat (contrôle JARVIS, 03/12/2026) : le serveur note le début. Demande internet.
+// perdu : ce combat avait déjà été commencé sans être fini ; il compte perdu et la route avance.
+export async function commencerCombatNoel(k: number): Promise<{ perdu: boolean }> {
+  await envoyerEnAttente();
+  const r = await appeler<{ perdu: boolean }>({ action: 'commencer', k });
+  if (r.perdu) await lireTournoiNoel(true);
+  return r;
+}
+
 // Garde les choix d'un combat sur le téléphone, puis les envoie au serveur.
 export async function noterCombat(k: number, tours: Rapport): Promise<void> {
   const t = etat.tournoi;

@@ -89,6 +89,18 @@ export function cartesTableau(tab: TableauNoel): Map<string, DefLutteur> | null 
 // Numéro de hasard du combat k du tableau (le même que pour les combats simulés).
 export const graineCombat = (tab: TableauNoel, k: number) => tab.graine * 31 + k + 1;
 
+// Rejeu d'un combat perdu (contrôle JARVIS du 03/12/2026, point 1) : le serveur note le début de chaque combat
+// (action « commencer »). Un 2e « commencer » du même combat sans rapport = le combat compte perdu (abandon) ;
+// un rapport n'est accepté que pour un combat commencé. Ainsi, fermer le jeu ou vider le téléphone ne permet plus
+// de rejouer un combat mal parti.
+export type DecisionCommencer = 'commencer' | 'perdu' | 'deja-joue' | 'pas-ton-tour';
+export function decisionCommencer(prochain: number | null, k: number, rapports: Record<string, unknown>, commences: Record<string, string>): DecisionCommencer {
+  if (String(k) in rapports) return 'deja-joue';
+  if (prochain !== k) return 'pas-ton-tour';
+  return String(k) in commences ? 'perdu' : 'commencer';
+}
+export const rapportAccepte = (k: number, commences: Record<string, string>) => String(k) in commences;
+
 // Points marqués par un lutteur sur tout le combat : chaque période gagnée est notée dans le journal avec son
 // score ; la dernière période (finie par tombé ou supériorité) ne l'est pas toujours : son score est le score en cours.
 export function pointsCombat(e: EtatCombat, joueur: 0 | 1 = 0): number {
