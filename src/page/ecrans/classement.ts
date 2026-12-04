@@ -242,7 +242,7 @@ export function ecranClassement() {
       ${blocSemaine()}
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
-        <div class="onglets-classement" role="tablist">${onglet('monde', '🌍 Tous')}${onglet('amis', '🤝 Amis')}${onglet('pays', `${drapeau(S.collection.pays) || '🏳️'} Pays`)}</div>
+        <div class="onglets-classement" role="tablist">${onglet('monde', `${icone('classement-tous')} Tous`)}${onglet('amis', `${icone('classement-amis')} Amis`)}${onglet('pays', `${drapeau(S.collection.pays) || icone('classement-pays')} Pays`)}</div>
         <section class="zone-classement" aria-live="polite"></section>`
       : `<section class="bloc classement-compte">
           <p>🔒 <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>

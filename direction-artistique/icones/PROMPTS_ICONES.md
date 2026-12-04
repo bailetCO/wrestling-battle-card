@@ -305,7 +305,8 @@ De gauche à droite :
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 ```
 
-### E2. Planche des 3 portées du Classement (Tous, Amis, Pays)
+### E2. Planche des 3 portées du Classement (Tous, Amis, Pays) — ✅ intégré le 04/12/2026
+(ChatGPT a dessiné deux mains jointes au lieu d'une main tapée pour « Amis » : à régénérer si besoin.)
 - **Où** : Classement, petits onglets sous le choix du classement. Aujourd'hui 🌍 Tous, 🤝 Amis, drapeau Pays.
 - **Fichiers** : `public/ui/icones/classement-tous.webp`, `classement-amis.webp`, `classement-pays.webp`.
 - **Joindre** : `public/ui/icones/classement.webp` et `public/ui/icones/en-ligne.webp`.
