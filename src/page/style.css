@@ -2059,6 +2059,12 @@ body.avec-onglets { padding-bottom: calc(130px + env(safe-area-inset-bottom)); /
 .lb-vedette { grid-column: 2; grid-row: 3; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 40px 0 6px; }
 .lb-halo { position: absolute; top: 30px; width: 240px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 209, 102, .45), rgba(255, 209, 102, 0) 65%); animation: lb-halo 3s ease-in-out infinite; }
 .lb-carte { position: relative; width: 140px; animation: lb-respire 2.4s ease-in-out infinite; }
+.lb-carte { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; perspective: 900px; }
+.lb-carte.pivote { animation: none; }
+/* Carte qui pivote (04/12/2026) : face et dos collés, on voit l'un ou l'autre selon l'angle. */
+.lb-pivot { position: relative; display: grid; transform-style: preserve-3d; }
+.lb-face, .lb-dos { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lb-dos { width: 100%; height: 100%; object-fit: cover; border-radius: 6%; transform: rotateY(180deg); pointer-events: none; -webkit-user-drag: none; }
 .lb-vedette-titre { position: relative; margin-top: 8px; font-size: 14px; font-weight: 900; color: #ffd166; letter-spacing: 1px; }
 @keyframes lb-halo { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
 @keyframes lb-respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }

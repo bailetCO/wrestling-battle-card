@@ -392,6 +392,12 @@ export const REGLES = {
     // Ouverture d'un booster (audit visuel du 04/12/2026, étape 3) : le doigt doit parcourir cette part de la
     // largeur du sachet pour le déchirer (un simple appui l'ouvre aussi).
     dechirureBooster: 0.6,
+    // Carte du centre de l'accueil qui pivote (Corentin, 04/12/2026, option A) : glisser le doigt d'une largeur
+    // de carte la fait tourner de ce nombre de degrés ; on voit son dos à mi-tour, et elle revient de face au
+    // lâcher, en pivotDureeRetourMs millisecondes. Un doigt qui bouge de moins de pivotSeuilAppuiPx est un appui.
+    pivotDegresParLargeur: 180,
+    pivotSeuilAppuiPx: 8,
+    pivotDureeRetourMs: 450,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
     offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.
