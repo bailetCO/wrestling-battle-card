@@ -1,0 +1,244 @@
+# Classique · série de base : 96 scènes sans doublon (04/12/2026)
+
+**À VALIDER par Corentin** avant tout prompt.
+
+Les 36 cartes de la sous-section « Série de base » de l'onglet Classique (24 épiques, 12 légendaires) ont 96
+illustrations. Aujourd'hui elles ne racontent que 9 scènes (87 doublons). Ce tableau donne une scène différente à
+chacune des 96 images. Contrôlé par un script : 96 scènes, aucune en double, aucune pose des 18 cartes classiques
+des vraies personnes.
+
+- **Thème** : collection classique (arène WBC de nuit, maillot WBC rouge et or, adversaire en bleu, aucun drapeau),
+  voir les consignes communes de `PROMPTS_CLASSIQUE.md`.
+- **Visage** : on joint la présentation du lutteur (`public/lutteurs/<nation>/<id>/presentation-mini.webp`).
+- **Reprise** : 14 images reprennent une des 14 scènes déjà dessinées dans la série de base (code du registre
+  entre crochets) ; on joint alors l'image source indiquée, à restyler. Les 82 autres sont des scènes nouvelles.
+- **Par rareté** : Épique = un moment autour du combat ; Légendaire = une action de la carte ; Champion du Monde =
+  la victoire (3 cartes montrent leur coup de Champion en finale).
+
+## USA
+
+### Marcus Stonewell (usa, légendaire)
+
+- **Légendaire** : Double jambe finie : il soulève l'adversaire du tapis, les deux pieds en l'air.
+- **Champion du Monde** : Tombé en finale, tableau 10-0 (scène existante ; tableau sans chiffres dans la version classique). [CH03 · joindre `public/lutteurs/usa/usa/champion.webp`]
+
+### Tucker Holloway (usa-7, épique)
+
+- **Épique** : Salle d'échauffement de l'arène : développé couché très lourd, son coach pare la barre derrière lui. [C02 · joindre `public/lutteurs/usa/usa-defenseur/commune.webp`]
+- **Légendaire** : Soulevé face à face : l'adversaire hissé contre sa poitrine, au-dessus de son épaule (scène existante). [L02 · joindre `public/lutteurs/usa/usa-7/legendaire.webp`]
+- **Champion du Monde** : Sur la plus haute marche du podium (scène existante). [CH01 · joindre `public/lutteurs/usa/usa-7/champion.webp`]
+
+### Mason Blackridge (usa-6, épique)
+
+- **Épique** : Assis sur la chaise de coin, une serviette sur la tête, immobile et concentré, juste avant d'entrer.
+- **Légendaire** : Défense : il contrôle la tête de l'adversaire au sol, hanches basses. [R01 · joindre `public/lutteurs/usa/usa-10/rare.webp`]
+- **Champion du Monde** : Porté en triomphe et lancé en l'air par son équipe (scène existante). [CH02 · joindre `public/lutteurs/usa/usa-6/champion.webp`]
+
+## Russie
+
+### Ivan Kotov (russie-pression, légendaire)
+
+- **Légendaire** : Lutte des sous-crochets (pummeling) : bras glissés sous les aisselles, l'adversaire recule.
+- **Champion du Monde** : Son coup de Champion en finale : CHANGEMENT DE NIVEAU, foule debout, confettis qui tombent.
+
+### Sergei Volkov (russie-5, épique)
+
+- **Épique** : Corde à sauter à toute vitesse dans le couloir d'échauffement, sueur et souffle visibles.
+- **Légendaire** : Sprawl : il écrase ses hanches sur l'adversaire qui vient de plonger sur ses jambes.
+- **Champion du Monde** : Il montre ses biceps, médaille d'or au cou, sous les projecteurs.
+
+### Boris Velkarov (russie-8, épique)
+
+- **Épique** : Échauffement au bord du tapis : en équilibre sur les mains (poirier), corps bien droit. [R03 · joindre `public/lutteurs/russie/russie-4/rare.webp`]
+- **Légendaire** : Soulevé renversé : l'adversaire tête en bas, jambes en l'air (scène existante). [L01 · joindre `public/lutteurs/russie/russie-8/legendaire.webp`]
+- **Champion du Monde** : Accroupi, un poing au sol, regard féroce vers nous, médaille d'or au cou.
+
+## Japon
+
+### Takeshi Kurogane (japon-5, légendaire)
+
+- **Légendaire** : Ceinture arrière debout : bras noués autour de la taille, l'adversaire décolle du tapis.
+- **Champion du Monde** : Son coup de Champion en finale : TOUR DE HANCHE, sous les projecteurs.
+
+### Kenzo Takemori (japon-8, épique)
+
+- **Épique** : Avec son coach, il étudie l'adversaire sur une tablette (écran de dos, rien de lisible).
+- **Légendaire** : Ceinture au sol (roulé) : il fait rouler l'adversaire sur le dos, bras noués à sa taille.
+- **Champion du Monde** : Pendant l'hymne, au garde-à-vous, médaille d'or au cou, regard vers les écrans.
+
+### Haru Kazemori (japon-contre, épique)
+
+- **Épique** : Le kiné lui strappe les doigts sur le banc, regard calme et froid vers le tapis.
+- **Légendaire** : Esquive : l'adversaire plonge dans le vide, il s'est décalé d'un pas, regard froid.
+- **Champion du Monde** : Son coup de Champion en finale : CRAVATE, l'arbitre penché tout près.
+
+## Iran
+
+### Kian Rostavari (iran-2, légendaire)
+
+- **Légendaire** : Relance au sol : après une attaque bloquée, il réattaque l'adversaire à quatre pattes.
+- **Champion du Monde** : Il mord sa médaille d'or, clin d'œil.
+
+### Kian Mehravan (iran-10, épique)
+
+- **Épique** : Face-à-face au centre du tapis avec l'adversaire, l'arbitre entre eux deux, juste avant le coup de sifflet. [E02 · joindre `public/lutteurs/iran/iran-10/epique.webp`]
+- **Légendaire** : Souplesse arrière vue de profil, au sommet de l'arc, sport olympique spectaculaire.
+- **Champion du Monde** : Il porte son coach sur ses épaules, tous deux hilares.
+
+### Farhad Zandavar (iran-1, épique)
+
+- **Épique** : Pesée officielle : debout sur la balance, bras le long du corps, un juge note (rien de lisible).
+- **Légendaire** : Défense haute : une main bloque la tête, l'autre le bras de l'adversaire qui pousse.
+- **Champion du Monde** : À genoux, les deux poings levés, il crie de joie.
+
+## Géorgie
+
+### Levan Kvaratskhelia (georgie-2, légendaire)
+
+- **Légendaire** : Départ de souplesse : bras noués à la taille par derrière, il se cambre pour lancer l'adversaire.
+- **Champion du Monde** : La ceinture de champion WBC posée sur l'épaule, regard fier.
+
+### Davit Kordaneli (georgie-5, épique)
+
+- **Épique** : Entrée sur le tapis : il se frappe les cuisses et pousse un cri de guerre.
+- **Légendaire** : Contre en sur-crochet (whizzer) : il bloque une attaque aux jambes et renvoie l'adversaire au tapis.
+- **Champion du Monde** : Il se frappe la poitrine, au niveau du cœur, en criant vers la foule.
+
+### Luka Meskari (georgie-1, épique)
+
+- **Épique** : Pose de fierté, bras croisés, en veste de survêtement WBC, devant l'arène. [E01 · joindre `public/lutteurs/georgie/georgie-3/epique.webp`]
+- **Légendaire** : Grande projection : soulevé tournant sous les bras, l'adversaire en rotation.
+- **Champion du Monde** : Il saute dans les bras de son coach.
+
+## Azerbaïdjan
+
+### Elvin Narzade (azerbaidjan-1, légendaire)
+
+- **Légendaire** : Simple jambe debout : il tient la jambe de l'adversaire à hauteur de sa poitrine, l'adversaire sautille.
+- **Champion du Monde** : Glissade à genoux sur le tapis, bras écartés.
+
+### Emin Zardanel (azerbaidjan-10, épique)
+
+- **Épique** : Entrée dans l'arène par le tunnel, sous un projecteur, la foule de part et d'autre.
+- **Légendaire** : Feinte : geste vif de la main vers la tête, l'adversaire réagit trop tôt, sourire rusé.
+- **Champion du Monde** : Salto arrière de joie au centre du tapis.
+
+### Tural Arazli (azerbaidjan-4, épique)
+
+- **Épique** : Il montre fièrement son badge d'accréditation du championnat WBC (badge sans texte lisible). [C01 · joindre `public/lutteurs/azerbaidjan/azerbaidjan-7/commune.webp`]
+- **Légendaire** : Attaque basse à la cheville, une main au sol, l'autre sur le talon de l'adversaire.
+- **Champion du Monde** : Tour d'honneur : il tape dans les mains des fans le long de la barrière.
+
+## Turquie
+
+### Ozan Karaberen (turquie-1, légendaire)
+
+- **Légendaire** : Double jambe au bord de l'anneau orange, l'adversaire bascule en arrière.
+- **Champion du Monde** : Danse de victoire joyeuse au centre du tapis, médaille au cou.
+
+### Emre Yildizhan (turquie-3, épique)
+
+- **Épique** : Assis sur le banc, il lace ses chaussures de lutte, le tapis éclairé derrière lui.
+- **Légendaire** : Attaque intérieur cuisse en pivot, épaule contre la hanche de l'adversaire.
+- **Champion du Monde** : Selfie avec les fans, médaille d'or au cou.
+
+### Burak Demirven (turquie-4, épique)
+
+- **Épique** : Vestiaire : il boit à sa gourde, le bras de son coach sur l'épaule. [E03 · joindre `public/lutteurs/turquie/turquie-4/epique.webp`]
+- **Légendaire** : Pression épaule contre épaule, il fait reculer l'adversaire, l'arbitre surveille.
+- **Champion du Monde** : Il lance sa serviette dans la foule.
+
+## Ouzbékistan
+
+### Jasur Rakhimel (ouzbekistan-3, légendaire)
+
+- **Légendaire** : Bras roulé : l'adversaire bascule par-dessus son dos.
+- **Champion du Monde** : L'index pointé vers le haut (« numéro 1 »), médaille au cou.
+
+### Dilshod Akhvarel (ouzbekistan-6, épique)
+
+- **Épique** : Étirements au sol avec un partenaire d'entraînement qui lui pousse le dos.
+- **Légendaire** : Passe-sous-bras : il se glisse sous le bras de l'adversaire pour prendre le dos.
+- **Champion du Monde** : Saut de joie figé en l'air, poing levé.
+
+### Javokhir Rashidov (ouzbekistan-1, épique)
+
+- **Épique** : Poignée de main avec l'adversaire au centre du tapis, respect, regards droits.
+- **Légendaire** : Grande projection de hanche, grande amplitude, sous les projecteurs.
+- **Champion du Monde** : Portrait officiel du champion devant l'écran géant WBC, mains derrière le dos.
+
+## Kazakhstan
+
+### Arlan Sarybek (kazakhstan-2, légendaire)
+
+- **Légendaire** : Contre en berceau : il capture tête et jambe de l'adversaire qui l'attaquait.
+- **Champion du Monde** : Fair-play : il relève son adversaire battu en lui tendant la main.
+
+### Arsen Zhetarov (kazakhstan-3, épique)
+
+- **Épique** : Il lève les yeux vers l'écran géant flou (logo WBC) juste avant de monter sur le tapis.
+- **Légendaire** : Plongée explosive en simple jambe, les deux pieds décollés du tapis.
+- **Champion du Monde** : Allongé sur le dos au centre du tapis, bras en croix, sous les confettis.
+
+### Nurlan Bekzaren (kazakhstan-5, épique)
+
+- **Épique** : Au bord du tapis, son coach lui tape les épaules et lui parle à l'oreille.
+- **Légendaire** : Attaque debout sur la jambe, l'adversaire en déséquilibre (scène existante). [R02 · joindre `public/lutteurs/kazakhstan/kazakhstan-4/rare.webp`]
+- **Champion du Monde** : Accolade avec son adversaire après la finale.
+
+## Kirghizistan
+
+### Almaz Terekov (kirghizistan-1, légendaire)
+
+- **Légendaire** : Contre en roulade sur l'épaule qui entraîne l'adversaire.
+- **Champion du Monde** : Yeux fermés, tête en arrière, il savoure sous la pluie de confettis.
+
+### Erlan Toktosunov (kirghizistan-5, épique)
+
+- **Épique** : Le coach donne ses consignes, assis sur le tapis avec ses coéquipiers. [C03 · joindre `public/lutteurs/kirghizistan/kirghizistan-3/commune.webp`]
+- **Légendaire** : Défense en mur : position très basse, avant-bras en bouclier, l'attaque bute contre lui.
+- **Champion du Monde** : Interview télé au bord du tapis, médaille au cou, micro tendu.
+
+### Ermek Ak-Toren (kirghizistan-8, épique)
+
+- **Épique** : L'arbitre vérifie ses mains et son maillot avant le combat (contrôle d'avant-match).
+- **Légendaire** : Au sol, crochet de cheville : il fait tourner l'adversaire en tourniquet.
+- **Champion du Monde** : Les deux mains sur la tête, incrédule, bouche ouverte.
+
+## Afrique
+
+### Bakary N’Dale (afrique-4, légendaire)
+
+- **Légendaire** : Bras-jambe : il charge l'adversaire sur ses épaules (porté du pompier).
+- **Champion du Monde** : De trois-quarts dos, bras écartés face à la foule en délire, visage de profil.
+
+### Amadou Kassaré (afrique, épique)
+
+- **Épique** : Entrée triomphale : il salue la foule, un bras levé, en marchant vers le tapis.
+- **Légendaire** : Deux-sur-un : ses deux mains contrôlent un bras de l'adversaire.
+- **Champion du Monde** : Il passe sa médaille d'or au cou d'un jeune fan.
+
+### Sékou Damaré (afrique-explosif, épique)
+
+- **Épique** : Interview en zone mixte devant un micro, avant la finale, sourire confiant.
+- **Légendaire** : Sortie explosive : il s'échappe de dessous l'adversaire en se relevant d'un bond.
+- **Champion du Monde** : Il pointe du doigt le logo WBC sur son maillot, grand sourire.
+
+## Europe
+
+### Mathis Valcourt (europe-technicien, légendaire)
+
+- **Légendaire** : Fin de simple jambe : il balaie le pied d'appui de l'adversaire.
+- **Champion du Monde** : Il contemple sa médaille d'or au creux de ses mains, sourire tranquille.
+
+### Viktor Eisenvar (europe-puissant, épique)
+
+- **Épique** : Dans le vestiaire, il enfile son maillot WBC, épaules immenses, regard dans le miroir.
+- **Légendaire** : Souplesse arrière : atterrissage en pont parfait, l'adversaire sur les épaules.
+- **Champion du Monde** : Haie d'honneur : il tape dans les mains de son équipe alignée.
+
+### Adrian Valdoren (europe-4, épique)
+
+- **Épique** : Il signe des autographes aux jeunes fans penchés par-dessus la barrière.
+- **Légendaire** : Bras-tête : il tire la nuque et le bras, l'adversaire part vers l'avant.
+- **Champion du Monde** : Assis au bord du tapis, serviette sur les épaules, médaille à la main, épuisé et heureux.
