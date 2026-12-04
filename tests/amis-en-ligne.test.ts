@@ -52,3 +52,28 @@ test('règles Firebase : invitations seulement entre amis mutuels, conversations
   assert.match(bloc, /allow read: if connecte\(\) && request\.auth\.uid in resource\.data\.membres/);
   assert.equal((bloc.match(/allow write: if false/g) ?? []).length, 2);
 });
+
+test('profil vu par les amis : pseudo, niveau et fiche nettoyés, profil abîmé refusé', async () => {
+  const { profilAmiValide } = await import('../functions/src/amis-regles');
+  assert.equal(profilAmiValide(null), null);
+  assert.equal(profilAmiValide({ pseudo: '', niveau: 3 }), null);
+  assert.equal(profilAmiValide({ pseudo: 'Alpha', niveau: 0 }), null);
+  assert.equal(profilAmiValide({ pseudo: 'Alpha', niveau: 2.5 }), null);
+  const p = profilAmiValide({ pseudo: '  Alpha  ', niveau: 7, perso: { s: 'usa', n: 'usa', a: ['double_jambe', '<script>'], d: [], no: 'Mon lutteur aux longs cheveux', gr: 9, secret: 'x' }, email: 'x@y.z' })!;
+  assert.equal(p.pseudo, 'Alpha');
+  assert.equal(p.niveau, 7);
+  assert.deepEqual(p.perso, { s: 'usa', n: 'usa', a: ['double_jambe'], d: [], no: 'Mon lutteur aux', gr: 1 });
+  assert.ok(!('email' in p));
+  assert.equal(profilAmiValide({ pseudo: 'B', niveau: 1, perso: { s: '../x', n: 'usa' } })!.perso, null);
+});
+
+test('mon profil d\'ami : sans carte Personnage, perso vide', async () => {
+  const { monProfilAmi } = await import('../src/page/amis-en-ligne');
+  const { nouvelleCollection } = await import('../src/page/collection');
+  const c = nouvelleCollection();
+  c.coach = 'Alpha';
+  const p = monProfilAmi(c)!;
+  assert.equal(p.pseudo, 'Alpha');
+  assert.equal(p.niveau, 1);
+  assert.equal(p.perso, null);
+});

@@ -9,6 +9,12 @@ import { S, app, echap } from './commun';
 import { acces, connecter } from './amis';
 import { ouvrirEchange } from './club';
 import { fermerFenetre, ouvrirFenetre } from './combat';
+import { faceCarte, NOM_RARETE } from '../carte';
+import { defDepuisFiche, ID_PERSONNAGE } from '../personnage';
+import { photoDe } from '../photos-cartes';
+import { puissanceDe } from './filtres';
+import { PHOTOS_CARTES } from '../portrait';
+import { niveauCarte, trouverLutteur } from '../../moteur';
 import { nouveauCode } from '../enligne';
 import { sauver } from '../collection';
 import { sessionActuelle } from '../firebase';
@@ -20,7 +26,7 @@ import { TAILLE_MESSAGE } from '../../../functions/src/chat-general-regles';
 import { actionsAmi, appelsAMontrer, cleAppel, type Appel, type AmiVu } from '../../../functions/src/amis-regles';
 import {
   appeler, ecouterAppels, effacerAppel, envoyerMessagePrive, lireAmisVus, lireConversation, lireDerniers, lireMutuels, luJusqua, noterLiens, noterLuPrive,
-  retirerLien, signalerMessagePrive,
+  retirerLien, signalerMessagePrive, lireProfilAmi,
 } from '../amis-en-ligne';
 
 // ---------- Les icônes à côté du pseudo ----------
@@ -63,6 +69,7 @@ export function brancherAmisEnLigne() {
       z.innerHTML = [
         act.combat ? `<button class="icone-ami" data-ami-combat="${echap(id)}" title="Combat amical" aria-label="Défier ${nom} en combat amical">⚔️</button>` : '',
         act.echange ? `<button class="icone-ami" data-ami-echange="${echap(id)}" title="Échange de doubles" aria-label="Proposer un échange de doubles à ${nom}">🔄</button>` : '',
+        act.message ? `<button class="icone-ami" data-ami-profil="${echap(id)}" title="Voir le profil" aria-label="Voir le profil de ${nom}">👤</button>` : '',
         act.message ? `<button class="icone-ami${nonLu ? ' non-lu' : ''}" data-ami-message="${echap(id)}" title="Message privé" aria-label="${nonLu ? 'Nouveau message de' : 'Écrire à'} ${nom}">💬</button>` : '',
       ].join('');
     }
@@ -73,6 +80,7 @@ export function brancherAmisEnLigne() {
     if (b.dataset.amiCombat) void inviter(b.dataset.amiCombat, 'combat', b);
     else if (b.dataset.amiEchange) void inviter(b.dataset.amiEchange, 'echange', b);
     else if (b.dataset.amiMessage) ouvrirConversation(b.dataset.amiMessage);
+    else if (b.dataset.amiProfil) void ouvrirProfilAmi(b.dataset.amiProfil);
   });
   void remplir();
   minuteurListe = window.setInterval(() => void remplir(), REGLES.amisEnLigne.rafraichirS * 1000);
@@ -239,4 +247,39 @@ export function ouvrirConversation(idCoach: string) {
   clearInterval(minuteurConv);
   void relire();
   minuteurConv = window.setInterval(() => void relire(), 5000);
+}
+
+// « Voir le profil » d'un ami mutuel (Corentin, 04/12/2026) : pseudo, niveau du compte, sa carte Personnage (avec
+// sa photo acceptée) et vos combats. Le profil vient du serveur, qui vérifie que vous êtes amis tous les deux.
+export async function ouvrirProfilAmi(idCoach: string) {
+  const a = S.collection.amis[idCoach];
+  if (!a?.uid) return;
+  const uid = a.uid;
+  const nom = echap(pseudoAffichable(a.pseudo));
+  const pl = (n: number, m: string) => `${n} ${m}${n > 1 ? 's' : ''}`;
+  const f = ouvrirFenetre(`<div class="profil-ami">
+    <h2>👤 ${nom}</h2>
+    <div class="profil-ami-corps"><p class="note">Chargement…</p></div>
+    <p class="note">Contre ${nom} : ${pl(a.victoires, 'victoire')} et ${pl(a.defaites, 'défaite')} pour toi · ${pl(a.echanges, 'transfert')} ensemble.</p>
+    <div class="fin-boutons"><button class="secondaire" data-fermer>Fermer</button></div>
+  </div>`, true);
+  const corps = f.querySelector<HTMLElement>('.profil-ami-corps')!;
+  let p;
+  try { p = await lireProfilAmi(uid); } catch (e) { corps.innerHTML = `<p class="erreur">${echap((e as Error).message)}</p>`; return; }
+  if (!corps.isConnected) return;
+  if (!p) { corps.innerHTML = `<p class="note">${nom} n'a pas encore partagé son profil : il apparaîtra quand ${nom} ouvrira le jeu à jour.</p>`; return; }
+  const gr = Number(p.perso?.gr) || 1;
+  const d = p.perso ? defDepuisFiche(p.perso, ID_PERSONNAGE, gr) : null;
+  const l = d ? { ...d, id: trouverLutteur(String(p.perso!.s)).id } : null;
+  const niveau = l ? niveauCarte(l, gr) : null;
+  const idPhoto = `membre-${uid}`;
+  const carte = () => (l && niveau ? faceCarte(PHOTOS_CARTES[idPhoto] ? { ...l, id: idPhoto } : l, niveau, { puissance: puissanceDe(l, niveau) }) : '');
+  corps.innerHTML = `<p class="profil-ami-niveau">Coach <b>${echap(p.pseudo)}</b> · niveau <b>${p.niveau}</b></p>
+    ${l && niveau ? `<div class="profil-ami-carte">${carte()}</div><p class="note">${echap(l.nom)} · ${echap(l.origine)} · ${NOM_RARETE[niveau]}</p>` : '<p class="note">Pas encore de carte Personnage.</p>'}`;
+  if (l && !PHOTOS_CARTES[idPhoto]) void photoDe(uid).then((ph) => {
+    const z = corps.querySelector('.profil-ami-carte');
+    if (!ph || !z?.isConnected) return;
+    PHOTOS_CARTES[idPhoto] = ph;
+    z.innerHTML = carte();
+  });
 }

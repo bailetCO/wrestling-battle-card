@@ -4,6 +4,8 @@
 //     en direct) ; même filtre que le chat général (plus strict pour les moins de 15 ans) ; un joueur mis en pause
 //     dans le chat général l'est aussi ici ; les 50 derniers messages sont gardés.
 //   signaler { ami, id } : le message part chez l'administrateur (signalements/, notification).
+//   publierProfil { profil } : le joueur range son profil (pseudo, niveau, carte Personnage) dans profilsAmis/<uid>,
+//     écrit et lu seulement ici (04/12/2026) ; profil { ami } : rend le profil d'un ami mutuel (« Voir le profil »).
 // Firestore : conversations/<uidA_uidB> = { membres, dernier: { de, quand } } et messages/<id> = { de, texte,
 // quand } ; écrits seulement ici, lus par les deux membres (firestore.rules).
 
@@ -13,7 +15,7 @@ import { getDatabaseWithUrl } from 'firebase-admin/database';
 import { OPTIONS } from './options.js';
 import { REGLES } from '../../src/moteur/config.js';
 import { estMuet, verifierMessageChat } from './chat-general-regles.js';
-import { idConversation, messagesAEffacer, uidValide } from './amis-regles.js';
+import { idConversation, messagesAEffacer, profilAmiValide, uidValide } from './amis-regles.js';
 import { notifier } from './signalements.js';
 
 const RTDB = 'https://wrestling-battle-card-default-rtdb.europe-west1.firebasedatabase.app';
@@ -33,6 +35,12 @@ export const messagePrive = onCall(OPTIONS, async (requete) => {
     throw new HttpsError('unauthenticated', 'Crée ton compte pour écrire à tes amis (Profil, Plus, « Mon compte »).');
   }
   const d = (requete.data ?? {}) as Record<string, unknown>;
+  if (d.action === 'publierProfil') {
+    const p = profilAmiValide(d.profil);
+    if (!p) refus('Profil invalide.');
+    await db().doc(`profilsAmis/${uid}`).set({ ...p, quand: Date.now() });
+    return { ok: true };
+  }
   const ami = d.ami;
   if (!uidValide(ami)) refus('Ami inconnu.');
   const conv = idConversation(uid, ami as string);
@@ -57,6 +65,11 @@ export const messagePrive = onCall(OPTIONS, async (requete) => {
     const effacer = messagesAEffacer(tous.docs.map((x) => ({ id: x.id, quand: Number(x.data().quand) })));
     if (effacer.length) { const lot = db().batch(); effacer.forEach((id) => lot.delete(refConv.collection('messages').doc(id))); await lot.commit(); }
     return { ok: true, id: ref.id };
+  }
+
+  if (d.action === 'profil') {
+    const s = await db().doc(`profilsAmis/${ami}`).get();
+    return { ok: true, profil: s.exists ? profilAmiValide(s.data()) : null };
   }
 
   if (d.action === 'signaler') {

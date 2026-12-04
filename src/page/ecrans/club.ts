@@ -251,6 +251,10 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       ${page === 'social' ? ongletsSocial() : ''}
       ${message}
       ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
+      ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc mes-amis">
+        <h2>Mes amis <small>${amis.length}</small></h2>
+        ${listeA}
+      </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `<div data-boutique-noel></div>
@@ -318,10 +322,6 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
             <button class="secondaire" type="submit">Rejoindre</button>
           </form>`
         : `<p>Les transferts se font sur la version du jeu ouverte à tous.</p><a class="principal lien-bouton" href="${ADRESSE_PUBLIQUE}" target="_blank" rel="noopener">Ouvrir la version ouverte à tous</a>`}
-      </section>
-      <section class="bloc">
-        <h2>Mes amis <small>${amis.length}</small></h2>
-        ${listeA}
       </section>` : ''}
     </main>`;
   brancherInvitation(app);

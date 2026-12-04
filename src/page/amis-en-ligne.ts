@@ -8,10 +8,11 @@
 // - Messages privés : fonction « messagePrive » du serveur ; lecture directe de conversations/ (Firestore).
 
 import { REGLES } from '../moteur';
-import { FIREBASE, chargerHeureServeur, connexion, appliquer, type Arbre } from './firebase';
-import type { Collection } from './collection';
+import { FIREBASE, chargerHeureServeur, connexion, appliquer, sessionActuelle, type Arbre } from './firebase';
+import { gradeDe, niveauCompte, type Collection } from './collection';
+import { ID_PERSONNAGE, fichePersonnage } from './personnage';
 import { lireJoueur } from './joueurs-en-ligne';
-import { idConversation, type AmiVu, type TypeAppel } from '../../functions/src/amis-regles';
+import { idConversation, profilAmiValide, type AmiVu, type ProfilAmi, type TypeAppel } from '../../functions/src/amis-regles';
 import { pseudoAffichable } from '../../functions/src/clans-regles';
 
 const RACINE = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -124,6 +125,34 @@ async function action<T>(data: Record<string, unknown>): Promise<T> {
 }
 export const envoyerMessagePrive = (ami: string, texte: string, age15: boolean) => action<{ ok: boolean }>({ action: 'envoyer', ami, texte, age15 });
 export const signalerMessagePrive = (ami: string, id: string) => action<{ ok: boolean }>({ action: 'signaler', ami, id });
+
+// ---------- Profil vu par les amis (« Voir le profil », 04/12/2026) ----------
+
+// Mon profil tel que mes amis mutuels le verront : pseudo, niveau du compte, fiche de ma carte Personnage.
+export function monProfilAmi(c: Collection): ProfilAmi | null {
+  const f = fichePersonnage(c.personnage, c.coach);
+  return profilAmiValide({ pseudo: c.coach ?? '', niveau: niveauCompte(c), perso: f ? { ...f, gr: gradeDe(c, ID_PERSONNAGE) } : null });
+}
+// Publié au plus une fois par jour, ou dès qu'il change ; seulement avec un vrai compte et au moins un ami.
+const CLE_PROFIL = 'wbc-profil-ami';
+export async function publierProfilAmi(c: Collection): Promise<void> {
+  if (!Object.keys(c.amis).length) return;
+  const s = sessionActuelle(); // pas d'appel réseau sans vrai compte
+  if (!s?.compte) return;
+  const p = monProfilAmi(c);
+  if (!p) return;
+  const cle = `${s.uid}|${JSON.stringify(p)}`;
+  let avant: { cle?: string; t?: number } = {};
+  try { avant = JSON.parse(localStorage.getItem(CLE_PROFIL) ?? '{}'); } catch { /* rien */ }
+  if (avant.cle === cle && Date.now() - (avant.t ?? 0) < 86_400_000) return;
+  await action<{ ok: boolean }>({ action: 'publierProfil', profil: p });
+  try { localStorage.setItem(CLE_PROFIL, JSON.stringify({ cle, t: Date.now() })); } catch { /* rien */ }
+}
+// Le profil d'un ami mutuel (null : il n'a pas encore ouvert une version du jeu qui le publie).
+export async function lireProfilAmi(ami: string): Promise<ProfilAmi | null> {
+  const r = await action<{ profil: unknown }>({ action: 'profil', ami });
+  return r.profil ? profilAmiValide(r.profil) : null;
+}
 
 // Les messages d'une conversation, du plus ancien au plus récent (vide si elle n'existe pas encore).
 export async function lireConversation(ami: string): Promise<MessagePrive[]> {
