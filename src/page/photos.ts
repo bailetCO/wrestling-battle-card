@@ -116,6 +116,7 @@ export interface MaPhoto {
   motif: string; // motif du refus
   verifie: number; // ms, 0 si pas encore vérifiée
   ancienne: boolean; // envoyée avant le 02/12/2026 (filtrée et recadrée à l'envoi), sans image stylisée depuis
+  age15: boolean; // 15 ans ou plus déclaré à l'envoi (sinon : accord d'un parent)
 }
 
 // Motifs de refus proposés à l'administrateur (texte montré au joueur).
@@ -182,6 +183,7 @@ export function lirePhoto(f: Champs): MaPhoto | null {
     motif: f.motif?.stringValue ?? '',
     verifie: Date.parse(f.verifie?.timestampValue ?? '') || 0,
     ancienne: !f.photo1?.bytesValue && !!f.carte?.bytesValue && !f.stylisee?.timestampValue,
+    age15: f.age15?.booleanValue === true,
   };
 }
 

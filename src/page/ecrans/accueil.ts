@@ -40,6 +40,7 @@ import { abandonEnQuittant, pertesClassement } from '../engagement';
 import { montrerNouveautes } from './beta';
 import { montrerCommunaute } from './communaute';
 import { publierMonPersonnage } from '../adversaires-ordi';
+import { majMaCarte } from '../cartes-joueurs';
 import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
@@ -407,6 +408,7 @@ export function ecranMenu() {
   // Style Noël offert à la carte Personnage (03/12/2026) : posé une fois pendant Noël, annoncé par Darius.
   if (offrirStylePersonnage(S.collection.stylesSerie, personnageComplet(S.collection.personnage), jourDe(), true)) sauver(S.collection);
   void publierMonPersonnage(S.collection); // ma carte Personnage dans la pioche de l'ordinateur en combat classé (02/12/2026)
+  void majMaCarte(S.collection); // ma carte collectionnable, toujours à jour chez mes amis (04/12/2026)
   // Sauvegarde abîmée au lancement (29/11/2026) : une copie est gardée, on prévient le joueur une fois.
   if (sauvegardeAbimee && !abimeeAnnoncee) {
     abimeeAnnoncee = true;

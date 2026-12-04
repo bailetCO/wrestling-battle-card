@@ -20,6 +20,7 @@ import { gradeDe, sauver } from '../collection';
 import { ID_PERSONNAGE } from '../personnage';
 import { PHOTOS_CARTES } from '../portrait';
 import { niveauDe } from './accueil';
+import { ecrireMaCarte, lireMaCarte } from '../cartes-joueurs';
 
 // Photo verrouillée (1er/12/2026, choix de Corentin) : après acceptation, nouvelle photo seulement après
 // une montée de rareté. Darius demande une photo à l'entraînement (Commune, Rare) ou en compétition
@@ -101,6 +102,7 @@ export function brancherBlocPhoto() {
       zone.insertAdjacentHTML('beforeend', `<p class="note">✨ Nouveau style d'illustration : renvoie ta photo pour avoir ta vraie illustration de carte.</p>`);
       if (b) b.textContent = 'Renvoyer ma photo';
     }
+    if (p?.statut === 'acceptee' && !p.ancienne) blocCollectionnable(zone, p.age15);
   }).catch(() => { if (zone.isConnected) zone.innerHTML = '<p class="note">Impossible de vérifier ta photo pour le moment.</p>'; });
 }
 
@@ -195,7 +197,7 @@ function brancherSuite() {
   app.querySelector('[data-retirer]')?.addEventListener('click', async () => {
     if (!confirm('Retirer ta photo ? Ta carte reprendra son illustration.')) return;
     const ok = await retirerPhoto().catch(() => false);
-    if (ok) oublierMaPhoto();
+    if (ok) { oublierMaPhoto(); void ecrireMaCarte(S.collection, false).catch(() => false); } // plus collectionnable sans image (04/12/2026)
     etat.message = ok ? 'Ta photo est retirée : ta carte reprend son illustration.' : 'Impossible de retirer ta photo pour le moment.';
     ecranPhoto();
   });
@@ -263,4 +265,28 @@ export function proposerPhotoRarete(niveau: NiveauCarte, suite: () => void): boo
   app.querySelector('[data-plus-tard]')!.addEventListener('click', () => suite());
   window.scrollTo(0, 0);
   return true;
+}
+
+// Carte collectionnable (Corentin, 04/12/2026) : avec une image stylisée acceptée, le joueur peut donner sa carte
+// à ses amis (onglet Personnage de leur Collection), toujours à jour. Décochée au départ ; moins de 15 ans :
+// l'administrateur l'autorise d'abord, avec l'accord des parents.
+function blocCollectionnable(zone: HTMLElement, age15: boolean) {
+  const bloc = document.createElement('div');
+  bloc.className = 'carte-collectionnable';
+  bloc.innerHTML = '<p class="note">Chargement…</p>';
+  zone.append(bloc);
+  lireMaCarte().then((etat) => {
+    if (!bloc.isConnected) return;
+    const possible = age15 || etat.autorise;
+    bloc.innerHTML = `<label class="case-age"><input type="checkbox" data-collectionnable ${etat.actif ? 'checked' : ''} ${possible ? '' : 'disabled'}> Rendre ma carte collectionnable</label>
+      <p class="note">${possible ? 'Tes amis reçoivent ta carte dans leur Collection (onglet Personnage), toujours à jour. Tu peux décocher quand tu veux.'
+        : 'Moins de 15 ans : c\'est l\'administrateur du jeu qui l\'active, avec l\'accord de tes parents. Demande-lui avec le bouton 🐞.'}</p>`;
+    bloc.querySelector<HTMLInputElement>('[data-collectionnable]')?.addEventListener('change', async (ev) => {
+      const c = ev.currentTarget as HTMLInputElement;
+      c.disabled = true;
+      const ok = await ecrireMaCarte(S.collection, c.checked).catch(() => false);
+      if (!ok) { c.checked = !c.checked; bloc.querySelector('.note')!.textContent = 'Impossible pour le moment : vérifie ta connexion et réessaie.'; }
+      c.disabled = false;
+    });
+  }).catch(() => { if (bloc.isConnected) bloc.innerHTML = ''; });
 }

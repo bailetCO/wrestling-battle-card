@@ -25,6 +25,7 @@ export function brancherBoutonAdmin(racine: ParentNode) {
   if (pastille) void lirePhotosEnAttente().then((l) => { if (l.length && pastille.isConnected) { pastille.textContent = `${l.length} photo${l.length > 1 ? 's' : ''}`; pastille.hidden = false; } }).catch(() => {});
 }
 import { MOTIFS_REFUS, PasAdminPhotos, accepterPhoto, adresseImage, deposerStylisee, lirePhotosAdmin, lirePhotosEnAttente, nomFichierPhoto, refuserPhoto, type ImageStylisee, type PhotoAVerifier } from '../photos';
+import { autoriserCarte } from '../cartes-joueurs';
 import { preparerPleine } from '../photos-image';
 import { lireComptesClasses } from '../combats-classes';
 import { compterSujets, deciderPourJarvis, deLAdmin, lireSignalements, nomSujet, nomTheme, suivreSignalement, texteCopiePourClaude, type SignalementVu } from '../signalements-admin';
@@ -183,6 +184,7 @@ function fichePhoto(p: PhotoAVerifier, i: number): string {
     <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · envoyée ${dateCourte(p.envoye)} · ${p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
     ${p.originales ? '' : '<p class="note">Ancienne photo : déjà filtrée et recadrée à l\'envoi (l\'originale n\'a pas été gardée).</p>'}
     ${attente ? '' : `<p class="note">${p.stylisee ? `✓ Image stylisée déposée le ${dateCourte(p.stylisee)}.` : 'Pas encore d\'image stylisée : la carte montre l\'ancienne photo.'}</p>`}
+    ${!attente && !p.age15 ? `<div class="fin-boutons tb-collectionnable"><button class="secondaire" data-autoriser-carte="1">Autoriser sa carte collectionnable (accord des parents)</button><button class="lien" data-autoriser-carte="0">Retirer l'autorisation</button></div>` : ''}
     <div class="fin-boutons tb-telecharger">${telecharger}</div>
     <div class="tb-stylisee" hidden><p class="note">Image stylisée (toute la carte, ce que verront les joueurs) :</p><img alt="Image stylisée"></div>
     <div class="fin-boutons">
@@ -232,6 +234,13 @@ function brancherFiches(zone: HTMLElement, photos: PhotoAVerifier[]) {
     });
     li.querySelector('[data-accepter]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await accepterPhoto(p, stylisee), '✓ Acceptée : l\'image stylisée est sur sa carte.'); });
     li.querySelector('[data-mettre]')?.addEventListener('click', async () => { if (!stylisee) return; occuper(); fin(await deposerStylisee(p, stylisee), '✓ L\'image stylisée est sur sa carte.'); });
+    // Carte collectionnable d'un joueur de moins de 15 ans (04/12/2026) : seulement après l'accord des parents.
+    li.querySelectorAll<HTMLButtonElement>('[data-autoriser-carte]').forEach((b) => b.addEventListener('click', async () => {
+      const oui = b.dataset.autoriserCarte === '1';
+      msg.textContent = 'Envoi…';
+      try { await autoriserCarte(p.uid, oui); msg.textContent = oui ? '✓ Autorisé : le joueur peut cocher « Rendre ma carte collectionnable ».' : '✓ Autorisation retirée : sa carte n\'est plus collectionnable.'; }
+      catch { msg.textContent = 'Ça n\'a pas marché. Vérifie ta connexion et réessaie.'; }
+    }));
     li.querySelector('[data-refuser]')?.addEventListener('click', () => { li.querySelector<HTMLElement>('.tb-motifs')!.hidden = false; });
     li.querySelectorAll<HTMLButtonElement>('[data-motif]').forEach((b) => b.addEventListener('click', async () => {
       occuper(); fin(await refuserPhoto(p, MOTIFS_REFUS[Number(b.dataset.motif)]), '✗ Refusée : le joueur est prévenu.');
