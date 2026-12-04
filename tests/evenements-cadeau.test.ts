@@ -167,3 +167,14 @@ test('pack mystère du 24 : la carte de Cocoach arrive avec ses 4 étoiles', () 
   assert.equal(col.exemplaires.cocoach, 1);
   assert.equal(Object.keys(col.etoiles.cocoach ?? {}).length, 4);
 });
+
+test('« Chargement… » bloqué (04/12/2026) : le jeu réessaie seul, de plus en plus espacé, jusqu\'à l\'arrivée du cadeau', async () => {
+  const { cadeauEnAttente, delaiRelance } = await import('../src/page/evenements-en-ligne');
+  const e = { id: 'evt1', cadeau: 'pieces' as const, titre: 'Cadeau', quantite: 500, carte: '', debut: '2026-12-01T00:00:00Z', fin: '2026-12-02T00:00:00Z', arrete: false };
+  const c = nouvelleCollection();
+  assert.equal(cadeauEnAttente([e], c, true, T0), true);
+  assert.equal(cadeauEnAttente([e], c, false, T0), false); // sans compte : « Connecte-toi », pas d'essai
+  c.creditsAppliques.push(idCreditEvenement(e.id));
+  assert.equal(cadeauEnAttente([e], c, true, T0), false); // arrivé : plus d'essai
+  assert.deepEqual([1, 2, 3, 6, 20].map(delaiRelance), [10_000, 20_000, 30_000, 60_000, 60_000]);
+});
