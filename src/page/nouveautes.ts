@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.77.0';
+export const VERSION = '0.78.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.78.0',
+    date: '2026-12-04',
+    lignes: [
+      'La Collection s\'ouvre sur l\'événement en cours (Noël), et ses onglets vont du plus récent au plus ancien.',
+      'Les épiques et légendaires de la série de base rejoignent l\'onglet Classique, avec l\'habillage classique.',
+      'Ta photo est devenue une illustration ? Coche « Rendre ma carte collectionnable » : tes amis la voient dans l\'onglet « Personnage » de leur Collection, toujours à jour.',
+      'Les cartes Personnage illustrées portent maintenant la mention « Player Collection ».',
+    ],
+  },
   {
     version: '0.77.0',
     date: '2026-12-03',
