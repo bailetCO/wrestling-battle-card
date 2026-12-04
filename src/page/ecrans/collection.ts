@@ -211,17 +211,17 @@ export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
-  const liste: { id: IdSerie; nom: string; info: string }[] = [
+  const liste: { id: IdSerie; nom: string; info: string; ico?: string }[] = [
     ...(() => { const [cl, no] = compteCollections(); return [
-      { id: cl.id, nom: 'Classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
-      { id: no.id, nom: '❄ Noël', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
-    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
-    { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
-    { id: 'base', nom: 'Série de base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
+      { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
+      { id: no.id, nom: 'Noël', ico: 'serie-noel', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
+    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', ico: 'personnage-rouge', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
+    { id: 'createurs', nom: 'Créateurs', ico: 'createur', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
+    { id: 'base', nom: 'Série de base', ico: 'serie-base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
-  return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
+  return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.ico ? `<span>${icone(o.ico)} ${o.nom}</span>` : o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
 // Quête de Noël de la semaine (02/12/2026) : objectif, progression, récompense.
@@ -241,7 +241,7 @@ export function blocQueteNoel(): string {
   const fait = S.collection.noel.faites.includes(q.id);
   const n = Math.min(q.but, S.collection.noel.progres[q.id] ?? 0);
   const fin = new Date(`${q.fin}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-  return `<div class="quete-noel${fait ? ' faite' : ''}"><small>❄ Quête de Noël de la semaine · jusqu'au ${fin}</small>
+  return `<div class="quete-noel${fait ? ' faite' : ''}" style="background-image:linear-gradient(90deg, rgba(6,17,39,.92) 0%, rgba(6,17,39,.7) 45%, rgba(6,17,39,0) 75%), url('${IMAGES_NOEL}quete-semaine.webp')"><small>❄ Quête de Noël de la semaine · jusqu'au ${fin}</small>
     <b>${echap(q.titre)}</b>
     <span class="qn-jauge"><i style="width:${Math.round((n / q.but) * 100)}%"></i></span>
     <span>${fait ? '✓ Réussie' : `${n}/${q.but}`} · récompense : ${texteRecompenseNoel(q.recompense)}</span></div>`;
@@ -280,7 +280,7 @@ function contenuNoel(): string {
       <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
       ${blocQueteNoel()}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
-      <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>❄</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir" style="background-image:url('${IMAGES_NOEL}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
     ${blocAmeliorerNoel()}
     <section class="groupe">
@@ -318,7 +318,7 @@ function contenuClassique(): string {
     <section class="groupe serie-classique">
       <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${visibles.length} cartes</small></h2>
       <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
-      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir"><span>★</span><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir" style="background-image:url('${IMAGES_CLASSIQUE}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
     ${groupeBaseClassique()}
     ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
@@ -820,7 +820,7 @@ export function ecranFusion(message = '') {
       const l = trouverLutteur(b.dataset.fragment!);
       const leg = legendaireDe(l.nation);
       const n = S.collection.fragments[l.nation] ?? 0;
-      const objet = { icone: 'amelioration', titre: 'Fragment de légende', texte: `${Math.min(n, R_.collection.fragmentsPourLegendaire)}/${R_.collection.fragmentsPourLegendaire} pour ${leg ? leg.nom : 'la légendaire'}` };
+      const objet = { icone: 'fragment', titre: 'Fragment de légende', texte: `${Math.min(n, R_.collection.fragmentsPourLegendaire)}/${R_.collection.fragmentsPourLegendaire} pour ${leg ? leg.nom : 'la légendaire'}` };
       revelerPaquet({ titre: 'Double transformé', boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [objet] }], ouvert: false, sansRecap: true }, () => ecranFusion());
     }),
   );

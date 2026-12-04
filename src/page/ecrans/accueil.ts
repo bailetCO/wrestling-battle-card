@@ -344,7 +344,7 @@ function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
     bandeauCompte(),
-    compteActuel() ? '' : '<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>☁ Déjà un compte ? Récupérer ma progression</button></p>',
+    compteActuel() ? '' : `<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>${icone('sauvegarde')} Déjà un compte ? Récupérer ma progression</button></p>`,
   ].find((x) => x);
   const dev = DEV ? '<p class="note mode-dev">🛠 Mode développeur (retirer : ajouter ?nodev à l\'adresse)</p>' : '';
   return choix || dev ? `<div class="accueil-bas">${dev}${choix ?? ''}</div>` : '';

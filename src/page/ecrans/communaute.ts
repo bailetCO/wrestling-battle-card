@@ -43,6 +43,7 @@ export async function montrerCommunaute() {
     const r = REPLIQUES_COMMUNAUTE[Math.min(palier, REPLIQUES_COMMUNAUTE.length - 1)];
     const seuil = REGLES.communaute.paliers[palier];
     const f = ouvrirFenetre(`
+      <img class="communaute-banniere" src="${import.meta.env?.BASE_URL ?? './'}ui/evenements/communaute.webp" alt="" aria-hidden="true">
       <h2>${fete ? `🎉 On vient de passer les ${seuil.toLocaleString('fr-FR')} joueurs !` : 'La communauté Wrestling Battle Card'}</h2>
       <div class="tb-chiffres communaute-chiffres">
         <div class="tb-chiffre"><small>Joueurs ayant joué</small><b>${c.joueurs.toLocaleString('fr-FR')}</b><small>🤼 depuis le lancement</small></div>

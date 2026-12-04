@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.79.0';
+export const VERSION = '0.80.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.80.0',
+    date: '2026-12-04',
+    lignes: [
+      'Nouveau look : des icônes peintes remplacent les émojis (JARVIS, Support, événements, podium des tournois, bonus de nation).',
+      'Bannières illustrées : la quête de Noël de la semaine, la communauté et le classement « Cette semaine ».',
+      'Les cartes « à venir » de Noël et de la collection Classique ont leur image, et le sachet « Récompense » est peint.',
+      'Les onglets du Classement et des séries de la Collection ont chacun leur icône.',
+      'Fragments, cadres, badges et modes débloqués ont enfin leur propre icône.',
+    ],
+  },
   {
     version: '0.79.0',
     date: '2026-12-04',
