@@ -73,7 +73,7 @@ function infos(): string {
   return `<ul class="cg-infos">${l.map((i) => `<li><a class="cg-info" href="${i.lien ?? '#'}"><img src="${visageJarvis('sourire')}" alt="" width="28" height="28"><span><b>${echap(i.titre)}</b><small>${echap(i.texte)}</small></span></a></li>`).join('')}</ul>`;
 }
 
-function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
+export function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
   const lui = m.uid === moi;
   const classe = m.type === 'jarvis' ? 'jarvis' : m.type === 'equipe' ? 'equipe' : lui ? 'moi' : '';
   const nom = m.type === 'jarvis' ? `<img src="${visageJarvis('sourire')}" alt="" width="20" height="20"> JARVIS` : m.type === 'equipe' ? '★ Équipe WBC' : echap(m.pseudo);
@@ -89,6 +89,8 @@ function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
     <span class="mc-tete"><strong>${nom}</strong><small>${m.epingle ? '📌 ' : ''}${heure(m.quand)}</small></span>
     ${m.cite ? `<blockquote class="cg-cite"><b>${echap(m.cite.pseudo)}</b> : ${echap(m.cite.texte)}</blockquote>` : ''}
     ${m.masque ? '<p class="note">Message masqué par JARVIS.</p>' : `<p>${echap(m.texte)}</p>`}
+    ${m.image ? `<img class="cg-image" src="${echap(m.image)}" alt="Annonce de JARVIS" loading="lazy" width="640" height="800">` : ''}
+    ${m.lien ? `<a class="secondaire cg-bouton" href="${echap(m.lien)}">${echap(m.bouton ?? 'Voir')}</a>` : ''}
     ${liens.length ? `<span class="mc-liens">${liens.join('')}</span>` : ''}
   </li>`;
 }

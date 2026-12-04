@@ -30,7 +30,22 @@ export interface MessageChat {
   cite?: { pseudo: string; texte: string }; // JARVIS répond à un joueur
   signalePar?: string[];
   masque?: boolean;
+  // Annonce de JARVIS (publication Instagram du Kit communication, src/page/annonces-chat.ts) :
+  annonce?: string; // identifiant de l'annonce
+  image?: string; // annonces/<nom>.webp
+  lien?: string; // écran du jeu ('#collection'…)
+  bouton?: string; // texte du bouton
+  epingleJusqua?: number; // épinglée jusqu'à cette date (ms), puis message normal
 }
+
+// Une annonce de JARVIS reste épinglée 24 h (Corentin, 04/12/2026).
+export const DUREE_EPINGLE_ANNONCE = 24 * 3_600_000;
+// Épinglé pour de bon, ou annonce encore dans ses 24 h.
+export const estEpingle = (m: Pick<MessageChat, 'epingle' | 'epingleJusqua'>, maintenant: number) =>
+  m.epingle === true && (typeof m.epingleJusqua !== 'number' || m.epingleJusqua > maintenant);
+// Seuls une image d'annonce et un écran du jeu sont acceptés (rien venu d'ailleurs).
+export const imageAnnonceValide = (x: unknown): x is string => typeof x === 'string' && /^annonces\/[a-z0-9-]{1,60}\.webp$/.test(x);
+export const lienAnnonceValide = (x: unknown): x is string => typeof x === 'string' && /^#[a-z-]{1,30}$/.test(x);
 
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '\'');
 

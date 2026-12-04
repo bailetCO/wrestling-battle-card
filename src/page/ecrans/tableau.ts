@@ -13,6 +13,9 @@ import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
 import { CARTES_NOEL, EVENEMENT_NOEL, REGLES } from '../../moteur';
 import { changerLienInstagram, lireLiensInstagram } from '../instagram';
+import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce } from '../annonces-chat';
+import { actionChat } from '../chat-general';
+import { jourParis } from '../phrases-chargement';
 import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
@@ -169,6 +172,32 @@ function remplirInstagramAdmin(zone: HTMLElement, choisie = '') {
     };
     zone.querySelector('[data-ig-enregistrer]')!.addEventListener('click', () => changer(zone.querySelector<HTMLInputElement>('[data-ig-lien]')!.value));
     zone.querySelector('[data-ig-retirer]')?.addEventListener('click', () => changer(null));
+  });
+}
+
+// ---------- Annonces de JARVIS dans le chat général (04/12/2026) ----------
+// Les publications Instagram du Kit communication : le jour où Corentin poste, il touche « Annoncer dans le
+// chat » et JARVIS la publie avec son image, épinglée 24 h. Les publications datées partent toutes seules.
+
+function remplirAnnoncesChat(zone: HTMLElement, choisie = '') {
+  const a = ANNONCES_BOUTON.find((x) => x.id === choisie) ?? ANNONCES_BOUTON[0];
+  const jour = jourParis(Date.now());
+  const prochaine = ANNONCES_DATEES.find((x) => (x.jour ?? '') >= jour);
+  const options = ANNONCES_BOUTON.map((x) => `<option value="${x.id}"${x.id === a.id ? ' selected' : ''}>${echap(x.titre)}</option>`).join('');
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>📣 Annonces de JARVIS dans le chat</h2>
+    <p class="note">Le jour où tu postes une publication sur Instagram, choisis-la ici : JARVIS l'annonce dans le chat général avec son image, épinglée 24 h. Calendrier de l'Avent (18 h) et cadeau de l'Avent (6 h) : envoyés tout seuls.${prochaine ? ` Prochaine automatique : ${echap(prochaine.titre)}, le ${echap(prochaine.jour ?? '')} à ${prochaine.heure} h.` : ''}</p>
+    <label class="note">Publication <select data-ac-choix>${options}</select></label>
+    <div class="tb-annonce"><img class="cg-image" src="${imageAnnonce(a)}" alt="" loading="lazy" width="640" height="800"><p>${echap(a.texte)}</p>${a.bouton ? `<p class="note">Bouton : « ${echap(a.bouton)} »</p>` : ''}</div>
+    <div class="fin-boutons"><button class="principal" data-ac-envoyer>Annoncer dans le chat</button></div>
+    <p class="note tb-ac-msg" role="status"></p></section>`;
+  zone.querySelector<HTMLSelectElement>('[data-ac-choix]')!.addEventListener('change', (e) => remplirAnnoncesChat(zone, (e.target as HTMLSelectElement).value));
+  const msg = zone.querySelector<HTMLElement>('.tb-ac-msg')!;
+  const b = zone.querySelector<HTMLButtonElement>('[data-ac-envoyer]')!;
+  b.addEventListener('click', async () => {
+    if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Toucher encore pour publier'; return; }
+    b.disabled = true;
+    try { await actionChat({ action: 'annonce', annonce: a.id }); msg.textContent = 'C\'est publié : JARVIS l\'a annoncée dans le chat général.'; b.textContent = 'Annoncée ✓'; }
+    catch (e) { msg.textContent = (e as Error).message; b.disabled = false; b.textContent = 'Annoncer dans le chat'; delete b.dataset.confirme; }
   });
 }
 
@@ -422,7 +451,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -443,6 +472,8 @@ export function ecranTableau() {
   });
   const zoneInstagram = app.querySelector<HTMLElement>('.zone-instagram-admin')!;
   void pret.then((oui) => { if (oui && zoneInstagram.isConnected) remplirInstagramAdmin(zoneInstagram); });
+  const zoneAnnonces = app.querySelector<HTMLElement>('.zone-annonces-chat')!;
+  void pret.then((oui) => { if (oui && zoneAnnonces.isConnected) remplirAnnoncesChat(zoneAnnonces); });
   const zoneCadeaux = app.querySelector<HTMLElement>('.zone-cadeaux-evt')!;
   void pret.then((oui) => { if (oui && zoneCadeaux.isConnected) remplirCadeauxEvenements(zoneCadeaux); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
