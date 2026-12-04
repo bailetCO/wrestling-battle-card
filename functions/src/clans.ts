@@ -23,10 +23,13 @@ import {
   refusInvitation, invitationsValables, type InvitationPole,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
+import { ajouterCredit, type Credit } from './regles.js';
+import { jourDons, nouvelleDemande, peutDonner, piecesDuDon, type DemandeCarte } from '../../src/page/dons-pole.js';
 import { OPTIONS } from './options.js';
 import { createursActifs } from './createurs.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { buffAdverseGuerre, equipeOrdinateur } from '../../src/moteur/index.js';
+import { buffAdverseGuerre, equipeOrdinateur, DONS_POLE } from '../../src/moteur/index.js';
+const DONS_PAR_JOUR = DONS_POLE.donsParJour;
 import { bonusGuerreClan, puissanceClan } from './puissance-clan.js';
 import { duelsGagnes, equipesGuerre, type AdversaireGuerre, type GuerreEnCours } from './verif-guerre.js';
 
@@ -350,6 +353,56 @@ export const clan = onCall(OPTIONS, async (requete) => {
         tx.set(db().collection(`clans/${id}/messages`).doc(), msg);
         tx.set(refLien, { dernierMessage: maintenant }, { merge: true });
         return { ok: true, id };
+      }
+      // ----- Demandes de cartes (étape 5, 04/12/2026) : une par jour et par joueur, dons contre des pièces -----
+      case 'demanderCarte': {
+        if (d.age15 !== true) erreur('Le chat du pôle est réservé aux 15 ans et plus.');
+        const refLien = db().doc(`joueursClan/${uid}`);
+        const lien = await tx.get(refLien);
+        const l = (lien.data() ?? {}) as { clan?: string; demandeCarteJour?: string };
+        if (!l.clan) erreur('Tu ne fais partie d\'aucun pôle.');
+        const c = await clanDe(tx, l.clan!);
+        const moi = c.membres[uid];
+        if (!moi) erreur('Tu ne fais partie d\'aucun pôle.');
+        const jour = jourDons(maintenant).jour;
+        if (l.demandeCarteJour === jour) erreur('Tu as déjà demandé une carte aujourd\'hui : reviens demain !');
+        const dem = nouvelleDemande(d.carte, maintenant);
+        if (typeof dem === 'string') erreur(dem);
+        const msg: MessageClan = { uid, pseudo: moi.pseudo, texte: 'demande une carte', quand: maintenant, type: 'demande', ...(dem as DemandeCarte), donneurs: [] };
+        tx.set(db().collection(`clans/${l.clan}/messages`).doc(), msg);
+        tx.set(refLien, { demandeCarteJour: jour, dernierMessage: maintenant }, { merge: true });
+        return { ok: true };
+      }
+      case 'donnerCarte': {
+        const refLien = db().doc(`joueursClan/${uid}`);
+        const lien = await tx.get(refLien);
+        const l = (lien.data() ?? {}) as { clan?: string; dons?: { jour?: string; n?: number } };
+        if (!l.clan) erreur('Tu ne fais partie d\'aucun pôle.');
+        const c = await clanDe(tx, l.clan!);
+        const moi = c.membres[uid];
+        if (!moi) erreur('Tu ne fais partie d\'aucun pôle.');
+        const idMsg = texte(d.message);
+        if (!/^[A-Za-z0-9]{5,40}$/.test(idMsg)) erreur('Demande introuvable.');
+        const refMsg = db().doc(`clans/${l.clan}/messages/${idMsg}`);
+        const sMsg = await tx.get(refMsg);
+        const m = sMsg.data() as MessageClan | undefined;
+        if (!m || m.type !== 'demande' || !m.carte) erreur('Demande introuvable.');
+        const dem: DemandeCarte = { carte: m!.carte!, rarete: m!.rarete ?? 'commune', voulu: m!.voulu ?? 1, recus: m!.recus ?? 0, fin: m!.fin ?? 0, donneurs: m!.donneurs ?? [] };
+        const jour = jourDons(maintenant).jour;
+        const donsDuJour = l.dons?.jour === jour ? (l.dons.n ?? 0) : 0;
+        const refus = peutDonner(dem, m!.uid, uid, maintenant, donsDuJour);
+        if (refus) erreur(refus);
+        const refPd = db().doc(`portefeuilles/${m!.uid}`), refPm = db().doc(`portefeuilles/${uid}`);
+        const [sPd, sPm] = [await tx.get(refPd), await tx.get(refPm)];
+        const pieces = piecesDuDon(dem.rarete);
+        const quand = new Date(maintenant);
+        const pd = sPd.exists ? (sPd.data() as { credits?: Credit[]; passJusqua?: string }) : null;
+        const pm = sPm.exists ? (sPm.data() as { credits?: Credit[]; passJusqua?: string }) : null;
+        tx.set(refPd, { ...ajouterCredit(pd, { pieces: 0, passJours: 0, motif: `Don de ${moi.pseudo} (pôle)`.slice(0, 100), cartes: [dem.carte] }, `don-${idMsg}-${dem.recus}`, quand), maj: FieldValue.serverTimestamp() });
+        tx.set(refPm, { ...ajouterCredit(pm, { pieces, passJours: 0, motif: 'JARVIS : merci pour ton don au pôle' }, `don-p-${idMsg}-${dem.recus}`, quand), maj: FieldValue.serverTimestamp() });
+        tx.update(refMsg, { recus: dem.recus + 1, donneurs: [...(dem.donneurs ?? []), moi.pseudo].slice(-10) });
+        tx.set(refLien, { dons: { jour, n: donsDuJour + 1 } }, { merge: true });
+        return { ok: true, pieces, reste: Math.max(0, DONS_PAR_JOUR - donsDuJour - 1) };
       }
       case 'supprimerMessage':
       case 'signaler': {

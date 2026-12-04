@@ -2686,6 +2686,13 @@ body.avec-onglets .barre-bas.barre-fixe { bottom: calc(84px + env(safe-area-inse
 .form-chat textarea { min-width: 0; resize: none; border-radius: 10px; padding: 8px; font: inherit; }
 .proposer-double summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 .liste-doubles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.proposer-double summary, .demander-carte summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+/* Demandes de cartes au pôle (étape 5, 04/12/2026). */
+.message-clan.demande-carte { border: 2px solid var(--or, #e8b64c); }
+.jauge-don { height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .35); overflow: hidden; margin: 4px 0; }
+.jauge-don span { display: block; height: 100%; background: linear-gradient(90deg, #f0b13a, #ffd86b); }
+.zone-demande { display: grid; gap: 6px; margin-top: 6px; }
+.zone-demande select { min-width: 0; max-width: 100%; padding: 8px; border-radius: 10px; font: inherit; }
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Fonds d'écran des sections (30/11/2026, src/page/fonds.ts) : illustration fixe derrière l'écran,

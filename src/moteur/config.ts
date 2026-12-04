@@ -1327,6 +1327,25 @@ export const CHAMPIONNAT = {
   visibleApres: 72, // heures : résultats visibles après la fin
 };
 
+// Demandes de cartes au pôle (étape 5, Corentin, 04/12/2026) : une demande par joueur et par jour dans le chat
+// du pôle ; la rareté permise dépend du jour (heure de Paris, 0 = dimanche … 6 = samedi), jamais un Champion du
+// Monde ni la carte Personnage. Celui qui donne (un de ses doubles) reçoit des pièces de JARVIS, 10 dons par jour
+// au plus. Une demande reste ouverte `heures` heures.
+export const DONS_POLE = {
+  quantite: { commune: 10, rare: 5, epique: 2, legendaire: 1 } as Record<string, number>,
+  pieces: { commune: 5, rare: 10, epique: 25, legendaire: 50 } as Record<string, number>,
+  raretesParJour: {
+    0: ['commune', 'rare', 'epique', 'legendaire'], 1: ['commune', 'rare'], 2: ['commune', 'rare'], 3: ['commune', 'rare', 'epique'],
+    4: ['commune', 'rare'], 5: ['commune', 'rare'], 6: ['commune', 'rare', 'epique', 'legendaire'],
+  } as Record<number, string[]>,
+  donsParJour: 10,
+  heures: 24,
+};
+
+// Échange d'un Champion du Monde (étape 5, Corentin, 04/12/2026) : seulement contre un autre Champion du Monde, au
+// pôle comme entre amis ; chacun des deux joueurs paie ce prix en pièces au moment de l'échange.
+export const PRIX_ECHANGE_CHAMPION = 500;
+
 export interface RecompenseTournoi { cartesNoel?: number; stylesNoel?: number; pieces?: number; epiques?: number }
 export const TOURNOI_NOEL = {
   minimum: 6, // moins d'inscrits : le tableau est complété par des Champions du Monde (jamais classés)

@@ -1,6 +1,7 @@
 // Onglet « Infos » de l'écran du clan (30/11/2026) : tout le fonctionnement des clans en un endroit.
 // Les chiffres viennent des règles (functions/src/clans-regles.ts) : le texte suit s'ils changent.
 
+import { DONS_POLE, PRIX_ECHANGE_CHAMPION } from '../../moteur';
 import {
   DUELS_GUERRE, MAX_INTERCLUB, MAX_MEMBRES, MAX_MESSAGES, RECOMPENSES_GUERRE, RECOMPENSES_MOIS, RECOMPENSE_TOP_MOIS, TAILLE_CLASSEMENT,
   TAILLE_MESSAGE, TOP_MOIS, VICTOIRES_GUERRE, BONUS_VICTOIRE,
@@ -30,6 +31,8 @@ export function corpsInfosClan(): string {
         <li>Réservé aux <b>15 ans et plus</b>. Messages de ${TAILLE_MESSAGE} caractères au plus ; les ${MAX_MESSAGES} derniers sont gardés.</li>
         <li>Interdits : gros mots, liens, réseaux sociaux et numéros de téléphone. Tout membre peut <b>signaler</b> un message ; l'auteur, le Coach et les adjoints peuvent le supprimer.</li>
         <li>« Proposer un double » : un autre membre touche « Je prends » et vous faites le transfert ensemble.</li>
+        <li>« Demander une carte » : une demande par jour (lundi, mardi, jeudi, vendredi : commune ou rare ; mercredi : jusqu'à épique ; week-end : jusqu'à légendaire ; jamais un Champion du Monde). Ceux qui te donnent un double reçoivent de 5 à 50 pièces de JARVIS (${DONS_POLE.donsParJour} dons par jour au plus).</li>
+        <li>Un Champion du Monde ne s'échange que contre un autre Champion du Monde : ${PRIX_ECHANGE_CHAMPION} pièces pour chacun.</li>
       </ul>
     </section>
     <section class="bloc marge infos-clan">
