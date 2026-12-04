@@ -23,6 +23,7 @@ import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
+import { boutonAide, pastilles } from './aide-ecran';
 import { revelerPaquet } from './fin';
 import { route } from './navigation';
 import { histoire, quete } from './progression';
@@ -851,7 +852,14 @@ export function ecranFusion(message = '') {
   const nbPretes = lot0.length;
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.`)}
+      ${enTete('Fusion', 'Monte tes cartes d\'une rareté, puis gagne des étoiles.', '#', boutonAide('fusion', 'La fusion', `<p>Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.</p>`))}
+      <div class="marge">${pastilles([
+        { texte: `Rare · ${E.commune} cartes · ${R_.fusion.prixPieces.rare} pièces` },
+        { texte: `Épique · ${E.rare} · ${R_.fusion.prixPieces.epique} pièces`, ton: 'bleu' },
+        { texte: `Légendaire · ${E.epique} · ${R_.fusion.prixPieces.legendaire} pièces`, ton: 'violet' },
+        { texte: `Champion · ${E.legendaire} · ${R_.fusion.prixPieces.champion} pièces`, ton: 'or' },
+        { texte: `★ Étoile · ${R_.fusion.doublesParEtoile} doubles · ${R_.fusion.prixPieces.etoile} pièces`, ton: 'vert' },
+      ])}</div>
       ${message}
       ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''} · ${prixLot} pièces)</button><p class="note">Fait les fusions de rareté prêtes que tes pièces (${S.collection.dollars}) peuvent payer. Les étoiles se choisissent une par une.</p></div>` : ''}
       ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}

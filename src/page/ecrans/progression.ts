@@ -27,6 +27,7 @@ import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
 import { lancer } from './combat';
 import { S, app, echap, enTete, nouvelleGraine } from './commun';
+import { boutonAide } from './aide-ecran';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
@@ -420,13 +421,12 @@ export function ecranHistoire() {
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`)}
+      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
       <section class="darius-bulle">
         <span class="db-medaillon">${portraitPersonnage('darius', histoireFinie(S.collection) ? 'vainqueur' : 'content')}</span>
         <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>
       </section>
       ${lienBoite()}
-      <section class="bloc"><p class="note">★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p></section>
       <ol class="etapes-histoire route-histoire">${lignes}</ol>
     </main>`;
   activerReflets(app);
