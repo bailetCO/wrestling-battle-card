@@ -77,3 +77,20 @@ test('mon profil d\'ami : sans carte Personnage, perso vide', async () => {
   assert.equal(p.niveau, 1);
   assert.equal(p.perso, null);
 });
+
+test('cadeau offert par l\'administrateur (fiche d\'un joueur) : tout cadeau d\'événement, motif obligatoire', async () => {
+  const { demandeOffre } = await import('../functions/src/evenements-regles');
+  assert.equal(typeof demandeOffre({ cadeau: 'booster-epique', motif: '' }), 'string');
+  assert.equal(typeof demandeOffre({ cadeau: 'inconnu', motif: 'Merci' }), 'string');
+  assert.equal(typeof demandeOffre({ cadeau: 'pieces', quantite: 10_000_000, motif: 'Merci' }), 'string');
+  assert.equal(typeof demandeOffre({ cadeau: 'pack-mystere', motif: 'Merci' }), 'string'); // carte à choisir
+  const b = demandeOffre({ cadeau: 'booster-epique', motif: '  Merci pour le signalement  ' });
+  assert.deepEqual(b, { pieces: 0, passJours: 0, motif: 'Merci pour le signalement', cadeau: 'booster-epique', epiques: 1 });
+  const p = demandeOffre({ cadeau: 'pieces', quantite: 750, motif: 'Cadeau' }) as { pieces: number };
+  assert.equal(p.pieces, 750);
+  const pass = demandeOffre({ cadeau: 'pass', quantite: 7, motif: 'Cadeau' }) as { passJours: number };
+  assert.equal(pass.passJours, 7);
+  const pack = demandeOffre({ cadeau: 'pack-mystere', carte: 'cocoach', motif: 'Cadeau' }) as { cartes: string[]; epiques: number };
+  assert.deepEqual(pack.cartes, ['cocoach']);
+  assert.equal(pack.epiques, 1);
+});

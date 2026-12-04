@@ -5,7 +5,8 @@
 //     dans le chat général l'est aussi ici ; les 50 derniers messages sont gardés.
 //   signaler { ami, id } : le message part chez l'administrateur (signalements/, notification).
 //   publierProfil { profil } : le joueur range son profil (pseudo, niveau, carte Personnage) dans profilsAmis/<uid>,
-//     écrit et lu seulement ici (04/12/2026) ; profil { ami } : rend le profil d'un ami mutuel (« Voir le profil »).
+//     écrit et lu seulement ici (04/12/2026) ; profil { ami } : rend le profil d'un ami mutuel (« Voir le profil »),
+//     ou de n'importe quel joueur pour l'administrateur (fiche d'un joueur, même double vérification qu'ailleurs).
 // Firestore : conversations/<uidA_uidB> = { membres, dernier: { de, quand } } et messages/<id> = { de, texte,
 // quand } ; écrits seulement ici, lus par les deux membres (firestore.rules).
 
@@ -17,6 +18,7 @@ import { REGLES } from '../../src/moteur/config.js';
 import { estMuet, verifierMessageChat } from './chat-general-regles.js';
 import { idConversation, messagesAEffacer, profilAmiValide, uidValide } from './amis-regles.js';
 import { notifier } from './signalements.js';
+import { estAdminComplet } from './regles.js';
 
 const RTDB = 'https://wrestling-battle-card-default-rtdb.europe-west1.firebasedatabase.app';
 const db = () => getFirestore();
@@ -43,6 +45,13 @@ export const messagePrive = onCall(OPTIONS, async (requete) => {
   }
   const ami = d.ami;
   if (!uidValide(ami)) refus('Ami inconnu.');
+  if (d.action === 'profil') {
+    const fiche = (await db().doc(`admins/${uid}`).get()).data();
+    const admin = estAdminComplet(jeton.email, jeton.email_verified, fiche);
+    if (!admin && !(await mutuels(uid, ami as string))) refus('Vous devez être amis tous les deux (chacun dans la liste de l\'autre).');
+    const s = await db().doc(`profilsAmis/${ami}`).get();
+    return { ok: true, profil: s.exists ? profilAmiValide(s.data()) : null };
+  }
   const conv = idConversation(uid, ami as string);
   if (!conv) refus('Ami inconnu.');
   if (!(await mutuels(uid, ami as string))) refus('Vous devez être amis tous les deux (chacun dans la liste de l\'autre).');
@@ -65,11 +74,6 @@ export const messagePrive = onCall(OPTIONS, async (requete) => {
     const effacer = messagesAEffacer(tous.docs.map((x) => ({ id: x.id, quand: Number(x.data().quand) })));
     if (effacer.length) { const lot = db().batch(); effacer.forEach((id) => lot.delete(refConv.collection('messages').doc(id))); await lot.commit(); }
     return { ok: true, id: ref.id };
-  }
-
-  if (d.action === 'profil') {
-    const s = await db().doc(`profilsAmis/${ami}`).get();
-    return { ok: true, profil: s.exists ? profilAmiValide(s.data()) : null };
   }
 
   if (d.action === 'signaler') {

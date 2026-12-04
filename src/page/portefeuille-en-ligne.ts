@@ -18,9 +18,11 @@ export async function lirePortefeuille(): Promise<Portefeuille | null> {
 }
 
 export interface DemandeAdmin { email: string; pieces: number; passJours: number; motif: string }
+// Fiche d'un joueur (04/12/2026) : n'importe quel cadeau d'événement, au joueur désigné par son uid.
+export interface OffreAdmin { uid: string; cadeau: string; quantite: number; carte: string; motif: string }
 
 // Appelle la fonction « crediter » du serveur (protocole des fonctions « callable » de Firebase).
-export async function crediterJoueur(d: DemandeAdmin): Promise<{ pieces: number; passJours: number; passJusqua: string }> {
+export async function crediterJoueur(d: DemandeAdmin | OffreAdmin): Promise<{ pieces: number; passJours: number; passJusqua: string }> {
   const s = await connexion();
   let r: Response;
   try {
