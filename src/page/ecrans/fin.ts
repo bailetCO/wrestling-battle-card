@@ -34,6 +34,7 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { CARTES_SPECIALES } from '../../moteur';
 import { icone } from './icones';
+import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
 import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
 import { jourDe } from '../club';
 
@@ -68,7 +69,8 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
   const liste: CarteTiree[] = [];
   p.boosters.forEach((b, k) => {
     const nouvelles = new Set(b.nouvelles);
-    for (const id of b.cartes) {
+    // La plus rare en dernier (audit visuel du 04/12/2026, étape 3).
+    for (const id of ordreRevelation(b.cartes.map((id) => ({ id }))).map((x) => x.id)) {
       const nouvelle = nouvelles.has(id);
       nouvelles.delete(id);
       liste.push({ id, nouvelle, booster: k });
@@ -216,8 +218,9 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     const derniere = etapes[i + 1]?.type === 'recap';
     if (e.type === 'paquet') {
       jouer('booster');
-      scene = `<div class="rev-paquet">${visuelPaquet(p.boosters[b])}</div>`;
-      aide = 'Touche l\'écran pour ouvrir le booster';
+      // Déchirer le sachet d'un glissé (audit visuel du 04/12/2026, étape 3) ; un simple appui l'ouvre aussi.
+      scene = `<div class="rev-paquet" data-dechirer><div class="rp-sachet">${visuelPaquet(p.boosters[b])}<div class="rp-haut" aria-hidden="true">${visuelPaquet(p.boosters[b])}</div><span class="rp-ligne" aria-hidden="true"></span></div></div>`;
+      aide = 'Fais glisser ton doigt sur le haut du sachet pour le déchirer (ou touche-le)';
     } else if (e.type === 'gain') {
       const bo = p.boosters[b];
       jouer('gain');
@@ -260,11 +263,41 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       afficher();
     });
     activerReflets(el);
+    if (e.type === 'paquet') brancherDechirure();
     if (e.type === 'carte') brancherPartage(el, () => momentCarte(cartes[e.k].id, cartes[e.k].nouvelle));
     el.focus();
   };
+  // Le glissé sur le sachet : la ligne de déchirure suit le doigt ; assez loin, le haut s'envole.
+  let glisse = false;
+  const brancherDechirure = () => {
+    const zone = el.querySelector<HTMLElement>('.rp-sachet');
+    if (!zone) return;
+    let depart: number | null = null;
+    zone.addEventListener('pointerdown', (ev) => { depart = ev.clientX; glisse = false; zone.setPointerCapture?.(ev.pointerId); });
+    zone.addEventListener('pointermove', (ev) => {
+      if (depart === null) return;
+      const r = zone.getBoundingClientRect();
+      const pr = progresDechirure(depart, ev.clientX, r.width);
+      if (pr > 0.05) glisse = true;
+      zone.style.setProperty('--dechire', `${Math.round(pr * 100)}%`);
+      if (sachetDechire(pr)) { depart = null; dechirer(); }
+    });
+    const lacher = () => { if (depart !== null) { depart = null; zone.style.setProperty('--dechire', '0%'); } };
+    zone.addEventListener('pointerup', lacher);
+    zone.addEventListener('pointercancel', lacher);
+  };
+  let enDechirure = false;
+  const dechirer = () => {
+    if (enDechirure) return;
+    enDechirure = true;
+    el.querySelector('.rev-paquet')?.classList.add('dechire');
+    jouer('gain');
+    setTimeout(() => { enDechirure = false; i++; afficher(); }, 520);
+  };
   const suivant = () => {
-    if (etapes[i].type === 'recap') return;
+    if (etapes[i].type === 'recap' || enDechirure) return;
+    if (glisse) { glisse = false; return; } // la fin d'un glissé n'est pas un appui
+    if (etapes[i].type === 'paquet' && !matchMedia('(prefers-reduced-motion: reduce)').matches) return dechirer();
     const e = etapes[i];
     if (e.type === 'carte' && phase < 2) {
       phase++;

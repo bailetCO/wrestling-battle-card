@@ -3575,3 +3575,44 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .onglets-series button { border-radius: 18px; }
 .progres-fin .pf-ligne { display: flex; flex-direction: row; text-align: left; }
 .progres-fin .pf-ico { display: block; margin: 0; width: 36px; height: 36px; }
+
+/* Fusion mise en scène (audit visuel du 04/12/2026, étape 3) : les doubles glissent vers la carte, la lueur passe
+   de la matière de l'ancienne rareté (bronze, argent, violet, or) à la nouvelle, flash or, puis les pastilles. */
+.mat-de-commune { --mat-de: #c9853a; } .mat-de-rare { --mat-de: #dce6f5; } .mat-de-epique { --mat-de: #b36cf0; } .mat-de-legendaire { --mat-de: #ffd166; } .mat-de-champion { --mat-de: #ff6b5c; }
+.mat-vers-commune { --mat-vers: #c9853a; } .mat-vers-rare { --mat-vers: #dce6f5; } .mat-vers-epique { --mat-vers: #b36cf0; } .mat-vers-legendaire { --mat-vers: #ffd166; } .mat-vers-champion { --mat-vers: #ff6b5c; }
+.fa-lueur { pointer-events: none; align-self: center; justify-self: center; width: 120%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--mat-vers, #ffd166) 0, transparent 62%); opacity: .55; animation: fa-lueur 2s ease-out both; }
+@keyframes fa-lueur { 0% { background: radial-gradient(circle, var(--mat-de, #c9853a) 0, transparent 62%); opacity: .25; transform: scale(.7); } 60% { opacity: .35; } 75% { opacity: .9; transform: scale(1.1); } 100% { opacity: .55; transform: none; } }
+.fa-doubles { pointer-events: none; position: relative; align-self: center; justify-self: center; width: 0; height: 0; }
+.fa-doubles img { position: absolute; left: -32px; top: -45px; width: 64px; height: 90px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+  --angle: calc(var(--k) * 360deg / var(--n)); opacity: 0;
+  animation: fa-double 1s cubic-bezier(.5, 0, .9, .5) calc(var(--k) * 60ms) both; }
+@keyframes fa-double {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(-190px) rotate(calc(-1 * var(--angle))) scale(.9); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(0) rotate(calc(-1 * var(--angle))) scale(.3); }
+}
+.fa-badges { pointer-events: none; align-self: end; justify-self: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: -18px; }
+.fa-badges span { opacity: 0; animation: fa-badge .45s cubic-bezier(.2, 1.5, .4, 1) 2s both; padding: 6px 14px; border-radius: 999px; font: 900 16px var(--police); box-shadow: 0 4px 10px rgba(0, 0, 0, .5), inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.fa-badges .fa-action { animation-delay: 2.2s; color: #1d1300; }
+.fa-gain { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; }
+.fa-action.f-attaque { background: #ff8a5c; } .fa-action.f-defense { background: #7fd18b; } .fa-action.f-contre { background: #c79bff; } .fa-action.f-feinte { background: #ffd166; }
+@keyframes fa-badge { from { opacity: 0; transform: scale(.4) translateY(10px); } to { opacity: 1; transform: none; } }
+.fusion-anim.finie .fa-doubles { display: none; }
+.fusion-anim.finie .fa-lueur, .fusion-anim.finie .fa-badges span { animation: none; opacity: 1; }
+.fusion-anim.finie .fa-lueur { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .fa-doubles { display: none; } .fa-lueur, .fa-badges span { animation: none; opacity: 1; } }
+
+/* Booster à déchirer (audit visuel du 04/12/2026, étape 3) : une ligne suit le doigt en haut du sachet ;
+   déchiré, le haut s'envole et le sachet s'ouvre. */
+.rp-sachet { position: relative; display: inline-block; touch-action: none; --dechire: 0%; cursor: grab; }
+.rp-haut { position: absolute; inset: 0; opacity: 0; pointer-events: none; clip-path: inset(0 0 83% 0); }
+.rp-ligne { position: absolute; left: 6%; top: 17%; height: 4px; width: calc(var(--dechire) * .88); border-radius: 2px; background: #fff; box-shadow: 0 0 10px #ffd76a, 0 0 20px #ffd76a; pointer-events: none; transition: width .05s linear; }
+.rp-sachet::after { content: ''; position: absolute; left: 6%; right: 6%; top: 17%; border-top: 2px dashed rgba(255, 255, 255, .55); pointer-events: none; animation: rp-guide 1.2s ease-in-out infinite; }
+@keyframes rp-guide { 50% { opacity: .2; } }
+.rev-paquet.dechire .rp-sachet::after, .rev-paquet.dechire .rp-ligne { display: none; }
+.rev-paquet.dechire .rp-sachet > .sachet { clip-path: inset(17% 0 0 0); animation: rp-ouvre .5s ease-out both; }
+.rev-paquet.dechire .rp-haut { opacity: 1; animation: rp-envole .5s ease-in both; }
+@keyframes rp-envole { to { transform: translate(40px, -140px) rotate(28deg); opacity: 0; } }
+@keyframes rp-ouvre { 40% { transform: scale(1.04); filter: brightness(1.5) drop-shadow(0 -10px 24px #ffd76a); } to { transform: scale(1.02); filter: brightness(1.2); } }
+.rev-paquet.dechire .rp-sachet { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rp-sachet::after { animation: none; } }

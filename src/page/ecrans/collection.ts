@@ -13,7 +13,9 @@ import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { jouer } from '../son';
+const IMAGES = import.meta.env?.BASE_URL ?? './';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
@@ -837,7 +839,7 @@ export function ecranFusion(message = '') {
           <small>${f ? `${f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(S.collection, l.id)})`} : ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''} · ${prix} pièces${assezDoubles && !pret ? ' (pas assez de pièces)' : ''}` : 'Maximum atteint : toutes les actions ont 3 étoiles'}</small>
           <span class="jauge"><i style="width:${prog}%"></i></span>
         </span>
-        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}${f ? `<small>${prix} 🪙</small>` : ''}</button>
+        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}${f ? `<small>${prix} ${icone('piece', 'prix-ico')}</small>` : ''}</button>
       </li>`;
   }).join('');
   // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté.
@@ -911,6 +913,9 @@ export function ecranFusion(message = '') {
       const def = trouverLutteur(id);
       const avant = defJoueur(def);
       const carteAvant = carteHTML(avant, '', { grade: gradeDe(S.collection, id), etoiles: etoilesDe(S.collection, id), style: styleDe(S.collection, id) });
+      const gradeAvant = gradeDe(S.collection, id);
+      const nivAvant = niveauDe(id);
+      const nbDoubles = Math.min(6, prochaineFusion(S.collection, id)?.doublesNecessaires ?? 0);
       const erreur = fusionner(S.collection, id);
       if (erreur) return ecranFusion(`<p class="alerte">${echap(erreur)}</p>`);
       sauver(S.collection);
@@ -918,12 +923,20 @@ export function ecranFusion(message = '') {
       histoire({ type: 'fusion', id });
       const apres = defJoueur(def);
       ecranFusion();
+      // Mise en scène (audit visuel du 04/12/2026, étape 3) : les doubles glissent vers la carte, la lueur passe
+      // de la matière de l'ancienne rareté à la nouvelle, flash or, puis « +3 % » et la nouvelle action.
+      const nivApres = niveauDe(id);
+      const gain = Math.round(((R_.fusion.bonus[gradeDe(S.collection, id)] ?? 0) - (R_.fusion.bonus[gradeAvant] ?? 0)) * 100);
+      const nouvelle = actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0];
       const f = ouvrirFenetre(`
         <h2 class="onomato rouge fusion-titre">FUSION !</h2>
-        <div class="fusion-anim" data-anim-fusion role="button" tabindex="0" aria-label="Passer l'animation">
+        <div class="fusion-anim mat-de-${nivAvant} mat-vers-${nivApres}" data-anim-fusion role="button" tabindex="0" aria-label="Passer l'animation">
+          <div class="fa-lueur" aria-hidden="true"></div>
           <div class="fenetre-carte fa-avant" aria-hidden="true">${carteAvant}</div>
+          <div class="fa-doubles" aria-hidden="true">${Array.from({ length: nbDoubles }, (_, k) => `<img src="${IMAGES}${dosDe(id)}" alt="" style="--k:${k};--n:${nbDoubles}">`).join('')}</div>
           <div class="fa-eclair" aria-hidden="true"></div>
           <div class="fenetre-carte fa-apres">${carteJoueur(def)}</div>
+          <div class="fa-badges">${gain > 0 ? `<span class="fa-gain">+${gain} %</span>` : ''}${nouvelle && id !== ID_PERSONNAGE ? `<span class="fa-action f-${ACTIONS[nouvelle].famille}">${ICONE[ACTIONS[nouvelle].famille]} ${echap(nomLocal(def.nation, nouvelle))}</span>` : ''}</div>
         </div>
         ${id === ID_PERSONNAGE && actionsAChoisir(S.collection) > 0 ? `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Il peut apprendre une nouvelle action : à toi de la choisir.</p><a class="principal lien-bouton" href="#personnage" data-fermer>Choisir sa nouvelle action</a>` : `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>`}
         <p class="note fa-texte">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
@@ -933,7 +946,9 @@ export function ecranFusion(message = '') {
       // apparaît. Un appui la termine tout de suite.
       const anim = f.querySelector<HTMLElement>('[data-anim-fusion]')!;
       f.classList.add('fusion-en-cours');
-      const finir = () => { f.classList.remove('fusion-en-cours'); anim.classList.add('finie'); };
+      jouer('booster');
+      const son = setTimeout(() => jouer(nivApres), 1300);
+      const finir = () => { clearTimeout(son); f.classList.remove('fusion-en-cours'); anim.classList.add('finie'); };
       const t = setTimeout(finir, 2600);
       anim.addEventListener('click', () => { clearTimeout(t); finir(); });
     }),

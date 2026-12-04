@@ -389,6 +389,9 @@ export const REGLES = {
     // Fragments : un double d'une nation se transforme en 1 fragment de sa légendaire ;
     // assez de fragments débloquent la légendaire (même un joueur malchanceux finit par l'avoir).
     fragmentsPourLegendaire: 20, // 10 → 20 (30/11/2026, audit P3)
+    // Ouverture d'un booster (audit visuel du 04/12/2026, étape 3) : le doigt doit parcourir cette part de la
+    // largeur du sachet pour le déchirer (un simple appui l'ouvre aussi).
+    dechirureBooster: 0.6,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
     offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.

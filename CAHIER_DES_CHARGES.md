@@ -1293,3 +1293,14 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
     « Retour à la Carrière » en bleu et « Accueil » en lien.
 - **Un seul modèle d'onglets** (Classement, Social, Pôle, Collection, Pass, choix des cartes du pôle) : des pilules
   sur une ligne qui défile, l'onglet choisi en jaune, les autres en bleu nuit.
+
+## Audit visuel du 04/12/2026 : étape 3
+- **Fusion mise en scène** (fenêtre « FUSION ! ») : les doubles (dos de la carte) glissent vers la carte depuis
+  tout autour, la lueur derrière passe de la couleur de l'ancienne rareté (bronze, argent, violet, or, rouge) à la
+  nouvelle, flash or, la nouvelle carte arrive, puis deux pastilles : le gain de stats (« +3 % ») en or et la
+  nouvelle action, de la couleur de sa famille. Sons : booster au début, son de la nouvelle rareté au flash. Un
+  appui passe l'animation. Le prix sous « Fusionner » montre l'icône de pièce peinte.
+- **Booster à déchirer** : à l'ouverture, le joueur fait glisser son doigt sur le haut du sachet (ligne pointillée) ;
+  une ligne lumineuse suit le doigt ; à partir de `collection.dechirureBooster` (60 %) de la largeur, le haut du
+  sachet s'envole et les cartes arrivent. Un simple appui l'ouvre aussi (même animation). Les cartes d'un booster
+  sont révélées de la moins rare à la plus rare, les cartes secrètes tout à la fin (`src/page/ouverture-booster.ts`).
