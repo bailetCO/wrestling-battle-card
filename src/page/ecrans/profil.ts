@@ -19,6 +19,7 @@ import { sessionActuelle } from '../firebase';
 import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille } from './portefeuille';
 import { blocAdminEvenement, brancherAdminEvenement } from './evenements';
 import { blocAdminTournoi, brancherAdminTournoi } from './tournoi-noel';
+import { blocAdminChampionnat, brancherAdminChampionnat } from './championnat';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 import { changerInvitations, invitationsActivees } from '../invitations-classe';
 
@@ -63,7 +64,7 @@ export function ecranProfil() {
           : '<button class="secondaire" data-pf-retour>J\'ai déjà un compte : récupérer ma progression</button>'}
       </section>
       ${textePass() ? `<section class="bloc pf-pass"><h2>Pass mensuel</h2><p>⭐ ${textePass()}.</p></section>` : ''}
-      ${adminConnu() ? blocAdminCredit() + blocAdminEvenement() + blocAdminTournoi() : ficheAdminManquante() ? blocFicheAdminManquante() : ''}
+      ${adminConnu() ? blocAdminCredit() + blocAdminEvenement() + blocAdminTournoi() + blocAdminChampionnat() : ficheAdminManquante() ? blocFicheAdminManquante() : ''}
       <section class="bloc">
         <h2>Pseudo</h2>
         <p>Tes amis et les classements te voient sous le nom <b>${echap(c.coach ?? '')}</b>.</p>
@@ -118,6 +119,7 @@ export function ecranProfil() {
   brancherAdminCredit(app);
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
+  brancherAdminChampionnat(app);
   if (viserPlus) {
     viserPlus = false;
     const plus = app.querySelector<HTMLDetailsElement>('.pied-plus');

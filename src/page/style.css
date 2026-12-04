@@ -3457,3 +3457,23 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .coach-rappel { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px;
   border-radius: 14px; background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .45); }
 .coach-rappel small { display: block; color: var(--doux); }
+
+/* Championnat entre joueurs (étape 4, 04/12/2026) */
+.championnat .vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.champ-duels { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.champ-duels li { display: grid; grid-template-columns: auto 1fr auto 28px; gap: 10px; align-items: center; padding: 6px 8px;
+  border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.champ-duels li.joue { opacity: .6; }
+.champ-duels li.prochain { border-color: var(--orange); }
+.champ-duels .vignette { width: 42px; height: 42px; }
+.cd-noms { min-width: 0; }
+.cd-noms b { overflow-wrap: anywhere; }
+.cd-noms small { display: block; color: var(--doux); }
+.cd-noms small.blesse, .champ-forme .blesse { color: #ff8a8a; }
+.cd-etat { text-align: center; font-weight: 700; }
+.champ-forme, .champ-equipe, .champ-recompenses, .champ-classement { padding: 0; list-style: none; display: grid; gap: 4px; margin: 8px 0; }
+.champ-forme li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.champ-recompenses li b, .champ-classement li b { display: inline-block; min-width: 4.5em; }
+.champ-classement li.moi { color: var(--orange); }
+.championnat details summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.championnat details ul { margin: 4px 0 8px; padding-left: 18px; }

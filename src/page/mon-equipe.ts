@@ -32,7 +32,10 @@ export function queteProchainePlace(c: Collection): string | null {
 // Coach par défaut : la carte Personnage si elle existe, sinon la première carte possédée.
 function coachParDefaut(c: Collection): string | null {
   if (c.personnage && possede(c, ID_PERSONNAGE)) return ID_PERSONNAGE;
-  return Object.keys(c.exemplaires).find((id) => c.exemplaires[id] > 0 && id !== ID_PERSONNAGE) ?? null;
+  const eq = new Set(equipeDe(c));
+  const miennes = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== ID_PERSONNAGE);
+  // Hors de l'équipe si possible (le coach ne lutte pas aussi dans l'équipe).
+  return miennes.find((id) => !eq.has(id)) ?? miennes[0] ?? null;
 }
 
 // L'équipe telle qu'elle compte : cartes possédées, sans doublon, pas plus que les places ouvertes.
@@ -47,6 +50,7 @@ export function coachDe(c: Collection): string | null {
 }
 
 const assurer = (c: Collection) => (c.equipe ??= { lutteurs: equipeDe(c), coach: null });
+export const assurerEquipe = assurer;
 
 // Ajoute un lutteur à l'équipe. null si c'est fait, sinon la raison.
 export function ajouterEquipe(c: Collection, id: string): string | null {

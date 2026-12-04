@@ -1306,6 +1306,7 @@ export const EVENEMENT_NOEL = {
 // de duels gagnés passe (égalité : tombés, puis points). Blessure : à partir de `desDefaites` défaites d'un
 // lutteur, `chance` puis `parDefaite` de plus par défaite ; blessé = `force` % au tour suivant.
 export const CHAMPIONNAT = {
+  nom: 'Grand Championnat', // nom provisoire (« Championnat par équipe » désigne déjà celui des pôles)
   inscription: 30, // pièces
   maximum: 64, minimum: 2,
   toutesRencontresJusqua: 7,

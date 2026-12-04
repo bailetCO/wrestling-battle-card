@@ -31,6 +31,8 @@ import { poserFond } from '../fonds';
 import { createurValide, enregistrerCreateur } from '../createurs';
 import { actionClan } from '../clan';
 import { combatNoelEnCours, finCombatNoel, tournoiNoelAffiche } from './tournoi-noel';
+import { boutonChampionnat, combatChampionnatEnCours, finCombatChampionnat } from './championnat';
+import { lireChampionnat } from '../championnat-en-ligne';
 import { tournoiEquipeEnLigne } from '../tournois-en-ligne';
 import { bonusEquipe, avecBonusEquipe, coachDe, equipeDe, monBonusEquipe } from '../mon-equipe';
 import { lireTournoiNoel } from '../tournoi-noel-en-ligne';
@@ -130,6 +132,7 @@ export function ecranTournois(message = '') {
         ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} et ${Q.duels} lutteurs dans Mon équipe (Collection) : club ${niv ? `niveau ${niv}` : 'fermé'}, équipe ${equipeDe(S.collection).length}/${Q.duels}.</p>`}
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
         ${equipeEnLigne ? '<a class="secondaire lien-bouton" href="#clan" data-championnat>En ligne · Championnat par équipe</a>' : '<button class="secondaire" disabled>En ligne · pendant le Championnat</button>'}
+        ${boutonChampionnat()}
         ${boutonTuto('equipe', false)}
       </section>
     </main>`;
@@ -138,6 +141,7 @@ export function ecranTournois(message = '') {
   app.querySelector('[data-championnat]')?.addEventListener('click', ouvrirChampionnat);
   // Tournoi de Noël pas encore lu (écran ouvert directement) : on le lit, puis on redessine si besoin.
   void lireTournoiNoel().then((change) => { if (change && location.hash === '#tournois') ecranTournois(message); }).catch(() => { /* pas de réseau */ });
+  void lireChampionnat().then((change) => { if (change && location.hash === '#tournois') ecranTournois(message); }).catch(() => { /* pas de réseau */ });
   app.querySelector('[data-individuel]')?.addEventListener('click', () => ecranInscriptionIndividuel(R_.tournoi.individuel.parDefaut));
   app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe(equipeDe(S.collection)));
   window.scrollTo(0, 0);
@@ -485,6 +489,7 @@ export function lancerCombatTournoi(cle: CleMatch | number, idMoi: string, idLui
 // Fin d'un combat du joueur dans un tournoi : on note le résultat, +1 médaille s'il gagne.
 export function finCombatTournoi(abandon: boolean) {
   if (combatNoelEnCours()) return finCombatNoel(abandon); // Tournoi de Noël en ligne (03/12/2026)
+  if (combatChampionnatEnCours()) return finCombatChampionnat(abandon); // championnat entre joueurs (04/12/2026)
   const cle = S.enTournoi;
   if (S.tournoi) delete (S.tournoi as { duelEnCours?: unknown }).duelEnCours;
   S.enTournoi = null;

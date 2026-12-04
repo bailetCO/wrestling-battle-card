@@ -80,3 +80,11 @@ test('force augmentée du bonus d\'équipe, bornée', () => {
   assert.equal(avecBonusEquipe({ force: 100 }, 0).force, 100);
   assert.equal(avecBonusEquipe({ force: 100 }, 500).force, 121); // au plus 3 × 7 %
 });
+
+test('coach par défaut : jamais une carte de l\'équipe (sans carte Personnage)', () => {
+  const ids = LUTTEURS.slice(0, 7).map((l) => l.id);
+  const c = collection(ids);
+  c.histoire.etape = 999;
+  c.club = ids.slice(0, 5);
+  assert.ok(!equipeDe(c).includes(coachDe(c)!));
+});

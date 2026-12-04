@@ -27,6 +27,7 @@ import { ecranSupport } from './support';
 import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
+import { ecranChampionnat } from './championnat';
 
 // ---------- Navigation ----------
 
@@ -72,6 +73,7 @@ export function route() {
   if (h === '#recompenses') return ecranRecompenses();
   if (h === '#tournois') return ecranTournois();
   if (h === '#tournoi-noel') return ecranTournoiNoel(); // Tournoi de Noël en ligne (03/12/2026)
+  if (h === '#championnat') return ecranChampionnat(); // championnat entre joueurs (04/12/2026)
   if (h === '#classement') return ecranClassement();
   if (h === '#rapide') return ecranArene(true);
   quitterEchange();
