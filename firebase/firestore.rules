@@ -540,6 +540,8 @@ service cloud.firestore {
       allow write: if false;
     }
     match /chatJoueurs/{uid} { allow read, write: if false; }
+    // Annonces de JARVIS programmées au tableau de bord (04/12/2026) : serveur seulement (fonction « chat »).
+    match /annoncesProgrammees/{id} { allow read, write: if false; }
     match /limitesChat/{uid} { allow read, write: if false; }
 
     // Combats en ligne classés (02/12/2026) : comptage pour le tableau de bord. Une fiche par combat (« joueur »

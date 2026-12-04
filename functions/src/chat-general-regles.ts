@@ -30,7 +30,39 @@ export interface MessageChat {
   cite?: { pseudo: string; texte: string }; // JARVIS répond à un joueur
   signalePar?: string[];
   masque?: boolean;
+  // Annonce de JARVIS (publication Instagram du Kit communication, src/page/annonces-chat.ts) :
+  annonce?: string; // identifiant de l'annonce
+  image?: string; // annonces/<nom>.webp
+  lien?: string; // écran du jeu ('#collection'…)
+  bouton?: string; // texte du bouton
+  epingleJusqua?: number; // épinglée jusqu'à cette date (ms), puis message normal
 }
+
+// Annonces de JARVIS (Corentin, 04/12/2026) : les 3 dernières restent épinglées, 5 jours au plus ; une plus
+// ancienne quitte le haut du chat dès qu'une nouvelle arrive.
+export const MAX_ANNONCES_EPINGLEES = 3;
+export const DUREE_EPINGLE_ANNONCE = 5 * 24 * 3_600_000;
+// Une annonce se programme au plus 90 jours à l'avance.
+export const PROGRAMMATION_MAX = 90 * 24 * 3_600_000;
+// Épinglé pour de bon, ou annonce encore dans ses 24 h.
+export const estEpingle = (m: Pick<MessageChat, 'epingle' | 'epingleJusqua'>, maintenant: number) =>
+  m.epingle === true && (typeof m.epingleJusqua !== 'number' || m.epingleJusqua > maintenant);
+// Les épinglés à montrer : ceux posés à la main, et les MAX_ANNONCES_EPINGLEES annonces les plus récentes encore
+// dans leurs 5 jours. Du plus récent au plus ancien.
+export function epinglesVisibles<T extends Pick<MessageChat, 'epingle' | 'epingleJusqua' | 'annonce' | 'quand'>>(liste: T[], maintenant: number): T[] {
+  const tries = liste.filter((m) => estEpingle(m, maintenant)).sort((a, b) => b.quand - a.quand);
+  const annonces = tries.filter((m) => m.annonce).slice(0, MAX_ANNONCES_EPINGLEES);
+  return tries.filter((m) => !m.annonce || annonces.includes(m));
+}
+// Date de programmation d'une annonce (ms) : dans le futur (5 minutes de marge), 90 jours au plus. null sinon.
+export function verifierProgrammation(x: unknown, maintenant: number): number | null {
+  if (typeof x !== 'number' || !Number.isFinite(x)) return null;
+  return x >= maintenant - 300_000 && x <= maintenant + PROGRAMMATION_MAX ? Math.round(x) : null;
+}
+
+// Seuls une image d'annonce et un écran du jeu sont acceptés (rien venu d'ailleurs).
+export const imageAnnonceValide = (x: unknown): x is string => typeof x === 'string' && /^annonces\/[a-z0-9-]{1,60}\.webp$/.test(x);
+export const lienAnnonceValide = (x: unknown): x is string => typeof x === 'string' && /^#[a-z-]{1,30}$/.test(x);
 
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '\'');
 
