@@ -34,8 +34,11 @@ test('au retour sur le jeu : seule une sauvegarde venue d\'un autre appareil blo
 test('l\'appareil en retard est bloqué, puis reprend le compte au rechargement', () => {
   const ecran = readFileSync('src/page/ecrans/compte.ts', 'utf8');
   assert.match(ecran, /quandConflit\(bloquerAppareil\)/);
-  assert.match(ecran, /class="principal" data-recharger-jeu>Recharger le jeu</);
-  assert.match(ecran, /location\.reload\(\)/);
+  // Étape 7 (04/12/2026) : la fenêtre « Rafraîchir » commune, tout de suite, même en combat en ligne.
+  assert.match(ecran, /exigerRafraichir\('ailleurs', true\)/);
+  const fenetre = readFileSync('src/page/rafraichir.ts', 'utf8');
+  assert.match(fenetre, /class="principal" data-rafraichir>Rafraîchir</);
+  assert.match(fenetre, /location\.reload\(\)/);
   assert.match(ecran, /if \(etaitPerime\(\) && enLigne\?\.code\) return reprendre\(enLigne\)/);
   assert.match(ecran, /visibilitychange/);
   // Un conflit n'est jamais pris pour une réussite (la chaîne 'conflit' serait « vraie »).

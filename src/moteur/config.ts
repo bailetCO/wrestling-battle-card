@@ -1348,6 +1348,11 @@ export const DONS_POLE = {
 // pôle comme entre amis ; chacun des deux joueurs paie ce prix en pièces au moment de l'échange.
 export const PRIX_ECHANGE_CHAMPION = 500;
 
+// Fenêtre « Rafraîchir » obligatoire (étape 7, Corentin, 04/12/2026) : au retour dans le jeu après une absence
+// (téléphone verrouillé, autre appli) de plus de `absenceMin` minutes, ou après une coupure de connexion de plus
+// de `coupureSec` secondes. Aussi à une nouvelle version et quand un autre appareil a joué (voir rafraichir.ts).
+export const RAFRAICHIR = { absenceMin: 5, coupureSec: 60 };
+
 // Entraînement du jour et Stage de la semaine du pôle (étape 6, Corentin, 04/12/2026). Chaque jour (heure de Paris,
 // 0 = dimanche … 6 = samedi) une quête pour tout le pôle ; on peut continuer après le but, jusqu'à `plafond` fois le
 // but. À minuit : ceux qui ont fini la quête reçoivent `tous`, les 3 premiers (le plus de points ; à égalité, le

@@ -3535,3 +3535,6 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
   padding: 10px 12px; border-radius: 14px; background: rgba(12, 22, 48, .96); border: 2px solid var(--or, #e8b64c); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
 .bandeau-echange-equipe p { margin: 0; flex: 1; font-size: .92rem; }
 .mini-carte.eq-choisie { outline: 4px solid var(--or, #e8b64c); outline-offset: 2px; transform: scale(1.04); box-shadow: 0 0 18px rgba(232,182,76,.8); }
+
+/* Fenêtre « Rafraîchir » obligatoire (étape 7, 04/12/2026) */
+.fenetre-rafraichir .rafraichir-ico { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }

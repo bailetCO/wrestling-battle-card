@@ -16,6 +16,7 @@ import { quetesNouvelles } from '../quetes';
 import { montrerRetour, reclamerQuotidien } from './quotidien';
 import { accueilFilleul } from './parrainage';
 import { verifierMiseAJour } from '../mise-a-jour';
+import { rafraichirEnAttente } from '../rafraichir';
 import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../classement';
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
@@ -400,6 +401,7 @@ let abimeeAnnoncee = false;
 export function ecranMenu() {
   S.partie = null;
   void verifierMiseAJour(() => (S.mode === 'ligne' ? 'enLigne' : 'libre'));
+  rafraichirEnAttente(); // fenêtre « Rafraîchir » restée en attente pendant un combat en ligne (étape 7)
   majPeriode(S.collection);
   recompenseClub();
   histoire({ type: 'etat' });

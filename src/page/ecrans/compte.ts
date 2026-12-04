@@ -13,6 +13,7 @@ import { FIREBASE } from '../firebase';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { annoncer } from './progression';
+import { exigerRafraichir } from '../rafraichir';
 import { route } from './navigation';
 import { icone } from './icones';
 
@@ -75,20 +76,7 @@ async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | nul
 // L'appareil en retard ne doit rien écraser : un message bloque le jeu et demande de le recharger.
 // Au rechargement, il reprend la collection du compte (etaitPerime, plus haut).
 function bloquerAppareil() {
-  if (document.querySelector('.blocage-appareil')) return;
-  const d = document.createElement('div');
-  d.className = 'blocage-appareil';
-  d.setAttribute('role', 'alertdialog');
-  d.setAttribute('aria-modal', 'true');
-  d.innerHTML = `<div class="blocage-boite">
-    <img class="blocage-image" src="${import.meta.env?.BASE_URL ?? './'}ui/compte/deux-appareils.webp" alt="" aria-hidden="true">
-    <h2>Ta collection a changé ailleurs</h2>
-    <p>Tu as joué avec ton compte sur un autre appareil. Pour ne rien perdre, ce jeu est en pause : recharge-le pour retrouver ta collection à jour.</p>
-    <p class="note">Ce qui a été fait ici depuis n'est pas gardé.</p>
-    <button class="principal" data-recharger-jeu>Recharger le jeu</button>
-  </div>`;
-  d.querySelector('[data-recharger-jeu]')!.addEventListener('click', () => location.reload());
-  document.body.appendChild(d);
+  exigerRafraichir('ailleurs', true); // fenêtre « Rafraîchir » (étape 7), tout de suite, même en combat en ligne
 }
 
 let verificationEnCours = false;
