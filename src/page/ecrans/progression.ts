@@ -28,6 +28,7 @@ import { cartes as toutesLesCartes } from './collection';
 import { lancer } from './combat';
 import { S, app, echap, enTete, nouvelleGraine } from './commun';
 import { boutonAide } from './aide-ecran';
+import { vitrine } from './vitrine';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
@@ -63,7 +64,13 @@ export function ecranRecompenses() {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Récompenses', liste.length ? `${liste.length} à ouvrir` : 'Rien à ouvrir pour l\'instant')}
-      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : `<section class="bloc"><p>Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !</p><a class="principal lien-bouton" href="#combat">Combattre</a></section>`}
+      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : vitrine({
+        titre: 'Rien à ouvrir',
+        phrase: 'Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
+        apercu: [['histoire', 'Mode histoire'], ['quetes', 'Quêtes du jour'], ['saison', 'Saison sportive']],
+        bouton: { href: '#combat', texte: 'Combattre' },
+        embleme: 'cadeau',
+      })}
       ${reste ? `<section class="bloc"><h2>Ensuite</h2><ol class="liste-boite">${reste}</ol></section>` : ''}
     </main>`;
   activerReflets(app);
@@ -455,9 +462,14 @@ export function ecranSaison() {
   document.querySelector('.bulle-histoire')?.remove();
   if (!saisonOuverte(S.collection)) {
     app.innerHTML = `<main class="sous-menu">${enTete('Saison sportive', 'Verrouillée')}
-      <section class="bloc"><p>${icone('cadenas')} La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b> (niveau actuel : ${niveauClub(S.collection) || 'fermé'}). Gagne des médailles en combat pour faire monter ton club.</p>
-      ${S.collection.saison.palier > 0 || S.collection.saison.terminees > 0 ? `<p class="note">Ta progression est gardée : saison ${S.collection.saison.numero}, palier ${Math.min(S.collection.saison.palier + 1, nbPaliers(S.collection))}. Tu la retrouves dès que ton club atteint le niveau ${R_.club.niveauSaison}.</p>` : ''}
-      <a class="principal lien-bouton" href="#club">Voir Mon Club</a></section></main>`;
+      ${vitrine({
+        titre: 'Saison verrouillée',
+        phrase: `La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b>. Gagne des médailles en combat pour faire monter ton club.`,
+        apercu: [['saison', 'Des paliers à franchir'], ['tournois', 'Des tournois'], ['podium-or', 'Récompenses de fin']],
+        jauge: { valeur: niveauClub(S.collection), max: R_.club.niveauSaison, texte: niveauClub(S.collection) ? `Club niv. ${niveauClub(S.collection)} / ${R_.club.niveauSaison}` : 'Club fermé' },
+        bouton: { href: '#club', texte: 'Voir Mon Club' },
+        note: S.collection.saison.palier > 0 || S.collection.saison.terminees > 0 ? `Ta progression est gardée : saison ${S.collection.saison.numero}, palier ${Math.min(S.collection.saison.palier + 1, nbPaliers(S.collection))}. Tu la retrouves dès que ton club atteint le niveau ${R_.club.niveauSaison}.` : '',
+      })}</main>`;
     return;
   }
   const cours = S.collection.saison.palier;

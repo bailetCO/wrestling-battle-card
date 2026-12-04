@@ -6,10 +6,8 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 ## En attente
 
 ### Audit visuel du 04/12/2026 (skill /promptcheck)
-Rapport : https://claude.ai/artifact/NwSaW2dqdMd5WNb29cYhVA. Corentin a choisi de faire les 3 petites, la fin de
-combat, les onglets, la fusion et le booster ; ces deux-là attendent.
-- **Vitrine des écrans verrouillés** · moyenne : un modèle commun (fond de la section, cadenas peint, 3 vignettes
-  de ce qu'on y trouvera, jauge or, bouton jaune) pour Mon Club fermé, Saison, Pôle sans compte, Récompenses vides.
+Rapport : https://claude.ai/artifact/NwSaW2dqdMd5WNb29cYhVA. Toutes les améliorations choisies sont faites
+(textes courts et bouton « ? » en 0.87.0, vitrine des écrans verrouillés le 04/12/2026).
 
 ### JARVIS dans le jeu (noté le 02/12/2026) · grosse
 - **Joueur** : dans la fenêtre 🐞, « Discuter avec JARVIS » : il pose des questions pour comprendre le

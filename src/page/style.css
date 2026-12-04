@@ -3647,3 +3647,16 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .pastilles-info .pi-bleu { background: rgba(95, 168, 255, .14); border-color: rgba(95, 168, 255, .5); color: #9cc8ff; }
 .pastilles-info .pi-violet { background: rgba(199, 155, 255, .14); border-color: rgba(199, 155, 255, .5); color: #d9bcff; }
 .aide-fenetre p { line-height: 1.5; }
+
+/* Vitrine des écrans verrouillés (04/12/2026) */
+.vitrine { text-align: center; }
+.vitrine-embleme { display: grid; place-items: center; margin: 4px auto 6px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 199, 64, .28), rgba(255, 199, 64, 0) 70%); }
+.vitrine-cadenas { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+.vitrine h2 { justify-content: center; margin: 0 0 4px; }
+.vitrine-phrase { margin: 0 auto 14px; max-width: 32ch; }
+.vitrine-apercu { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vitrine-apercu li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); font-weight: 800; font-size: .82rem; line-height: 1.2; }
+.vitrine-ico { width: 44px; height: 44px; object-fit: contain; }
+.vitrine-jauge { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.vitrine-jauge .jauge-club { flex: 1; height: 12px; }
+.vitrine-jauge b { color: #ffd76a; white-space: nowrap; }
