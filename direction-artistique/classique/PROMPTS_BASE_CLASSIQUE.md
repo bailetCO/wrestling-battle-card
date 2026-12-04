@@ -578,6 +578,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Turquie
 
+**✅ Turquie intégrée le 04/12/2026** (11 images, complet). Emre : cadrage de carte à 50 % 4 % (épique, visage tout en haut).
+
 ### Ozan Karaberen (turquie-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/turquie/turquie-1/presentation-mini.webp`.
 ```
