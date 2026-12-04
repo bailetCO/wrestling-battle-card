@@ -902,6 +902,8 @@ export const REGLES = {
     doublesParEtoile: 2, // une fois Champion du Monde : 3 exemplaires (2 doubles) pour une étoile, −1 au coût d'une action (avant : 5 doubles)
     etoilesMaxParAction: 3,
     coutMinimum: 1,
+    // Prix d'une fusion en pièces (Corentin, 04/12/2026), selon la rareté atteinte ; étoile = une étoile de Champion.
+    prixPieces: { rare: 10, epique: 25, legendaire: 60, champion: 150, etoile: 50 } as Record<string, number>,
     stylesCarte: 4, // Champion du Monde : un nouveau style de carte par quart des étoiles obtenues
     // Bonus de stats, indice = grade (grade 1 = carte de base, +1 par niveau gagné). Réduit le 28/11/2026
     // (avant : +5, +10, +15, +25 %) : les cartes montées gagnaient 54 à 59 % contre les cartes de base.
@@ -1345,6 +1347,34 @@ export const DONS_POLE = {
 // Échange d'un Champion du Monde (étape 5, Corentin, 04/12/2026) : seulement contre un autre Champion du Monde, au
 // pôle comme entre amis ; chacun des deux joueurs paie ce prix en pièces au moment de l'échange.
 export const PRIX_ECHANGE_CHAMPION = 500;
+
+// Entraînement du jour et Stage de la semaine du pôle (étape 6, Corentin, 04/12/2026). Chaque jour (heure de Paris,
+// 0 = dimanche … 6 = samedi) une quête pour tout le pôle ; on peut continuer après le but, jusqu'à `plafond` fois le
+// but. À minuit : ceux qui ont fini la quête reçoivent `tous`, les 3 premiers (le plus de points ; à égalité, le
+// premier arrivé) reçoivent leur récompense de podium à la place. Même chose sur la semaine (lundi → dimanche) avec
+// le Stage, un thème par semaine, en boucle.
+export type QuetePole = 'victoires' | 'dons' | 'transferts' | 'fusions' | 'enLigne' | 'tournoiEquipe' | 'victoiresNation' | 'victoiresEnLigne';
+export interface RecompensePole { pieces?: number; rares?: number; epiques?: number }
+export const ENTRAINEMENT_POLE = {
+  jours: {
+    1: { quete: 'victoires', but: 3 }, 2: { quete: 'dons', but: 3 }, 3: { quete: 'transferts', but: 1 }, 4: { quete: 'fusions', but: 1 },
+    5: { quete: 'enLigne', but: 2 }, 6: { quete: 'tournoiEquipe', but: 1 }, 0: { quete: 'victoires', but: 5 },
+  } as Record<number, { quete: QuetePole; but: number }>,
+  plafond: 3,
+  tous: { pieces: 20 } as RecompensePole,
+  podium: { 1: { epiques: 1, pieces: 100 }, 2: { rares: 1, pieces: 60 }, 3: { rares: 1, pieces: 40 } } as Record<number, RecompensePole>,
+};
+export const STAGE_POLE = {
+  themes: [
+    { id: 'nation', nom: 'Stage de nation', quete: 'victoiresNation', but: 15 },
+    { id: 'solidarite', nom: 'Stage solidarité', quete: 'dons', but: 25 },
+    { id: 'technique', nom: 'Stage technique', quete: 'fusions', but: 5 },
+    { id: 'competition', nom: 'Stage compétition', quete: 'victoiresEnLigne', but: 20 },
+  ] as { id: string; nom: string; quete: QuetePole; but: number }[],
+  plafond: 3,
+  tous: { pieces: 50 } as RecompensePole,
+  podium: { 1: { epiques: 2, pieces: 300 }, 2: { epiques: 1, pieces: 150 }, 3: { rares: 1, pieces: 100 } } as Record<number, RecompensePole>,
+};
 
 export interface RecompenseTournoi { cartesNoel?: number; stylesNoel?: number; pieces?: number; epiques?: number }
 export const TOURNOI_NOEL = {

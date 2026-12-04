@@ -50,6 +50,7 @@ test('consolation : un booster toutes les 2 défaites d\'affilée, remis à zér
 
 test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, plus il faut d\'exemplaires (5, 4, 3, 3)', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   c.exemplaires = {};
   c.exemplaires['europe-7'] = 1; // commune
   assert.ok(fusionner(c, 'europe-7')); // pas de double
@@ -70,6 +71,7 @@ test('fusion : chaque fusion monte d\'une rareté ; plus la carte est commune, p
 
 test('fusion : une légendaire n\'a qu\'une montée, vers Champion du Monde, avec 3 exemplaires', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   const usa = trouverLutteur('usa'); // légendaire
   assert.equal(gradeMaxDe(usa), 2);
   c.exemplaires.usa = 1;
@@ -102,6 +104,7 @@ test('fusion : nombre de montées selon la rareté de départ', () => {
 
 test('étoiles (Champion du Monde) : 2 doubles, −1 au coût de l\'action choisie, 3 maximum par action', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   c.exemplaires.usa = 1 + 2 * 4;
   c.grades.usa = 2; // légendaire montée en Champion du Monde
   const f = prochaineFusion(c, 'usa');
@@ -164,6 +167,7 @@ test('deck : enregistré seulement s\'il est valide', () => {
 
 test('styles de carte : un par quart des étoiles possibles, une fois Champion du Monde', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   const usa = trouverLutteur('usa');
   c.exemplaires.usa = 1 + 5 * 27;
   assert.equal(nbStyles(c, 'usa'), 0);
@@ -197,6 +201,7 @@ test('collection : le tri et le style choisi sont gardés dans la sauvegarde', (
 
 test('test : assez de doubles pour monter chaque carte possédée au maximum', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   const ids = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0);
   assert.ok(doublesPourMaximum(c) > 0);
   for (const id of ids) {

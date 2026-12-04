@@ -1,6 +1,7 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
@@ -431,7 +432,7 @@ export function ouvrirEchange(code: string) {
   const perso = relaisPerso();
   const salle = acces() === 'local' && !perso ? salleLocale(`x${code}`) : perso ? salleRelais(`x${code}`, [perso]) : salleEnLigne(`x${code}`, () => salleRelais(`x${code}`, RELAIS));
   S.codeEchange = code;
-  S.echange = new Echange(salle, code, S.collection, () => sauver(S.collection));
+  S.echange = new Echange(salle, code, S.collection, () => { sauver(S.collection); noterPole({ type: 'transfert' }); }); // transfert fait : Entraînement du pôle (étape 6)
   let signature = '';
   S.echange.surVue((v) => {
     const sig = JSON.stringify(v) + String(salle.connecte());

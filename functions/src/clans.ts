@@ -24,6 +24,8 @@ import {
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
 import { ajouterCredit, type Credit } from './regles.js';
+import { lirePole, ecrirePole } from './pole-entrainement.js';
+import { verifierEvPole } from '../../src/page/entrainement-pole.js';
 import { jourDons, nouvelleDemande, peutDonner, piecesDuDon, type DemandeCarte } from '../../src/page/dons-pole.js';
 import { OPTIONS } from './options.js';
 import { createursActifs } from './createurs.js';
@@ -394,6 +396,7 @@ export const clan = onCall(OPTIONS, async (requete) => {
         if (refus) erreur(refus);
         const refPd = db().doc(`portefeuilles/${m!.uid}`), refPm = db().doc(`portefeuilles/${uid}`);
         const [sPd, sPm] = [await tx.get(refPd), await tx.get(refPm)];
+        const pole = await lirePole(tx, l.clan!, maintenant); // étape 6 : le don compte pour l'Entraînement et le Stage
         const pieces = piecesDuDon(dem.rarete);
         const quand = new Date(maintenant);
         const pd = sPd.exists ? (sPd.data() as { credits?: Credit[]; passJusqua?: string }) : null;
@@ -402,7 +405,20 @@ export const clan = onCall(OPTIONS, async (requete) => {
         tx.set(refPm, { ...ajouterCredit(pm, { pieces, passJours: 0, motif: 'JARVIS : merci pour ton don au pôle' }, `don-p-${idMsg}-${dem.recus}`, quand), maj: FieldValue.serverTimestamp() });
         tx.update(refMsg, { recus: dem.recus + 1, donneurs: [...(dem.donneurs ?? []), moi.pseudo].slice(-10) });
         tx.set(refLien, { dons: { jour, n: donsDuJour + 1 } }, { merge: true });
+        ecrirePole(tx, l.clan!, pole, uid, moi.pseudo, { type: 'don' }, maintenant);
         return { ok: true, pieces, reste: Math.max(0, DONS_PAR_JOUR - donsDuJour - 1) };
+      }
+      // ----- Entraînement du jour et Stage de la semaine (étape 6, 04/12/2026) : un événement du jeu -----
+      case 'progresPole': {
+        const ev = verifierEvPole(d.ev);
+        if (!ev) erreur('Événement inconnu.');
+        const id = await monClan(tx, uid);
+        if (!id) return { ok: true, points: null };
+        const c = await clanDe(tx, id);
+        const moi = c.membres[uid];
+        if (!moi) return { ok: true, points: null };
+        const pole = await lirePole(tx, id, maintenant);
+        return { ok: true, points: ecrirePole(tx, id, pole, uid, moi.pseudo, ev!, maintenant) };
       }
       case 'supprimerMessage':
       case 'signaler': {

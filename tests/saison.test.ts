@@ -146,6 +146,7 @@ test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200
   assert.equal(CHAMPIONS.length, 12);
   assert.deepEqual(new Set(CHAMPIONS.map((l) => l.nation)), new Set(NATIONS.map((n) => n.id)));
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   for (const l of CHAMPIONS) {
     assert.ok(!possede(c, l.id));
     assert.equal(niveauCarte(l, gradeDe(c, l.id)), 'champion');
@@ -165,7 +166,9 @@ test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200
   const f = prochaineFusion(c, id)!;
   assert.equal(f.type, 'etoile');
   c.exemplaires[id] = 10;
+  c.dollars = 50; // prix d'une étoile (04/12/2026)
   assert.equal(fusionner(c, id, f.actions[0]), null);
+  assert.equal(c.dollars, 0);
 });
 
 test('cartes Champion du Monde : gardées dans la sauvegarde, utilisables dans Mon Club et les decks', async () => {

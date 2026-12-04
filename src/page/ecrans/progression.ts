@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterNoel } from '../noel';
 import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
@@ -220,6 +221,9 @@ export function quete(ev: EvenementQuete) {
     sauver(S.collection);
     annoncer(`Quête de Noël réussie : ${gn.titre} !`, gn.boosters.length ? '#recompenses' : '#collection', 'Touche ici pour voir');
   }
+  // Entraînement du jour et Stage de la semaine du pôle (étape 6, 04/12/2026).
+  if (ev.type === 'combat') noterPole({ type: 'combat', gagne: ev.gagne, enLigne: ev.mode === 'enLigne', nation: ev.nation });
+  else if (ev.type === 'fusion') noterPole({ type: 'fusion' });
   if (!r.length) return;
   histoire({ type: 'queteDuJour' });
   for (const x of r) mettreEnBoite(`Quête réussie : ${x.titre}`, 'quetes', x.boosters);

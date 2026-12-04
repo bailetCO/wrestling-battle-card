@@ -659,9 +659,17 @@ export function doublesPourMaximum(c: Collection): number {
 // Nombre de fusions faites sur une carte (montées de rareté + étoiles).
 export const nbFusions = (c: Collection, id: string) => (nbExemplaires(c, id) > 0 ? gradeDe(c, id) - 1 + nbEtoiles(c, id) : 0);
 
+// Prix en pièces de la prochaine fusion (Corentin, 04/12/2026) : selon la rareté atteinte, ou le prix d'une étoile.
+export function prixFusion(f: ProchaineFusion | null): number {
+  if (!f) return 0;
+  const P = REGLES.fusion.prixPieces as Record<string, number>;
+  return f.type === 'etoile' ? P.etoile : (P[f.niveau] ?? 0);
+}
+
+// Prête : assez de doubles ET assez de pièces.
 export const fusionPrete = (c: Collection, id: string) => {
   const f = prochaineFusion(c, id);
-  return !!f && f.doublesDispo >= f.doublesNecessaires;
+  return !!f && f.doublesDispo >= f.doublesNecessaires && c.dollars >= prixFusion(f);
 };
 
 // Fusionne : consomme les doubles et monte la carte d'une rareté, ou (Champion du Monde) ajoute une étoile
@@ -673,14 +681,18 @@ export function fusionner(c: Collection, id: string, action?: IdAction): string 
     const quoi = f.type === 'grade' ? `monter d'une rareté` : 'gagner une étoile';
     return `Il faut ${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''} pour ${quoi}.`;
   }
+  const prix = prixFusion(f);
+  if (c.dollars < prix) return `Il faut ${prix} pièces pour cette fusion (tu en as ${c.dollars}).`;
   if (f.type === 'etoile') {
     if (!action || !f.actions.includes(action)) return 'Choisis l\'action qui reçoit l\'étoile.';
+    c.dollars -= prix;
     const avant = nbStyles(c, id);
     c.exemplaires[id] -= f.doublesNecessaires;
     c.etoiles[id] = { ...etoilesDe(c, id), [action]: (etoilesDe(c, id)[action] ?? 0) + 1 };
     if (nbStyles(c, id) > avant) c.styles[id] = nbStyles(c, id); // nouveau style : on l'affiche
     return null;
   }
+  c.dollars -= prix;
   c.exemplaires[id] -= f.doublesNecessaires;
   c.grades[id] = f.grade;
   delete c.illustrations[id]; // nouvelle rareté : sa nouvelle illustration s'affiche

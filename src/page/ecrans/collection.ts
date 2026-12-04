@@ -7,7 +7,7 @@ import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SE
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
-import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
+import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, prixFusion, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
 import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
@@ -781,7 +781,9 @@ export function ecranFusion(message = '') {
     // Les 5 niveaux de Commune à Champion du Monde ; remplis jusqu'au niveau atteint.
     const rangAtteint = NIVEAUX.indexOf(niv);
     const etoiles = NIVEAUX.map((_, i) => `<i class="${i <= rangAtteint ? 'plein' : ''}"></i>`).join('');
-    const pret = f && f.doublesDispo >= f.doublesNecessaires;
+    const prix = prixFusion(f);
+    const assezDoubles = !!f && f.doublesDispo >= f.doublesNecessaires;
+    const pret = assezDoubles && S.collection.dollars >= prix;
     const prog = f ? Math.min(100, (f.doublesDispo / f.doublesNecessaires) * 100) : 100;
     return `
       <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}">
@@ -789,20 +791,24 @@ export function ecranFusion(message = '') {
         <span class="fusion-info">
           <b>${echap(l.nom)}</b>
           <span class="grades" aria-label="${NOM_RARETE[niv]}, niveau ${rangAtteint + 1} sur ${NIVEAUX.length}">${etoiles}<em>${NOM_RARETE[niv]}</em></span>
-          <small>${f ? `${f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(S.collection, l.id)})`} : ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''}` : 'Maximum atteint : toutes les actions ont 3 étoiles'}</small>
+          <small>${f ? `${f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(S.collection, l.id)})`} : ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${f.doublesNecessaires} double${f.doublesNecessaires > 1 ? 's' : ''} · ${prix} pièces${assezDoubles && !pret ? ' (pas assez de pièces)' : ''}` : 'Maximum atteint : toutes les actions ont 3 étoiles'}</small>
           <span class="jauge"><i style="width:${prog}%"></i></span>
         </span>
-        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}</button>
+        <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}${f ? `<small>${prix} 🪙</small>` : ''}</button>
       </li>`;
   }).join('');
   // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté.
   const pretesGrade = () => miens.filter((l) => { const f = prochaineFusion(S.collection, l.id); return f?.type === 'grade' && f.doublesDispo >= f.doublesNecessaires; });
-  const nbPretes = pretesGrade().length;
+  // Le prix total des fusions de « Tout fusionner » (seulement celles qu'on peut payer, dans l'ordre).
+  const lotPayable = () => { let reste = S.collection.dollars; return pretesGrade().filter((l) => { const p = prixFusion(prochaineFusion(S.collection, l.id)); if (p > reste) return false; reste -= p; return true; }); };
+  const lot0 = lotPayable();
+  const prixLot = lot0.reduce((t, l) => t + prixFusion(prochaineFusion(S.collection, l.id)), 0);
+  const nbPretes = lot0.length;
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte.`)}
+      ${enTete('Fusion', `Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.`)}
       ${message}
-      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''})</button><p class="note">Fait toutes les fusions de rareté possibles. Les étoiles se choisissent une par une.</p></div>` : ''}
+      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''} · ${prixLot} pièces)</button><p class="note">Fait les fusions de rareté prêtes que tes pièces (${S.collection.dollars}) peuvent payer. Les étoiles se choisissent une par une.</p></div>` : ''}
       ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
       ${sectionFragments()}
     </main>`;

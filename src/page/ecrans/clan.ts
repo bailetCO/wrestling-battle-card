@@ -2,8 +2,10 @@
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
+import { lireFichesPole, type FicheLue } from '../entrainement-pole-en-ligne';
+import { classerPole, plafondDe, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
 import { MEDAILLES_PLAFOND, PALIERS_PUISSANCE, coffreClan, palierPuissance, puissanceClan } from '../../../functions/src/puissance-clan';
-import { niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
+import { ENTRAINEMENT_POLE, STAGE_POLE, niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import {
   actionClan, chercherClans, conditionClan, lienClan, lireDemandes, lireLienClan, lireMonClan, maDemande, monUid, oublierLienClan,
@@ -234,6 +236,7 @@ export async function ecranClan(message = '') {
       <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le pôle</small></span>
       <span class="mc-actions"><button class="principal petit-bouton" data-accepter-dem="${d.uid}">Accepter</button><button class="secondaire petit-bouton" data-refuser-dem="${d.uid}">Refuser</button></span>
     </li>`).join('')}</ul></section>` : ''}
+    <section class="bloc marge entrainement-pole" data-entrainement-pole><p class="note">Chargement de l'entraînement…</p></section>
     ${blocPuissance(clan)}
     <section class="bloc marge">
       <h2>Membres <small>${nbMembres(clan)}/${MAX_MEMBRES}</small></h2>
@@ -260,6 +263,7 @@ export async function ecranClan(message = '') {
   if (onglet === 'interclub') brancherInterclub(clan, uid, (m) => void ecranClan(m));
   brancherInviterClan(app);
   chargerPhotosMembres(app);
+  if (onglet === 'clan') void remplirEntrainementPole(clan.id, uid);
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
     actionClan(action, donnees).then(() => ecranClan(apres)).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
@@ -281,6 +285,37 @@ export async function ecranClan(message = '') {
   const p = profilClan(S.collection);
   const moi = clan.membres[uid];
   if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso) || (moi.medailles ?? 0) !== p.medailles)) void actionClan('profil', { profil: p }).catch(() => undefined); // médailles : puissance du clan (1er/12/2026)
+}
+
+// Entraînement du jour et Stage de la semaine (étape 6, 04/12/2026) : la quête, ma progression, le classement
+// (5 premiers et moi), le temps restant et les récompenses. Règles : src/page/entrainement-pole.ts.
+async function remplirEntrainementPole(clan: string, uid: string) {
+  const zone = app.querySelector<HTMLElement>('[data-entrainement-pole]');
+  if (!zone) return;
+  const f = await lireFichesPole(clan).catch(() => null);
+  if (!document.body.contains(zone)) return;
+  if (!f) { zone.innerHTML = '<p class="note">Entraînement indisponible sans connexion.</p>'; return; }
+  const reste = (fin: number) => { const m = Math.max(0, Math.round((fin - Date.now()) / 60000)); const j = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+    return j ? `${j} j ${h} h` : h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+  const carte = (x: FicheLue, journee: boolean) => {
+    const cfg = journee ? ENTRAINEMENT_POLE : STAGE_POLE;
+    const lignes = classerPole(x.points, x.q.but);
+    const mien = x.points[uid]?.p ?? 0;
+    const max = plafondDe(x.q, journee);
+    const pct = Math.min(100, Math.round((mien / x.q.but) * 100));
+    const top = lignes.slice(0, 5);
+    const moi = lignes.find((l) => l.uid === uid);
+    if (moi && moi.place > 5) top.push(moi);
+    return `<article class="ep-quete ${journee ? 'ep-jour' : 'ep-semaine'}">
+      <h3>${journee ? 'Entraînement du jour' : echap(x.q.nom ?? 'Stage de la semaine')} <small>⏱ ${reste(x.q.fin)}</small></h3>
+      <p class="ep-texte">${echap(texteQuetePole(x.q))}</p>
+      <div class="ep-jauge ${mien >= x.q.but ? 'fini' : ''}" role="meter" aria-label="Ma progression" aria-valuemin="0" aria-valuemax="${x.q.but}" aria-valuenow="${mien}"><i style="width:${pct}%"></i><b>${mien}/${x.q.but}${mien > x.q.but ? ` (bonus, max ${max})` : ''}</b></div>
+      ${top.length ? `<ol class="ep-classement">${top.map((l) => `<li class="${l.uid === uid ? 'moi' : ''} ${l.fini ? 'fini' : ''}"><span>${l.place <= 3 && l.fini ? ['🥇', '🥈', '🥉'][l.place - 1] : `${l.place}.`}</span><strong>${echap(l.pseudo)}</strong><small>${l.p}</small></li>`).join('')}</ol>`
+        : '<p class="note">Personne n\'a encore commencé : sois le premier !</p>'}
+      <p class="note">Quête finie : ${texteRecompensePole(cfg.tous)}. Podium : 🥇 ${texteRecompensePole(cfg.podium[1])} · 🥈 ${texteRecompensePole(cfg.podium[2])} · 🥉 ${texteRecompensePole(cfg.podium[3])}. On peut continuer jusqu'à ${max} pour monter au classement.</p>
+    </article>`;
+  };
+  zone.innerHTML = `<h2>Entraînement du pôle</h2>${carte(f.jour, true)}${carte(f.semaine, false)}`;
 }
 
 // Jauge de puissance découpée par palier (1er/12/2026, demande de Corentin) : une part égale par palier

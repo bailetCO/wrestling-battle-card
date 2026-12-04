@@ -393,6 +393,11 @@ service cloud.firestore {
     }
     // Guerre de clan (étape C3) : points de chaque clan par semaine, lus par tous les joueurs connectés
     // (onglet Interclub, classement des clans) ; écrits seulement par le serveur.
+    // Entraînement du jour et Stage de la semaine du pôle (étape 6, 04/12/2026) : écrits par le serveur seulement.
+    match /entrainementsPole/{fiche} {
+      allow read: if connecte();
+      allow write: if false;
+    }
     match /guerresClans/{ligne} {
       allow read: if connecte();
       allow write: if false;
