@@ -4,6 +4,7 @@ import { ID_RIVAL, LUTTEURS, REGLES as R_, type EtatCombat, type IdAction, type 
 import { possede, sauver } from '../collection';
 import { tutoVisible } from '../menu';
 import { creerTournoiEquipe, creerIndividuel } from '../tournoi';
+import { equipeDe } from '../mon-equipe';
 import { TUTOS, defAdversaireEssai, defEssai, type IdTuto } from '../tutos';
 import { cartes as toutesLesCartes } from './collection';
 import { fermerFenetre, lancer, ouvrirFenetre } from './combat';
@@ -77,7 +78,7 @@ export function lancerEssai(id: IdTuto) {
   const moi = toutesLesCartes().find((l) => possede(S.collection, l.id))?.id ?? 'europe';
   S.tournoi = e.type === 'individuel'
     ? { ...creerIndividuel(moi, R_.tournoi.individuel.minimum, nouvelleGraine()), essai: true }
-    : { ...creerTournoiEquipe(S.collection.club.slice(0, R_.tournoi.equipe.duels), nouvelleGraine()), essai: true };
+    : { ...creerTournoiEquipe(equipeDe(S.collection).slice(0, R_.tournoi.equipe.duels), nouvelleGraine()), essai: true };
   S.paquetTournoi = null;
   sauverTournoi();
   location.hash = '#tournois';

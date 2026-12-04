@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, REGLES } from '../src/moteur/config';
+import { ACTIONS, LUTTEURS, REGLES } from '../src/moteur/config';
 import { nouvelleCollection } from '../src/page/collection';
 import { TUTOS, type IdTuto } from '../src/page/tutos';
 
@@ -33,12 +33,14 @@ test('un nouveau joueur ne peut pas lancer le tutoriel du tournoi par équipe', 
   for (const id of ids.filter((i) => i !== 'equipe')) assert.equal(TUTOS[id].verrou(c), null, id);
 });
 
-test('le tutoriel par équipe s\'ouvre avec Mon Club au bon niveau et 5 lutteurs', () => {
+test('le tutoriel par équipe s\'ouvre avec Mon Club au bon niveau et 5 lutteurs dans Mon équipe (04/12/2026)', () => {
   const c = nouvelleCollection();
   c.medailles = 1e6; // niveau de club au maximum
   assert.ok(TUTOS.equipe.verrou(c), 'il manque encore les lutteurs');
-  c.club = Object.keys(c.exemplaires).slice(0, REGLES.tournoi.equipe.duels);
-  while (c.club.length < REGLES.tournoi.equipe.duels) c.club.push('europe');
+  c.histoire.etape = 999; // les 5 places de l'équipe ouvertes
+  const ids = LUTTEURS.slice(0, REGLES.tournoi.equipe.duels + 1).map((l) => l.id);
+  for (const id of ids) c.exemplaires[id] = 1;
+  c.equipe = { lutteurs: ids.slice(0, REGLES.tournoi.equipe.duels), coach: ids[REGLES.tournoi.equipe.duels] };
   assert.equal(TUTOS.equipe.verrou(c), null);
 });
 

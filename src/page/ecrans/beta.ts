@@ -210,7 +210,7 @@ const insecables = (t: string) => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(
 // la dernière version s'affichent ; le reste (ses autres points, les versions d'avant) se déplie sur
 // demande, et la liste défile entre le titre et le bouton.
 export const POINTS_VISIBLES = 3;
-function fenetreNouveautes(liste: Nouveautes[], titre: string, message = '') {
+export function fenetreNouveautes(liste: Nouveautes[], titre: string, message = '') {
   const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const points = (lignes: string[]) => `<ul class="nv-liste">${lignes.map((l) => `<li>${insecables(echap(l))}</li>`).join('')}</ul>`;
   const entete = (n: Nouveautes) => `<h3 class="nv-version">Version ${echap(n.version)} <small>${date(n.date)}</small></h3>`;

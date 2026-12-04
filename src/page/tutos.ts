@@ -8,6 +8,7 @@
 
 import { ACTIONS, REGLES, trouverLutteur, type DefLutteur, type IdAction } from '../moteur';
 import { niveauClub, type Collection } from './collection';
+import { equipeDe } from './mon-equipe';
 
 export type IdTuto = 'combos' | 'enchainement' | 'infini' | 'arene' | 'individuel' | 'equipe' | 'amis';
 
@@ -157,14 +158,14 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
   equipe: {
     id: 'equipe', titre: 'Le tournoi par équipe',
     ecrans: [
-      { titre: 'Ton club en équipe', html: `<p>Tes ${R.tournoi.equipe.duels} lutteurs de Mon Club, un duel chacun ; la première équipe à ${R.tournoi.equipe.victoiresPourGagner} victoires gagne. Tu choisis l'ordre de passage.</p>` },
-      { titre: 'Le bonus de nation', html: `<p>3 lutteurs d'une même nation donnent +${Math.round(R.tournoi.equipe.bonusNation[3] * 100)} % à toute l'équipe, 4 : +${Math.round(R.tournoi.equipe.bonusNation[4] * 100)} %, 5 : +${Math.round(R.tournoi.equipe.bonusNation[5] * 100)} %.</p>
+      { titre: 'Mon équipe', html: `<p>Les ${R.tournoi.equipe.duels} lutteurs de Mon équipe (en haut de la Collection), un duel chacun ; la première équipe à ${R.tournoi.equipe.victoiresPourGagner} victoires gagne. Tu choisis l'ordre de passage.</p>` },
+      { titre: 'Le bonus d\'équipe', html: `<p>Tes 5 lutteurs et ton coach : même nation, même famille d'action spéciale, même série. Par famille, ${R.equipe.paliers.map((p) => `${p.cartes} cartes +${p.bonus} %`).join(', ')} de force ; les familles s'additionnent. L'équipe adverse a aussi le sien.</p>
         <p>Tournoi d'essai : gratuit, sans gain.</p>` },
     ],
     essai: { type: 'equipe' },
     conseils: ['Chaque duel compte : la première équipe à 3 victoires gagne.'],
-    verrou: (c) => niveauClub(c) >= R.club.niveauTournoiEquipe && c.club.length >= R.tournoi.equipe.duels ? null
-      : `Il faut Mon Club au niveau ${R.club.niveauTournoiEquipe} avec ${R.tournoi.equipe.duels} lutteurs.`,
+    verrou: (c) => niveauClub(c) >= R.club.niveauTournoiEquipe && equipeDe(c).length >= R.tournoi.equipe.duels ? null
+      : `Il faut Mon Club au niveau ${R.club.niveauTournoiEquipe} et ${R.tournoi.equipe.duels} lutteurs dans Mon équipe (Collection).`,
   },
   amis: {
     id: 'amis', titre: 'Le combat entre amis',

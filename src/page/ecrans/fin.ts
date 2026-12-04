@@ -1,4 +1,5 @@
 import { noterFin } from '../combats-classes';
+import { noterVictoireClassee } from '../championnat-en-ligne';
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { pertesClassement } from '../engagement';
@@ -316,6 +317,8 @@ export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = 
   const victoire = demi ? O.victoire : R.victoireEnLigne;
   divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite });
   S.pointsFin = divisionFin.gain;
+  // D1 par équipe (04/12/2026) : une victoire contre un joueur compte pour le coach.
+  if (gagne && !demi && divisionFin.gain > 0 && S.partie) void noterVictoireClassee(S.partie.etat.joueurs[S.HUMAIN].def.id);
   if (divisionFin.monte) jouer('palier', 1.4);
   histoire({ type: 'etat' }); // quêtes « division Argent / Or »
 }

@@ -82,6 +82,39 @@
           ".validate": false
         }
       }
+    },
+    "amisUid": {
+      "$uid": {
+        "$ami": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === $ami)",
+          ".write": "auth != null && auth.uid === $uid && $ami.matches(/^[A-Za-z0-9_-]{1,128}$/) && $ami !== $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "appelsAmis": {
+      "$dest": {
+        ".read": "auth != null && auth.uid === $dest",
+        "$src": {
+          ".write": "auth != null && ((auth.uid === $src && root.child('amisUid').child($src).child($dest).exists() && root.child('amisUid').child($dest).child($src).exists()) || (auth.uid === $dest && !newData.exists()))",
+          ".validate": "newData.hasChildren(['type', 'pseudo', 't'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val().matches(/^(combat|echange|message|refus)$/)"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4}$/)"
+          },
+          "pseudo": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$autre": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
