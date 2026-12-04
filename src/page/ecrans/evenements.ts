@@ -16,6 +16,7 @@ import { S, echap } from './commun';
 import { icone } from './icones';
 
 import { bandeauTournoiNoel, ligneDecompteNoel } from './tournoi-noel';
+import { bandeauChampionnat } from './championnat';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
@@ -87,7 +88,7 @@ const STATUTS: Record<StatutCadeau, string> = {
 // en même temps (cadeau de Noël et tournoi), on glisse du doigt d'une bannière à l'autre ; des points dessous.
 let bannierePrecedente = 0;
 export function bandeauEvenement(): string {
-  const bannieres = [banniereCadeau(), bandeauTournoiNoel()].filter(Boolean);
+  const bannieres = [banniereCadeau(), bandeauTournoiNoel(), bandeauChampionnat()].filter(Boolean);
   if (!bannieres.length) return '';
   const n = bannieres.length;
   const actif = Math.min(bannierePrecedente, n - 1);
