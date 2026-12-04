@@ -936,8 +936,8 @@ export function ecranFusion(message = '') {
           <div class="fa-doubles" aria-hidden="true">${Array.from({ length: nbDoubles }, (_, k) => `<img src="${IMAGES}${dosDe(id)}" alt="" style="--k:${k};--n:${nbDoubles}">`).join('')}</div>
           <div class="fa-eclair" aria-hidden="true"></div>
           <div class="fenetre-carte fa-apres">${carteJoueur(def)}</div>
-          <div class="fa-badges">${gain > 0 ? `<span class="fa-gain">+${gain} %</span>` : ''}${nouvelle && id !== ID_PERSONNAGE ? `<span class="fa-action f-${ACTIONS[nouvelle].famille}">${ICONE[ACTIONS[nouvelle].famille]} ${echap(nomLocal(def.nation, nouvelle))}</span>` : ''}</div>
         </div>
+        <div class="fa-badges">${gain > 0 ? `<span class="fa-gain">+${gain} %</span>` : ''}${nouvelle && id !== ID_PERSONNAGE ? `<span class="fa-action f-${ACTIONS[nouvelle].famille}">${ICONE[ACTIONS[nouvelle].famille]} ${echap(nomLocal(def.nation, nouvelle))}</span>` : ''}</div>
         ${id === ID_PERSONNAGE && actionsAChoisir(S.collection) > 0 ? `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Il peut apprendre une nouvelle action : à toi de la choisir.</p><a class="principal lien-bouton" href="#personnage" data-fermer>Choisir sa nouvelle action</a>` : `<p class="fa-texte"><b>${echap(def.nom)}</b> devient <b>${NOM_RARETE[niveauDe(id)]}</b> ! Nouvelle action débloquée : <b>${echap(nomLocal(def.nation, actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0]))}</b> (coût ${coutAction(defPossede(S.collection, id), actionsDebloquees(def, gradeDe(S.collection, id)).slice(-1)[0] ?? def.actions[0])}).</p>`}
         <p class="note fa-texte">Avant : ${statsTexte(avant)}<br>Après : ${statsTexte(apres)}</p>
         <button class="principal fa-texte" data-fermer>Continuer</button>`, true);

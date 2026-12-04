@@ -3580,18 +3580,21 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
    de la matière de l'ancienne rareté (bronze, argent, violet, or) à la nouvelle, flash or, puis les pastilles. */
 .mat-de-commune { --mat-de: #c9853a; } .mat-de-rare { --mat-de: #dce6f5; } .mat-de-epique { --mat-de: #b36cf0; } .mat-de-legendaire { --mat-de: #ffd166; } .mat-de-champion { --mat-de: #ff6b5c; }
 .mat-vers-commune { --mat-vers: #c9853a; } .mat-vers-rare { --mat-vers: #dce6f5; } .mat-vers-epique { --mat-vers: #b36cf0; } .mat-vers-legendaire { --mat-vers: #ffd166; } .mat-vers-champion { --mat-vers: #ff6b5c; }
-.fa-lueur { pointer-events: none; align-self: center; justify-self: center; width: 120%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--mat-vers, #ffd166) 0, transparent 62%); opacity: .55; animation: fa-lueur 2s ease-out both; }
+.fa-lueur { pointer-events: none; align-self: stretch; justify-self: stretch; margin: -8%; border-radius: 40%; background: radial-gradient(circle, var(--mat-vers, #ffd166) 0, transparent 62%); opacity: .55; animation: fa-lueur 2s ease-out both; }
 @keyframes fa-lueur { 0% { background: radial-gradient(circle, var(--mat-de, #c9853a) 0, transparent 62%); opacity: .25; transform: scale(.7); } 60% { opacity: .35; } 75% { opacity: .9; transform: scale(1.1); } 100% { opacity: .55; transform: none; } }
-.fa-doubles { pointer-events: none; position: relative; align-self: center; justify-self: center; width: 0; height: 0; }
-.fa-doubles img { position: absolute; left: -32px; top: -45px; width: 64px; height: 90px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+.fa-doubles { pointer-events: none; position: relative; align-self: stretch; justify-self: stretch; z-index: 2; }
+.fa-doubles img { position: absolute; left: 50%; top: 45%; margin: -45px 0 0 -32px; width: 64px; height: 90px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
   --angle: calc(var(--k) * 360deg / var(--n)); opacity: 0;
   animation: fa-double 1s cubic-bezier(.5, 0, .9, .5) calc(var(--k) * 60ms) both; }
 @keyframes fa-double {
   0% { opacity: 0; transform: rotate(var(--angle)) translateY(-190px) rotate(calc(-1 * var(--angle))) scale(.9); }
-  20% { opacity: 1; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
   100% { opacity: 0; transform: rotate(var(--angle)) translateY(0) rotate(calc(-1 * var(--angle))) scale(.3); }
 }
-.fa-badges { pointer-events: none; align-self: end; justify-self: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: -18px; }
+.fa-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 8px; }
+.fa-badges span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fa-badges svg, .fa-badges img { width: 18px; height: 18px; flex: none; }
 .fa-badges span { opacity: 0; animation: fa-badge .45s cubic-bezier(.2, 1.5, .4, 1) 2s both; padding: 6px 14px; border-radius: 999px; font: 900 16px var(--police); box-shadow: 0 4px 10px rgba(0, 0, 0, .5), inset 0 -3px 0 rgba(0, 0, 0, .25); }
 .fa-badges .fa-action { animation-delay: 2.2s; color: #1d1300; }
 .fa-gain { background: linear-gradient(180deg, #ffd76a, #e99a12); color: #1d1300; }
