@@ -1,4 +1,5 @@
 import { noterFin } from '../combats-classes';
+import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
@@ -978,8 +979,8 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         </section>
       </div>
       <section class="badges-ligne">
-        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
-        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
+        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus('🚩', `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
+        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus('🚩', `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
         <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
       </section>
       ${caseDernierTour(e)}
@@ -1338,7 +1339,9 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   const renfort = ctx && !rapide && !essai ? renfortDe(S.collection, 'carriere', idOrdi) : 0;
   const defOrdi = essai?.defOrdi ?? ordiImpose ?? (rival ? defRival(S.collection) : renfort ? defRenforcee(trouverLutteur(idOrdi), renfort) : undefined);
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
+  const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecBonusEquipe(avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).
   if (premierCombatCarriere(S.collection, !!ctx, rapide, !!essai)) S.partie.rendreDebutant();

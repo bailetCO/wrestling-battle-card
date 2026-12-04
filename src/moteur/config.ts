@@ -615,6 +615,17 @@ export const REGLES = {
     tranches: [{ jusqua: 10, medailles: 10 }, { jusqua: 20, medailles: 25 }, { jusqua: 35, medailles: 50 }, { jusqua: 50, medailles: 100 }],
   },
 
+  // Mon équipe (étape 3 des idées « façon jeu mobile », Corentin, 04/12/2026) : 5 lutteurs pour les tournois
+  // par équipe, en plus de Mon Club, et un coach, la carte jouée dans tous les modes solo (carte Personnage
+  // par défaut). Places : `placesDepart` au départ, puis une de plus par quête du mode histoire réussie
+  // dans `quetesPlaces` (dans l'ordre). Bonus d'équipe sur les 6 cartes (5 + coach), en % de force :
+  // par famille (même nation, même famille d'action spéciale, même série), le palier atteint selon le
+  // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
+  equipe: {
+    places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],
+  },
+
   // Puissance du clan (1er/12/2026, choix de Corentin) : somme des médailles de club de ses membres
   // (30 au plus), chacune plafonnée à celles du niveau 50 (2 600) ; maximum 78 000. Paliers : coffre
   // donné à chaque membre avec les récompenses de la guerre (dimanche midi), et bonus en % sur les

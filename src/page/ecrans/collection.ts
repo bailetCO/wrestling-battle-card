@@ -28,6 +28,7 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
+import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -184,7 +185,9 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 // null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
 let ongletSerie: IdSerie | null = null;
-export function choisirSerie(s: IdSerie) { ongletSerie = s; }
+export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
+// Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
+let collectionOuverte = false;
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
@@ -414,10 +417,11 @@ export function ecranCollection() {
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
-      <p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
+      ${blocMonEquipe(collectionOuverte)}
+      ${collectionOuverte ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
       ${onglets}
       ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
-      ${groupesTexte}
+      ${groupesTexte}` : ''}
       <section class="groupe reglages">
         <h2>Réglages</h2>
         ${DEV ? `<p class="note">Mode développeur · tu as ${S.collection.medailles} médaille${S.collection.medailles > 1 ? 's' : ''} et ${S.collection.dollars} pièces.</p>
@@ -431,6 +435,8 @@ export function ecranCollection() {
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
     </main>`;
+  brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
+    () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
@@ -660,6 +666,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocStyles(def)}
     ${blocCadres(def)}
     ${blocBuffs(def)}
+    ${blocEquipeCarte(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
       ${f ? `<a class="secondaire lien-bouton" href="#fusion" data-fermer>Aller à la fusion</a>` : ''}
@@ -668,6 +675,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);

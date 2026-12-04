@@ -3417,3 +3417,28 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 @media (max-height: 640px) { .lb-minuteur { display: none; } }
 @media (max-width: 380px) { .lb-outil { width: 34px; height: 34px; } .lb-outil-ico { width: 26px; height: 26px; } .lb-outils .lb-pass { height: 30px; } }
 .lb-qui small .nw { white-space: nowrap; }
+
+/* ---------- Mon équipe (étape 3, 04/12/2026) ---------- */
+.mon-equipe { display: grid; gap: 10px; }
+.mon-equipe h3 { margin: 0; font: 800 17px var(--police); }
+.eq-places { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.eq-place { padding: 0; border: 0; background: none; display: grid; }
+.eq-place .mini-carte { width: 100%; }
+.eq-places .place-vide { font-size: 12px; padding: 4px; }
+.eq-coach { display: grid; grid-template-columns: minmax(84px, 26%) 1fr; gap: 12px; align-items: center;
+  padding: 10px; border-radius: 14px; background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .45); }
+.eq-coach .place-vide { aspect-ratio: 3 / 4; }
+.eq-bonus { padding: 10px 12px; border-radius: 14px; background: var(--nuit); display: grid; gap: 6px; }
+.eq-bonus h3 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.eq-bonus h3 b { color: var(--orange); }
+.eq-bonus ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.eq-bonus li { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; opacity: .6; }
+.eq-bonus li.actif { opacity: 1; }
+.eq-bonus li small { text-align: right; color: var(--doux); }
+.eq-etoiles { color: #ffd76a; letter-spacing: 1px; }
+.eq-voir { justify-self: stretch; }
+.eq-carte { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.bloc-coach { display: grid; gap: 10px; }
+.coach-rappel { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px;
+  border-radius: 14px; background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .45); }
+.coach-rappel small { display: block; color: var(--doux); }

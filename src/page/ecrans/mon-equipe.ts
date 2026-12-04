@@ -1,0 +1,129 @@
+// Mon équipe (étape 3, 04/12/2026) : en haut de la Collection, les 5 lutteurs des tournois par équipe,
+// le coach (la carte jouée dans les modes solo) et le bonus d'équipe ; un bouton dévoile la collection.
+// Logique : src/page/mon-equipe.ts.
+
+import { NATIONS, REGLES, trouverLutteur, type DefLutteur } from '../../moteur';
+import { NOM_RARETE } from '../carte';
+import { possede, sauver } from '../collection';
+import { ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, type BonusFamille } from '../mon-equipe';
+import { NOM_FAMILLE } from '../textes';
+import { niveauDe } from './accueil';
+import { miniCarteLutteur } from './club';
+import { cartes } from './collection';
+import { fermerFenetre, ouvrirFenetre } from './combat';
+import { S, echap, vignette } from './commun';
+import { icone } from './icones';
+import { activerReflets } from '../carte';
+import { puissanceDe } from './filtres';
+
+const E = REGLES.equipe;
+const NOM_SERIE: Record<string, string> = { base: 'série de base', personnage: 'Personnage', createurs: 'Créateurs', noel: 'Noël', classique: 'classique' };
+const TITRE: Record<BonusFamille['famille'], string> = { nation: '🌍 Nation', speciale: '⚡ Spéciale', serie: '🃏 Série' };
+
+function valeurFamille(f: BonusFamille): string {
+  if (f.famille === 'nation') return NATIONS.find((n) => n.id === f.valeur)?.nom ?? f.valeur;
+  if (f.famille === 'speciale') return NOM_FAMILLE[f.valeur as keyof typeof NOM_FAMILLE] ?? f.valeur;
+  return NOM_SERIE[f.valeur] ?? f.valeur;
+}
+
+const etiquette = (l: DefLutteur) => `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`;
+
+export function blocMonEquipe(collectionOuverte: boolean): string {
+  const eq = equipeDe(S.collection);
+  const places = placesEquipe(S.collection);
+  const coach = coachDe(S.collection);
+  const quete = queteProchainePlace(S.collection);
+  const cases = Array.from({ length: E.places }, (_, i) => {
+    const id = eq[i];
+    if (id) return `<button class="eq-place" data-eq-carte="${id}" aria-label="${echap(trouverLutteur(id).nom)} : voir ou retirer">${miniCarteLutteur(trouverLutteur(id), etiquette(trouverLutteur(id)), '', niveauDe(id))}</button>`;
+    if (i < places) return '<button class="place-vide" data-eq-ajouter>+ Ajouter</button>';
+    return `<div class="place-vide place-verrou">${icone('cadenas')} ${i === places && quete ? `Quête « ${echap(quete)} »` : 'Mode histoire'}</div>`;
+  }).join('');
+  const b = monBonusEquipe(S.collection);
+  const etoiles = (p: number) => (p ? '★'.repeat(p) : '—');
+  const familles = b.familles.map((f) => `<li class="${f.palier ? 'actif' : ''}"><b>${TITRE[f.famille]}</b> <span class="eq-etoiles">${etoiles(f.palier)}</span>
+    <small>${f.palier ? `${f.cartes} cartes ${echap(valeurFamille(f))} · +${f.bonus} %` : `palier 1 à ${E.paliers[0].cartes} cartes`}</small></li>`).join('');
+  return `
+    <section class="groupe mon-equipe">
+      <h2>Mon équipe <small>${eq.length}/${places} place${places > 1 ? 's' : ''} ouverte${places > 1 ? 's' : ''} sur ${E.places}</small></h2>
+      <p class="note">Les 5 lutteurs des tournois par équipe. Mon Club garde ses propres places.</p>
+      <div class="eq-places">${cases}</div>
+      <div class="eq-coach">
+        ${coach ? `<button class="eq-place" data-eq-coach aria-label="Changer de coach">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
+        <div><h3>Coach</h3><p class="note">La carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne). Touche-la pour en changer.</p></div>
+      </div>
+      <div class="eq-bonus">
+        <h3>Bonus d'équipe <b>+${b.total} % de force</b></h3>
+        <ul>${familles}</ul>
+        <p class="note">Sur les 6 cartes (équipe + coach), partout. Paliers : ${E.paliers.map((p) => `${p.cartes} cartes +${p.bonus} %`).join(', ')} ; les familles s'additionnent.</p>
+      </div>
+      <button class="secondaire eq-voir" data-eq-collection aria-expanded="${collectionOuverte}">${collectionOuverte ? '▴ Cacher ma collection' : '▾ Voir toute ma collection'}</button>
+    </section>`;
+}
+
+// Fenêtre de choix d'une carte (pour l'équipe ou comme coach).
+function fenetreChoix(pour: 'equipe' | 'coach', apres: () => void) {
+  const eq = equipeDe(S.collection);
+  const coach = coachDe(S.collection);
+  const libres = cartes().filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
+    .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
+  const f = ouvrirFenetre(`
+    <h2>${pour === 'coach' ? 'Choisir mon coach' : 'Ajouter à mon équipe'}</h2>
+    ${pour === 'coach' ? '<p class="note">Il jouera tous tes combats solo. Une carte de l\'équipe choisie comme coach quitte l\'équipe.</p>' : ''}
+    ${(pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres).length
+      ? `<div class="liste-recrues">${(pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres).map((l) => `<button data-eq-pris="${l.id}" aria-label="${echap(l.nom)}">${miniCarteLutteur(l, etiquette(l), '', niveauDe(l.id))}</button>`).join('')}</div>`
+      : '<p>Toutes tes cartes sont déjà prises. Ouvre des boosters pour en avoir d\'autres.</p>'}
+    <button class="lien" data-fermer>Annuler</button>`, true);
+  activerReflets(f);
+  f.querySelectorAll<HTMLButtonElement>('[data-eq-pris]').forEach((b) => b.addEventListener('click', () => {
+    const erreur = pour === 'coach' ? choisirCoach(S.collection, b.dataset.eqPris!) : ajouterEquipe(S.collection, b.dataset.eqPris!);
+    if (erreur) { b.querySelector('.mc-bas')!.textContent = erreur; return; }
+    sauver(S.collection);
+    fermerFenetre();
+    apres();
+  }));
+}
+
+// Boutons de la fiche d'une carte : mettre dans l'équipe ou l'en retirer, en faire le coach.
+export function blocEquipeCarte(def: DefLutteur): string {
+  if (!possede(S.collection, def.id)) return '';
+  const dans = equipeDe(S.collection).includes(def.id);
+  const coach = coachDe(S.collection) === def.id;
+  return `<div class="eq-carte">
+    ${coach ? '<p class="note">✓ C\'est ton coach : il joue tes combats solo.</p>' : `<button class="secondaire" data-eq-devient-coach="${def.id}">Choisir comme coach</button>`}
+    ${coach ? '' : dans ? `<button class="lien" data-eq-retirer="${def.id}">Retirer de mon équipe</button>` : `<button class="secondaire" data-eq-mettre="${def.id}">Mettre dans mon équipe</button>`}
+  </div>`;
+}
+export function brancherEquipeCarte(f: HTMLElement, apres: () => void) {
+  const message = (b: HTMLButtonElement, t: string | null) => { if (t) { b.textContent = t; return true; } return false; };
+  f.querySelector<HTMLButtonElement>('[data-eq-devient-coach]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (message(b, choisirCoach(S.collection, b.dataset.eqDevientCoach!))) return;
+    sauver(S.collection); apres();
+  });
+  f.querySelector<HTMLButtonElement>('[data-eq-mettre]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (message(b, ajouterEquipe(S.collection, b.dataset.eqMettre!))) return;
+    sauver(S.collection); apres();
+  });
+  f.querySelector<HTMLButtonElement>('[data-eq-retirer]')?.addEventListener('click', (ev) => {
+    retirerEquipe(S.collection, (ev.currentTarget as HTMLButtonElement).dataset.eqRetirer!);
+    sauver(S.collection); apres();
+  });
+}
+
+export function brancherMonEquipe(racine: HTMLElement, rafraichir: () => void, ouvrirCarte: (id: string) => void, basculer: () => void) {
+  racine.querySelectorAll<HTMLButtonElement>('[data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => fenetreChoix('equipe', rafraichir)));
+  racine.querySelector('[data-eq-coach]')?.addEventListener('click', () => fenetreChoix('coach', rafraichir));
+  racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () => ouvrirCarte(b.dataset.eqCarte!)));
+  racine.querySelector('[data-eq-collection]')?.addEventListener('click', basculer);
+}
+
+// Rappel du coach avant un combat solo (Carrière, entraînement, défis…) : il part au combat directement.
+export function blocCoach(id: string): string {
+  const l = trouverLutteur(id);
+  const bonus = monBonusEquipe(S.collection).total;
+  return `<div class="coach-rappel"><span class="vignette">${vignette(l, niveauDe(id))}</span>
+    <span><b>Ton coach : ${echap(l.nom)}</b><small>${echap(l.origine)} · ${NOM_RARETE[niveauDe(id)]}${bonus ? ` · bonus d'équipe +${bonus} % de force` : ''}</small></span>
+    <a class="lien" href="#collection">Changer</a></div>`;
+}

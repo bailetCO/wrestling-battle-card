@@ -25,6 +25,8 @@ import { S, app, choixNiveau, echap, enTete, niveauOrdi, nouvelleGraine, vignett
 import { NOM_NIVEAU, boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
 import { icone } from './icones';
 import { chronoChoixCarte, desengager, engager } from './engage';
+import { blocCoach } from './mon-equipe';
+import { coachDe } from '../mon-equipe';
 import { noterDerniereCarte, type ModeCombat } from '../engagement';
 import { combatEnLigneClassement } from './fin';
 import { lancerClasseDirect } from './amis';
@@ -164,6 +166,8 @@ export function ecranArene(rapide = false) {
   if (!fonctionVisible(S.collection, 'enchainement')) S.enchainementChoisi = false;
   if (!fonctionVisible(S.collection, 'infini')) S.infiniChoisi = false;
   const miens = [...(DEV ? [LUTTEUR_TEST] : []), ...toutesLesCartes().filter((l) => possede(S.collection, l.id))]; // + Cocoach, lutteur de test (mode développeur)
+  // Coach (étape 3, 04/12/2026) : la carte jouée dans tous les modes solo, sans écran de choix.
+  const coach = coachDe(S.collection);
   // Adversaire du combat auto : connu en Carrière et contre Cocoach ; au hasard (parmi les battus à la main) sinon.
   const advListe: string | null = rapide ? (S.infiniChoisi ? ID_RIVAL : null) : S.bossChoisi ? adversairesDe(S.bossChoisi)[PAR_NATION - 1] : etapeArene(S.collection).adversaire ?? '';
   const defi = !rapide && S.defiChoisi ? S.collection.createurs.find((x) => x.code === S.defiChoisi) ?? null : null;
@@ -186,7 +190,7 @@ export function ecranArene(rapide = false) {
   // Carrière (02/12/2026, demande de Corentin) : la page montre la nation et l'adversaire, sans les cartes ;
   // « Combattre » ouvre un écran à part « Choisis ta carte » (chronomètre de 30 s).
   const carriereSeule = mode === 'carriere';
-  const avecCartes = !carriereSeule || engage;
+  const avecCartes = (!carriereSeule || engage) && !coach; // avec un coach, pas de liste : il part au combat
   const advCarriere = carriereSeule && advListe ? trouverLutteur(advListe) : null;
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
@@ -204,6 +208,7 @@ export function ecranArene(rapide = false) {
         : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       ${engage ? '<p class="bandeau-bonus marge">Choisis ta carte : à la fin du chronomètre, ta dernière carte jouée dans ce mode part au combat.</p>'
+        : coach ? `<div class="marge bloc-coach">${blocCoach(coach)}<button class="principal gros" data-combattre>Combattre avec ${echap(trouverLutteur(coach).nom)}</button>${!rapide && !defi && !ordiLigne && advListe ? boutonAuto('data-lutteur-auto', coach, 'carriere', coach, advListe) : ''}</div>`
         : `<div class="marge"><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », ${carriereSeule ? 'un écran s\'ouvre : ' : ''}tu as 30 secondes pour choisir ta carte.</p></div>`}
       ${avecCartes ? `<div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
@@ -277,7 +282,10 @@ export function ecranArene(rapide = false) {
     b.addEventListener('click', () => { ouvrirFenetre(`<div class="fenetre-carte">${carteHTML(defCarriere(b.dataset.voirCarteAdv!))}</div>`, true); activerReflets(document.body); }),
   );
   app.querySelector('[data-annuler-boss]')?.addEventListener('click', () => { S.bossChoisi = null; ecranArene(); });
-  app.querySelector('[data-combattre]')?.addEventListener('click', () => { engager(mode, () => ecranArene(rapide)); ecranArene(rapide); });
+  app.querySelector('[data-combattre]')?.addEventListener('click', (ev) => {
+    if (coach) { if (avertir(ev.currentTarget as HTMLButtonElement, coach)) return; engager(mode, () => ecranArene(rapide)); lutter(coach, false); return; }
+    engager(mode, () => ecranArene(rapide)); ecranArene(rapide);
+  });
   app.querySelector('[data-abandon-choix]')?.addEventListener('click', (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
     if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Appuie encore pour abandonner'; return; }
@@ -293,6 +301,8 @@ export function ecranArene(rapide = false) {
     }
     ecranArene(rapide);
   });
+  // Coach : le combat part tout de suite (combat classé contre l'ordinateur, engagé dès l'arrivée).
+  if (engage && coach) { lutter(coach, false); return; }
   if (engage) chronoChoixCarte(miens.map((l) => l.id), (id) => lutter(id, false));
   if (areneTerminee(S.collection) && !S.bossChoisi && !rapide && !defi && !ordiLigne) app.querySelector('.defile')?.closest('main')?.classList.add('arene-finie');
   activerReflets(app);
