@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.81.0';
+export const VERSION = '0.82.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.82.0',
+    date: '2026-12-04',
+    lignes: [
+      'Pôle Espoir : Entraînement du jour et Stage de la semaine ! Une quête pour tout le pôle, un classement, et des boosters et pièces pour le podium.',
+      'Demande une carte à ton pôle dans le chat (une par jour) : ceux qui te la donnent gagnent des pièces. Choisis ta carte ou ton double dans une nouvelle fenêtre.',
+      'Les Champions du Monde s\'échangent entre eux (500 pièces chacun), et chaque fusion coûte maintenant quelques pièces.',
+      'Fusion a sa place dans Modes. Dans Mon équipe, « Changer » remplace une carte en deux touches.',
+    ],
+  },
   {
     version: '0.81.0',
     date: '2026-12-04',
