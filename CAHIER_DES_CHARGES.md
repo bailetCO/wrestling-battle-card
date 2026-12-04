@@ -1280,3 +1280,16 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
   cadenas, cadeau, coupe, bulle, couronne et bras de force sont ceux de `public/ui/icones/`.
 - Le lien « Voir la division Challenge » devient un bouton bleu (secondaire).
 
+
+## Audit visuel du 04/12/2026 : étape 2
+- **Fin de combat** :
+  - sous l'arbitre, un **bandeau télé du score final** : ton lutteur en rouge à gauche, l'adversaire en bleu à
+    droite, les périodes gagnées (ou les points en combat rapide), et la mention « fin par tombé » ou « mort subite » ;
+  - puis **trois jauges qui se remplissent** (sauf tutoriel et parties d'essai) : **Médailles** (vers le prochain
+    palier de pièces), **Quêtes du jour** (réussies sur 3, et la prochaine à faire), **Pass Lutteur** (points vers le
+    palier suivant). Chaque jauge montre ce que ce combat a rapporté (« +1 », « +8 points », « +1 réussie ») et mène à
+    son écran. Même une défaite fait avancer le Pass. Calcul : `src/page/progres-fin.ts`.
+  - boutons : action principale en **jaune** (Revanche, Adversaire suivant…), **Accueil en bleu** ; en Carrière,
+    « Retour à la Carrière » en bleu et « Accueil » en lien.
+- **Un seul modèle d'onglets** (Classement, Social, Pôle, Collection, Pass, choix des cartes du pôle) : des pilules
+  sur une ligne qui défile, l'onglet choisi en jaune, les autres en bleu nuit.

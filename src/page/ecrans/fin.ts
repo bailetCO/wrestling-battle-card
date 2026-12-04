@@ -34,6 +34,8 @@ import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { CARTES_SPECIALES } from '../../moteur';
 import { icone } from './icones';
+import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
+import { jourDe } from '../club';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -333,6 +335,30 @@ export function lignePointsFin(): string {
 }
 
 const combatsComptes = new WeakSet<object>();
+// Progrès en fin de combat (audit visuel du 04/12/2026) : l'état d'avant les récompenses, noté une fois par combat.
+let avantFin: AvantCombat | null = null;
+let jaugesAnimees: object | null = null;
+
+// Le bandeau télé du score final : toi en rouge, l'adversaire en bleu, le score en gros.
+function bandeauScore(moi: string, adv: string, a: number, b: number, mention: string): string {
+  return `<div class="score-fin" role="img" aria-label="${echap(moi)} ${a}, ${echap(adv)} ${b}${mention ? `, ${mention}` : ''}">
+    <span class="sf-nom rouge">${echap(moi)}</span><b class="sf-pts rouge">${a}</b><b class="sf-pts bleu">${b}</b><span class="sf-nom bleu">${echap(adv)}</span>
+  </div>${mention ? `<p class="sf-mention">${echap(mention)}</p>` : ''}`;
+}
+
+// Les trois jauges (médailles, quêtes du jour, Pass) ; elles se remplissent à la première vue de l'écran.
+function blocProgres(): string {
+  if (!avantFin) return '';
+  const anim = jaugesAnimees !== S.partie;
+  jaugesAnimees = S.partie;
+  return `<section class="progres-fin" aria-label="Tes progrès">${jaugesFin(S.collection, jourDe(), avantFin).map((j) => `
+    <a class="pf-ligne pf-${j.cle}" href="${j.lien}">
+      ${icone(j.cle === 'medailles' ? 'medaille' : j.cle === 'quetes' ? 'quetes' : 'pass', 'pf-ico')}
+      <span class="pf-corps"><span class="pf-haut"><b>${echap(j.titre)}</b>${j.gain ? `<em>${echap(j.gain)}</em>` : ''}</span>
+        <span class="pf-jauge${anim ? ' anime' : ''}" style="--avant:${(j.avant * 100).toFixed(1)}%;--p:${(j.apres * 100).toFixed(1)}%"><i></i></span>
+        <small>${echap(j.texte)}</small></span>
+    </a>`).join('')}</section>`;
+}
 export function ecranFin() {
   if (!S.partie) return;
   noterFinCombat(S.partie); // pour un signalement de bug, et l'invitation à donner son avis
@@ -351,14 +377,11 @@ export function ecranFin() {
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
-  const comment = e.finPar === 'tombe'
-    ? 'par tombé'
-    : e.rapide ? `${Math.max(h.score, o.score)} à ${Math.min(h.score, o.score)}${e.mortSubite ? ' en mort subite' : ''}`
-    : `${Math.max(h.periodesGagnees, o.periodesGagnees)} périodes à ${Math.min(h.periodesGagnees, o.periodesGagnees)}`;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   const { idHumain, idOrdi } = S.partie;
   const enArene = !e.rapide && S.areneCtx !== null;
   if (!S.recompenseDonnee) {
+    avantFin = S.tuto || S.essaiSolo ? null : avantCombat(S.collection, jourDe());
     S.recompenseDonnee = true;
     S.exploitFin = null;
     const x = S.bonusCeCombat ? REGLES.collection.multiplicateurApresTutoriel : 1;
@@ -473,7 +496,7 @@ export function ecranFin() {
           <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
           ${imageArbitre(gagne ? 'rouge' : 'bleu', 'verdict-arbitre')}
         </div>
-        <p>${echap(vainqueur.def.nom)} gagne ${comment}.</p>
+        ${bandeauScore(h.def.nom, o.def.nom, e.rapide ? h.score : h.periodesGagnees, e.rapide ? o.score : o.periodesGagnees, `${e.rapide ? 'Points' : 'Périodes'}${e.finPar === 'tombe' ? ' · fin par tombé' : e.mortSubite ? ' · mort subite' : ''}`)}
         ${S.scoresPeriodes.length ? `<p class="hist">${S.scoresPeriodes.map(([a, b], i) => `Période ${i + 1} : ${a} - ${b}`).join('<br>')}</p>` : ''}
         <p class="hist">${echap(moiNom())} : ${echap(h.def.nom)} · Ordi : ${echap(o.def.nom)} · ${e.tourGlobal} tour${e.tourGlobal > 1 ? 's' : ''}</p>
         ${S.combatEnAuto ? `<p class="hist">${texteAuto()}</p>` : ''}
@@ -483,6 +506,7 @@ export function ecranFin() {
         ${lignePointsFin()}
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
+      ${S.tuto || S.essaiSolo ? '' : blocProgres()}
       ${booster}
       ${S.tuto || S.essaiSolo ? '' : blocObjectif()}
       <div class="fin-boutons">
@@ -493,8 +517,8 @@ export function ecranFin() {
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
-        <button class="secondaire" data-changer>${enArene ? 'Retour à la Carrière' : 'Changer de lutteur'}</button>
-        <button class="lien" data-menu>Retour au menu</button>
+        ${enArene ? '<button class="secondaire" data-changer>Retour à la Carrière</button><button class="lien" data-menu>Accueil</button>'
+          : '<button class="secondaire" data-menu>Accueil</button><button class="lien" data-changer>Changer de lutteur</button>'}
       </div>
       <section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>
     </main>`;
