@@ -2,9 +2,10 @@
 // cours, avec ce qui est vrai ce jour-là (quête de la semaine, boutique ouverte ou non). Vérifiées par
 // tests/dialogues-a-jour.test.ts (chaque quête de l'événement doit y être présentée).
 
-import { EVENEMENT_NOEL, GROUPES_NOEL } from '../moteur';
+import { CHAMPIONNAT, ENTRAINEMENT_POLE, EVENEMENT_NOEL, GROUPES_NOEL, STAGE_POLE } from '../moteur';
 import type { Humeur, Personnage } from './dialogues';
 import { queteNoelDu, texteRecompenseNoel } from './noel';
+import { entrainementDuJour, stageDeLaSemaine, texteQuetePole, texteRecompensePole } from './entrainement-pole';
 
 export interface Ligne { qui: Personnage; humeur: Humeur; texte: string }
 
@@ -39,3 +40,33 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
   return l;
 }
 
+
+// D1 par équipe (04/12/2026, demande de Corentin) : Darius annonce l'ouverture des inscriptions, une fois par
+// championnat, aux joueurs pas encore inscrits. Chiffres : CHAMPIONNAT (config).
+export function repliquesD1(titre: string, finInscriptions: string): Ligne[] {
+  const C = CHAMPIONNAT;
+  const fin = new Date(finInscriptions).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return [
+    { qui: 'darius', humeur: 'content', texte: `Coach, grande nouvelle : les inscriptions de la ${C.nom} sont ouvertes ! « ${titre} », un championnat entre joueurs.` },
+    { qui: 'darius', humeur: 'malin', texte: `Inscris Mon équipe (5 lutteurs et ton coach) avant le ${fin}, dans Tournois. Inscription : ${C.inscription} pièces.` },
+    { qui: 'darius', humeur: 'neutre', texte: `Puis un tour tous les ${C.tourJours} jours : tes 5 duels contre l'équipe d'un autre joueur, jouée par l'ordinateur. Le plus de duels gagnés gagne le match.` },
+    { qui: 'darius', humeur: 'mefiant', texte: `Attention : un lutteur qui perd souvent peut se blesser. Tu as ${C.changements} changements pour tout le championnat.` },
+    { qui: 'darius', humeur: 'content', texte: `Chaque match gagné : ${C.match.medailles} médailles et ${C.match.pieces} pièces. Le champion repart avec ${texteRecompensePole(C.places[1])}.` },
+    { qui: 'cocoach', humeur: 'arrogant', texte: 'Une D1 ? Monte ton équipe, Coach. Je veux voir ce qu\'elle vaut.' },
+  ];
+}
+
+// Entraînement du jour et Stage de la semaine du pôle (04/12/2026) : Darius les présente une fois aux membres
+// d'un pôle, avec les quêtes du jour. Chiffres : ENTRAINEMENT_POLE et STAGE_POLE (config).
+export function repliquesPole(ms: number): Ligne[] {
+  const jour = entrainementDuJour(ms);
+  const stage = stageDeLaSemaine(ms);
+  const r = texteRecompensePole;
+  return [
+    { qui: 'darius', humeur: 'content', texte: 'Coach, ton pôle s\'entraîne ensemble : chaque jour un Entraînement du jour, chaque semaine un Stage. Tout est dans Mon pôle.' },
+    { qui: 'darius', humeur: 'malin', texte: `Aujourd'hui : « ${texteQuetePole(jour)} ». Réussi : ${r(ENTRAINEMENT_POLE.tous)}. Le 1er du pôle gagne ${r(ENTRAINEMENT_POLE.podium[1])}.` },
+    { qui: 'darius', humeur: 'neutre', texte: `Cette semaine, ${stage.nom} : « ${texteQuetePole(stage)} ». Réussi : ${r(STAGE_POLE.tous)}. Le 1er : ${r(STAGE_POLE.podium[1])}.` },
+    { qui: 'darius', humeur: 'mefiant', texte: `Tu peux dépasser le but, jusqu'à ${ENTRAINEMENT_POLE.plafond} fois, pour grimper au classement. Les récompenses arrivent juste après minuit.` },
+    { qui: 'cocoach', humeur: 'malin', texte: 'Un pôle qui s\'entraîne tous les jours… Bon, ça commence à me faire peur.' },
+  ];
+}

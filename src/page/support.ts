@@ -4,6 +4,7 @@
 // testé (tests/support.test.ts) et tenu à jour par JARVIS-admin (skill /jarvis) quand un problème est corrigé.
 
 import type { StatutSignalement, ThemeSignalement } from '../../functions/src/signalements-regles';
+import { CHAMPIONNAT } from '../moteur';
 
 // Les 7 visages de JARVIS (public/personnages/jarvis/visage-<humeur>.webp).
 export const HUMEURS_JARVIS = ['sourire', 'fier', 'rire', 'serieux', 'etonne', 'malin', 'reflechit'] as const;
@@ -34,6 +35,10 @@ export const FAQ_SUPPORT: QuestionSupport[] = [
     reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
   { id: 'en-ligne', mots: ['jouer avec mes amis','jouer avec un ami','ajouter un ami','ajouter des amis','defier'], humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
     reponse: 'Ajoute-les avec leur code (onglet Amis) ou depuis la liste des joueurs en ligne, puis lance un défi. Tu peux aussi rejoindre un pôle pour la guerre des pôles.' },
+  { id: 'd1', mots: ['d1','championnat par equipe','championnat','inscrire mon equipe','inscription equipe'], humeur: 'fier', question: 'C\'est quoi la D1 par équipe ?',
+    reponse: `Un championnat entre joueurs, annoncé par Darius et dans le chat quand les inscriptions ouvrent. Inscris Mon équipe (5 lutteurs et ton coach) dans Tournois, pour ${CHAMPIONNAT.inscription} pièces. Puis un tour tous les ${CHAMPIONNAT.tourJours} jours : tes 5 duels contre l'équipe d'un autre joueur, jouée par l'ordinateur. Chaque match gagné rapporte ${CHAMPIONNAT.match.medailles} médailles et ${CHAMPIONNAT.match.pieces} pièces.` },
+  { id: 'entrainement-pole', mots: ['entrainement du jour','stage de la semaine','quete du pole','quetes du pole'], humeur: 'sourire', question: 'C\'est quoi l\'Entraînement du jour et le Stage de la semaine ?',
+    reponse: 'Les quêtes de ton pôle, dans Mon pôle : une nouvelle chaque jour, une autre pour la semaine. Chaque membre qui réussit gagne des pièces, et les 3 premiers du pôle gagnent des boosters en plus. Les récompenses arrivent juste après minuit.' },
   { id: 'bouton-bug', mots: ['petit rond','bouton jarvis','bouton rond'], humeur: 'reflechit', question: 'À quoi sert le petit rond avec mon visage ?',
     reponse: 'Il m\'appelle depuis n\'importe quel écran. Si tu signales un problème, je joins une photo de l\'écran où tu étais : c\'est le meilleur moyen de me le montrer. Sur l\'accueil, fais-le glisser où tu veux. Tu peux aussi le masquer (Profil, Plus).' },
 ];
