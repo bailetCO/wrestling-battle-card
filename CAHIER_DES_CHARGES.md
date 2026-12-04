@@ -1093,6 +1093,14 @@ jaune, à côté du titre, ouvre une fenêtre avec le texte complet d'avant (rie
 « Compris ». Les chiffres des pastilles et des textes viennent toujours de `config.ts`.
 Code : `src/page/ecrans/aide-ecran.ts` (`boutonAide`, `pastilles`, `titreBloc`), tests `tests/aide-ecran.test.ts`.
 
+### Vitrine des écrans verrouillés (04/12/2026, audit visuel, choix de Corentin)
+
+Mon Club fermé, Saison verrouillée, Pôle Espoir sans compte (ou sans lutteur) et Récompenses vides suivent le même
+modèle : un grand emblème peint (cadenas ; cadeau pour Récompenses), le titre, une phrase « ce qui t'attend »,
+3 vignettes peintes de ce qu'on y trouvera, une jauge or quand l'objectif est chiffré (médailles pour ouvrir
+Mon Club, niveau du club pour la Saison) et le bouton jaune qui y mène. Seulement des icônes déjà dessinées ;
+chiffres tirés de `config.ts`. Code : `src/page/ecrans/vitrine.ts`, tests `tests/vitrine.test.ts`.
+
 ### Fonds d'écran des sections (30/11/2026)
 Chaque section a une illustration de fond (public/ui/fonds/, prompts dans direction-artistique/fonds-ecrans/),
 fixe derrière l'écran, sous un voile sombre (léger en haut, fort en bas) : Combat et Entraînement (Darius

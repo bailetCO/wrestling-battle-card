@@ -23,6 +23,7 @@ import { fenetreChoixCarte, type OngletChoix } from './choix-carte-pole';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete } from './commun';
+import { vitrine } from './vitrine';
 import { brancherInterclub, chargerPhotosMembres, corpsInterclub, vignetteMembre } from './interclub';
 import { corpsInfosClan } from './clan-infos';
 import { partagerSysteme } from '../recaler';
@@ -202,7 +203,12 @@ export async function ecranClan(message = '') {
   const cadre = (corps: string, sous = '') => {
     app.innerHTML = `<main class="sous-menu ecran-clan">${enTete('Pôle Espoir', sous, retour)}${message}${corps}</main>`;
   };
-  if (cond) return cadre(`<section class="bloc marge">${MESSAGE_CONDITION[cond]}</section>`);
+  if (cond) return cadre(vitrine({
+    titre: 'Pôle Espoir',
+    phrase: cond === 'compte' ? 'Pour entrer dans un pôle, connecte-toi à ton compte : ton pôle te suivra sur tous tes appareils.' : 'Pour entrer dans un pôle, crée d\'abord ton lutteur : c\'est lui qui te représente auprès des autres membres.',
+    apercu: [['chat', 'Le chat du pôle'], ['combat-amis', 'Interclub'], ['classement', 'Classement des pôles']],
+    bouton: cond === 'compte' ? { href: '#profil', texte: 'Me connecter' } : { href: '#personnage', texte: 'Créer mon lutteur' },
+  }));
   cadre('<p class="note marge">Chargement du pôle…</p>');
   let c: ClanLu | null; let uid: string;
   try { [c, uid] = await Promise.all([lireMonClan(), monUid()]); } catch { return cadre('<p class="note marge">Pas de connexion : réessaie plus tard.</p>'); }

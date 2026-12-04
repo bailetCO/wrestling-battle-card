@@ -1,6 +1,7 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { vitrine } from './vitrine';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
@@ -50,18 +51,17 @@ export function ecranMonClub(message = '') {
   const K = R_.club;
   const niv = niveauClub(S.collection);
   if (!niv) {
-    const pct2 = Math.min(100, (S.collection.medailles / K.medaillesOuverture) * 100);
     app.innerHTML = `
       <main class="sous-menu">
         ${enTete('Mon Club', 'Recrute tes lutteurs et forme ton équipe.')}
         ${blocClanClub()}
-        <section class="bloc">
-          <h2>${icone('cadenas')} Club fermé</h2>
-          <p>Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Tu en as ${S.collection.medailles}.</p>
-          <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="${K.medaillesOuverture}" aria-valuenow="${S.collection.medailles}"><i style="width:${pct2}%"></i></div>
-          <p>Gagne des combats : +1 médaille contre l'ordinateur, +2 en ligne.</p>
-          <a class="principal lien-bouton" href="#combat">Aller combattre</a>
-        </section>
+        ${vitrine({
+          titre: 'Club fermé',
+          phrase: `Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Gagne des combats : +1 médaille contre l'ordinateur, +2 en ligne.`,
+          apercu: [['club', 'Recrute tes lutteurs'], ['personnage-rouge', 'Mon équipe'], ['tournois', 'Tournoi par équipe']],
+          jauge: { valeur: S.collection.medailles, max: K.medaillesOuverture, texte: `${Math.min(S.collection.medailles, K.medaillesOuverture)} / ${K.medaillesOuverture}` },
+          bouton: { href: '#combat', texte: 'Aller combattre' },
+        })}
       </main>`;
     void remplirClanClub(app);
     window.scrollTo(0, 0);
