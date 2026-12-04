@@ -3361,3 +3361,10 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .s-recompense .sachet-type { font-size: 10.5cqw; letter-spacing: .3cqw; }
 .s-recompense { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
 .onglets-social .icone { margin-right: 4px; }
+
+/* Annonces de JARVIS dans le chat général (04/12/2026) : image du Kit communication et bouton vers l'écran. */
+.cg-image { display: block; width: 100%; max-width: 360px; height: auto; margin: 6px 0 4px; border-radius: 10px; }
+.cg-bouton { display: inline-grid; margin: 4px 0 2px; padding: 0 14px; font-size: 14px; }
+.tb-annonce { display: grid; gap: 4px; margin: 8px 0; }
+.tb-annonce .cg-image { max-width: 220px; }
+.cg-epingles .cg-image { max-width: 170px; }

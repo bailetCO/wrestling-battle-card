@@ -5,7 +5,7 @@
 // sur l'onglet « Chat » de Social et sur le badge rond de JARVIS.
 
 import { FIREBASE, connexion } from './firebase';
-import type { MessageChat } from '../../functions/src/chat-general-regles';
+import { epinglesVisibles, imageAnnonceValide, lienAnnonceValide, type MessageChat } from '../../functions/src/chat-general-regles';
 import { EVENEMENT_NOEL, GROUPES_NOEL } from '../moteur';
 import { evenementNoelEnCours, queteNoelDu, texteRecompenseNoel } from './noel';
 
@@ -26,6 +26,10 @@ export function lireMessageChat(nom: string, f: Record<string, V> | undefined): 
     id: nom.split('/').pop() ?? '', uid: f.uid?.stringValue ?? '', pseudo: f.pseudo?.stringValue ?? '', texte: f.texte?.stringValue ?? '', quand, type,
     ...(f.epingle?.booleanValue ? { epingle: true } : {}), ...(f.masque?.booleanValue ? { masque: true } : {}),
     ...(c ? { cite: { pseudo: c.pseudo?.stringValue ?? '', texte: c.texte?.stringValue ?? '' } } : {}),
+    // Annonce de JARVIS (image du Kit communication, bouton vers un écran du jeu) : seulement des valeurs sûres.
+    ...(type === 'jarvis' && imageAnnonceValide(f.image?.stringValue) ? { image: f.image!.stringValue } : {}),
+    ...(type === 'jarvis' && lienAnnonceValide(f.lien?.stringValue) ? { lien: f.lien!.stringValue, bouton: (f.bouton?.stringValue ?? 'Voir').slice(0, 40) } : {}),
+    ...(f.epingleJusqua?.integerValue ? { epingleJusqua: Number(f.epingleJusqua.integerValue) } : {}),
     signalePar: (f.signalePar?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean),
   };
 }
@@ -46,7 +50,11 @@ export async function lireChat(): Promise<{ messages: MessageLu[]; epingles: Mes
     requete({ from: [{ collectionId: 'chatGeneral' }], orderBy: [{ field: { fieldPath: 'quand' }, direction: 'DESCENDING' }], limit: 100 }),
     requete({ from: [{ collectionId: 'chatGeneral' }], where: { fieldFilter: { field: { fieldPath: 'epingle' }, op: 'EQUAL', value: { booleanValue: true } } }, limit: 10 }),
   ]);
-  return { messages: derniers.reverse(), epingles: epingles.sort((a, b) => b.quand - a.quand) };
+  // Seules les 3 dernières annonces (5 jours au plus) restent en haut, même si le serveur ne les a pas encore rangées.
+  const haut = epinglesVisibles(epingles, Date.now());
+  const ids = new Set(haut.map((m) => m.id));
+  const enFil = (m: MessageLu): MessageLu => (m.epingle && !ids.has(m.id) ? { ...m, epingle: false } : m);
+  return { messages: derniers.reverse().map(enFil), epingles: haut };
 }
 
 // ---------- Pastille des nouveaux messages ----------

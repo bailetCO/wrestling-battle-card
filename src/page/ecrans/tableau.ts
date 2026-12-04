@@ -13,6 +13,9 @@ import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
 import { CARTES_NOEL, EVENEMENT_NOEL, REGLES } from '../../moteur';
 import { changerLienInstagram, lireLiensInstagram } from '../instagram';
+import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce } from '../annonces-chat';
+import { actionChat } from '../chat-general';
+import { jourParis } from '../phrases-chargement';
 import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
@@ -169,6 +172,62 @@ function remplirInstagramAdmin(zone: HTMLElement, choisie = '') {
     };
     zone.querySelector('[data-ig-enregistrer]')!.addEventListener('click', () => changer(zone.querySelector<HTMLInputElement>('[data-ig-lien]')!.value));
     zone.querySelector('[data-ig-retirer]')?.addEventListener('click', () => changer(null));
+  });
+}
+
+// ---------- Annonces de JARVIS dans le chat général (04/12/2026) ----------
+// Les publications Instagram du Kit communication : Corentin choisit la date et l'heure (heure de son téléphone),
+// le serveur la fait annoncer par JARVIS à ce moment-là, avec son image. Ou tout de suite. Les publications
+// datées (calendrier et cadeau de l'Avent) partent toutes seules.
+
+type EtatAnnonces = { programmees: Record<string, number>; parues: Record<string, number> };
+const dateAnnonce = (ms: number) => new Date(ms).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+// Valeur d'un champ date et heure (heure du téléphone) : AAAA-MM-JJTHH:MM.
+const valeurChamp = (ms: number) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000); return d.toISOString().slice(0, 16); };
+
+function remplirAnnoncesChat(zone: HTMLElement, choisie = '', etat?: EtatAnnonces, message = '') {
+  if (!etat) {
+    zone.innerHTML = '<section class="bloc tb-bloc"><h2>📣 Annonces de JARVIS dans le chat</h2><p class="note">Chargement…</p></section>';
+    actionChat<EtatAnnonces & { ok: boolean }>({ action: 'programmees' })
+      .then((e) => { if (zone.isConnected) remplirAnnoncesChat(zone, choisie, e, message); })
+      .catch((e) => { zone.innerHTML = `<section class="bloc tb-bloc"><h2>📣 Annonces de JARVIS dans le chat</h2><p class="erreur">${echap((e as Error).message)}</p></section>`; });
+    return;
+  }
+  const a = ANNONCES_BOUTON.find((x) => x.id === choisie) ?? ANNONCES_BOUTON[0];
+  const jour = jourParis(Date.now());
+  const prochaine = ANNONCES_DATEES.find((x) => (x.jour ?? '') >= jour && !etat.parues[x.id]);
+  const marque = (id: string) => (etat.parues[id] ? ' · ✓ parue' : etat.programmees[id] ? ` · 📅 ${dateAnnonce(etat.programmees[id])}` : '');
+  const options = ANNONCES_BOUTON.map((x) => `<option value="${x.id}"${x.id === a.id ? ' selected' : ''}>${echap(x.titre)}${marque(x.id)}</option>`).join('');
+  const prog = etat.programmees[a.id];
+  const parue = etat.parues[a.id];
+  const avenir = Object.entries(etat.programmees).sort((x, y) => x[1] - y[1]).map(([id, q]) => `<li>${dateAnnonce(q)} : ${echap(ANNONCES_BOUTON.find((x) => x.id === id)?.titre ?? id)}</li>`).join('');
+  zone.innerHTML = `<section class="bloc tb-bloc"><h2>📣 Annonces de JARVIS dans le chat</h2>
+    <p class="note">Choisis une publication Instagram et le moment où JARVIS l'annonce dans le chat général, avec son image (heure de ton téléphone). Les 3 dernières annonces restent épinglées en haut, 5 jours au plus. Calendrier de l'Avent (18 h) et cadeau de l'Avent (6 h, heure de France) : envoyés tout seuls.${prochaine ? ` Prochaine automatique : ${echap(prochaine.titre)}, le ${echap(prochaine.jour ?? '')} à ${prochaine.heure} h.` : ''}</p>
+    ${avenir ? `<p class="note"><b>Programmées :</b></p><ul class="note">${avenir}</ul>` : ''}
+    <label class="note">Publication <select data-ac-choix>${options}</select></label>
+    <div class="tb-annonce"><img class="cg-image" src="${imageAnnonce(a)}" alt="" loading="lazy" width="640" height="800"><p>${echap(a.texte)}</p>${a.bouton ? `<p class="note">Bouton : « ${echap(a.bouton)} »</p>` : ''}</div>
+    <p class="note"><b>${parue ? `✓ Parue le ${dateAnnonce(parue)} (supprime son message dans le chat pour la republier).` : prog ? `📅 Programmée : ${dateAnnonce(prog)}.` : 'Pas encore programmée.'}</b></p>
+    ${parue ? '' : `<label class="note">Date et heure <input type="datetime-local" data-ac-quand value="${valeurChamp(prog ?? Date.now() + 3_600_000)}"></label>
+    <div class="fin-boutons"><button class="principal" data-ac-programmer>${prog ? 'Changer la date' : 'Programmer'}</button>${prog ? '<button class="secondaire" data-ac-annuler>Annuler</button>' : ''}<button class="secondaire" data-ac-maintenant>Annoncer maintenant</button></div>`}
+    <p class="note tb-ac-msg" role="status">${echap(message)}</p></section>`;
+  zone.querySelector<HTMLSelectElement>('[data-ac-choix]')!.addEventListener('change', (e) => remplirAnnoncesChat(zone, (e.target as HTMLSelectElement).value, etat));
+  const msg = zone.querySelector<HTMLElement>('.tb-ac-msg')!;
+  const agir = async (data: Record<string, unknown>, ok: string) => {
+    zone.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    try { await actionChat({ annonce: a.id, ...data }); remplirAnnoncesChat(zone, a.id, undefined, ok); }
+    catch (e) { msg.textContent = (e as Error).message; zone.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }
+  };
+  zone.querySelector('[data-ac-programmer]')?.addEventListener('click', () => {
+    const v = zone.querySelector<HTMLInputElement>('[data-ac-quand]')!.value;
+    const quand = v ? new Date(v).getTime() : NaN;
+    if (!Number.isFinite(quand)) { msg.textContent = 'Choisis une date et une heure.'; return; }
+    void agir({ action: 'programmer', quand }, `C'est programmé : JARVIS l'annoncera le ${dateAnnonce(quand)}.`);
+  });
+  zone.querySelector('[data-ac-annuler]')?.addEventListener('click', () => void agir({ action: 'programmer', quand: null }, 'Programmation annulée.'));
+  const b = zone.querySelector<HTMLButtonElement>('[data-ac-maintenant]');
+  b?.addEventListener('click', () => {
+    if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Toucher encore pour publier'; return; }
+    void agir({ action: 'annonce' }, 'C\'est publié : JARVIS l\'a annoncée dans le chat général.');
   });
 }
 
@@ -422,7 +481,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -443,6 +502,8 @@ export function ecranTableau() {
   });
   const zoneInstagram = app.querySelector<HTMLElement>('.zone-instagram-admin')!;
   void pret.then((oui) => { if (oui && zoneInstagram.isConnected) remplirInstagramAdmin(zoneInstagram); });
+  const zoneAnnonces = app.querySelector<HTMLElement>('.zone-annonces-chat')!;
+  void pret.then((oui) => { if (oui && zoneAnnonces.isConnected) remplirAnnoncesChat(zoneAnnonces); });
   const zoneCadeaux = app.querySelector<HTMLElement>('.zone-cadeaux-evt')!;
   void pret.then((oui) => { if (oui && zoneCadeaux.isConnected) remplirCadeauxEvenements(zoneCadeaux); });
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
