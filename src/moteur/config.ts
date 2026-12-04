@@ -1298,6 +1298,29 @@ export const EVENEMENT_NOEL = {
 // tournoi individuel) commun à tous ; chacun joue SA route contre les cartes Personnage des autres, jouées par
 // l'ordinateur. Classé après tous ses combats : place, puis points marqués, puis tours de combat (moins = mieux).
 // Récompenses : le premier quart du classement (inscrits ÷ 4, arrondi au-dessus), plus la participation.
+// Championnat par équipe entre joueurs (étape 4, Corentin, 04/12/2026) : événement programmé par
+// l'administrateur (src/page/championnat.ts, serveur functions/src/championnat.ts). Inscriptions, puis un tour par
+// période (`tourJours` par défaut ; réglable au tableau de bord pour tester vite). Jusqu'à `toutesRencontresJusqua`
+// équipes : tout le monde se rencontre (un match par tour) ; au-delà : tableau à double élimination (tableau des
+// perdants). Un match : chaque joueur joue ses 5 duels contre l'équipe adverse jouée par l'ordinateur ; le plus
+// de duels gagnés passe (égalité : tombés, puis points). Blessure : à partir de `desDefaites` défaites d'un
+// lutteur, `chance` puis `parDefaite` de plus par défaite ; blessé = `force` % au tour suivant.
+export const CHAMPIONNAT = {
+  inscription: 30, // pièces
+  maximum: 64, minimum: 2,
+  toutesRencontresJusqua: 7,
+  niveau: 'fort' as Niveau, // l'ordinateur qui joue l'équipe adverse
+  inscriptionsJours: 5, tourJours: 7,
+  match: { medailles: 10, pieces: 30 }, // chaque match gagné
+  places: {
+    1: { epiques: 2, pieces: 300 }, 2: { epiques: 1, pieces: 100 }, 3: { rares: 1, pieces: 50 }, 4: { rares: 1, pieces: 50 },
+  } as Record<number, { epiques?: number; rares?: number; pieces?: number }>,
+  participation: { pieces: 20 } as { epiques?: number; rares?: number; pieces?: number },
+  blessure: { desDefaites: 3, chance: 0.15, parDefaite: 0.1, force: -10 },
+  changements: 3, // remplacements au plus par championnat
+  visibleApres: 72, // heures : résultats visibles après la fin
+};
+
 export interface RecompenseTournoi { cartesNoel?: number; stylesNoel?: number; pieces?: number; epiques?: number }
 export const TOURNOI_NOEL = {
   minimum: 6, // moins d'inscrits : le tableau est complété par des Champions du Monde (jamais classés)

@@ -8,7 +8,7 @@ import { REGLES, trouverLutteur } from '../moteur';
 import { possede, type Collection } from './collection';
 import { ETAPES } from './histoire';
 import { ID_PERSONNAGE } from './personnage';
-import { serieDe } from './series';
+import { bonusDeCartes } from './bonus-equipe';
 
 const E = REGLES.equipe;
 
@@ -73,36 +73,10 @@ export function choisirCoach(c: Collection, id: string): string | null {
   return null;
 }
 
-export type FamilleBonus = 'nation' | 'speciale' | 'serie';
-export interface BonusFamille { famille: FamilleBonus; valeur: string; cartes: number; palier: number; bonus: number }
+export type { FamilleBonus, BonusFamille } from './bonus-equipe';
+export { BONUS_EQUIPE_MAX, avecBonusEquipe } from './bonus-equipe';
 
-// Bonus d'équipe des cartes données (les 5 + le coach) : pour chaque famille, le groupe le plus nombreux,
-// le palier atteint (0 = aucun) et son bonus en %. `total` : la somme des familles, en %.
-export function bonusEquipe(ids: string[]): { familles: BonusFamille[]; total: number } {
-  const defs = ids.map((id) => trouverLutteur(id));
-  const cle: Record<FamilleBonus, (i: number) => string> = {
-    nation: (i) => defs[i].nation,
-    speciale: (i) => defs[i].familleSpeciale,
-    serie: (i) => serieDe(ids[i]),
-  };
-  const familles = (['nation', 'speciale', 'serie'] as FamilleBonus[]).map((famille): BonusFamille => {
-    const compte = new Map<string, number>();
-    defs.forEach((_, i) => compte.set(cle[famille](i), (compte.get(cle[famille](i)) ?? 0) + 1));
-    let valeur = '', cartes = 0;
-    for (const [v, k] of compte) if (k > cartes) { valeur = v; cartes = k; }
-    let palier = 0, bonus = 0;
-    E.paliers.forEach((p, i) => { if (cartes >= p.cartes) { palier = i + 1; bonus = p.bonus; } });
-    return { famille, valeur, cartes, palier, bonus };
-  });
-  return { familles, total: familles.reduce((n, f) => n + f.bonus, 0) };
-}
+// Bonus d'équipe des cartes données (les 5 + le coach), en % par famille et au total.
+export const bonusEquipe = (ids: string[]) => bonusDeCartes(ids.map((id) => ({ id, def: trouverLutteur(id) })));
 // Le bonus de mon équipe (5 + coach), en %.
 export const monBonusEquipe = (c: Collection) => bonusEquipe([...equipeDe(c), ...(coachDe(c) ? [coachDe(c)!] : [])]);
-// Plus grand bonus possible (contrôle d'un bonus annoncé en ligne).
-export const BONUS_EQUIPE_MAX = 3 * Math.max(...E.paliers.map((p) => p.bonus));
-
-// Force augmentée du bonus d'équipe (%).
-export function avecBonusEquipe<T extends { force: number }>(def: T, pourcent: number): T {
-  if (!pourcent) return def;
-  return { ...def, force: Math.round(def.force * (1 + Math.min(BONUS_EQUIPE_MAX, Math.max(0, pourcent)) / 100)) };
-}
