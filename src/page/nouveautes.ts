@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.88.0';
+export const VERSION = '0.89.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.89.0',
+    date: '2026-12-04',
+    lignes: [
+      'Nouveau : « Discuter avec JARVIS » dans la fenêtre JARVIS. Il t\'aide pour le jeu et prépare ton signalement (avec un compte, 3 discussions par jour).',
+      'Corrigé : après un combat, la flèche retour du Pass Lutteur ramène bien à l\'accueil.',
+    ],
+  },
   {
     version: '0.88.0',
     date: '2026-12-04',

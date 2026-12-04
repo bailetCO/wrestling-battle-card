@@ -120,7 +120,8 @@ test('accord de Corentin (03/12/2026) : JARVIS ne voit que les signalements de l
   assert.equal(visiblePourJarvis(false, undefined), false); // joueur pas encore lu : invisible
   assert.equal(visiblePourJarvis(false, 'refuse'), false);
   assert.equal(visiblePourJarvis(false, 'approuve'), true);
-  assert.deepEqual(DECISIONS_JARVIS, ['approuve', 'refuse']);
+  assert.equal(visiblePourJarvis(false, 'corriger'), true); // correction demandée par Corentin (04/12/2026)
+  assert.deepEqual(DECISIONS_JARVIS, ['approuve', 'refuse', 'corriger']);
   const { deLAdmin } = await import('../src/page/signalements-admin');
   assert.equal(deLAdmin({ admin: true, uid: 'x', compte: true }, 'moi'), true);
   assert.equal(deLAdmin({ admin: false, uid: 'moi', compte: true }, 'moi'), false); // le serveur a le dernier mot

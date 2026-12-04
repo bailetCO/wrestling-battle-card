@@ -820,6 +820,21 @@ export const REGLES = {
     // sert encore aux illustrations de la carte Personnage sans photo (style-carte-affichage.ts).
     style: { saturation: 1.3, contraste: 1.1, niveaux: 7, lissage: 3, seuilTrait: 24, encre: 0.8, vignette: 0.4, chaleur: 0.6 },
   },
+  // JARVIS dans le jeu (04/12/2026, choix de Corentin) : conversation d'aide avec Claude, depuis la fenêtre
+  // JARVIS. Seulement les joueurs avec un compte (l'administrateur sans limite). Prix de Claude Sonnet 5.5
+  // en dollars par million de jetons, pour compter la dépense du jour et s'arrêter au plafond.
+  jarvisChat: {
+    modele: 'claude-sonnet-5-5',
+    conversationsParJour: 3,
+    messagesParConversation: 8, // messages du joueur
+    longueurMessage: 400, // caractères
+    longueurReponse: 600, // caractères demandés à JARVIS
+    longueurResume: 500,
+    plafondJourDollars: 2.2, // ≈ 2 € par jour pour tout le jeu
+    prixEntreeParMillion: 2,
+    prixSortieParMillion: 10,
+    prixCacheParMillion: 0.1,
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat

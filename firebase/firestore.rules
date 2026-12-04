@@ -589,7 +589,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note', 'jarvis'])
         && request.resource.data.statut in ['nouveau', 'en-cours', 'traite']
         && request.resource.data.note is string && request.resource.data.note.size() <= 500
-        && (!('jarvis' in request.resource.data) || request.resource.data.jarvis in ['approuve', 'refuse']);
+        && (!('jarvis' in request.resource.data) || request.resource.data.jarvis in ['approuve', 'refuse', 'corriger']); // corriger : 04/12/2026
     }
 
     // Questions de JARVIS à l'administrateur (03/12/2026) : écrites par le serveur (porte à clé de JARVIS), lues

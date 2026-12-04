@@ -99,7 +99,7 @@ export const signalements = onRequest({ ...OPTIONS, memory: '512MiB' }, async (r
       const admin = typeof x.admin === 'boolean' ? x.admin : x.compte === true && await ficheAdmin(x.uid);
       if (!visiblePourJarvis(admin, x.jarvis)) return null; // joueur pas encore approuvé : invisible pour JARVIS
       return {
-        id: doc.id, admin, statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
+        id: doc.id, admin, corriger: x.jarvis === 'corriger', statut: x.statut, theme: x.theme, sujets: x.sujets ?? [], texte: x.texte, pseudo: x.pseudo, version: x.version, ecranJeu: x.ecranJeu,
         appareil: x.appareil, ecran: x.ecran, combat: x.combat ?? null, note: x.note ?? '', envoye: date(x.envoye),
         capture: base64(x.capture), capture2: base64(x.capture2),
       };
