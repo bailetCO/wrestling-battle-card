@@ -132,3 +132,10 @@ Réglages, d'abord en **mode test** (fausses cartes, pas d'argent réel) :
 **Passer en vrai** (après les essais, et une fois les mentions légales complétées,
 `src/page/ecrans/legal.ts`) : refaire les étapes 2 et 4 avec le mode test **désactivé** (clé `sk_live_…`,
 nouveau webhook et nouveau `whsec_…`), remplacer les deux secrets GitHub, relancer l'étape 3.
+
+## Quota de calcul de Google (04/12/2026)
+
+Quand tous les programmes du serveur partent en même temps, Google peut en refuser une partie
+(« Quota exceeded for total allowable CPU »). Le programme « Mettre en ligne le serveur » réessaie alors tout
+seul, 3 fois au plus, avec 2 minutes d'écart (Firebase ne renvoie que ce qui a changé ou échoué). S'il est
+encore rouge après le 3e essai, relancer les tâches échouées depuis l'onglet Actions de GitHub.

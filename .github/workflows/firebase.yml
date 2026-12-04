@@ -61,5 +61,14 @@ jobs:
           else
             echo "::warning::STRIPE_SECRET_KEY absent : paiements Stripe pas encore mis en ligne (voir firebase/LISEZ-MOI.md)."
           fi
-          $FB deploy --only "$CIBLES" --project wrestling-battle-card --non-interactive --force
+          # Quota de calcul de Google (« Quota exceeded for total allowable CPU », vu en 0.85 et 0.86) : quand
+          # tous les programmes partent en même temps, Google en refuse une partie. Nouvel essai automatique,
+          # 3 au plus, 2 minutes d'écart (choix de Corentin, 04/12/2026) ; Firebase ne renvoie que ce qui a
+          # changé ou échoué. Au 3e échec, le programme s'arrête en rouge.
+          for essai in 1 2 3; do
+            if $FB deploy --only "$CIBLES" --project wrestling-battle-card --non-interactive --force; then break; fi
+            if [ "$essai" = 3 ]; then rm -f "$RUNNER_TEMP/cle.json"; echo "::error::Mise en ligne refusée 3 fois."; exit 1; fi
+            echo "::warning::Essai $essai refusé (souvent le quota de calcul de Google) : nouvel essai dans 2 minutes."
+            sleep 120
+          done
           rm -f "$RUNNER_TEMP/cle.json"
