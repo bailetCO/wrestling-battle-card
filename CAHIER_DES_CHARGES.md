@@ -433,9 +433,19 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 ### Boutique et Social (29/11/2026, demandes de Corentin)
 
 - **Boutique** (onglet Boutique, `#boutique`) : sa propre page, avec offre et cartes du jour, boosters, buffs, pièces, Champions du Monde et le marchand « Transfert de lutteur ». Pièces et médailles restent visibles en haut pendant le défilement.
-- **Social** (`#social`) : seulement ce qui concerne les amis : inviter un ami, transfert entre amis, liste d'amis (bientôt : les clans).
+- **Social** (`#social`) : onglet « Amis » (inviter un ami, pôle, transfert entre amis, liste d'amis) et onglet « Chat » (chat général, voir plus bas).
 - **Transfert entre amis** : les doubles proposés se trient (puissance, rareté, nation, nombre de doubles), en grille de 3 colonnes comme la Collection ; le bouton « Accepter le transfert » est fixé en bas de l'écran, au-dessus des onglets ; avant l'accord, une page montre les deux cartes et leurs statistiques (« Tu donnes » / « Tu reçois »).
 - **Collection** : un buff posé se voit sur la carte (pastille « +x % » en haut à gauche, sous la puissance).
+
+### Chat général tenu par JARVIS (04/12/2026, demande de Corentin)
+
+- **Où** : onglet « Chat » de Social (onglets « Amis | Chat »), ouvert aussi depuis JARVIS (badge rond et page Support, bouton « Chat général »).
+- **Pastille** : le nombre de nouveaux messages depuis la dernière visite du chat (sauf les siens), sur l'onglet « Chat » et sur le badge rond de JARVIS ; vérifié toutes les 2 minutes.
+- **En haut** : les infos d'événement de JARVIS (Tournoi de Noël et son décompte, quête de Noël de la semaine, prochaines cartes Noël), puis les messages épinglés.
+- **Qui écrit** : tout joueur avec un compte (les visiteurs sans compte lisent seulement). 300 caractères, un message toutes les 3 secondes, les 100 derniers gardés (les épinglés restent).
+- **Filtre pour tous** : gros mots, liens, réseaux sociaux, numéros, e-mails. **Moins de 15 ans** (âge demandé une fois) : ni âge, ni ville ou école, ni « ajoute-moi » ou rendez-vous ailleurs.
+- **JARVIS** répond sous un message qui pose une question sur le jeu, avec les réponses écrites de la page Support (pas d'IA payante).
+- **Modération** : « Signaler » sous un message ; masqué au 3e joueur (« Message masqué par JARVIS »), l'administrateur est prévenu. L'administrateur publie en « Équipe WBC » (épinglé ou non), épingle/désépingle, supprime, rend muet 24 h ou pour toujours, rétablit un message masqué. Chacun peut supprimer ses propres messages.
 
 ### Clans (étape C1, 29/11/2026)
 

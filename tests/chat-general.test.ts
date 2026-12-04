@@ -99,3 +99,4 @@ test('jeu : infos d\'événement de Noël (quête, prochaines cartes) et tournoi
   assert.ok(infosEvenement('2026-12-23', null).some((i) => /Toutes les cartes/.test(i.texte)));
   assert.deepEqual(infosEvenement('2027-02-01', null), []);
 });
+

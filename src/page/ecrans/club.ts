@@ -29,6 +29,7 @@ const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
 import { acheterBuff } from '../buffs';
 import { blocClanClub, blocClanSocial, remplirClanClub, remplirClanSocial } from './clan';
+import { blocChatGeneral, choisirOngletSocial, demarrerChatGeneral, majPastilles, ongletSocial, ongletsSocial, type OngletSocial } from './chat-general';
 
 // ---------- Mon Club ----------
 
@@ -237,11 +238,13 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   const enLigne = acces() !== 'ailleurs';
   app.innerHTML = `
     <main class="sous-menu">
-      ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis : invitations, transferts entre amis.')}
+      ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis, ton pôle et le chat de tous les coachs.')}
+      ${page === 'social' ? ongletsSocial() : ''}
       ${page === 'boutique' ? `<div class="monnaie-collante">${porteMonnaie()}</div>` : ''}
       ${message}
-      ${page === 'social' && S.collection.coach ? blocInvitation() : ''}
-      ${page === 'social' ? blocClanSocial() : ''}
+      ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
+      ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}
+      ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `<div data-boutique-noel></div>
       ${blocBoutiqueDuJour()}
       <section class="bloc boutique">
@@ -294,7 +297,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         <p>3 offres par jour, chacune une fois : on te transfère un lutteur contre un de tes doubles de même rareté. Nouvelles offres demain.</p>
         <ul class="offres">${offres}</ul>
       </section>` : ''}
-      ${page === 'social' ? `<section class="bloc">
+      ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc">
         <h2>Transfert entre amis</h2>
         ${enLigne ? `
           <p>Ouvrez une salle de transfert : chacun propose un de ses doubles, le transfert se fait quand vous acceptez tous les deux.</p>
@@ -312,7 +315,10 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>` : ''}
     </main>`;
   brancherInvitation(app);
-  if (page === 'social') void remplirClanSocial(app);
+  // Onglets Amis | Chat (chat général tenu par JARVIS, 04/12/2026).
+  app.querySelectorAll<HTMLButtonElement>('[data-onglet-social]').forEach((b) => b.addEventListener('click', () => { choisirOngletSocial(b.dataset.ongletSocial as OngletSocial); refaire(); }));
+  if (page === 'social' && ongletSocial === 'chat') { demarrerChatGeneral(); majPastilles(); }
+  if (page === 'social' && ongletSocial === 'amis') void remplirClanSocial(app);
   // Amis arrivés par mon lien depuis la dernière visite : récompenses, puis compteur à jour.
   if (S.collection.parrainage.partage) {
     void verifierParrainage().then(() => {
