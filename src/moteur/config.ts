@@ -441,6 +441,11 @@ export const REGLES = {
   // face, avec ce nombre de secondes en plus ; à zéro, l'action est gardée / la face tirée au hasard.
   // Joueurs en ligne (02/12/2026) : signal toutes les intervalleS secondes ; actif = vu depuis actifMin minutes.
   presence: { intervalleS: 120, actifMin: 5 },
+  // Amis en ligne (Corentin, 04/12/2026) : deux amis mutuels en ligne voient à côté du pseudo ⚔️ combat amical,
+  // 🔄 échange de doubles et 💬 message privé. Invitation valable appelS secondes ; liste relue toutes les
+  // rafraichirS secondes quand elle est affichée ; messages privés : les messagesGardes derniers de chaque
+  // conversation, un toutes les delaiMessageS secondes au plus.
+  amisEnLigne: { appelS: 45, rafraichirS: 30, messagesGardes: 50, delaiMessageS: 2 },
   // Fenêtre « Communauté » à l'ouverture (Corentin, 02/12/2026) : nombre de joueurs ayant joué et en ligne,
   // recalculé par le serveur toutes les majMin minutes ; Darius et Cocoach plus contents à chaque palier franchi.
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },

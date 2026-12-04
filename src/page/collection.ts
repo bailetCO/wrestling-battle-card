@@ -114,6 +114,7 @@ export interface Ami {
   victoires: number; // mes victoires contre lui
   defaites: number;
   echanges: number;
+  uid?: string; // son compte Firebase, appris quand il est en ligne (amis mutuels, messages privés, 04/12/2026)
 }
 
 export type TypeBooster = 'classique' | 'rare' | 'epique';

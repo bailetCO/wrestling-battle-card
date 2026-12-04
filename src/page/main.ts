@@ -34,6 +34,7 @@ import { demarrerPresence, noterVisite } from './visites';
 import { surveillerRecalage } from './recaler';
 import { surveillerQuestionsJarvis } from './ecrans/questions-jarvis';
 import { surveillerInvitations } from './ecrans/invitations-classe';
+import { surveillerAppelsAmis } from './ecrans/amis-en-ligne';
 const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
@@ -48,7 +49,7 @@ finirStudio(); // écran d'ouverture STUDIO COCOACH (02/12/2026)
 demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 installerBoutonBug(); // bouton 🐞 sur chaque écran : signaler un problème avec une capture (02/12/2026)
 demarrerStats(); // statistiques anonymes en attente d'envoi
-void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel, () => void signalerMaPresence(S.collection)); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
+void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel, () => void signalerMaPresence(S.collection, !!S.partie || (S.mode === 'ligne' && !!S.duel))); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void chargerHeureServeur(); // 0.70.2 (T8) : le jour des récompenses suit l'heure du serveur
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
@@ -86,6 +87,7 @@ void chargerMaPhoto(redessinerSiPossible).then(() => noterGradePhoto(false)); //
 void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossible(); }); // bouton « Tableau de bord » (administrateur)
 surveillerQuestionsJarvis(); // administrateur : questions de JARVIS et modifications en ligne (03/12/2026)
 surveillerInvitations(); // invitations au combat classé des autres joueurs (03/12/2026)
+surveillerAppelsAmis(); // invitations et messages de mes amis mutuels (04/12/2026)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent

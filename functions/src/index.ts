@@ -53,3 +53,4 @@ export { signaler, signalements } from './signalements.js'; // signalements des 
 export { compterJoueurs } from './communaute.js'; // nombre de joueurs pour la fenêtre « Communauté » (02/12/2026)
 export { tournoi } from './tournoi-noel.js'; // Tournoi de Noël (03/12/2026)
 export { chat, annoncerChat } from './chat-general.js'; // chat général tenu par JARVIS (04/12/2026)
+export { messagePrive } from './messages-prives.js'; // messages privés entre amis mutuels (04/12/2026)

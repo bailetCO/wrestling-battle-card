@@ -1,6 +1,7 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { CHANCES_CLASSIQUE, EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
@@ -232,6 +233,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         <li>
           <span class="avatar petit" aria-hidden="true">${echap(pseudoAffichable(a.pseudo).slice(0, 1).toUpperCase())}</span>
           <span class="ami-info"><b>${echap(pseudoAffichable(a.pseudo))}</b><small>${a.victoires} victoire${a.victoires > 1 ? 's' : ''} · ${a.defaites} défaite${a.defaites > 1 ? 's' : ''} · ${a.echanges} transfert${a.echanges > 1 ? 's' : ''}</small></span>
+          ${zoneActionsAmi(a.id)}
           <small class="ami-date">${new Date(a.vu).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small>
         </li>`).join('')}</ul>`
     : '<p class="note">Affronte un ami en ligne ou fais un transfert avec lui : il apparaîtra ici.</p>';
@@ -318,6 +320,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   // Onglets Amis | Chat (chat général tenu par JARVIS, 04/12/2026).
   app.querySelectorAll<HTMLButtonElement>('[data-onglet-social]').forEach((b) => b.addEventListener('click', () => { choisirOngletSocial(b.dataset.ongletSocial as OngletSocial); refaire(); }));
   if (page === 'social' && ongletSocial === 'chat') { demarrerChatGeneral(); majPastilles(); }
+  if (page === 'social' && ongletSocial === 'amis') brancherAmisEnLigne(); // ⚔️ 🔄 💬 des amis mutuels (04/12/2026)
   if (page === 'social' && ongletSocial === 'amis') void remplirClanSocial(app);
   // Amis arrivés par mon lien depuis la dernière visite : récompenses, puis compteur à jour.
   if (S.collection.parrainage.partage) {
