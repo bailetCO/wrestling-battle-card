@@ -87,7 +87,8 @@ export function ecranChampionnat(message = '', relire = true) {
 
 function blocRecompenses(): string {
   const l = [1, 2, 3, 4].map((n) => `<li><b>${place(n)}</b> ${texteRecompense(recompensePlace(n))}</li>`).join('');
-  return `<ul class="champ-recompenses">${l}<li><b>Les autres</b> ${texteRecompense(C.participation)}</li></ul>`;
+  return `<ul class="champ-recompenses">${l}<li><b>Les autres</b> ${texteRecompense(C.participation)}</li></ul>`
+    + `<p class="note">Meilleurs coachs : ${[1, 2, 3].map((n) => `${place(n)} ${texteRecompense(C.coachs[n])}`).join(' ; ')}.</p>`;
 }
 
 function blocInscription(fin: string, now: Date, inscrit: boolean): string {
@@ -97,7 +98,7 @@ function blocInscription(fin: string, now: Date, inscrit: boolean): string {
     <h2>${inscrit ? 'Ton équipe est inscrite ✓' : `Inscription <small>${C.inscription} pièces</small>`}</h2>
     <p>Fin des inscriptions : ${quand(fin)} (⏱ ${decompte(fin, now)}).</p>
     ${eq ? `<ul class="champ-equipe">${liste}</ul>` : `<p class="alerte-douce">Il faut 5 lutteurs dans Mon équipe (en haut de la Collection) et un coach.</p>`}
-    <p class="note">Ton équipe (Mon équipe : 5 lutteurs + le coach, et son bonus d'équipe) sera verrouillée jusqu'à son élimination ; ${C.changements} changements au plus pendant le championnat.</p>
+    <p class="note">Ton équipe (Mon équipe : 5 lutteurs + le coach, et son bonus d'équipe) sera verrouillée jusqu'à son élimination ; ${C.changements} changements au plus pendant le championnat. Les victoires de ton coach en combat classé en ligne pendant la D1 départagent les égalités et comptent pour le classement des meilleurs coachs (Top 3 récompensé).</p>
     ${eq ? `<button class="principal" data-ch-inscrire>${inscrit ? 'Mettre à jour mon équipe' : `S'inscrire (${C.inscription} pièces)`}</button>` : '<a class="secondaire lien-bouton" href="#collection">Composer Mon équipe</a>'}
   </section>`;
 }
@@ -141,6 +142,7 @@ function blocEquipe(): string {
     <h2>🔒 Mon équipe engagée</h2>
     <p class="note">Changements faits : ${moi.changements ?? 0}/${C.changements}.</p>
     <ul class="champ-forme">${lignes}</ul>
+    <p>🎽 Coach : <b>${echap(nomCarte(moi.equipe.coach.id))}</b> · ${moi.classe ?? 0} victoire${(moi.classe ?? 0) > 1 ? 's' : ''} en combat classé en ligne pendant la D1.</p>
     <p class="note">Dès sa ${C.blessure.desDefaites}e défaite, un lutteur qui perd peut se blesser (${Math.round(C.blessure.chance * 100)} %, +${Math.round(C.blessure.parDefaite * 100)} % par défaite suivante) : −10 % de force à son duel suivant. Un changement compte pour le prochain tour.</p>
   </section>`;
 }
@@ -170,6 +172,7 @@ function blocFin(): string {
     ${moi?.place ? `<p>Ton équipe finit <b>${place(moi.place)}</b>.</p>` : ''}
     ${r ? (moi!.recupere ? `<p class="ok">✓ Récompense récupérée : ${texteRecompense(r)}.</p>` : `<button class="principal" data-ch-recuperer>Récupérer : ${texteRecompense(r)}</button>`) : ''}
     <ol class="champ-classement">${cl}</ol>
+    ${c.coachs?.length ? `<h3>Meilleurs coachs</h3>${moi?.placeCoach ? `<p>Ton coach finit <b>${place(moi.placeCoach)}</b>.</p>` : ''}<ol class="champ-classement">${c.coachs.slice(0, 10).map((l) => `<li class="${l.uid === sessionActuelle()?.uid ? 'moi' : ''}"><b>${place(l.place)}</b> ${echap(l.nom)} <small>${l.classe} victoire${l.classe > 1 ? 's' : ''} en classé</small></li>`).join('')}</ol>` : ''}
   </section>`;
 }
 

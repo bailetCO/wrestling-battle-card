@@ -1306,7 +1306,7 @@ export const EVENEMENT_NOEL = {
 // de duels gagnés passe (égalité : tombés, puis points). Blessure : à partir de `desDefaites` défaites d'un
 // lutteur, `chance` puis `parDefaite` de plus par défaite ; blessé = `force` % au tour suivant.
 export const CHAMPIONNAT = {
-  nom: 'Grand Championnat', // nom provisoire (« Championnat par équipe » désigne déjà celui des pôles)
+  nom: 'D1 par équipe 🇫🇷', // nom choisi par Corentin (04/12/2026)
   inscription: 30, // pièces
   maximum: 64, minimum: 2,
   toutesRencontresJusqua: 7,
@@ -1319,6 +1319,11 @@ export const CHAMPIONNAT = {
   participation: { pieces: 20 } as { epiques?: number; rares?: number; pieces?: number },
   blessure: { desDefaites: 3, chance: 0.15, parDefaite: 0.1, force: -10 },
   changements: 3, // remplacements au plus par championnat
+  // Coach (Corentin, 04/12/2026) : ses victoires en combat classé en ligne (contre un joueur) pendant la D1
+  // départagent les égalités de matchs gagnés, et classent les meilleurs coachs (Top 3 récompensé).
+  coachs: {
+    1: { epiques: 1, pieces: 200 }, 2: { rares: 1, pieces: 100 }, 3: { rares: 1, pieces: 50 },
+  } as Record<number, { epiques?: number; rares?: number; pieces?: number }>,
   visibleApres: 72, // heures : résultats visibles après la fin
 };
 

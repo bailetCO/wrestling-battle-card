@@ -23,6 +23,7 @@ export interface MatchMoi {
 export interface MoiChamp {
   inscrit: boolean; equipe?: EquipeInscrite; changements?: number; enCourse?: boolean; match?: MatchMoi | null; gagnes?: number[];
   defaites?: Record<string, number>; place?: number | null; recompense?: RecompenseChampionnat | null; recupere?: boolean;
+  classe?: number; placeCoach?: number | null; recompenseCoach?: RecompenseChampionnat | null;
 }
 type ChampLu = Championnat & { annule?: boolean };
 let etat: { c: ChampLu | null; moi: MoiChamp | null; lu: number; erreur: string } = { c: null, moi: null, lu: 0, erreur: '' };
@@ -171,6 +172,17 @@ export async function recupererChamp(): Promise<string> {
   const r = await appeler<{ recu: string }>({ action: 'recuperer' });
   if (etat.moi) etat.moi.recupere = true;
   return r.recu;
+}
+
+// Victoire en combat classé en ligne (contre un joueur) : comptée pour le coach si c'est lui qui a lutté (D1).
+export async function noterVictoireClassee(carte: string) {
+  try {
+    await lireChampionnat();
+    const m = etat.moi;
+    if (!m?.inscrit || !m.equipe || m.equipe.coach.id !== carte || phaseChamp()?.phase !== 'tour') return;
+    const r = await appeler<{ compte: boolean }>({ action: 'classe', carte });
+    if (r.compte) m.classe = (m.classe ?? 0) + 1;
+  } catch { /* pas de réseau : cette victoire ne compte pas */ }
 }
 
 // Mon équipe est-elle engagée (verrouillée) dans le championnat ?

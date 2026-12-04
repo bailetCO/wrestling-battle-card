@@ -25,7 +25,7 @@ import { PSEUDO_JARVIS } from './chat-general-regles.js';
 import { CHAMPIONNAT } from '../../src/moteur/index.js';
 import {
   blessesSuivants, classer, clore, enCourse, finTour, formatDe, idCreditChampionnat, nomTour, phaseChampionnat, prochainTour,
-  recompensePlace, remplacer, texteRecompense, tirer, toursEchus, verifierCalendrier, verifierCarte, verifierEquipe,
+  classerCoachs, recompenseCoach, recompensePlace, remplacer, texteRecompense, tirer, toursEchus, verifierCalendrier, verifierCarte, verifierEquipe,
   type Championnat, type EquipeInscrite, type Rapport, type TourChamp,
 } from '../../src/page/championnat.js';
 
@@ -51,6 +51,8 @@ interface JoueurDoc {
   figees?: Record<string, EquipeInscrite>; // tour → équipe figée
   rapports?: Record<string, (Rapport | null)[]>; // tour → choix de chaque duel
   recupere?: boolean;
+  classe?: number; // victoires en combat classé en ligne avec le coach pendant la D1
+  classeQuand?: number;
 }
 // Le championnat tel que gardé : les équipes figées vivent dans les fiches des joueurs (taille du document).
 type ChampDoc = Championnat & { annule?: boolean };
@@ -59,7 +61,7 @@ const versChamp = (id: string, d: FirebaseFirestore.DocumentData): ChampDoc => (
   id, titre: d.titre, ouverture: d.ouverture, finInscriptions: d.finInscriptions, dureeTour: Number(d.dureeTour) || 10080,
   arrete: d.arrete === true, nbInscrits: Number(d.nbInscrits) || 0, ...(d.tirage ? { tirage: d.tirage } : {}),
   tours: (d.tours ?? []).map((t: TourChamp) => ({ ...t, equipes: {}, blesses: t.blesses ?? {} })),
-  defaites: d.defaites ?? {}, ...(d.classement ? { classement: d.classement } : {}), ...(d.annule ? { annule: true } : {}),
+  defaites: d.defaites ?? {}, ...(d.classement ? { classement: d.classement } : {}), ...(d.coachs ? { coachs: d.coachs } : {}), ...(d.annule ? { annule: true } : {}),
 });
 const sansEquipes = (tours: TourChamp[]) => tours.map(({ equipes: _e, ...t }) => t);
 
@@ -123,7 +125,10 @@ async function avancer(id: string, maintenant: Date): Promise<ChampDoc> {
       annonces.push([r, texteAnnonce(c, r)]);
       const p = prochainTour(ordre, c.tours!);
       if (p) nouveauTour(p, blesses);
-      else c.classement = classer(c);
+      else {
+        c.classement = classer(c, Object.fromEntries([...joueurs].map(([u, j]) => [u, j.classe ?? 0])));
+        c.coachs = classerCoachs(c.classement);
+      }
     }
     if (!change) return c;
     const doc: Record<string, unknown> = { tours: sansEquipes(c.tours!), defaites: c.defaites ?? {} };
@@ -131,6 +136,7 @@ async function avancer(id: string, maintenant: Date): Promise<ChampDoc> {
     if (c.annule) doc.annule = true;
     if (c.classement) {
       doc.classement = c.classement;
+      doc.coachs = c.coachs ?? [];
       doc.visibleJusqua = new Date(maintenant.getTime() + C.visibleApres * 3_600_000).toISOString();
     }
     tx.update(ref, doc);
@@ -188,9 +194,15 @@ function monEtat(c: ChampDoc, j: JoueurDoc | undefined, joueurs: Map<string, Jou
   }
   const gagnes = (c.tours ?? []).flatMap((x, k) => x.matchs.map((mm, i) => (mm[1] !== null && x.gagnants?.[i] === j.uid ? k : -1))).filter((k) => k >= 0);
   const place = c.classement?.find((l) => l.uid === j.uid)?.place ?? null;
+  const placeCoach = c.coachs?.find((l) => l.uid === j.uid)?.place ?? null;
+  const rc = recompenseCoach(placeCoach);
+  const re = c.annule ? { pieces: C.inscription } : place ? recompensePlace(place) : null;
+  // Une seule récompense à récupérer : celle de l'équipe et celle du coach additionnées.
+  const recompense = re && rc ? { epiques: (re.epiques ?? 0) + (rc.epiques ?? 0), rares: (re.rares ?? 0) + (rc.rares ?? 0), pieces: (re.pieces ?? 0) + (rc.pieces ?? 0) } : re ?? rc;
   return {
+    classe: j.classe ?? 0, placeCoach, recompenseCoach: rc,
     inscrit: true, equipe: j.equipe, changements: j.changements, enCourse: enCourse(c, j.uid), match, gagnes,
-    defaites: c.defaites?.[j.uid] ?? {}, place, recompense: c.annule ? { pieces: C.inscription } : place ? recompensePlace(place) : null, recupere: !!j.recupere,
+    defaites: c.defaites?.[j.uid] ?? {}, place, recompense, recupere: !!j.recupere,
   };
 }
 
@@ -308,6 +320,20 @@ export const championnat = onCall(OPTIONS, async (requete) => {
     return { ok: true };
   }
 
+  // Victoire en combat classé en ligne (contre un joueur) avec le coach de l'équipe inscrite, pendant la D1.
+  // Une par minute au plus (même limite que le classement en ligne).
+  if (action === 'classe') {
+    if (phase !== 'tour') return { ok: true, compte: false };
+    const compte = await db().runTransaction(async (tx) => {
+      const j = (await tx.get(refJ)).data() as JoueurDoc | undefined;
+      if (!j || String(data.carte ?? '') !== j.equipe.coach.id) return false;
+      if (Date.now() - (j.classeQuand ?? 0) < 60_000) return false;
+      tx.update(refJ, { classe: (j.classe ?? 0) + 1, classeQuand: Date.now() });
+      return true;
+    });
+    return { ok: true, compte };
+  }
+
   if (action === 'recuperer') {
     if (phase !== 'fini' || (!c.classement && !c.annule)) throw new HttpsError('failed-precondition', 'Les récompenses arrivent à la fin du championnat.');
     const refP = db().doc(`portefeuilles/${uid}`);
@@ -319,7 +345,7 @@ export const championnat = onCall(OPTIONS, async (requete) => {
       const p = avant.exists ? (avant.data() as { credits?: Credit[]; passJusqua?: string }) : null;
       const id = idCreditChampionnat(c!.id);
       const r = etat.recompense;
-      const motif = (c!.annule ? `${c!.titre} : annulé, inscription remboursée` : `${c!.titre} : ${etat.place === 1 ? '1re' : `${etat.place}e`} place`).slice(0, 100);
+      const motif = (c!.annule ? `${c!.titre} : annulé, inscription remboursée` : `${c!.titre} : ${etat.place === 1 ? '1re' : `${etat.place}e`} place${etat.placeCoach ? `, coach ${etat.placeCoach === 1 ? '1er' : `${etat.placeCoach}e`}` : ''}`).slice(0, 100);
       if (!p?.credits?.some((x) => x.id === id)) {
         const nouveau = ajouterCredit(p, { pieces: r.pieces ?? 0, passJours: 0, motif, ...(r.epiques ? { epiques: r.epiques } : {}), ...(r.rares ? { rares: r.rares } : {}) }, id, maintenant);
         tx.set(refP, { ...nouveau, maj: FieldValue.serverTimestamp() });

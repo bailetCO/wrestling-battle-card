@@ -173,3 +173,24 @@ test('calendrier et récompenses', () => {
   assert.deepEqual(recompensePlace(4), { rares: 1, pieces: 50 });
   assert.deepEqual(recompensePlace(9), { pieces: 20 });
 });
+
+test('coach : ses victoires en classé départagent les égalités de matchs, et classent les meilleurs coachs', async () => {
+  const { classerCoachs, recompenseCoach } = await import('../src/page/championnat');
+  const s = (duels: number): Score => ({ duels, tombes: 0, points: 0, gagnes: [] });
+  // 3 équipes, chacune 1 victoire ; c a moins de duels mais plus de victoires en classé.
+  const c = {
+    tirage: { graine: 1, equipes: ['a', 'b', 'c'].map((uid) => ({ uid, nom: uid })) },
+    tours: [
+      { graine: 1, matchs: [['a', 'b'], ['c', null]], equipes: {}, blesses: {}, gagnants: ['a', 'c'], scores: { a: s(4), b: s(1) } },
+      { graine: 2, matchs: [['b', 'c'], ['a', null]], equipes: {}, blesses: {}, gagnants: ['b', 'a'], scores: { b: s(3), c: s(2) } },
+      { graine: 3, matchs: [['c', 'a'], ['b', null]], equipes: {}, blesses: {}, gagnants: ['c', 'b'], scores: { c: s(3), a: s(2) } },
+    ],
+  } as unknown as Championnat;
+  assert.deepEqual(classer(c).map((l) => l.uid), ['a', 'c', 'b']); // sans classé : duels gagnés (6, 5, 4)
+  const cl = classer(c, { c: 5, b: 2 });
+  assert.deepEqual(cl.map((l) => l.uid), ['c', 'b', 'a']);
+  const co = classerCoachs(cl);
+  assert.deepEqual(co.map((l) => [l.uid, l.place, l.classe]), [['c', 1, 5], ['b', 2, 2]]); // a : aucune victoire, pas classé
+  assert.deepEqual(recompenseCoach(1), CHAMPIONNAT.coachs[1]);
+  assert.equal(recompenseCoach(4), null);
+});

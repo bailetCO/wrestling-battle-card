@@ -116,7 +116,9 @@ export interface TourChamp {
   gagnants?: string[]; // vainqueur de chaque match, à la clôture
 }
 export interface EquipeTiree { uid: string; nom: string }
-export interface LigneClassement { uid: string; nom: string; place: number; victoires: number; duels: number; tombes: number; points: number }
+export interface LigneClassement { uid: string; nom: string; place: number; victoires: number; duels: number; tombes: number; points: number; classe?: number }
+// Classement des meilleurs coachs : victoires en combat classé en ligne avec le coach, pendant la D1.
+export interface LigneCoach { uid: string; nom: string; place: number; classe: number }
 export interface Championnat {
   id: string;
   titre: string;
@@ -129,6 +131,7 @@ export interface Championnat {
   tours?: TourChamp[];
   defaites?: Record<string, Record<string, number>>; // uid → carte → défaites dans le championnat
   classement?: LigneClassement[];
+  coachs?: LigneCoach[];
 }
 
 export type Phase = { phase: 'avant' | 'inscriptions' | 'fini' } | { phase: 'tour'; tour: number };
@@ -344,7 +347,8 @@ export function blessesSuivants(avant: EquipeInscrite, apres: EquipeInscrite, bl
 
 // ---------- Classement et récompenses ----------
 
-export function classer(c: Championnat): LigneClassement[] {
+// classe : victoires en classé du coach de chaque équipe (uid → nombre), 2e critère après les matchs gagnés.
+export function classer(c: Championnat, classe: Record<string, number> = {}): LigneClassement[] {
   const equipes = c.tirage?.equipes ?? [];
   const tours = c.tours ?? [];
   const tot = new Map(equipes.map((e) => [e.uid, { victoires: 0, duels: 0, tombes: 0, points: 0 }]));
@@ -355,8 +359,8 @@ export function classer(c: Championnat): LigneClassement[] {
       if (x) { x.duels += s.duels; x.tombes += s.tombes; x.points += s.points; }
     }
   }
-  const lignes = equipes.map((e) => ({ uid: e.uid, nom: e.nom, place: 0, ...tot.get(e.uid)! }));
-  const departage = (a: LigneClassement, b: LigneClassement) => b.duels - a.duels || b.tombes - a.tombes || b.points - a.points;
+  const lignes = equipes.map((e) => ({ uid: e.uid, nom: e.nom, place: 0, ...tot.get(e.uid)!, classe: classe[e.uid] ?? 0 }));
+  const departage = (a: LigneClassement, b: LigneClassement) => (b.classe ?? 0) - (a.classe ?? 0) || b.duels - a.duels || b.tombes - a.tombes || b.points - a.points;
   if (formatDe(equipes.length) === 'toutes') {
     lignes.sort((a, b) => b.victoires - a.victoires || departage(a, b));
   } else {
@@ -372,6 +376,13 @@ export function classer(c: Championnat): LigneClassement[] {
   lignes.forEach((l, i) => (l.place = i + 1));
   return lignes;
 }
+
+// Les meilleurs coachs (équipes inscrites, au moins une victoire) : victoires en classé, puis place de l'équipe.
+export function classerCoachs(lignes: LigneClassement[]): LigneCoach[] {
+  return lignes.filter((l) => (l.classe ?? 0) > 0).sort((a, b) => (b.classe ?? 0) - (a.classe ?? 0) || a.place - b.place)
+    .map((l, i) => ({ uid: l.uid, nom: l.nom, place: i + 1, classe: l.classe ?? 0 }));
+}
+export const recompenseCoach = (place: number | null): RecompenseChampionnat | null => (place && C.coachs[place] ? { ...C.coachs[place] } : null);
 
 export interface RecompenseChampionnat { epiques?: number; rares?: number; pieces?: number }
 export const recompensePlace = (place: number): RecompenseChampionnat => ({ ...(C.places[place] ?? C.participation) });
