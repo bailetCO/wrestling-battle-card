@@ -8,15 +8,3 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 ### Audit visuel du 04/12/2026 (skill /promptcheck)
 Rapport : https://claude.ai/artifact/NwSaW2dqdMd5WNb29cYhVA. Toutes les améliorations choisies sont faites
 (textes courts et bouton « ? » en 0.87.0, vitrine des écrans verrouillés le 04/12/2026).
-
-### JARVIS dans le jeu (noté le 02/12/2026) · grosse
-- **Joueur** : dans la fenêtre 🐞, « Discuter avec JARVIS » : il pose des questions pour comprendre le
-  problème, connaît les problèmes déjà connus et leurs solutions, guide le joueur, puis joint le résumé au
-  signalement.
-- **Administrateur** : sur chaque signalement, « Demander une correction à JARVIS » crée une demande ; une
-  session Claude Code (tâche programmée) fait la correction avec les tests et ouvre la demande de fusion ;
-  Corentin est prévenu (ntfy) et fusionne (ou « publie et fusionne »). Le jeu n'écrit pas de code lui-même
-  (pas de clé GitHub dans le serveur du jeu).
-- **Il faut** : une clé API Anthropic (payante, limite par joueur et par jour), des garde-fous (le jeu
-  seulement, aucune donnée personnelle demandée), une mention dans « Confidentialité » (mineurs).
-- **Raison de l'attente** : choix de Corentin (02/12/2026), après les idées plus petites.
