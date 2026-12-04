@@ -196,15 +196,28 @@ function illustrationsObtenues(liste: DefLutteur[]): number {
   }
   return n;
 }
+// Compteurs des collections (Profil › Statistiques et onglets de la Collection, 04/12/2026) : illustrations
+// obtenues sur le total, pour chaque collection qui en compte.
+export function compteCollections(): { id: IdSerie; nom: string; n: number; total: number }[] {
+  return [
+    { id: 'classique', nom: 'Classique', n: illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES]), total: TOTAL_CLASSIQUE },
+    { id: 'noel', nom: 'Noël', n: illustrationsObtenues(CARTES_NOEL), total: TOTAL_NOEL },
+    { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
+  ];
+}
+// Doubles de toutes les collections (exemplaires en plus du premier).
+export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].map((l) => [l.id, l])).keys()]
+  .reduce((n, id) => n + Math.max(0, nbExemplaires(S.collection, id) - 1), 0);
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string }[] = [
-    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES])}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
-    { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
+    ...(() => { const [cl, no] = compteCollections(); return [
+      { id: cl.id, nom: 'Classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
+      { id: no.id, nom: '❄ Noël', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
     { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
-    { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
+    { id: 'base', nom: 'Série de base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;

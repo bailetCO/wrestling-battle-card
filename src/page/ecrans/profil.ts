@@ -1,9 +1,9 @@
 // Profil du joueur (28/11/2026) : en touchant son pseudo dans l'accueil. Compte (sauvegarde en
 // ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
 
-import { LUTTEURS } from '../../moteur';
 import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
-import { cartesPossedees, nbDoubles, niveauClub, niveauCompte } from '../collection';
+import { niveauClub, niveauCompte } from '../collection';
+import { compteCollections, doublesToutes } from './collection';
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
 import { changerDeCompte, etatSynchro, fenetreCompte, indicateurCompte, rechargerProgression } from './compte';
@@ -75,7 +75,8 @@ export function ecranProfil() {
         <h2>Statistiques</h2>
         <div class="pf-stats">
           ${ligne('Niveau de compte', String(niveauCompte(c)))}
-          ${ligne('Cartes', `${cartesPossedees(c)}/${LUTTEURS.length} · ${pluriel(nbDoubles(c), 'double')}`)}
+          ${(() => { const l = compteCollections(); const n = l.reduce((a, x) => a + x.n, 0), t = l.reduce((a, x) => a + x.total, 0);
+            return ligne('Cartes (toutes collections)', `${n}/${t} · ${pluriel(doublesToutes(), 'double')}`) + l.map((x) => ligne(`· ${x.nom}`, `${x.n}/${x.total}`)).join(''); })()}
           ${ligne('Victoires', String(c.victoires))}
           ${ligne('Médailles', String(c.medailles))}
           ${ligne('Mon Club', `niveau ${niveauClub(c)}`)}

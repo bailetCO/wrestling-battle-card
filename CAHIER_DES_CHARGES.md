@@ -435,6 +435,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - **Boutique** (onglet Boutique, `#boutique`) : sa propre page, avec offre et cartes du jour, boosters, buffs, pièces, Champions du Monde et le marchand « Transfert de lutteur ». Pièces et médailles restent visibles en haut pendant le défilement.
 - **Social** (`#social`) : onglet « Amis » (inviter un ami, pôle, transfert entre amis, liste d'amis) et onglet « Chat » (chat général, voir plus bas).
 - **Transfert entre amis** : les doubles proposés se trient (puissance, rareté, nation, nombre de doubles), en grille de 3 colonnes comme la Collection ; le bouton « Accepter le transfert » est fixé en bas de l'écran, au-dessus des onglets ; avant l'accord, une page montre les deux cartes et leurs statistiques (« Tu donnes » / « Tu reçois »).
+- **Profil › Statistiques** (04/12/2026) : « Cartes (toutes collections) » additionne les compteurs des onglets Classique, Noël et Série de base (mêmes chiffres que la Collection), avec le détail de chacune et les doubles de toutes les collections.
 - **Collection** : un buff posé se voit sur la carte (pastille « +x % » en haut à gauche, sous la puissance).
 
 ### Chat général tenu par JARVIS (04/12/2026, demande de Corentin)
