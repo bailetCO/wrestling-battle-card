@@ -565,10 +565,12 @@ export function acheterBooster(c: Collection, type: TypeBooster, hasard: Hasard)
   return ouvrirBooster(c, hasard, type);
 }
 
-// Achat d'un exemplaire d'une carte Champion du Monde (200 pièces, autant de fois qu'on veut).
-export function acheterChampion(c: Collection, id: string): Booster | string {
+// Achat d'un exemplaire d'une carte Champion du Monde (REGLES.saison.prixChampion, autant de fois qu'on veut),
+// parmi les Champions en vente aujourd'hui (`enVente`, voir championsDuJour ; 04/12/2026).
+export function acheterChampion(c: Collection, id: string, enVente: string[] = CHAMPIONS.map((l) => l.id)): Booster | string {
   const prix = REGLES.saison.prixChampion;
   if (!CHAMPIONS.some((l) => l.id === id)) return 'Carte inconnue.';
+  if (!enVente.includes(id)) return 'Ce Champion n\'est pas en vente aujourd\'hui.';
   if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
   c.dollars -= prix;
   const nouvelle = nbExemplaires(c, id) === 0;

@@ -140,8 +140,8 @@ test('saisons suivantes : fin aux Mondiaux, JO toutes les 4 saisons, cartes Cham
   }
 });
 
-test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200 $, étoiles avec les doubles', async () => {
-  const { CHAMPIONS, NATIONS, niveauCarte } = await import('../src/moteur/config');
+test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat au prix de la boutique, étoiles avec les doubles', async () => {
+  const { CHAMPIONS, NATIONS, REGLES, niveauCarte } = await import('../src/moteur/config');
   const { acheterChampion, gradeDe, ouvrirBooster, possede, prochaineFusion, fusionner } = await import('../src/page/collection');
   assert.equal(CHAMPIONS.length, 12);
   assert.deepEqual(new Set(CHAMPIONS.map((l) => l.nation)), new Set(NATIONS.map((n) => n.id)));
@@ -154,9 +154,10 @@ test('cartes Champion du Monde : 12, verrouillées, jamais en booster, achat 200
   const hh = creerHasard(9);
   for (let i = 0; i < 300; i++) for (const id of ouvrirBooster(c, hh).cartes) assert.ok(!id.startsWith('champion-'));
   const id = CHAMPIONS[0].id;
-  c.dollars = 199;
+  const P = REGLES.saison.prixChampion;
+  c.dollars = P - 1;
   assert.equal(typeof acheterChampion(c, id), 'string');
-  c.dollars = 400;
+  c.dollars = 2 * P;
   assert.notEqual(typeof acheterChampion(c, id), 'string');
   assert.notEqual(typeof acheterChampion(c, id), 'string');
   assert.equal(c.dollars, 0);

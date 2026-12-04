@@ -1,7 +1,7 @@
 // Le Club : liste d'amis, marchand du jour et échange de doubles entre amis.
 // Sans affichage : les écrans sont dans main.ts.
 
-import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
+import { CHAMPIONS, LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
 import { maintenant } from './heure';
 import { nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
@@ -88,6 +88,15 @@ export function cartesDuJour(jour: string): { id: string; prix: number }[] {
     const liste = LUTTEURS.filter((l) => l.rarete === r);
     return { id: liste[Math.floor(h() * liste.length)].id, prix: P[r] };
   });
+}
+// Champions du Monde en vente aujourd'hui (Corentin, 04/12/2026) : REGLES.saison.championsParJour des 12,
+// tirés au hasard, les mêmes pour tous ce jour-là, dans l'ordre des Champions.
+export function championsDuJour(jour: string): string[] {
+  const h = creerHasard(graineDuJour(`champions-${jour}`));
+  const ids = CHAMPIONS.map((l) => l.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const choisis = new Set(ids.slice(0, REGLES.saison.championsParJour));
+  return CHAMPIONS.map((l) => l.id).filter((id) => choisis.has(id));
 }
 const boutiqueDuJour = (c: Collection, jour: string) => {
   if (c.boutique.jour !== jour) c.boutique = { jour, offre: false, cartes: [] };

@@ -414,7 +414,7 @@ export const REGLES = {
     // Boutique (29/11/2026, refonte v1) : chaque jour, une offre (un booster à −20 %, une fois) et
     // 3 cartes du jour (une commune, une rare, une épique), chacune achetable une fois. Prix d'une carte
     // choisie : plus cher qu'une carte au hasard (booster classique : 10 pour 3 cartes), et toujours
-    // moins qu'un Champion du Monde (200). Pas de légendaire à l'unité (fragments et Carrière).
+    // moins qu'un Champion du Monde (3 000). Pas de légendaire à l'unité (fragments et Carrière).
     offreDuJour: { reduction: 0.2 },
     cartesDuJour: { commune: 15, rare: 40, epique: 100 },
   },
@@ -887,7 +887,11 @@ export const REGLES = {
     joTousLes: 4,
     cartesFinSaison: 2,
     cartesFinSaisonJO: 5,
-    prixChampion: 200, // achat d'une carte Champion du Monde (un exemplaire) dans la boutique
+    // Achat d'une carte Champion du Monde (un exemplaire) dans la boutique. 200 → 3 000 (Corentin, 04/12/2026 :
+    // comme l'évolution d'une Légendaire Noël en Champion) ; chaque jour, seuls championsParJour des 12
+    // Champions sont en vente, tirés au hasard (les mêmes pour tous).
+    prixChampion: 3000,
+    championsParJour: 3,
     paliers: [
       { nom: 'Échanges interclub', victoires: 3, participants: 0, niveau: 'facile', placeMax: 0, boosters: 2, boostersRares: 0, legendaire: false },
       { nom: 'Championnat régional', victoires: 0, participants: 6, niveau: 'normal', placeMax: 1, boosters: 2, boostersRares: 0, legendaire: false },
