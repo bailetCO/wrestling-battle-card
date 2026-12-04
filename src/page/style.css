@@ -3388,7 +3388,10 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
   font-family: var(--police); font-stretch: condensed; color: #fff;
 }
 .barre-ressources .lb-haut { position: relative; }
-body.avec-onglets { padding-top: 44px; }
+body.avec-onglets { padding-top: 72px; }
 body.avec-onglets:has(#app > main.menu) { padding-top: 0; }
 body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: none; }
-.lb-place { height: 34px; }
+.lb-place { height: 48px; }
+/* Petits téléphones : le nombre de pièces ne passe plus sous le « + » (vérification du 04/12/2026). */
+.barre-ressources .lb-monnaie b { font-size: clamp(14px, 4.4vw, 18px); min-width: 0; }
+.barre-ressources .lb-monnaie-ico { width: clamp(24px, 7.5vw, 30px); height: clamp(24px, 7.5vw, 30px); }
