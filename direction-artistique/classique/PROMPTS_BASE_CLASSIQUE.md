@@ -372,6 +372,9 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Japon
 
+**✅ Japon intégré le 04/12/2026** (11 images, complet). Écussons du maillot gardés tels quels (logo WBC ou
+silhouette de lutteurs selon l'image).
+
 ### Takeshi Kurogane (japon-5) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/japon/japon-5/presentation-mini.webp`.
 ```

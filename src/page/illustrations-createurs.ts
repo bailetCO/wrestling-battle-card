@@ -71,4 +71,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'russie-pression': baseClassique('russie', 'russie-pression', LEGENDAIRE),
   'russie-5': baseClassique('russie', 'russie-5', EPIQUE),
   'russie-8': baseClassique('russie', 'russie-8', EPIQUE, '50% 72%'), // épique en poirier : la tête est en bas
+  // Japon (04/12/2026).
+  'japon-5': baseClassique('japon', 'japon-5', LEGENDAIRE),
+  'japon-8': baseClassique('japon', 'japon-8', EPIQUE),
+  'japon-contre': baseClassique('japon', 'japon-contre', EPIQUE),
 };
