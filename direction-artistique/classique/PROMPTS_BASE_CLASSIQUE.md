@@ -314,6 +314,9 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 # Prompts ChatGPT : Russie, Japon, Iran (04/12/2026)
 
+**✅ Russie intégrée le 04/12/2026** (10 images). **Manque : la présentation de Sergei Volkov** (vignette provisoire tirée
+de sa carte Champion). Boris : cadrage de carte à 50 % 72 % (épique en poirier, tête en bas).
+
 Même méthode que les USA : **une NOUVELLE discussion ChatGPT par lutteur**, pièces jointes dans l'ordre indiqué
 (logo `public/ui/logo.webp`, présentation actuelle = visage, puis les scènes de référence s'il y en a).
 Leçons des USA, déjà dans les prompts : le logo joint sur le maillot (pas un autre écusson), aucun texte, pas même « WBC ».

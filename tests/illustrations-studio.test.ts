@@ -156,7 +156,7 @@ test('Russie, Japon, Iran : les 30 lutteurs illustrés, noms du studio, 120 lutt
       assert.equal(s.dossier, `lutteurs/${nation}/${l.id}/`);
       assert.equal(registre.lutteurs[l.id].nom_studio, l.nom, `${l.id} : nom du studio`);
       assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
-      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
+      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/(classique/)?${l.rarete}\\.webp`));
       assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/(classique/)?visage\\.webp`));
     }
   }

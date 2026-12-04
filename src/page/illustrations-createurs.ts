@@ -58,8 +58,8 @@ export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
 // de nouvelles illustrations classiques (arène et maillot WBC), une scène différente par image
 // (direction-artistique/classique/PROMPTS_BASE_CLASSIQUE.md). Clé : l'identifiant de la carte ; une carte absente
 // garde ses images du studio. Fichiers dans lutteurs/<nation>/<id>/classique/ (cartes 800 × 1120).
-const baseClassique = (nation: string, id: string, niveaux: IllustrationsStudio['niveaux']): IllustrationsStudio =>
-  ({ dossier: `lutteurs/${nation}/${id}/classique/`, niveaux, cadrage: '50% 20%', cadrageVignette: '50% 0%' });
+const baseClassique = (nation: string, id: string, niveaux: IllustrationsStudio['niveaux'], cadrage = '50% 20%'): IllustrationsStudio =>
+  ({ dossier: `lutteurs/${nation}/${id}/classique/`, niveaux, cadrage, cadrageVignette: '50% 0%' });
 const EPIQUE: IllustrationsStudio['niveaux'] = ['epique', 'legendaire', 'champion'];
 const LEGENDAIRE: IllustrationsStudio['niveaux'] = ['legendaire', 'champion'];
 export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> = {
@@ -67,4 +67,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'usa': baseClassique('usa', 'usa', LEGENDAIRE),
   'usa-7': baseClassique('usa', 'usa-7', EPIQUE),
   'usa-6': baseClassique('usa', 'usa-6', EPIQUE),
+  // Russie (04/12/2026). Sergei Volkov : vignette provisoire tirée de sa carte Champion (présentation à venir).
+  'russie-pression': baseClassique('russie', 'russie-pression', LEGENDAIRE),
+  'russie-5': baseClassique('russie', 'russie-5', EPIQUE),
+  'russie-8': baseClassique('russie', 'russie-8', EPIQUE, '50% 72%'), // épique en poirier : la tête est en bas
 };
