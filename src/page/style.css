@@ -3301,6 +3301,8 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .tb-evt-nb { margin: 4px 0; }
 .tb-evt-nb b { font-size: 20px; color: var(--or); }
 .tb-evt-liste { margin: 6px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.tb-vise { animation: tb-vise 1.6s ease-out 2; }
+@keyframes tb-vise { 0% { box-shadow: 0 0 0 0 rgba(232, 182, 76, .8); } 100% { box-shadow: 0 0 0 12px rgba(232, 182, 76, 0); } }
 
 /* Fin de combat (03/12/2026) : « Relancer ? » et « Revanche » sous le résultat. */
 .fin-relance { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; position: relative; }

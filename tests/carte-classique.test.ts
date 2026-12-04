@@ -60,7 +60,10 @@ test('classique : les mêmes 12 personnes que Noël, avec d\'autres chiffres et 
   assert.equal(CARTES_CLASSIQUE.length, 12);
   const modeles = SERIE_CLASSIQUE.map((c) => c.modele);
   assert.equal(new Set(modeles).size, 12, 'un modèle différent par carte');
-  for (const m of SERIE_NOEL.map((c) => c.modele)) assert.ok(!modeles.includes(m), `modèle déjà pris par Noël : ${m}`);
+  // Exception (Corentin, 04/12/2026) : les 12 Légendaires étant tous pris, StickiFlo (Noël) partage le modèle géorgien
+  // de la carte classique de Sofiane ; deux collections différentes, et StickiFlo a en plus le bonus Noël.
+  const partages = new Set(['noel-stickiflo']);
+  for (const c of SERIE_NOEL) if (!partages.has(c.id)) assert.ok(!modeles.includes(c.modele), `modèle déjà pris par Noël : ${c.modele}`);
   for (const c of SERIE_CLASSIQUE) {
     const cl = carte(c.id); const no = carte(c.noel);
     assert.equal(cl.nom, no.nom); assert.equal(cl.rarete, no.rarete); assert.equal(cl.origine, no.origine);

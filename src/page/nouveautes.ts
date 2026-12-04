@@ -19,6 +19,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.77.1',
+    date: '2026-12-04',
+    lignes: [
+      'Série Noël : la carte de Sofiane change de décor, place à la lutte sur sable à La Réunion 🇷🇪 !',
+      'Une nouvelle carte Noël se prépare dans la forêt enneigée… rendez-vous le 22 décembre 🎅🏻',
+    ],
+  },
+  {
     version: '0.77.0',
     date: '2026-12-03',
     lignes: [

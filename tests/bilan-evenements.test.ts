@@ -41,3 +41,12 @@ test('sécurité : le bilan passe par la fonction réservée à l\'administrateu
   assert.match(tb, /Cadeaux d\\'événement récupérés/);
   assert.match(tb, /Voir les pseudos/);
 });
+
+test('tableau de bord : raccourci vers le bloc tournoi du Profil', () => {
+  const tb = readFileSync('src/page/ecrans/tableau.ts', 'utf8');
+  assert.match(tb, /data-tb-tournoi/);
+  assert.match(tb, /allerAuBlocTournoi\(\)/);
+  const pf = readFileSync('src/page/ecrans/profil.ts', 'utf8');
+  assert.match(pf, /location\.hash = '#profil'/);
+  assert.match(pf, /querySelector<HTMLElement>\('\.admin-tournoi'\)/);
+});
