@@ -213,11 +213,11 @@ function ongletsSeries(): string {
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string; ico?: string }[] = [
     ...(() => { const [cl, no] = compteCollections(); return [
-      { id: cl.id, nom: 'Classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
-      { id: no.id, nom: '❄ Noël', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
+      { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
+      { id: no.id, nom: 'Noël', ico: 'serie-noel', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', ico: 'personnage-rouge', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
     { id: 'createurs', nom: 'Créateurs', ico: 'createur', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
-    { id: 'base', nom: 'Série de base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
+    { id: 'base', nom: 'Série de base', ico: 'serie-base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;

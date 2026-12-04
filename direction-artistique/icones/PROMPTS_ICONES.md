@@ -287,9 +287,9 @@ Lisible réduit à 22 px. Aucun texte, aucune lettre, aucun chiffre, aucun logo 
 
 ---
 
-## Lot E : onglets du Classement et des séries (2 images)
+## Lot E : onglets du Classement et des séries (2 images) — ✅ intégré le 04/12/2026
 
-### E1. Planche des 3 séries de la Collection
+### E1. Planche des 3 séries de la Collection — ✅ intégré le 04/12/2026
 - **Où** : Collection, onglets des séries. Aujourd'hui « Classique » et « Série de base » sans image, « ❄ Noël » avec un
   emoji. (Personnage et Créateurs reprennent déjà `personnage-rouge` et `createur`.)
 - **Fichiers** : `public/ui/icones/serie-classique.webp`, `serie-noel.webp`, `serie-base.webp`.
