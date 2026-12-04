@@ -150,7 +150,7 @@ export async function remplirClanClub(racine: ParentNode) {
     <p>Tu fais partie du pôle <strong>${echap(mien.nom)}</strong>.</p>
     <p>Puissance du pôle : <b>${puissanceClan(mien.membres).toLocaleString('fr-FR')}</b>${palierPuissance(puissanceClan(mien.membres)) ? ` · palier ${palierPuissance(puissanceClan(mien.membres))}` : ''}</p>
     ${jaugePaliers(puissanceClan(mien.membres))}
-    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon pôle</a><button class="secondaire" data-inviter-clan>Inviter dans mon pôle</button></div>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Accéder à mon pôle</a><button class="secondaire" data-inviter-clan>Inviter dans mon pôle</button></div>
     <p class="note etat-clan" role="status"></p>`;
   bloc.hidden = false;
   brancherInviterClan(bloc);

@@ -29,6 +29,7 @@ import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
+import { coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -386,6 +387,44 @@ function fenetreCarteAmi(id: string) {
     <button class="principal" data-fermer>Fermer</button>`, true);
 }
 
+// « Changer » une carte de l'équipe (Corentin, 04/12/2026) : la fiche se ferme, l'écran descend aux cartes de la
+// collection et un bandeau guide : 1er appui sur une carte = la choisir (surbrillance), 2e appui = valider.
+let echangeEquipe: { ancien: string; choisi: string | null; message: string } | null = null;
+window.addEventListener('hashchange', () => { echangeEquipe = null; });
+function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+function commencerEchange(ancien: string) {
+  fermerFenetre();
+  echangeEquipe = { ancien, choisi: null, message: '' };
+  collectionOuverte = true;
+  ecranCollection();
+  app.querySelector('.onglets-series')?.scrollIntoView({ block: 'start' });
+}
+function bandeauEchange(): string {
+  const e = echangeEquipe!;
+  const texte = e.choisi
+    ? `Touche encore <b>${echap(trouverLutteur(e.choisi).nom)}</b> pour valider l'échange.`
+    : `Choisis la carte qui remplace <b>${echap(trouverLutteur(e.ancien).nom)}</b> : touche-la une fois pour la choisir, puis une deuxième fois pour valider.`;
+  return `<div class="bandeau-echange-equipe" role="status"><p>${texte}${e.message ? `<br><span class="alerte">${echap(e.message)}</span>` : ''}</p><button class="secondaire petit-bouton" data-echange-annuler>Annuler</button></div>`;
+}
+function choixEchange(id: string, refus?: string) {
+  const e = echangeEquipe!;
+  if (refus) { e.choisi = null; e.message = refus; return rafraichirSurPlace(); }
+  if (e.choisi !== id) {
+    const eq = equipeDe(S.collection);
+    e.message = id === e.ancien ? 'C\'est la carte que tu remplaces : choisis-en une autre.'
+      : eq.includes(id) ? 'Cette carte est déjà dans ton équipe.' : id === coachDe(S.collection) ? 'C\'est ton coach : il ne peut pas aussi lutter dans l\'équipe.' : '';
+    e.choisi = e.message ? null : id;
+    return rafraichirSurPlace();
+  }
+  const erreur = remplacerEquipe(S.collection, e.ancien, id);
+  if (erreur) { e.choisi = null; e.message = erreur; return rafraichirSurPlace(); }
+  sauver(S.collection);
+  const ancien = trouverLutteur(e.ancien).nom, nouveau = trouverLutteur(id).nom;
+  echangeEquipe = null;
+  ecranCollection();
+  ouvrirFenetre(`<h2>Équipe changée</h2><p><b>${echap(nouveau)}</b> prend la place de <b>${echap(ancien)}</b> dans ton équipe.</p><button class="principal" data-fermer>OK</button>`, true);
+}
+
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
@@ -434,14 +473,17 @@ export function ecranCollection() {
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
+      ${echangeEquipe ? bandeauEchange() : ''}
     </main>`;
   brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
     () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
-    b.addEventListener('click', () => fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!))));
+    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
-    b.addEventListener('click', () => fenetreCarteCollection(trouverLutteur(b.dataset.carte!))),
+    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.carte!) : fenetreCarteCollection(trouverLutteur(b.dataset.carte!)))),
   );
+  if (echangeEquipe?.choisi) app.querySelectorAll(`[data-carte="${echangeEquipe.choisi}"]`).forEach((x) => x.classList.add('eq-choisie'));
+  app.querySelector('[data-echange-annuler]')?.addEventListener('click', () => { echangeEquipe = null; rafraichirSurPlace(); });
   app.querySelectorAll<HTMLButtonElement>('[data-voir]').forEach((b) => b.addEventListener('click', () => {
     const y = window.scrollY;
     const t = b.dataset.voir!;
@@ -455,7 +497,8 @@ export function ecranCollection() {
   void chargerCartesAmis(Object.keys(S.collection.amis)).then((change) => {
     if (change && app.querySelector('.galerie [data-serie]')) { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
   }).catch(() => { /* pas de réseau : rien à montrer */ });
-  app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
+  // On reste au niveau des séries (Corentin, 04/12/2026 : l'écran remontait tout en haut).
+  app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { const y = window.scrollY; ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); window.scrollTo(0, y); }));
   app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
   app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));
   app.querySelector('[data-habiller]')?.addEventListener('click', () => fenetreHabiller('noel'));
@@ -675,7 +718,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);

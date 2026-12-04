@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { LUTTEURS, REGLES } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { ETAPES } from '../src/page/histoire';
-import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, retirerEquipe } from '../src/page/mon-equipe';
+import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, remplacerEquipe, retirerEquipe } from '../src/page/mon-equipe';
 
 const E = REGLES.equipe;
 const etapeApres = (id: string) => ETAPES.findIndex((e) => e.id === id) + 1;
@@ -87,4 +87,16 @@ test('coach par défaut : jamais une carte de l\'équipe (sans carte Personnage)
   c.histoire.etape = 999;
   c.club = ids.slice(0, 5);
   assert.ok(!equipeDe(c).includes(coachDe(c)!));
+});
+
+test('changer : la nouvelle carte prend la place de l\'ancienne (bouton « Changer », 04/12/2026)', () => {
+  const ids = LUTTEURS.slice(0, 6).map((l) => l.id);
+  const c = collection(ids);
+  for (const id of ids.slice(1, 4)) ajouterEquipe(c, id);
+  assert.equal(remplacerEquipe(c, ids[2], ids[5]), null);
+  assert.deepEqual(equipeDe(c), [ids[1], ids[5], ids[3]], 'même place');
+  assert.match(remplacerEquipe(c, ids[1], ids[3])!, /déjà/);
+  assert.match(remplacerEquipe(c, ids[1], ids[0])!, /coach/);
+  assert.match(remplacerEquipe(c, ids[1], 'inconnu')!, /possèdes pas/);
+  assert.match(remplacerEquipe(c, ids[2], ids[4])!, /plus dans ton équipe/);
 });
