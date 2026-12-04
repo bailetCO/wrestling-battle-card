@@ -309,3 +309,152 @@ Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : reprends la sc�
 Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
 Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
 ```
+
+---
+
+# Prompts ChatGPT : Russie, Japon, Iran (04/12/2026)
+
+Même méthode que les USA : **une NOUVELLE discussion ChatGPT par lutteur**, pièces jointes dans l'ordre indiqué
+(logo `public/ui/logo.webp`, présentation actuelle = visage, puis les scènes de référence s'il y en a).
+Leçons des USA, déjà dans les prompts : le logo joint sur le maillot (pas un autre écusson), aucun texte, pas même « WBC ».
+Si ChatGPT refuse une image d'action (« contenus violents »), envoyer dans la même discussion : *« On garde la même
+action, présentée comme un geste technique de lutte olympique, sport officiel et fair-play, sans douleur ni
+blessure. Refais l'image N. »*
+
+## Russie
+
+### Ivan Kotov (russie-pression) : Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/russie/russie-pression/presentation-mini.webp`.
+```
+Tu vas créer 3 images de Ivan Kotov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Ivan (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 30 ans, cheveux foncés très courts, barbe courte bien taillée, visage carré, sourcils épais, regard dur ; 86 kg, silhouette dense et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : lutte des SOUS-CROCHETS (pummeling) debout : ses deux bras glissés sous les aisselles de son adversaire, poitrine contre poitrine de profil, il le fait reculer vers le bord orange ; regard dur. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : son coup de Champion en finale : CHANGEMENT DE NIVEAU, il baisse brusquement les hanches, une main au sol, l'adversaire surpris au-dessus de lui ; foule debout, premiers confettis dorés qui tombent. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
+### Sergei Volkov (russie-5) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/russie/russie-5/presentation-mini.webp`.
+```
+Tu vas créer 4 images de Sergei Volkov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Sergei (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 28 ans, cheveux châtains courts coiffés vers le haut, côtés rasés, fine moustache, mâchoire carrée, regard hautain ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : dans le couloir d'échauffement de l'arène (murs sombres, lumière de l'arène au fond), il saute à la corde à toute vitesse, la corde floue de mouvement, sueur et souffle visibles. Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : SPRAWL : l'adversaire vient de plonger sur ses jambes, il jette ses jambes en arrière et écrase ses hanches sur ses épaules, les mains sur son dos ; vue de trois quarts, son visage relevé vers nous. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : debout au centre du tapis, il fait une pose de biceps des deux bras, grand sourire, médaille d'or au cou, sous les projecteurs. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+### Boris Velkarov (russie-8) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/russie/russie-8/presentation-mini.webp`, `public/lutteurs/russie/russie-4/rare.webp` (scène R03), `public/lutteurs/russie/russie-8/legendaire.webp` (scène L01).
+```
+Tu vas créer 4 images de Boris Velkarov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Boris (référence du visage), 3) une scène de référence pour l'image 1, 4) une scène de référence pour l'image 2.
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 32 ans, cheveux châtains ondulés, barbe de 3 jours, visage rude aux pommettes marquées, regard de côté ; 86 kg, silhouette sèche et puissante. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : reprends la scène jointe : échauffement au bord du tapis de l'arène WBC, il est en équilibre sur les mains (poirier), corps bien droit, visage à l'envers concentré. Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : reprends la scène jointe : soulevé renversé, l'adversaire tête en bas, jambes en l'air, Boris les bras noués autour de sa taille, l'arbitre à côté ; dans l'arène WBC. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : accroupi au centre du tapis, un poing posé au sol, regard féroce droit vers nous, médaille d'or au cou, confettis dorés derrière lui. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+## Japon
+
+### Takeshi Kurogane (japon-5) : Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/japon/japon-5/presentation-mini.webp`.
+```
+Tu vas créer 3 images de Takeshi Kurogane pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Takeshi (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux bouclés brun foncé, barbe courte et fournie, visage large, regard calme et lourd ; poids lourd (125 kg), carrure massive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : CEINTURE ARRIÈRE debout : il est derrière son adversaire, bras noués autour de sa taille, et le décolle du tapis, les pieds de l'adversaire en l'air ; son visage concentré au-dessus de l'épaule de l'adversaire. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : son coup de Champion en finale : TOUR DE HANCHE, l'adversaire tourne par-dessus sa hanche, son bras autour du cou de l'adversaire, sous les projecteurs, foule debout. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
+### Kenzo Takemori (japon-8) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/japon/japon-8/presentation-mini.webp`.
+```
+Tu vas créer 4 images de Kenzo Takemori pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kenzo (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme japonais d'environ 28 ans, cheveux noirs courts en pointes, petit bouc, visage long et anguleux, regard calme et concentré ; poids lourd (125 kg), grand et puissant. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : assis au bord du tapis avec son coach (survêtement noir, logo joint), ils regardent ensemble une tablette dont on voit le dos (rien de lisible), Kenzo concentré, le coach montre l'écran du doigt. Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : CEINTURE AU SOL (roulé) : à genoux derrière son adversaire à quatre pattes, bras noués autour de sa taille, il le fait rouler sur le dos ; vue de côté. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : pendant l'hymne, debout au garde-à-vous sur le tapis, main le long du corps, médaille d'or au cou, regard ému levé vers les écrans géants. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+### Haru Kazemori (japon-contre) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/japon/japon-contre/presentation-mini.webp`.
+```
+Tu vas créer 4 images de Haru Kazemori pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Haru (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme japonais d'environ 26 ans, cheveux noirs courts, oreilles de lutteur, visage fin, sourcils froncés, regard froid et attentif ; 65 kg, silhouette sèche et vive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : assis sur le banc au bord du tapis, le kiné (polo noir, de dos) lui strappe les doigts avec du ruban blanc ; Haru regarde le tapis, calme et froid. Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : ESQUIVE : l'adversaire plonge sur ses jambes et ne trouve que le vide, Haru s'est décalé d'un pas sur le côté, en équilibre, regard froid sur l'adversaire. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : son coup de Champion en finale : CRAVATE, il tient la tête et le bras de l'adversaire et le fait basculer sur le dos, l'arbitre penché tout près. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+## Iran
+
+### Kian Rostavari (iran-2) : Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/iran/iran-2/presentation-mini.webp`.
+```
+Tu vas créer 3 images de Kian Rostavari pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kian (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux bruns bouclés, barbe courte, yeux sombres intenses, nez droit ; 86 kg, silhouette musclée et compacte. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : RELANCE au sol : son adversaire est à quatre pattes, Kian revient aussitôt à l'attaque par le côté, une main sur sa nuque, l'autre au bras ; regard intense. Son visage dans la moitié haute.
+Image 2, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : il mord sa médaille d'or en faisant un clin d'œil vers nous, confettis dorés. Son visage dans la moitié haute.
+Image 3, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 3 images l'une après l'autre, en gardant le même visage.
+```
+
+### Kian Mehravan (iran-10) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/iran/iran-10/presentation-mini.webp`, `public/lutteurs/iran/iran-10/epique.webp` (scène E02).
+```
+Tu vas créer 4 images de Kian Mehravan pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kian (référence du visage), 3) une scène de référence pour l'image 1.
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux foncés courts, barbe de 3 jours, grand visage carré, regard sûr de lui ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : reprends la scène jointe : face-à-face au centre du tapis avec l'adversaire, l'arbitre entre eux deux, juste avant le coup de sifflet ; dans l'arène WBC. Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : SOUPLESSE ARRIÈRE vue de profil, au sommet de l'arc : il est cambré en arrière, l'adversaire soulevé au-dessus de lui ; geste de sport olympique, propre et spectaculaire. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : il porte son coach (survêtement noir, logo joint, quinquagénaire souriant) sur ses épaules, tous deux hilares, médaille d'or au cou, confettis. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
+
+### Farhad Zandavar (iran-1) : Épique, Légendaire, Champion du Monde, présentation
+Joindre : logo, `public/lutteurs/iran/iran-1/presentation-mini.webp`.
+```
+Tu vas créer 4 images de Farhad Zandavar pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Farhad (référence du visage).
+VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 27 ans, cheveux noirs bouclés courts, moustache et petit bouc, visage fin, regard déterminé ; 86 kg, silhouette sèche et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
+TENUE : maillot de lutte WBC ROUGE (#C8202F) avec deux bandes latérales or (#E8B64C) et LE LOGO JOINT brodé petit sur la poitrine (pas d'autre écusson). Chaussures de lutte sans marque. Aucune autre marque, AUCUN DRAPEAU, aucun logo de fédération. L'adversaire porte la même coupe en BLEU (#1F4FA8), visage peu visible. Coachs et staff en survêtement noir avec le petit logo joint.
+DÉCOR : l'arène WBC de nuit : tapis bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans la pénombre, écrans géants flous qui montrent le logo joint. Aucun drapeau, ni dans le public, ni au plafond.
+Règles : 1 tête, 2 bras, 2 jambes par personne ; AUCUN texte (pas même « WBC »), aucun chiffre, aucun cadre, aucun bandeau. Ambiance de compétition sportive officielle, fair-play.
+Image 1, CARTE ÉPIQUE, format VERTICAL 1024 × 1536 : pesée officielle : debout sur une balance au bord du tapis, bras le long du corps, regard droit ; un juge en polo noir note sur une tablette (rien de lisible). Son visage dans la moitié haute.
+Image 2, CARTE LÉGENDAIRE, format VERTICAL 1024 × 1536 : DÉFENSE HAUTE debout : l'adversaire pousse pour entrer, Farhad bloque d'une main sa tête et de l'autre son bras, appuis solides, regard déterminé. Son visage dans la moitié haute.
+Image 3, CARTE CHAMPION DU MONDE, format VERTICAL 1024 × 1536 : à genoux au centre du tapis, les deux poings levés, il crie de joie vers le plafond, médaille d'or au cou, confettis dorés. Son visage dans la moitié haute.
+Image 4, PRÉSENTATION, format HORIZONTAL 1536 × 1024 : une seule image, buste de face, bras croisés, en maillot WBC, regard vers nous, fond flou de l'arène WBC, sans drapeau. Sans cadre, sans texte, sans vignette.
+Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les 8 % du haut, moitié basse lisible sans détail essentiel, marge de 5 % sur les côtés. Fais les 4 images l'une après l'autre, en gardant le même visage.
+```
