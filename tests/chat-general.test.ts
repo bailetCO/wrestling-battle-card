@@ -72,3 +72,30 @@ test('règles Firestore : chat écrit seulement par le serveur, texte masqué po
   assert.match(bloc, /match \/chatMasques\/\{id\} \{\s*allow read: if admin\(\);\s*allow write: if false;/);
   assert.match(bloc, /match \/chatJoueurs\/\{uid\} \{ allow read, write: if false; \}/);
 });
+
+// ---------- Côté jeu (src/page/chat-general.ts) ----------
+import { infosEvenement, lireMessageChat, nonLus } from '../src/page/chat-general';
+
+test('jeu : fiche Firestore lue en message, fiche abîmée ignorée', () => {
+  const t = (s: string) => ({ stringValue: s });
+  const m = lireMessageChat('x/chatGeneral/abc', { uid: t('u1'), pseudo: t('Zoé'), texte: t('Salut'), quand: { integerValue: '42' }, type: t('equipe'), epingle: { booleanValue: true } })!;
+  assert.equal(m.id, 'abc');
+  assert.equal(m.quand, 42);
+  assert.equal(m.epingle, true);
+  assert.equal(lireMessageChat('x/y', { type: t('pirate'), quand: { integerValue: '1' } }), null);
+  assert.equal(lireMessageChat('x/y', { type: t('joueur') }), null);
+});
+
+test('jeu : pastille = messages arrivés depuis ma visite, sauf les miens', () => {
+  const m = (uid: string, quand: number): MessageChat => ({ uid, pseudo: 'p', texte: 't', quand, type: 'joueur' });
+  assert.equal(nonLus([m('a', 5), m('moi', 6), m('b', 7), m('c', 2)], 3, 'moi'), 2);
+});
+
+test('jeu : infos d\'événement de Noël (quête, prochaines cartes) et tournoi', () => {
+  const l = infosEvenement('2026-12-04', { titre: 'Tournoi de Noël', ligne: 'Inscriptions ouvertes' });
+  assert.equal(l[0].lien, '#tournoi-noel');
+  assert.ok(l.some((i) => /Gagne 10 combats/.test(i.titre)));
+  assert.ok(l.some((i) => /maillot rouge/.test(i.texte)));
+  assert.ok(infosEvenement('2026-12-23', null).some((i) => /Toutes les cartes/.test(i.texte)));
+  assert.deepEqual(infosEvenement('2027-02-01', null), []);
+});
