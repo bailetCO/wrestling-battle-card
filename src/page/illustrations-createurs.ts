@@ -79,4 +79,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'iran-2': baseClassique('iran', 'iran-2', LEGENDAIRE),
   'iran-10': baseClassique('iran', 'iran-10', EPIQUE),
   'iran-1': baseClassique('iran', 'iran-1', EPIQUE),
+  // Géorgie (04/12/2026).
+  'georgie-2': baseClassique('georgie', 'georgie-2', LEGENDAIRE),
+  'georgie-5': baseClassique('georgie', 'georgie-5', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
+  'georgie-1': baseClassique('georgie', 'georgie-1', EPIQUE),
 };

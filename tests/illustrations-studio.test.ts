@@ -183,7 +183,7 @@ test('intégration mondiale (0.36.0) : les 80 lutteurs des 8 dernières déléga
       assert.equal(registre.lutteurs[l.id].nom_jeu, l.nom, `${l.id} : nom du jeu`);
       if (e) assert.equal(e.jeu, l.nom, `${l.id} : écart validé`);
       assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
-      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
+      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/(classique/)?${l.rarete}\\.webp`));
     }
   }
   // Non-régression : afrique-10 (origine « Côte d'Ivoire », avec apostrophe) est bien illustré.

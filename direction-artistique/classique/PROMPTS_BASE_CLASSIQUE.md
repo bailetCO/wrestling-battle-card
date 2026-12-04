@@ -482,6 +482,8 @@ blessure. Refais l'image N. »*
 
 ## Géorgie
 
+**✅ Géorgie intégrée le 04/12/2026** (11 images, complet). Davit : cadrage de carte à 50 % 4 % (épique, visage tout en haut).
+
 ### Levan Kvaratskhelia (georgie-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/georgie/georgie-2/presentation-mini.webp`.
 ```
