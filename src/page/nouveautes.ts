@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.78.0';
+export const VERSION = '0.79.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.79.0',
+    date: '2026-12-04',
+    lignes: [
+      'Chat général : JARVIS y annonce les nouveautés du jeu, avec leur image et un bouton pour y aller directement.',
+      'Calendrier de l\'Avent : chaque jour, la case du jour (18 h) et le cadeau du jour (6 h) arrivent dans le chat.',
+      'Les 3 dernières annonces restent épinglées en haut du chat pendant quelques jours.',
+    ],
+  },
   {
     version: '0.78.0',
     date: '2026-12-04',
