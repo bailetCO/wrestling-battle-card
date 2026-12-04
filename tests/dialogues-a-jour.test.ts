@@ -6,10 +6,12 @@
 // - chaque événement a son annonce, et chaque quête de l'événement y est présentée.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EVENEMENT_NOEL, REGLES } from '../src/moteur/config';
+import { CHAMPIONNAT, ENTRAINEMENT_POLE, EVENEMENT_NOEL, REGLES, STAGE_POLE } from '../src/moteur/config';
 import { SCENES } from '../src/page/dialogues';
 import { ETAPES } from '../src/page/histoire';
-import { repliquesNoel } from '../src/page/annonces';
+import { repliquesD1, repliquesNoel, repliquesPole } from '../src/page/annonces';
+import { entrainementDuJour, stageDeLaSemaine, texteQuetePole, texteRecompensePole } from '../src/page/entrainement-pole';
+import { FAQ_SUPPORT } from '../src/page/support';
 
 const texteEtape = (i: number) => [...(SCENES[`h${i}`] ?? []).map((r) => r.texte), ETAPES[i]?.guide ?? '', ETAPES[i]?.objectif ?? ''].join(' ');
 const tousLesTextes = () => [...Object.values(SCENES).flat().map((r) => r.texte), ...ETAPES.map((e) => e.guide)].join('\n');
@@ -57,4 +59,31 @@ test('dialogues à jour : l\'annonce présente les nouveaux venus de la semaine 
     const jourSemaine = new Date(`${g.devoile}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long' });
     assert.ok(arrivants(EVENEMENT_NOEL.debut).includes(jourSemaine) || g !== GROUPES_NOEL[0], 'le bon jour de la semaine est annoncé');
   }
+});
+
+test('dialogues à jour : Darius annonce la D1 par équipe avec les chiffres du jeu', () => {
+  const l = repliquesD1('Championnat d\'hiver', '2026-12-10T18:00:00Z');
+  const t = l.map((r) => r.texte).join(' ');
+  for (const r of l) assert.ok(r.texte.length <= 160, `réplique trop longue : ${r.texte}`);
+  assert.match(t, /Championnat d'hiver/);
+  assert.match(t, new RegExp(`Inscription : ${CHAMPIONNAT.inscription} pièces`));
+  assert.match(t, new RegExp(`tous les ${CHAMPIONNAT.tourJours} jours`));
+  assert.match(t, new RegExp(`${CHAMPIONNAT.changements} changements`));
+  assert.match(t, new RegExp(`${CHAMPIONNAT.match.medailles} médailles et ${CHAMPIONNAT.match.pieces} pièces`));
+  assert.ok(FAQ_SUPPORT.some((q) => q.id === 'd1' && q.reponse.includes(`${CHAMPIONNAT.inscription} pièces`)), 'l\'aide de JARVIS parle de la D1');
+});
+
+test('dialogues à jour : Darius présente l\'Entraînement du jour et le Stage de la semaine, chaque jour de la semaine', () => {
+  assert.equal(ENTRAINEMENT_POLE.plafond, STAGE_POLE.plafond, 'Darius cite un seul plafond pour les deux quêtes');
+  const debut = Date.UTC(2026, 11, 7, 12);
+  for (let j = 0; j < 7 * STAGE_POLE.themes.length; j++) {
+    const ms = debut + j * 864e5;
+    const l = repliquesPole(ms);
+    const t = l.map((r) => r.texte).join(' ');
+    for (const r of l) assert.ok(r.texte.length <= 160, `réplique trop longue : ${r.texte}`);
+    assert.ok(t.includes(texteQuetePole(entrainementDuJour(ms))), 'quête du jour');
+    assert.ok(t.includes(texteQuetePole(stageDeLaSemaine(ms))), 'stage de la semaine');
+    assert.ok(t.includes(texteRecompensePole(ENTRAINEMENT_POLE.tous)) && t.includes(texteRecompensePole(STAGE_POLE.podium[1])), 'récompenses');
+  }
+  assert.ok(FAQ_SUPPORT.some((q) => q.id === 'entrainement-pole'), 'l\'aide de JARVIS en parle');
 });
