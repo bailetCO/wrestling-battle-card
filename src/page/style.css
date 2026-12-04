@@ -1104,6 +1104,7 @@ b.moi { color: #ff8a95; }
 .classement li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--nuit); }
 .classement li.moi { outline: 2px solid var(--rouge); }
 .classement .place { width: 30px; text-align: center; font: 800 18px var(--police); color: var(--doux); }
+.classement .place .icone { width: 26px; height: 26px; vertical-align: middle; }
 .score-equipe { display: flex; justify-content: center; align-items: center; gap: 16px; font: 900 48px/1 var(--police); }
 .score-equipe span:first-child { color: #ff8a95; }
 .score-equipe span:last-child { color: var(--bleu); }

@@ -978,8 +978,8 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         </section>
       </div>
       <section class="badges-ligne">
-        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
-        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus('🚩', `Bonus de nation : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
+        <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus(icone('bonus-nation'), `Bonus de nation : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
+        <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus(icone('bonus-nation'), `Bonus de nation : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
         <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
       </section>
       ${caseDernierTour(e)}

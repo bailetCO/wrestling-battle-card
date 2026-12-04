@@ -195,7 +195,7 @@ export function ecranInscriptionEquipe(ordre: string[]) {
     <main class="sous-menu">
       ${enTete('Tournoi par équipe', `Ordre des duels · inscription ${R_.tournoi.equipe.inscription} pièces (tu as ${S.collection.dollars} pièces)`, '#tournois')}
       <section class="bloc"><p>Ton lutteur n°1 affronte leur n°1, etc. Place tes meilleurs où tu veux.</p>
-        <p class="bonus-nation">🚩 Bonus de nation : ${texteBonusNation(ordre.slice(0, n))}</p>
+        <p class="bonus-nation">${icone('bonus-nation')} Bonus de nation : ${texteBonusNation(ordre.slice(0, n))}</p>
         <p class="note">3 lutteurs d'une même nation : +5 % · 4 : +7 % · 5 : +10 %, pour toute l'équipe. Compose ton équipe dans Mon Club.</p>
         <ol class="ordre-liste">${liste}</ol>
         <button class="principal" data-valider-equipe>Inscrire mon équipe</button></section>
@@ -257,7 +257,7 @@ export function sectionFinTournoi(t: Tournoi, titre: string): string {
   return S.paquetTournoi ? sectionPaquet(S.paquetTournoi) : '<section class="booster"><p>Pas de gain cette fois. Retente ta chance !</p></section>';
 }
 
-export const textePlace = (pl: number) => (pl === 1 ? '🥇' : pl === 2 ? '🥈' : pl === 3 ? '🥉' : `${pl}e`);
+export const textePlace = (pl: number) => (pl === 1 ? icone('podium-or') : pl === 2 ? icone('podium-argent') : pl === 3 ? icone('podium-bronze') : `${pl}e`);
 
 // Moment à partager en fin de tournoi individuel (ou de compétition de la saison) : un podium, un
 // titre, et la médaille d'or olympique. Pas pour un tournoi d'essai.
@@ -338,7 +338,7 @@ export function ecranCompetition(c: Competition) {
       <ul class="matchs">${ligne(t === 0 ? 'QA' : 'QB')}${ligne(t === 0 ? 'SA' : 'SB')}</ul></section>`;
   const fin = finie(c);
   const p = places(c);
-  const classement = fin ? `<section class="bloc"><h2>Classement</h2><ol class="classement">${[...p.entries()].sort((x, y) => x[1] - y[1]).map(([i, pl]) => `<li class="${i === 0 ? 'moi' : ''}"><span class="place p${pl}">${pl === 1 ? '🥇' : pl === 2 ? '🥈' : pl === 3 ? '🥉' : `${pl}e`}</span>${nom(i)}</li>`).join('')}</ol></section>` : '';
+  const classement = fin ? `<section class="bloc"><h2>Classement</h2><ol class="classement">${[...p.entries()].sort((x, y) => x[1] - y[1]).map(([i, pl]) => `<li class="${i === 0 ? 'moi' : ''}"><span class="place p${pl}">${textePlace(pl)}</span>${nom(i)}</li>`).join('')}</ol></section>` : '';
   const maPlace = p.get(0);
   const adversaire = prochain ? (c.matchs[prochain].a === 0 ? c.matchs[prochain].b : c.matchs[prochain].a) : null;
   app.innerHTML = `
@@ -387,8 +387,8 @@ export function ecranEquipe(t: TournoiEquipe) {
         : enTete('Tournoi par équipe', `Club de ${echap(S.collection.coach ?? '')} contre ${echap(t.nomAdverse)}`, '#tournois')}
       <section class="bloc score-equipe"><span>${moi}</span><i>–</i><span>${eux}</span></section>
       ${avisFin}${blocGuerre}
-      <section class="bloc"><p class="bonus-nation">🚩 Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
-        <p class="bonus-nation adverse">🚩 ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
+      <section class="bloc"><p class="bonus-nation">${icone('bonus-nation')} Ton bonus de nation : ${texteBonusNation(t.mes)}</p>
+        <p class="bonus-nation adverse">${icone('bonus-nation')} ${echap(t.nomAdverse)} : ${texteBonusNation(t.leurs)}</p></section>
       ${prochain !== null ? `<section class="bloc prochain-combat"><h2>Duel ${prochain + 1}</h2><p><b class="moi">${echap(trouverLutteur(t.mes[prochain]).nom)}</b> contre ${echap(trouverLutteur(t.leurs[prochain]).nom)}</p><button class="principal" data-combattre>Combattre</button>${g ? '' : boutonAuto('data-combattre-auto', '', 'tournoi', t.mes[prochain], t.leurs[prochain])}</section>` : ''}
       ${fin ? sectionFinTournoi(t, g ? 'Championnat par équipe' : gagne ? 'Tournoi par équipe gagné' : 'Tournoi par équipe') : ''}
       <section class="bloc"><h2>Les duels</h2><ul class="matchs">${duels}</ul></section>

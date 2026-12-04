@@ -27,10 +27,10 @@ export function ouvrirSupport(o: Onglet) {
 }
 
 const ONGLETS: { id: Onglet; nom: string; icone: string }[] = [
-  { id: 'question', nom: 'J\'ai une question sur le jeu', icone: '❓' },
-  { id: 'probleme', nom: 'Signaler un problème', icone: '🐞' },
-  { id: 'idee', nom: 'Proposer une idée', icone: '💡' },
-  { id: 'mes', nom: 'Mes signalements', icone: '📋' },
+  { id: 'question', nom: 'J\'ai une question sur le jeu', icone: 'question' },
+  { id: 'probleme', nom: 'Signaler un problème', icone: 'signaler' },
+  { id: 'idee', nom: 'Proposer une idée', icone: 'idee' },
+  { id: 'mes', nom: 'Mes signalements', icone: 'signalements' },
 ];
 
 export function ecranSupport() {
@@ -41,7 +41,7 @@ export function ecranSupport() {
         <img class="sp-pose" src="${poseJarvis('accueil')}" alt="JARVIS" width="120" height="160">
         <p class="sp-bulle">${echap(ACCUEIL_SUPPORT).replace(/ ([?!:;])/g, '&nbsp;$1')}</p>
       </section>
-      <nav class="sp-choix"><button class="principal" data-chat-general-ouvrir>${icone('chat', 'icone grande')} Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>${ONGLETS.map((o) => `<button class="secondaire" data-onglet="${o.id}"><span aria-hidden="true">${o.icone}</span> ${o.nom}</button>`).join('')}</nav>
+      <nav class="sp-choix"><button class="principal" data-chat-general-ouvrir>${icone('chat', 'icone grande')} Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>${ONGLETS.map((o) => `<button class="secondaire" data-onglet="${o.id}">${icone(o.icone)} ${o.nom}</button>`).join('')}</nav>
       <section class="bloc sp-zone" hidden></section>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => ouvrir(b.dataset.onglet as Onglet)));

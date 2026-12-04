@@ -13,6 +13,7 @@ import { verifierPortefeuille } from './portefeuille';
 import { fenetreCompte } from './compte';
 import { route } from './navigation';
 import { S, echap } from './commun';
+import { icone } from './icones';
 
 import { bandeauTournoiNoel, ligneDecompteNoel } from './tournoi-noel';
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -77,9 +78,9 @@ export function majBanniere() {
 
 const STATUTS: Record<StatutCadeau, string> = {
   compte: '<button class="lbe-statut compte" type="button" data-evt-compte>Connecte-toi pour l\'avoir</button>',
-  chargement: '<span class="lbe-statut chargement">⏳ Chargement…</span>',
-  'a-recuperer': '<a class="lbe-statut a-recuperer" href="#recompenses">🎁 À récupérer</a>',
-  recupere: '<span class="lbe-statut recupere">✓ Déjà récupéré</span>',
+  chargement: `<span class="lbe-statut chargement">${icone('statut-chargement')} Chargement…</span>`,
+  'a-recuperer': `<a class="lbe-statut a-recuperer" href="#recompenses">${icone('statut-a-recuperer')} À récupérer</a>`,
+  recupere: `<span class="lbe-statut recupere">${icone('statut-recupere')} Déjà récupéré</span>`,
 };
 
 // Bannières de l'accueil, sous le profil (03/12/2026, demande de Corentin) : quand plusieurs événements ont lieu
@@ -126,7 +127,7 @@ function banniereCadeau(): string {
         <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
         <b class="wbc-o">${echap(titre)}</b>
       </div>
-      ${statut === 'chargement' && essais >= 3 ? '<button class="lbe-statut chargement" type="button" data-evt-reessayer>⏳ Chargement… Réessayer</button>' : STATUTS[statut]}
+      ${statut === 'chargement' && essais >= 3 ? `<button class="lbe-statut chargement" type="button" data-evt-reessayer>${icone('statut-chargement')} Chargement… Réessayer</button>` : STATUTS[statut]}
     </div>`;
 }
 

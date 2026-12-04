@@ -90,7 +90,10 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 
 ---
 
-## Lot B : JARVIS, événements, tournois (3 images)
+## Lot B : JARVIS, événements, tournois (3 images) — ✅ intégré le 04/12/2026
+Icônes `question`, `signaler`, `idee`, `signalements`, `statut-a-recuperer`, `statut-chargement`, `statut-recupere`,
+`podium-or`, `podium-argent`, `podium-bronze`, `bonus-nation` (192 px). Branchées : fenêtre JARVIS, page Support, bannière
+d'événement, classement des tournois, bonus de nation (tournois et combat).
 
 ### B1. Planche des 4 choix de JARVIS
 - **Où** : page Support et fenêtre du badge rond de JARVIS (« J'ai une question », « Signaler un problème »,
