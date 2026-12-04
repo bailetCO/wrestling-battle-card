@@ -2,18 +2,23 @@
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
+import { lireFichesPole, type FicheLue } from '../entrainement-pole-en-ligne';
+import { classerPole, plafondDe, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
 import { MEDAILLES_PLAFOND, PALIERS_PUISSANCE, coffreClan, palierPuissance, puissanceClan } from '../../../functions/src/puissance-clan';
-import { niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
+import { ENTRAINEMENT_POLE, STAGE_POLE, niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import {
   actionClan, chercherClans, conditionClan, lienClan, lireDemandes, lireLienClan, lireMonClan, maDemande, monUid, oublierLienClan,
   profilClan, type ClanLu,
 } from '../clan';
-import { MAX_MEMBRES, TAILLE_MESSAGE, nbMembres, peutGerer, peutSupprimer, roleAffiche, verifierMessage, verifierNom, type Membre } from '../../../functions/src/clans-regles';
+import { MAX_MEMBRES, TAILLE_MESSAGE, nbMembres, peutGerer, peutSupprimer, roleAffiche, verifierMessage, verifierNom, type Membre, type MessageClan } from '../../../functions/src/clans-regles';
 import { ageChat, chatMasque, declarerAgeChat, lireMessages, masquerChat } from '../clan';
 import { accord } from '../stats';
 import { ouvrirEchange } from './club';
-import { doublesDe } from '../club';
+import { nbExemplaires, sauver } from '../collection';
+import { carteDemandable, piecesDuDon } from '../dons-pole';
+import { verifierPortefeuille } from './portefeuille';
+import { fenetreChoixCarte, type OngletChoix } from './choix-carte-pole';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete } from './commun';
@@ -145,7 +150,7 @@ export async function remplirClanClub(racine: ParentNode) {
     <p>Tu fais partie du pôle <strong>${echap(mien.nom)}</strong>.</p>
     <p>Puissance du pôle : <b>${puissanceClan(mien.membres).toLocaleString('fr-FR')}</b>${palierPuissance(puissanceClan(mien.membres)) ? ` · palier ${palierPuissance(puissanceClan(mien.membres))}` : ''}</p>
     ${jaugePaliers(puissanceClan(mien.membres))}
-    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Ouvrir mon pôle</a><button class="secondaire" data-inviter-clan>Inviter dans mon pôle</button></div>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#clan">Accéder à mon pôle</a><button class="secondaire" data-inviter-clan>Inviter dans mon pôle</button></div>
     <p class="note etat-clan" role="status"></p>`;
   bloc.hidden = false;
   brancherInviterClan(bloc);
@@ -231,6 +236,7 @@ export async function ecranClan(message = '') {
       <span><strong>${echap(d.pseudo)}</strong><small>veut entrer dans le pôle</small></span>
       <span class="mc-actions"><button class="principal petit-bouton" data-accepter-dem="${d.uid}">Accepter</button><button class="secondaire petit-bouton" data-refuser-dem="${d.uid}">Refuser</button></span>
     </li>`).join('')}</ul></section>` : ''}
+    <section class="bloc marge entrainement-pole" data-entrainement-pole><p class="note">Chargement de l'entraînement…</p></section>
     ${blocPuissance(clan)}
     <section class="bloc marge">
       <h2>Membres <small>${nbMembres(clan)}/${MAX_MEMBRES}</small></h2>
@@ -257,6 +263,7 @@ export async function ecranClan(message = '') {
   if (onglet === 'interclub') brancherInterclub(clan, uid, (m) => void ecranClan(m));
   brancherInviterClan(app);
   chargerPhotosMembres(app);
+  if (onglet === 'clan') void remplirEntrainementPole(clan.id, uid);
   const agir = (b: HTMLButtonElement, action: string, donnees: Record<string, unknown>, apres = '') => {
     b.disabled = true;
     actionClan(action, donnees).then(() => ecranClan(apres)).catch((e) => ecranClan(`<p class="alerte marge">${echap((e as Error).message)}</p>`));
@@ -278,6 +285,37 @@ export async function ecranClan(message = '') {
   const p = profilClan(S.collection);
   const moi = clan.membres[uid];
   if (moi && p.perso && (moi.pseudo !== p.pseudo || JSON.stringify(moi.perso) !== JSON.stringify(p.perso) || (moi.medailles ?? 0) !== p.medailles)) void actionClan('profil', { profil: p }).catch(() => undefined); // médailles : puissance du clan (1er/12/2026)
+}
+
+// Entraînement du jour et Stage de la semaine (étape 6, 04/12/2026) : la quête, ma progression, le classement
+// (5 premiers et moi), le temps restant et les récompenses. Règles : src/page/entrainement-pole.ts.
+async function remplirEntrainementPole(clan: string, uid: string) {
+  const zone = app.querySelector<HTMLElement>('[data-entrainement-pole]');
+  if (!zone) return;
+  const f = await lireFichesPole(clan).catch(() => null);
+  if (!document.body.contains(zone)) return;
+  if (!f) { zone.innerHTML = '<p class="note">Entraînement indisponible sans connexion.</p>'; return; }
+  const reste = (fin: number) => { const m = Math.max(0, Math.round((fin - Date.now()) / 60000)); const j = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+    return j ? `${j} j ${h} h` : h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+  const carte = (x: FicheLue, journee: boolean) => {
+    const cfg = journee ? ENTRAINEMENT_POLE : STAGE_POLE;
+    const lignes = classerPole(x.points, x.q.but);
+    const mien = x.points[uid]?.p ?? 0;
+    const max = plafondDe(x.q, journee);
+    const pct = Math.min(100, Math.round((mien / x.q.but) * 100));
+    const top = lignes.slice(0, 5);
+    const moi = lignes.find((l) => l.uid === uid);
+    if (moi && moi.place > 5) top.push(moi);
+    return `<article class="ep-quete ${journee ? 'ep-jour' : 'ep-semaine'}">
+      <h3>${journee ? 'Entraînement du jour' : echap(x.q.nom ?? 'Stage de la semaine')} <small>⏱ ${reste(x.q.fin)}</small></h3>
+      <p class="ep-texte">${echap(texteQuetePole(x.q))}</p>
+      <div class="ep-jauge ${mien >= x.q.but ? 'fini' : ''}" role="meter" aria-label="Ma progression" aria-valuemin="0" aria-valuemax="${x.q.but}" aria-valuenow="${mien}"><i style="width:${pct}%"></i><b>${mien}/${x.q.but}${mien > x.q.but ? ` (bonus, max ${max})` : ''}</b></div>
+      ${top.length ? `<ol class="ep-classement">${top.map((l) => `<li class="${l.uid === uid ? 'moi' : ''} ${l.fini ? 'fini' : ''}"><span>${l.place <= 3 && l.fini ? ['🥇', '🥈', '🥉'][l.place - 1] : `${l.place}.`}</span><strong>${echap(l.pseudo)}</strong><small>${l.p}</small></li>`).join('')}</ol>`
+        : '<p class="note">Personne n\'a encore commencé : sois le premier !</p>'}
+      <p class="note">Quête finie : ${texteRecompensePole(cfg.tous)}. Podium : 🥇 ${texteRecompensePole(cfg.podium[1])} · 🥈 ${texteRecompensePole(cfg.podium[2])} · 🥉 ${texteRecompensePole(cfg.podium[3])}. On peut continuer jusqu'à ${max} pour monter au classement.</p>
+    </article>`;
+  };
+  zone.innerHTML = `<h2>Entraînement du pôle</h2>${carte(f.jour, true)}${carte(f.semaine, false)}`;
 }
 
 // Jauge de puissance découpée par palier (1er/12/2026, demande de Corentin) : une part égale par palier
@@ -347,7 +385,7 @@ function demarrerChat(clan: ClanLu, uid: string) {
       <button class="principal" type="submit">Envoyer</button>
     </form>
     <p class="erreur etat-chat" role="alert"></p>
-    <details class="proposer-double"><summary>Proposer un double en transfert</summary><div class="liste-doubles"></div></details>
+    <div class="deck-boutons choix-pole"><button class="principal" data-choisir="demande">🃏 Demander une carte</button><button class="secondaire" data-choisir="echange">🔄 Échanger un double</button></div>
     <button class="lien" data-masquer-chat>Masquer le chat</button>`;
   const liste = zone.querySelector<HTMLElement>('.messages-clan')!;
   const etat = zone.querySelector<HTMLElement>('.etat-chat')!;
@@ -358,13 +396,14 @@ function demarrerChat(clan: ClanLu, uid: string) {
     if (document.hidden) return;
     let msgs;
     try { msgs = await lireMessages(clan.id); } catch { etat.textContent = 'Pas de connexion au chat : nouvel essai dans quelques secondes.'; return; }
-    const cle = msgs.map((m) => m.id).join(',');
+    const cle = msgs.map((m) => `${m.id}:${m.recus ?? ''}`).join(',');
     if (cle === dernier) return;
     dernier = cle;
     const enBas = liste.scrollHeight - liste.scrollTop - liste.clientHeight < 40;
     liste.innerHTML = msgs.length ? msgs.map((m) => {
       const moi = m.uid === uid;
       const carte = m.type === 'transfert' && m.carte ? (() => { try { return trouverLutteur(m.carte); } catch { return null; } })() : null;
+      if (m.type === 'demande') return messageDemande(m, moi);
       return `<li class="message-clan ${moi ? 'moi' : ''} ${m.type === 'transfert' ? 'transfert' : ''}">
         <span class="mc-tete"><strong>${echap(m.pseudo)}</strong><small>${heure(m.quand)}</small></span>
         ${m.type === 'transfert'
@@ -375,6 +414,21 @@ function demarrerChat(clan: ClanLu, uid: string) {
     }).join('') : '<li class="note">Aucun message pour l\'instant : lance la discussion !</li>';
     if (enBas || !liste.dataset.vu) { liste.scrollTop = liste.scrollHeight; liste.dataset.vu = '1'; }
     liste.querySelectorAll<HTMLButtonElement>('[data-salle]').forEach((b) => b.addEventListener('click', () => { clearInterval(minuteurChat); ouvrirEchange(b.dataset.salle!); }));
+    liste.querySelectorAll<HTMLButtonElement>('[data-donner]').forEach((b) => b.addEventListener('click', () => {
+      const carte = b.dataset.carte!;
+      if (nbExemplaires(S.collection, carte) < 2) { etat.textContent = 'Tu n\'as plus de double de cette carte.'; return; }
+      if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Donner ton double ? Touche encore'; return; }
+      b.disabled = true;
+      actionClan('donnerCarte', { message: b.dataset.donner })
+        .then((r) => {
+          S.collection.exemplaires[carte] = nbExemplaires(S.collection, carte) - 1;
+          sauver(S.collection);
+          etat.innerHTML = `<span class="ok">Merci pour ton don ! JARVIS t'offre ${Number(r.pieces) || 0} pièces.</span>`;
+          void verifierPortefeuille(true);
+          dernier = ''; return relire();
+        })
+        .catch((e) => { etat.textContent = (e as Error).message; b.disabled = false; b.textContent = 'Donner'; });
+    }));
     liste.querySelectorAll<HTMLButtonElement>('[data-signaler]').forEach((b) => b.addEventListener('click', () => {
       if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Signaler ? Touche encore'; return; }
       b.disabled = true;
@@ -398,20 +452,37 @@ function demarrerChat(clan: ClanLu, uid: string) {
       .catch((e) => { etat.textContent = (e as Error).message; })
       .finally(() => { bouton.disabled = false; });
   });
-  // Proposer un double : le message part avec le code d'une salle de transfert, que j'ouvre aussitôt.
-  const doubles = Object.entries(doublesDe(S.collection));
-  const zoneDoubles = zone.querySelector<HTMLElement>('.liste-doubles')!;
-  zoneDoubles.innerHTML = doubles.length
-    ? doubles.map(([id, n]) => `<button class="secondaire petit-bouton" data-proposer-double="${id}">${echap(trouverLutteur(id).nom)} ×${n}</button>`).join('')
-    : '<p class="note">Tu n\'as aucun double pour l\'instant.</p>';
-  zoneDoubles.querySelectorAll<HTMLButtonElement>('[data-proposer-double]').forEach((b) => b.addEventListener('click', () => {
-    const code = nouveauCode();
-    b.disabled = true;
-    actionClan('message', { type: 'transfert', carte: b.dataset.proposerDouble, code, age15: true })
-      .then(() => { clearInterval(minuteurChat); ouvrirEchange(code); })
-      .catch((e) => { etat.textContent = (e as Error).message; b.disabled = false; });
-  }));
+  // Demander une carte ou proposer un double : fenêtre « Choisir ta carte » (choix-carte-pole.ts).
+  const actions = {
+    demander: (carte: string) => actionClan('demanderCarte', { carte, age15: true })
+      .then(() => { etat.innerHTML = '<span class="ok">Demande envoyée au pôle !</span>'; dernier = ''; return relire(); }),
+    // Le message part avec le code d'une salle de transfert, que j'ouvre aussitôt.
+    proposer: (carte: string) => { const code = nouveauCode(); return actionClan('message', { type: 'transfert', carte, code, age15: true }).then(() => { clearInterval(minuteurChat); ouvrirEchange(code); }); },
+  };
+  zone.querySelectorAll<HTMLButtonElement>('[data-choisir]').forEach((b) => b.addEventListener('click', () => fenetreChoixCarte(b.dataset.choisir as OngletChoix, actions)));
   zone.querySelector('[data-masquer-chat]')!.addEventListener('click', () => { masquerChat(true); demarrerChat(clan, uid); });
   void relire();
   minuteurChat = window.setInterval(() => void relire(), 5000);
+}
+
+// ---------- Demandes de cartes (étape 5, 04/12/2026) ----------
+// Une demande dans le chat : la carte, la jauge des exemplaires reçus, et « Donner » pour les autres membres
+// qui en ont un double.
+function messageDemande(m: MessageClan & { id: string }, moi: boolean): string {
+  const l = carteDemandable(m.carte);
+  const voulu = m.voulu ?? 1, recus = Math.min(m.recus ?? 0, voulu);
+  const fini = recus >= voulu || Date.now() >= (m.fin ?? 0);
+  const doubles = l ? nbExemplaires(S.collection, l.id) - 1 : 0;
+  const action = moi || fini || !l ? ''
+    : doubles > 0
+      ? `<button class="principal petit-bouton" data-donner="${echap(m.id)}" data-carte="${echap(l.id)}">Donner (+${piecesDuDon(l.rarete)} pièces)</button>`
+      : '<p class="note">Tu n\'as pas de double de cette carte.</p>';
+  const heureMsg = new Date(m.quand).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return `<li class="message-clan demande-carte ${moi ? 'moi' : ''}">
+    <span class="mc-tete"><strong>${echap(m.pseudo)}</strong><small>${heureMsg}</small></span>
+    <p>demande une carte : <strong>${echap(l?.nom ?? m.carte ?? '')}</strong>${l ? ` (${NOM_RARETE[l.rarete].toLowerCase()})` : ''}.</p>
+    <div class="jauge-don" role="img" aria-label="${recus} sur ${voulu} reçues"><span style="width:${Math.round((recus / voulu) * 100)}%"></span></div>
+    <p class="note">${recus} / ${voulu} reçue${recus > 1 ? 's' : ''}${fini ? (recus >= voulu ? ' · complète 🎉' : ' · terminée') : ''}${m.donneurs?.length ? ` · merci ${m.donneurs.map(echap).join(', ')}` : ''}</p>
+    ${action}
+  </li>`;
 }

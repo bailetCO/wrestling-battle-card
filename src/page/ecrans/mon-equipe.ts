@@ -97,10 +97,12 @@ export function blocEquipeCarte(def: DefLutteur): string {
   const coach = coachDe(S.collection) === def.id;
   return `<div class="eq-carte">
     ${coach ? '<p class="note">✓ C\'est ton coach : il joue tes combats solo.</p>' : `<button class="secondaire" data-eq-devient-coach="${def.id}">Choisir comme coach</button>`}
-    ${coach ? '' : dans ? `<button class="lien" data-eq-retirer="${def.id}">Retirer de mon équipe</button>` : `<button class="secondaire" data-eq-mettre="${def.id}">Mettre dans mon équipe</button>`}
+    ${coach ? '' : dans ? `<div class="eq-ligne"><button class="bouton-danger" data-eq-retirer="${def.id}">Retirer de mon équipe</button><button class="secondaire" data-eq-changer="${def.id}">Changer</button></div>` : `<button class="secondaire" data-eq-mettre="${def.id}">Mettre dans mon équipe</button>`}
   </div>`;
 }
-export function brancherEquipeCarte(f: HTMLElement, apres: () => void) {
+// changer : « Changer » (04/12/2026) : choisir dans la collection la carte qui prend sa place.
+export function brancherEquipeCarte(f: HTMLElement, apres: () => void, changer?: (id: string) => void) {
+  f.querySelector<HTMLButtonElement>('[data-eq-changer]')?.addEventListener('click', (ev) => changer?.((ev.currentTarget as HTMLButtonElement).dataset.eqChanger!));
   const message = (b: HTMLButtonElement, t: string | null) => { if (t) { b.textContent = t; return true; } return false; };
   f.querySelector<HTMLButtonElement>('[data-eq-devient-coach]')?.addEventListener('click', (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;

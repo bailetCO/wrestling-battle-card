@@ -1,4 +1,5 @@
 import { sonFin } from '../son';
+import { noterPole } from '../entrainement-pole-en-ligne';
 import { chargementAvantCombat } from '../chargement';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Tournois (individuel, par équipe, compétitions de la saison).
@@ -247,6 +248,7 @@ export function sectionFinTournoi(t: Tournoi, titre: string): string {
     const premiereFois = !t.recompense;
     const boosters = recompenserTournoi(S.collection, t, Math.random);
     if (premiereFois && t.type === 'individuel') histoire({ type: 'tournoiIndividuel', place: placesI(t).get(0) ?? 99, invaincu: joueurInvaincu(t) });
+    if (premiereFois && t.type !== 'individuel') noterPole({ type: 'tournoiEquipe' }); // Entraînement du pôle (étape 6)
     if (premiereFois && t.type === 'individuel') quete({ type: 'tournoi', place: placesI(t).get(0) ?? 99, lutteur: t.lutteurs[0] });
     if (premiereFois && t.type === 'individuel' && t.saison !== undefined) saison({ type: 'competition', palier: t.saison, place: placesI(t).get(0) ?? 99 });
     // Mini-saison du Personnage (1er/12/2026) : étape réussie → récompense, étape suivante (ou nouveau cycle).

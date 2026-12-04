@@ -5,6 +5,7 @@ import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
 import { maintenant } from './heure';
 import { nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
+import { CHAMPIONS_ECHANGEABLES, echangePermis, prixEchange } from './dons-pole';
 
 // ---------- Amis ----------
 
@@ -159,10 +160,24 @@ export interface VueEchange {
   jaiAccepte: boolean;
   ilAccepte: boolean;
   dernier: { donne: string; recoit: string } | null; // dernier échange réussi
+  prix: number; // pièces payées par chacun (échange de Champion du Monde, étape 5)
+  refus: string | null; // pourquoi on ne peut pas accepter les deux offres sur la table
 }
 
-export const doublesDe = (c: Collection) => // doubles proposés à l'échange (jamais une carte spéciale ni le personnage)
-  Object.fromEntries(LUTTEURS.map((l) => [l.id, nbExemplaires(c, l.id) - 1]).filter(([, n]) => (n as number) > 0));
+// Doubles proposés à l'échange (jamais une carte spéciale ni le personnage). Depuis l'étape 5 (04/12/2026), aussi les
+// Champions du Monde : seulement contre un autre Champion, 500 pièces chacun (dons-pole.ts).
+export const doublesDe = (c: Collection) =>
+  Object.fromEntries([...LUTTEURS, ...CHAMPIONS_ECHANGEABLES].map((l) => [l.id, nbExemplaires(c, l.id) - 1]).filter(([, n]) => (n as number) > 0));
+
+// Pourquoi ces deux offres ne peuvent pas être acceptées (null : elles le peuvent).
+export function refusEchange(c: Collection, donne: string | null, recoit: string | null): string | null {
+  if (!donne || !recoit) return null;
+  const r = echangePermis(donne, recoit);
+  if (r) return r;
+  const prix = prixEchange(donne, recoit);
+  if (prix && c.dollars < prix) return `Échanger un Champion du Monde coûte ${prix} pièces : il t'en manque ${prix - c.dollars}.`;
+  return null;
+}
 
 export class Echange {
   private moi: EtatEchange;
@@ -201,7 +216,7 @@ export class Echange {
 
   accepter() {
     const ami = this.ami();
-    if (!this.moi.o || !ami?.o) return;
+    if (!this.moi.o || !ami?.o || refusEchange(this.c, this.moi.o, ami.o)) return;
     this.maj({ ok: `${this.moi.n}|${this.moi.o}|${ami.o}` });
   }
 
@@ -233,6 +248,8 @@ export class Echange {
       jaiAccepte: !!this.moi.ok,
       ilAccepte: !!ami?.ok && !!this.moi.o && ami.ok === `${n}|${ami.o}|${this.moi.o}`,
       dernier: this.dernier,
+      prix: this.moi.o && ami?.o ? prixEchange(this.moi.o, ami.o) : 0,
+      refus: refusEchange(this.c, this.moi.o, ami?.o ?? null),
     };
   }
 
@@ -261,6 +278,10 @@ export class Echange {
     const cle = `${this.code}-${ami.ic}-${n}`;
     if (!this.c.echangesFaits.includes(cle)) {
       if (nbExemplaires(this.c, donne) < 2) return; // plus de double : on n'échange pas
+      if (echangePermis(donne, recoit)) return; // Champion contre autre chose : refusé
+      const prix = prixEchange(donne, recoit);
+      if (this.c.dollars < prix) return; // plus assez de pièces
+      this.c.dollars -= prix;
       this.c.exemplaires[donne] -= 1;
       this.c.exemplaires[recoit] = nbExemplaires(this.c, recoit) + 1;
       this.c.echangesFaits = [...this.c.echangesFaits, cle].slice(-100);

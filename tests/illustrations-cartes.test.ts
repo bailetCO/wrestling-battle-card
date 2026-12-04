@@ -32,6 +32,7 @@ test('choisir une illustration : seulement une rareté atteinte ; elle passe dan
 
 test('après une fusion de rareté, la nouvelle illustration s\'affiche', () => {
   const c = nouvelleCollection();
+  c.dollars = 1e6; // les fusions coûtent des pièces (04/12/2026)
   c.exemplaires[epique.id] = 50;
   choisirIllustration(c, epique.id, 'epique');
   assert.equal(fusionner(c, epique.id), null);

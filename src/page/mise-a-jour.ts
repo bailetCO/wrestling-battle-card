@@ -3,13 +3,15 @@
 // version en ligne (fichier version.json, publié avec le jeu) :
 //   - au lancement, à chaque retour sur le jeu (application rouverte, onglet revenu au premier plan)
 //     et à chaque retour au menu (au plus une fois par minute) ;
-//   - nouvelle version : le jeu se recharge et revient à l'accueil, où « Quoi de neuf ? » s'affiche.
+//   - nouvelle version : la fenêtre « Rafraîchir » s'ouvre (étape 7) ; le jeu se recharge et revient à l'accueil, où « Quoi de neuf ? » s'affiche.
 //     Un combat contre l'ordinateur (carrière, entraînement, tournoi, tutoriel) est annulé : il n'est
 //     ni gagné ni perdu (un combat de tournoi se rejoue). Un combat en ligne contre un ami n'est jamais
 //     coupé : la mise à jour attend le retour au menu.
 
+import { exigerRafraichir, type EtatJeu } from './rafraichir';
+
 export const BUILD: string = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
-const CLE_ANNULEE = 'wbc-maj-partie-annulee';
+const CLE_ANNULEE = 'wbc-maj-partie-annulee'; // posée par la fenêtre « Rafraîchir »
 const CLE_ESSAI = 'wbc-maj-essai'; // dernière tentative de rechargement (évite une boucle si l'hébergeur sert encore l'ancienne page)
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const ecrire = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* navigation privée */ } };
@@ -32,23 +34,20 @@ export function aRecharger(enLigne: string | null, actuel = BUILD, essai = lire(
   return !(cible === enLigne && maintenant - Number(quand) < 5 * 60_000);
 }
 
-export type EtatJeu = 'libre' | 'combat' | 'enLigne';
 
-let enAttente: string | null = null; // nouvelle version vue pendant un combat en ligne
 let derniere = 0;
 
 // Vérifie et recharge si besoin. `etat` : ce que fait le joueur à ce moment-là.
 export async function verifierMiseAJour(etat: () => EtatJeu, force = false) {
-  if (!force && !enAttente && Date.now() - derniere < 60_000) return;
+  if (!force && Date.now() - derniere < 60_000) return;
   derniere = Date.now();
-  const enLigne = enAttente ?? (await buildEnLigne());
+  const enLigne = await buildEnLigne();
   if (!aRecharger(enLigne)) return;
-  const e = etat();
-  if (e === 'enLigne') { enAttente = enLigne; return; } // on ne coupe pas un combat contre un ami
-  if (e === 'combat') ecrire(CLE_ANNULEE, '1');
-  ecrire(CLE_ESSAI, `${enLigne}@${Date.now()}`);
-  history.replaceState(null, '', location.pathname + location.search); // retour à l'accueil
-  location.reload();
+  void etat;
+  // Étape 7 (04/12/2026) : la fenêtre « Rafraîchir » remplace le rechargement silencieux ; elle attend elle-même
+  // la fin d'un combat en ligne et annule un combat contre l'ordinateur.
+  const v = enLigne!;
+  exigerRafraichir('version', false, () => ecrire(CLE_ESSAI, `${v}@${Date.now()}`));
 }
 
 export function demarrerMisesAJour(etat: () => EtatJeu) {

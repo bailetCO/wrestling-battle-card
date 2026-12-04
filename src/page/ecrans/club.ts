@@ -1,10 +1,11 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CHANCES_CLASSIQUE, EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
@@ -431,7 +432,7 @@ export function ouvrirEchange(code: string) {
   const perso = relaisPerso();
   const salle = acces() === 'local' && !perso ? salleLocale(`x${code}`) : perso ? salleRelais(`x${code}`, [perso]) : salleEnLigne(`x${code}`, () => salleRelais(`x${code}`, RELAIS));
   S.codeEchange = code;
-  S.echange = new Echange(salle, code, S.collection, () => sauver(S.collection));
+  S.echange = new Echange(salle, code, S.collection, () => { sauver(S.collection); noterPole({ type: 'transfert' }); }); // transfert fait : Entraînement du pôle (étape 6)
   let signature = '';
   S.echange.surVue((v) => {
     const sig = JSON.stringify(v) + String(salle.connecte());
@@ -473,10 +474,11 @@ export function ecranEchange(v: VueEchange, connecte: boolean) {
   const son = v.sonOffre ? trouverLutteur(v.sonOffre) : null;
   const ami = v.amiCoach ? `Coach ${v.amiCoach}` : 'Ton ami';
   let bouton = '';
-  if (v.monOffre && son) {
+  if (v.monOffre && son && v.refus && !v.jaiAccepte) bouton = `<p class="erreur">${echap(v.refus)}</p>`;
+  else if (v.monOffre && son) {
     bouton = v.jaiAccepte
       ? `<button class="secondaire" data-annuler>${v.ilAccepte ? 'Échange en cours…' : `En attente de l'accord de ${echap(ami)} (annuler)`}</button>`
-      : `<button class="principal" data-accepter aria-label="Accepter le transfert : ${echap(trouverLutteur(v.monOffre).nom)} contre ${echap(son.nom)}">Accepter le transfert</button>`;
+      : `<button class="principal" data-accepter aria-label="Accepter le transfert : ${echap(trouverLutteur(v.monOffre).nom)} contre ${echap(son.nom)}">Accepter le transfert${v.prix ? ` (${v.prix} pièces)` : ''}</button>`;
   }
   const dernier = v.dernier
     ? `<p class="succes">Échange réussi : tu as donné ${echap(trouverLutteur(v.dernier.donne).nom)} et reçu <b>${echap(trouverLutteur(v.dernier.recoit).nom)}</b>.</p>`
@@ -493,6 +495,7 @@ export function ecranEchange(v: VueEchange, connecte: boolean) {
       </section>
       <section class="bloc">
         <h2>Tu proposes</h2>
+        <p class="note">Un Champion du Monde s'échange seulement contre un autre Champion, ${PRIX_ECHANGE_CHAMPION} pièces chacun.</p>
         ${mes.length > 1 ? tris : ''}
         <div class="grille-mini miniatures">${choix}</div>
       </section>
@@ -514,6 +517,7 @@ export function ecranEchange(v: VueEchange, connecte: boolean) {
         <div><h3>Tu reçois</h3><div class="fenetre-carte">${carteHTML(son)}</div><p class="note">${possede(S.collection, son.id) ? `Tu l'as déjà (${nbExemplaires(S.collection, son.id)} exemplaire${nbExemplaires(S.collection, son.id) > 1 ? 's' : ''}).` : 'Nouvelle carte pour toi !'}</p></div>
       </div>
       <p class="note">Cartes à leur rareté de départ. Le transfert se fait quand vous avez accepté tous les deux.</p>
+      ${v.prix ? `<p class="note"><b>Échange de Champion du Monde : ${v.prix} pièces</b> pour toi, et ${v.prix} pour ton ami.</p>` : ''}
       <div class="deck-boutons"><button class="principal" data-confirmer-echange>Accepter le transfert</button><button class="lien" data-fermer>Annuler</button></div>`, true);
     activerReflets(f);
     f.querySelector('[data-confirmer-echange]')!.addEventListener('click', () => { fermerFenetre(); S.echange?.accepter(); });
