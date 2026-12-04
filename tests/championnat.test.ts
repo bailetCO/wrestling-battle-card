@@ -194,3 +194,22 @@ test('coach : ses victoires en classé départagent les égalités de matchs, et
   assert.deepEqual(recompenseCoach(1), CHAMPIONNAT.coachs[1]);
   assert.equal(recompenseCoach(4), null);
 });
+
+test('compléter avec ordi : équipes valides par niveau, duels simulés, jamais de récompense', async () => {
+  const { equipeOrdi, estOrdi, nomOrdi, placeRecompense, scoreOrdi } = await import('../src/page/championnat');
+  for (const niv of ['facile', 'moyen', 'fort'] as const) {
+    const e = equipeOrdi(niv, 7);
+    assert.deepEqual(verifierEquipe(JSON.parse(JSON.stringify(e))), e);
+  }
+  assert.ok(estOrdi('ordi-3') && !estOrdi('abc'));
+  assert.match(nomOrdi(0), /🤖/);
+  const mes = defsEquipe(equipeOrdi('fort', 1), 'moi')!, leurs = defsEquipe(equipeOrdi('facile', 2), 'lui')!;
+  const s = scoreOrdi(mes, leurs, (i) => 100 + i);
+  assert.equal(s.gagnes.length, 5);
+  assert.deepEqual(scoreOrdi(mes, leurs, (i) => 100 + i), s); // rejouable à l'identique
+  // L'équipe ordi 1re : la récompense de la 1re place va au premier joueur.
+  const cl = [{ uid: 'ordi-0' }, { uid: 'a' }, { uid: 'ordi-1' }, { uid: 'b' }].map((x, i) => ({ ...x, nom: x.uid, place: i + 1, victoires: 0, duels: 0, tombes: 0, points: 0 }));
+  assert.equal(placeRecompense(cl, 'a'), 1);
+  assert.equal(placeRecompense(cl, 'b'), 2);
+  assert.equal(placeRecompense(cl, 'ordi-0'), null);
+});

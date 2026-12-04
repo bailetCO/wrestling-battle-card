@@ -14,7 +14,7 @@
 // (15 %, +10 % par défaite suivante) : −10 % de force pour son prochain duel. Chiffres : CHAMPIONNAT (config).
 
 import {
-  CHAMPIONNAT, avecDeck, avecGrade, creerHasard, trouverLutteur, verifierDeck,
+  CHAMPIONNAT, CHAMPIONS, LUTTEURS, avecDeck, avecGrade, choixOrdinateur, creerCombat, creerHasard, jouerTour, trouverLutteur, verifierDeck,
   type DefLutteur, type IdAction,
 } from '../moteur';
 import { avecBonusEquipe, avecForce, bonusDeCartes } from './bonus-equipe';
@@ -290,6 +290,53 @@ export function scoreJoueur(mes: DefLutteur[], leurs: DefLutteur[], graine: (i: 
   return s;
 }
 
+// ---------- Équipes de l'ordinateur (« compléter avec ordi », administrateur, 04/12/2026) ----------
+
+export const PREFIXE_ORDI = 'ordi-';
+export const estOrdi = (uid: string) => uid.startsWith(PREFIXE_ORDI);
+export type NiveauOrdi = 'facile' | 'moyen' | 'fort';
+export const NIVEAUX_ORDI: Record<NiveauOrdi, string> = { facile: 'Facile (série de base, communes)', moyen: 'Moyen (rares et épiques)', fort: 'Fort (légendaires et Champions du Monde)' };
+const VILLES = ['Lyon', 'Marseille', 'Toulouse', 'Nice', 'Nantes', 'Strasbourg', 'Bordeaux', 'Lille', 'Rennes', 'Reims', 'Dijon', 'Grenoble',
+  'Angers', 'Brest', 'Tours', 'Metz', 'Rouen', 'Caen', 'Nancy', 'Pau', 'Limoges', 'Amiens', 'Besançon', 'Perpignan'];
+export const nomOrdi = (k: number) => `🤖 ${VILLES[k % VILLES.length]}${k >= VILLES.length ? ` ${Math.floor(k / VILLES.length) + 1}` : ''}`;
+
+// L'équipe d'une équipe ordi : 6 cartes différentes (5 + coach) du niveau choisi, grade 1, deck de départ.
+export function equipeOrdi(niveau: NiveauOrdi, graine: number): EquipeInscrite {
+  const filtre = niveau === 'facile' ? (l: DefLutteur) => l.rarete === 'commune'
+    : niveau === 'moyen' ? (l: DefLutteur) => l.rarete === 'rare' || l.rarete === 'epique'
+    : (l: DefLutteur) => l.rarete === 'legendaire';
+  let pool = [...LUTTEURS.filter(filtre), ...(niveau === 'fort' ? CHAMPIONS : [])];
+  if (pool.length < TAILLE + 1) pool = [...LUTTEURS];
+  const h = creerHasard(graine);
+  const pris: DefLutteur[] = [];
+  while (pris.length < TAILLE + 1) pris.push(pool.splice(Math.floor(h() * pool.length), 1)[0]);
+  const carte = (d: DefLutteur): CarteInscrite => ({ id: d.id, gr: 1, et: {}, dk: [...d.actions] });
+  return { cartes: pris.slice(0, TAILLE).map(carte), coach: carte(pris[TAILLE]) };
+}
+
+// Les 5 duels d'une équipe ordi, joués ordinateur contre ordinateur (même niveau que l'ordinateur adverse).
+export function scoreOrdi(mes: DefLutteur[], leurs: DefLutteur[], graine: (i: number) => number): Score {
+  const s: Score = { duels: 0, tombes: 0, points: 0, gagnes: [] };
+  for (let i = 0; i < TAILLE; i++) {
+    const h = creerHasard(graine(i));
+    let e = creerCombat(mes[i], leurs[i]);
+    for (let n = 0; !e.termine && n < 500; n++) e = jouerTour(e, choixOrdinateur(e, 0, h, C.niveau), choixOrdinateur(e, 1, h, C.niveau), h);
+    const g = e.vainqueur === 0;
+    s.gagnes.push(g);
+    if (g) s.duels++;
+    if (g && e.finPar === 'tombe') s.tombes++;
+    s.points += pointsCombat(e, 0);
+  }
+  return s;
+}
+
+// Place qui donne la récompense : les équipes ordi ne prennent jamais de récompense (la suivante passe devant).
+export function placeRecompense(classement: LigneClassement[], uid: string): number | null {
+  const humains = classement.filter((l) => !estOrdi(l.uid));
+  const i = humains.findIndex((l) => l.uid === uid);
+  return i < 0 ? null : i + 1;
+}
+
 export const scoreVide = (): Score => ({ duels: 0, tombes: 0, points: 0, gagnes: Array(TAILLE).fill(false) });
 
 // Vainqueur du match : plus de duels gagnés, puis de tombés, puis de points ; égalité parfaite : tirage au sort.
@@ -322,7 +369,8 @@ export function clore(c: Championnat, r: number, rapports: (uid: string) => (Rap
     const sc = (moi: string, lui: string, cote: 0 | 1) => {
       const mes = defsEquipe(t.equipes[moi], 'moi', t.blesses[moi]);
       const leurs = defsEquipe(t.equipes[lui], 'lui', t.blesses[lui]);
-      return mes && leurs ? scoreJoueur(mes, leurs, (i) => graineDuel(t, m, cote, i), rapports(moi)) : scoreVide();
+      if (!mes || !leurs) return scoreVide();
+      return estOrdi(moi) ? scoreOrdi(mes, leurs, (i) => graineDuel(t, m, cote, i)) : scoreJoueur(mes, leurs, (i) => graineDuel(t, m, cote, i), rapports(moi));
     };
     const sa = sc(a, b, 0), sb = sc(b, a, 1);
     t.scores![a] = sa; t.scores![b] = sb;

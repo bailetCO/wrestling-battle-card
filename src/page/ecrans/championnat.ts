@@ -14,10 +14,10 @@ import { enregistrerFiche, ID_ADVERSE } from '../personnage';
 import { assurerEquipe } from '../mon-equipe';
 import { decompte } from '../tournoi-noel';
 import {
-  defsEquipe, formatDe, graineDuel, nomTour, recompensePlace, texteRecompense, type EquipeInscrite, type Rapport,
+  NIVEAUX_ORDI, defsEquipe, formatDe, graineDuel, nomTour, recompensePlace, texteRecompense, type EquipeInscrite, type Rapport,
 } from '../championnat';
 import {
-  arreterChamp, carteInscrite, changerChamp, championnatLu, crediterMatchsGagnes, creerChamp, dejaLuChamp, duelsJoues,
+  ajouterOrdiChamp, arreterChamp, carteInscrite, retirerOrdiChamp, changerChamp, championnatLu, crediterMatchsGagnes, creerChamp, dejaLuChamp, duelsJoues,
   equipeAEngager, erreurChamp, inscrireChamp, inscritsChamp, lireChampionnat, moiChamp, noterDuel, noterDuelEnCours, phaseChamp,
   recupererChamp,
 } from '../championnat-en-ligne';
@@ -332,9 +332,34 @@ export function brancherAdminChampionnat(racine: ParentNode) {
     const c = championnatLu();
     if (!c) { liste.innerHTML = '<p class="note">Aucun championnat en cours.</p>'; return; }
     let noms = '';
-    try { noms = (await inscritsChamp(c.id)).inscrits.map((x) => `${echap(x.nom)}${x.changements ? ` (${x.changements} chgt)` : ''}`).join(', '); } catch { /* liste indisponible */ }
+    let ordis = 0;
+    try {
+      const l = (await inscritsChamp(c.id)).inscrits;
+      ordis = l.filter((x) => x.ordi).length;
+      noms = l.map((x) => `${echap(x.nom)}${x.changements ? ` (${x.changements} chgt)` : ''}`).join(', ');
+    } catch { /* liste indisponible */ }
     const p = phaseChamp();
-    liste.innerHTML = `<div class="evt-ligne"><b>${echap(c.titre)}</b> · ${p?.phase === 'tour' ? `tour ${p.tour + 1}` : p?.phase} · ${c.nbInscrits} équipe${c.nbInscrits > 1 ? 's' : ''}${c.arrete ? ' · arrêté' : c.classement ? '' : ` <button class="lien" type="button" data-ch-arreter>Arrêter</button>`}</div>${noms ? `<p class="note">${noms}</p>` : ''}`;
+    const avantFin = p?.phase === 'avant' || p?.phase === 'inscriptions';
+    liste.innerHTML = `<div class="evt-ligne"><b>${echap(c.titre)}</b> · ${p?.phase === 'tour' ? `tour ${p.tour + 1}` : p?.phase} · ${c.nbInscrits} équipe${c.nbInscrits > 1 ? 's' : ''}${c.arrete ? ' · arrêté' : c.classement ? '' : ` <button class="lien" type="button" data-ch-arreter>Arrêter</button>`}</div>${noms ? `<p class="note">${noms}</p>` : ''}${avantFin ? `
+      <div class="form-compte ch-ordi">
+        <p class="note"><b>Compléter avec ordi</b> : des équipes de l'ordinateur (🤖), jouées par le serveur. Elles sont classées mais ne prennent jamais de récompense.</p>
+        <label>Nombre d'équipes<input type="number" min="1" max="${C.maximum}" value="1" data-ch-ordi-n></label>
+        <label>Niveau<select data-ch-ordi-niveau>${Object.entries(NIVEAUX_ORDI).map(([k, v]) => `<option value="${k}"${k === 'moyen' ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        <button class="secondaire" type="button" data-ch-ordi-ajouter>Ajouter les équipes ordi</button>
+        ${ordis ? `<button class="lien" type="button" data-ch-ordi-retirer>Retirer les ${ordis} équipe${ordis > 1 ? 's' : ''} ordi</button>` : ''}
+        <p class="etat-compte" role="status" data-ch-ordi-etat></p>
+      </div>` : ''}`;
+    const etatOrdi = liste.querySelector<HTMLElement>('[data-ch-ordi-etat]');
+    liste.querySelector('[data-ch-ordi-ajouter]')?.addEventListener('click', async () => {
+      const n = Number(liste.querySelector<HTMLInputElement>('[data-ch-ordi-n]')!.value);
+      const niv = liste.querySelector<HTMLSelectElement>('[data-ch-ordi-niveau]')!.value;
+      if (etatOrdi) etatOrdi.textContent = 'Ajout…';
+      try { await ajouterOrdiChamp(c.id, n, niv); await afficher(); } catch (e) { if (etatOrdi) etatOrdi.textContent = (e as Error).message; }
+    });
+    liste.querySelector('[data-ch-ordi-retirer]')?.addEventListener('click', async () => {
+      if (!confirm('Retirer toutes les équipes de l\'ordinateur ?')) return;
+      try { await retirerOrdiChamp(c.id); await afficher(); } catch (e) { if (etatOrdi) etatOrdi.textContent = (e as Error).message; }
+    });
     liste.querySelector('[data-ch-arreter]')?.addEventListener('click', async () => {
       if (!confirm('Arrêter ce championnat ? Il n\'y aura pas de classement final.')) return;
       await arreterChamp(c.id).catch(() => undefined);

@@ -191,4 +191,6 @@ export const equipeEngagee = () => !!etat.moi?.inscrit && !!etat.moi.enCourse;
 // ---------- Administrateur ----------
 export const creerChamp = (d: { titre: string; ouverture: string; finInscriptions: string; dureeTour: number }) => appeler<{ id: string }>({ action: 'creer', ...d });
 export const arreterChamp = (id: string) => appeler({ action: 'arreter', id });
-export const inscritsChamp = (id: string) => appeler<{ inscrits: { nom: string; inscrit: string; changements: number }[] }>({ action: 'inscrits', id });
+export const inscritsChamp = (id: string) => appeler<{ inscrits: { nom: string; inscrit: string; changements: number; ordi: boolean }[] }>({ action: 'inscrits', id });
+export const ajouterOrdiChamp = (id: string, nombre: number, niveau: string) => appeler<{ fait: number }>({ action: 'ajouterOrdi', id, nombre, niveau });
+export const retirerOrdiChamp = (id: string) => appeler<{ fait: number }>({ action: 'retirerOrdi', id });

@@ -25,7 +25,7 @@ import { PSEUDO_JARVIS } from './chat-general-regles.js';
 import { CHAMPIONNAT } from '../../src/moteur/index.js';
 import {
   blessesSuivants, classer, clore, enCourse, finTour, formatDe, idCreditChampionnat, nomTour, phaseChampionnat, prochainTour,
-  classerCoachs, recompenseCoach, recompensePlace, remplacer, texteRecompense, tirer, toursEchus, verifierCalendrier, verifierCarte, verifierEquipe,
+  classerCoachs, equipeOrdi, estOrdi, nomOrdi, placeRecompense, recompenseCoach, PREFIXE_ORDI, type NiveauOrdi, recompensePlace, remplacer, texteRecompense, tirer, toursEchus, verifierCalendrier, verifierCarte, verifierEquipe,
   type Championnat, type EquipeInscrite, type Rapport, type TourChamp,
 } from '../../src/page/championnat.js';
 
@@ -53,6 +53,7 @@ interface JoueurDoc {
   recupere?: boolean;
   classe?: number; // victoires en combat classé en ligne avec le coach pendant la D1
   classeQuand?: number;
+  ordi?: boolean; // équipe de l'ordinateur ajoutée par l'administrateur
 }
 // Le championnat tel que gardé : les équipes figées vivent dans les fiches des joueurs (taille du document).
 type ChampDoc = Championnat & { annule?: boolean };
@@ -196,7 +197,8 @@ function monEtat(c: ChampDoc, j: JoueurDoc | undefined, joueurs: Map<string, Jou
   const place = c.classement?.find((l) => l.uid === j.uid)?.place ?? null;
   const placeCoach = c.coachs?.find((l) => l.uid === j.uid)?.place ?? null;
   const rc = recompenseCoach(placeCoach);
-  const re = c.annule ? { pieces: C.inscription } : place ? recompensePlace(place) : null;
+  const pr = c.classement ? placeRecompense(c.classement, j.uid) : null;
+  const re = c.annule ? { pieces: C.inscription } : pr ? recompensePlace(pr) : null;
   // Une seule récompense à récupérer : celle de l'équipe et celle du coach additionnées.
   const recompense = re && rc ? { epiques: (re.epiques ?? 0) + (rc.epiques ?? 0), rares: (re.rares ?? 0) + (rc.rares ?? 0), pieces: (re.pieces ?? 0) + (rc.pieces ?? 0) } : re ?? rc;
   return {
@@ -212,7 +214,7 @@ export const championnat = onCall(OPTIONS, async (requete) => {
   const maintenant = new Date();
 
   // ---------- Administrateur ----------
-  if (action === 'creer' || action === 'arreter' || action === 'inscrits') {
+  if (action === 'creer' || action === 'arreter' || action === 'inscrits' || action === 'ajouterOrdi' || action === 'retirerOrdi') {
     if (!(await estAdmin(requete))) throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');
     if (action === 'creer') {
       const erreur = verifierCalendrier(data);
@@ -234,8 +236,35 @@ export const championnat = onCall(OPTIONS, async (requete) => {
       await ref.update({ arrete: true, visibleJusqua: new Date(maintenant.getTime() + C.visibleApres * 3_600_000).toISOString() });
       return { ok: true };
     }
+    // « Compléter avec ordi » : ajoute ou retire des équipes de l'ordinateur, avant la fin des inscriptions.
+    if (action === 'ajouterOrdi' || action === 'retirerOrdi') {
+      const n = action === 'ajouterOrdi' ? Number(data.nombre) : 0;
+      const niveau = String(data.niveau ?? 'moyen') as NiveauOrdi;
+      if (action === 'ajouterOrdi' && (!Number.isInteger(n) || n < 1 || n > C.maximum || !['facile', 'moyen', 'fort'].includes(niveau))) throw new HttpsError('invalid-argument', 'Nombre ou niveau impossible.');
+      const fait = await db().runTransaction(async (tx) => {
+        const d = (await tx.get(ref)).data();
+        if (!d) throw new HttpsError('not-found', 'Championnat inconnu.');
+        if (maintenant.toISOString() >= d.finInscriptions || d.arrete) throw new HttpsError('failed-precondition', 'Les inscriptions sont fermées.');
+        const docs = (await tx.get(ref.collection('joueurs'))).docs;
+        const ordis = docs.filter((x) => estOrdi(x.id));
+        if (action === 'retirerOrdi') {
+          ordis.forEach((x) => tx.delete(x.ref));
+          tx.update(ref, { nbInscrits: FieldValue.increment(-ordis.length) });
+          return ordis.length;
+        }
+        if (docs.length + n > C.maximum) throw new HttpsError('resource-exhausted', `${C.maximum} équipes au plus (${docs.length} déjà inscrites).`);
+        let k = ordis.reduce((m, x) => Math.max(m, Number(x.id.slice(PREFIXE_ORDI.length)) + 1 || 0), 0);
+        for (let i = 0; i < n; i++, k++) {
+          const doc: JoueurDoc = { uid: `${PREFIXE_ORDI}${k}`, nom: nomOrdi(k), inscrit: maintenant.toISOString(), equipe: equipeOrdi(niveau, randomInt(1, 2 ** 31 - 1)), changements: 0, ordi: true };
+          tx.set(ref.collection('joueurs').doc(doc.uid), doc);
+        }
+        tx.update(ref, { nbInscrits: FieldValue.increment(n) });
+        return n;
+      });
+      return { ok: true, fait };
+    }
     const joueurs = (await ref.collection('joueurs').get()).docs.map((x) => x.data() as JoueurDoc);
-    return { ok: true, inscrits: joueurs.map((j) => ({ nom: j.nom, inscrit: j.inscrit, changements: j.changements })) };
+    return { ok: true, inscrits: joueurs.map((j) => ({ nom: j.nom, inscrit: j.inscrit, changements: j.changements, ordi: !!j.ordi })) };
   }
 
   // ---------- Joueurs ----------
