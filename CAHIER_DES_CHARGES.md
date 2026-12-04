@@ -1099,6 +1099,10 @@ ouvre le formulaire habituel avec « Résumé de JARVIS : … » et la capture d
 - Rien n'est gardé de la conversation ; le serveur ne compte que les conversations du jour (jarvisChatJoueurs) et la
   dépense du jour (jarvisChatJours). Mention dans « Confidentialité » (les messages partent chez Anthropic).
 - La clé Anthropic est un secret du serveur (voir firebase/LISEZ-MOI.md). Sans elle : « JARVIS n'est pas encore branché ».
+- **Étape 2 (administrateur)** : sur chaque signalement de joueur du tableau de bord, « 🛠️ Demander une correction à
+  JARVIS » (champ `jarvis` = `corriger`, permis par les règles Firestore). Le passage horaire de /signalement fait la
+  correction (tests compris) et ouvre la demande de fusion sans reposer la question du plan, puis prévient Corentin par
+  une question dans le jeu (« Fusionne pour moi », « Je fusionne moi-même », « Annule »). Le jeu n'écrit jamais de code.
 Code : `functions/src/jarvis-chat-regles.ts`, `functions/src/jarvis-chat.ts`, `src/page/jarvis-chat.ts`,
 `fenetreDiscussion` (`src/page/ecrans/avis.ts`) ; tests `tests/jarvis-chat.test.ts`.
 
