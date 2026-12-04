@@ -32,6 +32,7 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-jo': { ...createur('jo/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
   'noel-rifat': { ...createur('rifat/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteur, maillot rouge, 8 décembre (03/12/2026)
   'noel-ameline': { ...createur('ameline/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // lutteuse, maillot rouge, 8 décembre (03/12/2026)
+  'noel-stickiflo': { ...createur('stickiflo/noel', '50% 25%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot de Noël, 22 décembre
 };
 
 // Collection classique (03/12/2026, étape 2) : arène WBC, maillot WBC, nouvelles poses, images validées par

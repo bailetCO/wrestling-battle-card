@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.77.0';
+export const VERSION = '0.77.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.77.1',
+    date: '2026-12-04',
+    lignes: [
+      'Série Noël : la carte de Sofiane change de décor, place à la lutte sur sable à La Réunion 🇷🇪 !',
+      'Une nouvelle carte Noël se prépare dans la forêt enneigée… rendez-vous le 22 décembre 🎅🏻',
+    ],
+  },
   {
     version: '0.77.0',
     date: '2026-12-03',

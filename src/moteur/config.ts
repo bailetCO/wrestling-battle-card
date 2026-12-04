@@ -1173,10 +1173,16 @@ export const POIDS_LUTTEURS: Record<string, number> = { 'usa-5': 57, 'usa-explos
 // Les 18 nouveaux créateurs (Corentin, 02/12/2026) : 3 groupes de 6, chacun avec son thème de maillot de lutte
 // sur l'illustration de Noël, dévoilés un mardi, début de chaque semaine de l'événement (visibles et gagnables ce jour-là) : maillot rouge le 8 décembre,
 // maillot aux couleurs du jeu (WBC) le 15, maillot de Noël le 22. Chaque carte du groupe porte `groupe`.
+// Thème de carte (Corentin, 03/12/2026) : les lutteurs d'un même groupe de maillot partagent le même décor,
+// chacun avec sa propre scène. Repris dans les prompts ChatGPT (direction-artistique/noel/PROMPTS_CREATEURS_NOEL.md).
+// Le groupe bleu (les 6 créateurs d'origine, déjà publiés) garde ses illustrations : pas de thème imposé.
 export const GROUPES_NOEL = [
-  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge' },
-  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC' },
-  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël' },
+  { id: 'rouge', devoile: '2026-12-08', maillot: 'maillot de lutte rouge', court: 'maillot rouge',
+    theme: 'Lutte sur sable à La Réunion 🇷🇪 : plage de sable noir et blanc, cocotiers décorés de guirlandes, lagon turquoise ; en variante, une plateforme de lutte posée sur l\'eau où le lutteur projette son adversaire dans le lagon sur une attaque double jambes' },
+  { id: 'wbc', devoile: '2026-12-15', maillot: 'maillot de lutte aux couleurs de Wrestling Battle Card', court: 'maillot WBC',
+    theme: 'Marché de Noël WBC : chaque lutteur tient le stand d\'un sponsor ou partenaire (Nemea, Yalouz, Rinkage…) ; d\'autres stands décalés sur la gauche, et au fond à gauche une patinoire au logo WBC usé au centre, où des lutteurs maladroits tentent le patin à glace et tombent ; logo du partenaire sur son stand (avec son accord) ; en Champion du Monde, la foule s\'arrache ses articles et il a un grand sourire' },
+  { id: 'noel', devoile: '2026-12-22', maillot: 'maillot de lutte sur le thème de Noël', court: 'maillot de Noël',
+    theme: 'La forêt du bûcheron (carte StickiFlo) : grande forêt enneigée, sapin géant abattu, cadeaux à son pied et dans quelques branches, traîneau du père Noël au fond ; une des cartes montre son lutteur dans le traîneau' },
 ] as const;
 export type GroupeNoel = (typeof GROUPES_NOEL)[number]['id'];
 export const PAR_GROUPE_NOEL = 6;
@@ -1203,9 +1209,9 @@ export type MentionLutteur = 'Lutteur' | 'Lutteuse' | 'Légende de la lutte'; //
 // Nations d'affichage des créateurs (Corentin, 02/12/2026) : un créateur peut venir d'un pays qui n'est pas
 // une des 12 nations du jeu (ex. La Réunion). Le pays est écrit sur sa carte ; ses statistiques et ses
 // actions restent celles du Champion du Monde de sa nation de jeu (`nation`). Pas de filtre de Collection.
-export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion 🇷🇪', france: 'France 🇫🇷' };
+export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion 🇷🇪', france: 'France 🇫🇷', polenord: 'Pôle Nord 🎅🏻' };
 // Nation de jeu (statistiques, actions) d'une nation de créateur ; une fiche Firebase peut écrire « reunion ».
-export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe' };
+export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe', polenord: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
 export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
@@ -1216,7 +1222,8 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   { id: 'noel-tengiz', nation: 'georgie', createur: 'Tengiz', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-georgie' },
   { id: 'noel-christophe', nation: 'europe', createur: 'Christophe', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-afrique' },
   // Groupe « maillot rouge » (dévoilé le 8 décembre) : Sofiane, lutteur connu (accord donné, Corentin, 02/12/2026).
-  // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026.
+  // Illustrations de Noël (Légendaire et Champion du Monde) livrées le 02/12/2026, refaites le 03/12/2026 dans le
+  // décor du groupe rouge (La Réunion : double jambe sur la plateforme du lagon, puis victoire sur la plage).
   { id: 'noel-sofiane', nation: 'europe', createur: 'Sofiane', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteur', modele: 'azerbaidjan-1' },
   // TEAM WARRIOR (club CLOD 974, La Réunion) : club / équipe, maillot rouge du club (02/12/2026).
   { id: 'noel-teamwarrior', nation: 'europe', createur: 'TEAM WARRIOR', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'equipe', pays: 'reunion', modele: 'japon-5' },
@@ -1231,6 +1238,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Améline, lutteuse française (Corentin, 03/12/2026) : décor du groupe rouge, La Réunion (Légendaire : simple jambe
   // dans les vagues ; Champion : médaille d'or, main sur le cœur, feu d'artifice sur le lagon).
   { id: 'noel-ameline', nation: 'europe', createur: 'Améline', rarete: 'legendaire', illustree: true, groupe: 'rouge', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'kirghizistan-1', style: 'Lutteuse rapide et explosive' },
+  // Groupe « maillot de Noël » (dévoilé le 22 décembre) : StickiFlo, lutteur connu, « le bûcheron fou » (accord donné,
+  // Corentin, 03/12/2026), nation affichée Pôle Nord 🎅🏻 ; modèle : le poids lourd géorgien au suplex dévastateur.
+  { id: 'noel-stickiflo', nation: 'europe', createur: 'StickiFlo', rarete: 'legendaire', illustree: true, groupe: 'noel', categorie: 'lutteur', mention: 'Lutteur', pays: 'polenord', modele: 'georgie-2' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
