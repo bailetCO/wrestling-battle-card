@@ -10,6 +10,7 @@ import { darius, doitCreerPersonnage, ecranCreationPersonnage } from './personna
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
+import { verifierChampionnat } from './championnat';
 import { allerAuMenuPlus } from './profil';
 import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
@@ -490,6 +491,7 @@ export function ecranMenu() {
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   void verifierTournoiNoel(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // tournoi en ligne (03/12/2026)
+  void verifierChampionnat(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // championnat par équipe (04/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
   // Style Noël offert à la carte Personnage (03/12/2026) : posé une fois pendant Noël, annoncé par Darius.
   if (offrirStylePersonnage(S.collection.stylesSerie, personnageComplet(S.collection.personnage), jourDe(), true)) sauver(S.collection);
