@@ -12,7 +12,7 @@
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
-import { numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
+import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
@@ -44,7 +44,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   // l'image stylisée d'un joueur à toutes les raretés).
   const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte;
   const serie = serieDe(def.id);
-  const classique = opts.theme === 'classique' || serie === 'classique';
+  const classique = opts.theme === 'classique' || habillageClassique(def.id); // série de base habillée aussi (03/12/2026)
   const noel = !classique && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :

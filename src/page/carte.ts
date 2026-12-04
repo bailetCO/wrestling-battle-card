@@ -5,7 +5,7 @@ import { APPARENCE, COULEURS_NATION, PHOTOS_CARTES, portraitSVG } from './portra
 import { EFFET_SPECIALE, ICONE, NOM_FAMILLE, effetAction } from './textes';
 import { puissanceDe } from './ecrans/filtres';
 import { faceSerie } from './carte-serie';
-import { serieDe, type IdStyle } from './series';
+import { habillageClassique, serieDe, type IdStyle } from './series';
 
 export const NOM_RARETE: Record<NiveauCarte, string> = {
   commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', champion: 'Champion du Monde',
@@ -66,7 +66,7 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   // Séries (02/12/2026) : carte de la série Noël ou carte habillée d'un style : nouvelle mise en page.
   const st = stylePose(def.id);
   // Image stylisée d'un joueur (02/12/2026) : même mise en page que la série Noël, illustration sur toute la carte.
-  if (st || serieDe(def.id) === 'noel' || serieDe(def.id) === 'classique' || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
+  if (st || serieDe(def.id) === 'noel' || habillageClassique(def.id) || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
   const g = GABARIT[niveau];
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];

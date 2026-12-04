@@ -13,7 +13,7 @@ import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle } from '../series';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
@@ -183,7 +183,7 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 // null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
 let ongletSerie: IdSerie | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; }
-const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base');
+const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
   let n = 0;
@@ -198,7 +198,7 @@ function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string }[] = [
-    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues(CARTES_CLASSIQUE)}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
+    { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES])}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
     { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
     { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
@@ -277,6 +277,21 @@ function contenuNoel(): string {
 
 // Onglet de la collection classique (Corentin, 03/12/2026) : les 12 cartes (possédées ou à gagner), toute l'année
 // dans les boosters, et l'amélioration avec des pièces.
+// Épiques et légendaires de la série de base, au modèle classique (Corentin, 03/12/2026) : elles se gagnent
+// comme avant (boosters, fusion) ; celles à gagner sont derrière « Voir plus », comme dans la série de base.
+const TITRE_BASE_CLASSIQUE = 'Série de base';
+function groupeBaseClassique(): string {
+  const n = LUTTEURS_CLASSIQUES.filter((l) => possede(S.collection, l.id)).length;
+  const liste = trierParPuissance(LUTTEURS_CLASSIQUES);
+  const aGagner = liste.filter((l) => !possede(S.collection, l.id));
+  const replie = !groupesDeplies.has(TITRE_BASE_CLASSIQUE);
+  const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...(replie ? [] : aGagner)];
+  const bouton = aGagner.length ? `<button class="lien voir-plus" data-voir="${TITRE_BASE_CLASSIQUE}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>` : '';
+  return `<section class="groupe serie-classique"><h2>${TITRE_BASE_CLASSIQUE} <small>${n}/${LUTTEURS_CLASSIQUES.length} cartes</small></h2>
+    <p class="note">Les épiques et légendaires de la série de base, au modèle classique. Elles se gagnent toujours dans les boosters et par la fusion.</p>
+    <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>${bouton}</section>`;
+}
+
 function contenuClassique(): string {
   const pc = (x: number) => `${Math.round(x * 100)} %`;
   const n = CARTES_CLASSIQUE.filter((l) => possede(S.collection, l.id)).length;
@@ -287,6 +302,7 @@ function contenuClassique(): string {
       <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
       <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>
     </section>
+    ${groupeBaseClassique()}
     ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
 }
 
@@ -324,7 +340,9 @@ export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
   const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
-    : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre))).map(({ titre, liste, replie }) => {
+    : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
+    // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
+    .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
     const n = liste.filter((l) => possede(S.collection, l.id)).length - speciales;
