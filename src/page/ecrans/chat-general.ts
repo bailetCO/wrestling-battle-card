@@ -6,6 +6,7 @@
 // Pastille : nouveaux messages depuis la dernière visite, sur l'onglet « Chat » et sur le badge rond de JARVIS.
 
 import { app, echap } from './commun';
+import { icone } from './icones';
 import { sessionActuelle } from '../firebase';
 import { estAdmin } from '../dev';
 import { accord } from '../stats';
@@ -29,8 +30,8 @@ export function ouvrirChatGeneral() {
 }
 const pastille = (n: number) => (n > 0 ? `<span class="pastille-chat" aria-label="${n} nouveau${n > 1 ? 'x' : ''} message${n > 1 ? 's' : ''}">${n > 9 ? '9+' : n}</span>` : '');
 export const ongletsSocial = () => `<nav class="onglets-classement onglets-social marge" role="tablist">
-  <button type="button" role="tab" class="${ongletSocial === 'amis' ? 'actif' : ''}" aria-selected="${ongletSocial === 'amis'}" data-onglet-social="amis">Amis</button>
-  <button type="button" role="tab" class="${ongletSocial === 'chat' ? 'actif' : ''}" aria-selected="${ongletSocial === 'chat'}" data-onglet-social="chat">Chat${ongletSocial === 'chat' ? '' : pastille(pastilleChat())}</button>
+  <button type="button" role="tab" class="${ongletSocial === 'amis' ? 'actif' : ''}" aria-selected="${ongletSocial === 'amis'}" data-onglet-social="amis">${icone('social')} Amis</button>
+  <button type="button" role="tab" class="${ongletSocial === 'chat' ? 'actif' : ''}" aria-selected="${ongletSocial === 'chat'}" data-onglet-social="chat">${icone('chat')} Chat${ongletSocial === 'chat' ? '' : pastille(pastilleChat())}</button>
 </nav>`;
 
 // ---------- Pastilles (onglet Chat et badge rond de JARVIS) ----------
@@ -76,7 +77,7 @@ function infos(): string {
 function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
   const lui = m.uid === moi;
   const classe = m.type === 'jarvis' ? 'jarvis' : m.type === 'equipe' ? 'equipe' : lui ? 'moi' : '';
-  const nom = m.type === 'jarvis' ? `<img src="${visageJarvis('sourire')}" alt="" width="20" height="20"> JARVIS` : m.type === 'equipe' ? '★ Équipe WBC' : echap(m.pseudo);
+  const nom = m.type === 'jarvis' ? `<img src="${visageJarvis('sourire')}" alt="" width="20" height="20"> JARVIS` : m.type === 'equipe' ? `${icone('equipe-wbc')} Équipe WBC` : echap(m.pseudo);
   const liens: string[] = [];
   if (m.type === 'joueur' && !lui && !m.masque) liens.push(`<button class="lien" data-cg="signaler" data-id="${m.id}">Signaler</button>`);
   if (admin) {
@@ -120,7 +121,7 @@ export function demarrerChatGeneral() {
       <label class="visuellement-cache" for="message-cg">Ton message</label>
       <textarea id="message-cg" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à tous les coachs…"></textarea>
       <button class="principal" type="submit">Envoyer</button>
-      ${admin ? '<span class="cg-admin"><label><input type="checkbox" data-cg-equipe checked> En « Équipe WBC »</label><label><input type="checkbox" data-cg-epingle> Épingler</label></span>' : ''}
+      ${admin ? `<span class="cg-admin"><label><input type="checkbox" data-cg-equipe checked> ${icone('equipe-wbc')} En « Équipe WBC »</label><label><input type="checkbox" data-cg-epingle> Épingler</label></span>` : ''}
     </form>` : '<p class="note">Pour écrire, crée ton compte : Profil, puis « Mon compte ». Tu peux déjà lire le chat.</p>'}
     <p class="erreur etat-chat" role="alert"></p>`;
   const liste = zone.querySelector<HTMLElement>('.cg-messages')!;

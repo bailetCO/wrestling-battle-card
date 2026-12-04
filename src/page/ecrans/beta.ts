@@ -14,6 +14,7 @@ import { NOUVEAUTES, VERSION, type Nouveautes } from '../nouveautes';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap } from './commun';
 import { fenetreConfidentialite } from './stats';
+import { icone } from './icones';
 import { brancherCompteExistant, fenetreCompte, lienCompteExistant } from './compte';
 import { compteActuel } from '../compte';
 import { partagerSysteme } from '../recaler';
@@ -239,7 +240,7 @@ const resume = (c: Collection) => `coach ${echap(c.coach ?? 'sans nom')}, ${cart
 function fenetreSauvegarde() {
   const f = ouvrirFenetre(`
     <h2>Ma sauvegarde</h2>
-    ${compteActuel() ? '<p class="succes">☁ Tu es connecté à ton compte : ta collection est sauvegardée en ligne automatiquement.</p>' : `<p>Ta collection est gardée dans ce navigateur. Si tu vides l'historique ou changes de téléphone, elle est perdue.</p>
+    ${compteActuel() ? `<p class="succes">${icone('sauvegarde')} Tu es connecté à ton compte : ta collection est sauvegardée en ligne automatiquement.</p>` : `<p>Ta collection est gardée dans ce navigateur. Si tu vides l'historique ou changes de téléphone, elle est perdue.</p>
     <p><b>Le plus simple :</b> crée un compte, elle sera sauvegardée en ligne automatiquement.</p>
     <button class="principal" data-ouvrir-compte>Créer un compte</button>
     <p class="note">Sinon, garde un code de sauvegarde en lieu sûr (message à toi-même, notes, e-mail).</p>`}

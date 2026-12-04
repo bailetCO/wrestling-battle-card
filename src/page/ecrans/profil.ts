@@ -48,7 +48,7 @@ export function ecranProfil() {
       <section class="bloc">
         <h2>Compte</h2>
         ${compte
-          ? `<p>☁ Connecté avec ${compte.fournisseur === 'google.com' ? 'Google' : 'ton e-mail'} : <b>${echap(compte.email)}</b></p>
+          ? `<p>${icone('sauvegarde')} Connecté avec ${compte.fournisseur === 'google.com' ? 'Google' : 'ton e-mail'} : <b>${echap(compte.email)}</b></p>
              <p class="note">Ta collection est sauvegardée en ligne automatiquement. Sur un autre appareil, connecte-toi avec ce compte pour tout retrouver.</p>`
           : `<p class="alerte">⚠ Ta collection n'est enregistrée que sur cet appareil.</p>
              <p class="note">Sur iPhone, Safari peut effacer les données d'un site après quelques jours sans visite. Crée un compte gratuit pour ne jamais perdre ta collection.</p>`}

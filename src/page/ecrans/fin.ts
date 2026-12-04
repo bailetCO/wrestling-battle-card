@@ -92,24 +92,16 @@ export function visuelPaquet(b: Booster, extra = ''): string {
     ? texteGains(b)
     : `${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}${b.medailles || b.dollars || b.objets?.length ? ` · ${texteGains(b)}` : ''}`;
   // Refonte v1 (étape 5) : vrais sachets peints (public/ui/boosters/), le nom du jeu et du booster
-  // écrits en code dans les bandes vides. Les récompenses gardent le paquet dessiné.
+  // écrits en code dans les bandes vides.
   // Booster de Noël (03/12/2026) : son sachet rouge et or, « NOËL » dans la bande.
-  if (b.type !== 'recompense' || b.serie === 'noel') {
-    const sachet = b.serie === 'noel' ? 'noel' : b.type;
-    return `
+  // Récompenses (04/12/2026) : leur sachet or peint (public/ui/boosters/recompense.webp) remplace le paquet dessiné.
+  const sachet = b.serie === 'noel' ? 'noel' : b.type;
+  return `
     <span class="sachet s-${sachet}">
       <img src="${IMAGES_UI}ui/boosters/${sachet}.webp" alt="" aria-hidden="true" decoding="async">
       <span class="sachet-logo">WRESTLING BATTLE CARD</span>
-      <span class="sachet-type">${sachet === 'noel' ? 'NOËL' : b.type === 'epique' ? 'ÉPIQUE' : b.type === 'rare' ? 'RARE' : 'CLASSIQUE'}</span>
+      <span class="sachet-type">${sachet === 'noel' ? 'NOËL' : b.type === 'recompense' ? 'RÉCOMPENSE' : b.type === 'epique' ? 'ÉPIQUE' : b.type === 'rare' ? 'RARE' : 'CLASSIQUE'}</span>
       <span class="sachet-nb">${contenu}</span>
-      ${extra}
-    </span>`;
-  }
-  return `
-    <span class="paquet p-${b.type}">
-      <span class="paquet-logo">Wrestling<br>Battle Card</span>
-      <span class="paquet-type">${b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Épique' : b.type === 'rare' ? 'Rare' : 'Classique'}</span>
-      <span class="paquet-nb">${contenu}</span>
       ${extra}
     </span>`;
 }

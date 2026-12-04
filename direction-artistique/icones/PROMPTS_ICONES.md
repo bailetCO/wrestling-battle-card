@@ -26,7 +26,10 @@ INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque rée
 
 ---
 
-## Lot A : le plus visible (3 images)
+## Lot A : le plus visible (3 images) — ✅ intégré le 04/12/2026
+Sachet `public/ui/boosters/recompense.webp`, badge `public/ui/personnage/badge-personnage.webp`, icônes
+`chat.webp`, `equipe-wbc.webp`, `sauvegarde.webp` (192 px, découpées du fond gris). Branchés dans le jeu : toutes les
+récompenses, cartes Personnage, chat (JARVIS, Support, onglets de Social, messages « Équipe WBC »), accueil et compte.
 
 ### A1. Le sachet « Récompense »
 - **Où** : à l'ouverture de toutes les récompenses (récompense du jour, quêtes, pass, mode histoire, cadeaux

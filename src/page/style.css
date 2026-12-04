@@ -3346,3 +3346,7 @@ button.bientot-dispo:disabled { background: #4a5468 !important; color: #dfe4ee !
 .cg-cite { margin: 2px 0; padding: 2px 8px; border-left: 3px solid rgba(255,255,255,.3); font-size: 12px; color: var(--doux); overflow-wrap: anywhere; }
 .cg-admin { grid-column: 1 / -1; display: flex; gap: 14px; font-size: 13px; }
 .cg-admin label { display: flex; gap: 4px; align-items: center; }
+/* Sachet « Récompense » peint (04/12/2026) : le mot est plus long que CLASSIQUE. */
+.s-recompense .sachet-type { font-size: 10.5cqw; letter-spacing: .3cqw; }
+.s-recompense { filter: drop-shadow(0 0 14px rgba(255, 200, 90, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.onglets-social .icone { margin-right: 4px; }

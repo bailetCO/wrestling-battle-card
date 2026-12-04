@@ -2,6 +2,7 @@
 
 import { pastilleChat } from '../chat-general';
 import { demarrerPastilleChat, ouvrirChatGeneral } from './chat-general';
+import { icone } from './icones';
 import { CONTACT } from './stats';
 import { LUTTEURS } from '../../moteur';
 import {
@@ -268,7 +269,7 @@ export function fenetreJarvis(capture: string | null) {
       <p class="sp-bulle">Oui, coach ? Que puis-je faire pour toi&nbsp;?</p></div>
     <div class="fj-choix">
       <button class="principal" data-fj="probleme">🐞 Signaler un problème sur cet écran</button>
-      <button class="secondaire" data-fj="chat">💬 Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>
+      <button class="secondaire" data-fj="chat">${icone('chat')} Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>
       <button class="secondaire" data-fj="question">❓ J'ai une question sur le jeu</button>
       <button class="secondaire" data-fj="idee">💡 Proposer une idée</button>
       <button class="secondaire" data-fj="mes">📋 Mes signalements</button>
