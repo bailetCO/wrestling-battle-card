@@ -7,7 +7,9 @@
 // - Les règles de sécurité (firebase/firestore.rules, match /cartesJoueurs) vérifient l'accord et le format.
 
 import { FIREBASE, connexion } from './firebase';
-import { fichePersonnage, ID_PERSONNAGE, type FichePerso } from './personnage';
+import { enregistrerFiche, fichePersonnage, ID_PERSONNAGE, type FichePerso } from './personnage';
+import { appliquerPhoto } from './photos-cartes';
+import { PHOTOS_CARTES } from './portrait';
 import { gradeDe, type Collection } from './collection';
 
 const RACINE = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
@@ -123,4 +125,25 @@ export async function autoriserCarte(uid: string, autorise: boolean): Promise<vo
     body: JSON.stringify({ writes: [{ update: { name: `${RACINE}/cartesJoueurs/${uid}`, fields }, updateMask: { fieldPaths: masque } }] }),
   });
   if (!r.ok) throw new Error(`Refusé (${r.status})`);
+}
+
+// Les cartes de mes amis, prêtes à afficher dans l'onglet Personnage de la Collection (sans les ajouter à ma
+// collection : vues seulement). Gardées seulement avec leur image stylisée (sinon la carte n'est plus collectionnable).
+export interface CarteAmi { id: string; pseudo: string; grade: number }
+export let CARTES_AMIS: CarteAmi[] = [];
+let chargeLe = 0;
+export async function chargerCartesAmis(idCoachs: string[], forcer = false): Promise<boolean> {
+  if (!forcer && Date.now() - chargeLe < 60_000) return false;
+  chargeLe = Date.now();
+  const liste: CarteAmi[] = [];
+  for (const cj of await cartesDesAmis(idCoachs)) {
+    const id = idCarteAmi(cj.idCoach);
+    if (!enregistrerFiche(cj.fiche, id, cj.grade)) continue;
+    await appliquerPhoto(id, cj.uid).catch(() => false);
+    if (PHOTOS_CARTES[id]?.pleine) liste.push({ id, pseudo: cj.pseudo, grade: cj.grade });
+  }
+  liste.sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
+  const change = JSON.stringify(liste) !== JSON.stringify(CARTES_AMIS);
+  CARTES_AMIS = liste;
+  return change;
 }

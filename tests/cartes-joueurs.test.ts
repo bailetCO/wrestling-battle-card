@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { idCarteAmi, lireCarteJoueur, maFiche } from '../src/page/cartes-joueurs';
 import { serieDe } from '../src/page/series';
+import { LUTTEURS } from '../src/moteur';
+import { faceSerie } from '../src/page/carte-serie';
+import { PHOTOS_CARTES } from '../src/page/portrait';
 
 const txt = (s: string) => ({ stringValue: s });
 const liste = (l: string[]) => ({ arrayValue: { values: l.map(txt) } });
@@ -50,4 +53,18 @@ test('règles Firestore : chacun écrit sa carte, l\'accord est vérifié, « au
   assert.match(bloc, /admin\(\) && request\.resource\.data\.diff\(resource\.data\)\.affectedKeys\(\)\.hasOnly\(\['autorise', 'actif'\]\)/);
   assert.match(bloc, /autorise == true \|\| request\.resource\.data\.get\('actif', false\) == false/);
   assert.match(bloc, /allow delete: if \(connecte\(\) && request\.auth\.uid == joueur\) \|\| admin\(\)/);
+});
+
+test('modèle personnage : avec une image stylisée, badge Player et « Player Collection » (même en style Noël)', () => {
+  const def = { ...LUTTEURS.find((l) => l.rarete === 'commune')!, id: idCarteAmi('abc123xyz') };
+  assert.doesNotMatch(faceSerie(def, 'commune', { style: null }), /Player Collection/); // sans image stylisée
+  PHOTOS_CARTES[def.id] = { carte: 'data:image/webp;base64,AA', vignette: 'data:image/webp;base64,AA', pleine: true };
+  const html = faceSerie(def, 'commune', { style: null });
+  assert.match(html, /Player Collection/);
+  assert.match(html, /cs-badge-wbc/);
+  const noel = faceSerie(def, 'commune', { style: 'noel' });
+  assert.match(noel, /Player Collection/);
+  assert.match(noel, /cs-pere-noel/);
+  assert.doesNotMatch(noel, /cs-badge-wbc/);
+  delete PHOTOS_CARTES[def.id];
 });

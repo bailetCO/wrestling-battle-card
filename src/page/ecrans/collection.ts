@@ -29,6 +29,8 @@ import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
+import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
+import { niveauCarte } from '../../moteur';
 
 const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
@@ -123,7 +125,7 @@ export const cartes = (): DefLutteur[] => [...LUTTEURS, ...CHAMPIONS, ...CARTES_
 // par rareté seulement). Dans chaque groupe, les cartes à gagner sont cachées derrière « Voir plus »
 // (sauf le groupe « À gagner » du tri par fusions, qui n'a que celles-là).
 export const groupesDeplies = new Set<string>();
-const TITRE_PERSONNAGE = 'Mon lutteur';
+const TITRE_PERSONNAGE = 'Mon lutteur'; // section de ma carte, dans l'onglet « Personnage » (04/12/2026)
 const FAMILLES = ['Créateurs', 'Teams', 'Coachs renommés'];
 export function groupesCollection(): { titre: string; liste: DefLutteur[]; replie: boolean }[] {
   // Retours de Corentin du 28/11/2026 : les 12 Champions du Monde sont rangés à leur place, en tête,
@@ -195,12 +197,12 @@ function illustrationsObtenues(liste: DefLutteur[]): number {
   return n;
 }
 function ongletsSeries(): string {
-  const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE);
+  const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string }[] = [
     { id: 'classique', nom: 'Classique', info: `${illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES])}/${String(TOTAL_CLASSIQUE).padStart(3, '0')}` },
     { id: 'noel', nom: '❄ Noël', info: `${illustrationsObtenues(CARTES_NOEL)}/${String(TOTAL_NOEL).padStart(3, '0')}` },
-    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Mon lutteur', info: '' }] : []),
+    ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
     { id: 'createurs', nom: 'Créateurs', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
     { id: 'base', nom: 'Série de base', info: `${illustrationsObtenues(ILLUS_BASE())}/${TOTAL_BASE}` },
   ];
@@ -336,6 +338,26 @@ export function fenetreHabiller(style: IdStyle) {
   }));
 }
 
+// Cartes Personnage collectionnables de mes amis (Corentin, 04/12/2026) : vues seulement.
+function blocCartesAmis(): string {
+  if (!CARTES_AMIS.length) return '<p class="note marge">Quand un ami rend sa carte Personnage collectionnable, elle apparaît ici, toujours à jour.</p>';
+  const cartes = CARTES_AMIS.map((c) => {
+    const def = trouverLutteur(c.id);
+    const niv = niveauCarte(def, c.grade);
+    return `<button class="mini-carte" data-rarete="${niv}" data-ami="${c.id}" aria-label="Carte de ${echap(c.pseudo)}, ${NOM_RARETE[niv].toLowerCase()} : voir la carte">${faceCarte(def, niv, { mini: true, puissance: puissanceDe(def, niv) })}<span class="mc-bas">${echap(c.pseudo)}</span></button>`;
+  }).join('');
+  return `<section class="groupe"><h2>Cartes de mes amis <small>${CARTES_AMIS.length}</small></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
+}
+function fenetreCarteAmi(id: string) {
+  const c = CARTES_AMIS.find((x) => x.id === id);
+  if (!c) return;
+  const def = trouverLutteur(id);
+  const niv = niveauCarte(def, c.grade);
+  ouvrirFenetre(`<div class="fenetre-carte">${faceCarte(def, niv, { puissance: puissanceDe(def, niv) })}</div>
+    <p class="note">La carte Personnage de <b>${echap(c.pseudo)}</b>, de tes amis. Elle se met à jour toute seule à chacun de ses progrès.</p>
+    <button class="principal" data-fermer>Fermer</button>`, true);
+}
+
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
@@ -360,7 +382,9 @@ export function ecranCollection() {
     return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
   }).join('');
   // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.
-  const groupesTexte = ongletSerie === 'createurs' ? `${groupes}${blocCreateursDebloques()}${blocCodeCreateur()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
+  // Onglet Personnage (04/12/2026) : ma carte, puis les cartes collectionnables de mes amis.
+  const groupesTexte = ongletSerie === 'createurs' ? `${groupes}${blocCreateursDebloques()}${blocCodeCreateur()}`
+    : ongletSerie === 'personnage' ? `${groupes}${blocCartesAmis()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
     <main class="galerie">
@@ -395,6 +419,11 @@ export function ecranCollection() {
     window.scrollTo(0, y);
   }));
   if (ongletSerie === 'createurs') brancherCodeCreateur(app, () => ecranCollection());
+  app.querySelectorAll<HTMLButtonElement>('[data-ami]').forEach((b) => b.addEventListener('click', () => fenetreCarteAmi(b.dataset.ami!)));
+  // Cartes des amis : rechargées à l'ouverture de la Collection (au plus une fois par minute), toujours à jour.
+  void chargerCartesAmis(Object.keys(S.collection.amis)).then((change) => {
+    if (change && app.querySelector('.galerie [data-serie]')) { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+  }).catch(() => { /* pas de réseau : rien à montrer */ });
   app.querySelectorAll<HTMLButtonElement>('[data-serie]').forEach((b) => b.addEventListener('click', () => { ongletSerie = b.dataset.serie as IdSerie; ecranCollection(); }));
   app.querySelectorAll<HTMLButtonElement>('[data-evoluer-noel]').forEach((b) => b.addEventListener('click', () => fenetreEvoluerNoel(b.dataset.evoluerNoel!)));
   app.querySelectorAll<HTMLButtonElement>('[data-etoile-noel]').forEach((b) => b.addEventListener('click', () => fenetreEtoile(b.dataset.etoileNoel!, true)));
