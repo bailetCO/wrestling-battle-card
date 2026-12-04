@@ -284,3 +284,38 @@ Crée UNIQUEMENT une icône de jeu mobile en volume, PNG 512 × 512 px, fond gri
 Sujet : un globe terrestre bleu (#5FB0FF) stylisé, sans continents détaillés, traversé par deux arcs lumineux, un rouge et un bleu, qui se rejoignent en un éclair doré au sommet : deux joueurs qui s'affrontent en ligne de part et d'autre du monde.
 Lisible réduit à 22 px. Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 ```
+
+---
+
+## Lot E : onglets du Classement et des séries (2 images)
+
+### E1. Planche des 3 séries de la Collection
+- **Où** : Collection, onglets des séries. Aujourd'hui « Classique » et « Série de base » sans image, « ❄ Noël » avec un
+  emoji. (Personnage et Créateurs reprennent déjà `personnage-rouge` et `createur`.)
+- **Fichiers** : `public/ui/icones/serie-classique.webp`, `serie-noel.webp`, `serie-base.webp`.
+- **Joindre** : `public/ui/classique/badge-wbc.webp` et `public/ui/icones/collection.webp`.
+```
+[coller la fiche de style]
+Crée une planche 1536 × 512 px de 3 icônes de jeu mobile, alignées en une ligne de 3 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que les icônes jointes) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 22 px.
+De gauche à droite :
+1. SÉRIE CLASSIQUE : un écusson rond rétro bleu nuit (#0E2A5A) bordé d'or, avec deux lutteurs stylisés en relief doré (dans l'esprit du badge joint, sans aucune lettre).
+2. SÉRIE NOËL : une carte à collectionner rouge vue de trois-quarts, barrée d'un ruban doré noué, avec un gros flocon de neige blanc brillant devant.
+3. SÉRIE DE BASE : une petite pile de trois cartes à collectionner au dos bleu, légèrement décalées, bord doré.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### E2. Planche des 3 portées du Classement (Tous, Amis, Pays)
+- **Où** : Classement, petits onglets sous le choix du classement. Aujourd'hui 🌍 Tous, 🤝 Amis, drapeau Pays.
+- **Fichiers** : `public/ui/icones/classement-tous.webp`, `classement-amis.webp`, `classement-pays.webp`.
+- **Joindre** : `public/ui/icones/classement.webp` et `public/ui/icones/en-ligne.webp`.
+```
+[coller la fiche de style]
+Crée une planche 1536 × 512 px de 3 icônes de jeu mobile, alignées en une ligne de 3 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que les icônes jointes) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 22 px.
+De gauche à droite :
+1. TOUS : un petit globe bleu (#5FB0FF) posé derrière un podium doré à trois marches.
+2. AMIS : deux mains qui se tapent dans la main (high five), un poignet rouge et un poignet bleu, petite étoile dorée au point de contact.
+3. PAYS : un drapeau neutre sans motif national (tissu blanc et doré) sur un mât doré planté dans un petit socle.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun vrai drapeau de pays.
+```

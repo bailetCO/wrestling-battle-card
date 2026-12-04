@@ -82,8 +82,8 @@ export function blocDivision(compact = false): string {
 }
 
 const ONGLETS: { type: TypeClassement; titre: string }[] = [
-  { type: 'enLigne', titre: `${icone('en-ligne')} En ligne` }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: `${icone('ordinateur-fort')} Ordinateur fort` }, { type: 'saison', titre: '🏅 Saison sportive' },
-  { type: 'perso', titre: '💪 Progression personnage' },
+  { type: 'enLigne', titre: `${icone('en-ligne')} En ligne` }, { type: 'challenge', titre: `${icone('createur')} Challenge` }, { type: 'fort', titre: `${icone('ordinateur-fort')} Ordinateur fort` }, { type: 'saison', titre: `${icone('saison')} Saison sportive` },
+  { type: 'perso', titre: `${icone('personnage-rouge')} Progression personnage` },
 ];
 let type: TypeClassement = 'enLigne';
 let clansActif = false; // onglet « Clans » (étape C4) : classement des clans par points de guerre
@@ -218,7 +218,7 @@ export function ecranClassement() {
   majPeriode(S.collection);
   const compte = compteActuel();
   const onglet = (v: Vue, t: string) => `<button type="button" role="tab" data-vue="${v}" class="${vue === v ? 'actif' : ''}" aria-selected="${vue === v}">${t}</button>`;
-  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">🛡 Pôles Espoir</button></div>`;
+  const types = `<div class="onglets-classement types" role="tablist">${ONGLETS.map((o) => `<button type="button" role="tab" data-type="${o.type}" class="${!clansActif && type === o.type ? 'actif' : ''}" aria-selected="${!clansActif && type === o.type}">${o.titre}</button>`).join('')}<button type="button" role="tab" data-type-clans class="${clansActif ? 'actif' : ''}" aria-selected="${clansActif}">${icone('ceinture')} Pôles Espoir</button></div>`;
   const brancherTypes = () => {
     app.querySelector('[data-type-clans]')?.addEventListener('click', () => { clansActif = true; ecranClassement(); });
     app.querySelectorAll<HTMLButtonElement>('[data-type]').forEach((b) => b.addEventListener('click', () => { if (clansActif) { clansActif = false; type = b.dataset.type as TypeClassement; ecranClassement(); } }));
