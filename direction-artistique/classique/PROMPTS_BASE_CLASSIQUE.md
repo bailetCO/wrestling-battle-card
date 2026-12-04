@@ -247,6 +247,12 @@ des vraies personnes.
 
 # Prompts ChatGPT : nation test USA (04/12/2026)
 
+**✅ USA intégrée le 04/12/2026** (11 images : 8 cartes et 3 présentations). Intégration : cartes réduites en 800 × 1120
+(1024 × 1536 → 800 × 1200, 80 px coupés en bas), présentation en `presentation-mini.webp` 600 × 400, visage en
+`visage.webp` 200 × 200, dans `public/lutteurs/<nation>/<id>/classique/`, puis une ligne dans
+`ILLUSTRATIONS_BASE_CLASSIQUE` (`src/page/illustrations-createurs.ts`). Écussons du maillot gardés tels que générés
+(hexagone pour Mason, « WBC » écrit sur l'épique de Tucker), comme pour Jo, Rifat et Coach David.
+
 Tableau validé par Corentin le 04/12/2026. Règle : **une NOUVELLE discussion ChatGPT par lutteur**. Joindre dans
 l'ordre :
 1. le logo du jeu, `public/ui/logo.webp` ;

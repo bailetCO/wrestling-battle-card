@@ -53,3 +53,18 @@ export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
   'classique-rifat': deux(createur('rifat/classique', '50% 20%', '50% 0%')),
   'classique-ameline': deux(createur('ameline/classique', '50% 20%', '50% 0%')),
 };
+
+// Série de base au modèle classique (Corentin, 04/12/2026) : les 36 épiques et légendaires de la série de base reçoivent
+// de nouvelles illustrations classiques (arène et maillot WBC), une scène différente par image
+// (direction-artistique/classique/PROMPTS_BASE_CLASSIQUE.md). Clé : l'identifiant de la carte ; une carte absente
+// garde ses images du studio. Fichiers dans lutteurs/<nation>/<id>/classique/ (cartes 800 × 1120).
+const baseClassique = (nation: string, id: string, niveaux: IllustrationsStudio['niveaux']): IllustrationsStudio =>
+  ({ dossier: `lutteurs/${nation}/${id}/classique/`, niveaux, cadrage: '50% 20%', cadrageVignette: '50% 0%' });
+const EPIQUE: IllustrationsStudio['niveaux'] = ['epique', 'legendaire', 'champion'];
+const LEGENDAIRE: IllustrationsStudio['niveaux'] = ['legendaire', 'champion'];
+export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> = {
+  // Nation test USA (04/12/2026).
+  'usa': baseClassique('usa', 'usa', LEGENDAIRE),
+  'usa-7': baseClassique('usa', 'usa-7', EPIQUE),
+  'usa-6': baseClassique('usa', 'usa-6', EPIQUE),
+};
