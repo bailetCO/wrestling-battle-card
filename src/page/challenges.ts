@@ -141,7 +141,7 @@ export function cloturerChallenges(c: Collection, mois: string, top: boolean, ha
     ...Array.from({ length: rares }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: epiques }, () => ouvrirBooster(c, hasard, 'epique')),
   ];
-  const objets = top ? [{ icone: 'createur', titre: 'Badge Challenger', texte: 'Top 10 des Challenges : à côté de ton pseudo' }] : [];
+  const objets = top ? [{ icone: 'badge-challenger', titre: 'Badge Challenger', texte: 'Top 10 des Challenges : à côté de ton pseudo' }] : [];
   return { titre: `Challenges du mois : ${points} point${points > 1 ? 's' : ''}${top ? ' · Top 10, badge Challenger' : ''}`, boosters: joindreObjets(joindreGains(boosters, { medailles: 0, dollars: 0 }), objets) };
 }
 

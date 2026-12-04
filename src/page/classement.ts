@@ -150,7 +150,7 @@ export function cloturerMois(c: Collection, mois: string, top: boolean, hasard: 
   // 0.70.0 : cadre de saison et badge révélés à l'ouverture de la récompense.
   const boosters = joindreObjets(recompenseMois(c, division, top, hasard), [
     objetCadre(`Saison ${numeroSaison(mois)} · ${d.nom}`),
-    { icone: 'classement', titre: `Badge ${d.nom}${top ? ' · Top 10' : ''}`, texte: 'À côté de ton pseudo le mois prochain' },
+    { icone: 'badge-division', titre: `Badge ${d.nom}${top ? ' · Top 10' : ''}`, texte: 'À côté de ton pseudo le mois prochain' },
   ]);
   return { titre: `Saison ${numeroSaison(mois)} (${nomMois(mois)}) : division ${d.nom}${top ? ' et Top 10' : ''}`, boosters, cadre };
 }

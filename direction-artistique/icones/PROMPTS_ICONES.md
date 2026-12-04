@@ -233,7 +233,10 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 
 ---
 
-## Lot D : récompenses, modes et classement (3 images)
+## Lot D : récompenses, modes et classement (3 images) — ✅ intégré le 04/12/2026
+Branchées : jetons Fragment de légende, Cadre, Badge de division, Badge Challenger (animation des récompenses) ;
+écran « DÉBLOQUÉ ! » (Enchaînement, Championnat par équipe, Combat entre amis, Ordinateur fort) ; onglets « En ligne » et
+« Ordinateur fort » du Classement.
 
 ### D1. Planche des jetons d'objets gagnés
 - **Où** : animation des récompenses et récapitulatif. Aujourd'hui des icônes réutilisées qui ne disent pas ce qu'on

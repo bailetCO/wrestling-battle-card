@@ -1,4 +1,5 @@
 import { scoresSemaine } from '../semaine';
+import { icone } from './icones';
 import { blocInvitation, brancherInvitation } from './parrainage';
 // Écran « Classement » (28/11/2026, 2e version) : trois classements en onglets (division en ligne du mois,
 // ordinateur fort et saison sportive à vie), chacun pour tous les joueurs, mes amis ou mon pays. Sans compte :
@@ -81,7 +82,7 @@ export function blocDivision(compact = false): string {
 }
 
 const ONGLETS: { type: TypeClassement; titre: string }[] = [
-  { type: 'enLigne', titre: '🌐 En ligne' }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: '🤖 Ordinateur fort' }, { type: 'saison', titre: '🏅 Saison sportive' },
+  { type: 'enLigne', titre: `${icone('en-ligne')} En ligne` }, { type: 'challenge', titre: '🎯 Challenge' }, { type: 'fort', titre: `${icone('ordinateur-fort')} Ordinateur fort` }, { type: 'saison', titre: '🏅 Saison sportive' },
   { type: 'perso', titre: '💪 Progression personnage' },
 ];
 let type: TypeClassement = 'enLigne';

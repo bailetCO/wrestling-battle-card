@@ -820,7 +820,7 @@ export function ecranFusion(message = '') {
       const l = trouverLutteur(b.dataset.fragment!);
       const leg = legendaireDe(l.nation);
       const n = S.collection.fragments[l.nation] ?? 0;
-      const objet = { icone: 'amelioration', titre: 'Fragment de légende', texte: `${Math.min(n, R_.collection.fragmentsPourLegendaire)}/${R_.collection.fragmentsPourLegendaire} pour ${leg ? leg.nom : 'la légendaire'}` };
+      const objet = { icone: 'fragment', titre: 'Fragment de légende', texte: `${Math.min(n, R_.collection.fragmentsPourLegendaire)}/${R_.collection.fragmentsPourLegendaire} pour ${leg ? leg.nom : 'la légendaire'}` };
       revelerPaquet({ titre: 'Double transformé', boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [objet] }], ouvert: false, sansRecap: true }, () => ecranFusion());
     }),
   );

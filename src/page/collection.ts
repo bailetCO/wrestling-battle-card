@@ -147,7 +147,7 @@ const objetValide = (o: unknown): o is ObjetGagne => {
 
 // Objets courants (0.70.0).
 export const objetBuff = (pct: number): ObjetGagne => ({ icone: pct >= 5 ? 'buff-5' : pct >= 2 ? 'buff-2' : 'buff-1', titre: `Buff +${pct} %`, texte: 'À poser sur une carte (Mon Club)' });
-export const objetCadre = (nom: string): ObjetGagne => ({ icone: 'ceinture', titre: `Cadre « ${nom} »`, texte: 'À poser autour de ton pseudo et de tes cartes' });
+export const objetCadre = (nom: string): ObjetGagne => ({ icone: 'cadre', titre: `Cadre « ${nom} »`, texte: 'À poser autour de ton pseudo et de tes cartes' });
 export const objetStyleNoel = (n: number): ObjetGagne => ({ icone: 'cadeau', titre: `${n} style${n > 1 ? 's' : ''} Noël`, texte: 'Habille tes cartes aux couleurs de Noël (Collection)' });
 
 // Range des objets (et des pièces avec leur motif) dans le premier booster de la récompense ; sans
