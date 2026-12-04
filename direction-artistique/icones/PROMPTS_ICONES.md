@@ -90,9 +90,189 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 
 ---
 
-## Lots suivants (prompts à préparer quand le lot A est intégré)
-- **Lot B** : planche des choix de JARVIS (❓ 🐞 💡 📋), planche des statuts d'événement (🎁 À récupérer,
-  ⏳ Chargement, ✓ Récupéré), planche du podium des tournois (or, argent, bronze, drapeau 🚩).
-- **Lot C** : bannières 900 × 375 px (Quête de Noël de la semaine, La communauté, Créateur de la semaine,
-  Ta collection a changé ailleurs) et tuile « cartes à venir » (Noël et Classique).
-- **Lot D** : onglets du Classement (🌐 🤖 🏅 🛡…), jetons des objets gagnés, icônes de l'écran « Débloqué ! ».
+## Lot B : JARVIS, événements, tournois (3 images)
+
+### B1. Planche des 4 choix de JARVIS
+- **Où** : page Support et fenêtre du badge rond de JARVIS (« J'ai une question », « Signaler un problème »,
+  « Proposer une idée », « Mes signalements »). Aujourd'hui les emojis ❓ 🐞 💡 📋.
+- **Fichiers** : `public/ui/icones/question.webp`, `signaler.webp`, `idee.webp`, `signalements.webp` (192 px).
+- **Joindre** : `public/ui/icones/chat.webp` (même famille).
+```
+[coller la fiche de style]
+Crée une planche 2048 × 512 px de 4 icônes de jeu mobile, alignées en une ligne de 4 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que l'icône jointe) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, avec une touche holographique bleu clair (#5FB0FF) comme l'assistant JARVIS du jeu. Lisible réduit à 28 px.
+De gauche à droite :
+1. QUESTION : une bulle de dialogue bleu clair épaisse et brillante, avec à l'intérieur un point d'interrogation en relief blanc (seul signe autorisé, dessiné comme un objet, pas comme une lettre).
+2. SIGNALER UN PROBLÈME : une coccinelle stylisée rouge (#E5394A) et noire, vue de dessus, sous une loupe de métal chromé.
+3. IDÉE : une ampoule allumée, filament doré (#E8B64C), halo chaud, culot en métal brossé.
+4. MES SIGNALEMENTS : un porte-bloc en cuir sombre avec une feuille et trois cases cochées vertes.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### B2. Planche des 3 statuts du cadeau d'événement
+- **Où** : à droite de la bannière d'événement de l'accueil (« À récupérer », « Chargement… », « Déjà récupéré »).
+  Aujourd'hui les emojis 🎁 ⏳ ✓. Affichées en tout petit (16 à 20 px).
+- **Fichiers** : `public/ui/icones/statut-a-recuperer.webp`, `statut-chargement.webp`, `statut-recupere.webp`.
+- **Joindre** : `public/ui/icones/cadeau.webp` (icône cadeau du jeu).
+```
+[coller la fiche de style]
+Crée une planche 1536 × 512 px de 3 icônes de jeu mobile, alignées en une ligne de 3 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 70 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que l'icône jointe) : formes très simples et très épaisses, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche. Elles seront affichées à 16 px : un seul objet par icône, silhouette immédiatement reconnaissable.
+De gauche à droite :
+1. À RÉCUPÉRER : un cadeau rouge (#E5394A) au ruban doré, le couvercle légèrement soulevé, une lumière dorée qui s'échappe et deux étincelles.
+2. CHARGEMENT : un sablier en or (#E8B64C) et verre, le sable bleu clair (#5FB0FF) en train de couler, légèrement penché comme s'il tournait.
+3. DÉJÀ RÉCUPÉRÉ : un médaillon rond vert émeraude (#2FBF71) en émail avec une grosse coche blanche en relief au centre, liseré or.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### B3. Planche du podium des tournois et du bonus de nation
+- **Où** : Tournois (classement final : 1er, 2e, 3e) et combat (pastille « Bonus de nation »). Aujourd'hui les emojis
+  🥇 🥈 🥉 🚩.
+- **Fichiers** : `public/ui/icones/podium-or.webp`, `podium-argent.webp`, `podium-bronze.webp`, `bonus-nation.webp`.
+- **Joindre** : `public/ui/icones/medaille.webp` (médaille du jeu).
+```
+[coller la fiche de style]
+Crée une planche 2048 × 512 px de 4 icônes de jeu mobile, alignées en une ligne de 4 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que la médaille jointe) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 24 px.
+De gauche à droite :
+1. MÉDAILLE D'OR : médaille ronde en or (#E8B64C) très brillante, gravée de deux lutteurs stylisés face à face, ruban rouge et bleu.
+2. MÉDAILLE D'ARGENT : la même médaille, en argent poli presque chromé, même ruban.
+3. MÉDAILLE DE BRONZE : la même médaille, en bronze cuivré patiné, même ruban.
+4. BONUS DE NATION : un fanion triangulaire en tissu rouge (#E5394A) qui flotte au vent, sur un petit mât doré, avec une étoile dorée et une flèche vers le haut brodées dessus (sans aucun drapeau de pays réel).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun drapeau de pays réel.
+```
+
+---
+
+## Lot C : bannières et tuiles (6 images, une par message)
+
+### C1. Bannière « Quête de Noël de la semaine »
+- **Où** : Collection › onglet ❄ Noël. Aujourd'hui un cadre au dégradé rouge et bleu, sans image.
+- **Fichier** : `public/ui/noel/quete-semaine.webp`, 900 × 375 px, fond plein. Le texte reste écrit par le jeu à gauche.
+- **Joindre** : une image de `public/personnages/darius/noel/` (Darius en tenue de Noël).
+```
+[coller la fiche de style]
+Pour ce prompt, UN personnage est demandé (exception à l'interdit) : le personnage joint, Darius en tenue de Noël.
+Crée une bannière horizontale 1800 × 750 px (ratio 12:5), fond plein, SANS AUCUN TEXTE : le jeu écrira le titre de la quête par-dessus sur la moitié gauche.
+Moitié gauche : calme et sombre (nuit d'arène #061127 avec une neige fine qui tombe et un léger halo rouge de Noël), sans détail important.
+Moitié droite : Darius en buste, souriant, qui tend un parchemin de quête roulé noué d'un ruban rouge ; derrière lui, un sapin décoré flou et des guirlandes lumineuses dans les gradins d'une arène de lutte.
+Lumière de projecteur venant du haut, vignettage sombre sur les bords.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### C2. Bannière « La communauté Wrestling Battle Card »
+- **Où** : fenêtre qui s'ouvre une fois par jour sur l'accueil (nombre de joueurs, en ligne, partager). Pas d'image
+  en tête aujourd'hui.
+- **Fichier** : `public/ui/evenements/communaute.webp`, 900 × 375 px, fond plein.
+- **Joindre** : `public/personnages/darius/champion.webp` et `public/createurs/cocoach/champion.webp`.
+```
+[coller la fiche de style]
+Pour ce prompt, des personnages sont demandés (exception à l'interdit) : les deux personnages joints, Darius et Cocoach.
+Crée une bannière horizontale 1800 × 750 px (ratio 12:5), fond plein, SANS AUCUN TEXTE.
+Une arène de lutte pleine à craquer vue depuis le bord du tapis : au premier plan, Darius et Cocoach de trois-quarts, bras levés pour saluer la foule ; dans les gradins, des dizaines de silhouettes de supporters floues, beaucoup tiennent un téléphone allumé (petites lumières bleues), quelques écharpes rouges et bleues.
+Lumière de projecteurs venant du haut, halos et bokeh, ambiance de fête, vignettage sombre sur les bords. Le centre reste assez calme : la bannière est affichée en petit (340 px de large).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, pas de marque de téléphone.
+```
+
+### C3. Bannière « Cette semaine » du Classement (le créateur à gagner)
+- **Où** : Classement, premier bloc (top 5 de la semaine : un créateur gagné). Aujourd'hui 🏆 et du texte.
+- **Fichier** : `public/ui/evenements/createur-semaine.webp`, 900 × 375 px, fond plein. Texte du jeu à gauche.
+- **Joindre** : `public/ui/cadres/legendaire.webp` et `public/ui/fonds/classement.webp`.
+```
+[coller la fiche de style]
+Crée une bannière horizontale 1800 × 750 px (ratio 12:5), fond plein, SANS AUCUN TEXTE : le jeu écrira par-dessus sur la moitié gauche, qui doit rester sombre et calme (nuit d'arène #061127).
+Moitié droite : un podium à 5 marches en métal brossé, éclairé par un projecteur ; au-dessus de la plus haute marche flotte une carte à collectionner au cadre doré (comme le cadre joint), face cachée, avec une lueur dorée qui s'en échappe, et à côté une petite horloge en or discrète (la semaine se termine).
+Halo doré, quelques confettis, vignettage sombre, ambiance du fond joint.
+Aucun personnage reconnaissable, aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### C4. Image « Ta collection a changé ailleurs » (deux appareils)
+- **Où** : message qui met le jeu en pause quand on a joué avec le même compte sur un autre appareil. Aujourd'hui
+  du texte seul.
+- **Fichier** : `public/ui/compte/deux-appareils.webp`, 600 × 400 px, fond transparent.
+- **Joindre** : `public/personnages/jarvis/pose-presente.webp`.
+```
+[coller la fiche de style]
+Pour ce prompt, UN personnage est demandé (exception à l'interdit) : le personnage joint, JARVIS.
+Crée une image 1200 × 800 px (ratio 3:2), fond transparent, SANS TEXTE.
+JARVIS (hologramme bleu en costume) en buste à gauche, l'air rassurant, tend une main ouverte vers deux téléphones posés à droite. Entre les deux téléphones, une flèche circulaire dorée (#E8B64C) relie leurs écrans, qui montrent chacun une petite carte à collectionner au dos bleu : « ta collection voyage d'un appareil à l'autre ».
+Lumière bleue holographique, ombres douces, lisible en petit (affichée à 240 px de large).
+Aucun texte, aucune lettre, aucun chiffre sur les écrans, aucun logo réel ni marque de téléphone.
+```
+
+### C5. Tuile « cartes à venir » de la série Noël
+- **Où** : Collection › onglet ❄ Noël, fin de la grille. Aujourd'hui une case vide en pointillés avec ❄.
+- **Fichier** : `public/ui/noel/a-venir.webp`, 500 × 700 px (format des cartes), fond plein. Le nombre et « cartes à
+  venir » restent écrits par le jeu au centre.
+- **Joindre** : `public/ui/noel/dos.webp` (dos des cartes Noël).
+```
+[coller la fiche de style]
+Crée une image verticale 1000 × 1400 px (ratio 5:7), fond plein : une carte à collectionner encore emballée dans du papier cadeau rouge de Noël, avec un grand ruban doré noué en nœud, posée de face, dont on devine le dos bleu (celui joint) par une petite déchirure dans un coin.
+Le centre de la carte (de 35 % à 65 % de la hauteur) reste uni et assez sombre : le jeu y écrira un nombre et « cartes à venir ».
+Neige fine autour, lumière de projecteur venant du haut, vignettage sombre.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### C6. Tuile « cartes à venir » de la collection Classique
+- **Où** : Collection › onglet Classique, fin de la grille (cartes classiques pas encore dévoilées avec leur carte
+  Noël). Aujourd'hui une case « ★ n cartes à venir ».
+- **Fichier** : `public/ui/classique/a-venir.webp`, 500 × 700 px, fond plein.
+- **Joindre** : `public/ui/classique/badge-wbc.webp` et `public/ui/classique/serie-classique.webp`.
+```
+[coller la fiche de style]
+Crée une image verticale 1000 × 1400 px (ratio 5:7), fond plein : une carte à collectionner de la collection classique, encore cachée sous un voile de velours bleu nuit (#0E2A5A) bordé d'un galon doré, posée de face sur un présentoir de musée ; on devine en relief, sous le voile, le badge rond joint.
+Le centre de la carte (de 35 % à 65 % de la hauteur) reste uni et assez sombre : le jeu y écrira un nombre et « cartes à venir ».
+Un faisceau de projecteur vient du haut, quelques reflets dorés, vignettage sombre, ambiance élégante et rétro (style de la série classique jointe).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+---
+
+## Lot D : récompenses, modes et classement (3 images)
+
+### D1. Planche des jetons d'objets gagnés
+- **Où** : animation des récompenses et récapitulatif. Aujourd'hui des icônes réutilisées qui ne disent pas ce qu'on
+  gagne (Fragment de légende → amélioration, Cadre → ceinture, Badge de division → couronne, Badge Challenger →
+  créateur).
+- **Fichiers** : `public/ui/icones/fragment.webp`, `cadre.webp`, `badge-division.webp`, `badge-challenger.webp`.
+- **Joindre** : `public/ui/icones/medaille.webp` et `public/ui/icones/cadeau.webp`.
+```
+[coller la fiche de style]
+Crée une planche 2048 × 512 px de 4 icônes de jeu mobile, alignées en une ligne de 4 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que les icônes jointes) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 48 px.
+De gauche à droite :
+1. FRAGMENT DE LÉGENDE : un éclat de cristal doré (#E8B64C) taillé, comme un morceau cassé d'une carte légendaire en or, avec une lueur chaude et quelques étincelles.
+2. CADRE : un cadre de carte à collectionner vide en métal chromé et or, vu de trois-quarts, l'intérieur sombre et vide.
+3. BADGE DE DIVISION : un écusson de poitrine brodé en forme de bouclier, bordé d'or, avec deux lutteurs stylisés en silhouette face à face au centre.
+4. BADGE CHALLENGER : une épinglette ronde en émail rouge (#E5394A) et or, avec un éclair blanc épais au centre et une petite couronne de laurier autour.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### D2. Planche des modes de l'écran « DÉBLOQUÉ ! »
+- **Où** : l'écran plein écran « DÉBLOQUÉ ! » qui présente chaque nouveau mode. Aujourd'hui plusieurs modes
+  partagent la même icône (VS, Social, coupe, éclair). Sert aussi pour l'onglet « Ordinateur fort » du Classement.
+- **Fichiers** : `public/ui/icones/enchainement.webp`, `equipe.webp`, `combat-amis.webp`, `ordinateur-fort.webp`.
+- **Joindre** : `public/ui/icones/tournois.webp` et `public/ui/icones/combat.webp`.
+```
+[coller la fiche de style]
+Crée une planche 2048 × 512 px de 4 icônes de jeu mobile, alignées en une ligne de 4 cases de 512 × 512 px, une icône centrée par case avec une marge d'environ 60 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Style commun (même famille que les icônes jointes) : objets en volume, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche, rendu semi-réaliste peint, lisible réduit à 48 px.
+De gauche à droite :
+1. ENCHAÎNEMENT : trois petites cartes d'action en éventail (rouge, bleue, orange), reliées par une flèche dorée qui passe de l'une à l'autre.
+2. CHAMPIONNAT PAR ÉQUIPE : un trophée en or à deux anses, avec trois petits écussons ronds de couleurs différentes accrochés à son socle.
+3. COMBAT ENTRE AMIS : deux mains qui se serrent (une avec un poignet rouge, une avec un poignet bleu) au-dessus d'un petit tapis de lutte rond.
+4. ORDINATEUR FORT : la tête d'un robot sportif en métal sombre aux yeux rouges lumineux, avec un bandeau de lutteur rouge sur le front, air déterminé (pas cartoon).
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
+
+### D3. Icône « En ligne » du Classement
+- **Où** : Classement, onglet « En ligne » (les autres onglets réutilisent des icônes existantes, et « Ordinateur
+  fort » vient de D2). Aujourd'hui l'emoji 🌐.
+- **Fichier** : `public/ui/icones/en-ligne.webp`.
+- **Joindre** : `public/ui/icones/classement.webp`.
+```
+[coller la fiche de style]
+Crée UNIQUEMENT une icône de jeu mobile en volume, PNG 512 × 512 px, fond gris neutre uni #808080 (même famille que l'icône jointe : formes épaisses, gros contour sombre #0b1020, biseaux, ombre franche, lumière venant d'en haut à gauche).
+Sujet : un globe terrestre bleu (#5FB0FF) stylisé, sans continents détaillés, traversé par deux arcs lumineux, un rouge et un bleu, qui se rejoignent en un éclair doré au sommet : deux joueurs qui s'affrontent en ligne de part et d'autre du monde.
+Lisible réduit à 22 px. Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
+```
