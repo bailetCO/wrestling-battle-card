@@ -232,3 +232,16 @@ export function bilanEvenements(evenements: Evenement[], parEvenement: Map<strin
       return { id: e.id, titre: e.titre, cadeau: libelleCadeau(e), debut: e.debut, fin: e.fin, arrete: e.arrete, enCours: evenementActif(e, maintenant), nb: uids.length, pseudos: noms };
     });
 }
+
+// ---------- Cadeau offert à un joueur par l'administrateur (fiche du joueur, Corentin, 04/12/2026) ----------
+// N'importe quel cadeau d'événement (même liste, mêmes quantités), avec un motif que le joueur voit. Passe par
+// le portefeuille comme les événements (crédit à identifiant unique, appliqué une fois par le jeu).
+export function demandeOffre(d: unknown): DemandeCredit | string {
+  if (!d || typeof d !== 'object') return 'Demande vide.';
+  const o = d as Record<string, unknown>;
+  const motif = typeof o.motif === 'string' ? o.motif.trim().slice(0, 100) : '';
+  if (!motif) return 'Indique un motif (le joueur le voit), par exemple « Cadeau de Cocoach ».';
+  const e = validerEvenement({ cadeau: o.cadeau, titre: motif.slice(0, LIMITES_EVENEMENT.titre), quantite: o.quantite, carte: o.carte });
+  if (typeof e === 'string') return e;
+  return { ...creditEvenement(e), motif };
+}

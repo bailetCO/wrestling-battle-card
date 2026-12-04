@@ -6,6 +6,7 @@
 // illustration (ChatGPT, style Noël) et dépose l'image stylisée, la seule visible chez les joueurs. Les photos
 // déjà acceptées sont listées aussi, pour leur déposer une image stylisée.
 
+import { ouvrirFicheJoueur } from './fiche-joueur';
 import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
@@ -48,11 +49,12 @@ const dateJour = (ms: number) => (ms ? new Date(ms).toLocaleDateString('fr-FR', 
 function remplirJoueurs(zone: HTMLElement, joueurs: JoueurCompte[], recherche = '') {
   const l = filtrerJoueurs(joueurs, recherche);
   zone.innerHTML = `<section class="bloc tb-bloc"><h2>Joueurs avec un compte <small>${joueurs.length}</small></h2>
-    <p class="note">Pseudos des joueurs qui ont créé un compte (sauvegarde en ligne), les plus récemment actifs d'abord. Les joueurs sans compte n'apparaissent pas.</p>
+    <p class="note">Pseudos des joueurs qui ont créé un compte (sauvegarde en ligne), les plus récemment actifs d'abord. Les joueurs sans compte n'apparaissent pas. Touche un pseudo pour ouvrir sa fiche et lui offrir un cadeau.</p>
     <input class="tb-recherche" type="search" placeholder="Chercher un pseudo" value="${echap(recherche)}" aria-label="Chercher un pseudo">
     ${l.length ? `<table class="tb-joueurs"><thead><tr><th>Pseudo</th><th>Cartes</th><th>Victoires</th><th>Histoire</th><th>Vu le</th></tr></thead>
-      <tbody>${l.slice(0, 500).map((j) => `<tr><td>${echap(j.pseudo || 'Sans pseudo')}</td><td>${j.cartes}</td><td>${j.victoires}</td><td>${j.etape}</td><td>${dateJour(j.maj)}</td></tr>`).join('')}</tbody></table>${l.length > 500 ? `<p class="note">… et ${l.length - 500} autres : précise la recherche.</p>` : ''}`
+      <tbody>${l.slice(0, 500).map((j) => `<tr><td><button class="lien" data-fiche-joueur="${echap(j.uid)}" data-pseudo="${echap(j.pseudo)}">${echap(j.pseudo || 'Sans pseudo')}</button></td><td>${j.cartes}</td><td>${j.victoires}</td><td>${j.etape}</td><td>${dateJour(j.maj)}</td></tr>`).join('')}</tbody></table>${l.length > 500 ? `<p class="note">… et ${l.length - 500} autres : précise la recherche.</p>` : ''}`
       : '<p class="note">Aucun joueur trouvé.</p>'}</section>`;
+  zone.querySelectorAll<HTMLButtonElement>('[data-fiche-joueur]').forEach((b) => b.addEventListener('click', () => void ouvrirFicheJoueur(b.dataset.ficheJoueur!, b.dataset.pseudo ?? '')));
   const champ = zone.querySelector<HTMLInputElement>('.tb-recherche')!;
   champ.addEventListener('input', () => {
     const pos = champ.selectionStart;

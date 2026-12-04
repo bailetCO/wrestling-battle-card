@@ -173,7 +173,7 @@ export function suivreRetourEvenements() {
 
 // ---------- Administrateur ----------
 
-const optionsCartes = () => [...CARTES_OFFRABLES].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+export const optionsCartes = () => [...CARTES_OFFRABLES].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   .map((l) => `<option value="${echap(l.id)}">${echap(l.nom)} (${echap(l.rarete)})</option>`).join('');
 
 export const blocAdminEvenement = () => `

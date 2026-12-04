@@ -13,16 +13,6 @@ combat, les onglets, la fusion et le booster ; ces deux-là attendent.
 - **Vitrine des écrans verrouillés** · moyenne : un modèle commun (fond de la section, cadenas peint, 3 vignettes
   de ce qu'on y trouvera, jauge or, bouton jaune) pour Mon Club fermé, Saison, Pôle sans compte, Récompenses vides.
 
-### À faire après le Tournoi de Noël (noté le 03/12/2026)
-Corentin a choisi de faire d'abord les idées du tournoi ; celles-ci suivent, dans cet ordre conseillé.
-(04/12/2026 : ordre des collections et série de base au modèle classique déjà faits ; carte qui pivote faite, option A.)
-- **Boutique, Champions du Monde** · petite à moyenne : vraies illustrations au lieu des anciens portraits dessinés,
-  3 Champions au hasard chaque jour (les mêmes pour tous), prix plus haut (aujourd'hui 200 pièces ; conseillé
-  3 000, comme une Légendaire Noël → Champion). À trancher : parmi les 12 Champions du Monde ou parmi les 120
-  lutteurs en version Champion ; le prix.
-- **Social** · moyenne : « Mes amis » en premier ; bouton « Voir le profil » (pseudo, niveau, carte Personnage) ;
-  il faut une petite lecture serveur de la carte d'un ami. Montrée seulement aux amis.
-
 ### JARVIS dans le jeu (noté le 02/12/2026) · grosse
 - **Joueur** : dans la fenêtre 🐞, « Discuter avec JARVIS » : il pose des questions pour comprendre le
   problème, connaît les problèmes déjà connus et leurs solutions, guide le joueur, puis joint le résumé au

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.85.0';
+export const VERSION = '0.86.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.86.0',
+    date: '2026-12-04',
+    lignes: [
+      'Social : « Mes amis » passe tout en haut de l\'onglet Amis.',
+      'Nouveau bouton 👤 à côté de tes amis : vois leur niveau et leur carte Personnage en grand, avec votre bilan de combats.',
+      'Ton profil (pseudo, niveau, carte) n\'est visible que par tes amis : chacun doit être dans la liste de l\'autre.',
+    ],
+  },
   {
     version: '0.85.0',
     date: '2026-12-04',
