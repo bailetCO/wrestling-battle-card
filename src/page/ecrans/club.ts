@@ -13,7 +13,7 @@ import { acheterBooster, acheterChampion, joindreObjets, objetBuff, objetStyleNo
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
-import { avecIllustration, carteJoueur, niveauDe, porteMonnaie } from './accueil';
+import { avecIllustration, carteJoueur, niveauDe } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -45,7 +45,6 @@ export function ecranMonClub(message = '') {
     app.innerHTML = `
       <main class="sous-menu">
         ${enTete('Mon Club', 'Recrute tes lutteurs et forme ton équipe.')}
-        ${porteMonnaie()}
         ${blocClanClub()}
         <section class="bloc">
           <h2>${icone('cadenas')} Club fermé</h2>
@@ -77,7 +76,6 @@ export function ecranMonClub(message = '') {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Mon Club', `Club de ${echap(S.collection.coach ?? '')}`)}
-      ${porteMonnaie()}
       ${message}
       ${lienBoite()}
       ${blocClanClub()}
@@ -242,7 +240,6 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     <main class="sous-menu">
       ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis, ton pôle et le chat de tous les coachs.')}
       ${page === 'social' ? ongletsSocial() : ''}
-      ${page === 'boutique' ? `<div class="monnaie-collante">${porteMonnaie()}</div>` : ''}
       ${message}
       ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
       ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}

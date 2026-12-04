@@ -58,6 +58,35 @@ export function compteur(): string {
 }
 
 // Médailles (progression) et pièces (à dépenser), en haut du menu et de Social.
+// Barre des ressources (niveau de compte, médailles, pièces) : fixée en haut de l'accueil et de tous les
+// onglets (étape 1 des idées « façon jeu mobile », Corentin, 04/12/2026). Posée hors de #app par onglets.ts.
+export function barreRessources(): string {
+  const c = S.collection;
+  const parNiveau = R_.compte.medaillesParNiveau;
+  return `
+      <div class="lb-haut">
+      <button type="button" class="lb-niveau" data-lb-niveau aria-label="Niveau de compte ${niveauCompte(c)} : encore ${parNiveau - (c.medailles % parNiveau)} médailles pour le niveau ${niveauCompte(c) + 1}">
+        <span class="lb-blason wbc-o">${niveauCompte(c)}</span>
+        <span class="lb-jauge"><i style="width:${Math.round(((c.medailles % parNiveau) / parNiveau) * 100)}%"></i></span>
+      </button>
+      <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
+      <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
+    </div>
+`;
+}
+
+// Bulle « encore N médailles pour le niveau suivant » sous le niveau de compte.
+export function bulleNiveau(b: HTMLElement) {
+  const par = R_.compte.medaillesParNiveau, n = niveauCompte(S.collection), reste = par - (S.collection.medailles % par);
+  b.parentElement?.querySelector('.lb-bulle')?.remove();
+  const bulle = document.createElement('p');
+  bulle.className = 'lb-bulle';
+  bulle.setAttribute('role', 'status');
+  bulle.innerHTML = `Niveau ${n} · encore <b>${reste} médaille${reste > 1 ? 's' : ''}</b> pour le niveau ${n + 1}`;
+  b.after(bulle);
+  setTimeout(() => bulle.remove(), 3000);
+}
+
 export function porteMonnaie(): string {
   const E = R_.economie;
   const reste = E.medaillesParPalier - (S.collection.medailles % E.medaillesParPalier);
@@ -271,7 +300,6 @@ function rondCadeau(): string {
 
 export function heroLobby(): string {
   const c = S.collection;
-  const parNiveau = R_.compte.medaillesParNiveau;
   const div = DIVISIONS[c.classement.division];
   const quetes = c.quetes.liste;
   const faites = quetes.filter((q) => q.faite).length;
@@ -285,14 +313,7 @@ export function heroLobby(): string {
   const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
   return `
     <section class="lobby${evt ? ' avec-evt' : ''}" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
-      <div class="lb-haut">
-        <button type="button" class="lb-niveau" data-lb-niveau aria-label="Niveau de compte ${niveauCompte(c)} : encore ${parNiveau - (c.medailles % parNiveau)} médailles pour le niveau ${niveauCompte(c) + 1}">
-          <span class="lb-blason wbc-o">${niveauCompte(c)}</span>
-          <span class="lb-jauge"><i style="width:${Math.round(((c.medailles % parNiveau) / parNiveau) * 100)}%"></i></span>
-        </button>
-        <span class="lb-monnaie" aria-label="${c.medailles} médailles">${icone('medaille', 'lb-monnaie-ico')}<b class="wbc-o">${c.medailles}</b></span>
-        <a class="lb-monnaie" href="#boutique" aria-label="${c.dollars} pièces : boutique">${icone('piece', 'lb-monnaie-ico')}<b class="wbc-o">${c.dollars}</b><span class="lb-plus wbc-o">+</span></a>
-      </div>
+      <div class="lb-haut lb-place" aria-hidden="true"></div>
       <div class="lb-joueur-ligne">
   <a class="lb-joueur" href="#profil" aria-label="Mon profil">
         <span class="lb-avatar wbc-o">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
@@ -386,18 +407,6 @@ export function ecranMenu() {
     ev.preventDefault();
     if (recompenseDisponible(S.collection, jourDe())) reclamerQuotidien();
     else (ev.currentTarget as HTMLElement).closest('.lb-rond-boite')?.querySelector('.lb-legende')?.replaceChildren('Déjà reçue !');
-  });
-  // Niveau de compte (29/11/2026) : une bulle dit combien de médailles manquent pour le niveau suivant.
-  app.querySelector('[data-lb-niveau]')?.addEventListener('click', (ev) => {
-    const b = ev.currentTarget as HTMLElement;
-    const par = R_.compte.medaillesParNiveau, n = niveauCompte(S.collection), reste = par - (S.collection.medailles % par);
-    b.parentElement?.querySelector('.lb-bulle')?.remove();
-    const bulle = document.createElement('p');
-    bulle.className = 'lb-bulle';
-    bulle.setAttribute('role', 'status');
-    bulle.innerHTML = `Niveau ${n} · encore <b>${reste} médaille${reste > 1 ? 's' : ''}</b> pour le niveau ${n + 1}`;
-    b.after(bulle);
-    setTimeout(() => bulle.remove(), 3000);
   });
   window.scrollTo(0, 0);
   void verifierPortefeuille(); // achats et cadeaux crédités par le serveur (étape 8a)

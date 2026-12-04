@@ -8,6 +8,7 @@ import { REGLES } from '../../moteur';
 import { tuileVisible, type IdTuile } from '../menu';
 import { S, app } from './commun';
 import { icone } from './icones';
+import { barreRessources, bulleNiveau } from './accueil';
 
 
 interface Onglet { id: string; nom: string; icone: string; adresse: string; tuile: IdTuile; actifSur: string[] }
@@ -37,10 +38,28 @@ export function barreOnglets(hash: string): string {
 }
 
 let nav: HTMLElement | null = null;
+let haut: HTMLElement | null = null; // barre des ressources, en haut (étape 1, 04/12/2026)
+
+function majHaut(visible: boolean) {
+  if (!visible) { haut?.remove(); haut = null; return; }
+  if (!haut) {
+    haut = document.createElement('div');
+    haut.className = 'barre-ressources';
+    haut.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-lb-niveau]');
+      if (b) bulleNiveau(b);
+    });
+    document.body.prepend(haut);
+  }
+  const html = barreRessources();
+  if (haut.dataset.html !== html) { haut.innerHTML = html; haut.dataset.html = html; }
+}
+
 function maj() {
   const main = app.querySelector('main');
   const visible = !!main && ecranAvecOnglets([...main.classList]) && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
   document.body.classList.toggle('avec-onglets', visible);
+  majHaut(visible);
   if (!visible) { nav?.remove(); nav = null; return; }
   if (!nav) {
     nav = document.createElement('nav');
@@ -67,5 +86,7 @@ function maj() {
 export function demarrerOnglets() {
   new MutationObserver(() => maj()).observe(app, { childList: true });
   window.addEventListener('hashchange', () => maj());
+  // Pièces et médailles changent parfois sans que l'écran soit redessiné (achat, cadeau du serveur).
+  setInterval(() => { if (haut) majHaut(true); }, 1000);
   maj();
 }

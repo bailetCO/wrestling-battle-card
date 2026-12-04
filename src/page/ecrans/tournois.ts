@@ -10,7 +10,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { niveauClub, possede, sauver } from '../collection';
 import { NOM_MATCH, perdreDuelInterrompu, avancer, creerTournoiEquipe, enregistrer, enregistrerDuel, equipeFinie, finie, gagnerCombatTournoi, payerInscription, places, prochainDuel, recompenserTournoi, scoreEquipe, avancerI, creerIndividuel, niveauMatchI, enregistrerI, exemptes, exemption, finieI, nombreParticipants, placesI, joueurInvaincu, type CleMatch, type Competition, type Individuel, type MatchI, type Tournoi, type TournoiEquipe } from '../tournoi';
 import { DEV } from '../dev';
-import { ICONE_MEDAILLE, defJoueur, niveauDe, porteMonnaie } from './accueil';
+import { ICONE_MEDAILLE, defJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
 import { noterCombatAuto, renfortDe, defRenforcee } from '../auto';
@@ -106,7 +106,6 @@ export function ecranTournois(message = '') {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Tournois', 'Inscription en pièces, médailles à chaque combat gagné.')}
-      ${porteMonnaie()}
       ${message}
       ${enCours ? `<section class="bloc reprise-tournoi"><h2>Tournoi en cours</h2><p>${NOM_TOURNOI[S.tournoi!.type]} : reprends là où tu t'es arrêté.</p><button class="principal" data-reprendre-tournoi>Reprendre</button></section>` : ''}
       <section class="bloc">

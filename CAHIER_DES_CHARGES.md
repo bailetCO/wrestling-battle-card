@@ -401,6 +401,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 - Les médailles et les $ gagnés sont rangés dans le premier booster de la récompense, et révélés comme des cartes (médaille d'or, billet), puis dans le récapitulatif. Une récompense sans cartes s'ouvre quand même, dans un booster « Récompense ».
 - Les récompenses en boosters restent (arène, en ligne, consolation, bonus du tutoriel).
 - Médailles et $ s'affichent en haut du menu et de Social. Au départ : 0 médaille, 0 $.
+- **Barre des ressources partout** (étape 1 des idées « façon jeu mobile », Corentin, 04/12/2026) : niveau de compte (avec sa jauge ; un toucher dit combien de médailles manquent), médailles et pièces (le + ouvre la Boutique) forment une barre **fixée en haut** de l'accueil et de tous les écrans qui ont la barre d'onglets du bas (Boutique, Collection, Club, Social, Tournois, Pass…), visible même quand on fait défiler ; elle se cache aux mêmes moments que les onglets (combat, fin de combat, écrans de départ). Elle remplace les porte-monnaie propres à chaque écran.
 
 ### Trouver un adversaire (28/11/2026)
 
