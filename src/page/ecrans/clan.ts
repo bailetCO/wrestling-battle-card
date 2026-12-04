@@ -13,11 +13,10 @@ import { MAX_MEMBRES, TAILLE_MESSAGE, nbMembres, peutGerer, peutSupprimer, roleA
 import { ageChat, chatMasque, declarerAgeChat, lireMessages, masquerChat } from '../clan';
 import { accord } from '../stats';
 import { ouvrirEchange } from './club';
-import { doublesDe } from '../club';
 import { nbExemplaires, sauver } from '../collection';
-import { carteDemandable, piecesDuDon, raretesDuJour, texteRaretes } from '../dons-pole';
-import { CARTES_CLASSIQUE, CARTES_NOEL, DONS_POLE, LUTTEURS } from '../../moteur';
+import { carteDemandable, piecesDuDon } from '../dons-pole';
 import { verifierPortefeuille } from './portefeuille';
+import { fenetreChoixCarte, type OngletChoix } from './choix-carte-pole';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete } from './commun';
@@ -351,8 +350,7 @@ function demarrerChat(clan: ClanLu, uid: string) {
       <button class="principal" type="submit">Envoyer</button>
     </form>
     <p class="erreur etat-chat" role="alert"></p>
-    <details class="demander-carte"><summary>Demander une carte</summary><div class="zone-demande"></div></details>
-    <details class="proposer-double"><summary>Proposer un double en transfert</summary><div class="liste-doubles"></div></details>
+    <div class="deck-boutons choix-pole"><button class="principal" data-choisir="demande">🃏 Demander une carte</button><button class="secondaire" data-choisir="echange">🔄 Échanger un double</button></div>
     <button class="lien" data-masquer-chat>Masquer le chat</button>`;
   const liste = zone.querySelector<HTMLElement>('.messages-clan')!;
   const etat = zone.querySelector<HTMLElement>('.etat-chat')!;
@@ -419,20 +417,14 @@ function demarrerChat(clan: ClanLu, uid: string) {
       .catch((e) => { etat.textContent = (e as Error).message; })
       .finally(() => { bouton.disabled = false; });
   });
-  // Proposer un double : le message part avec le code d'une salle de transfert, que j'ouvre aussitôt.
-  const doubles = Object.entries(doublesDe(S.collection));
-  const zoneDoubles = zone.querySelector<HTMLElement>('.liste-doubles')!;
-  zoneDoubles.innerHTML = doubles.length
-    ? doubles.map(([id, n]) => `<button class="secondaire petit-bouton" data-proposer-double="${id}">${echap(trouverLutteur(id).nom)} ×${n}</button>`).join('')
-    : '<p class="note">Tu n\'as aucun double pour l\'instant.</p>';
-  zoneDoubles.querySelectorAll<HTMLButtonElement>('[data-proposer-double]').forEach((b) => b.addEventListener('click', () => {
-    const code = nouveauCode();
-    b.disabled = true;
-    actionClan('message', { type: 'transfert', carte: b.dataset.proposerDouble, code, age15: true })
-      .then(() => { clearInterval(minuteurChat); ouvrirEchange(code); })
-      .catch((e) => { etat.textContent = (e as Error).message; b.disabled = false; });
-  }));
-  brancherDemande(zone.querySelector<HTMLElement>('.zone-demande')!, etat, () => { dernier = ''; return relire(); });
+  // Demander une carte ou proposer un double : fenêtre « Choisir ta carte » (choix-carte-pole.ts).
+  const actions = {
+    demander: (carte: string) => actionClan('demanderCarte', { carte, age15: true })
+      .then(() => { etat.innerHTML = '<span class="ok">Demande envoyée au pôle !</span>'; dernier = ''; return relire(); }),
+    // Le message part avec le code d'une salle de transfert, que j'ouvre aussitôt.
+    proposer: (carte: string) => { const code = nouveauCode(); return actionClan('message', { type: 'transfert', carte, code, age15: true }).then(() => { clearInterval(minuteurChat); ouvrirEchange(code); }); },
+  };
+  zone.querySelectorAll<HTMLButtonElement>('[data-choisir]').forEach((b) => b.addEventListener('click', () => fenetreChoixCarte(b.dataset.choisir as OngletChoix, actions)));
   zone.querySelector('[data-masquer-chat]')!.addEventListener('click', () => { masquerChat(true); demarrerChat(clan, uid); });
   void relire();
   minuteurChat = window.setInterval(() => void relire(), 5000);
@@ -458,25 +450,4 @@ function messageDemande(m: MessageClan & { id: string }, moi: boolean): string {
     <p class="note">${recus} / ${voulu} reçue${recus > 1 ? 's' : ''}${fini ? (recus >= voulu ? ' · complète 🎉' : ' · terminée') : ''}${m.donneurs?.length ? ` · merci ${m.donneurs.map(echap).join(', ')}` : ''}</p>
     ${action}
   </li>`;
-}
-
-// Le formulaire « Demander une carte » : les cartes permises aujourd'hui (celles qui me manquent d'abord).
-function brancherDemande(zone: HTMLElement, etat: HTMLElement, apres: () => Promise<void>) {
-  const raretes = raretesDuJour(Date.now());
-  const cartes = [...LUTTEURS, ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => carteDemandable(l.id) && raretes.includes(l.rarete))
-    .sort((a, b) => raretes.indexOf(b.rarete) - raretes.indexOf(a.rarete) || a.nom.localeCompare(b.nom));
-  const option = (l: DefLutteur) => `<option value="${l.id}">${echap(l.nom)} · ${NOM_RARETE[l.rarete].toLowerCase()} (×${DONS_POLE.quantite[l.rarete] ?? 1})</option>`;
-  const manque = cartes.filter((l) => nbExemplaires(S.collection, l.id) === 0), deja = cartes.filter((l) => nbExemplaires(S.collection, l.id) > 0);
-  zone.innerHTML = `<p class="note">Une demande par jour. Aujourd'hui : carte ${texteRaretes(raretes)}. Jamais un Champion du Monde. Ceux qui te donnent un double reçoivent des pièces de JARVIS.</p>
-    <label class="visuellement-cache" for="carte-demandee">Carte demandée</label>
-    <select id="carte-demandee">${manque.length ? `<optgroup label="Il te manque">${manque.map(option).join('')}</optgroup>` : ''}${deja.length ? `<optgroup label="Tu l'as déjà">${deja.map(option).join('')}</optgroup>` : ''}</select>
-    <button class="principal petit-bouton" data-demander-carte>Demander</button>`;
-  const b = zone.querySelector<HTMLButtonElement>('[data-demander-carte]')!;
-  b.addEventListener('click', () => {
-    b.disabled = true;
-    actionClan('demanderCarte', { carte: zone.querySelector<HTMLSelectElement>('#carte-demandee')!.value, age15: true })
-      .then(() => { etat.innerHTML = '<span class="ok">Demande envoyée au pôle !</span>'; zone.closest('details')?.removeAttribute('open'); return apres(); })
-      .catch((e) => { etat.textContent = (e as Error).message; })
-      .finally(() => { b.disabled = false; });
-  });
 }
