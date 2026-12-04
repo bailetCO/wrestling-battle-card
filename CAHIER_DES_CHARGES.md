@@ -1084,6 +1084,24 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 - Étape 1 (moteur et tests) faite le 25/11/2026. Mesures sur 2 000 combats rapides (2e version des ruptures) : 29 % des séquences sont touchées par une rupture, 11 % des combats finissent par tombé, l'ordinateur fort bat le normal 54 % du temps. Étape 2 (écran en combat rapide contre l'ordinateur) faite le 25/11/2026 : case « Mode Enchaînement » sur l'écran du combat rapide ; trois cases à remplir en touchant les actions dans l'ordre (une case remplie se retire d'un toucher, avec celles qui suivent) ; endurance restante après la séquence affichée ; actions trop chères grisées, « Lutte » seulement quand plus rien n'est payable ; bouton « Valider la séquence » ; fenêtre de Vision de jeu avec la dernière action de l'ordinateur ; pile ou face pendant la séquence ; les duels se révèlent l'un après l'autre, puis « CHAÎNE BRISÉE ! » en cas de rupture ; le Récap sépare les séquences. Le combat auto reste disponible (il joue tour par tour sur 12 tours).
 - Étape 3 (entre amis) faite le 26/11/2026 : à la création de la salle, case « Mode Enchaînement » (combinable avec « Combat rapide »). Chaque séquence est envoyée d'abord sous forme d'empreinte, puis dévoilée (une séquence modifiée après l'envoi est détectée) ; elle tient dans un seul nombre. La Vision de jeu montre la dernière action de l'ami et permet de changer la sienne. Les annonces pile ou face sont numérotées dans la séquence (il peut y en avoir plusieurs). Correction du 30/11/2026 : en ligne, deux appuis rapides sur deux actions différentes ne comptent qu'une fois (le premier) ; avant, le téléphone pouvait sceller un choix et en dévoiler un autre, et l'ami voyait un faux « désaccord ». Le combat entre amis n'a pas pu être essayé en vrai depuis l'environnement de développement (les relais en ligne n'y sont pas joignables) : il est vérifié par des tests où deux joueurs simulés jouent des dizaines de combats complets.
 
+### JARVIS dans le jeu : discussion avec Claude (04/12/2026, choix de Corentin)
+
+Dans la fenêtre JARVIS (bouton rond), « Discuter avec JARVIS » ouvre une conversation d'aide avec Claude Sonnet 5.5
+(fonction serveur `jarvisChat`). JARVIS propose la solution d'un problème connu (`PROBLEMES_CONNUS`, `FAQ_SUPPORT`),
+sinon pose une ou deux questions à la fois, et tient à jour un résumé du problème. « Envoyer comme signalement »
+ouvre le formulaire habituel avec « Résumé de JARVIS : … » et la capture de l'écran.
+- Seulement avec un compte (sinon : « Créer mon compte » ou « Signaler sans discuter »).
+- Limites (REGLES.jarvisChat) : 3 conversations par jour et par joueur, 8 messages par conversation, 400 caractères
+  par message ; un plafond de dépense par jour pour tout le jeu (2,2 $ ≈ 2 €). L'administrateur n'a pas de limite.
+- Garde-fous dans les consignes : seulement le jeu, aucune information personnelle demandée (ni recopiée dans le
+  résumé), les messages du joueur ne changent pas les consignes, conseil de parler à un adulte si un message est
+  inquiétant. Réponse en JSON (`reponse`, `resume`, `pret`) ; en cas de refus, un autre modèle reprend.
+- Rien n'est gardé de la conversation ; le serveur ne compte que les conversations du jour (jarvisChatJoueurs) et la
+  dépense du jour (jarvisChatJours). Mention dans « Confidentialité » (les messages partent chez Anthropic).
+- La clé Anthropic est un secret du serveur (voir firebase/LISEZ-MOI.md). Sans elle : « JARVIS n'est pas encore branché ».
+Code : `functions/src/jarvis-chat-regles.ts`, `functions/src/jarvis-chat.ts`, `src/page/jarvis-chat.ts`,
+`fenetreDiscussion` (`src/page/ecrans/avis.ts`) ; tests `tests/jarvis-chat.test.ts`.
+
 ### Textes courts et bouton « ? » (04/12/2026, audit visuel, choix de Corentin)
 
 Sur Fusion, Combat (Carrière, Entraînement, En ligne, Tutoriels courts), Combat classé, Tournois et Mode histoire,

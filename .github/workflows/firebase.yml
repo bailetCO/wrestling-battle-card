@@ -41,6 +41,7 @@ jobs:
           CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$CLE" ]; then
             echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : mise en ligne du serveur sautée (voir firebase/LISEZ-MOI.md)."
@@ -49,7 +50,15 @@ jobs:
           printf '%s' "$CLE" > "$RUNNER_TEMP/cle.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cle.json"
           FB="npx --yes firebase-tools@15"
-          CIBLES="functions:crediter,functions:clan,functions:recompenserGuerres,functions:createurs,functions:evenement,functions:reclamer,functions:signaler,functions:signalements,functions:compterJoueurs,functions:championnat,functions:avancerChampionnats,functions:recompenserPole,firestore:rules,firestore:indexes" # clans : C1 (29/11/2026), guerre C3, classement C4 (30/11/2026)
+          CIBLES="functions:crediter,functions:clan,functions:recompenserGuerres,functions:createurs,functions:evenement,functions:reclamer,functions:signaler,functions:signalements,functions:compterJoueurs,functions:championnat,functions:avancerChampionnats,functions:recompenserPole,functions:jarvisChat,firestore:rules,firestore:indexes" # clans : C1 (29/11/2026), guerre C3, classement C4 (30/11/2026)
+          # JARVIS dans le jeu (04/12/2026) : la clé Anthropic devient un secret du serveur. Sans elle (secret GitHub
+          # ANTHROPIC_API_KEY absent), une valeur provisoire : JARVIS répond alors qu'il n'est pas encore branché.
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            printf '%s' "$ANTHROPIC_API_KEY" | $FB functions:secrets:set ANTHROPIC_API_KEY --data-file=- --project wrestling-battle-card --non-interactive --force
+          else
+            echo "::warning::ANTHROPIC_API_KEY absent : JARVIS dans le jeu n'est pas encore branché (voir firebase/LISEZ-MOI.md)."
+            $FB functions:secrets:get ANTHROPIC_API_KEY --project wrestling-battle-card >/dev/null 2>&1 || printf 'a-definir' | $FB functions:secrets:set ANTHROPIC_API_KEY --data-file=- --project wrestling-battle-card --non-interactive --force
+          fi
           # Paiements Stripe (étape 8b) : seulement quand la clé secrète Stripe est dans les secrets GitHub.
           # La clé de signature (whsec_…) n'existe qu'une fois l'adresse de stripeWebhook déclarée dans
           # Stripe : en attendant, une valeur provisoire (les messages de Stripe seront refusés).

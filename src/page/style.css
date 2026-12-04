@@ -3660,3 +3660,15 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .vitrine-jauge { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
 .vitrine-jauge .jauge-club { flex: 1; height: 12px; }
 .vitrine-jauge b { color: #ffd76a; white-space: nowrap; }
+
+/* JARVIS dans le jeu (04/12/2026) : conversation d'aide */
+.jc { display: grid; gap: 10px; }
+.jc-fil { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.jc-fil li { max-width: 85%; padding: 8px 12px; border-radius: 14px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jc-joueur { align-self: flex-end; background: rgba(229, 57, 74, .22); border: 1px solid rgba(229, 57, 74, .5); border-bottom-right-radius: 4px; }
+.jc-jarvis { align-self: flex-start; background: rgba(79, 179, 255, .16); border: 1px solid rgba(79, 179, 255, .45); border-bottom-left-radius: 4px; }
+.jc-ecrit { opacity: .7; font-style: italic; }
+.jc-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.jc-form textarea { width: 100%; resize: none; font: inherit; }
+.jc-form button { min-height: 44px; }
+.jc-etat:empty { display: none; }

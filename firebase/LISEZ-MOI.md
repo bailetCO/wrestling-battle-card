@@ -139,3 +139,14 @@ Quand tous les programmes du serveur partent en même temps, Google peut en refu
 (« Quota exceeded for total allowable CPU »). Le programme « Mettre en ligne le serveur » réessaie alors tout
 seul, 3 fois au plus, avec 2 minutes d'écart (Firebase ne renvoie que ce qui a changé ou échoué). S'il est
 encore rouge après le 3e essai, relancer les tâches échouées depuis l'onglet Actions de GitHub.
+
+## JARVIS dans le jeu : la clé Anthropic (04/12/2026)
+
+La fonction `jarvisChat` fait parler JARVIS avec Claude Sonnet 5.5. Elle a besoin d'une clé API Anthropic, rangée
+comme secret du serveur (jamais dans le jeu ni dans le dépôt) :
+1. Sur https://platform.claude.com, créer une clé API (« API keys »). Dans « Limits », mettre aussi une limite de
+   dépense mensuelle (par exemple 30 $) : c'est la sécurité en plus du plafond du jeu (REGLES.jarvisChat).
+2. Sur GitHub : dépôt, Settings, Secrets and variables, Actions, « New repository secret », nom `ANTHROPIC_API_KEY`,
+   valeur = la clé.
+3. Relancer « Mettre en ligne le serveur » (onglet Actions, Run workflow).
+Sans ce secret, la mise en ligne range une valeur provisoire : JARVIS répond alors « pas encore branché ».
