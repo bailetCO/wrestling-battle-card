@@ -264,6 +264,7 @@ Pour chaque lutteur, on refait aussi la **présentation**, sans drapeau, pour la
 
 ## Marcus Stonewell (usa) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/usa/usa/presentation-mini.webp`, `public/lutteurs/usa/usa/champion.webp`
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa/champion.webp)
 (scène reprise CH03).
 ```
 Tu vas créer 3 images de Marcus Stonewell pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Marcus (référence du visage), 3) une scène de référence pour l'image 2.
@@ -279,6 +280,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Tucker Holloway (usa-7) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/usa/usa-7/presentation-mini.webp`, `public/lutteurs/usa/usa-defenseur/commune.webp`
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa-7/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa-defenseur/commune.webp)
 (scène C02), `public/lutteurs/usa/usa-7/legendaire.webp` (scène L02), `public/lutteurs/usa/usa-7/champion.webp`
 (scène CH01).
 ```
@@ -296,6 +298,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Mason Blackridge (usa-6) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/usa/usa-6/presentation-mini.webp`, `public/lutteurs/usa/usa-10/rare.webp` (scène
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa-6/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/usa/usa-10/rare.webp)
 R01), `public/lutteurs/usa/usa-6/champion.webp` (scène CH02).
 ```
 Tu vas créer 4 images de Mason Blackridge pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Mason (référence du visage), 3) 4) des scènes de référence pour les images 2 et 3.
@@ -314,7 +317,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 # Prompts ChatGPT : Russie, Japon, Iran (04/12/2026)
 
-**✅ Russie intégrée le 04/12/2026** (10 images). **Manque : la présentation de Sergei Volkov** (vignette provisoire tirée
+**✅ Russie intégrée le 04/12/2026** (10 images). **Manque : la présentation de Sergei Volkov** (prompt et pièces sur la page https://claude.ai/artifact/R7QxbsZmoMVnSCRQhXLXKe) (vignette provisoire tirée
 de sa carte Champion). Boris : cadrage de carte à 50 % 72 % (épique en poirier, tête en bas).
 
 Même méthode que les USA : **une NOUVELLE discussion ChatGPT par lutteur**, pièces jointes dans l'ordre indiqué
@@ -328,6 +331,7 @@ blessure. Refais l'image N. »*
 
 ### Ivan Kotov (russie-pression) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/russie/russie-pression/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/russie/russie-pression/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Ivan Kotov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Ivan (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 30 ans, cheveux foncés très courts, barbe courte bien taillée, visage carré, sourcils épais, regard dur ; 86 kg, silhouette dense et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -342,6 +346,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Sergei Volkov (russie-5) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/russie/russie-5/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/russie/russie-5/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Sergei Volkov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Sergei (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 28 ans, cheveux châtains courts coiffés vers le haut, côtés rasés, fine moustache, mâchoire carrée, regard hautain ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -357,6 +362,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Boris Velkarov (russie-8) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/russie/russie-8/presentation-mini.webp`, `public/lutteurs/russie/russie-4/rare.webp` (scène R03), `public/lutteurs/russie/russie-8/legendaire.webp` (scène L01).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/russie/russie-8/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/russie/russie-4/rare.webp) · [image 4](https://bailetco.github.io/wrestling-battle-card/lutteurs/russie/russie-8/legendaire.webp)
 ```
 Tu vas créer 4 images de Boris Velkarov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Boris (référence du visage), 3) une scène de référence pour l'image 1, 4) une scène de référence pour l'image 2.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 32 ans, cheveux châtains ondulés, barbe de 3 jours, visage rude aux pommettes marquées, regard de côté ; 86 kg, silhouette sèche et puissante. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -377,6 +383,7 @@ silhouette de lutteurs selon l'image).
 
 ### Takeshi Kurogane (japon-5) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/japon/japon-5/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/japon/japon-5/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Takeshi Kurogane pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Takeshi (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux bouclés brun foncé, barbe courte et fournie, visage large, regard calme et lourd ; poids lourd (125 kg), carrure massive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -391,6 +398,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Kenzo Takemori (japon-8) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/japon/japon-8/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/japon/japon-8/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Kenzo Takemori pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kenzo (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme japonais d'environ 28 ans, cheveux noirs courts en pointes, petit bouc, visage long et anguleux, regard calme et concentré ; poids lourd (125 kg), grand et puissant. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -406,6 +414,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Haru Kazemori (japon-contre) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/japon/japon-contre/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/japon/japon-contre/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Haru Kazemori pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Haru (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme japonais d'environ 26 ans, cheveux noirs courts, oreilles de lutteur, visage fin, sourcils froncés, regard froid et attentif ; 65 kg, silhouette sèche et vive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -425,6 +434,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Kian Rostavari (iran-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/iran/iran-2/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/iran/iran-2/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Kian Rostavari pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kian (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux bruns bouclés, barbe courte, yeux sombres intenses, nez droit ; 86 kg, silhouette musclée et compacte. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -439,6 +449,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Kian Mehravan (iran-10) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/iran/iran-10/presentation-mini.webp`, `public/lutteurs/iran/iran-10/epique.webp` (scène E02).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/iran/iran-10/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/iran/iran-10/epique.webp)
 ```
 Tu vas créer 4 images de Kian Mehravan pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Kian (référence du visage), 3) une scène de référence pour l'image 1.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux foncés courts, barbe de 3 jours, grand visage carré, regard sûr de lui ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -454,6 +465,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Farhad Zandavar (iran-1) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/iran/iran-1/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/iran/iran-1/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Farhad Zandavar pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Farhad (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 27 ans, cheveux noirs bouclés courts, moustache et petit bouc, visage fin, regard déterminé ; 86 kg, silhouette sèche et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -486,6 +498,7 @@ blessure. Refais l'image N. »*
 
 ### Levan Kvaratskhelia (georgie-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/georgie/georgie-2/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/georgie/georgie-2/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Levan Kvaratskhelia pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Levan (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux bruns très courts, grosse moustache, visage large et carré, oreilles de lutteur, cou épais, regard dur ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -500,6 +513,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Davit Kordaneli (georgie-5) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/georgie/georgie-5/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/georgie/georgie-5/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Davit Kordaneli pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Davit (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux bruns bouclés courts, barbe courte et fournie, sourcils épais, regard grave ; poids lourd (125 kg), carrure massive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -515,6 +529,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Luka Meskari (georgie-1) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/georgie/georgie-1/presentation-mini.webp`, `public/lutteurs/georgie/georgie-3/epique.webp` (scène E01).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/georgie/georgie-1/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/georgie/georgie-3/epique.webp)
 ```
 Tu vas créer 4 images de Luka Meskari pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Luka (référence du visage). 3) une scène de référence pour l'image 1.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 26 ans, cheveux noirs courts dégradés sur les côtés, barbe courte, yeux sombres perçants ; 74 kg, silhouette athlétique et puissante. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -534,6 +549,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Elvin Narzade (azerbaidjan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/azerbaidjan/azerbaidjan-1/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/azerbaidjan/azerbaidjan-1/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Elvin Narzade pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Elvin (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 27 ans, cheveux noirs plaqués en arrière, rasé de près, léger sourire en coin, regard malin ; 74 kg, silhouette sèche et explosive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -548,6 +564,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Emin Zardanel (azerbaidjan-10) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/azerbaidjan/azerbaidjan-10/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/azerbaidjan/azerbaidjan-10/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Emin Zardanel pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Emin (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 23 ans, cheveux châtain clair coiffés sur le côté, rasé de près, visage jeune, regard clair et sûr de lui ; 57 kg, silhouette fine et vive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -563,6 +580,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Tural Arazli (azerbaidjan-4) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/azerbaidjan/azerbaidjan-4/presentation-mini.webp`, `public/lutteurs/azerbaidjan/azerbaidjan-7/commune.webp` (scène C01).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/azerbaidjan/azerbaidjan-4/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/azerbaidjan/azerbaidjan-7/commune.webp)
 ```
 Tu vas créer 4 images de Tural Arazli pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Tural (référence du visage). 3) une scène de référence pour l'image 1.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux noirs courts, barbe courte, sourire confiant, regard rieur ; 74 kg, silhouette sèche et explosive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -582,6 +600,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Ozan Karaberen (turquie-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/turquie/turquie-1/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/turquie/turquie-1/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Ozan Karaberen pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Ozan (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, crâne rasé, collier de barbe sur le menton, cou très épais, regard dur et fermé ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -596,6 +615,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Emre Yildizhan (turquie-3) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/turquie/turquie-3/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/turquie/turquie-3/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Emre Yildizhan pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Emre (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 25 ans, cheveux bruns bouclés, barbe courte et fournie, regard franc et chaleureux ; 57 kg, silhouette fine et nerveuse. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -611,6 +631,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Burak Demirven (turquie-4) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/turquie/turquie-4/presentation-mini.webp`, `public/lutteurs/turquie/turquie-4/epique.webp` (scène E03).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/turquie/turquie-4/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/turquie/turquie-4/epique.webp)
 ```
 Tu vas créer 4 images de Burak Demirven pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Burak (référence du visage). 3) une scène de référence pour l'image 1.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux ROUX courts, barbe rousse courte, visage rude, regard dur ; poids lourd (125 kg), carrure massive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -628,6 +649,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 # Prompts ChatGPT : Ouzbékistan, Kazakhstan, Kirghizistan, Afrique, Europe (04/12/2026)
 
+> **Le plus simple sur téléphone : la page « Pièces à joindre »** (https://claude.ai/artifact/R7QxbsZmoMVnSCRQhXLXKe) donne pour chaque lutteur restant le prompt à copier et les images à joindre, dans l'ordre. Les « liens directs » ci-dessous ouvrent aussi chaque image sur le site du jeu.
+
 Même méthode que les USA : **une NOUVELLE discussion ChatGPT par lutteur**, pièces jointes dans l'ordre indiqué
 (logo `public/ui/logo.webp`, présentation actuelle = visage, puis les scènes de référence s'il y en a).
 Leçons des USA, déjà dans les prompts : le logo joint sur le maillot (pas un autre écusson), aucun texte, pas même « WBC ».
@@ -641,6 +664,7 @@ blessure. Refais l'image N. »*
 
 ### Jasur Rakhimel (ouzbekistan-3) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/ouzbekistan/ouzbekistan-3/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/ouzbekistan/ouzbekistan-3/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Jasur Rakhimel pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Jasur (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 26 ans, cheveux bruns bouclés, barbe de 3 jours, sourire en coin, regard malin ; 74 kg, silhouette athlétique. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -655,6 +679,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Dilshod Akhvarel (ouzbekistan-6) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/ouzbekistan/ouzbekistan-6/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/ouzbekistan/ouzbekistan-6/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Dilshod Akhvarel pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Dilshod (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 25 ans, cheveux foncés courts légèrement ondulés, barbe courte, sourcils épais, regard calme ; 57 kg, silhouette fine et nerveuse. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -670,6 +695,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Javokhir Rashidov (ouzbekistan-1) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/ouzbekistan/ouzbekistan-1/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/ouzbekistan/ouzbekistan-1/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Javokhir Rashidov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Javokhir (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux foncés très courts, barbe de 3 jours, grand visage carré, regard grave ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -687,6 +713,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Arlan Sarybek (kazakhstan-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Arlan Sarybek pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Arlan (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 24 ans, cheveux châtain foncé ondulés et épais, petit bouc léger, regard dur et fier ; 57 kg, silhouette fine et vive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -701,6 +728,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Arsen Zhetarov (kazakhstan-3) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-3/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-3/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Arsen Zhetarov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Arsen (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 27 ans, cheveux châtain clair ondulés coiffés en arrière, barbe courte, sourire en coin ; 65 kg, silhouette sèche et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -716,6 +744,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Nurlan Bekzaren (kazakhstan-5) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-5/presentation-mini.webp`, `public/lutteurs/kazakhstan/kazakhstan-4/rare.webp` (scène R02).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-5/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-4/rare.webp)
 ```
 Tu vas créer 4 images de Nurlan Bekzaren pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Nurlan (référence du visage). 3) une scène de référence pour l'image 2.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, cheveux noirs plaqués en arrière, fine moustache et petit bouc, visage anguleux, regard froid ; 57 kg, silhouette fine et sèche. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -733,6 +762,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Almaz Terekov (kirghizistan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Almaz Terekov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Almaz (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 24 ans, cheveux noirs courts, fine moustache, visage fin, regard sérieux ; 65 kg, silhouette sèche et vive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -747,6 +777,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Erlan Toktosunov (kirghizistan-5) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-5/presentation-mini.webp`, `public/lutteurs/kirghizistan/kirghizistan-3/commune.webp` (scène C03).
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kirghizistan/kirghizistan-5/presentation-mini.webp) · [image 3](https://bailetco.github.io/wrestling-battle-card/lutteurs/kirghizistan/kirghizistan-3/commune.webp)
 ```
 Tu vas créer 4 images de Erlan Toktosunov pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Erlan (référence du visage). 3) une scène de référence pour l'image 1.
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 28 ans, cheveux foncés courts, barbe courte et fournie, visage large, regard dur ; 86 kg, silhouette dense et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -762,6 +793,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Ermek Ak-Toren (kirghizistan-8) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-8/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kirghizistan/kirghizistan-8/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Ermek Ak-Toren pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Ermek (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme d'environ 30 ans, crâne rasé, barbe noire courte et fournie, peau mate, regard sévère ; 74 kg, silhouette athlétique et puissante. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -779,6 +811,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Bakary N’Dale (afrique-4) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/afrique/afrique-4/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/afrique/afrique-4/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Bakary N’Dale pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Bakary (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme noir d'environ 28 ans, cheveux très courts, rasé de près, visage carré, regard calme et puissant ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -793,6 +826,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Amadou Kassaré (afrique) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/afrique/afrique/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/afrique/afrique/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Amadou Kassaré pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Amadou (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme noir d'environ 27 ans, cheveux tressés en petites vrilles, fine moustache et petit bouc, regard fier ; 74 kg, silhouette athlétique. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -808,6 +842,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Sékou Damaré (afrique-explosif) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/afrique/afrique-explosif/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/afrique/afrique-explosif/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Sékou Damaré pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Sékou (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme noir d'environ 23 ans, cheveux en courtes vrilles, barbe courte, regard déterminé ; 57 kg, silhouette fine et explosive. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -825,6 +860,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Mathis Valcourt (europe-technicien) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/europe/europe-technicien/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/europe/europe-technicien/presentation-mini.webp)
 ```
 Tu vas créer 3 images de Mathis Valcourt pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Mathis (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme métis d'environ 26 ans, cheveux foncés bouclés, yeux clairs, barbe courte, regard concentré ; 65 kg, silhouette sèche et musclée. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -839,6 +875,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Viktor Eisenvar (europe-puissant) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/europe/europe-puissant/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/europe/europe-puissant/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Viktor Eisenvar pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Viktor (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 30 ans, cheveux bruns courts, barbe courte et fournie, visage large, regard dur ; poids lourd (125 kg), carrure énorme. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
@@ -854,6 +891,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ### Adrian Valdoren (europe-4) : Épique, Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/europe/europe-4/presentation-mini.webp`.
+  Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/europe/europe-4/presentation-mini.webp)
 ```
 Tu vas créer 4 images de Adrian Valdoren pour la COLLECTION CLASSIQUE de Wrestling Battle Card (jeu mobile de cartes de lutte olympique). Images jointes : 1) le logo du jeu, 2) la présentation de Adrian (référence du visage).
 VISAGE (le plus important) : EXACTEMENT celui de l'image 2, parfaitement reconnaissable : homme blanc d'environ 24 ans, cheveux châtain clair courts, rasé de près, mâchoire marquée, regard froid ; 57 kg, silhouette fine et sèche. Même rendu (style de dessin, contours, couleurs, ombres) que les images jointes.
