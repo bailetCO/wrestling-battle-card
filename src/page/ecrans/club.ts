@@ -11,7 +11,7 @@ import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
-import { acheterBooster, acheterChampion, joindreObjets, objetBuff, objetStyleNoel, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
+import { acheterBooster, acheterChampion, joindreObjets, objetBuff, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
@@ -26,10 +26,9 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { jourParis } from '../phrases-chargement';
-import { acheterNoel, boosterNoelAchete, evenementNoelEnCours, marquerNoel, type AchatNoel } from '../noel';
+import { evenementNoelEnCours } from '../noel';
+import { blocMarche, brancherMarche } from './marche-noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
-const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
-const IMAGES_UI = import.meta.env?.BASE_URL ?? './';
 import { acheterBuff } from '../buffs';
 import { blocClanClub, blocClanSocial, remplirClanClub, remplirClanSocial } from './clan';
 import { blocChatGeneral, choisirOngletSocial, demarrerChatGeneral, majPastilles, ongletSocial, ongletsSocial, type OngletSocial } from './chat-general';
@@ -343,25 +342,9 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   const zoneNoel = app.querySelector<HTMLElement>('[data-boutique-noel]');
   if (zoneNoel && evenementNoelEnCours(jour)) void boutiqueNoelOuverte().then((ouverte) => {
     if (!ouverte || !zoneNoel.isConnected) return;
-    // Booster de Noël (Corentin, 03/12/2026) : 10 000 pièces, un par jour (« Acheté » jusqu'à demain).
-    const offre = (quoi: AchatNoel, titre: string, texte: string, prix: number, image: string) => {
-      const pris = quoi === 'booster' && boosterNoelAchete(S.collection, jour);
-      return `<div class="offre-noel"><img src="${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
-      ${pris ? '<button class="secondaire petit-bouton" disabled>Acheté</button>' : boutonPrix(prix, `data-acheter-noel="${quoi}"`)}</div>`;
-    };
-    zoneNoel.innerHTML = `<section class="bloc boutique-noel"><h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Boutique de Noël</h2>
-      ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, `${IMAGES_NOEL}badge-pere-noel.webp`)}
-      ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', EVENEMENT_NOEL.prixCarte, `${IMAGES_NOEL}serie-noel.webp`)}
-      ${offre('booster', 'Booster de Noël', `${EVENEMENT_NOEL.cartesBooster} cartes Noël différentes, en priorité des nouvelles. Un par jour.`, EVENEMENT_NOEL.prixBooster, `${IMAGES_UI}ui/boosters/noel.webp`)}</section>`;
-    zoneNoel.querySelectorAll<HTMLButtonElement>('[data-acheter-noel]').forEach((b) => b.addEventListener('click', () => {
-      b.disabled = true;
-      const quoi = b.dataset.acheterNoel as AchatNoel;
-      const r = acheterNoel(S.collection, quoi, jourDe(), true, Math.random);
-      if ('erreur' in r) { refaire(`<p class="erreur marge">${echap(r.erreur)}</p>`); return; }
-      sauver(S.collection);
-      if (r.booster) revelerPaquet({ titre: 'Boutique de Noël', boosters: [r.booster], ouvert: false }, () => refaire());
-      else revelerPaquet({ titre: 'Boutique de Noël', boosters: marquerNoel(joindreObjets([], [objetStyleNoel(1)])), ouvert: false }, () => refaire('<p class="succes marge">Style Noël ajouté : pose-le sur la carte de ton choix dans Collection, onglet ❄ Noël.</p>'));
-    }));
+    // Marché de Noël (0.95.0) : remplace la boutique de Noël en pièces ; tout se paie en jetons de Noël.
+    zoneNoel.innerHTML = blocMarche(jour);
+    brancherMarche(zoneNoel, jourDe(), refaire, (titre, boosters, suite) => revelerPaquet({ titre, boosters, ouvert: false }, suite));
   });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
     b.addEventListener('click', () => {

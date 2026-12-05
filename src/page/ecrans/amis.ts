@@ -1,4 +1,6 @@
 import { noterResultat } from '../stats-joueur';
+import { noterVictoireJetons } from '../noel';
+import { annoncerJetons } from './marche-noel';
 import { jourParis as jourParisStats } from '../phrases-chargement';
 import { maintenant as maintenantStats } from '../heure';
 import { idCombatJoueur, noterFin } from '../combats-classes';
@@ -549,6 +551,7 @@ export function ecranFinLigne() {
   if (e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(cleStats)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cleStats].slice(-MAX_RECOMPENSES_EN_LIGNE);
     noterResultat(S.collection, { gagne, carte: h.def.id, tombe: e.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
+    if (gagne) annoncerJetons(noterVictoireJetons(S.collection, h.def, jourParisStats(maintenantStats())));
     sauver(S.collection);
   }
   const booster = S.paquetLigne?.cle === cle ? sectionPaquet(S.paquetLigne.paquet) : '';

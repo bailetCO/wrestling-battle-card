@@ -3788,3 +3788,18 @@ body.chrono-urgent .combat .choisis-vite {
 .eq-onglets button.ferme small{font:800 10px var(--police);margin-top:2px}
 .eq-onglets button .icone{width:18px;height:18px}
 .eq-onglets button i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:14px}
+
+/* Jetons de Noël et Marché de Noël (0.95.0) */
+.jeton-noel{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a86,#e5394a 55%,#8e1424);box-shadow:inset 0 0 0 2px #f5c451,0 1px 2px #0008;color:#fff;font-size:.8em;line-height:1;vertical-align:-.2em;font-style:normal}
+.quetes-jetons,.marche-noel{background:linear-gradient(180deg,rgba(6,17,39,.82),rgba(6,17,39,.94)),var(--fond-noel) center/cover}
+.quetes-jetons h2 small,.marche-noel h2 small{margin-left:6px;color:#ffd76a}
+.liste-qj{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qj{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(13,31,69,.85);box-shadow:inset 0 0 0 1px #2b4a8a}
+.qj.faite{opacity:.65}
+.qj b{font:800 14px/1.2 var(--police)}
+.qj small{color:#c9d6f2}
+.qj .qn-jauge{margin:5px 0 2px}
+.qj-gain{display:flex;align-items:center;gap:4px;font:900 16px var(--police);color:#ffd76a}
+.qj-gain .jeton-noel{font-size:20px}
+.qj-corps{display:block;min-width:0}
+.qj .qn-jauge{display:block}

@@ -1287,6 +1287,12 @@ avec sa section ; en cas de doute, Claude demande laquelle utiliser.
 
 - Bonus de collection : posséder toutes les cartes d'une même origine donne un bonus à chaque carte de cette collection.
 
+### Jetons de Noël et Marché de Noël (0.95.0, plan validé par Corentin le 05/12/2026)
+- **Jetons de Noël** ❄ : la monnaie de l'événement (du 1er au 24 décembre). Ils se gagnent avec **10 quêtes « Gagne 5 combats avec… »**, toutes visibles en même temps (Collection, onglet ❄ Noël, sous la quête de la semaine) : ta carte Personnage (120 jetons), une carte de la série Noël (150), une carte classique (120), une carte du Japon, des États-Unis, d'Iran (100 chacune), une carte Épique ou mieux (100), une Légendaire ou mieux (150), une spéciale Feinte, une spéciale Contre (100 chacune). Une victoire compte pour toutes les quêtes que la carte jouée remplit (contre l'ordinateur, sauf tutoriel et parties d'essai, et en ligne ; une fois par combat). Quête réussie : bulle « +N jetons de Noël ! ». Le défi du jour pourra aussi en donner (étape 4).
+- **Marché de Noël** (Boutique, à la place de la boutique de Noël en pièces, toujours ouvert par l'administrateur) : **tout en jetons**. Style Noël 150, carte de la série Noël 400, booster de Noël 1 200 (un par jour), buff +1 % 120. L'évolution et les étoiles des cartes Noël dans la Collection restent en pièces.
+- **Fin de l'événement** : le premier passage sur l'accueil après le 24 décembre change les jetons restants en pièces (**2 pièces par jeton**, une seule fois, bulle « +N pièces »).
+- Chiffres : `EVENEMENT_NOEL.jetons` ; logique : `src/page/noel.ts` ; écrans : `src/page/ecrans/marche-noel.ts`. Sauvegarde : `noel.jetons`, `noel.quetesJetons`, `noel.jetonsFaites`, `noel.jetonsConvertis`. Icône provisoire (pièce rouge à flocon) en attendant G2 « jeton-noel ».
+
 ### Mon équipe : 5 équipes (0.94.0, plan validé par Corentin le 05/12/2026)
 - Onglets **1 à 5** au-dessus de « Mon équipe » (Collection). L'équipe 1 est ouverte dès le départ ; les équipes 2 à 5 s'ouvrent aux **niveaux de compte 5, 10, 15 et 20** (`REGLES.equipe.niveauxEquipes`). Un onglet fermé montre le cadenas et son niveau ; le toucher l'explique.
 - **Chaque équipe a ses 5 lutteurs et son coach** (places ouvertes par le mode histoire, communes à toutes). L'onglet doré est l'**équipe en cours**, utilisée partout : coach des modes solo et du combat en ligne, tournois par équipe, bonus d'équipe, bouton « Utiliser » de la Collection. Une nouvelle équipe commence vide, avec le coach par défaut (la carte Personnage).

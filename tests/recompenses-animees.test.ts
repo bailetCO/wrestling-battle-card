@@ -96,7 +96,9 @@ test('Quêtes du jour : bloc « Boosters du jour » (Carrière, classé, consola
 test('écrans : buff acheté, style Noël, fragment, pass débloqué et transfert s\'ouvrent avec l\'animation', () => {
   const club = lire('ecrans/club.ts');
   assert.match(club, /revelerPaquet\(\{ titre: 'Buff acheté'/);
-  assert.match(club, /revelerPaquet\(\{ titre: 'Boutique de Noël', boosters: marquerNoel\(joindreObjets/);
+  // Style Noël du Marché de Noël (0.95.0, en jetons) : même animation, passée par la Boutique (revelerPaquet).
+  assert.match(lire('ecrans/marche-noel.ts'), /reveler\('Marché de Noël', marquerNoel\(joindreObjets/);
+  assert.match(club, /brancherMarche\(zoneNoel, jourDe\(\), refaire, \(titre, boosters, suite\) => revelerPaquet\(/);
   assert.match(club, /revelerPaquet\(\{ titre: 'Transfert réussi'/);
   assert.match(lire('ecrans/collection.ts'), /revelerPaquet\(\{ titre: 'Double transformé'/);
   assert.match(lire('ecrans/pass.ts'), /revelerPaquet\(\{ titre: `\$\{P\(\)\.nom\} débloqué`/);

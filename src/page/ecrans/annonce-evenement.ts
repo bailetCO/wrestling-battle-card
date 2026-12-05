@@ -14,6 +14,8 @@ import { repliquesNoel, type Ligne } from '../annonces';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 import { portraitPersonnage } from '../portrait';
 import { blocQueteNoel } from './collection';
+import { convertirJetons } from '../noel';
+import { annoncer } from './progression';
 import { S, echap } from './commun';
 import { puissanceDe } from './filtres';
 
@@ -30,6 +32,9 @@ const bulle = (r: Ligne) => `
 // Montre l'écran s'il le faut. Renvoie vrai s'il est montré.
 export function annonceEvenement(): boolean {
   const c = S.collection;
+  // Fin de l'événement (0.95.0) : les jetons de Noël qui restent deviennent des pièces, une seule fois.
+  const pieces = convertirJetons(c, jourDe());
+  if (pieces) { sauver(c); annoncer(`+${pieces} pièces`, '#boutique', 'L\'événement de Noël est fini : tes jetons restants sont devenus des pièces.'); }
   if (!annonceAMontrer(c, jourDe()) || document.querySelector('.voile, .scene-dialogue, .revelation, .annonce-evt')) return false;
   noterAnnonceVue(c, 'evt-noel'); // une seule fois, même si le joueur ferme sans regarder
   sauver(c);
