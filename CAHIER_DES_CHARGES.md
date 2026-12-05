@@ -1396,3 +1396,14 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   Challenge, Ordi fort, Saison, Lutteur, Pôles) ; sous-titre en une ligne « Tes classements du mois et à vie. ».
 - **Mon équipe** : titre « Équipe N · X lutteurs sur 5 » ; l'explication (équipes, places ouvertes, coach) passe
   derrière le bouton jaune « ? » ; le panneau du Coach est bleu nuit à liseré or.
+
+## Audit visuel du 05/12/2026 : étape B (0.99.0)
+- **Bouton Réagir** : un rond bleu (bouton secondaire) toujours au même endroit, à gauche sous le tableau des scores,
+  côté coin rouge du joueur (`.reac-rond`). Il ouvre le même panneau (réactions + « Couper les réactions »). Chaque
+  bulle de réaction joue un petit son « pop » (`son.ts`, réglages son de l'appareil).
+- **Menu Combat illustré** : Carrière, Entraînement, En ligne et Tutoriels courts deviennent des tuiles illustrées
+  comme le Défi du jour, sur les fonds déjà en ligne (choix de Corentin) : Carrière = « carriere », Entraînement =
+  « entrainement », En ligne = « amis », Tutoriels courts = « tapis ».
+- **Stats en trophées** (Profil) : chaque chiffre a une icône peinte à gauche et un chiffre très gras. Sous les
+  badges, « Prochain badge : nom · a/but » avec une jauge dorée : le badge à compteur pas encore gagné dont le
+  joueur est le plus près (`prochainBadge`, `src/page/stats-joueur.ts`). Seulement dans son propre profil.

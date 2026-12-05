@@ -1,4 +1,4 @@
-// Réactions pendant un combat (0.97.0) : le bouton sous les actions, le panneau de choix, la bulle, la réponse de
+// Réactions pendant un combat (0.97.0) : le bouton rond sous le coin rouge, le panneau de choix, la bulle, la réponse de
 // l'ordinateur et les réactions de l'ami en ligne (coupables). Règles et liste : src/page/reactions.ts.
 
 import { REACTIONS } from '../../moteur';
@@ -6,7 +6,8 @@ import { sauver } from '../collection';
 import { choixReactions, montrerBulle, noterEnvoi, peutReagir, reponseOrdi } from '../reactions';
 import { S } from './commun';
 
-export const boutonReactions = () => (S.tuto ? '' : ' · <button class="lien" data-reactions>💬 Réagir</button>');
+// Audit du 05/12/2026 (fiche 6) : un rond bleu (secondaire) toujours au même endroit, sous le coin rouge du joueur.
+export const boutonReactions = () => (S.tuto ? '' : '<button class="reac-rond" data-reactions aria-label="Réagir"><span aria-hidden="true">💬</span></button>');
 
 function fermerPanneau() { document.querySelector('.reac-panneau')?.remove(); document.querySelector('.reac-voile')?.remove(); }
 
