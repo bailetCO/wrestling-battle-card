@@ -3803,3 +3803,15 @@ body.chrono-urgent .combat .choisis-vite {
 .qj-gain .jeton-noel{font-size:20px}
 .qj-corps{display:block;min-width:0}
 .qj .qn-jauge{display:block}
+
+/* Défi du jour (0.96.0) : tuile de l'écran Combat, Darius à gauche */
+.defi-jour{position:relative;overflow:hidden;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:end;padding:12px 12px 12px 0;background:linear-gradient(90deg,rgba(6,17,39,.25),rgba(6,17,39,.94) 34%),var(--fond-defi) center/cover;box-shadow:0 0 0 2px #f2a33a,0 8px 20px #0008}
+.defi-jour .defi-darius{align-self:end;width:96px;height:150px;object-fit:cover;object-position:top;margin-bottom:-12px}
+.defi-jour h2{margin:0;color:#ffd76a}
+.defi-jour h2 small{color:#7ee08a;font-size:14px;margin-left:6px}
+.defi-jour .defi-titre{margin:4px 0;font:900 15px/1.2 var(--police);color:#fff}
+.defi-jour p{margin:4px 0}
+.defi-jour .principal{margin:6px 0 0}
+.defi-jour.special{box-shadow:0 0 0 2px #e5394a,0 0 22px rgba(229,57,74,.55);background:linear-gradient(90deg,rgba(60,6,12,.25),rgba(30,6,12,.94) 34%),var(--fond-defi) center/cover}
+.defi-jour.special h2{color:#ff8a94}
+.defi-jour.reussi{opacity:.85}

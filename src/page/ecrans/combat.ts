@@ -1286,6 +1286,12 @@ export function lancerDefi(idHumain: string, code: string) {
 // des joueurs venus dans la journée (avec leur image s'ils en ont une) ; sans réseau, ma collection seule.
 let sansBuff = false;
 let ordiImpose: DefLutteur | undefined;
+// Défi du jour (0.96.0) : la carte prêtée au joueur (il n'a pas besoin de l'avoir), sans buff ni bonus d'équipe.
+let humainImpose: DefLutteur | undefined;
+export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number, niveau: Niveau) {
+  humainImpose = def;
+  lancer(def.id, idOrdi, graine, false, niveau);
+}
 export const ID_PERSO_ORDI = 'personnage-ordi';
 export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
@@ -1326,6 +1332,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   if (location.hash) history.replaceState(null, '', location.pathname);
   S.mode = 'solo';
   S.defiCreateur = null;
+  S.defiJour = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;
@@ -1347,8 +1354,9 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecBonusEquipe(avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
+  humainImpose = undefined;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).
   if (premierCombatCarriere(S.collection, !!ctx, rapide, !!essai)) S.partie.rendreDebutant();
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;

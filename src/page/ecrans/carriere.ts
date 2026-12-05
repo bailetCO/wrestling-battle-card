@@ -1,3 +1,4 @@
+import { blocDefiJour, brancherDefiJour } from './defi-jour';
 import { lireCommunaute } from '../communaute';
 import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { fenetreJoueursEnLigne } from './communaute';
@@ -42,6 +43,7 @@ export function ecranCombatMenu() {
         <a class="aide-btn" href="#tutoriel">Tutoriel<span aria-hidden="true">▶</span></a>
         <button class="aide-btn badge-en-ligne" type="button" data-joueurs-en-ligne hidden>🟢 <b>·</b> en ligne</button>
       </nav>
+      ${blocDefiJour()}
       <section class="bloc">
         ${titreBloc('Carrière', boutonAide('carriere', 'Carrière', `<p>Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire, et 1 booster pour chacune de tes ${R_.collection.boostersParJour.carriere} premières victoires du jour (ensuite +${R_.collection.dollarsApresPlafondCarriere} pièces) ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles.</p>`))}
         ${S.collection.bonusTutoriel ? '<p class="bandeau-bonus">Tutoriel terminé : ta prochaine victoire en Carrière rapporte 2 boosters en bonus.</p>' : ''}
@@ -70,6 +72,7 @@ export function ecranCombatMenu() {
         ${(Object.keys(TUTOS) as IdTuto[]).map((id) => boutonTuto(id)).join('')}
       </section>
     </main>`;
+  brancherDefiJour(app);
   // Badge « 🟢 N en ligne » (02/12/2026) : même nombre que la fenêtre Communauté ; un appui ouvre la liste.
   void lireCommunaute().then((cm) => {
     const b = app.querySelector<HTMLButtonElement>('[data-joueurs-en-ligne]');

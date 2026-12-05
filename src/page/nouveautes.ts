@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.95.0';
+export const VERSION = '0.96.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.96.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : le Défi du jour, en haut de l\'écran Combat ! Chaque jour, Darius te prête une carte et te lance un défi (gagner par tombé, avec des points d\'écart, sans perdre une période…).',
+      'En semaine : médailles et pièces. Le week-end : un booster (épique si tu réussis vite). Pendant l\'événement de Noël : des jetons en plus.',
+      'Moins tu fais d\'essais, plus tu gagnes… et le premier essai ne compte pas !',
+      'Certains jours, le « Défi du jour – Spécial » : un ancien défi en plus dur.',
+    ],
+  },
   {
     version: '0.95.0',
     date: '2026-12-05',
