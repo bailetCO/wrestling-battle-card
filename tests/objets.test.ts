@@ -136,3 +136,13 @@ test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattra
   assert.match(acheterObjetMarche(c, 'casque-3', '2026-12-05', true) ?? '', /achète pas/);
   assert.match(acheterObjetMarche(c, 'casque-1', '2026-12-26', true) ?? '', /fermé/);
 });
+
+test('Championnat par équipe : les objets envoyés sont vérifiés (objets inconnus écartés)', async () => {
+  const { verifierCarte } = await import('../src/page/championnat');
+  const def = trouverLutteur(ID);
+  const r = verifierCarte({ id: ID, gr: 1, et: {}, dk: [...def.actions], ob: 'maillot-contre-2@2|casque-1|' });
+  assert.ok(typeof r !== 'string');
+  assert.equal((r as { ob?: string }).ob, 'maillot-contre-2@2|casque-1|');
+  const faux = verifierCarte({ id: ID, gr: 1, et: {}, dk: [...def.actions], ob: 'maillot-contre-9@2|chapeau-1|' });
+  assert.ok(typeof faux !== 'string' && !('ob' in faux));
+});
