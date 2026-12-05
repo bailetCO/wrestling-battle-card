@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.103.2';
+export const VERSION = '0.103.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.103.3',
+    date: '2026-12-05',
+    lignes: [
+      'Marché de Noël : le stand des objets de lutteur a son illustration. Maillots, casque, corde et serviette t\'attendent sous la neige !',
+      'Touche « Voir » sur la ligne « Objets de lutteur » du Marché pour découvrir tout le stand.',
+    ],
+  },
   {
     version: '0.103.2',
     date: '2026-12-05',

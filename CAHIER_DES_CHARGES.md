@@ -1495,3 +1495,4 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 ## Images des objets (0.103.2, 05/12/2026)
 - Planche O1 de Corentin (niveau I) découpée sur fond transparent, 128 px : `public/ui/icones/objet-<nom>.webp`.
 - **Une image par niveau** (Corentin) : niveaux II et III = `objet-<nom>-2.webp` et `-3.webp` (planches O3 et O4, `direction-artistique/icones/PROMPTS_OBJETS.md`), le même objet qui monte en puissance (argent et halo bleu, puis or et aura). Tant qu'un niveau n'est pas dans `NIVEAUX_ILLUSTRES` (`src/page/objets.ts`), il montre l'image du niveau I. Le chiffre I/II/III reste dans la pastille dorée écrite par le jeu. Un test vérifie que chaque objet a son image.
+- Stand « Objets » du Marché de Noël (planche O2, 0.103.3) : `public/ui/noel/stand-objets.webp` (512 px), en vignette sur la ligne « Objets de lutteur » du Marché et en bannière en haut de la fenêtre d'achat des objets.
