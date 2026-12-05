@@ -62,7 +62,17 @@ export function messagesAEffacer(liste: { id: string; quand: number }[], n = REG
 // Profil vu par les amis mutuels (« Voir le profil », Corentin, 04/12/2026) : pseudo, niveau du compte et fiche de
 // la carte Personnage (vérifiée encore par le jeu à la lecture). Publié par le joueur, gardé par le serveur dans
 // profilsAmis/<uid> (illisible directement), rendu seulement à un ami mutuel. null si le profil est abîmé.
-export interface ProfilAmi { pseudo: string; niveau: number; perso: Record<string, unknown> | null }
+// stats / badges (0.93.0) : chiffres du profil (victoires, série, meilleure série, cartes, division max, carte
+// préférée) et badges gagnés, absents pour un profil publié par une version plus ancienne.
+export interface StatsAmi { v: number; s: number; ms: number; ca: number; dm: number; cp: string | null }
+export interface ProfilAmi { pseudo: string; niveau: number; perso: Record<string, unknown> | null; stats?: StatsAmi; badges?: string[] }
+const nombre = (x: unknown, max: number) => { const n = Number(x); return Number.isInteger(n) && n >= 0 ? Math.min(n, max) : 0; };
+export function statsAmiValides(x: unknown): StatsAmi | null {
+  const t = x as Record<string, unknown> | null;
+  if (!t || typeof t !== 'object') return null;
+  const cp = typeof t.cp === 'string' && /^[\w-]{1,60}$/.test(t.cp) ? t.cp : null;
+  return { v: nombre(t.v, 1e7), s: nombre(t.s, 1e6), ms: nombre(t.ms, 1e6), ca: nombre(t.ca, 1000), dm: nombre(t.dm, 5), cp };
+}
 const texteCourt = (x: unknown, n: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, n).trim() : null);
 const listeCourte = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && /^[a-z_]{1,30}$/.test(v)).slice(0, 12) : []);
 export function profilAmiValide(x: unknown): ProfilAmi | null {
@@ -80,5 +90,7 @@ export function profilAmiValide(x: unknown): ProfilAmi | null {
       perso = { s, n, a: listeCourte(f.a), d: listeCourte(f.d), no: texteCourt(f.no, 16) ?? 'Lutteur', gr: Number.isInteger(gr) && gr >= 1 && gr <= 5 ? gr : 1 };
     }
   }
-  return { pseudo, niveau, perso };
+  const stats = statsAmiValides(p.stats);
+  const badges = Array.isArray(p.badges) ? [...new Set(p.badges.filter((v): v is string => typeof v === 'string' && /^[a-z_]{1,30}$/.test(v)))].slice(0, 40) : null;
+  return { pseudo, niveau, perso, ...(stats ? { stats } : {}), ...(badges ? { badges } : {}) };
 }

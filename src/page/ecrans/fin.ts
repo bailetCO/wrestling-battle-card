@@ -1,3 +1,6 @@
+import { noterResultat } from '../stats-joueur';
+import { jourParis as jourParisStats } from '../phrases-chargement';
+import { maintenant as maintenantStats } from '../heure';
 import { noterFin } from '../combats-classes';
 import { noterVictoireClassee } from '../championnat-en-ligne';
 import { jouer, sonCarte, sonFin } from '../son';
@@ -398,6 +401,8 @@ export function ecranFin() {
   if (!S.tuto && !S.essaiSolo && !combatsComptes.has(S.partie)) {
     combatsComptes.add(S.partie);
     S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
+    const fe = S.partie.etat; // Mes stats du profil (0.93.0) : série, tombés, carte préférée
+    if (fe.vainqueur !== null) noterResultat(S.collection, { gagne: fe.vainqueur === S.HUMAIN, carte: fe.joueurs[S.HUMAIN].def.id, tombe: fe.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
   }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';

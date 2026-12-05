@@ -12,6 +12,7 @@ import { FIREBASE, chargerHeureServeur, connexion, appliquer, sessionActuelle, t
 import { gradeDe, niveauCompte, type Collection } from './collection';
 import { ID_PERSONNAGE, fichePersonnage } from './personnage';
 import { lireJoueur } from './joueurs-en-ligne';
+import { badgesGagnes, statsPubliques } from './stats-joueur';
 import { idConversation, profilAmiValide, type AmiVu, type ProfilAmi, type TypeAppel } from '../../functions/src/amis-regles';
 import { pseudoAffichable } from '../../functions/src/clans-regles';
 
@@ -131,7 +132,7 @@ export const signalerMessagePrive = (ami: string, id: string) => action<{ ok: bo
 // Mon profil tel que mes amis mutuels le verront : pseudo, niveau du compte, fiche de ma carte Personnage.
 export function monProfilAmi(c: Collection): ProfilAmi | null {
   const f = fichePersonnage(c.personnage, c.coach);
-  return profilAmiValide({ pseudo: c.coach ?? '', niveau: niveauCompte(c), perso: f ? { ...f, gr: gradeDe(c, ID_PERSONNAGE) } : null });
+  return profilAmiValide({ pseudo: c.coach ?? '', niveau: niveauCompte(c), perso: f ? { ...f, gr: gradeDe(c, ID_PERSONNAGE) } : null, stats: statsPubliques(c), badges: badgesGagnes(c) });
 }
 // Publié au plus une fois par jour, ou dès qu'il change ; seulement avec un vrai compte et au moins un ami.
 const CLE_PROFIL = 'wbc-profil-ami';
