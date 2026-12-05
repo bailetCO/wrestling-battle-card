@@ -3,6 +3,7 @@
 // de chaque tour, classement final et récompense. Aussi : l'outil de l'administrateur (tableau de bord).
 // Règles : src/page/championnat.ts ; serveur : functions/src/championnat.ts.
 
+import { etatTournoi, type EtatBanniere } from '../ordre-bannieres';
 import { CHAMPIONNAT, trouverLutteur, type DefLutteur } from '../../moteur';
 import { Partie } from '../partie';
 import { sauver, possede } from '../collection';
@@ -331,6 +332,12 @@ export function bandeauChampionnat(): string {
       </div>
       ${statut}
     </a>`;
+}
+
+// État de la bannière, pour l'ordre des bannières de l'accueil (05/12/2026).
+export function etatBandeauChampionnat(): EtatBanniere {
+  const p = phaseChamp();
+  return etatTournoi(actionChamp(p, moiChamp(), duelsJoues()), p?.phase === 'fini');
 }
 
 // Lecture au passage par l'accueil (au plus une fois par minute) ; `apres` redessine si quelque chose a changé.

@@ -20,6 +20,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { ajouterCredit, estAdminComplet, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
+import { connaitreCreateurs } from './createurs.js';
 import { verifierCoach } from './clans-regles.js';
 import { PSEUDO_JARVIS } from './chat-general-regles.js';
 import { CHAMPIONNAT } from '../../src/moteur/index.js';
@@ -75,6 +76,7 @@ async function championnatActuel(maintenant: Date): Promise<ChampDoc | null> {
 // Fait avancer le calendrier jusqu'à maintenant (dans une transaction) : tirage à la fin des inscriptions,
 // clôture de chaque tour fini (duels rejoués, blessures), matchs du tour suivant, classement final.
 async function avancer(id: string, maintenant: Date): Promise<ChampDoc> {
+  await connaitreCreateurs(); // cartes des créateurs (matchs rejoués à la clôture d'un tour)
   const ref = db().doc(`championnats/${id}`);
   // Rien à faire (cas le plus courant) : pas de transaction.
   const vite = versChamp(id, (await ref.get()).data() ?? {});
@@ -212,6 +214,7 @@ export const championnat = onCall(OPTIONS, async (requete) => {
   const data = (requete.data ?? {}) as Record<string, unknown>;
   const action = String(data.action ?? '');
   const maintenant = new Date();
+  await connaitreCreateurs(); // cartes des créateurs obtenues par code : sinon « Carte inconnue » (05/12/2026)
 
   // ---------- Administrateur ----------
   if (action === 'creer' || action === 'arreter' || action === 'inscrits' || action === 'ajouterOrdi' || action === 'retirerOrdi') {

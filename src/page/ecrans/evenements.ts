@@ -15,8 +15,9 @@ import { route } from './navigation';
 import { S, echap } from './commun';
 import { icone } from './icones';
 
-import { bandeauTournoiNoel, ligneDecompteNoel } from './tournoi-noel';
-import { bandeauChampionnat } from './championnat';
+import { bandeauTournoiNoel, etatBandeauNoel, ligneDecompteNoel } from './tournoi-noel';
+import { bandeauChampionnat, etatBandeauChampionnat } from './championnat';
+import { trierBannieres, type EtatBanniere } from '../ordre-bannieres';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
@@ -88,7 +89,12 @@ const STATUTS: Record<StatutCadeau, string> = {
 // en même temps (cadeau de Noël et tournoi), on glisse du doigt d'une bannière à l'autre ; des points dessous.
 let bannierePrecedente = 0;
 export function bandeauEvenement(): string {
-  const bannieres = [banniereCadeau(), bandeauTournoiNoel(), bandeauChampionnat()].filter(Boolean);
+  // Ordre (Corentin, 05/12/2026) : à récupérer, pas encore inscrit, en cours, déjà récupéré (src/page/ordre-bannieres.ts).
+  const bannieres = trierBannieres([
+    { html: banniereCadeau(), etat: etatCadeau() },
+    { html: bandeauTournoiNoel(), etat: etatBandeauNoel() },
+    { html: bandeauChampionnat(), etat: etatBandeauChampionnat() },
+  ]).map((b) => b.html);
   if (!bannieres.length) return '';
   const n = bannieres.length;
   const actif = Math.min(bannierePrecedente, n - 1);
@@ -111,6 +117,12 @@ function brancherCarrousel(racine: ParentNode) {
     bannierePrecedente = i;
     points.forEach((p, j) => p.classList.toggle('actif', j === i));
   }, { passive: true });
+}
+
+// Les cadeaux d'événement en cours : déjà tous récupérés, ou encore à récupérer (connexion ou chargement compris).
+function etatCadeau(): EtatBanniere {
+  const statuts = evenementsEnCours(liste).map((x) => statutCadeau(S.collection, x, !!compteActuel()));
+  return statuts.length && statuts.every((s) => s === 'recupere') ? 'recupere' : 'a-recuperer';
 }
 
 // Bannière des cadeaux d'événement en cours (celui qui finit le plus tôt d'abord), avec le statut des cadeaux.
