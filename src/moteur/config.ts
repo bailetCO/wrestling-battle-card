@@ -1355,6 +1355,14 @@ export const EVENEMENT_NOEL = {
   // quêtes « Gagne 5 combats avec… » (toutes visibles en même temps) et le défi du jour ; dépensés au Marché de
   // Noël (qui remplace la boutique de Noël en pièces). Après la fin de l'événement, les jetons qui restent sont
   // changés en pièces (`piecesParJeton` chacun).
+  // Objets de lutteur pendant Noël (Corentin, 05/12/2026, src/page/objets-noel.ts) : en plus des récompenses
+  // habituelles. Un joueur qui a déjà réussi reçoit l'objet à sa prochaine visite de l'accueil.
+  objets: {
+    quetesJetons: { 'jn-perso': 'corde-1', 'jn-noel': 'casque-1', 'jn-classique': 'poids-1', 'jn-japon': 'maillot-attaque-1', 'jn-usa': 'maillot-defense-1', 'jn-iran': 'maillot-contre-1', 'jn-epique': 'ecouteurs-2', 'jn-legendaire': 'serviette-2', 'jn-feinte': 'maillot-feinte-2', 'jn-contre': 'maillot-contre-2' } as Record<string, string>,
+    semaines: { 'noel-s1': 'maillot-attaque-3', 'noel-s2': 'casque-3', 'noel-s3': 'ecouteurs-3', 'noel-s4': 'corde-3' } as Record<string, string>,
+    defiDuJour: 1, // niveau de l'objet tiré au hasard (d'après la date) pour un défi du jour réussi
+    marche: { 1: 150, 2: 350 } as Record<number, number>, // prix en jetons au Marché de Noël (les III ne s'achètent pas)
+  },
   jetons: {
     piecesParJeton: 2,
     marche: { style: 150, carte: 400, booster: 1200, buff: 120 }, // prix en jetons (booster : un par jour ; buff : un buff +1 %)

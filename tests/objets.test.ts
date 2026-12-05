@@ -111,3 +111,28 @@ test('code en ligne : aller-retour, et rien de faux accepté', () => {
   assert.equal(objetsDuCode(42), null);
   assert.equal(codeObjets(null), undefined);
 });
+
+test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattrapage), défi du jour, Marché', async () => {
+  const { donnerObjetsNoel, objetDefiDuJour, acheterObjetMarche, objetsAuMarche } = await import('../src/page/objets-noel');
+  const c = collection();
+  c.noel.jetonsFaites = ['jn-perso', 'jn-contre'];
+  c.noel.faites = ['noel-s1'];
+  c.defiJour = { jour: '2026-12-05', essais: 2, reussi: true };
+  const donnes = donnerObjetsNoel(c, '2026-12-05');
+  assert.deepEqual(donnes.sort(), ['corde-1', 'maillot-attaque-3', 'maillot-contre-2', objetDefiDuJour('2026-12-05')].sort());
+  assert.equal(c.objetsNouveaux.length, 4);
+  assert.deepEqual(donnerObjetsNoel(c, '2026-12-05'), []); // pas deux fois
+  assert.equal(lireObjet(objetDefiDuJour('2026-12-06'))!.niveau, 1);
+  // Sauvegarde : récompenses déjà données gardées.
+  const r = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
+  assert.deepEqual(donnerObjetsNoel(r, '2026-12-05'), []);
+  // Marché : I et II seulement, en jetons.
+  assert.equal(objetsAuMarche().length, 18);
+  assert.ok(!objetsAuMarche().some((id) => lireObjet(id)!.niveau === 3));
+  c.noel.jetons = 200;
+  assert.equal(acheterObjetMarche(c, 'casque-1', '2026-12-05', true), null);
+  assert.equal(c.noel.jetons, 50);
+  assert.match(acheterObjetMarche(c, 'casque-2', '2026-12-05', true) ?? '', /350 jetons/);
+  assert.match(acheterObjetMarche(c, 'casque-3', '2026-12-05', true) ?? '', /achète pas/);
+  assert.match(acheterObjetMarche(c, 'casque-1', '2026-12-26', true) ?? '', /fermé/);
+});

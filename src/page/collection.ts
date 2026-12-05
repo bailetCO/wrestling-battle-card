@@ -55,6 +55,8 @@ export interface Collection {
   buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
   objets: Record<string, number>; // objets de lutteur à poser (« maillot-contre-2 »…), gagnés aux événements (05/12/2026, src/page/objets.ts)
   objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
+  objetsRecus: string[]; // récompenses en objets déjà données (« jn-perso », « noel-s1 », « defi:2026-12-05 »…), une seule fois chacune
+  objetsNouveaux: string[]; // objets gagnés pas encore annoncés (fenêtre « Nouvel objet ! » de l'accueil)
   marques: EtatMarques; // événement Nemea, collection Marques & Sponsors : progression des quêtes (05/12/2026, src/page/marques.ts)
   noel: EtatNoel; // événement de Noël : progression des quêtes de la semaine (02/12/2026, src/page/noel.ts)
   stylesSerie: EtatStyles; // styles de série (Noël…) gagnés et posés sur des cartes (02/12/2026, src/page/series.ts)
@@ -221,7 +223,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -945,6 +947,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
       if (lireObjet(id) && k > 0) c.objets[id] = Math.min(REGLES.objets.maxInventaire, k);
     }
   }
+  if (Array.isArray(b.objetsRecus)) c.objetsRecus = (b.objetsRecus as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(-500);
+  if (Array.isArray(b.objetsNouveaux)) c.objetsNouveaux = (b.objetsNouveaux as unknown[]).filter((x): x is string => typeof x === 'string' && !!lireObjet(x)).slice(-50);
   if (b.objetsCartes && typeof b.objetsCartes === 'object') {
     for (const [id, v] of Object.entries(b.objetsCartes as Record<string, unknown>)) {
       const ob = objetsCarteValides(v);

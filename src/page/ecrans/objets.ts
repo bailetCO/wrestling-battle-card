@@ -91,3 +91,24 @@ export function contenuObjets(): string {
     ${parEmplacement}
     ${equipees.length ? `<section class="groupe"><h2>Cartes équipées <small>${equipees.length}</small></h2><div class="obj-inventaire">${equipees.map(([id, ob]) => `<button class="obj-ligne bouton" data-carte="${id}"><div><b>${echap(defJouee(S.collection, id).nom)}</b><small>${EMPLACEMENTS.map((e) => ob[e]).filter((x): x is string => !!x).map(nomObjet).join(' · ')}</small></div></button>`).join('')}</div></section>` : ''}`;
 }
+
+// Fenêtre « Nouvel objet ! » (accueil) : les objets gagnés depuis la dernière visite, une seule fois.
+export function annoncerObjetsNouveaux(): boolean {
+  const ids = S.collection.objetsNouveaux;
+  if (!ids.length || document.querySelector('.voile, .scene-dialogue, .revelation, .annonce-evt')) return false;
+  S.collection.objetsNouveaux = [];
+  sauver(S.collection);
+  const n = ids.length;
+  ouvrirFenetre(`
+    <h2>${n > 1 ? `${n} nouveaux objets !` : 'Nouvel objet !'}</h2>
+    <p class="note">Récompense${n > 1 ? 's' : ''} de l'événement de Noël. Pose-les sur tes cartes Lutteur : un maillot, un casque ou des écouteurs, et un outil d'entraînement par carte.</p>
+    <div class="obj-choix">${ids.map((x) => `<div class="obj-ligne">${iconeObjet(x)}<div><b>${nomObjet(x)}</b><small>${effetObjet(x)}</small></div></div>`).join('')}</div>
+    <div class="deck-boutons"><a class="principal lien-bouton" href="#collection" data-objets-voir data-fermer>Voir mes objets</a><button class="lien" data-fermer>Plus tard</button></div>`, true)
+    .querySelector('[data-objets-voir]')?.addEventListener('click', () => ouvrirOngletObjets());
+  return true;
+}
+
+// Ouvre la Collection sur l'onglet Objets (fixé par la Collection, voir choisirOngletObjets).
+let aOuvrir: (() => void) | null = null;
+export const surOuvrirObjets = (f: () => void) => { aOuvrir = f; };
+const ouvrirOngletObjets = () => aOuvrir?.();

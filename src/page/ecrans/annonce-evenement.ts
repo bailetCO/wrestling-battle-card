@@ -18,6 +18,8 @@ import { portraitPersonnage } from '../portrait';
 import { blocQueteNoel } from './collection';
 import { convertirJetons } from '../noel';
 import { annoncer } from './progression';
+import { donnerObjetsNoel } from '../objets-noel';
+import { annoncerObjetsNouveaux } from './objets';
 import { S, echap } from './commun';
 import { puissanceDe } from './filtres';
 
@@ -37,6 +39,9 @@ export function annonceEvenement(): boolean {
   // Fin de l'événement (0.95.0) : les jetons de Noël qui restent deviennent des pièces, une seule fois.
   const pieces = convertirJetons(c, jourDe());
   if (pieces) { sauver(c); annoncer(`+${pieces} pièces`, '#boutique', 'L\'événement de Noël est fini : tes jetons restants sont devenus des pièces.'); }
+  // Objets de lutteur (05/12/2026) : ceux des récompenses déjà réussies, puis la fenêtre « Nouvel objet ! ».
+  if (donnerObjetsNoel(c, jourDe()).length) sauver(c);
+  if (annoncerObjetsNouveaux()) return true;
   if (!annonceAMontrer(c, jourDe()) || document.querySelector('.voile, .scene-dialogue, .revelation, .annonce-evt')) return false;
   noterAnnonceVue(c, 'evt-noel'); // une seule fois, même si le joueur ferme sans regarder
   sauver(c);
