@@ -61,6 +61,9 @@ export interface Collection {
   medailles: number; // médailles gagnées (progression, jamais dépensées)
   club: string[]; // lutteurs recrutés dans Mon Club (une place, la carte reste utilisable partout)
   championnats?: Record<string, number[]>; // championnat entre joueurs (04/12/2026) : tours dont le match gagné a déjà rapporté ses médailles
+  equipes?: ({ lutteurs: string[]; coach: string | null } | null)[]; // 5 équipes (0.93.0) : les équipes rangées (celle en cours est dans « equipe »), une par numéro
+  equipeActive?: number; // numéro (0 à 4) de l'équipe en cours, celle de « equipe »
+  equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
   stats?: StatsJoueur; // Mes stats du profil (0.93.0, src/page/stats-joueur.ts) : séries, tombés, victoires par carte, jours de suite ; absente : à zéro
   equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
   clubRecompense: number; // dernier niveau de Mon Club dont le booster rare a été donné (niveaux 6 à 10)
@@ -834,11 +837,21 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
-  const eq = b.equipe as { lutteurs?: unknown; coach?: unknown } | undefined;
-  if (eq && typeof eq === 'object') c.equipe = {
-    lutteurs: [...new Set((Array.isArray(eq.lutteurs) ? eq.lutteurs : []).filter((x): x is string => typeof x === 'string' && carteConnue(x)))].slice(0, REGLES.equipe.places),
-    coach: typeof eq.coach === 'string' && carteConnue(eq.coach) ? eq.coach : null,
+  const lireEquipe = (x: unknown) => {
+    const eq = x as { lutteurs?: unknown; coach?: unknown } | null | undefined;
+    if (!eq || typeof eq !== 'object') return null;
+    return {
+      lutteurs: [...new Set((Array.isArray(eq.lutteurs) ? eq.lutteurs : []).filter((x): x is string => typeof x === 'string' && carteConnue(x)))].slice(0, REGLES.equipe.places),
+      coach: typeof eq.coach === 'string' && carteConnue(eq.coach) ? eq.coach : null,
+    };
   };
+  const eq0 = lireEquipe(b.equipe);
+  if (eq0) c.equipe = eq0;
+  const nbEquipes = REGLES.equipe.niveauxEquipes.length;
+  if (Array.isArray(b.equipes)) c.equipes = Array.from({ length: nbEquipes }, (_, i) => lireEquipe((b.equipes as unknown[])[i]));
+  const numero = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < nbEquipes ? x as number : undefined);
+  if (numero(b.equipeActive) !== undefined) c.equipeActive = numero(b.equipeActive);
+  if (numero(b.equipeChampionnat) !== undefined) c.equipeChampionnat = numero(b.equipeChampionnat);
   if (b.championnats && typeof b.championnats === 'object') {
     c.championnats = Object.fromEntries(Object.entries(b.championnats as Record<string, unknown>).slice(-10)
       .map(([id, l]) => [id, (Array.isArray(l) ? l : []).filter((x): x is number => Number.isInteger(x))]));
