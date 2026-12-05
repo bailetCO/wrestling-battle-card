@@ -39,3 +39,13 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 - Quand beaucoup d'éléments changent : vérifier la cohérence des dialogues et des quêtes, qu'aucun élément ne manque
   d'illustration (sinon, prompt ChatGPT à demander à Corentin), et surtout mettre à jour les slides du Kit
   communication WBC et des annonces (skill /publier, étape 4c). Même consigne transmise à JARVIS (son journal).
+
+## Mises à jour (publication du soir)
+- Une fusion sur main ne change que la version de test (…/wrestling-battle-card/test/, réservée au compte
+  administrateur). Les joueurs reçoivent la dernière version validée dans le tableau de bord, chaque soir à
+  20 h (heure de Paris), ou tout de suite avec « Publier maintenant ». Rien de validé = rien de publié.
+- Après une fusion, vérifier la version de test (son version.json), pas la version des joueurs.
+- Le serveur (Cloud Functions, règles Firestore) suit la version des joueurs : une nouveauté qui a besoin
+  du serveur ne marche dans la version de test qu'après la publication du soir. Le signaler à Corentin.
+- La sauvegarde ne doit jamais effacer ce qu'elle ne connaît pas (champs ajoutés par une version plus
+  récente) : garder ce comportement (collection.ts, garderInconnus, et son test).

@@ -1,7 +1,12 @@
-# Publie le jeu sur GitHub Pages à chaque modification de la branche main.
-# Pour une demande de fusion (pull request) vers main : vérifie seulement (types, tests,
-# construction), sans rien publier. La coche verte dit qu'on peut fusionner sans risque.
-# Adresse : https://bailetco.github.io/wrestling-battle-card/
+# Publie le jeu sur GitHub Pages. Mise à jour du soir (01/12/2026, voir CLAUDE.md « Mises à jour ») :
+#   - à chaque fusion sur main : seule la version de test change
+#     (https://bailetco.github.io/wrestling-battle-card/test/, réservée à l'administrateur) ;
+#   - chaque soir à 20 h (heure de Paris) : la dernière version validée dans le tableau de bord devient
+#     celle des joueurs (https://bailetco.github.io/wrestling-battle-card/), et le serveur suit ;
+#   - lancement à la main (ou « Publier maintenant » du tableau de bord) : pareil, tout de suite.
+# Le choix de la version des joueurs est fait par scripts/decider-publication.sh.
+# Pour une demande de fusion (pull request) vers main : vérifie seulement (types, tests, construction
+# des deux versions), sans rien publier. La coche verte dit qu'on peut fusionner sans risque.
 name: Publier le jeu
 
 on:
@@ -9,20 +14,31 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '0 18 * * *' # 20 h à Paris en été
+    - cron: '0 19 * * *' # 20 h à Paris en hiver
   workflow_dispatch:
+    inputs:
+      publier:
+        description: 'oui : publier pour tous la dernière version validée ; non : mettre à jour seulement la version de test'
+        type: choice
+        options: ['oui', 'non']
+        default: 'oui'
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Une vérification de demande de fusion n'annule jamais une publication en cours.
+# Une vérification de demande de fusion n'annule jamais une publication ; une publication en cours
+# n'est jamais coupée par la suivante (elle attend son tour).
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('verif-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  construire:
+  verifier:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,18 +51,66 @@ jobs:
         run: npm run verifier-types
       - name: Tests
         run: npm test
-      - name: Construction du jeu
+      - name: Construction du jeu (version normale)
         run: npm run build
-      - if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+      - name: Construction du jeu (version de test)
+        run: CANAL=test npx vite build --outDir dist-test
+
+  decider:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      publier: ${{ steps.d.outputs.publier }}
+      normal: ${{ steps.d.outputs.normal }}
+      serveur: ${{ steps.d.outputs.serveur }}
+    steps:
+      - uses: actions/checkout@v4
         with:
-          path: dist
+          ref: main
+          fetch-depth: 0
+      - id: d
+        name: Quelle version pour les joueurs ?
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          PROGRAMME: ${{ github.event.schedule }}
+          PUBLIER: ${{ inputs.publier }}
+        run: bash scripts/decider-publication.sh
+
+  construire:
+    needs: decider
+    if: needs.decider.outputs.publier == 'oui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Vérification des types
+        run: npm run verifier-types
+      - name: Tests
+        run: npm test
+      - name: Construction de la version de test (dernière version de main)
+        run: GITHUB_SHA="$(git rev-parse HEAD)" CANAL=test npx vite build --outDir dist-test
+      - name: Construction de la version des joueurs
+        env:
+          NORMAL: ${{ needs.decider.outputs.normal }}
+        run: |
+          git worktree add "$RUNNER_TEMP/normal" "$NORMAL"
+          (cd "$RUNNER_TEMP/normal" && npm ci && GITHUB_SHA="$NORMAL" npm run build)
+          mv "$RUNNER_TEMP/normal/dist" site
+          mv dist-test site/test
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
 
   publier:
     needs: construire
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -54,3 +118,12 @@ jobs:
     steps:
       - id: publication
         uses: actions/deploy-pages@v4
+
+  # Le serveur (Cloud Functions, règles Firestore) suit la version des joueurs, seulement s'il a changé.
+  serveur:
+    needs: [decider, publier]
+    if: needs.decider.outputs.serveur == 'oui'
+    uses: ./.github/workflows/firebase.yml
+    with:
+      ref: ${{ needs.decider.outputs.normal }}
+    secrets: inherit

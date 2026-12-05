@@ -169,6 +169,18 @@ service cloud.firestore {
     // Seul le propriétaire, connecté à un vrai compte (Google ou e-mail, pas anonyme), la lit et l'écrit.
     // Portefeuille (étape 8a, 29/11/2026) : achats et cadeaux crédités par le serveur (Cloud Functions,
     // qui ne passe pas par ces règles). Le joueur lit seulement le sien ; personne ne l'écrit depuis le jeu.
+    // Mise à jour du soir (01/12/2026) : publication/etat = dernière version validée par l'administrateur
+    // (src/page/publication.ts). Lisible par tous (GitHub la lit à 20 h pour savoir quoi publier) ;
+    // écrite seulement par l'administrateur, avec seulement ces champs.
+    match /publication/{doc} {
+      allow read: if true;
+      allow write: if doc == 'etat' && admin()
+        && request.resource.data.keys().hasOnly(['valide', 'versionValide', 'valideLe'])
+        && request.resource.data.valide is string && request.resource.data.valide.matches('^[0-9a-f]{7,40}$')
+        && request.resource.data.versionValide is string && request.resource.data.versionValide.size() <= 20
+        && request.resource.data.valideLe == request.time;
+    }
+
     match /portefeuilles/{joueur} {
       allow read: if connecte() && request.auth.uid == joueur;
       allow write: if false;

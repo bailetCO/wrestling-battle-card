@@ -5,8 +5,12 @@ description: Met en ligne le travail de la branche de Claude sur le jeu public (
 
 # /publier : mettre le jeu en ligne
 
-Le lien public du jeu (https://bailetco.github.io/wrestling-battle-card/) affiche la branche
-`main`. Il se met à jour tout seul quelques minutes après chaque changement de `main`.
+Mise à jour du soir (voir CLAUDE.md « Mises à jour ») : quelques minutes après chaque changement de `main`,
+seule la **version de test** se met à jour (https://bailetco.github.io/wrestling-battle-card/test/, réservée
+au compte administrateur). Le lien public (https://bailetco.github.io/wrestling-battle-card/) reçoit la
+dernière version validée par Corentin dans le tableau de bord, chaque soir à 20 h (heure de Paris), ou tout
+de suite avec « Publier maintenant ». Après une fusion, vérifier `test/version.json`, et dire à Corentin
+qu'il reste à valider la version dans son tableau de bord (version de test).
 
 **Fusion par Claude sur demande (Corentin, 02/12/2026)** : si le message de Corentin dit **« publie et
 fusionne »** (ou « fusionne-la »), Claude fusionne lui-même la demande dès que la coche verte est là (voir
@@ -75,14 +79,15 @@ sur GitHub le demande, sauf quand Corentin écrit « publie et fusionne » dans 
    (`subscribe_pr_activity`) pour prévenir l'utilisateur quand la coche est verte, ou si un test échoue.
 9. **Expliquer à l'utilisateur comment valider**, en français simple :
    ouvrir le lien de la demande, attendre la coche verte ✅ en bas, cliquer sur
-   **« Merge pull request »** puis **« Confirm merge »**. Le site est à jour 1 à 2 minutes après.
+   **« Merge pull request »** puis **« Confirm merge »**. La version de test est à jour quelques minutes après ;
+   les joueurs la reçoivent à 20 h une fois validée dans le tableau de bord (ou avec « Publier maintenant »).
 9b. **« Publie et fusionne »** (seulement si Corentin l'a écrit pour cette publication) : attendre la fin des
    tests de la demande (s'abonner à son activité : un événement arrive quand les tests sont finis ; pas de
    boucle d'attente), vérifier qu'ils sont tous verts et qu'il n'y a pas de conflit, puis fusionner :
    `gh api -X PUT repos/bailetCO/wrestling-battle-card/pulls/<n>/merge -f merge_method=merge`.
    Test rouge ou conflit : ne pas fusionner, corriger ou expliquer à Corentin. Puis l'étape 10.
-   Après une fusion par Claude, les programmes « Publier le jeu » et « Mettre en ligne le serveur » peuvent mettre
-   plus de 10 minutes à apparaître (vu le 02/12/2026) : attendre leur passage sur le commit de fusion avant de les
+   Après une fusion par Claude, le programme « Publier le jeu » (version de test ; le serveur ne part qu'avec la
+   publication du soir) peut mettre plus de 10 minutes à apparaître (vu le 02/12/2026) : attendre leur passage sur le commit de fusion avant de les
    relancer à la main (`workflow_dispatch`), pour ne pas tout publier deux fois.
 10. **Après la fusion** (si l'utilisateur le signale, ou par la surveillance) :
    - vérifier que la publication a réussi : outil `actions_list` (`list_workflow_runs`), dernier passage

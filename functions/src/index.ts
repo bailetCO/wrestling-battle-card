@@ -1,5 +1,5 @@
 // Programmes du serveur (Firebase Cloud Functions), étape 8a (29/11/2026).
-// Mis en ligne par GitHub (.github/workflows/firebase.yml) à chaque fusion dans main.
+// Mis en ligne par GitHub (.github/workflows/firebase.yml) avec la version du jeu publiée à 20 h (ou « Publier maintenant »).
 //
 // crediter : réservé à l'administrateur (compte de Corentin, e-mail vérifié). Ajoute des pièces et/ou
 // des jours de pass au portefeuille d'un joueur, retrouvé par son e-mail ; ou (fiche d'un joueur, 04/12/2026)
@@ -65,3 +65,4 @@ export { chat, annoncerChat } from './chat-general.js'; // chat général tenu p
 export { messagePrive } from './messages-prives.js'; // messages privés entre amis mutuels (04/12/2026)
 export { championnat, avancerChampionnats } from './championnat.js'; // championnat par équipe entre joueurs (04/12/2026)
 export { recompenserPole } from './pole-entrainement.js'; // Entraînement du jour et Stage de la semaine du pôle (04/12/2026)
+export { publierMaintenant } from './publication.js'; // mise à jour du soir (01/12/2026)

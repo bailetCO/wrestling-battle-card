@@ -27,18 +27,21 @@ function remplacerCaractereInvalide(): Plugin {
 // nouvelle version est en ligne, et se recharge (voir src/page/mise-a-jour.ts).
 const BUILD = (process.env.GITHUB_SHA ?? '').slice(0, 12) || `local-${Date.now()}`;
 const VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
+// Mise à jour du soir (01/12/2026) : CANAL=test construit la version de test (adresse …/test/, réservée
+// à l'administrateur, voir src/page/canal.ts) ; sinon la version normale.
+const CANAL = process.env.CANAL === 'test' ? 'test' : 'normal';
 
 function fichierVersion(): Plugin {
   return {
     name: 'fichier-version',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: VERSION, build: BUILD }) });
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: VERSION, build: BUILD, canal: CANAL }) });
     },
   };
 }
 
 export default defineConfig({
   base: './',
-  define: { __BUILD__: JSON.stringify(BUILD) },
+  define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
   plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion()],
 });
