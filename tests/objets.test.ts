@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, TOUS_LES_OBJETS, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur } from '../src/moteur';
+import { REGLES, TOUS_LES_OBJETS, avecChaussures, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur } from '../src/moteur';
 import { defJouee, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { existsSync } from 'node:fs';
 import { NIVEAUX_ILLUSTRES, gagnerObjet, imageObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
@@ -17,8 +17,9 @@ function collection() {
   return c;
 }
 
-test('catalogue : 12 maillots (4 familles × 3 niveaux) et 15 objets de tête et d’outil', () => {
-  assert.equal(TOUS_LES_OBJETS.length, 27);
+test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures', () => {
+  assert.equal(TOUS_LES_OBJETS.length, 30);
+  assert.deepEqual(lireObjet('chaussures-2'), { sorte: 'chaussures', niveau: 2 });
   assert.deepEqual(lireObjet('maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2 });
   assert.deepEqual(lireObjet('casque-3'), { sorte: 'casque', niveau: 3 });
   assert.equal(lireObjet('maillot-contre-4'), null);
@@ -128,7 +129,7 @@ test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattra
   const r = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
   assert.deepEqual(donnerObjetsNoel(r, '2026-12-05'), []);
   // Marché : I et II seulement, en jetons.
-  assert.equal(objetsAuMarche().length, 18);
+  assert.equal(objetsAuMarche().length, 20);
   assert.ok(!objetsAuMarche().some((id) => lireObjet(id)!.niveau === 3));
   c.noel.jetons = 200;
   assert.equal(acheterObjetMarche(c, 'casque-1', '2026-12-05', true), null);
@@ -155,4 +156,24 @@ test('chaque objet a son image (niveau I, puis II et III quand leurs planches so
     const n = lireObjet(id)!.niveau;
     if (n > 1 && NIVEAUX_ILLUSTRES.includes(n)) assert.ok(img.endsWith(`-${n}`));
   }
+});
+
+test('chaussures : +2/+4/+6 points de réussite sur les attaques seulement, 4e emplacement, code en ligne', () => {
+  const def = trouverLutteur(ID);
+  const avec = avecObjets(def, { pieds: 'chaussures-2' });
+  assert.equal(avec.precisionAttaque, REGLES.objets.chaussures[2]);
+  assert.equal(avecChaussures(0.5, avec, 'attaque'), 0.5 + REGLES.objets.chaussures[2]);
+  assert.equal(avecChaussures(0.5, avec, 'defense'), 0.5);
+  assert.equal(avecChaussures(0.99, avec, 'attaque'), 1);
+  assert.equal(avecChaussures(0.5, def, 'attaque'), 0.5);
+  // 4 objets sur la même carte
+  const quatre = { maillot: 'maillot-contre-3', tete: 'casque-1', outil: 'corde-2', pieds: 'chaussures-3' };
+  assert.equal(codeObjets(quatre), 'maillot-contre-3|casque-1|corde-2|chaussures-3');
+  assert.deepEqual(objetsDuCode(codeObjets(quatre)), quatre);
+  // les anciens codes à 3 parties restent valides, et un code sans chaussures n'a pas de 4e partie
+  assert.deepEqual(objetsDuCode('|casque-1|corde-2'), { tete: 'casque-1', outil: 'corde-2' });
+  assert.equal(codeObjets({ tete: 'casque-1' }), '|casque-1|');
+  // des chaussures ne vont pas ailleurs, et rien d'autre ne va aux pieds
+  assert.equal(objetsDuCode('chaussures-1||'), null);
+  assert.equal(objetsDuCode('|||corde-1'), null);
 });
