@@ -39,7 +39,7 @@ export function blocDefiJour(): string {
   return `<section class="bloc defi-jour${special ? ' special' : ''}${e.reussi ? ' reussi' : ''}" style="--fond-defi:url('${BASE}ui/fonds/entrainement.webp')">
     <img class="defi-darius" src="${BASE}personnages/darius/expressions/${special ? 'mefiant' : 'malin'}.webp" alt="">
     <div class="defi-corps">
-      <h2>${special ? 'Défi du jour – Spécial' : 'Défi du jour'}${e.reussi ? ' <small>✓ Réussi</small>' : ''}</h2>
+      <h2><img class="defi-ico" src="${BASE}ui/icones/defi-jour.webp" alt="" aria-hidden="true">${special ? 'Défi du jour – Spécial' : 'Défi du jour'}${e.reussi ? ' <small>✓ Réussi</small>' : ''}</h2>
       <p class="defi-titre">${echap(d.titre)}</p>
       <p><b>${echap(texteCondition(d.condition))}</b> avec <b>${echap(carte.nom)}</b> (${NOM_RARETE[carte.rarete]}, carte prêtée) contre <b>${echap(adv.nom)}</b>, ordinateur ${d.niveau === 'fort' ? 'fort' : 'normal'}.</p>
       ${e.reussi ? '<p class="note">Reviens demain pour un nouveau défi.</p>'

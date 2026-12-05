@@ -9,8 +9,8 @@ import { S, echap } from './commun';
 import { annoncer } from './progression';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-// Jeton provisoire (en attendant l'icône G2 « jeton-noel ») : une pièce rouge à flocon.
-export const JETON = '<span class="jeton-noel" aria-hidden="true">❄</span>';
+// Jeton de Noël : icône peinte de la planche G2 (0.100.0).
+export const JETON = `<img class="jeton-noel" src="${BASE}ui/icones/jeton-noel.webp" alt="" aria-hidden="true" decoding="async">`;
 const fin = () => new Date(`${N.fin}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
 export function annoncerJetons(finies: QueteJetons[]) {

@@ -20,7 +20,7 @@ export function boutonTuto(id: IdTuto, note = true): string {
   if (!tutoVisible(S.collection, id)) return '';
   const t = TUTOS[id];
   const verrou = t.verrou(S.collection);
-  return `<button class="secondaire bouton-tuto" data-tuto="${id}" ${verrou ? 'disabled' : ''}>📘 Tutoriel : ${echap(t.titre)}</button>${verrou && note ? `<p class="note">${icone('cadenas')} ${echap(verrou)}</p>` : ''}`;
+  return `<button class="secondaire bouton-tuto" data-tuto="${id}" ${verrou ? 'disabled' : ''}>${icone('histoire')} Tutoriel : ${echap(t.titre)}</button>${verrou && note ? `<p class="note">${icone('cadenas')} ${echap(verrou)}</p>` : ''}`;
 }
 
 export function brancherTutos(racine: ParentNode = app) {

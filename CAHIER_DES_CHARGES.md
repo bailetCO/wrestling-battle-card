@@ -1407,3 +1407,12 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Stats en trophées** (Profil) : chaque chiffre a une icône peinte à gauche et un chiffre très gras. Sous les
   badges, « Prochain badge : nom · a/but » avec une jauge dorée : le badge à compteur pas encore gagné dont le
   joueur est le plus près (`prochainBadge`, `src/page/stats-joueur.ts`). Seulement dans son propre profil.
+
+## Audit visuel du 05/12/2026 : étape C (0.100.0)
+- **Planche d'icônes G2** (Corentin, ChatGPT) découpée sur fond transparent, 192 px : `public/ui/icones/jeton-noel.webp`
+  (le jeton de Noël partout : Marché, quêtes de jetons, soldes), `defi-jour.webp` (titre de la tuile Défi du jour et
+  badge « Défi du jour » en attendant la planche G1), `reactions.webp` (bouton rond Réagir en combat et bouton des
+  réactions dans les chats), `stats.webp` (titre « Mes stats » du profil).
+- **Emojis remplacés** (choix de Corentin : seulement ceux qui ont une icône évidente) : 💬 et 😀 des réactions,
+  ❄ du jeton, 📘 des boutons de tutoriels courts (icône « histoire »). Les autres emojis restent pour l'instant ;
+  la flamme 🔥 de la série attend la planche G1 (badge « Série de feu »).
