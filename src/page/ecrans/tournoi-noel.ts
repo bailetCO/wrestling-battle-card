@@ -2,6 +2,7 @@
 // dévoilé à la fin des inscriptions, combats de sa route, « Résultat du Tournoi », récompense à récupérer.
 // Aussi : la bannière de l'accueil (dans le carrousel des événements), l'icône ronde et l'outil de l'administrateur.
 
+import { etatTournoi, type EtatBanniere } from '../ordre-bannieres';
 import { TOURNOI_NOEL, trouverLutteur } from '../../moteur';
 import { Partie } from '../partie';
 import { sessionActuelle } from '../firebase';
@@ -86,6 +87,9 @@ export function bandeauTournoiNoel(): string {
       ${statut}
     </a>`;
 }
+
+// État de la bannière, pour l'ordre des bannières de l'accueil (05/12/2026).
+export const etatBandeauNoel = (): EtatBanniere => etatTournoi(actionAFaire(uid()), phaseActuelle() === 'fini');
 
 // La ligne du décompte de la bannière (mise à jour toutes les 30 secondes par la bannière).
 export function ligneDecompteNoel(): string {

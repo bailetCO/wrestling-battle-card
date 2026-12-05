@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Championnat par équipe : tu peux t\'inscrire avec les cartes des créateurs débloquées par un code (elles étaient refusées avec « Carte inconnue »).',
       'Si une carte n\'est vraiment pas reconnue, le message dit laquelle, pour la remplacer dans Mon équipe.',
+      'Accueil : les bannières d\'événements se rangent par importance : d\'abord ce qui est à récupérer, puis les tournois où tu n\'es pas inscrit, les événements en cours, et enfin ceux déjà récupérés.',
     ],
   },
   {
