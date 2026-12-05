@@ -5,6 +5,7 @@
 // sur l'onglet « Chat » de Social et sur le badge rond de JARVIS.
 
 import { FIREBASE, connexion } from './firebase';
+import { reactionConnue, sansReactionsPassees } from '../../functions/src/reactions-regles';
 import { epinglesVisibles, imageAnnonceValide, lienAnnonceValide, type MessageChat } from '../../functions/src/chat-general-regles';
 import { EVENEMENT_NOEL, GROUPES_NOEL } from '../moteur';
 import { evenementNoelEnCours, queteNoelDu, texteRecompenseNoel } from './noel';
@@ -30,6 +31,7 @@ export function lireMessageChat(nom: string, f: Record<string, V> | undefined): 
     ...(type === 'jarvis' && imageAnnonceValide(f.image?.stringValue) ? { image: f.image!.stringValue } : {}),
     ...(type === 'jarvis' && lienAnnonceValide(f.lien?.stringValue) ? { lien: f.lien!.stringValue, bouton: (f.bouton?.stringValue ?? 'Voir').slice(0, 40) } : {}),
     ...(f.epingleJusqua?.integerValue ? { epingleJusqua: Number(f.epingleJusqua.integerValue) } : {}),
+    ...(reactionConnue(f.reaction?.stringValue) ? { reaction: f.reaction!.stringValue } : {}),
     signalePar: (f.signalePar?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean),
   };
 }
@@ -54,7 +56,8 @@ export async function lireChat(): Promise<{ messages: MessageLu[]; epingles: Mes
   const haut = epinglesVisibles(epingles, Date.now());
   const ids = new Set(haut.map((m) => m.id));
   const enFil = (m: MessageLu): MessageLu => (m.epingle && !ids.has(m.id) ? { ...m, epingle: false } : m);
-  return { messages: derniers.reverse().map(enFil), epingles: haut };
+  // Les réactions de plus d'une heure disparaissent (0.97.0).
+  return { messages: sansReactionsPassees(derniers.reverse().map(enFil), Date.now()), epingles: haut };
 }
 
 // ---------- Pastille des nouveaux messages ----------

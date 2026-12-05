@@ -37,6 +37,7 @@ export interface MessageChat {
   lien?: string; // écran du jeu ('#collection'…)
   bouton?: string; // texte du bouton
   epingleJusqua?: number; // épinglée jusqu'à cette date (ms), puis message normal
+  reaction?: string; // réaction (0.97.0) : son identifiant (REACTIONS) ; le texte est sa phrase
 }
 
 // Annonces de JARVIS (Corentin, 04/12/2026) : les 3 dernières restent épinglées, 5 jours au plus ; une plus

@@ -5,6 +5,7 @@
 // supprime, rend muet et rétablit un message masqué.
 // Pastille : nouveaux messages depuis la dernière visite, sur l'onglet « Chat » et sur le badge rond de JARVIS.
 
+import { boutonReacChat, brancherReacChat, htmlReactionChat, zoneReacChat } from '../reactions';
 import { ouvrirFicheJoueur } from './fiche-joueur';
 import { app, echap } from './commun';
 import { icone } from './icones';
@@ -91,7 +92,7 @@ export function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
   return `<li class="message-clan cg-message ${classe}${m.epingle ? ' epingle' : ''}">
     <span class="mc-tete"><strong>${nom}</strong><small>${m.epingle ? '📌 ' : ''}${heure(m.quand)}</small></span>
     ${m.cite ? `<blockquote class="cg-cite"><b>${echap(m.cite.pseudo)}</b> : ${echap(m.cite.texte)}</blockquote>` : ''}
-    ${m.masque ? '<p class="note">Message masqué par JARVIS.</p>' : `<p>${echap(m.texte)}</p>`}
+    ${m.masque ? '<p class="note">Message masqué par JARVIS.</p>' : m.reaction ? htmlReactionChat(m.reaction) : `<p>${echap(m.texte)}</p>`}
     ${m.image ? `<img class="cg-image" src="${echap(m.image)}" alt="Annonce de JARVIS" loading="lazy" width="640" height="800">` : ''}
     ${m.lien ? `<a class="secondaire cg-bouton" href="${echap(m.lien)}">${echap(m.bouton ?? 'Voir')}</a>` : ''}
     ${liens.length ? `<span class="mc-liens">${liens.join('')}</span>` : ''}
@@ -124,9 +125,9 @@ export function demarrerChatGeneral() {
     ${compte ? `<form class="form-chat" data-form-cg>
       <label class="visuellement-cache" for="message-cg">Ton message</label>
       <textarea id="message-cg" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à tous les coachs…"></textarea>
-      <button class="principal" type="submit">Envoyer</button>
+      <button class="principal" type="submit">Envoyer</button>${boutonReacChat()}
       ${admin ? `<span class="cg-admin"><label><input type="checkbox" data-cg-equipe checked> ${icone('equipe-wbc')} En « Équipe WBC »</label><label><input type="checkbox" data-cg-epingle> Épingler</label></span>` : ''}
-    </form>` : '<p class="note">Pour écrire, crée ton compte : Profil, puis « Mon compte ». Tu peux déjà lire le chat.</p>'}
+    </form>${zoneReacChat(S.collection)}` : '<p class="note">Pour écrire, crée ton compte : Profil, puis « Mon compte ». Tu peux déjà lire le chat.</p>'}
     <p class="erreur etat-chat" role="alert"></p>`;
   const liste = zone.querySelector<HTMLElement>('.cg-messages')!;
   const epingles = zone.querySelector<HTMLElement>('[data-cg-epingles]')!;
@@ -189,6 +190,14 @@ export function demarrerChatGeneral() {
       await relire(true);
     } catch (e) { etat.textContent = (e as Error).message; }
     bouton.disabled = false;
+  });
+  brancherReacChat(zone, async (reaction) => {
+    try {
+      await actionChat({ action: 'envoyer', reaction, pseudo: S.collection.coach, age15: ageChat() === 'oui' });
+      etat.textContent = '';
+      liste.dataset.vu = '';
+      await relire(true);
+    } catch (e) { etat.textContent = (e as Error).message; }
   });
   void relire(true);
   minuteur = window.setInterval(() => void relire(), 5000);

@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.96.0';
+export const VERSION = '0.97.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.97.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : les réactions ! Pendant un combat, touche « 💬 Réagir » : Darius, Cocoach ou JARVIS lancent ta phrase (« Bien joué ! », « On lâche rien ! »…).',
+      'Contre l\'ordinateur, il te répond parfois ; en ligne, ton adversaire voit ta réaction. Tu peux couper les siennes.',
+      'Dans les chats (général, pôle, amis), touche 😀 pour envoyer une réaction : elle disparaît au bout d\'une heure.',
+      '8 réactions offertes, 8 autres à gagner avec ton niveau et tes badges (Profil, « Mes réactions »).',
+    ],
+  },
   {
     version: '0.96.0',
     date: '2026-12-05',

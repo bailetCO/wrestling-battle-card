@@ -15,6 +15,7 @@ import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
 import { ETIQUETTE_RESULTAT, resultatsDuTour, type ResultatAction } from '../resultats';
 import { boutonSon, brancherBoutonSon } from './reglages-son';
+import { boutonReactions, brancherReactions } from './reactions-combat';
 import { jouer, vibrer } from '../son';
 // Écran de combat : boutons, récapitulatif, mode Enchaînement, déroulé d'un tour et fenêtres.
 
@@ -992,7 +993,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         ${bulleCoach()}${bulleConseil(e)}
 
         <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}<span class="choisis-vite" aria-hidden="true">Choisis vite !</span></div>
-        <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}</p>
+        <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}${boutonReactions()}</p>
         ${S.mode !== 'ligne' && !S.tuto && outilsTestVisibles(S.collection.coach) ? '<button class="secondaire bouton-test" data-passer-combat>⏩ Passer le combat et gagner (test)</button>' : ''}
       </footer>
       ${panneauChat(e)}
@@ -1002,6 +1003,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   if (vite && grilleActions) grilleActions.append(vite);
   brancherChat();
   brancherBoutonSon(app);
+  brancherReactions(app);
   // Pastilles de bonus : un appui affiche l'effet quelques secondes.
   const texteBonus = app.querySelector<HTMLElement>('.bonus-texte');
   let minuteur = 0;

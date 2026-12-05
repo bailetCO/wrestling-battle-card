@@ -1566,3 +1566,37 @@ export const DEFIS_JOUR: DefDefiJour[] = [
   { id: 'c29', titre: "Le sommet : Erik Nordvahl (commune) contre Sergei Volkov (épique)", carte: 'europe-9', adversaire: 'russie-5', niveau: 'fort', condition: { type: 'victoire' } }, // 43 %
   { id: 'c30', titre: "Le boss final : Kamran Vezari (commune) contre Erik Nordvahl (commune)", carte: 'azerbaidjan-2', adversaire: 'europe-9', niveau: 'fort', condition: { type: 'victoire' } }, // 41 %
 ];
+
+// ---------- Réactions (0.97.0, plan validé par Corentin le 05/12/2026) ----------
+// Un visage (Darius, Cocoach, JARVIS) et une phrase, envoyés en combat (contre l'ordinateur ou en ligne) et dans les
+// chats (général, pôle, amis). Dans un chat, une réaction disparaît au bout d'une heure. 8 offertes dès le départ,
+// les autres se gagnent (niveau de compte ou badge du profil).
+export type GainReaction = { niveau: number } | { badge: string };
+export interface DefReaction { id: string; qui: 'darius' | 'cocoach' | 'jarvis'; visage: string; phrase: string; gain?: GainReaction }
+export const REACTIONS = {
+  dureeChatMs: 3_600_000, // une réaction de chat disparaît après 1 h
+  dureeBulleMs: 3000, // la bulle reste 3 s à l'écran pendant un combat
+  delaiCombatMs: 3000, // une réaction toutes les 3 s au plus en combat
+  ordiRepondProba: 0.5, // l'ordinateur répond à une réaction une fois sur deux
+  ordiRepondDelaiMs: 1500,
+  liste: [
+    // Offertes dès le départ
+    { id: 'darius-bravo', qui: 'darius', visage: 'personnages/darius/expressions/content.webp', phrase: 'Bien joué !' },
+    { id: 'darius-attention', qui: 'darius', visage: 'personnages/darius/expressions/mefiant.webp', phrase: 'Attention à toi…' },
+    { id: 'darius-plan', qui: 'darius', visage: 'personnages/darius/expressions/malin.webp', phrase: 'J\'ai un plan.' },
+    { id: 'cocoach-allez', qui: 'cocoach', visage: 'cocoach/expressions/vainqueur.webp', phrase: 'On lâche rien !' },
+    { id: 'cocoach-oups', qui: 'cocoach', visage: 'cocoach/expressions/vaincu.webp', phrase: 'Oups…' },
+    { id: 'cocoach-gg', qui: 'cocoach', visage: 'cocoach/expressions/content.webp', phrase: 'Beau combat !' },
+    { id: 'jarvis-rire', qui: 'jarvis', visage: 'personnages/jarvis/visage-rire.webp', phrase: 'Ha ha !' },
+    { id: 'jarvis-wow', qui: 'jarvis', visage: 'personnages/jarvis/visage-etonne.webp', phrase: 'Impressionnant !' },
+    // À gagner
+    { id: 'darius-facile', qui: 'darius', visage: 'personnages/darius/expressions/arrogant.webp', phrase: 'Trop facile.', gain: { niveau: 5 } },
+    { id: 'cocoach-tout', qui: 'cocoach', visage: 'cocoach/expressions/arrogant.webp', phrase: 'C\'est tout ?', gain: { niveau: 10 } },
+    { id: 'jarvis-calcul', qui: 'jarvis', visage: 'personnages/jarvis/visage-malin.webp', phrase: 'Calcul terminé.', gain: { niveau: 15 } },
+    { id: 'darius-respect', qui: 'darius', visage: 'personnages/darius/expressions/vaincu.webp', phrase: 'Respect.', gain: { niveau: 20 } },
+    { id: 'darius-champion', qui: 'darius', visage: 'personnages/darius/expressions/vainqueur.webp', phrase: 'Champion !', gain: { badge: 'cent_victoires' } },
+    { id: 'cocoach-vois', qui: 'cocoach', visage: 'cocoach/expressions/mefiant.webp', phrase: 'Je te vois venir…', gain: { badge: 'roi_du_tombe' } },
+    { id: 'jarvis-fier', qui: 'jarvis', visage: 'personnages/jarvis/visage-fier.webp', phrase: 'Analyse : excellent.', gain: { badge: 'defi_du_jour' } },
+    { id: 'jarvis-hmm', qui: 'jarvis', visage: 'personnages/jarvis/visage-reflechit.webp', phrase: 'Hmm… intéressant.', gain: { badge: 'fidele' } },
+  ] as DefReaction[],
+};

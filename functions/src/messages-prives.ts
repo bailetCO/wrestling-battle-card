@@ -10,6 +10,7 @@
 // Firestore : conversations/<uidA_uidB> = { membres, dernier: { de, quand } } et messages/<id> = { de, texte,
 // quand } ; écrits seulement ici, lus par les deux membres (firestore.rules).
 
+import { reactionDe } from './reactions-regles.js';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getDatabaseWithUrl } from 'firebase-admin/database';
@@ -63,11 +64,14 @@ export const messagePrive = onCall(OPTIONS, async (requete) => {
     const j = (await refJoueur.get()).data() as { muet?: number; dernierPrive?: number } | undefined;
     if (estMuet(j?.muet, maintenant)) refus('JARVIS t\'a mis en pause dans le chat : tu pourras écrire plus tard.');
     if (maintenant - Number(j?.dernierPrive ?? 0) < REGLES.amisEnLigne.delaiMessageS * 1000) refus('Doucement : attends quelques secondes entre deux messages.');
-    const m = verifierMessageChat(d.texte, d.age15 !== true);
+    // Réaction (0.97.0) : un visage et une phrase de la liste, pas de texte libre.
+    const reac = d.reaction === undefined ? null : reactionDe(d.reaction);
+    if (d.reaction !== undefined && !reac) refus('Réaction inconnue.');
+    const m = reac ? { texte: reac.phrase } : verifierMessageChat(d.texte, d.age15 !== true);
     if (typeof m === 'string') refus(m);
     const texte = (m as { texte: string }).texte;
     await refJoueur.set({ dernierPrive: maintenant }, { merge: true });
-    const ref = await refConv.collection('messages').add({ de: uid, texte, quand: maintenant });
+    const ref = await refConv.collection('messages').add({ de: uid, texte, quand: maintenant, ...(reac ? { reaction: reac.id } : {}) });
     await refConv.set({ membres: [uid, ami].sort(), dernier: { de: uid, quand: maintenant } });
     // Les 50 derniers seulement.
     const tous = await refConv.collection('messages').orderBy('quand', 'desc').limit(REGLES.amisEnLigne.messagesGardes + 20).get();

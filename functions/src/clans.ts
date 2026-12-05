@@ -13,6 +13,7 @@
 //   guerresClansMois/<mois>_<id>  total du clan pour le mois (étape C4 : classement et récompenses du mois)
 //   invitationsPole/<uid>         { recues : { <id du pôle> : { nom, de, quand } } } : invitations reçues (03/12/2026)
 
+import { reactionDe } from './reactions-regles.js';
 import { randomInt } from 'node:crypto';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFirestore, type Transaction } from 'firebase-admin/firestore';
@@ -343,7 +344,12 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const dernier = Number((lien.data() as { dernierMessage?: number }).dernierMessage ?? 0);
         if (maintenant - dernier < DELAI_MESSAGE) erreur('Doucement : attends quelques secondes entre deux messages.');
         let msg: MessageClan;
-        if (d.type === 'transfert') {
+        if (d.type === 'reaction') {
+          // Réaction (0.97.0) : un visage et une phrase de la liste.
+          const r = reactionDe(d.reaction);
+          if (!r) erreur('Réaction inconnue.');
+          msg = { uid, pseudo: moi.pseudo, texte: r!.phrase, quand: maintenant, type: 'texte', reaction: r!.id };
+        } else if (d.type === 'transfert') {
           const tr = verifierTransfert(d.carte, d.code);
           if (typeof tr === 'string') erreur(tr);
           msg = { uid, pseudo: moi.pseudo, texte: 'propose un transfert', quand: maintenant, type: 'transfert', ...(tr as { carte: string; code: string }) };

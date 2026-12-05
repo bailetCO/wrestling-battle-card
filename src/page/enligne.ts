@@ -122,6 +122,7 @@ export interface Presence {
   jt?: string; // jeton tiré au hasard : départage deux joueurs qui ont le même rôle
   ar?: number; // heure d'arrivée dans la salle (ms, 1er/12/2026) : le premier arrivé garde la salle
   rmp?: Record<string, number>; // tours joués à la place de l'ami parti (n° de tour → son code), 01/12/2026
+  rx?: { n: number; id: string }; // ma dernière réaction (0.97.0) : n compte les envois, id la réaction
 }
 
 export function presenceVide(role: Role, m = 0, moi?: { mo?: ModeSalle | null; co?: string | null; ic?: string | null; nc?: number; rp?: boolean; en?: boolean; if?: boolean; ep?: number; au?: boolean; ar?: number }): Presence {
@@ -178,6 +179,7 @@ export function lirePresence(p: Readonly<Record<string, unknown>>): Presence | n
     jt: txt(p.jt, 80) ?? undefined,
     ar: nombre(p.ar),
     rmp: dico(p.rmp, (v) => ent(v, -1e9, 1e9)),
+    rx: (() => { const r = p.rx as { n?: unknown; id?: unknown } | undefined; const n = r ? ent(r.n, 0, 1e9) : undefined; const id = r ? txt(r.id, 40, /^[a-z-]+$/) : null; return n !== undefined && id ? { n, id } : undefined; })(),
   };
 }
 
@@ -466,6 +468,19 @@ export class Duel {
   annoncer(face: Face) {
     if (!this.vue.pileOuFace) return;
     this.maj({ fc: { ...this.moiP.fc, [this.faceCle || String(this.moiP.t)]: face } });
+  }
+
+  // Réactions (0.97.0) : j'envoie une réaction (sans toucher au combat) ; j'écoute celles de mon ami.
+  reagir(id: string) {
+    this.moiP = { ...this.moiP, rx: { n: (this.moiP.rx?.n ?? 0) + 1, id } };
+    this.publier();
+  }
+  surReactionAmi(fn: (rx: { n: number; id: string }) => void): () => void {
+    let vu = this.ami()?.rx?.n ?? 0; // les réactions d'avant mon arrivée ne s'affichent pas
+    return this.salle.surChangement(() => {
+      const rx = this.ami()?.rx;
+      if (rx && rx.n > vu) { vu = rx.n; fn(rx); }
+    });
   }
 
   abandonner() {
