@@ -264,8 +264,14 @@ export function fenetreBug(description = '', capture: string | null = null, opti
 }
 
 // Fenêtre JARVIS (Corentin, 02/12/2026) : ouverte par le bouton rond, par-dessus l'écran où était le joueur.
-// `capture` : cet écran, photographié au moment de l'appui (jointe si le joueur signale un problème).
-export function fenetreJarvis(capture: string | null) {
+// La photo de l'écran n'est prise que si le joueur signale un problème (signalement akbKfKrI, 05/12/2026 : la
+// prendre à chaque appui bloquait l'écran 2 à 4 s sur iPhone) ; la fenêtre est fermée avant, l'écran dessous est photographié.
+export async function photoPuisSignalement(description = '') {
+  fermerFenetre();
+  fenetreBug(description, await capturerEcran());
+}
+
+export function fenetreJarvis() {
   noterJarvisDecouvert();
   const f = ouvrirFenetre(`
     <div class="fj-tete"><img src="${visageJarvis('sourire')}" alt="JARVIS" width="56" height="56">
@@ -282,9 +288,9 @@ export function fenetreJarvis(capture: string | null) {
   f.querySelectorAll<HTMLButtonElement>('[data-fj]').forEach((b) => b.addEventListener('click', () => {
     const choix = b.dataset.fj;
     fermerFenetre();
-    if (choix === 'probleme') fenetreBug('', capture);
+    if (choix === 'probleme') void photoPuisSignalement();
     else if (choix === 'idee') fenetreBug('', null, { idee: true });
-    else if (choix === 'discuter') fenetreDiscussion(capture);
+    else if (choix === 'discuter') fenetreDiscussion();
     else if (choix === 'chat') ouvrirChatGeneral();
     else ouvrirSupport(choix === 'mes' ? 'mes' : 'question');
   }));
@@ -294,7 +300,7 @@ export function fenetreJarvis(capture: string | null) {
 // Conversation d'aide avec Claude (fonction serveur « jarvisChat ») : JARVIS pose ses questions, propose les
 // solutions connues, et tient un résumé du problème. « Envoyer comme signalement » ouvre le formulaire habituel
 // avec ce résumé (et la capture de l'écran). Seulement avec un compte ; la conversation n'est pas gardée.
-export function fenetreDiscussion(capture: string | null) {
+export function fenetreDiscussion() {
   const J = REGLES.jarvisChat;
   if (!compteActuel()?.email) {
     const f = ouvrirFenetre(`
@@ -306,7 +312,7 @@ export function fenetreDiscussion(capture: string | null) {
       </div>
       <button class="lien" data-fermer>Fermer</button>`, true);
     f.querySelector('[data-creer-compte]')!.addEventListener('click', () => { fermerFenetre(); fenetreCompte(); });
-    f.querySelector('[data-signaler]')!.addEventListener('click', () => { fermerFenetre(); fenetreBug('', capture); });
+    f.querySelector('[data-signaler]')!.addEventListener('click', () => void photoPuisSignalement());
     return;
   }
   const id = nouvelleConversation();
@@ -338,8 +344,7 @@ export function fenetreDiscussion(capture: string | null) {
     fil.lastElementChild?.scrollIntoView({ block: 'nearest' });
   };
   signaler.addEventListener('click', () => {
-    fermerFenetre();
-    fenetreBug(resume ? `Résumé de JARVIS : ${resume}` : lignes.filter((l) => l.qui === 'joueur').map((l) => l.texte).join(' / ').slice(0, 900), capture);
+    void photoPuisSignalement(resume ? `Résumé de JARVIS : ${resume}` : lignes.filter((l) => l.qui === 'joueur').map((l) => l.texte).join(' / ').slice(0, 900));
   });
   f.querySelector('form')!.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -413,12 +418,9 @@ export function installerBoutonBug() {
   };
   b.addEventListener('pointerup', lacher);
   b.addEventListener('pointercancel', lacher);
-  b.addEventListener('click', async () => {
+  b.addEventListener('click', () => {
     if (vientDeGlisser) return;
-    b.disabled = true;
-    const capture = await capturerEcran();
-    b.disabled = false;
-    fenetreJarvis(capture);
+    fenetreJarvis(); // tout de suite : la photo de l'écran attend un éventuel signalement
   });
   document.body.append(b);
   surveillerPlace(b);
