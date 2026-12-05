@@ -12,6 +12,9 @@
 // Modèle « personnage » (04/12/2026) : carte Personnage avec l'image stylisée d'un joueur : badge Player au
 // centre (logo WBC en attendant le badge de Corentin) et « Player Collection ». Avec le style Noël posé : badge du
 // père Noël et neige, mais toujours « Player Collection ».
+// Thème « créateur » (Corentin, 05/12/2026) : les cartes Créateur (createur-*) quittent l'ancien cadre pour ce
+// patron : « Creator Collection » et logo WBC au centre en attendant le badge Créateur de Corentin
+// (BADGE_CREATEUR). Avec le style Noël posé : badge du père Noël et neige, mais toujours « Creator Collection ».
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
@@ -22,6 +25,8 @@ const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
 const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 // Badge Player du modèle personnage (ChatGPT, 04/12/2026).
 export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
+// Badge Créateur : provisoire, le logo WBC (prompt dans direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md).
+export const BADGE_CREATEUR = `${CLASSIQUE}badge-wbc.webp`;
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
 const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
 
@@ -53,6 +58,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const noel = !classique && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
   const joueur = !classique && serie === 'personnage' && !!a.pleineCarte;
+  const createur = !classique && serie === 'createurs';
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
   // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
   const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
@@ -72,7 +78,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const stat = (lab: string, v: number, aff: string, seuil: number) => `<span class="${v >= seuil ? 'cs-or' : ''}"><small>${lab}</small><b>${aff}</b></span>`;
   const actions = def.actions.map((x) => `<li><span><i style="background:${COULEUR[ACTIONS[x].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, x))}</span><b>−${coutAction(def, x)}</b></li>`).join('');
   return `
-    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}" data-rarete="${niveau}">
+    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}${createur ? ' cs-createur' : ''}" data-rarete="${niveau}">
       <div class="cs-int">
         ${plein ? fond : ''}
         ${neige}
@@ -81,7 +87,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${serieNoel ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(def.enduranceMax), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${createur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_CREATEUR}" alt="">` : ''}${createur ? '<span class="cs-collection">Creator Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>
