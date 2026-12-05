@@ -58,3 +58,27 @@ export function actionsAmi(mutuel: boolean, vu: AmiVu | null, maintenant: number
 export function messagesAEffacer(liste: { id: string; quand: number }[], n = REGLES.amisEnLigne.messagesGardes): string[] {
   return [...liste].sort((a, b) => b.quand - a.quand).slice(n).map((m) => m.id);
 }
+
+// Profil vu par les amis mutuels (« Voir le profil », Corentin, 04/12/2026) : pseudo, niveau du compte et fiche de
+// la carte Personnage (vérifiée encore par le jeu à la lecture). Publié par le joueur, gardé par le serveur dans
+// profilsAmis/<uid> (illisible directement), rendu seulement à un ami mutuel. null si le profil est abîmé.
+export interface ProfilAmi { pseudo: string; niveau: number; perso: Record<string, unknown> | null }
+const texteCourt = (x: unknown, n: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, n).trim() : null);
+const listeCourte = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string' && /^[a-z_]{1,30}$/.test(v)).slice(0, 12) : []);
+export function profilAmiValide(x: unknown): ProfilAmi | null {
+  const p = x as Record<string, unknown> | null;
+  if (!p || typeof p !== 'object') return null;
+  const pseudo = texteCourt(p.pseudo, 16);
+  const niveau = Number(p.niveau);
+  if (!pseudo || !Number.isInteger(niveau) || niveau < 1 || niveau > 9999) return null;
+  let perso: Record<string, unknown> | null = null;
+  const f = p.perso as Record<string, unknown> | null;
+  if (f && typeof f === 'object') {
+    const s = texteCourt(f.s, 40), n = texteCourt(f.n, 30);
+    const gr = Number(f.gr);
+    if (s && n && /^[a-z0-9-]+$/.test(s) && /^[a-z0-9-]+$/.test(n)) {
+      perso = { s, n, a: listeCourte(f.a), d: listeCourte(f.d), no: texteCourt(f.no, 16) ?? 'Lutteur', gr: Number.isInteger(gr) && gr >= 1 && gr <= 5 ? gr : 1 };
+    }
+  }
+  return { pseudo, niveau, perso };
+}

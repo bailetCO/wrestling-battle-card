@@ -113,9 +113,11 @@ export function validerSuivi(d: Record<string, unknown>): { id: string; statut: 
 // GitHub, Claude) tant que Corentin ne l'a pas approuvé dans son tableau de bord (champ « jarvis »). JARVIS (sa
 // porte à clé, et donc le passage automatique de /signalement) ne voit que ceux de l'administrateur et ceux
 // approuvés : le texte d'un joueur n'arrive jamais à Claude avant que Corentin l'ait lu.
-export type DecisionJarvis = 'approuve' | 'refuse';
-export const DECISIONS_JARVIS: DecisionJarvis[] = ['approuve', 'refuse'];
-export const visiblePourJarvis = (admin: boolean, decision: unknown) => admin === true || decision === 'approuve';
+// « corriger » (04/12/2026, JARVIS dans le jeu, étape 2) : Corentin demande directement la correction. Le passage
+// horaire la fait (tests compris) et ouvre la demande de fusion sans reposer la question du plan ; Corentin fusionne.
+export type DecisionJarvis = 'approuve' | 'refuse' | 'corriger';
+export const DECISIONS_JARVIS: DecisionJarvis[] = ['approuve', 'refuse', 'corriger'];
+export const visiblePourJarvis = (admin: boolean, decision: unknown) => admin === true || decision === 'approuve' || decision === 'corriger';
 export const NOTE_REFUS = 'Merci pour ton message ! Ce n\'est pas prévu pour l\'instant.';
 
 // Comparaison de clés en temps constant (la porte d'accès de JARVIS).

@@ -2,11 +2,97 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.83.0';
+export const VERSION = '0.89.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.89.2',
+    date: '2026-12-05',
+    lignes: [
+      'Championnat par équipe : tu peux t\'inscrire avec les cartes des créateurs débloquées par un code (elles étaient refusées avec « Carte inconnue »).',
+      'Si une carte n\'est vraiment pas reconnue, le message dit laquelle, pour la remplacer dans Mon équipe.',
+      'Accueil : les bannières d\'événements se rangent par importance : d\'abord ce qui est à récupérer, puis les tournois où tu n\'es pas inscrit, les événements en cours, et enfin ceux déjà récupérés.',
+    ],
+  },
+  {
+    version: '0.89.1',
+    date: '2026-12-04',
+    lignes: [
+      'Mon équipe : quand tu choisis un lutteur ou ton coach, la carte s\'affiche d\'abord en grand avec ses statistiques. Touche à côté pour revenir au choix.',
+      'Un bouton « Ajouter à mon équipe » (ou « Choisir comme coach ») sous la carte valide ton choix. Merci au joueur qui l\'a proposé !',
+    ],
+  },
+  {
+    version: '0.89.0',
+    date: '2026-12-04',
+    lignes: [
+      'Nouveau : « Discuter avec JARVIS » dans la fenêtre JARVIS. Il t\'aide pour le jeu et prépare ton signalement (avec un compte, 3 discussions par jour).',
+      'Corrigé : après un combat, la flèche retour du Pass Lutteur ramène bien à l\'accueil.',
+    ],
+  },
+  {
+    version: '0.88.0',
+    date: '2026-12-04',
+    lignes: [
+      'Mon Club, la Saison, le Pôle Espoir et les Récompenses montrent maintenant ce qui t\'attend quand ils sont encore fermés.',
+      'Une jauge or indique ce qu\'il te reste pour ouvrir Mon Club et la Saison.',
+    ],
+  },
+  {
+    version: '0.87.0',
+    date: '2026-12-04',
+    lignes: [
+      'Écrans plus clairs : Fusion, Combat, Combat classé, Tournois et Mode histoire n\'affichent plus qu\'une ligne et des pastilles de chiffres.',
+      'Le bouton rond « ? » à côté d\'un titre ouvre l\'explication complète.',
+    ],
+  },
+  {
+    version: '0.86.0',
+    date: '2026-12-04',
+    lignes: [
+      'Social : « Mes amis » passe tout en haut de l\'onglet Amis.',
+      'Nouveau bouton 👤 à côté de tes amis : vois leur niveau et leur carte Personnage en grand, avec votre bilan de combats.',
+      'Ton profil (pseudo, niveau, carte) n\'est visible que par tes amis : chacun doit être dans la liste de l\'autre.',
+    ],
+  },
+  {
+    version: '0.85.0',
+    date: '2026-12-04',
+    lignes: [
+      'Boutique : chaque jour, 3 Légendaires de la série de base sont en vente directement au niveau Champion du Monde, avec leur illustration Champion (3 000 pièces).',
+      'Tu l\'as déjà en Légendaire ? Elle passe Champion. Déjà Champion ? Tu reçois un double pour ses étoiles.',
+      'Les 12 Champions du Monde ne se vendent plus : ils se gagnent en fin de saison sportive.',
+    ],
+  },
+  {
+    version: '0.84.2',
+    date: '2026-12-04',
+    lignes: [
+      'Accueil : le Grand Championnat par équipe a sa bannière, à côté de celle du Tournoi de Noël. Glisse du doigt pour passer de l\'une à l\'autre.',
+      'Elle te dit quoi faire : inscrire ton équipe, jouer ton match du tour ou récupérer ta récompense.',
+    ],
+  },
+  {
+    version: '0.84.1',
+    date: '2026-12-04',
+    lignes: [
+      'Accueil : fais glisser ton doigt sur la carte du centre, elle tourne sur elle-même et te montre son dos. Lâche-la, elle revient de face.',
+      'Un simple appui sur la carte l\'ouvre toujours, comme avant.',
+    ],
+  },
+  {
+    version: '0.84.0',
+    date: '2026-12-04',
+    lignes: [
+      'Ouvre tes boosters du bout du doigt : fais glisser sur le haut du sachet pour le déchirer. La carte la plus rare arrive en dernier.',
+      'La fusion devient un vrai moment : tes doubles volent vers la carte, le cadre change de matière et tu vois ton bonus et ta nouvelle action.',
+      'Après chaque combat, le score s\'affiche façon télé et trois jauges montrent tes progrès : médailles, quêtes du jour, Pass Lutteur.',
+      'Boutique : prix en vert quand tu peux acheter. Partout : des icônes du jeu à la place des emojis, des onglets qui se ressemblent, et JARVIS qui ne cache plus le texte.',
+      'Tournoi de Noël : un combat lancé compte, même si tu quittes avant la fin (internet nécessaire pour le lancer). Chat général : personne ne voit qui a signalé un message.',
+    ],
+  },
   {
     version: '0.83.0',
     date: '2026-12-04',

@@ -61,7 +61,7 @@ export function verifierCarte(x: unknown): CarteInscrite | string {
   if (!Array.isArray(o.dk) || o.dk.some((a) => typeof a !== 'string')) return 'Deck manquant.';
   const carte: CarteInscrite = { id: o.id, gr, et, dk: [...o.dk] as string[], ...(o.id === ID_PERSONNAGE ? { pe: o.pe } : {}) };
   const b = base(carte, 'moi');
-  if (!b) return 'Carte inconnue.';
+  if (!b) return `Carte inconnue (${o.id}) : remplace-la dans Mon équipe.`;
   const def = avecGrade(b, gr, et as Partial<Record<IdAction, number>>);
   if (verifierDeck(def, carte.dk as IdAction[])) return `Le deck de ${b.nom} n'est pas valide.`;
   return carte;

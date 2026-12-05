@@ -28,7 +28,8 @@ export interface MessageChat {
   type: TypeMessageChat;
   epingle?: boolean;
   cite?: { pseudo: string; texte: string }; // JARVIS répond à un joueur
-  signalePar?: string[];
+  signalePar?: string[]; // ancien emplacement (avant 0.80.1) ; désormais dans chatSignales/<id>, serveur seulement
+  nbSignales?: number;
   masque?: boolean;
   // Annonce de JARVIS (publication Instagram du Kit communication, src/page/annonces-chat.ts) :
   annonce?: string; // identifiant de l'annonce
@@ -88,12 +89,15 @@ export function verifierMessageChat(x: unknown, moins15: boolean): { texte: stri
 export { TAILLE_MESSAGE };
 
 // Pseudo affiché : celui du profil, 3 à 16 caractères ; les noms réservés sont refusés.
-export function verifierPseudoChat(x: unknown): string | null {
+// Cocoach et Darius (personnages du jeu) : réservés aussi, sauf pour l'administrateur (contrôle JARVIS, 04/12/2026).
+const RESERVES_JOUEURS = ['cocoach', 'darius'];
+export function verifierPseudoChat(x: unknown, admin = false): string | null {
   if (typeof x !== 'string') return null;
   const p = x.replace(/\s+/g, ' ').trim();
   if (p.length < 3 || p.length > 16) return null;
   const s = sansAccents(p).replace(/\s/g, '');
   if (s.includes('jarvis') || s.includes('equipewbc') || s === 'admin' || s === 'moderateur') return null;
+  if (!admin && RESERVES_JOUEURS.some((r) => s.includes(r))) return null;
   return p;
 }
 

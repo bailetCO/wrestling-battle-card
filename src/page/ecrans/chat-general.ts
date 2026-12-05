@@ -5,6 +5,7 @@
 // supprime, rend muet et rétablit un message masqué.
 // Pastille : nouveaux messages depuis la dernière visite, sur l'onglet « Chat » et sur le badge rond de JARVIS.
 
+import { ouvrirFicheJoueur } from './fiche-joueur';
 import { app, echap } from './commun';
 import { icone } from './icones';
 import { sessionActuelle } from '../firebase';
@@ -83,6 +84,7 @@ export function htmlMessage(m: MessageLu, moi: string, admin: boolean): string {
   if (admin) {
     liens.push(`<button class="lien" data-cg="epingler" data-id="${m.id}" data-epingle="${m.epingle ? '' : '1'}">${m.epingle ? 'Désépingler' : 'Épingler'}</button>`);
     if (m.masque) liens.push(`<button class="lien" data-cg="retablir" data-id="${m.id}">Rétablir</button>`);
+    if (m.type === 'joueur' && !lui) liens.push(`<button class="lien" data-fiche-joueur="${echap(m.uid)}" data-pseudo="${echap(m.pseudo)}">Profil</button>`);
     if (m.type === 'joueur' && !lui) liens.push(`<button class="lien" data-cg="muet" data-uid="${echap(m.uid)}" data-duree="24h">Muet 24 h</button><button class="lien danger" data-cg="muet" data-uid="${echap(m.uid)}" data-duree="toujours">Muet toujours</button>`);
   }
   if (admin || (m.type === 'joueur' && lui)) liens.push(`<button class="lien danger" data-cg="supprimer" data-id="${m.id}">Supprimer</button>`);
@@ -151,6 +153,9 @@ export function demarrerChatGeneral() {
   };
   // Actions sur un message (confirmation par un 2e toucher pour signaler, supprimer, rendre muet).
   zone.addEventListener('click', async (ev) => {
+    // Fiche du joueur (administrateur, 04/12/2026) : profil et « Offrir un cadeau ».
+    const fiche = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-fiche-joueur]');
+    if (fiche) { void ouvrirFicheJoueur(fiche.dataset.ficheJoueur!, fiche.dataset.pseudo ?? ''); return; }
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-cg]');
     if (!b) return;
     const action = b.dataset.cg!;

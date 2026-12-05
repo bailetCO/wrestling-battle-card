@@ -389,6 +389,15 @@ export const REGLES = {
     // Fragments : un double d'une nation se transforme en 1 fragment de sa légendaire ;
     // assez de fragments débloquent la légendaire (même un joueur malchanceux finit par l'avoir).
     fragmentsPourLegendaire: 20, // 10 → 20 (30/11/2026, audit P3)
+    // Ouverture d'un booster (audit visuel du 04/12/2026, étape 3) : le doigt doit parcourir cette part de la
+    // largeur du sachet pour le déchirer (un simple appui l'ouvre aussi).
+    dechirureBooster: 0.6,
+    // Carte du centre de l'accueil qui pivote (Corentin, 04/12/2026, option A) : glisser le doigt d'une largeur
+    // de carte la fait tourner de ce nombre de degrés ; on voit son dos à mi-tour, et elle revient de face au
+    // lâcher, en pivotDureeRetourMs millisecondes. Un doigt qui bouge de moins de pivotSeuilAppuiPx est un appui.
+    pivotDegresParLargeur: 180,
+    pivotSeuilAppuiPx: 8,
+    pivotDureeRetourMs: 450,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
     offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.
@@ -405,7 +414,7 @@ export const REGLES = {
     // Boutique (29/11/2026, refonte v1) : chaque jour, une offre (un booster à −20 %, une fois) et
     // 3 cartes du jour (une commune, une rare, une épique), chacune achetable une fois. Prix d'une carte
     // choisie : plus cher qu'une carte au hasard (booster classique : 10 pour 3 cartes), et toujours
-    // moins qu'un Champion du Monde (200). Pas de légendaire à l'unité (fragments et Carrière).
+    // moins qu'un Champion du Monde (3 000). Pas de légendaire à l'unité (fragments et Carrière).
     offreDuJour: { reduction: 0.2 },
     cartesDuJour: { commune: 15, rare: 40, epique: 100 },
   },
@@ -811,6 +820,21 @@ export const REGLES = {
     // sert encore aux illustrations de la carte Personnage sans photo (style-carte-affichage.ts).
     style: { saturation: 1.3, contraste: 1.1, niveaux: 7, lissage: 3, seuilTrait: 24, encre: 0.8, vignette: 0.4, chaleur: 0.6 },
   },
+  // JARVIS dans le jeu (04/12/2026, choix de Corentin) : conversation d'aide avec Claude, depuis la fenêtre
+  // JARVIS. Seulement les joueurs avec un compte (l'administrateur sans limite). Prix de Claude Sonnet 5.5
+  // en dollars par million de jetons, pour compter la dépense du jour et s'arrêter au plafond.
+  jarvisChat: {
+    modele: 'claude-sonnet-5-5',
+    conversationsParJour: 3,
+    messagesParConversation: 8, // messages du joueur
+    longueurMessage: 400, // caractères
+    longueurReponse: 600, // caractères demandés à JARVIS
+    longueurResume: 500,
+    plafondJourDollars: 2.2, // ≈ 2 € par jour pour tout le jeu
+    prixEntreeParMillion: 2,
+    prixSortieParMillion: 10,
+    prixCacheParMillion: 0.1,
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat
@@ -878,7 +902,12 @@ export const REGLES = {
     joTousLes: 4,
     cartesFinSaison: 2,
     cartesFinSaisonJO: 5,
-    prixChampion: 200, // achat d'une carte Champion du Monde (un exemplaire) dans la boutique
+    // Boutique (Corentin, 04/12/2026) : une Légendaire de la série de base vendue directement en Champion du Monde,
+    // 3 000 pièces (comme l'évolution d'une Légendaire Noël en Champion) ; chaque jour, championsParJour des 12
+    // Légendaires sont en vente, tirées au hasard (les mêmes pour tous). Les 12 Champions du Monde ne se vendent
+    // plus (fin de saison seulement).
+    prixChampion: 3000,
+    championsParJour: 3,
     paliers: [
       { nom: 'Échanges interclub', victoires: 3, participants: 0, niveau: 'facile', placeMax: 0, boosters: 2, boostersRares: 0, legendaire: false },
       { nom: 'Championnat régional', victoires: 0, participants: 6, niveau: 'normal', placeMax: 1, boosters: 2, boostersRares: 0, legendaire: false },

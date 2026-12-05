@@ -27,6 +27,9 @@ import { choisirPlace, type Rect } from '../place-bouton';
 import { chercherProblemes, visageJarvis } from '../support';
 import { collerAuBord, estAccueil, estGlisser, garderPlace, noterJarvisDecouvert, placeGardee, TAILLE_BOUTON } from '../bouton-jarvis';
 import { ouvrirSupport } from './support';
+import { discuterAvecJarvis, nouvelleConversation } from '../jarvis-chat';
+import type { LigneChat } from '../../../functions/src/jarvis-chat-regles';
+import { REGLES } from '../../moteur';
 
 const envoi = (d: Donnees) => envoyer(deposer, 'avis', d, 'avis');
 
@@ -269,6 +272,7 @@ export function fenetreJarvis(capture: string | null) {
       <p class="sp-bulle">Oui, coach ? Que puis-je faire pour toi&nbsp;?</p></div>
     <div class="fj-choix">
       <button class="principal" data-fj="probleme">${icone('signaler')} Signaler un problème sur cet écran</button>
+      <button class="secondaire" data-fj="discuter">${icone('question')} Discuter avec JARVIS</button>
       <button class="secondaire" data-fj="chat">${icone('chat')} Chat général${pastilleChat() ? ` <span class="pastille-chat">${pastilleChat() > 9 ? '9+' : pastilleChat()}</span>` : ''}</button>
       <button class="secondaire" data-fj="question">${icone('question')} J'ai une question sur le jeu</button>
       <button class="secondaire" data-fj="idee">${icone('idee')} Proposer une idée</button>
@@ -280,9 +284,92 @@ export function fenetreJarvis(capture: string | null) {
     fermerFenetre();
     if (choix === 'probleme') fenetreBug('', capture);
     else if (choix === 'idee') fenetreBug('', null, { idee: true });
+    else if (choix === 'discuter') fenetreDiscussion(capture);
     else if (choix === 'chat') ouvrirChatGeneral();
     else ouvrirSupport(choix === 'mes' ? 'mes' : 'question');
   }));
+}
+
+// ---------- Discuter avec JARVIS (04/12/2026, choix de Corentin) ----------
+// Conversation d'aide avec Claude (fonction serveur « jarvisChat ») : JARVIS pose ses questions, propose les
+// solutions connues, et tient un résumé du problème. « Envoyer comme signalement » ouvre le formulaire habituel
+// avec ce résumé (et la capture de l'écran). Seulement avec un compte ; la conversation n'est pas gardée.
+export function fenetreDiscussion(capture: string | null) {
+  const J = REGLES.jarvisChat;
+  if (!compteActuel()?.email) {
+    const f = ouvrirFenetre(`
+      <div class="fj-tete"><img src="${visageJarvis('serieux')}" alt="JARVIS" width="56" height="56">
+        <p class="sp-bulle">Pour discuter avec moi, il te faut un compte, coach. C'est gratuit, et ta collection est gardée en ligne.</p></div>
+      <div class="fj-choix">
+        <button class="principal" data-creer-compte>Créer mon compte</button>
+        <button class="secondaire" data-signaler>Signaler sans discuter</button>
+      </div>
+      <button class="lien" data-fermer>Fermer</button>`, true);
+    f.querySelector('[data-creer-compte]')!.addEventListener('click', () => { fermerFenetre(); fenetreCompte(); });
+    f.querySelector('[data-signaler]')!.addEventListener('click', () => { fermerFenetre(); fenetreBug('', capture); });
+    return;
+  }
+  const id = nouvelleConversation();
+  const ecran = (location.hash.slice(1) || 'menu').replace(/[^a-z0-9-]/g, '').slice(0, 30);
+  const lignes: LigneChat[] = [];
+  let resume = '';
+  let attente = false;
+  const f = ouvrirFenetre(`
+    <div class="jc">
+      <div class="fj-tete"><img src="${visageJarvis('sourire')}" alt="JARVIS" width="56" height="56">
+        <p class="sp-bulle">Je t'écoute, coach. Dis-moi ce qui se passe dans le jeu, je vais t'aider à y voir clair.</p></div>
+      <ol class="jc-fil" aria-live="polite"></ol>
+      <form class="jc-form">
+        <textarea name="message" rows="2" maxlength="${J.longueurMessage}" placeholder="Exemple : mon booster ne s'ouvre pas dans la boutique." aria-label="Ton message à JARVIS"></textarea>
+        <button class="principal" type="submit" data-envoyer>Envoyer</button>
+      </form>
+      <p class="jc-etat note" role="status"></p>
+      <button class="secondaire" data-signaler disabled>Envoyer comme signalement</button>
+      <p class="note">Tes messages partent chez Anthropic (Claude), qui fait parler JARVIS ; ils ne sont pas gardés. N'écris rien de personnel (nom, adresse, école, mot de passe…).</p>
+    </div>
+    <button class="lien" data-fermer>Fermer</button>`, true);
+  const fil = f.querySelector<HTMLOListElement>('.jc-fil')!;
+  const champ = f.querySelector<HTMLTextAreaElement>('[name="message"]')!;
+  const bouton = f.querySelector<HTMLButtonElement>('[data-envoyer]')!;
+  const etat = f.querySelector<HTMLElement>('.jc-etat')!;
+  const signaler = f.querySelector<HTMLButtonElement>('[data-signaler]')!;
+  const afficher = () => {
+    fil.innerHTML = lignes.map((l) => `<li class="jc-${l.qui}">${echap(l.texte)}</li>`).join('') + (attente ? '<li class="jc-jarvis jc-ecrit">JARVIS écrit…</li>' : '');
+    fil.lastElementChild?.scrollIntoView({ block: 'nearest' });
+  };
+  signaler.addEventListener('click', () => {
+    fermerFenetre();
+    fenetreBug(resume ? `Résumé de JARVIS : ${resume}` : lignes.filter((l) => l.qui === 'joueur').map((l) => l.texte).join(' / ').slice(0, 900), capture);
+  });
+  f.querySelector('form')!.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const texte = champ.value.trim();
+    if (!texte || attente) return;
+    lignes.push({ qui: 'joueur', texte });
+    champ.value = '';
+    attente = true; bouton.disabled = true; etat.textContent = '';
+    afficher();
+    const r = await discuterAvecJarvis(id, lignes, ecran, VERSION);
+    attente = false; bouton.disabled = false;
+    if (typeof r === 'string') {
+      lignes.pop(); // le message n'a pas été lu : on le rend au joueur
+      champ.value = texte;
+      etat.textContent = r;
+      afficher();
+      return;
+    }
+    lignes.push({ qui: 'jarvis', texte: r.reponse });
+    if (r.resume) resume = r.resume;
+    signaler.disabled = !resume && lignes.length < 2;
+    signaler.classList.toggle('principal', r.pret);
+    signaler.classList.toggle('secondaire', !r.pret);
+    etat.textContent = r.messages <= 0
+      ? 'C\'est le dernier message de cette conversation : envoie le signalement si besoin.'
+      : r.messages <= 2 ? `Encore ${r.messages} message${r.messages > 1 ? 's' : ''} dans cette conversation.` : '';
+    if (r.messages <= 0) { champ.disabled = true; bouton.disabled = true; }
+    afficher();
+  });
+  champ.focus();
 }
 
 // Bouton JARVIS sur chaque écran (ex-bouton 🐞, 02/12/2026) : photographie l'écran affiché, puis ouvre JARVIS.
@@ -349,8 +436,11 @@ function placerBouton(b: HTMLElement) {
   const L = innerWidth, H = innerHeight, t = 34;
   const bas = Math.max(0, H - 104 - t - 8);
   // Préférence : l'ancienne place (bas gauche), le bas droit, puis les bords en remontant (tous les 4 %).
-  const cands: Rect[] = [{ x: 8, y: bas, w: t, h: t }, { x: L - t - 8, y: bas, w: t, h: t }];
-  for (let p = 0.84; p >= 0.12; p -= 0.04) {
+  // Audit visuel du 04/12/2026 : hors accueil, plus de place sur les bords (il se posait sur les textes) : coin
+  // bas droit, juste au-dessus des onglets, ou bas gauche s'il y a un bouton dessous ; la page garde une marge en bas.
+  const cands: Rect[] = estAccueil(location.hash) ? [{ x: 8, y: bas, w: t, h: t }, { x: L - t - 8, y: bas, w: t, h: t }]
+    : [{ x: L - t - 8, y: bas, w: t, h: t }, { x: 8, y: bas, w: t, h: t }];
+  if (estAccueil(location.hash)) for (let p = 0.84; p >= 0.12; p -= 0.04) {
     const y = Math.round(H * p);
     if (y + t < bas) cands.push({ x: 4, y, w: t, h: t }, { x: L - t - 4, y, w: t, h: t });
   }

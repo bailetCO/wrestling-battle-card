@@ -565,14 +565,23 @@ export function acheterBooster(c: Collection, type: TypeBooster, hasard: Hasard)
   return ouvrirBooster(c, hasard, type);
 }
 
-// Achat d'un exemplaire d'une carte Champion du Monde (200 pièces, autant de fois qu'on veut).
-export function acheterChampion(c: Collection, id: string): Booster | string {
+// Boutique « Légendaires en Champion du Monde » (Corentin, 04/12/2026) : les 12 Légendaires de la série de base
+// (modèle classique, déjà illustrées), vendues directement au niveau Champion du Monde
+// (REGLES.saison.prixChampion), parmi celles en vente aujourd'hui (`enVente`, voir championsDuJour).
+// Pas encore possédée : 1 exemplaire, Champion. Possédée en Légendaire : elle passe Champion (ses doubles
+// restent). Déjà Champion : +1 double (pour les étoiles). Les 12 Champions du Monde ne se vendent plus :
+// fin de saison seulement.
+export const LEGENDAIRES_BOUTIQUE = LUTTEURS.filter((l) => l.rarete === 'legendaire').map((l) => l.id);
+export function acheterChampion(c: Collection, id: string, enVente: string[] = LEGENDAIRES_BOUTIQUE): Booster | string {
   const prix = REGLES.saison.prixChampion;
-  if (!CHAMPIONS.some((l) => l.id === id)) return 'Carte inconnue.';
+  if (!LEGENDAIRES_BOUTIQUE.includes(id)) return 'Carte inconnue.';
+  if (!enVente.includes(id)) return 'Cette carte n\'est pas en vente aujourd\'hui.';
   if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
   c.dollars -= prix;
+  const max = gradeMaxDe(trouverLutteur(id));
   const nouvelle = nbExemplaires(c, id) === 0;
-  c.exemplaires[id] = nbExemplaires(c, id) + 1;
+  if (nouvelle || gradeDe(c, id) >= max) c.exemplaires[id] = nbExemplaires(c, id) + 1;
+  if (gradeDe(c, id) < max) { c.grades[id] = max; delete c.illustrations[id]; }
   return { type: 'recompense', cartes: [id], nouvelles: nouvelle ? [id] : [] };
 }
 

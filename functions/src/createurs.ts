@@ -8,6 +8,7 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { OPTIONS } from './options.js';
+import { ajouterCarteCreateur } from '../../src/moteur/index.js';
 
 export interface CreateurPublic { code: string; nom: string; nation: string; image: string }
 
@@ -32,3 +33,16 @@ export async function createursActifs(): Promise<CreateurPublic[]> {
 
 // Ouvert à tous (même sans compte) : la liste ne contient aucun code secret.
 export const createurs = onCall(OPTIONS, async () => ({ ok: true, createurs: await createursActifs() }));
+
+// Rend connues du serveur les cartes des créateurs actifs (obtenues par code dans le jeu), pour le championnat
+// par équipe (signalement du 05/12/2026). Relu au plus toutes les 10 minutes par instance du serveur.
+let connusLe = 0;
+export async function connaitreCreateurs(): Promise<void> {
+  if (Date.now() - connusLe < 10 * 60_000) return;
+  try {
+    for (const cr of await createursActifs()) ajouterCarteCreateur(cr);
+    connusLe = Date.now();
+  } catch (e) {
+    console.error('Lecture des créateurs impossible', e); // le championnat continue ; nouvel essai au prochain appel
+  }
+}

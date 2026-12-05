@@ -4,11 +4,14 @@ import { adminConnu } from '../admin';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { lirePhotosEnAttente } from '../photos';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet } from '../personnage';
-import { offrirStylePersonnage } from '../series';
+import { dosDe, offrirStylePersonnage } from '../series';
+import { anglePivot, angleRetour, estAppui, montreDos } from '../pivot-carte';
 import { darius, doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
+import { verifierChampionnat } from './championnat';
+import { publierProfilAmi } from '../amis-en-ligne';
 import { allerAuMenuPlus } from './profil';
 import { bandeauEvenement, brancherBandeauEvenement, verifierEvenements, suivreRetourEvenements } from './evenements';
 import { aPrendre, palierDe, passActif, passDuMois } from '../pass';
@@ -201,6 +204,51 @@ export function ecranAccueil(message = '') {
 // du mode en cours, gros bouton LUTTER entre Modes (02/12/2026, à la place d’Équipe) et Tournois. Le reste du menu suit en dessous.
 const IMG = import.meta.env?.BASE_URL ?? './';
 
+// Carte du centre qui pivote (Corentin, 04/12/2026, option A) : on la fait tourner du doigt, elle montre son
+// dos à mi-tour et revient de face au lâcher ; un simple appui l'ouvre toujours (logique : pivot-carte.ts).
+function pivot(face: string, id: string): string {
+  return `<div class="lb-pivot"><div class="lb-face">${face}</div><img class="lb-dos" src="${IMG}${dosDe(id)}" alt="" aria-hidden="true" decoding="async"></div>`;
+}
+function brancherPivot(app: HTMLElement) {
+  const lien = app.querySelector<HTMLAnchorElement>('.lb-carte');
+  const p = lien?.querySelector<HTMLElement>('.lb-pivot');
+  if (!lien || !p || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let depart: { x: number; y: number; id: number } | null = null;
+  let tourne = false, angle = 0;
+  const poser = (a: number, anime: boolean) => {
+    p.style.transition = anime ? `transform ${R_.collection.pivotDureeRetourMs}ms cubic-bezier(.2, 1.4, .4, 1)` : 'none';
+    p.style.transform = `rotateY(${a}deg)`;
+    p.classList.toggle('dos-visible', montreDos(a));
+  };
+  lien.draggable = false; // sinon le navigateur « glisse-dépose » le lien et coupe le geste
+  lien.addEventListener('dragstart', (ev) => ev.preventDefault());
+  lien.addEventListener('pointerdown', (ev) => { depart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; tourne = false; });
+  lien.addEventListener('pointermove', (ev) => {
+    if (!depart || ev.pointerId !== depart.id) return;
+    const dx = ev.clientX - depart.x, dy = ev.clientY - depart.y;
+    if (!tourne) {
+      if (estAppui(dx, dy) || Math.abs(dy) > Math.abs(dx)) return; // appui, ou défilement de la page
+      tourne = true;
+      lien.setPointerCapture(ev.pointerId);
+      lien.classList.add('pivote');
+    }
+    angle = anglePivot(dx, lien.offsetWidth);
+    poser(angle, false);
+  });
+  const lacher = () => {
+    if (!depart) return;
+    depart = null;
+    if (!tourne) return;
+    const fin = angleRetour(angle);
+    poser(fin, true);
+    setTimeout(() => { lien.classList.remove('pivote'); poser(0, false); angle = 0; }, R_.collection.pivotDureeRetourMs);
+  };
+  lien.addEventListener('pointerup', lacher);
+  lien.addEventListener('pointercancel', lacher);
+  // Après un tour, le doigt levé ne doit pas ouvrir la carte.
+  lien.addEventListener('click', (ev) => { if (tourne) { ev.preventDefault(); tourne = false; } });
+}
+
 // La meilleure carte du joueur (la plus puissante à son niveau actuel).
 function carteVedette(): { def: DefLutteur; niveau: ReturnType<typeof niveauDe> } | null {
   let mieux: { def: DefLutteur; niveau: ReturnType<typeof niveauDe>; p: number } | null = null;
@@ -367,9 +415,9 @@ export function heroLobby(): string {
       </div>
       <div class="lb-vedette">
         <div class="lb-halo" aria-hidden="true"></div>
-        ${perso ? `<a class="lb-carte" href="#personnage" aria-label="Mon lutteur : ${echap(perso.nom)}">${faceCarte(avecIllustration(perso), niveauDe(perso.id), { mini: true, puissance: puissanceDe(perso, niveauDe(perso.id)) })}${rappelPerso ? '<span class="lb-pastille">!</span>' : ''}</a>
+        ${perso ? `<a class="lb-carte" href="#personnage" aria-label="Mon lutteur : ${echap(perso.nom)}">${pivot(faceCarte(avecIllustration(perso), niveauDe(perso.id), { mini: true, puissance: puissanceDe(perso, niveauDe(perso.id)) }), perso.id)}${rappelPerso ? '<span class="lb-pastille">!</span>' : ''}</a>
         <span class="lb-vedette-titre wbc-o">MON LUTTEUR</span>`
-        : vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) })}</a>
+        : vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${pivot(faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) }), vedette.def.id)}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
       </div>
       ${jaugeRecompense()}
@@ -414,6 +462,7 @@ export function ecranMenu() {
       ${bandeauAccueil(session)}
     </main>`;
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
+  brancherPivot(app);
   // 0.70.0 : tuile ou mode qui vient de s'ouvrir → écran « Débloqué ! » (après les bulles et dialogues).
   setTimeout(() => { if (location.hash === '' || location.hash === '#' || location.hash === '#menu') annoncerDeblocages(); }, 700);
   // Administrateur : photos en attente signalées sur le rond « Modes ».
@@ -443,6 +492,8 @@ export function ecranMenu() {
   brancherBandeauEvenement(app);
   void verifierEvenements(); // événements cadeau : bannière et cadeau reçu une fois (01/12/2026)
   void verifierTournoiNoel(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // tournoi en ligne (03/12/2026)
+  void publierProfilAmi(S.collection).catch(() => undefined); // « Voir le profil » des amis (04/12/2026)
+  void verifierChampionnat(() => { if (['', '#', '#menu'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) ecranMenu(); }); // championnat par équipe (04/12/2026)
   suivreRetourEvenements(); // le jour a pu changer pendant la veille du téléphone (02/12/2026)
   // Style Noël offert à la carte Personnage (03/12/2026) : posé une fois pendant Noël, annoncé par Darius.
   if (offrirStylePersonnage(S.collection.stylesSerie, personnageComplet(S.collection.personnage), jourDe(), true)) sauver(S.collection);

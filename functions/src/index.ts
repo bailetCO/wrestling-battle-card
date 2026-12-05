@@ -2,7 +2,8 @@
 // Mis en ligne par GitHub (.github/workflows/firebase.yml) à chaque fusion dans main.
 //
 // crediter : réservé à l'administrateur (compte de Corentin, e-mail vérifié). Ajoute des pièces et/ou
-// des jours de pass au portefeuille d'un joueur, retrouvé par son e-mail. Sert à tout tester avant les
+// des jours de pass au portefeuille d'un joueur, retrouvé par son e-mail ; ou (fiche d'un joueur, 04/12/2026)
+// n'importe quel cadeau d'événement { cadeau, quantite, carte, motif } à un joueur désigné par son uid. Sert à tout tester avant les
 // vrais paiements (étape 8b), puis à dépanner ou offrir des cadeaux. Le portefeuille (Firestore
 // portefeuilles/<uid>) n'est écrit que par le serveur ; le jeu le lit et ajoute chaque crédit une fois.
 
@@ -13,6 +14,8 @@ import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { ajouterCredit, estAdminComplet, validerDemande, type Credit } from './regles.js';
 import { OPTIONS } from './options.js';
+import { demandeOffre } from './evenements-regles.js';
+import { uidValide } from './amis-regles.js';
 
 initializeApp();
 
@@ -25,15 +28,20 @@ export const crediter = onCall(OPTIONS, async (requete) => {
     throw new HttpsError('permission-denied', 'Réservé à l\'administrateur du jeu.');
   }
   const data = (requete.data ?? {}) as Record<string, unknown>;
-  const demande = validerDemande(data);
+  const demande = data.cadeau !== undefined ? demandeOffre(data) : validerDemande(data);
   if (typeof demande === 'string') throw new HttpsError('invalid-argument', demande);
-  const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
-  if (!email) throw new HttpsError('invalid-argument', 'Indique l\'e-mail du compte du joueur.');
   let uid: string;
-  try {
-    uid = (await getAuth().getUserByEmail(email)).uid;
-  } catch {
-    throw new HttpsError('not-found', 'Aucun compte avec cet e-mail.');
+  if (data.uid !== undefined) {
+    if (!uidValide(data.uid)) throw new HttpsError('invalid-argument', 'Joueur inconnu.');
+    try { uid = (await getAuth().getUser(data.uid)).uid; } catch { throw new HttpsError('not-found', 'Ce joueur n\'a plus de compte.'); }
+  } else {
+    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+    if (!email) throw new HttpsError('invalid-argument', 'Indique l\'e-mail du compte du joueur.');
+    try {
+      uid = (await getAuth().getUserByEmail(email)).uid;
+    } catch {
+      throw new HttpsError('not-found', 'Aucun compte avec cet e-mail.');
+    }
   }
   const ref = getFirestore().doc(`portefeuilles/${uid}`);
   const p = await getFirestore().runTransaction(async (tx) => {
@@ -50,6 +58,7 @@ export { recompenserGuerres } from './guerre.js';
 export { createurs } from './createurs.js';
 export { evenement, reclamer } from './evenements.js'; // événements cadeau (01/12/2026)
 export { signaler, signalements } from './signalements.js'; // signalements des joueurs et porte de JARVIS (02/12/2026)
+export { jarvisChat } from './jarvis-chat.js'; // JARVIS dans le jeu, conversation d'aide avec Claude (04/12/2026)
 export { compterJoueurs } from './communaute.js'; // nombre de joueurs pour la fenêtre « Communauté » (02/12/2026)
 export { tournoi } from './tournoi-noel.js'; // Tournoi de Noël (03/12/2026)
 export { chat, annoncerChat } from './chat-general.js'; // chat général tenu par JARVIS (04/12/2026)

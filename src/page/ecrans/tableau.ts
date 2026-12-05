@@ -6,6 +6,7 @@
 // illustration (ChatGPT, style Noël) et dépose l'image stylisée, la seule visible chez les joueurs. Les photos
 // déjà acceptées sont listées aussi, pour leur déposer une image stylisée.
 
+import { ouvrirFicheJoueur } from './fiche-joueur';
 import { ETAPES } from '../histoire';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
@@ -48,11 +49,12 @@ const dateJour = (ms: number) => (ms ? new Date(ms).toLocaleDateString('fr-FR', 
 function remplirJoueurs(zone: HTMLElement, joueurs: JoueurCompte[], recherche = '') {
   const l = filtrerJoueurs(joueurs, recherche);
   zone.innerHTML = `<section class="bloc tb-bloc"><h2>Joueurs avec un compte <small>${joueurs.length}</small></h2>
-    <p class="note">Pseudos des joueurs qui ont créé un compte (sauvegarde en ligne), les plus récemment actifs d'abord. Les joueurs sans compte n'apparaissent pas.</p>
+    <p class="note">Pseudos des joueurs qui ont créé un compte (sauvegarde en ligne), les plus récemment actifs d'abord. Les joueurs sans compte n'apparaissent pas. Touche un pseudo pour ouvrir sa fiche et lui offrir un cadeau.</p>
     <input class="tb-recherche" type="search" placeholder="Chercher un pseudo" value="${echap(recherche)}" aria-label="Chercher un pseudo">
     ${l.length ? `<table class="tb-joueurs"><thead><tr><th>Pseudo</th><th>Cartes</th><th>Victoires</th><th>Histoire</th><th>Vu le</th></tr></thead>
-      <tbody>${l.slice(0, 500).map((j) => `<tr><td>${echap(j.pseudo || 'Sans pseudo')}</td><td>${j.cartes}</td><td>${j.victoires}</td><td>${j.etape}</td><td>${dateJour(j.maj)}</td></tr>`).join('')}</tbody></table>${l.length > 500 ? `<p class="note">… et ${l.length - 500} autres : précise la recherche.</p>` : ''}`
+      <tbody>${l.slice(0, 500).map((j) => `<tr><td><button class="lien" data-fiche-joueur="${echap(j.uid)}" data-pseudo="${echap(j.pseudo)}">${echap(j.pseudo || 'Sans pseudo')}</button></td><td>${j.cartes}</td><td>${j.victoires}</td><td>${j.etape}</td><td>${dateJour(j.maj)}</td></tr>`).join('')}</tbody></table>${l.length > 500 ? `<p class="note">… et ${l.length - 500} autres : précise la recherche.</p>` : ''}`
       : '<p class="note">Aucun joueur trouvé.</p>'}</section>`;
+  zone.querySelectorAll<HTMLButtonElement>('[data-fiche-joueur]').forEach((b) => b.addEventListener('click', () => void ouvrirFicheJoueur(b.dataset.ficheJoueur!, b.dataset.pseudo ?? '')));
   const champ = zone.querySelector<HTMLInputElement>('.tb-recherche')!;
   champ.addEventListener('input', () => {
     const pos = champ.selectionStart;
@@ -408,9 +410,12 @@ async function copierTexte(t: string): Promise<boolean> {
 // GitHub, Claude) tant qu'il n'est pas approuvé ici. Les signalements de Corentin sont traités automatiquement.
 function blocAccord(x: SignalementVu): string {
   if (deLAdmin(x, sessionActuelle()?.uid)) return '<div class="tb-accord"><p class="note">🛡️ <b>Ton signalement</b> : JARVIS le traite automatiquement.</p></div>';
-  if (x.jarvis === 'approuve') return '<div class="tb-accord"><p class="note">✅ Approuvé pour JARVIS.</p></div>';
+  // « Demander une correction à JARVIS » (04/12/2026) : sans repasser par le plan ; JARVIS ouvre la demande de fusion.
+  const corriger = '<button class="principal" data-accord="corriger">🛠️ Demander une correction à JARVIS</button>';
+  if (x.jarvis === 'corriger') return '<div class="tb-accord"><p class="note">🛠️ Correction demandée à JARVIS.</p></div>';
+  if (x.jarvis === 'approuve') return `<div class="tb-accord"><p class="note">✅ Approuvé pour JARVIS (diagnostic et plan).</p><div class="fin-boutons">${corriger}</div></div>`;
   return `<div class="tb-accord"><p class="note">🔒 <b>En attente de ton accord</b> : JARVIS ne le voit pas et rien n'est lancé tant que tu ne l'as pas approuvé.</p>
-    <div class="fin-boutons"><button class="principal" data-accord="approuve">✅ Approuver pour JARVIS</button><button class="secondaire" data-accord="refuse">🚫 Refuser</button></div></div>`;
+    <div class="fin-boutons">${corriger}<button class="secondaire" data-accord="approuve">✅ Approuver (diagnostic et plan)</button><button class="secondaire" data-accord="refuse">🚫 Refuser</button></div></div>`;
 }
 
 // Signalements des joueurs (02/12/2026) : captures, thème, commentaire ; « En cours » et « Traité ».
@@ -430,15 +435,17 @@ function remplirSignalements(zone: HTMLElement, l: SignalementVu[]) {
   zone.querySelectorAll<HTMLElement>('.tb-photo').forEach((li) => {
     const x = l[Number(li.dataset.i)];
     li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((b) => b.addEventListener('click', async () => {
-      const decision = b.dataset.accord as 'approuve' | 'refuse';
+      const decision = b.dataset.accord as 'approuve' | 'refuse' | 'corriger';
       if (decision === 'refuse' && !b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Refuser ? Appuie encore'; return; }
       li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((y) => { y.disabled = true; });
       const ok = await deciderPourJarvis(x.id, decision);
       const msg = li.querySelector<HTMLElement>('.tb-accord')!;
       if (!ok) { msg.querySelector('p')!.textContent = 'Ça n\'a pas marché. Réessaie.'; li.querySelectorAll<HTMLButtonElement>('[data-accord]').forEach((y) => { y.disabled = false; }); return; }
-      msg.innerHTML = decision === 'approuve'
-        ? '<p class="note">✅ Approuvé : JARVIS le verra au prochain passage de /signalement (diagnostic et plan, puis ton accord avant toute correction).</p>'
-        : '<p class="note">🚫 Refusé : clos, avec un mot poli pour le joueur. JARVIS ne le verra jamais.</p>';
+      msg.innerHTML = decision === 'corriger'
+        ? '<p class="note">🛠️ Correction demandée : au prochain passage de /signalement (toutes les heures), JARVIS corrige avec les tests et ouvre la demande de fusion. Tu es prévenu sur ton téléphone ; c\'est toi qui décides de la fusion.</p>'
+        : decision === 'approuve'
+          ? '<p class="note">✅ Approuvé : JARVIS le verra au prochain passage de /signalement (diagnostic et plan, puis ton accord avant toute correction).</p>'
+          : '<p class="note">🚫 Refusé : clos, avec un mot poli pour le joueur. JARVIS ne le verra jamais.</p>';
     }));
     li.querySelector<HTMLButtonElement>('[data-copier]')?.addEventListener('click', async () => {
       const msg = li.querySelector<HTMLElement>('.tb-photo-msg')!;

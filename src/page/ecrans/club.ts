@@ -1,24 +1,25 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { vitrine } from './vitrine';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, CHAMPIONS, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
 import { acheterBooster, acheterChampion, joindreObjets, objetBuff, objetStyleNoel, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
-import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
+import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
 
 
 import { avecIllustration, carteJoueur, niveauDe } from './accueil';
 import { acces, relaisPerso } from './amis';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
-import { S, app, echap, enTete, vignette } from './commun';
+import { S, app, echap, enTete } from './commun';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
@@ -35,6 +36,14 @@ import { blocChatGeneral, choisirOngletSocial, demarrerChatGeneral, majPastilles
 
 // ---------- Mon Club ----------
 
+// Bouton de prix en pièces (audit visuel du 04/12/2026) : vert « achat » quand le joueur peut payer (DA : vert = achat),
+// gris sinon, avec ce qu'il lui manque. `ok` : autre condition d'achat (par défaut, avoir assez de pièces).
+function boutonPrix(prix: number, attributs: string, ok = true): string {
+  const manque = prix - S.collection.dollars;
+  if (ok && manque <= 0) return `<button class="achat petit-bouton" ${attributs}>${prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}</button>`;
+  return `<span class="prix-indispo"><button class="secondaire petit-bouton" ${attributs} disabled>${prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}</button>${manque > 0 ? `<small>Il te manque ${manque.toLocaleString('fr-FR')} pièces</small>` : ''}</span>`;
+}
+
 export function ecranMonClub(message = '') {
   S.partie = null;
   recompenseClub();
@@ -42,18 +51,17 @@ export function ecranMonClub(message = '') {
   const K = R_.club;
   const niv = niveauClub(S.collection);
   if (!niv) {
-    const pct2 = Math.min(100, (S.collection.medailles / K.medaillesOuverture) * 100);
     app.innerHTML = `
       <main class="sous-menu">
         ${enTete('Mon Club', 'Recrute tes lutteurs et forme ton équipe.')}
         ${blocClanClub()}
-        <section class="bloc">
-          <h2>${icone('cadenas')} Club fermé</h2>
-          <p>Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Tu en as ${S.collection.medailles}.</p>
-          <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="${K.medaillesOuverture}" aria-valuenow="${S.collection.medailles}"><i style="width:${pct2}%"></i></div>
-          <p>Gagne des combats : +1 médaille contre l'ordinateur, +2 en ligne.</p>
-          <a class="principal lien-bouton" href="#combat">Aller combattre</a>
-        </section>
+        ${vitrine({
+          titre: 'Club fermé',
+          phrase: `Mon Club s'ouvre à <b>${K.medaillesOuverture} médailles</b>. Gagne des combats : +1 médaille contre l'ordinateur, +2 en ligne.`,
+          apercu: [['club', 'Recrute tes lutteurs'], ['personnage-rouge', 'Mon équipe'], ['tournois', 'Tournoi par équipe']],
+          jauge: { valeur: S.collection.medailles, max: K.medaillesOuverture, texte: `${Math.min(S.collection.medailles, K.medaillesOuverture)} / ${K.medaillesOuverture}` },
+          bouton: { href: '#combat', texte: 'Aller combattre' },
+        })}
       </main>`;
     void remplirClanClub(app);
     window.scrollTo(0, 0);
@@ -243,6 +251,10 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       ${page === 'social' ? ongletsSocial() : ''}
       ${message}
       ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
+      ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc mes-amis">
+        <h2>Mes amis <small>${amis.length}</small></h2>
+        ${listeA}
+      </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `<div data-boutique-noel></div>
@@ -282,15 +294,17 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
       </section>
       <section class="bloc boutique-champions">
-        <h2>Champions du Monde <small>${R_.saison.prixChampion} pièces</small></h2>
-        <p>Ces cartes ne sortent jamais des boosters : gagne-les en fin de saison sportive, ou achète-les ici (${R_.saison.prixChampion} pièces l'exemplaire). Les doubles servent à leur donner des étoiles et des styles de carte.</p>
-        <ul class="liste-champions">${CHAMPIONS.map((l) => {
+        <h2 class="ruban or">Légendaires en Champion du Monde</h2>
+        <p class="note">Chaque jour, ${R_.saison.championsParJour} Légendaires de la série de base, vendues directement au niveau Champion du Monde, les mêmes pour tous. Déjà Légendaire chez toi : elle passe Champion. Déjà Champion : un double pour ses étoiles.</p>
+        <ul class="cartes-jour">${championsDuJour(jourDe()).map((id) => {
+          const l = trouverLutteur(id);
           const n = nbExemplaires(S.collection, l.id);
           const ok = S.collection.dollars >= R_.saison.prixChampion;
-          return `<li><span class="vignette">${vignette(l, 'champion')}</span>
-            <span class="fusion-info"><b>${echap(l.nom)}</b><small>${echap(NATIONS.find((x) => x.id === l.nation)?.nom ?? '')} · ${n ? `${n} exemplaire${n > 1 ? 's' : ''}` : '' + icone('cadenas') + ' verrouillée'}</small></span>
-            <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-champion="${l.id}" ${ok ? '' : 'disabled'}>${R_.saison.prixChampion} pièces</button></li>`;
+          const bas = !n ? 'Nouvelle carte' : niveauDe(l.id) === 'champion' ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Passe Champion';
+          return `<li class="carte-du-jour">${miniCarteLutteur(l, bas, '', 'champion')}
+            ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
         }).join('')}</ul>
+        <p class="note">De nouvelles Légendaires demain.</p>
       </section>
       <section class="bloc">
         <h2>Transfert de lutteur</h2>
@@ -308,10 +322,6 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
             <button class="secondaire" type="submit">Rejoindre</button>
           </form>`
         : `<p>Les transferts se font sur la version du jeu ouverte à tous.</p><a class="principal lien-bouton" href="${ADRESSE_PUBLIQUE}" target="_blank" rel="noopener">Ouvrir la version ouverte à tous</a>`}
-      </section>
-      <section class="bloc">
-        <h2>Mes amis <small>${amis.length}</small></h2>
-        ${listeA}
       </section>` : ''}
     </main>`;
   brancherInvitation(app);
@@ -336,9 +346,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     // Booster de Noël (Corentin, 03/12/2026) : 10 000 pièces, un par jour (« Acheté » jusqu'à demain).
     const offre = (quoi: AchatNoel, titre: string, texte: string, prix: number, image: string) => {
       const pris = quoi === 'booster' && boosterNoelAchete(S.collection, jour);
-      const ok = !pris && S.collection.dollars >= prix;
       return `<div class="offre-noel"><img src="${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
-      <button class="${ok ? 'principal' : 'secondaire'} petit-bouton" data-acheter-noel="${quoi}" ${ok ? '' : 'disabled'}>${pris ? 'Acheté' : `${prix.toLocaleString('fr-FR')} pièces`}</button></div>`;
+      ${pris ? '<button class="secondaire petit-bouton" disabled>Acheté</button>' : boutonPrix(prix, `data-acheter-noel="${quoi}"`)}</div>`;
     };
     zoneNoel.innerHTML = `<section class="bloc boutique-noel"><h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Boutique de Noël</h2>
       ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', EVENEMENT_NOEL.prixStyle, `${IMAGES_NOEL}badge-pere-noel.webp`)}
@@ -410,11 +419,11 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   app.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
   app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
     b.addEventListener('click', () => {
-      const r = acheterChampion(S.collection, b.dataset.champion!);
+      const r = acheterChampion(S.collection, b.dataset.champion!, championsDuJour(jourDe()));
       if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
       sauver(S.collection);
       histoire({ type: 'achat' });
-      revelerPaquet({ titre: 'Champion du Monde acheté', boosters: [r], ouvert: false }, () => refaire());
+      revelerPaquet({ titre: 'Légendaire en Champion du Monde', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));

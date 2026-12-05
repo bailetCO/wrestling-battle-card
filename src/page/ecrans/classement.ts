@@ -140,7 +140,7 @@ function blocRegles(): string {
       <p><b>Fin de saison</b> (si tu as joué au moins un combat en ligne dans le mois) : récompenses dans la boîte, et un <b>cadre de saison</b> à poser sur une carte de ta Collection.</p>
       <ul>
         ${DIVISIONS.map((d) => `<li>${ICONE_DIVISION[d.id]} ${d.nom} : ${texteRecompense(d)}</li>`).join('')}
-        <li>🏆 Top ${R.top.places} du mois : +${R.top.rares} booster rare.</li>
+        <li>${icone('tournois')} Top ${R.top.places} du mois : +${R.top.rares} booster rare.</li>
       </ul>
       <p><b>🤖 Ordinateur fort</b> (à vie) : tes victoires contre l'ordinateur fort, en jouant toi-même.</p>
       <p><b>🏅 Saison sportive</b> (à vie) : tes saisons terminées, puis ton palier en cours.</p>
@@ -245,7 +245,7 @@ export function ecranClassement() {
         <div class="onglets-classement" role="tablist">${onglet('monde', `${icone('classement-tous')} Tous`)}${onglet('amis', `${icone('classement-amis')} Amis`)}${onglet('pays', `${drapeau(S.collection.pays) || icone('classement-pays')} Pays`)}</div>
         <section class="zone-classement" aria-live="polite"></section>`
       : `<section class="bloc classement-compte">
-          <p>🔒 <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>
+          <p>${icone('cadenas')} <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>
           <button class="principal" data-creer-compte>Créer mon compte</button>
         </section>`}
       ${blocRegles()}

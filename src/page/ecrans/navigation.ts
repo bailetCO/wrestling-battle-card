@@ -11,7 +11,8 @@ import { ecranArene, ecranCombatMenu } from './carriere';
 import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club';
 import { choisirSerie, ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
-import { S } from './commun';
+import { S, app } from './commun';
+import { ECRANS_DU_COMBAT, oublierCombatFini } from '../retour-accueil';
 import { arreterChrono } from './chrono';
 import { doitChoisirDepart, ecranBienvenue, ecranInvitation, invitationOk } from './beta';
 import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './progression';
@@ -81,5 +82,7 @@ export function route() {
   if (h === '#regles') return ecranRegles();
   if (h === '#tutoriel') return ecranTutoriel();
   if (h === '#arene') { S.defiChoisi = null; S.ordiEnLigne = false; return ecranArene(); }
+  // Combat terminé mais plus à l'écran (ex. Pass ouvert depuis l'annonce de fin) : retour à l'accueil.
+  if (oublierCombatFini(S.partie, !!app.querySelector(ECRANS_DU_COMBAT))) S.partie = null;
   if (!S.partie) ecranMenu();
 }

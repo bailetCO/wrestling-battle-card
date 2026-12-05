@@ -3,7 +3,7 @@
 
 import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
 import { maintenant } from './heure';
-import { nbExemplaires, type Collection, type TypeBooster } from './collection';
+import { LEGENDAIRES_BOUTIQUE, nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
 import { CHAMPIONS_ECHANGEABLES, echangePermis, prixEchange } from './dons-pole';
 
@@ -88,6 +88,15 @@ export function cartesDuJour(jour: string): { id: string; prix: number }[] {
     const liste = LUTTEURS.filter((l) => l.rarete === r);
     return { id: liste[Math.floor(h() * liste.length)].id, prix: P[r] };
   });
+}
+// Légendaires (en Champion du Monde) en vente aujourd'hui (Corentin, 04/12/2026) : REGLES.saison.championsParJour
+// des 12 Légendaires de la série de base, tirées au hasard, les mêmes pour tous ce jour-là, dans l'ordre des nations.
+export function championsDuJour(jour: string): string[] {
+  const h = creerHasard(graineDuJour(`champions-${jour}`));
+  const ids = [...LEGENDAIRES_BOUTIQUE];
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const choisis = new Set(ids.slice(0, REGLES.saison.championsParJour));
+  return LEGENDAIRES_BOUTIQUE.filter((id) => choisis.has(id));
 }
 const boutiqueDuJour = (c: Collection, jour: string) => {
   if (c.boutique.jour !== jour) c.boutique = { jour, offre: false, cartes: [] };

@@ -100,3 +100,11 @@ test('jeu : infos d\'événement de Noël (quête, prochaines cartes) et tournoi
   assert.deepEqual(infosEvenement('2027-02-01', null), []);
 });
 
+
+// Contrôle JARVIS (04/12/2026) : Cocoach et Darius réservés dans le chat, sauf pour l'administrateur.
+test('pseudos réservés : Cocoach et Darius refusés aux joueurs, permis à l\'administrateur', () => {
+  assert.equal(verifierPseudoChat('Cocoach'), null);
+  assert.equal(verifierPseudoChat('Darius 974'), null);
+  assert.equal(verifierPseudoChat('Cocoach', true), 'Cocoach');
+  assert.equal(verifierPseudoChat('Sev'), 'Sev');
+});

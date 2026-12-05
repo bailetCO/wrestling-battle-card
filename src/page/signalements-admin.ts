@@ -2,7 +2,7 @@
 // Écrits par le serveur (fonction « signaler ») ; JARVIS les lit par sa propre porte (fonction « signalements »).
 
 import { FIREBASE, connexion } from './firebase';
-import { NOTE_REFUS, SUJETS_AMELIORATION, THEMES_SIGNALEMENT, type DecisionJarvis, type StatutSignalement } from '../../functions/src/signalements-regles';
+import { DECISIONS_JARVIS, NOTE_REFUS, SUJETS_AMELIORATION, THEMES_SIGNALEMENT, type DecisionJarvis, type StatutSignalement } from '../../functions/src/signalements-regles';
 
 const RACINE = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
 type Champs = Record<string, { stringValue?: string; bytesValue?: string; timestampValue?: string; booleanValue?: boolean; arrayValue?: { values?: { stringValue?: string }[] } }>;
@@ -27,7 +27,7 @@ export function lireSignalement(nom: string, f: Champs): SignalementVu | null {
     capture: f.capture?.bytesValue ?? null, capture2: f.capture2?.bytesValue ?? null, compte: f.compte?.booleanValue === true,
     sujets: (f.sujets?.arrayValue?.values ?? []).map((v) => v.stringValue ?? '').filter(Boolean), combat: t('combat'),
     uid: t('uid'), admin: typeof f.admin?.booleanValue === 'boolean' ? f.admin.booleanValue : null,
-    jarvis: t('jarvis') === 'approuve' || t('jarvis') === 'refuse' ? t('jarvis') as DecisionJarvis : null,
+    jarvis: (DECISIONS_JARVIS as string[]).includes(t('jarvis')) ? t('jarvis') as DecisionJarvis : null,
   };
 }
 

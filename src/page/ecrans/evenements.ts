@@ -15,7 +15,9 @@ import { route } from './navigation';
 import { S, echap } from './commun';
 import { icone } from './icones';
 
-import { bandeauTournoiNoel, ligneDecompteNoel } from './tournoi-noel';
+import { bandeauTournoiNoel, etatBandeauNoel, ligneDecompteNoel } from './tournoi-noel';
+import { bandeauChampionnat, etatBandeauChampionnat } from './championnat';
+import { trierBannieres, type EtatBanniere } from '../ordre-bannieres';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
@@ -87,7 +89,12 @@ const STATUTS: Record<StatutCadeau, string> = {
 // en même temps (cadeau de Noël et tournoi), on glisse du doigt d'une bannière à l'autre ; des points dessous.
 let bannierePrecedente = 0;
 export function bandeauEvenement(): string {
-  const bannieres = [banniereCadeau(), bandeauTournoiNoel()].filter(Boolean);
+  // Ordre (Corentin, 05/12/2026) : à récupérer, pas encore inscrit, en cours, déjà récupéré (src/page/ordre-bannieres.ts).
+  const bannieres = trierBannieres([
+    { html: banniereCadeau(), etat: etatCadeau() },
+    { html: bandeauTournoiNoel(), etat: etatBandeauNoel() },
+    { html: bandeauChampionnat(), etat: etatBandeauChampionnat() },
+  ]).map((b) => b.html);
   if (!bannieres.length) return '';
   const n = bannieres.length;
   const actif = Math.min(bannierePrecedente, n - 1);
@@ -112,6 +119,12 @@ function brancherCarrousel(racine: ParentNode) {
   }, { passive: true });
 }
 
+// Les cadeaux d'événement en cours : déjà tous récupérés, ou encore à récupérer (connexion ou chargement compris).
+function etatCadeau(): EtatBanniere {
+  const statuts = evenementsEnCours(liste).map((x) => statutCadeau(S.collection, x, !!compteActuel()));
+  return statuts.length && statuts.every((s) => s === 'recupere') ? 'recupere' : 'a-recuperer';
+}
+
 // Bannière des cadeaux d'événement en cours (celui qui finit le plus tôt d'abord), avec le statut des cadeaux.
 function banniereCadeau(): string {
   const actifs = evenementsEnCours(liste);
@@ -124,7 +137,7 @@ function banniereCadeau(): string {
   return `
     <div class="lb-evenement" style="--img-evt:url(${IMG}ui/evenements/evenement-${e.cadeau}.webp)" role="region" aria-label="Événement cadeau : ${echap(e.titre)}">
       <div class="lbe-texte">
-        <span class="lbe-tag">🎁 ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
+        <span class="lbe-tag">${icone('cadeau')} ${echap(e.titre)} · <span data-evt-fin="${echap(e.fin)}">⏱ ${tempsRestant(e.fin, new Date())}</span></span>
         <b class="wbc-o">${echap(titre)}</b>
       </div>
       ${statut === 'chargement' && essais >= 3 ? `<button class="lbe-statut chargement" type="button" data-evt-reessayer>${icone('statut-chargement')} Chargement… Réessayer</button>` : STATUTS[statut]}
@@ -172,7 +185,7 @@ export function suivreRetourEvenements() {
 
 // ---------- Administrateur ----------
 
-const optionsCartes = () => [...CARTES_OFFRABLES].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+export const optionsCartes = () => [...CARTES_OFFRABLES].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   .map((l) => `<option value="${echap(l.id)}">${echap(l.nom)} (${echap(l.rarete)})</option>`).join('');
 
 export const blocAdminEvenement = () => `

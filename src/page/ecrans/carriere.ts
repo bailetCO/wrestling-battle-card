@@ -1,4 +1,5 @@
 import { lireCommunaute } from '../communaute';
+import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { fenetreJoueursEnLigne } from './communaute';
 import { noterFin } from '../combats-classes';
 import { ID_PERSONNAGE, personnageComplet } from '../personnage';
@@ -42,25 +43,30 @@ export function ecranCombatMenu() {
         <button class="aide-btn badge-en-ligne" type="button" data-joueurs-en-ligne hidden>🟢 <b>·</b> en ligne</button>
       </nav>
       <section class="bloc">
-        <h2>Carrière</h2>
+        ${titreBloc('Carrière', boutonAide('carriere', 'Carrière', `<p>Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire, et 1 booster pour chacune de tes ${R_.collection.boostersParJour.carriere} premières victoires du jour (ensuite +${R_.collection.dollarsApresPlafondCarriere} pièces) ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles.</p>`))}
         ${S.collection.bonusTutoriel ? '<p class="bandeau-bonus">Tutoriel terminé : ta prochaine victoire en Carrière rapporte 2 boosters en bonus.</p>' : ''}
-        <p>${areneTerminee(S.collection) ? 'Carrière terminée : réaffronte les boss pour gagner leur carte.' : `En cours : <b>${echap(etapeArene(S.collection).nation!.nom)}</b>, adversaire ${etapeArene(S.collection).rang + 1}/${PAR_NATION}.`} Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire, et 1 booster pour chacune de tes ${R_.collection.boostersParJour.carriere} premières victoires du jour (ensuite +${R_.collection.dollarsApresPlafondCarriere} pièces) ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles.</p>
+        <p>${areneTerminee(S.collection) ? 'Carrière terminée : réaffronte les boss pour gagner leur carte.' : `En cours : <b>${echap(etapeArene(S.collection).nation!.nom)}</b>, adversaire ${etapeArene(S.collection).rang + 1}/${PAR_NATION}.`}</p>
+        ${pastilles([
+          { texte: '+1 médaille / victoire', ton: 'or' },
+          { texte: `1 booster · ${R_.collection.boostersParJour.carriere} premières victoires du jour`, ton: 'bleu' },
+          { texte: `Nation battue · ${R_.arene.medaillesParNation} médailles + boosters`, ton: 'vert' },
+        ])}
         <a class="principal lien-bouton" href="#arene">Aller en Carrière</a>
       </section>
       <section class="bloc">
-        <h2>Entraînement</h2>
-        <p>Une seule période : victoire à 10 points d'écart, par tombé, ou aux points. Égalité à la fin : mort subite, le premier qui marque gagne. +1 médaille par victoire, sans booster.</p>
+        ${titreBloc('Entraînement', boutonAide('entrainement', 'Entraînement', '<p>Une seule période : victoire à 10 points d\'écart, par tombé, ou aux points. Égalité à la fin : mort subite, le premier qui marque gagne. +1 médaille par victoire, sans booster.</p>'))}
+        <p>Un combat rapide contre l'ordinateur, en une seule période.</p>
+        ${pastilles([{ texte: '+1 médaille / victoire', ton: 'or' }, { texte: 'Sans booster' }])}
         <a class="principal lien-bouton" href="#rapide">S'entraîner contre l'ordinateur</a>
       </section>
       ${fonctionVisible(S.collection, 'amis') ? `<section class="bloc">
-        <h2>En ligne</h2>
-        <p><b>Combat classé</b> : un joueur de ta division, avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, pour le plaisir et les récompenses.</p>
+        ${titreBloc('En ligne', boutonAide('en-ligne', 'En ligne', '<p><b>Combat classé</b> : un joueur de ta division, avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, pour le plaisir et les récompenses.</p>'))}
+        <p>Affronte de vrais joueurs : classé ou entre amis.</p>
         <a class="principal lien-bouton" href="#amis" data-classe-direct>Combat classé</a>
         <a class="secondaire lien-bouton" href="#amis">Combat entre amis</a>
       </section>` : ''}
       <section class="bloc tutos-courts">
-        <h2>Tutoriels courts</h2>
-        <p class="note">Quelques écrans, puis une partie d'essai guidée, pour découvrir un style de jeu. D'autres tutoriels apparaissent au fil du mode histoire.</p>
+        ${titreBloc('Tutoriels courts', boutonAide('tutos-courts', 'Tutoriels courts', '<p>Quelques écrans, puis une partie d\'essai guidée, pour découvrir un style de jeu. D\'autres tutoriels apparaissent au fil du mode histoire.</p>'))}
         ${(Object.keys(TUTOS) as IdTuto[]).map((id) => boutonTuto(id)).join('')}
       </section>
     </main>`;
@@ -93,7 +99,7 @@ const defCarriere = (id: string) => defRenforcee(trouverLutteur(id), renfortDe(S
 function ligneRenfort(id: string): string {
   const r = renfortDe(S.collection, 'carriere', id);
   const n = S.collection.auto.carriere.victoires[id] ?? 0;
-  return r ? `<p class="renfort-adv">💪 Renforcé : +${Math.round(r * 100)} % d'endurance et de force (battu ${n} fois${r >= R_.auto.renfortMax ? ', maximum atteint' : ''})</p>` : '';
+  return r ? `<p class="renfort-adv">${icone('puissance')} Renforcé : +${Math.round(r * 100)} % d'endurance et de force (battu ${n} fois${r >= R_.auto.renfortMax ? ', maximum atteint' : ''})</p>` : '';
 }
 function presentationAdversaire(base: DefLutteur, toujoursCarte = false): string {
   const def = defCarriere(base.id);
@@ -141,7 +147,7 @@ export function blocArene(): string {
     <section class="bloc arene-nation">
       <div class="arene-titre">${drapeauSVG(e.nation.id)}<h2>${echap(e.nation.nom)}</h2><small>Nation ${nationsArene(S.collection).indexOf(e.nation) + 1}/${nationsArene(S.collection).length}</small></div>
       <ol class="etapes-arene">${etapes}</ol>
-      <p class="prochain">${e.rang === PAR_NATION - 1 ? '👑 Boss : ' : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
+      <p class="prochain">${e.rang === PAR_NATION - 1 ? `${icone('ceinture')} Boss : ` : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
       ${presentationAdversaire(adv)}
       <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire, et un booster pour chacune des ${R_.collection.boostersParJour.carriere} premières du jour). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
     </section>

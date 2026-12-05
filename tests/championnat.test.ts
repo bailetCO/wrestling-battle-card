@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Partie, HUMAIN } from '../src/page/partie';
-import { CHAMPIONNAT, LUTTEURS, actionsJouables, creerHasard, peutJouerSpeciale, souffleDispo, type Choix, type Face } from '../src/moteur';
+import { CHAMPIONNAT, LUTTEURS, ajouterCarteCreateur, idCarteCreateur, actionsJouables, creerHasard, peutJouerSpeciale, souffleDispo, type Choix, type Face } from '../src/moteur';
 import {
   blessesSuivants, chanceBlessure, classer, clore, defsEquipe, enCourse, graineDuel, nbToursToutes, nomTour, phaseChampionnat,
   prochainTour, recompensePlace, remplacer, rondeToutes, scoreJoueur, tirer, vainqueur, verifierCalendrier, verifierEquipe,
@@ -212,4 +212,19 @@ test('compléter avec ordi : équipes valides par niveau, duels simulés, jamais
   assert.equal(placeRecompense(cl, 'a'), 1);
   assert.equal(placeRecompense(cl, 'b'), 2);
   assert.equal(placeRecompense(cl, 'ordi-0'), null);
+});
+
+test('équipe : une carte de créateur obtenue par code est acceptée une fois connue (signalement du 05/12/2026)', () => {
+  const fiche = { code: 'ESSAICHAMP', nom: 'Essai', nation: 'georgie', image: '' };
+  const id = idCarteCreateur(fiche.code);
+  const e = equipe(0);
+  const avec = (dk: string[]): EquipeInscrite => ({ ...e, coach: { id, gr: 5, et: {}, dk } });
+  // Inconnue du serveur : refusée, avec son identifiant dans le message.
+  assert.match(verifierEquipe(avec(['sprawl'])) as string, /Carte inconnue \(createur-essaichamp\)/);
+  const def = ajouterCarteCreateur(fiche)!;
+  assert.equal(ajouterCarteCreateur(fiche), def); // une seule fois
+  const ok = verifierEquipe(avec(def.actions.slice(0, 4))) as EquipeInscrite;
+  assert.equal(ok.coach.id, id);
+  assert.ok(defsEquipe(ok, 'moi'));
+  assert.equal(ajouterCarteCreateur({ ...fiche, code: 'ESSAIFAUX', nation: 'atlantide' }), null);
 });

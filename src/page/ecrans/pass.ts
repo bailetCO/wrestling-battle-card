@@ -87,10 +87,10 @@ export function ecranPass() {
           ? `<span class="ps-actif">${icone('pass', 'ps-ico')} Pass actif<br><small>${finPass}</small></span>`
           : `<button class="principal ps-debloquer" data-debloquer>Débloquer<br><small>${paiementsFermes() ? '' : `${P().prixEuros.toFixed(2).replace('.', ',')} € ou `}${P().prixPieces} ${icone('piece', 'ps-mini-piece')}</small></button>`}
       </section>
-      <div class="puces ps-onglets" role="tablist">
-        <button class="puce${onglet === 'recompenses' ? ' actif' : ''}" data-onglet="recompenses" role="tab" aria-selected="${onglet === 'recompenses'}">Récompenses${nbDispo ? ` <b class="ps-pastille">${nbDispo}</b>` : ''}</button>
-        <button class="puce${onglet === 'quetes' ? ' actif' : ''}" data-onglet="quetes" role="tab" aria-selected="${onglet === 'quetes'}">Quêtes du pass</button>
-      </div>
+      <nav class="onglets-classement ps-onglets" role="tablist">
+        <button class="${onglet === 'recompenses' ? 'actif' : ''}" data-onglet="recompenses" role="tab" aria-selected="${onglet === 'recompenses'}">Récompenses${nbDispo ? ` <b class="ps-pastille">${nbDispo}</b>` : ''}</button>
+        <button class="${onglet === 'quetes' ? 'actif' : ''}" data-onglet="quetes" role="tab" aria-selected="${onglet === 'quetes'}">Quêtes du pass</button>
+      </nav>
       ${onglet === 'recompenses' ? `
         ${nbDispo > 1 ? `<button class="principal ps-tout" data-tout>Tout prendre (${nbDispo})</button>` : ''}
         <div class="ps-colonnes"><span>Gratuit</span><span></span><span>${P().nom}</span></div>

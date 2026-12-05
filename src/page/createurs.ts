@@ -6,7 +6,7 @@
 // de sa nation, avec le nom et l'image du créateur). Son « créateur soutenu » est le dernier code
 // entré ; chaque soutien est noté en ligne (soutiens/<joueur>_<code>) pour les statistiques.
 
-import { CARTES_SPECIALES, CHAMPIONS, NATIONS, NATION_DE_JEU, defCreateur, idCarteCreateur, type DefLutteur } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, NATIONS, NATION_DE_JEU, ajouterCarteCreateur, defCreateur, idCarteCreateur, type DefLutteur } from '../moteur';
 import { APPARENCE, apparenceDe } from './portrait';
 import { FIREBASE, connexion, type Session } from './firebase';
 
@@ -32,8 +32,7 @@ export function enregistrerCreateur(cr: Createur): DefLutteur {
   const id = idCarteCreateur(cr.code);
   const deja = CARTES_SPECIALES.find((l) => l.id === id);
   if (deja) return deja;
-  const def = defCreateur(cr);
-  CARTES_SPECIALES.push(def);
+  const def = ajouterCarteCreateur(cr) ?? defCreateur(cr);
   if (cr.image) APPARENCE[id] = { ...apparenceDe(def), image: cr.image };
   return def;
 }

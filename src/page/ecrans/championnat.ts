@@ -3,6 +3,7 @@
 // de chaque tour, classement final et récompense. Aussi : l'outil de l'administrateur (tableau de bord).
 // Règles : src/page/championnat.ts ; serveur : functions/src/championnat.ts.
 
+import { etatTournoi, type EtatBanniere } from '../ordre-bannieres';
 import { CHAMPIONNAT, trouverLutteur, type DefLutteur } from '../../moteur';
 import { Partie } from '../partie';
 import { sauver, possede } from '../collection';
@@ -28,6 +29,8 @@ import { miniCarteLutteur } from './club';
 import { niveauDe } from './accueil';
 import { heureFranceVersIso } from './tournoi-noel';
 import { verifierPortefeuille } from './portefeuille';
+import { icone } from './icones';
+import { actionChamp, championnatAffiche } from '../championnat-accueil';
 
 const C = CHAMPIONNAT;
 const DATE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -139,7 +142,7 @@ function blocEquipe(): string {
       ${(moi.changements ?? 0) < C.changements ? `<button class="lien" data-ch-changer="${i}">Changer</button>` : ''}</li>`;
   }).join('');
   return `<section class="bloc">
-    <h2>🔒 Mon équipe engagée</h2>
+    <h2>${icone('cadenas')} Mon équipe engagée</h2>
     <p class="note">Changements faits : ${moi.changements ?? 0}/${C.changements}.</p>
     <ul class="champ-forme">${lignes}</ul>
     <p>🎽 Coach : <b>${echap(nomCarte(moi.equipe.coach.id))}</b> · ${moi.classe ?? 0} victoire${(moi.classe ?? 0) > 1 ? 's' : ''} en combat classé en ligne pendant la D1.</p>
@@ -201,7 +204,7 @@ function brancher() {
     try {
       const recu = await recupererChamp();
       await verifierPortefeuille();
-      ecranChampionnat(`<p class="ok">🎁 ${echap(recu)} ajouté${recu.includes('+') ? 's' : ''} à ton compte.</p>`, false);
+      ecranChampionnat(`<p class="ok">${icone('cadeau')} ${echap(recu)} ajouté${recu.includes('+') ? 's' : ''} à ton compte.</p>`, false);
     } catch (e) { b.disabled = false; b.textContent = (e as Error).message; }
   });
 }
@@ -300,6 +303,47 @@ export function boutonChampionnat(): string {
   const p = phaseChamp();
   if (!c || !p || p.phase === 'avant') return '';
   return `<a class="secondaire lien-bouton" href="#championnat">En ligne · ${echap(c.titre)}</a>`;
+}
+
+// Bannière de l'accueil (Corentin, 04/12/2026) : dans le carrousel des événements, à côté du Tournoi de Noël.
+// Illustration : public/ui/evenements/championnat-d1.webp (faite par Corentin).
+const IMG_ACCUEIL = import.meta.env?.BASE_URL ?? './';
+export function bandeauChampionnat(): string {
+  const c = championnatLu();
+  const p = phaseChamp();
+  const moi = moiChamp();
+  const action = actionChamp(p, moi, duelsJoues());
+  if (!c || !p || !championnatAffiche(p, action)) return '';
+  const now = new Date(maintenant());
+  const ordre = c.tirage?.equipes.map((e) => e.uid) ?? [];
+  const ligne = p.phase === 'inscriptions' ? `Inscriptions · ⏱ ${decompte(c.finInscriptions, now)}`
+    : p.phase === 'tour' ? `${nomTour(ordre, c.tours ?? [], p.tour)} · ⏱ ${decompte(new Date(new Date(c.finInscriptions).getTime() + (p.tour + 1) * c.dureeTour * 60_000).toISOString(), now)}` : 'Résultats';
+  const titre = action === 'inscription' ? 'inscris ton équipe !' : action === 'match' ? 'à toi de jouer !' : action === 'recompense' ? 'ta récompense t\'attend !'
+    : p.phase === 'inscriptions' ? 'équipe inscrite ✓' : 'suis les résultats';
+  const statut = action === 'inscription' ? '<span class="lbe-statut compte">S\'inscrire</span>'
+    : action === 'match' ? '<span class="lbe-statut a-recuperer">Jouer mon match</span>'
+    : action === 'recompense' ? `<span class="lbe-statut a-recuperer">${icone('statut-a-recuperer')} À récupérer</span>`
+    : '<span class="lbe-statut recupere">Voir</span>';
+  return `
+    <a class="lb-evenement lb-evt-championnat" href="#championnat" style="--img-evt:url(${IMG_ACCUEIL}ui/evenements/championnat-d1.webp)" aria-label="${echap(c.titre)}">
+      <div class="lbe-texte">
+        <span class="lbe-tag">${icone('tournois')} ${ligne}</span>
+        <b class="wbc-o">${echap(c.titre)} : ${titre}</b>
+      </div>
+      ${statut}
+    </a>`;
+}
+
+// État de la bannière, pour l'ordre des bannières de l'accueil (05/12/2026).
+export function etatBandeauChampionnat(): EtatBanniere {
+  const p = phaseChamp();
+  return etatTournoi(actionChamp(p, moiChamp(), duelsJoues()), p?.phase === 'fini');
+}
+
+// Lecture au passage par l'accueil (au plus une fois par minute) ; `apres` redessine si quelque chose a changé.
+export async function verifierChampionnat(apres: () => void) {
+  if (!sessionActuelle()) return;
+  if (await lireChampionnat()) apres();
 }
 
 // ---------- Administrateur ----------

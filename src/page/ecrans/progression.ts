@@ -27,6 +27,8 @@ import { miniCarteLutteur } from './club';
 import { cartes as toutesLesCartes } from './collection';
 import { lancer } from './combat';
 import { S, app, echap, enTete, nouvelleGraine } from './commun';
+import { boutonAide } from './aide-ecran';
+import { vitrine } from './vitrine';
 import { revelerPaquet, sectionPaquet } from './fin';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
@@ -62,7 +64,13 @@ export function ecranRecompenses() {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Récompenses', liste.length ? `${liste.length} à ouvrir` : 'Rien à ouvrir pour l\'instant')}
-      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : `<section class="bloc"><p>Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !</p><a class="principal lien-bouton" href="#combat">Combattre</a></section>`}
+      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : vitrine({
+        titre: 'Rien à ouvrir',
+        phrase: 'Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
+        apercu: [['histoire', 'Mode histoire'], ['quetes', 'Quêtes du jour'], ['saison', 'Saison sportive']],
+        bouton: { href: '#combat', texte: 'Combattre' },
+        embleme: 'cadeau',
+      })}
       ${reste ? `<section class="bloc"><h2>Ensuite</h2><ol class="liste-boite">${reste}</ol></section>` : ''}
     </main>`;
   activerReflets(app);
@@ -163,7 +171,7 @@ export function objectifEnCours(): Objectif | null {
 export function blocObjectif(): string {
   const o = objectifEnCours();
   if (!o) return '';
-  return `<a class="bandeau-histoire objectif-fin" href="${o.lien}"><small>🎯 ${echap(o.titre)}</small><b>${echap(o.texte)}</b>${o.p ? `${jauge(o.p)}<span>${o.p[0]}/${o.p[1]}</span>` : ''}<span class="bouton-objectif">${echap(o.bouton)} ▶</span></a>`;
+  return `<a class="bandeau-histoire objectif-fin" href="${o.lien}"><small>${icone('quetes')} ${echap(o.titre)}</small><b>${echap(o.texte)}</b>${o.p ? `${jauge(o.p)}<span>${o.p[0]}/${o.p[1]}</span>` : ''}<span class="bouton-objectif">${echap(o.bouton)} ▶</span></a>`;
 }
 
 export const jauge = (p: [number, number]) => `<span class="jauge-histoire" style="--p:${(p[0] / p[1]) * 100}%"><i></i></span>`;
@@ -412,7 +420,7 @@ export function ecranHistoire() {
       <span class="etape-n">${passee ? '⏭' : i < cours ? '✓' : i + 1}</span>
       <div><span class="type-quete">${e.type === 'principale' ? '★ Quête principale' : 'Quête secondaire'}</span><b>${echap(e.titre)}</b><p>${echap(e.objectif)}</p>
         ${i === cours ? `<p class="guide">${echap(e.guide)}</p>${p ? `<p class="progres">${jauge(p)} ${p[0]}/${p[1]}</p>` : ''}<a class="principal lien-bouton bouton-etape" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
-        ${i <= cours ? `<button class="lien revoir-scene" data-scene="h${i}">💬 Revoir la scène</button>` : ''}
+        ${i <= cours ? `<button class="lien revoir-scene" data-scene="h${i}">${icone('chat')} Revoir la scène</button>` : ''}
         ${passee ? `<p class="guide">⏭ Quête passée : réussis-la quand tu veux, sa récompense t'attend.</p><a class="secondaire lien-bouton" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
         ${i === cours && e.passable ? '<button class="lien" data-passer-quete>Passer cette quête (tu pourras la réussir plus tard)</button>' : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-etape>⏭ Passer à l\'étape suivante (test)</button>' : ''}
@@ -420,13 +428,12 @@ export function ecranHistoire() {
   }).join('');
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`)}
+      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
       <section class="darius-bulle">
         <span class="db-medaillon">${portraitPersonnage('darius', histoireFinie(S.collection) ? 'vainqueur' : 'content')}</span>
         <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>
       </section>
       ${lienBoite()}
-      <section class="bloc"><p class="note">★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p></section>
       <ol class="etapes-histoire route-histoire">${lignes}</ol>
     </main>`;
   activerReflets(app);
@@ -455,9 +462,14 @@ export function ecranSaison() {
   document.querySelector('.bulle-histoire')?.remove();
   if (!saisonOuverte(S.collection)) {
     app.innerHTML = `<main class="sous-menu">${enTete('Saison sportive', 'Verrouillée')}
-      <section class="bloc"><p>${icone('cadenas')} La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b> (niveau actuel : ${niveauClub(S.collection) || 'fermé'}). Gagne des médailles en combat pour faire monter ton club.</p>
-      ${S.collection.saison.palier > 0 || S.collection.saison.terminees > 0 ? `<p class="note">Ta progression est gardée : saison ${S.collection.saison.numero}, palier ${Math.min(S.collection.saison.palier + 1, nbPaliers(S.collection))}. Tu la retrouves dès que ton club atteint le niveau ${R_.club.niveauSaison}.</p>` : ''}
-      <a class="principal lien-bouton" href="#club">Voir Mon Club</a></section></main>`;
+      ${vitrine({
+        titre: 'Saison verrouillée',
+        phrase: `La saison sportive s'ouvre au <b>niveau ${R_.club.niveauSaison} de Mon Club</b>. Gagne des médailles en combat pour faire monter ton club.`,
+        apercu: [['saison', 'Des paliers à franchir'], ['tournois', 'Des tournois'], ['podium-or', 'Récompenses de fin']],
+        jauge: { valeur: niveauClub(S.collection), max: R_.club.niveauSaison, texte: niveauClub(S.collection) ? `Club niv. ${niveauClub(S.collection)} / ${R_.club.niveauSaison}` : 'Club fermé' },
+        bouton: { href: '#club', texte: 'Voir Mon Club' },
+        note: S.collection.saison.palier > 0 || S.collection.saison.terminees > 0 ? `Ta progression est gardée : saison ${S.collection.saison.numero}, palier ${Math.min(S.collection.saison.palier + 1, nbPaliers(S.collection))}. Tu la retrouves dès que ton club atteint le niveau ${R_.club.niveauSaison}.` : '',
+      })}</main>`;
     return;
   }
   const cours = S.collection.saison.palier;
@@ -486,7 +498,7 @@ export function ecranSaison() {
     return `<li class="etape-histoire ${etat}">
       <span class="etape-n">${i < cours ? '✓' : i + 1}</span>
       <div><b>${echap(p.nom)}</b><p>${echap(objectifPalier(i))}</p>${action}
-        ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">💬 Revoir la scène</button>` : ''}
+        ${i <= cours ? `<button class="lien revoir-scene" data-scene="${i === 4 && !olympique ? 's4b' : `s${i}`}">${icone('chat')} Revoir la scène</button>` : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-palier>⏭ Passer au palier suivant (test)</button>' : ''}
         <small class="gain">${icone('cadeau')} ${recompensePalier(i)}</small></div></li>`;
   });
@@ -510,7 +522,7 @@ export function ecranSaison() {
         <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
         <p class="note">Nouvelle saison = nouvelle Carrière : elle recommence à la 1re nation, dans un nouvel ordre. Tu gardes tes cartes ; les adversaires gardent leur renforcement. Il faudra la finir pour accéder ${saisonOlympique(num + 1) ? 'aux Jeux' : 'aux championnats du monde'}.</p>
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
-        <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">💬 Revoir la scène finale</button></section>` : ''}
+        <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">${icone('chat')} Revoir la scène finale</button></section>` : ''}
       <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${olympique ? R_.saison.cartesFinSaisonJO : R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : des exemplaires d'une même carte, ou des cartes différentes).</p></section>
       <ol class="etapes-histoire route-saison">${lignes}</ol>
     </main>`;

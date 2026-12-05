@@ -9,6 +9,7 @@ import { S, app, echap } from './commun';
 import { acces, connecter } from './amis';
 import { ouvrirEchange } from './club';
 import { fermerFenetre, ouvrirFenetre } from './combat';
+import { ouvrirFicheJoueur } from './fiche-joueur';
 import { nouveauCode } from '../enligne';
 import { sauver } from '../collection';
 import { sessionActuelle } from '../firebase';
@@ -63,6 +64,7 @@ export function brancherAmisEnLigne() {
       z.innerHTML = [
         act.combat ? `<button class="icone-ami" data-ami-combat="${echap(id)}" title="Combat amical" aria-label="Défier ${nom} en combat amical">⚔️</button>` : '',
         act.echange ? `<button class="icone-ami" data-ami-echange="${echap(id)}" title="Échange de doubles" aria-label="Proposer un échange de doubles à ${nom}">🔄</button>` : '',
+        act.message ? `<button class="icone-ami" data-ami-profil="${echap(id)}" title="Voir le profil" aria-label="Voir le profil de ${nom}">👤</button>` : '',
         act.message ? `<button class="icone-ami${nonLu ? ' non-lu' : ''}" data-ami-message="${echap(id)}" title="Message privé" aria-label="${nonLu ? 'Nouveau message de' : 'Écrire à'} ${nom}">💬</button>` : '',
       ].join('');
     }
@@ -73,6 +75,7 @@ export function brancherAmisEnLigne() {
     if (b.dataset.amiCombat) void inviter(b.dataset.amiCombat, 'combat', b);
     else if (b.dataset.amiEchange) void inviter(b.dataset.amiEchange, 'echange', b);
     else if (b.dataset.amiMessage) ouvrirConversation(b.dataset.amiMessage);
+    else if (b.dataset.amiProfil) ouvrirProfilAmi(b.dataset.amiProfil);
   });
   void remplir();
   minuteurListe = window.setInterval(() => void remplir(), REGLES.amisEnLigne.rafraichirS * 1000);
@@ -239,4 +242,13 @@ export function ouvrirConversation(idCoach: string) {
   clearInterval(minuteurConv);
   void relire();
   minuteurConv = window.setInterval(() => void relire(), 5000);
+}
+
+// « Voir le profil » d'un ami mutuel (Corentin, 04/12/2026) : sa fiche (fiche-joueur.ts) et vos combats.
+export function ouvrirProfilAmi(idCoach: string) {
+  const a = S.collection.amis[idCoach];
+  if (!a?.uid) return;
+  const nom = echap(pseudoAffichable(a.pseudo));
+  const pl = (n: number, m: string) => `${n} ${m}${n > 1 ? 's' : ''}`;
+  void ouvrirFicheJoueur(a.uid, pseudoAffichable(a.pseudo), `<p class="note">Contre ${nom} : ${pl(a.victoires, 'victoire')} et ${pl(a.defaites, 'défaite')} pour toi · ${pl(a.echanges, 'transfert')} ensemble.</p>`);
 }

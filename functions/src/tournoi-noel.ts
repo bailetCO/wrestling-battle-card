@@ -5,6 +5,7 @@
 //   lire : le tournoi en cours (et, après la fin des inscriptions, le tableau, tiré ici la première fois) ;
 //   inscrire : compte non anonyme, pendant les inscriptions ; la carte Personnage est lue dans
 //     personnagesPublics/<uid> (pas dans la demande) et figée ;
+//   commencer : le joueur lance son combat k ; le serveur note l'heure. Un 2e « commencer » sans rapport = perdu ;
 //   rapport : les choix du joueur pour un de ses combats ; le serveur rejoue toute sa route, et l'inscrit au
 //     « Résultat du Tournoi » quand tous ses combats sont joués ;
 //   recuperer : après la fin des combats, ajoute sa récompense à son portefeuille (une seule fois).
@@ -18,7 +19,7 @@ import { OPTIONS } from './options.js';
 import { verifierCoach } from './clans-regles.js';
 import { TOURNOI_NOEL } from '../../src/moteur/index.js';
 import {
-  classerNoel, idCreditNoel, phaseNoel, recompenseNoel, routeNoel, texteRecompense, tirerTableau, verifierCalendrier,
+  classerNoel, decisionCommencer, idCreditNoel, rapportAccepte, phaseNoel, recompenseNoel, routeNoel, texteRecompense, tirerTableau, verifierCalendrier,
   type Inscrit, type Rapport, type ResultatNoel, type TournoiNoel,
 } from '../../src/page/tournoi-noel.js';
 
@@ -37,7 +38,7 @@ function compteReel(requete: CallableRequest): string {
 }
 
 // coach : pseudo et identifiant de coach (03/12/2026), pour « Ajouter en ami » depuis la liste des inscrits.
-interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; coach?: { pseudo: string; idCoach: string }; rapports?: Record<string, Rapport>; fini?: boolean; place?: number; points?: number; tours?: number; tombes?: number; periodes?: number; recupere?: boolean }
+interface JoueurDoc { uid: string; nom: string; fiche: unknown; grade: number; inscrit: string; coach?: { pseudo: string; idCoach: string }; rapports?: Record<string, Rapport>; commences?: Record<string, string>; fini?: boolean; place?: number; points?: number; tours?: number; tombes?: number; periodes?: number; recupere?: boolean }
 
 const versTournoi = (id: string, d: FirebaseFirestore.DocumentData): TournoiNoel => ({
   id, titre: d.titre, ouverture: d.ouverture, finInscriptions: d.finInscriptions, finCombats: d.finCombats,
@@ -143,6 +144,36 @@ export const tournoi = onCall(OPTIONS, async (requete) => {
     return { ok: true, participants: joueurs.map((j, n) => ({ n, nom: j.nom, pseudo: j.coach?.pseudo ?? null, idCoach: j.coach?.idCoach ?? null, moi: j.uid === uid })) };
   }
 
+  if (action === 'commencer') {
+    if (phase !== 'combats') throw new HttpsError('failed-precondition', phase === 'fini' ? 'Les combats sont terminés.' : 'Les combats n\'ont pas commencé.');
+    t = await tirerSiBesoin(t, maintenant);
+    const k = Number(data.k);
+    if (!Number.isInteger(k) || k < 0 || k > 500) throw new HttpsError('invalid-argument', 'Combat inconnu.');
+    const r = await db().runTransaction(async (tx) => {
+      const j = (await tx.get(refJ)).data() as JoueurDoc | undefined;
+      if (!j) throw new HttpsError('permission-denied', 'Tu n\'es pas inscrit à ce tournoi.');
+      const rapports = { ...(j.rapports ?? {}) };
+      const commences = { ...(j.commences ?? {}) };
+      const avant = routeNoel(t!.tableau!, uid, rapports);
+      if (!avant) throw new HttpsError('failed-precondition', 'Ta carte n\'est pas dans le tableau.');
+      const d = decisionCommencer(avant.prochain, k, rapports, commences);
+      if (d === 'deja-joue' || d === 'pas-ton-tour') throw new HttpsError('failed-precondition', d === 'deja-joue' ? 'Ce combat est déjà joué.' : 'Ce n\'est pas ce combat-là.');
+      if (d === 'commencer') { tx.update(refJ, { [`commences.${k}`]: maintenant.toISOString() }); return { perdu: false, prochain: k }; }
+      // Combat déjà commencé, jamais rapporté : il compte perdu (comme un abandon), puis la route avance.
+      rapports[String(k)] = [];
+      const route = routeNoel(t!.tableau!, uid, rapports)!;
+      const maj: Partial<JoueurDoc> = { rapports };
+      if (route.place !== null && !j.fini) {
+        Object.assign(maj, { fini: true, place: route.place, points: route.points, tours: route.tours, tombes: route.tombes, periodes: route.periodes });
+        const res: ResultatNoel = { uid, nom: j.nom, place: route.place, points: route.points, tours: route.tours, tombes: route.tombes, periodes: route.periodes };
+        tx.update(refT, { resultats: FieldValue.arrayUnion(res) });
+      }
+      tx.update(refJ, maj);
+      return { perdu: true, prochain: route.prochain };
+    });
+    return { ok: true, ...r };
+  }
+
   if (action === 'rapport') {
     if (phase !== 'combats') throw new HttpsError('failed-precondition', phase === 'fini' ? 'Les combats sont terminés.' : 'Les combats n\'ont pas commencé.');
     t = await tirerSiBesoin(t, maintenant);
@@ -157,7 +188,10 @@ export const tournoi = onCall(OPTIONS, async (requete) => {
       const rapports = { ...(j.rapports ?? {}) };
       const avant = routeNoel(t!.tableau!, uid, rapports);
       if (!avant) throw new HttpsError('failed-precondition', 'Ta carte n\'est pas dans le tableau.');
-      if (avant.prochain === k && !(String(k) in rapports)) rapports[String(k)] = tours; // jamais remplacé
+      if (avant.prochain === k && !(String(k) in rapports)) {
+        if (!rapportAccepte(k, j.commences ?? {})) throw new HttpsError('failed-precondition', 'Ce combat n\'a pas été commencé : mets le jeu à jour.');
+        rapports[String(k)] = tours; // jamais remplacé
+      }
       const route = routeNoel(t!.tableau!, uid, rapports)!;
       const maj: Partial<JoueurDoc> = { rapports };
       if (route.place !== null && !j.fini) {
