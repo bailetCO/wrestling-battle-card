@@ -1,7 +1,7 @@
 // Objets de lutteur dans la collection (05/12/2026) : inventaire, poser, retirer, gagner. Sans affichage ;
 // règles et effets dans src/moteur/objets.ts, chiffres dans REGLES.objets.
 
-import { EMPLACEMENT_DE, REGLES, demandeCase, lireObjet, type Emplacement } from '../moteur';
+import { EMPLACEMENT_DE, REGLES, demandeCase, lireObjet, type Emplacement, type Famille, type SorteObjet } from '../moteur';
 import type { Collection } from './collection';
 
 const O = REGLES.objets;
@@ -53,3 +53,44 @@ export function poserObjet(c: Collection, carte: string, id: string, kase?: numb
 export const totalObjets = (c: Collection) =>
   Object.values(c.objets).reduce((n, k) => n + k, 0) +
   Object.values(c.objetsCartes).reduce((n, ob) => n + (ob.maillot ? 1 : 0) + (ob.tete ? 1 : 0) + (ob.outil ? 1 : 0), 0);
+
+// ---------- Textes (affichage) ----------
+
+const ROMAIN = ['', 'I', 'II', 'III'];
+const NOM_SORTE: Record<SorteObjet, string> = { maillot: 'Maillot', ecouteurs: 'Écouteurs', casque: 'Casque', corde: 'Corde à sauter', poids: 'Poids lesté', serviette: 'Serviette mouillée' };
+const NOM_FAMILLE_OBJET: Record<Famille, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
+export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement" };
+export const romain = (n: number) => ROMAIN[n] ?? '';
+
+export function nomObjet(id: string): string {
+  const o = lireObjet(id);
+  if (!o) return id;
+  return `${NOM_SORTE[o.sorte]}${o.famille ? ` ${NOM_FAMILLE_OBJET[o.famille]}` : ''} ${ROMAIN[o.niveau]}`;
+}
+
+// Icône de l'objet (public/ui/icones/objet-….webp) : une par sorte, une par famille pour les maillots.
+export const imageObjet = (id: string) => {
+  const o = lireObjet(id);
+  return `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
+};
+
+const pct = (x: number) => `${Math.round(x * 100)}`;
+export function effetObjet(id: string): string {
+  const o = lireObjet(id);
+  if (!o) return '';
+  const n = o.niveau;
+  switch (o.sorte) {
+    case 'maillot':
+      return O.maillotCase[n] > 0
+        ? `−${O.maillotCase[n]} d'endurance sur la case d'action de ton choix (jamais sous ${O.coutPlancher})`
+        : `−${O.maillotFamille[n]} d'endurance sur toutes les actions ${NOM_FAMILLE_OBJET[o.famille!]} (jamais sous ${O.coutPlancher})`;
+    case 'ecouteurs': return `La précision baisse ${pct(O.ecouteurs[n])} % moins quand l'endurance baisse`;
+    case 'casque': return `Chance de réussite minimale +${pct(O.casque[n])} points`;
+    case 'corde': return `Endurance +${O.corde[n]}`;
+    case 'poids': return `Force +${O.poids[n]}`;
+    case 'serviette': return `Récupération +${pct(O.serviette[n])} points`;
+  }
+}
+
+// Ce qu'un événement donne (animation d'ouverture, fenêtre « Nouvel objet ! »).
+export const objetGagneObjet = (id: string) => ({ icone: imageObjet(id), titre: nomObjet(id), texte: effetObjet(id) });
