@@ -1334,6 +1334,26 @@ export const EVENEMENT_NOEL = {
   // booster (pas par carte) qu'une de ses cartes soit remplacée par une carte Noël dévoilée, en priorité une
   // que le joueur n'a pas. Du début de l'événement jusqu'au 31 décembre inclus (jours de Paris).
   dansBoosters: { fin: '2026-12-31', chances: { classique: 0.01, rare: 0.03, epique: 0.05 } },
+  // Jetons de Noël (0.95.0, plan validé par Corentin le 05/12/2026) : la monnaie de l'événement. Gagnés avec les
+  // quêtes « Gagne 5 combats avec… » (toutes visibles en même temps) et le défi du jour ; dépensés au Marché de
+  // Noël (qui remplace la boutique de Noël en pièces). Après la fin de l'événement, les jetons qui restent sont
+  // changés en pièces (`piecesParJeton` chacun).
+  jetons: {
+    piecesParJeton: 2,
+    marche: { style: 150, carte: 400, booster: 1200, buff: 120 }, // prix en jetons (booster : un par jour ; buff : un buff +1 %)
+    quetes: [
+      { id: 'jn-perso', titre: 'ta carte Personnage', type: 'personnage', valeur: '', but: 5, jetons: 120 },
+      { id: 'jn-noel', titre: 'une carte de la série Noël', type: 'serie', valeur: 'noel', but: 5, jetons: 150 },
+      { id: 'jn-classique', titre: 'une carte classique', type: 'serie', valeur: 'classique', but: 5, jetons: 120 },
+      { id: 'jn-japon', titre: 'une carte du Japon', type: 'nation', valeur: 'japon', but: 5, jetons: 100 },
+      { id: 'jn-usa', titre: 'une carte des États-Unis', type: 'nation', valeur: 'usa', but: 5, jetons: 100 },
+      { id: 'jn-iran', titre: 'une carte d\'Iran', type: 'nation', valeur: 'iran', but: 5, jetons: 100 },
+      { id: 'jn-epique', titre: 'une carte Épique', type: 'niveau', valeur: 'epique', but: 5, jetons: 100 },
+      { id: 'jn-legendaire', titre: 'une carte Légendaire ou mieux', type: 'niveau', valeur: 'legendaire', but: 5, jetons: 150 },
+      { id: 'jn-feinte', titre: 'une spéciale Feinte', type: 'speciale', valeur: 'feinte', but: 5, jetons: 100 },
+      { id: 'jn-contre', titre: 'une spéciale Contre', type: 'speciale', valeur: 'contre', but: 5, jetons: 100 },
+    ] as { id: string; titre: string; type: 'personnage' | 'serie' | 'nation' | 'niveau' | 'speciale'; valeur: string; but: number; jetons: number }[],
+  },
 };
 
 // Tournoi de Noël (03/12/2026, choix de Corentin) : événement en ligne créé par l'administrateur. Chaque joueur

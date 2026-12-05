@@ -134,7 +134,7 @@ export function acheterNoel(c: Collection, quoi: AchatNoel, jour: string, boutiq
   return { booster: donnerCarteNoel(c, hasard) };
 }
 
-export interface EtatNoel { progres: Record<string, number>; faites: string[]; boosterJour?: string } // boosterJour : jour du dernier booster de Noël acheté (un par jour)
+export interface EtatNoel { progres: Record<string, number>; faites: string[]; boosterJour?: string; jetons?: number; quetesJetons?: Record<string, number>; jetonsFaites?: string[]; jetonsConvertis?: boolean } // boosterJour : jour du dernier booster de Noël acheté (un par jour)
 export const noelVide = (): EtatNoel => ({ progres: {}, faites: [] });
 export function lireNoel(x: unknown): EtatNoel {
   const e = noelVide();
@@ -150,6 +150,19 @@ export function lireNoel(x: unknown): EtatNoel {
   if (Array.isArray(o.faites)) e.faites = o.faites.filter((id): id is string => typeof id === 'string' && ids.includes(id));
   const bj = (o as { boosterJour?: unknown }).boosterJour;
   if (typeof bj === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(bj)) e.boosterJour = bj;
+  // Jetons de Noël (0.95.0)
+  const j = o as { jetons?: unknown; quetesJetons?: unknown; jetonsFaites?: unknown; jetonsConvertis?: unknown };
+  if (typeof j.jetons === 'number' && Number.isFinite(j.jetons) && j.jetons > 0) e.jetons = Math.min(1e6, Math.floor(j.jetons));
+  const idsJ = N.jetons.quetes.map((q) => q.id);
+  if (j.quetesJetons && typeof j.quetesJetons === 'object') {
+    e.quetesJetons = {};
+    for (const id of idsJ) {
+      const v = (j.quetesJetons as Record<string, unknown>)[id];
+      if (typeof v === 'number' && Number.isInteger(v) && v > 0) e.quetesJetons[id] = Math.min(v, 1000);
+    }
+  }
+  if (Array.isArray(j.jetonsFaites)) e.jetonsFaites = j.jetonsFaites.filter((id): id is string => typeof id === 'string' && idsJ.includes(id));
+  if (j.jetonsConvertis === true) e.jetonsConvertis = true;
   return e;
 }
 
@@ -199,4 +212,70 @@ export function etoileNoel(c: Collection, id: string, action: IdAction): string 
   c.etoiles[id] = { ...etoilesDe(c, id), [action]: (etoilesDe(c, id)[action] ?? 0) + 1 };
   if (nbStyles(c, id) > avant) c.styles[id] = nbStyles(c, id);
   return null;
+}
+
+// ---------- Jetons de Noël et Marché de Noël (0.95.0, plan validé par Corentin le 05/12/2026) ----------
+// Monnaie de l'événement : quêtes « Gagne 5 combats avec… » (toutes visibles), défi du jour ; dépensés au
+// Marché de Noël (style, carte, booster, buff). Après l'événement, le reste est changé en pièces.
+const J = N.jetons;
+export const jetonsDe = (c: Collection) => c.noel.jetons ?? 0;
+export function gagnerJetons(c: Collection, n: number) { if (n > 0) c.noel.jetons = jetonsDe(c) + Math.floor(n); }
+
+export type QueteJetons = (typeof J.quetes)[number];
+// La carte compte-t-elle pour la quête ? (carte jouée, avec son niveau du moment)
+export function carteCompte(q: QueteJetons, def: { id: string; nation: string; familleSpeciale: string; rarete: string; niveau?: string }): boolean {
+  if (q.type === 'personnage') return serieDe(def.id) === 'personnage';
+  if (q.type === 'serie') return serieDe(def.id) === q.valeur;
+  if (q.type === 'nation') return def.nation === q.valeur;
+  if (q.type === 'speciale') return def.familleSpeciale === q.valeur;
+  const ordre = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
+  return ordre.indexOf(def.niveau ?? def.rarete) >= ordre.indexOf(q.valeur);
+}
+export const progresJetons = (c: Collection, id: string) => c.noel.quetesJetons?.[id] ?? 0;
+export const queteJetonsFaite = (c: Collection, id: string) => !!c.noel.jetonsFaites?.includes(id);
+
+// Une victoire avec cette carte, pendant l'événement : avance toutes les quêtes qu'elle remplit. Renvoie les
+// quêtes réussies (leurs jetons sont déjà ajoutés).
+export function noterVictoireJetons(c: Collection, def: Parameters<typeof carteCompte>[1], jour: string): QueteJetons[] {
+  if (!evenementNoelEnCours(jour)) return [];
+  const finies: QueteJetons[] = [];
+  for (const q of J.quetes) {
+    if (queteJetonsFaite(c, q.id) || !carteCompte(q, def)) continue;
+    const n = Math.min(q.but, progresJetons(c, q.id) + 1);
+    c.noel.quetesJetons = { ...(c.noel.quetesJetons ?? {}), [q.id]: n };
+    if (n < q.but) continue;
+    c.noel.jetonsFaites = [...(c.noel.jetonsFaites ?? []), q.id];
+    gagnerJetons(c, q.jetons);
+    finies.push(q);
+  }
+  return finies;
+}
+
+// Marché de Noël : renvoie une erreur, ou ce qui a été acheté (booster à révéler, ou rien pour style et buff).
+export type AchatMarche = AchatNoel | 'buff';
+export const prixMarche = (quoi: AchatMarche) => J.marche[quoi];
+export function acheterMarche(c: Collection, quoi: AchatMarche, jour: string, ouvert: boolean, hasard: Hasard): { erreur: string } | { booster: Booster | null } {
+  if (!ouvert || !evenementNoelEnCours(jour)) return { erreur: 'Le Marché de Noël est fermé.' };
+  if (quoi === 'booster' && boosterNoelAchete(c, jour)) return { erreur: 'Un booster de Noël par jour : reviens demain.' };
+  const prix = prixMarche(quoi);
+  if (jetonsDe(c) < prix) return { erreur: `Il te faut ${prix} jetons (tu as ${jetonsDe(c)} jetons).` };
+  if ((quoi === 'carte' || quoi === 'booster') && !cartesNoelDevoilees(jour).length) return { erreur: 'Aucune carte de Noël disponible.' };
+  c.noel.jetons = jetonsDe(c) - prix;
+  if (quoi === 'style') { gagnerStyle(c.stylesSerie, 'noel'); return { booster: null }; }
+  if (quoi === 'buff') { c.buffs['1'] = (c.buffs['1'] ?? 0) + 1; return { booster: null }; }
+  if (quoi === 'booster') { c.noel.boosterJour = jour; return { booster: boosterNoel(c, hasard) }; }
+  return { booster: donnerCarteNoel(c, hasard) };
+}
+
+// Après la fin de l'événement : les jetons qui restent deviennent des pièces (une seule fois). Renvoie les
+// pièces gagnées (0 : rien à changer).
+export function convertirJetons(c: Collection, jour: string): number {
+  if (jour <= N.fin || c.noel.jetonsConvertis) return 0;
+  c.noel.jetonsConvertis = true;
+  const n = jetonsDe(c);
+  if (!n) return 0;
+  c.noel.jetons = 0;
+  const pieces = n * J.piecesParJeton;
+  c.dollars += pieces;
+  return pieces;
 }

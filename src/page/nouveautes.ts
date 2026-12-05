@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.94.0';
+export const VERSION = '0.95.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.95.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouvelle monnaie de l\'événement : les jetons de Noël ❄.',
+      '10 quêtes « Gagne 5 combats avec… » (ta carte Personnage, une carte Noël, une carte du Japon, une Épique…), toutes visibles dans Collection, onglet ❄ Noël.',
+      'La boutique de Noël devient le Marché de Noël : style Noël, carte Noël, booster de Noël et buff +1 %, tout en jetons.',
+      'Après Noël, chaque jeton qui te reste devient 2 pièces.',
+    ],
+  },
   {
     version: '0.94.0',
     date: '2026-12-05',
