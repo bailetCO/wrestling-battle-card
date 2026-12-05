@@ -1416,3 +1416,13 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Emojis remplacés** (choix de Corentin : seulement ceux qui ont une icône évidente) : 💬 et 😀 des réactions,
   ❄ du jeton, 📘 des boutons de tutoriels courts (icône « histoire »). Les autres emojis restent pour l'instant ;
   la flamme 🔥 de la série attend la planche G1 (badge « Série de feu »).
+
+## Cartes Créateur au patron des séries (0.101.0, Corentin, 05/12/2026)
+- Les 8 cartes Créateur (`createur-*` : Tengiz, Resul, Christophe, Quentin, Malik, Cocoach, TEAM WARRIOR, Coach David)
+  quittent l'ancien cadre rouge et or (image dans une fenêtre) : elles prennent la mise en page des séries
+  (`src/page/carte-serie.ts`), illustration sur toute la carte, comme le veut le patron des cartes.
+- Thème de la collection : « Creator Collection » sous le badge du centre (logo WBC en attendant le badge Créateur).
+  Avec le style Noël posé : père Noël et neige, mais toujours « Creator Collection ».
+- Images : en attendant les nouvelles illustrations verticales (prompts dans
+  `direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md`), les images horizontales actuelles sont recadrées.
+  Cocoach a déjà une image verticale.

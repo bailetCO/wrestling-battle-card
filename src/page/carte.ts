@@ -66,7 +66,8 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   // Séries (02/12/2026) : carte de la série Noël ou carte habillée d'un style : nouvelle mise en page.
   const st = stylePose(def.id);
   // Image stylisée d'un joueur (02/12/2026) : même mise en page que la série Noël, illustration sur toute la carte.
-  if (st || serieDe(def.id) === 'noel' || habillageClassique(def.id) || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
+  // Cartes Créateur (Corentin, 05/12/2026) : même patron que les séries, thème « Creator Collection ».
+  if (st || serieDe(def.id) === 'noel' || serieDe(def.id) === 'createurs' || habillageClassique(def.id) || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
   const g = GABARIT[niveau];
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];
