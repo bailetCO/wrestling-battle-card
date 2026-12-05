@@ -317,8 +317,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 # Prompts ChatGPT : Russie, Japon, Iran (04/12/2026)
 
-**✅ Russie intégrée le 04/12/2026** (10 images). **Manque : la présentation de Sergei Volkov** (prompt et pièces sur la page https://claude.ai/artifact/R7QxbsZmoMVnSCRQhXLXKe) (vignette provisoire tirée
-de sa carte Champion). Boris : cadrage de carte à 50 % 72 % (épique en poirier, tête en bas).
+**✅ Russie intégrée le 04/12/2026** (11 images, complet ; présentation de Sergei ajoutée le 05/12/2026). Boris : cadrage de carte à 50 % 72 % (épique en poirier, tête en bas).
 
 Même méthode que les USA : **une NOUVELLE discussion ChatGPT par lutteur**, pièces jointes dans l'ordre indiqué
 (logo `public/ui/logo.webp`, présentation actuelle = visage, puis les scènes de référence s'il y en a).
@@ -661,6 +660,8 @@ action, présentée comme un geste technique de lutte olympique, sport officiel 
 blessure. Refais l'image N. »*
 
 ## Ouzbékistan
+
+**✅ Ouzbékistan intégré le 05/12/2026** (11 images, complet). Aucun cadrage spécial.
 
 ### Jasur Rakhimel (ouzbekistan-3) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/ouzbekistan/ouzbekistan-3/presentation-mini.webp`.
