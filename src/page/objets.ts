@@ -52,14 +52,14 @@ export function poserObjet(c: Collection, carte: string, id: string, kase?: numb
 // Nombre total d'objets du joueur (inventaire + posés), pour l'onglet et les pastilles.
 export const totalObjets = (c: Collection) =>
   Object.values(c.objets).reduce((n, k) => n + k, 0) +
-  Object.values(c.objetsCartes).reduce((n, ob) => n + (ob.maillot ? 1 : 0) + (ob.tete ? 1 : 0) + (ob.outil ? 1 : 0), 0);
+  Object.values(c.objetsCartes).reduce((n, ob) => n + (ob.maillot ? 1 : 0) + (ob.tete ? 1 : 0) + (ob.outil ? 1 : 0) + (ob.pieds ? 1 : 0), 0);
 
 // ---------- Textes (affichage) ----------
 
 const ROMAIN = ['', 'I', 'II', 'III'];
-const NOM_SORTE: Record<SorteObjet, string> = { maillot: 'Maillot', ecouteurs: 'Écouteurs', casque: 'Casque', corde: 'Corde à sauter', poids: 'Poids lesté', serviette: 'Serviette mouillée' };
+const NOM_SORTE: Record<SorteObjet, string> = { maillot: 'Maillot', ecouteurs: 'Écouteurs', casque: 'Casque', corde: 'Corde à sauter', poids: 'Poids lesté', serviette: 'Serviette mouillée', chaussures: 'Chaussures' };
 const NOM_FAMILLE_OBJET: Record<Famille, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
-export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement" };
+export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement", pieds: 'Chaussures' };
 export const romain = (n: number) => ROMAIN[n] ?? '';
 
 export function nomObjet(id: string): string {
@@ -94,6 +94,7 @@ export function effetObjet(id: string): string {
     case 'corde': return `Endurance +${O.corde[n]}`;
     case 'poids': return `Force +${O.poids[n]}`;
     case 'serviette': return `Récupération +${pct(O.serviette[n])} points`;
+    case 'chaussures': return `Chance de réussite des attaques +${pct(O.chaussures[n])} points`;
   }
 }
 

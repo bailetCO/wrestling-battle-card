@@ -7,7 +7,7 @@
 
 import { ACTIONS, REGLES } from './config';
 import { seuilPrecision,
-  actionsJouables, chanceReussite, comparerFamilles, coutDuTour, coutSpeciale, peutJouerSpeciale, pointsCombo, precisionDe, souffleDispo,
+  actionsJouables, chanceReussite, avecChaussures, comparerFamilles, coutDuTour, coutSpeciale, peutJouerSpeciale, pointsCombo, precisionDe, souffleDispo,
 } from './combat';
 import { choisirParmi, reussit, type Hasard } from './hasard';
 import type { Choix, EtatCombat, IdAction, Joueur } from './types';
@@ -102,7 +102,7 @@ function precision(etat: EtatCombat, j: Joueur, c: Candidat): number {
   if (attaque && l.derniereReussie === REGLES.combos.contreTemps.avant) return 1;
   if (c.action === 'tour_hanche' && l.def.force > etat.joueurs[j === 0 ? 1 : 0].def.force) return 1;
   const malus = attaque && l.malusPrecisionTours > 0 && c.action !== 'simple_jambe' ? REGLES.matraquage.malusPrecision : 0;
-  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def);
+  return avecChaussures(chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def), l.def, ACTIONS[c.action].famille);
 }
 
 function coutDe(etat: EtatCombat, j: Joueur, c: Candidat): number {

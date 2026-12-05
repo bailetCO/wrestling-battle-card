@@ -1501,3 +1501,18 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Illustrations verticales 1024 × 1536 de Corentin pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David (`public/createurs/<code>/champion.webp`, cadrage `50% 30%` dans `src/page/illustrations-createurs.ts`). Malik : image verticale le même jour (0.103.5).
 - Badge « Creator Collection » peint (`public/ui/createurs/badge-createur.webp`, 256 px) : `BADGE_CREATEUR` (`src/page/carte-serie.ts`), à la place du logo WBC au centre des cartes Créateur.
 - 0.103.5 : planches O3 (niveau II) et O4 (niveau III) intégrées (`objet-<nom>-2.webp`, `-3.webp`), `NIVEAUX_ILLUSTRES = [1, 2, 3]` ; carte Créateur de Malik en pleine carte.
+
+## Chaussures : 4e emplacement d'objet (0.104.0, Corentin, 05/12/2026)
+- Nouvel emplacement **Chaussures** (`pieds`) : chaque carte Lutteur porte au plus 4 objets (maillot, tête, outil,
+  chaussures). Objet **Chaussures** à 3 niveaux : chance de réussite des **attaques** +2, +4, +6 points
+  (`REGLES.objets.chaussures`), ajoutée à la chance calculée (jamais au-delà de 100 %), seulement pour les actions de la
+  famille Attaque (`avecChaussures`, moteur, ordinateur et écran de combat).
+- Partout comme les autres objets (en ligne : 4e partie du code `ob`, les anciens codes à 3 parties restent valides).
+- Obtention : Marché de Noël (I et II, mêmes prix que les autres objets) et tirage du défi du jour (niveau I).
+- Images : icônes provisoires ; prompt **O5** (3 niveaux) dans `direction-artistique/icones/PROMPTS_OBJETS.md`.
+- Simulation (fort contre fort, 20 × 20 cartes, 3 200 combats) : sans objet 48,6 % ; chaussures I 48,1 %, II 48,2 %,
+  III 48,7 % : effet presque nul (comme le casque), car la chance de réussite est de 100 % tant que l'endurance reste
+  au-dessus de la moitié. À revoir avec le rééquilibrage des objets.
+- Prochaine étape : collection d'objets **Nemea** (10 objets × 3 niveaux, mêmes effets, bonus de série : 2 objets
+  Nemea → endurance +1 ; 4 → endurance +2 et force +5), quêtes de l'événement Nemea, défi du jour, stand en pièces,
+  retours ponctuels dans la boutique du week-end après l'événement.

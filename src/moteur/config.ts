@@ -815,6 +815,7 @@ export const REGLES = {
     corde: [0, 1, 2, 3] as const, // endurance max en plus
     poids: [0, 5, 10, 15] as const, // force en plus
     serviette: [0, 0.01, 0.02, 0.03] as const, // récupération en plus (+1, +2, +3 points)
+    chaussures: [0, 0.02, 0.04, 0.06] as const, // chance de réussite des attaques en plus (+2, +4, +6 points ; 05/12/2026)
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
   },
   // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
