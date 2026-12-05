@@ -53,3 +53,42 @@ export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
   'classique-rifat': deux(createur('rifat/classique', '50% 20%', '50% 0%')),
   'classique-ameline': deux(createur('ameline/classique', '50% 20%', '50% 0%')),
 };
+
+// Série de base au modèle classique (Corentin, 04/12/2026) : les 36 épiques et légendaires de la série de base reçoivent
+// de nouvelles illustrations classiques (arène et maillot WBC), une scène différente par image
+// (direction-artistique/classique/PROMPTS_BASE_CLASSIQUE.md). Clé : l'identifiant de la carte ; une carte absente
+// garde ses images du studio. Fichiers dans lutteurs/<nation>/<id>/classique/ (cartes 800 × 1120).
+const baseClassique = (nation: string, id: string, niveaux: IllustrationsStudio['niveaux'], cadrage = '50% 20%'): IllustrationsStudio =>
+  ({ dossier: `lutteurs/${nation}/${id}/classique/`, niveaux, cadrage, cadrageVignette: '50% 0%' });
+const EPIQUE: IllustrationsStudio['niveaux'] = ['epique', 'legendaire', 'champion'];
+const LEGENDAIRE: IllustrationsStudio['niveaux'] = ['legendaire', 'champion'];
+export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> = {
+  // Nation test USA (04/12/2026).
+  'usa': baseClassique('usa', 'usa', LEGENDAIRE),
+  'usa-7': baseClassique('usa', 'usa-7', EPIQUE),
+  'usa-6': baseClassique('usa', 'usa-6', EPIQUE),
+  // Russie (04/12/2026). Sergei Volkov : vignette provisoire tirée de sa carte Champion (présentation à venir).
+  'russie-pression': baseClassique('russie', 'russie-pression', LEGENDAIRE),
+  'russie-5': baseClassique('russie', 'russie-5', EPIQUE),
+  'russie-8': baseClassique('russie', 'russie-8', EPIQUE, '50% 72%'), // épique en poirier : la tête est en bas
+  // Japon (04/12/2026).
+  'japon-5': baseClassique('japon', 'japon-5', LEGENDAIRE),
+  'japon-8': baseClassique('japon', 'japon-8', EPIQUE),
+  'japon-contre': baseClassique('japon', 'japon-contre', EPIQUE),
+  // Iran (04/12/2026).
+  'iran-2': baseClassique('iran', 'iran-2', LEGENDAIRE),
+  'iran-10': baseClassique('iran', 'iran-10', EPIQUE),
+  'iran-1': baseClassique('iran', 'iran-1', EPIQUE),
+  // Géorgie (04/12/2026).
+  'georgie-2': baseClassique('georgie', 'georgie-2', LEGENDAIRE),
+  'georgie-5': baseClassique('georgie', 'georgie-5', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
+  'georgie-1': baseClassique('georgie', 'georgie-1', EPIQUE),
+  // Azerbaïdjan (04/12/2026).
+  'azerbaidjan-1': baseClassique('azerbaidjan', 'azerbaidjan-1', LEGENDAIRE),
+  'azerbaidjan-10': baseClassique('azerbaidjan', 'azerbaidjan-10', EPIQUE),
+  'azerbaidjan-4': baseClassique('azerbaidjan', 'azerbaidjan-4', EPIQUE),
+  // Turquie (04/12/2026).
+  'turquie-1': baseClassique('turquie', 'turquie-1', LEGENDAIRE),
+  'turquie-3': baseClassique('turquie', 'turquie-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
+  'turquie-4': baseClassique('turquie', 'turquie-4', EPIQUE),
+};
