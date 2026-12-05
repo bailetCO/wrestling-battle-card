@@ -1,7 +1,7 @@
 // La carte d'un créateur de contenu (28/11/2026) : le Champion du Monde de sa nation, avec son nom.
 // Dans le moteur (sans affichage) pour que le serveur de la guerre de clan la reconstruise aussi.
 
-import { CHAMPIONS, NATION_DE_JEU, mentionCarte } from './config';
+import { CARTES_SPECIALES, CHAMPIONS, NATION_DE_JEU, mentionCarte } from './config';
 import type { DefLutteur } from './types';
 
 export interface FicheCreateur { code: string; nom: string; nation: string; image?: string }
@@ -22,4 +22,18 @@ export function defCreateur(cr: FicheCreateur): DefLutteur {
   const nation = NATION_DE_JEU[cr.nation] ?? cr.nation;
   const ch = CHAMPIONS.find((c) => c.nation === nation)!;
   return { ...ch, id: idCarteCreateur(cr.code), nom: cr.nom.trim(), origine: mentionCarte(EQUIPES_CREATEURS.includes(code) ? 'Team' : COACHS_CREATEURS.includes(code) ? 'Coach' : 'Créateur', pays), actions: [...ch.actions], actionsPossibles: [...ch.actionsPossibles], deblocages: [...ch.deblocages] };
+}
+
+// Rend la carte d'un créateur connue (trouverLutteur) : utilisé par le jeu (code entré) ET par le serveur du
+// championnat par équipe (créateurs actifs), pour qu'il accepte et joue ces cartes (signalement du 05/12/2026 :
+// « Carte inconnue. » à l'inscription). Sans effet si elle l'est déjà ; null si sa nation n'a pas de Champion.
+export function ajouterCarteCreateur(cr: FicheCreateur): DefLutteur | null {
+  const id = idCarteCreateur(cr.code);
+  const deja = CARTES_SPECIALES.find((l) => l.id === id);
+  if (deja) return deja;
+  const nation = NATION_DE_JEU[cr.nation] ?? cr.nation;
+  if (!CHAMPIONS.some((c) => c.nation === nation)) return null;
+  const def = defCreateur(cr);
+  CARTES_SPECIALES.push(def);
+  return def;
 }

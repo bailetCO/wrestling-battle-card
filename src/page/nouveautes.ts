@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.89.1';
+export const VERSION = '0.89.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.89.2',
+    date: '2026-12-05',
+    lignes: [
+      'Championnat par équipe : tu peux t\'inscrire avec les cartes des créateurs débloquées par un code (elles étaient refusées avec « Carte inconnue »).',
+      'Si une carte n\'est vraiment pas reconnue, le message dit laquelle, pour la remplacer dans Mon équipe.',
+    ],
+  },
   {
     version: '0.89.1',
     date: '2026-12-04',
