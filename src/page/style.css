@@ -3681,3 +3681,88 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .tb-pub-message { font-weight: 700; }
 .porte-test { min-height: 100dvh; display: grid; align-content: center; gap: 16px; padding: 24px 0; }
 .porte-test .lien-bouton { text-align: center; }
+
+/* ---------- Refonte de l'écran de combat (05/12/2026, maquette validée par Corentin) ---------- */
+/* Fond : l'arène ; le tapis de lutte passe dans la zone d'affichage des actions. */
+main.combat {
+  background: linear-gradient(rgba(6, 17, 39, .25), rgba(6, 17, 39, .25) 40%, rgba(6, 17, 39, .75)), var(--fond-arene, none) center top / cover no-repeat, var(--arene);
+}
+.combat .jauges { background: linear-gradient(180deg, rgba(13, 31, 69, .85), rgba(6, 17, 39, .7)); }
+.combat .case {
+  position: relative; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(75% 60% at 50% 50%, rgba(6, 17, 39, 0) 0%, rgba(6, 17, 39, .55) 100%), var(--fond-tapis, none) center 42% / 108% auto no-repeat, #0b1630;
+  border: 3px solid #f2a33a;
+  box-shadow: 0 0 0 4px rgba(6, 17, 39, .8), 0 10px 30px rgba(0, 0, 0, .6), inset 0 0 40px rgba(0, 0, 0, .5);
+}
+.combat .case.cartes-vs { background: none; border: 0; box-shadow: none; }
+/* Le chrono sous le « VS », entre les deux barres d'endurance, avec un anneau qui se vide. */
+.jauges-milieu { display: grid; justify-items: center; gap: 2px; }
+.chrono-place { display: grid; justify-items: center; align-content: center; height: 72px; }
+.chrono-place:empty { display: none; }
+.chrono-vs {
+  position: relative; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, #13254d 60%, #0a1630); box-shadow: 0 0 0 3px #f2a33a, 0 4px 10px rgba(0, 0, 0, .6);
+  transition: width .2s, height .2s;
+}
+.chrono-vs::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(#ffd76a var(--p, 100%), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%);
+}
+.chrono-vs b { position: relative; font: 900 22px/1 var(--police); font-variant-numeric: tabular-nums; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+.chrono-vs-libelle { font: 700 10px var(--police); color: #c9d6f2; white-space: nowrap; }
+.chrono-place.urgent .chrono-vs { width: 60px; height: 60px; background: radial-gradient(circle, #6b0a17 55%, #2a0309); box-shadow: 0 0 0 4px #ff3b4e, 0 0 26px 8px rgba(255, 40, 60, .75); }
+.chrono-place.urgent .chrono-vs::before { background: conic-gradient(#ff3b4e var(--p, 100%), transparent 0); }
+.chrono-place.urgent .chrono-vs b { font-size: 36px; color: #fff; text-shadow: 0 0 12px #ff3b4e, 0 3px 0 #5a0010; }
+.chrono-place.urgent .chrono-vs-libelle { color: #ff8a95; }
+/* Chaque seconde « frappe » : le chiffre surgit en grand puis se pose. */
+.chrono-vs b.frappe { animation: frappe-chrono .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes frappe-chrono { 0% { transform: scale(2.1); opacity: .2; } 60% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1); } }
+/* Bords de l'écran rouges et actions qui s'allument. */
+body.chrono-urgent:has(main.combat)::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; box-shadow: inset 0 0 70px 16px rgba(255, 30, 50, .55); animation: bords-chrono 1s ease-in-out infinite alternate; }
+@keyframes bords-chrono { from { opacity: .65; } to { opacity: 1; } }
+body.chrono-urgent .combat .pave button[data-action]:not([disabled]) { box-shadow: 0 0 0 2px #ff3b4e, 0 0 16px rgba(255, 59, 78, .7); }
+/* « Choisis vite ! » au milieu des 4 actions : pastille transparente, pas un bouton (le doigt passe au travers). */
+.actions-zone, .actions-zone .grille { position: relative; }
+.choisis-vite { display: none; }
+body.chrono-urgent .combat .choisis-vite {
+  display: block; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none; white-space: nowrap;
+  padding: 4px 14px; border-radius: 999px; font: 900 14px/1.2 var(--police); letter-spacing: .02em; color: #fff;
+  background: rgba(120, 8, 24, .35); border: 2px solid rgba(255, 59, 78, .85); box-shadow: 0 0 14px rgba(255, 40, 60, .6);
+  text-shadow: 0 1px 2px #000; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  transform: translate(-50%, -50%); animation: rebond-choisis .8s ease-in-out infinite;
+}
+@keyframes rebond-choisis { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .chrono-vs b.frappe, body.chrono-urgent .combat .choisis-vite, body.chrono-urgent::after { animation: none; } }
+
+/* ---------- Collection : « Infos / Utiliser » (05/12/2026, façon Clash Royale) ---------- */
+.galerie .grille-mini { position: relative; }
+.mini-carte.carte-choisie { position: relative; z-index: 4; transform: scale(1.06); box-shadow: 0 0 0 3px #ffd76a, 0 8px 22px rgba(0, 0, 0, .6); border-radius: 10px; transition: transform .15s; }
+.choix-carte {
+  position: absolute; z-index: 5; transform: translateX(-50%); display: grid; gap: 6px; width: max(110px, 30%);
+  padding: 6px; border-radius: 12px; background: rgba(6, 17, 39, .92); box-shadow: 0 0 0 2px #f2a33a, 0 10px 24px rgba(0, 0, 0, .65);
+  animation: apparait-choix .14s ease-out;
+}
+.choix-carte button { margin: 0; padding: 8px 6px; min-height: 0; font-size: 15px; width: 100%; }
+@keyframes apparait-choix { from { opacity: 0; transform: translateX(-50%) scale(.85); } }
+/* Mode « Sélectionne une carte à remplacer » : l'équipe et le coach bougent, la carte choisie en bas. */
+.eq-utiliser-titre {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; text-align: center; font: 900 17px/1.2 var(--police);
+  color: #1b1200; background: linear-gradient(180deg, #ffe38a, #f2a33a); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+.mode-utiliser > .note, .mode-utiliser .eq-voir, .mode-utiliser .eq-coach .note, .mode-utiliser .alerte-douce { display: none; }
+.mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: tremble-place .5s ease-in-out infinite; box-shadow: 0 0 0 2px rgba(255, 215, 106, .8); border-radius: 10px; }
+.mode-utiliser .eq-place:nth-child(2n), .mode-utiliser .eq-coach .eq-place { animation-delay: -.25s; }
+@keyframes tremble-place { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.galerie:has(.barre-utiliser) { padding-bottom: 170px; }
+.mode-utiliser .eq-bonus { display: none; }
+.barre-utiliser {
+  position: fixed; z-index: 40; left: 8px; right: 8px; bottom: calc(8px + var(--hauteur-onglets, 64px) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 10px; padding: 6px 70px 6px 10px;
+  border-radius: 16px; background: rgba(6, 17, 39, .95); box-shadow: 0 0 0 2px #f2a33a, 0 10px 26px rgba(0, 0, 0, .7);
+}
+.bu-carte { width: 48px; }
+.bu-texte { display: grid; justify-items: start; gap: 2px; }
+.bu-texte .petit-bouton { margin: 2px 0 0; }
+.barre-utiliser small { color: #c9d6f2; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: none; } }

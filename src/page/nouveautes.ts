@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.91.0';
+export const VERSION = '0.92.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.92.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouvel écran de combat : l\'arène en fond, et le tapis de lutte encadré au centre pour suivre chaque action.',
+      'Le chronomètre est maintenant sous le « VS », entre les deux barres d\'endurance : plus rien ne le cache.',
+      'Les 5 dernières secondes, il devient rouge et chaque seconde frappe : « Choisis vite ! » apparaît au milieu de tes actions.',
+      'Collection : touche une carte pour voir « Infos » et « Utiliser ». « Utiliser » la place dans ton équipe ou comme coach : touche simplement la carte à remplacer.',
+    ],
+  },
   {
     version: '0.91.0',
     date: '2026-12-05',

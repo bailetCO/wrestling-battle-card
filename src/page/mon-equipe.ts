@@ -90,6 +90,20 @@ export function choisirCoach(c: Collection, id: string): string | null {
   return null;
 }
 
+// Bouton « Utiliser » de la Collection (05/12/2026, façon Clash Royale) : la carte choisie prend la place
+// touchée. place : l'id d'une carte de l'équipe (remplacée, elle retourne dans la collection), 'coach'
+// (l'ancien coach retourne dans la collection) ou null (une place vide de l'équipe). null si c'est fait,
+// sinon la raison.
+export function utiliserCarte(c: Collection, id: string, place: string | 'coach' | null): string | null {
+  if (!possede(c, id)) return 'Tu ne possèdes pas cette carte.';
+  if (place === 'coach') {
+    if (coachDe(c) === id) return 'C\'est déjà ton coach.';
+    return choisirCoach(c, id);
+  }
+  if (place === null) return ajouterEquipe(c, id);
+  return remplacerEquipe(c, place, id);
+}
+
 export type { FamilleBonus, BonusFamille } from './bonus-equipe';
 export { BONUS_EQUIPE_MAX, avecBonusEquipe } from './bonus-equipe';
 

@@ -971,12 +971,12 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   const o = e.joueurs[S.ORDI];
 
   app.innerHTML = `
-    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp)">
+    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp);--fond-arene:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/arene.webp)">
       <div class="haut-combat">
         ${tableau(e)}
         <section class="jauges" aria-label="Endurance">
           ${barre(h, S.HUMAIN, 'rouge', 'Toi', o.endurance)}
-          <span class="jauges-vs" aria-hidden="true">VS</span>
+          <div class="jauges-milieu"><span class="jauges-vs" aria-hidden="true">VS</span><div class="chrono-place"></div></div>
           ${barre(o, S.ORDI, 'bleu', adv(), h.endurance)}
         </section>
       </div>
@@ -991,12 +991,15 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         ${S.mode === 'ligne' ? '<p class="statut" aria-live="polite"></p>' : ''}
         ${bulleCoach()}${bulleConseil(e)}
 
-        <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}</div>
+        <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}<span class="choisis-vite" aria-hidden="true">Choisis vite !</span></div>
         <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}</p>
         ${S.mode !== 'ligne' && !S.tuto && outilsTestVisibles(S.collection.coach) ? '<button class="secondaire bouton-test" data-passer-combat>⏩ Passer le combat et gagner (test)</button>' : ''}
       </footer>
       ${panneauChat(e)}
     </main>`;
+  // « Choisis vite ! » au croisement des 4 actions (dans leur grille quand elle existe).
+  const vite = app.querySelector('.choisis-vite'), grilleActions = app.querySelector('.actions-zone .grille');
+  if (vite && grilleActions) grilleActions.append(vite);
   brancherChat();
   brancherBoutonSon(app);
   // Pastilles de bonus : un appui affiche l'effet quelques secondes.
