@@ -1,4 +1,5 @@
 import { noterResultat } from '../stats-joueur';
+import { finDefiJour, lancerDefiJour } from './defi-jour';
 import { noterVictoireJetons } from '../noel';
 import { annoncerJetons } from './marche-noel';
 import { jourParis as jourParisStats } from '../phrases-chargement';
@@ -405,7 +406,7 @@ export function ecranFin() {
     S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
     const fe = S.partie.etat; // Mes stats du profil (0.93.0) : série, tombés, carte préférée
     if (fe.vainqueur !== null) noterResultat(S.collection, { gagne: fe.vainqueur === S.HUMAIN, carte: fe.joueurs[S.HUMAIN].def.id, tombe: fe.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
-    if (fe.vainqueur === S.HUMAIN) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
+    if (fe.vainqueur === S.HUMAIN && !S.defiJour) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
   }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';
@@ -438,7 +439,14 @@ export function ecranFin() {
     let championBattu = gagne && S.areneCtx?.type === 'boss'; // champion d'une nation battu en Carrière
     // Carrière : suivi du combat auto et renforcement de l'adversaire (28/11/2026).
     if (enArene && !S.tuto && !S.essaiSolo && !S.defiCreateur) noterCombatAuto(S.collection, 'carriere', idOrdi, gagne, S.combatEnAuto);
-    if (e.rapide) {
+    if (S.defiJour) {
+      // Défi du jour (0.96.0) : seulement sa récompense, si la condition est remplie.
+      const r = finDefiJour(S.defiJour, e, S.HUMAIN as 0 | 1);
+      if (r.paquet) {
+        S.paquetSolo = r.paquet;
+        S.exploitFin = { titre: 'DÉFI RÉUSSI !', sousTitre: S.defiJour.titre, texte: `J'ai réussi le défi du jour de Wrestling Battle Card : ${S.defiJour.titre} !` };
+      } else S.messageSolo = r.message;
+    } else if (e.rapide) {
       // Combat rapide : +1 médaille par victoire, sans booster ni consolation.
       if (gagne) {
         histoire({ type: 'rapide', tombe: e.finPar === 'tombe', ecart: h.score - o.score });
@@ -516,7 +524,7 @@ export function ecranFin() {
       // Défaite de Carrière : plus de consolation depuis la 0.69.8 (seulement en combat classé).
       S.messageSolo = 'Défaite : retente ta chance ! Les boosters de consolation se gagnent en combat classé.';
     }
-    queteCombat(e, e.rapide || S.defiCreateur || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
+    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
   }
   // Partie d'essai d'un tutoriel court gagnée : un booster classique, une seule fois par tutoriel.
@@ -556,6 +564,7 @@ export function ecranFin() {
           ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', 'carriere', idHumain, etapeArene(S.collection).adversaire ?? '')}` : ''}`
           : S.areneCtx?.type === 'perso' ? (S.collection.personnage?.rejeu ? `<button class="principal" data-revanche>${gagne ? 'Combat suivant' : 'Retenter'} avec ton lutteur</button>` : '<a class="principal lien-bouton" href="#personnage">Voir ton lutteur</a>')
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
+          : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
           : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
         ${enArene ? '<button class="secondaire" data-changer>Retour à la Carrière</button><button class="lien" data-menu>Accueil</button>'
@@ -567,8 +576,10 @@ export function ecranFin() {
   brancherPartage(app, momentFin);
   const ctx = S.areneCtx;
   const defi = S.defiCreateur;
+  const defiJ = S.defiJour;
   const revanche = (auto: boolean) => {
     if (S.essaiSolo) return lancerEssai(S.essaiSolo);
+    if (defiJ) return lancerDefiJour();
     if (defi) return lancerDefi(idHumain, defi);
     if (S.interclubEnCours) return lancerInterclub(idHumain, auto);
     if (!enArene) return lancer(idHumain, idOrdi, nouvelleGraine(), e.rapide, S.partie?.niveau ?? S.collection.niveau, auto);

@@ -1514,3 +1514,55 @@ export function trouverLutteur(id: string): DefLutteur {
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }
+
+// Défi du jour (0.96.0, plan validé par Corentin le 05/12/2026) : un défi par jour (jours de Paris). Une
+// carte prêtée (le joueur n'a pas besoin de l'avoir), un adversaire, le niveau de l'ordinateur et une
+// condition de victoire. Un jour sur deux, un défi de la liste de Claude (DEFIS_JOUR, vérifiés par
+// simulation : scripts/defis-du-jour.ts) ; les autres jours, un défi fabriqué par le jeu. Liste épuisée :
+// les défis de Claude reviennent plus durs (« Défi du jour – Spécial »), en alternance avec ceux du jeu.
+// Récompense : moins d'essais = plus de récompense ; le premier essai ne compte pas (paliers par essai :
+// 1er et 2e essai 100 %, puis 75 %, 50 %, 25 %). Semaine : médailles et pièces ; week-end : un booster
+// (épique à 100 %, rare à 75 %, classique sinon) ; pendant l'événement de Noël, des jetons en plus.
+export type ConditionDefi = { type: 'victoire' } | { type: 'tombe' } | { type: 'ecart'; points: number } | { type: 'sansPeriodePerdue' };
+export interface DefDefiJour { id: string; titre: string; carte: string; adversaire: string; niveau: 'normal' | 'fort'; condition: ConditionDefi }
+export const DEFI_JOUR = {
+  debut: '2026-12-05', // premier jour (défi de Claude n° 1)
+  paliersEssais: [1, 1, 0.75, 0.5, 0.25], // part de la récompense selon l'essai réussi (au-delà : le dernier)
+  semaine: { medailles: 6, pieces: 120 },
+  weekEnd: { booster100: 'epique', booster75: 'rare', boosterSinon: 'classique' } as const,
+  jetonsEvenement: 80,
+};
+// Liste de Claude (05/12/2026) : 30 défis vérifiés en combat complet (taux de réussite d'un bon joueur en
+// commentaire, entre 25 et 65 %). Liste épuisée le 2027-02-03 : JARVIS le signale dans le tableau de bord.
+export const DEFIS_JOUR: DefDefiJour[] = [
+  { id: 'c01', titre: "Échauffement : Mert Yalderen (rare) contre Cameron Ashfield (rare)", carte: 'turquie-5', adversaire: 'usa-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 44 %
+  { id: 'c02', titre: "Premier test : Mert Yalderen (rare) contre Javokhir Rashidov (épique)", carte: 'turquie-5', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'victoire' } }, // 60 %
+  { id: 'c03', titre: "Garde haute : Cameron Ashfield (rare) contre Sergei Volkov (épique)", carte: 'usa-4', adversaire: 'russie-5', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 48 %
+  { id: 'c04', titre: "Sans trembler : Kubat Arkenov (commune) contre Ren Kazemori (rare)", carte: 'kirghizistan-3', adversaire: 'japon-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 26 %
+  { id: 'c05', titre: "Le tacticien : Riku Moriyama (commune) contre Adrian Valdoren (épique)", carte: 'japon-7', adversaire: 'europe-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 42 %
+  { id: 'c06', titre: "Rester froid : Emin Zardanel (épique) contre Lasha Bakurveli (commune)", carte: 'azerbaidjan-10', adversaire: 'georgie-4', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 47 %
+  { id: 'c07', titre: "Patience : Azamat Kervan (commune) contre Caleb Ashford (rare)", carte: 'kirghizistan-10', adversaire: 'usa-5', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
+  { id: 'c08', titre: "Contrôle total : Erlan Toktosunov (épique) contre Viktor Arden (commune)", carte: 'kirghizistan-5', adversaire: 'europe-10', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 40 %
+  { id: 'c09', titre: "Face au mur : Alikhan Tursanek (rare) contre Dmitri Karsenov (rare)", carte: 'kazakhstan-6', adversaire: 'russie-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 27 %
+  { id: 'c10', titre: "La bonne lecture : Issa Dambaré (rare) contre Ozan Karaberen (légendaire)", carte: 'afrique-defenseur', adversaire: 'turquie-1', niveau: 'fort', condition: { type: 'victoire' } }, // 53 %
+  { id: 'c11', titre: "Vision de jeu : Burak Demirven (épique) contre Kubat Arkenov (commune)", carte: 'turquie-4', adversaire: 'kirghizistan-3', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 50 %
+  { id: 'c12', titre: "Sang-froid : Selim Karaveren (commune) contre Ulugbek Ravzani (commune)", carte: 'turquie-8', adversaire: 'ouzbekistan-8', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 30 %
+  { id: 'c13', titre: "Le pressing : Erik Nordvahl (commune) contre Emre Yildizhan (épique)", carte: 'europe-9', adversaire: 'turquie-3', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 58 %
+  { id: 'c14', titre: "Coup de maître : Farid Zeyran (commune) contre Alexei Volzaren (commune)", carte: 'azerbaidjan-8', adversaire: 'russie', niveau: 'fort', condition: { type: 'victoire' } }, // 55 %
+  { id: 'c15', titre: "Jamais lâcher : Haruto Mizunari (commune) contre Armand Valtoren (rare)", carte: 'japon', adversaire: 'europe-6', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 53 %
+  { id: 'c16', titre: "Le grand écart : Takeshi Kurogane (légendaire) contre Jaylen Brooks (rare)", carte: 'japon-5', adversaire: 'usa-9', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 35 %
+  { id: 'c17', titre: "Dernier souffle : Otabek Mirzanel (commune) contre Nurlan Bekzaren (épique)", carte: 'ouzbekistan-5', adversaire: 'kazakhstan-5', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 34 %
+  { id: 'c18', titre: "Sur le fil : Pavel Zoravin (rare) contre Reza Kaviranel (commune)", carte: 'russie-contre', adversaire: 'iran-6', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
+  { id: 'c19', titre: "David contre Goliath : Dmitri Karsenov (rare) contre Levan Kvaratskhelia (légendaire)", carte: 'russie-4', adversaire: 'georgie-2', niveau: 'fort', condition: { type: 'victoire' } }, // 49 %
+  { id: 'c20', titre: "Sans faute : Sora Takemori (commune) contre Timur Velkanov (commune)", carte: 'japon-10', adversaire: 'russie-7', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
+  { id: 'c21', titre: "La remontada : Emre Yildizhan (épique) contre Murad Zervanel (rare)", carte: 'turquie-3', adversaire: 'azerbaidjan-9', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
+  { id: 'c22', titre: "Le mur : Ousmane Tiraré (rare) contre Javokhir Rashidov (épique)", carte: 'afrique-9', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'ecart', points: 6 } }, // 36 %
+  { id: 'c23', titre: "Feu sacré : Kenzo Takemori (épique) contre Arash Zandivar (commune)", carte: 'japon-8', adversaire: 'iran-3', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 60 %
+  { id: 'c24', titre: "Ordinateur fort : Dmitri Karsenov (rare) contre Giorgi Vardaneli (rare)", carte: 'russie-4', adversaire: 'georgie-6', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 46 %
+  { id: 'c25', titre: "Domination : Mason Blackridge (épique) contre Elvin Narzade (légendaire)", carte: 'usa-6', adversaire: 'azerbaidjan-1', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 28 %
+  { id: 'c26', titre: "Démonstration : Dmitri Karsenov (rare) contre Sardor Mirzavel (commune)", carte: 'russie-4', adversaire: 'ouzbekistan-4', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 51 %
+  { id: 'c27', titre: "Le chrono : Pavel Zoravin (rare) contre Aibek Saryven (commune)", carte: 'russie-contre', adversaire: 'kirghizistan-7', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 44 %
+  { id: 'c28', titre: "Le piège : Timur Velkanov (commune) contre Alexei Voranek (commune)", carte: 'russie-7', adversaire: 'russie-10', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 54 %
+  { id: 'c29', titre: "Le sommet : Erik Nordvahl (commune) contre Sergei Volkov (épique)", carte: 'europe-9', adversaire: 'russie-5', niveau: 'fort', condition: { type: 'victoire' } }, // 43 %
+  { id: 'c30', titre: "Le boss final : Kamran Vezari (commune) contre Erik Nordvahl (commune)", carte: 'azerbaidjan-2', adversaire: 'europe-9', niveau: 'fort', condition: { type: 'victoire' } }, // 41 %
+];

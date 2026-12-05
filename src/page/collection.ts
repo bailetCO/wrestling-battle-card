@@ -3,6 +3,7 @@ import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { jourParis } from './phrases-chargement';
 import { lireStats, type StatsJoueur } from './stats-joueur';
+import { lireDefiJour, type EtatDefiJour } from './defi-jour-regles';
 import { maintenant } from './heure';
 import { deblocagesOuverts } from './menu';
 import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
@@ -64,6 +65,7 @@ export interface Collection {
   equipes?: ({ lutteurs: string[]; coach: string | null } | null)[]; // 5 équipes (0.93.0) : les équipes rangées (celle en cours est dans « equipe »), une par numéro
   equipeActive?: number; // numéro (0 à 4) de l'équipe en cours, celle de « equipe »
   equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
+  defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
   stats?: StatsJoueur; // Mes stats du profil (0.93.0, src/page/stats-joueur.ts) : séries, tombés, victoires par carte, jours de suite ; absente : à zéro
   equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
   clubRecompense: number; // dernier niveau de Mon Club dont le booster rare a été donné (niveaux 6 à 10)
@@ -837,6 +839,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
+  const dj = lireDefiJour(b.defiJour);
+  if (dj) c.defiJour = dj;
   const lireEquipe = (x: unknown) => {
     const eq = x as { lutteurs?: unknown; coach?: unknown } | null | undefined;
     if (!eq || typeof eq !== 'object') return null;
