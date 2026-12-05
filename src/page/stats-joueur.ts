@@ -87,22 +87,22 @@ export function cartePreferee(c: Collection): { id: string; victoires: number } 
 }
 
 // Les 12 badges, dans l'ordre de la planche d'images (direction-artistique/icones/PROMPTS_MAJ_0.93.md).
-// `ico` : icône provisoire en attendant les images (public/ui/…).
+// `ico` : image peinte du badge (planche G1, intégrée le 05/12/2026), dans public/ui/badges/.
 export interface Badge { id: string; nom: string; texte: string; ico: string }
 const B = REGLES.badges;
 export const BADGES: Badge[] = [
-  { id: 'premiere_victoire', nom: 'Première victoire', texte: 'Gagne ton premier combat.', ico: 'divisions/bronze' },
-  { id: 'cent_victoires', nom: '100 victoires', texte: `Gagne ${B.centVictoires} combats.`, ico: 'divisions/argent' },
-  { id: 'cinq_cents_victoires', nom: '500 victoires', texte: `Gagne ${B.cinqCentsVictoires} combats.`, ico: 'divisions/or' },
-  { id: 'serie_de_feu', nom: 'Série de feu', texte: `Gagne ${B.serieDeFeu} combats de suite.`, ico: 'insignes/combo' },
-  { id: 'roi_du_tombe', nom: 'Roi du tombé', texte: `Gagne ${B.roiDuTombe} combats par tombé.`, ico: 'insignes/speciale' },
-  { id: 'collectionneur', nom: 'Collectionneur', texte: `Trouve ${B.collectionneur} cartes différentes.`, ico: 'icones/collection' },
-  { id: 'collection_complete', nom: 'Collection complète', texte: `Trouve les ${LUTTEURS.length} lutteurs.`, ico: 'divisions/diamant' },
-  { id: 'division_or', nom: 'Division Or', texte: 'Atteins la division Or en ligne.', ico: 'divisions/platine' },
-  { id: 'champion', nom: 'Champion', texte: 'Termine une carrière.', ico: 'icones/ceinture' },
-  { id: 'clan', nom: 'Clan', texte: 'Rejoins un clan.', ico: 'icones/equipe-wbc' },
-  { id: 'defi_du_jour', nom: 'Défi du jour', texte: 'Réussis un défi du jour.', ico: 'icones/defi-jour' },
-  { id: 'fidele', nom: 'Fidèle', texte: `Joue ${B.fidele} jours de suite.`, ico: 'icones/quetes' },
+  { id: 'premiere_victoire', nom: 'Première victoire', texte: 'Gagne ton premier combat.', ico: 'badges/premiere_victoire' },
+  { id: 'cent_victoires', nom: '100 victoires', texte: `Gagne ${B.centVictoires} combats.`, ico: 'badges/cent_victoires' },
+  { id: 'cinq_cents_victoires', nom: '500 victoires', texte: `Gagne ${B.cinqCentsVictoires} combats.`, ico: 'badges/cinq_cents_victoires' },
+  { id: 'serie_de_feu', nom: 'Série de feu', texte: `Gagne ${B.serieDeFeu} combats de suite.`, ico: 'badges/serie_de_feu' },
+  { id: 'roi_du_tombe', nom: 'Roi du tombé', texte: `Gagne ${B.roiDuTombe} combats par tombé.`, ico: 'badges/roi_du_tombe' },
+  { id: 'collectionneur', nom: 'Collectionneur', texte: `Trouve ${B.collectionneur} cartes différentes.`, ico: 'badges/collectionneur' },
+  { id: 'collection_complete', nom: 'Collection complète', texte: `Trouve les ${LUTTEURS.length} lutteurs.`, ico: 'badges/collection_complete' },
+  { id: 'division_or', nom: 'Division Or', texte: 'Atteins la division Or en ligne.', ico: 'badges/division_or' },
+  { id: 'champion', nom: 'Champion', texte: 'Termine une carrière.', ico: 'badges/champion' },
+  { id: 'clan', nom: 'Clan', texte: 'Rejoins un clan.', ico: 'badges/clan' },
+  { id: 'defi_du_jour', nom: 'Défi du jour', texte: 'Réussis un défi du jour.', ico: 'badges/defi_du_jour' },
+  { id: 'fidele', nom: 'Fidèle', texte: `Joue ${B.fidele} jours de suite.`, ico: 'badges/fidele' },
 ];
 
 export function badgesGagnes(c: Collection): string[] {

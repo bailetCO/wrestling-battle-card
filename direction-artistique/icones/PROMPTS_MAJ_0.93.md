@@ -13,7 +13,7 @@ les réduit et les branche à la place.
 
 ---
 
-## G1. Planche des 12 badges du profil (succès à vie)
+## G1. Planche des 12 badges du profil (succès à vie) — ✅ intégrée le 05/12/2026 (0.103.1)
 - **Où** : « Mon profil » et la fiche des autres joueurs, section « Badges ». Gris tant qu'ils ne sont pas gagnés.
 - **Aujourd'hui** : icônes provisoires (divisions, insignes de combat).
 - **Fichiers** : `public/ui/badges/<nom>.webp`, 192 × 192 px après découpe (noms : premiere_victoire, cent_victoires, cinq_cents_victoires, serie_de_feu, roi_du_tombe, collectionneur, collection_complete, division_or, champion, clan, defi_du_jour, fidele).
