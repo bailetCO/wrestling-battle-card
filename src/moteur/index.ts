@@ -7,3 +7,4 @@ export * from './auto';
 export * from './enchainement';
 export * from './createur';
 export * from './equipe';
+export * from './objets';
