@@ -72,7 +72,7 @@ export function nomObjet(id: string): string {
 // Une image par niveau (Corentin, 05/12/2026) : niveau I = `objet-<nom>.webp`, niveaux II et III =
 // `objet-<nom>-2.webp` / `-3.webp`. Tant que les planches d'un niveau ne sont pas arrivées, ce niveau garde l'image
 // du niveau I (ajouter le niveau à NIVEAUX_ILLUSTRES quand ses 9 images sont dans public/ui/icones/).
-export const NIVEAUX_ILLUSTRES: readonly number[] = [1];
+export const NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches O1, O3, O4 (05/12/2026)
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
   const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;

@@ -1,7 +1,7 @@
 # Cartes Créateur en pleine carte : prompts ChatGPT (05/12/2026)
 
 > **05/12/2026 (0.103.4)** : ✅ intégrées : Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR, Coach David et le badge
-> Créateur. **Reste : Malik** (son image actuelle horizontale est encore recadrée).
+> Créateur ; Malik le même jour (0.103.5). Tout est fait.
 
 Corentin, 05/12/2026 : les 8 cartes Créateur (« Champion du Monde », onglet Créateurs) quittent l'ancien cadre
 rouge et or (image dans une petite fenêtre) pour le patron des séries (`src/page/carte-serie.ts`) : illustration

@@ -1,7 +1,6 @@
 # Icônes des objets de lutteur (mise à jour « Objets », 05/12/2026)
 
-Plan validé par Corentin le 05/12/2026. Niveau I (O1) intégré le 05/12/2026 ; niveaux II et III (O3, O4) à
-générer : en attendant, le jeu montre l'image du niveau I pour tous les niveaux. Dès qu'une planche arrive, Claude
+Plan validé par Corentin le 05/12/2026. Les 3 niveaux (O1, O3, O4) sont intégrés depuis le 05/12/2026 (0.103.5). Dès qu'une planche arrive, Claude
 la découpe, réduit chaque objet (128 × 128 px, fond transparent) et le met dans le jeu sous le nom prévu.
 
 ## Mode d'emploi
@@ -61,7 +60,7 @@ Crée une illustration carrée 1024 × 1024 px pour un jeu mobile : un petit sta
 | II (O3) | équipement de compétition | finitions **argent chromé**, coutures renforcées, détails en plus | **halo bleu clair** léger, 2 ou 3 étincelles |
 | III (O4) | équipement de champion | finitions **or massif**, emblème en relief qui brille, matière premium | **aura lumineuse** de la couleur de l'objet, particules, traînée d'énergie |
 
-## O3. Planche des 9 objets, niveau II (compétition)
+## O3. Planche des 9 objets, niveau II (compétition) — ✅ intégrée le 05/12/2026 (0.103.5)
 - **Fichiers** (après découpe) : les mêmes noms que O1 avec **`-2`** : `objet-maillot-attaque-2.webp`, …,
   `objet-serviette-2.webp`.
 - **Joindre** : la planche O1 (niveau I, celle que tu as déjà) et `public/ui/divisions/argent.webp`.
@@ -83,7 +82,7 @@ Dans l'ordre :
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```
 
-## O4. Planche des 9 objets, niveau III (champion)
+## O4. Planche des 9 objets, niveau III (champion) — ✅ intégrée le 05/12/2026 (0.103.5)
 - **Fichiers** (après découpe) : les mêmes noms avec **`-3`** : `objet-maillot-attaque-3.webp`, …,
   `objet-serviette-3.webp`.
 - **Joindre** : la planche O1, la planche O3 (niveau II) et `public/ui/divisions/or.webp`.

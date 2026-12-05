@@ -1498,5 +1498,6 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Stand « Objets » du Marché de Noël (planche O2, 0.103.3) : `public/ui/noel/stand-objets.webp` (512 px), en vignette sur la ligne « Objets de lutteur » du Marché et en bannière en haut de la fenêtre d'achat des objets.
 
 ## Cartes Créateur en pleine carte : images (0.103.4, 05/12/2026)
-- Illustrations verticales 1024 × 1536 de Corentin pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David (`public/createurs/<code>/champion.webp`, cadrage `50% 30%` dans `src/page/illustrations-createurs.ts`). Malik garde son image horizontale recadrée en attendant la sienne.
+- Illustrations verticales 1024 × 1536 de Corentin pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David (`public/createurs/<code>/champion.webp`, cadrage `50% 30%` dans `src/page/illustrations-createurs.ts`). Malik : image verticale le même jour (0.103.5).
 - Badge « Creator Collection » peint (`public/ui/createurs/badge-createur.webp`, 256 px) : `BADGE_CREATEUR` (`src/page/carte-serie.ts`), à la place du logo WBC au centre des cartes Créateur.
+- 0.103.5 : planches O3 (niveau II) et O4 (niveau III) intégrées (`objet-<nom>-2.webp`, `-3.webp`), `NIVEAUX_ILLUSTRES = [1, 2, 3]` ; carte Créateur de Malik en pleine carte.
