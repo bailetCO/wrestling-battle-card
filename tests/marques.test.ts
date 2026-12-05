@@ -135,3 +135,12 @@ test('annonce Nemea : une seule fois, pendant l\'événement, après la premièr
   assert.equal(annonceNemeaAMontrer([], true, 1, '2026-12-25'), false, 'avant');
   assert.equal(annonceNemeaAMontrer([], false, 1, PENDANT), false, 'pas encore de coach');
 });
+
+test('puissance des cartes Nemea : celle de leur modèle, à chaque rareté (avant : « · »)', async () => {
+  const { puissanceDe } = await import('../src/page/ecrans/filtres');
+  for (const c of SERIE_MARQUES) for (const n of ['epique', 'legendaire', 'champion'] as const) {
+    const p = puissanceDe(trouverLutteur(c.id), n);
+    assert.equal(typeof p, 'number', `${c.id} ${n}`);
+    assert.equal(p, puissanceDe(trouverLutteur(c.modele), n));
+  }
+});
