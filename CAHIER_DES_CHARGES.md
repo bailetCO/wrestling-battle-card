@@ -1496,3 +1496,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Planche O1 de Corentin (niveau I) découpée sur fond transparent, 128 px : `public/ui/icones/objet-<nom>.webp`.
 - **Une image par niveau** (Corentin) : niveaux II et III = `objet-<nom>-2.webp` et `-3.webp` (planches O3 et O4, `direction-artistique/icones/PROMPTS_OBJETS.md`), le même objet qui monte en puissance (argent et halo bleu, puis or et aura). Tant qu'un niveau n'est pas dans `NIVEAUX_ILLUSTRES` (`src/page/objets.ts`), il montre l'image du niveau I. Le chiffre I/II/III reste dans la pastille dorée écrite par le jeu. Un test vérifie que chaque objet a son image.
 - Stand « Objets » du Marché de Noël (planche O2, 0.103.3) : `public/ui/noel/stand-objets.webp` (512 px), en vignette sur la ligne « Objets de lutteur » du Marché et en bannière en haut de la fenêtre d'achat des objets.
+
+## Cartes Créateur en pleine carte : images (0.103.4, 05/12/2026)
+- Illustrations verticales 1024 × 1536 de Corentin pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David (`public/createurs/<code>/champion.webp`, cadrage `50% 30%` dans `src/page/illustrations-createurs.ts`). Malik garde son image horizontale recadrée en attendant la sienne.
+- Badge « Creator Collection » peint (`public/ui/createurs/badge-createur.webp`, 256 px) : `BADGE_CREATEUR` (`src/page/carte-serie.ts`), à la place du logo WBC au centre des cartes Créateur.

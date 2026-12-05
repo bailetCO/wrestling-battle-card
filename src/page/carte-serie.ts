@@ -28,7 +28,7 @@ const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 // Badge Player du modèle personnage (ChatGPT, 04/12/2026).
 export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
 // Badge Créateur : provisoire, le logo WBC (prompt dans direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md).
-export const BADGE_CREATEUR = `${CLASSIQUE}badge-wbc.webp`;
+export const BADGE_CREATEUR = `${import.meta.env?.BASE_URL ?? './'}ui/createurs/badge-createur.webp`; // badge peint par Corentin (05/12/2026)
 const MARQUES = `${import.meta.env?.BASE_URL ?? './'}marques/`;
 export const BADGES_MARQUES: Record<string, string> = { Nemea: `${MARQUES}nemea-logo.webp` };
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
