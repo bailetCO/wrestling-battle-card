@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CARTES_CLASSIQUE, LUTTEURS, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_CLASSIQUE, SERIE_NOEL, creerHasard, trouverLutteur } from '../src/moteur';
 import { faceSerie } from '../src/page/carte-serie';
-import { ILLUSTRATIONS_CLASSIQUE } from '../src/page/illustrations-createurs';
+import { ILLUSTRATIONS_BASE_CLASSIQUE, ILLUSTRATIONS_CLASSIQUE } from '../src/page/illustrations-createurs';
+import { apparenceDe } from '../src/page/portrait';
 import { LUTTEURS_CLASSIQUES, TOTAL_CLASSIQUE, habillageClassique, dosDe, numeroSerie, serieDe, texteNumero } from '../src/page/series';
 import { carteConnue, depuisSauvegarde, nbExemplaires, nouvelleCollection, ouvrirBooster } from '../src/page/collection';
 import { ameliorationNoel, evoluerNoel } from '../src/page/noel';
@@ -143,4 +144,19 @@ test('classique : gardée par la sauvegarde, et une Légendaire devient Champion
   assert.equal(relue.dollars, 0);
   assert.equal(ameliorationNoel(relue, 'classique-jo')?.type, 'etoile');
   assert.equal(ameliorationNoel(relue, 'classique-quentin')?.type, 'etoile');
+});
+
+test('classique · série de base : nouvelles images aux bons formats, une par rareté atteignable (04/12/2026)', () => {
+  const ids = new Set(LUTTEURS_CLASSIQUES.map((l) => l.id));
+  for (const [id, s] of Object.entries(ILLUSTRATIONS_BASE_CLASSIQUE)) {
+    assert.ok(ids.has(id), `${id} : pas une épique ou légendaire de la série de base`);
+    const l = trouverLutteur(id);
+    assert.equal(s.dossier, `lutteurs/${l.nation}/${id}/classique/`);
+    assert.deepEqual(s.niveaux, l.rarete === 'legendaire' ? ['legendaire', 'champion'] : ['epique', 'legendaire', 'champion'], id);
+    for (const n of s.niveaux) assert.deepEqual(tailleWebp(`public/${s.dossier}${n}.webp`), [800, 1120], `${id} ${n}`);
+    assert.deepEqual(tailleWebp(`public/${s.dossier}presentation-mini.webp`), [600, 400], id);
+    assert.deepEqual(tailleWebp(`public/${s.dossier}visage.webp`), [200, 200], id);
+    // La carte affiche bien ses nouvelles images.
+    assert.ok(apparenceDe(l).images?.champion?.endsWith(`${s.dossier}champion.webp`), id);
+  }
 });

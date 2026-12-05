@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.89.3';
+export const VERSION = '0.90.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.90.0',
+    date: '2026-12-05',
+    lignes: [
+      'Collection Classique, série de base : 21 lutteurs de 7 nations ont de nouvelles illustrations, toutes différentes, dans l\'arène WBC.',
+      'Chaque rareté a sa scène : un moment autour du combat en Épique, l\'action en Légendaire et la victoire en Champion.',
+    ],
+  },
   {
     version: '0.89.3',
     date: '2026-12-05',

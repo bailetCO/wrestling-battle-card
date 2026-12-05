@@ -48,16 +48,16 @@ test('Marcus Stonewell (usa) : nom, chiffres inchangés, illustration selon le n
   assert.equal(registre.lutteurs.usa.sources.legendaire.scenario, 'L03');
   assert.equal(registre.lutteurs.usa.sources.champion.scenario, 'CH03');
   // Carte ouverte : l'illustration du niveau atteint (Légendaire, puis Champion après fusion).
-  assert.match(portraitSVG(m, 't', { scene: true }), /lutteurs\/usa\/usa\/legendaire\.webp/);
+  assert.match(portraitSVG(m, 't', { scene: true }), /lutteurs\/usa\/usa\/(classique\/)?legendaire\.webp/);
   const champ = avecGrade(m, 2);
   assert.equal(niveauCarte(m, 2), 'champion');
-  assert.match(portraitSVG(champ, 't', { scene: true }), /lutteurs\/usa\/usa\/champion\.webp/);
+  assert.match(portraitSVG(champ, 't', { scene: true }), /lutteurs\/usa\/usa\/(classique\/)?champion\.webp/);
   // Petits cadres : la présentation légère, chargée seulement quand elle s'affiche.
   const petit = portraitSVG(m, 't');
   assert.match(petit, /presentation-mini\.webp/);
   assert.match(petit, /loading="lazy"/);
   // Plus petites vignettes : le visage seul.
-  assert.match(portraitSVG(m, 't', { visage: true }), /usa\/visage\.webp/);
+  assert.match(portraitSVG(m, 't', { visage: true }), /usa\/(classique\/)?visage\.webp/);
   // Image de partage : la grande illustration du niveau.
   assert.match(portraitSVG(champ, 't', { grand: true }), /champion\.webp/);
 });
@@ -82,7 +82,7 @@ test('les 9 autres lutteurs USA : nom définitif, rareté de départ et scénari
     const e = registre.lutteurs[id];
     assert.deepEqual(Object.fromEntries(Object.entries(e.sources).filter(([n]) => n !== 'presentation').map(([n, s]) => [n, (s as { scenario: string }).scenario])), scenarios, id);
     assert.equal(e.sources.presentation.scenario, 'PRE');
-    for (const n of Object.keys(scenarios)) assert.match(portraitSVG(avecGrade(l, NIVEAUX.indexOf(n) - NIVEAUX.indexOf(rarete) + 1), 't', { scene: true }), new RegExp(`${id}/${n}\\.webp`), `${id} ${n}`);
+    for (const n of Object.keys(scenarios)) assert.match(portraitSVG(avecGrade(l, NIVEAUX.indexOf(n) - NIVEAUX.indexOf(rarete) + 1), 't', { scene: true }), new RegExp(`${id}/(classique/)?${n}\\.webp`), `${id} ${n}`);
   }
   // usa-10 : le studio a renommé Darius Westford en Darren Westford (V3.3), images inchangées.
   assert.equal(registre.lutteurs['usa-10'].nom_studio, 'Darren Westford');
@@ -132,7 +132,7 @@ test('les autres personnages ne changent pas : Cocoach, le Champion USA, les aut
   assert.doesNotMatch(portraitSVG(champUsa, 't', { visage: true }), /<img/);
   assert.equal(PERSONNAGES_STUDIO.cocoach, undefined);
   // Depuis l'intégration mondiale (0.36.0), les 12 délégations sont livrées : tous les lutteurs ont leur visage.
-  for (const l of LUTTEURS) assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/visage\\.webp`), l.id);
+  for (const l of LUTTEURS) assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/(classique/)?visage\\.webp`), l.id);
 });
 
 test('une vraie sauvegarde de la version publique 0.22.0 se relit : Marcus garde sa fusion Champion', () => {
@@ -156,8 +156,8 @@ test('Russie, Japon, Iran : les 30 lutteurs illustrés, noms du studio, 120 lutt
       assert.equal(s.dossier, `lutteurs/${nation}/${l.id}/`);
       assert.equal(registre.lutteurs[l.id].nom_studio, l.nom, `${l.id} : nom du studio`);
       assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
-      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
-      assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/visage\\.webp`));
+      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/(classique/)?${l.rarete}\\.webp`));
+      assert.match(portraitSVG(l, 't', { visage: true }), new RegExp(`${l.id}/(classique/)?visage\\.webp`));
     }
   }
   assert.equal(Object.keys(ILLUSTRATIONS_STUDIO).length, 120);
@@ -183,7 +183,7 @@ test('intégration mondiale (0.36.0) : les 80 lutteurs des 8 dernières déléga
       assert.equal(registre.lutteurs[l.id].nom_jeu, l.nom, `${l.id} : nom du jeu`);
       if (e) assert.equal(e.jeu, l.nom, `${l.id} : écart validé`);
       assert.equal(registre.lutteurs[l.id].rarete_de_depart, l.rarete);
-      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/${l.rarete}\\.webp`));
+      assert.match(portraitSVG(l, 't', { scene: true }), new RegExp(`${l.id}/(classique/)?${l.rarete}\\.webp`));
     }
   }
   // Non-régression : afrique-10 (origine « Côte d'Ivoire », avec apostrophe) est bien illustré.
