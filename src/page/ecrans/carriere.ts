@@ -44,7 +44,7 @@ export function ecranCombatMenu() {
         <button class="aide-btn badge-en-ligne" type="button" data-joueurs-en-ligne hidden>🟢 <b>·</b> en ligne</button>
       </nav>
       ${blocDefiJour()}
-      <section class="bloc">
+      <section class="bloc tuile-mode" style="--fond-mode:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/carriere.webp')">
         ${titreBloc('Carrière', boutonAide('carriere', 'Carrière', `<p>Bats les nations une à une : 5 lutteurs chacune, de plus en plus forts, le dernier est le boss. +1 médaille par victoire, et 1 booster pour chacune de tes ${R_.collection.boostersParJour.carriere} premières victoires du jour (ensuite +${R_.collection.dollarsApresPlafondCarriere} pièces) ; nation battue : 2 ou 3 boosters, 1 booster épique et ${R_.arene.medaillesParNation} médailles.</p>`))}
         ${S.collection.bonusTutoriel ? '<p class="bandeau-bonus">Tutoriel terminé : ta prochaine victoire en Carrière rapporte 2 boosters en bonus.</p>' : ''}
         <p>${areneTerminee(S.collection) ? 'Carrière terminée : réaffronte les boss pour gagner leur carte.' : `En cours : <b>${echap(etapeArene(S.collection).nation!.nom)}</b>, adversaire ${etapeArene(S.collection).rang + 1}/${PAR_NATION}.`}</p>
@@ -55,19 +55,19 @@ export function ecranCombatMenu() {
         ])}
         <a class="principal lien-bouton" href="#arene">Aller en Carrière</a>
       </section>
-      <section class="bloc">
+      <section class="bloc tuile-mode" style="--fond-mode:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/entrainement.webp')">
         ${titreBloc('Entraînement', boutonAide('entrainement', 'Entraînement', '<p>Une seule période : victoire à 10 points d\'écart, par tombé, ou aux points. Égalité à la fin : mort subite, le premier qui marque gagne. +1 médaille par victoire, sans booster.</p>'))}
         <p>Un combat rapide contre l'ordinateur, en une seule période.</p>
         ${pastilles([{ texte: '+1 médaille / victoire', ton: 'or' }, { texte: 'Sans booster' }])}
         <a class="principal lien-bouton" href="#rapide">S'entraîner contre l'ordinateur</a>
       </section>
-      ${fonctionVisible(S.collection, 'amis') ? `<section class="bloc">
+      ${fonctionVisible(S.collection, 'amis') ? `<section class="bloc tuile-mode" style="--fond-mode:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/amis.webp')">
         ${titreBloc('En ligne', boutonAide('en-ligne', 'En ligne', '<p><b>Combat classé</b> : un joueur de ta division, avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, pour le plaisir et les récompenses.</p>'))}
         <p>Affronte de vrais joueurs : classé ou entre amis.</p>
         <a class="principal lien-bouton" href="#amis" data-classe-direct>Combat classé</a>
         <a class="secondaire lien-bouton" href="#amis">Combat entre amis</a>
       </section>` : ''}
-      <section class="bloc tutos-courts">
+      <section class="bloc tutos-courts tuile-mode" style="--fond-mode:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp')">
         ${titreBloc('Tutoriels courts', boutonAide('tutos-courts', 'Tutoriels courts', '<p>Quelques écrans, puis une partie d\'essai guidée, pour découvrir un style de jeu. D\'autres tutoriels apparaissent au fil du mode histoire.</p>'))}
         ${(Object.keys(TUTOS) as IdTuto[]).map((id) => boutonTuto(id)).join('')}
       </section>

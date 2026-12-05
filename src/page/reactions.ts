@@ -6,6 +6,7 @@ import { REACTIONS, type DefReaction } from '../moteur';
 import { reactionDe } from '../../functions/src/reactions-regles';
 import { niveauCompte, type Collection } from './collection';
 import { BADGES, badgesGagnes } from './stats-joueur';
+import { jouer } from './son';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
 export const imageReaction = (r: DefReaction) => `${BASE}${r.visage}`;
@@ -59,6 +60,7 @@ export function montrerBulle(id: string, cote: 'moi' | 'lui') {
   el.setAttribute('role', 'status');
   el.innerHTML = `<img src="${imageReaction(r)}" alt="${nomQui[r.qui]}" width="56" height="56"><span>${phrase(r)}</span>`;
   document.body.append(el);
+  jouer('pop');
   setTimeout(() => el.remove(), REACTIONS.dureeBulleMs);
 }
 

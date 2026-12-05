@@ -982,6 +982,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         </section>
       </div>
       <section class="badges-ligne">
+        ${boutonReactions()}
         <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
         <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
         <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
@@ -993,7 +994,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         ${bulleCoach()}${bulleConseil(e)}
 
         <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}<span class="choisis-vite" aria-hidden="true">Choisis vite !</span></div>
-        <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}${boutonReactions()}</p>
+        <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}</p>
         ${S.mode !== 'ligne' && !S.tuto && outilsTestVisibles(S.collection.coach) ? '<button class="secondaire bouton-test" data-passer-combat>⏩ Passer le combat et gagner (test)</button>' : ''}
       </footer>
       ${panneauChat(e)}

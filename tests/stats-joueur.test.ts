@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
-import { BADGES, badgesGagnes, cartePreferee, lireStats, noterJour, noterResultat, statsDe, statsPubliques } from '../src/page/stats-joueur';
+import { BADGES, badgesGagnes, cartePreferee, lireStats, noterJour, noterResultat, prochainBadge, statsDe, statsPubliques } from '../src/page/stats-joueur';
 import { profilAmiValide } from '../functions/src/amis-regles';
 import { REGLES } from '../src/moteur';
 
@@ -63,4 +63,18 @@ test('Profil des amis : stats et badges validés par le serveur', () => {
   const vieux = profilAmiValide({ pseudo: 'Coco', niveau: 3, perso: null });
   assert.equal(vieux?.stats, undefined);
   assert.equal(profilAmiValide({ pseudo: 'Coco', niveau: 3, perso: null, stats: { v: -1, cp: '<x>' } })?.stats?.cp, null);
+});
+
+test('prochain badge : le badge à compteur le plus proche, compteur borné au but', () => {
+  const c = nouvelleCollection();
+  c.victoires = 134;
+  const p = prochainBadge(c)!;
+  // 134/500 (27 %) est plus loin que 0 série de feu, mais les cartes de départ comptent pour Collectionneur.
+  assert.ok(p.a <= p.but);
+  assert.ok(!badgesGagnes(c).includes(p.badge.id));
+  c.victoires = 99;
+  const q = prochainBadge(c)!;
+  assert.equal(q.badge.id, 'cent_victoires');
+  assert.equal(q.a, 99);
+  assert.equal(q.but, REGLES.badges.centVictoires);
 });

@@ -125,6 +125,26 @@ export function badgesGagnes(c: Collection): string[] {
   return BADGES.filter((b) => ok[b.id]).map((b) => b.id);
 }
 
+// Prochain badge à viser (audit du 05/12/2026, fiche 5) : parmi les badges à compteur pas encore gagnés, celui
+// dont le joueur est le plus près (en proportion). null s'il ne reste aucun badge à compteur.
+export function prochainBadge(c: Collection): { badge: Badge; a: number; but: number } | null {
+  const s = statsDe(c);
+  const cartes = cartesPossedees(c);
+  const ok = new Set(badgesGagnes(c));
+  const compteurs: [string, number, number][] = [
+    ['premiere_victoire', c.victoires, B.premiereVictoire], ['cent_victoires', c.victoires, B.centVictoires],
+    ['cinq_cents_victoires', c.victoires, B.cinqCentsVictoires], ['serie_de_feu', s.meilleureSerie, B.serieDeFeu],
+    ['roi_du_tombe', s.tombes, B.roiDuTombe], ['collectionneur', cartes, B.collectionneur],
+    ['collection_complete', cartes, LUTTEURS.length], ['fidele', s.meilleursJours, B.fidele],
+  ];
+  let m: { badge: Badge; a: number; but: number } | null = null;
+  for (const [id, a, but] of compteurs) {
+    if (ok.has(id)) continue;
+    if (!m || a / but > m.a / m.but) m = { badge: BADGES.find((b) => b.id === id)!, a: Math.min(a, but), but };
+  }
+  return m;
+}
+
 // Ce qui est partagé avec les amis (profil publié) : chiffres courts, validés par le serveur.
 export interface StatsPubliques { v: number; s: number; ms: number; ca: number; dm: number; cp: string | null }
 export function statsPubliques(c: Collection): StatsPubliques {

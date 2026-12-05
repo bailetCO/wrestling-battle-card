@@ -6,7 +6,7 @@
 export type NomSon =
   | 'clic' | 'action' | 'marque' | 'encaisse' | 'bloque' | 'rate' | 'periode' | 'alerte'
   | 'tombe' | 'victoire' | 'defaite' | 'niveau' | 'palier'
-  | 'booster' | 'gain' | 'commune' | 'rare' | 'epique' | 'legendaire' | 'champion';
+  | 'booster' | 'gain' | 'pop' | 'commune' | 'rare' | 'epique' | 'legendaire' | 'champion';
 
 export type NomVibration = 'marque' | 'encaisse' | 'tombe' | 'victoire' | 'defaite' | 'carteRare';
 
@@ -70,6 +70,8 @@ const SONS: Record<NomSon, (Note | Bruit)[]> = {
   palier: [...arpege(79, [0, 4, 7, 12], 0.09, 0.2, 'triangle', 0.25), { f: NOTE(91), t: 0.36, d: 0.6, forme: 'sine', v: 0.2 }],
   booster: [{ bruit: true, t: 0, d: 0.35, v: 0.35, filtre: 3000 }, { f: 300, t: 0, d: 0.3, forme: 'sine', v: 0.15, vers: 1200 }],
   gain: [{ f: NOTE(88), t: 0, d: 0.06, forme: 'square', v: 0.15 }, { f: NOTE(93), t: 0.07, d: 0.18, forme: 'square', v: 0.15 }],
+  // Bulle de réaction (audit du 05/12/2026, fiche 6) : un petit « pop » court et doux.
+  pop: [{ f: 420, t: 0, d: 0.07, forme: 'sine', v: 0.22, vers: 900 }],
   commune: [{ f: NOTE(79), t: 0, d: 0.15, forme: 'triangle', v: 0.2 }],
   rare: [...arpege(79, [0, 7], 0.08, 0.2, 'triangle', 0.22)],
   epique: [...arpege(76, [0, 4, 7, 11], 0.07, 0.25, 'triangle', 0.22)],

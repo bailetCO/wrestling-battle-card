@@ -14,7 +14,7 @@ import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
 import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
 import { blocBadges, blocStats, brancherBadges } from './badges';
-import { badgesGagnes, noterDivision, statsPubliques } from '../stats-joueur';
+import { badgesGagnes, noterDivision, prochainBadge, statsPubliques } from '../stats-joueur';
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
 import { adminConnu, ficheAdminManquante } from '../admin';
@@ -54,7 +54,7 @@ export function ecranProfil() {
           ${indicateurCompte()}</div>
       </section>
       ${blocStats(statsPubliques(c))}
-      ${blocBadges(badgesGagnes(c))}
+      ${blocBadges(badgesGagnes(c), 'Badges', prochainBadge(c))}
       ${blocMesReactions(c)}
       <section class="bloc">
         <h2>Compte</h2>

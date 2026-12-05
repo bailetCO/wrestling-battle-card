@@ -348,7 +348,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 }
 
 .badges-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12px 0; }
-.badges-ligne:has(.badges:empty + .badges:empty) { display: none; }
+.badges-ligne:has(.badges:empty + .badges:empty):not(:has(.reac-rond)) { display: none; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
 .badges.bleu { justify-content: flex-end; }
 .badge {
@@ -3858,3 +3858,25 @@ body.chrono-urgent .combat .choisis-vite {
 .eq-titre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .eq-titre .aide-rond { margin-left: auto; }
 .mon-equipe .eq-coach { background: linear-gradient(180deg, #17396f, #0e2a5a); border: 1.5px solid #e8b64c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+
+/* Audit visuel du 05/12/2026, fiche 4 : chaque mode du menu Combat devient une tuile illustrée, comme le Défi du jour
+   (fond déjà en ligne : carrière, entraînement, amis, tapis ; voile bleu nuit pour la lisibilité). */
+.tuile-mode { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(6, 17, 39, .3), rgba(6, 17, 39, .9) 58%), var(--fond-mode) center 30% / cover;
+  box-shadow: 0 0 0 2px #2b4a82, 0 8px 20px #0008; padding-top: 64px; }
+.tuile-mode .titre-aide { font-size: 24px; text-shadow: 0 2px 0 var(--contour), 0 0 12px #000; }
+.tuile-mode > p { text-shadow: 0 1px 2px #000; }
+.reac-rond { position: absolute; left: 6px; top: 10px; z-index: 7; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  background: radial-gradient(circle at 35% 30%, #5fa8ff, #1f56b8); box-shadow: 0 0 0 3px var(--contour), inset 0 -4px 0 #143d86, 0 4px 10px #000a; font-size: 24px; cursor: pointer; }
+.reac-rond img { width: 34px; height: 34px; }
+.reac-rond:active { transform: scale(.92); }
+/* Fiche 5 : stats du profil en trophées (icône peinte, chiffre Roboto Condensed très gras) et prochain badge. */
+.grille-stats.trophees > .trophee { display: flex; align-items: center; gap: 8px; text-align: left; }
+.trophee img { width: 40px; height: 40px; flex: none; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); }
+.trophee span { display: grid; min-width: 0; }
+.trophee b { font: 900 22px/1 var(--police); font-stretch: condensed; color: #fff; text-shadow: 0 2px 0 var(--contour); overflow-wrap: anywhere; }
+.trophee small { font: 700 12px/1.15 var(--police); color: #c9d6ee; }
+.prochain-badge { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(232, 182, 76, .1); box-shadow: inset 0 0 0 1.5px rgba(232, 182, 76, .55); }
+.prochain-badge img { flex: none; }
+.prochain-badge > span { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.prochain-badge small { font: 700 13px/1.2 var(--police); color: #ffd76a; }
+.prochain-badge small b { color: #fff; }

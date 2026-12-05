@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.98.0';
+export const VERSION = '0.99.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.99.0',
+    date: '2026-12-05',
+    lignes: [
+      'Combat : le bouton des réactions est maintenant un rond bleu, toujours au même endroit, sous ton coin rouge. Petit « pop » à chaque bulle.',
+      'Menu Combat : Carrière, Entraînement, En ligne et Tutoriels ont chacun leur grande tuile illustrée.',
+      'Profil : tes stats ressemblent à des trophées, et une jauge dorée montre ton prochain badge.',
+    ],
+  },
   {
     version: '0.98.0',
     date: '2026-12-05',
