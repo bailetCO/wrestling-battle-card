@@ -38,7 +38,7 @@ Dans l'ordre, de gauche à droite et de haut en bas :
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel.
 ```
 
-## G2. Planche de 4 icônes : Jeton de Noël, Défi du jour, Réactions, Stats
+## G2. Planche de 4 icônes : Jeton de Noël, Défi du jour, Réactions, Stats — ✅ intégrée le 05/12/2026 (0.100.0)
 - **Où** :
   1. **Jeton de Noël** : la monnaie de l'événement (Marché de Noël, quêtes par carte, défi du jour).
      Fichier `public/ui/icones/jeton-noel.webp`.

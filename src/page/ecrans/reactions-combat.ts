@@ -7,7 +7,7 @@ import { choixReactions, montrerBulle, noterEnvoi, peutReagir, reponseOrdi } fro
 import { S } from './commun';
 
 // Audit du 05/12/2026 (fiche 6) : un rond bleu (secondaire) toujours au même endroit, sous le coin rouge du joueur.
-export const boutonReactions = () => (S.tuto ? '' : '<button class="reac-rond" data-reactions aria-label="Réagir"><span aria-hidden="true">💬</span></button>');
+export const boutonReactions = () => (S.tuto ? '' : `<button class="reac-rond" data-reactions aria-label="Réagir"><img src="${import.meta.env?.BASE_URL ?? './'}ui/icones/reactions.webp" alt="" aria-hidden="true"></button>`);
 
 function fermerPanneau() { document.querySelector('.reac-panneau')?.remove(); document.querySelector('.reac-voile')?.remove(); }
 

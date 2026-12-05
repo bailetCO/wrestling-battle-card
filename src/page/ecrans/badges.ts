@@ -13,7 +13,7 @@ const nomCarte = (id: string | null) => { if (!id) return '—'; try { return tr
 export function blocStats(s: StatsPubliques, titre = 'Mes stats'): string {
   const div = DIVISIONS[s.dm];
   const t = (ico: string, nom: string, val: string) => `<div class="trophee"><img src="${BASE}ui/${ico}.webp" alt="" width="40" height="40"><span><b>${val}</b><small>${nom}</small></span></div>`;
-  return `<section class="bloc pf-mes-stats"><h2>${echap(titre)}</h2><div class="grille-stats trophees">
+  return `<section class="bloc pf-mes-stats"><h2><img class="titre-ico" src="${BASE}ui/icones/stats.webp" alt="" aria-hidden="true">${echap(titre)}</h2><div class="grille-stats trophees">
     ${t('icones/medaille', 'Victoires', String(s.v))}
     ${t(ICO_SERIE, 'Série actuelle', String(s.s))}
     ${t(ICO_SERIE, 'Meilleure série', String(s.ms))}

@@ -75,8 +75,8 @@ export const peutReagir = (maintenant = Date.now()) => maintenant - dernierEnvoi
 export const noterEnvoi = (maintenant = Date.now()) => { dernierEnvoi = maintenant; };
 
 // ---------- Dans un chat (général, pôle, amis) ----------
-// Un bouton 😀 à côté de « Envoyer » ouvre les réactions gagnées ; un toucher envoie la réaction.
-export const boutonReacChat = () => '<button type="button" class="secondaire reac-ouvrir" data-reac-chat aria-label="Réagir">😀</button>';
+// Un bouton (icône peinte « réactions ») à côté de « Envoyer » ouvre les réactions gagnées ; un toucher envoie la réaction.
+export const boutonReacChat = () => `<button type="button" class="secondaire reac-ouvrir" data-reac-chat aria-label="Réagir"><img src="${import.meta.env?.BASE_URL ?? './'}ui/icones/reactions.webp" alt="" aria-hidden="true"></button>`;
 export const zoneReacChat = (c: Collection) => `<div class="reac-zone" data-reac-zone hidden>${choixReactions(c, false)}</div>`;
 export function brancherReacChat(racine: ParentNode, envoyer: (id: string) => Promise<unknown>) {
   const zone = racine.querySelector<HTMLElement>('[data-reac-zone]');
@@ -91,6 +91,6 @@ export function brancherReacChat(racine: ParentNode, envoyer: (id: string) => Pr
 export function blocMesReactions(c: Collection): string {
   const n = reactionsGagnees(c).length;
   return `<section class="bloc mes-reactions"><h2>Mes réactions <small>${n}/${REACTIONS.liste.length}</small></h2>
-    <p class="note">À envoyer pendant un combat (💬 Réagir) et dans les chats (😀). Les autres se gagnent avec ton niveau et tes badges.</p>
+    <p class="note">À envoyer pendant un combat (bouton rond bleu) et dans les chats (bouton à côté de « Envoyer »). Les autres se gagnent avec ton niveau et tes badges.</p>
     ${choixReactions(c)}</section>`;
 }

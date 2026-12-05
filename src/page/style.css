@@ -3880,3 +3880,11 @@ body.chrono-urgent .combat .choisis-vite {
 .prochain-badge > span { display: grid; gap: 5px; flex: 1; min-width: 0; }
 .prochain-badge small { font: 700 13px/1.2 var(--police); color: #ffd76a; }
 .prochain-badge small b { color: #fff; }
+
+/* 0.100.0 : icônes peintes de la planche G2 (jeton de Noël, défi du jour, réactions, stats). */
+.jeton-noel { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -.3em; background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+.qj-gain .jeton-noel { width: 28px; height: 28px; }
+.defi-jour h2 .defi-ico, .pf-mes-stats h2 .titre-ico { width: 30px; height: 30px; vertical-align: -6px; margin-right: 6px; }
+.reac-ouvrir img { width: 28px; height: 28px; display: block; }
+.bouton-tuto .icone { width: 22px; height: 22px; vertical-align: -5px; }
+.offre-noel .jeton-noel, .boutique-noel h2 .jeton-noel { width: 1.35em; height: 1.35em; flex: none; }

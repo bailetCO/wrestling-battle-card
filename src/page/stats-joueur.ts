@@ -101,7 +101,7 @@ export const BADGES: Badge[] = [
   { id: 'division_or', nom: 'Division Or', texte: 'Atteins la division Or en ligne.', ico: 'divisions/platine' },
   { id: 'champion', nom: 'Champion', texte: 'Termine une carrière.', ico: 'icones/ceinture' },
   { id: 'clan', nom: 'Clan', texte: 'Rejoins un clan.', ico: 'icones/equipe-wbc' },
-  { id: 'defi_du_jour', nom: 'Défi du jour', texte: 'Réussis un défi du jour.', ico: 'icones/temps' },
+  { id: 'defi_du_jour', nom: 'Défi du jour', texte: 'Réussis un défi du jour.', ico: 'icones/defi-jour' },
   { id: 'fidele', nom: 'Fidèle', texte: `Joue ${B.fidele} jours de suite.`, ico: 'icones/quetes' },
 ];
 
