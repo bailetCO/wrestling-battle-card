@@ -24,7 +24,7 @@ import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../cla
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
-import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, trouverLutteur, niveauCarte, avecDeck, REGLES as R_, type DefLutteur } from '../../moteur';
+import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur } from '../../moteur';
 import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
@@ -34,12 +34,12 @@ import { dureeCourte, resteJusqua } from '../temps-restant';
 import { maintenant } from '../heure';
 import { NOUVEAUTES } from '../nouveautes';
 
-import { annonceEvenement } from './annonce-evenement';
+import { annonceEvenement, annonceNemea } from './annonce-evenement';
 import { annoncerD1, annoncerPole } from './annonces-d1-pole';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, defJouee, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -112,7 +112,7 @@ export const ICONE_MEDAILLE = '<svg class="ico-medaille" viewBox="0 0 24 24" ari
 
 // La carte telle que le joueur la possède : son deck, son grade, ses exemplaires.
 export function defJoueur(def: DefLutteur): DefLutteur {
-  return avecDeck(defPossede(S.collection, def.id), deckDe(S.collection, def.id));
+  return defJouee(S.collection, def.id);
 }
 
 // La carte du joueur avec l'illustration qu'il a choisie (29/11/2026), pour les petites faces de carte.
@@ -285,7 +285,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
       { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
       { href: '#saison', nom: 'Saison sportive', ico: 'saison', detail: `Saison ${c.saison.numero}`, verrou: saisonOuverte(c) ? undefined : `Club niveau ${R_.club.niveauSaison}` },
-      { href: '#fusion', nom: 'Fusion', ico: 'fusion', detail: (() => { const n = [...LUTTEURS, ...CHAMPIONS, ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => fusionPrete(c, l.id)).length; return n ? `${n} fusion${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}` : 'Monte tes cartes'; })(), verrou: verrou('fusion') }, // accès direct (Corentin, 04/12/2026)
+      { href: '#fusion', nom: 'Fusion', ico: 'fusion', detail: (() => { const n = [...LUTTEURS, ...CHAMPIONS, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES].filter((l) => fusionPrete(c, l.id)).length; return n ? `${n} fusion${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}` : 'Monte tes cartes'; })(), verrou: verrou('fusion') }, // accès direct (Corentin, 04/12/2026)
       ...(c.personnage ? [{ href: '#personnage', nom: 'Mon lutteur', ico: 'personnage-bleu', detail: `Quêtes ${c.personnage.quete}/${NB_QUETES_PERSO}` }] : []),
     ] },
     { titre: 'Compétitions', entrees: [
@@ -534,7 +534,7 @@ export function ecranMenu() {
   if (annoncerD1()) return;
   annoncerPole();
   // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
-  annonceEvenement();
+  if (!annonceEvenement()) annonceNemea();
 }
 
 // Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : une fenêtre de Darius dévoile la nouvelle

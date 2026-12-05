@@ -5,7 +5,7 @@
 // Sans affichage ; chiffres dans REGLES.equipe.
 
 import { REGLES, trouverLutteur } from '../moteur';
-import { possede, type Collection } from './collection';
+import { niveauCompte, possede, type Collection } from './collection';
 import { ETAPES } from './histoire';
 import { ID_PERSONNAGE } from './personnage';
 import { bonusDeCartes } from './bonus-equipe';
@@ -88,6 +88,62 @@ export function choisirCoach(c: Collection, id: string): string | null {
   eq.lutteurs = equipeDe(c).filter((x) => x !== id);
   eq.coach = id;
   return null;
+}
+
+// Bouton « Utiliser » de la Collection (05/12/2026, façon Clash Royale) : la carte choisie prend la place
+// touchée. place : l'id d'une carte de l'équipe (remplacée, elle retourne dans la collection), 'coach'
+// (l'ancien coach retourne dans la collection) ou null (une place vide de l'équipe). null si c'est fait,
+// sinon la raison.
+export function utiliserCarte(c: Collection, id: string, place: string | 'coach' | null): string | null {
+  if (!possede(c, id)) return 'Tu ne possèdes pas cette carte.';
+  if (place === 'coach') {
+    if (coachDe(c) === id) return 'C\'est déjà ton coach.';
+    return choisirCoach(c, id);
+  }
+  if (place === null) return ajouterEquipe(c, id);
+  return remplacerEquipe(c, place, id);
+}
+
+// 5 équipes (0.93.0, plan validé par Corentin le 05/12/2026) : l'équipe en cours est toujours dans c.equipe
+// (tout le jeu la lit là : combats, tournois, championnat) ; les autres sont rangées dans c.equipes. Chaque
+// équipe a ses 5 lutteurs et son coach. Les équipes 2 à 5 s'ouvrent aux niveaux de compte de
+// REGLES.equipe.niveauxEquipes.
+export const NB_EQUIPES = E.niveauxEquipes.length;
+export const equipeActive = (c: Collection) => c.equipeActive ?? 0;
+export const equipeOuverte = (c: Collection, i: number) => i >= 0 && i < NB_EQUIPES && niveauCompte(c) >= E.niveauxEquipes[i];
+export const niveauEquipe = (i: number) => E.niveauxEquipes[i];
+
+// Passe à l'équipe i (l'équipe en cours est rangée). null si c'est fait, sinon la raison.
+export function changerEquipeActive(c: Collection, i: number): string | null {
+  if (!equipeOuverte(c, i)) return `L'équipe ${i + 1} s'ouvre au niveau ${E.niveauxEquipes[i] ?? '?'} de ton compte.`;
+  const a = equipeActive(c);
+  if (i === a) return null;
+  const rangees = c.equipes ?? Array.from({ length: NB_EQUIPES }, () => null);
+  rangees[a] = { lutteurs: equipeDe(c), coach: c.equipe?.coach ?? null };
+  const suivante = rangees[i];
+  c.equipe = suivante ? { lutteurs: [...suivante.lutteurs], coach: suivante.coach } : { lutteurs: [], coach: null };
+  rangees[i] = null;
+  c.equipes = rangees;
+  c.equipeActive = i;
+  return null;
+}
+
+// L'équipe numéro i (en cours ou rangée), pour l'afficher sans la choisir.
+export function equipeNumero(c: Collection, i: number): { lutteurs: string[]; coach: string | null } {
+  if (i === equipeActive(c)) return { lutteurs: equipeDe(c), coach: coachDe(c) };
+  const e = c.equipes?.[i];
+  return { lutteurs: (e?.lutteurs ?? []).filter((id) => possede(c, id)), coach: e?.coach && possede(c, e.coach) ? e.coach : null };
+}
+
+// Championnat : seule l'équipe inscrite est verrouillée (les autres restent libres).
+export const estEquipeDuChampionnat = (c: Collection) => equipeActive(c) === (c.equipeChampionnat ?? 0); // inscrit avant la 0.93.0 : l'équipe 1
+// Après un changement validé par le championnat : l'équipe inscrite suit, qu'elle soit en cours ou rangée.
+export function suivreChangementChampionnat(c: Collection, lutteurs: string[]) {
+  const i = c.equipeChampionnat ?? 0;
+  if (i === equipeActive(c)) { assurer(c).lutteurs = [...lutteurs]; return; }
+  const rangees = c.equipes ?? Array.from({ length: NB_EQUIPES }, () => null);
+  rangees[i] = { lutteurs: [...lutteurs], coach: rangees[i]?.coach ?? null };
+  c.equipes = rangees;
 }
 
 export type { FamilleBonus, BonusFamille } from './bonus-equipe';

@@ -9,10 +9,10 @@
 //   l'habille pour toujours. La carte reste dans sa série (affichée habillée) et apparaît aussi à la fin
 //   de la série du style. Une carte ne reçoit pas le style de sa propre série.
 
-import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
+import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, SERIE_MARQUES, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
-export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique';
+export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques';
 export type IdStyle = 'noel';
 export const STYLES: IdStyle[] = ['noel'];
 export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
@@ -23,6 +23,7 @@ export const SERIES: { id: IdSerie; nom: string }[] = [
   { id: 'createurs', nom: 'Créateurs' },
   { id: 'noel', nom: 'Noël' },
   { id: 'classique', nom: 'Classique' },
+  { id: 'marques', nom: 'Marques & Sponsors' }, // 05/12/2026 (Nemea)
 ];
 
 // Série de base habillée en classique (Corentin, 03/12/2026) : les 24 épiques et 12 légendaires de la série de
@@ -37,6 +38,7 @@ export function serieDe(id: string): IdSerie {
   if (id === ID_PERSONNAGE || id === ID_ADVERSE || id.startsWith(`${ID_PERSONNAGE}-`)) return 'personnage';
   if (id.startsWith('noel-')) return 'noel';
   if (id.startsWith('classique-')) return 'classique';
+  if (id.startsWith('marque-')) return 'marques';
   if (id.startsWith('createur-')) return 'createurs';
   return 'base';
 }
@@ -87,11 +89,21 @@ const NUMEROS_CLASSIQUE = (() => {
 })();
 export const TOTAL_CLASSIQUE = NUMEROS_CLASSIQUE.size;
 
+// Collection Marques & Sponsors (05/12/2026) : même règle, dans l'ordre de SERIE_MARQUES (Épique, Légendaire, Champion).
+const NUMEROS_MARQUES = (() => {
+  const m = new Map<string, number>();
+  let n = 0;
+  for (const c of SERIE_MARQUES) for (const r of raretesDe('epique')) m.set(`${c.id}|${r}`, ++n);
+  return m;
+})();
+export const TOTAL_MARQUES = NUMEROS_MARQUES.size;
+
 // Numéro de l'illustration d'une carte à une rareté (null : pas de numéro, ex. carte Personnage ou créateur).
 export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; numero: number; total: number } | null {
   const serie = baseClassique(id) ? 'classique' : serieDe(id);
   if (serie === 'base') { const n = NUMEROS_BASE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_BASE } : null; }
   if (serie === 'noel') { const n = NUMEROS_NOEL.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NOEL } : null; }
+  if (serie === 'marques') { const n = NUMEROS_MARQUES.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_MARQUES } : null; }
   if (serie === 'classique') { const n = NUMEROS_CLASSIQUE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_CLASSIQUE } : null; }
   return null;
 }
@@ -168,6 +180,7 @@ export function refusStyle(e: EtatStyles, style: IdStyle, carte: string, possede
   if (!possede) return 'Tu ne possèdes pas cette carte.';
   if (serieDe(carte) === SERIE_DU_STYLE[style]) return 'Cette carte a déjà ce style : elle fait partie de sa série.';
   if (habillageClassique(carte)) return 'Les cartes classiques gardent toujours leur habillage.';
+  if (serieDe(carte) === 'marques') return 'Les cartes Marques & Sponsors gardent toujours leur habillage.';
   if (e.poses[carte]) return 'Cette carte a déjà ce style.';
   return null;
 }

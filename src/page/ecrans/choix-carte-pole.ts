@@ -13,6 +13,7 @@ import { carteDemandable, estChampionEchangeable, raretesDuJour } from '../dons-
 import { S, echap } from './commun';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { miniCarteLutteur } from './club';
+import { niveauDe } from './accueil';
 
 export type OngletChoix = 'demande' | 'echange';
 type Tri = 'rarete' | 'doubles' | 'nation';
@@ -43,7 +44,7 @@ export function fenetreChoixCarte(onglet: OngletChoix, actions: Actions, filtre 
     corps = `<div class="bandeau-choix">Aujourd'hui, tu peux demander :<br>${limite}</div>
       <div class="puces tri" role="group" aria-label="Filtrer par rareté">${['toutes', ...raretes].map((r) => `<button class="puce ${filtre === r ? 'actif' : ''}" data-filtre="${r}" aria-pressed="${filtre === r}">${r === 'toutes' ? 'Toutes' : NOM_RARETE[r as keyof typeof NOM_RARETE]}</button>`).join('')}</div>
       ${cartes.length
-        ? `<div class="grille-mini miniatures grille-choix">${cartes.map((l) => `<button class="choix-double ${choisi === l.id ? 'pris' : ''}" data-choix="${l.id}" aria-pressed="${choisi === l.id}">${miniCarteLutteur(l, jaugeFusion(l.id))}</button>`).join('')}</div>`
+        ? `<div class="grille-mini miniatures grille-choix">${cartes.map((l) => `<button class="choix-double ${choisi === l.id ? 'pris' : ''}" data-choix="${l.id}" aria-pressed="${choisi === l.id}">${miniCarteLutteur(l, jaugeFusion(l.id), '', niveauDe(l.id))}</button>`).join('')}</div>`
         : '<p class="note">Aucune de tes cartes ne peut être demandée aujourd\'hui avec ce filtre.</p>'}`;
     bouton = choisi ? `<button class="principal" data-valider>Demander ${echap(trouverLutteur(choisi).nom)}</button>` : '<p class="note">Touche la carte que tu veux demander.</p>';
   } else {
@@ -54,7 +55,7 @@ export function fenetreChoixCarte(onglet: OngletChoix, actions: Actions, filtre 
     corps = `<div class="bandeau-choix">Propose un de tes doubles : un membre du pôle touche « Je prends » et vous faites le transfert ensemble.<br><small>Un Champion du Monde s'échange seulement contre un autre Champion, ${PRIX_ECHANGE_CHAMPION} pièces chacun.</small></div>
       <div class="puces tri" role="group" aria-label="Trier tes doubles">${(['rarete', 'doubles', 'nation'] as Tri[]).map((t) => `<button class="puce ${tri === t ? 'actif' : ''}" data-tri="${t}" aria-pressed="${tri === t}">${{ rarete: 'Rareté', doubles: 'Doubles', nation: 'Nation' }[t]}</button>`).join('')}</div>
       ${doubles.length
-        ? `<div class="grille-mini miniatures grille-choix">${doubles.map(({ l, n }) => `<button class="choix-double ${choisi === l.id ? 'pris' : ''}" data-choix="${l.id}" aria-pressed="${choisi === l.id}">${miniCarteLutteur(l, estChampionEchangeable(l.id) ? `×${n} · ${PRIX_ECHANGE_CHAMPION} 🪙` : `×${n} en trop`)}</button>`).join('')}</div>`
+        ? `<div class="grille-mini miniatures grille-choix">${doubles.map(({ l, n }) => `<button class="choix-double ${choisi === l.id ? 'pris' : ''}" data-choix="${l.id}" aria-pressed="${choisi === l.id}">${miniCarteLutteur(l, estChampionEchangeable(l.id) ? `×${n} · ${PRIX_ECHANGE_CHAMPION} 🪙` : `×${n} en trop`, '', niveauDe(l.id))}</button>`).join('')}</div>`
         : '<p class="note">Tu n\'as aucun double pour l\'instant.</p>'}`;
     bouton = choisi ? `<button class="principal" data-valider>Proposer ${echap(trouverLutteur(choisi).nom)} en transfert</button>` : '<p class="note">Touche le double que tu proposes.</p>';
   }

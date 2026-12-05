@@ -1,7 +1,10 @@
+import { noterClan } from '../stats-joueur';
 // Écrans des clans (étape C1, 29/11/2026) : section « Clan » de Social (créer, chercher, demander,
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
 
+import { boutonReacChat, brancherReacChat, htmlReactionChat, zoneReacChat } from '../reactions';
+import { sansReactionsPassees } from '../../../functions/src/reactions-regles';
 import { annoncerPole } from './annonces-d1-pole';
 import { lireFichesPole, type FicheLue } from '../entrainement-pole-en-ligne';
 import { classerPole, plafondDe, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
@@ -54,6 +57,7 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
   try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Pôle Espoir</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
   if (!racine.contains(bloc)) return;
   // Déjà dans un clan : la section disparaît de Social, le clan s'ouvre depuis Mon Club (Corentin, 30/11/2026).
+  if (mien && !S.collection.stats?.clan) { noterClan(S.collection); sauver(S.collection); } // badge « Clan » (0.93.0)
   if (mien) { bloc.remove(); return; }
   oublierCodeClan(); // sans clan : le code d'un ancien clan ne sert plus
   const lien = lireLienClan();
@@ -389,8 +393,8 @@ function demarrerChat(clan: ClanLu, uid: string) {
     <form class="form-chat" data-form-chat>
       <label class="visuellement-cache" for="message-clan">Ton message</label>
       <textarea id="message-clan" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à ton pôle…"></textarea>
-      <button class="principal" type="submit">Envoyer</button>
-    </form>
+      <button class="principal" type="submit">Envoyer</button>${boutonReacChat()}
+    </form>${zoneReacChat(S.collection)}
     <p class="erreur etat-chat" role="alert"></p>
     <div class="deck-boutons choix-pole"><button class="principal" data-choisir="demande">🃏 Demander une carte</button><button class="secondaire" data-choisir="echange">🔄 Échanger un double</button></div>
     <button class="lien" data-masquer-chat>Masquer le chat</button>`;
@@ -402,7 +406,7 @@ function demarrerChat(clan: ClanLu, uid: string) {
     if (location.hash !== '#clan' || onglet !== 'chat' || !document.body.contains(liste)) { clearInterval(minuteurChat); return; }
     if (document.hidden) return;
     let msgs;
-    try { msgs = await lireMessages(clan.id); } catch { etat.textContent = 'Pas de connexion au chat : nouvel essai dans quelques secondes.'; return; }
+    try { msgs = sansReactionsPassees(await lireMessages(clan.id), Date.now()); } catch { etat.textContent = 'Pas de connexion au chat : nouvel essai dans quelques secondes.'; return; }
     const cle = msgs.map((m) => `${m.id}:${m.recus ?? ''}`).join(',');
     if (cle === dernier) return;
     dernier = cle;
@@ -415,7 +419,7 @@ function demarrerChat(clan: ClanLu, uid: string) {
         <span class="mc-tete"><strong>${echap(m.pseudo)}</strong><small>${heure(m.quand)}</small></span>
         ${m.type === 'transfert'
           ? `<p>propose un double : <strong>${echap(carte?.nom ?? m.carte ?? '')}</strong>${carte ? ` (${NOM_RARETE[carte.rarete].toLowerCase()})` : ''}.</p>${moi ? `<button class="secondaire petit-bouton" data-salle="${echap(m.code ?? '')}">Retourner dans la salle</button>` : `<button class="principal petit-bouton" data-salle="${echap(m.code ?? '')}">Je prends : ouvrir le transfert</button>`}`
-          : `<p>${echap(m.texte)}</p>`}
+          : m.reaction ? htmlReactionChat(m.reaction) : `<p>${echap(m.texte)}</p>`}
         <span class="mc-liens">${moi ? '' : `<button class="lien" data-signaler="${m.id}">Signaler</button>`}${peutSupprimer(clan, uid, m) ? `<button class="lien danger" data-supprimer-msg="${m.id}">Supprimer</button>` : ''}</span>
       </li>`;
     }).join('') : '<li class="note">Aucun message pour l\'instant : lance la discussion !</li>';
@@ -447,6 +451,9 @@ function demarrerChat(clan: ClanLu, uid: string) {
       actionClan('supprimerMessage', { message: b.dataset.supprimerMsg }).then(() => { dernier = ''; return relire(); }).catch((e) => { etat.textContent = (e as Error).message; });
     }));
   };
+  brancherReacChat(zone, (reaction) => actionClan('message', { type: 'reaction', reaction, age15: true })
+    .then(() => { etat.textContent = ''; dernier = ''; return relire(); })
+    .catch((e) => { etat.textContent = (e as Error).message; }));
   zone.querySelector('[data-form-chat]')!.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const champ = zone.querySelector<HTMLTextAreaElement>('#message-clan')!;

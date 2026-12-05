@@ -15,17 +15,18 @@ import { dessinLancement } from '../arbitre';
 import { idCarteCreateur } from '../createurs';
 import { ETIQUETTE_RESULTAT, resultatsDuTour, type ResultatAction } from '../resultats';
 import { boutonSon, brancherBoutonSon } from './reglages-son';
+import { boutonReactions, brancherReactions } from './reactions-combat';
 import { jouer, vibrer } from '../son';
 // Écran de combat : boutons, récapitulatif, mode Enchaînement, déroulé d'un tour et fenêtres.
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { chronoDebutant, niveauCompte, deckDe, defPossede, styleDe, sauver } from '../collection';
+import { chronoDebutant, niveauCompte, defJouee, defPossede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -134,7 +135,7 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
   const depart = S.endurancesAvant ? Math.max(0, (S.endurancesAvant[j] / max) * 100) : cible;
   const seuil = seuilPrecision(max);
   const repere = (seuil / max) * 100;
-  const chance = chanceReussite(precisionDe(l.endurance), max);
+  const chance = chanceReussite(precisionDe(l.endurance), max, l.def);
   const etatPrecision = chance >= 1 ? 'pleine' : chance >= 0.6 ? 'moyenne' : 'faible';
   return `
     <div class="endu ${coin}">
@@ -159,7 +160,7 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   if (attaque && l.derniereReussie === R_.combos.contreTemps.avant) return 1;
   if (a === 'tour_hanche' && l.def.force > e.joueurs[S.ORDI].def.force) return 1;
   const malus = attaque && l.malusPrecisionTours > 0 && a !== 'simple_jambe' ? R_.matraquage.malusPrecision : 0;
-  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax);
+  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def);
 }
 
 export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): string {
@@ -971,16 +972,17 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   const o = e.joueurs[S.ORDI];
 
   app.innerHTML = `
-    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp)">
+    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp);--fond-arene:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/arene.webp)">
       <div class="haut-combat">
         ${tableau(e)}
         <section class="jauges" aria-label="Endurance">
           ${barre(h, S.HUMAIN, 'rouge', 'Toi', o.endurance)}
-          <span class="jauges-vs" aria-hidden="true">VS</span>
+          <div class="jauges-milieu"><span class="jauges-vs" aria-hidden="true">VS</span><div class="chrono-place"></div></div>
           ${barre(o, S.ORDI, 'bleu', adv(), h.endurance)}
         </section>
       </div>
       <section class="badges-ligne">
+        ${boutonReactions()}
         <div class="badges rouge">${badges(e, S.HUMAIN)}${S.bonusEnCours?.moi ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.moi * 100)} %`) : ''}</div>
         <div class="badges bleu">${badges(e, S.ORDI)}${S.bonusEnCours?.lui ? pastilleBonus(icone('bonus-nation'), `${S.bonusEnCours.equipe ? 'Bonus d\'équipe (force)' : 'Bonus de nation'} : +${Math.round(S.bonusEnCours.lui * 100)} %`) : ''}</div>
         <p class="bonus-texte" role="status" aria-live="polite" hidden></p>
@@ -991,14 +993,18 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
         ${S.mode === 'ligne' ? '<p class="statut" aria-live="polite"></p>' : ''}
         ${bulleCoach()}${bulleConseil(e)}
 
-        <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}</div>
+        <div class="actions-zone">${e.enchainement ? paveSequence(e) : boutonsActions(e, 'tour')}<span class="choisis-vite" aria-hidden="true">Choisis vite !</span></div>
         <p class="graine">${S.mode === 'ligne' ? `Salle ${S.codeSalle.toUpperCase()} · combat n° ${S.vueLigne?.graine ?? ''}` : S.tuto ? 'Combat guidé' : `Combat n° ${S.partie!.hasard.graine}`} · <button class="lien" data-quitter>${S.tuto ? 'Quitter le tutoriel' : 'Abandonner'}</button> · ${boutonSon()}</p>
         ${S.mode !== 'ligne' && !S.tuto && outilsTestVisibles(S.collection.coach) ? '<button class="secondaire bouton-test" data-passer-combat>⏩ Passer le combat et gagner (test)</button>' : ''}
       </footer>
       ${panneauChat(e)}
     </main>`;
+  // « Choisis vite ! » au croisement des 4 actions (dans leur grille quand elle existe).
+  const vite = app.querySelector('.choisis-vite'), grilleActions = app.querySelector('.actions-zone .grille');
+  if (vite && grilleActions) grilleActions.append(vite);
   brancherChat();
   brancherBoutonSon(app);
+  brancherReactions(app);
   // Pastilles de bonus : un appui affiche l'effet quelques secondes.
   const texteBonus = app.querySelector<HTMLElement>('.bonus-texte');
   let minuteur = 0;
@@ -1283,6 +1289,12 @@ export function lancerDefi(idHumain: string, code: string) {
 // des joueurs venus dans la journée (avec leur image s'ils en ont une) ; sans réseau, ma collection seule.
 let sansBuff = false;
 let ordiImpose: DefLutteur | undefined;
+// Défi du jour (0.96.0) : la carte prêtée au joueur (il n'a pas besoin de l'avoir), sans buff ni bonus d'équipe.
+let humainImpose: DefLutteur | undefined;
+export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number, niveau: Niveau) {
+  humainImpose = def;
+  lancer(def.id, idOrdi, graine, false, niveau);
+}
 export const ID_PERSO_ORDI = 'personnage-ordi';
 export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
@@ -1323,6 +1335,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   if (location.hash) history.replaceState(null, '', location.pathname);
   S.mode = 'solo';
   S.defiCreateur = null;
+  S.defiJour = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;
@@ -1344,8 +1357,9 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? avecBonusEquipe(avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
+  humainImpose = undefined;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).
   if (premierCombatCarriere(S.collection, !!ctx, rapide, !!essai)) S.partie.rendreDebutant();
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;

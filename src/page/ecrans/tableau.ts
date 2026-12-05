@@ -20,6 +20,7 @@ import { jourParis } from '../phrases-chargement';
 import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
+import { remplirPublication } from './publication';
 
 // Bouton « Tableau de bord » sur l'accueil, seulement pour un administrateur (30/11/2026), avec le
 // nombre de photos en attente.
@@ -488,7 +489,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -516,6 +517,7 @@ export function ecranTableau() {
   void pret.then(() => { if (zoneEnLigne.isConnected) remplirEnLigne(zoneEnLigne); });
   const zoneClasses = app.querySelector<HTMLElement>('.zone-classes')!;
   void pret.then((oui) => { if (oui && zoneClasses.isConnected) remplirClasses(zoneClasses); });
+  void pret.then((oui) => { const z = app.querySelector<HTMLElement>('.zone-publication'); if (oui && z) remplirPublication(z); }); // mise à jour du soir (01/12/2026)
   void pret.then(() => lireVisites(30)).then((v) => { if (zoneVisites.isConnected) remplirVisites(zoneVisites, v.parJour, v.total); }).catch(() => { /* pas administrateur, ou règles pas encore en ligne */ });
   const zoneAlertes = app.querySelector<HTMLElement>('.zone-alertes')!;
   void pret.then(() => lireJoueursAvecCompte()).then((j) => { if (zoneJoueurs.isConnected) remplirJoueurs(zoneJoueurs, j); remplirAlertes(zoneAlertes, j); }).catch(() => { /* pas administrateur : rien à montrer */ });

@@ -460,7 +460,9 @@ export const REGLES = {
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
 
   // combatsSansChrono (0.69.7, choix de Corentin) : pas de chrono d'action pendant les 3 premiers combats contre l'ordinateur.
-  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5, combatsSansChrono: 3 },
+  // urgent, vibration (05/12/2026, refonte du combat) : les dernières secondes « frappent » (chrono rouge,
+  // bords rouges, « Choisis vite ! »), avec une vibration de `vibration` millisecondes par seconde (Android).
+  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
@@ -632,6 +634,8 @@ export const REGLES = {
   // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
   equipe: {
     places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    // 5 équipes (0.93.0) : niveau de compte qui ouvre chaque équipe (la 1re dès le départ).
+    niveauxEquipes: [1, 5, 10, 15, 20],
     paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],
   },
 
@@ -795,6 +799,23 @@ export const REGLES = {
     // Anciennes tailles (avant le 30/11/2026) → nouvelles, pour convertir les sauvegardes.
     anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
     diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3
+  },
+  // Objets de lutteur (Corentin, 05/12/2026, src/moteur/objets.ts) : gagnés aux événements, posés sur une
+  // carte Lutteur et retirables. Un seul objet par emplacement (maillot, tête, outil) : 3 au plus par carte.
+  // Ils comptent partout, en ligne et dans les tournois compris. Niveaux I, II, III (indice 1 à 3).
+  objets: {
+    niveaux: [1, 2, 3] as const,
+    // Maillot (un par famille d'action) : I et II baissent le coût de l'action d'une case du deck (au choix
+    // du joueur, quelle que soit sa famille) ; III baisse toutes les actions de la famille du maillot.
+    maillotCase: [0, 1, 2, 0] as const, // niveau → endurance en moins sur la case choisie (III : 0)
+    maillotFamille: [0, 0, 0, 1] as const, // niveau → endurance en moins sur chaque action de la famille
+    coutPlancher: 2, // un objet ne fait jamais passer le coût d'une action sous 2 (déjà plus bas : inchangé)
+    ecouteurs: [0, 0.05, 0.1, 0.15] as const, // part de la baisse de précision en moins (5, 10, 15 %)
+    casque: [0, 0.03, 0.06, 0.09] as const, // chance de réussite minimale en plus (+3, +6, +9 points)
+    corde: [0, 1, 2, 3] as const, // endurance max en plus
+    poids: [0, 5, 10, 15] as const, // force en plus
+    serviette: [0, 0.01, 0.02, 0.03] as const, // récupération en plus (+1, +2, +3 points)
+    maxInventaire: 99, // exemplaires d'un même objet gardés au plus
   },
   // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
   // par Corentin avant d'apparaître. Format des illustrations du jeu (3:2, comme 1152 × 768).
@@ -1020,6 +1041,14 @@ export const REGLES = {
 
   // Niveau de compte : +1 toutes les 15 médailles, seulement pour montrer l'expérience du joueur.
   compte: { medaillesParNiveau: 15 },
+
+  // Badges du profil (0.93.0, succès à vie, visibles par les amis) : seuil de chaque badge.
+  // victoires : victoires en tout ; serie : meilleure série de victoires ; tombes : victoires par tombé ;
+  // cartes : cartes différentes trouvées ; division : division en ligne atteinte (2 = Or) ; jours : jours de jeu de suite.
+  badges: {
+    premiereVictoire: 1, centVictoires: 100, cinqCentsVictoires: 500, serieDeFeu: 10, roiDuTombe: 25,
+    collectionneur: 50, division: 2, champion: 1, defiDuJour: 1, fidele: 7,
+  },
 
   lutte: { chance: 1 / 10, pointsMin: 1, pointsMax: 2 },
   toursSansEnduranceAvantTombe: 3,
@@ -1322,6 +1351,34 @@ export const EVENEMENT_NOEL = {
   // booster (pas par carte) qu'une de ses cartes soit remplacée par une carte Noël dévoilée, en priorité une
   // que le joueur n'a pas. Du début de l'événement jusqu'au 31 décembre inclus (jours de Paris).
   dansBoosters: { fin: '2026-12-31', chances: { classique: 0.01, rare: 0.03, epique: 0.05 } },
+  // Jetons de Noël (0.95.0, plan validé par Corentin le 05/12/2026) : la monnaie de l'événement. Gagnés avec les
+  // quêtes « Gagne 5 combats avec… » (toutes visibles en même temps) et le défi du jour ; dépensés au Marché de
+  // Noël (qui remplace la boutique de Noël en pièces). Après la fin de l'événement, les jetons qui restent sont
+  // changés en pièces (`piecesParJeton` chacun).
+  // Objets de lutteur pendant Noël (Corentin, 05/12/2026, src/page/objets-noel.ts) : en plus des récompenses
+  // habituelles. Un joueur qui a déjà réussi reçoit l'objet à sa prochaine visite de l'accueil.
+  objets: {
+    quetesJetons: { 'jn-perso': 'corde-1', 'jn-noel': 'casque-1', 'jn-classique': 'poids-1', 'jn-japon': 'maillot-attaque-1', 'jn-usa': 'maillot-defense-1', 'jn-iran': 'maillot-contre-1', 'jn-epique': 'ecouteurs-2', 'jn-legendaire': 'serviette-2', 'jn-feinte': 'maillot-feinte-2', 'jn-contre': 'maillot-contre-2' } as Record<string, string>,
+    semaines: { 'noel-s1': 'maillot-attaque-3', 'noel-s2': 'casque-3', 'noel-s3': 'ecouteurs-3', 'noel-s4': 'corde-3' } as Record<string, string>,
+    defiDuJour: 1, // niveau de l'objet tiré au hasard (d'après la date) pour un défi du jour réussi
+    marche: { 1: 150, 2: 350 } as Record<number, number>, // prix en jetons au Marché de Noël (les III ne s'achètent pas)
+  },
+  jetons: {
+    piecesParJeton: 2,
+    marche: { style: 150, carte: 400, booster: 1200, buff: 120 }, // prix en jetons (booster : un par jour ; buff : un buff +1 %)
+    quetes: [
+      { id: 'jn-perso', titre: 'ta carte Personnage', type: 'personnage', valeur: '', but: 5, jetons: 120 },
+      { id: 'jn-noel', titre: 'une carte de la série Noël', type: 'serie', valeur: 'noel', but: 5, jetons: 150 },
+      { id: 'jn-classique', titre: 'une carte classique', type: 'serie', valeur: 'classique', but: 5, jetons: 120 },
+      { id: 'jn-japon', titre: 'une carte du Japon', type: 'nation', valeur: 'japon', but: 5, jetons: 100 },
+      { id: 'jn-usa', titre: 'une carte des États-Unis', type: 'nation', valeur: 'usa', but: 5, jetons: 100 },
+      { id: 'jn-iran', titre: 'une carte d\'Iran', type: 'nation', valeur: 'iran', but: 5, jetons: 100 },
+      { id: 'jn-epique', titre: 'une carte Épique', type: 'niveau', valeur: 'epique', but: 5, jetons: 100 },
+      { id: 'jn-legendaire', titre: 'une carte Légendaire ou mieux', type: 'niveau', valeur: 'legendaire', but: 5, jetons: 150 },
+      { id: 'jn-feinte', titre: 'une spéciale Feinte', type: 'speciale', valeur: 'feinte', but: 5, jetons: 100 },
+      { id: 'jn-contre', titre: 'une spéciale Contre', type: 'speciale', valeur: 'contre', but: 5, jetons: 100 },
+    ] as { id: string; titre: string; type: 'personnage' | 'serie' | 'nation' | 'niveau' | 'speciale'; valeur: string; but: number; jetons: number }[],
+  },
 };
 
 // Tournoi de Noël (03/12/2026, choix de Corentin) : événement en ligne créé par l'administrateur. Chaque joueur
@@ -1476,9 +1533,132 @@ export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 
+// Collection « Marques & Sponsors » (Corentin, 05/12/2026) : cartes des marques partenaires, avec leur accord
+// (Nemea : accord donné, visuels à faire valider avant la publication). Illustrations de WBC Studio, pleine carte, une
+// par rareté (public/marques/<id sans « marque- »>/). Statistiques et actions d'un lutteur Épique de la série de base
+// (`modele`, choisi par Corentin). Rareté de départ Épique, puis Légendaire et Champion du Monde par la fusion.
+export const SERIE_MARQUES: { id: string; nom: string; marque: string; modele: string }[] = [
+  { id: 'marque-nemea-darius', nom: 'Le Stand de Darius', marque: 'Nemea', modele: 'europe-puissant' }, // poids lourd, suplex
+  { id: 'marque-nemea-cocoach', nom: 'Nemea Stand', marque: 'Nemea', modele: 'turquie-3' }, // technicien, feintes et ceintures
+];
+export const CARTES_MARQUES: DefLutteur[] = SERIE_MARQUES.map((c) => {
+  const base = LUTTEURS.find((x) => x.id === c.modele)!;
+  return { ...base, id: c.id, nom: c.nom, origine: `Sponsor · ${c.marque}`, rarete: 'epique', depart: false,
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+});
+// Événement Nemea (Corentin, 05/12/2026) : du `debut` à la `fin` (jours de Paris, inclus). La collection, ses cartes
+// et les fonds de chargement Nemea apparaissent au `debut` (avant : seulement pour l'administrateur, en aperçu) ; les
+// cartes gagnées restent ensuite. Quêtes toutes visibles en même temps, chacune réussie une fois : 1 exemplaire de sa
+// carte (5 quêtes par carte : de quoi la monter Champion du Monde par la fusion, 3 exemplaires puis 2 de plus).
+// Types : victoires, combats en ligne joués, victoires en ligne, victoires par tombé, boosters ouverts, fusions
+// (étoiles comprises), victoires avec une carte de la collection Marques & Sponsors.
+export type QueteMarque = 'victoires' | 'enLigne' | 'victoiresEnLigne' | 'tombes' | 'boosters' | 'fusions' | 'carteMarque';
+export const EVENEMENT_NEMEA = {
+  debut: '2026-12-26',
+  fin: '2027-01-01',
+  quetes: [
+    { id: 'nemea-c1', carte: 'marque-nemea-cocoach', titre: 'Gagne 5 combats', type: 'victoires', but: 5 },
+    { id: 'nemea-c2', carte: 'marque-nemea-cocoach', titre: 'Joue 3 combats en ligne', type: 'enLigne', but: 3 },
+    { id: 'nemea-c3', carte: 'marque-nemea-cocoach', titre: 'Fais 1 fusion', type: 'fusions', but: 1 },
+    { id: 'nemea-c4', carte: 'marque-nemea-cocoach', titre: 'Ouvre 3 boosters', type: 'boosters', but: 3 },
+    { id: 'nemea-c5', carte: 'marque-nemea-cocoach', titre: 'Gagne 3 combats avec une carte Nemea', type: 'carteMarque', but: 3 },
+    { id: 'nemea-d1', carte: 'marque-nemea-darius', titre: 'Gagne 10 combats', type: 'victoires', but: 10 },
+    { id: 'nemea-d2', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats en ligne', type: 'victoiresEnLigne', but: 5 },
+    { id: 'nemea-d3', carte: 'marque-nemea-darius', titre: 'Gagne 3 combats par tombé', type: 'tombes', but: 3 },
+    { id: 'nemea-d4', carte: 'marque-nemea-darius', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6 },
+    { id: 'nemea-d5', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats avec une carte Nemea', type: 'carteMarque', but: 5 },
+  ] as { id: string; carte: string; titre: string; type: QueteMarque; but: number }[],
+};
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }
+
+// Défi du jour (0.96.0, plan validé par Corentin le 05/12/2026) : un défi par jour (jours de Paris). Une
+// carte prêtée (le joueur n'a pas besoin de l'avoir), un adversaire, le niveau de l'ordinateur et une
+// condition de victoire. Un jour sur deux, un défi de la liste de Claude (DEFIS_JOUR, vérifiés par
+// simulation : scripts/defis-du-jour.ts) ; les autres jours, un défi fabriqué par le jeu. Liste épuisée :
+// les défis de Claude reviennent plus durs (« Défi du jour – Spécial »), en alternance avec ceux du jeu.
+// Récompense : moins d'essais = plus de récompense ; le premier essai ne compte pas (paliers par essai :
+// 1er et 2e essai 100 %, puis 75 %, 50 %, 25 %). Semaine : médailles et pièces ; week-end : un booster
+// (épique à 100 %, rare à 75 %, classique sinon) ; pendant l'événement de Noël, des jetons en plus.
+export type ConditionDefi = { type: 'victoire' } | { type: 'tombe' } | { type: 'ecart'; points: number } | { type: 'sansPeriodePerdue' };
+export interface DefDefiJour { id: string; titre: string; carte: string; adversaire: string; niveau: 'normal' | 'fort'; condition: ConditionDefi }
+export const DEFI_JOUR = {
+  debut: '2026-12-05', // premier jour (défi de Claude n° 1)
+  paliersEssais: [1, 1, 0.75, 0.5, 0.25], // part de la récompense selon l'essai réussi (au-delà : le dernier)
+  semaine: { medailles: 6, pieces: 120 },
+  weekEnd: { booster100: 'epique', booster75: 'rare', boosterSinon: 'classique' } as const,
+  jetonsEvenement: 80,
+};
+// Liste de Claude (05/12/2026) : 30 défis vérifiés en combat complet (taux de réussite d'un bon joueur en
+// commentaire, entre 25 et 65 %). Liste épuisée le 2027-02-03 : JARVIS le signale dans le tableau de bord.
+export const DEFIS_JOUR: DefDefiJour[] = [
+  { id: 'c01', titre: "Échauffement : Mert Yalderen (rare) contre Cameron Ashfield (rare)", carte: 'turquie-5', adversaire: 'usa-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 44 %
+  { id: 'c02', titre: "Premier test : Mert Yalderen (rare) contre Javokhir Rashidov (épique)", carte: 'turquie-5', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'victoire' } }, // 60 %
+  { id: 'c03', titre: "Garde haute : Cameron Ashfield (rare) contre Sergei Volkov (épique)", carte: 'usa-4', adversaire: 'russie-5', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 48 %
+  { id: 'c04', titre: "Sans trembler : Kubat Arkenov (commune) contre Ren Kazemori (rare)", carte: 'kirghizistan-3', adversaire: 'japon-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 26 %
+  { id: 'c05', titre: "Le tacticien : Riku Moriyama (commune) contre Adrian Valdoren (épique)", carte: 'japon-7', adversaire: 'europe-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 42 %
+  { id: 'c06', titre: "Rester froid : Emin Zardanel (épique) contre Lasha Bakurveli (commune)", carte: 'azerbaidjan-10', adversaire: 'georgie-4', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 47 %
+  { id: 'c07', titre: "Patience : Azamat Kervan (commune) contre Caleb Ashford (rare)", carte: 'kirghizistan-10', adversaire: 'usa-5', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
+  { id: 'c08', titre: "Contrôle total : Erlan Toktosunov (épique) contre Viktor Arden (commune)", carte: 'kirghizistan-5', adversaire: 'europe-10', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 40 %
+  { id: 'c09', titre: "Face au mur : Alikhan Tursanek (rare) contre Dmitri Karsenov (rare)", carte: 'kazakhstan-6', adversaire: 'russie-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 27 %
+  { id: 'c10', titre: "La bonne lecture : Issa Dambaré (rare) contre Ozan Karaberen (légendaire)", carte: 'afrique-defenseur', adversaire: 'turquie-1', niveau: 'fort', condition: { type: 'victoire' } }, // 53 %
+  { id: 'c11', titre: "Vision de jeu : Burak Demirven (épique) contre Kubat Arkenov (commune)", carte: 'turquie-4', adversaire: 'kirghizistan-3', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 50 %
+  { id: 'c12', titre: "Sang-froid : Selim Karaveren (commune) contre Ulugbek Ravzani (commune)", carte: 'turquie-8', adversaire: 'ouzbekistan-8', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 30 %
+  { id: 'c13', titre: "Le pressing : Erik Nordvahl (commune) contre Emre Yildizhan (épique)", carte: 'europe-9', adversaire: 'turquie-3', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 58 %
+  { id: 'c14', titre: "Coup de maître : Farid Zeyran (commune) contre Alexei Volzaren (commune)", carte: 'azerbaidjan-8', adversaire: 'russie', niveau: 'fort', condition: { type: 'victoire' } }, // 55 %
+  { id: 'c15', titre: "Jamais lâcher : Haruto Mizunari (commune) contre Armand Valtoren (rare)", carte: 'japon', adversaire: 'europe-6', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 53 %
+  { id: 'c16', titre: "Le grand écart : Takeshi Kurogane (légendaire) contre Jaylen Brooks (rare)", carte: 'japon-5', adversaire: 'usa-9', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 35 %
+  { id: 'c17', titre: "Dernier souffle : Otabek Mirzanel (commune) contre Nurlan Bekzaren (épique)", carte: 'ouzbekistan-5', adversaire: 'kazakhstan-5', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 34 %
+  { id: 'c18', titre: "Sur le fil : Pavel Zoravin (rare) contre Reza Kaviranel (commune)", carte: 'russie-contre', adversaire: 'iran-6', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
+  { id: 'c19', titre: "David contre Goliath : Dmitri Karsenov (rare) contre Levan Kvaratskhelia (légendaire)", carte: 'russie-4', adversaire: 'georgie-2', niveau: 'fort', condition: { type: 'victoire' } }, // 49 %
+  { id: 'c20', titre: "Sans faute : Sora Takemori (commune) contre Timur Velkanov (commune)", carte: 'japon-10', adversaire: 'russie-7', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
+  { id: 'c21', titre: "La remontada : Emre Yildizhan (épique) contre Murad Zervanel (rare)", carte: 'turquie-3', adversaire: 'azerbaidjan-9', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
+  { id: 'c22', titre: "Le mur : Ousmane Tiraré (rare) contre Javokhir Rashidov (épique)", carte: 'afrique-9', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'ecart', points: 6 } }, // 36 %
+  { id: 'c23', titre: "Feu sacré : Kenzo Takemori (épique) contre Arash Zandivar (commune)", carte: 'japon-8', adversaire: 'iran-3', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 60 %
+  { id: 'c24', titre: "Ordinateur fort : Dmitri Karsenov (rare) contre Giorgi Vardaneli (rare)", carte: 'russie-4', adversaire: 'georgie-6', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 46 %
+  { id: 'c25', titre: "Domination : Mason Blackridge (épique) contre Elvin Narzade (légendaire)", carte: 'usa-6', adversaire: 'azerbaidjan-1', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 28 %
+  { id: 'c26', titre: "Démonstration : Dmitri Karsenov (rare) contre Sardor Mirzavel (commune)", carte: 'russie-4', adversaire: 'ouzbekistan-4', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 51 %
+  { id: 'c27', titre: "Le chrono : Pavel Zoravin (rare) contre Aibek Saryven (commune)", carte: 'russie-contre', adversaire: 'kirghizistan-7', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 44 %
+  { id: 'c28', titre: "Le piège : Timur Velkanov (commune) contre Alexei Voranek (commune)", carte: 'russie-7', adversaire: 'russie-10', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 54 %
+  { id: 'c29', titre: "Le sommet : Erik Nordvahl (commune) contre Sergei Volkov (épique)", carte: 'europe-9', adversaire: 'russie-5', niveau: 'fort', condition: { type: 'victoire' } }, // 43 %
+  { id: 'c30', titre: "Le boss final : Kamran Vezari (commune) contre Erik Nordvahl (commune)", carte: 'azerbaidjan-2', adversaire: 'europe-9', niveau: 'fort', condition: { type: 'victoire' } }, // 41 %
+];
+
+// ---------- Réactions (0.97.0, plan validé par Corentin le 05/12/2026) ----------
+// Un visage (Darius, Cocoach, JARVIS) et une phrase, envoyés en combat (contre l'ordinateur ou en ligne) et dans les
+// chats (général, pôle, amis). Dans un chat, une réaction disparaît au bout d'une heure. 8 offertes dès le départ,
+// les autres se gagnent (niveau de compte ou badge du profil).
+export type GainReaction = { niveau: number } | { badge: string };
+export interface DefReaction { id: string; qui: 'darius' | 'cocoach' | 'jarvis'; visage: string; phrase: string; gain?: GainReaction }
+export const REACTIONS = {
+  dureeChatMs: 3_600_000, // une réaction de chat disparaît après 1 h
+  dureeBulleMs: 3000, // la bulle reste 3 s à l'écran pendant un combat
+  delaiCombatMs: 3000, // une réaction toutes les 3 s au plus en combat
+  ordiRepondProba: 0.5, // l'ordinateur répond à une réaction une fois sur deux
+  ordiRepondDelaiMs: 1500,
+  liste: [
+    // Offertes dès le départ
+    { id: 'darius-bravo', qui: 'darius', visage: 'personnages/darius/expressions/content.webp', phrase: 'Bien joué !' },
+    { id: 'darius-attention', qui: 'darius', visage: 'personnages/darius/expressions/mefiant.webp', phrase: 'Attention à toi…' },
+    { id: 'darius-plan', qui: 'darius', visage: 'personnages/darius/expressions/malin.webp', phrase: 'J\'ai un plan.' },
+    { id: 'cocoach-allez', qui: 'cocoach', visage: 'cocoach/expressions/vainqueur.webp', phrase: 'On lâche rien !' },
+    { id: 'cocoach-oups', qui: 'cocoach', visage: 'cocoach/expressions/vaincu.webp', phrase: 'Oups…' },
+    { id: 'cocoach-gg', qui: 'cocoach', visage: 'cocoach/expressions/content.webp', phrase: 'Beau combat !' },
+    { id: 'jarvis-rire', qui: 'jarvis', visage: 'personnages/jarvis/visage-rire.webp', phrase: 'Ha ha !' },
+    { id: 'jarvis-wow', qui: 'jarvis', visage: 'personnages/jarvis/visage-etonne.webp', phrase: 'Impressionnant !' },
+    // À gagner
+    { id: 'darius-facile', qui: 'darius', visage: 'personnages/darius/expressions/arrogant.webp', phrase: 'Trop facile.', gain: { niveau: 5 } },
+    { id: 'cocoach-tout', qui: 'cocoach', visage: 'cocoach/expressions/arrogant.webp', phrase: 'C\'est tout ?', gain: { niveau: 10 } },
+    { id: 'jarvis-calcul', qui: 'jarvis', visage: 'personnages/jarvis/visage-malin.webp', phrase: 'Calcul terminé.', gain: { niveau: 15 } },
+    { id: 'darius-respect', qui: 'darius', visage: 'personnages/darius/expressions/vaincu.webp', phrase: 'Respect.', gain: { niveau: 20 } },
+    { id: 'darius-champion', qui: 'darius', visage: 'personnages/darius/expressions/vainqueur.webp', phrase: 'Champion !', gain: { badge: 'cent_victoires' } },
+    { id: 'cocoach-vois', qui: 'cocoach', visage: 'cocoach/expressions/mefiant.webp', phrase: 'Je te vois venir…', gain: { badge: 'roi_du_tombe' } },
+    { id: 'jarvis-fier', qui: 'jarvis', visage: 'personnages/jarvis/visage-fier.webp', phrase: 'Analyse : excellent.', gain: { badge: 'defi_du_jour' } },
+    { id: 'jarvis-hmm', qui: 'jarvis', visage: 'personnages/jarvis/visage-reflechit.webp', phrase: 'Hmm… intéressant.', gain: { badge: 'fidele' } },
+  ] as DefReaction[],
+};

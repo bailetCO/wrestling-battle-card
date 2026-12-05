@@ -17,6 +17,8 @@
 // Firestore : chatGeneral/<id> (lu par les joueurs connectés, écrit seulement ici), chatJoueurs/<uid> (dernier
 // message, muet ; serveur seulement), chatMasques/<id> (texte d'un message masqué ; administrateur seulement).
 
+import { REACTIONS } from '../../src/moteur/config.js';
+import { reactionDe } from './reactions-regles.js';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -41,6 +43,9 @@ async function nettoyer() {
   const lot = db().batch();
   let n = 0;
   vieux.docs.forEach((d) => { if (d.data().epingle !== true) { lot.delete(d.ref); lot.delete(db().doc(`chatSignales/${d.id}`)); n++; } });
+  // Réactions de plus d'une heure (0.97.0) : effacées.
+  const passees = await db().collection('chatGeneral').where('quand', '<', Date.now() - REACTIONS.dureeChatMs).orderBy('quand', 'desc').limit(100).get();
+  passees.docs.forEach((d) => { if (typeof d.data().reaction === 'string' && d.data().epingle !== true) { lot.delete(d.ref); lot.delete(db().doc(`chatSignales/${d.id}`)); n++; } });
   if (n) await lot.commit();
 }
 
@@ -104,16 +109,19 @@ export const chat = onCall(OPTIONS, async (requete) => {
     const j = (await refJoueur.get()).data() as { dernier?: number; muet?: number } | undefined;
     if (!admin && estMuet(j?.muet, maintenant)) refus('JARVIS t\'a mis en pause dans le chat : tu pourras écrire plus tard.');
     if (!admin && maintenant - Number(j?.dernier ?? 0) < DELAI_CHAT) refus('Doucement : attends quelques secondes entre deux messages.');
-    const m = verifierMessageChat(d.texte, !admin && d.age15 !== true);
+    // Réaction (0.97.0) : un visage et une phrase de la liste, pas de texte libre.
+    const reac = d.reaction === undefined ? null : reactionDe(d.reaction);
+    if (d.reaction !== undefined && !reac) refus('Réaction inconnue.');
+    const m = reac ? { texte: reac.phrase } : verifierMessageChat(d.texte, !admin && d.age15 !== true);
     if (typeof m === 'string') refus(m);
     const pseudo = equipe ? PSEUDO_EQUIPE : verifierPseudoChat(d.pseudo, admin);
     if (!pseudo) refus('Pseudo invalide : change-le dans ton profil.');
     const t = (m as { texte: string }).texte;
-    const msg: MessageChat = { uid, pseudo: pseudo!, texte: t, quand: maintenant, type: equipe ? 'equipe' : 'joueur', ...(equipe && d.epingle === true ? { epingle: true } : {}) };
+    const msg: MessageChat = { uid, pseudo: pseudo!, texte: t, quand: maintenant, type: equipe ? 'equipe' : 'joueur', ...(equipe && d.epingle === true ? { epingle: true } : {}), ...(reac ? { reaction: reac.id } : {}) };
     const ref = await db().collection('chatGeneral').add(msg);
     await refJoueur.set({ dernier: maintenant }, { merge: true });
     // JARVIS guide le joueur s'il reconnaît une question sur le jeu.
-    const r = equipe ? null : reponseChatJarvis(t);
+    const r = equipe || reac ? null : reponseChatJarvis(t);
     if (r) {
       const rep: MessageChat = { uid: 'jarvis', pseudo: PSEUDO_JARVIS, texte: r, quand: maintenant + 1, type: 'jarvis', cite: { pseudo: pseudo!, texte: t.slice(0, 120) } };
       await db().collection('chatGeneral').add(rep);

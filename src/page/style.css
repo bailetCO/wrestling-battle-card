@@ -348,7 +348,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 }
 
 .badges-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12px 0; }
-.badges-ligne:has(.badges:empty + .badges:empty) { display: none; }
+.badges-ligne:has(.badges:empty + .badges:empty):not(:has(.reac-rond)) { display: none; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
 .badges.bleu { justify-content: flex-end; }
 .badge {
@@ -2613,6 +2613,26 @@ button.pieces-offre b { display: inline-flex; align-items: center; gap: 3px; fon
 .buff-offre-ico { width: 64px; height: 64px; object-fit: contain; }
 .buff-offre:disabled { opacity: .6; }
 
+/* ---------- Objets de lutteur (05/12/2026) ---------- */
+.bloc-objets { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); text-align: left; }
+.bloc-objets h3 { margin: 0 0 4px; font: 700 16px var(--police); }
+.obj-ligne { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--tapis-ligne); text-align: left; }
+.obj-ligne > div { flex: 1; display: grid; gap: 2px; }
+.obj-ligne b { font: 700 15px var(--police); }
+.obj-ligne small { color: var(--doux); font-size: 13px; line-height: 1.3; }
+.obj-ligne.bouton { width: 100%; background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); border-radius: 12px; padding: 8px 10px; color: var(--texte); cursor: pointer; }
+.obj-boutons { display: grid; gap: 4px; justify-items: end; }
+.obj-choix, .obj-inventaire { display: grid; gap: 8px; }
+.obj-inventaire .obj-ligne { background: var(--tapis-clair); border: 2px solid var(--tapis-ligne); border-radius: 12px; padding: 8px 10px; }
+.obj-intro p { color: var(--doux); }
+.obj-ico { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #17396f, #061127); box-shadow: 0 0 0 2px var(--or); }
+.obj-ico .obj-img { width: 80%; height: 80%; object-fit: contain; }
+.obj-ico b { position: absolute; right: -4px; bottom: -4px; min-width: 20px; padding: 0 4px; border-radius: 999px; background: var(--or); color: #061127; font: 800 11px/18px var(--police); text-align: center; box-shadow: 1px 1px 0 var(--encre); }
+.obj-ico.vide { background: transparent; box-shadow: 0 0 0 2px var(--doux) inset; border-radius: 50%; color: var(--doux); font: 700 22px var(--police); opacity: .8; }
+.obj-ico[data-niveau="3"] { box-shadow: 0 0 0 2px var(--or), 0 0 10px rgba(232, 182, 76, .6); }
+.mini-carte .mc-objets { position: absolute; top: 22%; right: -6px; z-index: 3; display: grid; gap: 3px; }
+.obj-ico.mini { width: 24px; height: 24px; box-shadow: 0 0 0 1.5px var(--or), 1px 1px 0 var(--encre); }
+.obj-ico.mini b { display: none; }
 /* Boutique (29/11/2026) : pièces et médailles restent visibles en haut pendant le défilement. */
 .monnaie-collante { position: sticky; top: 0; z-index: 6; padding: calc(6px + env(safe-area-inset-top)) 0 8px; background: linear-gradient(var(--nuit) 80%, transparent); }
 /* Collection : buff posé visible en haut à gauche de la carte, sous le badge de puissance (29/11/2026). */
@@ -2890,8 +2910,11 @@ body::before {
 
 /* Accueil allégé (1er/12/2026) : rond « Modes » (4 petites icônes) et panneau de tous les modes. */
 .lb-modes { border: 0; cursor: pointer; padding: 0; }
-.lb-modes-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 62%; height: 62%; }
-.lb-modes-ico { width: 100%; height: 100%; object-fit: contain; }
+/* Taille fixe des 4 icônes (05/12/2026) : avec des tailles en %, Safari les affichait trop grandes et elles
+   recouvraient le mot « Modes » sur les petits écrans. La grille suit la hauteur du bouton. */
+.lb-modes-grille { --ico: clamp(15px, 2.6dvh, 22px); flex: none; display: grid; grid-template-columns: repeat(2, var(--ico)); grid-template-rows: repeat(2, var(--ico)); gap: 2px; }
+.lb-modes-ico { display: block; width: var(--ico); height: var(--ico); object-fit: contain; }
+.lb-modes .wbc-o { flex: none; line-height: 1.1; }
 .modes-cat { margin: 14px 0 6px; font-size: 1em; color: var(--orange); text-transform: uppercase; letter-spacing: .04em; }
 .modes-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mode-tuile { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; }
@@ -3057,6 +3080,11 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-champion-noel .cs-int { inset: 4.9cqw; box-shadow: inset 0 0 0 .7cqw #ffd76a, inset 0 0 0 1.4cqw #0d0d0f; }
 .cs-champion-noel .cs-int::after { background: linear-gradient(125deg, transparent 20%, rgba(255,215,106,.22) 40%, rgba(176,0,26,.18) 55%, transparent 75%); }
 .cs-champion-noel .cs-nom { color: rgba(255,225,122,.6); }
+/* Collection Marques & Sponsors (05/12/2026) : cadre noir, blanc et rouge ; or mêlé de rouge en Champion du Monde. */
+.cs-marques { --cs-cadre: repeating-linear-gradient(135deg, #f4f4f4 0 2cqw, #c8102e 2cqw 4cqw, #111 4cqw 6cqw); --cs-f1: #16070a; --cs-f2: #050203; --cs-filet: #e5394a; --cs-accent: #ffffff; }
+.cs-marques.cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #c8102e 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
+.cs-marques .cs-badge-marque { object-fit: contain; }
+.cs-marques .cs-collection { color: rgba(255,255,255,.92); }
 /* Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir ») */
 .cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
 .cs-n-fond { opacity: .75; animation-duration: 22s; }
@@ -3099,6 +3127,9 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .boutique-noel { background: linear-gradient(160deg, rgba(138,0,16,.35), rgba(6,17,39,.9)); box-shadow: inset 0 0 0 1.5px rgba(255,215,106,.45); }
 .offre-noel { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.1); }
 .offre-noel img { width: 46px; height: 46px; flex: none; object-fit: contain; }
+.offre-noel img.stand-objets { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+/* Stand « Objets » (planche O2 de Corentin, 05/12/2026) : bannière en haut de la fenêtre des objets à acheter. */
+.banniere-stand-objets { display: block; width: 100%; max-height: 200px; object-fit: cover; object-position: center 55%; border-radius: 14px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
 .offre-noel span { flex: 1; display: grid; gap: 2px; }
 .offre-noel small { color: var(--doux); }
 
@@ -3501,6 +3532,7 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 /* Fenêtre « Choisir ta carte » du pôle (04/12/2026, style Clash Royale à la façon WBC). */
 .voile:has(.choix-carte-pole) .fenetre { display: flex; flex-direction: column; overflow: hidden; }
 .choix-carte-pole { display: flex; flex-direction: column; min-height: 0; max-height: calc(92dvh - 36px); }
+.cc-tete, .cc-onglets, .cc-bas { flex: none; }
 .cc-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cc-tete h2 { margin: 0; font-size: 22px; }
 .cc-tete .fermer-croix { position: static; float: none; margin: 0; flex: none; }
@@ -3675,3 +3707,229 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 .jc-form textarea { width: 100%; resize: none; font: inherit; }
 .jc-form button { min-height: 44px; }
 .jc-etat:empty { display: none; }
+/* Mise à jour du soir (01/12/2026) : bloc du tableau de bord et écran « Version de test réservée ». */
+.tb-versions { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.tb-pub-boutons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tb-pub-message { font-weight: 700; }
+.porte-test { min-height: 100dvh; display: grid; align-content: center; gap: 16px; padding: 24px 0; }
+.porte-test .lien-bouton { text-align: center; }
+
+/* ---------- Refonte de l'écran de combat (05/12/2026, maquette validée par Corentin) ---------- */
+/* Fond : l'arène ; le tapis de lutte passe dans la zone d'affichage des actions. */
+main.combat {
+  background: linear-gradient(rgba(6, 17, 39, .25), rgba(6, 17, 39, .25) 40%, rgba(6, 17, 39, .75)), var(--fond-arene, none) center top / cover no-repeat, var(--arene);
+}
+.combat .jauges { background: linear-gradient(180deg, rgba(13, 31, 69, .85), rgba(6, 17, 39, .7)); }
+.combat .case {
+  position: relative; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(75% 60% at 50% 50%, rgba(6, 17, 39, 0) 0%, rgba(6, 17, 39, .55) 100%), var(--fond-tapis, none) center 42% / 108% auto no-repeat, #0b1630;
+  border: 3px solid #f2a33a;
+  box-shadow: 0 0 0 4px rgba(6, 17, 39, .8), 0 10px 30px rgba(0, 0, 0, .6), inset 0 0 40px rgba(0, 0, 0, .5);
+}
+.combat .case.cartes-vs { background: none; border: 0; box-shadow: none; }
+/* Le chrono sous le « VS », entre les deux barres d'endurance, avec un anneau qui se vide. */
+.jauges-milieu { display: grid; justify-items: center; gap: 2px; }
+.chrono-place { display: grid; justify-items: center; align-content: center; height: 72px; }
+.chrono-place:empty { display: none; }
+.chrono-vs {
+  position: relative; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, #13254d 60%, #0a1630); box-shadow: 0 0 0 3px #f2a33a, 0 4px 10px rgba(0, 0, 0, .6);
+  transition: width .2s, height .2s;
+}
+.chrono-vs::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(#ffd76a var(--p, 100%), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%);
+}
+.chrono-vs b { position: relative; font: 900 22px/1 var(--police); font-variant-numeric: tabular-nums; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+.chrono-vs-libelle { font: 700 10px var(--police); color: #c9d6f2; white-space: nowrap; }
+.chrono-place.urgent .chrono-vs { width: 60px; height: 60px; background: radial-gradient(circle, #6b0a17 55%, #2a0309); box-shadow: 0 0 0 4px #ff3b4e, 0 0 26px 8px rgba(255, 40, 60, .75); }
+.chrono-place.urgent .chrono-vs::before { background: conic-gradient(#ff3b4e var(--p, 100%), transparent 0); }
+.chrono-place.urgent .chrono-vs b { font-size: 36px; color: #fff; text-shadow: 0 0 12px #ff3b4e, 0 3px 0 #5a0010; }
+.chrono-place.urgent .chrono-vs-libelle { color: #ff8a95; }
+/* Chaque seconde « frappe » : le chiffre surgit en grand puis se pose. */
+.chrono-vs b.frappe { animation: frappe-chrono .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes frappe-chrono { 0% { transform: scale(2.1); opacity: .2; } 60% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1); } }
+/* Bords de l'écran rouges et actions qui s'allument. */
+body.chrono-urgent:has(main.combat)::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; box-shadow: inset 0 0 70px 16px rgba(255, 30, 50, .55); animation: bords-chrono 1s ease-in-out infinite alternate; }
+@keyframes bords-chrono { from { opacity: .65; } to { opacity: 1; } }
+body.chrono-urgent .combat .pave button[data-action]:not([disabled]) { box-shadow: 0 0 0 2px #ff3b4e, 0 0 16px rgba(255, 59, 78, .7); }
+/* « Choisis vite ! » au milieu des 4 actions : pastille transparente, pas un bouton (le doigt passe au travers). */
+.actions-zone, .actions-zone .grille { position: relative; }
+.choisis-vite { display: none; }
+body.chrono-urgent .combat .choisis-vite {
+  display: block; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none; white-space: nowrap;
+  padding: 4px 14px; border-radius: 999px; font: 900 14px/1.2 var(--police); letter-spacing: .02em; color: #fff;
+  background: rgba(120, 8, 24, .35); border: 2px solid rgba(255, 59, 78, .85); box-shadow: 0 0 14px rgba(255, 40, 60, .6);
+  text-shadow: 0 1px 2px #000; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  transform: translate(-50%, -50%); animation: rebond-choisis .8s ease-in-out infinite;
+}
+@keyframes rebond-choisis { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .chrono-vs b.frappe, body.chrono-urgent .combat .choisis-vite, body.chrono-urgent::after { animation: none; } }
+
+/* ---------- Collection : « Infos / Utiliser » (05/12/2026, façon Clash Royale) ---------- */
+.galerie .grille-mini { position: relative; }
+.mini-carte.carte-choisie { position: relative; z-index: 4; transform: scale(1.06); box-shadow: 0 0 0 3px #ffd76a, 0 8px 22px rgba(0, 0, 0, .6); border-radius: 10px; transition: transform .15s; }
+.choix-carte {
+  position: absolute; z-index: 5; transform: translateX(-50%); display: grid; gap: 6px; width: max(110px, 30%);
+  padding: 6px; border-radius: 12px; background: rgba(6, 17, 39, .92); box-shadow: 0 0 0 2px #f2a33a, 0 10px 24px rgba(0, 0, 0, .65);
+  animation: apparait-choix .14s ease-out;
+}
+.choix-carte button { margin: 0; padding: 8px 6px; min-height: 0; font-size: 15px; width: 100%; }
+@keyframes apparait-choix { from { opacity: 0; transform: translateX(-50%) scale(.85); } }
+/* Mode « Sélectionne une carte à remplacer » : l'équipe et le coach bougent, la carte choisie en bas. */
+.eq-utiliser-titre {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; text-align: center; font: 900 17px/1.2 var(--police);
+  color: #1b1200; background: linear-gradient(180deg, #ffe38a, #f2a33a); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+.mode-utiliser > .note, .mode-utiliser .eq-voir, .mode-utiliser .eq-coach .note, .mode-utiliser .alerte-douce { display: none; }
+.mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: tremble-place .5s ease-in-out infinite; box-shadow: 0 0 0 2px rgba(255, 215, 106, .8); border-radius: 10px; }
+.mode-utiliser .eq-place:nth-child(2n), .mode-utiliser .eq-coach .eq-place { animation-delay: -.25s; }
+@keyframes tremble-place { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.galerie:has(.barre-utiliser) { padding-bottom: 170px; }
+.mode-utiliser .eq-bonus { display: none; }
+.barre-utiliser {
+  position: fixed; z-index: 40; left: 8px; right: 8px; bottom: calc(8px + var(--hauteur-onglets, 64px) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 10px; padding: 6px 70px 6px 10px;
+  border-radius: 16px; background: rgba(6, 17, 39, .95); box-shadow: 0 0 0 2px #f2a33a, 0 10px 26px rgba(0, 0, 0, .7);
+}
+.bu-carte { width: 48px; }
+.bu-texte { display: grid; justify-items: start; gap: 2px; }
+.bu-texte .petit-bouton { margin: 2px 0 0; }
+.barre-utiliser small { color: #c9d6f2; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: none; } }
+
+/* Mes stats et badges du profil (0.93.0) */
+.grille-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grille-stats div{padding:8px 10px;border-radius:12px;background:#0d1f45;box-shadow:inset 0 0 0 1px #2b4a8a;min-width:0}
+.grille-stats small{display:block;color:#8fb3ff;font:700 12px var(--police)}
+.grille-stats b{display:block;font:900 20px/1.2 var(--police);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-badges h2 small{font-size:14px;color:#ffd76a;margin-left:6px}
+.grille-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge-profil{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:6px 2px;min-height:0;border-radius:12px;background:#0d1f45;box-shadow:inset 0 0 0 1px #2b4a8a;color:#fff;font:800 10px/1.15 var(--police);text-align:center}
+.badge-profil img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 4px #000)}
+.badge-profil.off img{filter:grayscale(1) brightness(.45)}
+.badge-profil.off span{color:#7d8bab}
+.profil-ami .pf-mes-stats,.profil-ami .pf-badges{margin:10px 0 0;padding:0;background:none;box-shadow:none}
+
+/* 5 équipes (0.93.0) : onglets 1 à 5 au-dessus de Mon équipe */
+.eq-onglets{display:flex;gap:6px;margin:4px 0 10px}
+.eq-onglets button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:6px 0;min-height:44px;border-radius:10px;font:900 18px/1 var(--police);background:#13254d;color:#c9d6f2;box-shadow:inset 0 0 0 2px #2b4a8a}
+.eq-onglets button.on{background:linear-gradient(180deg,#ffe38a,#f2a33a);color:#1b1200;box-shadow:0 0 0 2px #fff3}
+.eq-onglets button.ferme{opacity:.75}
+.eq-onglets button.ferme small{font:800 10px var(--police);margin-top:2px}
+.eq-onglets button .icone{width:18px;height:18px}
+.eq-onglets button i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:14px}
+
+/* Jetons de Noël et Marché de Noël (0.95.0) */
+.jeton-noel{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a86,#e5394a 55%,#8e1424);box-shadow:inset 0 0 0 2px #f5c451,0 1px 2px #0008;color:#fff;font-size:.8em;line-height:1;vertical-align:-.2em;font-style:normal}
+.quetes-jetons,.marche-noel{background:linear-gradient(180deg,rgba(6,17,39,.82),rgba(6,17,39,.94)),var(--fond-noel) center/cover}
+.quetes-jetons h2 small,.marche-noel h2 small{margin-left:6px;color:#ffd76a}
+.liste-qj{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qj{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(13,31,69,.85);box-shadow:inset 0 0 0 1px #2b4a8a}
+.qj.faite{opacity:.65}
+.qj b{font:800 14px/1.2 var(--police)}
+.qj small{color:#c9d6f2}
+.qj .qn-jauge{margin:5px 0 2px}
+.qj-gain{display:flex;align-items:center;gap:4px;font:900 16px var(--police);color:#ffd76a}
+.qj-gain .jeton-noel{font-size:20px}
+.qj-corps{display:block;min-width:0}
+.qj .qn-jauge{display:block}
+
+/* Défi du jour (0.96.0) : tuile de l'écran Combat, Darius à gauche */
+.defi-jour{position:relative;overflow:hidden;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:end;padding:12px 12px 12px 0;background:linear-gradient(90deg,rgba(6,17,39,.25),rgba(6,17,39,.94) 34%),var(--fond-defi) center/cover;box-shadow:0 0 0 2px #f2a33a,0 8px 20px #0008}
+.defi-jour .defi-darius{align-self:end;width:96px;height:150px;object-fit:cover;object-position:top;margin-bottom:-12px}
+.defi-jour h2{margin:0;color:#ffd76a}
+.defi-jour h2 small{color:#7ee08a;font-size:14px;margin-left:6px}
+.defi-jour .defi-titre{margin:4px 0;font:900 15px/1.2 var(--police);color:#fff}
+.defi-jour p{margin:4px 0}
+.defi-jour .principal{margin:6px 0 0}
+.defi-jour.special{box-shadow:0 0 0 2px #e5394a,0 0 22px rgba(229,57,74,.55);background:linear-gradient(90deg,rgba(60,6,12,.25),rgba(30,6,12,.94) 34%),var(--fond-defi) center/cover}
+.defi-jour.special h2{color:#ff8a94}
+.defi-jour.reussi{opacity:.85}
+
+/* ---------- Réactions (0.97.0) ---------- */
+.reac-bulle{position:fixed;top:120px;z-index:60;display:flex;align-items:center;gap:8px;max-width:min(62vw,260px);padding:6px 12px 6px 6px;border-radius:40px;background:var(--panneau);box-shadow:0 0 0 2px var(--rouge),0 8px 20px #000a;font:900 15px/1.15 var(--police);color:#fff;animation:reac-pop .25s ease-out}
+.reac-bulle.moi{left:12px}
+.reac-bulle.lui{right:12px;box-shadow:0 0 0 2px var(--bleu),0 8px 20px #000a;flex-direction:row-reverse;padding:6px 6px 6px 12px}
+.reac-bulle img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;background:var(--tapis-clair)}
+@keyframes reac-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.reac-voile{position:fixed;inset:0;z-index:58;background:#0006}
+.reac-panneau{position:fixed;left:12px;right:12px;bottom:12px;z-index:59;max-width:480px;margin:0 auto;padding:10px 12px 12px;border-radius:16px;background:var(--panneau);box-shadow:0 0 0 2px var(--panneau-bord),0 10px 30px #000c}
+.reac-panneau header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:900 18px var(--police)}
+.reac-panneau .note{margin:6px 0 0}
+.reac-muet{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--doux)}
+.reac-choix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.reac-bouton{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 2px;border:0;border-radius:10px;background:var(--tapis-clair);color:var(--texte);font:700 11px/1.1 var(--police);cursor:pointer}
+.reac-bouton img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}
+.reac-choix .reac-bouton small{font:700 12px/1.1 var(--police);text-align:center;overflow-wrap:normal;color:var(--texte)}
+.reac-bouton.verrou{opacity:.45;cursor:default}
+.reac-bouton:not(.verrou):active{transform:scale(.95)}
+.reac-zone{margin:6px 0}
+.reac-ouvrir{min-width:44px;padding-inline:10px;font-size:20px}
+.reac-chat{display:flex;align-items:center;gap:8px;margin:4px 0}
+.reac-chat img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;background:var(--tapis-clair)}
+.reac-chat b{font:900 16px var(--police)}
+.form-chat:has(.reac-ouvrir){grid-template-columns:1fr auto auto}
+.mes-reactions .reac-bouton{pointer-events:none}
+
+/* Audit visuel du 05/12/2026. Fiche 2 : un booster trop cher garde ses couleurs (seul le prix passe en gris). */
+.boutique-offre:disabled { opacity: 1; cursor: not-allowed; }
+.boutique-offre:disabled .sachet { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)) saturate(.85); }
+.boutique-offre .offre-manque { display: block; max-width: 100%; font: 700 12px/1.15 var(--police); color: #c9d6ee; white-space: normal; text-align: center; }
+/* Fiche 1 : Marché de Noël, bouton vert atténué et jauge dorée au lieu de « Il te manque » en rouge. */
+.prix-jauge { display: inline-grid; justify-items: center; gap: 3px; min-width: 84px; }
+.achat.attenue:disabled { opacity: .6; filter: saturate(.7); }
+.pj-barre { display: block; width: 100%; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.pj-barre i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e8b64c, #ffd76a); }
+.prix-jauge small { font: 700 12px var(--police); color: #ffd76a; }
+/* Fiche 7 : les 6 onglets de type du Classement tiennent dans l'écran (2 rangées de 3, noms courts). */
+.onglets-classement.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+.onglets-classement.types button { min-width: 0; padding: 8px 6px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+/* Fiche 3 : Mon équipe en une ligne + « ? » ; panneau du coach en bleu nuit à liseré or (palette WBC). */
+.eq-titre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eq-titre .aide-rond { margin-left: auto; }
+.mon-equipe .eq-coach { background: linear-gradient(180deg, #17396f, #0e2a5a); border: 1.5px solid #e8b64c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+
+/* Audit visuel du 05/12/2026, fiche 4 : chaque mode du menu Combat devient une tuile illustrée, comme le Défi du jour
+   (fond déjà en ligne : carrière, entraînement, amis, tapis ; voile bleu nuit pour la lisibilité). */
+.tuile-mode { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(6, 17, 39, .3), rgba(6, 17, 39, .9) 58%), var(--fond-mode) center 30% / cover;
+  box-shadow: 0 0 0 2px #2b4a82, 0 8px 20px #0008; padding-top: 64px; }
+.tuile-mode .titre-aide { font-size: 24px; text-shadow: 0 2px 0 var(--contour), 0 0 12px #000; }
+.tuile-mode > p { text-shadow: 0 1px 2px #000; }
+.reac-rond { position: absolute; left: 6px; top: 10px; z-index: 7; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  background: radial-gradient(circle at 35% 30%, #5fa8ff, #1f56b8); box-shadow: 0 0 0 3px var(--contour), inset 0 -4px 0 #143d86, 0 4px 10px #000a; font-size: 24px; cursor: pointer; }
+.reac-rond img { width: 34px; height: 34px; }
+.reac-rond:active { transform: scale(.92); }
+/* Fiche 5 : stats du profil en trophées (icône peinte, chiffre Roboto Condensed très gras) et prochain badge. */
+.grille-stats.trophees > .trophee { display: flex; align-items: center; gap: 8px; text-align: left; }
+.trophee img { width: 40px; height: 40px; flex: none; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); }
+.trophee span { display: grid; min-width: 0; }
+.trophee b { font: 900 22px/1 var(--police); font-stretch: condensed; color: #fff; text-shadow: 0 2px 0 var(--contour); overflow-wrap: anywhere; }
+.trophee small { font: 700 12px/1.15 var(--police); color: #c9d6ee; }
+.prochain-badge { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(232, 182, 76, .1); box-shadow: inset 0 0 0 1.5px rgba(232, 182, 76, .55); }
+.prochain-badge img { flex: none; }
+.prochain-badge > span { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.prochain-badge small { font: 700 13px/1.2 var(--police); color: #ffd76a; }
+.prochain-badge small b { color: #fff; }
+
+/* 0.100.0 : icônes peintes de la planche G2 (jeton de Noël, défi du jour, réactions, stats). */
+.jeton-noel { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -.3em; background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+.qj-gain .jeton-noel { width: 28px; height: 28px; }
+.defi-jour h2 .defi-ico, .pf-mes-stats h2 .titre-ico { width: 30px; height: 30px; vertical-align: -6px; margin-right: 6px; }
+.reac-ouvrir img { width: 28px; height: 28px; display: block; }
+.bouton-tuto .icone { width: 22px; height: 22px; vertical-align: -5px; }
+.offre-noel .jeton-noel, .boutique-noel h2 .jeton-noel { width: 1.35em; height: 1.35em; flex: none; }
+
+/* Onglet Marques & Sponsors (05/12/2026) : une carte et ses 5 quêtes côte à côte. */
+.serie-marques .marque-carte { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 12px; align-items: start; margin: 12px 0; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, rgba(20,6,9,.85), rgba(5,2,3,.85)); border: 1px solid rgba(229,57,74,.55); }
+.serie-marques .marque-carte .grille-mini { grid-template-columns: 1fr; margin: 0; }
+.serie-marques .marque-quetes h3 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
+.serie-marques .marque-quetes h3 small { color: #e5394a; font-weight: 700; margin-left: 4px; }
+.serie-marques .marque-quetes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.serie-marques .marque-quetes li { font-size: .9rem; color: #e8e8ee; }
+.serie-marques .marque-quetes li i { font-style: normal; display: inline-block; width: 1.2em; color: #e5394a; }
+.serie-marques .marque-quetes li.faite { color: #9aa3b5; text-decoration: line-through; }
+.serie-marques .marque-quetes li.faite i { color: #4fcf7a; }
+.serie-marques .marque-quetes li small { color: #ffd24a; margin-left: 4px; }
+.serie-marques .titre-serie { height: 1.2em; width: auto; vertical-align: -0.2em; }

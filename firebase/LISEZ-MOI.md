@@ -150,3 +150,28 @@ comme secret du serveur (jamais dans le jeu ni dans le dépôt) :
    valeur = la clé.
 3. Relancer « Mettre en ligne le serveur » (onglet Actions, Run workflow).
 Sans ce secret, la mise en ligne range une valeur provisoire : JARVIS répond alors « pas encore branché ».
+
+## Mise à jour du soir et « Publier maintenant » (01/12/2026)
+
+Depuis la 0.91.0, une fusion dans `main` ne met à jour que la **version de test**
+(https://bailetco.github.io/wrestling-battle-card/test/, réservée au compte administrateur). Chaque soir
+à **20 h (heure de Paris)**, GitHub publie pour tous la dernière version validée dans le tableau de bord
+(« Valider cette version »), et met le serveur en ligne au même moment s'il a changé.
+Le serveur n'est donc plus mis en ligne à chaque fusion.
+
+**« Publier maintenant »** (tableau de bord de la version de test) a besoin d'un jeton GitHub, rangé
+**une fois** dans les secrets (sans lui, le bouton valide la version, qui part à 20 h) :
+
+1. GitHub → photo en haut à droite → **Settings** → tout en bas à gauche **Developer settings** →
+   **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Nom : `Publier maintenant`. Expiration : 1 an (noter la date pour le renouveler).
+3. **Repository access** : « Only select repositories » → `bailetCO/wrestling-battle-card` (seulement lui).
+4. **Permissions** → Repository permissions → **Actions : Read and write**. Rien d'autre.
+5. **Generate token** → copier le jeton (il ne sera plus jamais affiché).
+6. Dépôt → Settings → Secrets and variables → Actions → **New repository secret** : nom
+   `JETON_PUBLICATION`, coller le jeton → Add secret. Ne jamais l'envoyer à personne, ni dans une conversation.
+7. Il arrive sur le serveur à la publication suivante (20 h, ou lancer « Publier le jeu » à la main
+   dans l'onglet Actions avec « oui »).
+
+Lancer une publication à la main : dépôt → **Actions** → « Publier le jeu » → **Run workflow** → « oui »
+(publie la dernière version validée) ou « non » (met seulement à jour la version de test).

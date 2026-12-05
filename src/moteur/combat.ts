@@ -101,12 +101,15 @@ export function precisionDe(endurance: number): number {
 export const seuilPrecision = (enduranceMax: number) => REGLES.precision.partPleine * enduranceMax;
 
 // 100 % à partir de la moitié de l'endurance max, puis une baisse régulière jusqu'à 40 % à 0 d'endurance.
-export function chanceReussite(precision: number, enduranceMax: number): number {
+// Objets (05/12/2026) : le casque relève la chance minimale, les écouteurs réduisent la baisse.
+export function chanceReussite(precision: number, enduranceMax: number, mod?: Pick<DefLutteur, 'precisionPlancher' | 'precisionAmorti'>): number {
   const P = REGLES.precision;
   const seuil = seuilPrecision(enduranceMax);
   const endurance = precision * 200 - 100;
   if (endurance >= seuil) return 1;
-  return P.chanceMinimale + (1 - P.chanceMinimale) * Math.max(0, endurance) / seuil;
+  const min = Math.min(1, P.chanceMinimale + (mod?.precisionPlancher ?? 0));
+  const brute = min + (1 - min) * Math.max(0, endurance) / seuil;
+  return 1 - (1 - brute) * (1 - Math.min(1, mod?.precisionAmorti ?? 0));
 }
 
 // ---------- Ce qu'un joueur peut faire ----------
@@ -576,7 +579,7 @@ export function jouerTour(
     const sansMalus = id === 'simple_jambe' && REGLES.simpleJambeSansMalus;
     const malus = fam[j] === 'attaque' && J[j].malusPrecisionTours > 0 && !sansMalus ? REGLES.matraquage.malusPrecision : 0;
     const p = precisionDe(endDebut[j]) - malus;
-    chances[j] = chanceReussite(p, J[j].def.enduranceMax);
+    chances[j] = chanceReussite(p, J[j].def.enduranceMax, J[j].def);
     passe[j] = reussit(hasard, chances[j]);
     if (!passe[j]) log(e, `${J[j].def.nom} rate son action (précision ${p.toFixed(2).replace('.', ',')}) : action dans le vent.`);
   }
@@ -835,7 +838,7 @@ export function jouerTour(
     for (const j of LES_DEUX) {
       const l = J[j];
       if (l.endurance <= 0) continue;
-      if (reussit(hasard, chanceReussite(precisionDe(l.endurance), l.def.enduranceMax))) {
+      if (reussit(hasard, chanceReussite(precisionDe(l.endurance), l.def.enduranceMax, l.def))) {
         const gain = RR.part * l.def.recuperation * l.def.enduranceMax;
         ajouterEndurance(l, gain);
         log(e, `${l.def.nom} récupère ${Math.round(gain * 10) / 10} d'endurance (tous les ${intervalle} tours).`);

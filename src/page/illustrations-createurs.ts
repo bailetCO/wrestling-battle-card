@@ -1,6 +1,6 @@
 // Illustrations manga des créateurs de contenu (28/11/2026), écrites à la main (pas par le studio).
-// Fichiers dans public/createurs/<code en minuscules>/ : champion.webp (carte, 1152×768, ou verticale
-// 1024×1536 comme Cocoach), presentation-mini.webp (600×400, cadres carrés : le haut du corps)
+// Fichiers dans public/createurs/<code en minuscules>/ : champion.webp (carte verticale 1024×1536 en pleine carte,
+// 05/12/2026), presentation-mini.webp (600×400, cadres carrés : le haut du corps)
 // et visage.webp (200×200, portraits ronds). Le cadrage choisit la partie montrée sur la carte.
 // La clé est l'identifiant de la carte : createur-<code en minuscules>.
 // Pour ajouter un créateur : déposer ses 3 images, puis ajouter une ligne ci-dessous.
@@ -10,14 +10,14 @@ const createur = (code: string, cadrage: string, cadrageVignette: string): Illus
   ({ dossier: `createurs/${code}/`, niveaux: ['champion'], cadrage, cadrageVignette });
 
 export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
-  'createur-tengiz': createur('tengiz', '50% 15%', '50% 0%'),
-  'createur-resul': createur('resul', '50% 15%', '55% 0%'),
-  'createur-christophe': createur('christophe', '50% 45%', '50% 0%'),
-  'createur-quentin': createur('quentin', '50% 15%', '50% 0%'),
-  'createur-malik': createur('malik', '50% 12%', '50% 0%'), // 30/11/2026
+  'createur-tengiz': createur('tengiz', '50% 30%', '50% 0%'),
+  'createur-resul': createur('resul', '50% 30%', '55% 0%'),
+  'createur-christophe': createur('christophe', '50% 30%', '50% 0%'),
+  'createur-quentin': createur('quentin', '50% 30%', '50% 0%'),
+  'createur-malik': createur('malik', '50% 30%', '50% 0%'), // image verticale (05/12/2026)
   'createur-cocoach': createur('cocoach', '50% 2%', '50% 0%'), // images verticales (28/11/2026)
   'createur-teamwarrior': createur('teamwarrior', '50% 30%', '50% 10%'), // club CLOD 974 (02/12/2026)
-  'createur-coachdavilutte': createur('coachdavilutte', '30% 30%', '40% 10%'), // Coach David, coach renommé (02/12/2026)
+  'createur-coachdavilutte': createur('coachdavilutte', '50% 30%', '40% 10%'), // Coach David, coach renommé (02/12/2026)
   // Série Noël (02/12/2026) : illustrations verticales pleine carte (800 × 1120) dans createurs/<code>/noel/.
   'noel-cocoach': createur('cocoach/noel', '50% 20%', '50% 0%'),
   'noel-quentin': createur('quentin/noel', '50% 20%', '50% 0%'),
@@ -98,4 +98,12 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   // Kazakhstan (05/12/2026). Nurlan (kazakhstan-5) attend sa carte Épique avant d'être branché.
   'kazakhstan-2': baseClassique('kazakhstan', 'kazakhstan-2', LEGENDAIRE),
   'kazakhstan-3': baseClassique('kazakhstan', 'kazakhstan-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
+};
+
+// Collection Marques & Sponsors (05/12/2026) : illustrations pleine carte (800 × 1200) dans marques/<marque>-<nom>/,
+// une par rareté (epique : ouverture du stand, legendaire : temps calme, champion : la finale).
+const marque = (dossier: string): IllustrationsStudio => ({ dossier: `marques/${dossier}/`, niveaux: ['epique', 'legendaire', 'champion'], cadrage: '50% 30%', cadrageVignette: '50% 0%' });
+export const ILLUSTRATIONS_MARQUES: Record<string, IllustrationsStudio> = {
+  'marque-nemea-darius': marque('nemea-darius'),
+  'marque-nemea-cocoach': marque('nemea-cocoach'),
 };

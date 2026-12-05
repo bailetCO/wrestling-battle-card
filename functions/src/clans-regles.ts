@@ -176,6 +176,7 @@ export interface MessageClan {
   // Demande de carte (étape 5, 04/12/2026, règles : src/page/dons-pole.ts) : rareté, exemplaires voulus et reçus,
   // fin de la demande (ms) et pseudos des donneurs.
   rarete?: string; voulu?: number; recus?: number; fin?: number; donneurs?: string[];
+  reaction?: string; // réaction (0.97.0) : son identifiant (REACTIONS) ; le texte est sa phrase
 }
 
 const LIEN = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\s?(\.|\(point\)|\bpoint\b)\s?(com|fr|net|org|io|gg|ly|be|ch|ca|me|tv|xyz|app|link|co)\b|@[a-z0-9_]{3,}|discord|snap(chat)?|insta(gram)?|whats ?app|telegram|tiktok)/i;

@@ -4,6 +4,7 @@
 // combat) et entre dans la salle sans code à taper. Règles : functions/src/amis-regles.ts ; données :
 // src/page/amis-en-ligne.ts.
 
+import { boutonReacChat, brancherReacChat, htmlReactionChat, zoneReacChat } from '../reactions';
 import { REGLES } from '../../moteur';
 import { S, app, echap } from './commun';
 import { acces, connecter } from './amis';
@@ -20,7 +21,7 @@ import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { TAILLE_MESSAGE } from '../../../functions/src/chat-general-regles';
 import { actionsAmi, appelsAMontrer, cleAppel, type Appel, type AmiVu } from '../../../functions/src/amis-regles';
 import {
-  appeler, ecouterAppels, effacerAppel, envoyerMessagePrive, lireAmisVus, lireConversation, lireDerniers, lireMutuels, luJusqua, noterLiens, noterLuPrive,
+  appeler, ecouterAppels, effacerAppel, envoyerMessagePrive, envoyerReactionPrivee, lireAmisVus, lireConversation, lireDerniers, lireMutuels, luJusqua, noterLiens, noterLuPrive,
   retirerLien, signalerMessagePrive,
 } from '../amis-en-ligne';
 
@@ -184,8 +185,8 @@ export function ouvrirConversation(idCoach: string) {
     <form class="form-chat" data-conv-form>
       <label class="visuellement-cache" for="message-prive">Ton message</label>
       <textarea id="message-prive" maxlength="${TAILLE_MESSAGE}" rows="2" placeholder="Écris à ${nom}…"></textarea>
-      <button class="principal" type="submit">Envoyer</button>
-    </form>
+      <button class="principal" type="submit">Envoyer</button>${boutonReacChat()}
+    </form>${zoneReacChat(S.collection)}
     <p class="note">Reste respectueux : pas de liens, numéros ni e-mails. Un message gênant ? Touche « Signaler ».</p>
     <p class="erreur etat-conv" role="alert"></p>
     <div class="fin-boutons"><button class="lien danger" data-conv-bloquer>Bloquer et retirer de mes amis</button><button class="secondaire" data-fermer>Fermer</button></div>
@@ -203,11 +204,14 @@ export function ouvrirConversation(idCoach: string) {
     cle = k;
     liste.innerHTML = l.length ? l.map((m) => `<li class="message-clan ${m.de === moi ? 'moi' : ''}">
         <span class="mc-tete"><strong>${m.de === moi ? 'Moi' : nom}</strong><small>${new Date(m.quand).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span>
-        <p>${echap(m.texte)}</p>${m.de === moi ? '' : `<span class="mc-liens"><button class="lien" data-conv-signaler="${echap(m.id)}">Signaler</button></span>`}</li>`).join('')
+        ${m.reaction ? htmlReactionChat(m.reaction) : `<p>${echap(m.texte)}</p>`}${m.de === moi ? '' : `<span class="mc-liens"><button class="lien" data-conv-signaler="${echap(m.id)}">Signaler</button></span>`}</li>`).join('')
       : `<li class="note">Pas encore de message : dis bonjour à ${nom} !</li>`;
     liste.scrollTop = liste.scrollHeight;
     if (l.length) noterLuPrive(uid, l[l.length - 1].quand);
   };
+  brancherReacChat(f, async (reaction) => {
+    try { await envoyerReactionPrivee(uid, reaction); await relire(); } catch (e) { etat.textContent = (e as Error).message; }
+  });
   f.querySelector<HTMLFormElement>('[data-conv-form]')!.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const champ = f.querySelector('textarea')!;

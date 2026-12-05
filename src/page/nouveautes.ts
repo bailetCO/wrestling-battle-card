@@ -2,11 +2,197 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.90.2';
+export const VERSION = '0.103.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.103.5',
+    date: '2026-12-05',
+    lignes: [
+      'Tes objets montent en puissance : chaque niveau a son image. Niveau II en argent chromé, niveau III en or avec son aura.',
+      'Malik a lui aussi sa nouvelle carte Créateur en pleine carte.',
+    ],
+  },
+  {
+    version: '0.103.4',
+    date: '2026-12-05',
+    lignes: [
+      'Cartes Créateur : nouvelles illustrations en pleine carte pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David.',
+      'Nouveau badge « Creator Collection » au centre des cartes Créateur.',
+    ],
+  },
+  {
+    version: '0.103.3',
+    date: '2026-12-05',
+    lignes: [
+      'Marché de Noël : le stand des objets de lutteur a son illustration. Maillots, casque, corde et serviette t\'attendent sous la neige !',
+      'Touche « Voir » sur la ligne « Objets de lutteur » du Marché pour découvrir tout le stand.',
+    ],
+  },
+  {
+    version: '0.103.2',
+    date: '2026-12-05',
+    lignes: [
+      'Les objets de lutteur ont leurs vraies images : maillots, écouteurs, casque, corde, poids et serviette.',
+      'Bientôt : une image différente pour les niveaux II et III, pour voir ton objet monter en puissance.',
+    ],
+  },
+  {
+    version: '0.103.1',
+    date: '2026-12-05',
+    lignes: [
+      'Les 12 badges du profil ont leurs vraies images : médailles, écussons, ceinture de champion, bannière de clan…',
+      'Va voir « Mon profil » : les badges pas encore gagnés restent en gris.',
+    ],
+  },
+  {
+    version: '0.103.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : les objets de lutteur ! Maillots, casques, écouteurs et outils d\'entraînement, en 3 niveaux.',
+      'Pose-les depuis la fiche d\'une carte : un maillot, un casque ou des écouteurs, et un outil par carte. Ils se retirent à tout moment.',
+      'Ils se gagnent pendant Noël : quêtes « Gagne 5 combats avec… », quêtes de la semaine, défi du jour, et au Marché de Noël.',
+      'Tu avais déjà réussi une de ces quêtes ? Ton objet t\'attend sur l\'accueil.',
+      'Corrigé : les icônes du bouton Modes ne recouvrent plus le mot « Modes », et les cartes de la fenêtre « Choisir la carte à demander » du pôle s\'affichent avec leur illustration.',
+    ],
+  },
+  {
+    version: '0.102.2',
+    date: '2026-12-05',
+    lignes: [
+      'Coach David : son compte Instagram est maintenant dans Collection › Créateurs, comme pour les autres créateurs.',
+      'Un appui sur le lien et tu peux le suivre directement.',
+    ],
+  },
+  {
+    version: '0.102.1',
+    date: '2026-12-05',
+    lignes: [
+      'Petite correction : la puissance de certaines nouvelles cartes s\'affichait mal.',
+      'Elle est maintenant calculée comme pour les autres cartes.',
+    ],
+  },
+  {
+    version: '0.102.0',
+    date: '2026-12-05',
+    lignes: [
+      'Le 26 décembre, une nouvelle collection arrive dans ta Collection, avec son événement.',
+      'D\'ici là, garde quelques boosters de côté : ils te serviront.',
+    ],
+  },
+  {
+    version: '0.101.0',
+    date: '2026-12-05',
+    lignes: [
+      'Les cartes Créateur (TEAM WARRIOR, Coach David, Tengiz, Resul…) ont le même cadre que les autres cartes : l\'illustration sur toute la carte.',
+      'Elles portent la mention « Creator Collection ».',
+    ],
+  },
+  {
+    version: '0.100.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouvelles icônes peintes : le jeton de Noël, le Défi du jour, les réactions et tes stats.',
+      'Le bouton des réactions (en combat et dans les chats) a maintenant sa propre icône.',
+      'Les boutons des tutoriels courts ont l\'icône du livre d\'histoire.',
+    ],
+  },
+  {
+    version: '0.99.0',
+    date: '2026-12-05',
+    lignes: [
+      'Combat : le bouton des réactions est maintenant un rond bleu, toujours au même endroit, sous ton coin rouge. Petit « pop » à chaque bulle.',
+      'Menu Combat : Carrière, Entraînement, En ligne et Tutoriels ont chacun leur grande tuile illustrée.',
+      'Profil : tes stats ressemblent à des trophées, et une jauge dorée montre ton prochain badge.',
+    ],
+  },
+  {
+    version: '0.98.0',
+    date: '2026-12-05',
+    lignes: [
+      'Boutique : les boosters restent en couleur même quand il te manque des pièces, pour voir ce que tu peux gagner.',
+      'Marché de Noël : une jauge dorée montre combien de jetons tu as déjà pour chaque offre.',
+      'Classement : les 6 onglets tiennent maintenant tous dans l\'écran.',
+      'Mon équipe : plus court à lire, l\'explication est derrière le bouton « ? ».',
+    ],
+  },
+  {
+    version: '0.97.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : les réactions ! Pendant un combat, touche « 💬 Réagir » : Darius, Cocoach ou JARVIS lancent ta phrase (« Bien joué ! », « On lâche rien ! »…).',
+      'Contre l\'ordinateur, il te répond parfois ; en ligne, ton adversaire voit ta réaction. Tu peux couper les siennes.',
+      'Dans les chats (général, pôle, amis), touche 😀 pour envoyer une réaction : elle disparaît au bout d\'une heure.',
+      '8 réactions offertes, 8 autres à gagner avec ton niveau et tes badges (Profil, « Mes réactions »).',
+    ],
+  },
+  {
+    version: '0.96.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : le Défi du jour, en haut de l\'écran Combat ! Chaque jour, Darius te prête une carte et te lance un défi (gagner par tombé, avec des points d\'écart, sans perdre une période…).',
+      'En semaine : médailles et pièces. Le week-end : un booster (épique si tu réussis vite). Pendant l\'événement de Noël : des jetons en plus.',
+      'Moins tu fais d\'essais, plus tu gagnes… et le premier essai ne compte pas !',
+      'Certains jours, le « Défi du jour – Spécial » : un ancien défi en plus dur.',
+    ],
+  },
+  {
+    version: '0.95.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouvelle monnaie de l\'événement : les jetons de Noël ❄.',
+      '10 quêtes « Gagne 5 combats avec… » (ta carte Personnage, une carte Noël, une carte du Japon, une Épique…), toutes visibles dans Collection, onglet ❄ Noël.',
+      'La boutique de Noël devient le Marché de Noël : style Noël, carte Noël, booster de Noël et buff +1 %, tout en jetons.',
+      'Après Noël, chaque jeton qui te reste devient 2 pièces.',
+    ],
+  },
+  {
+    version: '0.94.0',
+    date: '2026-12-05',
+    lignes: [
+      'Jusqu\'à 5 équipes ! Des onglets 1 à 5 au-dessus de « Mon équipe » : l\'équipe 1 est ouverte, les suivantes s\'ouvrent aux niveaux de compte 5, 10, 15 et 20.',
+      'Chaque équipe a ses 5 lutteurs et son propre coach. L\'onglet doré est l\'équipe utilisée partout (combats, tournois, « Utiliser » dans la Collection).',
+      'Championnat : choisis l\'équipe à inscrire. Seule celle-ci est verrouillée (🏆 sur son onglet), les autres restent libres.',
+    ],
+  },
+  {
+    version: '0.93.0',
+    date: '2026-12-05',
+    lignes: [
+      'Mon profil : nouvelle section « Mes stats » avec tes victoires, ta série en cours 🔥, ta meilleure série, tes cartes trouvées, ta meilleure division et ta carte préférée.',
+      '12 badges à gagner à vie (première victoire, série de feu, roi du tombé, collectionneur, fidèle…) : touche un badge pour savoir comment l\'obtenir.',
+      'Tes amis voient tes stats et tes badges en ouvrant ta fiche (« Voir le profil »).',
+    ],
+  },
+  {
+    version: '0.92.1',
+    date: '2026-12-05',
+    lignes: [
+      'Mon équipe : pendant le championnat, toucher ton coach ouvre sa fiche (avant, il ne se passait rien).',
+      'La fiche explique que ton coach reste le même jusqu\'à la fin de ton championnat, avec un lien vers le championnat.',
+    ],
+  },
+  {
+    version: '0.92.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouvel écran de combat : l\'arène en fond, et le tapis de lutte encadré au centre pour suivre chaque action.',
+      'Le chronomètre est maintenant sous le « VS », entre les deux barres d\'endurance : plus rien ne le cache.',
+      'Les 5 dernières secondes, il devient rouge et chaque seconde frappe : « Choisis vite ! » apparaît au milieu de tes actions.',
+      'Collection : touche une carte pour voir « Infos » et « Utiliser ». « Utiliser » la place dans ton équipe ou comme coach : touche simplement la carte à remplacer.',
+    ],
+  },
+  {
+    version: '0.91.0',
+    date: '2026-12-05',
+    lignes: [
+      'Les mises à jour du jeu arrivent maintenant chaque soir à 20 h : plus de changement en pleine partie dans la journée.',
+      'Chaque nouveauté est d\'abord essayée sur une version de test avant d\'arriver chez toi.',
+      'Ta sauvegarde est plus solide : elle garde aussi les informations ajoutées par les versions plus récentes du jeu.',
+    ],
+  },
   {
     version: '0.90.2',
     date: '2026-12-05',

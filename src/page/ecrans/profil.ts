@@ -1,6 +1,7 @@
 // Profil du joueur (28/11/2026) : en touchant son pseudo dans l'accueil. Compte (sauvegarde en
 // ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
 
+import { blocMesReactions } from '../reactions';
 import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
 import { niveauClub, niveauCompte } from '../collection';
 import { compteCollections, doublesToutes } from './collection';
@@ -12,6 +13,8 @@ import { fenetreNotifications } from './notifications';
 import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
 import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
+import { blocBadges, blocStats, brancherBadges } from './badges';
+import { badgesGagnes, noterDivision, prochainBadge, statsPubliques } from '../stats-joueur';
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
 import { adminConnu, ficheAdminManquante } from '../admin';
@@ -36,6 +39,7 @@ export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil';
 
 export function ecranProfil() {
   const c = S.collection;
+  noterDivision(c);
   const compte = compteActuel();
   const div = DIVISIONS[c.classement.division];
   const soutenu = c.createurs.find((x) => x.code === c.createurSoutenu);
@@ -49,6 +53,9 @@ export function ecranProfil() {
           <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
           ${indicateurCompte()}</div>
       </section>
+      ${blocStats(statsPubliques(c))}
+      ${blocBadges(badgesGagnes(c), 'Badges', prochainBadge(c))}
+      ${blocMesReactions(c)}
       <section class="bloc">
         <h2>Compte</h2>
         ${compte
@@ -114,6 +121,7 @@ export function ecranProfil() {
       ${piedMenu()}
     </main>`;
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
+  brancherBadges(app, badgesGagnes(c));
   app.querySelector('[data-pf-compte]')!.addEventListener('click', () => fenetreCompte());
   app.querySelector('[data-mon-compte]')?.addEventListener('click', () => fenetreCompte());
   brancherAdminCredit(app);

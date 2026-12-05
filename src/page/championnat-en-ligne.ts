@@ -2,10 +2,10 @@
 // et choix des duels gardés sur le téléphone tant que le serveur ne les a pas reçus (pas de réseau, page fermée).
 // Règles communes : championnat.ts ; serveur : functions/src/championnat.ts.
 
-import { CHAMPIONNAT, TAILLE_DECK, trouverLutteur } from '../moteur';
+import { CHAMPIONNAT, TAILLE_DECK, codeObjets, trouverLutteur } from '../moteur';
 import { FIREBASE, connexion } from './firebase';
 import { maintenant } from './heure';
-import { deckDe, etoilesDe, gagnerMedailles, gradeDe, type Collection } from './collection';
+import { deckDe, etoilesDe, gagnerMedailles, gradeDe, objetsDe, type Collection } from './collection';
 import { coachDe, equipeDe } from './mon-equipe';
 import { ID_PERSONNAGE, fichePersonnage } from './personnage';
 import {
@@ -86,6 +86,7 @@ export function carteInscrite(c: Collection, id: string): CarteInscrite {
   return {
     id, gr: gradeDe(c, id), et: { ...etoilesDe(c, id) } as Record<string, number>, dk: [...dk],
     ...(id === ID_PERSONNAGE ? { pe: fichePersonnage(c.personnage, c.coach) } : {}),
+    ...(codeObjets(objetsDe(c, id)) ? { ob: codeObjets(objetsDe(c, id)) } : {}),
   };
 }
 // Mon équipe (5 lutteurs + coach) à engager ; null s'il manque des lutteurs.

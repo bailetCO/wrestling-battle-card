@@ -8,10 +8,11 @@ import { effacerFicheAttente, ecrireFicheAttente, lireFileAttente, lirePrise, pu
 import { issuePrise } from '../invitations-classe';
 import { nouveauCode } from '../enligne';
 import { decider, dureeRecherche } from '../recherche';
+import { versionTest } from '../canal';
 import { connecter, ecranAmis } from './amis';
 import { ecranArene } from './carriere';
 import { S, app } from './commun';
-import { FONDS_RECHERCHE, afficherChargement, type Chargement } from '../chargement';
+import { afficherChargement, fondsRecherche, nemeaVisible, type Chargement } from '../chargement';
 
 let enCours = 0; // numéro de la recherche en cours (0 : aucune)
 
@@ -59,7 +60,7 @@ export function ecranRecherche() {
   const texteEtat = app.querySelector<HTMLElement>('.recherche-etat')!;
   app.querySelector('[data-annuler-recherche]')!.addEventListener('click', () => { arreterRecherche(); ecranAmis(); });
   fermerChargement();
-  chargement = afficherChargement({ texte: 'Recherche d\'un adversaire…', barreMs: null, fonds: FONDS_RECHERCHE, annuler: () => { chargement = null; arreterRecherche(); ecranAmis(); } });
+  chargement = afficherChargement({ texte: 'Recherche d\'un adversaire…', barreMs: null, fonds: fondsRecherche(nemeaVisible()), annuler: () => { chargement = null; arreterRecherche(); ecranAmis(); } });
   // Le texte d'état s'affiche à la fois dans l'écran de recherche et sur l'écran de chargement.
   const etat = { set textContent(t: string) { texteEtat.textContent = t; chargement?.texte(t); } };
   let fiche: { d: number; avec?: string; code?: string } = { d };
@@ -95,6 +96,12 @@ export function ecranRecherche() {
   const actif = () => enCours === num && !!document.querySelector('.recherche');
   const tour = async () => {
     if (!actif()) { if (enCours !== num) return; return fermerChargement(); }
+    // Version de test (01/12/2026) : jamais mise en relation avec les vrais joueurs (qui ont la version
+    // normale) ; combat contre l'ordinateur directement.
+    if (versionTest) {
+      etat.textContent = 'Version de test : pas de vrai adversaire, combat contre l\'ordinateur.';
+      return void setTimeout(() => { if (actif()) versOrdinateur(); }, 1500);
+    }
     try {
       await ecrireFicheAttente(fiche);
       const { file, maintenant, uid } = await lireFileAttente();

@@ -1,7 +1,10 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
+import { lireMarques, marquesVide, type EtatMarques } from './marques';
 import { jourParis } from './phrases-chargement';
+import { lireStats, type StatsJoueur } from './stats-joueur';
+import { lireDefiJour, type EtatDefiJour } from './defi-jour-regles';
 import { maintenant } from './heure';
 import { deblocagesOuverts } from './menu';
 import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
@@ -15,9 +18,9 @@ import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import type { Rarete } from '../moteur';
-import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+import { CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -50,6 +53,11 @@ export interface Collection {
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
   buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
+  objets: Record<string, number>; // objets de lutteur à poser (« maillot-contre-2 »…), gagnés aux événements (05/12/2026, src/page/objets.ts)
+  objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
+  objetsRecus: string[]; // récompenses en objets déjà données (« jn-perso », « noel-s1 », « defi:2026-12-05 »…), une seule fois chacune
+  objetsNouveaux: string[]; // objets gagnés pas encore annoncés (fenêtre « Nouvel objet ! » de l'accueil)
+  marques: EtatMarques; // événement Nemea, collection Marques & Sponsors : progression des quêtes (05/12/2026, src/page/marques.ts)
   noel: EtatNoel; // événement de Noël : progression des quêtes de la semaine (02/12/2026, src/page/noel.ts)
   stylesSerie: EtatStyles; // styles de série (Noël…) gagnés et posés sur des cartes (02/12/2026, src/page/series.ts)
   buffs: Record<string, number>; // buffs à poser (« 1 », « 2 », « 5 » : % de statistiques) : gagnés avec les quêtes du personnage
@@ -60,6 +68,12 @@ export interface Collection {
   medailles: number; // médailles gagnées (progression, jamais dépensées)
   club: string[]; // lutteurs recrutés dans Mon Club (une place, la carte reste utilisable partout)
   championnats?: Record<string, number[]>; // championnat entre joueurs (04/12/2026) : tours dont le match gagné a déjà rapporté ses médailles
+  equipes?: ({ lutteurs: string[]; coach: string | null } | null)[]; // 5 équipes (0.93.0) : les équipes rangées (celle en cours est dans « equipe »), une par numéro
+  equipeActive?: number; // numéro (0 à 4) de l'équipe en cours, celle de « equipe »
+  equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
+  reactionsMuettes?: boolean; // réactions de l'adversaire coupées en combat (0.97.0, src/page/reactions.ts)
+  defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
+  stats?: StatsJoueur; // Mes stats du profil (0.93.0, src/page/stats-joueur.ts) : séries, tombés, victoires par carte, jours de suite ; absente : à zéro
   equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
   clubRecompense: number; // dernier niveau de Mon Club dont le booster rare a été donné (niveaux 6 à 10)
   fragments: Record<string, number>; // fragments de la légendaire de chaque nation
@@ -172,7 +186,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
@@ -209,7 +223,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -241,6 +255,13 @@ export function defPossede(c: Collection, id: string, avecBuff = true): DefLutte
   const ill = illustrationDe(c, id);
   return ill ? { ...def, illustration: ill } : def;
 }
+
+// Objets posés sur une carte (05/12/2026), null sans objet.
+export const objetsDe = (c: Collection, id: string): ObjetsCarte | null => c.objetsCartes?.[id] ?? null;
+
+// La carte telle qu'elle combat : grade, étoiles, buffs (si `avecBuff`), deck choisi, puis ses objets.
+export const defJouee = (c: Collection, id: string, avecBuff = true): DefLutteur =>
+  avecObjets(avecDeck(defPossede(c, id, avecBuff), deckDe(c, id)), objetsDe(c, id));
 
 // Ordre des cartes dans une section de la collection (29/11/2026) : possédées d'abord, puis de la plus
 // puissante à la moins puissante (puissance inconnue : à la fin), puis par nom.
@@ -831,11 +852,25 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
-  const eq = b.equipe as { lutteurs?: unknown; coach?: unknown } | undefined;
-  if (eq && typeof eq === 'object') c.equipe = {
-    lutteurs: [...new Set((Array.isArray(eq.lutteurs) ? eq.lutteurs : []).filter((x): x is string => typeof x === 'string' && carteConnue(x)))].slice(0, REGLES.equipe.places),
-    coach: typeof eq.coach === 'string' && carteConnue(eq.coach) ? eq.coach : null,
+  if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
+  const dj = lireDefiJour(b.defiJour);
+  if (dj) c.defiJour = dj;
+  if (b.reactionsMuettes === true) c.reactionsMuettes = true;
+  const lireEquipe = (x: unknown) => {
+    const eq = x as { lutteurs?: unknown; coach?: unknown } | null | undefined;
+    if (!eq || typeof eq !== 'object') return null;
+    return {
+      lutteurs: [...new Set((Array.isArray(eq.lutteurs) ? eq.lutteurs : []).filter((x): x is string => typeof x === 'string' && carteConnue(x)))].slice(0, REGLES.equipe.places),
+      coach: typeof eq.coach === 'string' && carteConnue(eq.coach) ? eq.coach : null,
+    };
   };
+  const eq0 = lireEquipe(b.equipe);
+  if (eq0) c.equipe = eq0;
+  const nbEquipes = REGLES.equipe.niveauxEquipes.length;
+  if (Array.isArray(b.equipes)) c.equipes = Array.from({ length: nbEquipes }, (_, i) => lireEquipe((b.equipes as unknown[])[i]));
+  const numero = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < nbEquipes ? x as number : undefined);
+  if (numero(b.equipeActive) !== undefined) c.equipeActive = numero(b.equipeActive);
+  if (numero(b.equipeChampionnat) !== undefined) c.equipeChampionnat = numero(b.equipeChampionnat);
   if (b.championnats && typeof b.championnats === 'object') {
     c.championnats = Object.fromEntries(Object.entries(b.championnats as Record<string, unknown>).slice(-10)
       .map(([id, l]) => [id, (Array.isArray(l) ? l : []).filter((x): x is number => Number.isInteger(x))]));
@@ -898,10 +933,26 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // Buffs posés (après le personnage : sa carte doit être connue).
   c.stylesSerie = lireStyles(b.stylesSerie); // styles de série (02/12/2026)
   c.noel = lireNoel(b.noel); // quêtes de Noël (02/12/2026)
+  c.marques = lireMarques(b.marques); // quêtes de l'événement Nemea (05/12/2026)
   if (b.buffsCartes && typeof b.buffsCartes === 'object') {
     for (const [id, v] of Object.entries(b.buffsCartes as Record<string, unknown>)) {
       const w = ancienne && typeof v === 'number' ? v / REGLES.buffs.diviseurAncien : v;
       if (typeof w === 'number' && Number.isFinite(w) && w > 0 && carteConnue(id)) c.buffsCartes[id] = Math.min(REGLES.buffs.plafond, Math.round(w * 10) / 10);
+    }
+  }
+  // Objets de lutteur (05/12/2026) : inventaire et objets posés (objets et cartes connus seulement).
+  if (b.objets && typeof b.objets === 'object') {
+    for (const [id, n] of Object.entries(b.objets as Record<string, unknown>)) {
+      const k = entier(n);
+      if (lireObjet(id) && k > 0) c.objets[id] = Math.min(REGLES.objets.maxInventaire, k);
+    }
+  }
+  if (Array.isArray(b.objetsRecus)) c.objetsRecus = (b.objetsRecus as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(-500);
+  if (Array.isArray(b.objetsNouveaux)) c.objetsNouveaux = (b.objetsNouveaux as unknown[]).filter((x): x is string => typeof x === 'string' && !!lireObjet(x)).slice(-50);
+  if (b.objetsCartes && typeof b.objetsCartes === 'object') {
+    for (const [id, v] of Object.entries(b.objetsCartes as Record<string, unknown>)) {
+      const ob = objetsCarteValides(v);
+      if (ob && carteConnue(id)) c.objetsCartes[id] = ob;
     }
   }
   if (personnageComplet(c.personnage)) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
@@ -915,7 +966,21 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   // Écran « Débloqué ! » (0.70.0) : une sauvegarde d'avant n'annonce pas ce qui était déjà ouvert.
   c.deblocagesVus = Array.isArray(b.deblocagesVus) ? b.deblocagesVus.filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(0, 40) : deblocagesOuverts(c);
+  garderInconnus(b, c);
   return c;
+}
+
+// Champs inconnus gardés (01/12/2026, mise à jour du soir) : la version de test du jeu peut ajouter de
+// nouvelles informations à la sauvegarde (partagée avec la version normale pour le compte administrateur).
+// La version normale ne les comprend pas, mais les recopie telles quelles au lieu de les effacer.
+const CHAMPS_LUS = ['cartes', 'createurs', 'buffsEchelle'];
+const INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
+function garderInconnus(b: Record<string, unknown>, c: Collection) {
+  const connus = new Set([...Object.keys(c), ...CHAMPS_LUS]);
+  for (const [k, v] of Object.entries(b)) {
+    if (connus.has(k) || INTERDITS.has(k) || k in c || v === undefined) continue;
+    Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true });
+  }
 }
 
 // Sauvegarde abîmée (29/11/2026) : avant de repartir d'une collection neuve, on garde une copie de

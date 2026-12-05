@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -13,12 +13,17 @@ import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
+import { estAdmin } from '../dev';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
+import { blocQuetesJetons } from './marche-noel';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
+import { totalObjets } from '../objets';
+import { blocObjets, brancherObjets, contenuObjets, pastillesObjets, surOuvrirObjets } from './objets';
 import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -31,8 +36,8 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
-import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
-import { coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
+import { VERROU, equipeVerrouillee, blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
+import { coachDe, equipeDe, remplacerEquipe, utiliserCarte } from '../mon-equipe';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -188,8 +193,9 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 // null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
-let ongletSerie: IdSerie | null = null;
+let ongletSerie: IdSerie | 'objets' | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
+surOuvrirObjets(() => { ongletSerie = 'objets'; collectionOuverte = true; });
 // Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
 let collectionOuverte = false;
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
@@ -210,24 +216,31 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
     { id: 'classique', nom: 'Classique', n: illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES]), total: TOTAL_CLASSIQUE },
     { id: 'noel', nom: 'Noël', n: illustrationsObtenues(CARTES_NOEL), total: TOTAL_NOEL },
     { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
+    ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', n: illustrationsObtenues(CARTES_MARQUES), total: TOTAL_MARQUES }] : []),
   ];
 }
+// Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
+// et pour toujours dès qu'une de ses cartes est gagnée.
+const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));
 // Doubles de toutes les collections (exemplaires en plus du premier).
-export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].map((l) => [l.id, l])).keys()]
+export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES].map((l) => [l.id, l])).keys()]
   .reduce((n, id) => n + Math.max(0, nbExemplaires(S.collection, id) - 1), 0);
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
-  const liste: { id: IdSerie; nom: string; info: string; ico?: string }[] = [
+  const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
+    ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
       { id: no.id, nom: 'Noël', ico: 'serie-noel', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', ico: 'personnage-rouge', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
     { id: 'createurs', nom: 'Créateurs', ico: 'createur', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
     { id: 'base', nom: 'Série de base', ico: 'serie-base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
+    // Objets de lutteur (05/12/2026) : l'inventaire, dès qu'un objet est gagné.
+    ...(totalObjets(S.collection) ? [{ id: 'objets' as const, nom: 'Objets', ico: 'objet-maillot-attaque', info: `${totalObjets(S.collection)}` }] : []),
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
-  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNemeaEnCours(jourParis(maintenant())) && marquesOuvertes() ? 'marques' : evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.ico ? `<span>${icone(o.ico)} ${o.nom}</span>` : o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
@@ -286,6 +299,7 @@ function contenuNoel(): string {
       <h2><img class="titre-serie" src="${IMAGES_NOEL}serie-noel.webp" alt=""> Série Noël <small>${CARTES_NOEL.filter((l) => possede(S.collection, l.id)).length}/${TAILLE_SERIE_NOEL} cartes</small></h2>
       <p class="note">Les versions Noël des cartes créateurs. Elles se gagnent pendant l'événement de Noël (cadeaux, quêtes, boutique, booster du 24 décembre).</p>
       ${blocQueteNoel()}
+      ${blocQuetesJetons(jourDe())}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
       <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir" style="background-image:url('${IMAGES_NOEL}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
     </section>
@@ -312,6 +326,34 @@ function groupeBaseClassique(): string {
   return `<section class="groupe serie-classique"><h2>${TITRE_BASE_CLASSIQUE} <small>${n}/${LUTTEURS_CLASSIQUES.length} cartes</small></h2>
     <p class="note">Les épiques et légendaires de la série de base, au modèle classique. Elles se gagnent toujours dans les boosters et par la fusion.</p>
     <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>${bouton}</section>`;
+}
+
+// Onglet Marques & Sponsors (05/12/2026) : les cartes des marques partenaires et, pendant l'événement Nemea, les
+// 5 quêtes de chaque carte (une quête réussie = un exemplaire ; 5 exemplaires = Champion du Monde par la fusion).
+const IMAGES_MARQUES = `${import.meta.env?.BASE_URL ?? './'}marques/`;
+const dateCourte = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+function contenuMarques(): string {
+  const jour = jourDe();
+  const enCours = evenementNemeaEnCours(jour);
+  const avant = jour < EVENEMENT_NEMEA.debut;
+  const n = CARTES_MARQUES.filter((l) => possede(S.collection, l.id)).length;
+  const periode = `du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)}`;
+  const etat = enCours ? `Événement en cours, ${periode}.` : avant ? `Événement ${periode}${estAdmin() ? ' (aperçu administrateur : les joueurs ne voient pas encore cet onglet)' : ''}.` : `L'événement est terminé (${periode}) : les cartes gagnées restent à toi.`;
+  const blocs = CARTES_MARQUES.map((l) => {
+    const qs = quetesDeCarte(S.collection, l.id);
+    const faites = qs.filter((q) => q.faite).length;
+    return `<div class="marque-carte">
+      <div class="grille-mini miniatures">${miniCarteCollection(l)}</div>
+      <div class="marque-quetes"><h3>${echap(l.nom)} <small>${faites}/${qs.length} quêtes</small></h3>
+        <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}</li>`).join('')}</ul>
+      </div></div>`;
+  }).join('');
+  return `
+    <section class="groupe serie-marques">
+      <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
+      <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
+      ${blocs}
+    </section>`;
 }
 
 function contenuClassique(): string {
@@ -393,7 +435,64 @@ function fenetreCarteAmi(id: string) {
 // « Changer » une carte de l'équipe (Corentin, 04/12/2026) : la fiche se ferme, l'écran descend aux cartes de la
 // collection et un bandeau guide : 1er appui sur une carte = la choisir (surbrillance), 2e appui = valider.
 let echangeEquipe: { ancien: string; choisi: string | null; message: string } | null = null;
-window.addEventListener('hashchange', () => { echangeEquipe = null; });
+window.addEventListener('hashchange', () => { echangeEquipe = null; utilisation = null; });
+
+// « Infos / Utiliser » (05/12/2026, demande de Corentin, façon Clash Royale) : le 1er toucher sur une carte
+// de la collection (hors équipe et coach) ne montre que deux boutons sous elle ; « Utiliser » passe en mode
+// « Sélectionne une carte à remplacer » (l'équipe et le coach bougent, la carte choisie en bas de l'écran).
+let utilisation: string | null = null;
+function fermerChoixCarte() {
+  document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
+  document.querySelectorAll('.mini-carte.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
+}
+document.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (!t.closest('.choix-carte, .mini-carte.carte-choisie')) fermerChoixCarte();
+}, true);
+function montrerChoixCarte(b: HTMLButtonElement) {
+  const deja = b.classList.contains('carte-choisie');
+  fermerChoixCarte();
+  if (deja) return;
+  const id = b.dataset.carte!;
+  b.classList.add('carte-choisie');
+  const pop = document.createElement('div');
+  pop.className = 'choix-carte';
+  pop.innerHTML = '<button class="secondaire" data-choix-infos>Infos</button><button class="principal" data-choix-utiliser>Utiliser</button>';
+  pop.style.left = `${b.offsetLeft + b.offsetWidth / 2}px`;
+  pop.style.top = `${b.offsetTop + b.offsetHeight * 0.62}px`;
+  b.parentElement!.append(pop);
+  pop.querySelector('[data-choix-infos]')!.addEventListener('click', () => { fermerChoixCarte(); fenetreCarteCollection(trouverLutteur(id)); });
+  pop.querySelector('[data-choix-utiliser]')!.addEventListener('click', () => { fermerChoixCarte(); commencerUtilisation(id); });
+}
+function commencerUtilisation(id: string) {
+  fermerFenetre();
+  if (equipeVerrouillee()) { ouvrirFenetre(`<h2>Équipe engagée</h2><p>${VERROU}</p><a class="secondaire lien-bouton" href="#championnat" data-fermer>Voir le championnat</a><button class="principal" data-fermer>OK</button>`, true); return; }
+  echangeEquipe = null;
+  utilisation = id;
+  ecranCollection();
+  // L'équipe et le coach en haut de l'écran (sous la barre du haut), au-dessus de la carte choisie.
+  const t = app.querySelector('.eq-utiliser-titre');
+  window.scrollTo(0, t ? Math.max(0, t.getBoundingClientRect().top + window.scrollY - 76) : 0);
+}
+function poserCarte(place: string | 'coach' | null) {
+  const id = utilisation!;
+  const ancien = place === 'coach' ? coachDe(S.collection) : place;
+  const erreur = utiliserCarte(S.collection, id, place);
+  if (erreur) { ouvrirFenetre(`<h2>Impossible</h2><p>${echap(erreur)}</p><button class="principal" data-fermer>OK</button>`, true); return; }
+  sauver(S.collection);
+  utilisation = null;
+  ecranCollection();
+  window.scrollTo(0, 0);
+  const nom = echap(trouverLutteur(id).nom);
+  ouvrirFenetre(`<h2>${place === 'coach' ? 'Nouveau coach' : 'Équipe changée'}</h2><p>${place === 'coach' ? `<b>${nom}</b> devient ton coach` : `<b>${nom}</b> entre dans ton équipe`}${ancien ? ` à la place de <b>${echap(trouverLutteur(ancien).nom)}</b>, qui retourne dans ta collection` : ''}.</p><button class="principal" data-fermer>OK</button>`, true);
+}
+function barreUtilisation(): string {
+  const l = trouverLutteur(utilisation!);
+  return `<div class="barre-utiliser" role="region" aria-label="Carte à placer">
+    <div class="bu-carte">${faceCarte(avecIllustration(l), niveauDe(l.id), { mini: true, puissance: puissanceDe(l, niveauDe(l.id)) })}</div>
+    <div class="bu-texte"><b>${echap(l.nom)}</b><small>Touche une place de ton équipe ou ton coach.</small>
+    <button class="secondaire petit-bouton" data-utiliser-annuler>Annuler</button></div></div>`;
+}
 function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
 function commencerEchange(ancien: string) {
   fermerFenetre();
@@ -431,7 +530,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
@@ -459,8 +558,8 @@ export function ecranCollection() {
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
-      ${blocMonEquipe(collectionOuverte)}
-      ${collectionOuverte ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
+      ${blocMonEquipe(collectionOuverte, utilisation)}
+      ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
       ${onglets}
       ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
       ${groupesTexte}` : ''}
@@ -477,13 +576,27 @@ export function ecranCollection() {
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
       ${echangeEquipe ? bandeauEchange() : ''}
+      ${utilisation ? barreUtilisation() : ''}
     </main>`;
+  if (utilisation) {
+    app.querySelectorAll<HTMLButtonElement>('.mode-utiliser [data-eq-carte]').forEach((b) => b.addEventListener('click', () => poserCarte(b.dataset.eqCarte!)));
+    app.querySelectorAll<HTMLButtonElement>('.mode-utiliser [data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => poserCarte(null)));
+    app.querySelector('.mode-utiliser [data-eq-coach]')?.addEventListener('click', () => poserCarte('coach'));
+    app.querySelector('[data-utiliser-annuler]')?.addEventListener('click', () => { const id = utilisation; utilisation = null; ecranCollection(); app.querySelector(`[data-carte="${id}"]`)?.scrollIntoView({ block: 'center' }); });
+    return;
+  }
   brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
     () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
-    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.carte!) : fenetreCarteCollection(trouverLutteur(b.dataset.carte!)))),
+    b.addEventListener('click', () => {
+      const id = b.dataset.carte!;
+      if (echangeEquipe) return choixEchange(id);
+      // Les cartes de l'équipe et le coach s'ouvrent directement ; les autres montrent « Infos / Utiliser ».
+      if (equipeDe(S.collection).includes(id) || coachDe(S.collection) === id) return fenetreCarteCollection(trouverLutteur(id));
+      montrerChoixCarte(b);
+    }),
   );
   if (echangeEquipe?.choisi) app.querySelectorAll(`[data-carte="${echangeEquipe.choisi}"]`).forEach((x) => x.classList.add('eq-choisie'));
   app.querySelector('[data-echange-annuler]')?.addEventListener('click', () => { echangeEquipe = null; rafraichirSurPlace(); });
@@ -585,6 +698,7 @@ export function miniCarteCollection(l: DefLutteur): string {
       ${faceCarte(avecIllustration(l), niv, { mini: true, puissance: puissanceDe(l, niv) })}
       ${n > 1 ? `<span class="pastille nombre mc-nombre">×${n}</span>` : ''}
       ${buffDe(S.collection, l.id) ? `<span class="pastille buff mc-buff" title="Buff +${buffDe(S.collection, l.id)} % (contre l'ordinateur)">+${String(buffDe(S.collection, l.id)).replace('.', ',')} %</span>` : ''}
+      ${pastillesObjets(l.id)}
       ${barreFusion(l.id)}
       <span class="mc-bas">${n} exemplaire${n > 1 ? 's' : ''} ${etoiles}</span>
     </button>`;
@@ -650,6 +764,7 @@ function blocCadres(def: DefLutteur): string {
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
+  if (serieDe(def.id) === 'marques') return `Marques & Sponsors : quêtes de l'événement Nemea, du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)} (5 quêtes par carte).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
   if (CHAMPIONS.includes(def)) return 'Récompense de fin de saison sportive.';
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';
@@ -712,6 +827,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocStyles(def)}
     ${blocCadres(def)}
     ${blocBuffs(def)}
+    ${blocObjets(def)}
     ${blocEquipeCarte(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
@@ -721,7 +837,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange);
+  brancherObjets(f2, def, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange, commencerUtilisation);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);

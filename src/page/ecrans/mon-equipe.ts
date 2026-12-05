@@ -5,7 +5,7 @@
 import { NATIONS, REGLES, trouverLutteur, type DefLutteur } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
-import { ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, type BonusFamille } from '../mon-equipe';
+import { NB_EQUIPES, changerEquipeActive, equipeActive, equipeOuverte, estEquipeDuChampionnat, niveauEquipe, ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, type BonusFamille } from '../mon-equipe';
 import { NOM_FAMILLE } from '../textes';
 import { carteJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -13,12 +13,18 @@ import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap, vignette } from './commun';
 import { icone } from './icones';
+import { boutonAide } from './aide-ecran';
 import { activerReflets } from '../carte';
 import { puissanceDe } from './filtres';
 import { equipeEngagee, lireChampionnat } from '../championnat-en-ligne';
 
+// Seule l'équipe inscrite au championnat est verrouillée (5 équipes, 0.93.0).
+export const equipeVerrouillee = () => equipeEngagee() && estEquipeDuChampionnat(S.collection);
+
 // Verrou (championnat entre joueurs, 04/12/2026) : l'équipe inscrite ne change que depuis l'écran du championnat.
-const VERROU = '🔒 Équipe engagée dans le championnat : elle se change depuis l\'écran du championnat (3 changements au plus).';
+// Le coach ne fait pas partie des 3 changements : il reste celui de l'inscription jusqu'à l'élimination (choix de Corentin, 05/12/2026).
+export const VERROU_COACH = '🔒 C\'est ton coach du championnat : il reste le même jusqu\'à la fin de ton championnat (ton élimination ou la finale).';
+export const VERROU = '🔒 Équipe engagée dans le championnat : elle se change depuis l\'écran du championnat (3 changements au plus).';
 
 const E = REGLES.equipe;
 const NOM_SERIE: Record<string, string> = { base: 'série de base', personnage: 'Personnage', createurs: 'Créateurs', noel: 'Noël', classique: 'classique' };
@@ -32,7 +38,9 @@ function valeurFamille(f: BonusFamille): string {
 
 const etiquette = (l: DefLutteur) => `${echap(l.origine)} · ${NOM_RARETE[niveauDe(l.id)]}`;
 
-export function blocMonEquipe(collectionOuverte: boolean): string {
+// utilisation (« Utiliser », 05/12/2026) : l'id de la carte à poser ; les places de l'équipe et le coach
+// bougent, le joueur touche celle à remplacer.
+export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | null = null): string {
   const eq = equipeDe(S.collection);
   const places = placesEquipe(S.collection);
   const coach = coachDe(S.collection);
@@ -48,14 +56,16 @@ export function blocMonEquipe(collectionOuverte: boolean): string {
   const familles = b.familles.map((f) => `<li class="${f.palier ? 'actif' : ''}"><b>${TITRE[f.famille]}</b> <span class="eq-etoiles">${etoiles(f.palier)}</span>
     <small>${f.palier ? `${f.cartes} cartes ${echap(valeurFamille(f))} · +${f.bonus} %` : `palier 1 à ${E.paliers[0].cartes} cartes`}</small></li>`).join('');
   return `
-    <section class="groupe mon-equipe">
-      <h2>Mon équipe <small>${eq.length}/${places} place${places > 1 ? 's' : ''} ouverte${places > 1 ? 's' : ''} sur ${E.places}</small></h2>
-      <p class="note">Les 5 lutteurs des tournois par équipe. Mon Club garde ses propres places.</p>
-      ${equipeEngagee() ? `<p class="alerte-douce">${VERROU} <a class="lien" href="#championnat">Voir le championnat</a></p>` : ''}
+    <section class="groupe mon-equipe${utilisation ? ' mode-utiliser' : ''}">
+      ${utilisation ? `<p class="eq-utiliser-titre" role="status">Sélectionne une carte à remplacer</p>` : ''}
+      ${ongletsEquipes()}
+      <h2 class="eq-titre">Équipe ${equipeActive(S.collection) + 1} <small>· ${eq.length} lutteur${eq.length > 1 ? 's' : ''} sur ${E.places}</small>
+        ${boutonAide('mon-equipe', 'Mon équipe', `<p>Les 5 lutteurs des tournois par équipe. L'équipe choisie (onglet doré) et son coach sont utilisés partout ; jusqu'à ${NB_EQUIPES} équipes avec le niveau de compte. Mon Club garde ses propres places.</p><p>${places} place${places > 1 ? 's' : ''} ouverte${places > 1 ? 's' : ''} sur ${E.places} : les autres s'ouvrent avec le mode histoire et ses quêtes.</p><p><b>Coach</b> : la carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne).</p>`)}</h2>
+      ${equipeVerrouillee() ? `<p class="alerte-douce">${VERROU} <a class="lien" href="#championnat">Voir le championnat</a></p>` : ''}
       <div class="eq-places">${cases}</div>
       <div class="eq-coach">
-        ${coach ? `<button class="eq-place" data-eq-coach aria-label="Changer de coach">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
-        <div><h3>Coach</h3><p class="note">La carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne). Touche-la pour en changer.</p></div>
+        ${coach ? `<button class="eq-place" data-eq-coach="${coach}" aria-label="${equipeVerrouillee() ? 'Voir mon coach' : 'Changer de coach'}">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
+        <div><h3>Coach</h3><p class="note">Il joue tes combats solo. Touche-le pour en changer.</p></div>
       </div>
       <div class="eq-bonus">
         <h3>Bonus d'équipe <b>+${b.total} % de force</b></h3>
@@ -64,6 +74,28 @@ export function blocMonEquipe(collectionOuverte: boolean): string {
       </div>
       <button class="secondaire eq-voir" data-eq-collection aria-expanded="${collectionOuverte}">${collectionOuverte ? '▴ Cacher ma collection' : '▾ Voir toute ma collection'}</button>
     </section>`;
+}
+
+// Onglets 1 à 5 (5 équipes, 0.93.0) : l'équipe en cours en or, les fermées avec le cadenas et leur niveau.
+// L'équipe inscrite au championnat porte 🏆. Toucher un onglet ouvert change l'équipe utilisée partout.
+export function ongletsEquipes(titre = ''): string {
+  const c = S.collection;
+  const a = equipeActive(c);
+  const champ = equipeEngagee() ? (c.equipeChampionnat ?? 0) : -1;
+  return `<div class="eq-onglets" role="tablist" aria-label="${echap(titre || 'Mes équipes')}">${Array.from({ length: NB_EQUIPES }, (_, i) => {
+    const ouverte = equipeOuverte(c, i);
+    return `<button type="button" role="tab" aria-selected="${i === a}" class="${i === a ? 'on' : ''}${ouverte ? '' : ' ferme'}" data-eq-onglet="${i}"
+      aria-label="Équipe ${i + 1}${ouverte ? '' : ` : niveau ${niveauEquipe(i)}`}">${ouverte ? i + 1 : `${icone('cadenas')}<small>niv. ${niveauEquipe(i)}</small>`}${i === champ ? '<i aria-hidden="true">🏆</i>' : ''}</button>`;
+  }).join('')}</div>`;
+}
+export function brancherOngletsEquipes(racine: ParentNode, apres: () => void) {
+  racine.querySelectorAll<HTMLButtonElement>('[data-eq-onglet]').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.eqOnglet);
+    const err = changerEquipeActive(S.collection, i);
+    if (err) { ouvrirFenetre(`<h2>${icone('cadenas')} Équipe ${i + 1}</h2><p>${echap(err)}</p><p class="note">Ton niveau de compte monte avec les médailles gagnées en combat.</p><button class="principal" data-fermer>OK</button>`, true); return; }
+    sauver(S.collection);
+    apres();
+  }));
 }
 
 // Fenêtre de choix d'une carte (pour l'équipe ou comme coach).
@@ -114,16 +146,21 @@ function apercuChoix(id: string, pour: 'equipe' | 'coach', apres: () => void) {
 // Boutons de la fiche d'une carte : mettre dans l'équipe ou l'en retirer, en faire le coach.
 export function blocEquipeCarte(def: DefLutteur): string {
   if (!possede(S.collection, def.id)) return '';
-  if (equipeEngagee() && (equipeDe(S.collection).includes(def.id) || coachDe(S.collection) === def.id)) return `<p class="note">${VERROU}</p>`;
+  if (equipeVerrouillee() && coachDe(S.collection) === def.id) return `<p class="note">${VERROU_COACH} <a class="lien" href="#championnat">Voir le championnat</a></p>`;
+  if (equipeVerrouillee() && equipeDe(S.collection).includes(def.id)) return `<p class="note">${VERROU}</p>`;
   const dans = equipeDe(S.collection).includes(def.id);
   const coach = coachDe(S.collection) === def.id;
+  // Carte hors de l'équipe (05/12/2026, choix de Corentin) : un seul bouton « Utiliser » (équipe ou coach).
+  if (!dans && !coach) return `<div class="eq-carte"><button class="principal bouton-utiliser" data-eq-utiliser="${def.id}">Utiliser</button></div>`;
   return `<div class="eq-carte">
-    ${coach ? '<p class="note">✓ C\'est ton coach : il joue tes combats solo.</p>' : `<button class="secondaire" data-eq-devient-coach="${def.id}">Choisir comme coach</button>`}
-    ${coach ? '' : dans ? `<div class="eq-ligne"><button class="bouton-danger" data-eq-retirer="${def.id}">Retirer de mon équipe</button><button class="secondaire" data-eq-changer="${def.id}">Changer</button></div>` : `<button class="secondaire" data-eq-mettre="${def.id}">Mettre dans mon équipe</button>`}
+    ${coach ? '<p class="note">✓ C\'est ton coach : il joue tes combats solo.</p>' : dans ? `<button class="secondaire" data-eq-devient-coach="${def.id}">Choisir comme coach</button>` : ''}
+    ${coach ? '' : dans ? `<div class="eq-ligne"><button class="bouton-danger" data-eq-retirer="${def.id}">Retirer de mon équipe</button><button class="secondaire" data-eq-changer="${def.id}">Changer</button></div>` : ''}
   </div>`;
 }
 // changer : « Changer » (04/12/2026) : choisir dans la collection la carte qui prend sa place.
-export function brancherEquipeCarte(f: HTMLElement, apres: () => void, changer?: (id: string) => void) {
+// utiliser : « Utiliser » (05/12/2026) : choisir la place de l'équipe (ou le coach) que la carte prend.
+export function brancherEquipeCarte(f: HTMLElement, apres: () => void, changer?: (id: string) => void, utiliser?: (id: string) => void) {
+  f.querySelector<HTMLButtonElement>('[data-eq-utiliser]')?.addEventListener('click', (ev) => utiliser?.((ev.currentTarget as HTMLButtonElement).dataset.eqUtiliser!));
   f.querySelector<HTMLButtonElement>('[data-eq-changer]')?.addEventListener('click', (ev) => changer?.((ev.currentTarget as HTMLButtonElement).dataset.eqChanger!));
   const message = (b: HTMLButtonElement, t: string | null) => { if (t) { b.textContent = t; return true; } return false; };
   f.querySelector<HTMLButtonElement>('[data-eq-devient-coach]')?.addEventListener('click', (ev) => {
@@ -143,10 +180,16 @@ export function brancherEquipeCarte(f: HTMLElement, apres: () => void, changer?:
 }
 
 export function brancherMonEquipe(racine: HTMLElement, rafraichir: () => void, ouvrirCarte: (id: string) => void, basculer: () => void) {
+  brancherOngletsEquipes(racine, rafraichir);
   racine.querySelector('[data-eq-collection]')?.addEventListener('click', basculer);
   racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () => ouvrirCarte(b.dataset.eqCarte!)));
   void lireChampionnat().then((change) => { if (change && racine.isConnected) rafraichir(); }).catch(() => undefined);
-  if (equipeEngagee()) return;
+  if (equipeVerrouillee()) {
+    // Équipe engagée dans le championnat : le coach est verrouillé aussi ; le toucher ouvre sa fiche, qui le dit
+    // (signalement 5PtWuhqA, 05/12/2026 : le toucher ne faisait rien).
+    racine.querySelectorAll<HTMLButtonElement>('[data-eq-coach]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.eqCoach) ouvrirCarte(b.dataset.eqCoach); }));
+    return;
+  }
   racine.querySelectorAll<HTMLButtonElement>('[data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => fenetreChoix('equipe', rafraichir)));
   racine.querySelector('[data-eq-coach]')?.addEventListener('click', () => fenetreChoix('coach', rafraichir));
 }

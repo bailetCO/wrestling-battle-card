@@ -1,3 +1,4 @@
+import type { DefiJour } from '../defi-jour-regles';
 // État de la page et petits outils d'affichage partagés par tous les écrans.
 
 import { ACTIONS, nomLocal, type Choix, type DefLutteur, type EtatCombat, type Famille, type Joueur, type NiveauCarte, type Niveau } from '../../moteur';
@@ -45,6 +46,7 @@ export const S = {
   ordiEnLigne: (false) as boolean, // recherche d'adversaire sans personne : combat contre l'ordinateur (compte à moitié en ligne)
   adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
+  defiJour: (null) as DefiJour | null, // défi du jour en cours de combat (0.96.0)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur
   enTournoi: (null) as CleMatch | number | null,
   bonusEnCours: (null) as { moi: number; lui: number; equipe?: boolean } | null, // bonus de nation (guerre) ou d'équipe, en force (tournoi par équipe) // combat du joueur dans un tournoi (clé du combat ou n° du duel)

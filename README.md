@@ -19,6 +19,8 @@ Jeu de cartes de lutte olympique jouable dans le navigateur. Les règles sont da
 ## Organisation
 
 - `src/moteur/config.ts` : tous les chiffres du jeu (lutteurs, coûts, points, probabilités).
+- `src/page/marques.ts` : la collection « Marques & Sponsors » et l'événement Nemea (quêtes, cartes gagnées).
+- `public/marques/` : illustrations des cartes des marques partenaires et leur logo.
 - `src/moteur/combat.ts` : les règles d'un tour, des périodes et de la fin du match.
 - `src/moteur/hasard.ts` : le hasard, rejouable à l'identique avec une graine.
 - `src/moteur/ia.ts` : l'ordinateur, niveau normal (au hasard) et niveau fort.

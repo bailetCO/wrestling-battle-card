@@ -9,6 +9,7 @@ import { fenetreInvitation } from './parrainage';
 import { codeInvitationValide, exporterSauvegarde, importerSauvegarde, nouveautesAMontrer } from '../beta';
 import { cartesPossedees, sauver, type Collection } from '../collection';
 import { DEV } from '../dev';
+import { versionTest } from '../canal';
 import { partieAnnulee } from '../mise-a-jour';
 import { NOUVEAUTES, VERSION, type Nouveautes } from '../nouveautes';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -55,7 +56,8 @@ export function demarrerBeta() {
     demandeInstallation = ev as typeof demandeInstallation;
   });
   // Jeu installé sur le téléphone : il reste jouable contre l'ordinateur sans réseau.
-  if (import.meta.env.PROD && location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  // Version de test (…/test/) : pas de copie hors ligne à elle (celle de la version normale couvre l'adresse).
+  if (import.meta.env.PROD && !versionTest && location.protocol === 'https:' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => { /* le jeu marche sans */ });
   }
 }
