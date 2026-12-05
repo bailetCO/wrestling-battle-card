@@ -7,6 +7,7 @@
 //   est mutuelle. J'écoute les miens en direct.
 // - Messages privés : fonction « messagePrive » du serveur ; lecture directe de conversations/ (Firestore).
 
+import { reactionConnue, reactionVisible } from '../../functions/src/reactions-regles';
 import { REGLES } from '../moteur';
 import { FIREBASE, chargerHeureServeur, connexion, appliquer, sessionActuelle, type Arbre } from './firebase';
 import { gradeDe, niveauCompte, type Collection } from './collection';
@@ -113,7 +114,7 @@ export function ecouterAppels(fn: (tous: Record<string, unknown> | null, mainten
 
 // ---------- Messages privés ----------
 
-export interface MessagePrive { id: string; de: string; texte: string; quand: number }
+export interface MessagePrive { id: string; de: string; texte: string; quand: number; reaction?: string }
 
 async function action<T>(data: Record<string, unknown>): Promise<T> {
   const s = await connexion();
@@ -125,6 +126,7 @@ async function action<T>(data: Record<string, unknown>): Promise<T> {
   return rep.result;
 }
 export const envoyerMessagePrive = (ami: string, texte: string, age15: boolean) => action<{ ok: boolean }>({ action: 'envoyer', ami, texte, age15 });
+export const envoyerReactionPrivee = (ami: string, reaction: string) => action<{ ok: boolean }>({ action: 'envoyer', ami, reaction });
 export const signalerMessagePrive = (ami: string, id: string) => action<{ ok: boolean }>({ action: 'signaler', ami, id });
 
 // ---------- Profil vu par les amis (« Voir le profil », 04/12/2026) ----------
@@ -168,8 +170,9 @@ export async function lireConversation(ami: string): Promise<MessagePrive[]> {
   return ((await r.json()) as { document?: { name: string; fields?: Record<string, V> } }[]).flatMap((d) => {
     const f = d.document?.fields;
     if (!f) return [];
-    return [{ id: d.document!.name.split('/').pop() ?? '', de: f.de?.stringValue ?? '', texte: f.texte?.stringValue ?? '', quand: Number(f.quand?.integerValue ?? 0) }];
-  }).reverse();
+    const reaction = reactionConnue(f.reaction?.stringValue) ? f.reaction!.stringValue : undefined;
+    return [{ id: d.document!.name.split('/').pop() ?? '', de: f.de?.stringValue ?? '', texte: f.texte?.stringValue ?? '', quand: Number(f.quand?.integerValue ?? 0), ...(reaction ? { reaction } : {}) }];
+  }).reverse().filter((m) => !m.reaction || reactionVisible(m.quand, Date.now())); // réactions : 1 h (0.97.0)
 }
 
 // Dernier message de chacune de mes conversations : uid de l'ami → { de, quand }.

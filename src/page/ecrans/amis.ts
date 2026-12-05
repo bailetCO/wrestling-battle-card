@@ -27,6 +27,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
+import { ecouterReactionsAmi } from './reactions-combat';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
 import { S, adv, app, echap, famille, legendeFamille, libelleAction, moiNom, pastilleNiveau, portrait, vignette } from './commun';
@@ -213,6 +214,7 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
     }
   }, { mode: modeSalle, coach: S.collection.coach, idCoach: S.collection.idCoach, niveauCompte: niveauCompte(S.collection), rapide, enchainement, infini, epuisement });
   S.duel.surVue(rafraichirLigne);
+  ecouterReactionsAmi();
 }
 
 export function quitterLigne() {

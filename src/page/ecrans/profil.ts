@@ -1,6 +1,7 @@
 // Profil du joueur (28/11/2026) : en touchant son pseudo dans l'accueil. Compte (sauvegarde en
 // ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
 
+import { blocMesReactions } from '../reactions';
 import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
 import { niveauClub, niveauCompte } from '../collection';
 import { compteCollections, doublesToutes } from './collection';
@@ -54,6 +55,7 @@ export function ecranProfil() {
       </section>
       ${blocStats(statsPubliques(c))}
       ${blocBadges(badgesGagnes(c))}
+      ${blocMesReactions(c)}
       <section class="bloc">
         <h2>Compte</h2>
         ${compte

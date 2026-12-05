@@ -3815,3 +3815,28 @@ body.chrono-urgent .combat .choisis-vite {
 .defi-jour.special{box-shadow:0 0 0 2px #e5394a,0 0 22px rgba(229,57,74,.55);background:linear-gradient(90deg,rgba(60,6,12,.25),rgba(30,6,12,.94) 34%),var(--fond-defi) center/cover}
 .defi-jour.special h2{color:#ff8a94}
 .defi-jour.reussi{opacity:.85}
+
+/* ---------- Réactions (0.97.0) ---------- */
+.reac-bulle{position:fixed;top:120px;z-index:60;display:flex;align-items:center;gap:8px;max-width:min(62vw,260px);padding:6px 12px 6px 6px;border-radius:40px;background:var(--panneau);box-shadow:0 0 0 2px var(--rouge),0 8px 20px #000a;font:900 15px/1.15 var(--police);color:#fff;animation:reac-pop .25s ease-out}
+.reac-bulle.moi{left:12px}
+.reac-bulle.lui{right:12px;box-shadow:0 0 0 2px var(--bleu),0 8px 20px #000a;flex-direction:row-reverse;padding:6px 6px 6px 12px}
+.reac-bulle img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;background:var(--tapis-clair)}
+@keyframes reac-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.reac-voile{position:fixed;inset:0;z-index:58;background:#0006}
+.reac-panneau{position:fixed;left:12px;right:12px;bottom:12px;z-index:59;max-width:480px;margin:0 auto;padding:10px 12px 12px;border-radius:16px;background:var(--panneau);box-shadow:0 0 0 2px var(--panneau-bord),0 10px 30px #000c}
+.reac-panneau header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:900 18px var(--police)}
+.reac-panneau .note{margin:6px 0 0}
+.reac-muet{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--doux)}
+.reac-choix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.reac-bouton{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 2px;border:0;border-radius:10px;background:var(--tapis-clair);color:var(--texte);font:700 11px/1.1 var(--police);cursor:pointer}
+.reac-bouton img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}
+.reac-choix .reac-bouton small{font:700 12px/1.1 var(--police);text-align:center;overflow-wrap:normal;color:var(--texte)}
+.reac-bouton.verrou{opacity:.45;cursor:default}
+.reac-bouton:not(.verrou):active{transform:scale(.95)}
+.reac-zone{margin:6px 0}
+.reac-ouvrir{min-width:44px;padding-inline:10px;font-size:20px}
+.reac-chat{display:flex;align-items:center;gap:8px;margin:4px 0}
+.reac-chat img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;background:var(--tapis-clair)}
+.reac-chat b{font:900 16px var(--police)}
+.form-chat:has(.reac-ouvrir){grid-template-columns:1fr auto auto}
+.mes-reactions .reac-bouton{pointer-events:none}
