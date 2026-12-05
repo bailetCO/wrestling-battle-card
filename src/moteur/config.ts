@@ -460,7 +460,9 @@ export const REGLES = {
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
 
   // combatsSansChrono (0.69.7, choix de Corentin) : pas de chrono d'action pendant les 3 premiers combats contre l'ordinateur.
-  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5, combatsSansChrono: 3 },
+  // urgent, vibration (05/12/2026, refonte du combat) : les dernières secondes « frappent » (chrono rouge,
+  // bords rouges, « Choisis vite ! »), avec une vibration de `vibration` millisecondes par seconde (Android).
+  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
