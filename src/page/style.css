@@ -3840,3 +3840,21 @@ body.chrono-urgent .combat .choisis-vite {
 .reac-chat b{font:900 16px var(--police)}
 .form-chat:has(.reac-ouvrir){grid-template-columns:1fr auto auto}
 .mes-reactions .reac-bouton{pointer-events:none}
+
+/* Audit visuel du 05/12/2026. Fiche 2 : un booster trop cher garde ses couleurs (seul le prix passe en gris). */
+.boutique-offre:disabled { opacity: 1; cursor: not-allowed; }
+.boutique-offre:disabled .sachet { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)) saturate(.85); }
+.boutique-offre .offre-manque { display: block; max-width: 100%; font: 700 12px/1.15 var(--police); color: #c9d6ee; white-space: normal; text-align: center; }
+/* Fiche 1 : Marché de Noël, bouton vert atténué et jauge dorée au lieu de « Il te manque » en rouge. */
+.prix-jauge { display: inline-grid; justify-items: center; gap: 3px; min-width: 84px; }
+.achat.attenue:disabled { opacity: .6; filter: saturate(.7); }
+.pj-barre { display: block; width: 100%; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.pj-barre i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e8b64c, #ffd76a); }
+.prix-jauge small { font: 700 12px var(--police); color: #ffd76a; }
+/* Fiche 7 : les 6 onglets de type du Classement tiennent dans l'écran (2 rangées de 3, noms courts). */
+.onglets-classement.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+.onglets-classement.types button { min-width: 0; padding: 8px 6px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+/* Fiche 3 : Mon équipe en une ligne + « ? » ; panneau du coach en bleu nuit à liseré or (palette WBC). */
+.eq-titre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eq-titre .aide-rond { margin-left: auto; }
+.mon-equipe .eq-coach { background: linear-gradient(180deg, #17396f, #0e2a5a); border: 1.5px solid #e8b64c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }

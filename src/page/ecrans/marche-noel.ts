@@ -36,6 +36,11 @@ export function blocQuetesJetons(jour: string): string {
     <ul class="liste-qj">${lignes}</ul></section>`;
 }
 
+// Offre encore trop chère (audit visuel du 05/12/2026, fiche 1) : bouton vert atténué et petite jauge dorée
+// « 120 / 150 » (le chemin, pas le manque ; plus de rouge).
+export const jaugeMarche = (a: number, prix: number, bouton: string) =>
+  `<span class="prix-jauge">${bouton}<span class="pj-barre" aria-hidden="true"><i style="width:${Math.min(100, Math.round((a / prix) * 100))}%"></i></span><small>${a.toLocaleString('fr-FR')} / ${prix.toLocaleString('fr-FR')}</small></span>`;
+
 // Le Marché (dans la Boutique), quand l'administrateur l'a ouvert. refaire : réafficher la Boutique.
 export function blocMarche(jour: string): string {
   const c = S.collection;
@@ -45,7 +50,8 @@ export function blocMarche(jour: string): string {
     const ok = jetonsDe(c) >= prix;
     return `<div class="offre-noel"><img src="${image}" alt=""><span><b>${titre}</b><small>${texte}</small></span>
       ${pris ? '<button class="secondaire petit-bouton" disabled>Acheté</button>'
-        : `<span class="prix-indispo"><button class="${ok ? 'achat' : 'secondaire'} petit-bouton" data-marche="${quoi}" ${ok ? '' : 'disabled'}>${prix} ${JETON}</button>${ok ? '' : `<small>Il te manque ${prix - jetonsDe(c)} jetons</small>`}</span>`}</div>`;
+        : ok ? `<button class="achat petit-bouton" data-marche="${quoi}">${prix} ${JETON}</button>`
+        : jaugeMarche(jetonsDe(c), prix, `<button class="achat petit-bouton attenue" data-marche="${quoi}" disabled>${prix} ${JETON}</button>`)}</div>`;
   };
   return `<section class="bloc boutique-noel marche-noel" style="--fond-noel:url('${BASE}ui/fonds/evenement-noel.webp')">
     <h2><img class="titre-serie" src="${BASE}ui/noel/serie-noel.webp" alt=""> Marché de Noël <small>${JETON} ${jetonsDe(c).toLocaleString('fr-FR')}</small></h2>
