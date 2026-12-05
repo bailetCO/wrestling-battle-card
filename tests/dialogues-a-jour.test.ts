@@ -87,3 +87,12 @@ test('dialogues à jour : Darius présente l\'Entraînement du jour et le Stage 
   }
   assert.ok(FAQ_SUPPORT.some((q) => q.id === 'entrainement-pole'), 'l\'aide de JARVIS en parle');
 });
+
+test('dialogues à jour : l\'événement Nemea est annoncé, avec chacune de ses quêtes et la date de fin', async () => {
+  const { repliquesNemea } = await import('../src/page/annonces');
+  const { EVENEMENT_NEMEA, CARTES_MARQUES } = await import('../src/moteur');
+  const textes = repliquesNemea().map((r) => r.texte).join(' ');
+  for (const q of EVENEMENT_NEMEA.quetes) assert.ok(textes.includes(q.titre), `quête « ${q.titre} » absente de l'annonce`);
+  for (const c of CARTES_MARQUES) assert.ok(textes.includes(c.nom), c.nom);
+  assert.ok(textes.includes('1er janvier'));
+});

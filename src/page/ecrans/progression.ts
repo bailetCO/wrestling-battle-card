@@ -2,6 +2,7 @@
 
 import type { Ligne } from '../annonces';
 import { noterPole } from '../entrainement-pole-en-ligne';
+import { noterMarques } from '../marques';
 import { noterNoel } from '../noel';
 import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
@@ -229,6 +230,13 @@ export function quete(ev: EvenementQuete) {
     if (gn.boosters.length) mettreEnBoite(`Quête de Noël : ${gn.titre}`, 'evenement', gn.boosters);
     sauver(S.collection);
     annoncer(`Quête de Noël réussie : ${gn.titre} !`, gn.boosters.length ? '#recompenses' : '#collection', 'Touche ici pour voir');
+  }
+  // Événement Nemea (05/12/2026) : chaque quête réussie donne un exemplaire de sa carte, dans la boîte.
+  const gm = S.collection.coach && ev.type !== 'etat' ? noterMarques(S.collection, ev, jourDe()) : [];
+  if (gm.length) {
+    for (const x of gm) mettreEnBoite(`Événement Nemea : ${x.titre}`, 'evenement', x.boosters);
+    sauver(S.collection);
+    annoncer(gm.length > 1 ? `Événement Nemea : ${gm.length} quêtes réussies !` : `Événement Nemea : ${gm[0].titre} !`, '#recompenses', 'Touche ici pour ouvrir ta carte');
   }
   // Entraînement du jour et Stage de la semaine du pôle (étape 6, 04/12/2026).
   if (ev.type === 'combat') noterPole({ type: 'combat', gagne: ev.gagne, enLigne: ev.mode === 'enLigne', nation: ev.nation });

@@ -12,7 +12,7 @@ import { versionTest } from '../canal';
 import { connecter, ecranAmis } from './amis';
 import { ecranArene } from './carriere';
 import { S, app } from './commun';
-import { FONDS_RECHERCHE, afficherChargement, type Chargement } from '../chargement';
+import { afficherChargement, fondsRecherche, nemeaVisible, type Chargement } from '../chargement';
 
 let enCours = 0; // numéro de la recherche en cours (0 : aucune)
 
@@ -60,7 +60,7 @@ export function ecranRecherche() {
   const texteEtat = app.querySelector<HTMLElement>('.recherche-etat')!;
   app.querySelector('[data-annuler-recherche]')!.addEventListener('click', () => { arreterRecherche(); ecranAmis(); });
   fermerChargement();
-  chargement = afficherChargement({ texte: 'Recherche d\'un adversaire…', barreMs: null, fonds: FONDS_RECHERCHE, annuler: () => { chargement = null; arreterRecherche(); ecranAmis(); } });
+  chargement = afficherChargement({ texte: 'Recherche d\'un adversaire…', barreMs: null, fonds: fondsRecherche(nemeaVisible()), annuler: () => { chargement = null; arreterRecherche(); ecranAmis(); } });
   // Le texte d'état s'affiche à la fois dans l'écran de recherche et sur l'écran de chargement.
   const etat = { set textContent(t: string) { texteEtat.textContent = t; chargement?.texte(t); } };
   let fiche: { d: number; avec?: string; code?: string } = { d };

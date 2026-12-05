@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_CLASSIQUE, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -13,7 +13,9 @@ import { jourParis } from '../phrases-chargement';
 import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
+import { estAdmin } from '../dev';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 import { blocQuetesJetons } from './marche-noel';
@@ -211,15 +213,20 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
     { id: 'classique', nom: 'Classique', n: illustrationsObtenues([...CARTES_CLASSIQUE, ...LUTTEURS_CLASSIQUES]), total: TOTAL_CLASSIQUE },
     { id: 'noel', nom: 'Noël', n: illustrationsObtenues(CARTES_NOEL), total: TOTAL_NOEL },
     { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
+    ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', n: illustrationsObtenues(CARTES_MARQUES), total: TOTAL_MARQUES }] : []),
   ];
 }
+// Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
+// et pour toujours dès qu'une de ses cartes est gagnée.
+const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));
 // Doubles de toutes les collections (exemplaires en plus du premier).
-export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].map((l) => [l.id, l])).keys()]
+export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES].map((l) => [l.id, l])).keys()]
   .reduce((n, id) => n + Math.max(0, nbExemplaires(S.collection, id) - 1), 0);
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie; nom: string; info: string; ico?: string }[] = [
+    ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
       { id: no.id, nom: 'Noël', ico: 'serie-noel', info: `${no.n}/${String(no.total).padStart(3, '0')}` }]; })(),
@@ -228,7 +235,7 @@ function ongletsSeries(): string {
     { id: 'base', nom: 'Série de base', ico: 'serie-base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
-  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNemeaEnCours(jourParis(maintenant())) && marquesOuvertes() ? 'marques' : evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.ico ? `<span>${icone(o.ico)} ${o.nom}</span>` : o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
@@ -314,6 +321,34 @@ function groupeBaseClassique(): string {
   return `<section class="groupe serie-classique"><h2>${TITRE_BASE_CLASSIQUE} <small>${n}/${LUTTEURS_CLASSIQUES.length} cartes</small></h2>
     <p class="note">Les épiques et légendaires de la série de base, au modèle classique. Elles se gagnent toujours dans les boosters et par la fusion.</p>
     <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>${bouton}</section>`;
+}
+
+// Onglet Marques & Sponsors (05/12/2026) : les cartes des marques partenaires et, pendant l'événement Nemea, les
+// 5 quêtes de chaque carte (une quête réussie = un exemplaire ; 5 exemplaires = Champion du Monde par la fusion).
+const IMAGES_MARQUES = `${import.meta.env?.BASE_URL ?? './'}marques/`;
+const dateCourte = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+function contenuMarques(): string {
+  const jour = jourDe();
+  const enCours = evenementNemeaEnCours(jour);
+  const avant = jour < EVENEMENT_NEMEA.debut;
+  const n = CARTES_MARQUES.filter((l) => possede(S.collection, l.id)).length;
+  const periode = `du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)}`;
+  const etat = enCours ? `Événement en cours, ${periode}.` : avant ? `Événement ${periode}${estAdmin() ? ' (aperçu administrateur : les joueurs ne voient pas encore cet onglet)' : ''}.` : `L'événement est terminé (${periode}) : les cartes gagnées restent à toi.`;
+  const blocs = CARTES_MARQUES.map((l) => {
+    const qs = quetesDeCarte(S.collection, l.id);
+    const faites = qs.filter((q) => q.faite).length;
+    return `<div class="marque-carte">
+      <div class="grille-mini miniatures">${miniCarteCollection(l)}</div>
+      <div class="marque-quetes"><h3>${echap(l.nom)} <small>${faites}/${qs.length} quêtes</small></h3>
+        <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}</li>`).join('')}</ul>
+      </div></div>`;
+  }).join('');
+  return `
+    <section class="groupe serie-marques">
+      <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
+      <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
+      ${blocs}
+    </section>`;
 }
 
 function contenuClassique(): string {
@@ -490,7 +525,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
@@ -723,6 +758,7 @@ function blocCadres(def: DefLutteur): string {
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
+  if (serieDe(def.id) === 'marques') return `Marques & Sponsors : quêtes de l'événement Nemea, du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)} (5 quêtes par carte).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
   if (CHAMPIONS.includes(def)) return 'Récompense de fin de saison sportive.';
   if (CARTES_SPECIALES.includes(def)) return 'Carte secrète : elle se gagne par un exploit.';

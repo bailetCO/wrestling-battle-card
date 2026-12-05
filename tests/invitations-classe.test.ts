@@ -87,5 +87,6 @@ test('écran de la recherche : 5 illustrations qui défilent (2 de Quentin, 3 de
   assert.deepEqual(FONDS, ['quentin-bleu', 'quentin-rouge']);
   assert.equal(FONDS_RECHERCHE.length, 5);
   for (const f of FONDS_RECHERCHE) assert.ok(existsSync(`public/ui/chargement/${f}.webp`), f);
-  assert.match(readFileSync('src/page/ecrans/recherche.ts', 'utf8'), /fonds: FONDS_RECHERCHE/);
+  // Depuis le 05/12/2026 : les 5, plus les 2 fonds Nemea quand la collection Marques & Sponsors est visible (tests/marques.test.ts).
+  assert.match(readFileSync('src/page/ecrans/recherche.ts', 'utf8'), /fonds: fondsRecherche\(nemeaVisible\(\)\)/);
 });

@@ -4,7 +4,7 @@
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
-import { ILLUSTRATIONS_BASE_CLASSIQUE, ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS } from './illustrations-createurs';
+import { ILLUSTRATIONS_BASE_CLASSIQUE, ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS, ILLUSTRATIONS_MARQUES } from './illustrations-createurs';
 import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
 
 // Audit S5 (30/11/2026) : le nom vient parfois d'un autre joueur (fiche en ligne, membre de clan) :
@@ -145,7 +145,7 @@ export function apparenceDe(def: DefLutteur): Apparence {
     };
   }
   // Série de base au modèle classique : ses nouvelles images d'abord (04/12/2026).
-  const studio = ILLUSTRATIONS_BASE_CLASSIQUE[def.id] ?? ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id];
+  const studio = ILLUSTRATIONS_BASE_CLASSIQUE[def.id] ?? ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id] ?? ILLUSTRATIONS_MARQUES[def.id];
   if (studio) return { ...base, ...illustrationsStudio(studio) };
   // Créateurs : une seule illustration, montrée quel que soit le niveau affiché.
   const createur = ILLUSTRATIONS_CREATEURS[def.id];

@@ -1508,9 +1508,46 @@ export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 
+// Collection « Marques & Sponsors » (Corentin, 05/12/2026) : cartes des marques partenaires, avec leur accord
+// (Nemea : accord donné, visuels à faire valider avant la publication). Illustrations de WBC Studio, pleine carte, une
+// par rareté (public/marques/<id sans « marque- »>/). Statistiques et actions d'un lutteur Épique de la série de base
+// (`modele`, choisi par Corentin). Rareté de départ Épique, puis Légendaire et Champion du Monde par la fusion.
+export const SERIE_MARQUES: { id: string; nom: string; marque: string; modele: string }[] = [
+  { id: 'marque-nemea-darius', nom: 'Le Stand de Darius', marque: 'Nemea', modele: 'europe-puissant' }, // poids lourd, suplex
+  { id: 'marque-nemea-cocoach', nom: 'Nemea Stand', marque: 'Nemea', modele: 'turquie-3' }, // technicien, feintes et ceintures
+];
+export const CARTES_MARQUES: DefLutteur[] = SERIE_MARQUES.map((c) => {
+  const base = LUTTEURS.find((x) => x.id === c.modele)!;
+  return { ...base, id: c.id, nom: c.nom, origine: `Sponsor · ${c.marque}`, rarete: 'epique', depart: false,
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+});
+// Événement Nemea (Corentin, 05/12/2026) : du `debut` à la `fin` (jours de Paris, inclus). La collection, ses cartes
+// et les fonds de chargement Nemea apparaissent au `debut` (avant : seulement pour l'administrateur, en aperçu) ; les
+// cartes gagnées restent ensuite. Quêtes toutes visibles en même temps, chacune réussie une fois : 1 exemplaire de sa
+// carte (5 quêtes par carte : de quoi la monter Champion du Monde par la fusion, 3 exemplaires puis 2 de plus).
+// Types : victoires, combats en ligne joués, victoires en ligne, victoires par tombé, boosters ouverts, fusions
+// (étoiles comprises), victoires avec une carte de la collection Marques & Sponsors.
+export type QueteMarque = 'victoires' | 'enLigne' | 'victoiresEnLigne' | 'tombes' | 'boosters' | 'fusions' | 'carteMarque';
+export const EVENEMENT_NEMEA = {
+  debut: '2026-12-26',
+  fin: '2027-01-01',
+  quetes: [
+    { id: 'nemea-c1', carte: 'marque-nemea-cocoach', titre: 'Gagne 5 combats', type: 'victoires', but: 5 },
+    { id: 'nemea-c2', carte: 'marque-nemea-cocoach', titre: 'Joue 3 combats en ligne', type: 'enLigne', but: 3 },
+    { id: 'nemea-c3', carte: 'marque-nemea-cocoach', titre: 'Fais 1 fusion', type: 'fusions', but: 1 },
+    { id: 'nemea-c4', carte: 'marque-nemea-cocoach', titre: 'Ouvre 3 boosters', type: 'boosters', but: 3 },
+    { id: 'nemea-c5', carte: 'marque-nemea-cocoach', titre: 'Gagne 3 combats avec une carte Nemea', type: 'carteMarque', but: 3 },
+    { id: 'nemea-d1', carte: 'marque-nemea-darius', titre: 'Gagne 10 combats', type: 'victoires', but: 10 },
+    { id: 'nemea-d2', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats en ligne', type: 'victoiresEnLigne', but: 5 },
+    { id: 'nemea-d3', carte: 'marque-nemea-darius', titre: 'Gagne 3 combats par tombé', type: 'tombes', but: 3 },
+    { id: 'nemea-d4', carte: 'marque-nemea-darius', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6 },
+    { id: 'nemea-d5', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats avec une carte Nemea', type: 'carteMarque', but: 5 },
+  ] as { id: string; carte: string; titre: string; type: QueteMarque; but: number }[],
+};
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

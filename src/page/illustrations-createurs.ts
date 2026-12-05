@@ -96,3 +96,11 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'ouzbekistan-6': baseClassique('ouzbekistan', 'ouzbekistan-6', EPIQUE),
   'ouzbekistan-1': baseClassique('ouzbekistan', 'ouzbekistan-1', EPIQUE),
 };
+
+// Collection Marques & Sponsors (05/12/2026) : illustrations pleine carte (800 × 1200) dans marques/<marque>-<nom>/,
+// une par rareté (epique : ouverture du stand, legendaire : temps calme, champion : la finale).
+const marque = (dossier: string): IllustrationsStudio => ({ dossier: `marques/${dossier}/`, niveaux: ['epique', 'legendaire', 'champion'], cadrage: '50% 30%', cadrageVignette: '50% 0%' });
+export const ILLUSTRATIONS_MARQUES: Record<string, IllustrationsStudio> = {
+  'marque-nemea-darius': marque('nemea-darius'),
+  'marque-nemea-cocoach': marque('nemea-cocoach'),
+};

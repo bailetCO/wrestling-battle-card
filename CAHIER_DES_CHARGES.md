@@ -1426,3 +1426,27 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Images : en attendant les nouvelles illustrations verticales (prompts dans
   `direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md`), les images horizontales actuelles sont recadrées.
   Cocoach a déjà une image verticale.
+
+## Collection « Marques & Sponsors » et événement Nemea (0.102.0, plan validé par Corentin le 05/12/2026)
+- Nouvelle collection pour les marques partenaires, avec leur accord écrit. Premier partenaire : **Nemea**
+  (accord donné ; visuels à faire valider par Nemea avant la publication aux joueurs).
+- 2 cartes, rareté de départ **Épique**, puis **Légendaire** et **Champion du Monde** par la fusion, une illustration
+  par rareté (ouverture du stand, temps calme, finale), pleine carte, cadre noir, blanc et rouge, logo Nemea au centre
+  et « Sponsor Collection » (`SERIE_MARQUES` dans `config.ts`, images dans `public/marques/`) :
+  - **Le Stand de Darius** : statistiques et actions de Viktor Eisenvar (poids lourd, suplex dévastateur) ;
+  - **Nemea Stand** (Cocoach) : statistiques et actions d'Emre Yildizhan (technicien, feintes et ceintures).
+  Pas de bonus de série ; pas de style Noël (elles gardent leur habillage). Numérotation à part : 6 illustrations.
+- **Événement Nemea** du 26 décembre 2026 au 1er janvier 2027 inclus (jours de Paris, `EVENEMENT_NEMEA`) :
+  10 quêtes visibles en même temps, 5 par carte ; chaque quête réussie (une seule fois) donne 1 exemplaire de sa
+  carte, dans la boîte des récompenses. 5 exemplaires = de quoi monter la carte Champion du Monde.
+  - Nemea Stand : gagne 5 combats, joue 3 combats en ligne, fais 1 fusion, ouvre 3 boosters, gagne 3 combats avec une
+    carte Nemea.
+  - Le Stand de Darius : gagne 10 combats, gagne 5 combats en ligne, gagne 3 combats par tombé, ouvre 6 boosters,
+    gagne 5 combats avec une carte Nemea.
+- Visibilité : l'onglet « Marques & Sponsors » de la Collection, les cartes et les fonds de chargement Nemea
+  apparaissent le 26 décembre (avant : aperçu pour l'administrateur seulement). Une carte gagnée reste pour toujours.
+  Pendant l'événement, la Collection s'ouvre sur cet onglet, et Darius l'annonce une fois (écran d'annonce, fond de
+  la salle de compétition).
+- **Écran de chargement** : à l'ouverture du jeu, un des deux fonds Nemea au hasard (Cocoach au début d'une
+  compétition, Darius à la fin) ; pendant la recherche d'adversaire, ils s'ajoutent aux 5 illustrations qui défilent.
+- Tout se passe sur le téléphone du joueur : rien de nouveau sur le serveur.

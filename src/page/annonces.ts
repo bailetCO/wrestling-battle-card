@@ -2,7 +2,7 @@
 // cours, avec ce qui est vrai ce jour-là (quête de la semaine, boutique ouverte ou non). Vérifiées par
 // tests/dialogues-a-jour.test.ts (chaque quête de l'événement doit y être présentée).
 
-import { CHAMPIONNAT, ENTRAINEMENT_POLE, EVENEMENT_NOEL, GROUPES_NOEL, STAGE_POLE } from '../moteur';
+import { CARTES_MARQUES, CHAMPIONNAT, ENTRAINEMENT_POLE, EVENEMENT_NEMEA, EVENEMENT_NOEL, GROUPES_NOEL, STAGE_POLE } from '../moteur';
 import type { Humeur, Personnage } from './dialogues';
 import { queteNoelDu, texteRecompenseNoel } from './noel';
 import { entrainementDuJour, stageDeLaSemaine, texteQuetePole, texteRecompensePole } from './entrainement-pole';
@@ -40,6 +40,20 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
   return l;
 }
 
+
+// Événement Nemea (05/12/2026) : Darius présente la collection Marques & Sponsors et ses quêtes, Cocoach le taquine.
+// Chaque quête de l'événement y est citée (tests/dialogues-a-jour.test.ts et tests/marques.test.ts).
+export function repliquesNemea(): Ligne[] {
+  const fin = new Date(`${EVENEMENT_NEMEA.fin}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+  const titres = (carte: string) => EVENEMENT_NEMEA.quetes.filter((q) => q.carte === carte).map((q) => `« ${q.titre} »`).join(', ');
+  const [darius, cocoach] = CARTES_MARQUES;
+  return [
+    { qui: 'darius', humeur: 'content', texte: `Coach ! Nouvelle collection dans ta Collection : Marques & Sponsors. Premier partenaire : Nemea, jusqu'au ${fin}.` },
+    { qui: 'darius', humeur: 'malin', texte: `Ma carte, « ${darius.nom} », se gagne avec 5 quêtes : ${titres(darius.id)}.` },
+    { qui: 'cocoach', humeur: 'arrogant', texte: `Et la mienne, « ${cocoach.nom} » : ${titres(cocoach.id)}. Je vends plus de chaussures que lui, évidemment.` },
+    { qui: 'darius', humeur: 'content', texte: 'Chaque quête réussie donne un exemplaire de la carte. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
+  ];
+}
 
 // D1 par équipe (04/12/2026, demande de Corentin) : Darius annonce l'ouverture des inscriptions, une fois par
 // championnat, aux joueurs pas encore inscrits. Chiffres : CHAMPIONNAT (config).
