@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { LUTTEURS, REGLES } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { ETAPES } from '../src/page/histoire';
-import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, remplacerEquipe, retirerEquipe } from '../src/page/mon-equipe';
+import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, remplacerEquipe, retirerEquipe, utiliserCarte } from '../src/page/mon-equipe';
 
 const E = REGLES.equipe;
 const etapeApres = (id: string) => ETAPES.findIndex((e) => e.id === id) + 1;
@@ -99,4 +99,26 @@ test('changer : la nouvelle carte prend la place de l\'ancienne (bouton « Chang
   assert.match(remplacerEquipe(c, ids[1], ids[0])!, /coach/);
   assert.match(remplacerEquipe(c, ids[1], 'inconnu')!, /possèdes pas/);
   assert.match(remplacerEquipe(c, ids[2], ids[4])!, /plus dans ton équipe/);
+});
+
+test('« Utiliser » (05/12/2026) : la carte prend la place touchée, celle remplacée retourne dans la collection', () => {
+  const ids = LUTTEURS.slice(0, 6).map((l) => l.id);
+  const c = collection(ids);
+  c.histoire.etape = 999; // les 5 places ouvertes
+  choisirCoach(c, ids[2]);
+  for (const id of ids.slice(0, 2)) assert.equal(ajouterEquipe(c, id), null);
+  // Une carte de l'équipe touchée : remplacée à la même place.
+  assert.equal(utiliserCarte(c, ids[3], ids[0]), null);
+  assert.deepEqual(equipeDe(c), [ids[3], ids[1]]);
+  // Une place vide : la carte est ajoutée.
+  assert.equal(utiliserCarte(c, ids[4], null), null);
+  assert.deepEqual(equipeDe(c), [ids[3], ids[1], ids[4]]);
+  // Le coach : la carte devient coach, l'ancien coach retourne dans la collection (pas dans l'équipe).
+  assert.equal(utiliserCarte(c, ids[5], 'coach'), null);
+  assert.equal(coachDe(c), ids[5]);
+  assert.ok(!equipeDe(c).includes(ids[2]));
+  // Refus : carte non possédée, déjà coach, déjà dans l'équipe.
+  assert.ok(utiliserCarte(c, LUTTEURS[50].id, null));
+  assert.ok(utiliserCarte(c, ids[5], 'coach'));
+  assert.ok(utiliserCarte(c, ids[1], ids[3]));
 });

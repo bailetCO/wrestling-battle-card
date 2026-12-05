@@ -3734,3 +3734,35 @@ body.chrono-urgent .combat .choisis-vite {
 }
 @keyframes rebond-choisis { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.14); } }
 @media (prefers-reduced-motion: reduce) { .chrono-vs b.frappe, body.chrono-urgent .combat .choisis-vite, body.chrono-urgent::after { animation: none; } }
+
+/* ---------- Collection : « Infos / Utiliser » (05/12/2026, façon Clash Royale) ---------- */
+.galerie .grille-mini { position: relative; }
+.mini-carte.carte-choisie { position: relative; z-index: 4; transform: scale(1.06); box-shadow: 0 0 0 3px #ffd76a, 0 8px 22px rgba(0, 0, 0, .6); border-radius: 10px; transition: transform .15s; }
+.choix-carte {
+  position: absolute; z-index: 5; transform: translateX(-50%); display: grid; gap: 6px; width: max(110px, 30%);
+  padding: 6px; border-radius: 12px; background: rgba(6, 17, 39, .92); box-shadow: 0 0 0 2px #f2a33a, 0 10px 24px rgba(0, 0, 0, .65);
+  animation: apparait-choix .14s ease-out;
+}
+.choix-carte button { margin: 0; padding: 8px 6px; min-height: 0; font-size: 15px; width: 100%; }
+@keyframes apparait-choix { from { opacity: 0; transform: translateX(-50%) scale(.85); } }
+/* Mode « Sélectionne une carte à remplacer » : l'équipe et le coach bougent, la carte choisie en bas. */
+.eq-utiliser-titre {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; text-align: center; font: 900 17px/1.2 var(--police);
+  color: #1b1200; background: linear-gradient(180deg, #ffe38a, #f2a33a); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+.mode-utiliser > .note, .mode-utiliser .eq-voir, .mode-utiliser .eq-coach .note, .mode-utiliser .alerte-douce { display: none; }
+.mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: tremble-place .5s ease-in-out infinite; box-shadow: 0 0 0 2px rgba(255, 215, 106, .8); border-radius: 10px; }
+.mode-utiliser .eq-place:nth-child(2n), .mode-utiliser .eq-coach .eq-place { animation-delay: -.25s; }
+@keyframes tremble-place { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.galerie:has(.barre-utiliser) { padding-bottom: 170px; }
+.mode-utiliser .eq-bonus { display: none; }
+.barre-utiliser {
+  position: fixed; z-index: 40; left: 8px; right: 8px; bottom: calc(8px + var(--hauteur-onglets, 64px) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 10px; padding: 6px 70px 6px 10px;
+  border-radius: 16px; background: rgba(6, 17, 39, .95); box-shadow: 0 0 0 2px #f2a33a, 0 10px 26px rgba(0, 0, 0, .7);
+}
+.bu-carte { width: 48px; }
+.bu-texte { display: grid; justify-items: start; gap: 2px; }
+.bu-texte .petit-bouton { margin: 2px 0 0; }
+.barre-utiliser small { color: #c9d6f2; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .mode-utiliser .eq-place, .mode-utiliser button.place-vide { animation: none; } }

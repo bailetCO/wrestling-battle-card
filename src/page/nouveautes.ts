@@ -14,6 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Nouvel écran de combat : l\'arène en fond, et le tapis de lutte encadré au centre pour suivre chaque action.',
       'Le chronomètre est maintenant sous le « VS », entre les deux barres d\'endurance : plus rien ne le cache.',
       'Les 5 dernières secondes, il devient rouge et chaque seconde frappe : « Choisis vite ! » apparaît au milieu de tes actions.',
+      'Collection : touche une carte pour voir « Infos » et « Utiliser ». « Utiliser » la place dans ton équipe ou comme coach : touche simplement la carte à remplacer.',
     ],
   },
   {

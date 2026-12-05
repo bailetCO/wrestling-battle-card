@@ -31,8 +31,9 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
-import { blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
-import { coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
+import { VERROU, blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
+import { coachDe, equipeDe, remplacerEquipe, utiliserCarte } from '../mon-equipe';
+import { equipeEngagee } from '../championnat-en-ligne';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -393,7 +394,64 @@ function fenetreCarteAmi(id: string) {
 // « Changer » une carte de l'équipe (Corentin, 04/12/2026) : la fiche se ferme, l'écran descend aux cartes de la
 // collection et un bandeau guide : 1er appui sur une carte = la choisir (surbrillance), 2e appui = valider.
 let echangeEquipe: { ancien: string; choisi: string | null; message: string } | null = null;
-window.addEventListener('hashchange', () => { echangeEquipe = null; });
+window.addEventListener('hashchange', () => { echangeEquipe = null; utilisation = null; });
+
+// « Infos / Utiliser » (05/12/2026, demande de Corentin, façon Clash Royale) : le 1er toucher sur une carte
+// de la collection (hors équipe et coach) ne montre que deux boutons sous elle ; « Utiliser » passe en mode
+// « Sélectionne une carte à remplacer » (l'équipe et le coach bougent, la carte choisie en bas de l'écran).
+let utilisation: string | null = null;
+function fermerChoixCarte() {
+  document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
+  document.querySelectorAll('.mini-carte.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
+}
+document.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (!t.closest('.choix-carte, .mini-carte.carte-choisie')) fermerChoixCarte();
+}, true);
+function montrerChoixCarte(b: HTMLButtonElement) {
+  const deja = b.classList.contains('carte-choisie');
+  fermerChoixCarte();
+  if (deja) return;
+  const id = b.dataset.carte!;
+  b.classList.add('carte-choisie');
+  const pop = document.createElement('div');
+  pop.className = 'choix-carte';
+  pop.innerHTML = '<button class="secondaire" data-choix-infos>Infos</button><button class="principal" data-choix-utiliser>Utiliser</button>';
+  pop.style.left = `${b.offsetLeft + b.offsetWidth / 2}px`;
+  pop.style.top = `${b.offsetTop + b.offsetHeight * 0.62}px`;
+  b.parentElement!.append(pop);
+  pop.querySelector('[data-choix-infos]')!.addEventListener('click', () => { fermerChoixCarte(); fenetreCarteCollection(trouverLutteur(id)); });
+  pop.querySelector('[data-choix-utiliser]')!.addEventListener('click', () => { fermerChoixCarte(); commencerUtilisation(id); });
+}
+function commencerUtilisation(id: string) {
+  fermerFenetre();
+  if (equipeEngagee()) { ouvrirFenetre(`<h2>Équipe engagée</h2><p>${VERROU}</p><a class="secondaire lien-bouton" href="#championnat" data-fermer>Voir le championnat</a><button class="principal" data-fermer>OK</button>`, true); return; }
+  echangeEquipe = null;
+  utilisation = id;
+  ecranCollection();
+  // L'équipe et le coach en haut de l'écran (sous la barre du haut), au-dessus de la carte choisie.
+  const t = app.querySelector('.eq-utiliser-titre');
+  window.scrollTo(0, t ? Math.max(0, t.getBoundingClientRect().top + window.scrollY - 76) : 0);
+}
+function poserCarte(place: string | 'coach' | null) {
+  const id = utilisation!;
+  const ancien = place === 'coach' ? coachDe(S.collection) : place;
+  const erreur = utiliserCarte(S.collection, id, place);
+  if (erreur) { ouvrirFenetre(`<h2>Impossible</h2><p>${echap(erreur)}</p><button class="principal" data-fermer>OK</button>`, true); return; }
+  sauver(S.collection);
+  utilisation = null;
+  ecranCollection();
+  window.scrollTo(0, 0);
+  const nom = echap(trouverLutteur(id).nom);
+  ouvrirFenetre(`<h2>${place === 'coach' ? 'Nouveau coach' : 'Équipe changée'}</h2><p>${place === 'coach' ? `<b>${nom}</b> devient ton coach` : `<b>${nom}</b> entre dans ton équipe`}${ancien ? ` à la place de <b>${echap(trouverLutteur(ancien).nom)}</b>, qui retourne dans ta collection` : ''}.</p><button class="principal" data-fermer>OK</button>`, true);
+}
+function barreUtilisation(): string {
+  const l = trouverLutteur(utilisation!);
+  return `<div class="barre-utiliser" role="region" aria-label="Carte à placer">
+    <div class="bu-carte">${faceCarte(avecIllustration(l), niveauDe(l.id), { mini: true, puissance: puissanceDe(l, niveauDe(l.id)) })}</div>
+    <div class="bu-texte"><b>${echap(l.nom)}</b><small>Touche une place de ton équipe ou ton coach.</small>
+    <button class="secondaire petit-bouton" data-utiliser-annuler>Annuler</button></div></div>`;
+}
 function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
 function commencerEchange(ancien: string) {
   fermerFenetre();
@@ -459,8 +517,8 @@ export function ecranCollection() {
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
-      ${blocMonEquipe(collectionOuverte)}
-      ${collectionOuverte ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
+      ${blocMonEquipe(collectionOuverte, utilisation)}
+      ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
       ${onglets}
       ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
       ${groupesTexte}` : ''}
@@ -477,13 +535,27 @@ export function ecranCollection() {
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
       ${echangeEquipe ? bandeauEchange() : ''}
+      ${utilisation ? barreUtilisation() : ''}
     </main>`;
+  if (utilisation) {
+    app.querySelectorAll<HTMLButtonElement>('.mode-utiliser [data-eq-carte]').forEach((b) => b.addEventListener('click', () => poserCarte(b.dataset.eqCarte!)));
+    app.querySelectorAll<HTMLButtonElement>('.mode-utiliser [data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => poserCarte(null)));
+    app.querySelector('.mode-utiliser [data-eq-coach]')?.addEventListener('click', () => poserCarte('coach'));
+    app.querySelector('[data-utiliser-annuler]')?.addEventListener('click', () => { const id = utilisation; utilisation = null; ecranCollection(); app.querySelector(`[data-carte="${id}"]`)?.scrollIntoView({ block: 'center' }); });
+    return;
+  }
   brancherMonEquipe(app, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }, (id) => fenetreCarteCollection(trouverLutteur(id)),
     () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
-    b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.carte!) : fenetreCarteCollection(trouverLutteur(b.dataset.carte!)))),
+    b.addEventListener('click', () => {
+      const id = b.dataset.carte!;
+      if (echangeEquipe) return choixEchange(id);
+      // Les cartes de l'équipe et le coach s'ouvrent directement ; les autres montrent « Infos / Utiliser ».
+      if (equipeDe(S.collection).includes(id) || coachDe(S.collection) === id) return fenetreCarteCollection(trouverLutteur(id));
+      montrerChoixCarte(b);
+    }),
   );
   if (echangeEquipe?.choisi) app.querySelectorAll(`[data-carte="${echangeEquipe.choisi}"]`).forEach((x) => x.classList.add('eq-choisie'));
   app.querySelector('[data-echange-annuler]')?.addEventListener('click', () => { echangeEquipe = null; rafraichirSurPlace(); });
@@ -721,7 +793,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange);
+  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange, commencerUtilisation);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);
