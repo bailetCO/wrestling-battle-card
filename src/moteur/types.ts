@@ -65,6 +65,7 @@ export interface DefLutteur {
   familleSpeciale: Famille; // famille de l'action spéciale
   precisionPlancher?: number; // objet « casque » : chance de réussite minimale en plus (0,03 = +3 points)
   precisionAmorti?: number; // objet « écouteurs » : part de la baisse de précision en moins (0,1 = 10 %)
+  precisionAttaque?: number; // objet « chaussures » : chance de réussite des attaques en plus (0,04 = +4 points)
   familleNoel?: string; // série Noël : sa famille (bleu, rouge, wbc, noel), 2e critère à côté de la nation (02/12/2026)
 }
 

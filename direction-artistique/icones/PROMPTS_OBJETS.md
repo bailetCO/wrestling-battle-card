@@ -103,3 +103,18 @@ Dans l'ordre :
 9. SERVIETTE MOUILLÉE : serviette bleu ciel bordée d'or, gouttes qui brillent comme des cristaux, aura de fraîcheur bleu glacier et petits flocons.
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```
+
+## O5. Chaussures de lutte, niveaux I, II et III (nouvel emplacement, 05/12/2026)
+- **Où** : 4e emplacement des cartes (« Chaussures »), mêmes endroits que les autres objets. Effet : chance de
+  réussite des attaques +2, +4 ou +6 points. En attendant, icônes provisoires dessinées par Claude.
+- **Fichiers** (après découpe) : `objet-chaussures.webp` (I), `objet-chaussures-2.webp` (II), `objet-chaussures-3.webp` (III).
+- **Joindre** : les planches O1 (niveau I), O3 (niveau II) et O4 (niveau III) que tu as déjà.
+```
+[coller la fiche de style]
+Crée une planche 1536 × 512 px de 3 objets de jeu mobile, en une ligne de 3 cases de 512 × 512 px, un objet centré par case avec une marge d'environ 70 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+Le même objet aux 3 niveaux : une paire de CHAUSSURES DE LUTTE montantes (tige haute qui couvre la cheville, lacets, semelle fine et souple), vue de trois quarts, posées côte à côte. Même style exactement que les trois planches jointes (niveau 1, niveau 2, niveau 3) : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit.
+1. NIVEAU 1 (comme la première planche jointe) : chaussures bleu tapis (#17396F) avec une bande latérale rouge (#E5394A), lacets blancs, semelle blanche, un petit éclat.
+2. NIVEAU 2 (comme la deuxième planche jointe) : les mêmes chaussures en version compétition : finitions argent chromé (œillets, bande latérale, renfort du talon), coutures renforcées, léger halo bleu clair (#5FB0FF), deux ou trois étincelles.
+3. NIVEAU 3 (comme la troisième planche jointe) : les mêmes chaussures en version champion : finitions or massif, bande latérale dorée qui brille, petites ailes stylisées au talon, aura dorée et orange (#F2A33A), particules d'énergie et petite traînée de vitesse.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
+```

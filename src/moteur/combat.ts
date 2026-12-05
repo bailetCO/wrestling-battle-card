@@ -112,6 +112,10 @@ export function chanceReussite(precision: number, enduranceMax: number, mod?: Pi
   return 1 - (1 - brute) * (1 - Math.min(1, mod?.precisionAmorti ?? 0));
 }
 
+// Chaussures (05/12/2026) : chance de réussite des attaques en plus, jamais au-delà de 100 %.
+export const avecChaussures = (chance: number, def: Pick<DefLutteur, 'precisionAttaque'>, famille: string | null) =>
+  famille === 'attaque' && def.precisionAttaque ? Math.min(1, chance + def.precisionAttaque) : chance;
+
 // ---------- Ce qu'un joueur peut faire ----------
 
 // Baisse de coût d'une action ce tour-ci, grâce à l'action réussie au tour précédent
@@ -579,7 +583,7 @@ export function jouerTour(
     const sansMalus = id === 'simple_jambe' && REGLES.simpleJambeSansMalus;
     const malus = fam[j] === 'attaque' && J[j].malusPrecisionTours > 0 && !sansMalus ? REGLES.matraquage.malusPrecision : 0;
     const p = precisionDe(endDebut[j]) - malus;
-    chances[j] = chanceReussite(p, J[j].def.enduranceMax, J[j].def);
+    chances[j] = avecChaussures(chanceReussite(p, J[j].def.enduranceMax, J[j].def), J[j].def, fam[j]);
     passe[j] = reussit(hasard, chances[j]);
     if (!passe[j]) log(e, `${J[j].def.nom} rate son action (précision ${p.toFixed(2).replace('.', ',')}) : action dans le vent.`);
   }
