@@ -18,6 +18,8 @@ import { puissanceDe } from './filtres';
 import { equipeEngagee, lireChampionnat } from '../championnat-en-ligne';
 
 // Verrou (championnat entre joueurs, 04/12/2026) : l'équipe inscrite ne change que depuis l'écran du championnat.
+// Le coach ne fait pas partie des 3 changements : il reste celui de l'inscription jusqu'à l'élimination (choix de Corentin, 05/12/2026).
+export const VERROU_COACH = '🔒 C\'est ton coach du championnat : il reste le même jusqu\'à la fin de ton championnat (ton élimination ou la finale).';
 export const VERROU = '🔒 Équipe engagée dans le championnat : elle se change depuis l\'écran du championnat (3 changements au plus).';
 
 const E = REGLES.equipe;
@@ -57,7 +59,7 @@ export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | 
       ${equipeEngagee() ? `<p class="alerte-douce">${VERROU} <a class="lien" href="#championnat">Voir le championnat</a></p>` : ''}
       <div class="eq-places">${cases}</div>
       <div class="eq-coach">
-        ${coach ? `<button class="eq-place" data-eq-coach aria-label="Changer de coach">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
+        ${coach ? `<button class="eq-place" data-eq-coach="${coach}" aria-label="${equipeEngagee() ? 'Voir mon coach' : 'Changer de coach'}">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
         <div><h3>Coach</h3><p class="note">La carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne). Touche-la pour en changer.</p></div>
       </div>
       <div class="eq-bonus">
@@ -117,7 +119,8 @@ function apercuChoix(id: string, pour: 'equipe' | 'coach', apres: () => void) {
 // Boutons de la fiche d'une carte : mettre dans l'équipe ou l'en retirer, en faire le coach.
 export function blocEquipeCarte(def: DefLutteur): string {
   if (!possede(S.collection, def.id)) return '';
-  if (equipeEngagee() && (equipeDe(S.collection).includes(def.id) || coachDe(S.collection) === def.id)) return `<p class="note">${VERROU}</p>`;
+  if (equipeEngagee() && coachDe(S.collection) === def.id) return `<p class="note">${VERROU_COACH} <a class="lien" href="#championnat">Voir le championnat</a></p>`;
+  if (equipeEngagee() && equipeDe(S.collection).includes(def.id)) return `<p class="note">${VERROU}</p>`;
   const dans = equipeDe(S.collection).includes(def.id);
   const coach = coachDe(S.collection) === def.id;
   // Carte hors de l'équipe (05/12/2026, choix de Corentin) : un seul bouton « Utiliser » (équipe ou coach).
@@ -153,7 +156,12 @@ export function brancherMonEquipe(racine: HTMLElement, rafraichir: () => void, o
   racine.querySelector('[data-eq-collection]')?.addEventListener('click', basculer);
   racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () => ouvrirCarte(b.dataset.eqCarte!)));
   void lireChampionnat().then((change) => { if (change && racine.isConnected) rafraichir(); }).catch(() => undefined);
-  if (equipeEngagee()) return;
+  if (equipeEngagee()) {
+    // Équipe engagée dans le championnat : le coach est verrouillé aussi ; le toucher ouvre sa fiche, qui le dit
+    // (signalement 5PtWuhqA, 05/12/2026 : le toucher ne faisait rien).
+    racine.querySelectorAll<HTMLButtonElement>('[data-eq-coach]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.eqCoach) ouvrirCarte(b.dataset.eqCoach); }));
+    return;
+  }
   racine.querySelectorAll<HTMLButtonElement>('[data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => fenetreChoix('equipe', rafraichir)));
   racine.querySelector('[data-eq-coach]')?.addEventListener('click', () => fenetreChoix('coach', rafraichir));
 }
