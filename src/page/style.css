@@ -3057,6 +3057,11 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-champion-noel .cs-int { inset: 4.9cqw; box-shadow: inset 0 0 0 .7cqw #ffd76a, inset 0 0 0 1.4cqw #0d0d0f; }
 .cs-champion-noel .cs-int::after { background: linear-gradient(125deg, transparent 20%, rgba(255,215,106,.22) 40%, rgba(176,0,26,.18) 55%, transparent 75%); }
 .cs-champion-noel .cs-nom { color: rgba(255,225,122,.6); }
+/* Collection Marques & Sponsors (05/12/2026) : cadre noir, blanc et rouge ; or mêlé de rouge en Champion du Monde. */
+.cs-marques { --cs-cadre: repeating-linear-gradient(135deg, #f4f4f4 0 2cqw, #c8102e 2cqw 4cqw, #111 4cqw 6cqw); --cs-f1: #16070a; --cs-f2: #050203; --cs-filet: #e5394a; --cs-accent: #ffffff; }
+.cs-marques.cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #c8102e 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
+.cs-marques .cs-badge-marque { object-fit: contain; }
+.cs-marques .cs-collection { color: rgba(255,255,255,.92); }
 /* Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir ») */
 .cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
 .cs-n-fond { opacity: .75; animation-duration: 22s; }
@@ -3888,3 +3893,16 @@ body.chrono-urgent .combat .choisis-vite {
 .reac-ouvrir img { width: 28px; height: 28px; display: block; }
 .bouton-tuto .icone { width: 22px; height: 22px; vertical-align: -5px; }
 .offre-noel .jeton-noel, .boutique-noel h2 .jeton-noel { width: 1.35em; height: 1.35em; flex: none; }
+
+/* Onglet Marques & Sponsors (05/12/2026) : une carte et ses 5 quêtes côte à côte. */
+.serie-marques .marque-carte { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 12px; align-items: start; margin: 12px 0; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, rgba(20,6,9,.85), rgba(5,2,3,.85)); border: 1px solid rgba(229,57,74,.55); }
+.serie-marques .marque-carte .grille-mini { grid-template-columns: 1fr; margin: 0; }
+.serie-marques .marque-quetes h3 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
+.serie-marques .marque-quetes h3 small { color: #e5394a; font-weight: 700; margin-left: 4px; }
+.serie-marques .marque-quetes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.serie-marques .marque-quetes li { font-size: .9rem; color: #e8e8ee; }
+.serie-marques .marque-quetes li i { font-style: normal; display: inline-block; width: 1.2em; color: #e5394a; }
+.serie-marques .marque-quetes li.faite { color: #9aa3b5; text-decoration: line-through; }
+.serie-marques .marque-quetes li.faite i { color: #4fcf7a; }
+.serie-marques .marque-quetes li small { color: #ffd24a; margin-left: 4px; }
+.serie-marques .titre-serie { height: 1.2em; width: auto; vertical-align: -0.2em; }

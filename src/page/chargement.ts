@@ -8,6 +8,9 @@
 
 import { REGLES } from '../moteur';
 import { jourParis, prochainePhrase } from './phrases-chargement';
+import { marquesVisibles } from './marques';
+import { maintenant } from './heure';
+import { estAdmin } from './dev';
 
 const C = REGLES.chargement;
 const IMAGES = import.meta.env?.BASE_URL ?? './';
@@ -16,6 +19,17 @@ export const FONDS = ['quentin-bleu', 'quentin-rouge'];
 // les 2 de Quentin et 3 de Corentin (chaussures Nemea) : le coach et son groupe, le jeune lutteur qui entre
 // dans la salle de compétition, Cocoach dans son hamac à la plage.
 export const FONDS_RECHERCHE = [...FONDS, 'coach-salle', 'jeune-competition', 'cocoach-plage'];
+// Fonds Nemea (Corentin, 05/12/2026) : dès que la collection Marques & Sponsors est visible (début de l'événement Nemea,
+// aperçu pour l'administrateur), l'ouverture du jeu montre un des deux, au hasard ; la recherche d'adversaire les fait
+// aussi défiler. Cocoach au début d'une compétition, Darius à la fin.
+export const FONDS_NEMEA = ['nemea-cocoach', 'nemea-darius'];
+export const fondsOuverture = (visible: boolean) => (visible ? FONDS_NEMEA : FONDS);
+export const fondsRecherche = (visible: boolean) => (visible ? [...FONDS_RECHERCHE, ...FONDS_NEMEA] : FONDS_RECHERCHE);
+export function nemeaVisible(): boolean {
+  let admin = false;
+  try { admin = estAdmin(); } catch { /* pas encore de session */ }
+  return marquesVisibles(jourParis(maintenant()), admin);
+}
 const adresseFond = (nom: string) => `${IMAGES}ui/chargement/${nom}.webp`;
 
 // Fait défiler les illustrations de l'écran (fondu entre deux images superposées).
@@ -109,7 +123,11 @@ function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | 
 export function finirChargement() {
   const ecran = document.getElementById('chargement');
   if (!ecran) return;
-  const minuteur = defiler(ecran, FONDS);
+  const fonds = fondsOuverture(nemeaVisible());
+  const img = ecran.querySelector<HTMLImageElement>('#chargement-img');
+  // Le choix au hasard ne sert qu'à l'affichage (sans lien avec les combats).
+  if (img && fonds !== FONDS) img.src = adresseFond(fonds[Math.floor(Math.random() * fonds.length)]);
+  const minuteur = defiler(ecran, fonds);
   const minuteurPhrases = phrases(ecran);
   const duree = Math.max(500, C.ouvertureMs - C.studioMs - C.studioFonduMs);
   const fermer = () => retirer(ecran, minuteur, minuteurPhrases);
