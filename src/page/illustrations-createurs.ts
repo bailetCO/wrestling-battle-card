@@ -67,7 +67,7 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'usa': baseClassique('usa', 'usa', LEGENDAIRE),
   'usa-7': baseClassique('usa', 'usa-7', EPIQUE),
   'usa-6': baseClassique('usa', 'usa-6', EPIQUE),
-  // Russie (04/12/2026). Sergei Volkov : vignette provisoire tirée de sa carte Champion (présentation à venir).
+  // Russie (04/12/2026, présentation de Sergei ajoutée le 05/12/2026).
   'russie-pression': baseClassique('russie', 'russie-pression', LEGENDAIRE),
   'russie-5': baseClassique('russie', 'russie-5', EPIQUE),
   'russie-8': baseClassique('russie', 'russie-8', EPIQUE, '50% 72%'), // épique en poirier : la tête est en bas
