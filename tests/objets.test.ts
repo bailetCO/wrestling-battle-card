@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TOUS_LES_OBJETS, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur } from '../src/moteur';
 import { defJouee, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
-import { gagnerObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
+import { existsSync } from 'node:fs';
+import { NIVEAUX_ILLUSTRES, gagnerObjet, imageObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
 
 const ID = 'iran-9'; // deck : Ceinture arrière 6, Parade 3, Contre 6, Feinte 3
 
@@ -145,4 +146,13 @@ test('Championnat par équipe : les objets envoyés sont vérifiés (objets inco
   assert.equal((r as { ob?: string }).ob, 'maillot-contre-2@2|casque-1|');
   const faux = verifierCarte({ id: ID, gr: 1, et: {}, dk: [...def.actions], ob: 'maillot-contre-9@2|chapeau-1|' });
   assert.ok(typeof faux !== 'string' && !('ob' in faux));
+});
+
+test('chaque objet a son image (niveau I, puis II et III quand leurs planches sont arrivées)', () => {
+  for (const id of TOUS_LES_OBJETS) {
+    const img = imageObjet(id);
+    assert.ok(existsSync(`public/ui/icones/${img}.webp`), `image manquante : ${img}`);
+    const n = lireObjet(id)!.niveau;
+    if (n > 1 && NIVEAUX_ILLUSTRES.includes(n)) assert.ok(img.endsWith(`-${n}`));
+  }
 });
