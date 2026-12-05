@@ -712,7 +712,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Kazakhstan
 
-**✅ Kazakhstan intégré le 05/12/2026 pour Arlan et Arsen** (Arsen : cadrage de carte à 50 % 4 %). **Nurlan : il manque la carte ÉPIQUE** (coach qui lui parle à l'oreille) ; ses 3 autres images sont rangées mais pas encore branchées.
+**✅ Kazakhstan intégré le 05/12/2026** (12 images, complet ; Épique de Nurlan reçue à part). Arsen : cadrage de carte à 50 % 4 %.
 
 ### Arlan Sarybek (kazakhstan-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp`.
@@ -762,6 +762,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 ```
 
 ## Kirghizistan
+
+**Kirghizistan, 05/12/2026 : Ermek ✅ intégré (4 images).** Erlan : seule l'Épique est reçue (rangée, pas encore branchée) ; il manque Légendaire, Champion et présentation. Almaz : sa Légendaire est REFUSÉE (drapeau kirghize sur le maillot) ; il manque ses 3 images.
 
 ### Almaz Terekov (kirghizistan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp`.

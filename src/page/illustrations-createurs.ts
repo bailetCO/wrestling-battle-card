@@ -95,9 +95,12 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'ouzbekistan-3': baseClassique('ouzbekistan', 'ouzbekistan-3', LEGENDAIRE),
   'ouzbekistan-6': baseClassique('ouzbekistan', 'ouzbekistan-6', EPIQUE),
   'ouzbekistan-1': baseClassique('ouzbekistan', 'ouzbekistan-1', EPIQUE),
-  // Kazakhstan (05/12/2026). Nurlan (kazakhstan-5) attend sa carte Épique avant d'être branché.
+  // Kazakhstan (05/12/2026).
   'kazakhstan-2': baseClassique('kazakhstan', 'kazakhstan-2', LEGENDAIRE),
   'kazakhstan-3': baseClassique('kazakhstan', 'kazakhstan-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
+  'kazakhstan-5': baseClassique('kazakhstan', 'kazakhstan-5', EPIQUE),
+  // Kirghizistan (05/12/2026). Almaz (kirghizistan-1) et Erlan (kirghizistan-5) attendent leurs autres images.
+  'kirghizistan-8': baseClassique('kirghizistan', 'kirghizistan-8', EPIQUE),
 };
 
 // Collection Marques & Sponsors (05/12/2026) : illustrations pleine carte (800 × 1200) dans marques/<marque>-<nom>/,
