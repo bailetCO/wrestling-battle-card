@@ -13,6 +13,7 @@ import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap, vignette } from './commun';
 import { icone } from './icones';
+import { boutonAide } from './aide-ecran';
 import { activerReflets } from '../carte';
 import { puissanceDe } from './filtres';
 import { equipeEngagee, lireChampionnat } from '../championnat-en-ligne';
@@ -58,13 +59,13 @@ export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | 
     <section class="groupe mon-equipe${utilisation ? ' mode-utiliser' : ''}">
       ${utilisation ? `<p class="eq-utiliser-titre" role="status">Sélectionne une carte à remplacer</p>` : ''}
       ${ongletsEquipes()}
-      <h2>Mon équipe ${equipeActive(S.collection) + 1} <small>${eq.length}/${places} place${places > 1 ? 's' : ''} ouverte${places > 1 ? 's' : ''} sur ${E.places}</small></h2>
-      <p class="note">Les 5 lutteurs des tournois par équipe. L'équipe choisie (onglet doré) et son coach sont utilisés partout ; jusqu'à 5 équipes avec le niveau de compte. Mon Club garde ses propres places.</p>
+      <h2 class="eq-titre">Équipe ${equipeActive(S.collection) + 1} <small>· ${eq.length} lutteur${eq.length > 1 ? 's' : ''} sur ${E.places}</small>
+        ${boutonAide('mon-equipe', 'Mon équipe', `<p>Les 5 lutteurs des tournois par équipe. L'équipe choisie (onglet doré) et son coach sont utilisés partout ; jusqu'à ${NB_EQUIPES} équipes avec le niveau de compte. Mon Club garde ses propres places.</p><p>${places} place${places > 1 ? 's' : ''} ouverte${places > 1 ? 's' : ''} sur ${E.places} : les autres s'ouvrent avec le mode histoire et ses quêtes.</p><p><b>Coach</b> : la carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne).</p>`)}</h2>
       ${equipeVerrouillee() ? `<p class="alerte-douce">${VERROU} <a class="lien" href="#championnat">Voir le championnat</a></p>` : ''}
       <div class="eq-places">${cases}</div>
       <div class="eq-coach">
         ${coach ? `<button class="eq-place" data-eq-coach="${coach}" aria-label="${equipeVerrouillee() ? 'Voir mon coach' : 'Changer de coach'}">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
-        <div><h3>Coach</h3><p class="note">La carte jouée dans tous les modes solo (carrière, entraînement, défis, en ligne). Touche-la pour en changer.</p></div>
+        <div><h3>Coach</h3><p class="note">Il joue tes combats solo. Touche-le pour en changer.</p></div>
       </div>
       <div class="eq-bonus">
         <h3>Bonus d'équipe <b>+${b.total} % de force</b></h3>

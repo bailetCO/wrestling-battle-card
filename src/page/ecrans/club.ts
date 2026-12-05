@@ -268,6 +268,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
             return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} pièces">
               ${visuelPaquet({ type: t, cartes: Array(R_.collection.boosters[t].cartes).fill(''), nouvelles: [] })}
               <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span>
+              ${ok ? '' : `<small class="offre-manque">encore ${(prix - S.collection.dollars).toLocaleString('fr-FR')} pièces</small>`}
             </button>`;
           }).join('')}
         </div>

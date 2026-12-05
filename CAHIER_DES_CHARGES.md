@@ -1385,3 +1385,14 @@ L'invitation « Ton avis compte ! / Donner mon avis » et le menu **« Plus »**
   une ligne lumineuse suit le doigt ; à partir de `collection.dechirureBooster` (60 %) de la largeur, le haut du
   sachet s'envole et les cartes arrivent. Un simple appui l'ouvre aussi (même animation). Les cartes d'un booster
   sont révélées de la moins rare à la plus rare, les cartes secrètes tout à la fin (`src/page/ouverture-booster.ts`).
+
+## Audit visuel du 05/12/2026 : étape A (0.98.0)
+Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-artistique/audits/2026-12-05.md).
+- **Boosters toujours en couleur** (Boutique) : un booster trop cher garde son sachet peint en couleur ; seul le
+  bouton de prix passe en gris, avec « encore N pièces » en petit dessous (règle « gris = indisponible »).
+- **Marché de Noël sans « non »** : une offre trop chère garde un bouton vert atténué, avec une petite jauge dorée
+  « jetons / prix » (ex. « 120 / 150 ») ; plus aucun texte rouge « Il te manque ».
+- **Classement** : les 6 onglets tiennent dans l'écran, en 2 rangées de 3, avec des noms courts (En ligne,
+  Challenge, Ordi fort, Saison, Lutteur, Pôles) ; sous-titre en une ligne « Tes classements du mois et à vie. ».
+- **Mon équipe** : titre « Équipe N · X lutteurs sur 5 » ; l'explication (équipes, places ouvertes, coach) passe
+  derrière le bouton jaune « ? » ; le panneau du Coach est bleu nuit à liseré or.
