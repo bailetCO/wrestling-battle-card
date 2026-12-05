@@ -100,9 +100,10 @@ test('Challenge ton Créateur : 4 défis dans l\'ordre, sa carte au 1er, points 
 
 test('Instagram des créateurs : un lien propre (sans paramètres de partage) pour chacun', async () => {
   const { lienInstagram, INSTAGRAM_CREATEURS } = await import('../src/page/createurs');
-  assert.deepEqual(Object.keys(INSTAGRAM_CREATEURS).sort(), ['CHRISTOPHE', 'COCOACH', 'MALIK', 'QUENTIN', 'RESUL', 'TENGIZ']);
+  assert.deepEqual(Object.keys(INSTAGRAM_CREATEURS).sort(), ['CHRISTOPHE', 'COACHDAVILUTTE', 'COCOACH', 'MALIK', 'QUENTIN', 'RESUL', 'TENGIZ']);
   assert.equal(lienInstagram('malik'), 'https://www.instagram.com/kdrv_74/');
   assert.equal(lienInstagram('COCOACH'), 'https://www.instagram.com/cocoach_wrestling/');
+  assert.equal(lienInstagram('coachdavilutte'), 'https://www.instagram.com/coachdavilutte/');
   assert.equal(lienInstagram('INCONNU'), null);
   for (const c of Object.values(INSTAGRAM_CREATEURS)) assert.match(c, /^[a-z0-9._]+$/);
 });

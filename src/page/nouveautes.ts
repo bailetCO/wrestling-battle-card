@@ -18,6 +18,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.102.2',
+    date: '2026-12-05',
+    lignes: [
+      'Coach David : son compte Instagram est maintenant dans Collection › Créateurs, comme pour les autres créateurs.',
+      'Un appui sur le lien et tu peux le suivre directement.',
+    ],
+  },
+  {
     version: '0.102.1',
     date: '2026-12-05',
     lignes: [
