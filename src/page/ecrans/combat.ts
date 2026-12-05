@@ -1216,6 +1216,7 @@ export function ouvrirFenetre(html: string, fermable = false): HTMLElement {
 }
 
 export function fermerFenetre() {
+  document.querySelector('.voile-apercu')?.remove(); // carte en grand posée sur une liste de choix (Mon équipe)
   document.querySelector('.voile')?.remove();
   document.querySelector('.revelation')?.remove(); // ouverture de booster interrompue (changement d'écran)
 }

@@ -7,7 +7,7 @@ import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
 import { ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, type BonusFamille } from '../mon-equipe';
 import { NOM_FAMILLE } from '../textes';
-import { niveauDe } from './accueil';
+import { carteJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
 import { cartes } from './collection';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -80,13 +80,35 @@ function fenetreChoix(pour: 'equipe' | 'coach', apres: () => void) {
       : '<p>Toutes tes cartes sont déjà prises. Ouvre des boosters pour en avoir d\'autres.</p>'}
     <button class="lien" data-fermer>Annuler</button>`, true);
   activerReflets(f);
-  f.querySelectorAll<HTMLButtonElement>('[data-eq-pris]').forEach((b) => b.addEventListener('click', () => {
-    const erreur = pour === 'coach' ? choisirCoach(S.collection, b.dataset.eqPris!) : ajouterEquipe(S.collection, b.dataset.eqPris!);
-    if (erreur) { b.querySelector('.mc-bas')!.textContent = erreur; return; }
+  // Signalement d'un joueur (04/12/2026) : le 1er toucher montre la carte en grand (statistiques, actions),
+  // avec le bouton pour la prendre ; toucher à côté de la carte ramène à la liste des choix.
+  f.querySelectorAll<HTMLButtonElement>('[data-eq-pris]').forEach((b) => b.addEventListener('click', () => apercuChoix(b.dataset.eqPris!, pour, apres)));
+}
+
+// La carte en grand, posée par-dessus la liste des choix (qui reste ouverte dessous).
+function apercuChoix(id: string, pour: 'equipe' | 'coach', apres: () => void) {
+  document.querySelector('.voile-apercu')?.remove();
+  const v = document.createElement('div');
+  v.className = 'voile voile-carte voile-apercu';
+  v.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">
+    <button class="fermer-croix" data-retour aria-label="Retour au choix">✕</button>
+    <div class="fenetre-carte">${carteJoueur(trouverLutteur(id))}</div>
+    <p class="alerte" data-erreur hidden></p>
+    <button class="principal" data-prendre>${pour === 'coach' ? 'Choisir comme coach' : 'Ajouter à mon équipe'}</button>
+    <button class="secondaire" data-retour>Retour au choix</button></div>`;
+  document.body.appendChild(v);
+  activerReflets(v);
+  const fermer = () => v.remove();
+  v.addEventListener('click', (ev) => { if (ev.target === v || (ev.target as HTMLElement).closest('[data-retour]')) fermer(); });
+  v.querySelector('[data-prendre]')!.addEventListener('click', () => {
+    const erreur = pour === 'coach' ? choisirCoach(S.collection, id) : ajouterEquipe(S.collection, id);
+    if (erreur) { const p = v.querySelector<HTMLElement>('[data-erreur]')!; p.textContent = erreur; p.hidden = false; return; }
     sauver(S.collection);
+    fermer();
     fermerFenetre();
     apres();
-  }));
+  });
+  v.querySelector<HTMLElement>('.fermer-croix')!.focus({ preventScroll: true });
 }
 
 // Boutons de la fiche d'une carte : mettre dans l'équipe ou l'en retirer, en faire le coach.
