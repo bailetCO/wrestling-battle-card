@@ -1,21 +1,25 @@
 # Icônes des objets de lutteur (mise à jour « Objets », 05/12/2026)
 
-Plan validé par Corentin le 05/12/2026. En attendant ces images, le jeu utilise des **icônes provisoires**
-dessinées par Claude (formes simples : `public/ui/icones/objet-*.webp`). Dès que les vraies arrivent, Claude
-les découpe, les réduit (128 × 128 px, fond transparent) et les met à la place, sous les mêmes noms.
+Plan validé par Corentin le 05/12/2026. Niveau I (O1) intégré le 05/12/2026 ; niveaux II et III (O3, O4) à
+générer : en attendant, le jeu montre l'image du niveau I pour tous les niveaux. Dès qu'une planche arrive, Claude
+la découpe, réduit chaque objet (128 × 128 px, fond transparent) et le met dans le jeu sous le nom prévu.
 
 ## Mode d'emploi
 - Coller la **fiche de style** de `direction-artistique/icones/PROMPTS_ICONES.md` au début du prompt, à la
   place de `[coller la fiche de style]`.
 - **Une planche par message** dans ChatGPT. Joindre les images de référence indiquées (fichiers du jeu).
 - Fond **gris uni #808080** (Claude découpe chaque objet sur fond transparent).
-- Le niveau (I, II, III) est **écrit par le jeu** dans une pastille dorée : aucune lettre, aucun chiffre dans
-  l'image. Une seule image par sorte d'objet (et par famille pour les maillots), pour les 3 niveaux.
+- **Une image par niveau** (Corentin, 05/12/2026) : le niveau I est la planche O1 ; les planches O3 (niveau II) et
+  O4 (niveau III) montrent le **même objet qui évolue** : le joueur doit voir d'un coup d'œil qu'il est plus puissant.
+  Le chiffre romain (I, II, III) reste **écrit par le jeu** dans une pastille dorée : aucune lettre, aucun chiffre
+  dans l'image. Tant qu'une planche manque, le jeu montre l'image du niveau I.
+- **Garder la même place pour chaque objet** que dans la planche O1 (même ordre, même angle, même silhouette
+  générale) : seule la « montée en puissance » change.
 - Envoyer les images validées à Claude en PNG taille d'origine (ou Drive, dossier `12_Integration_Claude`).
 
 ---
 
-## O1. Planche des 9 objets de lutteur
+## O1. Planche des 9 objets de lutteur, niveau I — ✅ intégrée le 05/12/2026 (0.103.2)
 - **Où** : fiche d'une carte (Collection), onglet « Objets », pastilles sur les cartes, stand du Marché de Noël,
   fenêtre « Nouvel objet ! ». Affichées de 24 à 48 px : silhouettes simples et très lisibles.
 - **Fichiers** (après découpe) : `public/ui/icones/objet-maillot-attaque.webp`, `objet-maillot-defense.webp`,
@@ -46,4 +50,57 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```
 [coller la fiche de style]
 Crée une illustration carrée 1024 × 1024 px pour un jeu mobile : un petit stand en bois du Marché de Noël WBC, toit enneigé, guirlande lumineuse, avec sur son comptoir des maillots de lutte de quatre couleurs (orange, vert, violet, jaune) pliés, un casque audio doré, une corde à sauter rouge et une serviette bleu ciel. Même univers et même rendu que les images jointes, gros contours sombres, lumière chaude du marché, fond nuit bleu (#061127) avec quelques flocons. Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucun personnage.
+```
+
+---
+
+## Progression des niveaux (à respecter dans O3 et O4)
+| Niveau | Idée | Matières | Effets |
+|---|---|---|---|
+| I (O1) | équipement de club | tissu, plastique, métal simple | un petit éclat |
+| II (O3) | équipement de compétition | finitions **argent chromé**, coutures renforcées, détails en plus | **halo bleu clair** léger, 2 ou 3 étincelles |
+| III (O4) | équipement de champion | finitions **or massif**, emblème en relief qui brille, matière premium | **aura lumineuse** de la couleur de l'objet, particules, traînée d'énergie |
+
+## O3. Planche des 9 objets, niveau II (compétition)
+- **Fichiers** (après découpe) : les mêmes noms que O1 avec **`-2`** : `objet-maillot-attaque-2.webp`, …,
+  `objet-serviette-2.webp`.
+- **Joindre** : la planche O1 (niveau I, celle que tu as déjà) et `public/ui/divisions/argent.webp`.
+```
+[coller la fiche de style]
+Crée une planche 1536 × 1536 px de 9 objets de jeu mobile, en 3 rangées de 3 cases de 512 × 512 px, un objet centré par case avec une marge d'environ 70 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+C'est le NIVEAU 2 des 9 objets de la première image jointe : exactement les mêmes objets, dans le même ordre, le même angle de vue et la même silhouette générale, mais en version « équipement de compétition », visiblement plus puissante que la première image. Même style : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit.
+Montée en puissance commune : finitions en argent chromé brillant (comme la médaille d'argent jointe), coutures et renforts visibles, un ou deux détails techniques en plus, un léger halo bleu clair (#5FB0FF) autour de l'objet et deux ou trois petites étincelles.
+Dans l'ordre :
+1. MAILLOT ATTAQUE orange : bandes latérales argent chromé, flamme de la poitrine en métal argenté, un liseré argent au col et aux jambes.
+2. MAILLOT DÉFENSE vert : bandes argent chromé, bouclier de la poitrine en métal argenté plus grand, liseré argent.
+3. MAILLOT CONTRE violet : bandes argent chromé, flèches de la poitrine en métal argenté, liseré argent.
+4. MAILLOT FEINTE jaune : bandes argent chromé, éclair de la poitrine en métal argenté, liseré argent.
+5. ÉCOUTEURS : boîtier orange avec coque argent chromé et petite lumière bleue, écouteurs à embout argent, ondes sonores plus nombreuses.
+6. CASQUE : arceau argent chromé au lieu d'or, coussinets rouges plus épais en cuir matelassé, petite diode bleue sur l'oreillette.
+7. CORDE À SAUTER : poignées rouges à bagues argent chromé, câble acier plus épais, traînée de vitesse bleue.
+8. POIDS LESTÉ : bracelet bleu plus épais, plaques de métal argenté visibles dans les poches, boucle argent chromé.
+9. SERVIETTE MOUILLÉE : serviette bleu ciel plus épaisse, liseré argent, gouttes plus nombreuses et brillantes, légère vapeur fraîche.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
+```
+
+## O4. Planche des 9 objets, niveau III (champion)
+- **Fichiers** (après découpe) : les mêmes noms avec **`-3`** : `objet-maillot-attaque-3.webp`, …,
+  `objet-serviette-3.webp`.
+- **Joindre** : la planche O1, la planche O3 (niveau II) et `public/ui/divisions/or.webp`.
+```
+[coller la fiche de style]
+Crée une planche 1536 × 1536 px de 9 objets de jeu mobile, en 3 rangées de 3 cases de 512 × 512 px, un objet centré par case avec une marge d'environ 70 px, fond gris neutre uni #808080, aucune bordure de case dessinée.
+C'est le NIVEAU 3, le niveau maximum, des 9 objets des images jointes (niveau 1 puis niveau 2) : exactement les mêmes objets, dans le même ordre, le même angle de vue et la même silhouette générale, mais en version « équipement de champion », nettement plus puissante et précieuse que le niveau 2. Même style : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit.
+Montée en puissance commune : finitions en or massif brillant (comme la médaille d'or jointe), emblème en relief qui brille, matière premium, une aura lumineuse de la couleur principale de l'objet autour de lui, quelques particules d'énergie et une petite traînée lumineuse.
+Dans l'ordre :
+1. MAILLOT ATTAQUE orange vif : bandes latérales or, flamme en or qui brûle vraiment sur la poitrine, aura orange (#ff8a5c), braises.
+2. MAILLOT DÉFENSE vert : bandes or, bouclier en or massif sur la poitrine, aura verte (#7fd18b), petit dôme de lumière.
+3. MAILLOT CONTRE violet : bandes or, flèches en or qui tournent avec une traînée, aura violette (#c79bff).
+4. MAILLOT FEINTE jaune : bandes or, éclair en or électrique, aura jaune (#ffd166), petits arcs électriques.
+5. ÉCOUTEURS : boîtier en or et orange (#F2A33A), écouteurs dorés, ondes sonores lumineuses dorées tout autour.
+6. CASQUE : arceau en or massif décoré, coussinets rouge profond (#E5394A) en cuir premium, aura dorée et notes de lumière.
+7. CORDE À SAUTER : poignées rouges et or, câble doré, traînée de feu en cercle autour de la corde.
+8. POIDS LESTÉ : bracelet bleu tapis (#17396F) bordé d'or, plaques d'or massif, aura bleue puissante, petites ondes de choc au sol.
+9. SERVIETTE MOUILLÉE : serviette bleu ciel bordée d'or, gouttes qui brillent comme des cristaux, aura de fraîcheur bleu glacier et petits flocons.
+Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```

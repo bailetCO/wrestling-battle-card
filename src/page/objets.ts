@@ -69,9 +69,14 @@ export function nomObjet(id: string): string {
 }
 
 // Icône de l'objet (public/ui/icones/objet-….webp) : une par sorte, une par famille pour les maillots.
+// Une image par niveau (Corentin, 05/12/2026) : niveau I = `objet-<nom>.webp`, niveaux II et III =
+// `objet-<nom>-2.webp` / `-3.webp`. Tant que les planches d'un niveau ne sont pas arrivées, ce niveau garde l'image
+// du niveau I (ajouter le niveau à NIVEAUX_ILLUSTRES quand ses 9 images sont dans public/ui/icones/).
+export const NIVEAUX_ILLUSTRES: readonly number[] = [1];
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
-  return `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
+  const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
+  return o && o.niveau > 1 && NIVEAUX_ILLUSTRES.includes(o.niveau) ? `${base}-${o.niveau}` : base;
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}`;
