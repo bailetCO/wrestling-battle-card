@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.102.1';
+export const VERSION = '0.103.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.103.0',
+    date: '2026-12-05',
+    lignes: [
+      'Nouveau : les objets de lutteur ! Maillots, casques, écouteurs et outils d\'entraînement, en 3 niveaux.',
+      'Pose-les depuis la fiche d\'une carte : un maillot, un casque ou des écouteurs, et un outil par carte. Ils se retirent à tout moment.',
+      'Ils se gagnent pendant Noël : quêtes « Gagne 5 combats avec… », quêtes de la semaine, défi du jour, et au Marché de Noël.',
+      'Tu avais déjà réussi une de ces quêtes ? Ton objet t\'attend sur l\'accueil.',
+    ],
+  },
   {
     version: '0.102.1',
     date: '2026-12-05',

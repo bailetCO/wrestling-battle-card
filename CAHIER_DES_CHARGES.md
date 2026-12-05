@@ -1450,3 +1450,41 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Écran de chargement** : à l'ouverture du jeu, un des deux fonds Nemea au hasard (Cocoach au début d'une
   compétition, Darius à la fin) ; pendant la recherche d'adversaire, ils s'ajoutent aux 5 illustrations qui défilent.
 - Tout se passe sur le téléphone du joueur : rien de nouveau sur le serveur.
+
+## Objets de lutteur (0.103.0, plan validé par Corentin le 05/12/2026)
+- **Trois emplacements par carte Lutteur, un objet chacun** : un **maillot**, des **écouteurs ou un casque**, et un
+  **outil d'entraînement** (corde à sauter, poids lesté ou serviette mouillée, un seul des trois). 3 objets au plus
+  par carte. Chaque objet a **3 niveaux** (I, II, III), écrits par le jeu dans une pastille dorée.
+- **Effets** (chiffres dans `REGLES.objets`) :
+  - **Maillot** (un par famille d'action : Attaque, Défense, Contre, Feinte, soit 12 maillots) : niveau I −1 et
+    niveau II −2 d'endurance sur **la case d'action choisie par le joueur** (1 à 4, quelle que soit sa famille ;
+    si le deck change, le maillot reste sur la case) ; niveau III −1 sur **toutes les actions de la famille du
+    maillot**. Un objet ne fait jamais passer un coût sous **2** (un coût déjà plus bas ne bouge pas).
+  - **Écouteurs** I/II/III : la précision baisse 5/10/15 % moins quand l'endurance baisse.
+    **Casque** I/II/III : chance de réussite minimale +3/+6/+9 points.
+  - **Corde à sauter** : endurance +1/+2/+3. **Poids lesté** : force +5/+10/+15. **Serviette mouillée** :
+    récupération +1/+2/+3 points.
+- **Retirables** : un objet posé se retire (ou se remplace) à tout moment et revient dans l'inventaire.
+- **Ils comptent partout** : contre l'ordinateur, en ligne entre amis (mode collection, envoyés avec la carte) et
+  dans le Championnat par équipe (vérifiés par le serveur : seuls des objets connus sont acceptés). Comme le grade
+  et les étoiles, ils sont déclarés par le jeu du joueur. Pas encore dans le Tournoi de Noël (carte Personnage).
+- **Où les voir** : fiche de la carte (Collection, bloc « Objets » : Poser, Changer, Retirer ; choix de la case
+  pour un maillot I ou II), onglet **Objets** de la Collection (inventaire et cartes équipées, visible dès le
+  premier objet), petites pastilles rondes sur les miniatures, statistiques et coûts de la carte mis à jour.
+- **Pendant Noël** (`EVENEMENT_NOEL.objets`) :
+  - les 10 quêtes « Gagne 5 combats avec… » donnent un objet en plus des jetons : Personnage corde I, Noël
+    casque I, Classique poids I, Japon maillot Attaque I, États-Unis maillot Défense I, Iran maillot Contre I,
+    Épique écouteurs II, Légendaire serviette II, spéciale Feinte maillot Feinte II, spéciale Contre maillot
+    Contre II ;
+  - les quêtes de la semaine donnent un objet III : semaine 1 maillot Attaque III, 2 casque III, 3 écouteurs III,
+    4 corde III ;
+  - le défi du jour réussi donne un objet I tiré d'après la date (le même pour tous ce jour-là) ;
+  - le **Marché de Noël** vend les objets I (150 jetons) et II (350 jetons) ; les III ne s'achètent pas.
+- **Rattrapage** : au passage sur l'accueil, le jeu donne une seule fois les objets des récompenses déjà
+  réussies, même avant cette version (quêtes, quêtes de la semaine, défi du jour du jour même), puis ouvre la
+  fenêtre « Nouvel objet ! » (« Voir mes objets » ouvre l'onglet Objets).
+- Logique : `src/moteur/objets.ts` (effets, codes en ligne), `src/page/objets.ts` (inventaire, poser, retirer),
+  `src/page/objets-noel.ts` (récompenses, Marché) ; écrans : `src/page/ecrans/objets.ts`. Sauvegarde : `objets`
+  (inventaire), `objetsCartes` (objets posés), `objetsRecus` (récompenses déjà données), `objetsNouveaux`.
+- Icônes provisoires (formes simples, `public/ui/icones/objet-*.webp`) en attendant la planche O1
+  (`direction-artistique/icones/PROMPTS_OBJETS.md`).
