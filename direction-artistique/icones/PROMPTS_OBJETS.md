@@ -43,7 +43,7 @@ Dans l'ordre, de gauche à droite et de haut en bas :
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```
 
-## O2. (Facultatif) Bannière du stand « Objets » au Marché de Noël
+## O2. Bannière du stand « Objets » au Marché de Noël — ✅ intégrée le 05/12/2026 (0.103.3)
 - **Où** : ligne « Objets de lutteur » du Marché de Noël (Boutique). Aujourd'hui : l'icône du maillot Attaque.
 - **Fichier** : `public/ui/noel/stand-objets.webp`, 512 × 512 px.
 - **Joindre** : `public/ui/fonds/evenement-noel.webp`, `public/ui/noel/serie-noel.webp`.

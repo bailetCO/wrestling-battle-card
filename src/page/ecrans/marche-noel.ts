@@ -63,7 +63,7 @@ export function blocMarche(jour: string): string {
     ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', `${BASE}ui/noel/badge-pere-noel.webp`)}
     ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', `${BASE}ui/noel/serie-noel.webp`)}
     ${offre('booster', 'Booster de Noël', `${N.cartesBooster} cartes Noël différentes, en priorité des nouvelles. Un par jour.`, `${BASE}ui/boosters/noel.webp`)}
-    <div class="offre-noel"><img src="${BASE}ui/icones/objet-maillot-attaque.webp" alt=""><span><b>Objets de lutteur</b><small>Maillots, casques, écouteurs, outils d'entraînement (niveaux I et II), à poser sur tes cartes.</small></span><button class="achat petit-bouton" data-marche-objets>Voir</button></div>
+    <div class="offre-noel"><img class="stand-objets" src="${BASE}ui/noel/stand-objets.webp" alt=""><span><b>Objets de lutteur</b><small>Maillots, casques, écouteurs, outils d'entraînement (niveaux I et II), à poser sur tes cartes.</small></span><button class="achat petit-bouton" data-marche-objets>Voir</button></div>
     ${offre('buff', 'Buff +1 %', 'Un buff de +1 % de statistiques à poser sur une carte (définitif).', `${BASE}ui/icones/buff-1.webp`)}
   </section>`;
 }
@@ -89,7 +89,8 @@ function fenetreObjetsMarche(jour: string, refaire: (msg?: string) => void) {
     const prix = prixObjetMarche(id);
     return `<div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}${nbObjets(c, id) ? ` <small>×${nbObjets(c, id)}</small>` : ''}</b><small>${effetObjet(id)}</small></div><button class="achat petit-bouton${jetonsDe(c) >= prix ? '' : ' attenue'}" data-objet-acheter="${id}" ${jetonsDe(c) >= prix ? '' : 'disabled'}>${prix} ${JETON}</button></div>`;
   }).join('');
-  const f = ouvrirFenetre(`<h2>Objets de lutteur <small>${JETON} ${jetonsDe(c).toLocaleString('fr-FR')}</small></h2>
+  const f = ouvrirFenetre(`<img class="banniere-stand-objets" src="${BASE}ui/noel/stand-objets.webp" alt="Le stand des objets du Marché de Noël">
+    <h2>Objets de lutteur <small>${JETON} ${jetonsDe(c).toLocaleString('fr-FR')}</small></h2>
     <p class="note">Un objet acheté va dans ton inventaire : pose-le depuis la fiche d'une carte. Les objets III se gagnent seulement avec les quêtes de la semaine.</p>
     <div class="obj-choix">${lignes}</div>
     <div class="deck-boutons"><button class="lien" data-fermer>Fermer</button></div>`, true);
