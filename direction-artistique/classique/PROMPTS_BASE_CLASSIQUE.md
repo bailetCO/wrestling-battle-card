@@ -712,6 +712,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Kazakhstan
 
+**✅ Kazakhstan intégré le 05/12/2026 pour Arlan et Arsen** (Arsen : cadrage de carte à 50 % 4 %). **Nurlan : il manque la carte ÉPIQUE** (coach qui lui parle à l'oreille) ; ses 3 autres images sont rangées mais pas encore branchées.
+
 ### Arlan Sarybek (kazakhstan-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp`.
   Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp)
