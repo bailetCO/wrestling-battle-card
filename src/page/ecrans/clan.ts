@@ -1,3 +1,4 @@
+import { noterClan } from '../stats-joueur';
 // Écrans des clans (étape C1, 29/11/2026) : section « Clan » de Social (créer, chercher, demander,
 // rejoindre par lien), section « Mon clan » de Mon Club une fois membre (inviter), et écran du clan (#clan) avec ses onglets Chat, Clan et Interclub
 // (Chat : étape C2, Interclub : étape C3). La logique et le réseau : ../clan.ts.
@@ -54,6 +55,7 @@ export async function remplirClanSocial(racine: ParentNode, message = '') {
   try { mien = await lireMonClan(); } catch { bloc.innerHTML = '<h2>Pôle Espoir</h2><p class="note">Pas de connexion : réessaie plus tard.</p>'; return; }
   if (!racine.contains(bloc)) return;
   // Déjà dans un clan : la section disparaît de Social, le clan s'ouvre depuis Mon Club (Corentin, 30/11/2026).
+  if (mien && !S.collection.stats?.clan) { noterClan(S.collection); sauver(S.collection); } // badge « Clan » (0.93.0)
   if (mien) { bloc.remove(); return; }
   oublierCodeClan(); // sans clan : le code d'un ancien clan ne sert plus
   const lien = lireLienClan();

@@ -1023,6 +1023,14 @@ export const REGLES = {
   // Niveau de compte : +1 toutes les 15 médailles, seulement pour montrer l'expérience du joueur.
   compte: { medaillesParNiveau: 15 },
 
+  // Badges du profil (0.93.0, succès à vie, visibles par les amis) : seuil de chaque badge.
+  // victoires : victoires en tout ; serie : meilleure série de victoires ; tombes : victoires par tombé ;
+  // cartes : cartes différentes trouvées ; division : division en ligne atteinte (2 = Or) ; jours : jours de jeu de suite.
+  badges: {
+    premiereVictoire: 1, centVictoires: 100, cinqCentsVictoires: 500, serieDeFeu: 10, roiDuTombe: 25,
+    collectionneur: 50, division: 2, champion: 1, defiDuJour: 1, fidele: 7,
+  },
+
   lutte: { chance: 1 / 10, pointsMin: 1, pointsMax: 2 },
   toursSansEnduranceAvantTombe: 3,
 

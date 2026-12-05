@@ -13,6 +13,7 @@ import { PHOTOS_CARTES } from '../portrait';
 import { puissanceDe } from './filtres';
 import { niveauCarte, trouverLutteur } from '../../moteur';
 import { lireProfilAmi } from '../amis-en-ligne';
+import { blocBadges, blocStats, brancherBadges } from './badges';
 import { adminConnu } from '../admin';
 import { crediterJoueur } from '../portefeuille-en-ligne';
 import { optionsCartes } from './evenements';
@@ -90,7 +91,10 @@ export async function ouvrirFicheJoueur(uid: string, pseudo: string, bas = '') {
   const idPhoto = `membre-${uid}`;
   const carte = () => (l && niveau ? faceCarte(PHOTOS_CARTES[idPhoto] ? { ...l, id: idPhoto } : l, niveau, { puissance: puissanceDe(l, niveau) }) : '');
   corps.innerHTML = `<p class="profil-ami-niveau">Coach <b>${echap(p.pseudo)}</b> · niveau <b>${p.niveau}</b></p>
-    ${l && niveau ? `<div class="profil-ami-carte">${carte()}</div><p class="note">${echap(l.nom)} · ${echap(l.origine)} · ${NOM_RARETE[niveau]}</p>` : '<p class="note">Pas encore de carte Personnage.</p>'}`;
+    ${l && niveau ? `<div class="profil-ami-carte">${carte()}</div><p class="note">${echap(l.nom)} · ${echap(l.origine)} · ${NOM_RARETE[niveau]}</p>` : '<p class="note">Pas encore de carte Personnage.</p>'}
+    ${p.stats ? blocStats(p.stats, 'Ses stats') : ''}
+    ${p.badges ? blocBadges(p.badges, 'Ses badges') : ''}`;
+  if (p.badges) brancherBadges(corps, p.badges);
   if (l && !PHOTOS_CARTES[idPhoto]) void photoDe(uid).then((ph) => {
     const z = corps.querySelector('.profil-ami-carte');
     if (!ph || !z?.isConnected) return;

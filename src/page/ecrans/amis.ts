@@ -1,3 +1,6 @@
+import { noterResultat } from '../stats-joueur';
+import { jourParis as jourParisStats } from '../phrases-chargement';
+import { maintenant as maintenantStats } from '../heure';
 import { idCombatJoueur, noterFin } from '../combats-classes';
 import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { coachDe, monBonusEquipe } from '../mon-equipe';
@@ -540,6 +543,13 @@ export function ecranFinLigne() {
     }
     sauver(S.collection);
     defaiteVue = clePerte;
+  }
+  // Mes stats du profil (0.93.0) : chaque combat en ligne terminé compte une fois (victoire ou défaite).
+  const cleStats = `stats-${cle}`;
+  if (e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(cleStats)) {
+    S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cleStats].slice(-MAX_RECOMPENSES_EN_LIGNE);
+    noterResultat(S.collection, { gagne, carte: h.def.id, tombe: e.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
+    sauver(S.collection);
   }
   const booster = S.paquetLigne?.cle === cle ? sectionPaquet(S.paquetLigne.paquet) : '';
   sonFin(`ligne-${cle}`, gagne, e.finPar === 'tombe');
