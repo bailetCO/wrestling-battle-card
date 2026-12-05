@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.103.0';
+export const VERSION = '0.103.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.103.1',
+    date: '2026-12-05',
+    lignes: [
+      'Les 12 badges du profil ont leurs vraies images : médailles, écussons, ceinture de champion, bannière de clan…',
+      'Va voir « Mon profil » : les badges pas encore gagnés restent en gris.',
+    ],
+  },
   {
     version: '0.103.0',
     date: '2026-12-05',
