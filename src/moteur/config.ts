@@ -634,6 +634,8 @@ export const REGLES = {
   // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
   equipe: {
     places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    // 5 équipes (0.93.0) : niveau de compte qui ouvre chaque équipe (la 1re dès le départ).
+    niveauxEquipes: [1, 5, 10, 15, 20],
     paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],
   },
 

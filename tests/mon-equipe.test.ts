@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { LUTTEURS, REGLES } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { ETAPES } from '../src/page/histoire';
-import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, remplacerEquipe, retirerEquipe, utiliserCarte } from '../src/page/mon-equipe';
+import { ajouterEquipe, avecBonusEquipe, bonusEquipe, choisirCoach, coachDe, equipeDe, placesEquipe, remplacerEquipe, retirerEquipe, utiliserCarte, changerEquipeActive, equipeActive, equipeNumero, equipeOuverte, estEquipeDuChampionnat, suivreChangementChampionnat } from '../src/page/mon-equipe';
 
 const E = REGLES.equipe;
 const etapeApres = (id: string) => ETAPES.findIndex((e) => e.id === id) + 1;
@@ -121,4 +121,35 @@ test('« Utiliser » (05/12/2026) : la carte prend la place touchée, celle remp
   assert.ok(utiliserCarte(c, LUTTEURS[50].id, null));
   assert.ok(utiliserCarte(c, ids[5], 'coach'));
   assert.ok(utiliserCarte(c, ids[1], ids[3]));
+});
+
+test('5 équipes : les équipes 2 à 5 s\'ouvrent avec le niveau de compte, chacune garde ses lutteurs et son coach', () => {
+  const [a, b, cc, d] = LUTTEURS.slice(0, 4).map((l) => l.id);
+  const c = nouvelleCollection();
+  c.exemplaires = { [a]: 1, [b]: 1, [cc]: 1, [d]: 1 };
+  choisirCoach(c, a); ajouterEquipe(c, b);
+  assert.ok(equipeOuverte(c, 0));
+  assert.ok(!equipeOuverte(c, 1));
+  assert.ok(changerEquipeActive(c, 1)?.includes(`niveau ${REGLES.equipe.niveauxEquipes[1]}`));
+  c.medailles = (REGLES.equipe.niveauxEquipes[1] - 1) * REGLES.compte.medaillesParNiveau;
+  assert.equal(changerEquipeActive(c, 1), null);
+  assert.equal(equipeActive(c), 1);
+  assert.deepEqual(equipeDe(c), []);
+  choisirCoach(c, cc); ajouterEquipe(c, d);
+  assert.deepEqual(equipeNumero(c, 0), { lutteurs: [b], coach: a });
+  // Sauvegarde relue : les deux équipes et l'équipe en cours restent.
+  const r = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
+  assert.equal(equipeActive(r), 1);
+  assert.equal(coachDe(r), cc);
+  changerEquipeActive(r, 0);
+  assert.deepEqual(equipeDe(r), [b]);
+  assert.equal(coachDe(r), a);
+  // Championnat : seule l'équipe inscrite est verrouillée, et elle suit les changements même rangée.
+  r.equipeChampionnat = 0;
+  assert.ok(estEquipeDuChampionnat(r));
+  changerEquipeActive(r, 1);
+  assert.ok(!estEquipeDuChampionnat(r));
+  suivreChangementChampionnat(r, [d]);
+  assert.deepEqual(equipeNumero(r, 0).lutteurs, [d]);
+  assert.deepEqual(equipeDe(r), [d]);
 });

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.93.0';
+export const VERSION = '0.94.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.94.0',
+    date: '2026-12-05',
+    lignes: [
+      'Jusqu\'à 5 équipes ! Des onglets 1 à 5 au-dessus de « Mon équipe » : l\'équipe 1 est ouverte, les suivantes s\'ouvrent aux niveaux de compte 5, 10, 15 et 20.',
+      'Chaque équipe a ses 5 lutteurs et son propre coach. L\'onglet doré est l\'équipe utilisée partout (combats, tournois, « Utiliser » dans la Collection).',
+      'Championnat : choisis l\'équipe à inscrire. Seule celle-ci est verrouillée (🏆 sur son onglet), les autres restent libres.',
+    ],
+  },
   {
     version: '0.93.0',
     date: '2026-12-05',

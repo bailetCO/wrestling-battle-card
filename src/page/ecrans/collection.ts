@@ -31,9 +31,8 @@ import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
-import { VERROU, blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
+import { VERROU, equipeVerrouillee, blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
 import { coachDe, equipeDe, remplacerEquipe, utiliserCarte } from '../mon-equipe';
-import { equipeEngagee } from '../championnat-en-ligne';
 import { cartePersonneReelle, lireLiensInstagram } from '../instagram';
 import { CARTES_AMIS, chargerCartesAmis } from '../cartes-joueurs';
 import { niveauCarte } from '../../moteur';
@@ -425,7 +424,7 @@ function montrerChoixCarte(b: HTMLButtonElement) {
 }
 function commencerUtilisation(id: string) {
   fermerFenetre();
-  if (equipeEngagee()) { ouvrirFenetre(`<h2>Équipe engagée</h2><p>${VERROU}</p><a class="secondaire lien-bouton" href="#championnat" data-fermer>Voir le championnat</a><button class="principal" data-fermer>OK</button>`, true); return; }
+  if (equipeVerrouillee()) { ouvrirFenetre(`<h2>Équipe engagée</h2><p>${VERROU}</p><a class="secondaire lien-bouton" href="#championnat" data-fermer>Voir le championnat</a><button class="principal" data-fermer>OK</button>`, true); return; }
   echangeEquipe = null;
   utilisation = id;
   ecranCollection();

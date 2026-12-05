@@ -12,7 +12,8 @@ import { sessionActuelle } from '../firebase';
 import { poserFond } from '../fonds';
 import { sonFin } from '../son';
 import { enregistrerFiche, ID_ADVERSE } from '../personnage';
-import { assurerEquipe } from '../mon-equipe';
+import { equipeActive, suivreChangementChampionnat } from '../mon-equipe';
+import { brancherOngletsEquipes, ongletsEquipes } from './mon-equipe';
 import { decompte } from '../tournoi-noel';
 import {
   NIVEAUX_ORDI, defsEquipe, formatDe, graineDuel, nomTour, recompensePlace, texteRecompense, type EquipeInscrite, type Rapport,
@@ -100,6 +101,7 @@ function blocInscription(fin: string, now: Date, inscrit: boolean): string {
   return `<section class="bloc">
     <h2>${inscrit ? 'Ton équipe est inscrite ✓' : `Inscription <small>${C.inscription} pièces</small>`}</h2>
     <p>Fin des inscriptions : ${quand(fin)} (⏱ ${decompte(fin, now)}).</p>
+    ${ongletsEquipes('Équipe à inscrire')}
     ${eq ? `<ul class="champ-equipe">${liste}</ul>` : `<p class="alerte-douce">Il faut 5 lutteurs dans Mon équipe (en haut de la Collection) et un coach.</p>`}
     <p class="note">Ton équipe (Mon équipe : 5 lutteurs + le coach, et son bonus d'équipe) sera verrouillée jusqu'à son élimination ; ${C.changements} changements au plus pendant le championnat. Les victoires de ton coach en combat classé en ligne pendant la D1 départagent les égalités et comptent pour le classement des meilleurs coachs (Top 3 récompensé).</p>
     ${eq ? `<button class="principal" data-ch-inscrire>${inscrit ? 'Mettre à jour mon équipe' : `S'inscrire (${C.inscription} pièces)`}</button>` : '<a class="secondaire lien-bouton" href="#collection">Composer Mon équipe</a>'}
@@ -182,6 +184,7 @@ function blocFin(): string {
 // ---------- Actions ----------
 
 function brancher() {
+  brancherOngletsEquipes(app, () => ecranChampionnat('', false));
   app.querySelector('[data-ch-inscrire]')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget as HTMLButtonElement;
     const eq = equipeAEngager(S.collection);
@@ -192,7 +195,9 @@ function brancher() {
     b.textContent = 'Inscription…';
     try {
       const nouveau = await inscrireChamp(eq, S.collection.coach || 'Mon équipe');
-      if (nouveau) { S.collection.dollars -= C.inscription; sauver(S.collection); }
+      S.collection.equipeChampionnat = equipeActive(S.collection); // l'équipe choisie à l'inscription (5 équipes, 0.93.0)
+      if (nouveau) S.collection.dollars -= C.inscription;
+      sauver(S.collection);
       ecranChampionnat(`<p class="ok">${nouveau ? `✓ Équipe inscrite (−${C.inscription} pièces).` : '✓ Équipe mise à jour.'}</p>`, false);
     } catch (e) { b.disabled = false; b.textContent = (e as Error).message; }
   });
@@ -225,8 +230,7 @@ function fenetreChangement(index: number) {
     try {
       await changerChamp(index, carteInscrite(S.collection, id));
       // Mon équipe suit le changement.
-      const e = assurerEquipe(S.collection);
-      e.lutteurs = eq.cartes.map((x, i) => (i === index ? id : x.id));
+      suivreChangementChampionnat(S.collection, eq.cartes.map((x, i) => (i === index ? id : x.id)));
       sauver(S.collection);
       fermerFenetre();
       ecranChampionnat(`<p class="ok">✓ ${echap(nomCarte(id))} remplace ${echap(nomCarte(eq.cartes[index].id))} au prochain tour.</p>`, false);

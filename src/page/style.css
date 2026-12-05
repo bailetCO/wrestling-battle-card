@@ -3779,3 +3779,12 @@ body.chrono-urgent .combat .choisis-vite {
 .badge-profil.off img{filter:grayscale(1) brightness(.45)}
 .badge-profil.off span{color:#7d8bab}
 .profil-ami .pf-mes-stats,.profil-ami .pf-badges{margin:10px 0 0;padding:0;background:none;box-shadow:none}
+
+/* 5 équipes (0.93.0) : onglets 1 à 5 au-dessus de Mon équipe */
+.eq-onglets{display:flex;gap:6px;margin:4px 0 10px}
+.eq-onglets button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:6px 0;min-height:44px;border-radius:10px;font:900 18px/1 var(--police);background:#13254d;color:#c9d6f2;box-shadow:inset 0 0 0 2px #2b4a8a}
+.eq-onglets button.on{background:linear-gradient(180deg,#ffe38a,#f2a33a);color:#1b1200;box-shadow:0 0 0 2px #fff3}
+.eq-onglets button.ferme{opacity:.75}
+.eq-onglets button.ferme small{font:800 10px var(--police);margin-top:2px}
+.eq-onglets button .icone{width:18px;height:18px}
+.eq-onglets button i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:14px}
