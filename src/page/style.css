@@ -2910,8 +2910,11 @@ body::before {
 
 /* Accueil allégé (1er/12/2026) : rond « Modes » (4 petites icônes) et panneau de tous les modes. */
 .lb-modes { border: 0; cursor: pointer; padding: 0; }
-.lb-modes-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 62%; height: 62%; }
-.lb-modes-ico { width: 100%; height: 100%; object-fit: contain; }
+/* Taille fixe des 4 icônes (05/12/2026) : avec des tailles en %, Safari les affichait trop grandes et elles
+   recouvraient le mot « Modes » sur les petits écrans. La grille suit la hauteur du bouton. */
+.lb-modes-grille { --ico: clamp(15px, 2.6dvh, 22px); flex: none; display: grid; grid-template-columns: repeat(2, var(--ico)); grid-template-rows: repeat(2, var(--ico)); gap: 2px; }
+.lb-modes-ico { display: block; width: var(--ico); height: var(--ico); object-fit: contain; }
+.lb-modes .wbc-o { flex: none; line-height: 1.1; }
 .modes-cat { margin: 14px 0 6px; font-size: 1em; color: var(--orange); text-transform: uppercase; letter-spacing: .04em; }
 .modes-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mode-tuile { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--panneau-bord); background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; }
@@ -3526,6 +3529,7 @@ body:has(#app > main.menu) .barre-ressources { background: none; box-shadow: non
 /* Fenêtre « Choisir ta carte » du pôle (04/12/2026, style Clash Royale à la façon WBC). */
 .voile:has(.choix-carte-pole) .fenetre { display: flex; flex-direction: column; overflow: hidden; }
 .choix-carte-pole { display: flex; flex-direction: column; min-height: 0; max-height: calc(92dvh - 36px); }
+.cc-tete, .cc-onglets, .cc-bas { flex: none; }
 .cc-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cc-tete h2 { margin: 0; font-size: 22px; }
 .cc-tete .fermer-croix { position: static; float: none; margin: 0; flex: none; }

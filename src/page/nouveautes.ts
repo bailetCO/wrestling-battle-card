@@ -15,6 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Pose-les depuis la fiche d\'une carte : un maillot, un casque ou des écouteurs, et un outil par carte. Ils se retirent à tout moment.',
       'Ils se gagnent pendant Noël : quêtes « Gagne 5 combats avec… », quêtes de la semaine, défi du jour, et au Marché de Noël.',
       'Tu avais déjà réussi une de ces quêtes ? Ton objet t\'attend sur l\'accueil.',
+      'Corrigé : les icônes du bouton Modes ne recouvrent plus le mot « Modes », et les cartes de la fenêtre « Choisir la carte à demander » du pôle s\'affichent avec leur illustration.',
     ],
   },
   {
