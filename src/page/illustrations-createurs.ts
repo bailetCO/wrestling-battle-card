@@ -91,4 +91,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'turquie-1': baseClassique('turquie', 'turquie-1', LEGENDAIRE),
   'turquie-3': baseClassique('turquie', 'turquie-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
   'turquie-4': baseClassique('turquie', 'turquie-4', EPIQUE),
+  // Ouzbékistan (05/12/2026).
+  'ouzbekistan-3': baseClassique('ouzbekistan', 'ouzbekistan-3', LEGENDAIRE),
+  'ouzbekistan-6': baseClassique('ouzbekistan', 'ouzbekistan-6', EPIQUE),
+  'ouzbekistan-1': baseClassique('ouzbekistan', 'ouzbekistan-1', EPIQUE),
 };

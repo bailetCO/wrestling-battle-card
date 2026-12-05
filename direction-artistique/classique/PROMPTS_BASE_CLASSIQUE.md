@@ -661,6 +661,8 @@ blessure. Refais l'image N. »*
 
 ## Ouzbékistan
 
+**✅ Ouzbékistan intégré le 05/12/2026** (11 images, complet). Aucun cadrage spécial.
+
 ### Jasur Rakhimel (ouzbekistan-3) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/ouzbekistan/ouzbekistan-3/presentation-mini.webp`.
   Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/ouzbekistan/ouzbekistan-3/presentation-mini.webp)
