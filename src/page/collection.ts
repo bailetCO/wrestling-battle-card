@@ -19,8 +19,8 @@ import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import type { Rarete } from '../moteur';
 import { CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecGrade, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  type DefLutteur, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -53,6 +53,10 @@ export interface Collection {
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
   buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
+  objets: Record<string, number>; // objets de lutteur à poser (« maillot-contre-2 »…), gagnés aux événements (05/12/2026, src/page/objets.ts)
+  objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
+  objetsRecus: string[]; // récompenses en objets déjà données (« jn-perso », « noel-s1 », « defi:2026-12-05 »…), une seule fois chacune
+  objetsNouveaux: string[]; // objets gagnés pas encore annoncés (fenêtre « Nouvel objet ! » de l'accueil)
   marques: EtatMarques; // événement Nemea, collection Marques & Sponsors : progression des quêtes (05/12/2026, src/page/marques.ts)
   noel: EtatNoel; // événement de Noël : progression des quêtes de la semaine (02/12/2026, src/page/noel.ts)
   stylesSerie: EtatStyles; // styles de série (Noël…) gagnés et posés sur des cartes (02/12/2026, src/page/series.ts)
@@ -219,7 +223,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -251,6 +255,13 @@ export function defPossede(c: Collection, id: string, avecBuff = true): DefLutte
   const ill = illustrationDe(c, id);
   return ill ? { ...def, illustration: ill } : def;
 }
+
+// Objets posés sur une carte (05/12/2026), null sans objet.
+export const objetsDe = (c: Collection, id: string): ObjetsCarte | null => c.objetsCartes?.[id] ?? null;
+
+// La carte telle qu'elle combat : grade, étoiles, buffs (si `avecBuff`), deck choisi, puis ses objets.
+export const defJouee = (c: Collection, id: string, avecBuff = true): DefLutteur =>
+  avecObjets(avecDeck(defPossede(c, id, avecBuff), deckDe(c, id)), objetsDe(c, id));
 
 // Ordre des cartes dans une section de la collection (29/11/2026) : possédées d'abord, puis de la plus
 // puissante à la moins puissante (puissance inconnue : à la fin), puis par nom.
@@ -927,6 +938,21 @@ export function depuisSauvegarde(brut: unknown): Collection {
     for (const [id, v] of Object.entries(b.buffsCartes as Record<string, unknown>)) {
       const w = ancienne && typeof v === 'number' ? v / REGLES.buffs.diviseurAncien : v;
       if (typeof w === 'number' && Number.isFinite(w) && w > 0 && carteConnue(id)) c.buffsCartes[id] = Math.min(REGLES.buffs.plafond, Math.round(w * 10) / 10);
+    }
+  }
+  // Objets de lutteur (05/12/2026) : inventaire et objets posés (objets et cartes connus seulement).
+  if (b.objets && typeof b.objets === 'object') {
+    for (const [id, n] of Object.entries(b.objets as Record<string, unknown>)) {
+      const k = entier(n);
+      if (lireObjet(id) && k > 0) c.objets[id] = Math.min(REGLES.objets.maxInventaire, k);
+    }
+  }
+  if (Array.isArray(b.objetsRecus)) c.objetsRecus = (b.objetsRecus as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(-500);
+  if (Array.isArray(b.objetsNouveaux)) c.objetsNouveaux = (b.objetsNouveaux as unknown[]).filter((x): x is string => typeof x === 'string' && !!lireObjet(x)).slice(-50);
+  if (b.objetsCartes && typeof b.objetsCartes === 'object') {
+    for (const [id, v] of Object.entries(b.objetsCartes as Record<string, unknown>)) {
+      const ob = objetsCarteValides(v);
+      if (ob && carteConnue(id)) c.objetsCartes[id] = ob;
     }
   }
   if (personnageComplet(c.personnage)) c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);

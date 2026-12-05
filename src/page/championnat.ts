@@ -14,7 +14,7 @@
 // (15 %, +10 % par défaite suivante) : −10 % de force pour son prochain duel. Chiffres : CHAMPIONNAT (config).
 
 import {
-  CHAMPIONNAT, CHAMPIONS, LUTTEURS, avecDeck, avecGrade, choixOrdinateur, creerCombat, creerHasard, jouerTour, trouverLutteur, verifierDeck,
+  CHAMPIONNAT, CHAMPIONS, LUTTEURS, avecDeck, avecGrade, avecObjets, codeObjets, objetsDuCode, choixOrdinateur, creerCombat, creerHasard, jouerTour, trouverLutteur, verifierDeck,
   type DefLutteur, type IdAction,
 } from '../moteur';
 import { avecBonusEquipe, avecForce, bonusDeCartes } from './bonus-equipe';
@@ -28,7 +28,7 @@ const TAILLE = 5;
 // ---------- Les équipes ----------
 
 // Une carte engagée : son identifiant, son grade, ses étoiles, son deck ; la fiche pour la carte Personnage.
-export interface CarteInscrite { id: string; gr: number; et: Record<string, number>; dk: string[]; pe?: unknown }
+export interface CarteInscrite { id: string; gr: number; et: Record<string, number>; dk: string[]; pe?: unknown; ob?: string } // ob : objets de lutteur (codeObjets, 05/12/2026)
 export interface EquipeInscrite { cartes: CarteInscrite[]; coach: CarteInscrite }
 
 // La carte de base (sans grade) ; null si elle n'existe pas.
@@ -41,7 +41,7 @@ function base(c: CarteInscrite, cote: 'moi' | 'lui'): DefLutteur | null {
 // La carte prête au combat : grade, étoiles, deck (sans bonus d'équipe ni blessure).
 function carteJouee(c: CarteInscrite, cote: 'moi' | 'lui'): DefLutteur | null {
   const b = base(c, cote);
-  return b && avecDeck(avecGrade(b, c.gr, c.et as Partial<Record<IdAction, number>>), c.dk as IdAction[]);
+  return b && avecObjets(avecDeck(avecGrade(b, c.gr, c.et as Partial<Record<IdAction, number>>), c.dk as IdAction[]), objetsDuCode(c.ob));
 }
 
 // Vérifie une carte envoyée par le jeu ; la carte nettoyée, ou la raison du refus.
@@ -59,7 +59,8 @@ export function verifierCarte(x: unknown): CarteInscrite | string {
     }
   }
   if (!Array.isArray(o.dk) || o.dk.some((a) => typeof a !== 'string')) return 'Deck manquant.';
-  const carte: CarteInscrite = { id: o.id, gr, et, dk: [...o.dk] as string[], ...(o.id === ID_PERSONNAGE ? { pe: o.pe } : {}) };
+  const ob = codeObjets(objetsDuCode(o.ob)); // objets de lutteur : seulement des objets connus
+  const carte: CarteInscrite = { id: o.id, gr, et, dk: [...o.dk] as string[], ...(o.id === ID_PERSONNAGE ? { pe: o.pe } : {}), ...(ob ? { ob } : {}) };
   const b = base(carte, 'moi');
   if (!b) return `Carte inconnue (${o.id}) : remplace-la dans Mon équipe.`;
   const def = avecGrade(b, gr, et as Partial<Record<IdAction, number>>);

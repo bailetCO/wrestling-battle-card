@@ -17,14 +17,14 @@ import { chronoChoixCarte, desengager, engager } from './engage';
 import { arreterChrono } from './chrono';
 import { abandonEnQuittant, carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
-import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, REGLES as R_, type Face } from '../../moteur';
+import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, codeObjets, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
 import { NOM_RARETE, activerReflets } from '../carte';
-import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe } from '../collection';
+import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
 import { ecranMenu } from './accueil';
 import { ecouterReactionsAmi } from './reactions-combat';
@@ -421,7 +421,7 @@ export function ecranSalle(v: Vue) {
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   const choisirL = (id: string) => {
     if (S.engage) { noterDerniereCarte(S.collection, S.engage.mode, id); sauver(S.collection); }
-    S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null, enCollection ? monBonusEquipe(S.collection).total : 0);
+    S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null, enCollection ? monBonusEquipe(S.collection).total : 0, enCollection ? codeObjets(objetsDe(S.collection, id)) : undefined);
   };
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) => b.addEventListener('click', () => choisirL(b.dataset.l!)));
   // Combat engagé (01/12/2026) : 30 s pour choisir, puis la dernière carte jouée dans ce mode.

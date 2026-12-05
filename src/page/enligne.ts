@@ -16,7 +16,7 @@
 
 import { pseudoAffichable } from '../../functions/src/clans-regles';
 import {
-  ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, REGLES, choixOrdinateur, sequenceOrdinateur, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
+  ACTIONS, ID_LUTTEUR_TEST, NIVEAUX, REGLES, choixOrdinateur, sequenceOrdinateur, TAILLE_SEQUENCE, apercuInitiative, avecDeck, avecGrade, avecObjets, objetsDuCode, chanceFortAuto, combatAuto, creerCombat, creerHasard, jouerSequence, jouerTour, trouverLutteur,
   type Choix, type EtatCombat, type Face, type IdAction, type Joueur, type NiveauCarte,
 } from '../moteur';
 import mqtt from 'mqtt';
@@ -105,6 +105,7 @@ export interface Presence {
   et: Record<string, number>; // étoiles par action (mode collection, Champion du Monde)
   sy?: number; // style de carte choisi (Champion du Monde, mode collection), pour l'affichage
   il?: string; // illustration choisie (une rareté déjà atteinte, mode collection), pour l'affichage
+  ob?: string; // objets de lutteur posés sur la carte (code de codeObjets, mode collection ; 05/12/2026)
   be?: number; // bonus d'équipe du joueur (% de force, mode collection ; étape 3, 04/12/2026), borné à 3 paliers maximum
   lu: string | null; // lutteur choisi
   pe?: FichePerso | null; // fiche de la carte Personnage, quand lu est le personnage (29/11/2026)
@@ -405,12 +406,12 @@ export class Duel {
   }
 
   // fiche : celle de la carte Personnage, si c'est elle (l'autre téléphone ne la connaît pas). Jamais de buff en ligne.
-  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0, illustration?: NiveauCarte, fiche: FichePerso | null = null, bonusEquipe = 0) {
+  choisirLutteur(id: string, deck: IdAction[] | undefined, grade = 1, etoiles: Partial<Record<IdAction, number>> = {}, style = 0, illustration?: NiveauCarte, fiche: FichePerso | null = null, bonusEquipe = 0, objets?: string) {
     if (id === ID_LUTTEUR_TEST) return; // le lutteur de test ne se joue pas en ligne
     const carte = id === ID_PERSONNAGE ? defDepuisFiche(fiche, ID_PERSONNAGE, grade) : trouverLutteur(id);
     if (!carte) return;
     const def = avecDeck(avecGrade(carte, grade, etoiles), deck);
-    this.maj({ lu: id, pe: id === ID_PERSONNAGE ? fiche : null, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}), ...(bonusEquipe > 0 ? { be: bonusEquipe } : {}) });
+    this.maj({ lu: id, pe: id === ID_PERSONNAGE ? fiche : null, dk: def.actions.map((a) => codeAction(a)), gr: grade, et: { ...etoiles } as Record<string, number>, sy: style, ...(illustration ? { il: illustration } : {}), ...(bonusEquipe > 0 ? { be: bonusEquipe } : {}), ...(objets ? { ob: objets } : {}) });
   }
 
   // Deux appuis rapides (30/11/2026) : seul le premier compte. Avant, le 2e choix remplaçait le 1er
@@ -648,7 +649,9 @@ export class Duel {
       // Bonus d'équipe (force), mode collection seulement, borné au plus grand bonus possible.
       const be = enCollection ? Math.min(BONUS_EQUIPE_MAXI, Math.max(0, Number(p.be) || 0)) : 0;
       if (be) base.force = Math.round(base.force * (1 + be / 100));
-      return avecDeck(base, p.dk!.map(actionDuCode).filter((a): a is IdAction => a !== 'lutte' && a !== 'souffle'));
+      const avecActions = avecDeck(base, p.dk!.map(actionDuCode).filter((a): a is IdAction => a !== 'lutte' && a !== 'souffle'));
+      // Objets de lutteur (05/12/2026) : ils comptent partout, en mode collection (après le deck : le maillot vise une case).
+      return enCollection ? avecObjets(avecActions, objetsDuCode(p.ob)) : avecActions;
     };
     const defHote = def(hote);
     let defInvite = def(invite);

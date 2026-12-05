@@ -21,12 +21,12 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, avecDeck, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { chronoDebutant, niveauCompte, deckDe, defPossede, styleDe, sauver } from '../collection';
+import { chronoDebutant, niveauCompte, defJouee, defPossede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -135,7 +135,7 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
   const depart = S.endurancesAvant ? Math.max(0, (S.endurancesAvant[j] / max) * 100) : cible;
   const seuil = seuilPrecision(max);
   const repere = (seuil / max) * 100;
-  const chance = chanceReussite(precisionDe(l.endurance), max);
+  const chance = chanceReussite(precisionDe(l.endurance), max, l.def);
   const etatPrecision = chance >= 1 ? 'pleine' : chance >= 0.6 ? 'moyenne' : 'faible';
   return `
     <div class="endu ${coin}">
@@ -160,7 +160,7 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   if (attaque && l.derniereReussie === R_.combos.contreTemps.avant) return 1;
   if (a === 'tour_hanche' && l.def.force > e.joueurs[S.ORDI].def.force) return 1;
   const malus = attaque && l.malusPrecisionTours > 0 && a !== 'simple_jambe' ? R_.matraquage.malusPrecision : 0;
-  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax);
+  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def);
 }
 
 export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): string {
@@ -1357,7 +1357,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(avecDeck(defPossede(S.collection, idHumain, !sansBuff), deckDe(S.collection, idHumain)), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
   humainImpose = undefined;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).

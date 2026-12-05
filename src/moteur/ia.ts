@@ -102,7 +102,7 @@ function precision(etat: EtatCombat, j: Joueur, c: Candidat): number {
   if (attaque && l.derniereReussie === REGLES.combos.contreTemps.avant) return 1;
   if (c.action === 'tour_hanche' && l.def.force > etat.joueurs[j === 0 ? 1 : 0].def.force) return 1;
   const malus = attaque && l.malusPrecisionTours > 0 && c.action !== 'simple_jambe' ? REGLES.matraquage.malusPrecision : 0;
-  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax);
+  return chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def);
 }
 
 function coutDe(etat: EtatCombat, j: Joueur, c: Candidat): number {

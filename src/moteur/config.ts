@@ -800,6 +800,23 @@ export const REGLES = {
     anciennes: { 3: 1, 6: 2, 15: 5 } as Record<number, number>,
     diviseurAncien: 3, // buffs déjà posés sur une carte : divisés par 3
   },
+  // Objets de lutteur (Corentin, 05/12/2026, src/moteur/objets.ts) : gagnés aux événements, posés sur une
+  // carte Lutteur et retirables. Un seul objet par emplacement (maillot, tête, outil) : 3 au plus par carte.
+  // Ils comptent partout, en ligne et dans les tournois compris. Niveaux I, II, III (indice 1 à 3).
+  objets: {
+    niveaux: [1, 2, 3] as const,
+    // Maillot (un par famille d'action) : I et II baissent le coût de l'action d'une case du deck (au choix
+    // du joueur, quelle que soit sa famille) ; III baisse toutes les actions de la famille du maillot.
+    maillotCase: [0, 1, 2, 0] as const, // niveau → endurance en moins sur la case choisie (III : 0)
+    maillotFamille: [0, 0, 0, 1] as const, // niveau → endurance en moins sur chaque action de la famille
+    coutPlancher: 2, // un objet ne fait jamais passer le coût d'une action sous 2 (déjà plus bas : inchangé)
+    ecouteurs: [0, 0.05, 0.1, 0.15] as const, // part de la baisse de précision en moins (5, 10, 15 %)
+    casque: [0, 0.03, 0.06, 0.09] as const, // chance de réussite minimale en plus (+3, +6, +9 points)
+    corde: [0, 1, 2, 3] as const, // endurance max en plus
+    poids: [0, 5, 10, 15] as const, // force en plus
+    serviette: [0, 0.01, 0.02, 0.03] as const, // récupération en plus (+1, +2, +3 points)
+    maxInventaire: 99, // exemplaires d'un même objet gardés au plus
+  },
   // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
   // par Corentin avant d'apparaître. Format des illustrations du jeu (3:2, comme 1152 × 768).
   photos: {
@@ -1338,6 +1355,14 @@ export const EVENEMENT_NOEL = {
   // quêtes « Gagne 5 combats avec… » (toutes visibles en même temps) et le défi du jour ; dépensés au Marché de
   // Noël (qui remplace la boutique de Noël en pièces). Après la fin de l'événement, les jetons qui restent sont
   // changés en pièces (`piecesParJeton` chacun).
+  // Objets de lutteur pendant Noël (Corentin, 05/12/2026, src/page/objets-noel.ts) : en plus des récompenses
+  // habituelles. Un joueur qui a déjà réussi reçoit l'objet à sa prochaine visite de l'accueil.
+  objets: {
+    quetesJetons: { 'jn-perso': 'corde-1', 'jn-noel': 'casque-1', 'jn-classique': 'poids-1', 'jn-japon': 'maillot-attaque-1', 'jn-usa': 'maillot-defense-1', 'jn-iran': 'maillot-contre-1', 'jn-epique': 'ecouteurs-2', 'jn-legendaire': 'serviette-2', 'jn-feinte': 'maillot-feinte-2', 'jn-contre': 'maillot-contre-2' } as Record<string, string>,
+    semaines: { 'noel-s1': 'maillot-attaque-3', 'noel-s2': 'casque-3', 'noel-s3': 'ecouteurs-3', 'noel-s4': 'corde-3' } as Record<string, string>,
+    defiDuJour: 1, // niveau de l'objet tiré au hasard (d'après la date) pour un défi du jour réussi
+    marche: { 1: 150, 2: 350 } as Record<number, number>, // prix en jetons au Marché de Noël (les III ne s'achètent pas)
+  },
   jetons: {
     piecesParJeton: 2,
     marche: { style: 150, carte: 400, booster: 1200, buff: 120 }, // prix en jetons (booster : un par jour ; buff : un buff +1 %)

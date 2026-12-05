@@ -1,0 +1,148 @@
+// Objets de lutteur (Corentin, 05/12/2026) : un objet par emplacement (maillot, tête, outil), 3 niveaux,
+// retirables ; effets sur les coûts, la précision et les statistiques ; sauvegarde ; code en ligne.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES, TOUS_LES_OBJETS, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur } from '../src/moteur';
+import { defJouee, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
+import { gagnerObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
+
+const ID = 'iran-9'; // deck : Ceinture arrière 6, Parade 3, Contre 6, Feinte 3
+
+function collection() {
+  const c = nouvelleCollection();
+  c.coach = 'Corentin';
+  c.exemplaires[ID] = 1;
+  return c;
+}
+
+test('catalogue : 12 maillots (4 familles × 3 niveaux) et 15 objets de tête et d’outil', () => {
+  assert.equal(TOUS_LES_OBJETS.length, 27);
+  assert.deepEqual(lireObjet('maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2 });
+  assert.deepEqual(lireObjet('casque-3'), { sorte: 'casque', niveau: 3 });
+  assert.equal(lireObjet('maillot-contre-4'), null);
+  assert.equal(lireObjet('chapeau-1'), null);
+});
+
+test('maillot I et II : la case choisie, quelle que soit la famille, jamais sous 2', () => {
+  const def = trouverLutteur(ID);
+  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-attaque-1', case: 2 }), 'contre'), 5);
+  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-feinte-2', case: 0 }), 'ceinture_arriere'), 4);
+  // Parade à 3 : −2 donnerait 1, le plancher la garde à 2.
+  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-defense-2', case: 1 }), 'parade'), REGLES.objets.coutPlancher);
+  // Les autres cases ne bougent pas.
+  const d = avecObjets(def, { maillot: 'maillot-attaque-2', case: 2 });
+  assert.equal(coutAction(d, 'ceinture_arriere'), 6);
+  assert.equal(coutAction(d, 'feinte'), 3);
+});
+
+test('maillot III : −1 sur toutes les actions de sa famille', () => {
+  const def = trouverLutteur(ID);
+  const d = avecObjets(def, { maillot: 'maillot-contre-3' });
+  assert.equal(coutAction(d, 'contre'), 5);
+  assert.equal(coutAction(d, 'ceinture_arriere'), 6);
+  assert.equal(coutAction(d, 'parade'), 3);
+});
+
+test('outils : corde +endurance, poids +force, serviette +récupération', () => {
+  const def = trouverLutteur(ID);
+  assert.equal(avecObjets(def, { outil: 'corde-3' }).enduranceMax, def.enduranceMax + 3);
+  assert.equal(avecObjets(def, { outil: 'poids-2' }).force, def.force + 10);
+  assert.equal(avecObjets(def, { outil: 'serviette-1' }).recuperation, Math.round((def.recuperation + 0.01) * 100) / 100);
+});
+
+test('tête : le casque relève la chance minimale, les écouteurs réduisent la baisse', () => {
+  const def = trouverLutteur(ID);
+  const max = def.enduranceMax;
+  const aZero = precisionDe(0);
+  assert.equal(chanceReussite(aZero, max), REGLES.precision.chanceMinimale);
+  const casque = avecObjets(def, { tete: 'casque-3' });
+  assert.ok(Math.abs(chanceReussite(aZero, max, casque) - (REGLES.precision.chanceMinimale + 0.09)) < 1e-9);
+  const ecouteurs = avecObjets(def, { tete: 'ecouteurs-2' });
+  const sans = chanceReussite(aZero, max);
+  assert.ok(Math.abs(chanceReussite(aZero, max, ecouteurs) - (1 - (1 - sans) * 0.9)) < 1e-9);
+  // Pleine endurance : toujours 100 %.
+  assert.equal(chanceReussite(precisionDe(max), max, casque), 1);
+});
+
+test('poser, remplacer, retirer : l’objet revient dans l’inventaire', () => {
+  const c = collection();
+  gagnerObjet(c, 'maillot-contre-2');
+  gagnerObjet(c, 'maillot-contre-3');
+  gagnerObjet(c, 'corde-1');
+  assert.match(poserObjet(c, ID, 'maillot-contre-2') ?? '', /case/);
+  assert.equal(poserObjet(c, ID, 'maillot-contre-2', 2), null);
+  assert.deepEqual(c.objetsCartes[ID], { maillot: 'maillot-contre-2', case: 2 });
+  assert.equal(c.objets['maillot-contre-2'], undefined);
+  assert.equal(coutAction(defJouee(c, ID), 'contre'), 4);
+  // Un seul maillot : le nouveau remplace l'ancien, qui revient dans l'inventaire.
+  assert.equal(poserObjet(c, ID, 'maillot-contre-3'), null);
+  assert.deepEqual(c.objetsCartes[ID], { maillot: 'maillot-contre-3' });
+  assert.equal(c.objets['maillot-contre-2'], 1);
+  assert.equal(poserObjet(c, ID, 'corde-1'), null);
+  assert.equal(totalObjets(c), 3);
+  assert.equal(retirerObjet(c, ID, 'maillot'), null);
+  assert.equal(retirerObjet(c, ID, 'outil'), null);
+  assert.equal(c.objetsCartes[ID], undefined);
+  assert.equal(totalObjets(c), 3);
+  assert.match(poserObjet(c, 'usa', 'corde-1') ?? '', /possèdes pas/);
+  assert.match(poserObjet(c, ID, 'casque-1') ?? '', /pas cet objet/);
+});
+
+test('sauvegarde : objets gardés, objets et cartes inconnus écartés', () => {
+  const c = collection();
+  gagnerObjet(c, 'casque-2', 2);
+  poserObjet(c, ID, 'casque-2');
+  const brut = JSON.parse(JSON.stringify(c));
+  brut.objets['chapeau-1'] = 3;
+  brut.objetsCartes['carte-inconnue'] = { tete: 'casque-1' };
+  brut.objetsCartes['usa'] = { maillot: 'maillot-attaque-1' }; // maillot I sans case : écarté
+  const r = depuisSauvegarde(brut);
+  assert.deepEqual(r.objets, { 'casque-2': 1 });
+  assert.deepEqual(r.objetsCartes, { [ID]: { tete: 'casque-2' } });
+});
+
+test('code en ligne : aller-retour, et rien de faux accepté', () => {
+  const ob = { maillot: 'maillot-defense-1', case: 3, tete: 'ecouteurs-3', outil: 'poids-2' };
+  assert.equal(codeObjets(ob), 'maillot-defense-1@3|ecouteurs-3|poids-2');
+  assert.deepEqual(objetsDuCode(codeObjets(ob)), ob);
+  assert.deepEqual(objetsDuCode('||corde-2'), { outil: 'corde-2' });
+  assert.equal(objetsDuCode('casque-1|corde-1|'), null); // casque à la place du maillot, corde à la tête
+  assert.equal(objetsDuCode(42), null);
+  assert.equal(codeObjets(null), undefined);
+});
+
+test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattrapage), défi du jour, Marché', async () => {
+  const { donnerObjetsNoel, objetDefiDuJour, acheterObjetMarche, objetsAuMarche } = await import('../src/page/objets-noel');
+  const c = collection();
+  c.noel.jetonsFaites = ['jn-perso', 'jn-contre'];
+  c.noel.faites = ['noel-s1'];
+  c.defiJour = { jour: '2026-12-05', essais: 2, reussi: true };
+  const donnes = donnerObjetsNoel(c, '2026-12-05');
+  assert.deepEqual(donnes.sort(), ['corde-1', 'maillot-attaque-3', 'maillot-contre-2', objetDefiDuJour('2026-12-05')].sort());
+  assert.equal(c.objetsNouveaux.length, 4);
+  assert.deepEqual(donnerObjetsNoel(c, '2026-12-05'), []); // pas deux fois
+  assert.equal(lireObjet(objetDefiDuJour('2026-12-06'))!.niveau, 1);
+  // Sauvegarde : récompenses déjà données gardées.
+  const r = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
+  assert.deepEqual(donnerObjetsNoel(r, '2026-12-05'), []);
+  // Marché : I et II seulement, en jetons.
+  assert.equal(objetsAuMarche().length, 18);
+  assert.ok(!objetsAuMarche().some((id) => lireObjet(id)!.niveau === 3));
+  c.noel.jetons = 200;
+  assert.equal(acheterObjetMarche(c, 'casque-1', '2026-12-05', true), null);
+  assert.equal(c.noel.jetons, 50);
+  assert.match(acheterObjetMarche(c, 'casque-2', '2026-12-05', true) ?? '', /350 jetons/);
+  assert.match(acheterObjetMarche(c, 'casque-3', '2026-12-05', true) ?? '', /achète pas/);
+  assert.match(acheterObjetMarche(c, 'casque-1', '2026-12-26', true) ?? '', /fermé/);
+});
+
+test('Championnat par équipe : les objets envoyés sont vérifiés (objets inconnus écartés)', async () => {
+  const { verifierCarte } = await import('../src/page/championnat');
+  const def = trouverLutteur(ID);
+  const r = verifierCarte({ id: ID, gr: 1, et: {}, dk: [...def.actions], ob: 'maillot-contre-2@2|casque-1|' });
+  assert.ok(typeof r !== 'string');
+  assert.equal((r as { ob?: string }).ob, 'maillot-contre-2@2|casque-1|');
+  const faux = verifierCarte({ id: ID, gr: 1, et: {}, dk: [...def.actions], ob: 'maillot-contre-9@2|chapeau-1|' });
+  assert.ok(typeof faux !== 'string' && !('ob' in faux));
+});

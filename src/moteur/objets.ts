@@ -1,0 +1,123 @@
+// Objets de lutteur (Corentin, 05/12/2026) : gagnés aux événements, posés sur une carte Lutteur, retirables.
+// Trois emplacements, un objet chacun : maillot, tête (écouteurs ou casque), outil d'entraînement (corde à
+// sauter, poids lesté ou serviette mouillée). Chaque objet a 3 niveaux. Sans affichage ; chiffres dans
+// REGLES.objets. Ils comptent partout (ordinateur, en ligne, tournois).
+
+import { ACTIONS, REGLES, coutAction } from './config';
+import type { DefLutteur, Famille, IdAction } from './types';
+
+const O = REGLES.objets;
+
+export type SorteObjet = 'maillot' | 'ecouteurs' | 'casque' | 'corde' | 'poids' | 'serviette';
+export type Emplacement = 'maillot' | 'tete' | 'outil';
+export type NiveauObjet = 1 | 2 | 3;
+
+export interface Objet {
+  sorte: SorteObjet;
+  niveau: NiveauObjet;
+  famille?: Famille; // maillot seulement
+}
+
+// Objets posés sur une carte. `case` : case du deck (0 à 3) choisie pour un maillot de niveau I ou II.
+export interface ObjetsCarte {
+  maillot?: string;
+  case?: number;
+  tete?: string;
+  outil?: string;
+}
+
+export const FAMILLES_OBJET: Famille[] = ['attaque', 'defense', 'contre', 'feinte'];
+export const EMPLACEMENT_DE: Record<SorteObjet, Emplacement> = {
+  maillot: 'maillot', ecouteurs: 'tete', casque: 'tete', corde: 'outil', poids: 'outil', serviette: 'outil',
+};
+export const EMPLACEMENTS: Emplacement[] = ['maillot', 'tete', 'outil'];
+
+// Identifiant d'un objet : « maillot-contre-2 », « casque-1 », « corde-3 ».
+export const idObjet = (o: Objet) => (o.sorte === 'maillot' ? `maillot-${o.famille}-${o.niveau}` : `${o.sorte}-${o.niveau}`);
+
+export function lireObjet(id: string): Objet | null {
+  const m = /^maillot-(attaque|defense|contre|feinte)-([123])$/.exec(id);
+  if (m) return { sorte: 'maillot', famille: m[1] as Famille, niveau: Number(m[2]) as NiveauObjet };
+  const n = /^(ecouteurs|casque|corde|poids|serviette)-([123])$/.exec(id);
+  return n ? { sorte: n[1] as SorteObjet, niveau: Number(n[2]) as NiveauObjet } : null;
+}
+
+// Tous les objets du jeu (12 maillots, puis tête et outils), dans l'ordre d'affichage.
+export const TOUS_LES_OBJETS: string[] = [
+  ...FAMILLES_OBJET.flatMap((f) => O.niveaux.map((n) => idObjet({ sorte: 'maillot', famille: f, niveau: n }))),
+  ...(['ecouteurs', 'casque', 'corde', 'poids', 'serviette'] as const).flatMap((s) => O.niveaux.map((n) => idObjet({ sorte: s, niveau: n }))),
+];
+
+// Le maillot I ou II agit sur une case du deck : il faut la choisir en le posant.
+export const demandeCase = (o: Objet) => o.sorte === 'maillot' && O.maillotCase[o.niveau] > 0;
+
+// Objets posés valides : objets connus, au bon emplacement, case 0 à 3 pour un maillot I ou II.
+export function objetsCarteValides(v: unknown): ObjetsCarte | null {
+  if (!v || typeof v !== 'object') return null;
+  const b = v as Record<string, unknown>;
+  const r: ObjetsCarte = {};
+  for (const e of EMPLACEMENTS) {
+    const id = b[e];
+    const o = typeof id === 'string' ? lireObjet(id) : null;
+    if (o && EMPLACEMENT_DE[o.sorte] === e) r[e] = id as string;
+  }
+  if (r.maillot && demandeCase(lireObjet(r.maillot)!)) {
+    const k = b.case;
+    if (typeof k === 'number' && Number.isInteger(k) && k >= 0 && k <= 3) r.case = k;
+    else delete r.maillot;
+  }
+  return r.maillot || r.tete || r.outil ? r : null;
+}
+
+// Coût baissé par un objet, jamais sous le plancher (un coût déjà plus bas ne bouge pas).
+const baisser = (cout: number, de: number) => Math.min(cout, Math.max(O.coutPlancher, cout - de));
+
+// La carte avec ses objets : à appliquer APRÈS le deck (le maillot I/II vise une case du deck).
+export function avecObjets(def: DefLutteur, objets: ObjetsCarte | null | undefined): DefLutteur {
+  const ob = objetsCarteValides(objets);
+  if (!ob) return def;
+  const r: DefLutteur = { ...def, couts: { ...def.couts } };
+  const fixer = (a: IdAction, c: number) => {
+    if (c === ACTIONS[a].cout) delete r.couts![a];
+    else r.couts![a] = c;
+  };
+  if (ob.maillot) {
+    const m = lireObjet(ob.maillot)!;
+    const surCase = O.maillotCase[m.niveau];
+    const surFamille = O.maillotFamille[m.niveau];
+    if (surCase > 0 && ob.case !== undefined) {
+      const a = r.actions[ob.case];
+      if (a) fixer(a, baisser(coutAction(r, a), surCase));
+    }
+    if (surFamille > 0) {
+      const liste = [...new Set([...r.actions, ...r.actionsPossibles])];
+      for (const a of liste) if (ACTIONS[a].famille === m.famille) fixer(a, baisser(coutAction(r, a), surFamille));
+    }
+  }
+  if (ob.tete) {
+    const t = lireObjet(ob.tete)!;
+    if (t.sorte === 'casque') r.precisionPlancher = (r.precisionPlancher ?? 0) + O.casque[t.niveau];
+    else r.precisionAmorti = (r.precisionAmorti ?? 0) + O.ecouteurs[t.niveau];
+  }
+  if (ob.outil) {
+    const o = lireObjet(ob.outil)!;
+    if (o.sorte === 'corde') r.enduranceMax += O.corde[o.niveau];
+    else if (o.sorte === 'poids') r.force += O.poids[o.niveau];
+    else r.recuperation = Math.round((r.recuperation + O.serviette[o.niveau]) * 100) / 100;
+  }
+  return r;
+}
+
+// Code court pour le combat en ligne et les équipes (« ob ») : « maillot-contre-2@1|casque-1|corde-3 ».
+export function codeObjets(ob: ObjetsCarte | null | undefined): string | undefined {
+  const v = objetsCarteValides(ob);
+  if (!v) return undefined;
+  return [v.maillot ? `${v.maillot}${v.case !== undefined ? `@${v.case}` : ''}` : '', v.tete ?? '', v.outil ?? ''].join('|');
+}
+
+export function objetsDuCode(code: unknown): ObjetsCarte | null {
+  if (typeof code !== 'string' || code.length > 80) return null;
+  const [m = '', tete = '', outil = ''] = code.split('|');
+  const [maillot, k] = m.split('@');
+  return objetsCarteValides({ maillot: maillot || undefined, case: k === undefined ? undefined : Number(k), tete: tete || undefined, outil: outil || undefined });
+}

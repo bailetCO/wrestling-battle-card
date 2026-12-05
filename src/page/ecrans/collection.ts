@@ -22,6 +22,8 @@ import { blocQuetesJetons } from './marche-noel';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
+import { totalObjets } from '../objets';
+import { blocObjets, brancherObjets, contenuObjets, pastillesObjets, surOuvrirObjets } from './objets';
 import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -191,8 +193,9 @@ export function groupesBase(): { titre: string; liste: DefLutteur[] }[] {
 
 // ---------- Séries (étape 2, 02/12/2026) : un onglet par série en haut de la Collection ----------
 // null : pas encore choisi ; la Collection s'ouvre alors sur l'onglet par défaut (voir ongletsSeries).
-let ongletSerie: IdSerie | null = null;
+let ongletSerie: IdSerie | 'objets' | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
+surOuvrirObjets(() => { ongletSerie = 'objets'; collectionOuverte = true; });
 // Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
 let collectionOuverte = false;
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
@@ -225,7 +228,7 @@ export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
-  const liste: { id: IdSerie; nom: string; info: string; ico?: string }[] = [
+  const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
@@ -233,6 +236,8 @@ function ongletsSeries(): string {
     ...(persos ? [{ id: 'personnage' as IdSerie, nom: 'Personnage', ico: 'personnage-rouge', info: CARTES_AMIS.length ? `${CARTES_AMIS.length} ami${CARTES_AMIS.length > 1 ? 's' : ''}` : '' }] : []),
     { id: 'createurs', nom: 'Créateurs', ico: 'createur', info: '' }, // toujours là : on y entre un code créateur (02/12/2026)
     { id: 'base', nom: 'Série de base', ico: 'serie-base', info: `${compteCollections()[2].n}/${TOTAL_BASE}` },
+    // Objets de lutteur (05/12/2026) : l'inventaire, dès qu'un objet est gagné.
+    ...(totalObjets(S.collection) ? [{ id: 'objets' as const, nom: 'Objets', ico: 'objet-maillot-attaque', info: `${totalObjets(S.collection)}` }] : []),
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
   if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNemeaEnCours(jourParis(maintenant())) && marquesOuvertes() ? 'marques' : evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
@@ -525,7 +530,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
@@ -693,6 +698,7 @@ export function miniCarteCollection(l: DefLutteur): string {
       ${faceCarte(avecIllustration(l), niv, { mini: true, puissance: puissanceDe(l, niv) })}
       ${n > 1 ? `<span class="pastille nombre mc-nombre">×${n}</span>` : ''}
       ${buffDe(S.collection, l.id) ? `<span class="pastille buff mc-buff" title="Buff +${buffDe(S.collection, l.id)} % (contre l'ordinateur)">+${String(buffDe(S.collection, l.id)).replace('.', ',')} %</span>` : ''}
+      ${pastillesObjets(l.id)}
       ${barreFusion(l.id)}
       <span class="mc-bas">${n} exemplaire${n > 1 ? 's' : ''} ${etoiles}</span>
     </button>`;
@@ -821,6 +827,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocStyles(def)}
     ${blocCadres(def)}
     ${blocBuffs(def)}
+    ${blocObjets(def)}
     ${blocEquipeCarte(def)}
     <div class="deck-boutons">
       <button class="principal" data-regler>Régler les actions</button>
@@ -830,6 +837,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
+  brancherObjets(f2, def, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
   brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange, commencerUtilisation);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');

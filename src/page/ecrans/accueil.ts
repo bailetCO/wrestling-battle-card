@@ -24,7 +24,7 @@ import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../cla
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
-import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, trouverLutteur, niveauCarte, avecDeck, REGLES as R_, type DefLutteur } from '../../moteur';
+import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur } from '../../moteur';
 import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
@@ -39,7 +39,7 @@ import { annoncerD1, annoncerPole } from './annonces-d1-pole';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, deckDe, defPossede, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, defJouee, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
 import { DEV } from '../dev';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
@@ -112,7 +112,7 @@ export const ICONE_MEDAILLE = '<svg class="ico-medaille" viewBox="0 0 24 24" ari
 
 // La carte telle que le joueur la possède : son deck, son grade, ses exemplaires.
 export function defJoueur(def: DefLutteur): DefLutteur {
-  return avecDeck(defPossede(S.collection, def.id), deckDe(S.collection, def.id));
+  return defJouee(S.collection, def.id);
 }
 
 // La carte du joueur avec l'illustration qu'il a choisie (29/11/2026), pour les petites faces de carte.
