@@ -112,7 +112,9 @@ publiés) ne change pas.
   stand, Champion avec Johnny et Marwan) et **« JO & PROZIS »** (Légendaire : Améline parmi les clients goûte les produits ;
   Champion : Améline aide Jo à vendre). Liberté de mise en scène (angle, cadrage, moment) pour varier les cartes du groupe.
   ✅ « TEAM NEMEA » intégrée le 06/12/2026 (carte d'équipe, modèle afrique-4 avec ses propres actions, renfort de 5 % : 71 et 75 ; images dans
-  `public/createurs/jo-nemea/noel/`). « JO & PROZIS » : en attente des images et de l'accord de Prozis.
+  `public/createurs/jo-nemea/noel/`). ✅ « JO & PROZIS » intégrée le 06/12/2026 (modèle russie-pression avec ses propres actions,
+  renfort de 8 % : 72 et 73 ; images dans `public/createurs/jo-prozis/noel/`), mais **jamais dévoilée** tant que Corentin
+  n'a pas confirmé l'accord de Prozis (champ `attente` de SERIE_NOEL, à retirer à ce moment-là).
   Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
   03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand
   sourire, content**.

@@ -64,7 +64,7 @@ test('classique : les mêmes 12 personnes que Noël, avec d\'autres chiffres et 
   // Exception (Corentin, 04/12/2026) : les 12 Légendaires étant tous pris, StickiFlo (Noël) partage le modèle géorgien
   // de la carte classique de Sofiane ; deux collections différentes, et StickiFlo a en plus le bonus Noël.
   // Même exception pour Johnny, Marwan et Cocoach vendeur WBC (groupe WBC, 06/12/2026) : modèles de Rifat, Jo et Améline.
-  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea']);
+  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis']);
   for (const c of SERIE_NOEL) if (!partages.has(c.id)) assert.ok(!modeles.includes(c.modele), `modèle déjà pris par Noël : ${c.modele}`);
   for (const c of SERIE_CLASSIQUE) {
     const cl = carte(c.id); const no = carte(c.noel);

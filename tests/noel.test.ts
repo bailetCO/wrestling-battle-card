@@ -357,3 +357,15 @@ test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'éc
     assert.ok(Math.max(...notes) - Math.min(...notes) <= P.ecartMax, `${niv} : écart ${notes.join(' / ')}`);
   }
 });
+
+test('JO & PROZIS : dans le jeu, mais jamais dévoilée tant que l\'accord de Prozis n\'est pas confirmé (Corentin, 06/12/2026)', async () => {
+  const { CARTES_NOEL, SERIE_NOEL } = await import('../src/moteur/config');
+  const { cartesNoelDevoilees, devoileeLe } = await import('../src/page/noel');
+  const c = CARTES_NOEL.find((l) => l.id === 'noel-jo-prozis')!;
+  assert.equal(c.nom, 'JO & PROZIS');
+  assert.equal(c.familleNoel, 'wbc');
+  assert.ok(SERIE_NOEL.find((x) => x.id === 'noel-jo-prozis')!.attente, 'en attente');
+  assert.ok(!devoileeLe('noel-jo-prozis', '2026-12-31'));
+  assert.ok(!cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-prozis'));
+  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-nemea'), 'les autres cartes WBC restent dévoilées');
+});

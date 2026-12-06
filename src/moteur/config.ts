@@ -1330,7 +1330,7 @@ export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion �
 export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe', polenord: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string; renfort?: number; actions?: IdAction[]; deblocages?: IdAction[] }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string; renfort?: number; actions?: IdAction[]; deblocages?: IdAction[]; attente?: string }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'cocoach' },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kirghizistan' },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kazakhstan' },
@@ -1377,6 +1377,11 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // se débloquent ensuite.
   { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.05, style: 'Puissante et athlétique',
     actions: ['double_jambe', 'sprawl', 'feinte', 'bras_roule'], deblocages: ['grande_projection', 'relance', 'german_suplex', 'defense'] },
+  // « JO & PROZIS » (Corentin, 06/12/2026) : Jo au stand gourmand sponsorisé par Prozis (Légendaire : Améline parmi les
+  // clients goûte les produits ; Champion : Améline l'aide à vendre). attente : jamais dévoilée aux joueurs tant que
+  // Corentin n'a pas confirmé l'accord de Prozis pour son logo (retirer le champ à ce moment-là).
+  { id: 'noel-jo-prozis', nation: 'europe', createur: 'JO & PROZIS', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'russie-pression', renfort: 0.08, style: 'Lutteuse de pression, infatigable',
+    actions: ['double_jambe', 'feinte', 'defense', 'relance'], deblocages: ['sprawl', 'matraquage', 'ceinture_arriere', 'grande_projection'], attente: 'accord de Prozis' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
