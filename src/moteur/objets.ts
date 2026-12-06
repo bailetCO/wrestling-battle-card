@@ -16,6 +16,7 @@ export interface Objet {
   sorte: SorteObjet;
   niveau: NiveauObjet;
   famille?: Famille; // maillot seulement
+  marque?: 'nemea'; // objet Nemea : même effet que l'objet classique, plus le bonus de série
 }
 
 // Objets posés sur une carte. `case` : case du deck (0 à 3) choisie pour un maillot de niveau I ou II.
@@ -33,21 +34,37 @@ export const EMPLACEMENT_DE: Record<SorteObjet, Emplacement> = {
 };
 export const EMPLACEMENTS: Emplacement[] = ['maillot', 'tete', 'outil', 'pieds'];
 
-// Identifiant d'un objet : « maillot-contre-2 », « casque-1 », « corde-3 ».
-export const idObjet = (o: Objet) => (o.sorte === 'maillot' ? `maillot-${o.famille}-${o.niveau}` : `${o.sorte}-${o.niveau}`);
+// Identifiant d'un objet : « maillot-contre-2 », « casque-1 », « corde-3 » ; objet Nemea : « nemea-casque-1 ».
+export const idObjet = (o: Objet) =>
+  `${o.marque ? `${o.marque}-` : ''}${o.sorte === 'maillot' ? `maillot-${o.famille}-${o.niveau}` : `${o.sorte}-${o.niveau}`}`;
 
 export function lireObjet(id: string): Objet | null {
-  const m = /^maillot-(attaque|defense|contre|feinte)-([123])$/.exec(id);
-  if (m) return { sorte: 'maillot', famille: m[1] as Famille, niveau: Number(m[2]) as NiveauObjet };
-  const n = /^(ecouteurs|casque|corde|poids|serviette|chaussures)-([123])$/.exec(id);
-  return n ? { sorte: n[1] as SorteObjet, niveau: Number(n[2]) as NiveauObjet } : null;
+  const nemea = id.startsWith('nemea-');
+  const x = nemea ? id.slice(6) : id;
+  const marque = nemea ? { marque: 'nemea' as const } : {};
+  const m = /^maillot-(attaque|defense|contre|feinte)-([123])$/.exec(x);
+  if (m) return { sorte: 'maillot', famille: m[1] as Famille, niveau: Number(m[2]) as NiveauObjet, ...marque };
+  const n = /^(ecouteurs|casque|corde|poids|serviette|chaussures)-([123])$/.exec(x);
+  return n ? { sorte: n[1] as SorteObjet, niveau: Number(n[2]) as NiveauObjet, ...marque } : null;
 }
 
-// Tous les objets du jeu (12 maillots, puis tête et outils), dans l'ordre d'affichage.
-export const TOUS_LES_OBJETS: string[] = [
+// Objets classiques (12 maillots, puis tête, outils et chaussures), dans l'ordre d'affichage.
+export const OBJETS_CLASSIQUES: string[] = [
   ...FAMILLES_OBJET.flatMap((f) => O.niveaux.map((n) => idObjet({ sorte: 'maillot', famille: f, niveau: n }))),
   ...(['ecouteurs', 'casque', 'corde', 'poids', 'serviette', 'chaussures'] as const).flatMap((s) => O.niveaux.map((n) => idObjet({ sorte: s, niveau: n }))),
 ];
+// Objets Nemea : les mêmes 30, marqués Nemea (gagnés à l'événement Nemea à partir du 26/12/2026).
+export const OBJETS_NEMEA: string[] = OBJETS_CLASSIQUES.map((id) => `nemea-${id}`);
+export const TOUS_LES_OBJETS: string[] = [...OBJETS_CLASSIQUES, ...OBJETS_NEMEA];
+export const estNemea = (id: string | undefined) => !!id && lireObjet(id)?.marque === 'nemea';
+
+// Bonus de série Nemea d'une carte : le palier le plus haut atteint (REGLES.objets.serieNemea), ou null.
+export function bonusSerieNemea(ob: ObjetsCarte | null | undefined): { nb: number; endurance: number; force: number } | null {
+  const v = objetsCarteValides(ob);
+  const nb = v ? EMPLACEMENTS.filter((e) => estNemea(v[e])).length : 0;
+  const palier = [...O.serieNemea].reverse().find((p) => nb >= p.objets);
+  return palier ? { nb, endurance: palier.endurance, force: palier.force } : null;
+}
 
 // Le maillot I ou II agit sur une case du deck : il faut la choisir en le posant.
 export const demandeCase = (o: Objet) => o.sorte === 'maillot' && O.maillotCase[o.niveau] > 0;
@@ -103,6 +120,11 @@ export function avecObjets(def: DefLutteur, objets: ObjetsCarte | null | undefin
     else r.recuperation = Math.round((r.recuperation + O.serviette[o.niveau]) * 1000) / 1000;
   }
   if (ob.pieds) r.precisionAttaque = (r.precisionAttaque ?? 0) + O.chaussures[lireObjet(ob.pieds)!.niveau];
+  const serie = bonusSerieNemea(ob);
+  if (serie) {
+    r.enduranceMax += serie.endurance;
+    r.force += serie.force;
+  }
   return r;
 }
 
@@ -115,7 +137,7 @@ export function codeObjets(ob: ObjetsCarte | null | undefined): string | undefin
 }
 
 export function objetsDuCode(code: unknown): ObjetsCarte | null {
-  if (typeof code !== 'string' || code.length > 80) return null;
+  if (typeof code !== 'string' || code.length > 120) return null;
   const [m = '', tete = '', outil = '', pieds = ''] = code.split('|');
   const [maillot, k] = m.split('@');
   return objetsCarteValides({ maillot: maillot || undefined, case: k === undefined ? undefined : Number(k), tete: tete || undefined, outil: outil || undefined, pieds: pieds || undefined });

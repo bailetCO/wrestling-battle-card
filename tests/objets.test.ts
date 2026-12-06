@@ -3,11 +3,11 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, TOUS_LES_OBJETS, avecChaussures, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur, zoneEndurance, chanceDuTour, creerCombat, jouerTour } from '../src/moteur';
+import { OBJETS_CLASSIQUES, OBJETS_NEMEA, REGLES, TOUS_LES_OBJETS, bonusSerieNemea, estNemea, idObjet, avecChaussures, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur, zoneEndurance, chanceDuTour, creerCombat, jouerTour } from '../src/moteur';
 import { defJouee, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { existsSync } from 'node:fs';
 import { c, toujours } from './outils';
-import { NIVEAUX_ILLUSTRES, gagnerObjet, imageObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
+import { NIVEAUX_ILLUSTRES, gagnerObjet, nomObjet, texteSerieNemea, imageObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
 
 const ID = 'iran-9'; // deck : Ceinture arrière 6, Parade 3, Contre 6, Feinte 3
 
@@ -18,8 +18,9 @@ function collection() {
   return c;
 }
 
-test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures', () => {
-  assert.equal(TOUS_LES_OBJETS.length, 30);
+test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures, puis les 30 Nemea', () => {
+  assert.equal(OBJETS_CLASSIQUES.length, 30);
+  assert.equal(TOUS_LES_OBJETS.length, 60);
   assert.deepEqual(lireObjet('chaussures-2'), { sorte: 'chaussures', niveau: 2 });
   assert.deepEqual(lireObjet('maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2 });
   assert.deepEqual(lireObjet('casque-3'), { sorte: 'casque', niveau: 3 });
@@ -184,4 +185,53 @@ test('chaussures : +2/+4/+6 points de réussite sur les attaques seulement, 4e e
   // des chaussures ne vont pas ailleurs, et rien d'autre ne va aux pieds
   assert.equal(objetsDuCode('chaussures-1||'), null);
   assert.equal(objetsDuCode('|||corde-1'), null);
+});
+
+test('objets Nemea : mêmes effets que les classiques, nom « Nemea », identifiants relus', () => {
+  assert.deepEqual(lireObjet('nemea-maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2, marque: 'nemea' });
+  assert.deepEqual(lireObjet('nemea-casque-3'), { sorte: 'casque', niveau: 3, marque: 'nemea' });
+  assert.equal(lireObjet('nemea-chapeau-1'), null);
+  assert.equal(lireObjet('nemea-nemea-casque-1'), null);
+  for (const id of OBJETS_NEMEA) assert.equal(idObjet(lireObjet(id)!), id);
+  assert.ok(estNemea('nemea-poids-1') && !estNemea('poids-1'));
+  assert.equal(nomObjet('nemea-casque-2'), 'Casque Nemea II');
+  // Un seul objet Nemea : pas de bonus de série, même effet que l'objet classique.
+  const d = trouverLutteur(ID);
+  assert.deepEqual(avecObjets(d, { tete: 'nemea-casque-2' }), avecObjets(d, { tete: 'casque-2' }));
+  assert.deepEqual(avecObjets(d, { maillot: 'nemea-maillot-contre-1', case: 2 }), avecObjets(d, { maillot: 'maillot-contre-1', case: 2 }));
+});
+
+test('objets Nemea : bonus de série (2 objets, puis 4 objets), le palier le plus haut seulement', () => {
+  const d = trouverLutteur(ID);
+  const [p2, p4] = REGLES.objets.serieNemea;
+  assert.equal(bonusSerieNemea({ tete: 'nemea-casque-1' }), null);
+  assert.equal(bonusSerieNemea({ tete: 'casque-1', outil: 'corde-1' }), null);
+  const deux = { tete: 'nemea-casque-1', outil: 'nemea-poids-1', pieds: 'chaussures-1' };
+  assert.deepEqual(bonusSerieNemea(deux), { nb: 2, endurance: p2.endurance, force: p2.force });
+  const classique = avecObjets(d, { tete: 'casque-1', outil: 'poids-1', pieds: 'chaussures-1' });
+  const avec2 = avecObjets(d, deux);
+  assert.equal(avec2.enduranceMax, classique.enduranceMax + p2.endurance);
+  assert.equal(avec2.force, classique.force + p2.force);
+  const quatre = { maillot: 'nemea-maillot-attaque-3', tete: 'nemea-casque-1', outil: 'nemea-poids-1', pieds: 'nemea-chaussures-1' };
+  const sans = avecObjets(d, { maillot: 'maillot-attaque-3', tete: 'casque-1', outil: 'poids-1', pieds: 'chaussures-1' });
+  const avec4 = avecObjets(d, quatre);
+  assert.equal(avec4.enduranceMax, sans.enduranceMax + p4.endurance);
+  assert.equal(avec4.force, sans.force + p4.force);
+  assert.match(texteSerieNemea(quatre)!, /4 objets/);
+  assert.equal(texteSerieNemea({ tete: 'nemea-casque-1' }), null);
+});
+
+test('objets Nemea : code en ligne (le plus long passe), sauvegarde, chaussures gardées en retirant le reste', () => {
+  const quatre = { maillot: 'nemea-maillot-attaque-1', case: 3, tete: 'nemea-ecouteurs-3', outil: 'nemea-serviette-3', pieds: 'nemea-chaussures-3' };
+  assert.deepEqual(objetsDuCode(codeObjets(quatre)), quatre);
+  const c = collection();
+  gagnerObjet(c, 'nemea-chaussures-2');
+  gagnerObjet(c, 'nemea-casque-1');
+  assert.equal(poserObjet(c, ID, 'nemea-chaussures-2'), null);
+  assert.equal(poserObjet(c, ID, 'nemea-casque-1'), null);
+  assert.equal(retirerObjet(c, ID, 'tete'), null);
+  assert.equal(c.objetsCartes[ID]?.pieds, 'nemea-chaussures-2'); // avant : les chaussures disparaissaient
+  const relue = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
+  assert.equal(relue.objets['nemea-casque-1'], 1);
+  assert.equal(relue.objetsCartes[ID]?.pieds, 'nemea-chaussures-2');
 });
