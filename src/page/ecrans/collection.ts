@@ -332,6 +332,8 @@ function groupeBaseClassique(): string {
 // Onglet Marques & Sponsors (05/12/2026) : les cartes des marques partenaires et, pendant l'événement Nemea, les
 // 5 quêtes de chaque carte (une quête réussie = un exemplaire ; 5 exemplaires = Champion du Monde par la fusion).
 const IMAGES_MARQUES = `${import.meta.env?.BASE_URL ?? './'}marques/`;
+// Bannières des fondateurs de Nemea (Corentin, 06/12/2026) : en haut du bloc de quêtes de leur carte.
+export const BANNIERES_FONDATEURS: Record<string, string> = { 'marque-nemea-marwan': 'nemea-marwan', 'marque-nemea-johnny': 'nemea-johnny' };
 const dateCourte = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
 function contenuMarques(): string {
   const jour = jourDe();
@@ -343,7 +345,9 @@ function contenuMarques(): string {
   const blocs = CARTES_MARQUES.map((l) => {
     const qs = quetesDeCarte(S.collection, l.id);
     const faites = qs.filter((q) => q.faite).length;
+    const banniere = BANNIERES_FONDATEURS[l.id];
     return `<div class="marque-carte">
+      ${banniere ? `<img class="marque-banniere" src="${IMAGES}ui/evenements/${banniere}.webp" alt="${echap(l.nom)}, fondateur de Nemea" loading="lazy" decoding="async">` : ''}
       <div class="grille-mini miniatures">${miniCarteCollection(l)}</div>
       <div class="marque-quetes"><h3>${echap(l.nom)} <small>${faites}/${qs.length} quêtes</small></h3>
         <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}${EVENEMENT_NEMEA.objets.quetes[q.id] ? ` <small class="q-objet">+ ${nomObjet(EVENEMENT_NEMEA.objets.quetes[q.id])}</small>` : ''}</li>`).join('')}</ul>

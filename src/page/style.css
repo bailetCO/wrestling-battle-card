@@ -1238,6 +1238,9 @@ b.moi { color: #ff8a95; }
 }
 .r-darius .replique-portrait { border-color: var(--orange); }
 .r-cocoach .replique-portrait { border-color: var(--rouge); }
+/* Fondateurs de Nemea (06/12/2026) : cercle blanc cassé, nom rouge Nemea. */
+.r-marwan .replique-portrait, .r-johnny .replique-portrait { border-color: #f4f1ea; }
+.r-marwan .replique-bulle b, .r-johnny .replique-bulle b { color: #d4232f; }
 .r-cocoach.ami .replique-portrait { border-color: #f2c14e; } /* Cocoach devenu ami : cercle doré */
 .r-cocoach.ami .replique-bulle b { color: #a87400; }
 .replique-portrait svg, .replique-portrait img { width: 100%; height: 100%; display: block; }
@@ -3933,6 +3936,7 @@ body.chrono-urgent .combat .choisis-vite {
 /* Onglet Marques & Sponsors (05/12/2026) : une carte et ses 5 quêtes côte à côte. */
 .serie-marques .marque-carte { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 12px; align-items: start; margin: 12px 0; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, rgba(20,6,9,.85), rgba(5,2,3,.85)); border: 1px solid rgba(229,57,74,.55); }
 .serie-marques .marque-carte .grille-mini { grid-template-columns: 1fr; margin: 0; }
+.serie-marques .marque-banniere { grid-column: 1 / -1; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 9px; display: block; }
 .serie-marques .marque-quetes h3 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
 .serie-marques .marque-quetes h3 small { color: #e5394a; font-weight: 700; margin-left: 4px; }
 .serie-marques .marque-quetes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }

@@ -22,7 +22,8 @@ export const FONDS_RECHERCHE = [...FONDS, 'coach-salle', 'jeune-competition', 'c
 // Fonds Nemea (Corentin, 05/12/2026) : dès que la collection Marques & Sponsors est visible (début de l'événement Nemea,
 // aperçu pour l'administrateur), l'ouverture du jeu montre un des deux, au hasard ; la recherche d'adversaire les fait
 // aussi défiler. Cocoach au début d'une compétition, Darius à la fin.
-export const FONDS_NEMEA = ['nemea-cocoach', 'nemea-darius'];
+// + les 7 fonds de Marwan et Johnny (06/12/2026, outils/importer_nemea.py).
+export const FONDS_NEMEA = ['nemea-cocoach', 'nemea-darius', 'nemea-marwan-1', 'nemea-marwan-2', 'nemea-johnny-1', 'nemea-johnny-2', 'nemea-duo-arene', 'nemea-duo-stand', 'nemea-trio-cocoach'];
 export const fondsOuverture = (visible: boolean) => (visible ? FONDS_NEMEA : FONDS);
 export const fondsRecherche = (visible: boolean) => (visible ? [...FONDS_RECHERCHE, ...FONDS_NEMEA] : FONDS_RECHERCHE);
 export function nemeaVisible(): boolean {
