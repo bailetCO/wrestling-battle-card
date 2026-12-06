@@ -147,7 +147,7 @@ Le tiers bas sombre et calme. Aucun personnage, aucun texte.
 ```
 
 ### N. Scène « Tu as de l'avenir » (premier combat d'un nouveau joueur, 06/12/2026)
-Fichier à rendre : `avenir.webp` (`public/ui/fonds/`). Image à joindre : `public/personnages/darius/champion.webp`.
+Fichier à rendre : `avenir.webp` (`public/ui/fonds/`). Image à joindre : `public/personnages/darius/champion.webp`. **Fait le 06/12/2026** (en ligne).
 En attendant, la scène utilise le fond du club (`FOND_AVENIR` dans `src/page/premier-combat.ts`).
 ```
 [bloc de style]

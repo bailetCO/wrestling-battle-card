@@ -118,7 +118,7 @@ export function lancerPremierCombat() {
   etapesEnCours = etapesPremierCombat(moi, adv);
   noterParcours('premier_combat', moi, true);
   // Fonds des deux scènes (06/12/2026, Corentin) : la salle d'entraînement de Darius pour le renfort ;
-  // pour « tu as de l'avenir », le fond du club en attendant son illustration (salle → club → pôle).
+  // pour « tu as de l'avenir », son illustration (salle → club → pôle, public/ui/fonds/avenir.webp).
   poserFond(FOND_RENFORT);
   app.innerHTML = '';
   montrerScene(['premier-renfort'], sceneRenfort(moi), () => demarrerGuide(moi, adv, REGLES.premierCombat.graine));

@@ -62,3 +62,9 @@ test('premier combat : après la victoire, Darius reprend la carte prêtée et e
     assert.match(texte, /Challenges/);
   }
 });
+
+test('premier combat : les fonds des deux scènes existent', async () => {
+  const { existsSync } = await import('node:fs');
+  const { FOND_AVENIR, FOND_RENFORT } = await import('../src/page/premier-combat');
+  for (const f of [FOND_RENFORT, FOND_AVENIR]) assert.ok(existsSync(`public/ui/fonds/${f}.webp`), `${f}.webp manquant`);
+});
