@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Les cartes de Marwan et Johnny, fondateurs de Nemea, ont leurs propres illustrations.',
       'Au stand Nemea en Épique, avec les jeunes lutteurs en Légendaire, en pleine finale en Champion du Monde.',
+      'Les objets Noël II et III ont leurs propres images : argentés, puis dorés et scintillants.',
     ],
   },
   {
