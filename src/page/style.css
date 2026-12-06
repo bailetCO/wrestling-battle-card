@@ -1631,6 +1631,7 @@ b.moi { color: #ff8a95; }
 .form-compte, .form-mdp { display: grid; gap: 10px; margin: 8px 0; text-align: left; }
 .form-compte label, .form-mdp label { display: grid; gap: 4px; font-weight: 700; }
 .form-compte input, .form-mdp input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: #0b1530; color: var(--texte); }
+.form-mdp[hidden], [data-mot-de-passe][hidden] { display: none; }
 .form-compte small, .form-mdp small { font-weight: 400; color: var(--doux); }
 .onglets-compte { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .onglets-compte button { padding: 8px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: transparent; color: var(--doux); font: 700 14px var(--police); }

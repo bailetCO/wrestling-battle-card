@@ -150,7 +150,8 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     const boutonMdp = f.querySelector<HTMLButtonElement>('[data-mot-de-passe]');
     const formMdp = f.querySelector<HTMLFormElement>('[data-form-mdp]');
     if (boutonMdp && formMdp) {
-      void fournisseursDuCompte().then((l) => { if (!l.includes('password')) boutonMdp.hidden = false; }).catch(() => { boutonMdp.hidden = false; });
+      const montrer = () => { if (formMdp.hidden) boutonMdp.hidden = false; }; // pas par-dessus le formulaire déjà ouvert
+      void fournisseursDuCompte().then((l) => { if (!l.includes('password')) montrer(); }).catch(montrer);
       boutonMdp.addEventListener('click', () => { boutonMdp.hidden = true; formMdp.hidden = false; formMdp.querySelector('input')?.focus(); });
       formMdp.addEventListener('submit', async (ev) => {
         ev.preventDefault();
