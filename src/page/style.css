@@ -606,7 +606,7 @@ a.principal, a.secondaire, a.achat { display: grid; place-items: center; text-de
 .note { color: var(--doux); font-size: 13px; }
 .statut { margin: 0; text-align: center; font-weight: 600; color: var(--orange); min-height: 1.2em; }
 .actions-zone { display: grid; gap: 8px; }
-.actions-zone.bloque { opacity: .45; }
+.actions-zone.bloque { opacity: .45; filter: grayscale(.7); pointer-events: none; } /* choix fait : actions bloquées jusqu'au tour suivant */
 
 
 /* ---------- Accueil ---------- */
@@ -1227,6 +1227,7 @@ b.moi { color: #ff8a95; }
   position: fixed; inset: 0; z-index: 50; display: grid; align-items: end; justify-items: center;
   background: rgba(8, 25, 58, .82); padding: 12px 12px max(12px, env(safe-area-inset-bottom));
 }
+.scene-dialogue.scene-fond { background: linear-gradient(to bottom, rgba(8, 25, 58, .1) 0%, rgba(8, 25, 58, .35) 45%, rgba(8, 25, 58, .88) 75%); } /* l'illustration de la scène se voit en haut */
 .scene-cadre { width: min(100%, 460px); max-height: 92vh; display: grid; grid-template-rows: 1fr auto; gap: 10px; }
 .scene-bulles { overflow-y: auto; display: grid; gap: 12px; align-content: end; padding: 4px 2px; }
 .replique { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: end; }
@@ -2913,8 +2914,10 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 
 /* Haut de l'écran (1er/12/2026, retour de Corentin) : sur iPhone et certains Android, l'heure et la
    caméra frontale recouvrent le haut. Une bande opaque fixe y reste toujours : en faisant défiler, rien
-   ne passe plus dessous. Hauteur nulle sur les écrans sans encoche. */
-body::before {
+   ne passe plus dessous. Hauteur nulle sur les écrans sans encoche.
+   06/12/2026 : sur ::after (sur ::before, elle donnait sa hauteur nulle aux fonds d'écran des sections,
+   body[data-fond]::before, qui ne se voyaient plus depuis le 1er/12/2026). */
+body::after {
   content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 90; pointer-events: none;
   height: env(safe-area-inset-top, 0px);
   background: linear-gradient(180deg, #040a1a 70%, rgba(4, 10, 26, .85));

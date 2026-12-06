@@ -435,6 +435,10 @@ export const REGLES = {
   // enduranceEssai : lutteur d'essai et adversaire des tutoriels courts (assez pour ne rien rater pendant les
   // tours guidés) ; une partie d'essai gagnée rapporte un booster classique, une fois par tutoriel.
   tutoriel: { toursCombat: 6, enduranceEssai: 70 },
+  // Premier combat d'un nouveau joueur (06/12/2026) : une période guidée par Darius, avec un lutteur de son équipe
+  // (carte Créateur au hasard). Familles jouées par le sparring-partner, tour par tour (le joueur joue celle qui
+  // les bat) ; graine du combat (fixe : la victoire est vérifiée par les tests pour chaque lutteur de l'équipe).
+  premierCombat: { familles: ['attaque', 'defense', 'feinte', 'attaque', 'defense', 'feinte'] as Famille[], graine: 2026 },
 
   // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :
   // durée à l'ouverture du jeu, juste avant un combat (et au lancement d'un tournoi), et temps
@@ -468,9 +472,10 @@ export const REGLES = {
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
 
   // combatsSansChrono (0.69.7, choix de Corentin) : pas de chrono d'action pendant les 3 premiers combats contre l'ordinateur.
+  // action : 10 s jusqu'au 06/12/2026, 15 s depuis (Corentin).
   // urgent, vibration (05/12/2026, refonte du combat) : les dernières secondes « frappent » (chrono rouge,
   // bords rouges, « Choisis vite ! »), avec une vibration de `vibration` millisecondes par seconde (Android).
-  chrono: { choixCarte: 30, action: 10, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
+  chrono: { choixCarte: 30, action: 15, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.

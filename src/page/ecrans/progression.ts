@@ -377,7 +377,8 @@ export function scenesAuto(): boolean {
 
 // Une scène façon BD : les bulles apparaissent une à une (« Suite »), « Passer » ferme tout.
 // propres : répliques calculées ailleurs (annonces de la D1 et du pôle), notées vues sous la clé donnée.
-export function montrerScene(cles: string[], propres?: Ligne[]) {
+// apres : appelé quand la scène se ferme (premier combat d'un nouveau joueur).
+export function montrerScene(cles: string[], propres?: Ligne[], apres?: () => void) {
   // Cocoach devenu ami (il a donné sa carte) : version « ami » des scènes, cercle doré.
   const ami = S.collection.scenesVues.includes('hcocoach');
   const repliques: Replique[] = propres ?? cles.flatMap((k) => SCENES[varianteScene(k, ami)] ?? []);
@@ -394,6 +395,7 @@ export function montrerScene(cles: string[], propres?: Ligne[]) {
     for (const k of cles) if (!S.collection.scenesVues.includes(k)) S.collection.scenesVues.push(k);
     sauver(S.collection);
     voile.remove();
+    apres?.();
   };
   const rendre = () => {
     voile.innerHTML = `<div class="scene-cadre">

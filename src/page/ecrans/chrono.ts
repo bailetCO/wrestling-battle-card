@@ -1,5 +1,5 @@
 // Chronomètre (01/12/2026, demande de Corentin) : choix de la carte (30 s) et choix de l'action en combat
-// (10 s, 20 s pour une séquence). Un seul chronomètre à la fois ; il est rattaché à une échéance
+// (15 s, 20 s pour une séquence). Un seul chronomètre à la fois ; il est rattaché à une échéance
 // (redessiner l'écran ne le relance pas).
 // Refonte du combat (05/12/2026, maquette validée par Corentin) : pendant le combat, il se loge sous le
 // « VS », entre les deux barres d'endurance (.chrono-place), avec un anneau qui se vide. Ailleurs (choix

@@ -2,11 +2,38 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.116.0';
+export const VERSION = '0.117.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.117.0',
+    date: '2026-12-06',
+    lignes: [
+      'Nouveaux joueurs : Darius cherche du renfort ! Un de ses lutteurs est blessé : tu prends un lutteur de son équipe et tu joues une période, guidé tour par tour.',
+      'Après ta première victoire, Darius t\'explique comment gagner la carte Créateur qu\'il t\'a prêtée, et te voit un avenir : ta salle, puis un club, puis un pôle.',
+      'Création de ton lutteur plus rapide : tu choisis son apparence et sa nation, et il reçoit d\'office une action de chaque famille (celles de sa carte). Fini la 4e action à choisir !',
+      'Combat : 15 secondes par tour au lieu de 10. Une fois ton action choisie, les 4 actions se grisent jusqu\'au tour suivant (fini les appuis en double).',
+      'Les fonds d\'écran des menus s\'affichent à nouveau, et les scènes de Darius ont leur décor.',
+    ],
+  },
+  {
+    version: '0.116.2',
+    date: '2026-12-06',
+    lignes: [
+      'Écrans de chargement : les fonds d\'un événement sont à l\'honneur pendant l\'événement.',
+      'Une fois l\'événement fini, ils rejoignent les autres fonds de chargement, pour toujours.',
+    ],
+  },
+  {
+    version: '0.116.1',
+    date: '2026-12-06',
+    lignes: [
+      'Stats : « Cartes trouvées » compte maintenant toutes les cartes à gagner (Champions du Monde, Noël, Classique…), plus seulement les 120 lutteurs.',
+      'Le compteur de cartes de l\'accueil et de la Collection suit le même total.',
+    ],
+  },
   {
     version: '0.116.0',
     date: '2026-12-06',

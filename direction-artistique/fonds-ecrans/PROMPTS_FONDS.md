@@ -145,3 +145,13 @@ Le « temple de la renommée » d'une arène de lutte : une grande salle sombre 
 Du plafond pendent sept grandes bannières verticales, une par division, chacune ornée d'un des sept emblèmes joints, dans l'ordre de gauche à droite : bronze, argent, or, platine, diamant, maître, top ; la bannière « top » est la plus haute et la plus éclairée.
 Le tiers bas sombre et calme. Aucun personnage, aucun texte.
 ```
+
+### N. Scène « Tu as de l'avenir » (premier combat d'un nouveau joueur, 06/12/2026)
+Fichier à rendre : `avenir.webp` (`public/ui/fonds/`). Image à joindre : `public/personnages/darius/champion.webp`. **Fait le 06/12/2026** (en ligne).
+En attendant, la scène utilise le fond du club (`FOND_AVENIR` dans `src/page/premier-combat.ts`).
+```
+[bloc de style]
+Fin de journée, sur le seuil d'une petite salle de lutte modeste (porte grande ouverte, un tapis bleu usé à l'intérieur, lumière chaude). Au premier plan, de dos et de trois-quarts, le coach de l'image jointe (Darius : même visage, même carrure, même survêtement bleu marine) pose une main fière sur l'épaule d'un jeune coach (vu de dos, silhouette simple, sans visage visible) et lui montre l'horizon de son autre bras tendu.
+Devant eux, un chemin lumineux qui monte en trois étapes, de plus en plus grandes et éclairées : d'abord un club de lutte (bâtiment moyen aux fenêtres éclairées, drapeaux rouges et bleus), puis, au loin, un grand pôle d'entraînement moderne et illuminé, presque une arène, avec un halo doré au-dessus, sous un ciel de crépuscule bleu nuit et orange.
+Sentiment : un avenir qui s'ouvre, de l'ambition, de la fierté. Les deux personnages entre 25 % et 60 % de la hauteur ; le tiers bas (sol, marches) sombre et calme, des bulles de dialogue y seront posées. Aucun texte, aucune enseigne écrite.
+```

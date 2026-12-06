@@ -7,6 +7,9 @@ import { possede, sauver } from '../collection';
 import { etapeArene } from '../arene';
 import { ETAPES } from '../histoire';
 import { ETAPES_GUIDEES, TEXTE_LIBRE, TEXTE_LIBRE_SUITE, TUTO_COMBAT, ecransTutoriel, reglesHTML, type EtapeGuidee } from '../aide';
+import { FOND_AVENIR, FOND_RENFORT, etapesPremierCombat, lutteurRenfort, sceneAvenir, sceneRenfort, sparringDarius } from '../premier-combat';
+import { creerHasard } from '../../moteur';
+import { montrerScene } from './progression';
 import { niveauDe } from './accueil';
 import { cartes } from './collection';
 import { ecranCombat, lancerArene } from './combat';
@@ -14,9 +17,9 @@ import { tourGuideEssai } from './tutos-courts';
 import { S, app, echap, enTete } from './commun';
 import { portraitPersonnage } from '../portrait';
 import { quete } from './progression';
+import { poserFond } from '../fonds';
 import { noterParcours } from './stats';
-import { ecranQuatriemeAction } from './personnage';
-import { ID_PERSONNAGE, attendQuatriemeAction } from '../personnage';
+import { ID_PERSONNAGE } from '../personnage';
 
 // ---------- Règles et tutoriel ----------
 
@@ -93,15 +96,41 @@ export function ecranTutoriel(i = 0) {
   window.scrollTo(0, 0);
 }
 
+// Tours guidés du combat en cours : ceux du grand tutoriel, ou ceux du premier combat d'un nouveau joueur.
+let etapesEnCours: EtapeGuidee[] = ETAPES_GUIDEES;
+let lutteurPrete = ''; // lutteur prêté par Darius pour le premier combat
+let premierCombat = false; // premier combat d'un nouveau joueur (guidé par Darius, toute la période)
+
 export function lancerTutoriel() {
+  premierCombat = false;
+  etapesEnCours = ETAPES_GUIDEES;
+  demarrerGuide(TUTO_COMBAT.moi, TUTO_COMBAT.adversaire, TUTO_COMBAT.graine);
+}
+
+// Premier combat d'un nouveau joueur (06/12/2026) : Darius cherche du renfort, prête un lutteur de son équipe
+// (carte Créateur au hasard), puis guide une période entière contre son sparring-partner.
+export function lancerPremierCombat() {
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const moi = lutteurRenfort(creerHasard(Date.now() % 2147483647)());
+  const adv = sparringDarius();
+  premierCombat = true;
+  lutteurPrete = moi;
+  etapesEnCours = etapesPremierCombat(moi, adv);
+  noterParcours('premier_combat', moi, true);
+  // Fonds des deux scènes (06/12/2026, Corentin) : la salle d'entraînement de Darius pour le renfort ;
+  // pour « tu as de l'avenir », son illustration (salle → club → pôle, public/ui/fonds/avenir.webp).
+  poserFond(FOND_RENFORT);
+  app.innerHTML = '';
+  montrerScene(['premier-renfort'], sceneRenfort(moi), () => demarrerGuide(moi, adv, REGLES.premierCombat.graine));
+  document.querySelector('.scene-dialogue')?.classList.add('scene-fond');
+}
+
+function demarrerGuide(moi: string, adv: string, graine: number) {
   if (location.hash) history.replaceState(null, '', location.pathname);
   S.mode = 'solo';
   S.HUMAIN = 0;
   S.ORDI = 1;
-  S.partie = new Partie(
-    TUTO_COMBAT.moi, TUTO_COMBAT.adversaire, TUTO_COMBAT.graine, 'normal',
-    trouverLutteur(TUTO_COMBAT.moi), ETAPES_GUIDEES.map((e) => e.ordi),
-  );
+  S.partie = new Partie(moi, adv, graine, 'normal', trouverLutteur(moi), etapesEnCours.map((e) => e.ordi));
   S.tours = [];
   S.scoresPeriodes = [];
   S.enAttente = false;
@@ -118,14 +147,14 @@ export function lancerTutoriel() {
 
 // Étape guidée du tour en cours (null quand le joueur joue librement).
 export function etapeGuidee(): EtapeGuidee | null {
-  return S.tuto && S.partie?.scripte ? ETAPES_GUIDEES[S.partie.toursJoues] : null;
+  return S.tuto && S.partie?.scripte ? etapesEnCours[S.partie.toursJoues] ?? null : null;
 }
 
 export function bulleCoach(): string {
   if (!S.tuto || !S.partie) return '';
   const g = etapeGuidee();
   const texte = g ? g.texte : S.partie.toursJoues === ETAPES_GUIDEES.length ? TEXTE_LIBRE : TEXTE_LIBRE_SUITE;
-  return `<div class="bulle-coach" role="status"><span class="bc-qui">Coach</span><p>${texte}</p></div>`;
+  return `<div class="bulle-coach" role="status"><span class="bc-qui">${premierCombat ? 'Darius' : 'Coach'}</span><p>${texte}</p></div>`;
 }
 
 // Pendant les tours guidés (grand tutoriel, ou parties d'essai des tutoriels courts) : seule l'action
@@ -156,8 +185,16 @@ export function ecranFinTutoriel() {
   sauver(S.collection);
   quete({ type: 'tutoriel' });
   noterParcours('tutoriel_fini', '', true);
-  // Carte Personnage : sa 4e action d'abord, puis la fin du tutoriel.
-  if (attendQuatriemeAction(S.collection)) return ecranQuatriemeAction(() => finTutoriel(gagne, score));
+  if (premierCombat) {
+    // Nouveau joueur : Darius le félicite, puis il crée son lutteur (écran suivant, par la navigation).
+    premierCombat = false;
+    etapesEnCours = ETAPES_GUIDEES;
+    poserFond(FOND_AVENIR);
+    app.innerHTML = ''; // le fond se voit (il est caché derrière l'écran de combat)
+    montrerScene(['premier-avenir'], sceneAvenir(lutteurPrete), () => window.dispatchEvent(new HashChangeEvent('hashchange')));
+    document.querySelector('.scene-dialogue')?.classList.add('scene-fond');
+    return;
+  }
   finTutoriel(gagne, score);
 }
 
