@@ -82,5 +82,7 @@
   {"id": "noel-cocoach-wbc", "niveau": "legendaire", "fichier": "generations/noel-cocoach-wbc/legendaire.png", "date": "2026-12-06T03:21"},
   {"id": "noel-cocoach-wbc", "niveau": "champion", "fichier": "generations/noel-cocoach-wbc/champion.png", "date": "2026-12-06T03:22"},
   {"id": "noel-cocoach-wbc", "niveau": "legendaire", "fichier": "generations/noel-cocoach-wbc/legendaire.png", "date": "2026-12-06T03:33"},
-  {"id": "noel-cocoach-wbc", "niveau": "champion", "fichier": "generations/noel-cocoach-wbc/champion.png", "date": "2026-12-06T03:34"}
+  {"id": "noel-cocoach-wbc", "niveau": "champion", "fichier": "generations/noel-cocoach-wbc/champion.png", "date": "2026-12-06T03:34"},
+  {"id": "noel-jo-nemea", "niveau": "champion", "fichier": "generations/noel-jo-nemea/champion.png", "date": "2026-12-06T03:51"},
+  {"id": "noel-jo-nemea", "niveau": "legendaire", "fichier": "generations/noel-jo-nemea/legendaire.png", "date": "2026-12-06T03:50"}
 ]
