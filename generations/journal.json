@@ -70,5 +70,6 @@
   {"id": "noel-objets-n3", "niveau": "n3", "fichier": "generations/noel-objets/n3.png", "date": "2026-12-06T00:01"},
   {"id": "afrique-4", "niveau": "champion", "fichier": "generations/afrique-4/champion.png", "date": "2026-12-06T00:52"},
   {"id": "europe-4", "niveau": "epique", "fichier": "generations/europe-4/epique.png", "date": "2026-12-06T00:54"},
-  {"id": "nemea-fonds-duo", "niveau": "duo-arene", "fichier": "generations/nemea-fonds/duo-arene.png", "date": "2026-12-06T00:58"}
+  {"id": "nemea-fonds-duo", "niveau": "duo-arene", "fichier": "generations/nemea-fonds/duo-arene.png", "date": "2026-12-06T00:58"},
+  {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-06T01:00"}
 ]
