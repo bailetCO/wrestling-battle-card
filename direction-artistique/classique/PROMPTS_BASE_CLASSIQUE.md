@@ -763,7 +763,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Kirghizistan
 
-**Kirghizistan, 05/12/2026 : Ermek ✅ intégré (4 images).** Erlan : seule l'Épique est reçue (rangée, pas encore branchée) ; il manque Légendaire, Champion et présentation. Almaz : Légendaire (nouvelle scène : contre en sprawl, la roulade donnait des corps faux) et Champion reçues le 06/12/2026 et rangées ; il manque la présentation sans drapeau (le soleil kirghize revient car l'ancienne présentation jointe le montre : demander de l'ignorer).
+**Kirghizistan, 05/12/2026 : Ermek ✅ intégré (4 images).** Erlan : seule l'Épique est reçue (rangée, pas encore branchée) ; il manque Légendaire, Champion et présentation. Almaz : Légendaire (nouvelle scène : contre en sprawl, la roulade donnait des corps faux) et Champion reçues le 06/12/2026 et ✅ complet avec sa présentation sans drapeau (le soleil kirghize revenait car l'ancienne présentation jointe le montre : demander de l'ignorer).
 
 ### Almaz Terekov (kirghizistan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp`.

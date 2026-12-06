@@ -99,7 +99,8 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'kazakhstan-2': baseClassique('kazakhstan', 'kazakhstan-2', LEGENDAIRE),
   'kazakhstan-3': baseClassique('kazakhstan', 'kazakhstan-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
   'kazakhstan-5': baseClassique('kazakhstan', 'kazakhstan-5', EPIQUE),
-  // Kirghizistan (05/12/2026). Almaz (kirghizistan-1) et Erlan (kirghizistan-5) attendent leurs autres images.
+  // Kirghizistan (05-06/12/2026). Erlan (kirghizistan-5) attend ses autres images.
+  'kirghizistan-1': baseClassique('kirghizistan', 'kirghizistan-1', LEGENDAIRE),
   'kirghizistan-8': baseClassique('kirghizistan', 'kirghizistan-8', EPIQUE),
 };
 
