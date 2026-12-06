@@ -1,0 +1,72 @@
+{
+ "titre": "Pièces à joindre — Objets Noël",
+ "soustitre": "Les 3 planches des objets de Noël (niveaux I, II, III), à générer dans l'ordre : ils remplaceront les objets classiques dans les récompenses de Noël.",
+ "cle": "wbc-pieces-noel-objets",
+ "fiches": [
+  {
+   "id": "noel-objets-n1",
+   "nom": "Objets Noël — NIVEAU 1 (cadeau de club)",
+   "groupe": "Objets Noël",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NOËL des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais habillés pour Noël : ROUGE Noël (#c8102e) et BLANC neige (#f7f7f2) comme couleurs principales, VERT sapin (#1f6b3a) et OR (#E8B64C) en accents ; petits motifs de Noël sur chaque objet : flocons, branches de houx avec baies rouges, bordure de fourrure blanche façon bonnet de Noël (bord des maillots, du casque, des chaussures), une petite clochette dorée ou un sucre d'orge rayé rouge et blanc là où ça reste lisible. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est rouge Noël avec la bordure de fourrure blanche.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert (boîtier en forme de petit cadeau à ruban), 6. CASQUE audio (arceau façon bonnet de Noël), 7. CORDE À SAUTER (poignées en sucre d'orge), 8. POIDS LESTÉ (bracelet de cheville rouge à flocons), 9. SERVIETTE MOUILLÉE pliée (motif de flocons), 10. CHAUSSURES DE LUTTE montantes (rouges et blanches, bordure de fourrure).\nNiveau 1 : matières simples et mates (tissu, feutre, plastique), quelques flocons, aucun éclat, aucune aura.\nAucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, pas de père Noël ni de personnage.",
+   "note": "Planche 1. Sortie : generations/noel-objets/n1.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-1.png"
+    ],
+    [
+     "Ambiance Noël du jeu (couleurs)",
+     "public/ui/evenements/annonce-noel.webp"
+    ]
+   ],
+   "sortie": "generations/noel-objets/n1.png",
+   "joindreAussi": []
+  },
+  {
+   "id": "noel-objets-n2",
+   "nom": "Objets Noël — NIVEAU 2 (cadeau de compétition)",
+   "groupe": "Objets Noël",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NOËL des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais habillés pour Noël : ROUGE Noël (#c8102e) et BLANC neige (#f7f7f2) comme couleurs principales, VERT sapin (#1f6b3a) et OR (#E8B64C) en accents ; petits motifs de Noël sur chaque objet : flocons, branches de houx avec baies rouges, bordure de fourrure blanche façon bonnet de Noël (bord des maillots, du casque, des chaussures), une petite clochette dorée ou un sucre d'orge rayé rouge et blanc là où ça reste lisible. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est rouge Noël avec la bordure de fourrure blanche.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert (boîtier en forme de petit cadeau à ruban), 6. CASQUE audio (arceau façon bonnet de Noël), 7. CORDE À SAUTER (poignées en sucre d'orge), 8. POIDS LESTÉ (bracelet de cheville rouge à flocons), 9. SERVIETTE MOUILLÉE pliée (motif de flocons), 10. CHAUSSURES DE LUTTE montantes (rouges et blanches, bordure de fourrure).\nNiveau 2, visiblement plus puissant que la planche jointe « Noël niveau 1 » (mêmes objets, même place) : velours rouge satiné, finitions dorées (bandes, boucles, clochettes), flocons argentés brillants, un léger halo doré autour de chaque objet et deux ou trois étincelles blanches.\nAucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, pas de père Noël ni de personnage.",
+   "note": "Planche 2. Joindre aussi la planche 1 générée. Sortie : generations/noel-objets/n2.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-2.png"
+    ],
+    [
+     "Ambiance Noël du jeu (couleurs)",
+     "public/ui/evenements/annonce-noel.webp"
+    ]
+   ],
+   "sortie": "generations/noel-objets/n2.png",
+   "joindreAussi": [
+    "generations/noel-objets/n1.png"
+   ]
+  },
+  {
+   "id": "noel-objets-n3",
+   "nom": "Objets Noël — NIVEAU 3 (cadeau de champion, le maximum)",
+   "groupe": "Objets Noël",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NOËL des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais habillés pour Noël : ROUGE Noël (#c8102e) et BLANC neige (#f7f7f2) comme couleurs principales, VERT sapin (#1f6b3a) et OR (#E8B64C) en accents ; petits motifs de Noël sur chaque objet : flocons, branches de houx avec baies rouges, bordure de fourrure blanche façon bonnet de Noël (bord des maillots, du casque, des chaussures), une petite clochette dorée ou un sucre d'orge rayé rouge et blanc là où ça reste lisible. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est rouge Noël avec la bordure de fourrure blanche.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert (boîtier en forme de petit cadeau à ruban), 6. CASQUE audio (arceau façon bonnet de Noël), 7. CORDE À SAUTER (poignées en sucre d'orge), 8. POIDS LESTÉ (bracelet de cheville rouge à flocons), 9. SERVIETTE MOUILLÉE pliée (motif de flocons), 10. CHAUSSURES DE LUTTE montantes (rouges et blanches, bordure de fourrure).\nNiveau 3, nettement plus puissant et précieux que les planches jointes « Noël niveau 1 » et « Noël niveau 2 » (mêmes objets, même place) : rouge laqué très brillant, or massif, cristaux de glace qui scintillent, une aura de lumière dorée et blanche autour de chaque objet, de petits flocons lumineux qui tourbillonnent et une traînée d'étoiles. Les maillots gardent une lueur de leur couleur de famille sur les bandes.\nAucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, pas de père Noël ni de personnage.",
+   "note": "Planche 3. Joindre aussi la planche 1 générée et la planche 2 générée. Sortie : generations/noel-objets/n3.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-3.png"
+    ],
+    [
+     "Ambiance Noël du jeu (couleurs)",
+     "public/ui/evenements/annonce-noel.webp"
+    ]
+   ],
+   "sortie": "generations/noel-objets/n3.png",
+   "joindreAussi": [
+    "generations/noel-objets/n1.png",
+    "generations/noel-objets/n2.png"
+   ]
+  }
+ ]
+}

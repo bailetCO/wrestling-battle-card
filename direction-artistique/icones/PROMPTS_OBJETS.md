@@ -134,3 +134,15 @@ Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
   N1 : une carte Nemea (couleurs) ; N2 : la planche N1 générée ; N3 : les planches N1 et N2 générées.
 - **Sortie attendue** : `generations/nemea-objets/n1.png`, `n2.png`, `n3.png`. Claude découpe ensuite les 30 objets
   (`public/ui/icones/objet-nemea-<nom>[-2|-3].webp`) et passe `NEMEA_ILLUSTRE` à true dans `src/page/objets.ts`.
+
+## X1, X2, X3. Planches des 10 objets Noël, niveaux I, II, III (Corentin, 06/12/2026)
+- **Où** : objets Noël (collection comme Nemea, avec bonus de série), qui remplacent les objets classiques dans les
+  récompenses de Noël et ont leur onglet dans la boutique d'objets pendant Noël. En attendant : l'image de l'objet
+  classique dans un cadre de Noël.
+- **Prompts complets** : `outils/pieces-a-joindre/lots/noel-objets.json` (lot pour la génération automatique), page
+  pratique : https://claude.ai/artifact/YASPLcueRftETTn67vuTPT.
+- **Disposition** : comme N1 à N3 (1536 × 1536, fond gris #808080, rangées de 4, 4 et 2).
+- **Joindre** : la planche de référence du niveau (`references/objets-niveau-N.png`), l'annonce de Noël (couleurs) ;
+  X2 : la planche X1 générée ; X3 : les planches X1 et X2.
+- **Sortie attendue** : `generations/noel-objets/n1.png`, `n2.png`, `n3.png`, découpées ensuite en
+  `public/ui/icones/objet-noel-<nom>[-2|-3].webp`.
