@@ -1514,9 +1514,10 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   ne l'est pas une 2e fois.
 - Collection, onglet Objets : section « Objets Noël » pendant l'événement ou dès le premier objet Noël ; la fiche d'une
   carte affiche le bonus de série atteint (badge ❄ Noël).
-- Images : en attendant les planches X1 à X3 (lot `outils/pieces-a-joindre/lots/noel-objets.json`), l'image de
-  l'objet classique dans un cadre rouge et vert sapin ; passer `NOEL_ILLUSTRE` à true (`src/page/objets.ts`) quand
-  les images `public/ui/icones/objet-noel-<nom>[-2|-3].webp` sont découpées.
+- Images (lot `outils/pieces-a-joindre/lots/noel-objets.json`, planches X1 à X3) : niveau I découpé (0.112.1,
+  `public/ui/icones/objet-noel-<nom>.webp`, rouge, fourrure blanche, houx) ; les niveaux II et III gardent en attendant
+  l'image de l'objet classique dans un cadre rouge et vert sapin. Ajouter chaque niveau à `NOEL_NIVEAUX_ILLUSTRES`
+  (`src/page/objets.ts`) quand ses images `objet-noel-<nom>-2|-3.webp` sont découpées ; un test le vérifie.
 
 ### Objets dans les boosters (0.111.0, Corentin, 06/12/2026)
 - En plus de ses cartes, un booster peut contenir **un objet de lutteur classique** (`REGLES.collection.objetsEnBooster`) :

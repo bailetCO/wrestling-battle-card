@@ -87,3 +87,15 @@ test('chaque objet Nemea a sa propre image (planches N1 à N3, 06/12/2026)', asy
   }
   assert.equal(vues.size, 30, 'une image différente par objet et par niveau');
 });
+
+test('objets Noël : chaque niveau illustré a sa propre image, les autres gardent celle de l\'objet classique', async () => {
+  const { OBJETS_NOEL } = await import('../src/moteur');
+  const { imageObjet, NOEL_NIVEAUX_ILLUSTRES } = await import('../src/page/objets');
+  const { existsSync } = await import('node:fs');
+  for (const id of OBJETS_NOEL) {
+    const img = imageObjet(id);
+    const illustre = NOEL_NIVEAUX_ILLUSTRES.includes(lireObjet(id)!.niveau);
+    assert.equal(img.startsWith('objet-noel-'), illustre, id);
+    assert.ok(existsSync(`public/ui/icones/${img}.webp`), `${id} : ${img}.webp manquant`);
+  }
+});

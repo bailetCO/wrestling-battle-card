@@ -92,13 +92,13 @@ export const NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches O1, O
 // un cadre noir et rouge (classe « nemea » de iconeObjet). Passer NEMEA_ILLUSTRE à true quand elles sont arrivées
 // (public/ui/icones/objet-nemea-….webp).
 export const NEMEA_ILLUSTRE = true; // planches N1 à N3 arrivées (06/12/2026, session de génération locale)
-// Objets Noël : en attendant leurs images (planches X1 à X3, lot noel-objets), l'image de l'objet classique dans un
-// cadre rouge et vert (classe « noel » de iconeObjet). Passer NOEL_ILLUSTRE à true quand elles sont arrivées
-// (public/ui/icones/objet-noel-….webp).
-export const NOEL_ILLUSTRE = false;
+// Objets Noël : les niveaux de NOEL_NIVEAUX_ILLUSTRES ont leurs images (public/ui/icones/objet-noel-….webp, planches
+// X1 à X3, lot noel-objets) ; les autres gardent l'image de l'objet classique dans un cadre rouge et vert (classe
+// « noel » de iconeObjet). Ajouter le niveau quand sa planche est découpée.
+export const NOEL_NIVEAUX_ILLUSTRES: readonly number[] = [1]; // planche X1 arrivée (06/12/2026)
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
-  if (o?.marque === 'noel' && NOEL_ILLUSTRE) return `objet-noel-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
+  if (o?.marque === 'noel' && NOEL_NIVEAUX_ILLUSTRES.includes(o.niveau)) return `objet-noel-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   if (o?.marque === 'nemea' && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
   return o && o.niveau > 1 && NIVEAUX_ILLUSTRES.includes(o.niveau) ? `${base}-${o.niveau}` : base;
