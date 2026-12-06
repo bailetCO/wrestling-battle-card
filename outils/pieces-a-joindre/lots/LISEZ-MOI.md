@@ -18,3 +18,6 @@ Lots :
 - `nemea-fondateurs.json` : Marwan et Johnny, fondateurs de Nemea (06/12/2026) : carte Nemea « Fondateur »
   (Épique, Légendaire, Champion du Monde, présentation) et carte Créateur (Champion du Monde), page
   https://claude.ai/artifact/LVG74JshKJ2qvS4ENRBGiP (photos `@page/photo-marwan.png`, `@page/photo-johnny.png`).
+- `nemea-scenes.json` : Marwan et Johnny en scènes (06/12/2026), à générer **après** `nemea-fondateurs.json` (même
+  visage) : 7 expressions chacun pour les dialogues, 4 bannières d'annonce (seul, à deux, avec Cocoach) et 7 fonds
+  d'écran verticaux (jeu, accueil, téléphone), page https://claude.ai/artifact/5HzZzQ3cHPY5w2g7S65Mea (mêmes photos `@page/`).

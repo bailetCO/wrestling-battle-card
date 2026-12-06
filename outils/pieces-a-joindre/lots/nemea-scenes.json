@@ -1,0 +1,204 @@
+{
+ "titre": "Pièces à joindre — Marwan et Johnny (dialogues, annonces, fonds)",
+ "soustitre": "25 images : 7 expressions chacun, 4 bannières d'annonce, 7 fonds d'écran (jeu, accueil, téléphone). Nemea doit valider les visuels avant la publication aux joueurs.",
+ "cle": "wbc-pieces-nemea-scenes",
+ "fiches": [
+  {
+   "id": "nemea-expressions-marwan",
+   "nom": "Marwan — 7 expressions (dialogues)",
+   "groupe": "Dialogues",
+   "quoi": "neutre, content, malin, vainqueur, surpris, encourageant, déçu",
+   "prompt": "Tu vas créer des illustrations de Marwan, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n\nCrée 7 images séparées, une par expression, toutes au même cadrage pour passer de l'une à l'autre dans un dialogue : format CARRÉ 1024 × 1024, Marwan en buste (tête et haut des épaules), légèrement de trois quarts, visage centré dans la moitié haute, en tee-shirt noir avec le petit lion Nemea blanc sur la poitrine, fond bleu nuit uni (#041E4E) sans décor, comme le portrait joint de Cocoach.\n\nIMAGE 1 — NEUTRE : Marwan neutre et accueillant, petit sourire poli, regard droit vers nous.\nIMAGE 2 — CONTENT : Marwan content, grand sourire franc, yeux qui pétillent.\nIMAGE 3 — MALIN : Marwan malin, sourire en coin, un sourcil levé, il a un bon plan à proposer.\nIMAGE 4 — VAINQUEUR : Marwan vainqueur, poing levé à hauteur d'épaule, sourire triomphant.\nIMAGE 5 — SURPRIS : Marwan surpris et impressionné, sourcils hauts, bouche entrouverte, mains ouvertes.\nIMAGE 6 — ENCOURAGEANT : Marwan encourageant, pouce levé vers nous, sourire chaleureux, comme un coach qui motive.\nIMAGE 7 — DECU : Marwan déçu mais bon joueur, petite moue, épaules légèrement tombées, sourire résigné.",
+   "note": "À générer après sa carte Nemea (lot nemea-fondateurs), pour garder le même visage. La photo ne va jamais dans le dépôt : la prendre sur cette page.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Portrait de dialogue (cadrage, fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sorties": {
+    "neutre": "generations/nemea-marwan/expressions/neutre.png",
+    "content": "generations/nemea-marwan/expressions/content.png",
+    "malin": "generations/nemea-marwan/expressions/malin.png",
+    "vainqueur": "generations/nemea-marwan/expressions/vainqueur.png",
+    "surpris": "generations/nemea-marwan/expressions/surpris.png",
+    "encourageant": "generations/nemea-marwan/expressions/encourageant.png",
+    "decu": "generations/nemea-marwan/expressions/decu.png"
+   }
+  },
+  {
+   "id": "nemea-expressions-johnny",
+   "nom": "Johnny — 7 expressions (dialogues)",
+   "groupe": "Dialogues",
+   "quoi": "neutre, content, malin, vainqueur, surpris, encourageant, déçu",
+   "prompt": "Tu vas créer des illustrations de Johnny, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Johnny » le montre.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n\nCrée 7 images séparées, une par expression, toutes au même cadrage pour passer de l'une à l'autre dans un dialogue : format CARRÉ 1024 × 1024, Johnny en buste (tête et haut des épaules), légèrement de trois quarts, visage centré dans la moitié haute, en tee-shirt noir avec le petit lion Nemea blanc sur la poitrine, fond bleu nuit uni (#041E4E) sans décor, comme le portrait joint de Cocoach.\n\nIMAGE 1 — NEUTRE : Johnny neutre et accueillant, petit sourire poli, regard droit vers nous.\nIMAGE 2 — CONTENT : Johnny content, grand sourire franc, yeux qui pétillent.\nIMAGE 3 — MALIN : Johnny malin, sourire en coin, un sourcil levé, il a un bon plan à proposer.\nIMAGE 4 — VAINQUEUR : Johnny vainqueur, poing levé à hauteur d'épaule, sourire triomphant.\nIMAGE 5 — SURPRIS : Johnny surpris et impressionné, sourcils hauts, bouche entrouverte, mains ouvertes.\nIMAGE 6 — ENCOURAGEANT : Johnny encourageant, pouce levé vers nous, sourire chaleureux, comme un coach qui motive.\nIMAGE 7 — DECU : Johnny déçu mais bon joueur, petite moue, épaules légèrement tombées, sourire résigné.",
+   "note": "À générer après sa carte Nemea (lot nemea-fondateurs), pour garder le même visage. La photo ne va jamais dans le dépôt : la prendre sur cette page.",
+   "pieces": [
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Portrait de dialogue (cadrage, fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sorties": {
+    "neutre": "generations/nemea-johnny/expressions/neutre.png",
+    "content": "generations/nemea-johnny/expressions/content.png",
+    "malin": "generations/nemea-johnny/expressions/malin.png",
+    "vainqueur": "generations/nemea-johnny/expressions/vainqueur.png",
+    "surpris": "generations/nemea-johnny/expressions/surpris.png",
+    "encourageant": "generations/nemea-johnny/expressions/encourageant.png",
+    "decu": "generations/nemea-johnny/expressions/decu.png"
+   }
+  },
+  {
+   "id": "nemea-annonces",
+   "nom": "Annonces de l'événement Nemea (4 bannières)",
+   "groupe": "Annonces",
+   "quoi": "Marwan seul, Johnny seul, les deux, les deux avec Cocoach",
+   "prompt": "Tu vas créer des illustrations de Marwan et Johnny, les deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre. La photo jointe « Johnny » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n- Cocoach (image jointe « Cocoach ») : garde-le identique (cheveux châtain bouclés, moustache et barbiche, survêtement noir à bandes jaunes). Il apparaît seulement dans l'image 4.\n\nIMAGE 1 — MARWAN SEUL, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce de Noël »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : Marwan devant le stand Nemea dans une salle de compétition, il présente au spectateur, bras tendu, une paire de chaussures de lutte noires et rouges, sourire confiant.\n\nIMAGE 2 — JOHNNY SEUL, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce de Noël »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : Johnny devant le stand Nemea, il tend vers nous un maillot de lutte noir à bandes rouges avec le lion Nemea blanc, regard franc et enthousiaste.\n\nIMAGE 3 — LES DEUX, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce de Noël »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : Marwan et Johnny côte à côte lèvent ensemble le rideau du stand Nemea qui ouvre, complices, lumière dorée du matin dans la salle, quelques lutteurs flous derrière.\n\nIMAGE 4 — LES DEUX AVEC COCOACH, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce de Noël »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : au bord d'un tapis de lutte, Marwan et Johnny en tee-shirts noirs Nemea, Cocoach entre eux dans son survêtement noir à bandes jaunes ; Cocoach pointe le spectateur avec un sourire de défi, Marwan et Johnny rient, bras croisés.",
+   "note": "Les photos ne vont jamais dans le dépôt : les prendre sur cette page.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Cocoach",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Annonce de Noël (format, style)",
+     "public/ui/evenements/annonce-noel.webp"
+    ]
+   ],
+   "sorties": {
+    "marwan": "generations/nemea-annonces/marwan.png",
+    "johnny": "generations/nemea-annonces/johnny.png",
+    "duo": "generations/nemea-annonces/duo.png",
+    "trio": "generations/nemea-annonces/trio-cocoach.png"
+   }
+  },
+  {
+   "id": "nemea-fonds-marwan",
+   "nom": "Marwan — 2 fonds d'écran (thème vendeur)",
+   "groupe": "Fonds d'écran",
+   "quoi": "2 scènes vendeur",
+   "prompt": "Tu vas créer des illustrations de Marwan, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n\nIMAGE 1 — format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le stand Nemea au petit matin dans une grande salle de compétition encore vide : Marwan seul installe les dernières paires de chaussures de lutte noires et rouges sur un présentoir lumineux, l'enseigne NEMEA au lion s'allume au-dessus de lui, tapis bleus au loin.\n\nIMAGE 2 — format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : la réserve Nemea derrière le stand : Marwan, manches retroussées, porte une pile de cartons noirs au lion blanc, entouré d'étagères de maillots et de serviettes, lumière chaude d'une lampe d'atelier, ambiance de veille de compétition.",
+   "note": "Servent aussi de fonds de téléphone à télécharger (Kit communication). La photo ne va jamais dans le dépôt.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (stand, style)",
+     "public/marques/nemea-darius/epique.webp"
+    ],
+    [
+     "Fond du jeu (cadrage, ambiance)",
+     "public/ui/fonds/club.webp"
+    ]
+   ],
+   "sorties": {
+    "1": "generations/nemea-fonds/marwan-1.png",
+    "2": "generations/nemea-fonds/marwan-2.png"
+   }
+  },
+  {
+   "id": "nemea-fonds-johnny",
+   "nom": "Johnny — 2 fonds d'écran (thème vendeur)",
+   "groupe": "Fonds d'écran",
+   "quoi": "2 scènes vendeur",
+   "prompt": "Tu vas créer des illustrations de Johnny, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Johnny » le montre.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n\nIMAGE 1 — format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le stand Nemea en pleine compétition : Johnny aide un jeune lutteur assis à lacer une paire de chaussures Nemea neuves, il le conseille en souriant, foule floue et tapis de lutte éclairés derrière.\n\nIMAGE 2 — format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le showroom Nemea : Johnny seul ajuste un maillot de lutte noir à bandes rouges sur un mannequin, sous des projecteurs, murs noirs avec le grand lion Nemea blanc, reflets sur un sol brillant.",
+   "note": "Servent aussi de fonds de téléphone à télécharger (Kit communication). La photo ne va jamais dans le dépôt.",
+   "pieces": [
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (stand, style)",
+     "public/marques/nemea-darius/epique.webp"
+    ],
+    [
+     "Fond du jeu (cadrage, ambiance)",
+     "public/ui/fonds/club.webp"
+    ]
+   ],
+   "sorties": {
+    "1": "generations/nemea-fonds/johnny-1.png",
+    "2": "generations/nemea-fonds/johnny-2.png"
+   }
+  },
+  {
+   "id": "nemea-fonds-duo",
+   "nom": "Marwan et Johnny — 3 fonds d'écran (jeu, vendeur, avec Cocoach)",
+   "groupe": "Fonds d'écran",
+   "quoi": "duo thème du jeu, duo thème vendeur, trio avec Cocoach",
+   "prompt": "Tu vas créer des illustrations de Marwan et Johnny, les deux fondateurs de la marque de sports de combat Nemea (partenaire officiel de Wrestling Battle Card, accord donné pour leur image), pour ce jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre. La photo jointe « Johnny » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge sur toutes les images, et le même que sur sa carte Nemea.\n- Style du jeu (comme les images jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge (#0b0b0d, #f4f1ea, #d4232f).\n- Le lion Nemea (image jointe « emblème ») est autorisé sur leurs vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand ; aucune autre marque, aucun autre texte, aucun chiffre, pas de filigrane.\n- Les autres personnes (visiteurs, jeunes lutteurs, public) ont des visages fictifs, non reconnaissables.\n- Cocoach (image jointe « Cocoach ») : garde-le identique (cheveux châtain bouclés, moustache et barbiche, survêtement noir à bandes jaunes). Il apparaît seulement dans l'image 3.\n\nIMAGE 1 — THÈME DU JEU, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : l'arène de la finale de Wrestling Battle Card, grand tapis de lutte bleu sous les projecteurs, public dans la pénombre ; Marwan et Johnny en maillots de lutte noirs à bandes rouges (lion Nemea blanc) se font face au centre du tapis, mains sur la nuque l'un de l'autre, prêts à lutter, sourire de défi amical.\n\nIMAGE 2 — THÈME VENDEUR, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le grand stand Nemea le jour de l'ouverture, vue de face un peu en contre-plongée ; Marwan et Johnny derrière le comptoir, bras écartés pour accueillir les visiteurs, l'enseigne NEMEA au lion éclairée au-dessus, présentoirs de chaussures, maillots et objets autour d'eux.\n\nIMAGE 3 — AVEC COCOACH, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : au stand Nemea pendant une compétition, Cocoach essaie une paire de chaussures Nemea, un pied posé sur le comptoir, pendant que Marwan et Johnny, de part et d'autre, rient et lui tendent une serviette et un maillot ; tapis de lutte et public flous derrière.",
+   "note": "Servent aussi de fonds de téléphone à télécharger (Kit communication). Les photos ne vont jamais dans le dépôt.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Cocoach",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (stand, style)",
+     "public/marques/nemea-darius/epique.webp"
+    ],
+    [
+     "Fond du jeu (cadrage, ambiance)",
+     "public/ui/fonds/club.webp"
+    ]
+   ],
+   "sorties": {
+    "jeu": "generations/nemea-fonds/duo-arene.png",
+    "vendeur": "generations/nemea-fonds/duo-stand.png",
+    "cocoach": "generations/nemea-fonds/trio-cocoach.png"
+   }
+  }
+ ]
+}
