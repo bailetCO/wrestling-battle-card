@@ -712,6 +712,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Kazakhstan
 
+**✅ Kazakhstan intégré le 05/12/2026** (12 images, complet ; Épique de Nurlan reçue à part). Arsen : cadrage de carte à 50 % 4 %.
+
 ### Arlan Sarybek (kazakhstan-2) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp`.
   Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/kazakhstan/kazakhstan-2/presentation-mini.webp)
@@ -760,6 +762,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 ```
 
 ## Kirghizistan
+
+**Kirghizistan, 05/12/2026 : Ermek ✅ intégré (4 images).** Erlan : seule l'Épique est reçue (rangée, pas encore branchée) ; il manque Légendaire, Champion et présentation. Almaz : Légendaire (nouvelle scène : contre en sprawl, la roulade donnait des corps faux) et Champion reçues le 06/12/2026 et ✅ complet avec sa présentation sans drapeau (le soleil kirghize revenait car l'ancienne présentation jointe le montre : demander de l'ignorer).
 
 ### Almaz Terekov (kirghizistan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp`.
