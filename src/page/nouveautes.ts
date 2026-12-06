@@ -12,7 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-06',
     lignes: [
       'Darius retrouve sa force de Champion du Monde avec la nouvelle règle d\'endurance (endurance 72).',
-      'Ta carte Darius gagne environ 2 combats de plus sur 10 qu\'hier.',
+      'Ta carte Darius gagne environ 7 combats de plus sur 100 qu\'hier.',
     ],
   },
   {
