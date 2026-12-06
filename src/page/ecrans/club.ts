@@ -26,6 +26,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { blocBoutiqueObjets, brancherBoutiqueObjets, choisirOngletObjets } from './boutique-objets';
+import { allerSection, allerSectionDemandee } from './defiler';
 import { jourParis } from '../phrases-chargement';
 import { evenementNoelEnCours } from '../noel';
 import { blocMarche, brancherMarche } from './marche-noel';
@@ -358,7 +359,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     // « Voir » les objets du Marché : onglet Noël de la boutique d'objets (06/12/2026).
     zoneNoel.querySelector('[data-marche-objets]')?.addEventListener('click', () => {
       choisirOngletObjets('noel'); refaire();
-      app.querySelector('[data-boutique-objets]')?.scrollIntoView({ block: 'start' });
+      allerSection('[data-boutique-objets]');
     });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
@@ -404,7 +405,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     histoire({ type: 'achat' });
     revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => refaire());
   });
-  if (page === 'boutique') brancherBoutiqueObjets(app, jour, (m = '') => refaire(m));
+  if (page === 'boutique') { brancherBoutiqueObjets(app, jour, (m = '') => refaire(m)); allerSectionDemandee(); }
   app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carteDuJour!;

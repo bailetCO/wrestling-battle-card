@@ -25,6 +25,8 @@ import { buffsPosables, poserBuff } from '../buffs';
 import { nomObjet, totalObjets } from '../objets';
 import { blocObjets, brancherObjets, contenuObjets, pastillesObjets, surOuvrirObjets } from './objets';
 import { choisirOngletObjets } from './boutique-objets';
+import { demanderSection } from './defiler';
+import { brancherGlissants, glissant } from './glissant';
 import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -302,12 +304,12 @@ function contenuNoel(): string {
       ${blocQueteNoel()}
       ${blocQuetesJetons(jourDe())}
       ${stock ? `<div class="bandeau-bonus style-a-poser"><span>Tu as <b>${stock}</b> style${stock > 1 ? 's' : ''} Noël à poser sur la carte de ton choix.</span><button class="principal" data-habiller="noel">Habiller une carte</button></div>` : ''}
-      <div class="grille-mini miniatures">${CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir" style="background-image:url('${IMAGES_NOEL}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      ${glissant('col:noel', [...CARTES_NOEL.filter((l) => devoileeLe(l.id, jourDe()) || possede(S.collection, l.id)).map((l) => miniCarteCollection(l)), ...(aVenir > 0 ? [`<div class="mini-carte a-venir" style="background-image:url('${IMAGES_NOEL}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>`] : [])])}
     </section>
     ${blocAmeliorerNoel()}
     <section class="groupe">
       <h2>Cartes habillées <small>${habillees.length}</small></h2>
-      ${habillees.length ? `<div class="grille-mini miniatures">${habillees.map((id) => miniCarteCollection(trouverLutteur(id))).join('')}</div>`
+      ${habillees.length ? glissant('col:habillees', habillees.map((id) => miniCarteCollection(trouverLutteur(id))))
         : '<p class="note">Les cartes que tu habilles du style Noël (neige et père Noël) apparaissent aussi ici. Elles restent dans leur série.</p>'}
     </section>`;
 }
@@ -321,12 +323,11 @@ function groupeBaseClassique(): string {
   const n = LUTTEURS_CLASSIQUES.filter((l) => possede(S.collection, l.id)).length;
   const liste = trierParPuissance(LUTTEURS_CLASSIQUES);
   const aGagner = liste.filter((l) => !possede(S.collection, l.id));
-  const replie = !groupesDeplies.has(TITRE_BASE_CLASSIQUE);
-  const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...(replie ? [] : aGagner)];
-  const bouton = aGagner.length ? `<button class="lien voir-plus" data-voir="${TITRE_BASE_CLASSIQUE}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>` : '';
+  // Menu glissant (06/12/2026) : toutes les cartes, celles gagnées d'abord ; plus de « Voir plus ».
+  const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...aGagner];
   return `<section class="groupe serie-classique"><h2>${TITRE_BASE_CLASSIQUE} <small>${n}/${LUTTEURS_CLASSIQUES.length} cartes</small></h2>
     <p class="note">Les épiques et légendaires de la série de base, au modèle classique. Elles se gagnent toujours dans les boosters et par la fusion.</p>
-    <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}</div>${bouton}</section>`;
+    ${glissant('col:base-classique', triees.map((l) => miniCarteCollection(l)))}</section>`;
 }
 
 // Onglet Marques & Sponsors (05/12/2026) : les cartes des marques partenaires et, pendant l'événement Nemea, les
@@ -342,7 +343,7 @@ function contenuMarques(): string {
   const n = CARTES_MARQUES.filter((l) => possede(S.collection, l.id)).length;
   const periode = `du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)}`;
   const etat = enCours ? `Événement en cours, ${periode}.` : avant ? `Événement ${periode}${estAdmin() ? ' (aperçu administrateur : les joueurs ne voient pas encore cet onglet)' : ''}.` : `L'événement est terminé (${periode}) : les cartes gagnées restent à toi.`;
-  const blocs = CARTES_MARQUES.map((l) => {
+  const blocs = glissant('col:marques', CARTES_MARQUES.map((l) => {
     const qs = quetesDeCarte(S.collection, l.id);
     const faites = qs.filter((q) => q.faite).length;
     const banniere = BANNIERES_FONDATEURS[l.id];
@@ -352,7 +353,7 @@ function contenuMarques(): string {
       <div class="marque-quetes"><h3>${echap(l.nom)} <small>${faites}/${qs.length} quêtes</small></h3>
         <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}${EVENEMENT_NEMEA.objets.quetes[q.id] ? ` <small class="q-objet">+ ${nomObjet(EVENEMENT_NEMEA.objets.quetes[q.id])}</small>` : ''}</li>`).join('')}</ul>
       </div></div>`;
-  }).join('');
+  }), { parPage: 1, classe: 'marque-page' });
   return `
     <section class="groupe serie-marques">
       <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
@@ -373,7 +374,7 @@ function contenuClassique(): string {
     <section class="groupe serie-classique">
       <h2><img class="titre-serie" src="${IMAGES_CLASSIQUE}serie-classique.webp" alt=""> Collection classique <small>${n}/${visibles.length} cartes</small></h2>
       <p class="note">Les créateurs et lutteurs de la communauté, dans l'arène WBC. Toute l'année, chaque booster peut en contenir une : classique ${pc(CHANCES_CLASSIQUE.classique)}, rare ${pc(CHANCES_CLASSIQUE.rare)}, épique ${pc(CHANCES_CLASSIQUE.epique)}.</p>
-      <div class="grille-mini miniatures">${triees.map((l) => miniCarteCollection(l)).join('')}${aVenir > 0 ? `<div class="mini-carte a-venir" style="background-image:url('${IMAGES_CLASSIQUE}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>` : ''}</div>
+      ${glissant('col:classique', [...triees.map((l) => miniCarteCollection(l)), ...(aVenir > 0 ? [`<div class="mini-carte a-venir" style="background-image:url('${IMAGES_CLASSIQUE}a-venir.webp')"><b>${aVenir}</b><small>carte${aVenir > 1 ? 's' : ''} à venir</small></div>`] : [])])}
     </section>
     ${groupeBaseClassique()}
     ${blocAmeliorerNoel(CARTES_CLASSIQUE)}`;
@@ -425,8 +426,8 @@ function blocCartesAmis(): string {
     const def = trouverLutteur(c.id);
     const niv = niveauCarte(def, c.grade);
     return `<button class="mini-carte" data-rarete="${niv}" data-ami="${c.id}" aria-label="Carte de ${echap(c.pseudo)}, ${NOM_RARETE[niv].toLowerCase()} : voir la carte">${faceCarte(def, niv, { mini: true, puissance: puissanceDe(def, niv) })}<span class="mc-bas">${echap(c.pseudo)}</span></button>`;
-  }).join('');
-  return `<section class="groupe"><h2>Cartes de mes amis <small>${CARTES_AMIS.length}</small></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
+  });
+  return `<section class="groupe"><h2>Cartes de mes amis <small>${CARTES_AMIS.length}</small></h2>${glissant('col:amis', cartes)}</section>`;
 }
 function fenetreCarteAmi(id: string) {
   const c = CARTES_AMIS.find((x) => x.id === id);
@@ -539,7 +540,7 @@ export function ecranCollection() {
   const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
-    .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste, replie }) => {
+    .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste }) => {
     // Les cartes secrètes (Darius, Cocoach) ne comptent pas dans le total : « 2/12 + 2 cartes secrètes ».
     const speciales = liste.filter((l) => CARTES_SPECIALES.includes(l)).length;
     const n = liste.filter((l) => possede(S.collection, l.id)).length - speciales;
@@ -547,14 +548,13 @@ export function ecranCollection() {
     const secretes = speciales ? ` · ${speciales} secrète${speciales > 1 ? 's' : ''}` : '';
     // Les cartes possédées d'abord, celles à gagner ensuite (l'ordre du tri est gardé dans chaque partie).
     const aGagner = liste.filter((l) => !possede(S.collection, l.id));
-    const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...(replie ? [] : aGagner)];
-    const cartes = triees.map((l) => miniCarteCollection(l)).join('');
-    const bouton = !aGagner.length || titre === 'À gagner' ? ''
-      : `<button class="lien voir-plus" data-voir="${titre}">${replie ? `Voir plus (${aGagner.length} à gagner)` : 'Voir moins'}</button>`;
-    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2><div class="grille-mini miniatures">${cartes}</div></section>`;
+    // Menu glissant (06/12/2026) : toutes les cartes dans la bande, celles gagnées d'abord ; plus de « Voir plus ».
+    const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...aGagner];
+    const cartes = glissant(`col:${ongletSerie}:${titre}`, triees.map((l) => miniCarteCollection(l)));
+    if (titre === TITRE_PERSONNAGE) return `<section class="groupe"><h2>${titre} <a class="lien" href="#personnage">Ses quêtes et sa progression ›</a></h2>${cartes}</section>`;
     // Créateurs : leurs cartes comptent parmi les cartes à part ; on affiche simplement combien on en a.
     const compte = FAMILLES.includes(titre) ? `${n + speciales} carte${n + speciales > 1 ? 's' : ''}` : `${n}/${total}${secretes}`;
-    return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2><div class="grille-mini miniatures">${cartes}</div>${bouton}</section>`;
+    return `<section class="groupe"><h2>${titre} <small>${compte}</small></h2>${cartes}</section>`;
   }).join('');
   // Onglet Créateurs (Corentin, 02/12/2026) : le champ du code créateur en haut, puis les cartes débloquées.
   // Onglet Personnage (04/12/2026) : ma carte, puis les cartes collectionnables de mes amis.
@@ -596,7 +596,7 @@ export function ecranCollection() {
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
   // Le stand Nemea est dans la Boutique, onglet Nemea des objets de lutteur (06/12/2026).
-  app.querySelector('[data-stand-nemea]')?.addEventListener('click', () => { choisirOngletObjets('nemea'); location.hash = '#boutique'; });
+  app.querySelector('[data-stand-nemea]')?.addEventListener('click', () => { choisirOngletObjets('nemea'); demanderSection('[data-boutique-objets]'); location.hash = '#boutique'; });
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carte!;
@@ -608,13 +608,7 @@ export function ecranCollection() {
   );
   if (echangeEquipe?.choisi) app.querySelectorAll(`[data-carte="${echangeEquipe.choisi}"]`).forEach((x) => x.classList.add('eq-choisie'));
   app.querySelector('[data-echange-annuler]')?.addEventListener('click', () => { echangeEquipe = null; rafraichirSurPlace(); });
-  app.querySelectorAll<HTMLButtonElement>('[data-voir]').forEach((b) => b.addEventListener('click', () => {
-    const y = window.scrollY;
-    const t = b.dataset.voir!;
-    if (groupesDeplies.has(t)) groupesDeplies.delete(t); else groupesDeplies.add(t);
-    ecranCollection();
-    window.scrollTo(0, y);
-  }));
+  brancherGlissants(app);
   if (ongletSerie === 'createurs') brancherCodeCreateur(app, () => ecranCollection());
   app.querySelectorAll<HTMLButtonElement>('[data-ami]').forEach((b) => b.addEventListener('click', () => fenetreCarteAmi(b.dataset.ami!)));
   // Cartes des amis : rechargées à l'ouverture de la Collection (au plus une fois par minute), toujours à jour.
