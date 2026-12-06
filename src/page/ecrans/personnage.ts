@@ -79,7 +79,7 @@ export function ecranCreationPersonnage() {
   let corps = '';
   if (etat.etape === 'accueil') {
     corps = `
-      ${darius(`Bienvenue au club, Coach ${echap(c.coach ?? '')} ! Moi, c'est Darius, directeur technique et ancien champion du monde. Avant ton premier combat, crée ton propre lutteur. Il portera ton nom et grandira avec toi : chaque fusion le fera monter, jusqu'à Champion du Monde.`, 'content')}
+      ${darius(`${c.tutorielFini ? `Bravo pour cette période, Coach ${echap(c.coach ?? '')} ! Maintenant, crée ton propre lutteur.` : `Bienvenue au club, Coach ${echap(c.coach ?? '')} ! Moi, c'est Darius, directeur technique et ancien champion du monde. Avant ton premier combat, crée ton propre lutteur.`} Il portera ton nom et grandira avec toi : chaque fusion le fera monter, jusqu'à Champion du Monde.`, 'content')}
       ${darius('Trois choix : son apparence, sa nation, puis ses actions. Prends ton temps, c\'est ta carte.', 'malin')}
       <div class="fin-boutons marge">
         <button class="principal gros" data-etape="illustration">Créer mon lutteur</button>

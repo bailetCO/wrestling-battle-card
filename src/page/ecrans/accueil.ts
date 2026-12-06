@@ -1,3 +1,4 @@
+import { lancerPremierCombat } from './tutoriel';
 import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
@@ -187,7 +188,9 @@ export function ecranAccueil(message = '') {
     programmerPublication(S.collection); // nouveau pseudo dans le classement
     if (changement) { location.hash = '#profil'; return; }
     if (location.hash) history.replaceState(null, '', location.pathname);
-    if (doitCreerPersonnage()) ecranCreationPersonnage(); // nouveau joueur : il crée son lutteur avec Darius
+    // Nouveau joueur (06/12/2026) : Darius cherche du renfort, une période guidée, puis il crée son lutteur.
+    if (doitCreerPersonnage() && !S.collection.tutorielFini) lancerPremierCombat();
+    else if (doitCreerPersonnage()) ecranCreationPersonnage();
     else ecranMenu();
     if (bonus) afficherBandeauTest(bonus);
   });

@@ -1138,6 +1138,7 @@ export function demanderSpeciale(b: HTMLButtonElement, suite: (c: Choix) => void
   const c = lireChoix(b);
   if (b.dataset.spe !== '1' || c.action === 'lutte' || c.action === 'souffle') return suite(c);
   if (S.mode === 'solo' && tourGuideEssai()) return suite({ action: c.action, speciale: false }); // tour guidé d'un essai : action normale
+  if (etapeGuidee() && !etapeGuidee()!.conseil.speciale) return suite({ action: c.action, speciale: false }); // tour guidé sans spéciale : pas de question inutile
   const e = S.partie?.etat ?? S.vueLigne?.etat;
   if (!e) return suite(c);
   const l = e.joueurs[S.HUMAIN];
@@ -1177,7 +1178,8 @@ export function choisir(choixHumain: Choix) {
   S.enAttente = true;
   const choixOrdi = S.partie.choixOrdi();
   const apercu = S.partie.apercuPourHumain(choixOrdi.action);
-  if (apercu) fenetreInitiative(choixHumain, choixOrdi, apercu);
+  // Tour guidé : pas de Vision de jeu, le guide dit déjà quoi jouer.
+  if (apercu && !etapeGuidee()) fenetreInitiative(choixHumain, choixOrdi, apercu);
   else suite(choixHumain, choixOrdi);
 }
 

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.116.0';
+export const VERSION = '0.117.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.117.0',
+    date: '2026-12-06',
+    lignes: [
+      'Nouveaux joueurs : Darius cherche du renfort ! Un de ses lutteurs est blessé : tu prends un lutteur de son équipe et tu joues une période, guidé tour par tour.',
+      'Après ta première victoire, Darius te voit un avenir : ta salle, puis un club, puis un pôle.',
+      'Pendant les tours guidés, plus de fenêtre inutile : le jeu joue directement l\'action conseillée.',
+    ],
+  },
   {
     version: '0.116.0',
     date: '2026-12-06',
