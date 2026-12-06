@@ -23,3 +23,6 @@ Lots :
   d'écran verticaux (jeu, accueil, téléphone), page https://claude.ai/artifact/5HzZzQ3cHPY5w2g7S65Mea (mêmes photos `@page/`).
 - `noel-objets.json` : les 10 objets de lutteur en version Noël (06/12/2026), 3 planches (niveaux I, II, III), à
   générer dans l'ordre (chaque planche joint les précédentes), page https://claude.ai/artifact/YASPLcueRftETTn67vuTPT.
+- `noel-wbc-nemea.json` : Johnny et Marwan en version Noël, groupe « maillot WBC » (dévoilé le 15 décembre) : Légendaire puis
+  Champion du Monde au stand Nemea du marché de Noël WBC (06/12/2026), page https://claude.ai/artifact/NUejJ8Edxoshi99W9hwm88
+  (mêmes photos `@page/`). Sorties : `generations/noel-johnny/` et `generations/noel-marwan/`.
