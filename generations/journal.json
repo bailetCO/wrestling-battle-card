@@ -98,5 +98,7 @@
   {"id": "createur-tony", "niveau": "champion", "fichier": "generations/createur-tony/champion.png", "date": "2026-12-06T18:42"},
   {"id": "createur-tony", "niveau": "presentation", "fichier": "generations/createur-tony/presentation.png", "date": "2026-12-06T18:45"},
   {"id": "createur-micka", "niveau": "champion", "fichier": "generations/createur-micka/champion.png", "date": "2026-12-06T18:48"},
-  {"id": "createur-micka", "niveau": "presentation", "fichier": "generations/createur-micka/presentation.png", "date": "2026-12-06T18:50"}
+  {"id": "createur-micka", "niveau": "presentation", "fichier": "generations/createur-micka/presentation.png", "date": "2026-12-06T18:50"},
+  {"id": "createur-eric", "niveau": "champion", "fichier": "generations/createur-eric/champion.png", "date": "2026-12-06T18:54"},
+  {"id": "createur-eric", "niveau": "presentation", "fichier": "generations/createur-eric/presentation.png", "date": "2026-12-06T18:56"}
 ]
