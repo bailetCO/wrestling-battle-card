@@ -308,3 +308,12 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
   2. Mon Club : raccourcir le paragraphe « Mes lutteurs » maintenant que les paliers sont en route ?
   3. Tournois : dessiner aussi en arbre le tableau des matchs d'un tournoi en cours ?
 - À vérifier sur un vrai téléphone : les boutons « Défier » / « Transfert » d'un ami en ligne (impossible à voir depuis la machine de Claude, sans accès aux serveurs en ligne).
+
+## Réponses de Corentin (06/12/2026) : oui aux trois questions
+
+### Fait
+1. Compte : « English · bientôt » apparaît à côté de « Français » (pastille grise ; Français en jaune, c'est la langue choisie). Rien n'est branché : la traduction reste à faire.
+2. Mon Club : le paragraphe « Mes lutteurs » est raccourci à « Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. » Le reste (tournoi par équipe, boosters, saison, niveau maximum) est dans les paliers du club.
+3. Tournois : le tableau principal d'un tournoi individuel en cours est dessiné en arbre, avec une colonne par tour, du 1er tour à gauche jusqu'à la ceinture. On le fait glisser de côté sur téléphone. Ton lutteur est en rouge, le prochain combat est entouré en orange, le vainqueur de chaque match a un trait doré, le perdant est grisé. `arbreTableau()` dans `src/page/ecrans/tournois.ts`, styles `.arbre-tableau` / `.at-*`. Le tableau des perdants et les finales restent en listes (le tableau des perdants a des croisements qui ne se lisent pas bien en arbre sur un petit écran).
+- Vérifié avec un tournoi de 13 lutteurs (3 exemptés).
+- Vérifications : 1 025 tests réussis, types, construction, 34 photos : aucun problème nouveau.

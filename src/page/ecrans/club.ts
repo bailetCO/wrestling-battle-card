@@ -102,7 +102,7 @@ export function ecranMonClub(message = '') {
       </section>
       <section class="bloc">
         <h2>Mes lutteurs</h2>
-        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} pour le tournoi par équipe, qui se joue avec Mon équipe (en haut de la Collection). Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive. Ensuite, le club monte jusqu'au niveau ${K.niveauPlafond} sans rien de plus pour lui : ses médailles font la puissance de ton pôle (coffre chaque semaine, bonus en Championnat par équipe).</p>
+        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe.</p>
         <div class="club-places">${cases}</div>
       </section>
       ${paliersClub(niv)}
