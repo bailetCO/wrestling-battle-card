@@ -77,7 +77,7 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const med = `left:${g.med[0] - g.med[2] / 2}%;top:${g.med[1] - g.med[2] / 2 / RATIO_CADRE}%;width:${g.med[2]}%;height:${g.med[2] / RATIO_CADRE}%`;
   const stats = opts.mini ? '' : `
       <div class="cf-stats">
-        <span><small>ENDURANCE</small><b>${def.enduranceMax}</b></span>
+        <span><small>ENDURANCE</small><b>${String(Math.round(def.enduranceMax * 10) / 10).replace('.', ',')}</b></span>
         <span><small>FORCE</small><b>${def.force}</b></span>
         <span><small>RÉCUP.</small><b>${Math.round(def.recuperation * 100)} %</b></span>
       </div>

@@ -88,8 +88,8 @@ describe('Contre contre attaque', () => {
 
   it("seule la précision compte : un contre raté laisse passer l'attaque", () => {
     const depart = combatTest();
-    depart.joueurs[0].endurance = 30; // 76 % de chances : raté avec ce tirage
-    depart.joueurs[1].endurance = 55; // 100 %, et pas le double : l'attaque vaut 2
+    depart.joueurs[0].endurance = 40; // zone orange, 85 % : raté avec ce tirage
+    depart.joueurs[1].endurance = 70; // zone verte, 100 %, et pas le double : l'attaque vaut 2
     const e = tour(depart, c('contre'), c('attaque_base'), toujours(0.9));
     assert.equal(e.joueurs[0].score, 0);
     assert.equal(e.joueurs[1].score, 2);

@@ -44,7 +44,7 @@ test('Marcus Stonewell (usa) : nom, chiffres inchangés, illustration selon le n
   const m = trouverLutteur('usa')!;
   assert.equal(m.nom, 'Marcus Stonewell');
   assert.equal(m.rarete, 'legendaire');
-  assert.deepEqual([m.enduranceMax, m.force, m.recuperation], [67, 150, 0.31]);
+  assert.deepEqual([m.enduranceMax, m.force, m.recuperation], [70, 150, 0.31]); // endurance rééquilibrée le 06/12/2026 (zones)
   assert.equal(registre.lutteurs.usa.sources.legendaire.scenario, 'L03');
   assert.equal(registre.lutteurs.usa.sources.champion.scenario, 'CH03');
   // Carte ouverte : l'illustration du niveau atteint (Légendaire, puis Champion après fusion).

@@ -80,6 +80,7 @@ export const imageObjet = (id: string) => {
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}`;
+const nb = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
 export function effetObjet(id: string): string {
   const o = lireObjet(id);
   if (!o) return '';
@@ -87,14 +88,14 @@ export function effetObjet(id: string): string {
   switch (o.sorte) {
     case 'maillot':
       return O.maillotCase[n] > 0
-        ? `−${O.maillotCase[n]} d'endurance sur la case d'action de ton choix (jamais sous ${O.coutPlancher})`
-        : `−${O.maillotFamille[n]} d'endurance sur toutes les actions ${NOM_FAMILLE_OBJET[o.famille!]} (jamais sous ${O.coutPlancher})`;
-    case 'ecouteurs': return `La précision baisse ${pct(O.ecouteurs[n])} % moins quand l'endurance baisse`;
-    case 'casque': return `Chance de réussite minimale +${pct(O.casque[n])} points`;
-    case 'corde': return `Endurance +${O.corde[n]}`;
+        ? `L'action de la case de ton choix rend ${nb(O.maillotCase[n])} d'endurance quand elle réussit`
+        : `Toutes les actions ${NOM_FAMILLE_OBJET[o.famille!]} rendent ${nb(O.maillotFamille[n])} d'endurance quand elles réussissent`;
+    case 'ecouteurs': return `La zone verte (100 % de réussite) dure ${pct(O.ecouteurs[n])} % d'endurance de plus`;
+    case 'casque': return `Chance de réussite en zone rouge +${pct(O.casque[n])} points`;
+    case 'corde': return `Endurance +${nb(O.corde[n])}`;
     case 'poids': return `Force +${O.poids[n]}`;
     case 'serviette': return `Récupération +${pct(O.serviette[n])} points`;
-    case 'chaussures': return `Chance de réussite des attaques +${pct(O.chaussures[n])} points`;
+    case 'chaussures': return `Attaques et contres en zone orange ou rouge : réussite +${pct(O.chaussures[n])} points`;
   }
 }
 

@@ -78,101 +78,101 @@ export const NATIONS: DefNation[] = [
 type Ligne = [string, string, string, Nation, string, number, number, number, Rarete, Famille, string, string, boolean];
 const LIGNES: Ligne[] = [
   // ----- USA -----
-  ['usa', 'Marcus Stonewell', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
-  ['usa-7', 'Tucker Holloway', 'USA', 'usa', 'Lutteur de pression, très physique', 64, 165, 0.31, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['usa-6', 'Mason Blackridge', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 54, 145, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
+  ['usa', 'Marcus Stonewell', 'USA', 'usa', 'Lutteur de pression, très physique', 70, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
+  ['usa-7', 'Tucker Holloway', 'USA', 'usa', 'Lutteur de pression, très physique', 66, 165, 0.31, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['usa-6', 'Mason Blackridge', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 53, 145, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
   ['usa-9', 'Jaylen Brooks', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 57, 145, 0.36, 'rare', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
   ['usa-5', 'Caleb Ashford', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 50, 200, 0.42, 'rare', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['usa-4', 'Cameron Ashfield', 'USA', 'usa', 'Lutteur de pression, très physique', 65, 160, 0.29, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
+  ['usa-4', 'Cameron Ashfield', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 160, 0.29, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
   ['usa-defenseur', 'Tyler Monroe', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 53, 140, 0.39, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
   ['usa-explosif', 'Logan Steelvern', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 49, 200, 0.4, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['usa-8', 'Jayden Crosswell', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 51, 195, 0.4, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive matraquage relance', true],
-  ['usa-10', 'Darren Westford', 'USA', 'usa', 'Lutteur de pression, très physique', 61, 160, 0.3, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
+  ['usa-8', 'Jayden Crosswell', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 50, 195, 0.4, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive matraquage relance', true],
+  ['usa-10', 'Darren Westford', 'USA', 'usa', 'Lutteur de pression, très physique', 62, 160, 0.3, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
   // ----- Russie -----
   ['russie-pression', 'Ivan Kotov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 68, 175, 0.29, 'legendaire', 'attaque', 'double_jambe matraquage sprawl relance', 'ceinture_arriere defense grande_projection feinte', false],
-  ['russie-5', 'Sergei Volkov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 66, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
-  ['russie-8', 'Boris Velkarov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 63, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
+  ['russie-5', 'Sergei Volkov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 65, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
+  ['russie-8', 'Boris Velkarov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 65, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
   ['russie-contre', 'Pavel Zoravin', 'Russie', 'russie', 'Contre-attaquant patient', 51, 145, 0.48, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
   ['russie-6', 'Anton Zarev', 'Russie', 'russie', 'Contre-attaquant patient', 50, 145, 0.5, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
   ['russie-4', 'Dmitri Karsenov', 'Russie', 'russie', 'Technicien précis', 55, 170, 0.4, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['russie', 'Alexei Volzaren', 'Russie', 'russie', 'Technicien précis', 56, 170, 0.35, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['russie-9', 'Nikita Belzarin', 'Russie', 'russie', 'Contre-attaquant patient', 48, 145, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
-  ['russie-7', 'Timur Velkanov', 'Russie', 'russie', 'Technicien précis', 54, 170, 0.41, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['russie', 'Alexei Volzaren', 'Russie', 'russie', 'Technicien précis', 57, 170, 0.35, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['russie-9', 'Nikita Belzarin', 'Russie', 'russie', 'Contre-attaquant patient', 49, 145, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
+  ['russie-7', 'Timur Velkanov', 'Russie', 'russie', 'Technicien précis', 53, 170, 0.41, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
   ['russie-10', 'Alexei Voranek', 'Russie', 'russie', 'Technicien précis', 56, 165, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
   // ----- Japon -----
-  ['japon-5', 'Takeshi Kurogane', 'Japon', 'japon', 'Technicien, ceinture et relances', 53, 165, 0.54, 'legendaire', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', false],
-  ['japon-8', 'Kenzo Takemori', 'Japon', 'japon', 'Technicien, ceinture et relances', 51, 165, 0.53, 'epique', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe matraquage esquive', false],
-  ['japon-contre', 'Haru Kazemori', 'Japon', 'japon', 'Contre-attaquant insaisissable', 51, 140, 0.48, 'epique', 'contre', 'attaque_base esquive contre matraquage', 'relance parade feinte simple_jambe', false],
+  ['japon-5', 'Takeshi Kurogane', 'Japon', 'japon', 'Technicien, ceinture et relances', 50, 165, 0.54, 'legendaire', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', false],
+  ['japon-8', 'Kenzo Takemori', 'Japon', 'japon', 'Technicien, ceinture et relances', 49, 165, 0.53, 'epique', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe matraquage esquive', false],
+  ['japon-contre', 'Haru Kazemori', 'Japon', 'japon', 'Contre-attaquant insaisissable', 53, 140, 0.48, 'epique', 'contre', 'attaque_base esquive contre matraquage', 'relance parade feinte simple_jambe', false],
   ['japon-4', 'Ren Kazemori', 'Japon', 'japon', 'Rapide et explosif', 43, 180, 0.65, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance parade attaque_base', false],
   ['japon-6', 'Renji Kurozane', 'Japon', 'japon', 'Contre-attaquant insaisissable', 50, 145, 0.49, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
-  ['japon-technicien', 'Kaito Arashino', 'Japon', 'japon', 'Technicien, ceinture et relances', 48, 160, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
-  ['japon-10', 'Sora Takemori', 'Japon', 'japon', 'Rapide et explosif', 42, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
+  ['japon-technicien', 'Kaito Arashino', 'Japon', 'japon', 'Technicien, ceinture et relances', 47, 160, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
+  ['japon-10', 'Sora Takemori', 'Japon', 'japon', 'Rapide et explosif', 44, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
   ['japon-7', 'Riku Moriyama', 'Japon', 'japon', 'Rapide et explosif', 42, 215, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage attaque_base relance parade', true],
   ['japon-9', 'Daichi Kazehara', 'Japon', 'japon', 'Contre-attaquant insaisissable', 48, 140, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance matraquage simple_jambe', true],
   ['japon', 'Haruto Mizunari', 'Japon', 'japon', 'Rapide et explosif', 41, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
   // ----- Iran -----
   ['iran-2', 'Kian Rostavari', 'Iran', 'iran', 'Lutteur de pression, très physique', 67, 160, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['iran-10', 'Kian Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 59, 240, 0.44, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
+  ['iran-10', 'Kian Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 61, 240, 0.44, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
   ['iran-1', 'Farhad Zandavar', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 59, 240, 0.45, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
   ['iran-5', 'Reza Navzaren', 'Iran', 'iran', 'Lutteur de pression, très physique', 64, 155, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
-  ['iran-8', 'Reza Mousavi', 'Iran', 'iran', 'Lutteur de pression, très physique', 64, 165, 0.28, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['iran-8', 'Reza Mousavi', 'Iran', 'iran', 'Lutteur de pression, très physique', 66, 165, 0.28, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
   ['iran-7', 'Arman Navid', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 56, 230, 0.45, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
   ['iran-9', 'Reza Mehradin', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.38, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['iran-3', 'Arash Zandivar', 'Iran', 'iran', 'Technicien précis', 57, 170, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['iran-3', 'Arash Zandivar', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
   ['iran-4', 'Arash Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 57, 235, 0.41, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
-  ['iran-6', 'Reza Kaviranel', 'Iran', 'iran', 'Technicien précis', 56, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
+  ['iran-6', 'Reza Kaviranel', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
   // ----- Géorgie -----
   ['georgie-2', 'Levan Kvaratskhelia', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 62, 240, 0.42, 'legendaire', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
   ['georgie-5', 'Davit Kordaneli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 58, 235, 0.46, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', false],
   ['georgie-1', 'Luka Meskari', 'Géorgie', 'georgie', 'Puissant et athlétique', 72, 215, 0.49, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
   ['georgie-8', 'Davit Karsheli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 58, 240, 0.42, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
-  ['georgie-9', 'Levan Tseradeli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 49, 155, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', false],
+  ['georgie-9', 'Levan Tseradeli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 48, 155, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', false],
   ['georgie-6', 'Giorgi Vardaneli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 48, 160, 0.54, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', true],
-  ['georgie-3', 'Giorgi Kvaratskheli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 47, 160, 0.54, 'commune', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
+  ['georgie-3', 'Giorgi Kvaratskheli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 45, 160, 0.54, 'commune', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
   ['georgie-10', 'Luka Makhareli', 'Géorgie', 'georgie', 'Puissant et athlétique', 67, 235, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'feinte double_jambe defense german_suplex', true],
   ['georgie-7', 'Nika Darsveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 67, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte german_suplex defense', true],
   ['georgie-4', 'Lasha Bakurveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 66, 230, 0.51, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'feinte double_jambe defense german_suplex', true],
   // ----- Azerbaïdjan -----
   ['azerbaidjan-1', 'Elvin Narzade', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 55, 195, 0.43, 'legendaire', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
   ['azerbaidjan-10', 'Emin Zardanel', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 54, 190, 0.41, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive matraquage relance', false],
-  ['azerbaidjan-4', 'Tural Arazli', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 53, 195, 0.39, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['azerbaidjan-9', 'Murad Zervanel', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 48, 165, 0.45, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
+  ['azerbaidjan-4', 'Tural Arazli', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 52, 195, 0.39, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
+  ['azerbaidjan-9', 'Murad Zervanel', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 50, 165, 0.45, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
   ['azerbaidjan-6', 'Azad Kerimzal', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 52, 165, 0.4, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
   ['azerbaidjan-3', 'Nijat Kazveri', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 49, 165, 0.44, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
-  ['azerbaidjan-2', 'Kamran Vezari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 51, 150, 0.47, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
-  ['azerbaidjan-7', 'Rashad Alverzan', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 51, 200, 0.39, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['azerbaidjan-5', 'Orkhan Velzari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 48, 150, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', true],
+  ['azerbaidjan-2', 'Kamran Vezari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 50, 150, 0.47, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
+  ['azerbaidjan-7', 'Rashad Alverzan', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 49, 200, 0.39, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
+  ['azerbaidjan-5', 'Orkhan Velzari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 49, 150, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', true],
   ['azerbaidjan-8', 'Farid Zeyran', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 50, 150, 0.49, 'commune', 'contre', 'attaque_base esquive contre feinte', 'relance parade simple_jambe matraquage', true],
   // ----- Turquie -----
-  ['turquie-1', 'Ozan Karaberen', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 64, 160, 0.34, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
-  ['turquie-3', 'Emre Yildizhan', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 53, 165, 0.43, 'epique', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
-  ['turquie-4', 'Burak Demirven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 66, 155, 0.3, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
-  ['turquie-10', 'Kerem Aydorel', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 62, 160, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['turquie-5', 'Mert Yalderen', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', false],
-  ['turquie-6', 'Cem Toprakel', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 49, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
-  ['turquie-7', 'Tolga Yildarven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 62, 155, 0.31, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', true],
-  ['turquie-9', 'Deniz Akveren', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 48, 155, 0.46, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', true],
+  ['turquie-1', 'Ozan Karaberen', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 66, 160, 0.34, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
+  ['turquie-3', 'Emre Yildizhan', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 50, 165, 0.43, 'epique', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
+  ['turquie-4', 'Burak Demirven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 67, 155, 0.3, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
+  ['turquie-10', 'Kerem Aydorel', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 64, 160, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['turquie-5', 'Mert Yalderen', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 65, 155, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', false],
+  ['turquie-6', 'Cem Toprakel', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 47, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
+  ['turquie-7', 'Tolga Yildarven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 64, 155, 0.31, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', true],
+  ['turquie-9', 'Deniz Akveren', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 46, 155, 0.46, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', true],
   ['turquie-2', 'Emir Karatay', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 61, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
   ['turquie-8', 'Selim Karaveren', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 60, 160, 0.38, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
   // ----- Ouzbékistan -----
   ['ouzbekistan-3', 'Jasur Rakhimel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 66, 180, 0.49, 'legendaire', 'feinte', 'simple_jambe feinte esquive bras_roule', 'relance double_jambe matraquage sprawl', false],
-  ['ouzbekistan-6', 'Dilshod Akhvarel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 60, 185, 0.52, 'epique', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
-  ['ouzbekistan-1', 'Javokhir Rashidov', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 71, 235, 0.5, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
-  ['ouzbekistan-7', 'Bakhrom Tavren', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 68, 235, 0.5, 'rare', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', false],
-  ['ouzbekistan-2', 'Timur Zarvani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 58, 165, 0.36, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', false],
+  ['ouzbekistan-6', 'Dilshod Akhvarel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 58, 185, 0.52, 'epique', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
+  ['ouzbekistan-1', 'Javokhir Rashidov', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 70, 235, 0.5, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
+  ['ouzbekistan-7', 'Bakhrom Tavren', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 66, 235, 0.5, 'rare', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', false],
+  ['ouzbekistan-2', 'Timur Zarvani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 57, 165, 0.36, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', false],
   ['ouzbekistan-10', 'Rustam Bekzarel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 68, 240, 0.5, 'rare', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', true],
-  ['ouzbekistan-9', 'Bekzod Nurakov', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 56, 175, 0.49, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', true],
-  ['ouzbekistan-4', 'Sardor Mirzavel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 68, 230, 0.49, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', true],
+  ['ouzbekistan-9', 'Bekzod Nurakov', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 53, 175, 0.49, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', true],
+  ['ouzbekistan-4', 'Sardor Mirzavel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 67, 230, 0.49, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', true],
   ['ouzbekistan-5', 'Otabek Mirzanel', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 55, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'relance bras_roule esquive simple_jambe', true],
-  ['ouzbekistan-8', 'Ulugbek Ravzani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 56, 165, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
+  ['ouzbekistan-8', 'Ulugbek Ravzani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 55, 165, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
   // ----- Kazakhstan -----
   ['kazakhstan-2', 'Arlan Sarybek', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 58, 140, 0.4, 'legendaire', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
   ['kazakhstan-3', 'Arsen Zhetarov', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 52, 195, 0.41, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
   ['kazakhstan-5', 'Nurlan Bekzaren', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 55, 150, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
-  ['kazakhstan-1', 'Askar Nurzhanek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 59, 230, 0.41, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
+  ['kazakhstan-1', 'Askar Nurzhanek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 60, 230, 0.41, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
   ['kazakhstan-4', 'Aldar Bektemir', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 55, 230, 0.46, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
-  ['kazakhstan-6', 'Alikhan Tursanek', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 51, 195, 0.4, 'rare', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['kazakhstan-7', 'Barys Tulegen', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 55, 240, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
+  ['kazakhstan-6', 'Alikhan Tursanek', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 50, 195, 0.4, 'rare', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
+  ['kazakhstan-7', 'Barys Tulegen', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 56, 240, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
   ['kazakhstan-9', 'Nurlan Zhaksylyk', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 49, 195, 0.41, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
   ['kazakhstan-8', 'Damir Altayven', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 53, 145, 0.38, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
   ['kazakhstan-10', 'Bauran Sarybek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 55, 235, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
@@ -182,7 +182,7 @@ const LIGNES: Ligne[] = [
   ['kirghizistan-8', 'Ermek Ak-Toren', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 51, 165, 0.44, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
   ['kirghizistan-4', 'Aibek Tashven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 44, 180, 0.61, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', false],
   ['kirghizistan-6', 'Nurlan Temirbek', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 64, 150, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', false],
-  ['kirghizistan-2', 'Nursultan Akverek', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 52, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['kirghizistan-2', 'Nursultan Akverek', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 50, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
   ['kirghizistan-9', 'Temirlan Arzakev', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 61, 150, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
   ['kirghizistan-7', 'Aibek Saryven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 41, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
   ['kirghizistan-3', 'Kubat Arkenov', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 57, 155, 0.39, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
@@ -194,21 +194,21 @@ const LIGNES: Ligne[] = [
   ['afrique-5', 'Idriss Kévaré', 'Ghana', 'afrique', 'Explosif, feintes et bras roulés', 56, 175, 0.52, 'rare', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
   ['afrique-defenseur', 'Issa Dambaré', 'Afrique', 'afrique', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.37, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', false],
   ['afrique-9', 'Ousmane Tiraré', 'Sénégal', 'afrique', 'Défenseur, immense réserve d\'énergie', 63, 155, 0.36, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', true],
-  ['afrique-8', 'Koffi Banzaré', 'Cameroun', 'afrique', 'Explosif, feintes et bras roulés', 51, 185, 0.53, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe matraquage relance sprawl', true],
+  ['afrique-8', 'Koffi Banzaré', 'Cameroun', 'afrique', 'Explosif, feintes et bras roulés', 50, 185, 0.53, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe matraquage relance sprawl', true],
   ['afrique-10', 'Moussa Darsané', 'Côte d\'Ivoire', 'afrique', 'Puissant et athlétique', 66, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', true],
   ['afrique-6', 'Lamine N’Darven', 'Nigeria', 'afrique', 'Défenseur, immense réserve d\'énergie', 61, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
   ['afrique-7', 'Malick Sombaré', 'Sénégal', 'afrique', 'Puissant et athlétique', 67, 240, 0.49, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', true],
   // ----- Europe -----
-  ['europe-technicien', 'Mathis Valcourt', 'Europe', 'europe', 'Technicien, feintes et ceintures', 57, 160, 0.43, 'legendaire', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
+  ['europe-technicien', 'Mathis Valcourt', 'Europe', 'europe', 'Technicien, feintes et ceintures', 55, 160, 0.43, 'legendaire', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
   ['europe-puissant', 'Viktor Eisenvar', 'Europe', 'europe', 'Poids lourd, suplex dévastateur', 59, 240, 0.43, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
   ['europe-4', 'Adrian Valdoren', 'France', 'europe', 'Équilibré, solide partout', 53, 160, 0.43, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
   ['europe', 'Lukas Müller', 'Europe', 'europe', 'Équilibré, solide partout', 51, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
   ['europe-6', 'Armand Valtoren', 'Italie', 'europe', 'Poids lourd, suplex dévastateur', 58, 230, 0.43, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
-  ['europe-5', 'Leon Vossner', 'Allemagne', 'europe', 'Technicien, feintes et ceintures', 49, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
-  ['europe-8', 'Elias Varden', 'Suisse', 'europe', 'Technicien, feintes et ceintures', 49, 160, 0.42, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre bras_roule esquive matraquage', true],
+  ['europe-5', 'Leon Vossner', 'Allemagne', 'europe', 'Technicien, feintes et ceintures', 47, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
+  ['europe-8', 'Elias Varden', 'Suisse', 'europe', 'Technicien, feintes et ceintures', 46, 160, 0.42, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre bras_roule esquive matraquage', true],
   ['europe-9', 'Erik Nordvahl', 'France', 'europe', 'Poids lourd, suplex dévastateur', 55, 230, 0.43, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
-  ['europe-10', 'Viktor Arden', 'Belgique', 'europe', 'Équilibré, solide partout', 52, 165, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
-  ['europe-7', 'Lukas Reinhardt', 'France', 'europe', 'Équilibré, solide partout', 50, 170, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['europe-10', 'Viktor Arden', 'Belgique', 'europe', 'Équilibré, solide partout', 50, 165, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['europe-7', 'Lukas Reinhardt', 'France', 'europe', 'Équilibré, solide partout', 51, 170, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
 ];
 
 // Action de Champion : chaque carte qui devient Champion du Monde par fusion débloque une nouvelle
@@ -241,16 +241,16 @@ export const LUTTEURS: DefLutteur[] = LIGNES.map(([id, nom, origine, nation, sty
 // plus d'endurance et de force (équilibrage par simulation : environ 65 % de victoires).
 // [id, nom, origine, endurance, force, légendaire de référence]
 const LIGNES_CHAMPIONS: [string, string, string, number, number, string][] = [
-  ['champion-usa', 'Brody Callahan', 'USA', 68, 158, 'usa'],
-  ['champion-russie', 'Aleksandr Voronine', 'Russie', 71, 184, 'russie-pression'],
-  ['champion-japon', 'Takeru Hoshino', 'Japon', 53, 173, 'japon-5'],
+  ['champion-usa', 'Brody Callahan', 'USA', 71, 158, 'usa'],
+  ['champion-russie', 'Aleksandr Voronine', 'Russie', 73, 184, 'russie-pression'],
+  ['champion-japon', 'Takeru Hoshino', 'Japon', 52, 173, 'japon-5'],
   ['champion-iran', 'Kourosh Rahimzadeh', 'Iran', 68, 160, 'iran-2'],
   ['champion-georgie', 'Nodar Kvachadze', 'Géorgie', 63, 252, 'georgie-2'],
-  ['champion-azerbaidjan', 'Ilkin Mammadzade', 'Azerbaïdjan', 58, 195, 'azerbaidjan-1'],
+  ['champion-azerbaidjan', 'Ilkin Mammadzade', 'Azerbaïdjan', 56, 195, 'azerbaidjan-1'],
   ['champion-turquie', 'Selim Karadağ', 'Turquie', 67, 168, 'turquie-1'],
   ['champion-ouzbekistan', 'Rustamjon Toshpulatov', 'Ouzbékistan', 79, 180, 'ouzbekistan-3'],
-  ['champion-kazakhstan', 'Nurbol Zhanuzakov', 'Kazakhstan', 59, 147, 'kazakhstan-2'],
-  ['champion-kirghizistan', 'Bakytbek Asanov', 'Kirghizistan', 51, 226, 'kirghizistan-1'],
+  ['champion-kazakhstan', 'Nurbol Zhanuzakov', 'Kazakhstan', 60, 147, 'kazakhstan-2'],
+  ['champion-kirghizistan', 'Bakytbek Asanov', 'Kirghizistan', 50, 226, 'kirghizistan-1'],
   ['champion-afrique', 'Mamadou Diagne', 'Sénégal', 73, 252, 'afrique-4'],
   ['champion-europe', 'Maxime Verdier', 'France', 60, 168, 'europe-technicien'],
 ];
@@ -312,10 +312,11 @@ export const REGLES = {
   periodesPourGagner: 2,
   ecartSuperiorite: 10,
 
-  // Précision = (100 + endurance) / 200. Chance de réussir une action : 100 % tant que l'endurance
-  // est au moins `partPleine` de l'endurance max du lutteur (la moitié ; avant le 28/11/2026 : 50
-  // d'endurance pour tout le monde), puis elle baisse régulièrement jusqu'à `chanceMinimale` à 0.
-  precision: { partPleine: 0.5, chanceMinimale: 0.4 },
+  // Précision = (100 + endurance) / 200. Chance de réussir une action : 3 zones de couleur sur la barre
+  // d'endurance (choix de Corentin, 06/12/2026) : verte (au moins `zoneVerte` de l'endurance max) 100 %,
+  // orange (au moins `zoneRouge`) `chanceOrange`, rouge (en dessous) `chanceRouge`.
+  // Avant : 100 % jusqu'à la moitié de l'endurance max, puis baisse régulière jusqu'à 40 % à 0.
+  precision: { zoneVerte: 2 / 3, zoneRouge: 1 / 3, chanceOrange: 0.85, chanceRouge: 0.6 },
 
   // Feinte réussie : +2 points sur la prochaine attaque ou le prochain contre réussi, pendant 2 tours
   // (le bonus sert une seule fois ; une nouvelle feinte réussie le relance pour 2 tours).
@@ -805,19 +806,24 @@ export const REGLES = {
   // Ils comptent partout, en ligne et dans les tournois compris. Niveaux I, II, III (indice 1 à 3).
   objets: {
     niveaux: [1, 2, 3] as const,
-    // Maillot (un par famille d'action) : I et II baissent le coût de l'action d'une case du deck (au choix
-    // du joueur, quelle que soit sa famille) ; III baisse toutes les actions de la famille du maillot.
-    maillotCase: [0, 1, 2, 0] as const, // niveau → endurance en moins sur la case choisie (III : 0)
-    maillotFamille: [0, 0, 0, 1] as const, // niveau → endurance en moins sur chaque action de la famille
-    coutPlancher: 2, // un objet ne fait jamais passer le coût d'une action sous 2 (déjà plus bas : inchangé)
-    ecouteurs: [0, 0.05, 0.1, 0.15] as const, // part de la baisse de précision en moins (5, 10, 15 %)
-    casque: [0, 0.03, 0.06, 0.09] as const, // chance de réussite minimale en plus (+3, +6, +9 points)
-    corde: [0, 1, 2, 3] as const, // endurance max en plus
-    poids: [0, 5, 10, 15] as const, // force en plus
-    serviette: [0, 0.01, 0.02, 0.03] as const, // récupération en plus (+1, +2, +3 points)
-    chaussures: [0, 0.02, 0.04, 0.06] as const, // chance de réussite des attaques en plus (+2, +4, +6 points ; 05/12/2026)
+    // Maillot (un par famille d'action) : I et II agissent sur l'action d'une case du deck (au choix du joueur,
+    // quelle que soit sa famille) ; III sur toutes les actions de la famille du maillot. Depuis le 06/12/2026
+    // (choix de Corentin) : quand cette action réussit (tirage de précision passé), elle rend de l'endurance.
+    // Avant : elle coûtait 1 ou 2 de moins (trop fort : +8 à +13 points de victoire).
+    maillotCase: [0, 0.3, 0.9, 0] as const, // niveau → endurance rendue par l'action de la case choisie (III : 0)
+    maillotFamille: [0, 0, 0, 1.1] as const, // niveau → endurance rendue par chaque action de la famille
+    ecouteurs: [0, 0.065, 0.12, 0.28] as const, // la zone verte descend de cette part de l'endurance max (06/12/2026)
+    casque: [0, 0.05, 0.15, 0.25] as const, // chance de réussite en zone rouge en plus (06/12/2026)
+    corde: [0, 0.4, 0.9, 2] as const, // endurance max en plus (à virgule depuis le 06/12/2026)
+    poids: [0, 15, 45, 94] as const, // force en plus
+    serviette: [0, 0.009, 0.022, 0.047] as const, // récupération en plus (+1, +2, +3 points)
+    chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
+    chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
   },
+  // Équilibre des objets (Corentin, 06/12/2026) : chaque objet d'un même niveau vise le même gain de victoires
+  // (en points, deux lutteurs forts) ; scripts/equilibrer-objets.ts cherche les chiffres ci-dessus.
+  equilibreObjets: { gainVise: [2, 4, 7] as const },
   // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
   // par Corentin avant d'apparaître. Format des illustrations du jeu (3:2, comme 1152 × 768).
   photos: {
