@@ -345,3 +345,15 @@ test('groupe WBC : Johnny et Marwan, cachés jusqu\'au mardi 15 décembre, numé
   }
   assert.deepEqual(['noel-johnny', 'noel-marwan'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24]);
 });
+
+test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'écart au plus (Corentin, 06/12/2026)', async () => {
+  const { SERIE_NOEL, PUISSANCE_NOEL: P } = await import('../src/moteur/config');
+  const { PUISSANCES } = await import('../src/page/puissances');
+  const groupe = SERIE_NOEL.filter((c) => c.groupe === 'wbc' && c.illustree).map((c) => c.id);
+  assert.ok(groupe.length >= 2);
+  for (const niv of ['legendaire', 'champion'] as const) {
+    const notes = groupe.map((id) => PUISSANCES[id][niv]!);
+    for (const [k, id] of groupe.entries()) assert.ok(notes[k] >= P[niv], `${id} ${niv} : ${notes[k]} < ${P[niv]}`);
+    assert.ok(Math.max(...notes) - Math.min(...notes) <= P.ecartMax, `${niv} : écart ${notes.join(' / ')}`);
+  }
+});

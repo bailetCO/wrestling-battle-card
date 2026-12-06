@@ -1330,7 +1330,7 @@ export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion �
 export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe', polenord: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string; renfort?: number }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'cocoach' },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kirghizistan' },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kazakhstan' },
@@ -1361,7 +1361,9 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Noël WBC (Corentin, 06/12/2026 ; images générées par la session Chrome, validées le 06/12). Aucun Légendaire libre :
   // comme StickiFlo, ils partagent un modèle de la collection classique (Rifat, Jo), avec une action de feinte (famille
   // WBC) et des actions différentes l'un de l'autre (règle de la famille).
-  { id: 'noel-johnny', nation: 'europe', createur: 'Johnny', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'iran-2' },
+  // renfort (Corentin, 06/12/2026) : puissance d'au moins 66 en Légendaire et 72 en Champion, 3 points d'écart au plus
+  // entre les deux cartes : Johnny +6 % (force, endurance, récupération), en plus du bonus Noël.
+  { id: 'noel-johnny', nation: 'europe', createur: 'Johnny', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'iran-2', renfort: 0.06 },
   { id: 'noel-marwan', nation: 'europe', createur: 'Marwan', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'kazakhstan-2', style: 'Feinteur et contreur' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
@@ -1543,15 +1545,20 @@ export const CARTES_SPECIALES: DefLutteur[] = [DARIUS, COCOACH];
 // Bonus de la série Noël (Corentin, 02/12/2026) : +3 % d'endurance, de force et de récupération sur toutes ses
 // cartes, partout (en ligne aussi), en plus des buffs (hors de leur plafond). Inclus dans leurs statistiques.
 export const BONUS_SERIE_NOEL = 0.03;
+// Puissance demandée pour les nouvelles cartes Noël (Corentin, 06/12/2026) : au moins 66 en Légendaire et 72 en
+// Champion du Monde, et 3 points d'écart au plus entre les cartes d'un même groupe (contrôlé par les tests).
+export const PUISSANCE_NOEL = { legendaire: 66, champion: 72, ecartMax: 3 };
 const avecBonusNoel = (d: DefLutteur): DefLutteur => ({ ...d,
   force: Math.round(d.force * (1 + BONUS_SERIE_NOEL)),
   enduranceMax: Math.round(d.enduranceMax * (1 + BONUS_SERIE_NOEL)),
   recuperation: Math.round(d.recuperation * (1 + BONUS_SERIE_NOEL) * 1000) / 1000 });
+// Renfort d'une carte (champ renfort de SERIE_NOEL) : pourcentage en plus sur force, endurance et récupération.
+const avecRenfort = (d: DefLutteur, r = 0): DefLutteur => (r ? { ...d, force: Math.round(d.force * (1 + r)), enduranceMax: Math.round(d.enduranceMax * (1 + r)), recuperation: Math.round(d.recuperation * (1 + r) * 1000) / 1000 } : d);
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
-  return avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
+  return avecRenfort(avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
     familleNoel: c.groupe ?? 'bleu', familleSpeciale: FAMILLES_NOEL[c.groupe ?? 'bleu'].speciale,
-    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] });
+    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] }), c.renfort);
 });
 
 // Collection classique (Corentin, 03/12/2026) : les mêmes 12 personnes que la série Noël, en arène WBC et maillot
