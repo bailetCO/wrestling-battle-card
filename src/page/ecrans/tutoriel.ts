@@ -1,5 +1,6 @@
 // Règles et grand tutoriel.
 
+import { brancherGlissants } from './glissant';
 import { trouverLutteur, NIVEAUX, REGLES } from '../../moteur';
 import { Partie } from '../partie';
 import { activerReflets } from '../carte';
@@ -60,6 +61,7 @@ export function ecranRegles() {
       </details>
       <a class="principal lien-bouton marge" href="#tutoriel">Essayer avec le tutoriel</a>
     </main>`;
+  brancherGlissants(app);
   window.scrollTo(0, 0);
 }
 

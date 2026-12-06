@@ -7,6 +7,7 @@
 // « Débloquer le pass » : fenêtre de présentation ; le paiement arrive à l'étape 8b (en attendant,
 // l'administrateur peut offrir des jours de pass avec « Créditer un joueur »).
 
+import { brancherGlissants, glissant } from './glissant';
 import { fenetreAchat, paiementsFermes } from './achat';
 import { REGLES, type RecompensePass } from '../../moteur';
 import { sauver } from '../collection';
@@ -94,13 +95,11 @@ export function ecranPass() {
       ${onglet === 'recompenses' ? `
         ${nbDispo > 1 ? `<button class="principal ps-tout" data-tout>Tout prendre (${nbDispo})</button>` : ''}
         <div class="ps-colonnes"><span>Gratuit</span><span></span><span>${P().nom}</span></div>
-        <ol class="ps-echelle">
-          ${paliers.map((n) => `<li class="ps-ligne${n <= atteint ? ' atteint' : ''}${n === atteint + 1 ? ' suivant' : ''}">
+        ${glissant(`pass:${atteint}`, paliers.map((n) => `<li class="ps-ligne${n <= atteint ? ' atteint' : ''}${n === atteint + 1 ? ' suivant' : ''}">
             ${caseRecompense(recompenseGratuite(n), n, 'gratuit', atteint, p.gratuits, true)}
             <span class="ps-numero"><b>${n}</b></span>
             ${caseRecompense(recompensePremium(n), n, 'premium', atteint, p.premium, actif)}
-          </li>`).join('')}
-        </ol>` : `
+          </li>`), { parPage: REGLES.glissant.paliersPass, classe: 'ps-echelle', balise: 'ol', depart: Math.min(atteint, P().paliers - 1) / REGLES.glissant.paliersPass })}` : `
         <section class="bloc">
           <h2>Quêtes du jour du pass</h2>
           ${actif ? '' : `<p class="note">${icone('cadenas', 'ps-mini-cadenas')} Débloque le pass pour faire ces quêtes : elles rapportent beaucoup de points.</p>`}
@@ -130,9 +129,9 @@ export function ecranPass() {
     ...dispo.gratuit.map((palier) => ({ rangee: 'gratuit' as const, palier })),
     ...dispo.premium.map((palier) => ({ rangee: 'premium' as const, palier })),
   ]));
-  // Faire défiler jusqu'au palier en cours.
-  app.querySelector('.ps-ligne.suivant')?.scrollIntoView({ block: 'center' });
-  if (!app.querySelector('.ps-ligne.suivant')) window.scrollTo(0, 0);
+  // Menu glissant (06/12/2026) : les paliers par pages de 6, ouvert sur la page du prochain palier.
+  brancherGlissants(app);
+  window.scrollTo(0, 0);
 }
 
 function prendre(liste: { rangee: 'gratuit' | 'premium'; palier: number }[]) {

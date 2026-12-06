@@ -3986,3 +3986,16 @@ body.chrono-urgent .combat .choisis-vite {
 .glissant-fleche:disabled { background: linear-gradient(180deg, #5d6680, #3f475d); box-shadow: 0 4px 0 #2a3042; opacity: .55; cursor: default; }
 .glissant-compte { min-width: 54px; text-align: center; font: 700 16px var(--police-texte, inherit); color: #fff; }
 .glissant-page.marque-page .marque-carte { margin: 4px 0; }
+
+/* Menus glissants, étape 2 (06/12/2026) : Histoire (5 quêtes par page), Pass Lutteur (6 paliers), Règles (un mode
+   de jeu par page), et la barre de raccourcis collée de la Boutique. */
+.histoire-glissant { margin: 0 16px 24px; }
+.glissant-page.etapes-histoire, .glissant-page.ps-echelle { margin: 0; align-content: start; }
+.glissant-page.liste-regles.mode-page { margin: 0; padding-left: 4px; list-style: none; }
+.glissant-page.liste-regles.mode-page li { margin: 0; }
+.raccourcis { position: sticky; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 16px 8px; margin: 0 0 6px;
+  background: linear-gradient(var(--nuit) 85%, transparent); }
+.raccourcis::-webkit-scrollbar { display: none; }
+.raccourcis button { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 14px; min-height: 36px; cursor: pointer;
+  font: 700 14px var(--police-texte, inherit); color: #fff; background: linear-gradient(180deg, #3d7bff, #2152c9); box-shadow: 0 3px 0 #173a8a; }
+.raccourcis button:active { transform: translateY(2px); box-shadow: 0 1px 0 #173a8a; }
