@@ -19,5 +19,9 @@
   {"id": "europe-puissant", "niveau": "epique", "fichier": "generations/europe-puissant/epique.png", "date": "2026-12-05T22:04"},
   {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:06"},
   {"id": "europe-puissant", "niveau": "champion", "fichier": "generations/europe-puissant/champion.png", "date": "2026-12-05T22:07"},
-  {"id": "europe-puissant", "niveau": "presentation", "fichier": "generations/europe-puissant/presentation.png", "date": "2026-12-05T22:08"}
+  {"id": "europe-puissant", "niveau": "presentation", "fichier": "generations/europe-puissant/presentation.png", "date": "2026-12-05T22:08"},
+  {"id": "europe-4", "niveau": "epique", "fichier": "generations/europe-4/epique.png", "date": "2026-12-05T22:11"},
+  {"id": "europe-4", "niveau": "legendaire", "fichier": "generations/europe-4/legendaire.png", "date": "2026-12-05T22:12"},
+  {"id": "europe-4", "niveau": "champion", "fichier": "generations/europe-4/champion.png", "date": "2026-12-05T22:13"},
+  {"id": "europe-4", "niveau": "presentation", "fichier": "generations/europe-4/presentation.png", "date": "2026-12-05T22:15"}
 ]
