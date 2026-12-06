@@ -95,7 +95,7 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 56 | 175 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
 | Issa Dambaré (Afrique) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 37 % | Bras roulé, Sprawl, Contre, Feinte |  |
 | Ousmane Tiraré (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 63 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 51 | 185 | 53 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
+| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 50 | 185 | 53 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
 | Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 66 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 | Lamine N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 67 | 240 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
@@ -107,15 +107,15 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 66 | 180 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 60 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 71 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 68 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Timur Zarvani (Ouzbékistan) | Rare | Technicien précis | 58 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte |  |
+| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 58 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
+| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 70 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
+| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 66 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
+| Timur Zarvani (Ouzbékistan) | Rare | Technicien précis | 57 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte |  |
 | Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 68 | 240 | 50 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 56 | 175 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 68 | 230 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
+| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 53 | 175 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
+| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 67 | 230 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 | Otabek Mirzanel (Ouzbékistan) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 56 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 55 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Kirghizistan (arène : 3e)
 
@@ -128,7 +128,7 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Ermek Ak-Toren (Kirghizistan) | Épique | Équilibré, solide partout | 51 | 165 | 44 % | Attaque, Défense, Feinte, Contre |  |
 | Aibek Tashven (Kirghizistan) | Rare | Rapide et explosif | 44 | 180 | 61 % | Simple jambe, Feinte, Esquive, Contre |  |
 | Nurlan Temirbek (Kirghizistan) | Rare | Défenseur, immense réserve d'énergie | 64 | 150 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Nursultan Akverek (Kirghizistan) | Rare | Équilibré, solide partout | 52 | 165 | 42 % | Attaque, Défense, Feinte, Contre | oui |
+| Nursultan Akverek (Kirghizistan) | Rare | Équilibré, solide partout | 50 | 165 | 42 % | Attaque, Défense, Feinte, Contre | oui |
 | Temirlan Arzakev (Kirghizistan) | Commune | Défenseur, immense réserve d'énergie | 61 | 150 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Aibek Saryven (Kirghizistan) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
 | Kubat Arkenov (Kirghizistan) | Commune | Défenseur, immense réserve d'énergie | 57 | 155 | 39 % | Bras roulé, Sprawl, Contre, Feinte | oui |
@@ -141,15 +141,15 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kian Rostavari (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
+| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 61 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
 | Farhad Zandavar (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
 | Reza Navzaren (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 66 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Arman Navid (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 | Reza Mehradin (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Arash Zandivar (Iran) | Commune | Technicien précis | 57 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Zandivar (Iran) | Commune | Technicien précis | 55 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 | Arash Mehravan (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
-| Reza Kaviranel (Iran) | Commune | Technicien précis | 56 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Reza Kaviranel (Iran) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Géorgie (arène : 5e)
 
@@ -161,9 +161,9 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Davit Kordaneli (Géorgie) | Épique | Poids lourd, suplex dévastateur | 58 | 235 | 46 % | German suplex, Défense, Matraquage, Contre |  |
 | Luka Meskari (Géorgie) | Épique | Puissant et athlétique | 72 | 215 | 49 % | Grande projection, Sprawl, Bras roulé, Relance |  |
 | Davit Karsheli (Géorgie) | Rare | Poids lourd, suplex dévastateur | 58 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
-| Levan Tseradeli (Géorgie) | Rare | Technicien, ceinture et relances | 49 | 155 | 55 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Levan Tseradeli (Géorgie) | Rare | Technicien, ceinture et relances | 48 | 155 | 55 % | Ceinture arrière, Feinte, Parade, Relance |  |
 | Giorgi Vardaneli (Géorgie) | Rare | Technicien, ceinture et relances | 48 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Giorgi Kvaratskheli (Géorgie) | Commune | Technicien, ceinture et relances | 47 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Giorgi Kvaratskheli (Géorgie) | Commune | Technicien, ceinture et relances | 45 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
 | Luka Makhareli (Géorgie) | Commune | Puissant et athlétique | 67 | 235 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 | Nika Darsveli (Géorgie) | Commune | Puissant et athlétique | 67 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
 | Lasha Bakurveli (Géorgie) | Commune | Puissant et athlétique | 66 | 230 | 51 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
@@ -174,14 +174,14 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ozan Karaberen (Turquie) | Légendaire | Lutteur de pression, très physique | 64 | 160 | 34 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 53 | 165 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
-| Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 66 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 62 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 49 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 62 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
-| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 48 | 155 | 46 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Ozan Karaberen (Turquie) | Légendaire | Lutteur de pression, très physique | 66 | 160 | 34 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 50 | 165 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
+| Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 67 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 64 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 65 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
+| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 47 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 64 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 46 | 155 | 46 % | Simple jambe, Attaque, Parade, Feinte | oui |
 | Emir Karatay (Turquie) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Selim Karaveren (Turquie) | Commune | Défenseur, immense réserve d'énergie | 60 | 160 | 38 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 
@@ -191,16 +191,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 57 | 160 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
+| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 55 | 160 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
 | Viktor Eisenvar (Europe) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 43 % | German suplex, Défense, Matraquage, Contre |  |
 | Adrian Valdoren (France) | Épique | Équilibré, solide partout | 53 | 160 | 43 % | Attaque, Défense, Feinte, Contre |  |
 | Lukas Müller (Europe) | Rare | Équilibré, solide partout | 51 | 165 | 42 % | Attaque, Défense, Feinte, Contre |  |
 | Armand Valtoren (Italie) | Rare | Poids lourd, suplex dévastateur | 58 | 230 | 43 % | German suplex, Défense, Matraquage, Contre |  |
-| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 49 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 49 | 160 | 42 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 47 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 46 | 160 | 42 % | Simple jambe, Attaque, Parade, Feinte | oui |
 | Erik Nordvahl (France) | Commune | Poids lourd, suplex dévastateur | 55 | 230 | 43 % | German suplex, Défense, Matraquage, Contre | oui |
-| Viktor Arden (Belgique) | Commune | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre | oui |
-| Lukas Reinhardt (France) | Commune | Équilibré, solide partout | 50 | 170 | 40 % | Attaque, Défense, Feinte, Contre | oui |
+| Viktor Arden (Belgique) | Commune | Équilibré, solide partout | 50 | 165 | 40 % | Attaque, Défense, Feinte, Contre | oui |
+| Lukas Reinhardt (France) | Commune | Équilibré, solide partout | 51 | 170 | 40 % | Attaque, Défense, Feinte, Contre | oui |
 
 #### USA (arène : 8e)
 
@@ -208,16 +208,16 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Marcus Stonewell (USA) | Légendaire | Lutteur de pression, très physique | 67 | 150 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Tucker Holloway (USA) | Épique | Lutteur de pression, très physique | 64 | 165 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Mason Blackridge (USA) | Épique | Défenseur, un mur qui use l'adversaire | 54 | 145 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
+| Marcus Stonewell (USA) | Légendaire | Lutteur de pression, très physique | 70 | 150 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Tucker Holloway (USA) | Épique | Lutteur de pression, très physique | 66 | 165 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Mason Blackridge (USA) | Épique | Défenseur, un mur qui use l'adversaire | 53 | 145 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
 | Jaylen Brooks (USA) | Rare | Défenseur, un mur qui use l'adversaire | 57 | 145 | 36 % | Attaque, Sprawl, Contre, Matraquage |  |
 | Caleb Ashford (USA) | Rare | Explosif, enchaîne les attaques aux jambes | 50 | 200 | 42 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Cameron Ashfield (USA) | Rare | Lutteur de pression, très physique | 65 | 160 | 29 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Cameron Ashfield (USA) | Rare | Lutteur de pression, très physique | 67 | 160 | 29 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 | Tyler Monroe (USA) | Commune | Défenseur, un mur qui use l'adversaire | 53 | 140 | 39 % | Attaque, Sprawl, Contre, Matraquage | oui |
 | Logan Steelvern (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 200 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Darren Westford (USA) | Commune | Lutteur de pression, très physique | 61 | 160 | 30 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Darren Westford (USA) | Commune | Lutteur de pression, très physique | 62 | 160 | 30 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 
 #### Russie (arène : 9e)
 
@@ -226,14 +226,14 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ivan Kotov (Russie) | Légendaire | Lutteur de pression, infatigable | 68 | 175 | 29 % | Double jambe, Matraquage, Sprawl, Relance |  |
-| Sergei Volkov (Russie) | Épique | Lutteur de pression, infatigable | 66 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Boris Velkarov (Russie) | Épique | Lutteur de pression, infatigable | 63 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Sergei Volkov (Russie) | Épique | Lutteur de pression, infatigable | 65 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Boris Velkarov (Russie) | Épique | Lutteur de pression, infatigable | 65 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Pavel Zoravin (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
 | Anton Zarev (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
 | Dmitri Karsenov (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Alexei Volzaren (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 48 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Timur Velkanov (Russie) | Commune | Technicien précis | 54 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Volzaren (Russie) | Commune | Technicien précis | 57 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 49 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Timur Velkanov (Russie) | Commune | Technicien précis | 53 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 | Alexei Voranek (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Azerbaïdjan (arène : 10e)
@@ -244,13 +244,13 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Elvin Narzade (Azerbaïdjan) | Légendaire | Explosif, enchaîne les attaques aux jambes | 55 | 195 | 43 % | Simple jambe, Attaque, Feinte, Sprawl |  |
 | Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 190 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 53 | 195 | 39 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 48 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
+| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 39 % | Simple jambe, Attaque, Feinte, Sprawl |  |
+| Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 50 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
 | Azad Kerimzal (Azerbaïdjan) | Rare | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
 | Nijat Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 49 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
-| Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
-| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 39 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 48 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 50 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
+| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 200 | 39 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 49 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
 | Farid Zeyran (Azerbaïdjan) | Commune | Contre-attaquant patient | 50 | 150 | 49 % | Attaque, Esquive, Contre, Feinte | oui |
 
 #### Kazakhstan (arène : 11e)
@@ -262,10 +262,10 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Arlan Sarybek (Kazakhstan) | Légendaire | Défenseur, un mur qui use l'adversaire | 58 | 140 | 40 % | Attaque, Sprawl, Contre, Matraquage |  |
 | Arsen Zhetarov (Kazakhstan) | Épique | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
 | Nurlan Bekzaren (Kazakhstan) | Épique | Défenseur, un mur qui use l'adversaire | 55 | 150 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Askar Nurzhanek (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 59 | 230 | 41 % | German suplex, Défense, Matraquage, Contre |  |
+| Askar Nurzhanek (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 60 | 230 | 41 % | German suplex, Défense, Matraquage, Contre |  |
 | Aldar Bektemir (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 55 | 230 | 46 % | German suplex, Défense, Matraquage, Contre |  |
-| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 51 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 56 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 | Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
 | Damir Altayven (Kazakhstan) | Commune | Défenseur, un mur qui use l'adversaire | 53 | 145 | 38 % | Attaque, Sprawl, Contre, Matraquage | oui |
 | Bauran Sarybek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
@@ -276,13 +276,13 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 53 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 51 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 51 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
+| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 50 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 49 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 53 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
 | Ren Kazemori (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
 | Renji Kurozane (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
-| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 48 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Sora Takemori (Japon) | Commune | Rapide et explosif | 42 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 47 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Sora Takemori (Japon) | Commune | Rapide et explosif | 44 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
 | Riku Moriyama (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
 | Daichi Kazehara (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
 | Haruto Mizunari (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
@@ -1540,7 +1540,14 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Mesure de vérification (12 combats par paire, 4 800 combats par mesure ; précision environ ±1 point) :
   maillot +2,1 / +3,9 / +7,0 ; casque +1,9 / +3,9 / +6,9 ; écouteurs +2,2 / +4,2 / +6,9 ; chaussures +1,8 / +3,9 /
   +7,3 ; corde +1,9 / +4,6 / +6,8 ; poids +2,0 / +4,1 / +7,2 ; serviette +2,2 / +3,9 / +7,1.
-- **Rééquilibrage des lutteurs** après la règle des 3 zones : RESULTAT_EQUILIBRAGE
+- **Rééquilibrage des lutteurs** après la règle des 3 zones (06/12/2026, 100 500 combats
+  par mesure) : juste après le changement de règle, 67/120 cartes dans leur fourchette (ancienne règle : 86/120).
+  Avec la nouvelle règle, 1 point d'endurance vaut environ 3,5 points de victoire (contre 1,6 avant). Trois tours
+  de retouches d'endurance (cartes hors fourchette seulement ; Darius et Cocoach inchangés) : **99/120 dans leur
+  fourchette**, 16 à 1 point près, 3 trop forts, 2 trop faibles, 1 seule à plus de 2,5 points ; moyennes par
+  rareté : commune 45,0 %, rare 50,2 %, épique 55,3 %, légendaire 60,1 % ; Champions du Monde 64,6 % en moyenne
+  (10/14 dans leur fourchette, 2 à 1 point près). **Darius tombe à 57,7 %** (65,6 % avant) : laissé tel quel,
+  à revoir avec Corentin. Dépendent trop du niveau : Bekzod Nurakov, Mathis Valcourt et Cocoach.
 - En ligne : chaque téléphone rejoue le combat avec son moteur. Un combat entre la version de test et la version des
   joueurs (ancienne règle) se déroulerait différemment des deux côtés : pas de combat en ligne depuis la version de
   test avant la publication du soir.
