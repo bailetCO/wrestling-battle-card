@@ -1,0 +1,76 @@
+{
+ "titre": "Pièces à joindre — Objets Nemea",
+ "soustitre": "Les 3 planches des objets Nemea (niveaux I, II, III), à générer dans l'ordre. Nemea doit valider les visuels avant la publication aux joueurs.",
+ "cle": "wbc-pieces-nemea-objets",
+ "fiches": [
+  {
+   "id": "nemea-objets-n1",
+   "nom": "Objets Nemea — NIVEAU 1 (équipement de club)",
+   "groupe": "Objets Nemea",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NEMEA des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Nemea : NOIR profond (#0b0b0d) comme couleur principale, BLANC cassé (#f4f1ea) et ROUGE Nemea (#d4232f) en accents. Exception à la fiche de style : Nemea est notre partenaire officiel, son emblème est autorisé. Le motif de tête de lion de l'image jointe « emblème » apparaît en petit, simplifié, sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures), en blanc ou en rouge. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est noir.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 1 : matières simples et mates (tissu technique noir, plastique noir, métal simple), liserés blancs, petites touches de rouge, un petit éclat, aucune aura.\nAucun texte, aucune lettre, aucun chiffre, pas le mot NEMEA, aucun autre logo, aucune marque.",
+   "note": "Planche N1. Sortie : generations/nemea-objets/n1.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-1.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (couleurs de la marque)",
+     "public/marques/nemea-cocoach/epique.webp"
+    ]
+   ],
+   "sortie": "generations/nemea-objets/n1.png",
+   "joindreAussi": []
+  },
+  {
+   "id": "nemea-objets-n2",
+   "nom": "Objets Nemea — NIVEAU 2 (équipement de compétition)",
+   "groupe": "Objets Nemea",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NEMEA des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Nemea : NOIR profond (#0b0b0d) comme couleur principale, BLANC cassé (#f4f1ea) et ROUGE Nemea (#d4232f) en accents. Exception à la fiche de style : Nemea est notre partenaire officiel, son emblème est autorisé. Le motif de tête de lion de l'image jointe « emblème » apparaît en petit, simplifié, sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures), en blanc ou en rouge. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est noir.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 2, visiblement plus puissant que la planche jointe « Nemea niveau 1 » (mêmes objets, même place) : noir satiné, finitions en argent chromé (bandes, boucles, bagues, œillets), coutures et renforts rouges visibles, l'emblème lion en métal argenté, un léger halo rouge (#d4232f) autour de chaque objet et deux ou trois étincelles blanches.\nAucun texte, aucune lettre, aucun chiffre, pas le mot NEMEA, aucun autre logo, aucune marque.",
+   "note": "Planche N2. Joindre aussi la planche N1 générée. Sortie : generations/nemea-objets/n2.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-2.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ]
+   ],
+   "sortie": "generations/nemea-objets/n2.png",
+   "joindreAussi": [
+    "generations/nemea-objets/n1.png"
+   ]
+  },
+  {
+   "id": "nemea-objets-n3",
+   "nom": "Objets Nemea — NIVEAU 3 (équipement de champion, le maximum)",
+   "groupe": "Objets Nemea",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION NEMEA des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Nemea : NOIR profond (#0b0b0d) comme couleur principale, BLANC cassé (#f4f1ea) et ROUGE Nemea (#d4232f) en accents. Exception à la fiche de style : Nemea est notre partenaire officiel, son emblème est autorisé. Le motif de tête de lion de l'image jointe « emblème » apparaît en petit, simplifié, sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures), en blanc ou en rouge. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est noir.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 3, nettement plus puissant et précieux que les planches jointes « Nemea niveau 1 » et « Nemea niveau 2 » (mêmes objets, même place) : noir laqué très brillant, finitions blanc nacré et rouge brillant, l'emblème lion en relief qui brille de rouge, une aura rouge (#d4232f) intense autour de chaque objet, des particules d'énergie blanches et rouges et une petite traînée lumineuse. Les maillots gardent une lueur de leur couleur de famille sur les bandes.\nAucun texte, aucune lettre, aucun chiffre, pas le mot NEMEA, aucun autre logo, aucune marque.",
+   "note": "Planche N3. Joindre aussi la planche N1 générée et la planche N2. Sortie : generations/nemea-objets/n3.png (branche generations-chrome).",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-3.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ]
+   ],
+   "sortie": "generations/nemea-objets/n3.png",
+   "joindreAussi": [
+    "generations/nemea-objets/n1.png",
+    "generations/nemea-objets/n2.png"
+   ]
+  }
+ ]
+}
