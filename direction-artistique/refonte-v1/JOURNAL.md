@@ -215,3 +215,22 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 
 ### Questions pour Corentin
 - Afficher « English · bientôt » à côté de « Français » ? (seulement si la traduction est vraiment prévue)
+
+## Étape 3 (série 2) : Mon Club, blason peint et paliers du club
+
+### Plan
+- Le bouclier doré dessiné en code est remplacé par le blason peint du club (`ui/icones/club.webp`) avec le niveau écrit dessus.
+- Nouvelle section « Paliers du club » (ruban or), en route verticale qui se lit de bas en haut, comme la Saison sportive : Tournoi par équipe (niveau 5), 1 booster rare par niveau (6 à 10), Saison sportive et toutes les places (niveau 10), Niveau maximum (50, puissance du pôle). Palier atteint en vert ✓, palier en cours en orange, les suivants grisés, le dernier en or. Tous les chiffres viennent de `REGLES.club` (rien d'écrit en dur).
+- Le texte « Mes lutteurs » et les places ne changent pas.
+
+### Fait (étape 3)
+- `paliersClub()` dans `src/page/ecrans/club.ts` ; styles `.club-blason .cb-ecu`, `.paliers-club` en fin de `style.css` (réutilise la route de la Saison sportive).
+- Vérifié avec deux joueurs de test : niveau 7 (palier « booster rare » en cours) et niveau 16.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette met les paliers à la place du long texte « Mes lutteurs » ; j'ai gardé ce texte (c'est un texte de jeu), les paliers le répètent en plus visuel.
+- Pas de nom de club personnalisé (« Club de Coco ») dans le cadre du niveau : le titre de l'écran le dit déjà.
+
+### Questions pour Corentin
+- Maintenant que les paliers sont en route, veux-tu raccourcir le paragraphe « Mes lutteurs » (par exemple : « Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. ») ?
