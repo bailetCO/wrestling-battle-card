@@ -39,5 +39,12 @@
   {"id": "marque-nemea-johnny", "niveau": "epique", "fichier": "generations/marque-nemea-johnny/epique.png", "date": "2026-12-05T23:30"},
   {"id": "marque-nemea-johnny", "niveau": "legendaire", "fichier": "generations/marque-nemea-johnny/legendaire.png", "date": "2026-12-05T23:32"},
   {"id": "marque-nemea-johnny", "niveau": "presentation", "fichier": "generations/marque-nemea-johnny/presentation.png", "date": "2026-12-05T23:34"},
-  {"id": "createur-johnny", "niveau": "champion", "fichier": "generations/createur-johnny/champion.png", "date": "2026-12-05T23:36"}
+  {"id": "createur-johnny", "niveau": "champion", "fichier": "generations/createur-johnny/champion.png", "date": "2026-12-05T23:36"},
+  {"id": "nemea-expressions-marwan", "niveau": "content", "fichier": "generations/nemea-marwan/expressions/content.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-marwan", "niveau": "decu", "fichier": "generations/nemea-marwan/expressions/decu.png", "date": "2026-12-05T23:41"},
+  {"id": "nemea-expressions-marwan", "niveau": "encourageant", "fichier": "generations/nemea-marwan/expressions/encourageant.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-marwan", "niveau": "malin", "fichier": "generations/nemea-marwan/expressions/malin.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-marwan", "niveau": "neutre", "fichier": "generations/nemea-marwan/expressions/neutre.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-marwan", "niveau": "surpris", "fichier": "generations/nemea-marwan/expressions/surpris.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-marwan", "niveau": "vainqueur", "fichier": "generations/nemea-marwan/expressions/vainqueur.png", "date": "2026-12-05T23:40"}
 ]
