@@ -12,10 +12,18 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-06',
     lignes: [
       'Nouveaux joueurs : Darius cherche du renfort ! Un de ses lutteurs est blessé : tu prends un lutteur de son équipe et tu joues une période, guidé tour par tour.',
-      'Après ta première victoire, Darius te voit un avenir : ta salle, puis un club, puis un pôle.',
+      'Après ta première victoire, Darius t\'explique comment gagner la carte Créateur qu\'il t\'a prêtée, et te voit un avenir : ta salle, puis un club, puis un pôle.',
       'Création de ton lutteur plus rapide : tu choisis son apparence et sa nation, et il reçoit d\'office une action de chaque famille (celles de sa carte). Fini la 4e action à choisir !',
       'Combat : 15 secondes par tour au lieu de 10. Une fois ton action choisie, les 4 actions se grisent jusqu\'au tour suivant (fini les appuis en double).',
       'Les fonds d\'écran des menus s\'affichent à nouveau, et les scènes de Darius ont leur décor.',
+    ],
+  },
+  {
+    version: '0.116.1',
+    date: '2026-12-06',
+    lignes: [
+      'Stats : « Cartes trouvées » compte maintenant toutes les cartes à gagner (Champions du Monde, Noël, Classique…), plus seulement les 120 lutteurs.',
+      'Le compteur de cartes de l\'accueil et de la Collection suit le même total.',
     ],
   },
   {

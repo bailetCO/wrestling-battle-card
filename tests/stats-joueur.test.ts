@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
+import { cartesATrouver, cartesTrouvees, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { BADGES, badgesGagnes, cartePreferee, lireStats, noterJour, noterResultat, prochainBadge, statsDe, statsPubliques } from '../src/page/stats-joueur';
 import { profilAmiValide } from '../functions/src/amis-regles';
-import { REGLES } from '../src/moteur';
+import { CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_NOEL, CARTES_SPECIALES, CHAMPIONS, REGLES } from '../src/moteur';
 
 const J = '2026-12-05';
 
@@ -77,4 +77,19 @@ test('prochain badge : le badge à compteur le plus proche, compteur borné au b
   assert.equal(q.badge.id, 'cent_victoires');
   assert.equal(q.a, 99);
   assert.equal(q.but, REGLES.badges.centVictoires);
+});
+
+test('Cartes trouvées : toutes les cartes à gagner comptent, pas seulement les 120 lutteurs (06/12/2026)', () => {
+  const total = 120 + CHAMPIONS.length + CARTES_SPECIALES.length + CARTES_NOEL.length + CARTES_CLASSIQUE.length;
+  assert.equal(cartesATrouver(false).length, total);
+  assert.equal(cartesATrouver(true).length, total + CARTES_MARQUES.length);
+  assert.ok(cartesATrouver(true).length > 120);
+  assert.equal(new Set(cartesATrouver(true).map((l) => l.id)).size, cartesATrouver(true).length, 'aucune carte en double');
+  const c = nouvelleCollection();
+  const avant = statsPubliques(c).ca;
+  c.exemplaires[CHAMPIONS[0].id] = 1;
+  c.exemplaires[CARTES_NOEL[0].id] = 1;
+  c.exemplaires[CARTES_CLASSIQUE[0].id] = 1;
+  assert.equal(statsPubliques(c).ca, avant + 3);
+  assert.equal(cartesTrouvees(c), avant + 3);
 });
