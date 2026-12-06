@@ -1353,6 +1353,12 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // Groupe « maillot de Noël » (dévoilé le 22 décembre) : StickiFlo, lutteur connu, « le bûcheron fou » (accord donné,
   // Corentin, 03/12/2026), nation affichée Pôle Nord 🎅🏻 ; modèle : le poids lourd géorgien au suplex dévastateur.
   { id: 'noel-stickiflo', nation: 'europe', createur: 'StickiFlo', rarete: 'legendaire', illustree: true, groupe: 'noel', categorie: 'lutteur', mention: 'Lutteur', pays: 'polenord', modele: 'georgie-2' },
+  // Groupe « maillot WBC » (dévoilé le 15 décembre) : Johnny et Marwan, fondateurs de Nemea, au stand Nemea du marché de
+  // Noël WBC (Corentin, 06/12/2026 ; images générées par la session Chrome, validées le 06/12). Aucun Légendaire libre :
+  // comme StickiFlo, ils partagent un modèle de la collection classique (Rifat, Jo), avec une action de feinte (famille
+  // WBC) et des actions différentes l'un de l'autre (règle de la famille).
+  { id: 'noel-johnny', nation: 'europe', createur: 'Johnny', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'iran-2' },
+  { id: 'noel-marwan', nation: 'europe', createur: 'Marwan', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'kazakhstan-2', style: 'Feinteur et contreur' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000

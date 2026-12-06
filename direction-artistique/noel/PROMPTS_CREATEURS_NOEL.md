@@ -99,7 +99,8 @@ publiés) ne change pas.
   « aucun logo », avec l'accord du partenaire et le logo fourni par Corentin. Les 6 partenaires et le lutteur
   de chaque stand sont choisis au moment de créer chaque carte.
   **Déjà choisis (Corentin, 06/12/2026)** : Johnny et Marwan, fondateurs de Nemea, au stand Nemea (Johnny côté vêtements,
-  Marwan côté chaussures) ; prompts : lot `outils/pieces-a-joindre/lots/noel-wbc-nemea.json`. Reste 4 lutteurs.
+  Marwan côté chaussures) ; prompts : lot `outils/pieces-a-joindre/lots/noel-wbc-nemea.json`. ✅ Intégrés le 06/12/2026
+  (modèles iran-2 et kazakhstan-2, partagés avec la collection classique comme StickiFlo). Reste 4 lutteurs.
   Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
   03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand
   sourire, content**.
