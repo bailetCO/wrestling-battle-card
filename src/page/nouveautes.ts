@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.108.0';
+export const VERSION = '0.109.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.109.0',
+    date: '2026-12-06',
+    lignes: [
+      'Les objets Nemea ont maintenant leurs propres images, aux couleurs de la marque : noir, blanc et rouge.',
+      'Plus ils montent de niveau, plus ils brillent : finitions argentées au niveau II, aura rouge au niveau III.',
+    ],
+  },
   {
     version: '0.108.0',
     date: '2026-12-06',

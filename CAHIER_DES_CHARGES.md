@@ -1564,8 +1564,9 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Affichage** : cadre noir et rouge sur l'icône, badge « Nemea » et ligne « Série Nemea (n objets) : … » sur la
   fiche de la carte (bloc Objets). Onglet Objets : une section « Objets Nemea » qui présente la règle, visible à
   partir du 26/12/2026 (aperçu pour l'administrateur avant), ou dès qu'un objet Nemea est possédé.
-- **Images** : en attendant les planches N1 à N3 (noir, blanc, rouge Nemea, à faire valider par Nemea), chaque objet
-  Nemea prend l'image de l'objet classique dans le cadre Nemea (`NEMEA_ILLUSTRE` dans `src/page/objets.ts`).
+- **Images** (0.109.0) : planches N1 à N3 (noir, blanc, rouge Nemea, à faire valider par Nemea), découpées en 30 icônes
+  `public/ui/icones/objet-nemea-<nom>[-2|-3].webp` (`NEMEA_ILLUSTRE` dans `src/page/objets.ts`). Le cadre Nemea a un
+  fond clair (les objets sont noirs) et un anneau rouge.
 - Les objets Nemea ne sont **ni au Marché de Noël ni au défi du jour de Noël** (`OBJETS_CLASSIQUES`) ; ils se
   gagnent à l'événement Nemea (voir ci-dessous).
 - Correction : retirer l'avant-dernier objet d'une carte effaçait aussi ses chaussures (elles n'étaient pas

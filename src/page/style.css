@@ -3944,7 +3944,7 @@ body.chrono-urgent .combat .choisis-vite {
 .serie-marques .titre-serie { height: 1.2em; width: auto; vertical-align: -0.2em; }
 
 /* Objets Nemea (étape 2 Nemea) : cadre noir et rouge, badge « Nemea », bonus de série sur la fiche. */
-.obj-ico.nemea { background: radial-gradient(circle at 35% 30%, #3a0d12, #0b0b0d); box-shadow: 0 0 0 2px #d4232f, 0 0 0 3.5px #f4f1ea; }
+.obj-ico.nemea { background: radial-gradient(circle at 35% 30%, #ffffff, #c9c3b8 75%); /* fond clair : les objets Nemea sont noirs (06/12/2026) */ box-shadow: 0 0 0 2px #d4232f, 0 0 0 3.5px #f4f1ea; }
 .obj-ico.nemea b { background: #d4232f; color: #fff; }
 .obj-ico.mini.nemea { box-shadow: 0 0 0 1.5px #d4232f, 1px 1px 0 var(--encre); }
 .badge-nemea { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #0b0b0d; color: #fff; border: 1.5px solid #d4232f; font: 800 11px/16px var(--police); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
