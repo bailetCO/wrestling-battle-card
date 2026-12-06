@@ -170,3 +170,14 @@ test('fondateur pas encore illustré : il prend les images de son modèle, jamai
     }
   }
 });
+
+test('fondateurs Nemea illustrés : Marwan et Johnny ont leurs propres images (06/12/2026)', async () => {
+  const { apparenceDe } = await import('../src/page/portrait');
+  const { CARTES_MARQUES } = await import('../src/moteur');
+  const { existsSync } = await import('node:fs');
+  for (const q of ['marwan', 'johnny']) {
+    const def = CARTES_MARQUES.find((c) => c.id === `marque-nemea-${q}`)!;
+    assert.ok(!!apparenceDe(def).images?.epique?.includes(`/nemea-${q}/`), q);
+    for (const f of ['epique', 'legendaire', 'champion', 'presentation-mini', 'visage']) assert.ok(existsSync(`public/marques/nemea-${q}/${f}.webp`), `${q} : ${f}`);
+  }
+});
