@@ -820,6 +820,9 @@ export const REGLES = {
     chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
     chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
+    // Boutique d'objets, onglet Classique (Corentin, 06/12/2026) : chaque jour, quelques objets classiques en pièces,
+    // les mêmes pour tous ; plus avec le Pass Lutteur. Un achat par objet et par jour. Les III ne s'achètent pas.
+    boutique: { parJour: 3, parJourPass: 6, prix: { 1: 30, 2: 80 } as Record<number, number> },
     // Objets Nemea (étape 2 Nemea, plan validé par Corentin) : mêmes effets que les objets classiques, plus un
     // bonus de série selon le nombre d'objets Nemea posés sur la même carte (le palier le plus haut atteint compte,
     // les paliers ne s'additionnent pas).

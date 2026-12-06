@@ -1490,13 +1490,25 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Icônes provisoires (formes simples, `public/ui/icones/objet-*.webp`) en attendant la planche O1
   (`direction-artistique/icones/PROMPTS_OBJETS.md`).
 
+### Boutique « Objets de lutteur » (0.110.0, Corentin, 06/12/2026)
+- Un bloc **Objets de lutteur** dans la Boutique (sous l'Offre du jour), avec **un onglet par collection d'objets**.
+  Un onglet n'est actif que pendant son événement ; hors de son événement il est grisé, avec ses dates.
+  - **Classique** (toute l'année) : chaque jour, des objets classiques **I et II** tirés d'après la date (les mêmes
+    pour tous) : **3 objets, 6 avec le Pass Lutteur** (les 3 premiers sont les mêmes). **I = 30 pièces, II = 80
+    pièces**, chacun **une fois par jour** ; les III ne s'achètent pas (`REGLES.objets.boutique`, sauvegarde
+    `boutique.objets`, logique `src/page/boutique-objets.ts`).
+  - **Nemea** : le stand Nemea pendant l'événement (26/12 → 01/01), puis l'objet Nemea du week-end (voir « Objets Nemea »).
+  - **Noël** : pendant l'événement de Noël, quand le Marché est ouvert, les objets I et II en jetons de Noël (prix
+    du Marché). La ligne « Objets de lutteur » du Marché de Noël (« Voir ») ouvre cet onglet.
+- Écran : `src/page/ecrans/boutique-objets.ts`.
+
 ## Badges peints (0.103.1, 05/12/2026)
 - Planche G1 de Corentin découpée sur fond transparent, 192 × 192 px : `public/ui/badges/<id du badge>.webp` (12 fichiers, un par badge de `BADGES`, `src/page/stats-joueur.ts`). Elles remplacent les icônes provisoires dans « Mon profil » et la fiche des autres joueurs ; les badges pas encore gagnés restent en gris.
 
 ## Images des objets (0.103.2, 05/12/2026)
 - Planche O1 de Corentin (niveau I) découpée sur fond transparent, 128 px : `public/ui/icones/objet-<nom>.webp`.
 - **Une image par niveau** (Corentin) : niveaux II et III = `objet-<nom>-2.webp` et `-3.webp` (planches O3 et O4, `direction-artistique/icones/PROMPTS_OBJETS.md`), le même objet qui monte en puissance (argent et halo bleu, puis or et aura). Tant qu'un niveau n'est pas dans `NIVEAUX_ILLUSTRES` (`src/page/objets.ts`), il montre l'image du niveau I. Le chiffre I/II/III reste dans la pastille dorée écrite par le jeu. Un test vérifie que chaque objet a son image.
-- Stand « Objets » du Marché de Noël (planche O2, 0.103.3) : `public/ui/noel/stand-objets.webp` (512 px), en vignette sur la ligne « Objets de lutteur » du Marché et en bannière en haut de la fenêtre d'achat des objets.
+- Stand « Objets » du Marché de Noël (planche O2, 0.103.3) : `public/ui/noel/stand-objets.webp` (512 px), en vignette sur la ligne « Objets de lutteur » du Marché (la fenêtre d'achat est remplacée par l'onglet Noël de la boutique d'objets, 0.110.0).
 
 ## Cartes Créateur en pleine carte : images (0.103.4, 05/12/2026)
 - Illustrations verticales 1024 × 1536 de Corentin pour Tengiz, Resul, Christophe, Quentin, TEAM WARRIOR et Coach David (`public/createurs/<code>/champion.webp`, cadrage `50% 30%` dans `src/page/illustrations-createurs.ts`). Malik : image verticale le même jour (0.103.5).
@@ -1581,11 +1593,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   L'objet arrive à l'accueil avec la fenêtre « Nouvel objet ! » ; il est donné une seule fois (rattrapage comme pour
   Noël, `objetsRecus`). La récompense est écrite à côté de chaque quête, dans l'onglet Marques & Sponsors.
 - **Défi du jour** réussi pendant l'événement : un objet Nemea **I** tiré d'après la date (le même pour tous ce jour-là).
-- **Stand Nemea** (onglet Marques & Sponsors, bouton « Ouvrir le stand », pendant l'événement ; aperçu pour
-  l'administrateur avant, sans achat possible) : les 20 objets Nemea I et II, **I = 40 pièces, II = 100 pièces**, sans
+- **Stand Nemea** (Boutique, « Objets de lutteur », onglet **Nemea**, depuis 0.110.0 ; le bouton « Ouvrir le stand »
+  de l'onglet Marques & Sponsors y mène ; pendant l'événement ; aperçu pour l'administrateur avant, sans achat possible) : les 20 objets Nemea I et II, **I = 40 pièces, II = 100 pièces**, sans
   limite (jusqu'à 99 exemplaires). Les III ne s'achètent pas.
 - **Après l'événement** : le samedi et le dimanche, **un week-end sur deux** à partir du samedi 2 janvier 2027, la
-  boutique (Offre du jour) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
+  boutique (onglet Nemea des objets de lutteur, depuis 0.110.0) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
   achat par jour** (`boutique.objetNemea` dans la sauvegarde).
 
 ### Fondateurs de Nemea : Marwan et Johnny (0.108.0, Corentin, 06/12/2026)

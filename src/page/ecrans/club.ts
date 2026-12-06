@@ -25,9 +25,7 @@ import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
-import { acheterObjetNemeaDuJour, objetNemeaDuJour, objetNemeaPris, prixObjetNemea } from '../objets-nemea';
-import { iconeObjet } from './objets';
-import { effetObjet, nomObjet } from '../objets';
+import { blocBoutiqueObjets, brancherBoutiqueObjets, choisirOngletObjets } from './boutique-objets';
 import { jourParis } from '../phrases-chargement';
 import { evenementNoelEnCours } from '../noel';
 import { blocMarche, brancherMarche } from './marche-noel';
@@ -167,24 +165,10 @@ function blocBoutiqueDuJour(): string {
           <button class="prix-bouton ${okOffre ? 'achat' : 'indispo'}" data-offre-jour ${okOffre ? '' : 'disabled'}>${prise ? 'Acheté !' : `<s>${o.avant}</s> ${o.prix} ${icone('piece', 'prix-ico')}`}</button>
         </div>
       </div>
-      ${blocObjetNemeaDuJour(jour)}
       <h2 class="ruban">Cartes du jour</h2>
       <ul class="cartes-jour">${cartes}</ul>
       <p class="note">Chaque carte s'achète une fois aujourd'hui. De nouvelles cartes demain.</p>
     </section>`;
-}
-
-// Objet Nemea du week-end (étape 3 Nemea) : un week-end sur deux après l'événement, un achat par jour.
-function blocObjetNemeaDuJour(jour: string): string {
-  const id = objetNemeaDuJour(jour);
-  if (!id) return '';
-  const prix = prixObjetNemea(id)!;
-  const pris = objetNemeaPris(S.collection, jour);
-  const ok = !pris && S.collection.dollars >= prix;
-  return `<h2 class="ruban"><span class="badge-nemea">Nemea</span> Objet du week-end</h2>
-    <div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}</b><small>${effetObjet(id)}</small></div>
-      <button class="prix-bouton ${ok ? 'achat' : 'indispo'}" data-objet-nemea-jour ${ok ? '' : 'disabled'}>${pris ? 'Acheté' : `${prix} ${icone('piece', 'prix-ico')}`}</button></div>
-    <p class="note">Un achat aujourd'hui. Les objets Nemea reviennent un week-end sur deux.</p>`;
 }
 
 // Chances d'obtention par carte, calculées depuis la configuration et le nombre de cartes de chaque rareté.
@@ -275,6 +259,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
       ${page === 'boutique' ? `<div data-boutique-noel></div>
       ${blocBoutiqueDuJour()}
+      ${blocBoutiqueObjets(jour)}
       <section class="bloc boutique">
         <h2>Boutique</h2>
         <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
@@ -363,6 +348,11 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     // Marché de Noël (0.95.0) : remplace la boutique de Noël en pièces ; tout se paie en jetons de Noël.
     zoneNoel.innerHTML = blocMarche(jour);
     brancherMarche(zoneNoel, jourDe(), refaire, (titre, boosters, suite) => revelerPaquet({ titre, boosters, ouvert: false }, suite));
+    // « Voir » les objets du Marché : onglet Noël de la boutique d'objets (06/12/2026).
+    zoneNoel.querySelector('[data-marche-objets]')?.addEventListener('click', () => {
+      choisirOngletObjets('noel'); refaire();
+      app.querySelector('[data-boutique-objets]')?.scrollIntoView({ block: 'start' });
+    });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -407,12 +397,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     histoire({ type: 'achat' });
     revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => refaire());
   });
-  app.querySelector('[data-objet-nemea-jour]')?.addEventListener('click', () => {
-    const pb = acheterObjetNemeaDuJour(S.collection, jourDe());
-    if (pb) return refaire(`<p class="alerte">${echap(pb)}</p>`);
-    sauver(S.collection);
-    refaire('<p class="succes marge">Objet Nemea ajouté : pose-le depuis la fiche d\'une carte (Collection, onglet Objets).</p>');
-  });
+  if (page === 'boutique') brancherBoutiqueObjets(app, jour, (m = '') => refaire(m));
   app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carteDuJour!;
