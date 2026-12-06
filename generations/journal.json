@@ -76,5 +76,7 @@
   {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-06T01:25"},
   {"id": "fonds", "niveau": "avenir", "fichier": "generations/fonds/avenir.png", "date": "2026-12-06T02:00"},
   {"id": "noel-johnny", "niveau": "legendaire", "fichier": "generations/noel-johnny/legendaire.png", "date": "2026-12-06T02:34"},
-  {"id": "noel-johnny", "niveau": "champion", "fichier": "generations/noel-johnny/champion.png", "date": "2026-12-06T02:35"}
+  {"id": "noel-johnny", "niveau": "champion", "fichier": "generations/noel-johnny/champion.png", "date": "2026-12-06T02:35"},
+  {"id": "noel-marwan", "niveau": "champion", "fichier": "generations/noel-marwan/champion.png", "date": "2026-12-06T02:39"},
+  {"id": "noel-marwan", "niveau": "legendaire", "fichier": "generations/noel-marwan/legendaire.png", "date": "2026-12-06T02:38"}
 ]
