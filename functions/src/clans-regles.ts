@@ -345,6 +345,15 @@ export function peutJouerGuerre(c: Clan, uid: string, participants: Record<strin
   return null;
 }
 
+// Envoi du résultat de la rencontre : refusé si elle est déjà comptée cette semaine (renvoi après une coupure
+// de réseau, par exemple) ou si elle n'a pas été commencée (06/12/2026 : le premier cas d'abord, pour que le
+// joueur lise « déjà joué » et non « pas commencée », car la rencontre en cours est effacée une fois comptée).
+export function refusEnvoiGuerre(lien: { guerre?: string; guerreEnCours?: { semaine?: string } } | undefined, semaine: string): string | null {
+  if (lien?.guerre === semaine) return 'Tu as déjà joué ta rencontre cette semaine.';
+  if (lien?.guerreEnCours?.semaine !== semaine) return 'Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.';
+  return null;
+}
+
 export const pointsGuerre = (gagnes: number) => gagnes + (gagnes >= VICTOIRES_GUERRE ? BONUS_VICTOIRE : 0);
 
 export interface ResultatGuerre { semaine: string; gagnes: number; points: number; adversaire: string; lutteurs: string[] }
