@@ -839,6 +839,18 @@ export function tableau(e: EtatCombat): string {
     </header>`;
 }
 
+// Refonte 2 (06/12/2026) : flash blanc au tombé (maquette Combat.dc.html), posé sur la page pour rester
+// visible même si l'écran est redessiné ; rien si le téléphone demande de réduire les animations.
+function flashTombe() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const f = document.createElement('div');
+  f.className = 'flash-tombe';
+  f.setAttribute('aria-hidden', 'true');
+  document.body.append(f);
+  f.addEventListener('animationend', () => f.remove());
+  setTimeout(() => f.remove(), 1500); // au cas où l'animation ne se termine pas (onglet caché)
+}
+
 // Sons et vibrations d'un tour (ou des duels d'une séquence) : points marqués ou encaissés, tombé,
 // fin de période, endurance qui passe sous le seuil où les actions peuvent rater.
 function reagirAuTour(premier: TourJoue, dernier: TourJoue, e: EtatCombat) {
@@ -849,7 +861,7 @@ function reagirAuTour(premier: TourJoue, dernier: TourJoue, e: EtatCombat) {
   const pour = nouvellePeriode ? 0 : moi.score - a.score;
   const contre = nouvellePeriode ? 0 : lui.score - b.score;
   const o = onomatopee(dernier, e);
-  if (o?.texte === 'TOMBÉ !') { jouer('tombe'); vibrer('tombe'); return; }
+  if (o?.texte === 'TOMBÉ !') { jouer('tombe'); vibrer('tombe'); flashTombe(); return; }
   if (contre > 0 && contre >= pour) { jouer('encaisse'); vibrer('encaisse'); }
   else if (pour > 0) { jouer('marque'); vibrer('marque'); }
   else if (o?.texte === 'RATÉ !' || o?.texte === 'DANS LE VENT…') jouer('rate');

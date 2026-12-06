@@ -4078,3 +4078,10 @@ body.chrono-urgent .combat .choisis-vite {
 .dt-perdants small { color: var(--doux); font: 700 12px var(--police); }
 .dt-perdants .dt-col i { height: 10px; opacity: .7; }
 .double-tableau p { margin: 10px 0 0; font-size: 13px; color: var(--doux); line-height: 1.4; }
+
+/* Refonte 2 (06/12/2026) : la carte d'action se soulève (lueur dorée) sous le doigt ; flash blanc du tombé (maquette Combat.dc.html). */
+.combat .action:active:not(:disabled) { transform: translateY(-7px) scale(1.03); z-index: 1;
+  box-shadow: 0 0 0 3px #ffd166, 0 12px 18px rgba(0, 0, 0, .55); }
+.flash-tombe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: #fff; animation: flash-tombe .7s ease-out forwards; }
+@keyframes flash-tombe { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .combat .action:active:not(:disabled) { transform: none; } .flash-tombe { display: none; } }

@@ -267,3 +267,19 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 
 ### Questions pour Corentin
 - Veux-tu aussi le tableau des matchs d'un tournoi en cours dessiné en arbre (comme un vrai tableau de compétition) ?
+
+## Étape 6 (série 2) : le combat, carte d'action qui se soulève et flash du tombé
+
+### Plan
+- Carte d'action : sous le doigt, elle se soulève nettement (plus haut qu'avant, légèrement agrandie) avec une lueur dorée.
+- Tombé : un flash blanc très court sur tout l'écran, en plus du son, de la vibration, de la secousse et du « TOMBÉ ! » à l'encre. Rien si le téléphone demande de réduire les animations.
+- Photo du combat réparée dans `npm run captures` : avec la carte Personnage, « Combattre avec… » lance le combat tout de suite (il n'y a plus de « Lutter avec… » à toucher).
+
+### Fait (étape 6)
+- `flashTombe()` dans `src/page/ecrans/combat.ts` (appelée par `reagirAuTour` au tombé) ; styles `.flash-tombe` et le soulèvement des actions en fin de `style.css`.
+- `scripts/captures.mjs` : la série de photos contient de nouveau le combat (début, après un tour, fin, résultats) : 34 photos au lieu de 31.
+- Aucune règle touchée : rien dans `src/moteur/` ni dans les tests.
+- Vérifications : 1 023 tests réussis, types, construction, 34 photos : il ne reste que les erreurs de réseau de la machine de Claude.
+
+### Diffère encore de la maquette
+- J'avais essayé de garder la carte soulevée pendant la question « Activer l'action spéciale ? », mais cette fenêtre recouvre les actions : on ne la voyait pas, j'ai retiré cet essai. La carte se soulève donc seulement pendant qu'on la touche (le choix lance le tour aussitôt, comme avant).
