@@ -23,5 +23,6 @@
   {"id": "europe-4", "niveau": "epique", "fichier": "generations/europe-4/epique.png", "date": "2026-12-05T22:11"},
   {"id": "europe-4", "niveau": "legendaire", "fichier": "generations/europe-4/legendaire.png", "date": "2026-12-05T22:12"},
   {"id": "europe-4", "niveau": "champion", "fichier": "generations/europe-4/champion.png", "date": "2026-12-05T22:13"},
-  {"id": "europe-4", "niveau": "presentation", "fichier": "generations/europe-4/presentation.png", "date": "2026-12-05T22:15"}
+  {"id": "europe-4", "niveau": "presentation", "fichier": "generations/europe-4/presentation.png", "date": "2026-12-05T22:15"},
+  {"id": "nemea-objets-n1", "niveau": "n1", "fichier": "generations/nemea-objets/n1.png", "date": "2026-12-05T22:31"}
 ]
