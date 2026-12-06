@@ -96,6 +96,8 @@ export const INSTAGRAM_CREATEURS: Record<string, string> = {
   TENGIZ: 'tengiz_dalakishvili',
   MALIK: 'kdrv_74',
   COACHDAVILUTTE: 'coachdavilutte', // Coach David (lien donné par Corentin le 05/12/2026)
+  MARWAN: 'yezzamarwane', // Marwan, fondateur de Nemea (06/12/2026)
+  JOHNNY: 'bur_johnny', // Johnny, fondateur de Nemea (06/12/2026)
 };
 export const lienInstagram = (code: string): string | null => {
   const compte = INSTAGRAM_CREATEURS[code.toUpperCase()];

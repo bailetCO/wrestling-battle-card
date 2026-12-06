@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { CARTES_MARQUES, EVENEMENT_NEMEA as E, LUTTEURS, SERIE_MARQUES, trouverLutteur, gradeMaxDe, REGLES } from '../src/moteur';
+import { BONUS_FONDATEUR, CARTES_MARQUES, EVENEMENT_NEMEA as E, LUTTEURS, SERIE_MARQUES, estFondateur, trouverLutteur, gradeMaxDe, REGLES } from '../src/moteur';
 import { nouvelleCollection, nbExemplaires, carteConnue } from '../src/page/collection';
 import { lireMarques, marquesVisibles, noterMarques, quetesDeCarte, evenementNemeaEnCours } from '../src/page/marques';
 import { numeroSerie, refusStyle, serieDe, stylesVides, TOTAL_MARQUES } from '../src/page/series';
+import { ILLUSTRATIONS_MARQUES } from '../src/page/illustrations-createurs';
 import { FONDS, FONDS_NEMEA, FONDS_RECHERCHE, fondsOuverture, fondsRecherche } from '../src/page/chargement';
 import type { EvenementQuete } from '../src/page/quetes';
 
@@ -15,30 +16,38 @@ const combat = (o: Partial<Extract<EvenementQuete, { type: 'combat' }>> = {}): E
 });
 const PENDANT = '2026-12-28';
 
-test('les 2 cartes Nemea : Épiques, statistiques et actions de leur modèle choisi par Corentin', () => {
+test('les 4 cartes Nemea : Épiques, statistiques et actions de leur modèle ; fondateurs un peu plus forts', () => {
   assert.deepEqual(SERIE_MARQUES.map((c) => [c.id, c.nom, c.modele]), [
     ['marque-nemea-darius', 'Le Stand de Darius', 'europe-puissant'],
     ['marque-nemea-cocoach', 'Nemea Stand', 'turquie-3'],
+    ['marque-nemea-marwan', 'Marwan', 'ouzbekistan-6'],
+    ['marque-nemea-johnny', 'Johnny', 'georgie-1'],
   ]);
+  assert.deepEqual(SERIE_MARQUES.filter((c) => estFondateur(c.id)).map((c) => c.id), ['marque-nemea-marwan', 'marque-nemea-johnny']);
+  assert.equal(trouverLutteur('marque-nemea-marwan').origine, 'Nemea Creator');
   for (const c of SERIE_MARQUES) {
     const d = trouverLutteur(c.id);
     const m = LUTTEURS.find((l) => l.id === c.modele)!;
     assert.equal(m.rarete, 'epique', 'modèle épique');
     assert.equal(d.rarete, 'epique');
     assert.equal(gradeMaxDe(d), 3, 'Épique → Légendaire → Champion du Monde');
-    assert.deepEqual([d.force, d.enduranceMax, d.recuperation, d.actions], [m.force, m.enduranceMax, m.recuperation, m.actions]);
+    const bonus = estFondateur(c.id) ? BONUS_FONDATEUR.endurance : 0;
+    assert.deepEqual([d.force, d.enduranceMax, d.recuperation, d.actions], [m.force, m.enduranceMax + bonus, m.recuperation, m.actions]);
     assert.equal(serieDe(c.id), 'marques');
     assert.ok(carteConnue(c.id), 'acceptée par la sauvegarde');
+    // Fondateurs : images en cours de génération (lot nemea-fondateurs) ; les autres cartes doivent avoir les leurs.
+    if (!ILLUSTRATIONS_MARQUES[c.id]) { assert.ok(estFondateur(c.id), `${c.id} : images manquantes`); continue; }
     for (const n of ['epique', 'legendaire', 'champion', 'presentation-mini', 'visage']) assert.ok(existsSync(`public/marques/${c.id.slice(7)}/${n}.webp`), `${c.id} : ${n}`);
   }
   assert.ok(existsSync('public/marques/nemea-logo.webp'), 'logo Nemea au centre de la carte');
   assert.ok(existsSync('public/ui/icones/marques.webp'), 'icône de l\'onglet');
 });
 
-test('numérotation : 3 illustrations par carte, 6 en tout', () => {
-  assert.equal(TOTAL_MARQUES, 6);
-  assert.deepEqual(numeroSerie('marque-nemea-darius', 'epique'), { serie: 'marques', numero: 1, total: 6 });
-  assert.deepEqual(numeroSerie('marque-nemea-cocoach', 'champion'), { serie: 'marques', numero: 6, total: 6 });
+test('numérotation : 3 illustrations par carte, 12 en tout', () => {
+  assert.equal(TOTAL_MARQUES, 12);
+  assert.deepEqual(numeroSerie('marque-nemea-darius', 'epique'), { serie: 'marques', numero: 1, total: 12 });
+  assert.deepEqual(numeroSerie('marque-nemea-cocoach', 'champion'), { serie: 'marques', numero: 6, total: 12 });
+  assert.deepEqual(numeroSerie('marque-nemea-johnny', 'champion'), { serie: 'marques', numero: 12, total: 12 });
 });
 
 test('les cartes Marques gardent leur habillage : pas de style Noël', () => {
@@ -102,14 +111,17 @@ test('types de quêtes : en ligne, victoires en ligne, tombés, boosters, fusion
   assert.equal(quetesDeCarte(c, 'marque-nemea-cocoach').filter((q) => q.faite).length, 1);
 });
 
-test('les 10 quêtes réussies : 5 exemplaires de chaque carte', () => {
+test('les 20 quêtes réussies : 5 exemplaires de chaque carte', () => {
   const c = nouvelleCollection();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 20; i++) {
     noterMarques(c, combat({ mode: 'enLigne', tombe: true, lutteur: 'marque-nemea-cocoach' }), PENDANT);
     noterMarques(c, { type: 'booster', n: 1 }, PENDANT);
   }
   noterMarques(c, { type: 'fusion', etoile: false }, PENDANT);
-  assert.equal(c.marques.faites.length, 10);
+  noterMarques(c, { type: 'fusion', etoile: false }, PENDANT);
+  assert.equal(c.marques.faites.length, 20);
+  assert.equal(nbExemplaires(c, 'marque-nemea-marwan'), 5);
+  assert.equal(nbExemplaires(c, 'marque-nemea-johnny'), 5);
   assert.equal(nbExemplaires(c, 'marque-nemea-cocoach'), 5);
   assert.equal(nbExemplaires(c, 'marque-nemea-darius'), 5);
 });
