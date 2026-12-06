@@ -812,11 +812,11 @@ export const REGLES = {
     // Avant : elle coûtait 1 ou 2 de moins (trop fort : +8 à +13 points de victoire).
     maillotCase: [0, 0.3, 0.9, 0] as const, // niveau → endurance rendue par l'action de la case choisie (III : 0)
     maillotFamille: [0, 0, 0, 1.1] as const, // niveau → endurance rendue par chaque action de la famille
-    ecouteurs: [0, 0.1, 0.15, 0.28] as const, // la zone verte descend de cette part de l'endurance max (06/12/2026)
-    casque: [0, 0.11, 0.19, 0.3] as const, // chance de réussite en zone rouge en plus (06/12/2026)
-    corde: [0, 1, 2, 3] as const, // endurance max en plus
+    ecouteurs: [0, 0.065, 0.12, 0.28] as const, // la zone verte descend de cette part de l'endurance max (06/12/2026)
+    casque: [0, 0.05, 0.15, 0.25] as const, // chance de réussite en zone rouge en plus (06/12/2026)
+    corde: [0, 0.4, 0.9, 2] as const, // endurance max en plus (à virgule depuis le 06/12/2026)
     poids: [0, 15, 45, 94] as const, // force en plus
-    serviette: [0, 0.012, 0.022, 0.053] as const, // récupération en plus (+1, +2, +3 points)
+    serviette: [0, 0.009, 0.022, 0.047] as const, // récupération en plus (+1, +2, +3 points)
     chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
     chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
