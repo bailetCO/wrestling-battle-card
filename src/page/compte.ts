@@ -244,7 +244,8 @@ export function ouvertureParLien(adresse = location.search): boolean {
 }
 
 // Faut-il montrer « Bon retour » ? (sans affichage, pour les tests)
-export function doitAccueillirRetour(o: { coach: string | null; neuve: boolean; parLien: boolean; tuto: boolean; enLigne: boolean; hash: string }): boolean {
-  if (!o.coach || o.neuve || o.parLien || o.tuto || o.enLigne) return false;
+// premierJour (06/12/2026) : pas de rappel à chaque ouverture le premier jour de jeu (prise-en-main.ts).
+export function doitAccueillirRetour(o: { coach: string | null; neuve: boolean; parLien: boolean; tuto: boolean; enLigne: boolean; hash: string; premierJour?: boolean }): boolean {
+  if (!o.coach || o.neuve || o.parLien || o.tuto || o.enLigne || o.premierJour) return false;
   return ['', '#', '#menu'].includes(o.hash);
 }
