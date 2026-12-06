@@ -49,7 +49,7 @@ function surveillerFenetres(): () => boolean {
   return () => { o.disconnect(); return vu || !!document.querySelector('.voile, .scene-dialogue'); };
 }
 
-const ATTENTE_ACCUEIL_MS = 1200; // le temps que l'accueil montre sa propre fenêtre, s'il en a une
+const ATTENTE_ACCUEIL_MS = 500; // le temps que l'accueil montre sa propre fenêtre, s'il en a une
 
 export async function accueillirRetour(parLien: boolean) {
   const c = S.collection;
