@@ -43,7 +43,7 @@ export interface Collection {
   marchand: { jour: string; faits: number[] }; // offres du marchand utilisées aujourd'hui
   boostersJour: BoostersJour; // boosters gagnés aujourd'hui en combat classé et contre chaque ami (plafonds, 0.69.6)
   combatsOrdi: number; // combats terminés contre l'ordinateur (0.69.7 : pas de chrono pendant les premiers)
-  boutique: { jour: string; offre: boolean; cartes: string[] }; // boutique du jour : offre prise, cartes du jour achetées
+  boutique: { jour: string; offre: boolean; cartes: string[]; objetNemea?: boolean }; // boutique du jour : offre prise, cartes du jour achetées, objet Nemea du week-end acheté
   creditsAppliques: string[]; // crédits du portefeuille en ligne déjà ajoutés (achats, cadeaux : une seule fois chacun)
   semaine: EtatSemaine; // classements de la semaine (02/12/2026)
   createursAOffrir: number; // créateurs gagnés au classement de la semaine ou du mois, à débloquer (02/12/2026)
@@ -909,8 +909,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.combatsOrdi = typeof b.combatsOrdi === 'number' && Number.isFinite(b.combatsOrdi) && b.combatsOrdi >= 0 ? Math.floor(b.combatsOrdi) : (Number(b.victoires) > 0 ? REGLES.chrono.combatsSansChrono : 0);
   const m = b.marchand as { jour?: unknown; faits?: unknown } | undefined;
   if (m && typeof m.jour === 'string' && Array.isArray(m.faits)) c.marchand = { jour: m.jour, faits: m.faits.filter((x): x is number => typeof x === 'number') };
-  const bq = b.boutique as { jour?: unknown; offre?: unknown; cartes?: unknown } | undefined;
-  if (bq && typeof bq.jour === 'string') c.boutique = { jour: bq.jour, offre: bq.offre === true, cartes: Array.isArray(bq.cartes) ? bq.cartes.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] };
+  const bq = b.boutique as { jour?: unknown; offre?: unknown; cartes?: unknown; objetNemea?: unknown } | undefined;
+  if (bq && typeof bq.jour === 'string') c.boutique = { jour: bq.jour, offre: bq.offre === true, cartes: Array.isArray(bq.cartes) ? bq.cartes.filter((x): x is string => typeof x === 'string').slice(0, 10) : [], ...(bq.objetNemea === true ? { objetNemea: true } : {}) };
   if (Array.isArray(b.creditsAppliques)) c.creditsAppliques = (b.creditsAppliques as unknown[]).filter((x): x is string => typeof x === 'string').slice(-500);
   if (typeof b.passJusqua === 'string') c.passJusqua = b.passJusqua;
   c.semaine = lireSemaine(b.semaine);
