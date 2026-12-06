@@ -29,5 +29,9 @@
   {"id": "nemea-objets-n2", "niveau": "n2", "fichier": "generations/nemea-objets/n2.png", "date": "2026-12-05T22:33"},
   {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:24"},
   {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:41"},
-  {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:59", "note": "Viktor Légendaire — version en pont validée par Corentin"}
+  {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:59", "note": "Viktor Légendaire — version en pont validée par Corentin"},
+  {"id": "marque-nemea-marwan", "niveau": "champion", "fichier": "generations/marque-nemea-marwan/champion.png", "date": "2026-12-05T23:25"},
+  {"id": "marque-nemea-marwan", "niveau": "epique", "fichier": "generations/marque-nemea-marwan/epique.png", "date": "2026-12-05T23:22"},
+  {"id": "marque-nemea-marwan", "niveau": "legendaire", "fichier": "generations/marque-nemea-marwan/legendaire.png", "date": "2026-12-05T23:24"},
+  {"id": "marque-nemea-marwan", "niveau": "presentation", "fichier": "generations/marque-nemea-marwan/presentation.png", "date": "2026-12-05T23:26"}
 ]
