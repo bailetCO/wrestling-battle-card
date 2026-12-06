@@ -181,3 +181,12 @@ test('fondateurs Nemea illustrés : Marwan et Johnny ont leurs propres images (0
     for (const f of ['epique', 'legendaire', 'champion', 'presentation-mini', 'visage']) assert.ok(existsSync(`public/marques/nemea-${q}/${f}.webp`), `${q} : ${f}`);
   }
 });
+
+test('cartes Créateur de Marwan et Johnny : leur image Champion du Monde (06/12/2026)', async () => {
+  const { ILLUSTRATIONS_CREATEURS } = await import('../src/page/illustrations-createurs');
+  const { existsSync } = await import('node:fs');
+  for (const q of ['marwan', 'johnny']) {
+    assert.equal(ILLUSTRATIONS_CREATEURS[`createur-${q}`]?.dossier, `createurs/${q}/`, q);
+    for (const f of ['champion', 'presentation-mini', 'visage']) assert.ok(existsSync(`public/createurs/${q}/${f}.webp`), `${q} : ${f}`);
+  }
+});

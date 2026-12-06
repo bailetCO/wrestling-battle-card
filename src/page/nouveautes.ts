@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.113.0';
+export const VERSION = '0.113.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.113.1',
+    date: '2026-12-06',
+    lignes: [
+      'Les cartes Créateur de Marwan et Johnny ont leur illustration Champion du Monde, en maillot Nemea.',
+      'Marwan contrôle son adversaire au sol, Johnny lève le bras de la victoire.',
+    ],
+  },
   {
     version: '0.113.0',
     date: '2026-12-06',
