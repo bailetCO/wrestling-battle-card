@@ -442,6 +442,10 @@ export const REGLES = {
   // suivants (gagnés OU perdus : personne ne reste bloqué) se jouent sans tutoriel, sans Vision de jeu ni
   // fenêtre d'annonce ; la Carrière est mise en avant. Puis Darius conclut et propose d'installer le jeu.
   priseEnMain: { combats: 2 },
+  // Le retour d'un joueur (06/12/2026, Corentin : « le parcours du lendemain ») : Darius conseille d'ouvrir ses
+  // récompenses après N défaites de Carrière d'affilée s'il en a de fermées ; le bouton « X récompenses à ouvrir »
+  // de l'accueil brille à partir de N récompenses en attente.
+  rappels: { defaitesCarrierePourConseil: 2, recompensesQuiBrillent: 5 },
   premierCombat: { familles: ['attaque', 'defense', 'feinte', 'attaque', 'defense', 'feinte'] as Famille[], graine: 2026 },
 
   // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :

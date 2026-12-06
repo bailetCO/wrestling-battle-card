@@ -1,4 +1,6 @@
 import { noterResultat } from '../stats-joueur';
+import { conseilOuvrirRecompenses, noterCarriere, texteConseilRecompenses } from '../lendemain';
+import { darius } from './personnage';
 import { compterCombatPriseEnMain } from '../prise-en-main';
 import { finDefiJour, lancerDefiJour } from './defi-jour';
 import { noterVictoireJetons } from '../noel';
@@ -154,7 +156,7 @@ export function recapPaquet(p: Paquet): string {
 
 // Section de l'écran de fin : le booster fermé à ouvrir, ou le récapitulatif une fois ouvert.
 export function sectionPaquet(p: Paquet | null, message = ''): string {
-  if (!p) return message ? `<section class="booster"><p>${message}</p></section>` : '';
+  if (!p) return message ? `<section class="booster">${message.startsWith('<') ? message : `<p>${message}</p>`}</section>` : '';
   if (!p.ouvert) {
     return `
       <section class="booster">
@@ -525,6 +527,13 @@ export function ecranFin() {
     } else if (!S.tuto && !S.essaiSolo) {
       // Défaite de Carrière : plus de consolation depuis la 0.69.8 (seulement en combat classé).
       S.messageSolo = 'Défaite : retente ta chance ! Les boosters de consolation se gagnent en combat classé.';
+    }
+    // Défaites de Carrière d'affilée et récompenses encore fermées : Darius conseille de les ouvrir (06/12/2026).
+    if (enArene && !S.tuto && !S.essaiSolo && !S.defiCreateur && !S.defiJour && !e.rapide && !S.ordiEnLigne) {
+      noterCarriere(S.collection, gagne);
+      if (!gagne && !S.paquetSolo && conseilOuvrirRecompenses(S.collection)) {
+        S.messageSolo = `${darius(texteConseilRecompenses(S.collection.aOuvrir.length), 'malin')}<p class="fin-conseil"><a class="principal lien-bouton" href="#recompenses">Ouvrir mes récompenses</a></p>`;
+      }
     }
     queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
