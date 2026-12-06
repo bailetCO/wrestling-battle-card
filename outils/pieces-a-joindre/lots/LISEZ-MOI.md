@@ -23,3 +23,12 @@ Lots :
   d'écran verticaux (jeu, accueil, téléphone), page https://claude.ai/artifact/5HzZzQ3cHPY5w2g7S65Mea (mêmes photos `@page/`).
 - `noel-objets.json` : les 10 objets de lutteur en version Noël (06/12/2026), 3 planches (niveaux I, II, III), à
   générer dans l'ordre (chaque planche joint les précédentes), page https://claude.ai/artifact/YASPLcueRftETTn67vuTPT.
+- `noel-wbc-nemea.json` : Johnny et Marwan en version Noël, groupe « maillot WBC » (dévoilé le 15 décembre) : Légendaire puis
+  Champion du Monde au stand Nemea du marché de Noël WBC (06/12/2026), page https://claude.ai/artifact/NUejJ8Edxoshi99W9hwm88
+  (mêmes photos `@page/`). Sorties : `generations/noel-johnny/` et `generations/noel-marwan/`.
+- `noel-wbc-cocoach.json` : Cocoach au stand gourmand WBC Game (crêpes et sucreries, version 2), 3e carte du groupe « maillot WBC » (06/12/2026) : Légendaire
+  puis Champion du Monde, même marché de Noël, page https://claude.ai/artifact/8i6cNbJak5S9AxWw1QrrMg (aucune photo).
+  Sorties : `generations/noel-cocoach-wbc/`.
+- `noel-wbc-jo.json` (version 2 : « TEAM NEMEA » avec Améline puis Johnny et Marwan, « JO & PROZIS » avec Améline) : Jo vendeuse, 4e et 5e cartes du groupe « maillot WBC » (06/12/2026) : stand de vêtements Nemea, puis
+  stand gourmand Prozis ; chacune Légendaire puis Champion. Pièces `@page/` (logo et produits Prozis) : à prendre sur la
+  page https://claude.ai/artifact/XfTpCZYpwopVGQP7FptEwd. Sorties : `generations/noel-jo-nemea/` et `generations/noel-jo-prozis/`.

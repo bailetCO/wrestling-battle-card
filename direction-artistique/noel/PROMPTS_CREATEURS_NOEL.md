@@ -98,6 +98,23 @@ publiés) ne change pas.
   Le **logo du partenaire** sur son stand (validé par Corentin, 03/12/2026) : **seule exception** à la règle
   « aucun logo », avec l'accord du partenaire et le logo fourni par Corentin. Les 6 partenaires et le lutteur
   de chaque stand sont choisis au moment de créer chaque carte.
+  **Déjà choisis (Corentin, 06/12/2026)** : Johnny et Marwan, fondateurs de Nemea, au stand Nemea (Johnny côté vêtements,
+  Marwan côté chaussures) ; prompts : lot `outils/pieces-a-joindre/lots/noel-wbc-nemea.json`. ✅ Intégrés le 06/12/2026
+  (modèles iran-2 et kazakhstan-2, partagés avec la collection classique comme StickiFlo).
+  **Cocoach au stand gourmand WBC Game** (crêpes et sucreries, Corentin, 06/12/2026) : 3e carte, Légendaire puis Champion, lot
+  `noel-wbc-cocoach.json` ; chiffres de turquie-1 avec ses propres actions (feintes et ceintures). ✅ Intégré le 06/12/2026
+  (images dans `public/createurs/cocoach-wbc/noel/`, renfort de 9 % : puissance 72 en Légendaire, 73 en Champion).
+  **Jo vendeuse** (Corentin, 06/12/2026) : 4e et 5e cartes, chacune Légendaire puis Champion, lot `noel-wbc-jo.json` :
+  au rayon vêtements du stand Nemea, puis au stand gourmand sponsorisé par **Prozis** (nutrition sportive : whey, beurres
+  de cacahuète et de cajou, granola, barres gaufrettes). Logo Prozis d'après les captures de Corentin (jamais dans le
+  dépôt) ; accord de Prozis à confirmer avant que les joueurs voient la carte. Le groupe reste à 6 : reste 1 lutteur.
+  Version 2 (Corentin, 06/12/2026) : deux profils de Jo aux noms propres, **« TEAM NEMEA »** (Légendaire avec Améline au
+  stand, Champion avec Johnny et Marwan) et **« JO & PROZIS »** (Légendaire : Améline parmi les clients goûte les produits ;
+  Champion : Améline aide Jo à vendre). Liberté de mise en scène (angle, cadrage, moment) pour varier les cartes du groupe.
+  ✅ « TEAM NEMEA » intégrée le 06/12/2026 (carte d'équipe, modèle afrique-4 avec ses propres actions, renfort de 5 % : 71 et 75 ; images dans
+  `public/createurs/jo-nemea/noel/`). ✅ « JO & PROZIS » intégrée le 06/12/2026 (modèle russie-pression avec ses propres actions,
+  renfort de 8 % : 72 et 73 ; images dans `public/createurs/jo-prozis/noel/`), mais **jamais dévoilée** tant que Corentin
+  n'a pas confirmé l'accord de Prozis (champ `attente` de SERIE_NOEL, à retirer à ce moment-là).
   Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
   03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand
   sourire, content**.

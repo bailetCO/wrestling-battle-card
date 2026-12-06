@@ -331,3 +331,41 @@ test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de No
   assert.equal(GROUPES_NOEL.find((g) => g.id === 'noel')!.devoile, '2026-12-22');
   assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [19, 20]); // après Jo, Rifat et Améline
 });
+
+test('groupe WBC : Johnny, Marwan, Cocoach et TEAM NEMEA, cachés jusqu\'au mardi 15 décembre, numérotés après StickiFlo (06/12/2026)', async () => {
+  const { CARTES_NOEL } = await import('../src/moteur/config');
+  const { cartesNoelDevoilees } = await import('../src/page/noel');
+  const { numeroSerie } = await import('../src/page/series');
+  for (const id of ['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea']) {
+    const c = CARTES_NOEL.find((l) => l.id === id)!;
+    assert.equal(c.familleNoel, 'wbc', id);
+    assert.equal(c.familleSpeciale, 'feinte', id);
+    assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
+    assert.ok(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), `${id} dévoilé le 15`);
+  }
+  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28]);
+});
+
+test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'écart au plus (Corentin, 06/12/2026)', async () => {
+  const { SERIE_NOEL, PUISSANCE_NOEL: P } = await import('../src/moteur/config');
+  const { PUISSANCES } = await import('../src/page/puissances');
+  const groupe = SERIE_NOEL.filter((c) => c.groupe === 'wbc' && c.illustree).map((c) => c.id);
+  assert.ok(groupe.length >= 2);
+  for (const niv of ['legendaire', 'champion'] as const) {
+    const notes = groupe.map((id) => PUISSANCES[id][niv]!);
+    for (const [k, id] of groupe.entries()) assert.ok(notes[k] >= P[niv], `${id} ${niv} : ${notes[k]} < ${P[niv]}`);
+    assert.ok(Math.max(...notes) - Math.min(...notes) <= P.ecartMax, `${niv} : écart ${notes.join(' / ')}`);
+  }
+});
+
+test('JO & PROZIS : dans le jeu, mais jamais dévoilée tant que l\'accord de Prozis n\'est pas confirmé (Corentin, 06/12/2026)', async () => {
+  const { CARTES_NOEL, SERIE_NOEL } = await import('../src/moteur/config');
+  const { cartesNoelDevoilees, devoileeLe } = await import('../src/page/noel');
+  const c = CARTES_NOEL.find((l) => l.id === 'noel-jo-prozis')!;
+  assert.equal(c.nom, 'JO & PROZIS');
+  assert.equal(c.familleNoel, 'wbc');
+  assert.ok(SERIE_NOEL.find((x) => x.id === 'noel-jo-prozis')!.attente, 'en attente');
+  assert.ok(!devoileeLe('noel-jo-prozis', '2026-12-31'));
+  assert.ok(!cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-prozis'));
+  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-nemea'), 'les autres cartes WBC restent dévoilées');
+});
