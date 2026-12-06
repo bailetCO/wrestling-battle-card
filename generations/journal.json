@@ -34,5 +34,9 @@
   {"id": "marque-nemea-marwan", "niveau": "epique", "fichier": "generations/marque-nemea-marwan/epique.png", "date": "2026-12-05T23:22"},
   {"id": "marque-nemea-marwan", "niveau": "legendaire", "fichier": "generations/marque-nemea-marwan/legendaire.png", "date": "2026-12-05T23:24"},
   {"id": "marque-nemea-marwan", "niveau": "presentation", "fichier": "generations/marque-nemea-marwan/presentation.png", "date": "2026-12-05T23:26"},
-  {"id": "createur-marwan", "niveau": "champion", "fichier": "generations/createur-marwan/champion.png", "date": "2026-12-05T23:28"}
+  {"id": "createur-marwan", "niveau": "champion", "fichier": "generations/createur-marwan/champion.png", "date": "2026-12-05T23:28"},
+  {"id": "marque-nemea-johnny", "niveau": "champion", "fichier": "generations/marque-nemea-johnny/champion.png", "date": "2026-12-05T23:33"},
+  {"id": "marque-nemea-johnny", "niveau": "epique", "fichier": "generations/marque-nemea-johnny/epique.png", "date": "2026-12-05T23:30"},
+  {"id": "marque-nemea-johnny", "niveau": "legendaire", "fichier": "generations/marque-nemea-johnny/legendaire.png", "date": "2026-12-05T23:32"},
+  {"id": "marque-nemea-johnny", "niveau": "presentation", "fichier": "generations/marque-nemea-johnny/presentation.png", "date": "2026-12-05T23:34"}
 ]
