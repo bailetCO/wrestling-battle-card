@@ -5,6 +5,8 @@
 // - pôle : la première fois que le joueur, membre d'un pôle, passe à l'accueil ou ouvre Mon pôle.
 // Répliques : src/page/annonces.ts (repliquesD1, repliquesPole).
 
+import { REGLES } from '../../moteur';
+import { placesEquipe } from '../mon-equipe';
 import { repliquesD1, repliquesPole } from '../annonces';
 import { championnatLu, dejaLuChamp, lireChampionnat, moiChamp, phaseChamp } from '../championnat-en-ligne';
 import { monPole } from '../clan';
@@ -24,7 +26,7 @@ function d1Maintenant(): boolean {
   const c = championnatLu();
   if (!c || phaseChamp()?.phase !== 'inscriptions' || moiChamp()?.inscrit) return false;
   if (!tuileVisible(S.collection, 'tournois') || S.collection.scenesVues.includes(cleD1(c.id)) || !libre()) return false;
-  montrerScene([cleD1(c.id)], repliquesD1(c.titre, c.finInscriptions));
+  montrerScene([cleD1(c.id)], repliquesD1(c.titre, c.finInscriptions, REGLES.equipe.places - placesEquipe(S.collection)));
   return true;
 }
 

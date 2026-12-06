@@ -6,6 +6,10 @@ import { NOM_RARETE } from '../carte';
 import { gagnerMedailles, joindreGains, joindreObjets, ouvrirBooster, sauver, type Booster } from '../collection';
 import { conditionRemplie, defiDu, estWeekEnd, etatDuJour, listeClaude, partEssai, recompenseDefi, texteCondition, type DefiJour } from '../defi-jour-regles';
 import { evenementNoelEnCours, gagnerJetons } from '../noel';
+import { objetDefiDuJour } from '../objets-noel';
+import { objetDefiNemea } from '../objets-nemea';
+import { evenementNemeaEnCours } from '../marques';
+import { nomObjet } from '../objets';
 import { statsDe } from '../stats-joueur';
 import { jourDe } from '../club';
 import { estAdmin } from '../dev';
@@ -23,6 +27,9 @@ function texteGain(jour: string, essai: number): string {
   if (r.medailles) p.push(`${r.medailles} médailles`);
   if (r.pieces) p.push(`${r.pieces} pièces`);
   if (r.jetons) p.push(`${r.jetons} jetons de Noël`);
+  // Objet de lutteur du défi réussi pendant les événements (rapport de nuit du 06/12/2026 : il n'était pas affiché).
+  if (evenementNoelEnCours(jour)) p.push(`1 objet : ${nomObjet(objetDefiDuJour(jour))}`);
+  else if (evenementNemeaEnCours(jour)) p.push(`1 objet Nemea : ${nomObjet(objetDefiNemea(jour))}`);
   return p.join(' + ');
 }
 

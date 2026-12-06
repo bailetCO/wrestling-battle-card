@@ -12,6 +12,8 @@
 
 import { CHAMPIONS, ENTRAINEMENT_POLE, NATIONS, STAGE_POLE, type QuetePole, type RecompensePole } from '../moteur';
 import { jourDons } from './dons-pole';
+import { fonctionVisible, tuileVisible } from './menu';
+import type { Collection } from './collection';
 
 // Ce qui fait avancer les quêtes du pôle.
 export type EvPole =
@@ -103,6 +105,14 @@ export function recompensesPole(lignes: LignePole[], journee: boolean): { uid: s
 export function texteRecompensePole(r: RecompensePole): string {
   return [r.epiques ? `${r.epiques} booster${r.epiques > 1 ? 's' : ''} épique${r.epiques > 1 ? 's' : ''}` : '', r.rares ? `${r.rares} booster${r.rares > 1 ? 's' : ''} rare${r.rares > 1 ? 's' : ''}` : '', r.pieces ? `${r.pieces} pièces` : '']
     .filter(Boolean).join(' + ');
+}
+
+// Quête du pôle impossible pour ce membre (rapport de nuit, P6) : le mode n'est pas encore ouvert pour lui.
+// Renvoie la phrase à afficher, ou null.
+export function queteFermeePour(c: Collection, quete: QuetePole): string | null {
+  if (quete === 'tournoiEquipe' && !(tuileVisible(c, 'tournois') && fonctionVisible(c, 'equipe'))) return 'Pas encore ouvert pour toi : le tournoi par équipe s\'ouvre avec le mode histoire. Les autres membres du pôle peuvent la réussir.';
+  if (quete === 'fusions' && !tuileVisible(c, 'fusion')) return 'Pas encore ouvert pour toi : la Fusion s\'ouvre avec le mode histoire. Les autres membres du pôle peuvent la réussir.';
+  return null;
 }
 
 // Le texte de la quête, pour l'écran et le chat.

@@ -35,7 +35,9 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
     { qui: 'cocoach', humeur: 'arrogant', texte: 'Ma carte de Noël est la plus belle de la série. Essaie de l\'avoir, pour voir.' },
   ];
   if (q) l.push({ qui: 'darius', humeur: 'malin', texte: `Chaque semaine, une quête de Noël. Cette semaine : « ${q.titre} ». À la clé : ${texteRecompenseNoel(q.recompense)}.` });
-  l.push({ qui: 'darius', humeur: 'content', texte: `${boutique ? 'La boutique de Noël est ouverte : styles et cartes Noël contre tes pièces. ' : ''}Et le 24 décembre, un booster de Noël t'attend en cadeau. Allez, au travail !` });
+  // Depuis 0.95 : le Marché de Noël (onglet Boutique), en jetons ❄ (rapport de nuit du 06/12/2026).
+  if (boutique) l.push({ qui: 'darius', humeur: 'content', texte: 'Le Marché de Noël est ouvert (Boutique) : styles, cartes, boosters et objets de Noël contre tes jetons ❄.' });
+  l.push({ qui: 'darius', humeur: 'content', texte: 'Et le 24 décembre, un booster de Noël t\'attend en cadeau. Allez, au travail !' });
   l.push({ qui: 'cocoach', humeur: 'content', texte: 'Joyeux Noël, Coach. On se retrouve sur le tapis : je ne te ferai pas de cadeau !' });
   return l;
 }
@@ -61,12 +63,14 @@ export function repliquesNemea(): Ligne[] {
 
 // D1 par équipe (04/12/2026, demande de Corentin) : Darius annonce l'ouverture des inscriptions, une fois par
 // championnat, aux joueurs pas encore inscrits. Chiffres : CHAMPIONNAT (config).
-export function repliquesD1(titre: string, finInscriptions: string): Ligne[] {
+// placesAOuvrir : places de Mon équipe encore fermées (il en faut 5 pour s'inscrire ; rapport de nuit, P5).
+export function repliquesD1(titre: string, finInscriptions: string, placesAOuvrir = 0): Ligne[] {
   const C = CHAMPIONNAT;
   const fin = new Date(finInscriptions).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   return [
     { qui: 'darius', humeur: 'content', texte: `Coach, grande nouvelle : les inscriptions de la ${C.nom} sont ouvertes ! « ${titre} », un championnat entre joueurs.` },
     { qui: 'darius', humeur: 'malin', texte: `Inscris Mon équipe (5 lutteurs et ton coach) avant le ${fin}, dans Tournois. Inscription : ${C.inscription} pièces.` },
+    ...(placesAOuvrir > 0 ? [{ qui: 'darius' as const, humeur: 'neutre' as const, texte: `Il te manque encore ${placesAOuvrir} place${placesAOuvrir > 1 ? 's' : ''} dans Mon équipe : le mode histoire les ouvre (quêtes « Premier tournoi » et « Conquête »).` }] : []),
     { qui: 'darius', humeur: 'neutre', texte: `Puis un tour tous les ${C.tourJours} jours : tes 5 duels contre l'équipe d'un autre joueur, jouée par l'ordinateur. Le plus de duels gagnés gagne le match.` },
     { qui: 'darius', humeur: 'mefiant', texte: `Attention : un lutteur qui perd souvent peut se blesser. Tu as ${C.changements} changements pour tout le championnat.` },
     { qui: 'darius', humeur: 'content', texte: `Chaque match gagné : ${C.match.medailles} médailles et ${C.match.pieces} pièces. Le champion repart avec ${texteRecompensePole(C.places[1])}.` },

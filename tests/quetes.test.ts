@@ -205,3 +205,34 @@ test('quêtes uniques : « étoile » et « action de Champion » seulement à p
   assert.equal(quetesDuJour(c, '2026-12-07')[0].id, 'u-etoile');
   assert.ok(queteDe('u-champion').etat!(c), 'carte montée Champion acceptée');
 });
+
+// 0.120.2 (rapport de nuit, P4) : la nation de la quête « Gagner avec un coach de… » est tirée parmi ses cartes.
+test('quête nation : tirée parmi les nations de ses cartes', async () => {
+  const { LUTTEURS } = await import('../src/moteur/config');
+  const turc = LUTTEURS.find((l) => l.nation === 'turquie')!;
+  for (let j = 1; j <= 20; j++) {
+    const c = avecNiveau(200);
+    c.exemplaires = { [turc.id]: 1 };
+    const jour = `2026-12-${String(j).padStart(2, '0')}`;
+    const q = quetesDuJour(c, jour).find((x) => x.id === 'nation');
+    if (q) assert.equal(q.param, 'turquie');
+  }
+});
+
+// 0.120.2 (rapport de nuit, P7) : la quête unique se valide avec le plus gros bonus d'équipe.
+test('quête u-nation-10 : réussie avec le plus gros bonus d\'équipe', async () => {
+  const { LUTTEURS } = await import('../src/moteur/config');
+  const { ETAPES } = await import('../src/page/histoire');
+  const palier = REGLES.equipe.paliers[REGLES.equipe.paliers.length - 1];
+  const q = QUETES.find((x) => x.id === 'u-nation-10')!;
+  const c = avecNiveau(200);
+  c.histoire.etape = ETAPES.length; // toutes les places de Mon équipe ouvertes
+  const turcs = LUTTEURS.filter((l) => l.nation === 'turquie').slice(0, palier.cartes);
+  assert.equal(turcs.length, palier.cartes);
+  for (const l of turcs) c.exemplaires[l.id] = 1;
+  c.equipe = { lutteurs: turcs.slice(0, -1).map((l) => l.id), coach: turcs[turcs.length - 1].id };
+  assert.equal(q.etat!(c), true);
+  c.equipe = { lutteurs: turcs.slice(0, 2).map((l) => l.id), coach: null };
+  assert.equal(q.etat!(c), false);
+  assert.match(q.texte(''), new RegExp(`\\+${palier.bonus} %`));
+});

@@ -100,7 +100,7 @@ export const BADGES: Badge[] = [
   { id: 'collection_complete', nom: 'Collection complète', texte: `Trouve les ${LUTTEURS.length} lutteurs.`, ico: 'badges/collection_complete' },
   { id: 'division_or', nom: 'Division Or', texte: 'Atteins la division Or en ligne.', ico: 'badges/division_or' },
   { id: 'champion', nom: 'Champion', texte: 'Termine une carrière.', ico: 'badges/champion' },
-  { id: 'clan', nom: 'Clan', texte: 'Rejoins un clan.', ico: 'badges/clan' },
+  { id: 'clan', nom: 'Clan', texte: 'Rejoins un Pôle Espoir.', ico: 'badges/clan' },
   { id: 'defi_du_jour', nom: 'Défi du jour', texte: 'Réussis un défi du jour.', ico: 'badges/defi_du_jour' },
   { id: 'fidele', nom: 'Fidèle', texte: `Joue ${B.fidele} jours de suite.`, ico: 'badges/fidele' },
 ];

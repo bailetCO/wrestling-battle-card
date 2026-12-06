@@ -46,8 +46,8 @@ test('dialogues à jour : l\'événement de Noël est annoncé, avec chaque quê
     const textes = repliquesNoel(q.debut, false).map((r) => r.texte).join(' ');
     assert.ok(textes.includes(q.titre), `quête « ${q.titre} » absente de l'annonce`);
   }
-  assert.ok(repliquesNoel(EVENEMENT_NOEL.debut, true).some((r) => /boutique de Noël/.test(r.texte)), 'boutique ouverte : Darius la mentionne');
-  assert.ok(!repliquesNoel(EVENEMENT_NOEL.debut, false).some((r) => /boutique de Noël/.test(r.texte)), 'boutique fermée : pas un mot');
+  assert.ok(repliquesNoel(EVENEMENT_NOEL.debut, true).some((r) => /Marché de Noël/.test(r.texte)), 'boutique ouverte : Darius la mentionne');
+  assert.ok(!repliquesNoel(EVENEMENT_NOEL.debut, false).some((r) => /Marché de Noël/.test(r.texte)), 'boutique fermée : pas un mot');
 });
 
 test('dialogues à jour : l\'annonce présente les nouveaux venus de la semaine (Légendaires) et la date des suivants', async () => {
