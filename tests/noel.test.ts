@@ -332,18 +332,18 @@ test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de No
   assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [19, 20]); // après Jo, Rifat et Améline
 });
 
-test('groupe WBC : Johnny, Marwan et Cocoach, cachés jusqu\'au mardi 15 décembre, numérotés après StickiFlo (06/12/2026)', async () => {
+test('groupe WBC : Johnny, Marwan, Cocoach et TEAM NEMEA, cachés jusqu\'au mardi 15 décembre, numérotés après StickiFlo (06/12/2026)', async () => {
   const { CARTES_NOEL } = await import('../src/moteur/config');
   const { cartesNoelDevoilees } = await import('../src/page/noel');
   const { numeroSerie } = await import('../src/page/series');
-  for (const id of ['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc']) {
+  for (const id of ['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea']) {
     const c = CARTES_NOEL.find((l) => l.id === id)!;
     assert.equal(c.familleNoel, 'wbc', id);
     assert.equal(c.familleSpeciale, 'feinte', id);
     assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
     assert.ok(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), `${id} dévoilé le 15`);
   }
-  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26]);
+  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28]);
 });
 
 test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'écart au plus (Corentin, 06/12/2026)', async () => {

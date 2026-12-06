@@ -1371,6 +1371,10 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
   { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', renfort: 0.09, style: 'Technicien des feintes et des ceintures',
     actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'] },
+  // Jo vendeuse, deux profils (Corentin, 06/12/2026) : « TEAM NEMEA » au stand de vêtements Nemea (Légendaire avec
+  // Améline, Champion avec Johnny et Marwan), carte d'équipe. Modèle afrique-4 (partagé avec Coach David en classique),
+  // actions différentes des autres cartes WBC ; la feinte se débloque ensuite.
+  { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.22, style: 'Puissante et athlétique' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
