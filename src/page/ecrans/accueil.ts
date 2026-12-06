@@ -39,9 +39,10 @@ import { annoncerD1, annoncerPole } from './annonces-d1-pole';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
 import { afficherBandeauTest, bonusDeTest } from '../test';
-import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesPossedees, niveauCompte, defJouee, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
+import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesATrouver, cartesTrouvees, niveauCompte, defJouee, etoilesDe, gradeDe, nbDoubles, nbEtoiles, nbExemplaires, sauver, verifierPseudo, styleDe, illustrationDe } from '../collection';
 import { saisonOuverte } from '../saison';
-import { DEV } from '../dev';
+import { DEV, estAdmin } from '../dev';
+import { marquesVisibles } from '../marques';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
@@ -63,8 +64,9 @@ import { poseJarvis } from '../support';
 // ---------- Accueil, menu principal ----------
 
 export function compteur(): string {
-  const n = S.collection.toutDebloque ? LUTTEURS.length : cartesPossedees(S.collection);
-  return `<b>${n}/${LUTTEURS.length}</b> cartes${S.collection.toutDebloque ? ' (mode test)' : ''} · ${nbDoubles(S.collection)} double${nbDoubles(S.collection) > 1 ? 's' : ''} · ${S.collection.victoires} victoire${S.collection.victoires > 1 ? 's' : ''}`;
+  const total = cartesATrouver(marquesVisibles(jourDe(), estAdmin())).length;
+  const n = S.collection.toutDebloque ? total : cartesTrouvees(S.collection);
+  return `<b>${n}/${total}</b> cartes${S.collection.toutDebloque ? ' (mode test)' : ''} · ${nbDoubles(S.collection)} double${nbDoubles(S.collection) > 1 ? 's' : ''} · ${S.collection.victoires} victoire${S.collection.victoires > 1 ? 's' : ''}`;
 }
 
 // Médailles (progression) et pièces (à dépenser), en haut du menu et de Social.

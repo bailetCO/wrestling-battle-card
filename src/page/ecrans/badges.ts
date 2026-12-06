@@ -1,7 +1,11 @@
 // Mes stats et badges (0.93.0) : affichage commun au profil et à la fiche d'un ami. Logique : ../stats-joueur.ts.
 import { BADGES, prochainBadge, type StatsPubliques } from '../stats-joueur';
 import { DIVISIONS } from '../classement';
-import { LUTTEURS, trouverLutteur } from '../../moteur';
+import { trouverLutteur } from '../../moteur';
+import { cartesATrouver } from '../collection';
+import { marquesVisibles } from '../marques';
+import { jourDe } from '../club';
+import { estAdmin } from '../dev';
 import { echap } from './commun';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
@@ -17,7 +21,7 @@ export function blocStats(s: StatsPubliques, titre = 'Mes stats'): string {
     ${t('icones/medaille', 'Victoires', String(s.v))}
     ${t(ICO_SERIE, 'Série actuelle', String(s.s))}
     ${t(ICO_SERIE, 'Meilleure série', String(s.ms))}
-    ${t('icones/collection', 'Cartes trouvées', `${s.ca}/${LUTTEURS.length}`)}
+    ${t('icones/collection', 'Cartes trouvées', `${s.ca}/${cartesATrouver(marquesVisibles(jourDe(), estAdmin())).length}`)}
     ${t(div ? `divisions/${div.id}` : 'icones/badge-division', 'Division max', echap(div?.nom ?? '—'))}
     ${t('icones/combat', 'Carte préférée', echap(nomCarte(s.cp)))}
   </div></section>`;

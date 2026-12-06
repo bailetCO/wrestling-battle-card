@@ -4,7 +4,7 @@
 // badges gagnés sont partagés avec les amis (profil publié, functions/src/amis-regles.ts).
 
 import { LUTTEURS, REGLES } from '../moteur';
-import { cartesPossedees, type Collection } from './collection';
+import { cartesPossedees, cartesTrouvees, type Collection } from './collection';
 
 export interface StatsJoueur {
   serie: number; // victoires de suite en ce moment
@@ -149,5 +149,5 @@ export function prochainBadge(c: Collection): { badge: Badge; a: number; but: nu
 export interface StatsPubliques { v: number; s: number; ms: number; ca: number; dm: number; cp: string | null }
 export function statsPubliques(c: Collection): StatsPubliques {
   const s = statsDe(c);
-  return { v: c.victoires, s: s.serie, ms: s.meilleureSerie, ca: cartesPossedees(c), dm: Math.max(s.divisionMax, c.classement.division), cp: cartePreferee(c)?.id ?? null };
+  return { v: c.victoires, s: s.serie, ms: s.meilleureSerie, ca: cartesTrouvees(c), dm: Math.max(s.divisionMax, c.classement.division), cp: cartePreferee(c)?.id ?? null };
 }
