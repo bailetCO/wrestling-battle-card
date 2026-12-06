@@ -80,5 +80,6 @@
   {"id": "noel-marwan", "niveau": "champion", "fichier": "generations/noel-marwan/champion.png", "date": "2026-12-06T02:39"},
   {"id": "noel-marwan", "niveau": "legendaire", "fichier": "generations/noel-marwan/legendaire.png", "date": "2026-12-06T02:38"},
   {"id": "noel-cocoach-wbc", "niveau": "legendaire", "fichier": "generations/noel-cocoach-wbc/legendaire.png", "date": "2026-12-06T03:21"},
-  {"id": "noel-cocoach-wbc", "niveau": "champion", "fichier": "generations/noel-cocoach-wbc/champion.png", "date": "2026-12-06T03:22"}
+  {"id": "noel-cocoach-wbc", "niveau": "champion", "fichier": "generations/noel-cocoach-wbc/champion.png", "date": "2026-12-06T03:22"},
+  {"id": "noel-cocoach-wbc", "niveau": "legendaire", "fichier": "generations/noel-cocoach-wbc/legendaire.png", "date": "2026-12-06T03:33"}
 ]
