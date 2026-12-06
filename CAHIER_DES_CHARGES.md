@@ -1666,7 +1666,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   @yezzamarwane et @bur_johnny ; nation **France** (Corentin, 06/12/2026) : statistiques de la collection Créateurs
   (Champion du Monde d'Europe, comme Coach David : endurance 60, force 168, récupération 0,43, simple jambe,
   attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
-  `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
+  `createurs/JOHNNY` créées par Corentin le 06/12/2026 (nom « Marwan » / « Johnny », nation `france`, `id` MARWAN /
+  JOHNNY), **désactivées** (`actif` = false) jusqu'au début de l'événement : Corentin passe `actif` à true le 26/12
+  (effet immédiat, sans mise à jour du jeu). Désactivées, elles n'apparaissent nulle part (code refusé, absentes de
+  l'équipe des créateurs et du compteur « créateurs débloqués »).
 - **Images** (0.113.0) : générées par la session locale (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`),
   dans `public/marques/nemea-marwan/` et `nemea-johnny/` (Épique au stand, Légendaire avec les jeunes lutteurs,
   Champion du Monde en finale ; présentation et visage), branchées dans `ILLUSTRATIONS_MARQUES`. Une carte pas encore
