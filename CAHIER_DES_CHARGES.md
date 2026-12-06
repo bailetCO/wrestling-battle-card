@@ -1567,7 +1567,23 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Images** : en attendant les planches N1 à N3 (noir, blanc, rouge Nemea, à faire valider par Nemea), chaque objet
   Nemea prend l'image de l'objet classique dans le cadre Nemea (`NEMEA_ILLUSTRE` dans `src/page/objets.ts`).
 - Les objets Nemea ne sont **ni au Marché de Noël ni au défi du jour de Noël** (`OBJETS_CLASSIQUES`) ; ils se
-  gagneront à l'événement Nemea (étape 3).
+  gagnent à l'événement Nemea (voir ci-dessous).
 - Correction : retirer l'avant-dernier objet d'une carte effaçait aussi ses chaussures (elles n'étaient pas
   comptées) ; elles restent maintenant posées.
+
+### Gagner les objets Nemea (0.107.0, étape 3 Nemea, choix de Corentin le 06/12/2026)
+Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
+- **Quêtes Nemea** : chaque quête donne, en plus de l'exemplaire de sa carte, un objet Nemea. Pour chaque carte, les
+  2 premières quêtes donnent un objet **I**, les 2 suivantes un objet **II**, la plus dure un objet **III** :
+  - Nemea Stand (Cocoach) : Corde I, Casque I, Écouteurs II, Maillot Feinte II, Chaussures III ;
+  - Darius : Poids lesté I, Serviette mouillée I, Maillot Attaque II, Corde II, Casque III.
+  L'objet arrive à l'accueil avec la fenêtre « Nouvel objet ! » ; il est donné une seule fois (rattrapage comme pour
+  Noël, `objetsRecus`). La récompense est écrite à côté de chaque quête, dans l'onglet Marques & Sponsors.
+- **Défi du jour** réussi pendant l'événement : un objet Nemea **I** tiré d'après la date (le même pour tous ce jour-là).
+- **Stand Nemea** (onglet Marques & Sponsors, bouton « Ouvrir le stand », pendant l'événement ; aperçu pour
+  l'administrateur avant, sans achat possible) : les 20 objets Nemea I et II, **I = 40 pièces, II = 100 pièces**, sans
+  limite (jusqu'à 99 exemplaires). Les III ne s'achètent pas.
+- **Après l'événement** : le samedi et le dimanche, **un week-end sur deux** à partir du samedi 2 janvier 2027, la
+  boutique (Offre du jour) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
+  achat par jour** (`boutique.objetNemea` dans la sauvegarde).
 

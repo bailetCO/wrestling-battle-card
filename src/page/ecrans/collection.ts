@@ -22,8 +22,8 @@ import { blocQuetesJetons } from './marche-noel';
 const IMAGES_NOEL = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const IMAGES_CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 import { buffsPosables, poserBuff } from '../buffs';
-import { totalObjets } from '../objets';
-import { blocObjets, brancherObjets, contenuObjets, pastillesObjets, surOuvrirObjets } from './objets';
+import { nomObjet, totalObjets } from '../objets';
+import { blocObjets, brancherObjets, contenuObjets, fenetreStandNemea, pastillesObjets, surOuvrirObjets } from './objets';
 import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -345,16 +345,18 @@ function contenuMarques(): string {
     return `<div class="marque-carte">
       <div class="grille-mini miniatures">${miniCarteCollection(l)}</div>
       <div class="marque-quetes"><h3>${echap(l.nom)} <small>${faites}/${qs.length} quêtes</small></h3>
-        <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}</li>`).join('')}</ul>
+        <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)}${q.faite ? '' : ` <small>${q.progres}/${q.but}</small>`}${EVENEMENT_NEMEA.objets.quetes[q.id] ? ` <small class="q-objet">+ ${nomObjet(EVENEMENT_NEMEA.objets.quetes[q.id])}</small>` : ''}</li>`).join('')}</ul>
       </div></div>`;
   }).join('');
   return `
     <section class="groupe serie-marques">
       <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
-      <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
+      <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte et un objet Nemea ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
       ${blocs}
+      ${enCours || (avant && estAdmin()) ? `<div class="stand-nemea"><p><span class="badge-nemea">Nemea</span> <b>Stand Nemea</b> : objets Nemea I (${EVENEMENT_NEMEA.objets.stand[1]} pièces) et II (${EVENEMENT_NEMEA.objets.stand[2]} pièces), jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}. Chaque quête donne aussi un objet Nemea.${avant ? ' <small>(aperçu administrateur)</small>' : ''}</p>${messageStand ? `<p class="succes">${echap(messageStand)}</p>` : ''}<button class="achat" data-stand-nemea>Ouvrir le stand</button></div>` : ''}
     </section>`;
 }
+let messageStand = '';
 
 function contenuClassique(): string {
   const pc = (x: number) => `${Math.round(x * 100)} %`;
@@ -589,6 +591,10 @@ export function ecranCollection() {
     () => { collectionOuverte = !collectionOuverte; const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); });
   app.querySelectorAll<HTMLButtonElement>('[data-verrou]').forEach((b) =>
     b.addEventListener('click', () => (echangeEquipe ? choixEchange(b.dataset.verrou!, 'Tu ne possèdes pas encore cette carte.') : fenetreCarteVerrouillee(trouverLutteur(b.dataset.verrou!)))));
+  messageStand = '';
+  app.querySelector('[data-stand-nemea]')?.addEventListener('click', () => fenetreStandNemea(jourDe(), (m = '') => {
+    const y = window.scrollY; messageStand = m; ecranCollection(); window.scrollTo(0, y);
+  }));
   app.querySelectorAll<HTMLButtonElement>('[data-carte]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carte!;

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.106.0';
+export const VERSION = '0.107.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.107.0',
+    date: '2026-12-06',
+    lignes: [
+      'Événement Nemea (du 26 décembre au 1er janvier) : chaque quête Nemea donne aussi un objet Nemea, jusqu\'au niveau III.',
+      'Pendant l\'événement : le stand Nemea vend les objets Nemea I et II en pièces, et le défi du jour réussi donne un objet Nemea.',
+      'Après l\'événement, les objets Nemea reviennent dans la boutique un week-end sur deux.',
+    ],
+  },
   {
     version: '0.106.0',
     date: '2026-12-06',

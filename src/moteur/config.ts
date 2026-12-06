@@ -1582,6 +1582,20 @@ export const EVENEMENT_NEMEA = {
     { id: 'nemea-d4', carte: 'marque-nemea-darius', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6 },
     { id: 'nemea-d5', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats avec une carte Nemea', type: 'carteMarque', but: 5 },
   ] as { id: string; carte: string; titre: string; type: QueteMarque; but: number }[],
+  // Objets Nemea (étape 3 Nemea, choix de Corentin le 06/12/2026).
+  objets: {
+    // Objet donné par chaque quête, en plus de l'exemplaire de la carte : les 2 premières quêtes de chaque carte
+    // un objet I, les 2 suivantes un objet II, la plus dure un objet III.
+    quetes: {
+      'nemea-c1': 'nemea-corde-1', 'nemea-c2': 'nemea-casque-1', 'nemea-c3': 'nemea-ecouteurs-2', 'nemea-c4': 'nemea-maillot-feinte-2', 'nemea-c5': 'nemea-chaussures-3',
+      'nemea-d1': 'nemea-poids-1', 'nemea-d2': 'nemea-serviette-1', 'nemea-d3': 'nemea-maillot-attaque-2', 'nemea-d4': 'nemea-corde-2', 'nemea-d5': 'nemea-casque-3',
+    } as Record<string, string>,
+    defiDuJour: 1, // niveau de l'objet Nemea tiré d'après la date pour un défi du jour réussi pendant l'événement
+    stand: { 1: 40, 2: 100 } as Record<number, number>, // prix en pièces au stand Nemea (pendant l'événement ; pas de III)
+    // Après l'événement : un objet Nemea du jour dans la boutique, le samedi et le dimanche, un week-end sur deux
+    // à partir de `depuis` (un samedi), au prix du stand, un achat par jour.
+    retours: { depuis: '2027-01-02', toutesLesSemaines: 2 },
+  },
 };
 
 export function trouverLutteur(id: string): DefLutteur {

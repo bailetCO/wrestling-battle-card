@@ -3949,3 +3949,6 @@ body.chrono-urgent .combat .choisis-vite {
 .obj-ico.mini.nemea { box-shadow: 0 0 0 1.5px #d4232f, 1px 1px 0 var(--encre); }
 .badge-nemea { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #0b0b0d; color: #fff; border: 1.5px solid #d4232f; font: 800 11px/16px var(--police); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .obj-serie-nemea { margin: 6px 0 8px; font-weight: 700; }
+.stand-nemea { margin-top: 12px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(11, 11, 13, .85), rgba(58, 13, 18, .85)); border: 1.5px solid #d4232f; }
+.stand-nemea p { margin: 0 0 10px; }
+.marque-quetes .q-objet { color: #ff8a8f; }
