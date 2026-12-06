@@ -1,4 +1,5 @@
 import { lancerPremierCombat } from './tutoriel';
+import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, finPriseEnMainAAnnoncer } from '../prise-en-main';
 import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
@@ -49,7 +50,7 @@ import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
 import { abandonSessionClassee, connecter, oublierSession, sessionLigne } from './amis';
 import { abandonEnQuittant, pertesClassement } from '../engagement';
-import { fenetreNouveautes, montrerNouveautes } from './beta';
+import { fenetreInstaller, fenetreNouveautes, jeuInstalle, montrerNouveautes } from './beta';
 import { montrerCommunaute } from './communaute';
 import { publierMonPersonnage } from '../adversaires-ordi';
 import { majMaCarte } from '../cartes-joueurs';
@@ -57,7 +58,7 @@ import { demanderAccord } from './stats';
 import { cartes } from './collection';
 import { S, app, echap, pastilleSaisons } from './commun';
 import { icone } from './icones';
-import { annoncer, histoire, mettreEnBoite, quete, recompenseClub, scenesAuto } from './progression';
+import { annoncer, histoire, mettreEnBoite, montrerScene, quete, recompenseClub, scenesAuto } from './progression';
 import { rattraperCartesCreateurs } from '../challenges';
 import { PRESENTATION_JARVIS, annonceJarvisAMontrer, jarvisDecouvert, noterJarvisDecouvert } from '../bouton-jarvis';
 import { poseJarvis } from '../support';
@@ -384,7 +385,7 @@ export function heroLobby(): string {
   const tournoisOk = tuileVisible(c, 'tournois');
   const evt = bandeauEvenement(); // événement cadeau en cours (0.62.1) : sous le profil
   return `
-    <section class="lobby${evt ? ' avec-evt' : ''}" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
+    <section class="lobby${evt ? ' avec-evt' : ''}${enPriseEnMain(c) ? ' prise-en-main' : ''}" style="--fond-arene:url(${IMG}ui/fonds/arene.webp)">
       <div class="lb-haut lb-place" aria-hidden="true"></div>
       <div class="lb-joueur-ligne">
   <a class="lb-joueur" href="#profil" aria-label="Mon profil">
@@ -428,7 +429,9 @@ export function heroLobby(): string {
       ${jaugeRecompense()}
       <div class="lb-actions">
         ${boutonModes()}
-        <a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>
+        ${enPriseEnMain(c) // prise en main (06/12/2026) : LUTTER mène à la Carrière, l'objectif donné par Darius
+          ? '<a class="lb-lutter" href="#arene"><span class="wbc-o">LUTTER</span><small>Carrière</small></a>'
+          : '<a class="lb-lutter" href="#combat"><span class="wbc-o">LUTTER</span><small>Entraînement, en ligne…</small></a>'}
         <a class="lb-cote rouge${tournoisOk ? '' : ' verrouille'}" href="${tournoisOk ? '#tournois' : '#'}" aria-label="Tournois${tournoisOk ? '' : ' (pas encore ouvert)'}">${icone(tournoisOk ? 'tournois' : 'cadenas', 'lb-cote-ico')}<span class="wbc-o">Tournois</span></a>
       </div>
     </section>`;
@@ -444,6 +447,8 @@ function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
     session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat${abandonEnQuittant(session) ? ` (abandon : −${pertesClassement(false).abandon} points)` : ''}</button></div>` : '',
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
+    // Prise en main finie (06/12/2026) : « Installer le jeu » tant qu'il n'est pas installé, sous les récompenses à ouvrir.
+    S.collection.priseEnMain === 0 && !jeuInstalle() ? '<p class="lb-installer"><button class="secondaire" type="button" data-installer-accueil>Installer le jeu sur ton téléphone</button></p>' : '',
     bandeauCompte(),
     compteActuel() ? '' : `<p class="lb-deja-compte"><button class="lien" type="button" data-deja-compte>${icone('sauvegarde')} Déjà un compte ? Récupérer ma progression</button></p>`,
   ].find((x) => x);
@@ -469,7 +474,7 @@ export function ecranMenu() {
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
   brancherPivot(app);
   // 0.70.0 : tuile ou mode qui vient de s'ouvrir → écran « Débloqué ! » (après les bulles et dialogues).
-  setTimeout(() => { if (location.hash === '' || location.hash === '#' || location.hash === '#menu') annoncerDeblocages(); }, 700);
+  setTimeout(() => { if (!enPriseEnMain(S.collection) && (location.hash === '' || location.hash === '#' || location.hash === '#menu')) annoncerDeblocages(); }, 700);
   // Administrateur : photos en attente signalées sur le rond « Modes ».
   if (adminConnu()) void lirePhotosEnAttente().then((l) => { photosEnAttente = l.length; const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
   app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
@@ -484,6 +489,7 @@ export function ecranMenu() {
   brancherBandeauCompte(app);
   app.querySelector('[data-recharger-progression]')?.addEventListener('click', () => void rechargerProgression());
   app.querySelector('[data-deja-compte]')?.addEventListener('click', () => fenetreCompte('', true));
+  app.querySelector('[data-installer-accueil]')?.addEventListener('click', () => fenetreInstaller());
   // Bouton rond « Récompense du jour » (29/11/2026) : récupère directement la récompense.
   app.querySelector('[data-lobby-cadeau]')?.addEventListener('click', (ev) => {
     ev.preventDefault();
@@ -520,6 +526,13 @@ export function ecranMenu() {
     for (const r of rattrapees) mettreEnBoite(`Défi réussi : la carte de ${r.nom}`, 'evenement', [r.booster]);
     sauver(S.collection);
     annoncer(rattrapees.length > 1 ? `${rattrapees.length} cartes de créateurs t'attendent !` : `La carte de ${rattrapees[0].nom} t'attend !`, '#recompenses', 'Tu as réussi son premier défi : touche ici pour l\'ouvrir.');
+  }
+  // Prise en main d'un nouveau joueur (06/12/2026) : seulement l'objectif de Darius (scène h0), rien d'autre.
+  if (enPriseEnMain(S.collection)) { if (demanderAccord()) return; if (S.collection.histoire.etape === 0) scenesAuto(); return; }
+  // Fin de la prise en main : Darius conclut, puis le jeu propose de s'installer (une fois).
+  if (finPriseEnMainAAnnoncer(S.collection)) {
+    montrerScene([CLE_FIN_PRISE_EN_MAIN], SCENE_FIN_PRISE_EN_MAIN, () => { if (!jeuInstalle()) fenetreInstaller(true); });
+    return;
   }
   // Communauté (02/12/2026) : juste après « Quoi de neuf » (attend que sa fenêtre soit fermée), une fois par jour.
   void montrerCommunaute();

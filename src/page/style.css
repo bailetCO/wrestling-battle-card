@@ -3999,3 +3999,10 @@ body.chrono-urgent .combat .choisis-vite {
 .raccourcis button { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 14px; min-height: 36px; cursor: pointer;
   font: 700 14px var(--police-texte, inherit); color: #fff; background: linear-gradient(180deg, #3d7bff, #2152c9); box-shadow: 0 3px 0 #173a8a; }
 .raccourcis button:active { transform: translateY(2px); box-shadow: 0 1px 0 #173a8a; }
+
+/* Prise en main d'un nouveau joueur (06/12/2026) : la Carrière brille doucement, pas de pastille « ! » ailleurs. */
+.lobby.prise-en-main .lb-pastille { display: none; }
+.lobby.prise-en-main a.lb-rond[href="#arene"] { animation: brille-carriere 1.6s ease-in-out infinite; }
+@keyframes brille-carriere { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .55), 0 0 22px 6px rgba(245, 183, 0, .45); } }
+@media (prefers-reduced-motion: reduce) { .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: none; box-shadow: 0 0 0 5px rgba(245, 183, 0, .6); } }
+.lb-installer { margin: .3rem 0 0; text-align: center; }

@@ -53,6 +53,7 @@ export interface Collection {
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
   tutorielFini: boolean; // grand tutoriel fini au moins une fois (le premier combat guidé compte)
+  priseEnMain: number | null; // combats de prise en main restants après le premier combat guidé (null : joueur d'avant le 06/12/2026, pas concerné)
   buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
   objets: Record<string, number>; // objets de lutteur à poser (« maillot-contre-2 »…), gagnés aux événements (05/12/2026, src/page/objets.ts)
   objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
@@ -224,7 +225,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, priseEnMain: null, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -944,6 +945,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // Carte Personnage. Tutoriel fini : noté depuis le 29/11/2026 ; avant, on le déduit des traces
   // laissées (bonus du tutoriel, quête unique, mode histoire commencé, victoires).
   c.tutorielFini = b.tutorielFini === true || c.bonusTutoriel || c.quetes.uniques.includes('u-tutoriel') || c.histoire.etape > 0 || c.victoires > 0;
+  c.priseEnMain = typeof b.priseEnMain === 'number' && b.priseEnMain >= 0 ? Math.min(Math.floor(b.priseEnMain), REGLES.priseEnMain.combats) : null;
   c.personnage = personnageValide(b.personnage);
   // 06/12/2026 : plus de 4e action à choisir ; un personnage à 3 actions est complété d'office (et entre
   // dans la collection, comme à sa création).
