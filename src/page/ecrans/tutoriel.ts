@@ -19,8 +19,7 @@ import { portraitPersonnage } from '../portrait';
 import { quete } from './progression';
 import { poserFond } from '../fonds';
 import { noterParcours } from './stats';
-import { ecranQuatriemeAction } from './personnage';
-import { ID_PERSONNAGE, attendQuatriemeAction } from '../personnage';
+import { ID_PERSONNAGE } from '../personnage';
 
 // ---------- Règles et tutoriel ----------
 
@@ -188,8 +187,6 @@ export function ecranFinTutoriel() {
     montrerScene(['premier-avenir'], SCENE_AVENIR, () => window.dispatchEvent(new HashChangeEvent('hashchange')));
     return;
   }
-  // Carte Personnage : sa 4e action d'abord, puis la fin du tutoriel.
-  if (attendQuatriemeAction(S.collection)) return ecranQuatriemeAction(() => finTutoriel(gagne, score));
   finTutoriel(gagne, score);
 }
 

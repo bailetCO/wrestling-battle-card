@@ -1,7 +1,7 @@
-// Écrans de la carte Personnage (29/11/2026) : création guidée par Darius (illustration, nation,
-// actions) et choix de la 4e action à la fin du tutoriel. La logique est dans ../personnage.ts.
+// Écrans de la carte Personnage (29/11/2026) : création guidée par Darius (illustration et nation ;
+// depuis le 06/12/2026, ses 4 actions sont données d'office). La logique est dans ../personnage.ts.
 
-import { ACTIONS, NATIONS, REGLES, TAILLE_DECK, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
+import { ACTIONS, NATIONS, REGLES, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
 import { nbExemplaires, prochaineFusion, sauver } from '../collection';
 import { jourDe } from '../club';
 import { afficherStylePose, offrirStylePersonnage, styleDe as styleSerieDe, stylePose } from '../series';
@@ -10,7 +10,7 @@ import { NOM_RARETE, carteHTML } from '../carte';
 import { drapeauSVG, portraitPersonnage } from '../portrait';
 import { NOM_FAMILLE, effetAction } from '../textes';
 import {
-  ID_PERSONNAGE, TOUTES_ACTIONS, apercuPersonnage, actionsACreer, actionsDeLaCarte, deblocagesPossibles, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, personnageComplet, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, apercuPersonnage, actionsAuto, deblocagesPossibles, communesIllustrees, creerPersonnage,
 } from '../personnage';
 import {
   NB_QUETES_PERSO, QUETES_PERSO, prochaineNationPerso, ETAPES_MINI, creerMiniSaison, etapeMiniSaison, actionsAChoisir, adversaireRejeu, avanceePerso, choisirDeblocage, commencerRejeu, nationsARejouer, texteRecompensePerso,
@@ -24,7 +24,7 @@ import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { chargementAvantCombat } from '../chargement';
 import { blocPhoto, blocPhotoCreation, brancherBlocPhoto, brancherBlocPhotoCreation, proposerPhotoRarete } from './photo';
 
-type Etape = 'accueil' | 'illustration' | 'nation' | 'actions' | 'fin';
+type Etape = 'accueil' | 'illustration' | 'nation' | 'fin';
 const etat: { etape: Etape; source: string | null; nation: string | null; actions: IdAction[]; message: string } = {
   etape: 'accueil', source: null, nation: null, actions: [], message: '',
 };
@@ -34,10 +34,6 @@ export let creationRemise = false;
 
 // À proposer : pseudo choisi, pas encore de personnage (et pas remis à plus tard).
 export const doitCreerPersonnage = () => !!S.collection.coach && !S.collection.personnage && !creationRemise;
-// Audit B3 (30/11/2026) : le lutteur créé attend encore sa 4e action (jeu rechargé sur « Ta 4e action »
-// alors que le tutoriel est fini) : au retour sur l'accueil, Darius lui fait choisir sa 4e action.
-export const reprendreQuatriemeAction = () => !!S.collection.personnage && attendQuatriemeAction(S.collection);
-
 export function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
   return `<section class="darius-bulle marge">
     <span class="db-medaillon">${portraitPersonnage('darius', humeur)}</span>
@@ -73,14 +69,13 @@ function choixActions(nation: string, choisies: IdAction[], max: number, dejaPri
 export function ecranCreationPersonnage() {
   S.partie = null;
   const c = S.collection;
-  const nombre = actionsACreer(c.tutorielFini);
   const ap = apercu();
   const s = etat.source ? trouverLutteur(etat.source) : null;
   let corps = '';
   if (etat.etape === 'accueil') {
     corps = `
       ${darius(`${c.tutorielFini ? `Bravo pour cette période, Coach ${echap(c.coach ?? '')} ! Maintenant, crée ton propre lutteur.` : `Bienvenue au club, Coach ${echap(c.coach ?? '')} ! Moi, c'est Darius, directeur technique et ancien champion du monde. Avant ton premier combat, crée ton propre lutteur.`} Il portera ton nom et grandira avec toi : chaque fusion le fera monter, jusqu'à Champion du Monde.`, 'content')}
-      ${darius('Trois choix : son apparence, sa nation, puis ses actions. Prends ton temps, c\'est ta carte.', 'malin')}
+      ${darius('Deux choix : son apparence, puis sa nation. Ses actions, je les lui donne : une de chaque famille, celles de sa carte.', 'malin')}
       <div class="fin-boutons marge">
         <button class="principal gros" data-etape="illustration">Créer mon lutteur</button>
         ${c.tutorielFini ? '<button class="lien" data-plus-tard>Plus tard</button>' : ''}
@@ -102,24 +97,13 @@ export function ecranCreationPersonnage() {
         <button class="choix-l ${etat.nation === n.id ? 'pris' : ''}" data-nation="${n.id}" aria-pressed="${etat.nation === n.id}">
           <span class="pn-drapeau">${drapeauSVG(n.id)}</span><b>${echap(n.nom)}</b>
         </button>`).join('')}</div>
-      <div class="fin-boutons marge validation"><button class="principal" data-etape="actions" ${etat.nation ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="illustration">Retour</button></div>`;
-  } else if (etat.etape === 'actions') {
-    const erreur = verifierActionsPersonnage(etat.source!, etat.actions, nombre);
-    const carte = actionsDeLaCarte(etat.source!);
-    const min = REGLES.personnage.actionsDeLaCarte;
-    const gardees = etat.actions.filter((a) => carte.includes(a)).length;
-    corps = `
-      ${darius(`Choisis ${nombre < TAILLE_DECK ? '' : 'ses '}<strong>${nombre} actions</strong>${min ? `, dont au moins <strong>${min} de sa carte</strong> (${carte.map((a) => echap(nomLocal(etat.nation!, a))).join(', ')})` : ''}, dont au moins une de la famille <strong>${NOM_FAMILLE[s!.familleSpeciale].toLowerCase()}</strong> (celle de son action spéciale). Celles marquées « de sa carte » sont ses actions d'origine.${nombre < TAILLE_DECK ? ' La 4e, tu la gagneras en finissant le tutoriel.' : ''}`, 'malin')}
-      <p class="statut marge" role="status">${etat.actions.length} / ${nombre} actions choisies${min ? ` · ${gardees} de sa carte (au moins ${min})` : ''}</p>
-      <div class="marge">${choixActions(etat.nation!, etat.actions, nombre, [], carte)}</div>
-      <p class="erreur marge" role="alert">${echap(etat.message)}</p>
-      <div class="fin-boutons marge validation"><button class="principal" data-etape="fin" ${erreur ? 'disabled' : ''}>Voir ma carte</button><button class="lien" data-etape="nation">Retour</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal" data-etape="fin" ${etat.nation ? '' : 'disabled'}>Continuer</button><button class="lien" data-etape="illustration">Retour</button></div>`;
   } else {
     corps = `
-      ${darius('Voilà ton lutteur. Vérifie bien : l\'apparence et la nation ne changeront plus. Ses actions, tu pourras les régler plus tard dans la Collection.', 'content')}
+      ${darius('Voilà ton lutteur. Vérifie bien : l\'apparence et la nation ne changeront plus. Il a une action de chaque famille ; tu pourras les régler plus tard dans la Collection.', 'content')}
       <div class="fenetre-carte marge">${ap ? carteHTML(ap) : ''}</div>
       <p class="erreur marge" role="alert">${echap(etat.message)}</p>
-      <div class="fin-boutons marge validation"><button class="principal gros" data-creer>C'est mon lutteur !</button><button class="lien" data-etape="actions">Changer ses actions</button></div>`;
+      <div class="fin-boutons marge validation"><button class="principal gros" data-creer>C'est mon lutteur !</button><button class="lien" data-etape="nation">Retour</button></div>`;
   }
   app.innerHTML = `
     <main class="sous-menu perso-creation">
@@ -140,22 +124,12 @@ function brancher() {
   app.querySelector('[data-plus-tard]')?.addEventListener('click', () => { creationRemise = true; location.hash = ''; ecranMenuApres(); });
   app.querySelectorAll<HTMLButtonElement>('[data-source]').forEach((b) => b.addEventListener('click', () => {
     etat.source = b.dataset.source!;
+    etat.actions = actionsAuto(etat.source);
     ecranCreationPersonnage();
   }));
   app.querySelectorAll<HTMLButtonElement>('[data-nation]').forEach((b) => b.addEventListener('click', () => { etat.nation = b.dataset.nation!; ecranCreationPersonnage(); }));
-  const nombre = actionsACreer(S.collection.tutorielFini);
-  app.querySelectorAll<HTMLButtonElement>('.perso-action[data-action]').forEach((b) => b.addEventListener('click', () => {
-    const a = b.dataset.action as IdAction;
-    if (etat.actions.includes(a)) etat.actions = etat.actions.filter((x) => x !== a);
-    else if (etat.actions.length < nombre) etat.actions = [...etat.actions, a];
-    else { etat.message = `Tu as déjà ${nombre} actions : retire-en une d'abord.`; return ecranCreationPersonnage(); }
-    etat.message = '';
-    const y = window.scrollY;
-    ecranCreationPersonnage();
-    window.scrollTo(0, y);
-  }));
   app.querySelector('[data-creer]')?.addEventListener('click', () => {
-    const erreur = creerPersonnage(S.collection, etat.source!, etat.nation!, etat.actions);
+    const erreur = creerPersonnage(S.collection, etat.source!, etat.nation!);
     if (erreur) { etat.message = erreur; return ecranCreationPersonnage(); }
     offrirStylePersonnage(S.collection.stylesSerie, true, jourDe(), false); // né en style Noël (03/12/2026)
     sauver(S.collection);
@@ -163,19 +137,13 @@ function brancher() {
   });
 }
 
-// Juste après la création : la carte, et la suite (le tutoriel pour la 4e action).
+// Juste après la création : la carte, et la suite.
 function ecranPersonnageCree() {
-  const c = S.collection;
-  const attend = attendQuatriemeAction(c);
   app.innerHTML = `
     <main class="sous-menu perso-creation">
       ${enTete('Ton lutteur est né', '', '')}
-      ${darius(attend
-        ? `Bienvenue dans l'équipe ! Il lui manque une action : <strong>finis le tutoriel</strong> et je t'apprends la 4e. Le tutoriel se joue avec Lukas Müller, un lutteur que je te prête, pour que tu apprennes sans risque.`
-        : 'Bienvenue dans l\'équipe ! Il a ses 4 actions : tu le retrouves dans ta Collection, prêt à lutter.', 'vainqueur')}
-      <div class="fin-boutons marge">
-        ${attend ? '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>' : '<a class="principal gros lien-bouton" href="#">Aller au menu</a>'}
-      </div>
+      ${darius('Bienvenue dans l\'équipe ! Il a ses 4 actions : tu le retrouves dans ta Collection, prêt à lutter.', 'vainqueur')}
+      <div class="fin-boutons marge"><a class="principal gros lien-bouton" href="#">Aller au menu</a></div>
       ${blocPhotoCreation()}
     </main>`;
   app.querySelector('.en-tete a, .retour')?.remove();
@@ -187,33 +155,6 @@ function ecranPersonnageCree() {
 function ecranMenuApres() {
   // Retour au menu (évite un import circulaire avec la navigation).
   window.dispatchEvent(new HashChangeEvent('hashchange'));
-}
-
-// Fin du tutoriel : le personnage choisit sa 4e action. `suite` affiche ensuite la fin du tutoriel.
-export function ecranQuatriemeAction(suite: () => void, choisie: IdAction | null = null, message = '') {
-  const c = S.collection;
-  const p = c.personnage!;
-  const s = trouverLutteur(p.source);
-  app.innerHTML = `
-    <main class="sous-menu perso-creation">
-      ${enTete('Ta 4e action', 'Tutoriel réussi', '')}
-      ${darius(`Bien joué, Coach ! Comme promis, ton lutteur apprend une 4e action. Choisis-la : elle complète son deck, et il pourra enfin combattre.${p.actions.some((a) => ACTIONS[a].famille === s.familleSpeciale) ? '' : ` Il lui faut une action de la famille ${NOM_FAMILLE[s.familleSpeciale].toLowerCase()}.`}`, 'vainqueur')}
-      <div class="marge">${choixActions(p.nation, choisie ? [choisie] : [], 1, p.actions, actionsDeLaCarte(p.source))}</div>
-      <p class="erreur marge" role="alert">${echap(message)}</p>
-      <div class="fin-boutons marge validation"><button class="principal gros" data-valider ${choisie ? '' : 'disabled'}>Apprendre cette action</button></div>
-    </main>`;
-  app.querySelector('.en-tete a, .retour')?.remove();
-  app.querySelectorAll<HTMLButtonElement>('.perso-action[data-action]:not([disabled])').forEach((b) => b.addEventListener('click', () => {
-    const a = b.dataset.action as IdAction;
-    ecranQuatriemeAction(suite, choisie === a ? null : a);
-  }));
-  app.querySelector('[data-valider]')?.addEventListener('click', () => {
-    const erreur = choisie ? choisirQuatriemeAction(c, choisie) : 'Choisis une action.';
-    if (erreur) return ecranQuatriemeAction(suite, choisie, erreur);
-    sauver(c);
-    suite();
-  });
-  window.scrollTo(0, 0);
 }
 
 // ---------- Écran « Mon lutteur » (lots B et C, 29/11/2026) ----------
@@ -232,18 +173,6 @@ export function ecranPersonnage() {
         <div class="fin-boutons marge"><button class="principal gros" data-creer-perso>Créer mon lutteur</button></div>
       </main>`;
     app.querySelector('[data-creer-perso]')!.addEventListener('click', () => { creationRemise = false; etat.etape = 'accueil'; ecranCreationPersonnage(); });
-    return;
-  }
-  if (!personnageComplet(p)) {
-    app.innerHTML = `
-      <main class="sous-menu perso-ecran">
-        ${enTete('Mon lutteur')}
-        ${darius(c.tutorielFini ? 'Il manque une action à ton lutteur : choisis-la, et il pourra combattre.' : 'Il manque une action à ton lutteur : finis le tutoriel et je te l\'apprends.', 'malin')}
-        <div class="fin-boutons marge">${c.tutorielFini ? '<button class="principal gros" data-quatrieme>Choisir sa 4e action</button>' : '<a class="principal gros lien-bouton" href="#tutoriel">Lancer le tutoriel</a>'}</div>
-        ${blocPhoto()}
-      </main>`;
-    app.querySelector('[data-quatrieme]')?.addEventListener('click', () => ecranQuatriemeAction(() => ecranPersonnage()));
-    brancherBlocPhoto();
     return;
   }
   const def = trouverLutteur(ID_PERSONNAGE);

@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Nouveaux joueurs : Darius cherche du renfort ! Un de ses lutteurs est blessé : tu prends un lutteur de son équipe et tu joues une période, guidé tour par tour.',
       'Après ta première victoire, Darius te voit un avenir : ta salle, puis un club, puis un pôle.',
+      'Création de ton lutteur plus rapide : tu choisis son apparence et sa nation, et il reçoit d\'office une action de chaque famille (celles de sa carte). Fini la 4e action à choisir !',
       'Pendant les tours guidés, plus de fenêtre inutile : le jeu joue directement l\'action conseillée.',
     ],
   },

@@ -1,14 +1,14 @@
-// Carte Personnage (29/11/2026) : création avec Darius, 4e action après le tutoriel, sauvegarde.
+// Carte Personnage (29/11/2026) : création avec Darius (actions données d'office depuis le 06/12/2026), sauvegarde.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CARTES_SPECIALES, LUTTEURS, avecGrade, creerCombat, trouverLutteur, verifierDeck, type IdAction } from '../src/moteur';
+import { ACTIONS, LUTTEURS, avecGrade, creerCombat, trouverLutteur, verifierDeck, type IdAction } from '../src/moteur';
 import { ILLUSTRATIONS_STUDIO } from '../src/page/illustrations-studio';
 import { apparenceDe } from '../src/page/portrait';
 import { depuisSauvegarde, nbExemplaires, nouvelleCollection, ouvrirBooster, possede } from '../src/page/collection';
 import { cartesDuJour, doublesDe } from '../src/page/club';
 import {
-  ID_PERSONNAGE, TOUTES_ACTIONS, actionsEnRegle, attendQuatriemeAction, choisirQuatriemeAction, communesIllustrees, creerPersonnage, defPersonnage, verifierActionsPersonnage,
+  ID_PERSONNAGE, TOUTES_ACTIONS, actionsAuto, actionsEnRegle, communesIllustrees, creerPersonnage, defPersonnage, verifierActionsPersonnage,
 } from '../src/page/personnage';
 
 const SOURCE = 'usa-explosif'; // Logan Steelvern, commune USA, famille spéciale « attaque »
@@ -27,37 +27,38 @@ test('le choix des illustrations : les 48 cartes communes illustrées', () => {
   assert.ok(l.every((x) => x.rarete === 'commune' && ILLUSTRATIONS_STUDIO[x.id]));
 });
 
-test('création avant le tutoriel : 3 actions, la carte attend sa 4e action et ne combat pas encore', () => {
+test('création (06/12/2026) : une action de chaque famille, celles de sa carte, données d\'office', () => {
   const c = nouveau(false);
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', ['german_suplex', 'sprawl']), 'Choisis exactement 3 actions.');
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', [...TROIS, 'contre']), 'Choisis exactement 3 actions.');
-  assert.match(creerPersonnage(c, SOURCE, 'japon', ['defense', 'feinte', 'contre'])!, /famille de l'action spéciale/);
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', ['sprawl', 'sprawl', 'german_suplex']), 'Chaque action ne peut être prise qu\'une fois.');
-  assert.equal(creerPersonnage(c, 'usa', 'japon', TROIS), 'Choisis une illustration.'); // pas une commune
-  assert.equal(creerPersonnage(c, SOURCE, 'mars', TROIS), 'Choisis ta nation.');
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), null);
-  assert.ok(attendQuatriemeAction(c));
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 0);
-  assert.equal(possede(c, ID_PERSONNAGE), false);
-  assert.ok(!CARTES_SPECIALES.some((l) => l.id === ID_PERSONNAGE));
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), 'Ton personnage est déjà créé.');
-  // La 4e action attend la fin du tutoriel.
-  assert.equal(choisirQuatriemeAction(c, 'contre'), 'Termine d\'abord le tutoriel.');
-  c.tutorielFini = true;
-  assert.equal(choisirQuatriemeAction(c, 'sprawl'), 'Choisis une autre action.');
-  assert.equal(choisirQuatriemeAction(c, 'contre'), null);
-  assert.equal(attendQuatriemeAction(c), false);
-  assert.equal(choisirQuatriemeAction(c, 'parade'), 'Ton personnage a déjà ses 4 actions.');
+  assert.equal(creerPersonnage(c, 'usa', 'japon'), 'Choisis une illustration.'); // pas une commune
+  assert.equal(creerPersonnage(c, SOURCE, 'mars'), 'Choisis ta nation.');
+  assert.equal(creerPersonnage(c, SOURCE, 'japon'), null);
+  const familles = c.personnage!.actions.map((a) => ACTIONS[a].famille).sort();
+  assert.deepEqual(familles, ['attaque', 'contre', 'defense', 'feinte']);
+  assert.ok(c.personnage!.actions.every((a) => TOUTES_ACTIONS.includes(a)));
   assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1);
   assert.ok(possede(c, ID_PERSONNAGE));
+  assert.equal(creerPersonnage(c, SOURCE, 'japon'), 'Ton personnage est déjà créé.');
+  // Pour chacune des 48 cartes : 4 actions permises, une par famille, celles de la carte quand elle en a.
+  for (const l of communesIllustrees()) {
+    const auto = actionsAuto(l.id);
+    assert.equal(verifierActionsPersonnage(l.id, auto, 4), null, l.id);
+    assert.equal(new Set(auto.map((a) => ACTIONS[a].famille)).size, 4, l.id);
+    for (const a of auto) {
+      const deLaCarte = l.actions.find((x) => ACTIONS[x].famille === ACTIONS[a].famille && TOUTES_ACTIONS.includes(x));
+      if (deLaCarte) assert.equal(a, deLaCarte, `${l.id} : ${a}`);
+    }
+  }
 });
 
-test('création après le tutoriel : les 4 actions tout de suite', () => {
+test('ancien personnage à 3 actions : complété d\'office au chargement (plus de 4e action à choisir)', () => {
   const c = nouveau(true);
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), 'Choisis exactement 4 actions.');
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', [...TROIS, 'contre']), null);
-  assert.equal(nbExemplaires(c, ID_PERSONNAGE), 1);
-  assert.equal(attendQuatriemeAction(c), false);
+  creerPersonnage(c, SOURCE, 'japon');
+  const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: TROIS, victoires: 3 } };
+  const r = depuisSauvegarde(ancien);
+  assert.equal(r.personnage!.actions.length, 4);
+  assert.deepEqual(r.personnage!.actions.slice(0, 3), TROIS);
+  assert.equal(ACTIONS[r.personnage!.actions[3]].famille, 'contre'); // la famille qui manquait
+  assert.equal(r.personnage!.victoires, 3);
 });
 
 test('la carte : pseudo, nation choisie, chiffres et style de la commune, illustrations de la commune', () => {
@@ -98,11 +99,10 @@ test('sauvegarde : le personnage se relit, une sauvegarde abîmée est ignorée,
   assert.deepEqual(relue.personnage, c.personnage);
   assert.equal(nbExemplaires(relue, ID_PERSONNAGE), 1);
   assert.equal(trouverLutteur(ID_PERSONNAGE).origine, 'Géorgie');
-  // Personnage à 3 actions : relu tel quel, sans exemplaire.
-  const a3 = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: TROIS }, tutorielFini: false });
-  assert.deepEqual(a3.personnage!.actions, TROIS);
-  assert.equal(nbExemplaires(a3, ID_PERSONNAGE), 0);
-  assert.ok(!CARTES_SPECIALES.some((l) => l.id === ID_PERSONNAGE));
+  // Personnage à 3 actions (avant le 06/12/2026) : complété d'office, il entre dans la collection.
+  const a3 = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: TROIS }, exemplaires: {}, tutorielFini: false });
+  assert.deepEqual(a3.personnage!.actions, [...TROIS, 'contre']);
+  assert.equal(nbExemplaires(a3, ID_PERSONNAGE), 1);
   // Données abîmées ou trichées : pas de personnage.
   for (const p of [{ source: 'usa', nation: 'japon', actions: [...TROIS, 'contre'] }, { source: SOURCE, nation: 'japon', actions: ['defense', 'parade', 'feinte', 'contre'] }, { source: SOURCE, nation: 'japon', actions: [...TROIS, 'contre', 'parade'] }, 'n\'importe quoi']) {
     const x = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), personnage: p });
@@ -135,9 +135,8 @@ test('actions (30/11/2026) : choix libre parmi les 15 actions ordinaires, jamais
   assert.equal(verifierActionsPersonnage(SOURCE, ['german_suplex', 'matraquage', 'relance', 'contre'], 4), null); // aucune action de sa carte : permis
   assert.ok(!TOUTES_ACTIONS.includes('cravate') && TOUTES_ACTIONS.length === 15);
   const c = nouveau(false);
-  assert.equal(creerPersonnage(c, SOURCE, 'japon', TROIS), null);
-  c.tutorielFini = true;
-  assert.match(choisirQuatriemeAction(c, 'bras_tire')!, /réservées/);
+  assert.match(creerPersonnage(c, SOURCE, 'japon', [...TROIS, 'bras_tire'])!, /réservées/);
+  assert.equal(creerPersonnage(c, SOURCE, 'japon'), null);
   // Un personnage avec des actions de Champion (créé avant le 30/11/2026) : remis en règle au chargement,
   // ses autres choix et sa progression gardés.
   const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: ['tour_hanche', 'matraquage', 'relance', 'feinte'], victoires: 12, deblocages: ['cravate', 'parade', 'esquive'] } };
