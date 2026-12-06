@@ -56,7 +56,7 @@ export interface Deblocage { id: string; nom: string; icone: string; texte: stri
 
 const INFOS_TUILE: Partial<Record<IdTuile, Omit<Deblocage, 'id'>>> = {
   tournois: { nom: 'Tournois', icone: 'tournois', texte: 'Affronte plusieurs adversaires d\'affilée pour une grosse récompense.', lien: '#tournois' },
-  club: { nom: 'Mon Club', icone: 'club', texte: 'Recrute tes lutteurs, la Boutique et le marchand du jour.', lien: '#club' },
+  club: { nom: 'Mon Club', icone: 'club', texte: 'Recrute tes lutteurs et fais grandir ton club.', lien: '#club' },
   saison: { nom: 'Saison sportive', icone: 'saison', texte: 'Monte les paliers de la saison jusqu\'aux Jeux.', lien: '#saison' },
   social: { nom: 'Social', icone: 'social', texte: 'Tes amis, les transferts de cartes et le Championnat par équipe.', lien: '#social' },
   classement: { nom: 'Classement', icone: 'classement', texte: 'Le combat classé en ligne et les divisions du mois.', lien: '#classement' },

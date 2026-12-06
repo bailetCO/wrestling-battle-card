@@ -3,7 +3,7 @@
 
 // Les modes de jeu en menu glissant, un mode par page (Corentin, 06/12/2026).
 import { glissant } from './ecrans/glissant';
-import { ACTIONS, REGLES, type Choix, type IdAction } from '../moteur';
+import { ACTIONS, DEFI_JOUR, EVENEMENT_NOEL, REGLES, type Choix, type IdAction } from '../moteur';
 import { ICONE } from './textes';
 
 const R = REGLES;
@@ -126,6 +126,11 @@ export function reglesHTML(): string {
         <li><b>Passivité</b> : ${R.pression.tours} tours sans attaque ni contre donnent 1 point à l'adversaire.</li>
         <li><b>Vision de jeu</b> : tu vois 2 actions possibles de l'adversaire (dont la vraie) et tu peux changer la tienne.</li>
         <li>À égalité en fin de période, c'est la plus grosse prise qui départage.</li>
+        <li><b>Objets</b> : 4 emplacements par lutteur (maillot, casque ou écouteurs, outil, chaussures), 3 niveaux, retirables à tout moment. Ils se gagnent aux événements.</li>
+        <li><b>Mon équipe</b> : jusqu'à ${R.equipe.niveauxEquipes.length} équipes (niveaux de compte ${R.equipe.niveauxEquipes.join(', ')}). Bonus d'équipe : cartes d'une même nation, spéciale ou série (coach compris) : ${R.equipe.paliers.map((p) => `${p.cartes} = +${p.bonus} %`).join(', ')}.</li>
+        <li><b>Défi du jour</b> (écran Combat) : un combat imposé ; en semaine ${DEFI_JOUR.semaine.medailles} médailles et ${DEFI_JOUR.semaine.pieces} pièces, le week-end un booster. Moins d'essais = plus de récompense (le 1er ne compte pas).</li>
+        <li><b>Jetons ❄</b> (Noël) : à dépenser au Marché de Noël de la Boutique ; ensuite, chaque jeton restant devient ${EVENEMENT_NOEL.jetons.piecesParJeton} pièces.</li>
+        <li><b>Réactions et badges</b> (Profil) : 8 réactions offertes, 8 autres à gagner avec ton niveau et tes badges ; les badges restent à vie.</li>
       </ul>
     </section>
     <section class="regle">

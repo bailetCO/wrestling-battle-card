@@ -34,7 +34,7 @@ export const ETAPES: DefEtape[] = [
     guide: 'Va dans Carrière, choisis un lutteur de ta collection et bats ton premier adversaire. Si tu perds, recommence : chaque combat t\'apprend quelque chose.',
     lien: '#arene', bouton: 'Aller en Carrière' },
   { id: 'deck', type: S, titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs',
-    guide: 'Dans la Collection, touche une carte puis « Régler les actions » : choisis les actions que ton lutteur emportera en combat.',
+    guide: 'Dans la Collection, touche une carte, puis « Infos » et « Régler les actions » : choisis les actions que ton lutteur emportera en combat.',
     lien: '#collection', bouton: 'Ouvrir la Collection' },
   { id: 'entrainement', type: S, titre: 'À l\'entraînement', objectif: 'Gagner un combat d\'entraînement',
     guide: 'Combat → Entraînement : une seule période, idéale pour essayer un lutteur ou une action. Gagne un combat.',
