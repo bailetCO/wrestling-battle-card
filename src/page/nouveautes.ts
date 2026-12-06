@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.120.1';
+export const VERSION = '0.120.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.120.2',
+    date: '2026-12-06',
+    lignes: [
+      'La D1 et le pôle te disent quand il te manque des places dans Mon équipe, et quand une quête du pôle n\'est pas encore ouverte pour toi.',
+      'Quête « Gagner avec un coach de… » : la nation est choisie parmi tes cartes. La quête du bonus d\'équipe demande maintenant le plus gros bonus (+7 %).',
+      'Le Défi du jour montre l\'objet à gagner, et le Marché de Noël est annoncé par Darius.',
+      'Règles et JARVIS : nouvelles réponses sur l\'endurance, les objets, le Défi du jour, les jetons, les équipes, les réactions et les badges.',
+    ],
+  },
   {
     version: '0.120.1',
     date: '2026-12-06',

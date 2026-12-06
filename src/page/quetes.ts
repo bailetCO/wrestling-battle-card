@@ -6,6 +6,7 @@
 import { CHAMPIONS, LUTTEURS, NATIONS, REGLES, creerHasard, niveauCarte, trouverLutteur, type Hasard, type Niveau } from '../moteur';
 import { fonctionVisible, type IdFonction } from './menu';
 import { semaineDe } from './pass';
+import { monBonusEquipe } from './mon-equipe';
 import {
   carteConnue, cartesPossedees, gagnerMedailles, gradeDe, joindreGains, joindreObjets, nbExemplaires, nbStyles, niveauClub, niveauCompte, ouvrirBooster, placesClub, prochaineFusion,
   type Booster, type Collection,
@@ -65,11 +66,7 @@ export interface DefQuete {
 const combat = (ev: EvenementQuete) => (ev.type === 'combat' ? ev : null);
 const contreOrdi = (ev: EvenementQuete) => { const c = combat(ev); return c && c.niveau !== null ? c : null; };
 const nomNation = (id: string) => NATIONS.find((n) => n.id === id)?.nom ?? id;
-const memeNation = (c: Collection, n: number) => {
-  const compte = new Map<string, number>();
-  for (const id of c.club) compte.set(trouverLutteur(id).nation, (compte.get(trouverLutteur(id).nation) ?? 0) + 1);
-  return Math.max(0, ...compte.values()) >= n;
-};
+const PALIER_MAX = REGLES.equipe.paliers[REGLES.equipe.paliers.length - 1];
 
 // Destinations du bouton « Aller à la quête » : l'écran (adresse après le #), le texte du bouton, et
 // un réglage déjà choisi en arrivant sur l'Entraînement (ordinateur fort, Enchaînement, durée infinie).
@@ -92,14 +89,14 @@ export const DESTINATIONS: Record<IdDestination, { lien: string; bouton: string;
 // Destination de chaque quête (le test vérifie qu'aucune n'est oubliée).
 const ALLER: Record<string, IdDestination> = {
   'arene-lancer': 'carriere', 'gagner-1': 'entrainement', 'rapide-jouer': 'entrainement', booster: 'boutique', feintes: 'entrainement',
-  contres: 'entrainement', 'ench-jouer': 'enchainement', deck: 'collection', 'gagner-3': 'entrainement', nation: 'entrainement',
+  contres: 'entrainement', 'ench-jouer': 'enchainement', deck: 'collection', 'gagner-3': 'entrainement', nation: 'collection',
   'points-20': 'entrainement', tombe: 'entrainement', 'rapide-10': 'entrainement', 'combos-3': 'entrainement', 'chaine-2': 'enchainement',
   'souffle-gagne': 'entrainement', 'rival-1': 'infini', 'tenir-30': 'infini', 'auto-2': 'carriere', fusion: 'fusion', 'arene-2': 'carriere',
-  fort: 'fort', commune: 'entrainement', podium: 'tournois', tournoi: 'tournois', equipe: 'tournois', champion: 'carriere', 'en-ligne': 'amis',
+  fort: 'fort', commune: 'collection', podium: 'tournois', tournoi: 'tournois', equipe: 'tournois', champion: 'carriere', 'en-ligne': 'amis',
   infini: 'infini', 'ench-3': 'enchainement', 'infini-40': 'infini', 'serie-fort': 'fort',
   'u-tutoriel': 'tutoriel', 'u-30-cartes': 'boutique', 'u-etoile': 'fusion', 'u-club': 'club', 'u-action-champion': 'fusion',
   'u-4-combos': 'entrainement', 'u-rival-champion': 'infini', 'u-auto': 'carriere', 'u-ami': 'amis', 'u-club-plein': 'club',
-  'u-nation-10': 'club', 'u-nations': 'boutique', 'u-fragments': 'fusion', 'u-60-cartes': 'boutique', 'u-champion': 'fusion',
+  'u-nation-10': 'collection', 'u-nations': 'boutique', 'u-fragments': 'fusion', 'u-60-cartes': 'boutique', 'u-champion': 'fusion',
   'u-style': 'fusion', 'u-120-cartes': 'boutique',
 };
 export const destinationQuete = (id: string) => (ALLER[id] ? DESTINATIONS[ALLER[id]] : null);
@@ -116,7 +113,7 @@ export const QUETES: DefQuete[] = [
   { id: 'deck', difficulte: 'facile', niveauMin: 2, but: 1, texte: () => 'Régler les actions d\'un de tes lutteurs', avance: (ev) => (ev.type === 'deck' ? 1 : 0) },
   // ----- Moyennes -----
   { id: 'gagner-3', difficulte: 'moyenne', niveauMin: 1, but: 3, texte: () => 'Gagner 3 combats contre l\'ordinateur', avance: (ev) => (contreOrdi(ev)?.gagne ? 1 : 0) },
-  { id: 'nation', difficulte: 'moyenne', niveauMin: 1, but: 1, texte: (n) => `Gagner un combat avec un lutteur de la nation : ${nomNation(n)}`, avance: (ev, n) => (combat(ev)?.gagne && combat(ev)!.nation === n ? 1 : 0) },
+  { id: 'nation', difficulte: 'moyenne', niveauMin: 1, but: 1, texte: (n) => `Gagner un combat avec un coach de la nation : ${nomNation(n)} (change ton coach dans Mon équipe)`, avance: (ev, n) => (combat(ev)?.gagne && combat(ev)!.nation === n ? 1 : 0) },
   { id: 'points-20', difficulte: 'moyenne', niveauMin: 1, but: 20, texte: () => 'Marquer 20 points au total en combat', avance: (ev) => combat(ev)?.points ?? 0 },
   { id: 'tombe', difficulte: 'moyenne', niveauMin: 2, but: 1, texte: () => 'Gagner un combat par tombé', avance: (ev) => (combat(ev)?.gagne && combat(ev)!.tombe ? 1 : 0) },
   { id: 'rapide-10', difficulte: 'moyenne', niveauMin: 2, but: 1, texte: () => 'Gagner un combat d\'entraînement par 10 points d\'écart', avance: (ev) => { const c = combat(ev); return c?.mode === 'rapide' && c.gagne && c.ecart >= REGLES.ecartSuperiorite ? 1 : 0; } },
@@ -130,7 +127,7 @@ export const QUETES: DefQuete[] = [
   { id: 'arene-2', difficulte: 'moyenne', niveauMin: 4, but: 2, texte: () => 'Avancer de 2 adversaires en Carrière', avance: (ev) => (ev.type === 'arene' ? 1 : 0) },
   // ----- Difficiles -----
   { id: 'fort', difficulte: 'difficile', niveauMin: 2, but: 1, texte: () => 'Gagner un combat contre l\'ordinateur fort, en jouant toi-même', avance: (ev) => { const c = contreOrdi(ev); return c?.gagne && c.niveau === 'fort' && !c.auto ? 1 : 0; } },
-  { id: 'commune', difficulte: 'difficile', niveauMin: 3, but: 1, texte: () => 'Gagner avec une carte commune contre l\'ordinateur normal ou fort', avance: (ev) => { const c = contreOrdi(ev); return c?.gagne && c.niveauCarte === 'commune' && c.niveau !== 'facile' ? 1 : 0; } },
+  { id: 'commune', difficulte: 'difficile', niveauMin: 3, but: 1, texte: () => 'Gagner avec un coach de rareté commune contre l\'ordinateur normal ou fort (change ton coach dans Mon équipe)', avance: (ev) => { const c = contreOrdi(ev); return c?.gagne && c.niveauCarte === 'commune' && c.niveau !== 'facile' ? 1 : 0; } },
   { id: 'podium', difficulte: 'difficile', niveauMin: 4, but: 1, texte: () => 'Finir sur le podium d\'un tournoi individuel', avance: (ev) => (ev.type === 'tournoi' && ev.place <= 3 ? 1 : 0) },
   { id: 'tournoi', difficulte: 'difficile', niveauMin: 5, but: 1, texte: () => 'Gagner un tournoi individuel', avance: (ev) => (ev.type === 'tournoi' && ev.place === 1 ? 1 : 0) },
   { id: 'equipe', difficulte: 'difficile', niveauMin: 5, but: 1, texte: () => 'Gagner un duel d\'un tournoi par équipe', avance: (ev) => (combat(ev)?.mode === 'equipe' && combat(ev)!.gagne ? 1 : 0) },
@@ -146,12 +143,14 @@ export const QUETES: DefQuete[] = [
   { id: 'u-etoile', difficulte: 'unique', niveauMin: 2, but: 1, texte: () => 'Donner une première étoile à une action', avance: (ev) => (ev.type === 'fusion' && ev.etoile ? 1 : 0), etat: (c) => Object.values(c.etoiles).some((e) => Object.values(e ?? {}).some((n) => (n ?? 0) > 0)), recompense: { dollars: 20 } },
   { id: 'u-club', difficulte: 'unique', niveauMin: 3, but: 1, texte: () => 'Ouvrir Mon Club', etat: (c) => niveauClub(c) > 0, recompense: { boostersRares: 1 } },
   { id: 'u-action-champion', difficulte: 'unique', niveauMin: 3, but: 1, texte: () => 'Débloquer une première action de Champion (une carte montée Champion du Monde par fusion)', etat: (c) => LUTTEURS.some((l) => nbExemplaires(c, l.id) > 0 && niveauCarte(l, gradeDe(c, l.id)) === 'champion'), recompense: { boostersRares: 1 } },
-  { id: 'u-4-combos', difficulte: 'unique', niveauMin: 2, but: 1, texte: () => 'Réussir les 4 combos différents (Passage dans le dos, Contre-temps, Enchaînement aux jambes, Esquive et contre)', etat: (c) => c.combosVus.length >= 4, recompense: { boosters: 2 } },
+  { id: 'u-4-combos', difficulte: 'unique', niveauMin: 2, but: 1, texte: () => 'Réussir 4 combos différents', etat: (c) => c.combosVus.length >= 4, recompense: { boosters: 2 } },
   { id: 'u-rival-champion', difficulte: 'unique', niveauMin: 4, but: 1, texte: () => 'Faire monter Cocoach, ton rival, au niveau Champion du Monde', etat: (c) => c.rival.grade >= 4, recompense: { boostersRares: 2 } },
   { id: 'u-auto', difficulte: 'unique', niveauMin: 3, but: 1, texte: () => 'Lancer ton premier combat auto', avance: (ev) => (combat(ev)?.auto ? 1 : 0), recompense: { dollars: 10 } },
   { id: 'u-ami', difficulte: 'unique', niveauMin: 4, but: 1, texte: () => 'Ajouter un premier ami (combat ou transfert en ligne)', etat: (c) => Object.keys(c.amis).length > 0, recompense: { boosters: 1 } },
   { id: 'u-club-plein', difficulte: 'unique', niveauMin: 5, but: 1, texte: () => 'Remplir les 5 places de Mon Club', etat: (c) => placesClub(c) >= 5 && c.club.length >= 5, recompense: { boostersRares: 1 } },
-  { id: 'u-nation-10', difficulte: 'unique', niveauMin: 5, but: 1, texte: () => 'Avoir le bonus de nation de +10 % (5 lutteurs d\'une même nation dans Mon Club)', etat: (c) => memeNation(c, 5), recompense: { boosters: 2 } },
+  // Avant le 06/12/2026 : « bonus de nation +10 % dans Mon Club », un bonus qui n'existe plus (choix B de Corentin :
+  // le palier le plus haut du bonus d'équipe, dans Mon équipe). Même identifiant, pour les sauvegardes.
+  { id: 'u-nation-10', difficulte: 'unique', niveauMin: 5, but: 1, texte: () => `Obtenir un bonus d'équipe de +${PALIER_MAX.bonus} % (${PALIER_MAX.cartes} cartes d'une même nation, spéciale ou série dans Mon équipe, coach compris)`, etat: (c) => monBonusEquipe(c).familles.some((f) => f.bonus >= PALIER_MAX.bonus), recompense: { boosters: 2 } },
   { id: 'u-nations', difficulte: 'unique', niveauMin: 6, but: 1, texte: () => 'Posséder une carte de chaque nation', etat: (c) => NATIONS.every((n) => LUTTEURS.some((l) => l.nation === n.id && nbExemplaires(c, l.id) > 0)), recompense: { boostersRares: 1 } },
   { id: 'u-fragments', difficulte: 'unique', niveauMin: 7, but: 1, texte: () => 'Débloquer une légendaire grâce aux fragments', avance: (ev) => (ev.type === 'fragments' ? 1 : 0), recompense: { dollars: 50 } },
   { id: 'u-60-cartes', difficulte: 'unique', niveauMin: 8, but: 1, texte: () => 'Posséder 60 cartes différentes', etat: (c) => cartesPossedees(c) >= 60, recompense: { boostersRares: 2 } },
@@ -232,7 +231,10 @@ function tirer(c: Collection, d: Difficulte, exclus: string[], h: Hasard): Quete
   const pool = disponibles(c, d, exclus);
   if (!pool.length) return null;
   const q = d === 'unique' ? pool[0] : pool[Math.floor(h() * pool.length)];
-  const param = q.id === 'nation' ? NATIONS[Math.floor(h() * NATIONS.length)].id : '';
+  // Nation tirée parmi celles de ses cartes : depuis la 0.81, c'est le coach qui combat (rapport de nuit, P4).
+  const miennes = NATIONS.filter((n) => Object.keys(c.exemplaires).some((id) => c.exemplaires[id] > 0 && carteConnue(id) && trouverLutteur(id).nation === n.id));
+  const nations = miennes.length ? miennes : NATIONS;
+  const param = q.id === 'nation' ? nations[Math.floor(h() * nations.length)].id : '';
   return { id: q.id, param, progres: 0, faite: false };
 }
 

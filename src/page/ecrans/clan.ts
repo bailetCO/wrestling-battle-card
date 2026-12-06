@@ -7,7 +7,7 @@ import { boutonReacChat, brancherReacChat, htmlReactionChat, zoneReacChat } from
 import { sansReactionsPassees } from '../../../functions/src/reactions-regles';
 import { annoncerPole } from './annonces-d1-pole';
 import { lireFichesPole, type FicheLue } from '../entrainement-pole-en-ligne';
-import { classerPole, plafondDe, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
+import { classerPole, plafondDe, queteFermeePour, texteQuetePole, texteRecompensePole } from '../entrainement-pole';
 import { MEDAILLES_PLAFOND, PALIERS_PUISSANCE, coffreClan, palierPuissance, puissanceClan } from '../../../functions/src/puissance-clan';
 import { ENTRAINEMENT_POLE, STAGE_POLE, niveauCarte, trouverLutteur, type DefLutteur } from '../../moteur';
 import { NOM_RARETE } from '../carte';
@@ -26,6 +26,7 @@ import { fenetreChoixCarte, type OngletChoix } from './choix-carte-pole';
 import { nouveauCode } from '../enligne';
 import { ID_PERSONNAGE, defDepuisFiche } from '../personnage';
 import { S, app, echap, enTete } from './commun';
+import { icone } from './icones';
 import { vitrine } from './vitrine';
 import { brancherInterclub, chargerPhotosMembres, corpsInterclub, vignetteMembre } from './interclub';
 import { corpsInfosClan } from './clan-infos';
@@ -320,6 +321,7 @@ async function remplirEntrainementPole(clan: string, uid: string) {
     return `<article class="ep-quete ${journee ? 'ep-jour' : 'ep-semaine'}">
       <h3>${journee ? 'Entraînement du jour' : echap(x.q.nom ?? 'Stage de la semaine')} <small>⏱ ${reste(x.q.fin)}</small></h3>
       <p class="ep-texte">${echap(texteQuetePole(x.q))}</p>
+      ${(() => { const f = queteFermeePour(S.collection, x.q.quete); return f ? `<p class="note ep-fermee">${icone('cadenas')} ${echap(f)}</p>` : ''; })()}
       <div class="ep-jauge ${mien >= x.q.but ? 'fini' : ''}" role="meter" aria-label="Ma progression" aria-valuemin="0" aria-valuemax="${x.q.but}" aria-valuenow="${mien}"><i style="width:${pct}%"></i><b>${mien}/${x.q.but}${mien > x.q.but ? ` (bonus, max ${max})` : ''}</b></div>
       ${top.length ? `<ol class="ep-classement">${top.map((l) => `<li class="${l.uid === uid ? 'moi' : ''} ${l.fini ? 'fini' : ''}"><span>${l.place <= 3 && l.fini ? ['🥇', '🥈', '🥉'][l.place - 1] : `${l.place}.`}</span><strong>${echap(l.pseudo)}</strong><small>${l.p}</small></li>`).join('')}</ol>`
         : '<p class="note">Personne n\'a encore commencé : sois le premier !</p>'}
