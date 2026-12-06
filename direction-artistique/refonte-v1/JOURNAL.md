@@ -162,3 +162,37 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 - « Couleurs de la nation » : l'image peinte reste visible et le jeu pose dessus la couleur de la nation de la carte (mélange « couleur », le relief est gardé).
 - Icône Carrière (29/11/2026) : globe à fanions et ceinture, générée par Corentin, remplace la ceinture sur le bouton rond Carrière de l'accueil (public/ui/icones/carriere.webp).
 - Arbitre du début de période (29/11/2026) : deux images peintes de Corentin (sifflet, main rouge levée / main bleue levée) remplacent le dessin en code ; main rouge aux périodes impaires, bleue aux paires ; arbitre à gauche, texte à droite pour tenir dans la case du combat. L'étape 6 des images complémentaires est terminée.
+
+---
+
+# Refonte visuelle 2 : terminer les écarts avec la maquette (06/12/2026)
+
+Série demandée par Corentin le 06/12/2026, sur la branche `refonte-visuelle-2` (créée depuis main 0.120.1, 899 tests réussis). Mêmes règles que la première série : étapes enchaînées sans accord intermédiaire, moteur (`src/moteur/`) et ses tests intacts, mode développeur, bonus Coco et « Passer le combat » gardés, une question au lieu de deviner. À la fin : branche poussée sans fusion dans main, résultat transmis aux autres sessions Claude du projet pour l'intégration.
+
+Pour reprendre après une interruption : lire cette partie du journal, regarder la dernière étape notée « faite », continuer à la suivante.
+
+Point de départ des photos (`npm run captures` sur main) : les seuls problèmes signalés viennent de l'environnement de test (les serveurs en ligne, Firebase, ne sont pas joignables depuis la machine de Claude : « ERR_TUNNEL_CONNECTION_FAILED ») et de la photo du combat (« aucun bouton Lutter avec… », le script ne connaît pas encore le bouton « Combattre avec… » de l'entraînement). Ce sont eux que l'étape 7 corrige ou écarte ; aucun autre problème ne doit apparaître.
+
+## Les écarts à terminer (relevés dans la première série)
+1. Tutoriel : un visuel propre à chaque étape.
+2. Compte : de vrais interrupteurs à bascule pour les réglages.
+3. Mon Club : blason peint et paliers du club en route verticale.
+4. Social : boutons « Défier » et « Transfert » sur la ligne de chaque ami.
+5. Tournois : double tableau illustré.
+6. Combat : la carte d'action choisie se soulève ; flash blanc pour le tombé.
+7. Passe finale : photos de tous les écrans (et photo du combat réparée), tailles de toucher, images.
+
+## Étape 1 (série 2) : le tutoriel, un visuel par étape
+
+### Plan
+- Écran 1 « Bienvenue, Coach ! » : Lukas Müller (le lutteur du combat express) en trois cartes mini, rare, épique et légendaire, en éventail ; le médaillon de chaque carte montre sa puissance qui monte (51, 57, 70). Aucun nouveau texte.
+- Écran 2 « Le combat » : il a déjà son visuel (le schéma des 4 familles).
+- Juste avant « Jouer le combat express » : les deux lutteurs du combat face à face (Lukas Müller liseré rouge, Logan Steelvern liseré bleu) avec l'icône VS.
+
+### Fait (étape 1)
+- `visuelTuto()` dans `src/page/ecrans/tutoriel.ts`, styles `.tuto-visuel` / `.tv-*` en fin de `style.css` ; les cartes arrivent en glissant (pas d'animation si le téléphone demande de réduire les animations).
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau (seulement les deux du point de départ).
+
+### Diffère encore de la maquette
+- La maquette met le titre et le texte dans la bulle de Darius ; le jeu garde la bulle courte de Darius et le panneau de texte en dessous (texte du tutoriel inchangé).
+- La maquette montre trois lutteurs différents (commune, épique, légendaire) ; j'ai pris le même lutteur à trois raretés, ce qui montre mieux la fusion et utilise le lutteur du combat express (Lukas Müller n'a pas d'image en commune).

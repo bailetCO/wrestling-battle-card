@@ -4016,3 +4016,18 @@ body.chrono-urgent .combat .choisis-vite {
 @keyframes brille-carriere { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .55), 0 0 22px 6px rgba(245, 183, 0, .45); } }
 @media (prefers-reduced-motion: reduce) { .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: none; box-shadow: 0 0 0 5px rgba(245, 183, 0, .6); } }
 .lb-installer { margin: .3rem 0 0; text-align: center; }
+
+/* Refonte 2 (06/12/2026) : un visuel par étape du tutoriel (maquette Tutoriel.dc.html). */
+.tuto-visuel { display: flex; justify-content: center; align-items: center; margin: 4px 16px 10px; }
+.tuto-visuel .tv-carte { width: 104px; flex: none; container-type: inline-size; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)); }
+.tv-eventail { align-items: flex-end; }
+.tv-eventail .tv-carte.g { width: 96px; transform: rotate(-8deg) translate(12px, 4px); }
+.tv-eventail .tv-carte.m { width: 106px; z-index: 1; }
+.tv-eventail .tv-carte.d { width: 124px; z-index: 2; transform: rotate(6deg) translate(-12px, 0); }
+.tv-duel { gap: 6px; }
+.tv-duel .tv-carte { border-radius: 10px; }
+.tv-duel .tv-carte.rouge { box-shadow: 0 0 0 3px var(--rouge, #e5394a); }
+.tv-duel .tv-carte.bleu { box-shadow: 0 0 0 3px var(--bleu, #5fb0ff); }
+.tv-duel .tv-vs { width: 58px; height: 58px; flex: none; }
+@media (prefers-reduced-motion: no-preference) { .tuto-visuel .tv-carte { animation: tv-arrivee .45s ease-out both; } .tv-eventail .tv-carte.m { animation-delay: .1s; } .tv-eventail .tv-carte.d { animation-delay: .2s; } }
+@keyframes tv-arrivee { from { opacity: 0; translate: 0 18px; } }
