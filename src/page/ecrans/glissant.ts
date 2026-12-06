@@ -14,14 +14,17 @@ export function pages<T>(liste: T[], parPage = CARTES_PAR_PAGE): T[][] {
 const position = new Map<string, number>(); // clé de la bande -> page vue
 
 // cle : nom unique de la bande (ex. « collection:Commune »). classe : classe de chaque page (grille des cartes).
-export function glissant(cle: string, elements: string[], opts: { parPage?: number; classe?: string } = {}): string {
-  const { parPage = CARTES_PAR_PAGE, classe = 'grille-mini miniatures' } = opts;
+// depart : page montrée la première fois (ex. la quête en cours) ; ensuite, la dernière page vue est gardée.
+// balise : 'ol' ou 'ul' quand les éléments sont des <li> (Histoire, Pass Lutteur, Règles).
+export function glissant(cle: string, elements: string[], opts: { parPage?: number; classe?: string; depart?: number; balise?: 'div' | 'ol' | 'ul' } = {}): string {
+  const { parPage = CARTES_PAR_PAGE, classe = 'grille-mini miniatures', depart = 0, balise = 'div' } = opts;
   const pp = pages(elements, parPage);
-  if (pp.length <= 1) return `<div class="${classe}">${elements.join('')}</div>`;
+  if (pp.length <= 1) return `<${balise} class="${classe}">${elements.join('')}</${balise}>`;
   const cleH = cle.replace(/"/g, '&quot;');
-  return `<div class="glissant" data-glissant="${cleH}">
-    <div class="glissant-piste" tabindex="0" aria-label="Faire glisser pour voir la suite">${pp.map((p) => `<div class="glissant-page ${classe}">${p.join('')}</div>`).join('')}</div>
-    <div class="glissant-nav"><button type="button" class="glissant-fleche" data-gl-prec aria-label="Page précédente">‹</button><span class="glissant-compte" aria-live="polite">1/${pp.length}</span><button type="button" class="glissant-fleche" data-gl-suiv aria-label="Page suivante">›</button></div>
+  const d = Math.max(0, Math.min(pp.length - 1, Math.floor(depart)));
+  return `<div class="glissant" data-glissant="${cleH}" data-gl-depart="${d}">
+    <div class="glissant-piste" tabindex="0" aria-label="Faire glisser pour voir la suite">${pp.map((p) => `<${balise} class="glissant-page ${classe}">${p.join('')}</${balise}>`).join('')}</div>
+    <div class="glissant-nav"><button type="button" class="glissant-fleche" data-gl-prec aria-label="Page précédente">‹</button><span class="glissant-compte" aria-live="polite">${d + 1}/${pp.length}</span><button type="button" class="glissant-fleche" data-gl-suiv aria-label="Page suivante">›</button></div>
   </div>`;
 }
 
@@ -50,7 +53,12 @@ export function brancherGlissants(racine: ParentNode): void {
     prec.addEventListener('click', () => aller(pageVue() - 1));
     suiv.addEventListener('click', () => aller(pageVue() + 1));
     piste.addEventListener('scroll', maj, { passive: true });
-    const p0 = Math.min(position.get(cle) ?? 0, n - 1);
+    // Une page qui change de taille (images chargées, bloc « Toutes les règles » ouvert) : la bande suit.
+    if (typeof ResizeObserver !== 'undefined') {
+      const obs = new ResizeObserver(() => { if (!piste.isConnected) { obs.disconnect(); return; } const v = piste.children[pageVue()] as HTMLElement | undefined; if (v?.offsetHeight) piste.style.height = `${v.offsetHeight}px`; });
+      for (const page of Array.from(piste.children)) obs.observe(page);
+    }
+    const p0 = Math.min(position.get(cle) ?? Number(g.dataset.glDepart ?? 0), n - 1);
     if (p0) aller(p0, false);
     maj();
     if (p0) requestAnimationFrame(() => { aller(p0, false); maj(); });

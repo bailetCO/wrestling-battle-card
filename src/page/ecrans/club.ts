@@ -26,7 +26,7 @@ import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
 import { blocBoutiqueObjets, brancherBoutiqueObjets, choisirOngletObjets } from './boutique-objets';
-import { allerSection, allerSectionDemandee } from './defiler';
+import { allerSection, allerSectionDemandee, brancherRaccourcis } from './defiler';
 import { jourParis } from '../phrases-chargement';
 import { evenementNoelEnCours } from '../noel';
 import { blocMarche, brancherMarche } from './marche-noel';
@@ -215,6 +215,12 @@ export function quitterEchange() {
 // pièces, Champions du Monde, marchand), pièces et médailles fixées en haut ; Social ne garde que les
 // amis (invitation, transfert entre amis, liste d'amis).
 export const ecranSocial = (message = '') => ecranSocialOuBoutique('social', message);
+// Raccourcis de la Boutique (Corentin, 06/12/2026) : une barre collée en haut, un bouton par partie de la page.
+const RACCOURCIS_BOUTIQUE: [string, string][] = [
+  ['Offre du jour', '.boutique-jour'], ['Objets', '[data-boutique-objets]'], ['Boosters', 'section.bloc.boutique'],
+  ['Buffs', '.boutique-buffs'], ['Pièces', '.boutique-pieces'], ['Champions', '.boutique-champions'], ['Transferts', '.boutique-transferts'],
+];
+const raccourcisBoutique = () => `<nav class="raccourcis" data-collant-sous aria-label="Aller à une partie de la boutique">${RACCOURCIS_BOUTIQUE.map(([nom, cible]) => `<button type="button" data-aller="${cible}">${nom}</button>`).join('')}</nav>`;
 export const ecranBoutique = (message = '') => ecranSocialOuBoutique('boutique', message);
 
 function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
@@ -265,7 +271,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
-      ${page === 'boutique' ? `<div data-boutique-noel></div>
+      ${page === 'boutique' ? `${raccourcisBoutique()}<div data-boutique-noel></div>
       ${blocBoutiqueDuJour()}
       ${blocBoutiqueObjets(jour)}
       <section class="bloc boutique">
@@ -316,7 +322,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         }).join('')}</ul>
         <p class="note">De nouvelles Légendaires demain.</p>
       </section>
-      <section class="bloc">
+      <section class="bloc boutique-transferts">
         <h2>Transfert de lutteur</h2>
         <p>3 offres par jour, chacune une fois : on te transfère un lutteur contre un de tes doubles de même rareté. Nouvelles offres demain.</p>
         <ul class="offres">${offres}</ul>
@@ -405,7 +411,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     histoire({ type: 'achat' });
     revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => refaire());
   });
-  if (page === 'boutique') { brancherBoutiqueObjets(app, jour, (m = '') => refaire(m)); allerSectionDemandee(); }
+  if (page === 'boutique') { brancherBoutiqueObjets(app, jour, (m = '') => refaire(m)); brancherRaccourcis(app); allerSectionDemandee(); }
   app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carteDuJour!;

@@ -3,7 +3,7 @@
 // plus tard, images). Le réalignement s'arrête dès que le joueur touche l'écran ou fait défiler lui-même.
 
 // Hauteur cachée en haut de l'écran par les barres collées (position sticky ou fixed).
-export function hauteurBarresHaut(): number {
+export function hauteurBarresHaut(avecRaccourcis = true): number {
   let bas = 0;
   for (const x of [8, innerWidth / 2, innerWidth - 8]) {
     for (const e of document.elementsFromPoint(x, 2)) {
@@ -13,7 +13,23 @@ export function hauteurBarresHaut(): number {
       if (r.top <= 2 && r.bottom < innerHeight / 3) bas = Math.max(bas, r.bottom);
     }
   }
-  return bas;
+  // Barre de raccourcis collée sous la barre du haut (Boutique) : comptée même avant d'être collée, car elle le
+  // sera une fois la page défilée jusqu'à la section.
+  const sous = avecRaccourcis ? document.querySelector<HTMLElement>('[data-collant-sous]') : null;
+  return bas + (sous?.offsetHeight ?? 0);
+}
+
+// Barre de raccourcis (Boutique, 06/12/2026) : se colle juste sous la barre du haut ; chaque bouton amène sa
+// section (titre aligné sous les deux barres).
+export function brancherRaccourcis(racine: ParentNode): void {
+  const nav = racine.querySelector<HTMLElement>('[data-collant-sous]');
+  if (!nav) return;
+  // 12 px plus haut : la barre couvre le bas en fondu de la barre du haut (le texte ne passe plus entre les deux).
+  nav.style.top = `${Math.max(0, hauteurBarresHaut(false) - 12)}px`;
+  nav.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) => {
+    b.hidden = !racine.querySelector(b.dataset.aller!); // partie absente aujourd'hui (ex. pas d'offre du jour)
+    b.addEventListener('click', () => allerSection(b.dataset.aller!, 600));
+  });
 }
 
 // Position à donner à la page pour que l'élément commence sous les barres (marge en px en plus).

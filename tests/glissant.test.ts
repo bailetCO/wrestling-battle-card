@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CARTES_PAR_PAGE, glissant, pages } from '../src/page/ecrans/glissant';
 import { positionCible } from '../src/page/ecrans/defiler';
+import { REGLES } from '../src/moteur';
+import { reglesHTML } from '../src/page/aide';
+import { readFileSync } from 'node:fs';
 
 test('menu glissant : pages de 6 cartes (2 rangées de 3), la dernière incomplète', () => {
   assert.equal(CARTES_PAR_PAGE, 6);
@@ -28,4 +31,26 @@ test('aller à une section : le titre s\'aligne sous la barre du haut, jamais au
   assert.equal(positionCible(900, 0, 100), 792); // 900 - 100 de barre - 8 de marge
   assert.equal(positionCible(-200, 1500, 100), 1192); // section déjà passée : on remonte
   assert.equal(positionCible(50, 0, 100), 0);
+});
+
+test('menu glissant, étape 2 : page de départ, listes et réglages (Histoire, Pass, Règles)', () => {
+  const li = (n: number) => Array.from({ length: n }, (_, i) => `<li>${i}</li>`);
+  const h = glissant('histoire:12', li(33), { parPage: REGLES.glissant.quetesHistoire, classe: 'etapes-histoire', balise: 'ol', depart: 12 / REGLES.glissant.quetesHistoire });
+  assert.ok(h.includes('data-gl-depart="2"'), 'quête 13 : page 3');
+  assert.ok(h.includes('3/7'));
+  assert.equal((h.match(/<ol class="glissant-page etapes-histoire">/g) ?? []).length, 7);
+  assert.ok(glissant('x', li(10), { parPage: 5, depart: 99 }).includes('data-gl-depart="1"'), 'page de départ bornée à la dernière');
+  assert.ok(glissant('x', li(3), { parPage: 5, classe: 'c', balise: 'ul' }).startsWith('<ul class="c">'), 'une seule page : simple liste');
+  assert.deepEqual(REGLES.glissant, { quetesHistoire: 5, paliersPass: 6 });
+  // Règles : un mode de jeu par page.
+  const regles = reglesHTML();
+  assert.ok(regles.includes('data-glissant="regles:modes"'));
+  assert.ok((regles.match(/glissant-page liste-regles mode-page/g) ?? []).length >= 8);
+});
+
+test('Boutique : barre de raccourcis collée, un bouton par partie', () => {
+  const src = readFileSync('src/page/ecrans/club.ts', 'utf8');
+  for (const c of ['.boutique-jour', '[data-boutique-objets]', 'section.bloc.boutique', '.boutique-buffs', '.boutique-pieces', '.boutique-champions', '.boutique-transferts']) assert.ok(src.includes(`'${c}'`), c);
+  assert.ok(src.includes('class="bloc boutique-transferts"'));
+  assert.match(src, /brancherRaccourcis\(app\)/);
 });
