@@ -1472,7 +1472,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Où les voir** : fiche de la carte (Collection, bloc « Objets » : Poser, Changer, Retirer ; choix de la case
   pour un maillot I ou II), onglet **Objets** de la Collection (inventaire et cartes équipées, visible dès le
   premier objet), petites pastilles rondes sur les miniatures, statistiques et coûts de la carte mis à jour.
-- **Pendant Noël** (`EVENEMENT_NOEL.objets`) :
+- **Pendant Noël** (`EVENEMENT_NOEL.objets`) — depuis 0.112.0, ces récompenses sont des **objets Noël** (voir « Objets Noël ») :
   - les 10 quêtes « Gagne 5 combats avec… » donnent un objet en plus des jetons : Personnage corde I, Noël
     casque I, Classique poids I, Japon maillot Attaque I, États-Unis maillot Défense I, Iran maillot Contre I,
     Épique écouteurs II, Légendaire serviette II, spéciale Feinte maillot Feinte II, spéciale Contre maillot
@@ -1501,6 +1501,22 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   - **Noël** : pendant l'événement de Noël, quand le Marché est ouvert, les objets I et II en jetons de Noël (prix
     du Marché). La ligne « Objets de lutteur » du Marché de Noël (« Voir ») ouvre cet onglet.
 - Écran : `src/page/ecrans/boutique-objets.ts`.
+
+### Objets Noël (0.112.0, Corentin, 06/12/2026)
+- Une collection de **30 objets Noël** (`noel-<objet>`, `OBJETS_NOEL`) : les mêmes 10 objets en 3 niveaux, **mêmes effets
+  que les objets classiques**, nommés « … Noël I/II/III », avec un **bonus de série** comme Nemea
+  (`REGLES.objets.serieNoel` : 2 objets Noël sur une carte = endurance +1 ; 4 = endurance +2 et force +5 ; le palier
+  le plus haut compte). Chaque collection a son propre bonus : 2 objets Nemea + 2 objets Noël sur une carte donnent
+  les deux bonus de 2 objets.
+- Ils **remplacent les objets classiques dans les récompenses de Noël** : quêtes « Gagne 5 combats avec… », quêtes de
+  la semaine (objets III), défi du jour (objet Noël I) et Marché de Noël (I 150 jetons, II 350 jetons, dans l'onglet
+  Noël de la boutique d'objets). Les objets classiques **déjà reçus restent** au joueur ; une récompense déjà donnée
+  ne l'est pas une 2e fois.
+- Collection, onglet Objets : section « Objets Noël » pendant l'événement ou dès le premier objet Noël ; la fiche d'une
+  carte affiche le bonus de série atteint (badge ❄ Noël).
+- Images : en attendant les planches X1 à X3 (lot `outils/pieces-a-joindre/lots/noel-objets.json`), l'image de
+  l'objet classique dans un cadre rouge et vert sapin ; passer `NOEL_ILLUSTRE` à true (`src/page/objets.ts`) quand
+  les images `public/ui/icones/objet-noel-<nom>[-2|-3].webp` sont découpées.
 
 ### Objets dans les boosters (0.111.0, Corentin, 06/12/2026)
 - En plus de ses cartes, un booster peut contenir **un objet de lutteur classique** (`REGLES.collection.objetsEnBooster`) :

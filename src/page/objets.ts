@@ -1,7 +1,7 @@
 // Objets de lutteur dans la collection (05/12/2026) : inventaire, poser, retirer, gagner. Sans affichage ;
 // règles et effets dans src/moteur/objets.ts, chiffres dans REGLES.objets.
 
-import { EMPLACEMENT_DE, REGLES, bonusSerieNemea, demandeCase, lireObjet, type Emplacement, type Famille, type SorteObjet } from '../moteur';
+import { EMPLACEMENT_DE, MARQUES_OBJET, PALIERS_SERIE, REGLES, bonusSerie, demandeCase, lireObjet, type Emplacement, type Famille, type MarqueObjet, type ObjetsCarte, type SorteObjet } from '../moteur';
 import type { Collection } from './collection';
 
 const O = REGLES.objets;
@@ -62,19 +62,26 @@ const NOM_FAMILLE_OBJET: Record<Famille, string> = { attaque: 'Attaque', defense
 export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement", pieds: 'Chaussures' };
 export const romain = (n: number) => ROMAIN[n] ?? '';
 
+export const NOM_MARQUE: Record<MarqueObjet, string> = { nemea: 'Nemea', noel: 'Noël' };
+
 export function nomObjet(id: string): string {
   const o = lireObjet(id);
   if (!o) return id;
-  return `${NOM_SORTE[o.sorte]}${o.famille ? ` ${NOM_FAMILLE_OBJET[o.famille]}` : ''}${o.marque ? ' Nemea' : ''} ${ROMAIN[o.niveau]}`;
+  return `${NOM_SORTE[o.sorte]}${o.famille ? ` ${NOM_FAMILLE_OBJET[o.famille]}` : ''}${o.marque ? ` ${NOM_MARQUE[o.marque]}` : ''} ${ROMAIN[o.niveau]}`;
 }
 
 // Bonus de série Nemea : le texte des paliers, et celui atteint par une carte (null s'il n'y en a pas).
 const texteBonus = (p: { endurance: number; force: number }) => [p.endurance ? `endurance +${p.endurance}` : '', p.force ? `force +${p.force}` : ''].filter(Boolean).join(', ');
-export const reglesSerieNemea = () => O.serieNemea.map((p) => `${p.objets} objets Nemea : ${texteBonus(p)}`).join(' · ');
-export function texteSerieNemea(ob: Parameters<typeof bonusSerieNemea>[0]): string | null {
-  const b = bonusSerieNemea(ob);
-  return b ? `Série Nemea (${b.nb} objets) : ${texteBonus(b)}` : null;
+export const reglesSerie = (k: MarqueObjet) => PALIERS_SERIE[k].map((p) => `${p.objets} objets ${NOM_MARQUE[k]} : ${texteBonus(p)}`).join(' · ');
+export const reglesSerieNemea = () => reglesSerie('nemea');
+// Bonus de série atteints par une carte, une ligne par collection (Nemea, Noël).
+export function textesSerie(ob: ObjetsCarte | null | undefined): { marque: MarqueObjet; texte: string }[] {
+  return MARQUES_OBJET.flatMap((k) => {
+    const b = bonusSerie(ob, k);
+    return b ? [{ marque: k, texte: `Série ${NOM_MARQUE[k]} (${b.nb} objets) : ${texteBonus(b)}` }] : [];
+  });
 }
+export const texteSerieNemea = (ob: ObjetsCarte | null | undefined) => textesSerie(ob).find((t) => t.marque === 'nemea')?.texte ?? null;
 
 // Icône de l'objet (public/ui/icones/objet-….webp) : une par sorte, une par famille pour les maillots.
 // Une image par niveau (Corentin, 05/12/2026) : niveau I = `objet-<nom>.webp`, niveaux II et III =
@@ -85,9 +92,14 @@ export const NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches O1, O
 // un cadre noir et rouge (classe « nemea » de iconeObjet). Passer NEMEA_ILLUSTRE à true quand elles sont arrivées
 // (public/ui/icones/objet-nemea-….webp).
 export const NEMEA_ILLUSTRE = true; // planches N1 à N3 arrivées (06/12/2026, session de génération locale)
+// Objets Noël : en attendant leurs images (planches X1 à X3, lot noel-objets), l'image de l'objet classique dans un
+// cadre rouge et vert (classe « noel » de iconeObjet). Passer NOEL_ILLUSTRE à true quand elles sont arrivées
+// (public/ui/icones/objet-noel-….webp).
+export const NOEL_ILLUSTRE = false;
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
-  if (o?.marque && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
+  if (o?.marque === 'noel' && NOEL_ILLUSTRE) return `objet-noel-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
+  if (o?.marque === 'nemea' && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
   return o && o.niveau > 1 && NIVEAUX_ILLUSTRES.includes(o.niveau) ? `${base}-${o.niveau}` : base;
 };

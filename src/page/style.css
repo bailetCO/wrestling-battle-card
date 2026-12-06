@@ -3947,6 +3947,10 @@ body.chrono-urgent .combat .choisis-vite {
 .obj-ico.nemea { background: radial-gradient(circle at 35% 30%, #ffffff, #c9c3b8 75%); /* fond clair : les objets Nemea sont noirs (06/12/2026) */ box-shadow: 0 0 0 2px #d4232f, 0 0 0 3.5px #f4f1ea; }
 .obj-ico.nemea b { background: #d4232f; color: #fff; }
 .obj-ico.mini.nemea { box-shadow: 0 0 0 1.5px #d4232f, 1px 1px 0 var(--encre); }
+.obj-ico.noel { box-shadow: 0 0 0 2px #c8102e, 0 0 0 3.5px #1f6b3a; } /* objets Noël : cadre rouge et vert sapin (06/12/2026) */
+.obj-ico.noel b { background: #1f6b3a; color: #fff; }
+.obj-ico.mini.noel { box-shadow: 0 0 0 1.5px #c8102e, 1px 1px 0 var(--encre); }
+.badge-noel { display: inline-block; padding: 1px 8px; border-radius: 999px; background: linear-gradient(180deg, #d9263c, #a50d22); color: #fff; font: 800 12px var(--police); letter-spacing: .02em; }
 .badge-nemea { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #0b0b0d; color: #fff; border: 1.5px solid #d4232f; font: 800 11px/16px var(--police); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .obj-serie-nemea { margin: 6px 0 8px; font-weight: 700; }
 .stand-nemea { margin-top: 12px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(11, 11, 13, .85), rgba(58, 13, 18, .85)); border: 1.5px solid #d4232f; }

@@ -13,7 +13,7 @@ import { estAdmin } from '../dev';
 import { evenementNemeaEnCours } from '../marques';
 import { evenementNoelEnCours, jetonsDe } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
-import { effetObjet, nbObjets, nomObjet, reglesSerieNemea } from '../objets';
+import { effetObjet, nbObjets, nomObjet, reglesSerie, reglesSerieNemea } from '../objets';
 import { acheterObjetNemeaDuJour, acheterObjetStand, objetNemeaDuJour, objetNemeaPris, objetsAuStand, prixObjetNemea } from '../objets-nemea';
 import { acheterObjetMarche, objetsAuMarche, prixObjetMarche } from '../objets-noel';
 import { passActif } from '../pass';
@@ -71,11 +71,11 @@ function contenuNoel(ouvert: boolean): string {
   if (!ouvert) return '<p class="note">Les objets de Noël arrivent avec l\'ouverture du Marché de Noël.</p>';
   const c = S.collection;
   const lignes = objetsAuMarche().map((id) => {
-    const prix = prixObjetMarche(id);
+    const prix = prixObjetMarche(id)!;
     const ok = jetonsDe(c) >= prix;
     return ligne(id, `<button class="achat petit-bouton${ok ? '' : ' attenue'}" data-objet-noel="${id}" ${ok ? '' : 'disabled'}>${prix} ${JETON}</button>`);
   }).join('');
-  return `<p class="note">En jetons de Noël (${JETON} ${jetonsDe(c).toLocaleString('fr-FR')}), jusqu'au ${dateCourte(EVENEMENT_NOEL.fin)}. Les objets III se gagnent avec les quêtes de la semaine.</p>
+  return `<p class="note">En jetons de Noël (${JETON} ${jetonsDe(c).toLocaleString('fr-FR')}), jusqu'au ${dateCourte(EVENEMENT_NOEL.fin)}. Bonus de série : ${reglesSerie('noel')}. Les objets III se gagnent avec les quêtes de la semaine.</p>
     <div class="obj-choix">${lignes}</div>`;
 }
 

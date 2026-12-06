@@ -1,9 +1,9 @@
 // Objets de lutteur à l'écran (05/12/2026) : fiche de la carte (3 emplacements, poser, retirer), choix d'un
 // objet, onglet « Objets » de la Collection, pastilles des miniatures. Règles : src/page/objets.ts.
 
-import { EMPLACEMENTS, EMPLACEMENT_DE, OBJETS_NEMEA, TOUS_LES_OBJETS, demandeCase, estNemea, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
+import { EMPLACEMENTS, EMPLACEMENT_DE, EVENEMENT_NOEL, OBJETS_NEMEA, OBJETS_NOEL, TOUS_LES_OBJETS, demandeCase, estNemea, estNoel, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
 import { defJouee, objetsDe, sauver } from '../collection';
-import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet, reglesSerieNemea, retirerObjet, romain, texteSerieNemea } from '../objets';
+import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet, reglesSerie, reglesSerieNemea, retirerObjet, romain, textesSerie } from '../objets';
 import { estAdmin } from '../dev';
 import { jourDe } from '../club';
 import { marquesVisibles } from '../marques';
@@ -13,7 +13,7 @@ import { icone } from './icones';
 
 // Icône d'un objet avec son niveau (I, II, III) écrit par le code.
 export const iconeObjet = (id: string, classe = 'obj-ico') =>
-  `<span class="${classe}${estNemea(id) ? ' nemea' : ''}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
+  `<span class="${classe}${estNemea(id) ? ' nemea' : estNoel(id) ? ' noel' : ''}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
 
 // Petites pastilles des objets posés, sur une miniature de carte.
 export function pastillesObjets(id: string): string {
@@ -38,8 +38,7 @@ export function blocObjets(def: DefLutteur): string {
     const precision = a ? ` · case ${ob.case! + 1} : ${echap(nomLocal(def.nation, a))} (coût ${coutAction(jouee, a)})` : '';
     return `<div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}</b><small>${effetObjet(id)}${precision}</small></div><span class="obj-boutons"><button class="secondaire petit-bouton" data-objet-choisir="${e}">Changer</button><button class="lien petit" data-objet-retirer="${e}">Retirer</button></span></div>`;
   }).join('');
-  const serie = texteSerieNemea(ob);
-  const badge = serie ? `<p class="obj-serie-nemea"><span class="badge-nemea">Nemea</span> ${serie}</p>` : '';
+  const badge = textesSerie(ob).map((t) => `<p class="obj-serie-nemea">${t.marque === 'nemea' ? '<span class="badge-nemea">Nemea</span>' : '<span class="badge-noel">❄ Noël</span>'} ${t.texte}</p>`).join('');
   return `<section class="bloc-objets"><h3>Objets</h3><p class="note">Un objet par emplacement, retirable à tout moment. Les objets comptent partout, en ligne aussi.</p>${badge}${lignes}</section>`;
 }
 
@@ -96,8 +95,15 @@ export function contenuObjets(): string {
   const nemea = aNemea || marquesVisibles(jourDe(), estAdmin())
     ? `<section class="groupe obj-nemea"><h2><span class="badge-nemea">Nemea</span> Objets Nemea</h2><p class="note">Mêmes effets que les objets classiques, avec un bonus de série quand une carte en porte plusieurs : ${reglesSerieNemea()}. À gagner pendant l'événement Nemea.</p>${aNemea ? '' : `<div class="obj-inventaire">${['nemea-maillot-attaque-1', 'nemea-casque-2', 'nemea-chaussures-3'].map((x) => `<div class="obj-ligne">${iconeObjet(x)}<div><b>${nomObjet(x)}</b><small>${effetObjet(x)}</small></div></div>`).join('')}</div>`}</section>`
     : '';
+  // Objets Noël (06/12/2026) : présentés pendant l'événement de Noël, ou dès le premier objet Noël.
+  const aNoel = OBJETS_NOEL.some((x) => nbObjets(S.collection, x) > 0);
+  const jour = jourDe();
+  const noel = aNoel || (jour >= EVENEMENT_NOEL.debut && jour <= EVENEMENT_NOEL.fin)
+    ? `<section class="groupe obj-noel"><h2><span class="badge-noel">❄ Noël</span> Objets Noël</h2><p class="note">Mêmes effets que les objets classiques, avec un bonus de série quand une carte en porte plusieurs : ${reglesSerie('noel')}. À gagner pendant l'événement de Noël (quêtes, défi du jour, Marché).</p>${aNoel ? '' : `<div class="obj-inventaire">${['noel-maillot-attaque-1', 'noel-casque-2', 'noel-corde-3'].map((x) => `<div class="obj-ligne">${iconeObjet(x)}<div><b>${nomObjet(x)}</b><small>${effetObjet(x)}</small></div></div>`).join('')}</div>`}</section>`
+    : '';
   const equipees = Object.entries(S.collection.objetsCartes).filter(([id]) => (S.collection.exemplaires[id] ?? 0) > 0);
   return `<section class="groupe obj-intro"><p>Les objets se gagnent pendant les événements (défis, quêtes, Marché de Noël). Pose-les depuis la fiche d'une carte : un maillot, un casque ou des écouteurs, et un outil d'entraînement par carte. Tu peux les retirer à tout moment.</p></section>
+    ${noel}
     ${nemea}
     ${parEmplacement}
     ${equipees.length ? `<section class="groupe"><h2>Cartes équipées <small>${equipees.length}</small></h2><div class="obj-inventaire">${equipees.map(([id, ob]) => `<button class="obj-ligne bouton" data-carte="${id}"><div><b>${echap(defJouee(S.collection, id).nom)}</b><small>${EMPLACEMENTS.map((e) => ob[e]).filter((x): x is string => !!x).map(nomObjet).join(' · ')}</small></div></button>`).join('')}</div></section>` : ''}`;

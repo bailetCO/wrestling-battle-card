@@ -6,7 +6,7 @@
 // Rattrapage : `donnerObjetsNoel` regarde tout ce qui est déjà réussi (même avant cette version) et donne une
 // seule fois chaque objet qui manque. Il est appelé à chaque passage sur l'accueil.
 
-import { EVENEMENT_NOEL as N, REGLES, OBJETS_CLASSIQUES, lireObjet } from '../moteur';
+import { EVENEMENT_NOEL as N, REGLES, OBJETS_NOEL, lireObjet } from '../moteur';
 import type { Collection } from './collection';
 import { lireDefiJour } from './defi-jour-regles';
 import { evenementNoelEnCours, jetonsDe } from './noel';
@@ -16,7 +16,7 @@ const OB = N.objets;
 
 // Objet du défi du jour : tiré d'après la date (le même pour tous ce jour-là), parmi les objets du niveau prévu.
 export function objetDefiDuJour(jour: string): string {
-  const liste = OBJETS_CLASSIQUES.filter((id) => lireObjet(id)!.niveau === OB.defiDuJour);
+  const liste = OBJETS_NOEL.filter((id) => lireObjet(id)!.niveau === OB.defiDuJour);
   let h = 7;
   for (const ch of jour) h = (h * 31 + ch.charCodeAt(0)) % 100003;
   return liste[h % liste.length];
@@ -39,9 +39,10 @@ export function donnerObjetsNoel(c: Collection, jour: string): string[] {
   return donnes;
 }
 
+// Objets Noël depuis le 06/12/2026 (Corentin) : les récompenses et le Marché donnent des objets « noel-… ».
 // Marché de Noël : objets I et II à vendre, avec leur prix en jetons.
-export const objetsAuMarche = () => OBJETS_CLASSIQUES.filter((id) => OB.marche[lireObjet(id)!.niveau] !== undefined);
-export const prixObjetMarche = (id: string) => OB.marche[lireObjet(id)?.niveau ?? 0];
+export const objetsAuMarche = () => OBJETS_NOEL.filter((id) => OB.marche[lireObjet(id)!.niveau] !== undefined);
+export const prixObjetMarche = (id: string) => (lireObjet(id)?.marque === 'noel' ? OB.marche[lireObjet(id)!.niveau] : undefined);
 
 // Achat au Marché : null si c'est fait, sinon la raison.
 export function acheterObjetMarche(c: Collection, id: string, jour: string, ouvert: boolean): string | null {
