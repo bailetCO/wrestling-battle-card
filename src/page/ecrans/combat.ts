@@ -568,6 +568,7 @@ export function validerSequenceHumain() {
     return;
   }
   S.enAttente = true;
+  verrouillerActions();
   const seqO = S.partie.sequenceOrdi();
   const vue = apercuSequence(S.partie.etat, S.HUMAIN, seqO);
   if (vue) return fenetreInitiativeSequence(seqO, vue);
@@ -1037,6 +1038,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
     b.addEventListener('click', () => demanderSpeciale(b, choisir)),
   );
   if (e.enchainement) brancherSequence();
+  if (S.mode !== 'ligne' && S.enAttente) verrouillerActions(); // écran redessiné pendant une fenêtre du tour
   app.querySelectorAll<HTMLButtonElement>('[data-voir]').forEach((b) =>
     b.addEventListener('click', () => {
       const e = etatEnCours();
@@ -1168,14 +1170,26 @@ export function demanderSpeciale(b: HTMLButtonElement, suite: (c: Choix) => void
 
 // ---------- Déroulé d'un tour ----------
 
+// Choix définitif (06/12/2026, Corentin) : les actions du pavé se bloquent et se grisent jusqu'au tour
+// suivant (le nouvel affichage du tour les rallume). Les fenêtres du tour (Vision de jeu, pile ou face) ont
+// leurs propres boutons et restent jouables ; la question « spéciale ? » et la séquence en cours de
+// composition passent avant (on ne bloque qu'au choix confirmé ou à la séquence validée).
+export function verrouillerActions() {
+  const zone = app.querySelector<HTMLElement>('.actions-zone');
+  zone?.classList.add('bloque');
+  zone?.querySelectorAll<HTMLButtonElement>('button').forEach((b) => { b.disabled = true; });
+}
+
 export function choisir(choixHumain: Choix) {
   arreterChrono();
   if (S.mode === 'ligne') {
     S.duel?.jouer(choixHumain);
+    verrouillerActions();
     return;
   }
   if (!S.partie || S.enAttente) return;
   S.enAttente = true;
+  verrouillerActions();
   const choixOrdi = S.partie.choixOrdi();
   const apercu = S.partie.apercuPourHumain(choixOrdi.action);
   // Tour guidé : pas de Vision de jeu, le guide dit déjà quoi jouer.

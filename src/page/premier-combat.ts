@@ -69,6 +69,11 @@ export function etapesPremierCombat(idMoi: string, idAdversaire: string): EtapeG
   });
 }
 
+// Fonds d'écran des deux scènes (public/ui/fonds/) : la salle de Darius, puis (en attendant l'illustration
+// « salle → club → pôle » demandée à Corentin le 06/12/2026) le club.
+export const FOND_RENFORT = 'entrainement';
+export const FOND_AVENIR = 'club';
+
 // Les deux scènes de Darius, avant et après la période.
 export function sceneRenfort(idMoi: string): Ligne[] {
   const nom = trouverLutteur(idMoi).nom;

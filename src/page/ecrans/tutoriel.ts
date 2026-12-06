@@ -7,7 +7,7 @@ import { possede, sauver } from '../collection';
 import { etapeArene } from '../arene';
 import { ETAPES } from '../histoire';
 import { ETAPES_GUIDEES, TEXTE_LIBRE, TEXTE_LIBRE_SUITE, TUTO_COMBAT, ecransTutoriel, reglesHTML, type EtapeGuidee } from '../aide';
-import { SCENE_AVENIR, etapesPremierCombat, lutteurRenfort, sceneRenfort, sparringDarius } from '../premier-combat';
+import { FOND_AVENIR, FOND_RENFORT, SCENE_AVENIR, etapesPremierCombat, lutteurRenfort, sceneRenfort, sparringDarius } from '../premier-combat';
 import { creerHasard } from '../../moteur';
 import { montrerScene } from './progression';
 import { niveauDe } from './accueil';
@@ -115,9 +115,12 @@ export function lancerPremierCombat() {
   premierCombat = true;
   etapesEnCours = etapesPremierCombat(moi, adv);
   noterParcours('premier_combat', moi, true);
-  poserFond('carriere');
+  // Fonds des deux scènes (06/12/2026, Corentin) : la salle d'entraînement de Darius pour le renfort ;
+  // pour « tu as de l'avenir », le fond du club en attendant son illustration (salle → club → pôle).
+  poserFond(FOND_RENFORT);
   app.innerHTML = '';
   montrerScene(['premier-renfort'], sceneRenfort(moi), () => demarrerGuide(moi, adv, REGLES.premierCombat.graine));
+  document.querySelector('.scene-dialogue')?.classList.add('scene-fond');
 }
 
 function demarrerGuide(moi: string, adv: string, graine: number) {
@@ -184,7 +187,10 @@ export function ecranFinTutoriel() {
     // Nouveau joueur : Darius le félicite, puis il crée son lutteur (écran suivant, par la navigation).
     premierCombat = false;
     etapesEnCours = ETAPES_GUIDEES;
+    poserFond(FOND_AVENIR);
+    app.innerHTML = ''; // le fond se voit (il est caché derrière l'écran de combat)
     montrerScene(['premier-avenir'], SCENE_AVENIR, () => window.dispatchEvent(new HashChangeEvent('hashchange')));
+    document.querySelector('.scene-dialogue')?.classList.add('scene-fond');
     return;
   }
   finTutoriel(gagne, score);
