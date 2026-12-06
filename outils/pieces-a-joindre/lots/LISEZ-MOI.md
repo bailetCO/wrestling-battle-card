@@ -32,3 +32,11 @@ Lots :
 - `noel-wbc-jo.json` (version 2 : « TEAM NEMEA » avec Améline puis Johnny et Marwan, « JO & PROZIS » avec Améline) : Jo vendeuse, 4e et 5e cartes du groupe « maillot WBC » (06/12/2026) : stand de vêtements Nemea, puis
   stand gourmand Prozis ; chacune Légendaire puis Champion. Pièces `@page/` (logo et produits Prozis) : à prendre sur la
   page https://claude.ai/artifact/XfTpCZYpwopVGQP7FptEwd. Sorties : `generations/noel-jo-nemea/` et `generations/noel-jo-prozis/`.
+- `nouveaux-createurs.json` (06/12/2026) : Tony, Micka, Eric, Aldric, Virgil, Axel (cartes Créateur), puis les 7 avec Stephan
+  (cartes Classique en 3 niveaux : Épique, Légendaire, Champion du Monde ; chacune joint sa carte Créateur déjà générée), puis Virgil et Axel (édition Grand Champion : cage, ceinture dorée, noir et or, victoire écrasante).
+  Fiches `retouche-createur-*` (Tony, Micka ; faites et validées le 06/12/2026 ; Eric et Aldric validés sans retouche) : refaire les images déjà générées, plus peintes, contours plus marqués
+  (demande de Corentin) ; elles remplacent les fichiers du même nom. Virgil et Axel : le prompt Créateur demande déjà ce rendu.
+  Fiches `classique-<nom>-niveaux` : les 12 cartes Classique déjà dans le jeu passent en 3 niveaux (Corentin, 06/12/2026) ;
+  Épique et Légendaire à générer à partir de leur Champion du Monde (`public/createurs/<nom>/classique/champion.webp`).
+  Photos `@page/` sur la page https://claude.ai/artifact/V4FRziqTE4ZA81psX8RQ1v. Sorties : `generations/createur-<nom>/`,
+  `generations/classique-<nom>/`, `generations/grand-champion-<nom>/`.

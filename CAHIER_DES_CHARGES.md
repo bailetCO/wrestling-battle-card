@@ -1698,7 +1698,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   @yezzamarwane et @bur_johnny ; nation **France** (Corentin, 06/12/2026) : statistiques de la collection Créateurs
   (Champion du Monde d'Europe, comme Coach David : endurance 60, force 168, récupération 0,43, simple jambe,
   attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
-  `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
+  `createurs/JOHNNY` créées par Corentin le 06/12/2026 (nom « Marwan » / « Johnny », nation `france`, `id` MARWAN /
+  JOHNNY), **désactivées** (`actif` = false) jusqu'au début de l'événement : Corentin passe `actif` à true le 26/12
+  (effet immédiat, sans mise à jour du jeu). Désactivées, elles n'apparaissent nulle part (code refusé, absentes de
+  l'équipe des créateurs et du compteur « créateurs débloqués »).
 - **Images** (0.113.0) : générées par la session locale (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`),
   dans `public/marques/nemea-marwan/` et `nemea-johnny/` (Épique au stand, Légendaire avec les jeunes lutteurs,
   Champion du Monde en finale ; présentation et visage), branchées dans `ILLUSTRATIONS_MARQUES`. Une carte pas encore
@@ -1719,3 +1722,23 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   - Mise à jour d'une image régénérée et validée : `python3 outils/importer_nemea.py` (même nom de fichier, rien
     d'autre à changer). Nemea valide les visuels avant le 26/12.
 
+
+### Nouveaux créateurs : 4 coachs et 2 champions de MMA (0.121.1, Corentin, 06/12/2026)
+- Six personnes ont donné leur accord pour leur image : **Sensei Tony** (code **TONY**, coach de jiu-jitsu brésilien),
+  **Micka** (**MICKA**, coach de sambo), **Eric** (**ERIC**, coach de grappling), **Aldric** (**ALDRIC**, coach de boxe et
+  MMA), **Virgil Augen** (**VIRGIL**, champion de MMA) et **Axel Sola** (**AXEL**, champion de MMA). Nation **France**.
+- **Cartes Créateur** (Champion du Monde, statistiques de la collection Créateurs : Champion du Monde d'Europe, comme
+  Coach David). Mention **« Coach · France 🇫🇷 »** pour les 4 coachs, **« MMA Champion · France 🇫🇷 »** pour Virgil et
+  Axel (`COACHS_CREATEURS`, `MMA_CREATEURS` dans `src/moteur/createur.ts`).
+- **Images** : générées par la session locale (lot `outils/pieces-a-joindre/lots/nouveaux-createurs.json`, une scène
+  différente pour chacun), validées par Corentin le 06/12/2026 sur la page « Images générées WBC » (Tony et Micka après
+  une retouche « plus peinte, contours plus marqués »), dans `public/createurs/<code>/` (carte 1024 × 1536,
+  présentation 600 × 400, visage 200 × 200), branchées dans `ILLUSTRATIONS_CREATEURS`. Photos des personnes : jamais
+  dans le dépôt.
+- **Fiches Firebase** `createurs/<CODE>` à créer par Corentin (nom affiché, nation `france`, `id` = code, `actif`) :
+  tant qu'une fiche n'existe pas ou reste désactivée, la carte n'apparaît nulle part.
+- **À venir** (même lot de prompts) : leurs cartes **Classique** en 3 niveaux (Épique, Légendaire, Champion du Monde ;
+  plus **Stephan**, lutteur de l'équipe de France), les niveaux Épique et Légendaire des 12 cartes Classique déjà dans
+  le jeu, et l'**édition Grand Champion** de Virgil et Axel : statistiques = moyenne des Champions du Monde + 5 %,
+  obtenue par quêtes exclusives, boutique exclusive ou événement ; look cage, ceinture dorée, noir et or, victoire
+  écrasante.

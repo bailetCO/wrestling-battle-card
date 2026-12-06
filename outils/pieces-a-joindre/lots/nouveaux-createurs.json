@@ -1,0 +1,719 @@
+{
+ "titre": "Pièces à joindre — Nouveaux créateurs et lutteurs",
+ "soustitre": "Tony, Micka, Eric, Aldric, Virgil, Axel, Stephan : 6 cartes Créateur (et 4 retouches), 7 cartes Classique, 2 cartes Grand Champion, puis les niveaux Épique et Légendaire des 12 cartes Classique déjà dans le jeu. Une fiche par message ChatGPT, dans l'ordre ; les photos se copient sur cette page.",
+ "cle": "wbc-pieces-nouveaux-createurs",
+ "fiches": [
+  {
+   "id": "createur-tony",
+   "nom": "Sensei Tony",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Sensei Tony, coach de jiu-jitsu brésilien (ceinture noire), professeur d'un club de sports de combat en France, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). Les photos jointes le montrent.\n- Garde Sensei Tony parfaitement reconnaissable : cheveux bruns foncés courts coiffés vers l'arrière, visage large et carré, mâchoire forte, peau hâlée, la quarantaine, carrure massive et très musclée (cou épais, épaules larges). Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Sensei Tony en kimono NOIR de jiu-jitsu brodé d'un grand dragon doré sur la poitrine (comme sur la photo « kimono noir au dragon », sans sabre ni écriture), ceinture noire au bout rouge ; dans un dojo moderne de nuit, éclairé par des lampes hexagonales au plafond, il montre une clé de bras à deux élèves assis sur le tapis gris, regard intense de maître, lumière dorée sur lui.",
+   "pieces": [
+    [
+     "Tony (gros plan)",
+     "@page/photo-tony-1.jpg"
+    ],
+    [
+     "Tony (en pied)",
+     "@page/photo-tony-2.jpg"
+    ],
+    [
+     "Tony (kimono noir au dragon)",
+     "@page/photo-tony-3.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-tony/champion.png",
+    "presentation": "generations/createur-tony/presentation.png"
+   }
+  },
+  {
+   "id": "createur-micka",
+   "nom": "Micka",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Micka, lutteur et coach de sambo, ancien membre de l'équipe de France de sambo, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). Les photos jointes le montrent.\n- Garde Micka parfaitement reconnaissable : cheveux châtain clair très courts (dégradé sur les côtés), large sourire franc, yeux marron, barbe de trois jours, peau claire, la trentaine, gabarit sec et nerveux de 68 kg. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Micka en veste de sambo BLEUE et short bleu, chaussures de lutte bleues et rouges, il termine une grande projection par-dessus la hanche sur un adversaire en veste rouge, au centre d'une grande arène de championnat de nuit, tapis jaune et bleu, projecteurs et public dans la pénombre.",
+   "pieces": [
+    [
+     "Micka (visage)",
+     "@page/photo-micka-1.jpg"
+    ],
+    [
+     "Micka en compétition (veste bleue)",
+     "@page/photo-micka-2.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-micka/champion.png",
+    "presentation": "generations/createur-micka/presentation.png"
+   }
+  },
+  {
+   "id": "createur-eric",
+   "nom": "Eric",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Eric, coach de jiu-jitsu brésilien et de grappling en France, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Eric parfaitement reconnaissable : barbe épaisse brun-roux grisonnante bien taillée, cheveux courts châtain sur le dessus et dégradés sur les côtés, regard dur et calme, bras épais couverts de tatouages, la quarantaine, carrure solide. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Eric en rashguard rouge et noir à manches courtes (sans logo), au bord du tapis d'une salle d'entraînement de nuit, bras croisés, il regarde ses élèves lutter au sol derrière lui ; élastiques d'entraînement colorés accrochés au grillage de la cage au fond, visage de trois quarts vers nous.",
+   "pieces": [
+    [
+     "Eric (de profil)",
+     "@page/photo-eric.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-eric/champion.png",
+    "presentation": "generations/createur-eric/presentation.png"
+   }
+  },
+  {
+   "id": "createur-aldric",
+   "nom": "Aldric",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Aldric, coach de boxe et de MMA en France (club de boxe), pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Aldric parfaitement reconnaissable : longue barbe noire très épaisse, cheveux noirs tirés en chignon, côtés rasés, sourcils épais, regard intense, tatouages sur les avant-bras et le cou, la quarantaine. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Aldric en tee-shirt noir, des pattes d'ours (cibles de frappe) aux mains, dans une salle de boxe de nuit, il crie un encouragement à un jeune boxeur (de dos, flou) ; une ceinture de champion dorée sans texte accrochée au mur derrière lui, lumière dramatique.",
+   "pieces": [
+    [
+     "Aldric",
+     "@page/photo-aldric.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-aldric/champion.png",
+    "presentation": "generations/createur-aldric/presentation.png"
+   }
+  },
+  {
+   "id": "createur-virgil",
+   "nom": "Virgil Augen",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Virgil Augen, combattant de MMA professionnel, champion, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Virgil Augen parfaitement reconnaissable : cheveux bruns très longs et ondulés, jusqu'au milieu du dos, souvent attachés en queue de cheval ou mouillés et rejetés en arrière, yeux clairs bleu-vert, visage anguleux aux pommettes marquées, barbe légère, la vingtaine, corps très sec et très musclé (abdominaux dessinés). Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Virgil Augen torse nu, short de combat noir, gants de MMA noirs, en garde haute dans une salle d'entraînement lumineuse avec la cage derrière lui, sueur sur le visage, regard de tueur concentré.",
+   "pieces": [
+    [
+     "Virgil",
+     "@page/photo-virgil.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-virgil/champion.png",
+    "presentation": "generations/createur-virgil/presentation.png"
+   }
+  },
+  {
+   "id": "createur-axel",
+   "nom": "Axel Sola",
+   "groupe": "Cartes Créateur",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Axel Sola, combattant de MMA professionnel, champion, de Nice, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Axel Sola parfaitement reconnaissable : cheveux châtain foncé courts et légèrement ondulés, barbe courte, visage fin, sourcils marqués, regard calme et assuré, la vingtaine, athlétique et sec. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Axel Sola en débardeur gris chiné et short bleu, dans une salle d'entraînement de nuit avec une cage octogonale, il démontre une amenée au sol à double jambe sur un partenaire (visage peu visible), son visage tourné vers nous, sûr de lui.",
+   "pieces": [
+    [
+     "Axel",
+     "@page/photo-axel.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-axel/champion.png",
+    "presentation": "generations/createur-axel/presentation.png"
+   }
+  },
+  {
+   "id": "retouche-createur-tony",
+   "nom": "Sensei Tony",
+   "groupe": "Retouches (cartes Créateur déjà générées)",
+   "quoi": "Carte Créateur + présentation, plus peintes",
+   "note": "Joindre la carte Créateur et la présentation déjà générées (generations/createur-tony/).",
+   "prompt": "Je te joins la carte Créateur de Sensei Tony et sa présentation, déjà générées pour Wrestling Battle Card. Refais les DEUX images à l'identique (même personne, même scène, même cadrage, mêmes couleurs, mêmes formats 1024 × 1536 et 1536 × 1024), mais PLUS PEINTES et avec des CONTOURS PLUS MARQUÉS : rendu d'illustration peinte façon manga sportif, coups de pinceau visibles, contours encrés nets et épais autour des personnages, aplats de couleurs franches, ombres dessinées ; plus du tout l'aspect d'une photo. Garde exactement le même visage. Aucun texte, aucun logo, aucun cadre.",
+   "pieces": [
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-tony/champion.png",
+    "generations/createur-tony/presentation.png"
+   ],
+   "sorties": {
+    "champion": "generations/createur-tony/champion.png",
+    "presentation": "generations/createur-tony/presentation.png"
+   }
+  },
+  {
+   "id": "retouche-createur-micka",
+   "nom": "Micka",
+   "groupe": "Retouches (cartes Créateur déjà générées)",
+   "quoi": "Carte Créateur + présentation, plus peintes",
+   "note": "Joindre la carte Créateur et la présentation déjà générées (generations/createur-micka/).",
+   "prompt": "Je te joins la carte Créateur de Micka et sa présentation, déjà générées pour Wrestling Battle Card. Refais les DEUX images à l'identique (même personne, même scène, même cadrage, mêmes couleurs, mêmes formats 1024 × 1536 et 1536 × 1024), mais PLUS PEINTES et avec des CONTOURS PLUS MARQUÉS : rendu d'illustration peinte façon manga sportif, coups de pinceau visibles, contours encrés nets et épais autour des personnages, aplats de couleurs franches, ombres dessinées ; plus du tout l'aspect d'une photo. Garde exactement le même visage. Aucun texte, aucun logo, aucun cadre.",
+   "pieces": [
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-micka/champion.png",
+    "generations/createur-micka/presentation.png"
+   ],
+   "sorties": {
+    "champion": "generations/createur-micka/champion.png",
+    "presentation": "generations/createur-micka/presentation.png"
+   }
+  },
+  {
+   "id": "classique-tony",
+   "nom": "Sensei Tony",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Sensei Tony, coach de jiu-jitsu brésilien (ceinture noire), professeur d'un club de sports de combat en France, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). Les photos jointes le montrent.\n- Garde Sensei Tony parfaitement reconnaissable : cheveux bruns foncés courts coiffés vers l'arrière, visage large et carré, mâchoire forte, peau hâlée, la quarantaine, carrure massive et très musclée (cou épais, épaules larges).\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Sensei Tony assis en tailleur au bord du tapis de l'arène encore vide, les yeux fermés, il médite avant le combat, mains posées sur les genoux, un rayon de projecteur sur lui.\nIMAGE 2 — niveau LÉGENDAIRE : Sensei Tony il verrouille une clé de bras au sol sur son adversaire en maillot bleu, l'arbitre penché tout près, la foule debout, son visage calme et implacable tourné vers nous.\nIMAGE 3 — niveau CHAMPION DU MONDE : Sensei Tony debout au centre du tapis, les poings sur les hanches, le menton levé, regard de maître vers nous, médaille d'or au cou, confettis dorés et projecteurs derrière lui.",
+   "pieces": [
+    [
+     "Tony (gros plan)",
+     "@page/photo-tony-1.jpg"
+    ],
+    [
+     "Tony (en pied)",
+     "@page/photo-tony-2.jpg"
+    ],
+    [
+     "Tony (kimono noir au dragon)",
+     "@page/photo-tony-3.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-tony/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-tony/epique.png",
+    "legendaire": "generations/classique-tony/legendaire.png",
+    "champion": "generations/classique-tony/champion.png",
+    "presentation": "generations/classique-tony/presentation.png"
+   }
+  },
+  {
+   "id": "classique-micka",
+   "nom": "Micka",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Micka, lutteur et coach de sambo, ancien membre de l'équipe de France de sambo, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). Les photos jointes le montrent.\n- Garde Micka parfaitement reconnaissable : cheveux châtain clair très courts (dégradé sur les côtés), large sourire franc, yeux marron, barbe de trois jours, peau claire, la trentaine, gabarit sec et nerveux de 68 kg.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Micka il saute à la corde dans la zone d'échauffement sous les gradins, en plein mouvement, la corde floue autour de lui, sourire concentré.\nIMAGE 2 — niveau LÉGENDAIRE : Micka il réussit une projection de hanche spectaculaire : son adversaire en maillot bleu passe à l'envers au-dessus de lui, jambes en l'air, la foule explose.\nIMAGE 3 — niveau CHAMPION DU MONDE : Micka porté sur les épaules de deux coéquipiers (inventés, en survêtement rouge, visages peu visibles), il lève le poing, grand sourire, médaille d'or au cou, confettis dorés.",
+   "pieces": [
+    [
+     "Micka (visage)",
+     "@page/photo-micka-1.jpg"
+    ],
+    [
+     "Micka en compétition (veste bleue)",
+     "@page/photo-micka-2.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-micka/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-micka/epique.png",
+    "legendaire": "generations/classique-micka/legendaire.png",
+    "champion": "generations/classique-micka/champion.png",
+    "presentation": "generations/classique-micka/presentation.png"
+   }
+  },
+  {
+   "id": "classique-eric",
+   "nom": "Eric",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Eric, coach de jiu-jitsu brésilien et de grappling en France, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Eric parfaitement reconnaissable : barbe épaisse brun-roux grisonnante bien taillée, cheveux courts châtain sur le dessus et dégradés sur les côtés, regard dur et calme, bras épais couverts de tatouages, la quarantaine, carrure solide.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Eric assis sur un banc au bord du tapis, il enroule du strap blanc autour de ses doigts, regard dur et silencieux vers le tapis, ses bras tatoués bien visibles.\nIMAGE 2 — niveau LÉGENDAIRE : Eric il écrase son adversaire au sol en contrôle latéral, la barbe en avant, l'arbitre à genoux compte, la foule hurle derrière.\nIMAGE 3 — niveau CHAMPION DU MONDE : Eric debout, il serre le poing devant lui après la victoire, la barbe en avant, regard féroce vers nous, médaille d'or au cou, projecteurs et confettis dorés.",
+   "pieces": [
+    [
+     "Eric (de profil)",
+     "@page/photo-eric.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-eric/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-eric/epique.png",
+    "legendaire": "generations/classique-eric/legendaire.png",
+    "champion": "generations/classique-eric/champion.png",
+    "presentation": "generations/classique-eric/presentation.png"
+   }
+  },
+  {
+   "id": "classique-aldric",
+   "nom": "Aldric",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Aldric, coach de boxe et de MMA en France (club de boxe), pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Aldric parfaitement reconnaissable : longue barbe noire très épaisse, cheveux noirs tirés en chignon, côtés rasés, sourcils épais, regard intense, tatouages sur les avant-bras et le cou, la quarantaine.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Aldric il fait du shadow-boxing devant un écran géant de l'arène, la sueur qui vole, son chignon serré, tatouages des bras en mouvement.\nIMAGE 2 — niveau LÉGENDAIRE : Aldric il surgit en double jambe explosive et soulève son adversaire en maillot bleu du sol, la foule debout, visage concentré vers nous.\nIMAGE 3 — niveau CHAMPION DU MONDE : Aldric les deux bras levés, il rugit vers la foule, tatouages du cou et des bras visibles, médaille d'or au cou, pluie de confettis dorés.",
+   "pieces": [
+    [
+     "Aldric",
+     "@page/photo-aldric.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-aldric/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-aldric/epique.png",
+    "legendaire": "generations/classique-aldric/legendaire.png",
+    "champion": "generations/classique-aldric/champion.png",
+    "presentation": "generations/classique-aldric/presentation.png"
+   }
+  },
+  {
+   "id": "classique-virgil",
+   "nom": "Virgil Augen",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Virgil Augen, combattant de MMA professionnel, champion, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Virgil Augen parfaitement reconnaissable : cheveux bruns très longs et ondulés, jusqu'au milieu du dos, souvent attachés en queue de cheval ou mouillés et rejetés en arrière, yeux clairs bleu-vert, visage anguleux aux pommettes marquées, barbe légère, la vingtaine, corps très sec et très musclé (abdominaux dessinés).\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Virgil Augen dans le couloir d'entrée de l'arène, il attache ses très longs cheveux en queue de cheval, regard fixé droit devant, lumière de tunnel derrière lui.\nIMAGE 2 — niveau LÉGENDAIRE : Virgil Augen il soulève son adversaire pour une projection de hanche puissante, ses longs cheveux en mouvement, visage déterminé bien visible.\nIMAGE 3 — niveau CHAMPION DU MONDE : Virgil Augen il se frappe la poitrine du poing en criant sa victoire, cheveux longs mouillés sur les épaules, médaille d'or au cou, confettis dorés.",
+   "pieces": [
+    [
+     "Virgil",
+     "@page/photo-virgil.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-virgil/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-virgil/epique.png",
+    "legendaire": "generations/classique-virgil/legendaire.png",
+    "champion": "generations/classique-virgil/champion.png",
+    "presentation": "generations/classique-virgil/presentation.png"
+   }
+  },
+  {
+   "id": "classique-axel",
+   "nom": "Axel Sola",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Axel Sola, combattant de MMA professionnel, champion, de Nice, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Axel Sola parfaitement reconnaissable : cheveux châtain foncé courts et légèrement ondulés, barbe courte, visage fin, sourcils marqués, regard calme et assuré, la vingtaine, athlétique et sec.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Axel Sola il enchaîne des sprawls rapides au bord du tapis, ombres longues des projecteurs, son entraîneur (inventé, flou) chronomètre derrière lui.\nIMAGE 2 — niveau LÉGENDAIRE : Axel Sola il contre une attaque de son adversaire par un sprawl, puis passe dans son dos, regard malin vers nous, la foule debout.\nIMAGE 3 — niveau CHAMPION DU MONDE : Axel Sola debout, il lève le bras droit tendu vers le ciel, l'autre main sur le cœur, les yeux vers les projecteurs, médaille d'or au cou, confettis dorés.",
+   "pieces": [
+    [
+     "Axel",
+     "@page/photo-axel.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-axel/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-axel/epique.png",
+    "legendaire": "generations/classique-axel/legendaire.png",
+    "champion": "generations/classique-axel/champion.png",
+    "presentation": "generations/classique-axel/presentation.png"
+   }
+  },
+  {
+   "id": "classique-stephan",
+   "nom": "Stephan",
+   "groupe": "Collection Classique",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Stephan, lutteur de l'équipe de France de lutte, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Stephan parfaitement reconnaissable : cheveux bruns courts coiffés sur le côté, barbe courte bien taillée, grand sourire éclatant, yeux marron rieurs, peau claire, la vingtaine, très musclé (épaules et bras puissants).\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Stephan il entre dans l'arène au bout d'un long tunnel de lumière bleue, seul, en marchant vers le tapis, la foule debout de chaque côté.\nIMAGE 2 — niveau LÉGENDAIRE : Stephan il réussit une grande projection arrière par-dessus son épaule (souplesse) : son adversaire en maillot bleu vole au-dessus du tapis.\nIMAGE 3 — niveau CHAMPION DU MONDE : Stephan bras croisés sur la poitrine, grand sourire, regard vers nous, médaille d'or au cou, au centre du tapis, projecteurs et confettis dorés.",
+   "pieces": [
+    [
+     "Stephan",
+     "@page/photo-stephan.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sorties": {
+    "epique": "generations/classique-stephan/epique.png",
+    "legendaire": "generations/classique-stephan/legendaire.png",
+    "champion": "generations/classique-stephan/champion.png",
+    "presentation": "generations/classique-stephan/presentation.png"
+   }
+  },
+  {
+   "id": "grand-champion-virgil",
+   "nom": "Virgil Augen",
+   "groupe": "Édition Grand Champion",
+   "quoi": "Carte Grand Champion + présentation",
+   "note": "Look validé par Corentin : cage, ceinture dorée, noir et or, victoire écrasante.",
+   "prompt": "Tu vas créer l'illustration de Virgil Augen, combattant de MMA professionnel, champion, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Virgil Augen parfaitement reconnaissable : cheveux bruns très longs et ondulés, jusqu'au milieu du dos, souvent attachés en queue de cheval ou mouillés et rejetés en arrière, yeux clairs bleu-vert, visage anguleux aux pommettes marquées, barbe légère, la vingtaine, corps très sec et très musclé (abdominaux dessinés).\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu.\n- ÉDITION GRAND CHAMPION, la plus prestigieuse du jeu : palette NOIR profond et OR (#E8B64C, reflets #FFD98A), touches de rouge (#E5394A), lumière dorée spectaculaire, poussière d'or et confettis dorés dans l'air.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE GRAND CHAMPION : VICTOIRE ÉCRASANTE : dans la cage octogonale d'une immense arène de nuit pleine, son adversaire est au sol, vaincu (visage caché), l'arbitre arrête le combat ; Virgil, torse nu, cheveux longs mouillés, short noir et or, gants noirs, hurle vers la foule, un pied posé sur la toile, pendant qu'on lui passe une immense ceinture de champion dorée autour de la taille. La ceinture n'a aucun texte ni logo. Son visage bien visible dans la moitié haute. Pour la PRÉSENTATION : buste de face, la ceinture dorée sur l'épaule, regard de champion vers nous, fond flou de la cage.",
+   "pieces": [
+    [
+     "Virgil",
+     "@page/photo-virgil.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-virgil/champion.png"
+   ],
+   "sorties": {
+    "champion": "generations/grand-champion-virgil/champion.png",
+    "presentation": "generations/grand-champion-virgil/presentation.png"
+   }
+  },
+  {
+   "id": "grand-champion-axel",
+   "nom": "Axel Sola",
+   "groupe": "Édition Grand Champion",
+   "quoi": "Carte Grand Champion + présentation",
+   "note": "Look validé par Corentin : cage, ceinture dorée, noir et or, victoire écrasante.",
+   "prompt": "Tu vas créer l'illustration de Axel Sola, combattant de MMA professionnel, champion, de Nice, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). La photo jointe le montre.\n- Garde Axel Sola parfaitement reconnaissable : cheveux châtain foncé courts et légèrement ondulés, barbe courte, visage fin, sourcils marqués, regard calme et assuré, la vingtaine, athlétique et sec.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu.\n- ÉDITION GRAND CHAMPION, la plus prestigieuse du jeu : palette NOIR profond et OR (#E8B64C, reflets #FFD98A), touches de rouge (#E5394A), lumière dorée spectaculaire, poussière d'or et confettis dorés dans l'air.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE GRAND CHAMPION : VICTOIRE ÉCRASANTE : Axel est monté tout en haut du grillage de la cage octogonale, assis à califourchon sur le bord, la ceinture de champion dorée levée à bout de bras au-dessus de sa tête, il crie vers la foule debout ; en bas dans la cage, son adversaire vaincu est assis, tête basse, l'arbitre à côté. La ceinture n'a aucun texte ni logo. Son visage bien visible dans la moitié haute. Pour la PRÉSENTATION : buste de face, la ceinture dorée sur l'épaule, regard de champion vers nous, fond flou de la cage.",
+   "pieces": [
+    [
+     "Axel",
+     "@page/photo-axel.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-axel/champion.png"
+   ],
+   "sorties": {
+    "champion": "generations/grand-champion-axel/champion.png",
+    "presentation": "generations/grand-champion-axel/presentation.png"
+   }
+  },
+  {
+   "id": "classique-cocoach-niveaux",
+   "nom": "Cocoach",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Cocoach pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Cocoach, il enroule ses bandes de strap autour des poignets, assis sur la marche du podium encore vide, sourire en coin vers nous.\nIMAGE 2 — niveau LÉGENDAIRE : Cocoach, il réussit un grand ramassement de jambe et fait basculer son adversaire en maillot bleu, la foule debout, poing serré.",
+   "pieces": [
+    [
+     "Cocoach (Classique, Champion du Monde)",
+     "public/createurs/cocoach/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-cocoach/epique.png",
+    "legendaire": "generations/classique-cocoach/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-quentin-niveaux",
+   "nom": "Quentin",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Quentin pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC BLEU et or (comme sa carte jointe) avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Quentin, il fait des pompes explosives claquées au bord du tapis, les mains décollées du sol, regard vers nous.\nIMAGE 2 — niveau LÉGENDAIRE : Quentin, il passe derrière son adversaire en maillot rouge et le soulève par la taille pour une projection arrière, visage déterminé.",
+   "pieces": [
+    [
+     "Quentin (Classique, Champion du Monde)",
+     "public/createurs/quentin/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-quentin/epique.png",
+    "legendaire": "generations/classique-quentin/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-malik-niveaux",
+   "nom": "Malik",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Malik pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Malik, il frappe dans les mains de son entraîneur (inventé, de dos) au bord du tapis, échauffement rythmé, sueur sur le front.\nIMAGE 2 — niveau LÉGENDAIRE : Malik, il bloque une attaque de son adversaire en maillot bleu par un sprawl écrasant, les hanches au sol, regard féroce vers nous.",
+   "pieces": [
+    [
+     "Malik (Classique, Champion du Monde)",
+     "public/createurs/malik/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-malik/epique.png",
+    "legendaire": "generations/classique-malik/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-resul-niveaux",
+   "nom": "Resul",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Resul pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Resul, debout dans le tunnel d'entrée, capuche de survêtement sur la tête, écouteurs au cou, il fixe le tapis éclairé au loin.\nIMAGE 2 — niveau LÉGENDAIRE : Resul, il projette son adversaire en maillot bleu par un bras roulé, l'adversaire tournoie dans l'air, la foule debout.",
+   "pieces": [
+    [
+     "Resul (Classique, Champion du Monde)",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-resul/epique.png",
+    "legendaire": "generations/classique-resul/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-tengiz-niveaux",
+   "nom": "Tengiz",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Tengiz pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Tengiz, il s'étire au sol, une jambe tendue, en grand écart latéral au bord du tapis, calme et concentré.\nIMAGE 2 — niveau LÉGENDAIRE : Tengiz, front contre front avec son adversaire en maillot bleu, en garde au centre du tapis, regard de feu, la tension avant l'attaque.",
+   "pieces": [
+    [
+     "Tengiz (Classique, Champion du Monde)",
+     "public/createurs/tengiz/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-tengiz/epique.png",
+    "legendaire": "generations/classique-tengiz/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-christophe-niveaux",
+   "nom": "Christophe",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Christophe pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC BLEU et or (comme sa carte jointe) avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Christophe, il ajuste sa genouillère assis sur la chaise de coin, l'arbitre (inventé) passe derrière lui.\nIMAGE 2 — niveau LÉGENDAIRE : Christophe, il retourne son adversaire en maillot rouge au sol par un renversement, l'arbitre lève deux doigts pour les points.",
+   "pieces": [
+    [
+     "Christophe (Classique, Champion du Monde)",
+     "public/createurs/christophe/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-christophe/epique.png",
+    "legendaire": "generations/classique-christophe/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-sofiane-niveaux",
+   "nom": "Sofiane",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Sofiane pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Sofiane, il entre sur le tapis en levant les bras vers le public, plein d'énergie, sourire éclatant, la foule l'acclame.\nIMAGE 2 — niveau LÉGENDAIRE : Sofiane, il soulève son adversaire en maillot bleu très haut à la ceinture avant de le projeter, muscles tendus, cri de rage.",
+   "pieces": [
+    [
+     "Sofiane (Classique, Champion du Monde)",
+     "public/createurs/sofiane/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-sofiane/epique.png",
+    "legendaire": "generations/classique-sofiane/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-teamwarrior-niveaux",
+   "nom": "TEAM WARRIOR",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de TEAM WARRIOR pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊMES PERSONNES que l'image jointe, parfaitement reconnaissables : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : TEAM WARRIOR, l'équipe en cercle au bord du tapis, les mains empilées au centre pour le cri d'équipe, le coach au milieu, toutes les mêmes personnes que la carte jointe.\nIMAGE 2 — niveau LÉGENDAIRE : TEAM WARRIOR, le coach crie ses consignes depuis le bord du tapis pendant qu'un de ses jeunes lutteurs projette un adversaire en maillot bleu ; le reste de l'équipe saute de joie derrière lui.",
+   "pieces": [
+    [
+     "TEAM WARRIOR (Classique, Champion du Monde)",
+     "public/createurs/teamwarrior/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-teamwarrior/epique.png",
+    "legendaire": "generations/classique-teamwarrior/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-coachdavilutte-niveaux",
+   "nom": "Coach David",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Coach David pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC BLEU et or (comme sa carte jointe) avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Coach David, accroupi au bord du tapis, il explique une tactique à un jeune lutteur (inventé, de dos) avec ses mains, regard passionné.\nIMAGE 2 — niveau LÉGENDAIRE : Coach David, debout sur sa chaise de coach, il hurle et lève les deux poings au moment où son lutteur marque la victoire, la foule debout.",
+   "pieces": [
+    [
+     "Coach David (Classique, Champion du Monde)",
+     "public/createurs/coachdavilutte/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-coachdavilutte/epique.png",
+    "legendaire": "generations/classique-coachdavilutte/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-jo-niveaux",
+   "nom": "Jo",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Jo pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Jo, elle tresse ses longs cheveux blonds avant le combat, assise sur le banc, regard concentré vers le tapis.\nIMAGE 2 — niveau LÉGENDAIRE : Jo, elle plonge en double jambe et renverse son adversaire en maillot bleu, ses cheveux blonds en mouvement, cri d'effort.",
+   "pieces": [
+    [
+     "Jo (Classique, Champion du Monde)",
+     "public/createurs/jo/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-jo/epique.png",
+    "legendaire": "generations/classique-jo/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-rifat-niveaux",
+   "nom": "Rifat",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Rifat pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Rifat, il saute sur place à la corde dans la lumière bleue de l'échauffement, regard joueur vers nous.\nIMAGE 2 — niveau LÉGENDAIRE : Rifat, il contre l'attaque de son adversaire en maillot bleu et le fait basculer par-dessus sa jambe, sourire malin.",
+   "pieces": [
+    [
+     "Rifat (Classique, Champion du Monde)",
+     "public/createurs/rifat/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-rifat/epique.png",
+    "legendaire": "generations/classique-rifat/legendaire.png"
+   }
+  },
+  {
+   "id": "classique-ameline-niveaux",
+   "nom": "Améline",
+   "groupe": "Classique déjà dans le jeu : Épique et Légendaire",
+   "quoi": "Carte Classique : Épique et Légendaire (le Champion du Monde existe déjà)",
+   "prompt": "Je te joins la carte Classique « Champion du Monde » de Améline pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Crée DEUX NOUVELLES images de la même série, pour les niveaux plus bas de la même carte.\n- MÊME PERSONNE que l'image jointe, parfaitement reconnaissable : visage, coiffure, barbe, carrure, couleur de peau, âge.\n- MÊME RENDU que l'image jointe et même univers : l'arène WBC de nuit (tapis bleu à l'anneau orange, projecteurs, foule dans la pénombre, écrans géants flous avec le logo joint), le maillot WBC rouge avec le petit logo brodé.\n- Une scène DIFFÉRENTE de l'image jointe pour chaque niveau, moins triomphale que le Champion du Monde (pas de médaille, pas de confettis).\n- Style des cartes du jeu (comme la carte jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n\nIMAGE 1 — niveau ÉPIQUE : Améline, elle serre son chignon et tape dans ses mains pour se motiver avant d'entrer sur le tapis, regard déterminé.\nIMAGE 2 — niveau LÉGENDAIRE : Améline, elle bloque son adversaire en maillot bleu en tête-bras et la projette au sol, les dents serrées, la foule debout.",
+   "pieces": [
+    [
+     "Améline (Classique, Champion du Monde)",
+     "public/createurs/ameline/classique/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/classique-ameline/epique.png",
+    "legendaire": "generations/classique-ameline/legendaire.png"
+   }
+  }
+ ]
+}
