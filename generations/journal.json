@@ -28,5 +28,6 @@
   {"id": "nemea-objets-n3", "niveau": "n3", "fichier": "generations/nemea-objets/n3.png", "date": "2026-12-05T22:36"},
   {"id": "nemea-objets-n2", "niveau": "n2", "fichier": "generations/nemea-objets/n2.png", "date": "2026-12-05T22:33"},
   {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:24"},
-  {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:41"}
+  {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:41"},
+  {"id": "europe-puissant", "niveau": "legendaire", "fichier": "generations/europe-puissant/legendaire.png", "date": "2026-12-05T22:59", "note": "Viktor Légendaire — version en pont validée par Corentin"}
 ]
