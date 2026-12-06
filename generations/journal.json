@@ -4,5 +4,9 @@
   {"id": "kirghizistan-5", "niveau": "presentation", "fichier": "generations/kirghizistan-5/presentation.png", "date": "2026-12-05T21:38"},
   {"id": "afrique-4", "niveau": "legendaire", "fichier": "generations/afrique-4/legendaire.png", "date": "2026-12-05T21:43"},
   {"id": "afrique-4", "niveau": "champion", "fichier": "generations/afrique-4/champion.png", "date": "2026-12-05T21:43"},
-  {"id": "afrique-4", "niveau": "presentation", "fichier": "generations/afrique-4/presentation.png", "date": "2026-12-05T21:43"}
+  {"id": "afrique-4", "niveau": "presentation", "fichier": "generations/afrique-4/presentation.png", "date": "2026-12-05T21:43"},
+  {"id": "afrique", "niveau": "epique", "fichier": "generations/afrique/epique.png", "date": "2026-12-05T21:51"},
+  {"id": "afrique", "niveau": "legendaire", "fichier": "generations/afrique/legendaire.png", "date": "2026-12-05T21:51"},
+  {"id": "afrique", "niveau": "champion", "fichier": "generations/afrique/champion.png", "date": "2026-12-05T21:51"},
+  {"id": "afrique", "niveau": "presentation", "fichier": "generations/afrique/presentation.png", "date": "2026-12-05T21:51"}
 ]
