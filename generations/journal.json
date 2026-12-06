@@ -38,5 +38,6 @@
   {"id": "marque-nemea-johnny", "niveau": "champion", "fichier": "generations/marque-nemea-johnny/champion.png", "date": "2026-12-05T23:33"},
   {"id": "marque-nemea-johnny", "niveau": "epique", "fichier": "generations/marque-nemea-johnny/epique.png", "date": "2026-12-05T23:30"},
   {"id": "marque-nemea-johnny", "niveau": "legendaire", "fichier": "generations/marque-nemea-johnny/legendaire.png", "date": "2026-12-05T23:32"},
-  {"id": "marque-nemea-johnny", "niveau": "presentation", "fichier": "generations/marque-nemea-johnny/presentation.png", "date": "2026-12-05T23:34"}
+  {"id": "marque-nemea-johnny", "niveau": "presentation", "fichier": "generations/marque-nemea-johnny/presentation.png", "date": "2026-12-05T23:34"},
+  {"id": "createur-johnny", "niveau": "champion", "fichier": "generations/createur-johnny/champion.png", "date": "2026-12-05T23:36"}
 ]
