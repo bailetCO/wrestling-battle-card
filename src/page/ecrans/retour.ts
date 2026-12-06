@@ -9,6 +9,8 @@
 // ni pour un tout nouveau joueur (aucune progression encore).
 
 import { collectionNeuve, compteActuel, doitAccueillirRetour } from '../compte';
+import { estPremierJour } from '../prise-en-main';
+import { jourParis } from '../phrases-chargement';
 export { ouvertureParLien } from '../compte';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
@@ -38,7 +40,7 @@ function bulle(titre: string, texte: string) {
 
 export async function accueillirRetour(parLien: boolean) {
   const c = S.collection;
-  if (!doitAccueillirRetour({ coach: c.coach, neuve: collectionNeuve(c), parLien, tuto: S.tuto, enLigne: S.mode === 'ligne', hash: location.hash })) return;
+  if (!doitAccueillirRetour({ coach: c.coach, neuve: collectionNeuve(c), parLien, tuto: S.tuto, enLigne: S.mode === 'ligne', hash: location.hash, premierJour: estPremierJour(c, jourParis(Date.now())) })) return;
   const compte = compteActuel();
   if (compte) await premiereSynchro.catch(() => {});
   if (!(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
@@ -49,11 +51,27 @@ export async function accueillirRetour(parLien: boolean) {
       <h2>Bon retour, ${echap(pseudo)} !</h2>
       <p class="retour-etat alerte-douce">⚠ Connecté (${echap(compte.email)}), mais <b>la sauvegarde en ligne n'a pas marché</b>. Vérifie ta connexion internet.</p>
       <div class="fin-boutons"><button class="principal" data-reessayer>Réessayer</button><button class="lien" data-jouer>Jouer</button></div>`, false)
-    : ouvrirFenetre(`
-      <h2>Bon retour, ${echap(pseudo)} !</h2>
+    : fenetreSansCompte(`Bon retour, ${pseudo} !`);
+  brancherRetour(f);
+}
+
+// Fenêtre « tu n'es pas connecté » : à chaque ouverture, et une fois à la fin de la prise en main (titre à part).
+function fenetreSansCompte(titre: string, intro = '') {
+  return ouvrirFenetre(`
+      <h2>${echap(titre)}</h2>${intro ? `
+      <p>${echap(intro)}</p>` : ''}
       <p class="retour-etat alerte-douce">⚠ <b>Tu n'es pas connecté :</b> ta progression n'est gardée que sur cet appareil. Si tu vides ton navigateur ou changes de téléphone, elle est perdue.</p>
       <p>Connecte-toi : elle sera sauvegardée en ligne automatiquement, et tu la retrouveras partout.</p>
       <div class="fin-boutons"><button class="principal" data-creer-compte>Créer un compte</button><button class="secondaire" data-me-connecter>J'ai déjà un compte</button><button class="lien" data-jouer>Jouer quand même</button></div>`, false);
+}
+
+// Fin de la prise en main (06/12/2026) : une seule proposition de compte le premier jour, après « Installer le jeu ».
+export function proposerCompte() {
+  if (compteActuel() || S.mode === 'ligne' || S.tuto) return;
+  brancherRetour(fenetreSansCompte('Garde ta progression', 'Ton lutteur et tes cartes méritent d\'être à l\'abri.'));
+}
+
+function brancherRetour(f: HTMLElement) {
   f.querySelector('[data-jouer]')?.addEventListener('click', () => fermerFenetre());
   f.querySelector('[data-reessayer]')?.addEventListener('click', () => { fermerFenetre(); void rechargerProgression(); });
   f.querySelector('[data-creer-compte]')?.addEventListener('click', () => fenetreCompte());
