@@ -84,7 +84,7 @@ export const NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches O1, O
 // Objets Nemea : en attendant leurs images (planches N1 à N3), ils prennent l'image de l'objet classique, dans
 // un cadre noir et rouge (classe « nemea » de iconeObjet). Passer NEMEA_ILLUSTRE à true quand elles sont arrivées
 // (public/ui/icones/objet-nemea-….webp).
-export const NEMEA_ILLUSTRE = false;
+export const NEMEA_ILLUSTRE = true; // planches N1 à N3 arrivées (06/12/2026, session de génération locale)
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
   if (o?.marque && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;

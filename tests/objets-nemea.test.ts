@@ -71,3 +71,19 @@ test('retours en boutique : samedi et dimanche, un week-end sur deux à partir d
   assert.match(acheterObjetNemeaDuJour(depuisSauvegarde(JSON.parse(JSON.stringify(c))), '2027-01-02') ?? '', /Déjà acheté/);
   assert.equal(acheterObjetNemeaDuJour(c, '2027-01-03'), null);
 });
+
+test('chaque objet Nemea a sa propre image (planches N1 à N3, 06/12/2026)', async () => {
+  const { existsSync } = await import('node:fs');
+  const { NEMEA_ILLUSTRE, imageObjet } = await import('../src/page/objets');
+  const { OBJETS_NEMEA } = await import('../src/moteur/objets');
+  assert.ok(NEMEA_ILLUSTRE);
+  assert.equal(OBJETS_NEMEA.length, 30);
+  const vues = new Set<string>();
+  for (const id of OBJETS_NEMEA) {
+    const img = imageObjet(id);
+    assert.match(img, /^objet-nemea-/, id);
+    assert.ok(existsSync(`public/ui/icones/${img}.webp`), `${id} : public/ui/icones/${img}.webp manquante`);
+    vues.add(img);
+  }
+  assert.equal(vues.size, 30, 'une image différente par objet et par niveau');
+});
