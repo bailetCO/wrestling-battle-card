@@ -1,5 +1,7 @@
 import { lancerPremierCombat } from './tutoriel';
-import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, finPriseEnMainAAnnoncer } from '../prise-en-main';
+import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, estPremierJour, finPriseEnMainAAnnoncer } from '../prise-en-main';
+import { jourParis } from '../phrases-chargement';
+import { proposerCompte, quandLibre } from './retour';
 import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
@@ -531,11 +533,18 @@ export function ecranMenu() {
   if (enPriseEnMain(S.collection)) { if (demanderAccord()) return; if (S.collection.histoire.etape === 0) scenesAuto(); return; }
   // Fin de la prise en main : Darius conclut, puis le jeu propose de s'installer (une fois).
   if (finPriseEnMainAAnnoncer(S.collection)) {
-    montrerScene([CLE_FIN_PRISE_EN_MAIN], SCENE_FIN_PRISE_EN_MAIN, () => { if (!jeuInstalle()) fenetreInstaller(true); });
+    // Puis « Installer le jeu », et une seule proposition de compte (06/12/2026).
+    montrerScene([CLE_FIN_PRISE_EN_MAIN], SCENE_FIN_PRISE_EN_MAIN, () => {
+      if (jeuInstalle()) return proposerCompte();
+      fenetreInstaller(true);
+      void quandLibre().then((libre) => { if (libre && ['', '#', '#menu'].includes(location.hash)) proposerCompte(); });
+    });
     return;
   }
+  // Premier jour de jeu (06/12/2026) : une seule fenêtre par retour à l'accueil, la Communauté comprise.
+  const premierJour = estPremierJour(S.collection, jourParis(Date.now()));
   // Communauté (02/12/2026) : juste après « Quoi de neuf » (attend que sa fenêtre soit fermée), une fois par jour.
-  void montrerCommunaute();
+  if (!premierJour) void montrerCommunaute();
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;
   if (montrerRetour()) return;
@@ -548,11 +557,13 @@ export function ecranMenu() {
   if (scenesAuto()) return;
   // Une fois : JARVIS se présente aux joueurs qui ne l'ont pas encore découvert (02/12/2026).
   if (presenterJarvis()) return;
+  // Une fois, l'événement en cours (Noël, Nemea) s'il n'est pas encore allé le voir : avant la D1 et le pôle, car il
+  // ne dure qu'un temps et rapporte des récompenses (06/12/2026).
+  if (annonceEvenement() || annonceNemea()) return;
   // Une fois : la D1 par équipe (inscriptions ouvertes) et l'entraînement du pôle (04/12/2026).
   if (annoncerD1()) return;
+  if (premierJour) return void montrerCommunaute(); // rien d'autre à montrer : la Communauté a sa place
   annoncerPole();
-  // Puis, une fois, l'événement en cours (Noël) s'il n'est pas encore allé le voir.
-  if (!annonceEvenement()) annonceNemea();
 }
 
 // Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : une fenêtre de Darius dévoile la nouvelle

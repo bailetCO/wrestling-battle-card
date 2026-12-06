@@ -698,7 +698,12 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
   - sur l'accueil, la tuile Carrière brille doucement, le bouton « LUTTER » mène à la Carrière, et aucune pastille « ! » ne s'affiche ;
   - ni le tutoriel de la Carrière (2 pages et partie d'essai : il n'est plus montré à un joueur qui a fait le premier combat), ni aucun autre tutoriel automatique, ni la fenêtre Vision de jeu, ni les annonces de l'accueil (communauté, JARVIS, événements, D1, pôle, écrans « Débloqué ! », scènes suivantes du mode histoire). Seule la demande d'accord des statistiques reste.
   - Ensuite, Darius conclut en une bulle (« Tu as pris le coup de main ») et la fenêtre « Installer le jeu » s'ouvre, avec « Plus tard ». Tant que le jeu n'est pas installé, un bouton bleu « Installer le jeu sur ton téléphone » apparaît en bas de l'accueil quand il n'y a pas de récompense à ouvrir. Puis tout reprend son cours.
-  - Les joueurs d'avant le 06/12/2026 ne sont pas concernés (`priseEnMain` à null). Code : `src/page/prise-en-main.ts`.
+  - Juste après « Installer le jeu » (ou tout de suite si le jeu est déjà installé), un joueur sans compte voit **une fois** « Garde ta progression » (Créer un compte, J'ai déjà un compte, Jouer quand même).
+  - **Son premier jour de jeu** (jour du premier combat guidé, heure de Paris, `premierJour`) :
+    - pas de fenêtre « Bon retour, tu n'es pas connecté » à chaque ouverture du jeu : elle revient dès le lendemain ;
+    - **une seule fenêtre par retour à l'accueil**, la Communauté comprise : elle ne passe que s'il n'y a rien d'autre à montrer.
+  - Les joueurs d'avant le 06/12/2026 ne sont pas concernés (`priseEnMain` et `premierJour` à null). Code : `src/page/prise-en-main.ts`.
+- **Ordre des annonces de l'accueil** (06/12/2026) : l'événement en cours (Noël, puis Nemea) passe avant la D1 et l'entraînement du pôle, car il ne dure qu'un temps et rapporte des récompenses.
 - **Apparence** : au choix parmi les 48 cartes communes illustrées. Les niveaux gagnés par fusion gardent les illustrations de cette carte.
 - **Chiffres et style** : ceux de la commune choisie (endurance, force, récupération, famille spéciale). Rareté de départ : Commune.
 - **Nom** : le pseudo du coach (il suit les changements de pseudo). **Nation** : au choix parmi les 12 (noms locaux des actions, bonus de nation des tournois par équipe).
