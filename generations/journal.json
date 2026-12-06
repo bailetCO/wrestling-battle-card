@@ -46,5 +46,12 @@
   {"id": "nemea-expressions-marwan", "niveau": "malin", "fichier": "generations/nemea-marwan/expressions/malin.png", "date": "2026-12-05T23:40"},
   {"id": "nemea-expressions-marwan", "niveau": "neutre", "fichier": "generations/nemea-marwan/expressions/neutre.png", "date": "2026-12-05T23:40"},
   {"id": "nemea-expressions-marwan", "niveau": "surpris", "fichier": "generations/nemea-marwan/expressions/surpris.png", "date": "2026-12-05T23:40"},
-  {"id": "nemea-expressions-marwan", "niveau": "vainqueur", "fichier": "generations/nemea-marwan/expressions/vainqueur.png", "date": "2026-12-05T23:40"}
+  {"id": "nemea-expressions-marwan", "niveau": "vainqueur", "fichier": "generations/nemea-marwan/expressions/vainqueur.png", "date": "2026-12-05T23:40"},
+  {"id": "nemea-expressions-johnny", "niveau": "content", "fichier": "generations/nemea-johnny/expressions/content.png", "date": "2026-12-05T23:44"},
+  {"id": "nemea-expressions-johnny", "niveau": "decu", "fichier": "generations/nemea-johnny/expressions/decu.png", "date": "2026-12-05T23:45"},
+  {"id": "nemea-expressions-johnny", "niveau": "encourageant", "fichier": "generations/nemea-johnny/expressions/encourageant.png", "date": "2026-12-05T23:44"},
+  {"id": "nemea-expressions-johnny", "niveau": "malin", "fichier": "generations/nemea-johnny/expressions/malin.png", "date": "2026-12-05T23:44"},
+  {"id": "nemea-expressions-johnny", "niveau": "neutre", "fichier": "generations/nemea-johnny/expressions/neutre.png", "date": "2026-12-05T23:44"},
+  {"id": "nemea-expressions-johnny", "niveau": "surpris", "fichier": "generations/nemea-johnny/expressions/surpris.png", "date": "2026-12-05T23:44"},
+  {"id": "nemea-expressions-johnny", "niveau": "vainqueur", "fichier": "generations/nemea-johnny/expressions/vainqueur.png", "date": "2026-12-05T23:44"}
 ]
