@@ -119,6 +119,7 @@ export function ecranTournois(message = '') {
       <section class="bloc">
         ${titreBloc(`Tournoi individuel <small>${C.inscription} pièces</small>`, boutonAide('tournoi-individuel', 'Tournoi individuel', `<p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>`))}
         <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires : 2 défaites et tu sors.</p>
+        ${schemaDoubleTableau()}
         ${pastilles([{ texte: `+${R_.tournoi.medaillesParCombatGagne} médaille / combat gagné`, ton: 'or' }])}
         <ul class="podium-tuiles" aria-label="Gains du podium">
           <li class="pt-or"><b>1er</b><span>${C.medailles[1]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[1]} ${icone('piece', 'pt-ico')}</span><small>+ booster épique</small></li>
@@ -150,6 +151,19 @@ export function ecranTournois(message = '') {
   app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe(equipeDe(S.collection)));
   window.scrollTo(0, 0);
   if (!S.collection.tutosVus.includes('individuel')) tutoAuto('individuel'); else tutoAuto('equipe');
+}
+
+// Refonte 2 (06/12/2026) : le double tableau en petit schéma (maquette Tournois.dc.html) : le tableau
+// principal (ton lutteur en rouge) qui monte vers la ceinture, le tableau des perdants en dessous.
+// Le texte reprend celui de l'aide du tournoi individuel.
+function schemaDoubleTableau(): string {
+  const barres = (n: number, cls = '') => `<div class="dt-col">${Array.from({ length: n }, (_, i) => `<i class="${i === 0 ? cls : ''}"></i>`).join('')}</div>`;
+  return `<figure class="double-tableau">
+    <figcaption>Double tableau</figcaption>
+    <div class="dt-principal" aria-hidden="true">${barres(4, 'moi')}${barres(2, 'moi')}${barres(1, 'finale')}${icone('ceinture', 'dt-ceinture')}</div>
+    <div class="dt-perdants" aria-hidden="true"><small>Tableau des perdants</small>${barres(2)}${barres(1)}</div>
+    <p>Tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine.</p>
+  </figure>`;
 }
 
 export const NOM_TOURNOI: Record<Tournoi['type'], string> = { individuel: 'Tournoi individuel', competition: 'Compétition', equipe: 'Tournoi par équipe' };

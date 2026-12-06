@@ -250,3 +250,20 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 ### Diffère encore de la maquette
 - La maquette montre « Défier » et « Transfert » pour tous les amis ; le jeu ne les montre que si l'ami est en ligne et libre (sinon ils ne marcheraient pas).
 - « Marchand du jour » et parrainage : déjà refaits à la première série, inchangés.
+
+## Étape 5 (série 2) : Tournois, le double tableau illustré
+
+### Plan
+- Dans le bloc « Tournoi individuel », un petit schéma « Double tableau » comme la maquette : le tableau principal (ton lutteur en rouge, les autres en bleu) qui monte vers la finale dorée et la ceinture peinte (`ui/icones/ceinture.webp`), le tableau des perdants en dessous, et la phrase de l'aide du tournoi (« Tu avances tant que tu gagnes… »).
+- Le tableau des matchs pendant un tournoi garde sa présentation (listes).
+
+### Fait (étape 5)
+- `schemaDoubleTableau()` dans `src/page/ecrans/tournois.ts`, styles `.double-tableau`, `.dt-*` en fin de `style.css` (dessiné en code, aucune image nouvelle).
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette ne garde que deux boutons (« S'inscrire · 5 » et « En ligne · bientôt ») ; le jeu garde ses boutons actuels (contre l'ordinateur, Tournoi de Noël en ligne, tutoriel) et ses tuiles du podium.
+- Le tableau des matchs d'un tournoi en cours n'est pas encore dessiné en arbre (il reste en listes) : c'est un plus gros chantier, à faire seulement si tu le veux.
+
+### Questions pour Corentin
+- Veux-tu aussi le tableau des matchs d'un tournoi en cours dessiné en arbre (comme un vrai tableau de compétition) ?
