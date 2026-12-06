@@ -136,7 +136,7 @@ export const PUISSANCES: Record<string, Partial<Record<NiveauCarte, number>>> = 
   'champion-kirghizistan': { champion: 70 },
   'champion-afrique': { champion: 63 },
   'champion-europe': { champion: 72 },
-  'darius': { champion: 61 },
+  'darius': { champion: 68 },
   'cocoach': { champion: 64 },
   'noel-cocoach': { champion: 73 },
   'noel-quentin': { champion: 72 },

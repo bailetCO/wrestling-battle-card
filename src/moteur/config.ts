@@ -1551,13 +1551,21 @@ export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
 // (Nemea : accord donné, visuels à faire valider avant la publication). Illustrations de WBC Studio, pleine carte, une
 // par rareté (public/marques/<id sans « marque- »>/). Statistiques et actions d'un lutteur Épique de la série de base
 // (`modele`, choisi par Corentin). Rareté de départ Épique, puis Légendaire et Champion du Monde par la fusion.
-export const SERIE_MARQUES: { id: string; nom: string; marque: string; modele: string }[] = [
+// Fondateurs (Corentin, 06/12/2026, accord des deux fondateurs pour leur image) : les représentants de la marque,
+// prénom seul et mention « Nemea Creator », badge « Fondateur Nemea » sur la carte, un peu plus forts que leur modèle
+// (BONUS_FONDATEUR).
+export const SERIE_MARQUES: { id: string; nom: string; marque: string; modele: string; fondateur?: boolean }[] = [
   { id: 'marque-nemea-darius', nom: 'Le Stand de Darius', marque: 'Nemea', modele: 'europe-puissant' }, // poids lourd, suplex
   { id: 'marque-nemea-cocoach', nom: 'Nemea Stand', marque: 'Nemea', modele: 'turquie-3' }, // technicien, feintes et ceintures
+  { id: 'marque-nemea-marwan', nom: 'Marwan', marque: 'Nemea', modele: 'ouzbekistan-6', fondateur: true }, // explosif, feintes et bras roulés
+  { id: 'marque-nemea-johnny', nom: 'Johnny', marque: 'Nemea', modele: 'georgie-1', fondateur: true }, // puissant et athlétique
 ];
+export const BONUS_FONDATEUR = { endurance: 1 }; // en plus des chiffres du modèle
+export const estFondateur = (id: string) => SERIE_MARQUES.some((c) => c.id === id && c.fondateur);
 export const CARTES_MARQUES: DefLutteur[] = SERIE_MARQUES.map((c) => {
   const base = LUTTEURS.find((x) => x.id === c.modele)!;
-  return { ...base, id: c.id, nom: c.nom, origine: `Sponsor · ${c.marque}`, rarete: 'epique', depart: false,
+  return { ...base, id: c.id, nom: c.nom, origine: c.fondateur ? `${c.marque} Creator` : `Sponsor · ${c.marque}`, rarete: 'epique', depart: false,
+    enduranceMax: base.enduranceMax + (c.fondateur ? BONUS_FONDATEUR.endurance : 0),
     actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
 });
 // Événement Nemea (Corentin, 05/12/2026) : du `debut` à la `fin` (jours de Paris, inclus). La collection, ses cartes
@@ -1581,6 +1589,17 @@ export const EVENEMENT_NEMEA = {
     { id: 'nemea-d3', carte: 'marque-nemea-darius', titre: 'Gagne 3 combats par tombé', type: 'tombes', but: 3 },
     { id: 'nemea-d4', carte: 'marque-nemea-darius', titre: 'Ouvre 6 boosters', type: 'boosters', but: 6 },
     { id: 'nemea-d5', carte: 'marque-nemea-darius', titre: 'Gagne 5 combats avec une carte Nemea', type: 'carteMarque', but: 5 },
+    // Fondateurs (06/12/2026) : quêtes plus longues.
+    { id: 'nemea-m1', carte: 'marque-nemea-marwan', titre: 'Gagne 15 combats', type: 'victoires', but: 15 },
+    { id: 'nemea-m2', carte: 'marque-nemea-marwan', titre: 'Joue 6 combats en ligne', type: 'enLigne', but: 6 },
+    { id: 'nemea-m3', carte: 'marque-nemea-marwan', titre: 'Fais 2 fusions', type: 'fusions', but: 2 },
+    { id: 'nemea-m4', carte: 'marque-nemea-marwan', titre: 'Gagne 5 combats par tombé', type: 'tombes', but: 5 },
+    { id: 'nemea-m5', carte: 'marque-nemea-marwan', titre: 'Gagne 8 combats avec une carte Nemea', type: 'carteMarque', but: 8 },
+    { id: 'nemea-j1', carte: 'marque-nemea-johnny', titre: 'Ouvre 10 boosters', type: 'boosters', but: 10 },
+    { id: 'nemea-j2', carte: 'marque-nemea-johnny', titre: 'Gagne 20 combats', type: 'victoires', but: 20 },
+    { id: 'nemea-j3', carte: 'marque-nemea-johnny', titre: 'Gagne 8 combats en ligne', type: 'victoiresEnLigne', but: 8 },
+    { id: 'nemea-j4', carte: 'marque-nemea-johnny', titre: 'Gagne 6 combats par tombé', type: 'tombes', but: 6 },
+    { id: 'nemea-j5', carte: 'marque-nemea-johnny', titre: 'Gagne 10 combats avec une carte Nemea', type: 'carteMarque', but: 10 },
   ] as { id: string; carte: string; titre: string; type: QueteMarque; but: number }[],
   // Objets Nemea (étape 3 Nemea, choix de Corentin le 06/12/2026).
   objets: {
@@ -1589,6 +1608,8 @@ export const EVENEMENT_NEMEA = {
     quetes: {
       'nemea-c1': 'nemea-corde-1', 'nemea-c2': 'nemea-casque-1', 'nemea-c3': 'nemea-ecouteurs-2', 'nemea-c4': 'nemea-maillot-feinte-2', 'nemea-c5': 'nemea-chaussures-3',
       'nemea-d1': 'nemea-poids-1', 'nemea-d2': 'nemea-serviette-1', 'nemea-d3': 'nemea-maillot-attaque-2', 'nemea-d4': 'nemea-corde-2', 'nemea-d5': 'nemea-casque-3',
+      'nemea-m1': 'nemea-maillot-defense-1', 'nemea-m2': 'nemea-ecouteurs-1', 'nemea-m3': 'nemea-poids-2', 'nemea-m4': 'nemea-maillot-contre-2', 'nemea-m5': 'nemea-maillot-feinte-3',
+      'nemea-j1': 'nemea-chaussures-1', 'nemea-j2': 'nemea-maillot-attaque-1', 'nemea-j3': 'nemea-serviette-2', 'nemea-j4': 'nemea-chaussures-2', 'nemea-j5': 'nemea-poids-3',
     } as Record<string, string>,
     defiDuJour: 1, // niveau de l'objet Nemea tiré d'après la date pour un défi du jour réussi pendant l'événement
     stand: { 1: 40, 2: 100 } as Record<number, number>, // prix en pièces au stand Nemea (pendant l'événement ; pas de III)

@@ -3952,3 +3952,5 @@ body.chrono-urgent .combat .choisis-vite {
 .stand-nemea { margin-top: 12px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(11, 11, 13, .85), rgba(58, 13, 18, .85)); border: 1.5px solid #d4232f; }
 .stand-nemea p { margin: 0 0 10px; }
 .marque-quetes .q-objet { color: #ff8a8f; }
+/* Fondateurs de la marque (06/12/2026) : badge exclusif sous « Sponsor Collection ». */
+.cs-fondateur { position: absolute; left: 50%; top: calc(50% + 14.2cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; padding: .6cqw 2.2cqw; border-radius: 1cqw; background: linear-gradient(180deg, #e8323e, #a5141e); border: .35cqw solid #f4f1ea; box-shadow: 0 .4cqw 1.2cqw rgba(0,0,0,.6); font: 800 2.6cqw/1 var(--police); letter-spacing: .3cqw; text-transform: uppercase; color: #fff; pointer-events: none; }

@@ -46,12 +46,14 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
 export function repliquesNemea(): Ligne[] {
   const fin = new Date(`${EVENEMENT_NEMEA.fin}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
   const titres = (carte: string) => EVENEMENT_NEMEA.quetes.filter((q) => q.carte === carte).map((q) => `« ${q.titre} »`).join(', ');
-  const [darius, cocoach] = CARTES_MARQUES;
+  const [darius, cocoach, marwan, johnny] = CARTES_MARQUES;
   return [
     { qui: 'darius', humeur: 'content', texte: `Coach ! Nouvelle collection dans ta Collection : Marques & Sponsors. Premier partenaire : Nemea, jusqu'au ${fin}.` },
     { qui: 'darius', humeur: 'malin', texte: `Ma carte, « ${darius.nom} », se gagne avec 5 quêtes : ${titres(darius.id)}.` },
     { qui: 'cocoach', humeur: 'arrogant', texte: `Et la mienne, « ${cocoach.nom} » : ${titres(cocoach.id)}. Je vends plus de chaussures que lui, évidemment.` },
-    { qui: 'darius', humeur: 'content', texte: 'Chaque quête réussie donne un exemplaire de la carte. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
+    { qui: 'darius', humeur: 'vainqueur', texte: `Et les fondateurs de Nemea en personne, badge « Fondateur Nemea » sur la carte ! « ${marwan.nom} » : ${titres(marwan.id)}.` },
+    { qui: 'cocoach', humeur: 'mefiant', texte: `« ${johnny.nom} » : ${titres(johnny.id)}. Bon… eux, je ne les taquine pas.` },
+    { qui: 'darius', humeur: 'content', texte: 'Chaque quête réussie donne un exemplaire de la carte et un objet Nemea. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
   ];
 }
 

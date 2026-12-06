@@ -1587,3 +1587,23 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   boutique (Offre du jour) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
   achat par jour** (`boutique.objetNemea` dans la sauvegarde).
 
+### Fondateurs de Nemea : Marwan et Johnny (0.108.0, Corentin, 06/12/2026)
+- Les deux fondateurs de la marque (accord donné pour leur image) rejoignent la collection Marques & Sponsors :
+  **Marwan** et **Johnny**, prénom seul, mention **« Nemea Creator »**, badge **« Fondateur Nemea »** sur la carte
+  (sous « Sponsor Collection »). Rareté de départ Épique, puis Légendaire et Champion du Monde par la fusion.
+- Statistiques : celles d'un Épique de la série de base, **un peu plus fortes** (`BONUS_FONDATEUR` : endurance +1) :
+  Marwan = Dilshod Akhvarel (explosif, feintes et bras roulés), Johnny = Luka Meskari (puissant et athlétique).
+  Simulation (ordinateur fort contre les 24 Épiques) : Marwan 55,7 % (modèle 53,1 %), Johnny 54,4 % (modèle 50,8 %).
+- **5 quêtes chacun** pendant l'événement Nemea, plus longues que celles de Darius et Cocoach, chacune donne un
+  exemplaire et un objet Nemea (I, I, II, II, III) :
+  - Marwan : gagne 15 combats (Maillot Défense I), joue 6 combats en ligne (Écouteurs I), fais 2 fusions (Poids II),
+    gagne 5 combats par tombé (Maillot Contre II), gagne 8 combats avec une carte Nemea (Maillot Feinte III) ;
+  - Johnny : ouvre 10 boosters (Chaussures I), gagne 20 combats (Maillot Attaque I), gagne 8 combats en ligne
+    (Serviette II), gagne 6 combats par tombé (Chaussures II), gagne 10 combats avec une carte Nemea (Poids III).
+  Darius les présente dans l'annonce de l'événement.
+- **Cartes Créateur** : codes **MARWAN** et **JOHNNY** (nom de carte « Marwan », « Johnny »), Instagram
+  @yezzamarwane et @bur_johnny ; statistiques de la collection Créateurs (Champion du Monde de leur nation, fiche
+  Firebase `createurs/<CODE>` créée par Corentin avec la nation).
+- **Images** : en attente (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`, génération automatique) ; tant
+  qu'elles manquent, la carte a un portrait dessiné. Les photos restent hors du dépôt. Nemea valide les visuels.
+

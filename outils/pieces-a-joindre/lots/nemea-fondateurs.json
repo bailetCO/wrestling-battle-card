@@ -1,0 +1,121 @@
+{
+ "titre": "Pièces à joindre — Fondateurs Nemea",
+ "soustitre": "Marwan et Johnny : carte Nemea « Fondateur » (3 niveaux + présentation) et carte Créateur. Nemea doit valider les visuels avant la publication aux joueurs.",
+ "cle": "wbc-pieces-nemea-fondateurs",
+ "fiches": [
+  {
+   "id": "marque-nemea-marwan",
+   "nom": "Marwan — carte Nemea « Fondateur »",
+   "groupe": "Fondateurs Nemea",
+   "quoi": "Épique, Légendaire, Champion du Monde, présentation",
+   "prompt": "Tu vas créer les illustrations de Marwan, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme les cartes Nemea jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge.\n- Le lion Nemea (image jointe « emblème ») est autorisé sur ses vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand comme sur les cartes jointes ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, jeunes, adversaires, arbitre) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NEMEA, niveau ÉPIQUE (ouverture du stand), format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Marwan vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Dans la salle de compétition, au stand Nemea : Marwan debout derrière le comptoir du stand Nemea à l'ouverture, il présente fièrement au visiteur une paire de chaussures de lutte montantes noires et rouges, sourire confiant.\n\nIMAGE 2 — Carte NEMEA, niveau LÉGENDAIRE (temps calme), format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Marwan vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Marwan : temps calme entre deux combats : assis sur le bord du comptoir du stand, il discute en riant avec deux jeunes lutteurs en survêtement qui lui montrent leur nouvelle paire de chaussures Nemea.\n\nIMAGE 3 — Carte NEMEA, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Marwan vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Marwan : LA FINALE : sur le tapis de compétition, en maillot de lutte noir à bandes rouges avec le lion Nemea blanc sur la poitrine, il plonge sur la jambe de son adversaire en maillot bleu dans une attaque explosive (simple jambe), sueur et éclats de lumière, le public debout.\n\nIMAGE 4 — PRÉSENTATION (petits portraits du jeu), format HORIZONTAL 1536 × 1024 : Marwan seul, buste de face, bras croisés, tee-shirt noir avec le lion Nemea blanc sur la poitrine, petit sourire assuré, devant le stand Nemea flou. Buste et visage bien visibles au centre, marge sur les bords.",
+   "note": "Instagram @yezzamarwane. La photo ne va jamais dans le dépôt : la prendre sur la page Pièces à joindre.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (Épique, style)",
+     "public/marques/nemea-cocoach/epique.webp"
+    ],
+    [
+     "Carte Nemea (Champion, style)",
+     "public/marques/nemea-darius/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/marque-nemea-marwan/epique.png",
+    "legendaire": "generations/marque-nemea-marwan/legendaire.png",
+    "champion": "generations/marque-nemea-marwan/champion.png",
+    "presentation": "generations/marque-nemea-marwan/presentation.png"
+   }
+  },
+  {
+   "id": "createur-marwan",
+   "nom": "Marwan — carte Créateur (code MARWAN)",
+   "groupe": "Fondateurs Nemea",
+   "quoi": "Champion du Monde (la présentation de la carte Nemea sert aussi ici)",
+   "prompt": "Tu vas créer les illustrations de Marwan, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe « Marwan » le montre.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme les cartes Nemea jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge.\n- Le lion Nemea (image jointe « emblème ») est autorisé sur ses vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand comme sur les cartes jointes ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, jeunes, adversaires, arbitre) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nIMAGE 1 — Carte de la collection CRÉATEURS, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Marwan vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Marwan : en maillot de lutte noir à bandes rouges, il enchaîne une feinte et un bras roulé spectaculaire sur un adversaire en maillot bleu, au centre d'une grande arène, projecteurs, confettis dorés de la victoire qui commencent à tomber.",
+   "note": "Même photo que la fiche précédente.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-marwan/champion.png"
+   }
+  },
+  {
+   "id": "marque-nemea-johnny",
+   "nom": "Johnny — carte Nemea « Fondateur »",
+   "groupe": "Fondateurs Nemea",
+   "quoi": "Épique, Légendaire, Champion du Monde, présentation",
+   "prompt": "Tu vas créer les illustrations de Johnny, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe « Johnny » le montre.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme les cartes Nemea jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge.\n- Le lion Nemea (image jointe « emblème ») est autorisé sur ses vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand comme sur les cartes jointes ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, jeunes, adversaires, arbitre) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NEMEA, niveau ÉPIQUE (ouverture du stand), format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Johnny vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Dans la salle de compétition, au stand Nemea : Johnny à l'ouverture du stand Nemea, il accroche des maillots de lutte noirs et rouges sur le portant, se retourne vers le spectateur avec un sourire franc, un carton de chaussures Nemea ouvert sous le bras.\n\nIMAGE 2 — Carte NEMEA, niveau LÉGENDAIRE (temps calme), format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Johnny vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Johnny : temps calme : devant le stand, il montre à un jeune lutteur en maillot rouge comment bien placer ses mains pour une prise, gestes de coach patient, d'autres jeunes regardent.\n\nIMAGE 3 — Carte NEMEA, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Johnny vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Johnny : LA FINALE : sur le tapis de compétition, en maillot de lutte noir à bandes rouges avec le lion Nemea blanc sur la poitrine, il soulève son adversaire en maillot bleu dans une grande projection impressionnante (arc parfait au-dessus de son épaule), muscles tendus, poussière de lumière, public debout.\n\nIMAGE 4 — PRÉSENTATION (petits portraits du jeu), format HORIZONTAL 1536 × 1024 : Johnny seul, buste de face, mains sur les hanches, tee-shirt noir avec le lion Nemea blanc sur la poitrine, sourire franc, devant le stand Nemea flou. Buste et visage bien visibles au centre, marge sur les bords.",
+   "note": "Instagram @bur_johnny. La photo ne va jamais dans le dépôt : la prendre sur la page Pièces à joindre.",
+   "pieces": [
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte Nemea (Épique, style)",
+     "public/marques/nemea-cocoach/epique.webp"
+    ],
+    [
+     "Carte Nemea (Champion, style)",
+     "public/marques/nemea-darius/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "epique": "generations/marque-nemea-johnny/epique.png",
+    "legendaire": "generations/marque-nemea-johnny/legendaire.png",
+    "champion": "generations/marque-nemea-johnny/champion.png",
+    "presentation": "generations/marque-nemea-johnny/presentation.png"
+   }
+  },
+  {
+   "id": "createur-johnny",
+   "nom": "Johnny — carte Créateur (code JOHNNY)",
+   "groupe": "Fondateurs Nemea",
+   "quoi": "Champion du Monde (la présentation de la carte Nemea sert aussi ici)",
+   "prompt": "Tu vas créer les illustrations de Johnny, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe « Johnny » le montre.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage, même âge, mêmes cheveux et barbe sur toutes les images.\n- Style des cartes du jeu (comme les cartes Nemea jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière de cinéma ; univers Nemea noir, blanc et rouge.\n- Le lion Nemea (image jointe « emblème ») est autorisé sur ses vêtements et sur le stand, et le mot NEMEA peut apparaître sur l'enseigne du stand comme sur les cartes jointes ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, jeunes, adversaires, arbitre) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nIMAGE 1 — Carte de la collection CRÉATEURS, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; visage de Johnny vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Johnny : en maillot de lutte noir à bandes rouges, il termine une grande projection puissante sur un adversaire en maillot bleu au centre d'une grande arène, l'arbitre lève déjà la main, projecteurs et confettis dorés.",
+   "note": "Même photo que la fiche précédente.",
+   "pieces": [
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Carte créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-johnny/champion.png"
+   }
+  }
+ ]
+}
