@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.105.0';
+export const VERSION = '0.105.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.105.1',
+    date: '2026-12-06',
+    lignes: [
+      'Darius retrouve sa force de Champion du Monde avec la nouvelle règle d\'endurance (endurance 72).',
+      'Ta carte Darius gagne environ 2 combats de plus sur 10 qu\'hier.',
+    ],
+  },
   {
     version: '0.105.0',
     date: '2026-12-06',

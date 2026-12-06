@@ -638,7 +638,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Carte secrète de Darius (27/11/2026)
 
-- Easter egg : la carte **Darius Westrell**, Champion du Monde de naissance (style « Lutteur de pression, très physique », actions de la légendaire des USA, action de Champion : Tour de hanche ; endurance 70, force 165).
+- Easter egg : la carte **Darius Westrell**, Champion du Monde de naissance (style « Lutteur de pression, très physique », actions de la légendaire des USA, action de Champion : Tour de hanche ; endurance 72 depuis le 06/12/2026 (70 avant), force 165).
 - Gagnée **uniquement** en terminant le mode histoire (étape 18), en plus de la légendaire offerte. Jamais dans les boosters, l'arène, la boutique, les fins de saison ni les quêtes. Un seul exemplaire.
 - Elle arrive avec **2 étoiles**, posées au hasard sur 2 de ses actions différentes (−1 au coût de chacune), tirées une fois pour toutes le jour où on la gagne.
 - Jouable partout (carrière, entraînement, tournois, Mon Club, combat entre amis). Elle n'apparaît dans la collection (groupe Champions du Monde) qu'une fois gagnée.
@@ -1546,8 +1546,8 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   de retouches d'endurance (cartes hors fourchette seulement ; Darius et Cocoach inchangés) : **99/120 dans leur
   fourchette**, 16 à 1 point près, 3 trop forts, 2 trop faibles, 1 seule à plus de 2,5 points ; moyennes par
   rareté : commune 45,0 %, rare 50,2 %, épique 55,3 %, légendaire 60,1 % ; Champions du Monde 64,6 % en moyenne
-  (10/14 dans leur fourchette, 2 à 1 point près). **Darius tombe à 57,7 %** (65,6 % avant) : laissé tel quel,
-  à revoir avec Corentin. Dépendent trop du niveau : Bekzod Nurakov, Mathis Valcourt et Cocoach.
+  (10/14 dans leur fourchette, 2 à 1 point près). **Darius tombait à 57,7 %** (65,6 % avant) : à la demande de Corentin,
+  endurance 70 → 72 : **65,0 %**. Dépendent trop du niveau : Bekzod Nurakov, Mathis Valcourt et Cocoach.
 - En ligne : chaque téléphone rejoue le combat avec son moteur. Un combat entre la version de test et la version des
   joueurs (ancienne règle) se déroulerait différemment des deux côtés : pas de combat en ligne depuis la version de
   test avant la publication du soir.

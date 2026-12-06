@@ -268,7 +268,7 @@ export const ID_DARIUS = 'darius';
 export const DARIUS: DefLutteur = (() => {
   const l = LUTTEURS.find((x) => x.id === 'usa')!;
   return {
-    ...l, id: ID_DARIUS, nom: 'Darius Westrell', origine: 'USA', enduranceMax: 70, force: 165, rarete: 'champion', depart: false,
+    ...l, id: ID_DARIUS, nom: 'Darius Westrell', origine: 'USA', enduranceMax: 72, force: 165, rarete: 'champion', depart: false,
     actions: [...l.actions], actionsPossibles: [...l.actions], deblocages: [...l.deblocages], actionChampion: 'tour_hanche',
   };
 })();
