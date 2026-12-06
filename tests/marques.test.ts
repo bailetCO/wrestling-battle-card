@@ -156,3 +156,17 @@ test('puissance des cartes Nemea : celle de leur modèle, à chaque rareté (ava
     assert.equal(p, puissanceDe(trouverLutteur(c.modele), n));
   }
 });
+
+test('fondateur pas encore illustré : il prend les images de son modèle, jamais une carte noire', async () => {
+  const { apparenceDe } = await import('../src/page/portrait');
+  const { ILLUSTRATIONS_MARQUES } = await import('../src/page/illustrations-createurs');
+  const { CARTES_MARQUES, SERIE_MARQUES } = await import('../src/moteur');
+  for (const def of CARTES_MARQUES) {
+    const a = apparenceDe(def);
+    assert.ok(a.images?.epique, `${def.id} : pas d'image Épique`);
+    if (!ILLUSTRATIONS_MARQUES[def.id]) {
+      const modele = SERIE_MARQUES.find((c) => c.id === def.id)!.modele;
+      assert.ok(a.images.epique.includes(`/${modele}/`), `${def.id} : images du modèle ${modele}`);
+    }
+  }
+});
