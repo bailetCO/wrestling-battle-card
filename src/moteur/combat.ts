@@ -97,24 +97,34 @@ export function precisionDe(endurance: number): number {
   return (100 + endurance) / 200;
 }
 
-// Endurance à partir de laquelle les actions ne ratent jamais : la moitié de l'endurance max.
-export const seuilPrecision = (enduranceMax: number) => REGLES.precision.partPleine * enduranceMax;
+// Zones d'endurance (06/12/2026) : verte (100 %), orange, rouge. Les écouteurs font descendre la limite
+// de la zone verte ; le casque relève la chance en zone rouge ; les chaussures, celle des attaques hors zone verte.
+type ModPrecision = Pick<DefLutteur, 'bonusZoneRouge' | 'zoneVerteEnPlus'>;
+export const seuilPrecision = (enduranceMax: number, mod?: Pick<DefLutteur, 'zoneVerteEnPlus'>) =>
+  Math.max(REGLES.precision.zoneRouge, REGLES.precision.zoneVerte - (mod?.zoneVerteEnPlus ?? 0)) * enduranceMax;
+export const seuilRouge = (enduranceMax: number) => REGLES.precision.zoneRouge * enduranceMax;
+export type Zone = 'verte' | 'orange' | 'rouge';
+export function zoneEndurance(endurance: number, enduranceMax: number, mod?: Pick<DefLutteur, 'zoneVerteEnPlus'>): Zone {
+  if (endurance >= seuilPrecision(enduranceMax, mod) - 1e-9) return 'verte';
+  return endurance >= seuilRouge(enduranceMax) - 1e-9 ? 'orange' : 'rouge';
+}
 
-// 100 % à partir de la moitié de l'endurance max, puis une baisse régulière jusqu'à 40 % à 0 d'endurance.
-// Objets (05/12/2026) : le casque relève la chance minimale, les écouteurs réduisent la baisse.
-export function chanceReussite(precision: number, enduranceMax: number, mod?: Pick<DefLutteur, 'precisionPlancher' | 'precisionAmorti'>): number {
+// Chance de réussite selon la zone de l'endurance (précision = (100 + endurance) / 200).
+export function chanceReussite(precision: number, enduranceMax: number, mod?: ModPrecision): number {
   const P = REGLES.precision;
-  const seuil = seuilPrecision(enduranceMax);
-  const endurance = precision * 200 - 100;
-  if (endurance >= seuil) return 1;
-  const min = Math.min(1, P.chanceMinimale + (mod?.precisionPlancher ?? 0));
-  const brute = min + (1 - min) * Math.max(0, endurance) / seuil;
-  return 1 - (1 - brute) * (1 - Math.min(1, mod?.precisionAmorti ?? 0));
+  const zone = zoneEndurance(precision * 200 - 100, enduranceMax, mod);
+  if (zone === 'verte') return 1;
+  if (zone === 'orange') return P.chanceOrange;
+  return Math.min(1, P.chanceRouge + (mod?.bonusZoneRouge ?? 0));
 }
 
 // Chaussures (05/12/2026) : chance de réussite des attaques en plus, jamais au-delà de 100 %.
 export const avecChaussures = (chance: number, def: Pick<DefLutteur, 'precisionAttaque'>, famille: string | null) =>
-  famille === 'attaque' && def.precisionAttaque ? Math.min(1, chance + def.precisionAttaque) : chance;
+  famille && (REGLES.objets.chaussuresFamilles as readonly string[]).includes(famille) && def.precisionAttaque ? Math.min(1, chance + def.precisionAttaque) : chance;
+
+// Chance du tour pour une action : zone d'endurance, chaussures, puis malus (matraquage : −5 points).
+export const chanceDuTour = (endurance: number, def: DefLutteur, famille: string | null, malus = 0) =>
+  Math.max(0, avecChaussures(chanceReussite(precisionDe(endurance), def.enduranceMax, def), def, famille) - malus);
 
 // ---------- Ce qu'un joueur peut faire ----------
 
@@ -582,13 +592,17 @@ export function jouerTour(
     }
     const sansMalus = id === 'simple_jambe' && REGLES.simpleJambeSansMalus;
     const malus = fam[j] === 'attaque' && J[j].malusPrecisionTours > 0 && !sansMalus ? REGLES.matraquage.malusPrecision : 0;
-    const p = precisionDe(endDebut[j]) - malus;
-    chances[j] = avecChaussures(chanceReussite(p, J[j].def.enduranceMax, J[j].def), J[j].def, fam[j]);
+    chances[j] = chanceDuTour(endDebut[j], J[j].def, fam[j], malus);
     passe[j] = reussit(hasard, chances[j]);
-    if (!passe[j]) log(e, `${J[j].def.nom} rate son action (précision ${p.toFixed(2).replace('.', ',')}) : action dans le vent.`);
+    if (!passe[j]) log(e, `${J[j].def.nom} rate son action (${Math.round(chances[j] * 100)} % de réussite) : action dans le vent.`);
   }
   if (options.rateTout !== undefined && passe[options.rateTout]) { passe[options.rateTout] = false; chances[options.rateTout] = 0; log(e, `${J[options.rateTout].def.nom} rate son action : action dans le vent.`); }
   for (const l of J) if (l.malusPrecisionTours > 0) l.malusPrecisionTours--;
+  // Maillot (06/12/2026) : une action qui passe son tirage de précision rend un peu d'endurance.
+  for (const j of LES_DEUX) {
+    const gain = passe[j] ? J[j].def.enduranceRendue?.[choix[j].action as IdAction] : 0;
+    if (gain) ajouterEndurance(J[j], gain);
+  }
 
   // 3. Comparaison des familles.
   let res: [Resultat, Resultat] = ['rien', 'rien'];

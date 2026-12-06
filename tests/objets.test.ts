@@ -3,9 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, TOUS_LES_OBJETS, avecChaussures, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur } from '../src/moteur';
+import { REGLES, TOUS_LES_OBJETS, avecChaussures, avecObjets, chanceReussite, codeObjets, coutAction, lireObjet, objetsDuCode, precisionDe, trouverLutteur, zoneEndurance, chanceDuTour, creerCombat, jouerTour } from '../src/moteur';
 import { defJouee, depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { existsSync } from 'node:fs';
+import { c, toujours } from './outils';
 import { NIVEAUX_ILLUSTRES, gagnerObjet, imageObjet, poserObjet, retirerObjet, totalObjets } from '../src/page/objets';
 
 const ID = 'iran-9'; // deck : Ceinture arrière 6, Parade 3, Contre 6, Feinte 3
@@ -26,43 +27,46 @@ test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d
   assert.equal(lireObjet('chapeau-1'), null);
 });
 
-test('maillot I et II : la case choisie, quelle que soit la famille, jamais sous 2', () => {
+test('maillot I et II : l\'action de la case choisie rend de l\'endurance quand elle réussit (coût inchangé)', () => {
   const def = trouverLutteur(ID);
-  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-attaque-1', case: 2 }), 'contre'), 5);
-  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-feinte-2', case: 0 }), 'ceinture_arriere'), 4);
-  // Parade à 3 : −2 donnerait 1, le plancher la garde à 2.
-  assert.equal(coutAction(avecObjets(def, { maillot: 'maillot-defense-2', case: 1 }), 'parade'), REGLES.objets.coutPlancher);
-  // Les autres cases ne bougent pas.
+  const O = REGLES.objets;
   const d = avecObjets(def, { maillot: 'maillot-attaque-2', case: 2 });
-  assert.equal(coutAction(d, 'ceinture_arriere'), 6);
-  assert.equal(coutAction(d, 'feinte'), 3);
+  assert.deepEqual(d.enduranceRendue, { contre: O.maillotCase[2] });
+  assert.equal(coutAction(d, 'contre'), coutAction(def, 'contre'));
+  // En combat : le contre passe son tirage, il rend son endurance.
+  const sans = jouerTour(creerCombat(def, def), c('contre'), c('parade'), toujours(0));
+  const avec = jouerTour(creerCombat(d, def), c('contre'), c('parade'), toujours(0));
+  assert.ok(Math.abs(avec.joueurs[0].endurance - sans.joueurs[0].endurance - O.maillotCase[2]) < 1e-9);
 });
 
-test('maillot III : −1 sur toutes les actions de sa famille', () => {
+test('maillot III : toutes les actions de sa famille rendent de l\'endurance', () => {
   const def = trouverLutteur(ID);
   const d = avecObjets(def, { maillot: 'maillot-contre-3' });
-  assert.equal(coutAction(d, 'contre'), 5);
-  assert.equal(coutAction(d, 'ceinture_arriere'), 6);
-  assert.equal(coutAction(d, 'parade'), 3);
+  assert.equal(d.enduranceRendue?.contre, REGLES.objets.maillotFamille[3]);
+  assert.equal(d.enduranceRendue?.ceinture_arriere, undefined);
 });
 
 test('outils : corde +endurance, poids +force, serviette +récupération', () => {
   const def = trouverLutteur(ID);
-  assert.equal(avecObjets(def, { outil: 'corde-3' }).enduranceMax, def.enduranceMax + 3);
-  assert.equal(avecObjets(def, { outil: 'poids-2' }).force, def.force + 10);
-  assert.equal(avecObjets(def, { outil: 'serviette-1' }).recuperation, Math.round((def.recuperation + 0.01) * 100) / 100);
+  assert.equal(avecObjets(def, { outil: 'corde-3' }).enduranceMax, def.enduranceMax + REGLES.objets.corde[3]);
+  assert.equal(avecObjets(def, { outil: 'poids-2' }).force, def.force + REGLES.objets.poids[2]);
+  assert.equal(avecObjets(def, { outil: 'serviette-1' }).recuperation, Math.round((def.recuperation + REGLES.objets.serviette[1]) * 1000) / 1000);
 });
 
-test('tête : le casque relève la chance minimale, les écouteurs réduisent la baisse', () => {
+test('tête : le casque relève la chance en zone rouge, les écouteurs font descendre la zone verte', () => {
   const def = trouverLutteur(ID);
   const max = def.enduranceMax;
+  const P = REGLES.precision;
   const aZero = precisionDe(0);
-  assert.equal(chanceReussite(aZero, max), REGLES.precision.chanceMinimale);
+  assert.equal(chanceReussite(aZero, max), P.chanceRouge);
   const casque = avecObjets(def, { tete: 'casque-3' });
-  assert.ok(Math.abs(chanceReussite(aZero, max, casque) - (REGLES.precision.chanceMinimale + 0.09)) < 1e-9);
-  const ecouteurs = avecObjets(def, { tete: 'ecouteurs-2' });
-  const sans = chanceReussite(aZero, max);
-  assert.ok(Math.abs(chanceReussite(aZero, max, ecouteurs) - (1 - (1 - sans) * 0.9)) < 1e-9);
+  assert.ok(Math.abs(chanceReussite(aZero, max, casque) - (P.chanceRouge + REGLES.objets.casque[3])) < 1e-9);
+  assert.equal(chanceReussite(precisionDe(max * 0.5), max, casque), P.chanceOrange); // zone orange : pas d'effet
+  const ecouteurs = avecObjets(def, { tete: 'ecouteurs-3' });
+  const juste = (P.zoneVerte - REGLES.objets.ecouteurs[3] / 2) * max; // sous la zone verte normale, au-dessus de la nouvelle
+  assert.equal(zoneEndurance(juste, max), 'orange');
+  assert.equal(zoneEndurance(juste, max, ecouteurs), 'verte');
+  assert.equal(chanceReussite(precisionDe(juste), max, ecouteurs), 1);
   // Pleine endurance : toujours 100 %.
   assert.equal(chanceReussite(precisionDe(max), max, casque), 1);
 });
@@ -76,7 +80,7 @@ test('poser, remplacer, retirer : l’objet revient dans l’inventaire', () => 
   assert.equal(poserObjet(c, ID, 'maillot-contre-2', 2), null);
   assert.deepEqual(c.objetsCartes[ID], { maillot: 'maillot-contre-2', case: 2 });
   assert.equal(c.objets['maillot-contre-2'], undefined);
-  assert.equal(coutAction(defJouee(c, ID), 'contre'), 4);
+  assert.equal(defJouee(c, ID).enduranceRendue?.contre, REGLES.objets.maillotCase[2]);
   // Un seul maillot : le nouveau remplace l'ancien, qui revient dans l'inventaire.
   assert.equal(poserObjet(c, ID, 'maillot-contre-3'), null);
   assert.deepEqual(c.objetsCartes[ID], { maillot: 'maillot-contre-3' });
@@ -166,6 +170,10 @@ test('chaussures : +2/+4/+6 points de réussite sur les attaques seulement, 4e e
   assert.equal(avecChaussures(0.5, avec, 'defense'), 0.5);
   assert.equal(avecChaussures(0.99, avec, 'attaque'), 1);
   assert.equal(avecChaussures(0.5, def, 'attaque'), 0.5);
+  // En zone verte, déjà 100 % ; en zone rouge, l'attaque gagne les points des chaussures.
+  assert.equal(chanceDuTour(def.enduranceMax, avec, 'attaque'), 1);
+  assert.ok(Math.abs(chanceDuTour(0, avec, 'attaque') - (REGLES.precision.chanceRouge + REGLES.objets.chaussures[2])) < 1e-9);
+  assert.equal(chanceDuTour(0, avec, 'defense'), REGLES.precision.chanceRouge);
   // 4 objets sur la même carte
   const quatre = { maillot: 'maillot-contre-3', tete: 'casque-1', outil: 'corde-2', pieds: 'chaussures-3' };
   assert.equal(codeObjets(quatre), 'maillot-contre-3|casque-1|corde-2|chaussures-3');

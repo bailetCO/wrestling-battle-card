@@ -34,7 +34,7 @@ describe('Identité des actions', () => {
 
   it('Simple jambe : le matraquage ne baisse pas sa précision', () => {
     const depart = combatTest();
-    depart.joueurs[1].endurance = 52;
+    depart.joueurs[1].endurance = 70; // zone verte : 100 %, 95 % avec le matraquage
     depart.joueurs[1].malusPrecisionTours = 2;
     assert.equal(tour(depart, c('feinte'), c('simple_jambe'), toujours(0.95)).joueurs[1].score, 2);
     assert.equal(tour(depart, c('feinte'), c('attaque_base'), toujours(0.95)).joueurs[1].score, 0);
