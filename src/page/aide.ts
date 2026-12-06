@@ -1,6 +1,8 @@
 // Aide au joueur : la page de règles et les écrans du tutoriel.
 // Les chiffres viennent de la configuration : si on rééquilibre, les textes suivent.
 
+// Les modes de jeu en menu glissant, un mode par page (Corentin, 06/12/2026).
+import { glissant } from './ecrans/glissant';
 import { ACTIONS, REGLES, type Choix, type IdAction } from '../moteur';
 import { ICONE } from './textes';
 
@@ -128,8 +130,7 @@ export function reglesHTML(): string {
     </section>
     <section class="regle">
       <h2>Les modes de jeu</h2>
-      <ul class="liste-regles">
-        <li><b>Entraînement</b> : une seule période. Victoire par tombé, à ${R.ecartSuperiorite} points d'écart, ou aux points à la fin. Égalité : mort subite, le premier qui marque gagne.</li>
+      ${glissant('regles:modes', `<li><b>Entraînement</b> : une seule période. Victoire par tombé, à ${R.ecartSuperiorite} points d'écart, ou aux points à la fin. Égalité : mort subite, le premier qui marque gagne.</li>
         <li><b>Style de combat</b> (entraînement et entre amis) : le <b>format</b> (Normal ou Enchaînement) et la <b>durée</b> (normale, ou <b>infinie</b> : pas de périodes ni d'écart, le combat ne s'arrête que sur un tombé ou un abandon). En durée infinie, la fatigue monte : dès le tour ${R.infini.debutFatigue}, on récupère tous les 3 tours, puis tous les 4 tours au tour ${R.infini.debutFatigue + R.infini.palier}, etc. ; dès le tour ${R.infini.debutSurcout}, chaque action coûte +1, puis +1 de plus tous les ${R.infini.palier} tours. Ne plus pouvoir payer aucune action pendant ${R.toursSansEnduranceAvantTombe} tours, c'est le tombé.</li>
         <li><b>Format Enchaînement</b> (à l'essai) : chacun compose en secret une séquence de ${R.enchainement.actions} actions, comparées une à une ; ${R.enchainement.toursParPeriode} tours, soit 4 séquences. Un contre réussi à la 1re action brise la chaîne : les deux séquences s'arrêtent, mais l'adversaire paie l'endurance de ses actions annulées. Un Matraquage réussi à la 2e action (2 fois sur 3) annule la dernière action adverse, qui est payée quand même ; celle du lutteur qui a matraqué se joue. L'action spéciale suit les règles normales : dès le 2e tour, puis 3 actions de recharge. La Vision de jeu montre la dernière action de l'adversaire et permet de changer la sienne.</li>
         <li><b>Carrière</b> : ${R.arene.niveaux.length} lutteurs par nation, de plus en plus forts, le dernier étant son champion (ordinateur fort). Une défaite ? Tu réaffrontes le même lutteur. Chaque nation battue : ${R.arene.boostersParNation[0]} ou ${R.arene.boostersParNation[1]} boosters, 1 booster épique, ${R.arene.medaillesParNation} médailles, et 1 chance sur ${Math.round(1 / R.arene.chanceCarteBoss)} de gagner la carte du champion (on peut le réaffronter).</li>
@@ -138,8 +139,7 @@ export function reglesHTML(): string {
         <li><b>Mon Club</b> : ouvre à ${R.club.medaillesOuverture} médailles, puis un niveau et une place de plus toutes les ${R.club.medaillesParNiveau} médailles, jusqu'au niveau ${R.club.niveauMax} (${R.club.niveauMax} places). À partir du niveau ${R.club.niveauBooster}, chaque niveau donne aussi un booster rare. Ensuite, le club monte jusqu'au niveau ${R.club.niveauPlafond} (de plus en plus de médailles par niveau) : ses médailles font la puissance de ton pôle.</li>
         <li><b>Mode histoire</b> : ${NB_ETAPES_HISTOIRE} quêtes qui font découvrir tout le jeu, à valider dans l'ordre : des quêtes principales pour avancer, et des quêtes secondaires pour découvrir chaque fonction. Chacune rapporte des pièces ou des boosters ; les plus grandes, une carte légendaire. </li>
         <li><b>Saison sportive</b> : un mode à part, ouvert au niveau ${R.club.niveauSaison} de Mon Club. Interclub, régional, national, international, championnats du monde, et les Jeux une saison sur 4.</li>
-        <li><b>Médailles et niveau</b> : +1 médaille par victoire contre l'ordinateur ou en tournoi, +2 en ligne ; toutes les ${R.economie.medaillesParPalier} médailles, ${R.economie.dollarsParPalier} pièces. Un niveau de compte toutes les ${R.compte.medaillesParNiveau} médailles.</li>
-      </ul>
+        <li><b>Médailles et niveau</b> : +1 médaille par victoire contre l'ordinateur ou en tournoi, +2 en ligne ; toutes les ${R.economie.medaillesParPalier} médailles, ${R.economie.dollarsParPalier} pièces. Un niveau de compte toutes les ${R.compte.medaillesParNiveau} médailles.</li>`.split(/(?=<li>)/).map((x) => x.trim()).filter(Boolean), { parPage: 1, classe: 'liste-regles mode-page', balise: 'ul' })}
     </section>`;
 }
 

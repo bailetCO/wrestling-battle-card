@@ -1,5 +1,6 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
+import { brancherGlissants, glissant } from './glissant';
 import type { Ligne } from '../annonces';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterMarques } from '../marques';
@@ -435,7 +436,9 @@ export function ecranHistoire() {
         ${i === cours && e.passable ? '<button class="lien" data-passer-quete>Passer cette quête (tu pourras la réussir plus tard)</button>' : ''}
         ${i === cours && DEV ? '<button class="secondaire bouton-test" data-passer-etape>⏭ Passer à l\'étape suivante (test)</button>' : ''}
         <small class="gain">${icone('cadeau')} ${recompense}</small></div></li>`;
-  }).join('');
+  });
+  // Menu glissant (Corentin, 06/12/2026) : les quêtes par pages de 5, ouvert sur la page de la quête en cours.
+  const route = glissant(`histoire:${cours}`, lignes, { parPage: R_.glissant.quetesHistoire, classe: 'etapes-histoire route-histoire', balise: 'ol', depart: cours / R_.glissant.quetesHistoire });
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
@@ -444,9 +447,10 @@ export function ecranHistoire() {
         <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>
       </section>
       ${lienBoite()}
-      <ol class="etapes-histoire route-histoire">${lignes}</ol>
+      <div class="histoire-glissant">${route}</div>
     </main>`;
   activerReflets(app);
+  brancherGlissants(app);
   app.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => montrerScene([b.dataset.scene!])));
   app.querySelector('[data-passer-quete]')?.addEventListener('click', () => {
     noterParcours('quete_passee', ETAPES[S.collection.histoire.etape]?.id ?? '');

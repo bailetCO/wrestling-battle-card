@@ -600,6 +600,13 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   « 2/8 » ; les cartes possédées d'abord, puis celles à gagner (grisées) ; plus de bouton « Voir plus ». Un groupe d'une
   seule page reste une grille simple. La page vue est gardée quand l'écran se redessine. Onglet Marques & Sponsors : les
   blocs carte + quêtes se suivent dans le même menu glissant, un par page.
+  **Étape 2 (0.117.1, 06/12/2026)**, même menu glissant ailleurs (nombre par page dans `config.ts`, `glissant`) :
+  - **Mode histoire** : les 33 quêtes par pages de 5, ouvert sur la page de la quête en cours (« 3/7 ») ;
+  - **Pass Lutteur** (onglet Récompenses) : les 30 paliers par pages de 6, ouvert sur la page du prochain palier ;
+  - **Règles** (« Toutes les règles en détail ») : « Les modes de jeu », un mode par page ;
+  - **Boutique** : une barre de raccourcis collée sous la barre du haut (Offre du jour, Objets, Boosters, Buffs,
+    Pièces, Champions, Transferts) ; chaque bouton amène sa partie, titre juste sous la barre (`brancherRaccourcis`,
+    `src/page/ecrans/defiler.ts`) ; un bouton dont la partie est absente ce jour-là est caché.
 - **Aller à une section** (0.116.0) : un bouton qui mène à une section (« Voir » du Marché de Noël, « Ouvrir le stand »
   Nemea) aligne son titre juste sous la barre collée en haut, même si la page s'allonge encore après
   (`src/page/ecrans/defiler.ts`) ; le réalignement s'arrête dès que le joueur touche l'écran. Une carte à gagner (grisée, avec un cadenas) s'ouvre d'un clic (28/11/2026) : la carte entière en grisé (statistiques et actions) et « Où l'obtenir » (boosters selon la rareté, fragments de légende pour une légendaire, fin de saison ou boutique de Mon Club pour un Champion du Monde), pour que le joueur se fixe un objectif. Le combat rapide contre l'ordinateur reste ouvert dès le début (seul le combat auto attend le niveau 3).
