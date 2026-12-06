@@ -61,5 +61,8 @@
   {"id": "nemea-annonces", "niveau": "duo", "fichier": "generations/nemea-annonces/duo.png", "date": "2026-12-05T23:53"},
   {"id": "nemea-annonces", "niveau": "johnny", "fichier": "generations/nemea-annonces/johnny.png", "date": "2026-12-05T23:53"},
   {"id": "nemea-annonces", "niveau": "marwan", "fichier": "generations/nemea-annonces/marwan.png", "date": "2026-12-05T23:53"},
-  {"id": "nemea-annonces", "niveau": "trio-cocoach", "fichier": "generations/nemea-annonces/trio-cocoach.png", "date": "2026-12-05T23:53"}
+  {"id": "nemea-annonces", "niveau": "trio-cocoach", "fichier": "generations/nemea-annonces/trio-cocoach.png", "date": "2026-12-05T23:53"},
+  {"id": "nemea-fonds-duo", "niveau": "duo-arene", "fichier": "generations/nemea-fonds/duo-arene.png", "date": "2026-12-05T23:56"},
+  {"id": "nemea-fonds-duo", "niveau": "duo-stand", "fichier": "generations/nemea-fonds/duo-stand.png", "date": "2026-12-05T23:56"},
+  {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-05T23:56"}
 ]
