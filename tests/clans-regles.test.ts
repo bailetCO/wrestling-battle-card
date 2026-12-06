@@ -318,3 +318,14 @@ test('invitations au pôle depuis un tournoi (03/12/2026) : refus, limites, invi
   assert.deepEqual(verifierCoach({ pseudo: ' Tony ', idCoach: 'abc123def' }), { pseudo: 'Tony', idCoach: 'abc123def' });
   for (const x of [null, {}, { pseudo: 'To', idCoach: 'abc123def' }, { pseudo: 'Tony', idCoach: 'a/b' }, { pseudo: 'Tony', idCoach: 'abc' }]) assert.equal(verifierCoach(x), null);
 });
+
+test('guerre : un renvoi du résultat dit « déjà joué », pas « pas commencée » (06/12/2026)', async () => {
+  const { refusEnvoiGuerre } = await import('../functions/src/clans-regles');
+  const s = '2026-S49';
+  assert.equal(refusEnvoiGuerre({ guerreEnCours: { semaine: s } }, s), null);
+  // Une fois comptée, la rencontre en cours est effacée : un renvoi doit lire « déjà joué ».
+  assert.match(refusEnvoiGuerre({ guerre: s }, s)!, /déjà joué/);
+  assert.match(refusEnvoiGuerre({ guerre: s, guerreEnCours: { semaine: s } }, s)!, /déjà joué/);
+  assert.match(refusEnvoiGuerre(undefined, s)!, /pas été commencée/);
+  assert.match(refusEnvoiGuerre({ guerre: '2026-S48', guerreEnCours: { semaine: '2026-S48' } }, s)!, /pas été commencée/);
+});

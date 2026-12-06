@@ -20,7 +20,7 @@ import { getFirestore, type Transaction } from 'firebase-admin/firestore';
 import {
   ajouterMembre, cleNom, codeValide, guerreTropRapide, limiter, type Limites, nbMembres, nouveauClan, nouveauCode, peutExclure, peutGerer, promouvoir, retirerMembre,
   verifierNom, verifierProfil, MAX_MEMBRES, suiteParfaites, verifierMessage, verifierTransfert, peutSupprimer, DELAI_MESSAGE, MAX_MESSAGES,
-  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
+  proposerLutteur, retirerDeLInterclub, peutRetirerLutteur, choisirVolontaire, interclubDe, semaineDe, peutJouerGuerre, refusEnvoiGuerre, pointsGuerre, DUELS_GUERRE, phaseGuerre, semaineInterclub, inscriptionsOuvertes, moisGuerre, ajouterAuMois, dernierDimancheDuMois, equipeCreateurs,
   refusInvitation, invitationsValables, type InvitationPole,
   type Clan, type Demande, type MessageClan, type GuerreClan, type MoisClan,
 } from './clans-regles.js';
@@ -179,8 +179,10 @@ export const clan = onCall(OPTIONS, async (requete) => {
   // les duels gagnés ; la transaction ci-dessous enregistre ce résultat.
   let gagnesVerifies: number | null = null;
   if (action === 'guerre') {
-    const enCours = ((await db().doc(`joueursClan/${uid}`).get()).data() as { guerreEnCours?: GuerreEnCours } | undefined)?.guerreEnCours;
-    if (!enCours || enCours.semaine !== semaineDe(Date.now())) erreur('Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.');
+    const lienG = (await db().doc(`joueursClan/${uid}`).get()).data() as { guerre?: string; guerreEnCours?: GuerreEnCours } | undefined;
+    const refus = refusEnvoiGuerre(lienG, semaineDe(Date.now()));
+    if (refus) erreur(refus);
+    const enCours = lienG?.guerreEnCours;
     // Audit S6 (30/11/2026) : des duels joués plus vite qu'un humain ne le peut sont refusés.
     gagnesVerifies = duelsGagnes(enCours!, d.rapports) ?? 0;
     const parfaite = gagnesVerifies >= enCours!.graines.length;
@@ -478,9 +480,8 @@ export const clan = onCall(OPTIONS, async (requete) => {
         const id = dl.clan ?? null;
         if (!id) erreur('Tu ne fais partie d\'aucun pôle.');
         const semaine = semaineDe(maintenant);
-        const enCours = dl.guerreEnCours;
-        if (!enCours || enCours.semaine !== semaine) erreur('Cette rencontre n\'a pas été commencée cette semaine : relance-la depuis l\'onglet Championnat par équipe.');
-        if (dl.guerre === semaine) erreur('Tu as déjà joué ta rencontre cette semaine.');
+        const refus = refusEnvoiGuerre(dl, semaine);
+        if (refus) erreur(refus);
         const c = await clanDe(tx, id!);
         if (!c.membres[uid]) erreur('Tu ne fais partie d\'aucun pôle.');
         const refG = db().doc(`guerresClans/${semaine}_${id}`);
