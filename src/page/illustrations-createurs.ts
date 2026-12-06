@@ -20,6 +20,13 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-coachdavilutte': createur('coachdavilutte', '50% 30%', '40% 10%'), // Coach David, coach renommé (02/12/2026)
   'createur-marwan': createur('marwan', '50% 25%', '35% 15%'), // fondateur Nemea, maillot Nemea (06/12/2026)
   'createur-johnny': createur('johnny', '50% 25%', '50% 15%'), // fondateur Nemea, maillot Nemea (06/12/2026)
+  // Nouveaux créateurs (06/12/2026, accord de chacun pour son image) : 4 coachs et 2 champions de MMA.
+  'createur-tony': createur('tony', '50% 25%', '45% 10%'), // Sensei Tony, coach de jiu-jitsu brésilien, kimono noir au dragon
+  'createur-micka': createur('micka', '50% 25%', '50% 10%'), // coach de sambo, projection
+  'createur-eric': createur('eric', '50% 25%', '50% 15%'), // coach de grappling, bras croisés
+  'createur-aldric': createur('aldric', '50% 25%', '50% 20%'), // coach de boxe et MMA, pattes d'ours
+  'createur-virgil': createur('virgil', '50% 25%', '50% 20%'), // Virgil Augen, champion de MMA
+  'createur-axel': createur('axel', '50% 25%', '50% 20%'), // Axel Sola, champion de MMA
   // Série Noël (02/12/2026) : illustrations verticales pleine carte (800 × 1120) dans createurs/<code>/noel/.
   'noel-cocoach': createur('cocoach/noel', '50% 20%', '50% 0%'),
   'noel-quentin': createur('quentin/noel', '50% 20%', '50% 0%'),
