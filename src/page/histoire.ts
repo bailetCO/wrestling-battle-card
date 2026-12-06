@@ -83,7 +83,7 @@ export const ETAPES: DefEtape[] = [
     guide: 'Dans l\'Entraînement, choisis le format Enchaînement : tu prépares tes actions par trois, d\'avance. Gagne un combat en jouant toi-même.',
     lien: '#rapide', bouton: 'Entraînement' },
   { id: 'equipe', type: P, titre: 'Esprit d\'équipe', objectif: 'Gagner un tournoi par équipe',
-    guide: 'Il faut Mon Club au niveau 5 avec 5 lutteurs recrutés. Dans Tournois, compose ton équipe de 5 : la première équipe à 3 victoires gagne. Des lutteurs d\'une même nation donnent un bonus à toute l\'équipe.',
+    guide: 'Il faut Mon Club au niveau 5 et 5 lutteurs dans Mon équipe (Collection). La première équipe à 3 victoires gagne. Même nation, même famille d\'action spéciale ou même série : chaque groupe donne un bonus à toute l\'équipe.',
     lien: '#tournois', bouton: 'Voir les tournois' },
   { id: 'fragment', type: S, titre: 'Fragments de légende', objectif: 'Transformer un double en fragment de légende',
     guide: 'Dans Fusion, un double d\'une nation peut devenir un fragment de sa légendaire. Avec assez de fragments, la légendaire est à toi.',

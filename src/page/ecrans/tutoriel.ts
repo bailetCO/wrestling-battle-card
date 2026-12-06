@@ -37,7 +37,7 @@ function resumeRegles(): string {
     <div class="regles-panneaux">
       <section class="rp rp-1"><b class="wbc-o">Gagne ${R.periodesPourGagner} périodes sur 3</b><p>${R.toursParPeriode} tours par période. Le plus de points gagne la période ; un tombé gagne tout le combat.</p></section>
       <section class="rp rp-2"><b class="wbc-o">Choisis en secret</b><p>Toi et l'adversaire choisissez une action en même temps, puis on les dévoile.</p></section>
-      <section class="rp rp-3"><b class="wbc-o">Gère ton endurance</b><p>Chaque action coûte de l'endurance. Sous la moitié, tes actions peuvent rater.</p></section>
+      <section class="rp rp-3"><b class="wbc-o">Gère ton endurance</b><p>Chaque action coûte de l'endurance. Ta barre a 3 zones : verte, tout réussit ; orange, ${Math.round(R.precision.chanceOrange * 100)} % ; rouge, ${Math.round(R.precision.chanceRouge * 100)} %.</p></section>
     </div>
     <section class="bloc qui-bat-qui">
       <h2 class="ruban or">Qui bat qui</h2>

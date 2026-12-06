@@ -47,7 +47,7 @@ export const PHRASES_JEU = [
   'Un buff rend une carte plus forte pour toujours, même après une fusion.',
   'Ton lutteur personnel grandit avec toi : chaque fusion le rapproche du titre de Champion du Monde.',
   'Envoie une photo de toi : une fois acceptée, elle devient l\'illustration de ta carte.',
-  'En tournoi par équipe, 3 lutteurs d\'une même nation donnent un bonus à toute l\'équipe.',
+  'En tournoi par équipe, même nation, même famille d\'action spéciale ou même série : chaque groupe donne un bonus à toute l\'équipe.',
   'Les quêtes du jour rapportent des pièces : passe les voir à chaque visite.',
   'Chaque victoire rapporte des médailles à ton club, et ton club monte de niveau.',
   'Au niveau 10 de ton club, la Saison sportive s\'ouvre : de l\'interclub jusqu\'aux Jeux.',
