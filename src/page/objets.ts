@@ -95,7 +95,7 @@ export const NEMEA_ILLUSTRE = true; // planches N1 à N3 arrivées (06/12/2026, 
 // Objets Noël : les niveaux de NOEL_NIVEAUX_ILLUSTRES ont leurs images (public/ui/icones/objet-noel-….webp, planches
 // X1 à X3, lot noel-objets) ; les autres gardent l'image de l'objet classique dans un cadre rouge et vert (classe
 // « noel » de iconeObjet). Ajouter le niveau quand sa planche est découpée.
-export const NOEL_NIVEAUX_ILLUSTRES: readonly number[] = [1]; // planche X1 arrivée (06/12/2026)
+export const NOEL_NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches X1, X2 et X3 découpées (06/12/2026)
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
   if (o?.marque === 'noel' && NOEL_NIVEAUX_ILLUSTRES.includes(o.niveau)) return `objet-noel-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;

@@ -1514,10 +1514,11 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   ne l'est pas une 2e fois.
 - Collection, onglet Objets : section « Objets Noël » pendant l'événement ou dès le premier objet Noël ; la fiche d'une
   carte affiche le bonus de série atteint (badge ❄ Noël).
-- Images (lot `outils/pieces-a-joindre/lots/noel-objets.json`, planches X1 à X3) : niveau I découpé (0.112.1,
-  `public/ui/icones/objet-noel-<nom>.webp`, rouge, fourrure blanche, houx) ; les niveaux II et III gardent en attendant
-  l'image de l'objet classique dans un cadre rouge et vert sapin. Ajouter chaque niveau à `NOEL_NIVEAUX_ILLUSTRES`
-  (`src/page/objets.ts`) quand ses images `objet-noel-<nom>-2|-3.webp` sont découpées ; un test le vérifie.
+- Images (lot `outils/pieces-a-joindre/lots/noel-objets.json`, planches X1 à X3) : les trois niveaux sont découpés :
+  niveau I en 0.112.1 (`public/ui/icones/objet-noel-<nom>.webp`, rouge, fourrure blanche, houx), niveaux II et III en
+  0.113.0 (`objet-noel-<nom>-2|-3.webp`, argenté puis doré et scintillant). `NOEL_NIVEAUX_ILLUSTRES`
+  (`src/page/objets.ts`) vaut [1, 2, 3] ; un niveau absent de cette liste garderait l'image de l'objet classique dans
+  un cadre rouge et vert sapin. Un test vérifie que chaque niveau illustré a ses images.
 
 ### Objets dans les boosters (0.111.0, Corentin, 06/12/2026)
 - En plus de ses cartes, un booster peut contenir **un objet de lutteur classique** (`REGLES.collection.objetsEnBooster`) :
@@ -1645,6 +1646,9 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   (Champion du Monde d'Europe, comme Coach David : endurance 60, force 168, récupération 0,43, simple jambe,
   attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
   `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
-- **Images** : en attente (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`, génération automatique) ; tant
-  qu'elles manquent, la carte prend les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les photos restent hors du dépôt. Nemea valide les visuels.
+- **Images** (0.113.0) : générées par la session locale (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`),
+  dans `public/marques/nemea-marwan/` et `nemea-johnny/` (Épique au stand, Légendaire avec les jeunes lutteurs,
+  Champion du Monde en finale ; présentation et visage), branchées dans `ILLUSTRATIONS_MARQUES`. Une carte pas encore
+  illustrée prendrait les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les
+  photos restent hors du dépôt. Nemea valide les visuels avant le 26/12.
 

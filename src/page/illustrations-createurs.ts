@@ -119,4 +119,7 @@ const marque = (dossier: string): IllustrationsStudio => ({ dossier: `marques/${
 export const ILLUSTRATIONS_MARQUES: Record<string, IllustrationsStudio> = {
   'marque-nemea-darius': marque('nemea-darius'),
   'marque-nemea-cocoach': marque('nemea-cocoach'),
+  // Fondateurs Nemea (06/12/2026, session de génération locale, lot nemea-fondateurs).
+  'marque-nemea-marwan': marque('nemea-marwan'),
+  'marque-nemea-johnny': marque('nemea-johnny'),
 };
