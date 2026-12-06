@@ -91,7 +91,7 @@ export function ecranMonClub(message = '') {
       ${blocClanClub()}
       <section class="bloc">
         <div class="club-niveau">
-          <span class="club-blason" aria-hidden="true">${niv}</span>
+          <span class="club-blason" aria-hidden="true">${icone('club', 'cb-ecu')}<b>${niv}</b></span>
           <b>Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
@@ -102,9 +102,10 @@ export function ecranMonClub(message = '') {
       </section>
       <section class="bloc">
         <h2>Mes lutteurs</h2>
-        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. Il faut un club de niveau ${K.niveauTournoiEquipe} pour le tournoi par équipe, qui se joue avec Mon équipe (en haut de la Collection). Dès le niveau ${K.niveauBooster}, chaque niveau donne un booster rare ; le niveau ${K.niveauSaison} ouvre la saison sportive. Ensuite, le club monte jusqu'au niveau ${K.niveauPlafond} sans rien de plus pour lui : ses médailles font la puissance de ton pôle (coffre chaque semaine, bonus en Championnat par équipe).</p>
+        <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe.</p>
         <div class="club-places">${cases}</div>
       </section>
+      ${paliersClub(niv)}
     </main>`;
   activerReflets(app);
   void remplirClanClub(app);
@@ -117,6 +118,26 @@ export function ecranMonClub(message = '') {
     }),
   );
   window.scrollTo(0, 0);
+}
+
+// Refonte 2 (06/12/2026) : les paliers du club en route verticale, de bas en haut (maquette Club.dc.html),
+// tirés de REGLES.club : tournoi par équipe, boosters rares, saison sportive et toutes les places, niveau maximum.
+function paliersClub(niv: number): string {
+  const K = R_.club;
+  const med = (n: number) => `${medaillesPourNiveau(n).toLocaleString('fr-FR')} médailles`;
+  const paliers: { de: number; a: number; titre: string; detail: string; ico: string }[] = [
+    { de: K.niveauTournoiEquipe, a: K.niveauTournoiEquipe, titre: 'Tournoi par équipe', detail: `Niveau ${K.niveauTournoiEquipe} (${med(K.niveauTournoiEquipe)}) : le tournoi par équipe s'ouvre, avec Mon équipe.`, ico: 'tournois' },
+    { de: K.niveauBooster, a: K.niveauMax, titre: `${K.boostersRaresParNiveau} booster rare par niveau`, detail: `Niveaux ${K.niveauBooster} à ${K.niveauMax} : chaque niveau gagné donne ${K.boostersRaresParNiveau} booster rare.`, ico: 'cadeau' },
+    { de: K.niveauSaison, a: K.niveauSaison, titre: 'Saison sportive', detail: `Niveau ${K.niveauSaison} (${med(K.niveauSaison)}) : la saison sportive s'ouvre, et ton club a toutes ses places (${K.niveauMax * K.placesParNiveau}).`, ico: 'saison' },
+    { de: K.niveauPlafond, a: K.niveauPlafond, titre: 'Niveau maximum', detail: `Niveau ${K.niveauPlafond} (${med(K.niveauPlafond)}) : les médailles du club font la puissance de ton pôle.`, ico: 'medailles' },
+  ];
+  const cours = paliers.findIndex((p) => niv < p.a);
+  const lignes = paliers.map((p, i) => {
+    const etat = niv >= p.a ? 'faite' : i === cours ? 'en-cours' : 'verrouillee';
+    return `<li class="etape-histoire ${etat}"><span class="etape-n">${etat === 'faite' ? '✓' : p.de}</span>
+      <div><b>${icone(p.ico, 'pc-ico')} ${p.titre}</b><p>${p.detail}</p></div></li>`;
+  }).join('');
+  return `<section class="bloc paliers-club"><h2 class="ruban or">Paliers du club</h2><ol class="etapes-histoire route-saison">${lignes}</ol></section>`;
 }
 
 export function fenetreRecruter() {

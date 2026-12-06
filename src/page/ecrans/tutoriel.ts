@@ -3,7 +3,9 @@
 import { brancherGlissants } from './glissant';
 import { trouverLutteur, NIVEAUX, REGLES } from '../../moteur';
 import { Partie } from '../partie';
-import { activerReflets } from '../carte';
+import { activerReflets, faceCarte } from '../carte';
+import { puissanceDe } from './filtres';
+import { icone } from './icones';
 import { possede, sauver } from '../collection';
 import { etapeArene } from '../arene';
 import { ETAPES } from '../histoire';
@@ -67,6 +69,23 @@ export function ecranRegles() {
   window.scrollTo(0, 0);
 }
 
+// Refonte 2 (06/12/2026) : un visuel par étape, comme la maquette (Tutoriel.dc.html). Étape 1 : la même
+// carte à trois raretés (le médaillon montre la puissance qui monte) ; étape 2 : le schéma des familles
+// (déjà dans le texte) ; avant le combat express : les deux lutteurs face à face.
+type Niv = Parameters<typeof faceCarte>[1];
+function miniTuto(id: string, niveau: Niv, cls = ''): string {
+  const def = trouverLutteur(id);
+  return `<div class="tv-carte ${cls}">${faceCarte(def, niveau, { mini: true, puissance: puissanceDe(def, niveau) })}</div>`;
+}
+function visuelTuto(i: number, dernier: boolean): string {
+  if (i === 0) return `<div class="tuto-visuel tv-eventail" aria-hidden="true">${miniTuto(TUTO_COMBAT.moi, 'rare', 'g')}${miniTuto(TUTO_COMBAT.moi, 'epique', 'm')}${miniTuto(TUTO_COMBAT.moi, 'legendaire', 'd')}</div>`;
+  if (dernier) {
+    const moi = trouverLutteur(TUTO_COMBAT.moi), adv = trouverLutteur(TUTO_COMBAT.adversaire);
+    return `<div class="tuto-visuel tv-duel" aria-label="${echap(moi.nom)} contre ${echap(adv.nom)}">${miniTuto(moi.id, moi.rarete as Niv, 'rouge')}${icone('combat', 'tv-vs')}${miniTuto(adv.id, adv.rarete as Niv, 'bleu')}</div>`;
+  }
+  return '';
+}
+
 export function ecranTutoriel(i = 0) {
   S.partie = null;
   S.tuto = false;
@@ -81,10 +100,12 @@ export function ecranTutoriel(i = 0) {
         <span class="db-medaillon">${portraitPersonnage('darius', i === 0 ? 'content' : 'neutre')}</span>
         <p class="db-texte"><b>Darius</b>${i === 0 ? 'Je vais t\'apprendre l\'essentiel en quelques écrans. Ensuite, un combat express !' : `Étape ${i + 1} : ${echap(ec.titre.replace(/<[^>]+>/g, ''))}.`}</p>
       </section>
+      ${i === 0 ? visuelTuto(0, false) : ''}
       <section class="bloc tuto-ecran">
         <h2>${ec.titre}</h2>
         ${ec.html}
       </section>
+      ${i > 0 && i === n - 1 ? visuelTuto(i, true) : ''}
       <div class="tuto-points" aria-hidden="true">${points}<span></span></div>
       <div class="tuto-nav marge">
         ${i > 0 ? '<button class="secondaire" data-precedent>Précédent</button>' : '<span></span>'}

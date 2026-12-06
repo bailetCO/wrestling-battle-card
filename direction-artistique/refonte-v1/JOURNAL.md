@@ -162,3 +162,158 @@ Pour reprendre après une interruption : lire ce journal, regarder la dernière 
 - « Couleurs de la nation » : l'image peinte reste visible et le jeu pose dessus la couleur de la nation de la carte (mélange « couleur », le relief est gardé).
 - Icône Carrière (29/11/2026) : globe à fanions et ceinture, générée par Corentin, remplace la ceinture sur le bouton rond Carrière de l'accueil (public/ui/icones/carriere.webp).
 - Arbitre du début de période (29/11/2026) : deux images peintes de Corentin (sifflet, main rouge levée / main bleue levée) remplacent le dessin en code ; main rouge aux périodes impaires, bleue aux paires ; arbitre à gauche, texte à droite pour tenir dans la case du combat. L'étape 6 des images complémentaires est terminée.
+
+---
+
+# Refonte visuelle 2 : terminer les écarts avec la maquette (06/12/2026)
+
+Série demandée par Corentin le 06/12/2026, sur la branche `refonte-visuelle-2` (créée depuis main 0.120.1, 899 tests réussis). Mêmes règles que la première série : étapes enchaînées sans accord intermédiaire, moteur (`src/moteur/`) et ses tests intacts, mode développeur, bonus Coco et « Passer le combat » gardés, une question au lieu de deviner. À la fin : branche poussée sans fusion dans main, résultat transmis aux autres sessions Claude du projet pour l'intégration.
+
+Pour reprendre après une interruption : lire cette partie du journal, regarder la dernière étape notée « faite », continuer à la suivante.
+
+Point de départ des photos (`npm run captures` sur main) : les seuls problèmes signalés viennent de l'environnement de test (les serveurs en ligne, Firebase, ne sont pas joignables depuis la machine de Claude : « ERR_TUNNEL_CONNECTION_FAILED ») et de la photo du combat (« aucun bouton Lutter avec… », le script ne connaît pas encore le bouton « Combattre avec… » de l'entraînement). Ce sont eux que l'étape 7 corrige ou écarte ; aucun autre problème ne doit apparaître.
+
+## Les écarts à terminer (relevés dans la première série)
+1. Tutoriel : un visuel propre à chaque étape.
+2. Compte : de vrais interrupteurs à bascule pour les réglages.
+3. Mon Club : blason peint et paliers du club en route verticale.
+4. Social : boutons « Défier » et « Transfert » sur la ligne de chaque ami.
+5. Tournois : double tableau illustré.
+6. Combat : la carte d'action choisie se soulève ; flash blanc pour le tombé.
+7. Passe finale : photos de tous les écrans (et photo du combat réparée), tailles de toucher, images.
+
+## Étape 1 (série 2) : le tutoriel, un visuel par étape
+
+### Plan
+- Écran 1 « Bienvenue, Coach ! » : Lukas Müller (le lutteur du combat express) en trois cartes mini, rare, épique et légendaire, en éventail ; le médaillon de chaque carte montre sa puissance qui monte (51, 57, 70). Aucun nouveau texte.
+- Écran 2 « Le combat » : il a déjà son visuel (le schéma des 4 familles).
+- Juste avant « Jouer le combat express » : les deux lutteurs du combat face à face (Lukas Müller liseré rouge, Logan Steelvern liseré bleu) avec l'icône VS.
+
+### Fait (étape 1)
+- `visuelTuto()` dans `src/page/ecrans/tutoriel.ts`, styles `.tuto-visuel` / `.tv-*` en fin de `style.css` ; les cartes arrivent en glissant (pas d'animation si le téléphone demande de réduire les animations).
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau (seulement les deux du point de départ).
+
+### Diffère encore de la maquette
+- La maquette met le titre et le texte dans la bulle de Darius ; le jeu garde la bulle courte de Darius et le panneau de texte en dessous (texte du tutoriel inchangé).
+- La maquette montre trois lutteurs différents (commune, épique, légendaire) ; j'ai pris le même lutteur à trois raretés, ce qui montre mieux la fusion et utilise le lutteur du combat express (Lukas Müller n'a pas d'image en commune).
+
+## Étape 2 (série 2) : le compte, réglages en interrupteurs
+
+### Plan
+- Écran « Mon profil » (`#profil`), bloc Réglages : Son, Vibrations et Conseils de Darius deviennent de vrais interrupteurs à bascule (vert = activé), qui s'appliquent d'un toucher. Le volume et le bouton « Essayer » restent dans leur fenêtre (ligne « Volume et essai du son › »). Notifications garde sa fenêtre (il faut l'autorisation du téléphone).
+- « Invitations au combat classé » : la case à cocher devient un interrupteur.
+- Langue, version, aide et contact : inchangés.
+
+### Fait (étape 2)
+- `bascule()` et `basculer()` dans `src/page/ecrans/profil.ts` (boutons `role="switch"`, lisibles par les lecteurs d'écran) ; styles `i.bascule` en fin de `style.css`.
+- La ligne Vibrations n'apparaît que si le téléphone sait vibrer (pas sur iPhone), comme dans la fenêtre du son.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau. Essayé dans le navigateur : toucher « Son » coupe le son, et la fenêtre du son l'affiche bien coupé.
+
+### Diffère encore de la maquette
+- Langue : la maquette affiche « English · bientôt » ; je ne l'ai pas ajouté (ce serait annoncer une traduction).
+- L'encadré de sauvegarde garde ses boutons actuels (« Créer un compte », « J'ai déjà un compte… ») au lieu de « Avec Google » / « Avec mon e-mail » : la fenêtre de compte propose déjà les deux.
+
+### Questions pour Corentin
+- Afficher « English · bientôt » à côté de « Français » ? (seulement si la traduction est vraiment prévue)
+
+## Étape 3 (série 2) : Mon Club, blason peint et paliers du club
+
+### Plan
+- Le bouclier doré dessiné en code est remplacé par le blason peint du club (`ui/icones/club.webp`) avec le niveau écrit dessus.
+- Nouvelle section « Paliers du club » (ruban or), en route verticale qui se lit de bas en haut, comme la Saison sportive : Tournoi par équipe (niveau 5), 1 booster rare par niveau (6 à 10), Saison sportive et toutes les places (niveau 10), Niveau maximum (50, puissance du pôle). Palier atteint en vert ✓, palier en cours en orange, les suivants grisés, le dernier en or. Tous les chiffres viennent de `REGLES.club` (rien d'écrit en dur).
+- Le texte « Mes lutteurs » et les places ne changent pas.
+
+### Fait (étape 3)
+- `paliersClub()` dans `src/page/ecrans/club.ts` ; styles `.club-blason .cb-ecu`, `.paliers-club` en fin de `style.css` (réutilise la route de la Saison sportive).
+- Vérifié avec deux joueurs de test : niveau 7 (palier « booster rare » en cours) et niveau 16.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette met les paliers à la place du long texte « Mes lutteurs » ; j'ai gardé ce texte (c'est un texte de jeu), les paliers le répètent en plus visuel.
+- Pas de nom de club personnalisé (« Club de Coco ») dans le cadre du niveau : le titre de l'écran le dit déjà.
+
+### Questions pour Corentin
+- Maintenant que les paliers sont en route, veux-tu raccourcir le paragraphe « Mes lutteurs » (par exemple : « Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. ») ?
+
+## Étape 4 (série 2) : Social, « Défier » et « Transfert » sur la ligne de chaque ami
+
+### Plan
+- Les lignes de « Mes amis » deviennent claires (panneau bleu pâle, texte foncé), comme la maquette.
+- Les petites icônes emoji (⚔️ 🔄 👤 💬) deviennent des boutons en volume : « Défier » orange (icône VS) et « Transfert » bleu (icône collection) sur toute la largeur, puis profil et message en petits boutons ronds (icônes peintes, point rouge si message non lu). La pastille 🟢/🟠 devient un point de couleur.
+- Aucune règle ne change : les boutons apparaissent dans les mêmes cas qu'avant (ami mutuel, libre en ligne ; `actionsAmi` dans functions/src/amis-regles.ts).
+
+### Fait (étape 4)
+- `src/page/ecrans/amis-en-ligne.ts` (contenu des boutons) et styles `.mes-amis …`, `.ia-*`, `.ami-statut` en fin de `style.css`.
+- Vérifié avec un joueur de test qui a deux amis. Les boutons n'apparaissent qu'avec la connexion en ligne (Firebase), impossible à joindre depuis la machine de Claude : je les ai posés à la main dans la page pour vérifier leur rendu (photo). À revérifier sur un vrai téléphone avec un ami en ligne.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette montre « Défier » et « Transfert » pour tous les amis ; le jeu ne les montre que si l'ami est en ligne et libre (sinon ils ne marcheraient pas).
+- « Marchand du jour » et parrainage : déjà refaits à la première série, inchangés.
+
+## Étape 5 (série 2) : Tournois, le double tableau illustré
+
+### Plan
+- Dans le bloc « Tournoi individuel », un petit schéma « Double tableau » comme la maquette : le tableau principal (ton lutteur en rouge, les autres en bleu) qui monte vers la finale dorée et la ceinture peinte (`ui/icones/ceinture.webp`), le tableau des perdants en dessous, et la phrase de l'aide du tournoi (« Tu avances tant que tu gagnes… »).
+- Le tableau des matchs pendant un tournoi garde sa présentation (listes).
+
+### Fait (étape 5)
+- `schemaDoubleTableau()` dans `src/page/ecrans/tournois.ts`, styles `.double-tableau`, `.dt-*` en fin de `style.css` (dessiné en code, aucune image nouvelle).
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette ne garde que deux boutons (« S'inscrire · 5 » et « En ligne · bientôt ») ; le jeu garde ses boutons actuels (contre l'ordinateur, Tournoi de Noël en ligne, tutoriel) et ses tuiles du podium.
+- Le tableau des matchs d'un tournoi en cours n'est pas encore dessiné en arbre (il reste en listes) : c'est un plus gros chantier, à faire seulement si tu le veux.
+
+### Questions pour Corentin
+- Veux-tu aussi le tableau des matchs d'un tournoi en cours dessiné en arbre (comme un vrai tableau de compétition) ?
+
+## Étape 6 (série 2) : le combat, carte d'action qui se soulève et flash du tombé
+
+### Plan
+- Carte d'action : sous le doigt, elle se soulève nettement (plus haut qu'avant, légèrement agrandie) avec une lueur dorée.
+- Tombé : un flash blanc très court sur tout l'écran, en plus du son, de la vibration, de la secousse et du « TOMBÉ ! » à l'encre. Rien si le téléphone demande de réduire les animations.
+- Photo du combat réparée dans `npm run captures` : avec la carte Personnage, « Combattre avec… » lance le combat tout de suite (il n'y a plus de « Lutter avec… » à toucher).
+
+### Fait (étape 6)
+- `flashTombe()` dans `src/page/ecrans/combat.ts` (appelée par `reagirAuTour` au tombé) ; styles `.flash-tombe` et le soulèvement des actions en fin de `style.css`.
+- `scripts/captures.mjs` : la série de photos contient de nouveau le combat (début, après un tour, fin, résultats) : 34 photos au lieu de 31.
+- Aucune règle touchée : rien dans `src/moteur/` ni dans les tests.
+- Vérifications : 1 023 tests réussis, types, construction, 34 photos : il ne reste que les erreurs de réseau de la machine de Claude.
+
+### Diffère encore de la maquette
+- J'avais essayé de garder la carte soulevée pendant la question « Activer l'action spéciale ? », mais cette fenêtre recouvre les actions : on ne la voyait pas, j'ai retiré cet essai. La carte se soulève donc seulement pendant qu'on la touche (le choix lance le tour aussitôt, comme avant).
+
+## Étape 7 (série 2) : passe finale
+
+### Plan
+- Fusionner main (0.120.2) dans la branche, tout revérifier.
+- Tailles de toucher des écrans touchés (profil, club, social, tournois, tutoriel), poids des images, erreurs de la console, mode développeur et outils de test.
+
+### Fait (étape 7)
+- main fusionnée dans `refonte-visuelle-2` (aucun conflit) ; 1 025 tests réussis après la fusion.
+- Audit des zones à toucher sur les 5 écrans touchés : tout fait au moins 44 px, sauf le bouton rond « ? » de l'aide des tournois (34 px, il existait avant cette série) : son dessin ne change pas, mais il se touche maintenant sur 44 px (zone invisible autour).
+- Images : aucune image nouvelle dans cette série (tout est dessiné en code ou reprend les icônes déjà en ligne).
+- Console : les seules erreurs sont celles du réseau de la machine de Claude (les serveurs en ligne ne sont pas joignables d'ici) ; aucune erreur du jeu.
+- Mode développeur, bonus Coco et « Passer le combat et gagner (test) » : code non touché (`data-passer-combat` toujours là).
+- Moteur : aucun fichier de `src/moteur/` ni des tests modifié par cette série.
+- Vérifications : tests, types, construction, 34 photos.
+
+## Bilan de la série 2
+- 7 étapes faites, chacune dans son commit, sur la branche `refonte-visuelle-2` (pas fusionnée dans main).
+- Fichiers touchés : `src/page/ecrans/` (tutoriel, profil, club, amis-en-ligne, tournois, combat), `src/page/style.css` (styles ajoutés à la fin, marqués « Refonte 2 »), `scripts/captures.mjs`, ce journal.
+- Pas de changement de version ni de « Quoi de neuf » : à faire au moment de l'intégration dans main (pour éviter un conflit de numéro avec les autres sessions).
+- Questions en attente :
+  1. Compte : afficher « English · bientôt » à côté de « Français » ?
+  2. Mon Club : raccourcir le paragraphe « Mes lutteurs » maintenant que les paliers sont en route ?
+  3. Tournois : dessiner aussi en arbre le tableau des matchs d'un tournoi en cours ?
+- À vérifier sur un vrai téléphone : les boutons « Défier » / « Transfert » d'un ami en ligne (impossible à voir depuis la machine de Claude, sans accès aux serveurs en ligne).
+
+## Réponses de Corentin (06/12/2026) : oui aux trois questions
+
+### Fait
+1. Compte : « English · bientôt » apparaît à côté de « Français » (pastille grise ; Français en jaune, c'est la langue choisie). Rien n'est branché : la traduction reste à faire.
+2. Mon Club : le paragraphe « Mes lutteurs » est raccourci à « Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. » Le reste (tournoi par équipe, boosters, saison, niveau maximum) est dans les paliers du club.
+3. Tournois : le tableau principal d'un tournoi individuel en cours est dessiné en arbre, avec une colonne par tour, du 1er tour à gauche jusqu'à la ceinture. On le fait glisser de côté sur téléphone. Ton lutteur est en rouge, le prochain combat est entouré en orange, le vainqueur de chaque match a un trait doré, le perdant est grisé. `arbreTableau()` dans `src/page/ecrans/tournois.ts`, styles `.arbre-tableau` / `.at-*`. Le tableau des perdants et les finales restent en listes (le tableau des perdants a des croisements qui ne se lisent pas bien en arbre sur un petit écran).
+- Vérifié avec un tournoi de 13 lutteurs (3 exemptés).
+- Vérifications : 1 025 tests réussis, types, construction, 34 photos : aucun problème nouveau.
