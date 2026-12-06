@@ -63,8 +63,8 @@ test('classique : les mêmes 12 personnes que Noël, avec d\'autres chiffres et 
   assert.equal(new Set(modeles).size, 12, 'un modèle différent par carte');
   // Exception (Corentin, 04/12/2026) : les 12 Légendaires étant tous pris, StickiFlo (Noël) partage le modèle géorgien
   // de la carte classique de Sofiane ; deux collections différentes, et StickiFlo a en plus le bonus Noël.
-  // Même exception pour Johnny et Marwan (groupe WBC, 06/12/2026) : modèles de Rifat et de Jo.
-  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan']);
+  // Même exception pour Johnny, Marwan et Cocoach vendeur WBC (groupe WBC, 06/12/2026) : modèles de Rifat, Jo et Améline.
+  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan', 'noel-cocoach-wbc']);
   for (const c of SERIE_NOEL) if (!partages.has(c.id)) assert.ok(!modeles.includes(c.modele), `modèle déjà pris par Noël : ${c.modele}`);
   for (const c of SERIE_CLASSIQUE) {
     const cl = carte(c.id); const no = carte(c.noel);
@@ -79,7 +79,7 @@ test('classique : les mêmes 12 personnes que Noël, avec d\'autres chiffres et 
     assert.equal(dosDe(c.id), 'ui/cadres/dos.webp');
   }
   // Les cartes Noël ne bougent pas.
-  assert.equal(CARTES_NOEL.length, SERIE_NOEL.length);
+  assert.equal(CARTES_NOEL.length, SERIE_NOEL.filter((c) => c.illustree).length); // une carte en attente d'images n'y est pas encore (06/12/2026)
   assert.ok(CARTES_NOEL.every((l) => l.familleNoel));
 });
 

@@ -1,0 +1,37 @@
+{
+ "titre": "Pièces à joindre — Noël WBC : Cocoach vendeur WBC Game",
+ "soustitre": "Série Noël, groupe « maillot WBC » (dévoilé le mardi 15 décembre) : 3e carte, Cocoach au stand de la marque WBC Game, Légendaire puis Champion du Monde.",
+ "cle": "wbc-pieces-noel-wbc-cocoach",
+ "fiches": [
+  {
+   "id": "noel-cocoach-wbc",
+   "nom": "Cocoach — vendeur WBC Game (Noël, groupe WBC)",
+   "groupe": "Noël · maillot WBC",
+   "quoi": "Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël « vendeur WBC Game » de la carte de Cocoach, pour la série Noël de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ses cartes jointes (Noël et visage) le montrent : garde la MÊME PERSONNE, parfaitement reconnaissable (visage, coiffure, barbe, carrure, couleur de peau) et le même rendu.\n- Style de la série Noël (comme les cartes jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière chaude de fête, flocons.\n- Tenue : maillot de lutte (singlet) aux couleurs du jeu Wrestling Battle Card : bleu tapis (#0E2A5A à #17396F), bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre sur le maillot ; par-dessus, une doudoune sans manches bleu nuit ouverte, et un bonnet de père Noël.\n- Décor : le marché de Noël WBC, la nuit sous la neige, le même que sur la carte de Johnny jointe (chalets en bois, lanternes orange et or). Cocoach tient le stand de la marque WBC Game : chalet décoré de guirlandes et de branches de sapin, le logo WBC joint sur l'enseigne ; sur le comptoir, des boosters de cartes scintillants, des maillots WBC pliés et des peluches de mascotte. Au fond à gauche, la patinoire avec le logo WBC un peu usé au centre de la glace, où des lutteurs en maillot essaient le patin à glace et tombent. Le stand Nemea de Johnny et Marwan peut apparaître flou au loin à droite, sans visage reconnaissable.\n- Le logo WBC joint est autorisé seulement sur l'enseigne du stand et au centre de la patinoire ; aucune autre marque, aucun autre texte.\n- Les autres personnes (clients, patineurs) sont des personnages inventés.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NOËL, niveau LÉGENDAIRE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Cocoach derrière le comptoir du stand WBC Game, sûr de lui, sourire en coin un peu arrogant : il tend un booster de cartes scintillant à un jeune client émerveillé en bonnet, comme s'il lui confiait un trésor.\n\nIMAGE 2 — Carte NOËL, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, mêmes règles de cadrage. La ruée sur le stand WBC Game : la foule s'arrache boosters et maillots WBC, des mains tendues de partout ; Cocoach, debout sur le comptoir, lance des boosters dans la foule en riant aux éclats, grand sourire, content ; confettis dorés et flocons.",
+   "note": "Même décor que les cartes de Johnny et Marwan (jointe pour la cohérence).",
+   "pieces": [
+    [
+     "Carte Noël de Cocoach (visage et rendu)",
+     "public/createurs/cocoach/noel/champion.webp"
+    ],
+    [
+     "Visage de Cocoach",
+     "public/createurs/cocoach/visage.webp"
+    ],
+    [
+     "Logo WBC (enseigne et patinoire)",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Noël de Johnny (décor du marché)",
+     "public/createurs/johnny/noel/legendaire.webp"
+    ]
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-cocoach-wbc/legendaire.png",
+    "champion": "generations/noel-cocoach-wbc/champion.png"
+   }
+  }
+ ]
+}

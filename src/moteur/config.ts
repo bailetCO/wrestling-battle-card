@@ -1330,7 +1330,7 @@ export const NATIONS_CREATEURS: Record<string, string> = { reunion: 'Réunion �
 export const NATION_DE_JEU: Record<string, string> = { reunion: 'europe', france: 'europe', polenord: 'europe' };
 // Mention écrite sur la carte : la catégorie, puis le pays s'il n'est pas une nation du jeu.
 export const mentionCarte = (categorie: string, pays?: string) => (pays && NATIONS_CREATEURS[pays] ? `${categorie} · ${NATIONS_CREATEURS[pays]}` : categorie);
-export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string; renfort?: number }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
+export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete: 'champion' | 'legendaire'; illustree: boolean; groupe?: GroupeNoel; categorie: CategorieCreateur; mention?: MentionLutteur; pays?: string; modele: string; style?: string; renfort?: number; actions?: IdAction[]; deblocages?: IdAction[] }[] = [ // style : texte du style écrit sur la carte, s'il change de celui du modèle (ex. au féminin)
   { id: 'noel-cocoach', nation: 'europe', createur: 'Cocoach', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'cocoach' },
   { id: 'noel-quentin', nation: 'europe', createur: 'Quentin', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kirghizistan' },
   { id: 'noel-malik', nation: 'europe', createur: 'Malik', rarete: 'champion', illustree: true, categorie: 'contenu', modele: 'champion-kazakhstan' },
@@ -1365,6 +1365,12 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // entre les deux cartes : Johnny +6 % (force, endurance, récupération), en plus du bonus Noël.
   { id: 'noel-johnny', nation: 'europe', createur: 'Johnny', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'iran-2', renfort: 0.06 },
   { id: 'noel-marwan', nation: 'europe', createur: 'Marwan', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'kazakhstan-2', style: 'Feinteur et contreur' },
+  // Cocoach, vendeur de la marque WBC Game au marché de Noël (Corentin, 06/12/2026) : 3e carte du groupe WBC, Légendaire
+  // puis Champion. Chiffres du modèle turquie-1 (partagé avec Améline en classique) mais ses propres actions de
+  // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
+  // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
+  { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: false, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', style: 'Technicien des feintes et des ceintures',
+    actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'] },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
@@ -1558,7 +1564,7 @@ export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).m
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
   return avecRenfort(avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
     familleNoel: c.groupe ?? 'bleu', familleSpeciale: FAMILLES_NOEL[c.groupe ?? 'bleu'].speciale,
-    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] }), c.renfort);
+    actions: [...(c.actions ?? base.actions)], actionsPossibles: [...(c.actions ?? base.actionsPossibles)], deblocages: [...(c.deblocages ?? base.deblocages)] }), c.renfort);
 });
 
 // Collection classique (Corentin, 03/12/2026) : les mêmes 12 personnes que la série Noël, en arène WBC et maillot
