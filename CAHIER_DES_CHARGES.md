@@ -1645,6 +1645,9 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   (Champion du Monde d'Europe, comme Coach David : endurance 60, force 168, récupération 0,43, simple jambe,
   attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
   `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
-- **Images** : en attente (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`, génération automatique) ; tant
-  qu'elles manquent, la carte prend les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les photos restent hors du dépôt. Nemea valide les visuels.
+- **Images** (0.113.0) : générées par la session locale (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`),
+  dans `public/marques/nemea-marwan/` et `nemea-johnny/` (Épique au stand, Légendaire avec les jeunes lutteurs,
+  Champion du Monde en finale ; présentation et visage), branchées dans `ILLUSTRATIONS_MARQUES`. Une carte pas encore
+  illustrée prendrait les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les
+  photos restent hors du dépôt. Nemea valide les visuels avant le 26/12.
 
