@@ -55,5 +55,7 @@
   {"id": "nemea-expressions-johnny", "niveau": "surpris", "fichier": "generations/nemea-johnny/expressions/surpris.png", "date": "2026-12-05T23:44"},
   {"id": "nemea-expressions-johnny", "niveau": "vainqueur", "fichier": "generations/nemea-johnny/expressions/vainqueur.png", "date": "2026-12-05T23:44"},
   {"id": "nemea-fonds-johnny", "niveau": "johnny-1", "fichier": "generations/nemea-fonds/johnny-1.png", "date": "2026-12-05T23:47"},
-  {"id": "nemea-fonds-johnny", "niveau": "johnny-2", "fichier": "generations/nemea-fonds/johnny-2.png", "date": "2026-12-05T23:47"}
+  {"id": "nemea-fonds-johnny", "niveau": "johnny-2", "fichier": "generations/nemea-fonds/johnny-2.png", "date": "2026-12-05T23:47"},
+  {"id": "nemea-fonds-marwan", "niveau": "marwan-1", "fichier": "generations/nemea-fonds/marwan-1.png", "date": "2026-12-05T23:50"},
+  {"id": "nemea-fonds-marwan", "niveau": "marwan-2", "fichier": "generations/nemea-fonds/marwan-2.png", "date": "2026-12-05T23:50"}
 ]
