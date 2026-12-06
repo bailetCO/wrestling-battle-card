@@ -1,7 +1,7 @@
 // Objets de lutteur dans la collection (05/12/2026) : inventaire, poser, retirer, gagner. Sans affichage ;
 // règles et effets dans src/moteur/objets.ts, chiffres dans REGLES.objets.
 
-import { EMPLACEMENT_DE, REGLES, demandeCase, lireObjet, type Emplacement, type Famille, type SorteObjet } from '../moteur';
+import { EMPLACEMENT_DE, REGLES, bonusSerieNemea, demandeCase, lireObjet, type Emplacement, type Famille, type SorteObjet } from '../moteur';
 import type { Collection } from './collection';
 
 const O = REGLES.objets;
@@ -23,7 +23,7 @@ export function retirerObjet(c: Collection, carte: string, e: Emplacement): stri
   gagnerObjet(c, id);
   delete ob[e];
   if (e === 'maillot') delete ob.case;
-  if (!ob.maillot && !ob.tete && !ob.outil) delete c.objetsCartes[carte];
+  if (!ob.maillot && !ob.tete && !ob.outil && !ob.pieds) delete c.objetsCartes[carte];
   return null;
 }
 
@@ -65,7 +65,15 @@ export const romain = (n: number) => ROMAIN[n] ?? '';
 export function nomObjet(id: string): string {
   const o = lireObjet(id);
   if (!o) return id;
-  return `${NOM_SORTE[o.sorte]}${o.famille ? ` ${NOM_FAMILLE_OBJET[o.famille]}` : ''} ${ROMAIN[o.niveau]}`;
+  return `${NOM_SORTE[o.sorte]}${o.famille ? ` ${NOM_FAMILLE_OBJET[o.famille]}` : ''}${o.marque ? ' Nemea' : ''} ${ROMAIN[o.niveau]}`;
+}
+
+// Bonus de série Nemea : le texte des paliers, et celui atteint par une carte (null s'il n'y en a pas).
+const texteBonus = (p: { endurance: number; force: number }) => [p.endurance ? `endurance +${p.endurance}` : '', p.force ? `force +${p.force}` : ''].filter(Boolean).join(', ');
+export const reglesSerieNemea = () => O.serieNemea.map((p) => `${p.objets} objets Nemea : ${texteBonus(p)}`).join(' · ');
+export function texteSerieNemea(ob: Parameters<typeof bonusSerieNemea>[0]): string | null {
+  const b = bonusSerieNemea(ob);
+  return b ? `Série Nemea (${b.nb} objets) : ${texteBonus(b)}` : null;
 }
 
 // Icône de l'objet (public/ui/icones/objet-….webp) : une par sorte, une par famille pour les maillots.
@@ -73,8 +81,13 @@ export function nomObjet(id: string): string {
 // `objet-<nom>-2.webp` / `-3.webp`. Tant que les planches d'un niveau ne sont pas arrivées, ce niveau garde l'image
 // du niveau I (ajouter le niveau à NIVEAUX_ILLUSTRES quand ses 9 images sont dans public/ui/icones/).
 export const NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches O1, O3, O4 (05/12/2026)
+// Objets Nemea : en attendant leurs images (planches N1 à N3), ils prennent l'image de l'objet classique, dans
+// un cadre noir et rouge (classe « nemea » de iconeObjet). Passer NEMEA_ILLUSTRE à true quand elles sont arrivées
+// (public/ui/icones/objet-nemea-….webp).
+export const NEMEA_ILLUSTRE = false;
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
+  if (o?.marque && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;
   return o && o.niveau > 1 && NIVEAUX_ILLUSTRES.includes(o.niveau) ? `${base}-${o.niveau}` : base;
 };

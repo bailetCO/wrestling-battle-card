@@ -1,16 +1,19 @@
 // Objets de lutteur à l'écran (05/12/2026) : fiche de la carte (3 emplacements, poser, retirer), choix d'un
 // objet, onglet « Objets » de la Collection, pastilles des miniatures. Règles : src/page/objets.ts.
 
-import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
+import { EMPLACEMENTS, EMPLACEMENT_DE, OBJETS_NEMEA, TOUS_LES_OBJETS, demandeCase, estNemea, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
 import { defJouee, objetsDe, sauver } from '../collection';
-import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet, retirerObjet, romain } from '../objets';
+import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet, reglesSerieNemea, retirerObjet, romain, texteSerieNemea } from '../objets';
+import { estAdmin } from '../dev';
+import { jourDe } from '../club';
+import { marquesVisibles } from '../marques';
 import { ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { icone } from './icones';
 
 // Icône d'un objet avec son niveau (I, II, III) écrit par le code.
 export const iconeObjet = (id: string, classe = 'obj-ico') =>
-  `<span class="${classe}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
+  `<span class="${classe}${estNemea(id) ? ' nemea' : ''}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
 
 // Petites pastilles des objets posés, sur une miniature de carte.
 export function pastillesObjets(id: string): string {
@@ -35,7 +38,9 @@ export function blocObjets(def: DefLutteur): string {
     const precision = a ? ` · case ${ob.case! + 1} : ${echap(nomLocal(def.nation, a))} (coût ${coutAction(jouee, a)})` : '';
     return `<div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}</b><small>${effetObjet(id)}${precision}</small></div><span class="obj-boutons"><button class="secondaire petit-bouton" data-objet-choisir="${e}">Changer</button><button class="lien petit" data-objet-retirer="${e}">Retirer</button></span></div>`;
   }).join('');
-  return `<section class="bloc-objets"><h3>Objets</h3><p class="note">Un objet par emplacement, retirable à tout moment. Les objets comptent partout, en ligne aussi.</p>${lignes}</section>`;
+  const serie = texteSerieNemea(ob);
+  const badge = serie ? `<p class="obj-serie-nemea"><span class="badge-nemea">Nemea</span> ${serie}</p>` : '';
+  return `<section class="bloc-objets"><h3>Objets</h3><p class="note">Un objet par emplacement, retirable à tout moment. Les objets comptent partout, en ligne aussi.</p>${badge}${lignes}</section>`;
 }
 
 // Branche les boutons du bloc ; `rafraichir` rouvre la fiche de la carte.
@@ -86,8 +91,14 @@ export function contenuObjets(): string {
       ? `<div class="obj-inventaire">${ids.map((x) => `<div class="obj-ligne">${iconeObjet(x)}<div><b>${nomObjet(x)} <small>×${nbObjets(S.collection, x)}</small></b><small>${effetObjet(x)}</small></div></div>`).join('')}</div>`
       : '<p class="note">Aucun pour l’instant.</p>'}</section>`;
   }).join('');
+  // Objets Nemea : présentés à partir du début de l'événement (aperçu pour l'administrateur avant).
+  const aNemea = OBJETS_NEMEA.some((x) => nbObjets(S.collection, x) > 0);
+  const nemea = aNemea || marquesVisibles(jourDe(), estAdmin())
+    ? `<section class="groupe obj-nemea"><h2><span class="badge-nemea">Nemea</span> Objets Nemea</h2><p class="note">Mêmes effets que les objets classiques, avec un bonus de série quand une carte en porte plusieurs : ${reglesSerieNemea()}. À gagner pendant l'événement Nemea.</p>${aNemea ? '' : `<div class="obj-inventaire">${['nemea-maillot-attaque-1', 'nemea-casque-2', 'nemea-chaussures-3'].map((x) => `<div class="obj-ligne">${iconeObjet(x)}<div><b>${nomObjet(x)}</b><small>${effetObjet(x)}</small></div></div>`).join('')}</div>`}</section>`
+    : '';
   const equipees = Object.entries(S.collection.objetsCartes).filter(([id]) => (S.collection.exemplaires[id] ?? 0) > 0);
   return `<section class="groupe obj-intro"><p>Les objets se gagnent pendant les événements (défis, quêtes, Marché de Noël). Pose-les depuis la fiche d'une carte : un maillot, un casque ou des écouteurs, et un outil d'entraînement par carte. Tu peux les retirer à tout moment.</p></section>
+    ${nemea}
     ${parEmplacement}
     ${equipees.length ? `<section class="groupe"><h2>Cartes équipées <small>${equipees.length}</small></h2><div class="obj-inventaire">${equipees.map(([id, ob]) => `<button class="obj-ligne bouton" data-carte="${id}"><div><b>${echap(defJouee(S.collection, id).nom)}</b><small>${EMPLACEMENTS.map((e) => ob[e]).filter((x): x is string => !!x).map(nomObjet).join(' · ')}</small></div></button>`).join('')}</div></section>` : ''}`;
 }

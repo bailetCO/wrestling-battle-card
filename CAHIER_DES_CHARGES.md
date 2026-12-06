@@ -1514,9 +1514,8 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Simulation (fort contre fort, 20 × 20 cartes, 3 200 combats) : sans objet 48,6 % ; chaussures I 48,1 %, II 48,2 %,
   III 48,7 % : effet presque nul (comme le casque), car la chance de réussite est de 100 % tant que l'endurance reste
   au-dessus de la moitié. À revoir avec le rééquilibrage des objets.
-- Prochaine étape : collection d'objets **Nemea** (10 objets × 3 niveaux, mêmes effets, bonus de série : 2 objets
-  Nemea → endurance +1 ; 4 → endurance +2 et force +5), quêtes de l'événement Nemea, défi du jour, stand en pièces,
-  retours ponctuels dans la boutique du week-end après l'événement.
+- Collection d'objets **Nemea** : faite en 0.106.0 (voir « Objets Nemea »). Restent : quêtes de l'événement Nemea,
+  défi du jour, stand en pièces, retours ponctuels dans la boutique du week-end après l'événement.
 
 ## Équilibre des objets et zones d'endurance (0.105.0, Corentin, 06/12/2026)
 - **Règle des 3 zones** (voir Système de combat, Précision) : verte 100 %, orange 85 %, rouge 60 %.
@@ -1551,3 +1550,24 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - En ligne : chaque téléphone rejoue le combat avec son moteur. Un combat entre la version de test et la version des
   joueurs (ancienne règle) se déroulerait différemment des deux côtés : pas de combat en ligne depuis la version de
   test avant la publication du soir.
+
+## Objets Nemea (0.106.0, étape 2 Nemea, plan validé par Corentin, 06/12/2026)
+- **30 objets Nemea** : les 10 sortes d'objets (4 maillots, écouteurs, casque, corde, poids, serviette, chaussures)
+  × 3 niveaux, avec **exactement les mêmes effets** que les objets classiques. Identifiants : `nemea-casque-2`,
+  `nemea-maillot-contre-1`… (`OBJETS_NEMEA`, `src/moteur/objets.ts`). Nom affiché : « Casque Nemea II ».
+- **Bonus de série** (selon le nombre d'objets Nemea posés sur la même carte ; seul le palier le plus haut compte,
+  `REGLES.objets.serieNemea`) : **2 objets → endurance +1** ; **4 objets → endurance +2 et force +5**. Il compte
+  partout (ordinateur, en ligne, tournois, équipes), comme les objets.
+- Mesure (deux ordinateurs forts, 20 × 20 cartes, 3 200 combats ; casque + corde, puis les 4 emplacements) : le
+  bonus de 2 objets vaut **+2 à +3,5 points de victoire**, celui de 4 objets **+2,5 à +3 points** (les gains se
+  tassent quand la carte est déjà très équipée) : à peu près un objet de niveau I en plus.
+- **Affichage** : cadre noir et rouge sur l'icône, badge « Nemea » et ligne « Série Nemea (n objets) : … » sur la
+  fiche de la carte (bloc Objets). Onglet Objets : une section « Objets Nemea » qui présente la règle, visible à
+  partir du 26/12/2026 (aperçu pour l'administrateur avant), ou dès qu'un objet Nemea est possédé.
+- **Images** : en attendant les planches N1 à N3 (noir, blanc, rouge Nemea, à faire valider par Nemea), chaque objet
+  Nemea prend l'image de l'objet classique dans le cadre Nemea (`NEMEA_ILLUSTRE` dans `src/page/objets.ts`).
+- Les objets Nemea ne sont **ni au Marché de Noël ni au défi du jour de Noël** (`OBJETS_CLASSIQUES`) ; ils se
+  gagneront à l'événement Nemea (étape 3).
+- Correction : retirer l'avant-dernier objet d'une carte effaçait aussi ses chaussures (elles n'étaient pas
+  comptées) ; elles restent maintenant posées.
+

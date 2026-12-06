@@ -820,6 +820,13 @@ export const REGLES = {
     chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
     chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
+    // Objets Nemea (étape 2 Nemea, plan validé par Corentin) : mêmes effets que les objets classiques, plus un
+    // bonus de série selon le nombre d'objets Nemea posés sur la même carte (le palier le plus haut atteint compte,
+    // les paliers ne s'additionnent pas).
+    serieNemea: [
+      { objets: 2, endurance: 1, force: 0 },
+      { objets: 4, endurance: 2, force: 5 },
+    ] as readonly { objets: number; endurance: number; force: number }[],
   },
   // Équilibre des objets (Corentin, 06/12/2026) : chaque objet d'un même niveau vise le même gain de victoires
   // (en points, deux lutteurs forts) ; scripts/equilibrer-objets.ts cherche les chiffres ci-dessus.
