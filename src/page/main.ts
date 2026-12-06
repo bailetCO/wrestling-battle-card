@@ -11,6 +11,7 @@ import { demarrerBeta } from './ecrans/beta';
 import { demarrerParrainage } from './ecrans/parrainage';
 import { demarrerQuotidien } from './ecrans/quotidien';
 import { demarrerAvis, installerBoutonBug } from './ecrans/avis';
+import { demarrerCoupDePouce } from './ecrans/coup-de-pouce';
 import { finirStudio } from './studio';
 import { signalerMaPresence } from './joueurs-en-ligne';
 import { demarrerStats } from './ecrans/stats';
@@ -56,6 +57,7 @@ void chargerHeureServeur(); // 0.70.2 (T8) : le jour des récompenses suit l'heu
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois
 S.tournoi = chargerTournoi();
 demarrerOnglets(); // barre d'onglets du bas (refonte visuelle v1)
+demarrerCoupDePouce(); // rond de Darius après quelques secondes sans rien toucher (06/12/2026)
 surveillerRecalage(); // barre du bas remise en place au retour du menu de partage (iPhone, 02/12/2026)
 demarrerCartes(); // cartes : fiche détaillée au toucher, inclinaison 3D
 window.addEventListener('hashchange', route);
