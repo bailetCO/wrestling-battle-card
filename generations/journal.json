@@ -12,5 +12,8 @@
   {"id": "afrique-explosif", "niveau": "epique", "fichier": "generations/afrique-explosif/epique.png", "date": "2026-12-05T21:53"},
   {"id": "afrique-explosif", "niveau": "legendaire", "fichier": "generations/afrique-explosif/legendaire.png", "date": "2026-12-05T21:55"},
   {"id": "afrique-explosif", "niveau": "champion", "fichier": "generations/afrique-explosif/champion.png", "date": "2026-12-05T21:56"},
-  {"id": "afrique-explosif", "niveau": "presentation", "fichier": "generations/afrique-explosif/presentation.png", "date": "2026-12-05T21:58"}
+  {"id": "afrique-explosif", "niveau": "presentation", "fichier": "generations/afrique-explosif/presentation.png", "date": "2026-12-05T21:58"},
+  {"id": "europe-technicien", "niveau": "legendaire", "fichier": "generations/europe-technicien/legendaire.png", "date": "2026-12-05T22:00"},
+  {"id": "europe-technicien", "niveau": "champion", "fichier": "generations/europe-technicien/champion.png", "date": "2026-12-05T22:01"},
+  {"id": "europe-technicien", "niveau": "presentation", "fichier": "generations/europe-technicien/presentation.png", "date": "2026-12-05T22:02"}
 ]
