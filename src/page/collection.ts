@@ -17,9 +17,10 @@ import { passDepuis, passVide, type EtatPass } from './pass-etat';
 import { challengesVides, type EtatChallenges } from './challenges';
 import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
+import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
@@ -430,8 +431,25 @@ export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooste
     if (nbExemplaires(c, id) === 0) nouvelles.push(id);
     c.exemplaires[id] = nbExemplaires(c, id) + 1;
   }
-  return { type, cartes, nouvelles };
+  const booster: Booster = { type, cartes, nouvelles };
+  // Objet de lutteur en plus des cartes (06/12/2026), révélé après elles comme les autres objets.
+  const objet = objetEnBooster(type, hasard);
+  if (objet && gagnerObjet(c, objet)) booster.objets = [objetLutteurGagne(objet)];
+  return booster;
 }
+
+// Objet de lutteur classique tiré pour un booster, ou null (REGLES.collection.objetsEnBooster). Aucun
+// tirage pour un booster qui n'en donne jamais (le reste du hasard ne change pas).
+export function objetEnBooster(type: TypeBooster, hasard: Hasard): string | null {
+  const r = REGLES.collection.objetsEnBooster[type];
+  if (!r || r.chance <= 0 || hasard() >= r.chance) return null;
+  const niveau = r.chanceNiveauII > 0 && hasard() < r.chanceNiveauII ? 2 : 1;
+  const liste = OBJETS_CLASSIQUES.filter((id) => lireObjet(id)!.niveau === niveau);
+  return liste[Math.min(liste.length - 1, Math.floor(hasard() * liste.length))];
+}
+
+// Un objet de lutteur montré dans la révélation d'un booster.
+export const objetLutteurGagne = (id: string): ObjetGagne => ({ icone: imageObjet(id), titre: nomObjet(id), texte: 'Objet de lutteur : pose-le depuis la fiche d\'une carte (Collection)' });
 
 // Contrôle d'une récompense lue dans une sauvegarde.
 function lireClassement(x: unknown): Classement {

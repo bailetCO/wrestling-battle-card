@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.110.0';
+export const VERSION = '0.111.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.111.0',
+    date: '2026-12-06',
+    lignes: [
+      'Les boosters rares et épiques peuvent maintenant contenir un objet de lutteur !',
+      'Booster rare : 30 % de chances (objet I). Booster épique : 50 % (objet I, parfois II).',
+    ],
+  },
   {
     version: '0.110.0',
     date: '2026-12-06',
