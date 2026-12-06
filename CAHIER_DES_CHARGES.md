@@ -1608,5 +1608,5 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
   `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
 - **Images** : en attente (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`, génération automatique) ; tant
-  qu'elles manquent, la carte a un portrait dessiné. Les photos restent hors du dépôt. Nemea valide les visuels.
+  qu'elles manquent, la carte prend les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les photos restent hors du dépôt. Nemea valide les visuels.
 
