@@ -312,10 +312,11 @@ export const REGLES = {
   periodesPourGagner: 2,
   ecartSuperiorite: 10,
 
-  // Précision = (100 + endurance) / 200. Chance de réussir une action : 100 % tant que l'endurance
-  // est au moins `partPleine` de l'endurance max du lutteur (la moitié ; avant le 28/11/2026 : 50
-  // d'endurance pour tout le monde), puis elle baisse régulièrement jusqu'à `chanceMinimale` à 0.
-  precision: { partPleine: 0.5, chanceMinimale: 0.4 },
+  // Précision = (100 + endurance) / 200. Chance de réussir une action : 3 zones de couleur sur la barre
+  // d'endurance (choix de Corentin, 06/12/2026) : verte (au moins `zoneVerte` de l'endurance max) 100 %,
+  // orange (au moins `zoneRouge`) `chanceOrange`, rouge (en dessous) `chanceRouge`.
+  // Avant : 100 % jusqu'à la moitié de l'endurance max, puis baisse régulière jusqu'à 40 % à 0.
+  precision: { zoneVerte: 2 / 3, zoneRouge: 1 / 3, chanceOrange: 0.85, chanceRouge: 0.6 },
 
   // Feinte réussie : +2 points sur la prochaine attaque ou le prochain contre réussi, pendant 2 tours
   // (le bonus sert une seule fois ; une nouvelle feinte réussie le relance pour 2 tours).
@@ -805,19 +806,24 @@ export const REGLES = {
   // Ils comptent partout, en ligne et dans les tournois compris. Niveaux I, II, III (indice 1 à 3).
   objets: {
     niveaux: [1, 2, 3] as const,
-    // Maillot (un par famille d'action) : I et II baissent le coût de l'action d'une case du deck (au choix
-    // du joueur, quelle que soit sa famille) ; III baisse toutes les actions de la famille du maillot.
-    maillotCase: [0, 1, 2, 0] as const, // niveau → endurance en moins sur la case choisie (III : 0)
-    maillotFamille: [0, 0, 0, 1] as const, // niveau → endurance en moins sur chaque action de la famille
-    coutPlancher: 2, // un objet ne fait jamais passer le coût d'une action sous 2 (déjà plus bas : inchangé)
-    ecouteurs: [0, 0.05, 0.1, 0.15] as const, // part de la baisse de précision en moins (5, 10, 15 %)
-    casque: [0, 0.03, 0.06, 0.09] as const, // chance de réussite minimale en plus (+3, +6, +9 points)
+    // Maillot (un par famille d'action) : I et II agissent sur l'action d'une case du deck (au choix du joueur,
+    // quelle que soit sa famille) ; III sur toutes les actions de la famille du maillot. Depuis le 06/12/2026
+    // (choix de Corentin) : quand cette action réussit (tirage de précision passé), elle rend de l'endurance.
+    // Avant : elle coûtait 1 ou 2 de moins (trop fort : +8 à +13 points de victoire).
+    maillotCase: [0, 0.3, 0.6, 0] as const, // niveau → endurance rendue par l'action de la case choisie (III : 0)
+    maillotFamille: [0, 0, 0, 0.4] as const, // niveau → endurance rendue par chaque action de la famille
+    ecouteurs: [0, 0.03, 0.06, 0.1] as const, // la zone verte descend de cette part de l'endurance max (06/12/2026)
+    casque: [0, 0.05, 0.1, 0.15] as const, // chance de réussite en zone rouge en plus (06/12/2026)
     corde: [0, 1, 2, 3] as const, // endurance max en plus
     poids: [0, 5, 10, 15] as const, // force en plus
     serviette: [0, 0.01, 0.02, 0.03] as const, // récupération en plus (+1, +2, +3 points)
-    chaussures: [0, 0.02, 0.04, 0.06] as const, // chance de réussite des attaques en plus (+2, +4, +6 points ; 05/12/2026)
+    chaussures: [0, 0.04, 0.08, 0.12] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
+    chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
   },
+  // Équilibre des objets (Corentin, 06/12/2026) : chaque objet d'un même niveau vise le même gain de victoires
+  // (en points, deux lutteurs forts) ; scripts/equilibrer-objets.ts cherche les chiffres ci-dessus.
+  equilibreObjets: { gainVise: [2, 4, 7] as const },
   // Photo du joueur sur sa carte Personnage (étape 1, 30/11/2026) : envoyée depuis le jeu, vérifiée
   // par Corentin avant d'apparaître. Format des illustrations du jeu (3:2, comme 1152 × 768).
   photos: {

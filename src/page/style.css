@@ -327,14 +327,23 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
     linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .25)),
     linear-gradient(270deg, color-mix(in srgb, var(--coin) 70%, #000), var(--coin));
 }
-.endu-rempli.bas {
+/* 3 zones (06/12/2026) : le fond de la barre est teinté (rouge, orange, vert) ; le remplissage garde la
+   couleur du coin. Zone orange : rayures ; zone rouge : rayures qui clignotent. */
+.endu-barre {
+  background: linear-gradient(90deg, rgba(229, 57, 74, .28) 0 var(--rouge), rgba(242, 163, 58, .22) var(--rouge) var(--vert), rgba(127, 209, 139, .16) var(--vert)), #050b1c;
+}
+.endu.bleu .endu-barre {
+  background: linear-gradient(270deg, rgba(229, 57, 74, .28) 0 var(--rouge), rgba(242, 163, 58, .22) var(--rouge) var(--vert), rgba(127, 209, 139, .16) var(--vert)), #050b1c;
+}
+.endu-rempli.zone-orange, .endu-rempli.zone-rouge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .25)),
     repeating-linear-gradient(-45deg, var(--coin) 0 6px, color-mix(in srgb, var(--coin) 55%, #000) 6px 12px);
-  animation: faiblesse 1.2s ease-in-out infinite;
 }
+.endu-rempli.zone-rouge { animation: faiblesse 1.2s ease-in-out infinite; }
 @keyframes faiblesse { 50% { filter: brightness(1.35); } }
 .endu-repere { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--orange); box-shadow: 0 0 4px var(--orange); }
+.endu-repere.rouge { background: #ff5a6a; box-shadow: 0 0 4px #ff5a6a; }
 .endu-precision {
   justify-self: start; font: 700 11px var(--police); padding: 1px 7px; border-radius: 999px;
   background: rgba(127, 209, 139, .18); color: #9be3a6;
@@ -344,7 +353,7 @@ h1, h2, h3 { font-family: var(--police); font-stretch: condensed; margin: 0; }
 .endu-precision.faible { background: rgba(229, 57, 74, .22); color: #ff8a95; }
 @media (prefers-reduced-motion: reduce) {
   .endu-rempli, .endu-trace { transition: none; }
-  .endu-rempli.bas { animation: none; }
+  .endu-rempli.zone-rouge { animation: none; }
 }
 
 .badges-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12px 0; }

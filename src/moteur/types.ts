@@ -63,9 +63,10 @@ export interface DefLutteur {
   couts?: Partial<Record<IdAction, number>>; // coûts propres à cette carte (grade, étoiles)
   actionChampion?: IdAction; // nouvelle action débloquée au niveau Champion du Monde
   familleSpeciale: Famille; // famille de l'action spéciale
-  precisionPlancher?: number; // objet « casque » : chance de réussite minimale en plus (0,03 = +3 points)
-  precisionAmorti?: number; // objet « écouteurs » : part de la baisse de précision en moins (0,1 = 10 %)
-  precisionAttaque?: number; // objet « chaussures » : chance de réussite des attaques en plus (0,04 = +4 points)
+  bonusZoneRouge?: number; // objet « casque » : chance de réussite en zone rouge en plus (0,1 = +10 points)
+  zoneVerteEnPlus?: number; // objet « écouteurs » : la zone verte descend de cette part de l'endurance max
+  enduranceRendue?: Partial<Record<IdAction, number>>; // objet « maillot » : endurance rendue quand l'action réussit
+  precisionAttaque?: number; // objet « chaussures » : chance de réussite des attaques en plus hors zone verte
   familleNoel?: string; // série Noël : sa famille (bleu, rouge, wbc, noel), 2e critère à côté de la nation (02/12/2026)
 }
 

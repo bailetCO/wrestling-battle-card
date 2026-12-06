@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { c, combatTest, tour, toujours } from './outils';
 import {
-  actionsJouables, apercuInitiative, chanceReussite, gagnantPeriode, jouerTour,
+  actionsJouables, apercuInitiative, chanceReussite, zoneEndurance, gagnantPeriode, jouerTour,
   multiplicateurSpeciale, peutJouerSpeciale, precisionDe,
 } from '../src/moteur/combat';
 import { choixAleatoire } from '../src/moteur/ia';
@@ -19,18 +19,17 @@ describe('Précision', () => {
     assert.equal(precisionDe(0), 0.5);
   });
 
-  it('chances : 100 % dès 50 d\'endurance, puis une baisse régulière jusqu\'à 40 % à 0', () => {
-    const presque = (x: number, y: number) => assert.ok(Math.abs(x - y) < 1e-9, `${x} ≠ ${y}`);
-    // Depuis le 28/11/2026 : le seuil est la moitié de l'endurance max du lutteur.
-    assert.equal(chanceReussite(precisionDe(50), 100), 1);
-    assert.equal(chanceReussite(precisionDe(80), 100), 1);
-    presque(chanceReussite(precisionDe(49), 100), 0.4 + 0.6 * 49 / 50);
-    presque(chanceReussite(precisionDe(25), 100), 0.7);
-    presque(chanceReussite(precisionDe(0), 100), 0.4);
-    // Lutteur à 60 d'endurance max : toujours réussi dès 30, 70 % à 15.
-    assert.equal(chanceReussite(precisionDe(30), 60), 1);
-    presque(chanceReussite(precisionDe(15), 60), 0.7);
-    assert.ok(chanceReussite(precisionDe(29), 60) < 1);
+  it('chances : 3 zones (verte 100 % dès 2/3 de l\'endurance max, orange 85 % dès 1/3, rouge 60 %)', () => {
+    // Depuis le 06/12/2026 (avant : 100 % jusqu'à la moitié, puis baisse régulière jusqu'à 40 %).
+    assert.equal(chanceReussite(precisionDe(90), 90), 1);
+    assert.equal(chanceReussite(precisionDe(60), 90), 1);
+    assert.equal(chanceReussite(precisionDe(59), 90), 0.85);
+    assert.equal(chanceReussite(precisionDe(30), 90), 0.85);
+    assert.equal(chanceReussite(precisionDe(29), 90), 0.6);
+    assert.equal(chanceReussite(precisionDe(0), 90), 0.6);
+    assert.equal(zoneEndurance(40, 60), 'verte');
+    assert.equal(zoneEndurance(39, 60), 'orange');
+    assert.equal(zoneEndurance(19, 60), 'rouge');
   });
 
   it("une action ratée part dans le vent : l'action adverse réussit seule", () => {

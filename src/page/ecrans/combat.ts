@@ -21,7 +21,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, avecChaussures, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -128,25 +128,29 @@ export function badges(e: EtatCombat, j: Joueur): string {
 }
 
 // Jauge d'endurance façon jeu de combat : la barre se vide vers l'extérieur, une trace claire
-// montre ce qui vient d'être perdu, un repère marque le seuil de 50 (précision en baisse).
+// montre ce qui vient d'être perdu ; deux repères séparent les 3 zones (verte 100 %, orange, rouge).
 export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquette: string, adverse: number | null = null): string {
   const max = l.def.enduranceMax;
   const cible = Math.max(0, (l.endurance / max) * 100);
   const depart = S.endurancesAvant ? Math.max(0, (S.endurancesAvant[j] / max) * 100) : cible;
-  const seuil = seuilPrecision(max);
-  const repere = (seuil / max) * 100;
+  const seuil = seuilPrecision(max, l.def);
+  const rouge = seuilRouge(max);
   const chance = chanceReussite(precisionDe(l.endurance), max, l.def);
-  const etatPrecision = chance >= 1 ? 'pleine' : chance >= 0.6 ? 'moyenne' : 'faible';
+  const zone = zoneEndurance(l.endurance, max, l.def);
+  const etatPrecision = zone === 'verte' ? 'pleine' : zone === 'orange' ? 'moyenne' : 'faible';
+  const cote = coin === 'bleu' ? 'right' : 'left';
+  const P = REGLES.precision;
   return `
     <div class="endu ${coin}">
       <div class="endu-ligne">
         <span class="endu-qui">${etiquette}</span>
         <span class="endu-val"><b>${fmt(l.endurance)}</b><small>/${max}</small></span>
       </div>
-      <div class="endu-barre ${etatPrecision}" role="meter" aria-label="Endurance ${etiquette}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${fmt(l.endurance)}">
+      <div class="endu-barre ${etatPrecision}" style="--vert:${(seuil / max) * 100}%;--rouge:${(rouge / max) * 100}%" role="meter" aria-label="Endurance ${etiquette}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${fmt(l.endurance)}">
         <div class="endu-trace" style="width:${Math.max(depart, cible)}%" data-cible="${cible}"></div>
-        <div class="endu-rempli ${l.endurance < seuil ? 'bas' : ''}" style="width:${depart}%" data-cible="${cible}"></div>
-        ${repere < 100 ? `<div class="endu-repere" style="${coin === 'bleu' ? 'right' : 'left'}:${repere}%" title="Sous ${fmt(seuil)} (la moitié de l'endurance max), la précision baisse"></div>` : ''}
+        <div class="endu-rempli zone-${zone}" style="width:${depart}%" data-cible="${cible}"></div>
+        <div class="endu-repere" style="${cote}:${(seuil / max) * 100}%" title="Sous ${fmt(seuil)} : zone orange, ${pct(P.chanceOrange)} de réussite"></div>
+        <div class="endu-repere rouge" style="${cote}:${(rouge / max) * 100}%" title="Sous ${fmt(rouge)} : zone rouge, ${pct(P.chanceRouge)} de réussite"></div>
       </div>
       <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= 2 * adverse
         ? '<span class="endu-frais" title="2 fois plus d\'endurance que l\'adversaire : dans un duel de même famille, son action passe, et ses attaques valent +2">💨 Plus frais</span>' : ''}</span>
@@ -160,7 +164,7 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   if (attaque && l.derniereReussie === R_.combos.contreTemps.avant) return 1;
   if (a === 'tour_hanche' && l.def.force > e.joueurs[S.ORDI].def.force) return 1;
   const malus = attaque && l.malusPrecisionTours > 0 && a !== 'simple_jambe' ? R_.matraquage.malusPrecision : 0;
-  return avecChaussures(chanceReussite(precisionDe(l.endurance) - malus, l.def.enduranceMax, l.def), l.def, ACTIONS[a].famille);
+  return chanceDuTour(l.endurance, l.def, ACTIONS[a].famille, malus);
 }
 
 export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): string {
@@ -696,7 +700,7 @@ export function caseDernierTour(e: EtatCombat): string {
         <div class="vs-carte bleu">${faceCarte(o.def, o.def.niveau ?? o.def.rarete, { mini: true, puissance: puissanceDe(o.def, o.def.niveau ?? o.def.rarete) })}<span>${adv()}</span></div>
         <p class="case-aide">${e.enchainement
           ? `Compose en bas ta séquence de ${TAILLE_SEQUENCE} actions, dans l'ordre. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} fait de même en secret ; les actions sont comparées une à une. Un contre réussi à la 1re action brise la chaîne ; un matraquage réussi à la 2e action peut annuler la dernière action adverse. L'action spéciale est possible dès le 2e tour, puis après 3 actions de recharge.`
-          : `Choisis ton action en bas. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} choisit en même temps que toi, en secret. Sous la moitié de ton endurance (le repère sur la barre), tes actions peuvent rater.`}${e.infini ? ' Durée infinie : le combat ne s\'arrête que sur un tombé ou un abandon.' : ''}</p>
+          : `Choisis ton action en bas. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} choisit en même temps que toi, en secret. Ta barre d'endurance a 3 zones : verte, toujours réussi ; orange, ${pct(REGLES.precision.chanceOrange)} ; rouge, ${pct(REGLES.precision.chanceRouge)}.`}${e.infini ? ' Durée infinie : le combat ne s\'arrête que sur un tombé ou un abandon.' : ''}</p>
       </section>`;
   }
   const ono = onomatopee(t, e);
@@ -849,8 +853,9 @@ function reagirAuTour(premier: TourJoue, dernier: TourJoue, e: EtatCombat) {
   else if (o?.texte === 'RATÉ !' || o?.texte === 'DANS LE VENT…') jouer('rate');
   else jouer('bloque');
   if (nouvellePeriode && !e.termine) jouer('periode', 0.35);
-  const seuil = seuilPrecision(moi.def.enduranceMax);
-  if (a.endurance >= seuil && moi.endurance < seuil && !e.termine) jouer('alerte', 0.5);
+  // Changement de zone vers le bas (verte → orange, orange → rouge) : petite alerte.
+  const z = (x: number) => ['verte', 'orange', 'rouge'].indexOf(zoneEndurance(x, moi.def.enduranceMax, moi.def));
+  if (z(moi.endurance) > z(a.endurance) && !e.termine) jouer('alerte', 0.5);
 }
 
 // L'arbitre lève le bras du vainqueur (28/11/2026) : un moment de 2,5 secondes avant l'écran de fin.

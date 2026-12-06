@@ -3,7 +3,7 @@
 // sauter, poids lesté ou serviette mouillée) et chaussures (05/12/2026). Chaque objet a 3 niveaux. Sans affichage ; chiffres dans
 // REGLES.objets. Ils comptent partout (ordinateur, en ligne, tournois).
 
-import { ACTIONS, REGLES, coutAction } from './config';
+import { ACTIONS, REGLES } from './config';
 import type { DefLutteur, Famille, IdAction } from './types';
 
 const O = REGLES.objets;
@@ -70,35 +70,31 @@ export function objetsCarteValides(v: unknown): ObjetsCarte | null {
   return r.maillot || r.tete || r.outil || r.pieds ? r : null;
 }
 
-// Coût baissé par un objet, jamais sous le plancher (un coût déjà plus bas ne bouge pas).
-const baisser = (cout: number, de: number) => Math.min(cout, Math.max(O.coutPlancher, cout - de));
-
 // La carte avec ses objets : à appliquer APRÈS le deck (le maillot I/II vise une case du deck).
 export function avecObjets(def: DefLutteur, objets: ObjetsCarte | null | undefined): DefLutteur {
   const ob = objetsCarteValides(objets);
   if (!ob) return def;
-  const r: DefLutteur = { ...def, couts: { ...def.couts } };
-  const fixer = (a: IdAction, c: number) => {
-    if (c === ACTIONS[a].cout) delete r.couts![a];
-    else r.couts![a] = c;
-  };
+  const r: DefLutteur = { ...def };
   if (ob.maillot) {
     const m = lireObjet(ob.maillot)!;
+    // Endurance rendue quand l'action réussit (06/12/2026, choix de Corentin ; avant : coût baissé).
     const surCase = O.maillotCase[m.niveau];
     const surFamille = O.maillotFamille[m.niveau];
+    const rendue: Partial<Record<IdAction, number>> = { ...(r.enduranceRendue ?? {}) };
     if (surCase > 0 && ob.case !== undefined) {
       const a = r.actions[ob.case];
-      if (a) fixer(a, baisser(coutAction(r, a), surCase));
+      if (a) rendue[a] = (rendue[a] ?? 0) + surCase;
     }
     if (surFamille > 0) {
       const liste = [...new Set([...r.actions, ...r.actionsPossibles])];
-      for (const a of liste) if (ACTIONS[a].famille === m.famille) fixer(a, baisser(coutAction(r, a), surFamille));
+      for (const a of liste) if (ACTIONS[a].famille === m.famille) rendue[a] = (rendue[a] ?? 0) + surFamille;
     }
+    r.enduranceRendue = rendue;
   }
   if (ob.tete) {
     const t = lireObjet(ob.tete)!;
-    if (t.sorte === 'casque') r.precisionPlancher = (r.precisionPlancher ?? 0) + O.casque[t.niveau];
-    else r.precisionAmorti = (r.precisionAmorti ?? 0) + O.ecouteurs[t.niveau];
+    if (t.sorte === 'casque') r.bonusZoneRouge = (r.bonusZoneRouge ?? 0) + O.casque[t.niveau];
+    else r.zoneVerteEnPlus = (r.zoneVerteEnPlus ?? 0) + O.ecouteurs[t.niveau];
   }
   if (ob.outil) {
     const o = lireObjet(ob.outil)!;
