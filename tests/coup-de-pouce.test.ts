@@ -1,0 +1,44 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { conseilDarius, coupDePouceActif, joursEntre, type EtatJoueur } from '../src/page/coup-de-pouce';
+import { REGLES } from '../src/moteur';
+
+const vide: EtatJoueur = { ecran: '#club', cadeau: false, aOuvrir: 0, tournoiNoel: null, championnat: 0, histoire: null, quete: null };
+
+describe('Coup de pouce de Darius : quand il vient', () => {
+  it('pendant les 10 premiers jours, puis plus sans le réglage du Profil', () => {
+    assert.equal(REGLES.coupDePouce.joursNouveau, 10);
+    assert.equal(joursEntre('2026-12-06', '2026-12-06'), 0);
+    assert.equal(coupDePouceActif('2026-12-06', '2026-12-15', 'auto'), true); // 10e jour
+    assert.equal(coupDePouceActif('2026-12-06', '2026-12-16', 'auto'), false); // 11e jour
+    assert.equal(coupDePouceActif(null, '2026-12-06', 'auto'), false); // jour de départ inconnu
+    assert.equal(coupDePouceActif(null, '2026-12-06', 'oui'), true); // rallumé dans le Profil
+    assert.equal(coupDePouceActif('2026-12-06', '2026-12-07', 'non'), false); // coupé dans le Profil
+  });
+  it('après 5 secondes sans activité', () => assert.equal(REGLES.coupDePouce.inactiviteMs, 5000));
+});
+
+describe('Coup de pouce de Darius : le conseil', () => {
+  const histoire = { titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir la Collection' };
+  it('le cadeau du jour passe avant tout', () => {
+    assert.equal(conseilDarius({ ...vide, cadeau: true, aOuvrir: 2, histoire }).bouton, 'Mon cadeau');
+  });
+  it('puis les récompenses à ouvrir, puis l\'événement où il est inscrit', () => {
+    assert.ok(conseilDarius({ ...vide, aOuvrir: 2, tournoiNoel: 'combat' }).texte.includes('2 récompenses'));
+    assert.equal(conseilDarius({ ...vide, tournoiNoel: 'combat', histoire }).lien, '#tournoi-noel');
+    assert.ok(conseilDarius({ ...vide, championnat: 3, histoire }).texte.includes('3 duels'));
+  });
+  it('puis le mode histoire, puis l\'inscription au tournoi, puis la quête du jour', () => {
+    const h = conseilDarius({ ...vide, histoire, tournoiNoel: 'inscription' });
+    assert.ok(h.texte.includes('« Ton style » : régler les actions'));
+    assert.equal(h.lien, '#collection');
+    assert.equal(conseilDarius({ ...vide, tournoiNoel: 'inscription', quete: { texte: 'Ouvrir 1 booster', reste: 1 } }).bouton, 'M\'inscrire');
+    assert.equal(conseilDarius({ ...vide, quete: { texte: 'Réussir 3 feintes en combat', reste: 2 } }).texte, 'Ta quête du jour : réussir 3 feintes en combat (encore 2).');
+  });
+  it('rien à faire : la Carrière', () => assert.equal(conseilDarius(vide).lien, '#arene'));
+  it('déjà sur le bon écran : « Compris », sans lien', () => {
+    assert.deepEqual((({ lien, bouton }) => ({ lien, bouton }))(conseilDarius({ ...vide, ecran: '#collection', histoire })), { lien: '', bouton: 'Compris' });
+    assert.deepEqual((({ lien, bouton }) => ({ lien, bouton }))(conseilDarius({ ...vide, ecran: '', cadeau: true })), { lien: '', bouton: 'Compris' });
+    assert.equal(conseilDarius({ ...vide, ecran: '#menu', cadeau: true }).bouton, 'Compris');
+  });
+});

@@ -324,6 +324,20 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
     - Une partie d'essai gagnée rapporte un **booster classique, une fois par tutoriel** ; pas de progression ni de quête. En durée infinie, Cocoach ne monte pas de niveau. Arène : ordinateur facile. Tournois d'essai : gratuits, 6 lutteurs pour l'individuel, l'équipe de Mon Club pour l'équipe, sans aucun gain ; refusés si un tournoi est en cours.
   - Un tutoriel n'est proposé que si le joueur a accès au style de jeu : sinon le bouton est grisé avec la raison (le tournoi par équipe demande Mon Club au niveau voulu avec 5 lutteurs).
 
+### Coup de pouce de Darius (06/12/2026)
+- Sur les écrans de menu (ceux qui ont la barre d'onglets du bas), après **5 secondes** sans toucher l'écran
+  (`REGLES.coupDePouce.inactiviteMs`), un petit rond doré avec le visage de Darius clignote en bas à droite.
+  Il ne vient **qu'une fois par écran** (il revient quand on change d'écran) et disparaît dès qu'on touche ailleurs.
+- Jamais pendant un combat, le tutoriel, un combat en ligne, ni par-dessus une fenêtre ou une scène déjà ouverte.
+- Un appui ouvre une bulle de Darius qui dit, en une phrase, la chose la plus utile à faire, dans cet ordre :
+  cadeau du jour, récompenses à ouvrir, Tournoi de Noël (combat ou récompense), Championnat (duels à jouer),
+  quête en cours du mode histoire, inscription au Tournoi de Noël, quête du jour, sinon la Carrière.
+  Boutons « Plus tard » et celui qui y mène ; « Compris » si le joueur est déjà sur le bon écran.
+- Actif pour **tous les joueurs pendant leurs 10 premiers jours** (`joursNouveau`) : depuis leur premier jour de jeu,
+  ou, pour les joueurs d'avant, depuis le premier jour où leur téléphone voit le coup de pouce. Ensuite, il se
+  rallume (ou se coupe) dans **Profil → Réglages → Conseils de Darius** (réglage gardé sur le téléphone).
+- Règles : `src/page/coup-de-pouce.ts` (tests : `tests/coup-de-pouce.test.ts`) ; affichage : `src/page/ecrans/coup-de-pouce.ts`.
+
 ### Collection
 
 - Ordre des sections (28/11/2026) : en tri par niveau ou par rareté, « Champions du Monde » en premier (les 12 cartes, les cartes montées Champion par fusion comprises), puis « Créateurs » (cartes des codes créateurs), puis les autres niveaux. Dans chaque section, les cartes possédées sont rangées de la plus haute rareté actuelle à la plus basse. Une carte ouverte ou verrouillée s'affiche centrée, avec une croix pour fermer ; la fenêtre commence sous la zone protégée du haut de l'iPhone (heure, batterie, encoche) et finit au-dessus de la barre d'accueil, pour que la croix reste toujours accessible (0.90.1, Corentin, 05/12/2026).

@@ -896,6 +896,10 @@ export const REGLES = {
     prixSortieParMillion: 10,
     prixCacheParMillion: 0.1,
   },
+  // Coup de pouce de Darius (Corentin, 06/12/2026) : sur les écrans de menu, après `inactiviteMs` sans toucher l'écran,
+  // un petit rond de Darius clignote (une fois par écran) ; il ouvre un court conseil sur ce que le joueur a à faire.
+  // Actif pour tous les joueurs pendant leurs `joursNouveau` premiers jours, puis à réactiver dans le Profil.
+  coupDePouce: { inactiviteMs: 5000, joursNouveau: 10 },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat

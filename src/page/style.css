@@ -3213,6 +3213,12 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .bouton-bug:hover, .bouton-bug:focus-visible { opacity: 1; }
 /* Bouton JARVIS (02/12/2026) : son visage dans le rond, déplaçable sur l'accueil. */
 .bouton-bug { touch-action: none; overflow: hidden; opacity: .85; border-color: rgba(79, 179, 255, .7); box-shadow: 0 0 8px rgba(79, 179, 255, .45); }
+/* Coup de pouce de Darius (06/12/2026) : rond qui clignote en bas à droite après quelques secondes sans activité. */
+.coup-de-pouce { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); z-index: 900; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2px solid #f5b700; background: #10182e; overflow: hidden; cursor: pointer; animation: pouce-clignote 1.2s ease-in-out infinite, pouce-arrive .35s ease-out; }
+.coup-de-pouce img, .coup-de-pouce svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes pouce-clignote { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); opacity: 1; } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .5), 0 0 18px 4px rgba(245, 183, 0, .45); opacity: .75; } }
+@keyframes pouce-arrive { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coup-de-pouce { animation: none; box-shadow: 0 0 0 4px rgba(245, 183, 0, .6); } }
 .bouton-bug img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .bouton-bug.glisse { opacity: 1; transform: scale(1.25); transition: transform .1s; }
 .fj-tete { display: flex; gap: 10px; align-items: center; }
