@@ -3,7 +3,7 @@
 // - Connecté et sauvegarde réussie : une petite bulle « Bon retour, <pseudo> ! · Connecté, sauvegardé ».
 // - Connecté mais sauvegarde en échec : fenêtre « Réessayer » / « Jouer ».
 // - Pas connecté : fenêtre « Créer un compte » / « J'ai déjà un compte » / « Jouer quand même » (rappelée
-//   à chaque ouverture).
+//   à chaque ouverture où rien d'autre n'a été montré : une fenêtre à la fois, 06/12/2026).
 // Un appareil neuf garde l'écran « Nouveau joueur / J'ai déjà un compte » (beta.ts). Rien ne s'affiche à
 // l'ouverture par un lien (paiement, clan, parrainage, invitation), en combat en ligne ou au tutoriel,
 // ni pour un tout nouveau joueur (aucune progression encore).
@@ -11,6 +11,7 @@
 import { collectionNeuve, compteActuel, doitAccueillirRetour } from '../compte';
 import { estPremierJour } from '../prise-en-main';
 import { jourParis } from '../phrases-chargement';
+import { rappelCompteAuPlusTard } from '../lendemain';
 export { ouvertureParLien } from '../compte';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
@@ -38,12 +39,31 @@ function bulle(titre: string, texte: string) {
   setTimeout(() => b.remove(), DELAI_BULLE_MS);
 }
 
+// Une fenêtre à la fois (06/12/2026) : note si une autre fenêtre (scène, annonce…) s'ouvre pendant cette ouverture.
+function surveillerFenetres(): () => boolean {
+  let vu = false;
+  const o = new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.matches('.voile, .scene-dialogue')) vu = true;
+  });
+  o.observe(document.body, { childList: true });
+  return () => { o.disconnect(); return vu || !!document.querySelector('.voile, .scene-dialogue'); };
+}
+
+const ATTENTE_ACCUEIL_MS = 1200; // le temps que l'accueil montre sa propre fenêtre, s'il en a une
+
 export async function accueillirRetour(parLien: boolean) {
   const c = S.collection;
   if (!doitAccueillirRetour({ coach: c.coach, neuve: collectionNeuve(c), parLien, tuto: S.tuto, enLigne: S.mode === 'ligne', hash: location.hash, premierJour: estPremierJour(c, jourParis(Date.now())) })) return;
+  const autreFenetre = surveillerFenetres();
   const compte = compteActuel();
   if (compte) await premiereSynchro.catch(() => {});
   if (!(await quandLibre()) || S.mode === 'ligne' || S.tuto) return;
+  if (!compte) {
+    await new Promise((r) => setTimeout(r, ATTENTE_ACCUEIL_MS));
+    // Déjà une fenêtre à cette ouverture : le rappel attend la prochaine.
+    if (rappelCompteAuPlusTard(autreFenetre(), false) || !(await quandLibre())) return;
+    if (!['', '#', '#menu'].includes(location.hash)) return; // parti jouer entre-temps : la prochaine fois
+  } else autreFenetre();
   const pseudo = S.collection.coach ?? 'Coach';
   if (compte && etatSynchro !== 'echec') return bulle(`Bon retour, ${pseudo} !`, `☁ Connecté (${compte.email}) · progression sauvegardée en ligne`);
   const f = compte

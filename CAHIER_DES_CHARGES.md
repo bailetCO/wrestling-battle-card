@@ -704,6 +704,11 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
     - **une seule fenêtre par retour à l'accueil**, la Communauté comprise : elle ne passe que s'il n'y a rien d'autre à montrer.
   - Les joueurs d'avant le 06/12/2026 ne sont pas concernés (`priseEnMain` et `premierJour` à null). Code : `src/page/prise-en-main.ts`.
 - **Ordre des annonces de l'accueil** (06/12/2026) : l'événement en cours (Noël, puis Nemea) passe avant la D1 et l'entraînement du pôle, car il ne dure qu'un temps et rapporte des récompenses.
+- **Le retour d'un joueur** (06/12/2026, Corentin : « le parcours du lendemain ») :
+  - **Le lendemain de son premier jour** (ou plus tard), une fois, avant les autres fenêtres : Darius l'accueille (« De retour sur le tapis ! ») et lui montre son cadeau du jour et ses récompenses à ouvrir. Boutons « Prendre mon cadeau » (la récompense du jour s'ouvre), « Ouvrir mes récompenses », « Plus tard ». Rien à prendre : pas de fenêtre. Les joueurs d'avant ne sont pas concernés.
+  - **Une fenêtre à la fois** : « Bon retour, tu n'es pas connecté » ne s'ouvre qu'à une ouverture du jeu où l'accueil n'a rien montré d'autre (sinon, à la prochaine). Un joueur connecté garde sa petite bulle, et l'alerte si sa sauvegarde a échoué.
+  - **Aide avant le mur** : après **2 défaites de Carrière d'affilée** (`REGLES.rappels.defaitesCarrierePourConseil`, Carrière du Personnage comprise), s'il a des récompenses fermées, Darius lui conseille sur l'écran de fin de les ouvrir puis de choisir sa meilleure carte, avec un bouton « Ouvrir mes récompenses ». Une victoire de Carrière remet la série à zéro.
+  - **Bouton qui brille** : à partir de **5 récompenses à ouvrir** (`REGLES.rappels.recompensesQuiBrillent`), le bouton « X récompenses à ouvrir » de l'accueil brille doucement.
 - **Apparence** : au choix parmi les 48 cartes communes illustrées. Les niveaux gagnés par fusion gardent les illustrations de cette carte.
 - **Chiffres et style** : ceux de la commune choisie (endurance, force, récupération, famille spéciale). Rareté de départ : Commune.
 - **Nom** : le pseudo du coach (il suit les changements de pseudo). **Nation** : au choix parmi les 12 (noms locaux des actions, bonus de nation des tournois par équipe).
