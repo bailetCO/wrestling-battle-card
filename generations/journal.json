@@ -68,5 +68,6 @@
   {"id": "noel-objets-n1", "niveau": "n1", "fichier": "generations/noel-objets/n1.png", "date": "2026-12-05T23:57"},
   {"id": "noel-objets-n2", "niveau": "n2", "fichier": "generations/noel-objets/n2.png", "date": "2026-12-05T23:59"},
   {"id": "noel-objets-n3", "niveau": "n3", "fichier": "generations/noel-objets/n3.png", "date": "2026-12-06T00:01"},
-  {"id": "afrique-4", "niveau": "champion", "fichier": "generations/afrique-4/champion.png", "date": "2026-12-06T00:52"}
+  {"id": "afrique-4", "niveau": "champion", "fichier": "generations/afrique-4/champion.png", "date": "2026-12-06T00:52"},
+  {"id": "europe-4", "niveau": "epique", "fichier": "generations/europe-4/epique.png", "date": "2026-12-06T00:54"}
 ]
