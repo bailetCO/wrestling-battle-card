@@ -4,7 +4,7 @@
 // testé (tests/support.test.ts) et tenu à jour par JARVIS-admin (skill /jarvis) quand un problème est corrigé.
 
 import type { StatutSignalement, ThemeSignalement } from '../../functions/src/signalements-regles';
-import { CHAMPIONNAT } from '../moteur';
+import { CHAMPIONNAT, DEFI_JOUR, EVENEMENT_NOEL, REGLES } from '../moteur';
 
 // Les 7 visages de JARVIS (public/personnages/jarvis/visage-<humeur>.webp).
 export const HUMEURS_JARVIS = ['sourire', 'fier', 'rire', 'serieux', 'etonne', 'malin', 'reflechit'] as const;
@@ -34,7 +34,19 @@ export const FAQ_SUPPORT: QuestionSupport[] = [
   { id: 'noel', mots: ['cartes de noel','carte noel','cartes noel','serie noel'], humeur: 'rire', question: 'Où trouver les cartes de Noël ?',
     reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
   { id: 'en-ligne', mots: ['jouer avec mes amis','jouer avec un ami','ajouter un ami','ajouter des amis','defier'], humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
-    reponse: 'Ajoute-les avec leur code (onglet Amis) ou depuis la liste des joueurs en ligne, puis lance un défi. Tu peux aussi rejoindre un pôle pour la guerre des pôles.' },
+    reponse: 'Affronte un ami avec un code de salle (Combat entre amis), puis ajoute-le en ami. Si vous êtes amis tous les deux, combat, échange et message apparaissent à côté de son pseudo. Rejoins aussi un pôle pour son Championnat par équipe.' },
+  { id: 'endurance', mots: ['endurance','zone verte','zone rouge','precision','rate mon action','action ratee'], humeur: 'reflechit', question: 'Pourquoi mon action rate-t-elle ?',
+    reponse: `Regarde la barre d'endurance : en zone verte, l'action réussit à coup sûr ; en orange, ${Math.round(REGLES.precision.chanceOrange * 100)} % de chances ; en rouge, ${Math.round(REGLES.precision.chanceRouge * 100)} %. Une défense ou une feinte de temps en temps te laisse récupérer.` },
+  { id: 'objets', mots: ['objet','objets','maillot','casque','ecouteurs','chaussures','equiper'], humeur: 'malin', question: 'Comment marchent les objets ?',
+    reponse: 'Touche une carte Lutteur : ses objets sont dans le cadre « Objets », ton stock dans l\'onglet Objets de la Collection. 4 emplacements (maillot, casque ou écouteurs, outil, chaussures), 3 niveaux. Tu peux les retirer quand tu veux. On les gagne aux événements : quêtes, défi du jour, Marché.' },
+  { id: 'defi-jour', mots: ['defi du jour','defi de claude','defi quotidien'], humeur: 'fier', question: 'C\'est quoi le Défi du jour ?',
+    reponse: `Un combat imposé chaque jour, dans l'écran Combat. En semaine : ${DEFI_JOUR.semaine.medailles} médailles et ${DEFI_JOUR.semaine.pieces} pièces ; le week-end : un booster. Moins tu fais d'essais, plus tu gagnes (le 1er essai ne compte pas).` },
+  { id: 'jetons', mots: ['jeton','jetons','marche de noel','flocon'], humeur: 'rire', question: 'À quoi servent les jetons ❄ ?',
+    reponse: `Pendant Noël, ils se dépensent au Marché de Noël (Boutique) : styles, cartes, boosters et objets. Après l'événement, chaque jeton restant devient ${EVENEMENT_NOEL.jetons.piecesParJeton} pièces.` },
+  { id: 'equipes', mots: ['plusieurs equipes','nouvelle equipe','bonus d equipe','bonus equipe','mon equipe'], humeur: 'sourire', question: 'Comment avoir plusieurs équipes et un bonus ?',
+    reponse: `Mon équipe en compte jusqu'à ${REGLES.equipe.niveauxEquipes.length}, ouvertes aux niveaux de compte ${REGLES.equipe.niveauxEquipes.join(', ')}. Bonus pour des cartes d'une même nation, spéciale ou série (coach compris) : ${REGLES.equipe.paliers.map((p) => `${p.cartes} = +${p.bonus} %`).join(', ')}.` },
+  { id: 'reactions', mots: ['reaction','reactions','badge','badges','emoji'], humeur: 'sourire', question: 'Comment avoir des réactions et des badges ?',
+    reponse: 'Dans Profil, « Mes réactions » : 8 sont offertes, 8 autres se gagnent avec ton niveau et tes badges. Les badges se débloquent au fil de tes exploits et restent à vie dans ton profil.' },
   { id: 'd1', mots: ['d1','championnat par equipe','championnat','inscrire mon equipe','inscription equipe'], humeur: 'fier', question: 'C\'est quoi la D1 par équipe ?',
     reponse: `Un championnat entre joueurs, annoncé par Darius et dans le chat quand les inscriptions ouvrent. Inscris Mon équipe (5 lutteurs et ton coach) dans Tournois, pour ${CHAMPIONNAT.inscription} pièces. Puis un tour tous les ${CHAMPIONNAT.tourJours} jours : tes 5 duels contre l'équipe d'un autre joueur, jouée par l'ordinateur. Chaque match gagné rapporte ${CHAMPIONNAT.match.medailles} médailles et ${CHAMPIONNAT.match.pieces} pièces.` },
   { id: 'entrainement-pole', mots: ['entrainement du jour','stage de la semaine','quete du pole','quetes du pole'], humeur: 'sourire', question: 'C\'est quoi l\'Entraînement du jour et le Stage de la semaine ?',

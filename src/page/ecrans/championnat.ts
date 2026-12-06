@@ -4,7 +4,7 @@
 // Règles : src/page/championnat.ts ; serveur : functions/src/championnat.ts.
 
 import { etatTournoi, type EtatBanniere } from '../ordre-bannieres';
-import { CHAMPIONNAT, trouverLutteur, type DefLutteur } from '../../moteur';
+import { CHAMPIONNAT, REGLES, trouverLutteur, type DefLutteur } from '../../moteur';
 import { Partie } from '../partie';
 import { sauver, possede } from '../collection';
 import { maintenant } from '../heure';
@@ -12,7 +12,7 @@ import { sessionActuelle } from '../firebase';
 import { poserFond } from '../fonds';
 import { sonFin } from '../son';
 import { enregistrerFiche, ID_ADVERSE } from '../personnage';
-import { equipeActive, suivreChangementChampionnat } from '../mon-equipe';
+import { equipeActive, placesEquipe, suivreChangementChampionnat } from '../mon-equipe';
 import { brancherOngletsEquipes, ongletsEquipes } from './mon-equipe';
 import { decompte } from '../tournoi-noel';
 import {
@@ -322,9 +322,12 @@ export function bandeauChampionnat(): string {
   const ordre = c.tirage?.equipes.map((e) => e.uid) ?? [];
   const ligne = p.phase === 'inscriptions' ? `Inscriptions · ⏱ ${decompte(c.finInscriptions, now)}`
     : p.phase === 'tour' ? `${nomTour(ordre, c.tours ?? [], p.tour)} · ⏱ ${decompte(new Date(new Date(c.finInscriptions).getTime() + (p.tour + 1) * c.dureeTour * 60_000).toISOString(), now)}` : 'Résultats';
-  const titre = action === 'inscription' ? 'inscris ton équipe !' : action === 'match' ? 'à toi de jouer !' : action === 'recompense' ? 'ta récompense t\'attend !'
+  const manque = REGLES.equipe.places - placesEquipe(S.collection); // places de Mon équipe encore fermées (P5)
+  const titre = action === 'inscription' && manque > 0 ? `encore ${manque} place${manque > 1 ? 's' : ''} à ouvrir dans Mon équipe`
+    : action === 'inscription' ? 'inscris ton équipe !' : action === 'match' ? 'à toi de jouer !' : action === 'recompense' ? 'ta récompense t\'attend !'
     : p.phase === 'inscriptions' ? 'équipe inscrite ✓' : 'suis les résultats';
-  const statut = action === 'inscription' ? '<span class="lbe-statut compte">S\'inscrire</span>'
+  const statut = action === 'inscription' && manque > 0 ? '<span class="lbe-statut recupere">Voir</span>'
+    : action === 'inscription' ? '<span class="lbe-statut compte">S\'inscrire</span>'
     : action === 'match' ? '<span class="lbe-statut a-recuperer">Jouer mon match</span>'
     : action === 'recompense' ? `<span class="lbe-statut a-recuperer">${icone('statut-a-recuperer')} À récupérer</span>`
     : '<span class="lbe-statut recupere">Voir</span>';
