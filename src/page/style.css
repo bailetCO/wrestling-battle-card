@@ -3954,3 +3954,10 @@ body.chrono-urgent .combat .choisis-vite {
 .marque-quetes .q-objet { color: #ff8a8f; }
 /* Fondateurs de la marque (06/12/2026) : badge exclusif sous « Sponsor Collection ». */
 .cs-fondateur { position: absolute; left: 50%; top: calc(50% + 14.2cqw); transform: translateX(-58%); z-index: 3; white-space: nowrap; padding: .6cqw 2.2cqw; border-radius: 1cqw; background: linear-gradient(180deg, #e8323e, #a5141e); border: .35cqw solid #f4f1ea; box-shadow: 0 .4cqw 1.2cqw rgba(0,0,0,.6); font: 800 2.6cqw/1 var(--police); letter-spacing: .3cqw; text-transform: uppercase; color: #fff; pointer-events: none; }
+
+/* Boutique « Objets de lutteur » (06/12/2026) : onglets par collection ; un onglet hors de son événement est grisé. */
+.onglets-objets { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+.onglets-objets button { min-width: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.onglets-objets button.ferme { opacity: .5; cursor: default; }
+.onglets-objets button small { font: 600 11px var(--police); opacity: .9; }
+.boutique-objets .obj-choix { display: grid; gap: 8px; margin-top: 8px; }

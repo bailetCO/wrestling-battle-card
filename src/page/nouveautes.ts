@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.109.0';
+export const VERSION = '0.110.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.110.0',
+    date: '2026-12-06',
+    lignes: [
+      'Nouveau dans la Boutique : les objets de lutteur ! Chaque jour, 3 objets classiques en pièces (6 avec le Pass Lutteur).',
+      'Un onglet par événement : Nemea pendant l\'événement Nemea, Noël pendant Noël (en jetons).',
+    ],
+  },
   {
     version: '0.109.0',
     date: '2026-12-06',

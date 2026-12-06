@@ -7,8 +7,7 @@ import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet
 import { estAdmin } from '../dev';
 import { jourDe } from '../club';
 import { marquesVisibles } from '../marques';
-import { fermerFenetre, ouvrirFenetre } from './combat';
-import { acheterObjetStand, objetsAuStand, prixObjetNemea } from '../objets-nemea';
+import { ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 import { icone } from './icones';
 
@@ -125,26 +124,3 @@ let aOuvrir: (() => void) | null = null;
 export const surOuvrirObjets = (f: () => void) => { aOuvrir = f; };
 const ouvrirOngletObjets = () => aOuvrir?.();
 
-// Stand Nemea (étape 3 Nemea) : les objets Nemea I et II en pièces, pendant l'événement (aperçu administrateur avant).
-// `refaire` réaffiche l'écran avec un message.
-export function fenetreStandNemea(jour: string, refaire: (msg?: string) => void) {
-  const c = S.collection;
-  const lignes = objetsAuStand().map((id) => {
-    const prix = prixObjetNemea(id)!;
-    const ok = c.dollars >= prix;
-    return `<div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}${nbObjets(c, id) ? ` <small>×${nbObjets(c, id)}</small>` : ''}</b><small>${effetObjet(id)}</small></div><button class="achat petit-bouton${ok ? '' : ' attenue'}" data-objet-acheter="${id}" ${ok ? '' : 'disabled'}>${prix} ${icone('piece', 'prix-ico')}</button></div>`;
-  }).join('');
-  const f = ouvrirFenetre(`
-    <h2><span class="badge-nemea">Nemea</span> Stand Nemea <small>${icone('piece', 'prix-ico')} ${c.dollars.toLocaleString('fr-FR')}</small></h2>
-    <p class="note">Un objet acheté va dans ton inventaire : pose-le depuis la fiche d'une carte. Bonus de série : ${reglesSerieNemea()}. Les objets III se gagnent avec les quêtes Nemea.</p>
-    <div class="obj-choix">${lignes}</div>
-    <div class="deck-boutons"><button class="lien" data-fermer>Fermer</button></div>`, true);
-  f.querySelectorAll<HTMLButtonElement>('[data-objet-acheter]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.objetAcheter!;
-    const pb = acheterObjetStand(S.collection, id, jour);
-    if (pb) { b.textContent = pb; return; }
-    sauver(S.collection);
-    fermerFenetre();
-    refaire(`${nomObjet(id)} ajouté : pose-le depuis la fiche d'une carte (onglet Objets).`);
-  }));
-}
