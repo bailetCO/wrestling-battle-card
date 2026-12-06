@@ -33,6 +33,8 @@ Lots :
   stand gourmand Prozis ; chacune Légendaire puis Champion. Pièces `@page/` (logo et produits Prozis) : à prendre sur la
   page https://claude.ai/artifact/XfTpCZYpwopVGQP7FptEwd. Sorties : `generations/noel-jo-nemea/` et `generations/noel-jo-prozis/`.
 - `nouveaux-createurs.json` (06/12/2026) : Tony, Micka, Eric, Aldric, Virgil, Axel (cartes Créateur), puis les 7 avec Stephan
-  (cartes Classique en 3 niveaux : Épique, Légendaire, Champion du Monde ; chacune joint sa carte Créateur déjà générée), puis Virgil et Axel (édition Grand Champion, look à confirmer).
+  (cartes Classique en 3 niveaux : Épique, Légendaire, Champion du Monde ; chacune joint sa carte Créateur déjà générée), puis Virgil et Axel (édition Grand Champion : cage, ceinture dorée, noir et or, victoire écrasante).
+  Fiches `retouche-createur-*` (Tony, Micka, Eric, Aldric) : refaire les images déjà générées, plus peintes, contours plus marqués
+  (demande de Corentin) ; elles remplacent les fichiers du même nom. Virgil et Axel : le prompt Créateur demande déjà ce rendu.
   Photos `@page/` sur la page https://claude.ai/artifact/V4FRziqTE4ZA81psX8RQ1v. Sorties : `generations/createur-<nom>/`,
   `generations/classique-<nom>/`, `generations/grand-champion-<nom>/`.
