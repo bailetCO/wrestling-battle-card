@@ -196,3 +196,22 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 ### Diffère encore de la maquette
 - La maquette met le titre et le texte dans la bulle de Darius ; le jeu garde la bulle courte de Darius et le panneau de texte en dessous (texte du tutoriel inchangé).
 - La maquette montre trois lutteurs différents (commune, épique, légendaire) ; j'ai pris le même lutteur à trois raretés, ce qui montre mieux la fusion et utilise le lutteur du combat express (Lukas Müller n'a pas d'image en commune).
+
+## Étape 2 (série 2) : le compte, réglages en interrupteurs
+
+### Plan
+- Écran « Mon profil » (`#profil`), bloc Réglages : Son, Vibrations et Conseils de Darius deviennent de vrais interrupteurs à bascule (vert = activé), qui s'appliquent d'un toucher. Le volume et le bouton « Essayer » restent dans leur fenêtre (ligne « Volume et essai du son › »). Notifications garde sa fenêtre (il faut l'autorisation du téléphone).
+- « Invitations au combat classé » : la case à cocher devient un interrupteur.
+- Langue, version, aide et contact : inchangés.
+
+### Fait (étape 2)
+- `bascule()` et `basculer()` dans `src/page/ecrans/profil.ts` (boutons `role="switch"`, lisibles par les lecteurs d'écran) ; styles `i.bascule` en fin de `style.css`.
+- La ligne Vibrations n'apparaît que si le téléphone sait vibrer (pas sur iPhone), comme dans la fenêtre du son.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau. Essayé dans le navigateur : toucher « Son » coupe le son, et la fenêtre du son l'affiche bien coupé.
+
+### Diffère encore de la maquette
+- Langue : la maquette affiche « English · bientôt » ; je ne l'ai pas ajouté (ce serait annoncer une traduction).
+- L'encadré de sauvegarde garde ses boutons actuels (« Créer un compte », « J'ai déjà un compte… ») au lieu de « Avec Google » / « Avec mon e-mail » : la fenêtre de compte propose déjà les deux.
+
+### Questions pour Corentin
+- Afficher « English · bientôt » à côté de « Français » ? (seulement si la traduction est vraiment prévue)

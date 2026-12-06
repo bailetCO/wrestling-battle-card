@@ -9,6 +9,7 @@ import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
 import { changerDeCompte, etatSynchro, fenetreCompte, indicateurCompte, rechargerProgression } from './compte';
 import { fenetreReglagesSon } from './reglages-son';
+import { changerReglages, reglages, vibrationsPossibles } from '../son';
 import { fenetreNotifications } from './notifications';
 import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
 import { brancherPiedMenu, piedMenu } from './beta';
@@ -80,7 +81,7 @@ export function ecranProfil() {
       </section>
       <section class="bloc">
         <h2>Invitations au combat classé</h2>
-        <label class="case"><input type="checkbox" data-pf-invitations ${invitationsActivees() ? 'checked' : ''}> ⚔️ Me prévenir quand un joueur cherche un adversaire classé</label>
+        ${bascule('data-pf-invitations', '⚔️ Me prévenir quand un joueur cherche un adversaire classé', invitationsActivees())}
         <p class="note">Une petite fenêtre « Combattre » s'affiche en haut de l'écran (jamais pendant un combat, un dialogue ou une récompense). Le premier qui la touche affronte ce joueur.</p>
       </section>
       <section class="bloc">
@@ -107,8 +108,10 @@ export function ecranProfil() {
       </section>
       <section class="bloc pf-reglages">
         <h2>Réglages</h2>
-        <button type="button" class="pf-interrupteur" data-pf-son><span>${icone('son', 'pf-ico')} Son et vibrations</span><i aria-hidden="true">›</i></button>
-        <button type="button" class="pf-interrupteur" data-pf-conseils aria-pressed="${coupDePouceEnMarche()}"><span><img class="pf-ico" src="personnages/darius/visage.webp" alt="" width="22" height="22"> Conseils de Darius</span><b>${coupDePouceEnMarche() ? 'Oui' : 'Non'}</b></button>
+        ${bascule('data-pf-son', `${icone('son', 'pf-ico')} Son`, reglages().son)}
+        ${vibrationsPossibles() ? bascule('data-pf-vib', 'Vibrations', reglages().vibrations) : ''}
+        <button type="button" class="pf-interrupteur" data-pf-volume><span>${icone('son', 'pf-ico')} Volume et essai du son</span><i aria-hidden="true">›</i></button>
+        ${bascule('data-pf-conseils', '<img class="pf-ico" src="personnages/darius/visage.webp" alt="" width="22" height="22"> Conseils de Darius', coupDePouceEnMarche())}
         <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
         <div class="pf-interrupteur fixe"><span>Langue</span><b>Français</b></div>
         <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
@@ -141,24 +144,34 @@ export function ecranProfil() {
     if (bloc) requestAnimationFrame(() => { bloc.scrollIntoView({ behavior: 'smooth', block: 'start' }); bloc.classList.add('tb-vise'); });
   }
   void verifierPortefeuille();
-  app.querySelector<HTMLInputElement>('[data-pf-invitations]')?.addEventListener('change', (ev) => changerInvitations((ev.target as HTMLInputElement).checked));
+  basculer('[data-pf-invitations]', () => { changerInvitations(!invitationsActivees()); return invitationsActivees(); });
   app.querySelector('[data-pf-recharger]')?.addEventListener('click', () => void rechargerProgression());
   app.querySelector('[data-pf-changer]')?.addEventListener('click', () => void changerDeCompte());
   app.querySelector('[data-pf-retour]')?.addEventListener('click', () => fenetreCompte('', true));
-  app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
+  // Refonte 2 (06/12/2026) : son et vibrations en interrupteurs ; le volume et l'essai restent dans leur fenêtre.
+  basculer('[data-pf-son]', () => changerReglages({ son: !reglages().son }).son);
+  basculer('[data-pf-vib]', () => changerReglages({ vibrations: !reglages().vibrations }).vibrations);
+  app.querySelector('[data-pf-volume]')!.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
   // Conseils de Darius (06/12/2026) : actifs les 10 premiers jours, puis à rallumer ici (ou à couper).
-  app.querySelector('[data-pf-conseils]')!.addEventListener('click', (ev) => {
-    const bt = ev.currentTarget as HTMLButtonElement;
-    changerReglageCoupDePouce(coupDePouceEnMarche() ? 'non' : 'oui');
-    bt.setAttribute('aria-pressed', String(coupDePouceEnMarche()));
-    bt.querySelector('b')!.textContent = coupDePouceEnMarche() ? 'Oui' : 'Non';
-  });
+  basculer('[data-pf-conseils]', () => { changerReglageCoupDePouce(coupDePouceEnMarche() ? 'non' : 'oui'); return coupDePouceEnMarche(); });
   app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());
   // Depuis le 30/11/2026, l'invitation « Donner mon avis » et le menu « Plus » sont ici (plus sur l'accueil).
   brancherAvis();
   brancherPiedMenu();
   window.scrollTo(0, 0);
+}
+
+// Refonte 2 (06/12/2026) : un réglage oui/non en interrupteur à bascule (maquette Compte.dc.html).
+// attr : l'attribut qui repère la ligne ; le texte peut contenir une icône.
+function bascule(attr: string, texte: string, actif: boolean): string {
+  return `<button type="button" class="pf-interrupteur" role="switch" aria-checked="${actif}" ${attr}><span>${texte}</span><i class="bascule" aria-hidden="true"></i></button>`;
+}
+// Branche un interrupteur : changer() applique le réglage et renvoie son nouvel état.
+function basculer(sel: string, changer: () => boolean) {
+  app.querySelector<HTMLButtonElement>(sel)?.addEventListener('click', (ev) => {
+    (ev.currentTarget as HTMLButtonElement).setAttribute('aria-checked', String(changer()));
+  });
 }
 
 // Double vérification de l'administrateur (30/11/2026) : e-mail reconnu, mais fiche admins/<identifiant>
