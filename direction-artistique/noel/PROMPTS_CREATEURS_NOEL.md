@@ -101,7 +101,7 @@ publiés) ne change pas.
   **Déjà choisis (Corentin, 06/12/2026)** : Johnny et Marwan, fondateurs de Nemea, au stand Nemea (Johnny côté vêtements,
   Marwan côté chaussures) ; prompts : lot `outils/pieces-a-joindre/lots/noel-wbc-nemea.json`. ✅ Intégrés le 06/12/2026
   (modèles iran-2 et kazakhstan-2, partagés avec la collection classique comme StickiFlo).
-  **Cocoach, vendeur de la marque WBC Game** (Corentin, 06/12/2026) : 3e carte, Légendaire puis Champion, lot
+  **Cocoach au stand gourmand WBC Game** (crêpes et sucreries, Corentin, 06/12/2026) : 3e carte, Légendaire puis Champion, lot
   `noel-wbc-cocoach.json` ; chiffres de turquie-1 avec ses propres actions (feintes et ceintures). Reste 3 lutteurs.
   Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
   03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand

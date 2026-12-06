@@ -26,6 +26,6 @@ Lots :
 - `noel-wbc-nemea.json` : Johnny et Marwan en version Noël, groupe « maillot WBC » (dévoilé le 15 décembre) : Légendaire puis
   Champion du Monde au stand Nemea du marché de Noël WBC (06/12/2026), page https://claude.ai/artifact/NUejJ8Edxoshi99W9hwm88
   (mêmes photos `@page/`). Sorties : `generations/noel-johnny/` et `generations/noel-marwan/`.
-- `noel-wbc-cocoach.json` : Cocoach vendeur de la marque WBC Game, 3e carte du groupe « maillot WBC » (06/12/2026) : Légendaire
+- `noel-wbc-cocoach.json` : Cocoach au stand gourmand WBC Game (crêpes et sucreries, version 2), 3e carte du groupe « maillot WBC » (06/12/2026) : Légendaire
   puis Champion du Monde, même marché de Noël, page https://claude.ai/artifact/8i6cNbJak5S9AxWw1QrrMg (aucune photo).
   Sorties : `generations/noel-cocoach-wbc/`.
