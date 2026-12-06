@@ -8,6 +8,7 @@ import { possede, sauver } from '../collection';
 import { etapeArene } from '../arene';
 import { ETAPES } from '../histoire';
 import { ETAPES_GUIDEES, TEXTE_LIBRE, TEXTE_LIBRE_SUITE, TUTO_COMBAT, ecransTutoriel, reglesHTML, type EtapeGuidee } from '../aide';
+import { commencerPriseEnMain } from '../prise-en-main';
 import { FOND_AVENIR, FOND_RENFORT, etapesPremierCombat, lutteurRenfort, sceneAvenir, sceneRenfort, sparringDarius } from '../premier-combat';
 import { creerHasard } from '../../moteur';
 import { montrerScene } from './progression';
@@ -191,6 +192,8 @@ export function ecranFinTutoriel() {
     // Nouveau joueur : Darius le félicite, puis il crée son lutteur (écran suivant, par la navigation).
     premierCombat = false;
     etapesEnCours = ETAPES_GUIDEES;
+    commencerPriseEnMain(S.collection); // les combats suivants : sans tutoriel ni annonce (prise-en-main.ts)
+    sauver(S.collection);
     poserFond(FOND_AVENIR);
     app.innerHTML = ''; // le fond se voit (il est caché derrière l'écran de combat)
     montrerScene(['premier-avenir'], sceneAvenir(lutteurPrete), () => window.dispatchEvent(new HashChangeEvent('hashchange')));

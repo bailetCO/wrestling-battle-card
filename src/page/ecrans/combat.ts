@@ -1,4 +1,5 @@
 import { noterFin } from '../combats-classes';
+import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
@@ -1193,7 +1194,7 @@ export function choisir(choixHumain: Choix) {
   const choixOrdi = S.partie.choixOrdi();
   const apercu = S.partie.apercuPourHumain(choixOrdi.action);
   // Tour guidé : pas de Vision de jeu, le guide dit déjà quoi jouer.
-  if (apercu && !etapeGuidee()) fenetreInitiative(choixHumain, choixOrdi, apercu);
+  if (apercu && !etapeGuidee() && !enPriseEnMain(S.collection)) fenetreInitiative(choixHumain, choixOrdi, apercu);
   else suite(choixHumain, choixOrdi);
 }
 
