@@ -1502,6 +1502,15 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     du Marché). La ligne « Objets de lutteur » du Marché de Noël (« Voir ») ouvre cet onglet.
 - Écran : `src/page/ecrans/boutique-objets.ts`.
 
+### Objets dans les boosters (0.111.0, Corentin, 06/12/2026)
+- En plus de ses cartes, un booster peut contenir **un objet de lutteur classique** (`REGLES.collection.objetsEnBooster`) :
+  - booster **classique** : jamais ;
+  - booster **rare** : **30 %**, un objet **I** ;
+  - booster **épique** : **50 %**, un objet **I**, ou **II une fois sur trois** ; jamais de III.
+- L'objet (au hasard parmi les 10 du niveau) va dans l'inventaire et se révèle après les cartes, puis dans le
+  récapitulatif. Tous les boosters rares et épiques comptent : achetés, offre du jour, gagnés en combat. Les chances
+  sont écrites dans la Boutique (« Chances d'obtention »). Logique : `objetEnBooster` (`src/page/collection.ts`).
+
 ## Badges peints (0.103.1, 05/12/2026)
 - Planche G1 de Corentin découpée sur fond transparent, 192 × 192 px : `public/ui/badges/<id du badge>.webp` (12 fichiers, un par badge de `BADGES`, `src/page/stats-joueur.ts`). Elles remplacent les icônes provisoires dans « Mon profil » et la fiche des autres joueurs ; les badges pas encore gagnés restent en gris.
 

@@ -377,6 +377,13 @@ export const REGLES = {
     // Les cartes sont tirées parmi les 15, doublons possibles, selon le poids de leur rareté.
     // Booster épique (28/11/2026) : 8 cartes, dont au moins 1 épique et 3 rares (les autres au hasard).
     boosters: { classique: { cartes: 3 }, rare: { cartes: 5 }, epique: { cartes: 8, garanties: { epique: 1, rare: 3 } }, chanceRare: 0.25 },
+    // Objets de lutteur dans les boosters (Corentin, 06/12/2026) : un objet classique en plus des cartes. Classique :
+    // jamais ; rare : 30 % (un objet I) ; épique : 50 % (un objet I, ou II une fois sur trois). Pas de III.
+    objetsEnBooster: {
+      classique: { chance: 0, chanceNiveauII: 0 },
+      rare: { chance: 0.3, chanceNiveauII: 0 },
+      epique: { chance: 0.5, chanceNiveauII: 1 / 3 },
+    } as Record<'classique' | 'rare' | 'epique', { chance: number; chanceNiveauII: number }>,
     boostersParVictoire: { arene: 1, enLigne: 2 },
     // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (8 depuis la 0.70.0) et contre un même ami (3).
     // Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières victoires du jour, puis
