@@ -4,17 +4,19 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { changerSession, sessionActuelle } from '../src/page/firebase';
-import { collectionNeuve, connexionGoogle, creerCompteEmail, decision, ecrireEnLigne, lireEnLigne, messageErreur, resumeDe, type SauvegardeEnLigne } from '../src/page/compte';
+import { adresseDejaGoogle, ajouterMotDePasse, collectionNeuve, connexionGoogle, creerCompteEmail, decision, ecrireEnLigne, lireEnLigne, messageErreur, resumeDe, type SauvegardeEnLigne } from '../src/page/compte';
 import { nouvelleCollection } from '../src/page/collection';
 import { exporterSauvegarde } from '../src/page/beta';
 
 type Appel = { url: string; corps: Record<string, unknown> | null; entetes: Record<string, string> };
 let appels: Appel[] = [];
 // Réponses simulées, dans l'ordre des appels.
-function simuler(reponses: (Record<string, unknown> | { erreur: string })[]) {
+// `methodes` : ce que Firebase répond à « quelles façons de se connecter pour cette adresse ? » (createAuthUri).
+function simuler(reponses: (Record<string, unknown> | { erreur: string })[], methodes: string[] = []) {
   appels = [];
   let i = 0;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (/createAuthUri/.test(String(url))) return new Response(JSON.stringify({ signinMethods: methodes }), { status: 200 });
     appels.push({ url: String(url), corps: init?.body ? JSON.parse(String(init.body)) : null, entetes: (init?.headers ?? {}) as Record<string, string> });
     const r = reponses[i++] ?? {};
     if ('erreur' in r) return new Response(JSON.stringify({ error: { message: r.erreur } }), { status: 400 });
@@ -43,6 +45,30 @@ test('Google : si le compte Google existe déjà ailleurs, on s\'y connecte', as
   assert.match(String(appels[2].corps?.postBody), /id_token=jeton-google&providerId=google\.com/);
   assert.equal(s.uid, 'google-9');
   assert.equal(sessionActuelle()?.compte?.email, 'coach@gmail.com');
+});
+
+test('un seul compte par adresse : pas de 2e compte e-mail à une adresse qui a déjà un compte Google', async () => {
+  assert.equal(adresseDejaGoogle(['google.com']), true);
+  assert.equal(adresseDejaGoogle(['password']), false);
+  assert.equal(adresseDejaGoogle(undefined), false);
+  simuler([jetons('anon-7', 't0')], ['google.com']);
+  await assert.rejects(creerCompteEmail('coach@gmail.com', 'secret1'), /COMPTE_GOOGLE/);
+  assert.ok(!appels.some((a) => /accounts:update/.test(a.url)), 'aucun compte créé');
+  assert.match(messageErreur(new Error('Firebase : COMPTE_GOOGLE')), /connecte-toi avec Google, puis ajoute un mot de passe/);
+});
+
+test('compte Google : le mot de passe s\'ajoute au même compte (même identifiant)', async () => {
+  changerSession({ uid: 'google-9', jeton: 'g1', renouvellement: 'r', expire: Date.now() + 3_600_000, compte: { email: 'coach@gmail.com', fournisseur: 'google.com' } });
+  simuler([{ users: [{ providerUserInfo: [{ providerId: 'google.com' }] }] }, jetons('google-9', 'g2')]);
+  await ajouterMotDePasse('secret1');
+  assert.match(appels[1].url, /accounts:update/);
+  assert.deepEqual(appels[1].corps, { idToken: 'g1', password: 'secret1', returnSecureToken: true });
+  assert.equal(sessionActuelle()?.uid, 'google-9');
+  assert.deepEqual(sessionActuelle()?.compte, { email: 'coach@gmail.com', fournisseur: 'google.com' });
+  // déjà un mot de passe : rien n'est changé
+  simuler([{ users: [{ providerUserInfo: [{ providerId: 'google.com' }, { providerId: 'password' }] }] }]);
+  await assert.rejects(ajouterMotDePasse('autre12'), /DEJA_MOT_DE_PASSE/);
+  assert.equal(appels.length, 1);
 });
 
 test('messages d\'erreur en français simple', () => {

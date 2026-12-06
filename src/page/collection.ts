@@ -36,6 +36,7 @@ export interface Collection {
   toutDebloque: boolean; // mode test : toutes les cartes disponibles
   victoires: number;
   defaitesDeSuite: number; // remis à zéro à chaque victoire ou booster de consolation
+  defaitesCarriere: number; // défaites de Carrière d'affilée (06/12/2026) : conseil de Darius d'ouvrir ses récompenses
   aOuvrir: RecompenseAOuvrir[]; // boîte à récompenses : gagnées ailleurs qu'en fin de combat, à ouvrir (cartes déjà dans la collection)
   recompensesEnLigne: string[]; // combats en ligne déjà récompensés (pas de double récompense)
   amis: Record<string, Ami>; // par identifiant de coach
@@ -225,7 +226,7 @@ export function nouvelleCollection(): Collection {
   return {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
-    decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, recompensesEnLigne: [], aOuvrir: [],
+    decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, defaitesCarriere: 0, recompensesEnLigne: [], aOuvrir: [],
     amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, priseEnMain: null, premierJour: null, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
@@ -914,6 +915,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (['rarete', 'nation', 'fusions', 'niveau'].includes(b.tri as string)) c.tri = b.tri as TriCollection;
   if (typeof b.victoires === 'number') c.victoires = b.victoires;
   if (typeof b.defaitesDeSuite === 'number') c.defaitesDeSuite = b.defaitesDeSuite;
+  if (typeof b.defaitesCarriere === 'number' && b.defaitesCarriere >= 0) c.defaitesCarriere = Math.floor(b.defaitesCarriere);
   c.classement = lireClassement(b.classement);
   c.createurs = createurs;
   if (typeof b.createurSoutenu === 'string' && createurs.some((x) => x.code === b.createurSoutenu)) c.createurSoutenu = b.createurSoutenu;

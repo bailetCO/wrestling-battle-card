@@ -1628,10 +1628,11 @@ b.moi { color: #ff8a95; }
 .bc-boutons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .etat-cloud { display: block; margin: -4px 16px 10px; font-size: 13px; color: #9be3a6; text-decoration: none; }
 .fenetre .etat-cloud { margin: 0 0 8px; }
-.form-compte { display: grid; gap: 10px; margin: 8px 0; text-align: left; }
-.form-compte label { display: grid; gap: 4px; font-weight: 700; }
-.form-compte input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: #0b1530; color: var(--texte); }
-.form-compte small { font-weight: 400; color: var(--doux); }
+.form-compte, .form-mdp { display: grid; gap: 10px; margin: 8px 0; text-align: left; }
+.form-compte label, .form-mdp label { display: grid; gap: 4px; font-weight: 700; }
+.form-compte input, .form-mdp input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: #0b1530; color: var(--texte); }
+.form-mdp[hidden], [data-mot-de-passe][hidden] { display: none; }
+.form-compte small, .form-mdp small { font-weight: 400; color: var(--doux); }
 .onglets-compte { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .onglets-compte button { padding: 8px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: transparent; color: var(--doux); font: 700 14px var(--police); }
 .onglets-compte button.actif { border-color: var(--orange); color: var(--texte); background: rgba(242, 163, 58, .15); }
@@ -4010,6 +4011,8 @@ body.chrono-urgent .combat .choisis-vite {
 /* Prise en main d'un nouveau joueur (06/12/2026) : la Carrière brille doucement, pas de pastille « ! » ailleurs. */
 .lobby.prise-en-main .lb-pastille { display: none; }
 .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: brille-carriere 1.6s ease-in-out infinite; }
+/* Le retour d'un joueur (06/12/2026) : beaucoup de récompenses à ouvrir, le bouton brille doucement. */
+.lb-a-ouvrir.brille { animation: brille-carriere 1.6s ease-in-out infinite; }
 @keyframes brille-carriere { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .55), 0 0 22px 6px rgba(245, 183, 0, .45); } }
 @media (prefers-reduced-motion: reduce) { .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: none; box-shadow: 0 0 0 5px rgba(245, 183, 0, .6); } }
 .lb-installer { margin: .3rem 0 0; text-align: center; }

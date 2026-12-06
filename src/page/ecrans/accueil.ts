@@ -1,5 +1,6 @@
 import { lancerPremierCombat } from './tutoriel';
 import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, estPremierJour, finPriseEnMainAAnnoncer } from '../prise-en-main';
+import { CLE_LENDEMAIN, accueilLendemainAMontrer, recompensesBrillent, texteAccueilLendemain } from '../lendemain';
 import { jourParis } from '../phrases-chargement';
 import { proposerCompte, quandLibre } from './retour';
 import { annoncerDeblocages } from './deblocage';
@@ -448,7 +449,8 @@ function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
   const choix = [
     session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat${abandonEnQuittant(session) ? ` (abandon : −${pertesClassement(false).abandon} points)` : ''}</button></div>` : '',
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
-    n ? `<a class="principal lien-bouton lb-a-ouvrir" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
+    // Beaucoup de récompenses en attente : le bouton brille (06/12/2026).
+    n ? `<a class="principal lien-bouton lb-a-ouvrir${recompensesBrillent(n) ? ' brille' : ''}" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
     // Prise en main finie (06/12/2026) : « Installer le jeu » tant qu'il n'est pas installé, sous les récompenses à ouvrir.
     S.collection.priseEnMain === 0 && !jeuInstalle() ? '<p class="lb-installer"><button class="secondaire" type="button" data-installer-accueil>Installer le jeu sur ton téléphone</button></p>' : '',
     bandeauCompte(),
@@ -548,6 +550,8 @@ export function ecranMenu() {
   // Après une mise à jour, les nouveautés passent avant la scène de dialogue (montrée au retour au menu).
   if (montrerNouveautes()) return;
   if (montrerRetour()) return;
+  // Le lendemain de son premier jour, une fois : Darius montre le cadeau du jour et les récompenses (06/12/2026).
+  if (accueilLendemain()) return;
   if (proposerNotifications()) return; // après la 1re récompense du jour
   // Une fois : l'accord pour les statistiques anonymes.
   if (demanderAccord()) return;
@@ -564,6 +568,26 @@ export function ecranMenu() {
   if (annoncerD1()) return;
   if (premierJour) return void montrerCommunaute(); // rien d'autre à montrer : la Communauté a sa place
   annoncerPole();
+}
+
+// Le lendemain du premier jour (Corentin, 06/12/2026, « le parcours du lendemain ») : une seule fenêtre de Darius,
+// avant toutes les autres, qui mène au cadeau du jour (ou, s'il est déjà pris, aux récompenses à ouvrir).
+function accueilLendemain(): boolean {
+  const cadeau = recompenseDisponible(S.collection, jourDe());
+  const n = S.collection.aOuvrir.length;
+  if (!accueilLendemainAMontrer(S.collection, jourParis(Date.now()), cadeau, n) || S.tuto || S.mode === 'ligne') return false;
+  if (document.querySelector('.voile, .scene-dialogue, .revelation')) return false; // une autre fenêtre : la prochaine fois
+  S.collection.scenesVues.push(CLE_LENDEMAIN);
+  sauver(S.collection);
+  const f = ouvrirFenetre(`
+    <h2>De retour sur le tapis !</h2>
+    ${darius(texteAccueilLendemain(cadeau, n), 'content')}
+    <div class="fin-boutons">${cadeau
+      ? `<button class="principal" data-lendemain-cadeau>${icone('cadeau')} Prendre mon cadeau</button>${n ? '<a class="secondaire lien-bouton" href="#recompenses" data-fermer>Ouvrir mes récompenses</a>' : ''}`
+      : `<a class="principal lien-bouton" href="#recompenses" data-fermer>${icone('cadeau')} Ouvrir mes récompenses</a>`}
+      <button class="lien" data-fermer>Plus tard</button></div>`, true);
+  f.querySelector('[data-lendemain-cadeau]')?.addEventListener('click', () => { fermerFenetre(); reclamerQuotidien(); });
+  return true;
 }
 
 // Style Noël offert à la carte Personnage (Corentin, 03/12/2026) : une fenêtre de Darius dévoile la nouvelle

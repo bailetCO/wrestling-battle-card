@@ -23,7 +23,9 @@ export const compteActuel = (): Compte | null => sessionActuelle()?.compte ?? nu
 
 // Les messages d'erreur de Firebase, en français simple.
 const ERREURS: Record<string, string> = {
-  EMAIL_EXISTS: 'Un compte existe déjà avec cet e-mail : connecte-toi plutôt.',
+  EMAIL_EXISTS: 'Un compte existe déjà avec cet e-mail : connecte-toi plutôt. Tu l\'as créé avec Google ? Touche « Continuer avec Google », puis ajoute un mot de passe dans « Mon compte ».',
+  COMPTE_GOOGLE: 'Cette adresse a déjà un compte Google : connecte-toi avec Google, puis ajoute un mot de passe dans « Mon compte ». Tu garderas un seul compte, avec ta progression.',
+  DEJA_MOT_DE_PASSE: 'Ton compte a déjà un mot de passe. Oublié ? Utilise « Mot de passe oublié ? ».',
   EMAIL_NOT_FOUND: 'Aucun compte avec cet e-mail.',
   INVALID_PASSWORD: 'Mot de passe incorrect.',
   INVALID_LOGIN_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
@@ -45,8 +47,42 @@ function sessionDe(d: Record<string, unknown>, compte: Compte): Session {
   return { uid: String(d.localId), jeton: String(d.idToken), renouvellement: String(d.refreshToken), expire: Date.now() + Number(d.expiresIn ?? 3600) * 1000, compte };
 }
 
+// Un seul compte par adresse (06/12/2026, signalement de Corentin) : le même joueur doit pouvoir entrer dans
+// SON compte avec Google ou avec son e-mail et un mot de passe. Un 2e compte « e-mail » à une adresse qui a déjà un
+// compte Google serait un autre compte (autre identifiant, sans la progression ni le rôle d'administrateur).
+// `methodes` : les façons de se connecter que Firebase connaît pour cette adresse (vide s'il ne les dit pas).
+export const adresseDejaGoogle = (methodes: unknown): boolean => Array.isArray(methodes) && methodes.includes('google.com');
+
+async function methodesDe(email: string): Promise<string[]> {
+  try {
+    const d = await appelFirebase(`${AUTH}:createAuthUri?key=${FIREBASE.apiKey}`, { identifier: email.trim(), continueUri: globalThis.location?.origin ?? 'http://localhost' });
+    return [...(Array.isArray(d.signinMethods) ? d.signinMethods : []), ...(Array.isArray(d.allProviders) ? d.allProviders : [])].map(String);
+  } catch { return []; } // pas de réponse : la création suit son cours (Firebase refuse de toute façon une adresse déjà prise)
+}
+
+// Les façons de se connecter du compte connecté (google.com, password…).
+export async function fournisseursDuCompte(): Promise<string[]> {
+  const s = sessionActuelle();
+  if (!s?.compte) return [];
+  const d = await appelFirebase(`${AUTH}:lookup?key=${FIREBASE.apiKey}`, { idToken: (await connexion()).jeton });
+  const u = (Array.isArray(d.users) ? d.users[0] : null) as { providerUserInfo?: { providerId?: string }[]; passwordHash?: string } | null;
+  const l = (u?.providerUserInfo ?? []).map((x) => String(x.providerId ?? ''));
+  return u?.passwordHash && !l.includes('password') ? [...l, 'password'] : l;
+}
+
+// Compte Google : ajoute un mot de passe au MÊME compte (même identifiant, même progression, même rôle).
+export async function ajouterMotDePasse(motDePasse: string): Promise<void> {
+  const s = await connexion();
+  if (!s.compte) throw new Error('Firebase : NO_ID_TOKEN');
+  if ((await fournisseursDuCompte()).includes('password')) throw new Error('Firebase : DEJA_MOT_DE_PASSE');
+  const d = await appelFirebase(`${AUTH}:update?key=${FIREBASE.apiKey}`, { idToken: s.jeton, password: motDePasse, returnSecureToken: true });
+  changerSession(sessionDe(d, s.compte));
+}
+
 // Crée un compte e-mail : l'identifiant anonyme du téléphone devient ce compte.
+// Refusé si l'adresse a déjà un compte Google (06/12/2026) : on y ajoute plutôt un mot de passe.
 export async function creerCompteEmail(email: string, motDePasse: string): Promise<Session> {
+  if (adresseDejaGoogle(await methodesDe(email))) throw new Error('Firebase : COMPTE_GOOGLE');
   const anonyme = await connexion();
   const d = await appelFirebase(`${AUTH}:update?key=${FIREBASE.apiKey}`, { idToken: anonyme.jeton, email: email.trim(), password: motDePasse, returnSecureToken: true });
   const s = sessionDe(d, { email: email.trim(), fournisseur: 'password' });
