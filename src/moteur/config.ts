@@ -1373,8 +1373,10 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
     actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'] },
   // Jo vendeuse, deux profils (Corentin, 06/12/2026) : « TEAM NEMEA » au stand de vêtements Nemea (Légendaire avec
   // Améline, Champion avec Johnny et Marwan), carte d'équipe. Modèle afrique-4 (partagé avec Coach David en classique),
-  // actions différentes des autres cartes WBC ; la feinte se débloque ensuite.
-  { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.22, style: 'Puissante et athlétique' },
+  // ses propres actions (double jambe, sprawl, feinte, bras roulé), renfort de 5 % (puissance 71 et 75) ; celles du modèle
+  // se débloquent ensuite.
+  { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.05, style: 'Puissante et athlétique',
+    actions: ['double_jambe', 'sprawl', 'feinte', 'bras_roule'], deblocages: ['grande_projection', 'relance', 'german_suplex', 'defense'] },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000

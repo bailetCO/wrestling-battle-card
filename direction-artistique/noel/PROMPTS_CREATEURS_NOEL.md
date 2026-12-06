@@ -111,7 +111,7 @@ publiés) ne change pas.
   Version 2 (Corentin, 06/12/2026) : deux profils de Jo aux noms propres, **« TEAM NEMEA »** (Légendaire avec Améline au
   stand, Champion avec Johnny et Marwan) et **« JO & PROZIS »** (Légendaire : Améline parmi les clients goûte les produits ;
   Champion : Améline aide Jo à vendre). Liberté de mise en scène (angle, cadrage, moment) pour varier les cartes du groupe.
-  ✅ « TEAM NEMEA » intégrée le 06/12/2026 (carte d'équipe, modèle afrique-4, renfort de 22 % : 70 et 72 ; images dans
+  ✅ « TEAM NEMEA » intégrée le 06/12/2026 (carte d'équipe, modèle afrique-4 avec ses propres actions, renfort de 5 % : 71 et 75 ; images dans
   `public/createurs/jo-nemea/noel/`). « JO & PROZIS » : en attente des images et de l'accord de Prozis.
   Image 1 (Légendaire) : le lutteur derrière son stand, accueillant. **Image 2 (Champion du Monde)** (Corentin,
   03/12/2026) : une **foule se presse devant son stand et s'arrache tous ses articles**, et lui a un **grand
