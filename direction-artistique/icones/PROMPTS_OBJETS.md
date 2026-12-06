@@ -118,3 +118,19 @@ Le même objet aux 3 niveaux : une paire de CHAUSSURES DE LUTTE montantes (tige 
 3. NIVEAU 3 (comme la troisième planche jointe) : les mêmes chaussures en version champion : finitions or massif, bande latérale dorée qui brille, petites ailes stylisées au talon, aura dorée et orange (#F2A33A), particules d'énergie et petite traînée de vitesse.
 Aucun texte, aucune lettre, aucun chiffre, aucun logo réel, aucune marque.
 ```
+
+---
+
+## N1, N2, N3. Planches des 10 objets Nemea, niveaux I, II, III (étape 4 Nemea, 06/12/2026)
+- **Où** : objets Nemea (0.106.0), mêmes endroits que les autres objets. En attendant : l'image de l'objet classique
+  dans un cadre noir et rouge. **Nemea doit valider les visuels** avant la publication aux joueurs.
+- **Prompts complets** (fiche de style comprise) : `outils/pieces-a-joindre/lots/nemea-objets.json`, le « lot » à
+  donner tel quel à une session Claude qui génère les images automatiquement. Page pratique pour le téléphone :
+  https://claude.ai/artifact/9bAAWgmEQ4xjZNurAL4MLq
+- **Disposition** : 1536 × 1536, fond gris #808080, rangées de 4, 4 et 2 objets (maillots Attaque, Défense, Contre,
+  Feinte ; écouteurs, casque, corde, poids ; serviette, chaussures).
+- **Joindre** : la planche de référence du niveau (`direction-artistique/icones/references/objets-niveau-N.png`,
+  les objets classiques dans la même disposition), l'emblème Nemea sans texte (`references/nemea-embleme.png`) ;
+  N1 : une carte Nemea (couleurs) ; N2 : la planche N1 générée ; N3 : les planches N1 et N2 générées.
+- **Sortie attendue** : `generations/nemea-objets/n1.png`, `n2.png`, `n3.png`. Claude découpe ensuite les 30 objets
+  (`public/ui/icones/objet-nemea-<nom>[-2|-3].webp`) et passe `NEMEA_ILLUSTRE` à true dans `src/page/objets.ts`.
