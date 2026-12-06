@@ -100,7 +100,7 @@ export function avecObjets(def: DefLutteur, objets: ObjetsCarte | null | undefin
     const o = lireObjet(ob.outil)!;
     if (o.sorte === 'corde') r.enduranceMax += O.corde[o.niveau];
     else if (o.sorte === 'poids') r.force += O.poids[o.niveau];
-    else r.recuperation = Math.round((r.recuperation + O.serviette[o.niveau]) * 100) / 100;
+    else r.recuperation = Math.round((r.recuperation + O.serviette[o.niveau]) * 1000) / 1000;
   }
   if (ob.pieds) r.precisionAttaque = (r.precisionAttaque ?? 0) + O.chaussures[lireObjet(ob.pieds)!.niveau];
   return r;

@@ -6,6 +6,7 @@
 //   npm run equilibrer-objets              (tous les objets ; environ 30 minutes)
 //   npm run equilibrer-objets -- casque    (un seul objet)
 //   COMBATS=10 npm run equilibrer-objets   (combats par paire de lutteurs ; plus = plus précis, plus long)
+//   npm run equilibrer-objets -- --verifier (mesure seulement les chiffres actuels, sans rien chercher)
 
 import { ACTIONS, LUTTEURS, REGLES, avecObjets, combatAuto, coutAction, creerCombat, type DefLutteur, type ObjetsCarte } from '../src/moteur';
 
@@ -52,7 +53,7 @@ const REGLAGES: Record<string, { cle: string | ((n: number) => string); min: num
   ecouteurs: { cle: 'ecouteurs', min: 0, max: REGLES.precision.zoneVerte - REGLES.precision.zoneRouge, entier: false },
   chaussures: { cle: 'chaussures', min: 0, max: 0.4, entier: false },
   corde: { cle: 'corde', min: 0, max: 30, entier: true },
-  poids: { cle: 'poids', min: 0, max: 60, entier: true },
+  poids: { cle: 'poids', min: 0, max: 150, entier: true },
   serviette: { cle: 'serviette', min: 0, max: 0.4, entier: false },
 };
 
@@ -61,10 +62,15 @@ const gain = (sorte: string, n: number) => taux((d) => avecObjets(d, objetPour(s
 const arrondi = (x: number) => Math.round(x * 1000) / 1000;
 console.log(`Sans objet : ${base.toFixed(1)} % de victoires. Gains visés : I +${CIBLE[0]}, II +${CIBLE[1]}, III +${CIBLE[2]}.`);
 
-const choix = process.argv.slice(2);
+const verifier = process.argv.includes('--verifier');
+const choix = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 for (const sorte of Object.keys(REGLAGES).filter((s) => !choix.length || choix.includes(s))) {
   const R = REGLAGES[sorte];
   const cle = (n: number) => (typeof R.cle === 'string' ? R.cle : R.cle(n));
+  if (verifier) {
+    console.log(`${sorte} : ${[1, 2, 3].map((n) => `${'I'.repeat(n)} ${O[cle(n)][n]} → +${gain(sorte, n).toFixed(1)}`).join(' · ')}`);
+    continue;
+  }
   const conseil: number[] = [0];
   const mesures: string[] = [];
   for (const n of [1, 2, 3]) {

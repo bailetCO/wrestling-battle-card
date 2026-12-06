@@ -49,8 +49,8 @@ test('maillot III : toutes les actions de sa famille rendent de l\'endurance', (
 test('outils : corde +endurance, poids +force, serviette +récupération', () => {
   const def = trouverLutteur(ID);
   assert.equal(avecObjets(def, { outil: 'corde-3' }).enduranceMax, def.enduranceMax + 3);
-  assert.equal(avecObjets(def, { outil: 'poids-2' }).force, def.force + 10);
-  assert.equal(avecObjets(def, { outil: 'serviette-1' }).recuperation, Math.round((def.recuperation + 0.01) * 100) / 100);
+  assert.equal(avecObjets(def, { outil: 'poids-2' }).force, def.force + REGLES.objets.poids[2]);
+  assert.equal(avecObjets(def, { outil: 'serviette-1' }).recuperation, Math.round((def.recuperation + REGLES.objets.serviette[1]) * 1000) / 1000);
 });
 
 test('tête : le casque relève la chance en zone rouge, les écouteurs font descendre la zone verte', () => {
