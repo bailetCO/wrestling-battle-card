@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, BAT, REGLES, trouverLutteur, type IdAction } from '../src/moteur';
 import { Partie, HUMAIN, ORDI } from '../src/page/partie';
-import { equipeDarius, etapesPremierCombat, lutteurRenfort, sceneRenfort, sparringDarius } from '../src/page/premier-combat';
+import { equipeDarius, etapesPremierCombat, lutteurRenfort, sceneAvenir, sceneRenfort, sparringDarius } from '../src/page/premier-combat';
 
 const P = REGLES.premierCombat;
 
@@ -52,4 +52,13 @@ test('premier combat : en suivant Darius, le joueur gagne la période avec chaqu
 test('premier combat : Darius nomme le lutteur prêté', () => {
   const id = equipeDarius()[0];
   assert.ok(sceneRenfort(id).some((l) => l.texte.includes(trouverLutteur(id).nom)));
+});
+
+test('premier combat : après la victoire, Darius reprend la carte prêtée et explique comment la gagner', () => {
+  for (const id of equipeDarius()) {
+    const texte = sceneAvenir(id).map((l) => l.texte).join(' ');
+    assert.ok(texte.includes(trouverLutteur(id).nom), `${id} : nommé`);
+    assert.match(texte, /Instagram/);
+    assert.match(texte, /Challenges/);
+  }
 });

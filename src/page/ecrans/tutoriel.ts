@@ -7,7 +7,7 @@ import { possede, sauver } from '../collection';
 import { etapeArene } from '../arene';
 import { ETAPES } from '../histoire';
 import { ETAPES_GUIDEES, TEXTE_LIBRE, TEXTE_LIBRE_SUITE, TUTO_COMBAT, ecransTutoriel, reglesHTML, type EtapeGuidee } from '../aide';
-import { FOND_AVENIR, FOND_RENFORT, SCENE_AVENIR, etapesPremierCombat, lutteurRenfort, sceneRenfort, sparringDarius } from '../premier-combat';
+import { FOND_AVENIR, FOND_RENFORT, etapesPremierCombat, lutteurRenfort, sceneAvenir, sceneRenfort, sparringDarius } from '../premier-combat';
 import { creerHasard } from '../../moteur';
 import { montrerScene } from './progression';
 import { niveauDe } from './accueil';
@@ -98,6 +98,7 @@ export function ecranTutoriel(i = 0) {
 
 // Tours guidés du combat en cours : ceux du grand tutoriel, ou ceux du premier combat d'un nouveau joueur.
 let etapesEnCours: EtapeGuidee[] = ETAPES_GUIDEES;
+let lutteurPrete = ''; // lutteur prêté par Darius pour le premier combat
 let premierCombat = false; // premier combat d'un nouveau joueur (guidé par Darius, toute la période)
 
 export function lancerTutoriel() {
@@ -113,6 +114,7 @@ export function lancerPremierCombat() {
   const moi = lutteurRenfort(creerHasard(Date.now() % 2147483647)());
   const adv = sparringDarius();
   premierCombat = true;
+  lutteurPrete = moi;
   etapesEnCours = etapesPremierCombat(moi, adv);
   noterParcours('premier_combat', moi, true);
   // Fonds des deux scènes (06/12/2026, Corentin) : la salle d'entraînement de Darius pour le renfort ;
@@ -189,7 +191,7 @@ export function ecranFinTutoriel() {
     etapesEnCours = ETAPES_GUIDEES;
     poserFond(FOND_AVENIR);
     app.innerHTML = ''; // le fond se voit (il est caché derrière l'écran de combat)
-    montrerScene(['premier-avenir'], SCENE_AVENIR, () => window.dispatchEvent(new HashChangeEvent('hashchange')));
+    montrerScene(['premier-avenir'], sceneAvenir(lutteurPrete), () => window.dispatchEvent(new HashChangeEvent('hashchange')));
     document.querySelector('.scene-dialogue')?.classList.add('scene-fond');
     return;
   }

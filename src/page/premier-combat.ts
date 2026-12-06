@@ -83,7 +83,13 @@ export function sceneRenfort(idMoi: string): Ligne[] {
   ];
 }
 
-export const SCENE_AVENIR: Ligne[] = [
-  { qui: 'darius', humeur: 'vainqueur', texte: 'Quelle période ! Tu as le sens du tapis, Coach.' },
-  { qui: 'darius', humeur: 'content', texte: 'Je le vois : tu as de l\'avenir. Ouvre ta salle, puis un club, puis un pôle. Je t\'aiderai à chaque étape.' },
-];
+// Après la période (06/12/2026, Corentin) : la carte prêtée n'est pas donnée. Darius explique comment la gagner :
+// trouver le code du créateur sur son Instagram, puis le battre dans la tuile Challenges.
+export function sceneAvenir(idPrete: string): Ligne[] {
+  const nom = trouverLutteur(idPrete).nom;
+  return [
+    { qui: 'darius', humeur: 'vainqueur', texte: 'Quelle période ! Tu as le sens du tapis, Coach.' },
+    { qui: 'darius', humeur: 'malin', texte: `${nom} retourne dans mon équipe : c'est la carte d'un Créateur. Tu la veux ? Trouve son code sur son Instagram, puis bats-le dans la tuile « Challenges » dès qu'elle s'ouvre.` },
+    { qui: 'darius', humeur: 'content', texte: 'Je le vois : tu as de l\'avenir. Ouvre ta salle, puis un club, puis un pôle. Je t\'aiderai à chaque étape.' },
+  ];
+}
