@@ -1602,8 +1602,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     (Serviette II), gagne 6 combats par tombé (Chaussures II), gagne 10 combats avec une carte Nemea (Poids III).
   Darius les présente dans l'annonce de l'événement.
 - **Cartes Créateur** : codes **MARWAN** et **JOHNNY** (nom de carte « Marwan », « Johnny »), Instagram
-  @yezzamarwane et @bur_johnny ; statistiques de la collection Créateurs (Champion du Monde de leur nation, fiche
-  Firebase `createurs/<CODE>` créée par Corentin avec la nation).
+  @yezzamarwane et @bur_johnny ; nation **France** (Corentin, 06/12/2026) : statistiques de la collection Créateurs
+  (Champion du Monde d'Europe, comme Coach David : endurance 60, force 168, récupération 0,43, simple jambe,
+  attaque de base, parade, feinte), mention « Créateur · France 🇫🇷 ». Fiches Firebase `createurs/MARWAN` et
+  `createurs/JOHNNY` à créer par Corentin (nom « Marwan » / « Johnny », nation `france`, actif).
 - **Images** : en attente (lot `outils/pieces-a-joindre/lots/nemea-fondateurs.json`, génération automatique) ; tant
   qu'elles manquent, la carte a un portrait dessiné. Les photos restent hors du dépôt. Nemea valide les visuels.
 
