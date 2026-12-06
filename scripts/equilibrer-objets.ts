@@ -52,7 +52,7 @@ const REGLAGES: Record<string, { cle: string | ((n: number) => string); min: num
   casque: { cle: 'casque', min: 0, max: 0.4, entier: false },
   ecouteurs: { cle: 'ecouteurs', min: 0, max: REGLES.precision.zoneVerte - REGLES.precision.zoneRouge, entier: false },
   chaussures: { cle: 'chaussures', min: 0, max: 0.4, entier: false },
-  corde: { cle: 'corde', min: 0, max: 30, entier: true },
+  corde: { cle: 'corde', min: 0, max: 10, entier: false },
   poids: { cle: 'poids', min: 0, max: 150, entier: true },
   serviette: { cle: 'serviette', min: 0, max: 0.4, entier: false },
 };

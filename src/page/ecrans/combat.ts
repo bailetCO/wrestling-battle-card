@@ -144,7 +144,7 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
     <div class="endu ${coin}">
       <div class="endu-ligne">
         <span class="endu-qui">${etiquette}</span>
-        <span class="endu-val"><b>${fmt(l.endurance)}</b><small>/${max}</small></span>
+        <span class="endu-val"><b>${fmt(l.endurance)}</b><small>/${fmt(max)}</small></span>
       </div>
       <div class="endu-barre ${etatPrecision}" style="--vert:${(seuil / max) * 100}%;--rouge:${(rouge / max) * 100}%" role="meter" aria-label="Endurance ${etiquette}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${fmt(l.endurance)}">
         <div class="endu-trace" style="width:${Math.max(depart, cible)}%" data-cible="${cible}"></div>

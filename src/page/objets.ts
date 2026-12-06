@@ -92,7 +92,7 @@ export function effetObjet(id: string): string {
         : `Toutes les actions ${NOM_FAMILLE_OBJET[o.famille!]} rendent ${nb(O.maillotFamille[n])} d'endurance quand elles réussissent`;
     case 'ecouteurs': return `La zone verte (100 % de réussite) dure ${pct(O.ecouteurs[n])} % d'endurance de plus`;
     case 'casque': return `Chance de réussite en zone rouge +${pct(O.casque[n])} points`;
-    case 'corde': return `Endurance +${O.corde[n]}`;
+    case 'corde': return `Endurance +${nb(O.corde[n])}`;
     case 'poids': return `Force +${O.poids[n]}`;
     case 'serviette': return `Récupération +${pct(O.serviette[n])} points`;
     case 'chaussures': return `Attaques et contres en zone orange ou rouge : réussite +${pct(O.chaussures[n])} points`;
