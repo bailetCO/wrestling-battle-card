@@ -119,6 +119,7 @@ export function ecranTournois(message = '') {
       <section class="bloc">
         ${titreBloc(`Tournoi individuel <small>${C.inscription} pièces</small>`, boutonAide('tournoi-individuel', 'Tournoi individuel', `<p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>`))}
         <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires : 2 défaites et tu sors.</p>
+        ${schemaDoubleTableau()}
         ${pastilles([{ texte: `+${R_.tournoi.medaillesParCombatGagne} médaille / combat gagné`, ton: 'or' }])}
         <ul class="podium-tuiles" aria-label="Gains du podium">
           <li class="pt-or"><b>1er</b><span>${C.medailles[1]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[1]} ${icone('piece', 'pt-ico')}</span><small>+ booster épique</small></li>
@@ -150,6 +151,19 @@ export function ecranTournois(message = '') {
   app.querySelector('[data-equipe]')?.addEventListener('click', () => ecranInscriptionEquipe(equipeDe(S.collection)));
   window.scrollTo(0, 0);
   if (!S.collection.tutosVus.includes('individuel')) tutoAuto('individuel'); else tutoAuto('equipe');
+}
+
+// Refonte 2 (06/12/2026) : le double tableau en petit schéma (maquette Tournois.dc.html) : le tableau
+// principal (ton lutteur en rouge) qui monte vers la ceinture, le tableau des perdants en dessous.
+// Le texte reprend celui de l'aide du tournoi individuel.
+function schemaDoubleTableau(): string {
+  const barres = (n: number, cls = '') => `<div class="dt-col">${Array.from({ length: n }, (_, i) => `<i class="${i === 0 ? cls : ''}"></i>`).join('')}</div>`;
+  return `<figure class="double-tableau">
+    <figcaption>Double tableau</figcaption>
+    <div class="dt-principal" aria-hidden="true">${barres(4, 'moi')}${barres(2, 'moi')}${barres(1, 'finale')}${icone('ceinture', 'dt-ceinture')}</div>
+    <div class="dt-perdants" aria-hidden="true"><small>Tableau des perdants</small>${barres(2)}${barres(1)}</div>
+    <p>Tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine.</p>
+  </figure>`;
 }
 
 export const NOM_TOURNOI: Record<Tournoi['type'], string> = { individuel: 'Tournoi individuel', competition: 'Compétition', equipe: 'Tournoi par équipe' };
@@ -320,7 +334,7 @@ export function ecranIndividuel(t: Individuel) {
       ${classement}
       <section class="bloc tableau-tournoi"><h2>Tableau principal</h2>
         ${ex.length ? `<p class="note">Exempté${ex.length > 1 ? 's' : ''} du premier tour : ${ex.map(nom).join(', ')}</p>` : ''}
-        <ul class="matchs">${visibles('principal').map(ligne).join('')}</ul></section>
+        ${arbreTableau(visibles('principal'), nom, prochain === null ? null : t.matchs[prochain])}</section>
       <section class="bloc tableau-tournoi perdants"><h2>Tableau des perdants</h2>
         <p class="note">Une première défaite avant les 1/2 finales mène ici (côté A pour le haut du tableau, côté B pour le bas) ; une deuxième élimine. Le vainqueur de chaque côté affronte le perdant de la 1/2 finale opposée pour aller en petite finale : au mieux 3e.</p>
         <ul class="matchs">${perdants.length ? perdants.map(ligne).join('') : '<li class="match"><small>En attente des premiers perdants</small></li>'}</ul></section>
@@ -333,6 +347,21 @@ export function ecranIndividuel(t: Individuel) {
   app.querySelector('[data-combattre-auto]')?.addEventListener('click', () => lancerCombatTournoi(prochain!, t.lutteurs[0], t.lutteurs[adversaire!], true));
   brancherFinTournoi();
   window.scrollTo(0, 0);
+}
+
+// Refonte 2 (06/12/2026, accord de Corentin) : le tableau principal d'un tournoi en cours dessiné en arbre,
+// une colonne par tour (1er tour à gauche, 1/2 finales à droite), qu'on fait glisser de côté sur téléphone.
+// Ton lutteur en rouge, le prochain combat entouré en orange, le vainqueur de chaque match en gras.
+function arbreTableau(matchs: MatchI[], nom: (i: number | null) => string, prochain: MatchI | null): string {
+  const tours = [...new Set(matchs.map((m) => m.tour))].sort((x, y) => x - y);
+  if (!tours.length) return '<p class="note">Le tableau se remplit au premier tour.</p>';
+  const cote = (m: MatchI, i: number | null) => `<span class="at-cote ${i === 0 ? 'moi' : ''} ${m.vainqueur !== null ? (m.vainqueur === i ? 'gagnant' : 'perdant') : ''}">${nom(i)}</span>`;
+  const colonnes = tours.map((tour) => {
+    const ms = matchs.filter((m) => m.tour === tour);
+    return `<div class="at-col"><small class="at-tour">${echap(ms[0].nom)}</small><div class="at-matchs">${ms.map((m) =>
+      `<div class="at-match ${m.a === 0 || m.b === 0 ? 'avec-moi' : ''} ${m === prochain ? 'prochain' : ''}">${cote(m, m.a)}${cote(m, m.b)}</div>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="arbre-tableau" role="list" aria-label="Tableau principal en arbre">${colonnes}<div class="at-col at-fin" aria-hidden="true">${icone('ceinture', 'at-ceinture')}</div></div>`;
 }
 
 export function ecranCompetition(c: Competition) {

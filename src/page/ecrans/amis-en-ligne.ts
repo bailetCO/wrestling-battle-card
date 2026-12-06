@@ -7,6 +7,7 @@
 import { boutonReacChat, brancherReacChat, htmlReactionChat, zoneReacChat } from '../reactions';
 import { REGLES } from '../../moteur';
 import { S, app, echap } from './commun';
+import { icone } from './icones';
 import { acces, connecter } from './amis';
 import { ouvrirEchange } from './club';
 import { fermerFenetre, ouvrirFenetre } from './combat';
@@ -61,12 +62,14 @@ export function brancherAmisEnLigne() {
       const nom = echap(pseudoAffichable(a.pseudo));
       const ligne = z.closest('li');
       ligne?.querySelector('.ami-statut')?.remove();
-      if (act.etat !== 'hors-ligne') ligne?.querySelector('.ami-info b')?.insertAdjacentHTML('afterbegin', `<span class="ami-statut" title="${act.etat === 'occupe' ? 'En combat' : 'En ligne'}" aria-label="${act.etat === 'occupe' ? 'en combat' : 'en ligne'}">${act.etat === 'occupe' ? '🟠' : '🟢'}</span> `);
+      // Refonte 2 (06/12/2026) : pastille d'état et boutons en volume (maquette Social.dc.html) : « Défier » orange,
+      // « Transfert » bleu, profil et message en petits boutons ronds ; mêmes conditions qu'avant (actionsAmi).
+      if (act.etat !== 'hors-ligne') ligne?.querySelector('.ami-info b')?.insertAdjacentHTML('afterbegin', `<span class="ami-statut ${act.etat === 'occupe' ? 'occupe' : 'libre'}" title="${act.etat === 'occupe' ? 'En combat' : 'En ligne'}" aria-label="${act.etat === 'occupe' ? 'en combat' : 'en ligne'}"></span> `);
       z.innerHTML = [
-        act.combat ? `<button class="icone-ami" data-ami-combat="${echap(id)}" title="Combat amical" aria-label="Défier ${nom} en combat amical">⚔️</button>` : '',
-        act.echange ? `<button class="icone-ami" data-ami-echange="${echap(id)}" title="Échange de doubles" aria-label="Proposer un échange de doubles à ${nom}">🔄</button>` : '',
-        act.message ? `<button class="icone-ami" data-ami-profil="${echap(id)}" title="Voir le profil" aria-label="Voir le profil de ${nom}">👤</button>` : '',
-        act.message ? `<button class="icone-ami${nonLu ? ' non-lu' : ''}" data-ami-message="${echap(id)}" title="Message privé" aria-label="${nonLu ? 'Nouveau message de' : 'Écrire à'} ${nom}">💬</button>` : '',
+        act.combat ? `<button class="icone-ami ia-defier" data-ami-combat="${echap(id)}" title="Combat amical" aria-label="Défier ${nom} en combat amical">${icone('combat', 'ia-ico')}Défier</button>` : '',
+        act.echange ? `<button class="icone-ami ia-transfert" data-ami-echange="${echap(id)}" title="Échange de doubles" aria-label="Proposer un échange de doubles à ${nom}">${icone('collection', 'ia-ico')}Transfert</button>` : '',
+        act.message ? `<button class="icone-ami ia-rond" data-ami-profil="${echap(id)}" title="Voir le profil" aria-label="Voir le profil de ${nom}">${icone('stats', 'ia-ico')}</button>` : '',
+        act.message ? `<button class="icone-ami ia-rond${nonLu ? ' non-lu' : ''}" data-ami-message="${echap(id)}" title="Message privé" aria-label="${nonLu ? 'Nouveau message de' : 'Écrire à'} ${nom}">${icone('chat', 'ia-ico')}</button>` : '',
       ].join('');
     }
   };

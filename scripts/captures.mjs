@@ -152,9 +152,14 @@ await page.evaluate(() => { location.hash = '#rapide'; });
 await page.waitForTimeout(300);
 // Depuis la 0.64.0 : « Combattre » lance le combat (30 s pour choisir sa carte), puis « Lutter avec… ».
 if (await page.$('[data-combattre]')) { await page.click('[data-combattre]'); await page.waitForTimeout(300); }
+// Depuis la carte Personnage (06/12/2026), « Combattre avec <coach> » lance directement le combat : pas de
+// « Lutter avec… » à toucher. On attend alors les boutons d'action.
+await page.waitForSelector('#chargement', { state: 'detached', timeout: 15000 }).catch(() => {});
 const lutter = page.locator('button.cl-choisir').first();
-if (await lutter.isVisible().catch(() => false)) {
-  await lutter.click({ timeout: 5000 });
+const dejaEnCombat = async () => page.locator('button[data-action]').first().isVisible().catch(() => false);
+if (await lutter.isVisible().catch(() => false) || await dejaEnCombat()) {
+  if (await lutter.isVisible().catch(() => false)) await lutter.click({ timeout: 5000 });
+  await page.waitForSelector('#chargement', { state: 'detached', timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(500);
   await fermerFenetres();
   await photo('combat-debut');
@@ -178,7 +183,7 @@ if (await lutter.isVisible().catch(() => false)) {
     await fermerFenetres();
     await photo('resultats-du-combat');
   }
-} else rapport.push({ fichier: '(combat)', d: ['aucun bouton « Lutter avec… » trouvé'] });
+} else rapport.push({ fichier: '(combat)', d: ['aucun bouton « Lutter avec… » ni combat lancé'] });
 
 await navigateur.close();
 serveur.close();

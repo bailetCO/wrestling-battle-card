@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.120.2';
+export const VERSION = '0.121.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.121.0',
+    date: '2026-12-06',
+    lignes: [
+      'Tutoriel illustré : tes cartes à chaque rareté, puis les deux lutteurs face à face avant le combat express.',
+      'Mon Club : un blason peint et les paliers du club en route (tournoi par équipe, boosters, saison sportive, niveau maximum).',
+      'Tournois : le tableau d\'un tournoi en cours se dessine en arbre, jusqu\'à la ceinture.',
+      'Social : boutons « Défier » et « Transfert » sur la ligne de tes amis en ligne. Profil : réglages en interrupteurs.',
+      'Combat : la carte d\'action se soulève sous ton doigt, et un flash blanc marque le tombé.',
+    ],
+  },
   {
     version: '0.120.2',
     date: '2026-12-06',

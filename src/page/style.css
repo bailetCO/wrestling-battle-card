@@ -4016,3 +4016,94 @@ body.chrono-urgent .combat .choisis-vite {
 @keyframes brille-carriere { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .55), 0 0 22px 6px rgba(245, 183, 0, .45); } }
 @media (prefers-reduced-motion: reduce) { .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: none; box-shadow: 0 0 0 5px rgba(245, 183, 0, .6); } }
 .lb-installer { margin: .3rem 0 0; text-align: center; }
+
+/* Refonte 2 (06/12/2026) : un visuel par étape du tutoriel (maquette Tutoriel.dc.html). */
+.tuto-visuel { display: flex; justify-content: center; align-items: center; margin: 4px 16px 10px; }
+.tuto-visuel .tv-carte { width: 104px; flex: none; container-type: inline-size; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)); }
+.tv-eventail { align-items: flex-end; }
+.tv-eventail .tv-carte.g { width: 96px; transform: rotate(-8deg) translate(12px, 4px); }
+.tv-eventail .tv-carte.m { width: 106px; z-index: 1; }
+.tv-eventail .tv-carte.d { width: 124px; z-index: 2; transform: rotate(6deg) translate(-12px, 0); }
+.tv-duel { gap: 6px; }
+.tv-duel .tv-carte { border-radius: 10px; }
+.tv-duel .tv-carte.rouge { box-shadow: 0 0 0 3px var(--rouge, #e5394a); }
+.tv-duel .tv-carte.bleu { box-shadow: 0 0 0 3px var(--bleu, #5fb0ff); }
+.tv-duel .tv-vs { width: 58px; height: 58px; flex: none; }
+@media (prefers-reduced-motion: no-preference) { .tuto-visuel .tv-carte { animation: tv-arrivee .45s ease-out both; } .tv-eventail .tv-carte.m { animation-delay: .1s; } .tv-eventail .tv-carte.d { animation-delay: .2s; } }
+@keyframes tv-arrivee { from { opacity: 0; translate: 0 18px; } }
+
+/* Refonte 2 (06/12/2026) : interrupteurs à bascule des réglages (maquette Compte.dc.html). */
+.pf-interrupteur i.bascule { position: relative; flex: none; width: 52px; height: 30px; border-radius: 15px; background: #2a3550; box-shadow: inset 0 0 0 2px #3d4a68; transition: background .2s; }
+.pf-interrupteur i.bascule::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #c9d2e3; box-shadow: 0 2px 3px rgba(0, 0, 0, .45); transition: transform .2s, background .2s; }
+.pf-interrupteur[aria-checked="true"] i.bascule { background: linear-gradient(180deg, #4cc46a, #2a9447); box-shadow: inset 0 0 0 2px #1f7a39; }
+.pf-interrupteur[aria-checked="true"] i.bascule::after { transform: translateX(22px); background: #fff; }
+@media (prefers-reduced-motion: reduce) { .pf-interrupteur i.bascule, .pf-interrupteur i.bascule::after { transition: none; } }
+
+/* Refonte 2 (06/12/2026) : blason peint du club et paliers en route verticale (maquette Club.dc.html). */
+.club-niveau .club-blason { position: relative; clip-path: none; background: none; width: 76px; height: 80px; }
+.club-blason .cb-ecu { width: 76px; height: 76px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.club-blason b { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 6px; color: #fff; font: 900 26px var(--police);
+  text-shadow: 0 2px 0 var(--contour), 1px 1px 0 var(--contour), -1px -1px 0 var(--contour), 1px -1px 0 var(--contour), -1px 1px 0 var(--contour); }
+.paliers-club .etapes-histoire { list-style: none; margin: 0; padding: 0; gap: 14px; }
+.paliers-club .etape-histoire b { display: inline-flex; align-items: center; gap: 6px; }
+.paliers-club .pc-ico { width: 24px; height: 24px; }
+
+/* Refonte 2 (06/12/2026) : lignes d'amis claires, « Défier » et « Transfert » en boutons en volume (maquette Social.dc.html). */
+.mes-amis .amis-liste li { grid-template-columns: auto 1fr auto; background: linear-gradient(180deg, #dfe8f7, #b9c8e2); border: 0; box-shadow: inset 0 -3px 0 #8ea2c4; color: var(--encre); }
+.mes-amis .amis-liste .avatar.petit { background: #fff; color: var(--encre); box-shadow: 0 0 0 2px #8ea2c4; }
+.mes-amis .ami-info b { color: var(--encre); }
+.mes-amis .ami-info small, .mes-amis .ami-date { color: #3d4a68; }
+.mes-amis .ami-actions:not(:empty) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; }
+.ami-statut { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; box-shadow: 0 0 0 2px #fff; }
+.ami-statut.libre { background: #2fbf5b; }
+.ami-statut.occupe { background: #f2a33a; }
+.icone-ami { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; color: #fff; font: 900 15px var(--police); }
+.icone-ami .ia-ico { width: 30px; height: 30px; }
+.icone-ami.ia-defier { flex: 1; background: linear-gradient(180deg, #ffbe55, #e58a12); box-shadow: inset 0 -4px 0 #a85c06; text-shadow: 0 1px 0 var(--contour); }
+.icone-ami.ia-transfert { flex: 1; background: linear-gradient(180deg, #5fa8ff, #1f56b8); box-shadow: inset 0 -4px 0 #123a84; text-shadow: 0 1px 0 var(--contour); }
+.icone-ami.ia-rond { width: 44px; padding: 0; background: #1b2a4a; box-shadow: inset 0 -3px 0 #0b1530; }
+.icone-ami.ia-rond .ia-ico { width: 26px; height: 26px; }
+
+/* Refonte 2 (06/12/2026) : schéma du double tableau (maquette Tournois.dc.html). */
+.double-tableau { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(3, 8, 22, .55); box-shadow: inset 0 0 0 1px var(--panneau-bord); }
+.double-tableau figcaption { font: 800 12px var(--police); letter-spacing: .12em; text-transform: uppercase; color: var(--doux); margin-bottom: 8px; }
+.dt-principal, .dt-perdants { display: grid; grid-template-columns: 1fr 1fr 1fr 52px; gap: 10px; align-items: center; }
+.dt-col { display: grid; gap: 6px; align-content: center; height: 100%; }
+.dt-col i { display: block; height: 14px; border-radius: 4px; background: linear-gradient(180deg, #3d6bb3, #24457f); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .3); }
+.dt-principal .dt-col:nth-child(2) { gap: 30px; }
+.dt-col i.moi { background: linear-gradient(180deg, #f0566a, #b8283a); }
+.dt-col i.finale { background: linear-gradient(180deg, #ffd76a, #c99a2e); }
+.dt-ceinture { width: 52px; height: 52px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+.dt-perdants { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--panneau-bord); grid-template-columns: 1fr 1fr 1fr 52px; }
+.dt-perdants small { color: var(--doux); font: 700 12px var(--police); }
+.dt-perdants .dt-col i { height: 10px; opacity: .7; }
+.double-tableau p { margin: 10px 0 0; font-size: 13px; color: var(--doux); line-height: 1.4; }
+
+/* Refonte 2 (06/12/2026) : la carte d'action se soulève (lueur dorée) sous le doigt ; flash blanc du tombé (maquette Combat.dc.html). */
+.combat .action:active:not(:disabled) { transform: translateY(-7px) scale(1.03); z-index: 1;
+  box-shadow: 0 0 0 3px #ffd166, 0 12px 18px rgba(0, 0, 0, .55); }
+.flash-tombe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: #fff; animation: flash-tombe .7s ease-out forwards; }
+@keyframes flash-tombe { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .combat .action:active:not(:disabled) { transform: none; } .flash-tombe { display: none; } }
+
+/* Refonte 2, passe finale (06/12/2026) : le bouton rond « ? » garde son dessin de 34 px mais se touche sur 44 px. */
+.aide-rond { position: relative; }
+.aide-rond::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+
+/* Refonte 2 (06/12/2026) : tableau principal d'un tournoi en cours, dessiné en arbre. */
+.arbre-tableau { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+.at-col { flex: 0 0 132px; display: flex; flex-direction: column; scroll-snap-align: start; }
+.at-tour { display: block; min-height: 30px; color: var(--doux); font: 800 11px/1.2 var(--police); letter-spacing: .04em; text-transform: uppercase; }
+.at-matchs { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+.at-match { position: relative; display: grid; gap: 2px; padding: 5px; border-radius: 9px; background: rgba(3, 8, 22, .6); box-shadow: inset 0 0 0 1px var(--panneau-bord); }
+.at-col:not(.at-fin) .at-match::after { content: ''; position: absolute; left: 100%; top: 50%; width: 14px; border-top: 2px solid var(--panneau-bord); }
+.at-match.prochain { box-shadow: inset 0 0 0 2px var(--orange), 0 0 12px rgba(242, 163, 58, .5); }
+.at-cote { display: block; padding: 3px 6px; border-radius: 5px; background: linear-gradient(180deg, #2c5596, #1c3a6e); font: 700 12px var(--police); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-cote.moi { background: linear-gradient(180deg, #f0566a, #b8283a); }
+.at-cote.gagnant { font-weight: 900; box-shadow: inset 3px 0 0 #ffd76a; }
+.at-cote.perdant { opacity: .5; }
+.at-fin { flex-basis: 56px; justify-content: center; align-items: center; }
+.at-ceinture { width: 52px; height: 52px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+.pf-langues { display: inline-flex; gap: 6px; }
+.pf-interrupteur.fixe .pf-langues b { padding: 3px 10px; border-radius: 8px; background: linear-gradient(180deg, #ffd76a, #e99a12); color: var(--encre); font-weight: 800; }
+.pf-langues small { padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); color: var(--doux); font: 700 12px var(--police-texte); }
