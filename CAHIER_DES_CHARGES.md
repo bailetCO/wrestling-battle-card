@@ -326,7 +326,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Coup de pouce de Darius (06/12/2026)
 - Sur les écrans de menu (ceux qui ont la barre d'onglets du bas), après **5 secondes** sans toucher l'écran
-  (`REGLES.coupDePouce.inactiviteMs`), un petit rond doré avec le visage de Darius clignote en bas à droite.
+  (`REGLES.coupDePouce.inactiviteMs`), un petit rond doré avec le visage de Darius clignote : sur l'accueil, juste au-dessus de la carte « Mon lutteur » ; ailleurs, en bas à droite.
   Il ne vient **qu'une fois par écran** (il revient quand on change d'écran) et disparaît dès qu'on touche ailleurs.
 - Jamais pendant un combat, le tutoriel, un combat en ligne, ni par-dessus une fenêtre ou une scène déjà ouverte.
 - Un appui ouvre une bulle de Darius qui dit, en une phrase, la chose la plus utile à faire, dans cet ordre :

@@ -84,6 +84,14 @@ function montrer() {
   bouton.innerHTML = portraitPersonnage('darius', 'content');
   bouton.addEventListener('click', () => { cacher(); ouvrirConseil(); });
   document.body.append(bouton);
+  // Accueil (Corentin, 06/12/2026) : juste au-dessus de la carte « Mon lutteur ». Ailleurs : en bas à droite.
+  const carte = app.querySelector('.lb-carte')?.getBoundingClientRect();
+  if (carte && carte.width && carte.top > 60) {
+    const t = 44;
+    bouton.classList.add('sur-carte');
+    bouton.style.left = `${Math.round(carte.left + carte.width / 2 - t / 2)}px`;
+    bouton.style.top = `${Math.round(carte.top - t + 8)}px`; // posé sur le haut de la carte, sous le bandeau de l'Avent
+  }
 }
 
 function relancer() {
