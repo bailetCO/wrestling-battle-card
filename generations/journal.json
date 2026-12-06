@@ -66,5 +66,6 @@
   {"id": "nemea-fonds-duo", "niveau": "duo-stand", "fichier": "generations/nemea-fonds/duo-stand.png", "date": "2026-12-05T23:56"},
   {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-05T23:56"},
   {"id": "noel-objets-n1", "niveau": "n1", "fichier": "generations/noel-objets/n1.png", "date": "2026-12-05T23:57"},
-  {"id": "noel-objets-n2", "niveau": "n2", "fichier": "generations/noel-objets/n2.png", "date": "2026-12-05T23:59"}
+  {"id": "noel-objets-n2", "niveau": "n2", "fichier": "generations/noel-objets/n2.png", "date": "2026-12-05T23:59"},
+  {"id": "noel-objets-n3", "niveau": "n3", "fichier": "generations/noel-objets/n3.png", "date": "2026-12-06T00:01"}
 ]
