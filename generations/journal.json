@@ -57,5 +57,9 @@
   {"id": "nemea-fonds-johnny", "niveau": "johnny-1", "fichier": "generations/nemea-fonds/johnny-1.png", "date": "2026-12-05T23:47"},
   {"id": "nemea-fonds-johnny", "niveau": "johnny-2", "fichier": "generations/nemea-fonds/johnny-2.png", "date": "2026-12-05T23:47"},
   {"id": "nemea-fonds-marwan", "niveau": "marwan-1", "fichier": "generations/nemea-fonds/marwan-1.png", "date": "2026-12-05T23:50"},
-  {"id": "nemea-fonds-marwan", "niveau": "marwan-2", "fichier": "generations/nemea-fonds/marwan-2.png", "date": "2026-12-05T23:50"}
+  {"id": "nemea-fonds-marwan", "niveau": "marwan-2", "fichier": "generations/nemea-fonds/marwan-2.png", "date": "2026-12-05T23:50"},
+  {"id": "nemea-annonces", "niveau": "duo", "fichier": "generations/nemea-annonces/duo.png", "date": "2026-12-05T23:53"},
+  {"id": "nemea-annonces", "niveau": "johnny", "fichier": "generations/nemea-annonces/johnny.png", "date": "2026-12-05T23:53"},
+  {"id": "nemea-annonces", "niveau": "marwan", "fichier": "generations/nemea-annonces/marwan.png", "date": "2026-12-05T23:53"},
+  {"id": "nemea-annonces", "niveau": "trio-cocoach", "fichier": "generations/nemea-annonces/trio-cocoach.png", "date": "2026-12-05T23:53"}
 ]
