@@ -7,7 +7,7 @@ import { nouvelleCollection, nbExemplaires, carteConnue } from '../src/page/coll
 import { lireMarques, marquesVisibles, noterMarques, quetesDeCarte, evenementNemeaEnCours } from '../src/page/marques';
 import { numeroSerie, refusStyle, serieDe, stylesVides, TOTAL_MARQUES } from '../src/page/series';
 import { ILLUSTRATIONS_MARQUES } from '../src/page/illustrations-createurs';
-import { FONDS, FONDS_NEMEA, FONDS_RECHERCHE, fondsOuverture, fondsRecherche } from '../src/page/chargement';
+import { FONDS, FONDS_NEMEA, FONDS_RECHERCHE, fondsAvantCombat, fondsOuverture, fondsRecherche, phaseNemea } from '../src/page/chargement';
 import type { EvenementQuete } from '../src/page/quetes';
 
 const combat = (o: Partial<Extract<EvenementQuete, { type: 'combat' }>> = {}): EvenementQuete => ({
@@ -133,10 +133,21 @@ test('sauvegarde des quêtes Nemea : seulement les quêtes connues, nombres enti
 });
 
 test('fonds de chargement Nemea : un des deux à l\'ouverture, ajoutés à la recherche d\'adversaire', () => {
-  assert.deepEqual(fondsOuverture(false), FONDS);
-  assert.deepEqual(fondsOuverture(true), FONDS_NEMEA);
-  assert.deepEqual(fondsRecherche(true), [...FONDS_RECHERCHE, ...FONDS_NEMEA]);
-  assert.deepEqual(fondsRecherche(false), FONDS_RECHERCHE);
+  assert.deepEqual(fondsOuverture('cache'), FONDS);
+  assert.deepEqual(fondsOuverture('evenement'), FONDS_NEMEA);
+  assert.deepEqual(fondsRecherche('evenement'), [...FONDS_RECHERCHE, ...FONDS_NEMEA]);
+  assert.deepEqual(fondsRecherche('cache'), FONDS_RECHERCHE);
+  // Après l'événement (06/12/2026) : les fonds Nemea rejoignent la liste des fonds actifs, mélangés aux autres.
+  assert.deepEqual(fondsOuverture('apres'), [...FONDS, ...FONDS_NEMEA]);
+  assert.deepEqual(fondsAvantCombat('apres'), [...FONDS, ...FONDS_NEMEA]);
+  assert.deepEqual(fondsRecherche('apres'), [...FONDS_RECHERCHE, ...FONDS_NEMEA]);
+  assert.deepEqual(fondsAvantCombat('evenement'), FONDS);
+  assert.equal(phaseNemea('2026-12-25'), 'cache');
+  assert.equal(phaseNemea('2026-12-25', true), 'evenement', 'aperçu administrateur');
+  assert.equal(phaseNemea(E.debut), 'evenement');
+  assert.equal(phaseNemea(E.fin), 'evenement');
+  assert.equal(phaseNemea('2027-01-02'), 'apres');
+  assert.equal(phaseNemea('2027-01-02', true), 'apres');
   for (const f of FONDS_NEMEA) assert.ok(existsSync(`public/ui/chargement/${f}.webp`), f);
 });
 

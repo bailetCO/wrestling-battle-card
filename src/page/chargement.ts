@@ -8,7 +8,7 @@
 
 import { REGLES } from '../moteur';
 import { jourParis, prochainePhrase } from './phrases-chargement';
-import { marquesVisibles } from './marques';
+import { evenementNemeaEnCours, evenementNemeaFini, marquesVisibles } from './marques';
 import { maintenant } from './heure';
 import { estAdmin } from './dev';
 
@@ -19,17 +19,24 @@ export const FONDS = ['quentin-bleu', 'quentin-rouge'];
 // les 2 de Quentin et 3 de Corentin (chaussures Nemea) : le coach et son groupe, le jeune lutteur qui entre
 // dans la salle de compétition, Cocoach dans son hamac à la plage.
 export const FONDS_RECHERCHE = [...FONDS, 'coach-salle', 'jeune-competition', 'cocoach-plage'];
-// Fonds Nemea (Corentin, 05/12/2026) : dès que la collection Marques & Sponsors est visible (début de l'événement Nemea,
-// aperçu pour l'administrateur), l'ouverture du jeu montre un des deux, au hasard ; la recherche d'adversaire les fait
-// aussi défiler. Cocoach au début d'une compétition, Darius à la fin.
+// Fonds Nemea (Corentin, 05/12/2026 ; règle du 06/12/2026) :
+// - avant l'événement : cachés (aperçu « pendant l'événement » pour l'administrateur) ;
+// - pendant l'événement (EVENEMENT_NEMEA, du début à la fin) : l'ouverture du jeu ne montre qu'eux, la recherche
+//   d'adversaire les ajoute à ses fonds ;
+// - après l'événement : ils rejoignent pour toujours la liste des fonds actifs (ouverture, avant un combat,
+//   recherche d'adversaire), mélangés aux autres.
 // + les 7 fonds de Marwan et Johnny (06/12/2026, outils/importer_nemea.py).
 export const FONDS_NEMEA = ['nemea-cocoach', 'nemea-darius', 'nemea-marwan-1', 'nemea-marwan-2', 'nemea-johnny-1', 'nemea-johnny-2', 'nemea-duo-arene', 'nemea-duo-stand', 'nemea-trio-cocoach'];
-export const fondsOuverture = (visible: boolean) => (visible ? FONDS_NEMEA : FONDS);
-export const fondsRecherche = (visible: boolean) => (visible ? [...FONDS_RECHERCHE, ...FONDS_NEMEA] : FONDS_RECHERCHE);
-export function nemeaVisible(): boolean {
+export type PhaseNemea = 'cache' | 'evenement' | 'apres';
+export const phaseNemea = (jour: string, admin = false): PhaseNemea =>
+  evenementNemeaFini(jour) ? 'apres' : evenementNemeaEnCours(jour) || marquesVisibles(jour, admin) ? 'evenement' : 'cache';
+export const fondsOuverture = (p: PhaseNemea) => (p === 'evenement' ? FONDS_NEMEA : p === 'apres' ? [...FONDS, ...FONDS_NEMEA] : FONDS);
+export const fondsAvantCombat = (p: PhaseNemea) => (p === 'apres' ? [...FONDS, ...FONDS_NEMEA] : FONDS);
+export const fondsRecherche = (p: PhaseNemea) => (p === 'cache' ? FONDS_RECHERCHE : [...FONDS_RECHERCHE, ...FONDS_NEMEA]);
+export function phaseNemeaDuJour(): PhaseNemea {
   let admin = false;
   try { admin = estAdmin(); } catch { /* pas encore de session */ }
-  return marquesVisibles(jourParis(maintenant()), admin);
+  return phaseNemea(jourParis(maintenant()), admin);
 }
 const adresseFond = (nom: string) => `${IMAGES}ui/chargement/${nom}.webp`;
 
@@ -124,7 +131,7 @@ function retirer(ecran: HTMLElement, minuteur: ReturnType<typeof setInterval> | 
 export function finirChargement() {
   const ecran = document.getElementById('chargement');
   if (!ecran) return;
-  const fonds = fondsOuverture(nemeaVisible());
+  const fonds = fondsOuverture(phaseNemeaDuJour());
   const img = ecran.querySelector<HTMLImageElement>('#chargement-img');
   // Le choix au hasard ne sert qu'à l'affichage (sans lien avec les combats).
   if (img && fonds !== FONDS) img.src = adresseFond(fonds[Math.floor(Math.random() * fonds.length)]);
@@ -142,7 +149,7 @@ export interface Chargement { texte(t: string): void; fermer(): void }
 // Écran de chargement par-dessus le jeu. barreMs : durée de remplissage de la barre (null : barre
 // qui va et vient, pour une attente de durée inconnue). annuler : bouton « Annuler ».
 export function afficherChargement(o: { texte?: string; barreMs?: number | null; annuler?: () => void; fonds?: string[] } = {}): Chargement {
-  const fonds = o.fonds ?? FONDS;
+  const fonds = o.fonds ?? fondsAvantCombat(phaseNemeaDuJour());
   document.getElementById('chargement')?.remove();
   const ecran = document.createElement('div');
   ecran.id = 'chargement';
