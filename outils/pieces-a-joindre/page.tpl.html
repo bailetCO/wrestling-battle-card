@@ -1,0 +1,115 @@
+<meta charset="utf-8">
+<title>/*TITRE*/</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a phone tool used in quick passes, one wrestler at a time
+   IDEA the WBC arena card folder: each wrestler is a red-and-gold file you open, copy, attach, tick
+   PICTURE the attachments themselves, large and numbered, in the exact order ChatGPT needs them
+   COLOUR arena navy ground, WBC red #C8202F, gold #E8B64C, green for "done"
+   TYPE Oswald (sport lettering) + Inter
+   LAYOUT title + progress, then one card per wrestler stacked; on wide screens prompt left, images right */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0b1630);--card:light-dark(#ffffff,#122247);--ink:light-dark(#141823,#eef2fb);--mute:light-dark(#5a6275,#9fb0d4);--line:light-dark(#e2ddd0,#22356a);--red:#C8202F;--gold:#E8B64C;--ok:light-dark(#1d8a4e,#4cd38a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(30px,6vw,46px)/1.05 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 14px;max-width:62ch}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.bar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .3s}
+.prog b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.filtre{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.filtre button{font:500 14px Inter,sans-serif;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+.filtre button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.nat{font:600 22px/1.1 Oswald,sans-serif;margin:26px 0 10px;color:var(--mute)}
+.f{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:16px;margin:0 0 14px;display:grid;gap:14px}
+.f.fait{border-left-color:var(--ok);opacity:.62}
+.tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tete h2{font:600 24px/1.1 Oswald,sans-serif;margin:0;flex:1}
+.tete small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.fait-btn{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:44px;padding:0 6px}
+.fait-btn input{width:22px;height:22px;accent-color:var(--ok)}
+.copier{font:600 17px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px;cursor:pointer;width:100%;min-height:52px}
+.copier.ok{background:var(--ok)}
+.note{margin:0;font-size:14px;color:var(--mute)}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.p{display:grid;gap:6px;align-content:start}
+.p .im{position:relative;border-radius:10px;overflow:hidden;background:#0b1630;aspect-ratio:3/2}
+.p img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:default}
+.p .n{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#141823;font:700 15px/28px Inter,sans-serif;text-align:center}
+.p span{font-size:13px;color:var(--mute)}
+.p button{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;min-height:40px;cursor:pointer}
+.p button.ok{border-color:var(--ok);color:var(--ok)}
+details{font-size:14px}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:8px;font:13px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 0}
+.aide{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 6px;font-size:15px}
+.aide ol{margin:6px 0 0;padding-left:20px}
+@media(min-width:820px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.tete{grid-column:1/-1}}
+</style>
+<div class="wrap">
+  <h1>/*TITRE*/</h1>
+  <p class="lead">/*SOUSTITRE*/</p>
+  <div class="prog"><div class="bar"><i id="barre"></i></div><b id="compte"></b></div>
+  <div class="aide"><b>Pour chaque fiche</b>, une nouvelle discussion ChatGPT :
+    <ol><li>Touchez <b>Copier le prompt</b>.</li>
+    <li>Pour chaque image, dans l'ordre : <b>Copier l'image</b> et collez-la dans ChatGPT (ou appui long sur l'image → Enregistrer dans Photos).</li>
+    <li>Collez le prompt, envoyez, puis cochez <b>Fait</b>.</li></ol></div>
+  <div class="filtre" role="group" aria-label="Afficher">
+    <button id="f-reste" aria-pressed="true">À faire</button>
+    <button id="f-tout" aria-pressed="false">Tous</button>
+  </div>
+  <div id="liste"></div>
+</div>
+<script>
+{
+const FICHES=/*DATA*/[];
+const CLE=/*CLE*/'wbc-pieces-fait';
+let fait={};
+try{fait=JSON.parse(localStorage.getItem(CLE)||'{}')||{}}catch(e){fait={}}
+let tout=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rendre(){
+  let nat='',h='';
+  FICHES.forEach((f,i)=>{
+    if(!tout&&fait[f.id])return;
+    if(f.groupe!==nat){nat=f.groupe;h+=`<h3 class="nat">${esc(nat)}</h3>`}
+    h+=`<section class="f${fait[f.id]?' fait':''}" id="l-${esc(f.id)}">
+      <div class="tete"><h2>${esc(f.nom)}<small>${esc(f.quoi)}</small></h2>
+        <label class="fait-btn"><input type="checkbox" data-fait="${i}"${fait[f.id]?' checked':''}> Fait</label></div>
+      <div style="display:grid;gap:10px;align-content:start">
+        <button class="copier" data-copier="${i}">Copier le prompt</button>
+        ${f.note?`<p class="note">${esc(f.note)}</p>`:''}
+        <details><summary>Voir le prompt</summary><pre>${esc(f.prompt)}</pre></details>
+      </div>
+      <div class="pieces">${f.pieces.map((p,k)=>`<div class="p"><div class="im"><img src="${esc(p[1])}" alt="${esc(p[0])}" loading="lazy"><span class="n">${k+1}</span></div><span>${esc(p[0])}</span><button data-img="${esc(p[1])}">Copier l'image</button></div>`).join('')}</div>
+    </section>`;
+  });
+  document.getElementById('liste').innerHTML=h||'<p class="lead">Tout est fait. Bravo !</p>';
+  const n=FICHES.filter(f=>fait[f.id]).length;
+  document.getElementById('compte').textContent=`${n} / ${FICHES.length} faits`;
+  document.getElementById('barre').style.width=(100*n/FICHES.length)+'%';
+}
+function marque(b,txt){const old=b.textContent;b.textContent=txt;b.classList.add('ok');setTimeout(()=>{b.textContent=old;b.classList.remove('ok')},1800)}
+function enPng(src){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>b?ok(b):ko(),'image/png')};im.onerror=ko;im.src=src})}
+document.getElementById('liste').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copier]');
+  if(c){try{await navigator.clipboard.writeText(FICHES[+c.dataset.copier].prompt);marque(c,'Prompt copié ✓')}catch(_){c.nextElementSibling?.parentElement.querySelector('details')?.setAttribute('open','');marque(c,'Copie bloquée : sélectionnez le texte')}return}
+  const b=e.target.closest('[data-img]');
+  if(b){try{await navigator.clipboard.write([new ClipboardItem({'image/png':enPng(b.dataset.img)})]);marque(b,'Image copiée ✓')}catch(_){marque(b,'Appui long sur l\'image')}}
+});
+document.getElementById('liste').addEventListener('change',e=>{
+  const x=e.target.closest('[data-fait]');if(!x)return;
+  const f=FICHES[+x.dataset.fait];fait[f.id]=x.checked;
+  try{localStorage.setItem(CLE,JSON.stringify(fait))}catch(_){}
+  rendre();
+});
+const fr=document.getElementById('f-reste'),ft=document.getElementById('f-tout');
+fr.onclick=()=>{tout=false;fr.setAttribute('aria-pressed','true');ft.setAttribute('aria-pressed','false');rendre()};
+ft.onclick=()=>{tout=true;ft.setAttribute('aria-pressed','true');fr.setAttribute('aria-pressed','false');rendre()};
+rendre();
+}
+</script>

@@ -40,6 +40,16 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   d'illustration (sinon, prompt ChatGPT à demander à Corentin), et surtout mettre à jour les slides du Kit
   communication WBC et des annonces (skill /publier, étape 4c). Même consigne transmise à JARVIS (son journal).
 
+## Prompts d'images à générer (Corentin, 05/12/2026)
+- Tout prompt ChatGPT que Corentin doit générer (illustrations, cartes, icônes, fonds…) lui est proposé sous forme
+  de page « Pièces à joindre » (artifact claude.ai), comme https://claude.ai/artifact/R7QxbsZmoMVnSCRQhXLXKe :
+  une fiche par image ou par personnage, avec un bouton « Copier le prompt », les images à joindre numérotées
+  dans l'ordre (bouton « Copier l'image »), une case « Fait » et le filtre « À faire / Tous ».
+- Construire la page avec `outils/pieces-a-joindre/construire.py` (mode d'emploi en tête du fichier), la publier
+  en artifact (images de `img/` en fichiers joints), donner le lien. Le document de prompts du dépôt reste la
+  référence ; la page en est la version pratique pour le téléphone.
+- Mettre la page à jour (même lien) quand des fiches sont faites ou qu'il manque une image.
+
 ## Mises à jour (publication du soir)
 - Une fusion sur main ne change que la version de test (…/wrestling-battle-card/test/, réservée au compte
   administrateur). Les joueurs reçoivent la dernière version validée dans le tableau de bord, chaque soir à
