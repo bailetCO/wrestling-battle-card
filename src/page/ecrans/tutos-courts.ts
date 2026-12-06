@@ -1,5 +1,6 @@
 // Tutoriels courts (un par style de jeu) et parties d'essai.
 
+import { enPriseEnMain } from '../prise-en-main';
 import { ID_RIVAL, LUTTEURS, REGLES as R_, type EtatCombat, type IdAction, type Niveau } from '../../moteur';
 import { possede, sauver } from '../collection';
 import { tutoVisible } from '../menu';
@@ -29,6 +30,10 @@ export function brancherTutos(racine: ParentNode = app) {
 
 // Ouvre un tutoriel court tout seul à la première visite d'un mode (une seule fois).
 export function tutoAuto(id: IdTuto) {
+  // Nouveau joueur (premier combat avec Darius, 06/12/2026) : la Carrière s'explique en jouant, sans tutoriel ;
+  // pendant la prise en main, aucun tutoriel ne s'ouvre tout seul.
+  if (id === 'arene' && S.collection.priseEnMain !== null && !S.collection.tutosVus.includes(id)) { S.collection.tutosVus.push(id); sauver(S.collection); return; }
+  if (enPriseEnMain(S.collection)) return;
   if (S.collection.tutosVus.includes(id) || TUTOS[id].verrou(S.collection) || !tutoVisible(S.collection, id) || S.tuto || S.essaiSolo) return;
   if (document.querySelector('.voile, .scene-dialogue, .revelation')) return; // une scène est déjà ouverte : à la prochaine visite
   ouvrirTuto(id);

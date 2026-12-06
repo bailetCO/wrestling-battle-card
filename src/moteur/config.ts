@@ -438,6 +438,10 @@ export const REGLES = {
   // Premier combat d'un nouveau joueur (06/12/2026) : une période guidée par Darius, avec un lutteur de son équipe
   // (carte Créateur au hasard). Familles jouées par le sparring-partner, tour par tour (le joueur joue celle qui
   // les bat) ; graine du combat (fixe : la victoire est vérifiée par les tests pour chaque lutteur de l'équipe).
+  // Prise en main (06/12/2026, Corentin : « fluide et rapide ») : après le premier combat guidé, les N combats
+  // suivants (gagnés OU perdus : personne ne reste bloqué) se jouent sans tutoriel, sans Vision de jeu ni
+  // fenêtre d'annonce ; la Carrière est mise en avant. Puis Darius conclut et propose d'installer le jeu.
+  priseEnMain: { combats: 2 },
   premierCombat: { familles: ['attaque', 'defense', 'feinte', 'attaque', 'defense', 'feinte'] as Famille[], graine: 2026 },
 
   // Écran de chargement (29/11/2026, voulu par Corentin pour « donner l'eau à la bouche ») :

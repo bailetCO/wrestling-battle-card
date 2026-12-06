@@ -1,4 +1,5 @@
 import { noterResultat } from '../stats-joueur';
+import { compterCombatPriseEnMain } from '../prise-en-main';
 import { finDefiJour, lancerDefiJour } from './defi-jour';
 import { noterVictoireJetons } from '../noel';
 import { annoncerJetons } from './marche-noel';
@@ -429,6 +430,7 @@ export function ecranFin() {
     const x = S.bonusCeCombat ? REGLES.collection.multiplicateurApresTutoriel : 1;
     if (S.bonusCeCombat) S.collection.bonusTutoriel = false; // le bonus vaut pour un seul combat
     S.bonusCeCombat = false;
+    if (!S.tuto && !S.essaiSolo) compterCombatPriseEnMain(S.collection); // gagné ou perdu (06/12/2026)
     if (gagne) histoire({ type: 'victoire', nation: o.def.nation, niveau: S.partie.niveau, auto: S.combatEnAuto, carriere: enArene && !S.tuto && !S.essaiSolo });
     const niveauAvant = niveauCompte(S.collection);
     S.pointsFin = null;

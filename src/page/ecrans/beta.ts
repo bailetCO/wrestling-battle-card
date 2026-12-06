@@ -312,8 +312,11 @@ function fenetreSauvegarde() {
 
 // ---------- Installer le jeu sur le téléphone ----------
 
-export function fenetreInstaller() {
-  const installe = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+export const jeuInstalle = (): boolean => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+
+// plusTard : proposée à la fin de la prise en main (06/12/2026), le bouton de fermeture dit « Plus tard ».
+export function fenetreInstaller(plusTard = false) {
+  const installe = jeuInstalle();
   const f = ouvrirFenetre(installe ? `
     <h2>Installer le jeu</h2><p>Le jeu est déjà installé sur cet appareil. Ouvre-le depuis son icône.</p>
     <button class="principal" data-fermer>OK</button>` : `
@@ -324,7 +327,7 @@ export function fenetreInstaller() {
     <ol class="nv-liste"><li>Touche le bouton Partager (le carré avec une flèche vers le haut).</li><li>Choisis « Sur l'écran d'accueil ».</li><li>Touche « Ajouter ».</li></ol>
     <h3>Sur Android (Chrome)</h3>
     <ol class="nv-liste"><li>Touche le menu ⋮ en haut à droite.</li><li>Choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ol>
-    <button class="lien" data-fermer>Fermer</button>`, true);
+    <button class="lien" data-fermer>${plusTard ? 'Plus tard' : 'Fermer'}</button>`, true);
   f.querySelector('[data-installer-maintenant]')?.addEventListener('click', async () => {
     await demandeInstallation?.prompt().catch(() => {});
     demandeInstallation = null;

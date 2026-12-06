@@ -27,10 +27,9 @@ export interface Replique { qui: Personnage; texte: string; humeur?: Humeur; ami
 // s6b = championnats du monde et fin de saison quand il n'y a pas de Jeux Olympiques.
 export const SCENES: Record<string, Replique[]> = {
   h0: [
-    { qui: 'darius', humeur: 'content', texte: 'Te voilà prêt, Coach ! Comme promis, on attaque les choses sérieuses. Crois-moi : tout le monde commence ici, sur ce tapis.' },
-    { qui: 'darius', texte: 'Premier objectif : gagner ton premier combat en Carrière. Regarde comment ton adversaire lutte : on apprend autant en gagnant qu\'en perdant.' },
-    { qui: 'cocoach', humeur: 'arrogant', texte: 'Darius recrute n\'importe qui, maintenant ? Moi, c\'est Cocoach. Retiens bien ce nom : tu vas l\'entendre souvent.' },
-    { qui: 'darius', humeur: 'mefiant', texte: 'Ne l\'écoute pas. Je n\'ai encore jamais regretté de faire confiance à un coach.' },
+    // Prise en main (06/12/2026) : 2 bulles au lieu de 4, l'objectif d'abord.
+    { qui: 'darius', humeur: 'content', texte: 'Te voilà prêt, Coach ! Premier objectif : gagner ton premier combat en Carrière. Touche « Carrière » !' },
+    { qui: 'cocoach', humeur: 'arrogant', texte: 'Darius recrute n\'importe qui, maintenant ? Moi, c\'est Cocoach. Retiens bien ce nom.' },
   ],
   h1: [
     { qui: 'darius', humeur: 'content', texte: 'Première victoire, bravo ! Un bon coach choisit les actions de ses lutteurs. Dans la Collection, règle celles d\'un de tes lutteurs.' },
