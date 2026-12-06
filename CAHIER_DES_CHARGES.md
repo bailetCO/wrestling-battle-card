@@ -25,7 +25,7 @@ C'est un concept inédit : il existe très peu de jeux de lutte en ligne.
 
 - Endurance : de 0 à 100, avec une vitesse de récupération entre les périodes.
 - Force : de 10 à 250.
-- Précision : calculée à partir de l'endurance, précision = (100 + endurance) / 200, soit de 0,5 à 1. Chance de réussir une action, quelle qu'elle soit : 100 % tant que l'endurance vaut au moins la moitié de l'endurance max du lutteur, puis une baisse régulière, point par point, jusqu'à 40 % à 0 d'endurance (depuis le 28/11/2026 ; du 25 au 28/11/2026 : seuil de 50 d'endurance pour tous ; avant : paliers de 2/3, 1/2 et 1/3). Un repère sur la barre d'endurance marque ce seuil.
+- Précision : calculée à partir de l'endurance, précision = (100 + endurance) / 200, soit de 0,5 à 1. **Depuis le 06/12/2026 (0.105.0, choix de Corentin) : 3 zones de couleur sur la barre d'endurance.** Zone **verte** (au moins 2/3 de l'endurance max) : action toujours réussie ; zone **orange** (de 1/3 à 2/3) : 85 % ; zone **rouge** (moins d'1/3) : 60 % (`REGLES.precision`). Deux repères sur la barre séparent les zones ; le fond de la barre est teinté (rouge, orange, vert) et le remplissage garde la couleur du coin ; zone orange : rayures, zone rouge : rayures qui clignotent ; petite alerte sonore à chaque changement de zone vers le bas. Le matraquage retire 5 points à la chance du tour. (Avant le 06/12/2026 : 100 % jusqu'à la moitié de l'endurance max, puis baisse régulière jusqu'à 40 % à 0 ; du 25 au 28/11/2026 : seuil de 50 d'endurance pour tous ; avant : paliers de 2/3, 1/2 et 1/3.)
 - 4 actions.
 - 1 action spéciale, active (attaque, contre, défense) ou passive (feinte).
 
@@ -1460,6 +1460,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     niveau II −2 d'endurance sur **la case d'action choisie par le joueur** (1 à 4, quelle que soit sa famille ;
     si le deck change, le maillot reste sur la case) ; niveau III −1 sur **toutes les actions de la famille du
     maillot**. Un objet ne fait jamais passer un coût sous **2** (un coût déjà plus bas ne bouge pas).
+  - *(Effets ci-dessous remplacés le 06/12/2026 : voir « Équilibre des objets et zones d'endurance (0.105.0) ».)*
   - **Écouteurs** I/II/III : la précision baisse 5/10/15 % moins quand l'endurance baisse.
     **Casque** I/II/III : chance de réussite minimale +3/+6/+9 points.
   - **Corde à sauter** : endurance +1/+2/+3. **Poids lesté** : force +5/+10/+15. **Serviette mouillée** :
@@ -1516,3 +1517,30 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - Prochaine étape : collection d'objets **Nemea** (10 objets × 3 niveaux, mêmes effets, bonus de série : 2 objets
   Nemea → endurance +1 ; 4 → endurance +2 et force +5), quêtes de l'événement Nemea, défi du jour, stand en pièces,
   retours ponctuels dans la boutique du week-end après l'événement.
+
+## Équilibre des objets et zones d'endurance (0.105.0, Corentin, 06/12/2026)
+- **Règle des 3 zones** (voir Système de combat, Précision) : verte 100 %, orange 85 %, rouge 60 %.
+- **Un niveau = une puissance** : chaque objet d'un même niveau vise le même gain de victoires, quelle que soit sa
+  sorte : **I ≈ +2, II ≈ +4, III ≈ +7 points** (choix de Corentin : gains « plus forts »), mesuré en combats
+  automatiques, deux ordinateurs forts, 20 × 20 cartes, mêmes tirages avec et sans l'objet
+  (`REGLES.equilibreObjets.gainVise`). Le script `npm run equilibrer-objets` cherche les chiffres de chaque objet
+  (`-- --verifier` : mesure seulement) ; à relancer pour chaque nouvel objet (collection Nemea).
+- **Rôles des objets** (chiffres dans `REGLES.objets`, niveaux I / II / III) :
+  - **Maillot** (choix de Corentin) : il ne baisse plus le coût ; quand l'action de **la case choisie** (I, II)
+    réussit son tirage de précision, elle **rend de l'endurance** : +0,3 / +0,9 ; III : **toutes les actions de la
+    famille** du maillot rendent +1,1. (Avant : −1 / −2 sur la case, −1 sur la famille, soit +8 à +13 points de
+    victoire, beaucoup trop fort.)
+  - **Écouteurs** : la zone verte descend de 6,5 / 12 / 28 % de l'endurance max (jamais sous la zone rouge).
+  - **Casque** : chance de réussite en zone rouge +5 / +15 / +25 points.
+  - **Chaussures** : chance de réussite des **attaques et des contres** en zones orange et rouge +3 / +6 / +17
+    points (les attaques seules plafonnaient à +3 points de victoire, même à 100 %).
+  - **Corde à sauter** : endurance max +0,4 / +0,9 / +2 (à virgule ; affichage arrondi au dixième).
+  - **Poids lesté** : force +15 / +45 / +94. **Serviette mouillée** : récupération +0,9 / +2,2 / +4,7 points
+    (récupération arrondie au millième).
+- Mesure de vérification (12 combats par paire, 4 800 combats par mesure ; précision environ ±1 point) :
+  maillot +2,1 / +3,9 / +7,0 ; casque +1,9 / +3,9 / +6,9 ; écouteurs +2,2 / +4,2 / +6,9 ; chaussures +1,8 / +3,9 /
+  +7,3 ; corde +1,9 / +4,6 / +6,8 ; poids +2,0 / +4,1 / +7,2 ; serviette +2,2 / +3,9 / +7,1.
+- **Rééquilibrage des lutteurs** après la règle des 3 zones : RESULTAT_EQUILIBRAGE
+- En ligne : chaque téléphone rejoue le combat avec son moteur. Un combat entre la version de test et la version des
+  joueurs (ancienne règle) se déroulerait différemment des deux côtés : pas de combat en ligne depuis la version de
+  test avant la publication du soir.
