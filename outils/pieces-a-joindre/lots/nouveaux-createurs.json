@@ -186,50 +186,6 @@
    }
   },
   {
-   "id": "retouche-createur-eric",
-   "nom": "Eric",
-   "groupe": "Retouches (cartes Créateur déjà générées)",
-   "quoi": "Carte Créateur + présentation, plus peintes",
-   "note": "Joindre la carte Créateur et la présentation déjà générées (generations/createur-eric/).",
-   "prompt": "Je te joins la carte Créateur de Eric et sa présentation, déjà générées pour Wrestling Battle Card. Refais les DEUX images à l'identique (même personne, même scène, même cadrage, mêmes couleurs, mêmes formats 1024 × 1536 et 1536 × 1024), mais PLUS PEINTES et avec des CONTOURS PLUS MARQUÉS : rendu d'illustration peinte façon manga sportif, coups de pinceau visibles, contours encrés nets et épais autour des personnages, aplats de couleurs franches, ombres dessinées ; plus du tout l'aspect d'une photo. Garde exactement le même visage. Aucun texte, aucun logo, aucun cadre.",
-   "pieces": [
-    [
-     "Carte Créateur (style)",
-     "public/createurs/coachdavilutte/champion.webp"
-    ]
-   ],
-   "joindreAussi": [
-    "generations/createur-eric/champion.png",
-    "generations/createur-eric/presentation.png"
-   ],
-   "sorties": {
-    "champion": "generations/createur-eric/champion.png",
-    "presentation": "generations/createur-eric/presentation.png"
-   }
-  },
-  {
-   "id": "retouche-createur-aldric",
-   "nom": "Aldric",
-   "groupe": "Retouches (cartes Créateur déjà générées)",
-   "quoi": "Carte Créateur + présentation, plus peintes",
-   "note": "Joindre la carte Créateur et la présentation déjà générées (generations/createur-aldric/).",
-   "prompt": "Je te joins la carte Créateur de Aldric et sa présentation, déjà générées pour Wrestling Battle Card. Refais les DEUX images à l'identique (même personne, même scène, même cadrage, mêmes couleurs, mêmes formats 1024 × 1536 et 1536 × 1024), mais PLUS PEINTES et avec des CONTOURS PLUS MARQUÉS : rendu d'illustration peinte façon manga sportif, coups de pinceau visibles, contours encrés nets et épais autour des personnages, aplats de couleurs franches, ombres dessinées ; plus du tout l'aspect d'une photo. Garde exactement le même visage. Aucun texte, aucun logo, aucun cadre.",
-   "pieces": [
-    [
-     "Carte Créateur (style)",
-     "public/createurs/coachdavilutte/champion.webp"
-    ]
-   ],
-   "joindreAussi": [
-    "generations/createur-aldric/champion.png",
-    "generations/createur-aldric/presentation.png"
-   ],
-   "sorties": {
-    "champion": "generations/createur-aldric/champion.png",
-    "presentation": "generations/createur-aldric/presentation.png"
-   }
-  },
-  {
    "id": "classique-tony",
    "nom": "Sensei Tony",
    "groupe": "Collection Classique",
