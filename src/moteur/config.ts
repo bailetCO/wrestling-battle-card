@@ -1369,7 +1369,7 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // puis Champion. Chiffres du modèle turquie-1 (partagé avec Améline en classique) mais ses propres actions de
   // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
   // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
-  { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: false, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', style: 'Technicien des feintes et des ceintures',
+  { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', renfort: 0.09, style: 'Technicien des feintes et des ceintures',
     actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'] },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :

@@ -102,7 +102,8 @@ publiés) ne change pas.
   Marwan côté chaussures) ; prompts : lot `outils/pieces-a-joindre/lots/noel-wbc-nemea.json`. ✅ Intégrés le 06/12/2026
   (modèles iran-2 et kazakhstan-2, partagés avec la collection classique comme StickiFlo).
   **Cocoach au stand gourmand WBC Game** (crêpes et sucreries, Corentin, 06/12/2026) : 3e carte, Légendaire puis Champion, lot
-  `noel-wbc-cocoach.json` ; chiffres de turquie-1 avec ses propres actions (feintes et ceintures).
+  `noel-wbc-cocoach.json` ; chiffres de turquie-1 avec ses propres actions (feintes et ceintures). ✅ Intégré le 06/12/2026
+  (images dans `public/createurs/cocoach-wbc/noel/`, renfort de 9 % : puissance 72 en Légendaire, 73 en Champion).
   **Jo vendeuse** (Corentin, 06/12/2026) : 4e et 5e cartes, chacune Légendaire puis Champion, lot `noel-wbc-jo.json` :
   au rayon vêtements du stand Nemea, puis au stand gourmand sponsorisé par **Prozis** (nutrition sportive : whey, beurres
   de cacahuète et de cajou, granola, barres gaufrettes). Logo Prozis d'après les captures de Corentin (jamais dans le

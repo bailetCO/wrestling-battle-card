@@ -37,6 +37,7 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-stickiflo': { ...createur('stickiflo/noel', '50% 25%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot de Noël, 22 décembre
   'noel-johnny': { ...createur('johnny/noel', '50% 20%', '50% 15%'), niveaux: ['legendaire', 'champion'] }, // fondateur Nemea, maillot WBC, 15 décembre (06/12/2026)
   'noel-marwan': { ...createur('marwan/noel', '50% 20%', '35% 15%'), niveaux: ['legendaire', 'champion'] }, // fondateur Nemea, maillot WBC, 15 décembre (06/12/2026)
+  'noel-cocoach-wbc': { ...createur('cocoach-wbc/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // stand gourmand WBC Game, 15 décembre (06/12/2026)
 };
 
 // Collection classique (03/12/2026, étape 2) : arène WBC, maillot WBC, nouvelles poses, images validées par
