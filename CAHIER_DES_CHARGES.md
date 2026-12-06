@@ -1651,4 +1651,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Champion du Monde en finale ; présentation et visage), branchées dans `ILLUSTRATIONS_MARQUES`. Une carte pas encore
   illustrée prendrait les images de son modèle (`apparenceDe`, `src/page/portrait.ts`), jamais une carte noire. Les
   photos restent hors du dépôt. Nemea valide les visuels avant le 26/12.
+- **Images des cartes Créateur** (0.113.1) : Champion du Monde en maillot Nemea (Marwan contrôle au sol, Johnny
+  vainqueur, bras levé), dans `public/createurs/marwan/` et `johnny/` (champion, présentation, visage), branchées
+  dans `ILLUSTRATIONS_CREATEURS`.
 
