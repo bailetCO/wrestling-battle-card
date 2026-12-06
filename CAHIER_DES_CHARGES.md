@@ -1459,7 +1459,10 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
 - **Écran de chargement** : à l'ouverture du jeu, un des fonds Nemea au hasard (Cocoach au début d'une
   compétition, Darius à la fin, et depuis 0.114.0 les 7 fonds de Marwan et Johnny : deux chacun au stand, le duo
   à l'arène et au stand, le trio avec Cocoach) ; pendant la recherche d'adversaire, ils s'ajoutent aux 5
-  illustrations qui défilent.
+  illustrations qui défilent. **Seulement pendant l'événement** (du 26/12 au 01/01) ; **après l'événement**
+  (Corentin, 06/12/2026, 0.116.2), les fonds Nemea rejoignent pour toujours la liste des fonds actifs, mélangés
+  aux autres : ouverture du jeu (avec les 2 de Quentin), juste avant un combat, recherche d'adversaire
+  (`phaseNemea` dans `src/page/chargement.ts` : caché, événement, après).
 - Tout se passe sur le téléphone du joueur : rien de nouveau sur le serveur.
 
 ## Objets de lutteur (0.103.0, plan validé par Corentin le 05/12/2026)

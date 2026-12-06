@@ -19,6 +19,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.116.2',
+    date: '2026-12-06',
+    lignes: [
+      'Écrans de chargement : les fonds d\'un événement sont à l\'honneur pendant l\'événement.',
+      'Une fois l\'événement fini, ils rejoignent les autres fonds de chargement, pour toujours.',
+    ],
+  },
+  {
     version: '0.116.1',
     date: '2026-12-06',
     lignes: [
