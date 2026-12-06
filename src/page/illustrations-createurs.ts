@@ -101,9 +101,18 @@ export const ILLUSTRATIONS_BASE_CLASSIQUE: Record<string, IllustrationsStudio> =
   'kazakhstan-2': baseClassique('kazakhstan', 'kazakhstan-2', LEGENDAIRE),
   'kazakhstan-3': baseClassique('kazakhstan', 'kazakhstan-3', EPIQUE, '50% 4%'), // épique : le visage est tout en haut de l'image
   'kazakhstan-5': baseClassique('kazakhstan', 'kazakhstan-5', EPIQUE),
-  // Kirghizistan (05-06/12/2026). Erlan (kirghizistan-5) attend ses autres images.
+  // Kirghizistan (05-06/12/2026).
   'kirghizistan-1': baseClassique('kirghizistan', 'kirghizistan-1', LEGENDAIRE),
   'kirghizistan-8': baseClassique('kirghizistan', 'kirghizistan-8', EPIQUE),
+  'kirghizistan-5': baseClassique('kirghizistan', 'kirghizistan-5', EPIQUE),
+  // Afrique (06/12/2026, images générées par la session Chrome).
+  'afrique-4': baseClassique('afrique', 'afrique-4', LEGENDAIRE),
+  'afrique': baseClassique('afrique', 'afrique', EPIQUE),
+  'afrique-explosif': baseClassique('afrique', 'afrique-explosif', EPIQUE),
+  // Europe (06/12/2026, images générées par la session Chrome).
+  'europe-technicien': baseClassique('europe', 'europe-technicien', LEGENDAIRE),
+  'europe-puissant': baseClassique('europe', 'europe-puissant', EPIQUE),
+  'europe-4': baseClassique('europe', 'europe-4', EPIQUE),
 };
 
 // Collection Marques & Sponsors (05/12/2026) : illustrations pleine carte (800 × 1200) dans marques/<marque>-<nom>/,
