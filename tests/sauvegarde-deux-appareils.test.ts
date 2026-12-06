@@ -59,6 +59,7 @@ test('scénario : l\'autre appareil a joué, l\'écriture est refusée et plus r
   const conditions: unknown[] = [];
   let i = 0;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (/createAuthUri/.test(String(url))) return new Response('{}', { status: 200 });
     if (/commit/.test(String(url))) conditions.push(JSON.parse(String(init!.body)).writes[0].currentDocument);
     const [statut, corps] = reponses[i++] ?? [500, {}];
     return new Response(JSON.stringify(corps), { status: statut });

@@ -5,7 +5,7 @@ import { brancherPays, choixPays } from './classement';
 // garder si le téléphone et le compte en ont deux différentes, proposition après quelques victoires,
 // indicateur « Sauvegardé ».
 
-import { appareilPerime, collectionEnLigne, compteActuel, etaitPerime, quandConflit, signalerConflit, vientDAilleurs, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
+import { ajouterMotDePasse, fournisseursDuCompte, appareilPerime, collectionEnLigne, compteActuel, etaitPerime, quandConflit, signalerConflit, vientDAilleurs, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
 import { exporterSauvegarde } from '../beta';
 import { accorderInvitation, invitationOk } from './beta';
 import { nouvelleCollection, sauver, surSauvegarde } from '../collection';
@@ -134,7 +134,11 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
       ${etatSynchro === 'echec' ? '<p class="alerte">Ta collection en ligne n\'a pas pu être chargée.</p><button class="principal" data-recharger>Recharger ma progression</button>' : ''}
       ${choixPays()}
       <button class="secondaire" data-changer>Changer de compte</button>
-      ${compte.fournisseur === 'google.com' ? '<button class="lien" data-mot-de-passe>Ajouter un mot de passe (si Google bloque un jour)</button>' : ''}
+      ${compte.fournisseur === 'google.com' ? `<form class="form-mdp" data-form-mdp hidden novalidate>
+        <p class="note">Ajoute un mot de passe à ce compte : tu pourras aussi te connecter avec ${echap(compte.email)} et ce mot de passe. C'est le même compte, avec la même progression.</p>
+        <label>Nouveau mot de passe<input type="password" name="mdp" autocomplete="new-password" minlength="6" required><small>6 caractères au moins</small></label>
+        <button class="principal" type="submit">Ajouter ce mot de passe</button>
+      </form><button class="lien" type="button" data-mot-de-passe hidden>Ajouter un mot de passe à ce compte</button>` : ''}
       <p class="etat-compte" role="status"></p>
       <button class="secondaire" data-deconnexion>Se déconnecter</button>
       <button class="lien" data-fermer>Fermer</button>`, true);
@@ -142,9 +146,24 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
     const etat = (t: string, err = false) => { const p = f.querySelector('.etat-compte')!; p.textContent = t; p.className = `etat-compte ${err ? 'erreur' : ''}`; };
     f.querySelector('[data-recharger]')?.addEventListener('click', () => { fermerFenetre(); void rechargerProgression(); });
     f.querySelector('[data-changer]')!.addEventListener('click', () => void changerDeCompte(etat));
-    f.querySelector('[data-mot-de-passe]')?.addEventListener('click', async () => {
-      try { await motDePasseOublie(compte.email); etat(`Un e-mail vient d'être envoyé à ${compte.email} pour choisir un mot de passe. Ensuite, tu pourras aussi te connecter avec « J'ai déjà un compte » et ton e-mail.`); } catch (err) { etat(messageErreur(err), true); }
-    });
+    // Un seul compte, deux façons d'y entrer (06/12/2026) : le mot de passe s'ajoute au compte Google lui-même.
+    const boutonMdp = f.querySelector<HTMLButtonElement>('[data-mot-de-passe]');
+    const formMdp = f.querySelector<HTMLFormElement>('[data-form-mdp]');
+    if (boutonMdp && formMdp) {
+      void fournisseursDuCompte().then((l) => { if (!l.includes('password')) boutonMdp.hidden = false; }).catch(() => { boutonMdp.hidden = false; });
+      boutonMdp.addEventListener('click', () => { boutonMdp.hidden = true; formMdp.hidden = false; formMdp.querySelector('input')?.focus(); });
+      formMdp.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const mdp = formMdp.querySelector<HTMLInputElement>('input')!.value;
+        if (mdp.length < 6) return etat(messageErreur(new Error('Firebase : WEAK_PASSWORD')), true);
+        const b = formMdp.querySelector<HTMLButtonElement>('button')!; b.disabled = true;
+        try {
+          await ajouterMotDePasse(mdp);
+          formMdp.hidden = true;
+          etat(`Mot de passe ajouté ! Tu peux aussi te connecter avec ${compte.email} et ce mot de passe : c'est le même compte.`);
+        } catch (err) { etat(messageErreur(err), true); b.disabled = false; }
+      });
+    }
     f.querySelector('[data-reessayer]')?.addEventListener('click', () => { modeRetour = true; void retrouverCollection(); });
     f.querySelector('[data-deconnexion]')!.addEventListener('click', () => {
       deconnexion();
