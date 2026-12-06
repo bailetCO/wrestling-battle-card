@@ -41,7 +41,8 @@ export function repliquesNoel(jour: string, boutique: boolean): Ligne[] {
 }
 
 
-// Événement Nemea (05/12/2026) : Darius présente la collection Marques & Sponsors et ses quêtes, Cocoach le taquine.
+// Événement Nemea (05/12/2026) : Darius présente la collection Marques & Sponsors et ses quêtes, Cocoach le taquine ;
+// depuis le 06/12/2026, Marwan et Johnny, fondateurs de Nemea, présentent eux-mêmes leur carte.
 // Chaque quête de l'événement y est citée (tests/dialogues-a-jour.test.ts et tests/marques.test.ts).
 export function repliquesNemea(): Ligne[] {
   const fin = new Date(`${EVENEMENT_NEMEA.fin}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
@@ -51,9 +52,10 @@ export function repliquesNemea(): Ligne[] {
     { qui: 'darius', humeur: 'content', texte: `Coach ! Nouvelle collection dans ta Collection : Marques & Sponsors. Premier partenaire : Nemea, jusqu'au ${fin}.` },
     { qui: 'darius', humeur: 'malin', texte: `Ma carte, « ${darius.nom} », se gagne avec 5 quêtes : ${titres(darius.id)}.` },
     { qui: 'cocoach', humeur: 'arrogant', texte: `Et la mienne, « ${cocoach.nom} » : ${titres(cocoach.id)}. Je vends plus de chaussures que lui, évidemment.` },
-    { qui: 'darius', humeur: 'vainqueur', texte: `Et les fondateurs de Nemea en personne, badge « Fondateur Nemea » sur la carte ! « ${marwan.nom} » : ${titres(marwan.id)}.` },
-    { qui: 'cocoach', humeur: 'mefiant', texte: `« ${johnny.nom} » : ${titres(johnny.id)}. Bon… eux, je ne les taquine pas.` },
-    { qui: 'darius', humeur: 'content', texte: 'Chaque quête réussie donne un exemplaire de la carte et un objet Nemea. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
+    { qui: 'marwan', humeur: 'content', texte: `Salut Coach, moi c'est Marwan, fondateur de Nemea ! Ma carte « ${marwan.nom} », badge « Fondateur Nemea » : ${titres(marwan.id)}.` },
+    { qui: 'johnny', humeur: 'malin', texte: `Et moi Johnny, l'autre fondateur. Ma carte « ${johnny.nom} » : ${titres(johnny.id)}.` },
+    { qui: 'cocoach', humeur: 'mefiant', texte: 'Bon… eux, je ne les taquine pas.' },
+    { qui: 'johnny', humeur: 'encourageant', texte: 'Chaque quête réussie donne un exemplaire de la carte et un objet Nemea. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
   ];
 }
 

@@ -99,7 +99,7 @@ export function annonceNemea(): boolean {
   el.innerHTML = `
     <div class="ae-cadre">
       <header class="ae-tete"><img src="${IMG}marques/nemea-logo.webp" alt=""><div><small>Événement · jusqu'au ${fin}</small><h2 class="wbc-o">Marques &amp; Sponsors : Nemea</h2></div></header>
-      <img class="ae-banniere" src="${IMG}ui/chargement/nemea-cocoach.webp" alt="Cocoach chargé de cartons Nemea" decoding="async">
+      <img class="ae-banniere" src="${IMG}ui/evenements/nemea-duo.webp" alt="Marwan et Johnny, fondateurs de Nemea, ouvrent le rideau du stand" decoding="async">
       <div class="scene-bulles ae-bulles">${repliquesNemea().map(bulle).join('')}</div>
       <h3 class="ae-sous-titre">À gagner : les 2 cartes Nemea</h3>
       <div class="ae-cartes">${cartes}</div>
