@@ -62,8 +62,25 @@ export function deblocagesPossibles(p: Pick<EtatPersonnage, 'source' | 'actions'
   return TOUTES_ACTIONS.filter((a) => !p.actions.includes(a) && !p.deblocages.includes(a));
 }
 
-// Nombre d'actions à choisir à la création : 3, ou 4 si le tutoriel est déjà fini.
-export const actionsACreer = (tutorielFini: boolean) => (tutorielFini ? TAILLE_DECK : TAILLE_DECK - 1);
+// Actions données à la création (06/12/2026, choix de Corentin : le joueur ne les choisit plus) : une par
+// famille (attaque, défense, contre, feinte), celle de sa carte d'origine ; si sa carte n'en a pas dans une
+// famille, l'action la moins chère de cette famille.
+const FAMILLES_DECK = ['attaque', 'defense', 'contre', 'feinte'] as const;
+export function actionsAuto(source: string): IdAction[] {
+  const carte = actionsDeLaCarte(source).filter((a) => !ACTIONS_CHAMPION.has(a));
+  return FAMILLES_DECK.map((f) => carte.find((a) => ACTIONS[a].famille === f)
+    ?? TOUTES_ACTIONS.filter((a) => ACTIONS[a].famille === f).sort((a, b) => ACTIONS[a].cout - ACTIONS[b].cout)[0]);
+}
+
+// Un personnage créé avec 3 actions (avant le 06/12/2026, il attendait sa 4e) : complété d'office, d'abord
+// avec l'action automatique d'une famille qui lui manque.
+export function completerActions(source: string, actions: IdAction[]): IdAction[] {
+  const res = [...actions];
+  const auto = actionsAuto(source);
+  for (const a of auto) if (res.length < TAILLE_DECK && !res.includes(a) && !res.some((x) => ACTIONS[x].famille === ACTIONS[a].famille)) res.push(a);
+  for (const a of [...auto, ...TOUTES_ACTIONS]) if (res.length < TAILLE_DECK && !res.includes(a)) res.push(a);
+  return res;
+}
 
 // Le choix des actions est-il permis ? (null si oui, sinon la raison)
 export function verifierActionsPersonnage(source: string, actions: IdAction[], nombre: number): string | null {
@@ -182,7 +199,7 @@ export function enregistrerPersonnage(p: EtatPersonnage | null, coach: string | 
   return def;
 }
 
-// ---------- Création et 4e action (modifient la collection) ----------
+// ---------- Création (modifient la collection) ----------
 
 // Ce qu'il faut savoir de la collection (type à part : pas d'import circulaire avec collection.ts).
 interface CollectionPerso {
@@ -192,34 +209,17 @@ interface CollectionPerso {
   exemplaires: Record<string, number>;
 }
 
-// Crée le personnage (3 actions, ou 4 si le tutoriel est déjà fini). null si c'est fait, sinon la raison.
-export function creerPersonnage(c: CollectionPerso, source: string, nation: string, actions: IdAction[]): string | null {
+// Crée le personnage : ses 4 actions sont données d'office (actionsAuto). null si c'est fait, sinon la raison.
+export function creerPersonnage(c: CollectionPerso, source: string, nation: string, actions: IdAction[] = actionsAuto(source)): string | null {
   if (c.personnage) return 'Ton personnage est déjà créé.';
   if (!communesIllustrees().some((l) => l.id === source)) return 'Choisis une illustration.';
   if (!NATIONS.some((n) => n.id === nation)) return 'Choisis ta nation.';
-  const erreur = verifierActionsPersonnage(source, actions, actionsACreer(c.tutorielFini));
+  const erreur = verifierActionsPersonnage(source, actions, TAILLE_DECK);
   if (erreur) return erreur;
   c.personnage = etatPersonnage(source, nation, actions);
   terminer(c);
   return null;
 }
-
-// La 4e action, à la fin du tutoriel. null si c'est fait, sinon la raison.
-export function choisirQuatriemeAction(c: CollectionPerso, action: IdAction): string | null {
-  const p = c.personnage;
-  if (!p) return 'Crée d\'abord ton personnage.';
-  if (p.actions.length >= TAILLE_DECK) return 'Ton personnage a déjà ses 4 actions.';
-  if (!c.tutorielFini) return 'Termine d\'abord le tutoriel.';
-  if (!(action in ACTIONS) || p.actions.includes(action)) return 'Choisis une autre action.';
-  const erreur = verifierActionsPersonnage(p.source, [...p.actions, action], TAILLE_DECK);
-  if (erreur) return erreur;
-  p.actions = [...p.actions, action];
-  terminer(c);
-  return null;
-}
-
-// Le personnage attend sa 4e action (tutoriel fini, ou à finir).
-export const attendQuatriemeAction = (c: CollectionPerso) => !!c.personnage && c.personnage.actions.length < TAILLE_DECK;
 
 function terminer(c: CollectionPerso) {
   const def = enregistrerPersonnage(c.personnage, c.coach);

@@ -9,7 +9,7 @@ import { maintenant } from './heure';
 import { deblocagesOuverts } from './menu';
 import { medaillesPourNiveau, niveauDepuisMedailles } from '../../functions/src/puissance-clan';
 import { contientGrosMot } from '../../functions/src/clans-regles';
-import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
+import { ID_PERSONNAGE, completerActions, enregistrerPersonnage, personnageComplet, personnageValide, type EtatPersonnage } from './personnage';
 // La collection du joueur : son pseudo de coach, ses cartes (exemplaires et grades), ses decks.
 // Sauvegardée dans le navigateur du téléphone (une vraie sauvegarde par compte viendra avec Firebase).
 
@@ -52,7 +52,7 @@ export interface Collection {
   passJusqua: string; // fin du pass mensuel (date ISO, '' : pas de pass), recopiée du portefeuille en ligne
   pass: EtatPass; // Pass Lutteur du mois : points, récompenses prises, quêtes du pass (src/page/pass.ts)
   bonusTutoriel: boolean; // tutoriel suivi en entier : boosters doublés au prochain combat d'arène
-  tutorielFini: boolean; // grand tutoriel fini au moins une fois (débloque la 4e action du personnage)
+  tutorielFini: boolean; // grand tutoriel fini au moins une fois (le premier combat guidé compte)
   buffsCartes: Record<string, number>; // buffs posés (% en tout) sur chaque carte, définitifs (lot D)
   objets: Record<string, number>; // objets de lutteur à poser (« maillot-contre-2 »…), gagnés aux événements (05/12/2026, src/page/objets.ts)
   objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
@@ -945,6 +945,9 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // laissées (bonus du tutoriel, quête unique, mode histoire commencé, victoires).
   c.tutorielFini = b.tutorielFini === true || c.bonusTutoriel || c.quetes.uniques.includes('u-tutoriel') || c.histoire.etape > 0 || c.victoires > 0;
   c.personnage = personnageValide(b.personnage);
+  // 06/12/2026 : plus de 4e action à choisir ; un personnage à 3 actions est complété d'office (et entre
+  // dans la collection, comme à sa création).
+  if (c.personnage) c.personnage.actions = completerActions(c.personnage.source, c.personnage.actions);
   // Buffs. Avant le 30/11/2026 (pas de « buffsEchelle ») : +3, +6, +15 % convertis en +1, +2, +5 %,
   // et les buffs posés divisés par 3 (équilibrage, choix de Corentin).
   const ancienne = b.buffsEchelle !== 2;

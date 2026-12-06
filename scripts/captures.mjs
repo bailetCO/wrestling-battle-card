@@ -117,21 +117,22 @@ await photo('accueil');
 if (await page.$('[data-nouveau]')) { await page.click('[data-nouveau]'); await page.waitForTimeout(400); }
 await page.fill('#pseudo', 'Photographe');
 await page.click('form.form-pseudo button[type=submit]');
-// Carte Personnage (29/11/2026) : création avec Darius (illustration, nation, 3 actions), photo de chaque étape.
+await page.waitForTimeout(600);
+// Nouveau joueur (06/12/2026) : Darius demande du renfort (scène), période guidée, puis création du lutteur.
+if (await page.$('.scene-dialogue')) {
+  await photo('premier-renfort');
+  await page.click('.scene-dialogue [data-passer]');
+  await page.waitForTimeout(500);
+  await photo('premier-combat');
+  await page.click('[data-quitter]'); // quitter le combat guidé : création du lutteur
+  await page.waitForTimeout(400);
+}
+// Carte Personnage (29/11/2026) : création avec Darius (illustration, nation ; actions données d'office
+// depuis le 06/12/2026), photo de chaque étape.
 if (await page.$('[data-etape=illustration]')) {
   await photo('perso-darius');
   await page.click('[data-etape=illustration]'); await page.click('[data-source]'); await photo('perso-illustration');
   await page.click('[data-etape=nation]'); await page.click('[data-nation]'); await photo('perso-nation');
-  await page.click('[data-etape=actions]');
-  // Les actions de sa carte d'origine (au moins 2 exigées depuis le 30/11/2026), jusqu'à ce que le
-  // choix soit permis (famille spéciale comprise).
-  const deLaCarte = await page.$$eval('.perso-action[data-carte]', (l) => l.map((b) => b.dataset.action));
-  for (const a of deLaCarte) {
-    if (await page.isEnabled('[data-etape=fin]')) break;
-    if ((await page.$$('.perso-action.pris')).length >= 3) await page.click('.perso-action.pris');
-    await page.click(`.perso-action[data-action=${a}]`);
-  }
-  await photo('perso-actions');
   await page.click('[data-etape=fin]'); await photo('perso-apercu');
   await page.click('[data-creer]'); await photo('perso-cree');
   await page.evaluate(() => { location.hash = '#menu'; });
