@@ -25,6 +25,7 @@ import { blocAdminTournoi, brancherAdminTournoi } from './tournoi-noel';
 import { blocAdminChampionnat, brancherAdminChampionnat } from './championnat';
 import { S, app, echap, enTete, pastilleNiveau, pastilleSaisons } from './commun';
 import { changerInvitations, invitationsActivees } from '../invitations-classe';
+import { changerReglageCoupDePouce, coupDePouceEnMarche } from './coup-de-pouce';
 
 const ligne = (titre: string, valeur: string) => `<div class="pf-ligne"><span>${titre}</span><b>${valeur}</b></div>`;
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -107,6 +108,7 @@ export function ecranProfil() {
       <section class="bloc pf-reglages">
         <h2>Réglages</h2>
         <button type="button" class="pf-interrupteur" data-pf-son><span>${icone('son', 'pf-ico')} Son et vibrations</span><i aria-hidden="true">›</i></button>
+        <button type="button" class="pf-interrupteur" data-pf-conseils aria-pressed="${coupDePouceEnMarche()}"><span><img class="pf-ico" src="personnages/darius/visage.webp" alt="" width="22" height="22"> Conseils de Darius</span><b>${coupDePouceEnMarche() ? 'Oui' : 'Non'}</b></button>
         <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
         <div class="pf-interrupteur fixe"><span>Langue</span><b>Français</b></div>
         <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
@@ -145,6 +147,13 @@ export function ecranProfil() {
   app.querySelector('[data-pf-retour]')?.addEventListener('click', () => fenetreCompte('', true));
   app.querySelector('[data-pf-son]')!.addEventListener('click', () => fenetreReglagesSon());
   app.querySelector('[data-pf-notifs]')!.addEventListener('click', () => fenetreNotifications());
+  // Conseils de Darius (06/12/2026) : actifs les 10 premiers jours, puis à rallumer ici (ou à couper).
+  app.querySelector('[data-pf-conseils]')!.addEventListener('click', (ev) => {
+    const bt = ev.currentTarget as HTMLButtonElement;
+    changerReglageCoupDePouce(coupDePouceEnMarche() ? 'non' : 'oui');
+    bt.setAttribute('aria-pressed', String(coupDePouceEnMarche()));
+    bt.querySelector('b')!.textContent = coupDePouceEnMarche() ? 'Oui' : 'Non';
+  });
   app.querySelector('[data-pf-avis]')!.addEventListener('click', () => fenetreAvis());
   // Depuis le 30/11/2026, l'invitation « Donner mon avis » et le menu « Plus » sont ici (plus sur l'accueil).
   brancherAvis();
