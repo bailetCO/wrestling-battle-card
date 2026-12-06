@@ -234,3 +234,19 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 
 ### Questions pour Corentin
 - Maintenant que les paliers sont en route, veux-tu raccourcir le paragraphe « Mes lutteurs » (par exemple : « Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe. ») ?
+
+## Étape 4 (série 2) : Social, « Défier » et « Transfert » sur la ligne de chaque ami
+
+### Plan
+- Les lignes de « Mes amis » deviennent claires (panneau bleu pâle, texte foncé), comme la maquette.
+- Les petites icônes emoji (⚔️ 🔄 👤 💬) deviennent des boutons en volume : « Défier » orange (icône VS) et « Transfert » bleu (icône collection) sur toute la largeur, puis profil et message en petits boutons ronds (icônes peintes, point rouge si message non lu). La pastille 🟢/🟠 devient un point de couleur.
+- Aucune règle ne change : les boutons apparaissent dans les mêmes cas qu'avant (ami mutuel, libre en ligne ; `actionsAmi` dans functions/src/amis-regles.ts).
+
+### Fait (étape 4)
+- `src/page/ecrans/amis-en-ligne.ts` (contenu des boutons) et styles `.mes-amis …`, `.ia-*`, `.ami-statut` en fin de `style.css`.
+- Vérifié avec un joueur de test qui a deux amis. Les boutons n'apparaissent qu'avec la connexion en ligne (Firebase), impossible à joindre depuis la machine de Claude : je les ai posés à la main dans la page pour vérifier leur rendu (photo). À revérifier sur un vrai téléphone avec un ami en ligne.
+- Vérifications : 1 023 tests réussis, types, construction, 31 photos : aucun problème nouveau.
+
+### Diffère encore de la maquette
+- La maquette montre « Défier » et « Transfert » pour tous les amis ; le jeu ne les montre que si l'ami est en ligne et libre (sinon ils ne marcheraient pas).
+- « Marchand du jour » et parrainage : déjà refaits à la première série, inchangés.

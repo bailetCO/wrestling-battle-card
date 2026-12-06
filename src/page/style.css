@@ -4047,3 +4047,19 @@ body.chrono-urgent .combat .choisis-vite {
 .paliers-club .etapes-histoire { list-style: none; margin: 0; padding: 0; gap: 14px; }
 .paliers-club .etape-histoire b { display: inline-flex; align-items: center; gap: 6px; }
 .paliers-club .pc-ico { width: 24px; height: 24px; }
+
+/* Refonte 2 (06/12/2026) : lignes d'amis claires, « Défier » et « Transfert » en boutons en volume (maquette Social.dc.html). */
+.mes-amis .amis-liste li { grid-template-columns: auto 1fr auto; background: linear-gradient(180deg, #dfe8f7, #b9c8e2); border: 0; box-shadow: inset 0 -3px 0 #8ea2c4; color: var(--encre); }
+.mes-amis .amis-liste .avatar.petit { background: #fff; color: var(--encre); box-shadow: 0 0 0 2px #8ea2c4; }
+.mes-amis .ami-info b { color: var(--encre); }
+.mes-amis .ami-info small, .mes-amis .ami-date { color: #3d4a68; }
+.mes-amis .ami-actions:not(:empty) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; }
+.ami-statut { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; box-shadow: 0 0 0 2px #fff; }
+.ami-statut.libre { background: #2fbf5b; }
+.ami-statut.occupe { background: #f2a33a; }
+.icone-ami { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; color: #fff; font: 900 15px var(--police); }
+.icone-ami .ia-ico { width: 30px; height: 30px; }
+.icone-ami.ia-defier { flex: 1; background: linear-gradient(180deg, #ffbe55, #e58a12); box-shadow: inset 0 -4px 0 #a85c06; text-shadow: 0 1px 0 var(--contour); }
+.icone-ami.ia-transfert { flex: 1; background: linear-gradient(180deg, #5fa8ff, #1f56b8); box-shadow: inset 0 -4px 0 #123a84; text-shadow: 0 1px 0 var(--contour); }
+.icone-ami.ia-rond { width: 44px; padding: 0; background: #1b2a4a; box-shadow: inset 0 -3px 0 #0b1530; }
+.icone-ami.ia-rond .ia-ico { width: 26px; height: 26px; }
