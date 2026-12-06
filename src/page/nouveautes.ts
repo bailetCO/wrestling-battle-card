@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.119.0';
+export const VERSION = '0.120.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.120.0',
+    date: '2026-12-06',
+    lignes: [
+      'De retour le lendemain ? Darius t\'accueille et te rappelle ton cadeau du jour et tes récompenses à ouvrir.',
+      'Une seule fenêtre à la fois à l\'ouverture du jeu : les rappels attendent leur tour.',
+      'Bloqué en Carrière ? Après 2 défaites, Darius te conseille d\'ouvrir tes récompenses pour renforcer ton équipe. Le bouton des récompenses brille quand elles s\'accumulent.',
+      'Compte Google : tu peux maintenant y ajouter un mot de passe (Mon compte). C\'est le même compte, avec la même progression.',
+    ],
+  },
   {
     version: '0.119.0',
     date: '2026-12-06',
