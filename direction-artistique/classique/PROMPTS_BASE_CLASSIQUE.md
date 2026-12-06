@@ -763,7 +763,7 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Kirghizistan
 
-**Kirghizistan, 05/12/2026 : Ermek ✅ intégré (4 images).** Erlan : seule l'Épique est reçue (rangée, pas encore branchée) ; il manque Légendaire, Champion et présentation. Almaz : Légendaire (nouvelle scène : contre en sprawl, la roulade donnait des corps faux) et Champion reçues le 06/12/2026 et ✅ complet avec sa présentation sans drapeau (le soleil kirghize revenait car l'ancienne présentation jointe le montre : demander de l'ignorer).
+**✅ Kirghizistan intégré le 06/12/2026** (12 images, complet). Ermek fait le 05/12. Almaz : sa Légendaire est un contre en sprawl (la roulade donnait des corps faux), et sa présentation est sans drapeau (le soleil kirghize revenait parce que l'ancienne présentation jointe le montre : demander de l'ignorer). Erlan : Épique reçue le 05/12, puis Légendaire, Champion et présentation générées par la session Chrome le 06/12.
 
 ### Almaz Terekov (kirghizistan-1) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/kirghizistan/kirghizistan-1/presentation-mini.webp`.
@@ -814,6 +814,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 
 ## Afrique
 
+**✅ Afrique intégrée le 06/12/2026** (11 images, complet, générées par la session Chrome). Bakary : le logo du jeu, avec son texte, est sur le maillot et les écrans (gardé comme les autres écussons).
+
 ### Bakary N’Dale (afrique-4) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/afrique/afrique-4/presentation-mini.webp`.
   Liens directs : [logo](https://bailetco.github.io/wrestling-battle-card/ui/logo.webp) · [image 2](https://bailetco.github.io/wrestling-battle-card/lutteurs/afrique/afrique-4/presentation-mini.webp)
@@ -862,6 +864,8 @@ Format vertical : tête vers 20 à 35 % de la hauteur, rien d'important dans les
 ```
 
 ## Europe
+
+**✅ Europe intégrée le 06/12/2026** (11 images, complet, générées par la session Chrome). La Légendaire de Viktor est la version en pont validée par Corentin. Les 36 lutteurs de la collection Classique sont faits.
 
 ### Mathis Valcourt (europe-technicien) : Légendaire, Champion du Monde, présentation
 Joindre : logo, `public/lutteurs/europe/europe-technicien/presentation-mini.webp`.
