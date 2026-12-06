@@ -29,3 +29,6 @@ Lots :
 - `noel-wbc-cocoach.json` : Cocoach au stand gourmand WBC Game (crêpes et sucreries, version 2), 3e carte du groupe « maillot WBC » (06/12/2026) : Légendaire
   puis Champion du Monde, même marché de Noël, page https://claude.ai/artifact/8i6cNbJak5S9AxWw1QrrMg (aucune photo).
   Sorties : `generations/noel-cocoach-wbc/`.
+- `noel-wbc-jo.json` : Jo vendeuse, 4e et 5e cartes du groupe « maillot WBC » (06/12/2026) : stand de vêtements Nemea, puis
+  stand gourmand Prozis ; chacune Légendaire puis Champion. Pièces `@page/` (logo et produits Prozis) : à prendre sur la
+  page https://claude.ai/artifact/XfTpCZYpwopVGQP7FptEwd. Sorties : `generations/noel-jo-nemea/` et `generations/noel-jo-prozis/`.

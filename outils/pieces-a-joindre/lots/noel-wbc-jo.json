@@ -1,0 +1,46 @@
+{
+ "titre": "Pièces à joindre — Noël WBC : Jo vendeuse (stand Nemea et stand gourmand Prozis)",
+ "soustitre": "Série Noël, groupe « maillot WBC » (dévoilé le mardi 15 décembre) : 4e et 5e cartes, Jo vendeuse au stand de vêtements Nemea, puis au stand gourmand sponsorisé par Prozis ; chaque carte en Légendaire puis Champion du Monde.",
+ "cle": "wbc-pieces-noel-wbc-jo",
+ "fiches": [
+  {
+   "id": "noel-jo-nemea",
+   "nom": "Jo — stand de vêtements Nemea (Noël, groupe WBC)",
+   "groupe": "Noël · maillot WBC",
+   "quoi": "Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël « vendeuse au stand Nemea » de la carte de Jo, lutteuse, pour la série Noël de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Sa carte Noël jointe et son visage joint la montrent : garde la MÊME PERSONNE, parfaitement reconnaissable (longs cheveux blonds ondulés, yeux bleus, visage fin, carrure de lutteuse très musclée) et le même rendu.\n- Style de la série Noël (comme les cartes jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière chaude de fête, flocons.\n- Tenue : maillot de lutte (singlet) aux couleurs du jeu Wrestling Battle Card : bleu tapis (#0E2A5A à #17396F), bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre sur le maillot ; par-dessus, un sweat à capuche noir ouvert avec le lion Nemea blanc, et un bonnet de père Noël.\n- Décor : le marché de Noël WBC, la nuit sous la neige, le même que sur la carte de Johnny jointe (chalets en bois, lanternes orange et or). Jo tient le rayon vêtements du stand Nemea (marque de sports de combat, partenaire officiel) : chalet en bois noir et or décoré de guirlandes, enseigne NEMEA avec le lion joint, portants et étagères de sweats, t-shirts, bonnets et sacs de sport noirs au lion blanc. Au fond à gauche, la patinoire avec le logo WBC un peu usé au centre de la glace, où des lutteurs en maillot essaient le patin à glace et tombent.\n- Le lion Nemea (emblème joint) et le mot NEMEA sont autorisés seulement sur les vêtements et sur l'enseigne du stand ; le logo WBC joint seulement au centre de la patinoire ; aucune autre marque, aucun autre texte.\n- Les autres personnes (clients, patineurs) sont des personnages inventés.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NOËL, niveau LÉGENDAIRE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Jo derrière le comptoir du stand, sûre d'elle et souriante, présente fièrement un sweat Nemea déplié à bout de bras à une cliente, une pile de bonnets Nemea à côté d'elle.\n\nIMAGE 2 — Carte NOËL, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, mêmes règles de cadrage. La ruée sur le stand Nemea : la foule s'arrache sweats et bonnets, des mains tendues de partout ; Jo, debout sur une caisse derrière le comptoir, lance des bonnets Nemea dans la foule avec un grand sourire, ravie ; confettis dorés et flocons.",
+   "note": "Corentin, 06/12/2026 : Jo vendeuse, carte 1 sur 2. Même stand Nemea que Johnny et Marwan (jointe pour le décor).",
+   "pieces": [
+    ["Carte Noël de Jo (visage et rendu)", "public/createurs/jo/noel/legendaire.webp"],
+    ["Visage de Jo", "public/createurs/jo/noel/visage.webp"],
+    ["Emblème Nemea (tête de lion)", "direction-artistique/icones/references/nemea-embleme.png"],
+    ["Logo WBC (patinoire)", "public/ui/logo.webp"],
+    ["Carte Noël de Johnny (décor du marché et stand Nemea)", "public/createurs/johnny/noel/legendaire.webp"]
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-jo-nemea/legendaire.png",
+    "champion": "generations/noel-jo-nemea/champion.png"
+   }
+  },
+  {
+   "id": "noel-jo-prozis",
+   "nom": "Jo — stand gourmand Prozis (Noël, groupe WBC)",
+   "groupe": "Noël · maillot WBC",
+   "quoi": "Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël « vendeuse au stand gourmand Prozis » de la carte de Jo, lutteuse, pour la série Noël de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Sa carte Noël jointe et son visage joint la montrent : garde la MÊME PERSONNE, parfaitement reconnaissable (longs cheveux blonds ondulés, yeux bleus, visage fin, carrure de lutteuse très musclée) et le même rendu.\n- Style de la série Noël (comme les cartes jointes) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière chaude de fête, flocons.\n- Tenue : maillot de lutte (singlet) aux couleurs du jeu Wrestling Battle Card : bleu tapis (#0E2A5A à #17396F), bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre sur le maillot ; par-dessus, un tablier rouge Prozis et un bonnet de père Noël.\n- Décor : le marché de Noël WBC, la nuit sous la neige, le même que sur la carte de Johnny jointe (chalets en bois, lanternes orange et or). Jo tient le stand gourmand sponsorisé par Prozis (nutrition sportive) : chalet rouge et blanc décoré de guirlandes, enseigne avec le logo PROZIS joint (lettres noires épaisses et penchées), et les produits de la marque comme sur la planche jointe : grands pots de whey noirs et rouges, pots rouges de beurre de cacahuète et de cajou, sachets de granola protéiné, barres gaufrettes protéinées, petits pots de porridge roses au couvercle vert, shakers ; sur le comptoir, des bols de granola, des pancakes protéinés tartinés de beurre de cacahuète et des shakers de chocolat chaud protéiné fumants. Au fond à gauche, la patinoire avec le logo WBC un peu usé au centre de la glace, où des lutteurs en maillot essaient le patin à glace et tombent.\n- Le logo PROZIS joint est autorisé seulement sur l'enseigne, le tablier et les emballages des produits (sans texte lisible en dehors du nom PROZIS) ; le logo WBC joint seulement au centre de la patinoire ; aucune autre marque, aucun autre texte.\n- Les autres personnes (clients, patineurs) sont des personnages inventés.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NOËL, niveau LÉGENDAIRE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Jo derrière le comptoir, souriante et pleine d'énergie, tend un shaker fumant à un client d'une main et tient de l'autre un grand pot de whey Prozis, comme une championne qui présente sa recette.\n\nIMAGE 2 — Carte NOËL, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, mêmes règles de cadrage. La ruée sur le stand gourmand Prozis : la foule s'arrache pots, barres et sachets de granola, des mains tendues de partout ; Jo, debout derrière le comptoir, soulève à bout de bras une pile de pots de whey comme un trophée et lance des barres protéinées dans la foule en riant, grand sourire ; confettis dorés et flocons.",
+   "note": "Corentin, 06/12/2026 : Jo vendeuse, carte 2 sur 2, stand sponsorisé Prozis. Logo et produits d'après les captures de Corentin (restent sur cette page, jamais dans le dépôt). Logo Prozis sur la carte : à faire confirmer par Prozis avant que les joueurs la voient.",
+   "pieces": [
+    ["Carte Noël de Jo (visage et rendu)", "public/createurs/jo/noel/legendaire.webp"],
+    ["Visage de Jo", "public/createurs/jo/noel/visage.webp"],
+    ["Logo Prozis (enseigne, tablier, emballages)", "@page/prozis-logo.png"],
+    ["Produits Prozis (style des emballages)", "@page/prozis-produits.webp"],
+    ["Logo WBC (patinoire)", "public/ui/logo.webp"],
+    ["Carte Noël de Johnny (décor du marché)", "public/createurs/johnny/noel/legendaire.webp"]
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-jo-prozis/legendaire.png",
+    "champion": "generations/noel-jo-prozis/champion.png"
+   }
+  }
+ ]
+}
