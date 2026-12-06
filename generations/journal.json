@@ -73,5 +73,6 @@
   {"id": "nemea-fonds-duo", "niveau": "duo-arene", "fichier": "generations/nemea-fonds/duo-arene.png", "date": "2026-12-06T00:58"},
   {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-06T01:00"},
   {"id": "nemea-fonds-duo", "niveau": "duo-arene", "fichier": "generations/nemea-fonds/duo-arene.png", "date": "2026-12-06T01:23"},
-  {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-06T01:25"}
+  {"id": "nemea-fonds-duo", "niveau": "trio-cocoach", "fichier": "generations/nemea-fonds/trio-cocoach.png", "date": "2026-12-06T01:25"},
+  {"id": "fonds", "niveau": "avenir", "fichier": "generations/fonds/avenir.png", "date": "2026-12-06T02:00"}
 ]
