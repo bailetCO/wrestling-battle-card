@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.105.0';
+export const VERSION = '0.105.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.105.1',
+    date: '2026-12-06',
+    lignes: [
+      'Collection Classique : nouvelles illustrations pour Arlan, Arsen et Nurlan (Kazakhstan), Almaz et Ermek (Kirghizistan), avec leurs présentations et leurs visages.',
+      'Le Kazakhstan est complet : 9 nations sur 12 ont maintenant toutes leurs nouvelles cartes Classique.',
+    ],
+  },
   {
     version: '0.105.0',
     date: '2026-12-06',
