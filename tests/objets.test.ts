@@ -18,9 +18,9 @@ function collection() {
   return c;
 }
 
-test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures, puis les 30 Nemea', () => {
+test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures, puis les 30 Nemea et les 30 Noël', () => {
   assert.equal(OBJETS_CLASSIQUES.length, 30);
-  assert.equal(TOUS_LES_OBJETS.length, 60);
+  assert.equal(TOUS_LES_OBJETS.length, 90);
   assert.deepEqual(lireObjet('chaussures-2'), { sorte: 'chaussures', niveau: 2 });
   assert.deepEqual(lireObjet('maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2 });
   assert.deepEqual(lireObjet('casque-3'), { sorte: 'casque', niveau: 3 });
@@ -126,7 +126,8 @@ test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattra
   c.noel.faites = ['noel-s1'];
   c.defiJour = { jour: '2026-12-05', essais: 2, reussi: true };
   const donnes = donnerObjetsNoel(c, '2026-12-05');
-  assert.deepEqual(donnes.sort(), ['corde-1', 'maillot-attaque-3', 'maillot-contre-2', objetDefiDuJour('2026-12-05')].sort());
+  assert.deepEqual(donnes.sort(), ['noel-corde-1', 'noel-maillot-attaque-3', 'noel-maillot-contre-2', objetDefiDuJour('2026-12-05')].sort());
+  assert.equal(lireObjet(objetDefiDuJour('2026-12-05'))!.marque, 'noel'); // objets Noël depuis le 06/12/2026
   assert.equal(c.objetsNouveaux.length, 4);
   assert.deepEqual(donnerObjetsNoel(c, '2026-12-05'), []); // pas deux fois
   assert.equal(lireObjet(objetDefiDuJour('2026-12-06'))!.niveau, 1);
@@ -136,12 +137,44 @@ test('Noël : objets des quêtes déjà réussies donnés une seule fois (rattra
   // Marché : I et II seulement, en jetons.
   assert.equal(objetsAuMarche().length, 20);
   assert.ok(!objetsAuMarche().some((id) => lireObjet(id)!.niveau === 3));
+  assert.ok(objetsAuMarche().every((id) => lireObjet(id)!.marque === 'noel'));
   c.noel.jetons = 200;
-  assert.equal(acheterObjetMarche(c, 'casque-1', '2026-12-05', true), null);
+  assert.equal(acheterObjetMarche(c, 'noel-casque-1', '2026-12-05', true), null);
   assert.equal(c.noel.jetons, 50);
-  assert.match(acheterObjetMarche(c, 'casque-2', '2026-12-05', true) ?? '', /350 jetons/);
-  assert.match(acheterObjetMarche(c, 'casque-3', '2026-12-05', true) ?? '', /achète pas/);
-  assert.match(acheterObjetMarche(c, 'casque-1', '2026-12-26', true) ?? '', /fermé/);
+  assert.match(acheterObjetMarche(c, 'noel-casque-2', '2026-12-05', true) ?? '', /350 jetons/);
+  assert.match(acheterObjetMarche(c, 'noel-casque-3', '2026-12-05', true) ?? '', /achète pas/);
+  assert.match(acheterObjetMarche(c, 'casque-1', '2026-12-05', true) ?? '', /achète pas/); // plus d'objets classiques au Marché
+  assert.match(acheterObjetMarche(c, 'noel-casque-1', '2026-12-26', true) ?? '', /fermé/);
+});
+
+test('Noël : les objets classiques déjà reçus restent, la récompense n\'est pas donnée deux fois', async () => {
+  const { donnerObjetsNoel } = await import('../src/page/objets-noel');
+  const c = collection();
+  // Joueur qui avait reçu l'ancien objet classique de la quête « ta carte Personnage » (avant le 06/12/2026).
+  c.objets['corde-1'] = 1;
+  c.objetsRecus.push('jn-perso');
+  c.noel.jetonsFaites = ['jn-perso'];
+  assert.deepEqual(donnerObjetsNoel(c, '2026-12-05'), []);
+  assert.equal(c.objets['corde-1'], 1);
+  assert.equal(c.objets['noel-corde-1'], undefined);
+});
+
+test('objets Noël : mêmes effets que les classiques, nom « Noël », bonus de série comme Nemea', async () => {
+  const { nomObjet, textesSerie } = await import('../src/page/objets');
+  assert.deepEqual(lireObjet('noel-maillot-feinte-2'), { sorte: 'maillot', famille: 'feinte', niveau: 2, marque: 'noel' });
+  assert.equal(nomObjet('noel-corde-3'), 'Corde à sauter Noël III');
+  const def = trouverLutteur(ID);
+  const classique = avecObjets(def, { tete: 'casque-2', outil: 'poids-1' });
+  const noel = avecObjets(def, { tete: 'noel-casque-2', outil: 'noel-poids-1' });
+  const S = REGLES.objets.serieNoel;
+  assert.equal(noel.enduranceMax, classique.enduranceMax + S[0].endurance);
+  assert.equal(noel.force, classique.force + S[0].force);
+  assert.equal(noel.bonusZoneRouge, classique.bonusZoneRouge);
+  assert.match(textesSerie({ tete: 'noel-casque-2', outil: 'noel-poids-1' })[0].texte, /Série Noël \(2 objets\)/);
+  // 2 Nemea + 2 Noël : chaque collection donne son bonus de 2 objets.
+  const mix = avecObjets(def, { tete: 'noel-casque-2', outil: 'noel-poids-1', pieds: 'nemea-chaussures-1', maillot: 'nemea-maillot-attaque-3' });
+  const base = avecObjets(def, { tete: 'casque-2', outil: 'poids-1', pieds: 'chaussures-1', maillot: 'maillot-attaque-3' });
+  assert.equal(mix.enduranceMax, base.enduranceMax + S[0].endurance + REGLES.objets.serieNemea[0].endurance);
 });
 
 test('Championnat par équipe : les objets envoyés sont vérifiés (objets inconnus écartés)', async () => {

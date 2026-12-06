@@ -59,7 +59,7 @@ export function blocMarche(jour: string): string {
     ${offre('style', 'Style Noël', 'Neige et père Noël sur la carte de ton choix (Collection, onglet Noël).', `${BASE}ui/noel/badge-pere-noel.webp`)}
     ${offre('carte', 'Carte de la série Noël', 'Une carte Noël au hasard, si possible une nouvelle.', `${BASE}ui/noel/serie-noel.webp`)}
     ${offre('booster', 'Booster de Noël', `${N.cartesBooster} cartes Noël différentes, en priorité des nouvelles. Un par jour.`, `${BASE}ui/boosters/noel.webp`)}
-    <div class="offre-noel"><img class="stand-objets" src="${BASE}ui/noel/stand-objets.webp" alt=""><span><b>Objets de lutteur</b><small>Maillots, casques, écouteurs, outils d'entraînement (niveaux I et II), dans la boutique d'objets, onglet Noël.</small></span><button class="achat petit-bouton" data-marche-objets>Voir</button></div>
+    <div class="offre-noel"><img class="stand-objets" src="${BASE}ui/noel/stand-objets.webp" alt=""><span><b>Objets de lutteur</b><small>Les objets Noël (niveaux I et II), avec leur bonus de série, dans la boutique d'objets, onglet Noël.</small></span><button class="achat petit-bouton" data-marche-objets>Voir</button></div>
     ${offre('buff', 'Buff +1 %', 'Un buff de +1 % de statistiques à poser sur une carte (définitif).', `${BASE}ui/icones/buff-1.webp`)}
   </section>`;
 }

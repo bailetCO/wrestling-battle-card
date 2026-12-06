@@ -837,6 +837,11 @@ export const REGLES = {
       { objets: 2, endurance: 1, force: 0 },
       { objets: 4, endurance: 2, force: 5 },
     ] as readonly { objets: number; endurance: number; force: number }[],
+    // Objets Noël (Corentin, 06/12/2026) : comme Nemea, mêmes effets que les classiques, plus leur bonus de série.
+    serieNoel: [
+      { objets: 2, endurance: 1, force: 0 },
+      { objets: 4, endurance: 2, force: 5 },
+    ] as readonly { objets: number; endurance: number; force: number }[],
   },
   // Équilibre des objets (Corentin, 06/12/2026) : chaque objet d'un même niveau vise le même gain de victoires
   // (en points, deux lutteurs forts) ; scripts/equilibrer-objets.ts cherche les chiffres ci-dessus.
@@ -1381,11 +1386,13 @@ export const EVENEMENT_NOEL = {
   // changés en pièces (`piecesParJeton` chacun).
   // Objets de lutteur pendant Noël (Corentin, 05/12/2026, src/page/objets-noel.ts) : en plus des récompenses
   // habituelles. Un joueur qui a déjà réussi reçoit l'objet à sa prochaine visite de l'accueil.
+  // Depuis le 06/12/2026 (Corentin) : ce sont des objets Noël (« noel-… », bonus de série) ; les objets classiques
+  // déjà reçus restent au joueur, chaque récompense n'est donnée qu'une fois.
   objets: {
-    quetesJetons: { 'jn-perso': 'corde-1', 'jn-noel': 'casque-1', 'jn-classique': 'poids-1', 'jn-japon': 'maillot-attaque-1', 'jn-usa': 'maillot-defense-1', 'jn-iran': 'maillot-contre-1', 'jn-epique': 'ecouteurs-2', 'jn-legendaire': 'serviette-2', 'jn-feinte': 'maillot-feinte-2', 'jn-contre': 'maillot-contre-2' } as Record<string, string>,
-    semaines: { 'noel-s1': 'maillot-attaque-3', 'noel-s2': 'casque-3', 'noel-s3': 'ecouteurs-3', 'noel-s4': 'corde-3' } as Record<string, string>,
-    defiDuJour: 1, // niveau de l'objet tiré au hasard (d'après la date) pour un défi du jour réussi
-    marche: { 1: 150, 2: 350 } as Record<number, number>, // prix en jetons au Marché de Noël (les III ne s'achètent pas)
+    quetesJetons: { 'jn-perso': 'noel-corde-1', 'jn-noel': 'noel-casque-1', 'jn-classique': 'noel-poids-1', 'jn-japon': 'noel-maillot-attaque-1', 'jn-usa': 'noel-maillot-defense-1', 'jn-iran': 'noel-maillot-contre-1', 'jn-epique': 'noel-ecouteurs-2', 'jn-legendaire': 'noel-serviette-2', 'jn-feinte': 'noel-maillot-feinte-2', 'jn-contre': 'noel-maillot-contre-2' } as Record<string, string>,
+    semaines: { 'noel-s1': 'noel-maillot-attaque-3', 'noel-s2': 'noel-casque-3', 'noel-s3': 'noel-ecouteurs-3', 'noel-s4': 'noel-corde-3' } as Record<string, string>,
+    defiDuJour: 1, // niveau de l'objet Noël tiré au hasard (d'après la date) pour un défi du jour réussi
+    marche: { 1: 150, 2: 350 } as Record<number, number>, // prix en jetons des objets Noël au Marché de Noël (les III ne s'achètent pas)
   },
   jetons: {
     piecesParJeton: 2,
