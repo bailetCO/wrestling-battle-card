@@ -1447,8 +1447,10 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   apparaissent le 26 décembre (avant : aperçu pour l'administrateur seulement). Une carte gagnée reste pour toujours.
   Pendant l'événement, la Collection s'ouvre sur cet onglet, et Darius l'annonce une fois (écran d'annonce, fond de
   la salle de compétition).
-- **Écran de chargement** : à l'ouverture du jeu, un des deux fonds Nemea au hasard (Cocoach au début d'une
-  compétition, Darius à la fin) ; pendant la recherche d'adversaire, ils s'ajoutent aux 5 illustrations qui défilent.
+- **Écran de chargement** : à l'ouverture du jeu, un des fonds Nemea au hasard (Cocoach au début d'une
+  compétition, Darius à la fin, et depuis 0.114.0 les 7 fonds de Marwan et Johnny : deux chacun au stand, le duo
+  à l'arène et au stand, le trio avec Cocoach) ; pendant la recherche d'adversaire, ils s'ajoutent aux 5
+  illustrations qui défilent.
 - Tout se passe sur le téléphone du joueur : rien de nouveau sur le serveur.
 
 ## Objets de lutteur (0.103.0, plan validé par Corentin le 05/12/2026)
@@ -1654,4 +1656,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Images des cartes Créateur** (0.113.1) : Champion du Monde en maillot Nemea (Marwan contrôle au sol, Johnny
   vainqueur, bras levé), dans `public/createurs/marwan/` et `johnny/` (champion, présentation, visage), branchées
   dans `ILLUSTRATIONS_CREATEURS`.
+- **Scènes** (0.114.0, Corentin, 06/12/2026 ; lot `outils/pieces-a-joindre/lots/nemea-scenes.json`) :
+  - Marwan et Johnny parlent dans les dialogues (« Fondateur de Nemea », cercle blanc cassé, nom en rouge Nemea),
+    avec 7 expressions chacun (neutre, content, malin, vainqueur, surpris, encourageant, déçu) dans
+    `public/personnages/<qui>/expressions/` ; une humeur qu'ils n'ont pas montre leur portrait neutre.
+  - Annonce de l'événement : bannière du duo (les deux ouvrent le rideau du stand) ; Darius ouvre, Cocoach présente sa
+    carte, Marwan et Johnny présentent la leur et ses quêtes, Johnny explique les récompenses.
+  - Collection, onglet Marques & Sponsors : la bannière de Marwan, puis celle de Johnny, en haut du bloc de quêtes de
+    leur carte. La bannière avec Cocoach sert au Kit communication.
+  - Les 7 fonds verticaux : écrans de chargement (ci-dessus) et fonds de téléphone du Kit communication.
+  - Mise à jour d'une image régénérée et validée : `python3 outils/importer_nemea.py` (même nom de fichier, rien
+    d'autre à changer). Nemea valide les visuels avant le 26/12.
 

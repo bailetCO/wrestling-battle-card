@@ -4,16 +4,20 @@
 // bienveillant et motivant, il donne un objectif clair et raconte parfois une anecdote), et Cocoach,
 // le rival. Darius a remplacé Philippe le 27/11/2026 (même histoire, nouveau personnage).
 
-export type Personnage = 'darius' | 'cocoach';
+// Marwan et Johnny, fondateurs de Nemea (06/12/2026) : ils parlent dans l'annonce de l'événement Nemea.
+export type Personnage = 'darius' | 'cocoach' | 'marwan' | 'johnny';
 
 export const PERSONNAGES: Record<Personnage, { nom: string; role: string }> = {
   darius: { nom: 'Darius', role: 'Directeur technique, ancien champion du monde' },
   cocoach: { nom: 'Cocoach', role: 'Coach rival' },
+  marwan: { nom: 'Marwan', role: 'Fondateur de Nemea' },
+  johnny: { nom: 'Johnny', role: 'Fondateur de Nemea' },
 };
 
 // humeur : l'expression du personnage (portrait), « neutre » si rien n'est dit.
 // ami : réplique de Cocoach devenu ami (cercle doré au lieu du rouge du rival).
-export type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant';
+// surpris, encourageant, decu : expressions de Marwan et Johnny seulement (06/12/2026).
+export type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant' | 'surpris' | 'encourageant' | 'decu';
 export interface Replique { qui: Personnage; texte: string; humeur?: Humeur; ami?: boolean }
 
 // Clés : h0 à h32 = quêtes 1 à 33 du mode histoire (depuis le 28/11/2026) ; hdarius = mode histoire terminé (Darius offre sa

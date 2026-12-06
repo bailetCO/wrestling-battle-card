@@ -46,7 +46,10 @@ const CARTES_COCOACH: Partial<Record<NiveauCarte, string>> = Object.fromEntries(
 );
 
 // Expressions des personnages des dialogues (Cocoach). Sans expression : « neutre ».
-type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant';
+type Humeur = 'neutre' | 'content' | 'malin' | 'vaincu' | 'vainqueur' | 'arrogant' | 'mefiant' | 'surpris' | 'encourageant' | 'decu';
+type QuiParle = 'darius' | 'cocoach' | 'marwan' | 'johnny';
+// Fondateurs de Nemea (06/12/2026) : 7 expressions dans public/personnages/<qui>/expressions/ (outils/importer_nemea.py).
+export const HUMEURS_FONDATEURS: Humeur[] = ['neutre', 'content', 'malin', 'vainqueur', 'surpris', 'encourageant', 'decu'];
 export const PRESENTATION_COCOACH = `${IMAGES}cocoach/cartes/presentation.webp`;
 
 // Darius Westrell, le mentor : illustrations officielles WBC Studio (personnage actif hors collection,
@@ -58,7 +61,11 @@ const DOSSIER_DARIUS = `${IMAGES}${DARIUS_STUDIO?.dossier ?? 'personnages/darius
 // Portrait d'un personnage des dialogues, selon son expression (Cocoach ou Darius).
 // noel : portraits de Noël (bonnet, écharpe) des expressions déjà illustrées (PORTRAITS_NOEL), sinon les habituels.
 export const PORTRAITS_NOEL: Partial<Record<'darius' | 'cocoach', Humeur[]>> = { darius: ['content', 'malin'], cocoach: ['arrogant', 'content'] }; // 02/12/2026
-export function portraitPersonnage(qui: 'darius' | 'cocoach', humeur: Humeur = 'neutre', noel = false): string {
+export function portraitPersonnage(qui: QuiParle, humeur: Humeur = 'neutre', noel = false): string {
+  if (qui === 'marwan' || qui === 'johnny') {
+    const h = HUMEURS_FONDATEURS.includes(humeur) ? humeur : 'neutre';
+    return `<img class="portrait-img" src="${IMAGES}personnages/${qui}/expressions/${h}.webp" alt="${qui === 'marwan' ? 'Marwan' : 'Johnny'}">`;
+  }
   const dossier = qui === 'cocoach' ? `${IMAGES}cocoach/` : DOSSIER_DARIUS;
   const src = noel && PORTRAITS_NOEL[qui]?.includes(humeur) ? `${dossier}noel/${humeur}.webp` : `${dossier}expressions/${humeur}.webp`;
   return `<img class="portrait-img" src="${src}" alt="${qui === 'cocoach' ? 'Cocoach' : 'Darius'}">`;

@@ -190,3 +190,19 @@ test('cartes Créateur de Marwan et Johnny : leur image Champion du Monde (06/12
     for (const f of ['champion', 'presentation-mini', 'visage']) assert.ok(existsSync(`public/createurs/${q}/${f}.webp`), `${q} : ${f}`);
   }
 });
+
+test('scènes Nemea : Marwan et Johnny parlent avec leurs 7 expressions, bannières et fonds présents (06/12/2026)', async () => {
+  const { existsSync } = await import('node:fs');
+  const { portraitPersonnage, HUMEURS_FONDATEURS } = await import('../src/page/portrait');
+  const { PERSONNAGES } = await import('../src/page/dialogues');
+  const { repliquesNemea } = await import('../src/page/annonces');
+  for (const q of ['marwan', 'johnny'] as const) {
+    assert.equal(PERSONNAGES[q].role, 'Fondateur de Nemea');
+    for (const h of HUMEURS_FONDATEURS) assert.ok(existsSync(`public/personnages/${q}/expressions/${h}.webp`), `${q} ${h}`);
+    assert.match(portraitPersonnage(q, 'decu'), new RegExp(`personnages/${q}/expressions/decu\\.webp`));
+    assert.match(portraitPersonnage(q, 'arrogant'), /expressions\/neutre\.webp/); // humeur qu'il n'a pas : neutre
+    assert.ok(repliquesNemea().some((r) => r.qui === q), `${q} parle dans l'annonce`);
+  }
+  for (const r of repliquesNemea().filter((l) => l.qui === 'marwan' || l.qui === 'johnny')) assert.ok(HUMEURS_FONDATEURS.includes(r.humeur), r.texte);
+  for (const b of ['duo', 'marwan', 'johnny', 'trio-cocoach']) assert.ok(existsSync(`public/ui/evenements/nemea-${b}.webp`), b);
+});
