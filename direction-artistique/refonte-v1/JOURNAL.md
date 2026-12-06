@@ -283,3 +283,28 @@ Point de départ des photos (`npm run captures` sur main) : les seuls problèmes
 
 ### Diffère encore de la maquette
 - J'avais essayé de garder la carte soulevée pendant la question « Activer l'action spéciale ? », mais cette fenêtre recouvre les actions : on ne la voyait pas, j'ai retiré cet essai. La carte se soulève donc seulement pendant qu'on la touche (le choix lance le tour aussitôt, comme avant).
+
+## Étape 7 (série 2) : passe finale
+
+### Plan
+- Fusionner main (0.120.2) dans la branche, tout revérifier.
+- Tailles de toucher des écrans touchés (profil, club, social, tournois, tutoriel), poids des images, erreurs de la console, mode développeur et outils de test.
+
+### Fait (étape 7)
+- main fusionnée dans `refonte-visuelle-2` (aucun conflit) ; 1 025 tests réussis après la fusion.
+- Audit des zones à toucher sur les 5 écrans touchés : tout fait au moins 44 px, sauf le bouton rond « ? » de l'aide des tournois (34 px, il existait avant cette série) : son dessin ne change pas, mais il se touche maintenant sur 44 px (zone invisible autour).
+- Images : aucune image nouvelle dans cette série (tout est dessiné en code ou reprend les icônes déjà en ligne).
+- Console : les seules erreurs sont celles du réseau de la machine de Claude (les serveurs en ligne ne sont pas joignables d'ici) ; aucune erreur du jeu.
+- Mode développeur, bonus Coco et « Passer le combat et gagner (test) » : code non touché (`data-passer-combat` toujours là).
+- Moteur : aucun fichier de `src/moteur/` ni des tests modifié par cette série.
+- Vérifications : tests, types, construction, 34 photos.
+
+## Bilan de la série 2
+- 7 étapes faites, chacune dans son commit, sur la branche `refonte-visuelle-2` (pas fusionnée dans main).
+- Fichiers touchés : `src/page/ecrans/` (tutoriel, profil, club, amis-en-ligne, tournois, combat), `src/page/style.css` (styles ajoutés à la fin, marqués « Refonte 2 »), `scripts/captures.mjs`, ce journal.
+- Pas de changement de version ni de « Quoi de neuf » : à faire au moment de l'intégration dans main (pour éviter un conflit de numéro avec les autres sessions).
+- Questions en attente :
+  1. Compte : afficher « English · bientôt » à côté de « Français » ?
+  2. Mon Club : raccourcir le paragraphe « Mes lutteurs » maintenant que les paliers sont en route ?
+  3. Tournois : dessiner aussi en arbre le tableau des matchs d'un tournoi en cours ?
+- À vérifier sur un vrai téléphone : les boutons « Défier » / « Transfert » d'un ami en ligne (impossible à voir depuis la machine de Claude, sans accès aux serveurs en ligne).

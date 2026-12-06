@@ -4085,3 +4085,7 @@ body.chrono-urgent .combat .choisis-vite {
 .flash-tombe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: #fff; animation: flash-tombe .7s ease-out forwards; }
 @keyframes flash-tombe { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .combat .action:active:not(:disabled) { transform: none; } .flash-tombe { display: none; } }
+
+/* Refonte 2, passe finale (06/12/2026) : le bouton rond « ? » garde son dessin de 34 px mais se touche sur 44 px. */
+.aide-rond { position: relative; }
+.aide-rond::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
