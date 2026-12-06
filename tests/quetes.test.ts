@@ -189,3 +189,19 @@ test('« ! » des quêtes du jour : seulement quand il y a du nouveau (nouvelles
   quetesDuJour(c, '2026-12-01');
   assert.equal(quetesNouvelles(c), true); // réactualisation du lendemain
 });
+
+// Correctif 0.108.1 (atelier de nuit) : la quête unique du jour ne se change pas, une quête impossible bloquait la file.
+test('quêtes uniques : « étoile » et « action de Champion » seulement à portée ; une carte montée Champion compte', async () => {
+  const { LUTTEURS, gradeMaxDe, niveauCarte } = await import('../src/moteur');
+  const c = avecNiveau(15 * 3); // niveau 4 : « étoile » (niv. 2) et « action de Champion » (niv. 3) accessibles
+  c.quetes.uniques = ['u-tutoriel', 'u-30-cartes'];
+  const unique = quetesDuJour(c, '2026-12-06')[0].id;
+  assert.ok(!['u-etoile', 'u-action-champion'].includes(unique), `quête tirée : ${unique}`);
+  // Une carte au niveau maximum : l'étoile devient possible (et c'est la première unique restante).
+  const l = LUTTEURS.find((x) => niveauCarte(x, gradeMaxDe(x)) === 'champion')!;
+  c.exemplaires[l.id] = 2;
+  c.grades[l.id] = gradeMaxDe(l);
+  c.quetes.jour = '';
+  assert.equal(quetesDuJour(c, '2026-12-07')[0].id, 'u-etoile');
+  assert.ok(queteDe('u-champion').etat!(c), 'carte montée Champion acceptée');
+});

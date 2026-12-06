@@ -1628,10 +1628,11 @@ b.moi { color: #ff8a95; }
 .bc-boutons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .etat-cloud { display: block; margin: -4px 16px 10px; font-size: 13px; color: #9be3a6; text-decoration: none; }
 .fenetre .etat-cloud { margin: 0 0 8px; }
-.form-compte { display: grid; gap: 10px; margin: 8px 0; text-align: left; }
-.form-compte label { display: grid; gap: 4px; font-weight: 700; }
-.form-compte input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: #0b1530; color: var(--texte); }
-.form-compte small { font-weight: 400; color: var(--doux); }
+.form-compte, .form-mdp { display: grid; gap: 10px; margin: 8px 0; text-align: left; }
+.form-compte label, .form-mdp label { display: grid; gap: 4px; font-weight: 700; }
+.form-compte input, .form-mdp input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: #0b1530; color: var(--texte); }
+.form-mdp[hidden], [data-mot-de-passe][hidden] { display: none; }
+.form-compte small, .form-mdp small { font-weight: 400; color: var(--doux); }
 .onglets-compte { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .onglets-compte button { padding: 8px; border-radius: 10px; border: 2px solid var(--tapis-ligne); background: transparent; color: var(--doux); font: 700 14px var(--police); }
 .onglets-compte button.actif { border-color: var(--orange); color: var(--texte); background: rgba(242, 163, 58, .15); }
@@ -3213,6 +3214,13 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .bouton-bug:hover, .bouton-bug:focus-visible { opacity: 1; }
 /* Bouton JARVIS (02/12/2026) : son visage dans le rond, déplaçable sur l'accueil. */
 .bouton-bug { touch-action: none; overflow: hidden; opacity: .85; border-color: rgba(79, 179, 255, .7); box-shadow: 0 0 8px rgba(79, 179, 255, .45); }
+/* Coup de pouce de Darius (06/12/2026) : rond qui clignote en bas à droite après quelques secondes sans activité. */
+.coup-de-pouce { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); z-index: 900; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2px solid #f5b700; background: #10182e; overflow: hidden; cursor: pointer; animation: pouce-clignote 1.2s ease-in-out infinite, pouce-arrive .35s ease-out; }
+.coup-de-pouce.sur-carte { right: auto; bottom: auto; width: 44px; height: 44px; }
+.coup-de-pouce img, .coup-de-pouce svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes pouce-clignote { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); opacity: 1; } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .5), 0 0 18px 4px rgba(245, 183, 0, .45); opacity: .75; } }
+@keyframes pouce-arrive { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coup-de-pouce { animation: none; box-shadow: 0 0 0 4px rgba(245, 183, 0, .6); } }
 .bouton-bug img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .bouton-bug.glisse { opacity: 1; transform: scale(1.25); transition: transform .1s; }
 .fj-tete { display: flex; gap: 10px; align-items: center; }
@@ -4003,6 +4011,8 @@ body.chrono-urgent .combat .choisis-vite {
 /* Prise en main d'un nouveau joueur (06/12/2026) : la Carrière brille doucement, pas de pastille « ! » ailleurs. */
 .lobby.prise-en-main .lb-pastille { display: none; }
 .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: brille-carriere 1.6s ease-in-out infinite; }
+/* Le retour d'un joueur (06/12/2026) : beaucoup de récompenses à ouvrir, le bouton brille doucement. */
+.lb-a-ouvrir.brille { animation: brille-carriere 1.6s ease-in-out infinite; }
 @keyframes brille-carriere { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 183, 0, .55), 0 0 22px 6px rgba(245, 183, 0, .45); } }
 @media (prefers-reduced-motion: reduce) { .lobby.prise-en-main a.lb-rond[href="#arene"] { animation: none; box-shadow: 0 0 0 5px rgba(245, 183, 0, .6); } }
 .lb-installer { margin: .3rem 0 0; text-align: center; }

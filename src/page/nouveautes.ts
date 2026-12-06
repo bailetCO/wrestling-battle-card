@@ -2,11 +2,39 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.118.1';
+export const VERSION = '0.120.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.120.1',
+    date: '2026-12-06',
+    lignes: [
+      'Quêtes uniques débloquées : « Donner une première étoile » n\'arrive plus avant que tu aies une carte au niveau maximum, et ne bloque plus les suivantes.',
+      '« Obtenir une carte Champion du Monde » compte aussi une carte montée Champion par fusion, et son bouton mène à la Fusion.',
+      'Darius, le mode histoire et le tutoriel parlent de Mon équipe, du vrai bonus d\'équipe et de la barre d\'endurance à 3 zones.',
+    ],
+  },
+  {
+    version: '0.120.0',
+    date: '2026-12-06',
+    lignes: [
+      'De retour le lendemain ? Darius t\'accueille et te rappelle ton cadeau du jour et tes récompenses à ouvrir.',
+      'Une seule fenêtre à la fois à l\'ouverture du jeu : les rappels attendent leur tour.',
+      'Bloqué en Carrière ? Après 2 défaites, Darius te conseille d\'ouvrir tes récompenses pour renforcer ton équipe. Le bouton des récompenses brille quand elles s\'accumulent.',
+      'Compte Google : tu peux maintenant y ajouter un mot de passe (Mon compte). C\'est le même compte, avec la même progression.',
+    ],
+  },
+  {
+    version: '0.119.0',
+    date: '2026-12-06',
+    lignes: [
+      'Tu ne sais pas quoi faire ? Reste quelques secondes sans toucher l\'écran : le rond de Darius clignote.',
+      'Touche-le : Darius te dit en une phrase ce qui t\'attend (cadeau, récompenses, tournoi, mode histoire, quête du jour).',
+      'Actif tes 10 premiers jours, puis à rallumer dans Profil → Réglages → Conseils de Darius.',
+    ],
+  },
   {
     version: '0.118.1',
     date: '2026-12-06',

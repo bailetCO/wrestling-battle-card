@@ -1,0 +1,75 @@
+{
+ "titre": "Pièces à joindre — Noël WBC : Johnny et Marwan",
+ "soustitre": "Série Noël, groupe « maillot WBC » (dévoilé le mardi 15 décembre) : les deux fondateurs de Nemea au marché de Noël WBC, Légendaire puis Champion du Monde.",
+ "cle": "wbc-pieces-noel-wbc-nemea",
+ "fiches": [
+  {
+   "id": "noel-johnny",
+   "nom": "Johnny — carte Noël (groupe WBC game, 15 décembre)",
+   "groupe": "Noël · maillot WBC",
+   "quoi": "Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël de la carte de Johnny, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour la série Noël de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe et sa carte Nemea jointe le montrent.\n- Garde Johnny parfaitement reconnaissable : cheveux châtain foncé ondulés coiffés vers l'arrière, barbe courte châtain, yeux bleu-gris, peau claire, visage carré et regard franc, carrure puissante et athlétique. Même visage que sur sa carte Nemea jointe.\n- Style de la série Noël (comme la carte Noël jointe) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière chaude de fête, flocons.\n- Tenue : il porte un maillot de lutte (singlet) aux couleurs du jeu Wrestling Battle Card : bleu tapis (#0E2A5A à #17396F), bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre sur le maillot, avec par-dessus un sweat à capuche noir ouvert avec le lion Nemea blanc, et un bonnet de père Noël.\n- Le lion Nemea (emblème joint) et le mot NEMEA sont autorisés seulement sur son sweat et sur l'enseigne du stand ; le logo WBC joint seulement au centre de la patinoire ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, patineurs) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Décor : le marché de Noël WBC, la nuit sous la neige. Il tient le stand Nemea : un chalet en bois décoré de guirlandes et de branches de sapin, lanternes orange et or, neige sur le toit ; le lion Nemea et le mot NEMEA sur l'enseigne du chalet. En arrière-plan, décalés sur la gauche : d'autres chalets du marché (sans aucun logo ni texte) ; au fond à gauche, une patinoire avec le logo WBC joint au centre de la glace, un peu usé par le passage des patineurs, où des lutteurs en maillot essaient le patin à glace sans y arriver, certains tombent.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NOËL, niveau LÉGENDAIRE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Johnny derrière le comptoir du stand Nemea, côté vêtements : il déplie fièrement un sweat Nemea devant deux visiteurs emmitouflés, sourire accueillant ; sur le comptoir, des maillots et sweats Nemea pliés, un petit sapin décoré.\n\nIMAGE 2 — Carte NOËL, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Une foule se presse devant le stand Nemea et s'arrache tous les articles : des mains tendues attrapent sweats et maillots, des sacs passent au-dessus des têtes ; Johnny, debout sur une caisse derrière le comptoir, les bras levés, a un grand sourire, content ; confettis dorés et flocons.",
+   "note": "La photo ne va jamais dans le dépôt : la prendre sur cette page. Nemea doit valider les visuels avant la publication aux joueurs.",
+   "pieces": [
+    [
+     "Johnny",
+     "@page/photo-johnny.png"
+    ],
+    [
+     "Carte Nemea de Johnny (visage)",
+     "public/marques/nemea-johnny/champion.webp"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Logo WBC (patinoire)",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Noël (style)",
+     "public/createurs/sofiane/noel/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-johnny/legendaire.png",
+    "champion": "generations/noel-johnny/champion.png"
+   }
+  },
+  {
+   "id": "noel-marwan",
+   "nom": "Marwan — carte Noël (groupe WBC game, 15 décembre)",
+   "groupe": "Noël · maillot WBC",
+   "quoi": "Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël de la carte de Marwan, l'un des deux fondateurs de la marque de sports de combat Nemea (partenaire officiel, accord donné pour son image), pour la série Noël de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. La photo jointe et sa carte Nemea jointe le montrent.\n- Garde Marwan parfaitement reconnaissable : cheveux noirs très courts dégradés, barbe noire courte et bien taillée, peau mate, regard calme et déterminé, petite cicatrice sur l'arête du nez, carrure athlétique et explosive. Même visage que sur sa carte Nemea jointe.\n- Style de la série Noël (comme la carte Noël jointe) : illustration semi-réaliste peinte façon manga sportif, contours nets, couleurs franches, lumière chaude de fête, flocons.\n- Tenue : il porte un maillot de lutte (singlet) aux couleurs du jeu Wrestling Battle Card : bleu tapis (#0E2A5A à #17396F), bandes orange de la zone de passivité (#F2A33A) et fins liserés or (#E8B64C), sans aucun logo ni lettre sur le maillot, avec par-dessus un sweat à capuche noir ouvert avec le lion Nemea blanc, et un bonnet de père Noël.\n- Le lion Nemea (emblème joint) et le mot NEMEA sont autorisés seulement sur son sweat et sur l'enseigne du stand ; le logo WBC joint seulement au centre de la patinoire ; aucune autre marque, aucun autre texte.\n- Les autres personnes (visiteurs, patineurs) sont des personnages inventés, au visage différent de la photo.\n- Pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Décor : le marché de Noël WBC, la nuit sous la neige. Il tient le stand Nemea : un chalet en bois décoré de guirlandes et de branches de sapin, lanternes orange et or, neige sur le toit ; le lion Nemea et le mot NEMEA sur l'enseigne du chalet. En arrière-plan, décalés sur la gauche : d'autres chalets du marché (sans aucun logo ni texte) ; au fond à gauche, une patinoire avec le logo WBC joint au centre de la glace, un peu usé par le passage des patineurs, où des lutteurs en maillot essaient le patin à glace sans y arriver, certains tombent.\n\nUne image par message, dans cet ordre :\n\nIMAGE 1 — Carte NOËL, niveau LÉGENDAIRE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). Marwan au stand Nemea, côté chaussures : accoudé au comptoir, il présente une paire de chaussures de lutte montantes noires et rouges à un jeune lutteur en bonnet, sourire confiant ; des boîtes de chaussures empilées en sapin de Noël derrière lui.\n\nIMAGE 2 — Carte NOËL, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit toute la carte ; son visage vers 20 à 40 % de la hauteur ; rien d'important dans les 8 % du haut ; bas plus calme (le jeu y écrit les actions). La ruée sur le stand Nemea : la foule s'arrache les dernières paires de chaussures, des boîtes volent de main en main ; Marwan, derrière le comptoir presque vide, tient en l'air la dernière paire et rit, grand sourire, content ; confettis dorés et flocons.",
+   "note": "La photo ne va jamais dans le dépôt : la prendre sur cette page. Nemea doit valider les visuels avant la publication aux joueurs.",
+   "pieces": [
+    [
+     "Marwan",
+     "@page/photo-marwan.png"
+    ],
+    [
+     "Carte Nemea de Marwan (visage)",
+     "public/marques/nemea-marwan/champion.webp"
+    ],
+    [
+     "Emblème Nemea (tête de lion)",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ],
+    [
+     "Logo WBC (patinoire)",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Noël (style)",
+     "public/createurs/sofiane/noel/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-marwan/legendaire.png",
+    "champion": "generations/noel-marwan/champion.png"
+   }
+  }
+ ]
+}
