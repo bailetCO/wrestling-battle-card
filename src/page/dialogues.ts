@@ -98,8 +98,8 @@ export const SCENES: Record<string, Replique[]> = {
     { qui: 'darius', texte: 'Nouvel exercice : le format Enchaînement. Tu prépares tes actions par trois, d\'avance. Gagne un combat dans ce format, en jouant toi-même.' },
   ],
   h17: [
-    { qui: 'darius', humeur: 'vainqueur', texte: 'Tu as gagné un tournoi seul : place au travail d\'équipe ! Il te faut Mon Club au niveau 5, avec cinq lutteurs recrutés.' },
-    { qui: 'darius', texte: 'Objectif : gagner un tournoi par équipe. Des lutteurs d\'une même nation donnent un bonus à toute l\'équipe : dans ma sélection, on se connaissait par cœur.' },
+    { qui: 'darius', humeur: 'vainqueur', texte: 'Tu as gagné un tournoi seul : place au travail d\'équipe ! Il te faut Mon Club au niveau 5, et cinq lutteurs dans Mon équipe.' },
+    { qui: 'darius', texte: 'Objectif : gagner un tournoi par équipe. Même nation, même spéciale ou même série : bonus pour toute l\'équipe.' },
     { qui: 'cocoach', humeur: 'malin', texte: 'Mon équipe t\'attend. Prépare tes cinq meilleurs… ou tes cinq moins mauvais.' },
   ],
   h18: [

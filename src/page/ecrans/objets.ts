@@ -1,4 +1,4 @@
-// Objets de lutteur à l'écran (05/12/2026) : fiche de la carte (3 emplacements, poser, retirer), choix d'un
+// Objets de lutteur à l'écran (05/12/2026) : fiche de la carte (4 emplacements, poser, retirer), choix d'un
 // objet, onglet « Objets » de la Collection, pastilles des miniatures. Règles : src/page/objets.ts.
 
 import { EMPLACEMENTS, EMPLACEMENT_DE, EVENEMENT_NOEL, OBJETS_NEMEA, OBJETS_NOEL, TOUS_LES_OBJETS, demandeCase, estNemea, estNoel, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
@@ -23,7 +23,7 @@ export function pastillesObjets(id: string): string {
   return `<span class="mc-objets" title="${ids.map(nomObjet).join(', ')}">${ids.map((x) => iconeObjet(x, 'obj-ico mini')).join('')}</span>`;
 }
 
-// Fiche de la carte : les 3 emplacements, l'objet posé (Changer, Retirer) ou « Poser un objet ».
+// Fiche de la carte : les 4 emplacements, l'objet posé (Changer, Retirer) ou « Poser un objet ».
 export function blocObjets(def: DefLutteur): string {
   if (!(S.collection.exemplaires[def.id] > 0)) return '';
   const ob = objetsDe(S.collection, def.id) ?? {};

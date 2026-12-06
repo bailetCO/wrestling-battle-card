@@ -99,7 +99,7 @@ const ALLER: Record<string, IdDestination> = {
   infini: 'infini', 'ench-3': 'enchainement', 'infini-40': 'infini', 'serie-fort': 'fort',
   'u-tutoriel': 'tutoriel', 'u-30-cartes': 'boutique', 'u-etoile': 'fusion', 'u-club': 'club', 'u-action-champion': 'fusion',
   'u-4-combos': 'entrainement', 'u-rival-champion': 'infini', 'u-auto': 'carriere', 'u-ami': 'amis', 'u-club-plein': 'club',
-  'u-nation-10': 'club', 'u-nations': 'boutique', 'u-fragments': 'fusion', 'u-60-cartes': 'boutique', 'u-champion': 'boutique',
+  'u-nation-10': 'club', 'u-nations': 'boutique', 'u-fragments': 'fusion', 'u-60-cartes': 'boutique', 'u-champion': 'fusion',
   'u-style': 'fusion', 'u-120-cartes': 'boutique',
 };
 export const destinationQuete = (id: string) => (ALLER[id] ? DESTINATIONS[ALLER[id]] : null);
@@ -155,7 +155,7 @@ export const QUETES: DefQuete[] = [
   { id: 'u-nations', difficulte: 'unique', niveauMin: 6, but: 1, texte: () => 'Posséder une carte de chaque nation', etat: (c) => NATIONS.every((n) => LUTTEURS.some((l) => l.nation === n.id && nbExemplaires(c, l.id) > 0)), recompense: { boostersRares: 1 } },
   { id: 'u-fragments', difficulte: 'unique', niveauMin: 7, but: 1, texte: () => 'Débloquer une légendaire grâce aux fragments', avance: (ev) => (ev.type === 'fragments' ? 1 : 0), recompense: { dollars: 50 } },
   { id: 'u-60-cartes', difficulte: 'unique', niveauMin: 8, but: 1, texte: () => 'Posséder 60 cartes différentes', etat: (c) => cartesPossedees(c) >= 60, recompense: { boostersRares: 2 } },
-  { id: 'u-champion', difficulte: 'unique', niveauMin: 10, but: 1, texte: () => 'Obtenir une carte Champion du Monde', etat: (c) => CHAMPIONS.some((l) => nbExemplaires(c, l.id) > 0), recompense: { dollars: 100 } },
+  { id: 'u-champion', difficulte: 'unique', niveauMin: 10, but: 1, texte: () => 'Obtenir une carte Champion du Monde', etat: (c) => CHAMPIONS.some((l) => nbExemplaires(c, l.id) > 0) || LUTTEURS.some((l) => nbExemplaires(c, l.id) > 0 && niveauCarte(l, gradeDe(c, l.id)) === 'champion'), recompense: { dollars: 100 } }, // une carte montée Champion compte aussi (0.108.1)
   { id: 'u-style', difficulte: 'unique', niveauMin: 10, but: 1, texte: () => 'Débloquer un style de carte', etat: (c) => [...LUTTEURS, ...CHAMPIONS].some((l) => nbStyles(c, l.id) > 0), recompense: { boostersRares: 2 } },
   { id: 'u-120-cartes', difficulte: 'unique', niveauMin: 12, but: 1, texte: () => 'Posséder les 120 cartes', etat: (c) => cartesPossedees(c) >= LUTTEURS.length, recompense: { champion: true } },
 ];
@@ -212,7 +212,18 @@ export const fusionAPortee = (c: Collection) => Object.keys(c.exemplaires).some(
   const f = prochaineFusion(c, id);
   return !!f && f.doublesDispo >= f.doublesNecessaires - 1;
 });
-const quetePossible = (c: Collection, id: string) => queteOuverte(c, id) && (id !== 'fusion' || fusionAPortee(c));
+// Quêtes uniques qui demandent une carte Champion du Monde (correctif 0.108.1 de l'atelier de nuit, 06/12/2026) :
+// la quête unique du jour est la première encore à faire et ne se change pas, donc une quête impossible
+// bloquait toute la file (« étoile » dès le niveau 2). Elles ne sont tirées qu'une fois à portée :
+// une étoile, avec une carte au niveau maximum ; l'action de Champion, avec une carte à une fusion du Champion.
+const carteAuMaximum = (c: Collection) => Object.keys(c.exemplaires).some((id) => carteConnue(id) && prochaineFusion(c, id)?.type === 'etoile');
+const championAPortee = (c: Collection) => LUTTEURS.some((l) => {
+  if (nbExemplaires(c, l.id) === 0) return false;
+  const f = prochaineFusion(c, l.id);
+  return niveauCarte(l, gradeDe(c, l.id)) === 'champion' || (f?.type === 'grade' && f.niveau === 'champion');
+});
+const quetePossible = (c: Collection, id: string) => queteOuverte(c, id) && (id !== 'fusion' || fusionAPortee(c))
+  && (id !== 'u-etoile' || carteAuMaximum(c)) && (id !== 'u-action-champion' || championAPortee(c));
 
 const disponibles = (c: Collection, d: Difficulte, exclus: string[]) =>
   QUETES.filter((q) => q.difficulte === d && q.niveauMin <= niveauCompte(c) && !exclus.includes(q.id) && (d !== 'unique' || !c.quetes.uniques.includes(q.id)) && quetePossible(c, q.id));
