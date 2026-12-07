@@ -217,5 +217,6 @@
   {"id": "beach-cocoach", "niveau": "champion", "fichier": "generations/beach-cocoach/champion.png", "date": "2026-12-07T04:01"},
   {"id": "beach-cocoach", "niveau": "commune", "fichier": "generations/beach-cocoach/commune.png", "date": "2026-12-07T04:01"},
   {"id": "beach-cocoach", "niveau": "epique", "fichier": "generations/beach-cocoach/epique.png", "date": "2026-12-07T04:22"},
-  {"id": "beach-cocoach", "niveau": "legendaire", "fichier": "generations/beach-cocoach/legendaire.png", "date": "2026-12-07T04:22"}
+  {"id": "beach-cocoach", "niveau": "legendaire", "fichier": "generations/beach-cocoach/legendaire.png", "date": "2026-12-07T04:22"},
+  {"id": "beach-cocoach", "niveau": "rare", "fichier": "generations/beach-cocoach/rare.png", "date": "2026-12-07T04:21"}
 ]
