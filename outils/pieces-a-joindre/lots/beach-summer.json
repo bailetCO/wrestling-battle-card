@@ -3894,6 +3894,108 @@
    ],
    "joindreAussi": [],
    "sortie": "generations/beach-marwan/champion.png"
+  },
+  {
+   "id": "refaire-beach-quentin-epique-v2",
+   "nom": "Quentin — Épique — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Épique (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Quentin » (Épique) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Quentin, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Quentin ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — DEMI-FINALE DU TOURNOI DE BEACH WRESTLING : Quentin réussit un suplex en pont, une grande gerbe de sable jaillit, la foule se lève.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une plage au sable rosé avec de grands rochers ronds de granit, sous un ciel immense, nuages spectaculaires ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : vue légèrement en plongée.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). À l'entraînement ou à la baignade : short de bain ou débardeur aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Les bras de Quentin (en rouge) sont mal dessinés et le corps du lutteur en bleu est complètement raté. Redessine les deux corps proprement : bras de Quentin bien attachés aux épaules, mains qui saisissent clairement l'adversaire ; le lutteur en bleu avec un corps entier et cohérent (1 tête, 2 bras, 2 jambes, torse et bassin bien reliés), dans une position de projection réaliste.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Quentin",
+     "public/createurs/quentin/classique/champion.webp"
+    ],
+    [
+     "Quentin (autre carte)",
+     "public/createurs/quentin/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-23.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-10.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-quentin/epique.png"
+   ],
+   "sortie": "generations/beach-quentin/epique-v2.png"
+  },
+  {
+   "id": "refaire-beach-resul-epique-v2",
+   "nom": "Resul — Épique — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Épique (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Resul » (Épique) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Resul, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Resul ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — DEMI-FINALE DU TOURNOI DE BEACH WRESTLING : Resul renverse son adversaire en bleu dans un mouvement acrobatique, les jambes de l'adversaire en l'air.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une plage de rêve avec des cabanes sur pilotis et une eau translucide, sous un ciel d'orage qui se déchire, rayons de soleil ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan dynamique proche de l'action.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). À l'entraînement ou à la baignade : short de bain ou débardeur aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Le bras droit de Resul ne ceinture pas l'adversaire : il rentre dans son corps. Redessine la prise : le bras droit de Resul passe AUTOUR de la taille de l'adversaire en bleu (visible par-dessus son dos ou son flanc), la main ressort de l'autre côté ; aucun membre ne traverse un autre corps.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Resul",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Resul (autre carte)",
+     "public/createurs/resul/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-06.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-11.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-resul/epique.png"
+   ],
+   "sortie": "generations/beach-resul/epique-v2.png"
+  },
+  {
+   "id": "refaire-beach-resul-rare-v2",
+   "nom": "Resul — Rare — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Rare (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Resul » (Rare) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Resul, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Resul ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — COMPÉTITION DE LUTTE SUR SABLE : Resul contrôle la tête de son adversaire en bleu et tourne derrière lui pour marquer.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : de grandes dunes de sable au bord de l'océan, herbes hautes qui ondulent au vent, en matinée lumineuse ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan moyen de trois quarts.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). À l'entraînement ou à la baignade : short de bain ou débardeur aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : La jambe droite de Resul est placée trop loin, ce n'est pas cohérent. Garde tout le reste exactement (le reste est parfait) et replace seulement la jambe droite de Resul : appui naturel sous son bassin, longueur normale, pied posé dans le sable.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Resul",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Resul (autre carte)",
+     "public/createurs/resul/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-28.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-30.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-resul/rare.png"
+   ],
+   "sortie": "generations/beach-resul/rare-v2.png"
   }
  ]
 }

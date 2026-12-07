@@ -53,3 +53,5 @@ Lots :
   **Sans attendre de validation** (accord de Corentin, 07/12/2026) : tout générer d'affilée. Les images sont montrées dans la galerie
   https://claude.ai/artifact/UcuKjcrU56JSPccFNE6FvB ; une image que Corentin marque « Modifier » (collection `avis` de cette page,
   `traite: false`) est à refaire avec sa remarque.
+  Fiches `refaire-beach-<nom>-<rareté>-v2` (en fin de lot, 07/12/2026 : Quentin Épique, Resul Épique, Resul Rare) : joindre aussi
+  l'image déjà générée (`joindreAussi`) ; sortie `generations/beach-<nom>/<rareté>-v2.png` (la plus récente remplace l'ancienne dans le jeu).
