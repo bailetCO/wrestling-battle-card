@@ -161,5 +161,7 @@
   {"id": "classique-resul-niveaux", "niveau": "epique", "fichier": "generations/classique-resul/epique.png", "date": "2026-12-06T22:54"},
   {"id": "classique-resul-niveaux", "niveau": "legendaire", "fichier": "generations/classique-resul/legendaire.png", "date": "2026-12-06T22:57"},
   {"id": "classique-tengiz-niveaux", "niveau": "epique", "fichier": "generations/classique-tengiz/epique.png", "date": "2026-12-06T22:59"},
-  {"id": "classique-tengiz-niveaux", "niveau": "legendaire", "fichier": "generations/classique-tengiz/legendaire.png", "date": "2026-12-06T23:02"}
+  {"id": "classique-tengiz-niveaux", "niveau": "legendaire", "fichier": "generations/classique-tengiz/legendaire.png", "date": "2026-12-06T23:02"},
+  {"id": "classique-christophe-niveaux", "niveau": "epique", "fichier": "generations/classique-christophe/epique.png", "date": "2026-12-06T23:00"},
+  {"id": "classique-christophe-niveaux", "niveau": "legendaire", "fichier": "generations/classique-christophe/legendaire.png", "date": "2026-12-06T23:03"}
 ]
