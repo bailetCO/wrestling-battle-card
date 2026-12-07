@@ -342,5 +342,6 @@
   {"id": "beach-teamwarrior", "niveau": "legendaire", "fichier": "generations/beach-teamwarrior/legendaire.png", "date": "2026-12-07T11:16"},
   {"id": "beach-teamwarrior", "niveau": "rare", "fichier": "generations/beach-teamwarrior/rare.png", "date": "2026-12-07T11:16"},
   {"id": "beach-teamwarrior", "niveau": "epique", "fichier": "generations/beach-teamwarrior/epique.png", "date": "2026-12-07T11:17"},
-  {"id": "monde-ouvert-archipel", "niveau": "archipel", "fichier": "generations/monde-ouvert/archipel.png", "date": "2026-12-07T14:00"}
+  {"id": "monde-ouvert-archipel", "niveau": "archipel", "fichier": "generations/monde-ouvert/archipel.png", "date": "2026-12-07T14:00"},
+  {"id": "monde-ouvert-ile-sociale", "niveau": "ile-sociale", "fichier": "generations/monde-ouvert/ile-sociale.png", "date": "2026-12-07T14:08"}
 ]
