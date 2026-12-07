@@ -10,7 +10,10 @@ export const NOUVEAUTES: Nouveautes[] = [
   {
     version: '0.122.1',
     date: '2026-12-07',
-    lignes: ['Petites retouches d\'affichage des cartes.'],
+    lignes: [
+      'Petites retouches d\'affichage des cartes.',
+      'Corrections et préparation des prochaines collections.',
+    ],
   },
   {
     version: '0.122.0',
