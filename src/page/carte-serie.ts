@@ -25,6 +25,7 @@ import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type Id
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
+const RECAP = `${import.meta.env?.BASE_URL ?? './'}ui/recap/`;
 const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 // Badge Player du modèle personnage (ChatGPT, 04/12/2026).
 export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
@@ -54,8 +55,9 @@ const NOM_STAT: Record<string, string> = { force: 'Force', recup: 'Récupératio
 // dans : dans le cadre sombre du bas de l'ancien modèle de carte (à la place de la nation).
 export function recapHTML(def: DefLutteur, dans = false): string {
   const r = recapCarte(def);
-  return `<div class="recap-c${dans ? ' recap-dans' : ''}" aria-hidden="true"><div class="rc-stats">${r.stats.map((x) => `<b class="rc-b${x.brillance}" title="${NOM_STAT[x.stat]}">${x.texte}</b>`).join('')}</div>`
-    + `<div class="rc-act">${r.actions.map((a) => `<i style="--c:${COULEUR_RECAP[a.famille] ?? '#b3c3dc'}">${a.cout}</i>`).join('')}</div></div>`;
+  // Plaques et bulles peintes (Corentin, 07/12/2026) : le jeu écrit seulement le chiffre dessus.
+  return `<div class="recap-c${dans ? ' recap-dans' : ''}" aria-hidden="true"><div class="rc-stats">${r.stats.map((x) => `<b class="rc-b${x.brillance}" style="background-image:url(${RECAP}plaque-${x.stat}-${x.brillance}.webp)" title="${NOM_STAT[x.stat]}"><span>${x.texte}</span></b>`).join('')}</div>`
+    + `<div class="rc-act">${r.actions.map((a) => `<i style="--c:${COULEUR_RECAP[a.famille] ?? '#b3c3dc'};${COULEUR_RECAP[a.famille] ? `background-image:url(${RECAP}bulle-${a.famille}.webp)` : ''}">${a.cout}</i>`).join('')}</div></div>`;
 }
 
 const echap = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

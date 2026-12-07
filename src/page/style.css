@@ -4136,18 +4136,20 @@ body.chrono-urgent .combat .choisis-vite {
 /* Récap des petites cartes (Corentin, 07/12/2026) : dernier tiers de la carte, voile un peu transparent.
    Ligne 1 : force, récupération, endurance (plus brillants pour les plus élevés). Ligne 2 : une bulle par
    action, couleur de sa famille, coût en endurance. */
-.recap-c { position: absolute; left: 6%; right: 6%; bottom: 11%; z-index: 6; display: grid; gap: 3cqw; padding: 3cqw 2.6cqw;
-  border-radius: 4cqw; background: linear-gradient(180deg, rgba(6, 15, 36, .42), rgba(6, 15, 36, .68)); box-shadow: inset 0 0 0 .5cqw rgba(255, 255, 255, .14); pointer-events: none; }
-.rc-stats, .rc-act { display: flex; justify-content: center; gap: 2.4cqw; }
-.rc-stats b { flex: 1; min-width: 0; text-align: center; padding: 1.6cqw 0; border-radius: 2.8cqw; font: 900 11.5cqw/1 var(--police-titre, var(--police)); color: #e9f0ff;
-  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 .5cqw rgba(255, 255, 255, .22); text-shadow: 0 .5cqw 1cqw rgba(0, 0, 0, .8); }
-.rc-stats b.rc-b1 { color: #ffe9a8; background: rgba(255, 209, 102, .18); box-shadow: inset 0 0 0 .6cqw rgba(255, 209, 102, .55); }
-.rc-stats b.rc-b2 { color: #fff6c9; background: linear-gradient(180deg, rgba(255, 220, 120, .42), rgba(232, 160, 30, .3)); box-shadow: inset 0 0 0 .7cqw #ffd166, 0 0 3cqw rgba(255, 209, 102, .75);
-  text-shadow: 0 0 2.4cqw rgba(255, 220, 120, .95), 0 .5cqw 1cqw rgba(0, 0, 0, .8); animation: rc-brille 2.6s ease-in-out infinite; }
-@keyframes rc-brille { 50% { box-shadow: inset 0 0 0 .7cqw #ffe7a0, 0 0 5cqw rgba(255, 209, 102, .95); } }
+.recap-c { position: absolute; left: 5%; right: 5%; bottom: 10.5%; z-index: 6; display: grid; gap: 2cqw; padding: 2cqw 1.6cqw;
+  border-radius: 4cqw; background: linear-gradient(180deg, rgba(6, 15, 36, 0), rgba(6, 15, 36, .45) 40%, rgba(6, 15, 36, .6)); pointer-events: none; }
+.rc-stats, .rc-act { display: flex; justify-content: center; gap: 1.2cqw; }
+/* Plaque peinte (public/ui/recap/plaque-<stat>-<éclat>.webp) : icône à gauche, chiffre écrit dans la zone sombre à droite. */
+.rc-stats b { flex: 1; min-width: 0; aspect-ratio: 476 / 232; display: grid; grid-template-columns: 37fr 63fr; align-items: center; background: center / 100% 100% no-repeat;
+  font: 900 8.6cqw/1 var(--police-titre, var(--police)); color: #eef3ff; text-shadow: 0 .4cqw .8cqw rgba(0, 0, 0, .9); filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+.rc-stats b span { grid-column: 2; text-align: center; padding-right: 8%; }
+.rc-stats b.rc-b1 { color: #ffeab0; }
+.rc-stats b.rc-b2 { color: #fff4c4; text-shadow: 0 0 2cqw rgba(255, 214, 110, .95), 0 .4cqw .8cqw rgba(0, 0, 0, .9); animation: rc-brille 2.6s ease-in-out infinite; }
+@keyframes rc-brille { 50% { filter: drop-shadow(0 0 2.4cqw rgba(255, 209, 102, .9)); } }
 @media (prefers-reduced-motion: reduce) { .rc-stats b.rc-b2 { animation: none; } }
-.rc-act i { display: grid; place-items: center; width: 18cqw; height: 18cqw; border-radius: 50%; font: 900 10cqw/1 var(--police); font-style: normal; color: #1a1205;
-  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--c) 45%); box-shadow: 0 0 0 .6cqw rgba(0, 0, 0, .45), 0 .6cqw 1.2cqw rgba(0, 0, 0, .5); }
+/* Bulle peinte (public/ui/recap/bulle-<famille>.webp) : coût écrit au centre de la pierre. */
+.rc-act i { display: grid; place-items: center; width: 19cqw; aspect-ratio: 128 / 135; padding-bottom: 2.4cqw; box-sizing: border-box; font: 900 9cqw/1 var(--police-titre, var(--police)); font-style: normal;
+  color: #fff; text-shadow: 0 0 .6cqw rgba(0, 0, 0, .9), 0 .4cqw .8cqw rgba(0, 0, 0, .8); background: center / contain no-repeat; filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .5)); }
 /* Badge de la collection, en haut à gauche sous l'en-tête */
 .cs-badge-mini { position: absolute; left: 4%; top: 19%; z-index: 6; width: 20cqw; height: 20cqw; object-fit: contain; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); pointer-events: none; }
 .recap-c.recap-dans { position: static; width: 100%; padding: 0; gap: 2.2cqw; background: none; box-shadow: none; }
