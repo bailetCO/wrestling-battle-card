@@ -230,5 +230,6 @@
   {"id": "beach-quentin", "niveau": "legendaire", "fichier": "generations/beach-quentin/legendaire.png", "date": "2026-12-07T04:39"},
   {"id": "beach-quentin", "niveau": "rare", "fichier": "generations/beach-quentin/rare.png", "date": "2026-12-07T04:33"},
   {"id": "beach-resul", "niveau": "champion", "fichier": "generations/beach-resul/champion.png", "date": "2026-12-07T05:17"},
-  {"id": "beach-resul", "niveau": "commune", "fichier": "generations/beach-resul/commune.png", "date": "2026-12-07T05:03"}
+  {"id": "beach-resul", "niveau": "commune", "fichier": "generations/beach-resul/commune.png", "date": "2026-12-07T05:03"},
+  {"id": "beach-resul", "niveau": "epique", "fichier": "generations/beach-resul/epique.png", "date": "2026-12-07T05:07"}
 ]
