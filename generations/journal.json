@@ -126,5 +126,9 @@
   {"id": "classique-micka", "niveau": "champion", "fichier": "generations/classique-micka/champion.png", "date": "2026-12-06T20:43"},
   {"id": "classique-micka", "niveau": "epique", "fichier": "generations/classique-micka/epique.png", "date": "2026-12-06T20:37"},
   {"id": "classique-micka", "niveau": "legendaire", "fichier": "generations/classique-micka/legendaire.png", "date": "2026-12-06T20:40"},
-  {"id": "classique-micka", "niveau": "presentation", "fichier": "generations/classique-micka/presentation.png", "date": "2026-12-06T20:45"}
+  {"id": "classique-micka", "niveau": "presentation", "fichier": "generations/classique-micka/presentation.png", "date": "2026-12-06T20:45"},
+  {"id": "classique-eric", "niveau": "champion", "fichier": "generations/classique-eric/champion.png", "date": "2026-12-06T20:59"},
+  {"id": "classique-eric", "niveau": "epique", "fichier": "generations/classique-eric/epique.png", "date": "2026-12-06T20:54"},
+  {"id": "classique-eric", "niveau": "legendaire", "fichier": "generations/classique-eric/legendaire.png", "date": "2026-12-06T20:56"},
+  {"id": "classique-eric", "niveau": "presentation", "fichier": "generations/classique-eric/presentation.png", "date": "2026-12-06T21:01"}
 ]
