@@ -3101,8 +3101,9 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-marques.cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #c8102e 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
 .cs-marques .cs-badge-marque { object-fit: contain; }
 .cs-marques .cs-collection { color: rgba(255,255,255,.92); }
-/* Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir ») */
-.cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
+/* Style Noël : deux couches de neige qui tombent (images à fond transparent : le mode « éclaircir » sur fond noir
+   ne marchait pas sur iPhone quand la carte pivote, la carte de l'accueil paraissait voilée, 07/12/2026) */
+.cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
 .cs-n-fond { opacity: .75; animation-duration: 22s; }
 .cs-n-devant { opacity: .8; animation-duration: 11s; }
 @keyframes cs-neige { from { background-position: 0 0; } to { background-position: 0 100%; } }
@@ -4113,3 +4114,8 @@ body.chrono-urgent .combat .choisis-vite {
 .cs-face.cs-grand-champion .cs-bande, .cs-face.cs-grand-champion .cs-stats, .cs-face.cs-grand-champion .cs-actions { background: linear-gradient(180deg, rgba(14, 10, 2, .82), rgba(0, 0, 0, .9)); border-color: #E8B64C; }
 .cs-face.cs-grand-champion .cs-collection { color: #FFD98A; letter-spacing: .12em; text-shadow: 0 0 1.5cqw rgba(232, 182, 76, .8); }
 .cs-badge-wbc.cs-badge-gc { width: 25cqw; height: 25cqw; filter: drop-shadow(0 0 2.2cqw rgba(255, 217, 138, .85)) drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); }
+
+/* Fenêtre « Tous les modes » : titre et croix collés en haut pendant le défilement (07/12/2026) */
+.modes-tete { position: sticky; top: -18px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -18px -14px 0; padding: 18px 14px 8px; background: #10275a; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .6); }
+.modes-tete h2 { margin: 0; }
+.modes-tete .fermer-croix { position: static; float: none; margin: 0; flex: none; }

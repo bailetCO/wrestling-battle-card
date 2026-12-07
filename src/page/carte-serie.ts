@@ -81,7 +81,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const rec = Math.round(def.recuperation * 100);
   const cadre = serieNoel && niveau === 'champion' ? 'champion-noel' : niveau;
   const tailleNom = def.nom.length > 14 ? Math.max(5, 7 * 14 / def.nom.length) : 7;
-  const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant.webp')"></div>` : '';
+  const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond-v2.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant-v2.webp')"></div>` : '';
   const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss" aria-label="Puissance ${opts.puissance ?? 'inconnue'}"><img src="${ICONES}puissance.webp" alt=""><b>${opts.puissance ?? '·'}</b></span></div>`;
   const sym = `<img class="cs-sym" src="${IMG}rarete-${niveau}.webp" alt="">`;
   if (opts.mini) {
