@@ -154,5 +154,6 @@
   {"id": "classique-micka", "niveau": "legendaire", "fichier": "generations/classique-micka/legendaire.png", "date": "2026-12-06T22:27"},
   {"id": "classique-cocoach-niveaux", "niveau": "epique", "fichier": "generations/classique-cocoach/epique.png", "date": "2026-12-06T22:29"},
   {"id": "classique-cocoach-niveaux", "niveau": "legendaire", "fichier": "generations/classique-cocoach/legendaire.png", "date": "2026-12-06T22:32"},
-  {"id": "classique-quentin-niveaux", "niveau": "epique", "fichier": "generations/classique-quentin/epique.png", "date": "2026-12-06T22:30"}
+  {"id": "classique-quentin-niveaux", "niveau": "epique", "fichier": "generations/classique-quentin/epique.png", "date": "2026-12-06T22:30"},
+  {"id": "classique-quentin-niveaux", "niveau": "legendaire", "fichier": "generations/classique-quentin/legendaire.png", "date": "2026-12-06T22:52"}
 ]
