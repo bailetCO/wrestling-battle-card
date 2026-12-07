@@ -1654,22 +1654,22 @@ export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
 });
 
 // Édition Grand Champion (Corentin, 07/12/2026) : les champions de MMA de la Team Boxing Squad. Carte au niveau
-// Champion du Monde (pas de fusion de rareté), chiffres = moyenne des 12 Champions du Monde + BONUS_GRAND_CHAMPION,
-// actions de leur modèle de Champion du Monde (le même que leur carte classique). Pour l'instant visible seulement par
-// l'administrateur (onglet « Grand Champion » de la Collection) ; moyens de les gagner (quêtes, boutique, événement) à venir.
+// Champion du Monde (pas de fusion de rareté) : chiffres et actions de leur modèle de Champion du Monde (le même que leur
+// carte classique), + BONUS_GRAND_CHAMPION. (Essai du 07/12/2026 : la moyenne des 12 Champions + 5 % ne collait pas aux
+// actions des modèles, puissance 38 à 79 ; le modèle + 5 % donne 71 à 75, au niveau des meilleurs Champions du Monde, 60 à 72.)
+// Pour l'instant visible seulement par l'administrateur (onglet « Grand Champion » de la Collection) ; moyens de les
+// gagner (quêtes, boutique, événement) à venir.
 export const BONUS_GRAND_CHAMPION = 0.05;
 export const SERIE_GRAND_CHAMPION: { id: string; nom: string; modele: string; style?: string }[] = [
   { id: 'grand-champion-virgil', nom: 'Virgil Augen', modele: 'champion-azerbaidjan' },
   { id: 'grand-champion-axel', nom: 'Axel Sola', modele: 'champion-afrique' },
   { id: 'grand-champion-manon', nom: 'Manon Fiorot', modele: 'champion-ouzbekistan', style: 'Explosive, feintes et bras roulés' },
 ];
-const moyenneChampions = (f: (c: DefLutteur) => number) => CHAMPIONS.reduce((n, c) => n + f(c), 0) / CHAMPIONS.length;
 export const CARTES_GRAND_CHAMPION: DefLutteur[] = SERIE_GRAND_CHAMPION.map((c) => {
   const m = CHAMPIONS.find((x) => x.id === c.modele)!;
   const k = 1 + BONUS_GRAND_CHAMPION;
   return { ...m, id: c.id, nom: c.nom, origine: mentionCarte('MMA Champion', 'france'), rarete: 'champion', depart: false, style: c.style ?? m.style,
-    enduranceMax: Math.round(moyenneChampions((x) => x.enduranceMax) * k), force: Math.round(moyenneChampions((x) => x.force) * k),
-    recuperation: Math.round(moyenneChampions((x) => x.recuperation) * k * 100) / 100,
+    enduranceMax: Math.round(m.enduranceMax * k), force: Math.round(m.force * k), recuperation: Math.round(m.recuperation * k * 100) / 100,
     actions: [...m.actions], actionsPossibles: [...m.actionsPossibles], deblocages: [...m.deblocages] };
 });
 // Team Boxing Squad (Corentin, 07/12/2026, accord du club) : leurs cartes Créateur portent le badge de l'équipe à la

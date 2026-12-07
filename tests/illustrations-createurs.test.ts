@@ -77,13 +77,12 @@ test('Améline (série Noël) : lutteuse française du groupe rouge, mention et 
 test('édition Grand Champion et Team Boxing Squad (07/12/2026) : chiffres, badge et mention', async () => {
   const { CARTES_GRAND_CHAMPION, CHAMPIONS, BONUS_GRAND_CHAMPION, trouverLutteur } = await import('../src/moteur');
   const { faceSerie } = await import('../src/page/carte-serie');
-  const moy = (f: (c: typeof CHAMPIONS[number]) => number) => CHAMPIONS.reduce((n, c) => n + f(c), 0) / CHAMPIONS.length;
   assert.deepEqual(CARTES_GRAND_CHAMPION.map((l) => l.id), ['grand-champion-virgil', 'grand-champion-axel', 'grand-champion-manon']);
   for (const l of CARTES_GRAND_CHAMPION) {
     assert.equal(l.rarete, 'champion');
-    assert.equal(l.force, Math.round(moy((c) => c.force) * (1 + BONUS_GRAND_CHAMPION)));
-    assert.equal(l.enduranceMax, Math.round(moy((c) => c.enduranceMax) * (1 + BONUS_GRAND_CHAMPION)));
-    assert.ok(CHAMPIONS.filter((c) => c.force <= l.force).length >= 6, `${l.id} : au-dessus de la moyenne`);
+    const m = CHAMPIONS.find((c) => c.nation === l.nation)!;
+    assert.equal(l.force, Math.round(m.force * (1 + BONUS_GRAND_CHAMPION)));
+    assert.equal(l.enduranceMax, Math.round(m.enduranceMax * (1 + BONUS_GRAND_CHAMPION)));
     assert.equal(trouverLutteur(l.id).id, l.id);
     const h = faceSerie(l, 'champion', { style: null, uid: 't' });
     assert.match(h, /cs-grand-champion/); assert.match(h, /badge-boxing-squad-grand-champion\.webp/); assert.match(h, />Grand Champion</);

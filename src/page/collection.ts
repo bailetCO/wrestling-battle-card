@@ -311,7 +311,7 @@ export const cartesPossedees = (c: Collection) => LUTTEURS.filter((l) => nbExemp
 // Monde, Darius et Cocoach, Noël, Classique, et Marques & Sponsors une fois l'événement ouvert). Ni les cartes Créateur
 // par code ni la carte Personnage. Le total suit tout seul les nouvelles collections.
 export const cartesATrouver = (marques: boolean): DefLutteur[] =>
-  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...(marques ? CARTES_MARQUES : [])];
+  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE.filter((l) => !SERIE_CLASSIQUE.find((x) => x.id === l.id)?.cachee), ...(marques ? CARTES_MARQUES : [])]; // sans les cartes classiques cachées (07/12/2026)
 export const cartesTrouvees = (c: Collection) => cartesATrouver(true).filter((l) => nbExemplaires(c, l.id) > 0).length;
 export const nbDoubles = (c: Collection) => LUTTEURS.reduce((n, l) => n + Math.max(0, nbExemplaires(c, l.id) - 1), 0);
 
