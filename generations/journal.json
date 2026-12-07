@@ -284,5 +284,6 @@
   {"id": "beach-eric", "niveau": "legendaire", "fichier": "generations/beach-eric/legendaire.png", "date": "2026-12-07T08:15"},
   {"id": "beach-eric", "niveau": "rare", "fichier": "generations/beach-eric/rare.png", "date": "2026-12-07T08:06"},
   {"id": "beach-eric", "niveau": "champion", "fichier": "generations/beach-eric/champion.png", "date": "2026-12-07T08:24"},
-  {"id": "beach-aldric", "niveau": "champion", "fichier": "generations/beach-aldric/champion.png", "date": "2026-12-07T08:24"}
+  {"id": "beach-aldric", "niveau": "champion", "fichier": "generations/beach-aldric/champion.png", "date": "2026-12-07T08:24"},
+  {"id": "beach-aldric", "niveau": "commune", "fichier": "generations/beach-aldric/commune.png", "date": "2026-12-07T08:15"}
 ]
