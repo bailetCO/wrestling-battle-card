@@ -45,3 +45,12 @@ Lots :
   Fiches `createur-pedro`, `classique-pedro` (07/12/2026) : Pedro, coach de jiu-jitsu brésilien, France (photos `@page/photo-pedro-*.jpg`).
   Fiches `badge-boxing-squad`, `badge-boxing-squad-grand-champion` (07/12/2026) : badge d'équipe Boxing Squad (Aldric, Manon, Virgil, Axel),
   pièces `@page/boxing-squad-*.jpg` (logo du club, jamais dans le dépôt). Sorties : `generations/badges/`.
+- `yalouz.json` (07/12/2026) : Yalouz père et Yanis, sponsors (marque Yalouz, accord donné pour leur image et leurs produits).
+  D'abord les 2 cartes Créateur (référence du visage pour tout le reste), puis par personne : Classique (3 niveaux), Noël (stand
+  Yalouz du marché de Noël WBC, Légendaire et Champion), carte de l'événement Yalouz (Épique, Légendaire, Champion), 5 cartes Beach
+  Wrestling Summer ; enfin les scènes de l'événement : 7 expressions chacun, 4 bannières d'annonce, 7 fonds d'écran verticaux.
+  Consigne de Corentin : produits Yalouz au cœur de l'image pour l'événement (cartes, bannières, fonds), simple rappel de la marque
+  (petit logo YZ) sur les autres cartes. **Aucun logo France Lutte** tant que la fédération n'a pas donné son accord.
+  Pièces `@page/` (photos et produits) sur la page https://claude.ai/artifact/MDT9oYwMDRxX51Fo2BGogZ.
+  Sorties : `generations/createur-<nom>/`, `classique-<nom>/`, `noel-<nom>/`, `marque-yalouz-<nom>/`, `beach-<nom>/`,
+  `yalouz-<nom>/expressions/`, `yalouz-annonces/`, `yalouz-fonds/` (`<nom>` : `yalouz` ou `yanis`).
