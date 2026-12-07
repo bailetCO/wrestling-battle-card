@@ -6,6 +6,7 @@ de Corentin. À tenir à jour à la fin de chaque étape.
 À lire aussi, dans ce dossier :
 - `decisions.md` et `decisions-suite.md` : tout ce que Corentin a décidé.
 - `plan-technique.md` : le plan validé, en 17 étapes.
+- `CARTE.md` : la carte du jeu (chaque section → sa place dans le monde), à tenir à jour à chaque étape.
 - `refonte-fenetres.md` : sa dernière demande (« tout dans le monde »), la mission en cours.
 
 ## 1. Règle d'or (aucune exception)
