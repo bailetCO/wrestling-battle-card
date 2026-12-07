@@ -1,0 +1,207 @@
+{
+ "titre": "Pièces à joindre — WBC Monde ouvert : l'archipel",
+ "soustitre": "8 images ChatGPT : l'image de référence de l'archipel, puis une image par île. Générer la fiche 1 en premier, puis la joindre aux suivantes.",
+ "cle": "wbc-pieces-monde-ouvert",
+ "fiches": [
+  {
+   "id": "archipel",
+   "nom": "1. Image de référence : l'archipel entier",
+   "groupe": "Référence",
+   "quoi": "Vue d'ensemble, verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : la vue d'ensemble de l'archipel WBC sur une mer turquoise, vu de haut et légèrement incliné, comme l'écran-titre d'un jeu. C'est l'image de référence de tout le monde ouvert.\nSept îles reliées par de fines routes maritimes en pointillés clairs et quelques petits bateaux :\n1. Au centre, l'ÎLE PRINCIPALE, la plus grande : un village sportif accueillant autour d'une place centrale avec un tapis de lutte bleu et orange au sol, un club-house, des boutiques, un port avec un ferry.\n2. En bas à gauche, l'ÎLE DU SABLE : longue plage de sable blanc, cocotiers, lagon, cercles de lutte tracés dans le sable, une plateforme de lutte flottante.\n3. En haut à gauche, l'ÎLE MONTAGNE : sommets enneigés, forêts de pins, un grand gymnase en bois et pierre, des petits dojos accrochés aux sentiers.\n4. En haut à droite, l'ÎLE COMPÉTITION : grandes arènes modernes éclairées par des projecteurs, un stade, une cage octogonale, et au sommet d'une colline un grand stade olympique avec sa vasque de flamme.\n5. En bas à droite, l'ÎLE SOCIALE : un quartier animé avec terrasses de café, une tour holographique bleue aux lignes dorées, un parc, et de vastes prairies de hautes herbes qui ondulent.\n6. Sur le bord droit, la ROUTE DES NATIONS : un arc de 12 petits îlots, chacun portant une petite arène de lutte d'architecture différente, avec un fanion aux couleurs de sa nation.\n7. Tout en haut, petite et à part, l'ÎLE D'ÉVÉNEMENT, couverte de neige pour Noël, avec un marché de Noël illuminé et une forêt de sapins.\nAmbiance : envie d'explorer, d'aller s'entraîner et de devenir champion du monde.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/archipel.png"
+  },
+  {
+   "id": "ile-principale",
+   "nom": "2. Île principale",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE PRINCIPALE de l'archipel WBC, vue de près, de haut et inclinée, comme on la verra en jouant. Un village sportif tropical où le joueur commence.\nBâtiments, bien séparés et reliés par des chemins pavés :\n- au centre, une place avec un tapis de lutte bleu entouré de l'anneau orange, une fontaine et des bancs ;\n- la MAISON DU CLUB : un club-house de lutte avec une salle vitrée où l'on voit des tapis bleus et des bannières bleues et rouges ;\n- la MAISON DU LUTTEUR : une petite maison personnelle colorée avec un balcon ;\n- un grand TABLEAU DES QUÊTES en bois couvert de feuilles épinglées (sans texte lisible) et, à côté, une grande BOÎTE AUX LETTRES dorée ;\n- la BOUTIQUE : une échoppe avec un auvent rouge et blanc, des paquets de cartes brillants en vitrine ;\n- le VESTIAIRE : un bâtiment aux casiers métalliques et aux portes ouvertes ;\n- la FORGE : un atelier avec une enclume et une lueur dorée qui s'échappe, où l'on fait monter les cartes ;\n- un petit KIOSQUE rond ;\n- au bord de l'eau, un PORT avec un ferry et des petits bateaux prêts à partir vers les autres îles.\nUn minuscule lutteur en maillot bleu se tient sur la place, de dos, pour donner l'échelle.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond du club",
+     "public/ui/fonds/club.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-principale.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "ile-sable",
+   "nom": "3. Île du Sable",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE DU SABLE de l'archipel WBC, l'île de la lutte sur sable, dans l'esprit de La Réunion (voir l'image jointe de la série Noël : plage, cocotiers, lagon).\nÉléments :\n- une longue plage de sable blanc et des cocotiers ;\n- plusieurs cercles de lutte tracés dans le sable, avec des petits lutteurs qui s'affrontent (visages non reconnaissables) ;\n- sur le lagon turquoise, une plateforme de lutte flottante en bois ;\n- une PAILLOTE en bambou et toit de palmes, avec un tableau de défis (sans texte lisible) ;\n- un club-house de plage simple, aux couleurs rouge et bleu ;\n- des dunes et des buissons sauvages où des lutteurs peuvent surgir ;\n- au bout de la plage, un grand rocher plat éclairé comme une scène, le lieu du champion de la zone ;\n- au loin, la silhouette d'un volcan.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : plage de La Réunion (série Noël)",
+     "public/createurs/jo/noel/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-sable.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "ile-montagne",
+   "nom": "4. Île Montagne (entraînement)",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE MONTAGNE de l'archipel WBC, l'île de l'entraînement, en altitude.\nÉléments :\n- des sommets enneigés, des forêts de pins, une cascade et des sentiers en lacets avec des escaliers de pierre ;\n- la SALLE DE DARIUS : un grand gymnase de lutte en bois et pierre, avec de grandes baies vitrées où l'on voit des tapis bleus et des sacs de frappe ;\n- le CENTRE DU PÔLE ESPOIR : un complexe sportif moderne avec une piste d'athlétisme, une zone de préparation physique en plein air (cordes, pneus, barres) ;\n- cinq petits DOJOS accrochés aux sentiers, chacun d'un style différent : dojo japonais en bois, salle de sambo aux tons rouges, salle de grappling moderne, dojo de jiu-jitsu brésilien ouvert sur la forêt, salle de boxe en briques ;\n- tout en haut, une plateforme de pierre avec un tapis, sous un ciel dégagé : le lieu du champion de la zone.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond de l'entraînement",
+     "public/ui/fonds/entrainement.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-montagne.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "ile-competition",
+   "nom": "5. Île Compétition (jusqu'aux Jeux)",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE COMPÉTITION de l'archipel WBC, l'île du haut niveau, du tournoi jusqu'aux Jeux. Une colline qui monte vers le sommet, comme un parcours de champion.\nÉléments, du bas vers le haut :\n- la SALLE DES TOURNOIS : une arène couverte moderne, toit en métal brossé, faisceaux de projecteurs ;\n- le STADE DE LA D1 : un stade ouvert avec des gradins autour d'un grand tapis de lutte bleu et orange ;\n- l'ARÈNE CLASSÉE : un bâtiment futuriste aux façades lumineuses bleues et rouges (sans écriture) ;\n- à côté, une CAGE octogonale en plein air pour les champions de MMA ;\n- au sommet de la colline, le VILLAGE OLYMPIQUE : un grand stade majestueux avec une vasque de flamme allumée, entouré de drapeaux de couleurs unies (sans anneaux olympiques).\nLarges avenues, lumière dorée, ambiance de grand soir de finale.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond des tournois",
+     "public/ui/fonds/tournois.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-competition.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "ile-sociale",
+   "nom": "6. Île Sociale (hautes herbes)",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE SOCIALE de l'archipel WBC, l'île où les coachs se retrouvent.\nÉléments :\n- le CAFÉ DES COACHS : un café chaleureux avec une grande terrasse, des guirlandes lumineuses et des tables ;\n- le STUDIO DES CRÉATEURS : un studio de contenu vitré avec des projecteurs, des caméras et des néons bleus et orange ;\n- la TOUR DE JARVIS : une tour élancée bleue holographique, parcourue de fines lignes de circuits dorées ;\n- un parc avec des bancs et une petite place ;\n- surtout, de vastes PRAIRIES DE HAUTES HERBES qui ondulent au vent, coupées par des sentiers, d'où des silhouettes de lutteurs semblent prêtes à surgir.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond du social",
+     "public/ui/fonds/amis.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-sociale.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "route-nations",
+   "nom": "7. Route des Nations (Carrière)",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : la ROUTE DES NATIONS de l'archipel WBC, la Carrière. Un arc de 12 petits îlots qui serpente du bas vers le haut de l'image, reliés par des pontons et des bateaux.\nChaque îlot porte une petite arène de lutte d'architecture différente, rappelant sa nation, et un fanion à ses couleurs (sans texte) : Afrique, Ouzbékistan, Kirghizistan, Iran, Géorgie, Turquie, Europe, États-Unis, Russie, Azerbaïdjan, Kazakhstan, Japon (dans cet ordre, du bas vers le haut).\nLes îlots deviennent plus grands et plus impressionnants en montant ; le dernier, le Japon, est le plus majestueux.\nDevant chaque arène, une silhouette de champion qui attend, de dos ou dans l'ombre (visage non reconnaissable).\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond de la Carrière",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/route-nations.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  },
+  {
+   "id": "ile-evenement-noel",
+   "nom": "8. Île d'événement (version Noël)",
+   "groupe": "Îles",
+   "quoi": "Verticale 1024 × 1536",
+   "prompt": "Tu vas créer une image pour Wrestling Battle Card (WBC), jeu mobile de cartes de lutte olympique, qui prépare un nouveau mode : un monde ouvert en 3D, un archipel où le joueur se promène d'île en île avec son lutteur.\n- Style : rendu 3D de jeu vidéo mobile moderne, réaliste et animé, adapté au style WBC (voir les images jointes : illustrations semi-réalistes peintes, lumière de cinéma). Proportions réalistes, formes lisibles, matières crédibles (bois, pierre, tissu, métal brossé, mousse de tapis de lutte). Pas de cartoon, pas de chibi, pas de style jouet.\n- Palette WBC : bleu tapis de lutte (#0E2A5A à #17396F), rouge coin (#E5394A), bleu coin (#5FB0FF), orange de la zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé à la victoire ; mer turquoise des Caraïbes, végétation tropicale.\n- Lumière : soleil doré de fin d'après-midi, ombres douces ; projecteurs d'arène sur les bâtiments sportifs.\n- Vue : 3D vue de dessus inclinée (environ 45 degrés), comme un diorama de jeu vidéo, tout lisible sur un écran de téléphone.\n- Chaque bâtiment se reconnaît à sa forme et à ses objets, jamais à un panneau écrit.\n- INTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), pas de filigrane. Personnages seulement s'ils sont demandés, petits et aux visages non reconnaissables.\n\nCrée UNE image verticale 1024 × 1536 : l'ÎLE D'ÉVÉNEMENT de l'archipel WBC, dans sa version Noël. Elle n'apparaît que pendant les événements.\nÉléments :\n- une île couverte de neige, sous un ciel de crépuscule ;\n- un MARCHÉ DE NOËL : allées de chalets en bois illuminés, guirlandes, stands de sponsors (sans logo ni texte) ;\n- une petite patinoire ;\n- une arène de lutte couverte de neige, décorée de guirlandes : le Tournoi de Noël ;\n- une grande forêt de sapins, où le plus grand sapin vient d'être abattu, entouré de cadeaux et d'un traîneau ;\n- un ponton où accoste un ferry décoré.\n\nL'image « Archipel » générée en premier (fiche 1) est jointe : garde exactement la même direction artistique, la même lumière et la même forme d'île que sur cette vue d'ensemble.",
+   "note": "Joindre aussi l'image « Archipel » générée à la fiche 1, en plus des pièces ci-dessous.",
+   "pieces": [
+    [
+     "Style : arène WBC",
+     "public/ui/fonds/arene.webp"
+    ],
+    [
+     "Style : illustration de combat WBC",
+     "public/ui/combat/02-rouge.webp"
+    ],
+    [
+     "Ambiance : fond de l'événement Noël",
+     "public/ui/fonds/evenement-noel.webp"
+    ]
+   ],
+   "sortie": "generations/monde-ouvert/ile-evenement-noel.png",
+   "joindreAussi": [
+    "generations/monde-ouvert/archipel.png"
+   ]
+  }
+ ]
+}

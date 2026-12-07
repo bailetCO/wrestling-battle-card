@@ -10,3 +10,7 @@ La session qui génère ne modifie rien d'autre du dépôt et ne fait pas de dem
 vérifie chaque image, la découpe et l'intègre.
 
 Lots : `nemea-objets.json` (3 planches d'objets Nemea, 06/12/2026).
+- `monde-ouvert-archipel.json` (07/12/2026) : le monde ouvert de WBC, 8 images verticales 1024 × 1536 : l'archipel entier
+  (image de référence, à faire en premier), puis les 7 îles, chacune avec l'archipel joint. Page des prompts
+  https://claude.ai/artifact/K7bd9Sv5ESjPeJBZCTc27d ; page de validation https://claude.ai/artifact/4BC15hMpsbjbH97PVFbfU1.
+  Sorties : `generations/monde-ouvert/<id>.png`. Mode d'emploi complet : `generations/monde-ouvert/MISSION.md`.
