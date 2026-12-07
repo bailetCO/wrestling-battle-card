@@ -279,5 +279,6 @@
   {"id": "beach-micka", "niveau": "epique", "fichier": "generations/beach-micka/epique.png", "date": "2026-12-07T08:09"},
   {"id": "beach-micka", "niveau": "legendaire", "fichier": "generations/beach-micka/legendaire.png", "date": "2026-12-07T08:00"},
   {"id": "beach-micka", "niveau": "rare", "fichier": "generations/beach-micka/rare.png", "date": "2026-12-07T07:56"},
-  {"id": "beach-eric", "niveau": "commune", "fichier": "generations/beach-eric/commune.png", "date": "2026-12-07T08:00"}
+  {"id": "beach-eric", "niveau": "commune", "fichier": "generations/beach-eric/commune.png", "date": "2026-12-07T08:00"},
+  {"id": "beach-eric", "niveau": "epique", "fichier": "generations/beach-eric/epique.png", "date": "2026-12-07T08:09"}
 ]
