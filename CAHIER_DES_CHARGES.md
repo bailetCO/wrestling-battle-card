@@ -1732,7 +1732,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Axel (`COACHS_CREATEURS`, `MMA_CREATEURS` dans `src/moteur/createur.ts`).
 - **Images** : générées par la session locale (lot `outils/pieces-a-joindre/lots/nouveaux-createurs.json`, une scène
   différente pour chacun), validées par Corentin le 06/12/2026 sur la page « Images générées WBC » (Tony et Micka après
-  une retouche « plus peinte, contours plus marqués »), dans `public/createurs/<code>/` (carte 1024 × 1536,
+  une retouche « plus peinte, contours plus marqués » ; Eric, Aldric et la présentation de Micka dans leur version plus peinte en 0.121.2, validée le 07/12/2026), dans `public/createurs/<code>/` (carte 1024 × 1536,
   présentation 600 × 400, visage 200 × 200), branchées dans `ILLUSTRATIONS_CREATEURS`. Photos des personnes : jamais
   dans le dépôt.
 - **Fiches Firebase** `createurs/<CODE>` à créer par Corentin (nom affiché, nation `france`, `id` = code, `actif`) :
