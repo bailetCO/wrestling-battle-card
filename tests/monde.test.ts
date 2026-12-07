@@ -121,7 +121,7 @@ test('lieux : chaque élément mène quelque part (écran existant, intérieur e
   for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
     if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
     if (b.interieur) assert.ok(LIEUX[b.interieur], `${b.id} → intérieur ${b.interieur}`);
-    assert.ok(b.ecran || b.interieur || b.sortie || b.dialogue || b.id === 'port', `${b.id} ne mène nulle part`);
+    assert.ok(b.ecran || b.interieur || b.sortie || b.dialogue || b.choix?.length || b.id === 'port', `${b.id} ne mène nulle part`);
     assert.ok(verbeDe(b).length > 0);
   }
 });
@@ -178,7 +178,7 @@ test('fenêtre : les choix d\'un élément sont sa liste, sinon un seul choix ve
 test('fenêtre : dans tous les lieux, chaque élément relié à un écran propose au moins un choix', () => {
   for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
     if (b.ecran && ouvreFenetre(b)) assert.ok(choixDe(b).length > 0, `${lieu.id}/${b.id}`);
-    for (const c of choixDe(b)) assert.ok(c.nom.length > 0 && c.ecran.startsWith('#'), `${lieu.id}/${b.id}`);
+    for (const c of choixDe(b)) assert.ok(c.nom.length > 0 && (c.ecran?.startsWith('#') || !!c.action) && !(c.ecran && c.action), `${lieu.id}/${b.id}`);
   }
 });
 
@@ -190,4 +190,29 @@ test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil
   assert.equal(affichageMonde('#menu', false), 'fenetre');
   assert.equal(affichageMonde('#arene', true), 'plein');
   assert.equal(affichageMonde('#monde', true), 'plein');
+});
+
+import { alertesMonde, choixDisponibles } from '../src/moteur/monde';
+
+test('Boîte aux lettres : elle donne le cadeau du jour, et ne le propose plus une fois pris', () => {
+  const boite = LIEUX.ile.objets.find((b) => b.id === 'lettres')!;
+  assert.deepEqual(choixDisponibles(boite, { cadeau: true, aOuvrir: 0 }).map((c) => c.action), ['cadeau']);
+  assert.deepEqual(choixDisponibles(boite, { cadeau: false, aOuvrir: 3 }), []);
+  // Un choix vers une section reste toujours proposé.
+  assert.equal(choixDisponibles(bloc, { cadeau: false, aOuvrir: 0 }).length, 1);
+});
+
+test('alertes : rien à récupérer, aucun signe', () => {
+  for (const id of Object.keys(LIEUX)) assert.deepEqual(alertesMonde({ cadeau: false, aOuvrir: 0 }, LIEUX, id), []);
+});
+
+test('alertes : le cadeau du jour s\'annonce sur la Boîte aux lettres', () => {
+  assert.deepEqual(alertesMonde({ cadeau: true, aOuvrir: 0 }, LIEUX, 'ile'), ['lettres']);
+});
+
+test('alertes : des récompenses à ouvrir s\'annoncent sur le Coffre, et sur la porte du Vestiaire vue de l\'île', () => {
+  assert.deepEqual(alertesMonde({ cadeau: false, aOuvrir: 2 }, LIEUX, 'vestiaire'), ['vestiaire-coffre']);
+  assert.deepEqual(alertesMonde({ cadeau: false, aOuvrir: 2 }, LIEUX, 'ile'), ['vestiaire']);
+  assert.deepEqual(alertesMonde({ cadeau: true, aOuvrir: 2 }, LIEUX, 'ile').sort(), ['lettres', 'vestiaire']);
+  assert.deepEqual(alertesMonde({ cadeau: true, aOuvrir: 2 }, LIEUX, 'club'), []);
 });

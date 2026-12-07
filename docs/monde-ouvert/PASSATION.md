@@ -55,15 +55,21 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
   - Plus de barre d'onglets ni de bouton « ↩ Monde ». « ☰ Menus » ouvre les menus dans la fenêtre. La barre
     des pièces et médailles est rangée en haut de la fenêtre.
   - La scène 3D ne dessine plus de dialogue : elle prévient la page (`options.ouvrir`) et se fige (`figer`).
+  - **Finitions de l'étape A (7 décembre, décisions de Corentin)** : la petite fenêtre remplace la bulle (la
+    scène prévient la page par `options.devant`, la page l'affiche sans figer le personnage ; la bulle ne reste
+    que pour Entrer/Sortir) ; Boîte aux lettres = cadeau du jour (`action: 'cadeau'` dans un choix,
+    `choixDisponibles`) ; alertes animées (`alertesMonde`, `Lance.alertes`) ; objectif en haut (`objectifMonde`
+    dans `src/page/coup-de-pouce.ts`) ; bouton JARVIS visible en haut à droite ; croix de 44 px ; animations
+    d'ouverture. Fenêtre « modale » (conseil de Darius, objectif) : seule à figer le personnage.
   - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
     fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
   - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
     l'étape C) ; les lieux sans illustration propre (Comptoir, Casiers, Enclume, Bureau) montrent le fond
     « léger » commun ; le marchand et le forgeron n'ont pas d'image (à générer plus tard, accord de Corentin) ;
     le titre de la fenêtre reste celui du lieu d'où l'on vient quand on change de rubrique dedans ; le bouton
-    JARVIS (signalement) reste caché dans le monde, on passe par Bureau → Mon profil → Aide et support ; les
+    JARVIS est visible dans le monde mais reste à sa place habituelle quand une section est ouverte ; les
     annonces du jeu (« Quoi de neuf ? », scènes du mode histoire, JARVIS) s'ouvrent par-dessus la fenêtre ;
-    certains textes parlent encore de « l'accueil » (conseil de Darius).
+    certains textes des sections parlent encore de « l'accueil ».
 - Le doigt : événements tactiles natifs sur toute la zone, avec `preventDefault` (sinon le personnage ne
   bouge pas dans la page d'aperçu sur iPhone). Ne pas revenir en arrière là-dessus.
 - Aperçu : `outils/apercu-jeu/` (`construire.mjs`, `apercu.ts`, `garde-reseau.ts`, `paquets.ts`,
@@ -116,14 +122,18 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1052 tests après l'étape A).
+1. `npm test` : tout passe (1059 tests après les finitions de l'étape A).
 2. `node outils/apercu-jeu/construire.mjs`.
-3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis `node outils/apercu-jeu/essai.mjs`
-   (taille iPhone, tactile, réseau bloqué ; compter 12 à 15 minutes, le rendu 3D est logiciel). Depuis
-   l'étape A, l'essai parcourt tout seul tous les lieux de `lieux.ts` : il entre dans chaque bâtiment, ouvre
-   chaque petite fenêtre, chaque choix, la croix, le retour au même endroit, puis Menus, le conseil de
-   Darius, le doigt, un combat et le retour au monde. Il s'arrête en erreur s'il trouve un défaut (liste
-   « defauts »). `COMBAT_SEUL=1` ne rejoue que le combat. Compléter le script avec ce que l'étape ajoute.
+3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
+   bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
+   - `LIEU=boutique node outils/apercu-jeu/essai.mjs` : un seul lieu (ile, club, lutteur, boutique, vestiaire,
+     forge), 1 à 2 minutes. C'est l'essai normal avant de montrer.
+   - `COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs` : le combat et le retour au monde, 2 minutes.
+   - `node outils/apercu-jeu/essai.mjs` : tout (15 minutes, la 3D est calculée sans carte graphique). Seulement
+     quand du code partagé a changé (navigation, scène, sauvegarde, style général).
+   L'essai parcourt tout seul les éléments de `lieux.ts`, contrôle les images cassées, ce qui déborde de l'écran
+   et les boutons de moins de 44 px, et s'arrête en erreur s'il trouve un défaut (liste « defauts »).
+   Tests d'un seul fichier : `npx tsx --test tests/monde.test.ts` (le projet n'utilise pas Vitest).
 4. Regarder les photos : rien de coupé, caché ou illisible ; « sorties » et « erreurs » vides.
 5. Corriger, puis refaire 1 à 4.
 Point connu : l'essai liste des fichiers « manquants » (demandés en direct avant que les paquets d'images
@@ -151,6 +161,12 @@ et comment essayer.
 - Dire tout de suite ses erreurs, et comment les réparer.
 
 ## 7. En attente chez Corentin
+
+- Rôle demandé à Claude (7 décembre) : développeur principal et responsable qualité, jeu « 10/10 sur
+  téléphone » ; contredire Corentin quand une idée nuit au jeu. Appareil de référence : iPhone 12 Pro, portrait,
+  Safari. À chaque fin d'étape : incohérences sous forme de questions, et 3 améliorations au plus (impact,
+  effort), sans rien appliquer sans accord. Tenir `CARTE.md` à jour.
+- Répondre : où vont les Règles du jeu et le tutoriel ; la Saison sportive sur l'Île Compétition ?
 
 - Valider ou corriger la règle de fusion d'objets (étape D).
 - Valider ou modifier les 7 images d'îles : https://claude.ai/artifact/4BC15hMpsbjbH97PVFbfU1 (ce sont des

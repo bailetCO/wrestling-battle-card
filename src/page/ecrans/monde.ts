@@ -4,7 +4,8 @@
 //
 // Refonte « tout dans le monde », étape A (07/12/2026) : le joueur ne quitte plus le monde.
 // - Le monde vit dans sa propre couche, posée à côté de #app (les écrans du jeu réécrivent #app) : il reste affiché.
-// - Toucher la bulle d'un meuble, d'un panneau ou d'un personnage ouvre la petite fenêtre : nom, illustration, choix.
+// - Devant un meuble, un panneau ou un personnage, la petite fenêtre apparaît toute seule à la place de la bulle
+//   (Corentin, 07/12/2026) : nom, illustration, choix. Elle ne fige pas le personnage ; s'éloigner la retire.
 // - Un choix affiche la section actuelle du jeu dans #app, présenté en fenêtre par-dessus le monde (classe
 //   « monde-fenetre » sur la page), avec une barre (nom et croix). La croix, ou un bouton « Retour » de la section,
 //   ramène au monde, au même endroit, sans rien recharger.
@@ -12,18 +13,20 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES } from '../../moteur';
-import { affichageMonde, choixDe, type Batiment } from '../../moteur/monde';
+import { affichageMonde, alertesMonde, choixDe, choixDisponibles, type Batiment, type Choix } from '../../moteur/monde';
+import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { versionApercu } from '../canal';
-import { conseilDarius } from '../coup-de-pouce';
+import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { S, app } from './commun';
 import { etatJoueur } from './coup-de-pouce';
+import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string) => void }) => Lance }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; alertes: (ids: string[]) => void }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -35,6 +38,10 @@ let dedans = false;
 // Où il était dans le monde (lieu et position), pour l'y remettre après un combat.
 let memo: Ou | null = null;
 let nomLieu = 'Monde ouvert';
+let idLieu = 'ile';
+let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
+let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
+let signature = ''; // ce que montre la petite fenêtre affichée (pour ne la redessiner que si elle change)
 let petite: HTMLElement | null = null; // la petite fenêtre d'interaction (nom, illustration, choix)
 let entete: HTMLElement | null = null; // la barre de la fenêtre d'une section (nom et croix)
 let titreSection = 'Menus';
@@ -57,6 +64,8 @@ export function arreterMonde() {
   enCours = null;
   clearTimeout(minuteur);
   petite = null;
+  signature = '';
+  devantMoi = null;
   couche?.remove();
   couche = null;
   entete?.remove();
@@ -85,38 +94,56 @@ function chargerModule(): Promise<ModuleMonde> {
 
 // ---------- La petite fenêtre d'interaction ----------
 
-interface Petite { nom: string; image?: string | null; portrait?: boolean; texte?: string; choix: { nom: string; ecran: string }[] }
+// `modale` : ouverte par un appui (conseil de Darius, objectif) : elle fige le personnage et se ferme par la croix ou
+// en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
+interface Petite { nom: string; image?: string | null; portrait?: boolean; texte?: string; choix: Choix[]; modale?: boolean }
+let petiteModale = false;
+
+function oterPetite() {
+  petite?.remove();
+  petite = null;
+  signature = '';
+}
 
 function fermerPetite() {
   if (!petite) return;
-  petite.remove();
-  petite = null;
-  if (location.hash === '#monde') { enCours?.figer(false); relancerConseil(); }
+  const modale = petiteModale;
+  if (!modale && devantMoi) ecartee = devantMoi.id;
+  oterPetite();
+  if (modale && location.hash === '#monde') { enCours?.figer(false); relancerConseil(); }
 }
 
 // Un choix : sa section s'ouvre dans la fenêtre, sous le nom du lieu.
 function ouvrirSection(titre: string, ecran: string) {
   titreSection = titre;
-  petite?.remove();
-  petite = null;
+  oterPetite();
   location.hash = ecran;
+}
+
+// Un choix fait sur place. Le cadeau du jour : l'animation de la récompense, puis le monde se met à jour.
+function agir(c: Choix, titre: string) {
+  if (c.ecran) return ouvrirSection(titre, c.ecran);
+  if (c.action === 'cadeau') { oterPetite(); reclamerQuotidien(); }
 }
 
 function ouvrirPetite(f: Petite) {
   if (!couche) return;
-  petite?.remove();
-  clearTimeout(minuteur);
-  enCours?.figer(true);
+  const sig = JSON.stringify(f);
+  if (petite && sig === signature) return;
+  oterPetite();
+  signature = sig;
+  petiteModale = !!f.modale;
+  if (f.modale) { clearTimeout(minuteur); enCours?.figer(true); } else relancerConseil();
   const voile = document.createElement('div');
-  voile.className = 'monde-voile';
+  voile.className = f.modale ? 'monde-voile' : 'monde-voile libre';
   const carte = document.createElement('div');
   carte.className = 'monde-carte';
-  carte.setAttribute('role', 'dialog');
+  carte.setAttribute('role', f.modale ? 'dialog' : 'region');
   carte.setAttribute('aria-label', f.nom);
   const croix = document.createElement('button');
   croix.type = 'button';
   croix.className = 'monde-croix';
-  croix.setAttribute('aria-label', 'Fermer et revenir au monde');
+  croix.setAttribute('aria-label', 'Fermer');
   croix.textContent = '✕';
   croix.addEventListener('click', fermerPetite);
   const bandeau = !!f.image && !f.portrait;
@@ -141,40 +168,71 @@ function ouvrirPetite(f: Petite) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = c.nom;
-      b.addEventListener('click', () => ouvrirSection(f.nom, c.ecran));
+      b.addEventListener('click', () => agir(c, f.nom));
       liste.append(b);
     }
     carte.append(liste);
   }
   if (bandeau) carte.append(croix);
   voile.append(carte);
-  voile.addEventListener('click', (ev) => { if (ev.target === voile) fermerPetite(); });
+  if (f.modale) voile.addEventListener('click', (ev) => { if (ev.target === voile) fermerPetite(); });
   couche.append(voile);
   petite = voile;
 }
 
-// Dans le monde, un conseil qui renvoie à l'accueil du jeu ouvre les menus.
-const lienConseil = (lien: string) => (affichageMonde(lien, false) === 'fenetre' ? lien : '#menu');
+// Ce que le joueur a à récupérer (cadeau du jour, récompenses fermées).
+const aFaire = () => { const e = etatJoueur(); return { cadeau: e.cadeau, aOuvrir: e.aOuvrir }; };
+
+// Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
+function conseilMonde(): { texte: string; choix: Choix[] } {
+  const o = objectifMonde(etatJoueur());
+  const lien = o.lien && affichageMonde(o.lien, false) === 'fenetre' ? o.lien : '';
+  return { texte: o.texte, choix: lien ? [{ nom: o.bouton, ecran: lien }] : [] };
+}
+function ouvrirConseil() {
+  const c = conseilMonde();
+  ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: c.texte, choix: c.choix, modale: true });
+}
 
 // La fenêtre d'un élément du monde. Illustration : celle de la section de son premier choix (src/page/fonds.ts) ;
 // Darius a son portrait et ajoute son conseil du moment ; les autres personnages n'ont pas encore d'image.
 function fenetreDe(b: Batiment) {
-  const choix = choixDe(b);
   if (b.id === 'club-darius') {
-    const c = conseilDarius(etatJoueur());
-    return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${b.dialogue?.texte ?? ''} ${c.texte}`.trim(), choix: [...choix, { nom: c.bouton, ecran: lienConseil(c.lien) }] });
+    const c = conseilMonde();
+    return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${b.dialogue?.texte ?? ''} ${c.texte}`.trim(), choix: [...choixDe(b), ...c.choix] });
   }
-  const fond = choix.length ? fondDe(choix[0].ecran) : null;
+  const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
+  const premier = tous[0];
+  const fond = premier ? (premier.ecran ? fondDe(premier.ecran) : 'recompenses') : null;
+  const cadeau = choix.some((c) => c.action === 'cadeau');
   ouvrirPetite({
     nom: b.nom,
     image: fond ? `${IMG}ui/fonds/${fond}.webp` : null,
-    texte: b.dialogue?.texte ?? (choix.length ? '' : 'Rien à faire ici pour l’instant.'),
+    texte: b.dialogue?.texte ?? (cadeau ? 'Ton cadeau du jour est arrivé !' : choix.length ? '' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
     choix,
   });
 }
 
+// La scène prévient : le joueur arrive devant un élément, ou s'en éloigne.
+function surDevant(b: Batiment | null) {
+  if (b?.id !== devantMoi?.id) ecartee = null;
+  devantMoi = b;
+  if (petite && petiteModale) return;
+  if (b && ecartee !== b.id) fenetreDe(b); else oterPetite();
+}
+
+// Tout ce qui dépend de la sauvegarde : signes d'alerte, objectif en haut, petite fenêtre affichée.
+function rafraichirMonde() {
+  if (!couche) return;
+  enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
+  const o = couche.querySelector<HTMLElement>('.monde-objectif span');
+  if (o) o.textContent = objectifMonde(etatJoueur()).court;
+  // Devant un élément : sa fenêtre suit la sauvegarde (cadeau pris : il n'est plus proposé), sauf écartée par la croix.
+  if (devantMoi && ecartee !== devantMoi.id && !(petite && petiteModale)) fenetreDe(devantMoi);
+}
+
 // Coup de pouce de Darius dans le monde : après REGLES.coupDePouce.inactiviteMs sans toucher l'écran, son rond apparaît ;
-// un appui ouvre son conseil (le même que sur les menus) dans la petite fenêtre, avec le choix qui y mène.
+// un appui ouvre son conseil dans la petite fenêtre, avec le choix qui y mène.
 function brancherCoupDePouce(zone: HTMLElement) {
   const rond = document.createElement('button');
   rond.type = 'button';
@@ -193,11 +251,7 @@ function brancherCoupDePouce(zone: HTMLElement) {
   // Marcher longtemps sans lever le doigt, c'est toucher l'écran : le rond n'apparaît pas pendant la marche.
   zone.addEventListener('touchmove', relancerConseil, { passive: true });
   zone.addEventListener('pointermove', (e) => { if (e.buttons) relancerConseil(); });
-  rond.addEventListener('click', () => {
-    rond.hidden = true;
-    const c = conseilDarius(etatJoueur());
-    ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: c.texte, choix: [{ nom: c.bouton, ecran: lienConseil(c.lien) }] });
-  });
+  rond.addEventListener('click', () => { rond.hidden = true; ouvrirConseil(); });
   relancerConseil();
 }
 
@@ -215,11 +269,13 @@ function assurerMonde() {
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
+    <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
     ${memo ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
   document.body.append(c);
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
+  c.querySelector('.monde-objectif')!.addEventListener('click', ouvrirConseil);
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;
   chargerModule()
     .then((m) => {
@@ -227,8 +283,8 @@ function assurerMonde() {
       c.querySelector('#monde-charge')?.remove();
       enCours = m.lancerMonde(scene, {
         depart: memo,
-        surLieu: (nom) => { nomLieu = nom; const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; },
-        ouvrir: fenetreDe,
+        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); },
+        devant: surDevant,
       });
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
       const oterAide = () => c.querySelector('#monde-aide')?.remove();
@@ -270,14 +326,14 @@ export function majAffichageMonde() {
   document.body.classList.toggle('monde-fenetre', a === 'fenetre');
   majEntete(a === 'fenetre');
   if (a === 'fenetre') {
-    petite?.remove();
-    petite = null;
+    oterPetite();
     clearTimeout(minuteur);
     enCours?.figer(true);
     if (adresseVue !== location.hash) app.scrollTop = 0; // nouvelle section : on la lit depuis le haut
-  } else if (!petite) {
-    enCours?.figer(false);
+  } else {
+    if (!petite || !petiteModale) enCours?.figer(false);
     if (adresseVue !== location.hash) relancerConseil();
+    rafraichirMonde();
   }
   adresseVue = location.hash;
 }

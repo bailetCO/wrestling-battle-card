@@ -1818,6 +1818,16 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   prend tout l'écran tant que les combats ne sont pas en 3D (Corentin, 07/12/2026), puis on retrouve le monde au même
   endroit. Règles : `ouvreFenetre`, `choixDe`, `affichageMonde` (`src/moteur/monde.ts`) ; tailles :
   `REGLES.monde.fenetre` ; affichage : `src/page/ecrans/monde.ts`.
+- **Finitions de l'étape A** (Corentin, 07/12/2026) : la petite fenêtre **remplace la bulle** : elle apparaît toute
+  seule quand le joueur arrive devant un élément, sans figer le personnage, et disparaît quand il s'éloigne ; sa croix
+  l'écarte jusqu'à ce qu'il revienne. Un seul appui ouvre donc une section. La bulle ne reste que pour « Entrer » et
+  « Sortir ». La **Boîte aux lettres** donne le cadeau du jour sur place (`choixDisponibles` : il n'est plus proposé une
+  fois pris) ; les récompenses à ouvrir sont au Coffre du Vestiaire. **Alertes** : un signe « ! » animé sur le nom des
+  éléments où quelque chose attend (cadeau du jour, récompenses à ouvrir ; vu de l'île, sur la porte du bâtiment
+  concerné) : `alertesMonde`. **Objectif** : une ligne en haut du monde (`objectifMonde`, même priorité que le conseil
+  de Darius, sans parler de l'accueil) ; un appui ouvre le conseil de Darius. Le bouton JARVIS est visible dans le
+  monde, en haut à droite. Zones à toucher d'au moins 44 px ; fenêtres qui montent en glissant, boutons qui s'enfoncent
+  (coupé si le téléphone demande moins d'animations).
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

@@ -42,3 +42,26 @@ describe('Coup de pouce de Darius : le conseil', () => {
     assert.equal(conseilDarius({ ...vide, ecran: '#menu', cadeau: true }).bouton, 'Compris');
   });
 });
+
+import { objectifMonde } from '../src/page/coup-de-pouce';
+
+describe('Monde ouvert : l\'objectif court en haut de l\'écran', () => {
+  const histoire = { titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir' };
+  it('le cadeau du jour d\'abord : il envoie à la Boîte aux lettres, à pied, sans parler de l\'accueil', () => {
+    const o = objectifMonde({ ...vide, cadeau: true, aOuvrir: 2, histoire });
+    assert.ok(o.court.includes('Boîte aux lettres') && o.texte.includes('Boîte aux lettres'));
+    assert.ok(!o.texte.includes('accueil'));
+    assert.equal(o.lien, '');
+  });
+  it('puis les récompenses à ouvrir (Vestiaire), puis l\'histoire, la quête du jour, et la Carrière par défaut', () => {
+    assert.ok(objectifMonde({ ...vide, aOuvrir: 2, histoire }).court.includes('2 récompenses'));
+    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).lien, '#recompenses');
+    assert.equal(objectifMonde({ ...vide, histoire }).court, 'Histoire : Ton style');
+    assert.equal(objectifMonde({ ...vide, histoire }).lien, '#collection');
+    assert.equal(objectifMonde({ ...vide, quete: { texte: 'Gagner', reste: 1 } }).lien, '#quetes');
+    assert.equal(objectifMonde(vide).lien, '#arene');
+  });
+  it('reste court : il tient sur une ligne de téléphone', () => {
+    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 12 }, { ...vide, championnat: 3 }, vide]) assert.ok(objectifMonde(e).court.length <= 34, objectifMonde(e).court);
+  });
+});

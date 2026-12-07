@@ -19,7 +19,7 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   navigateur, et fais un commit avec un message clair en français.
 
 ## Fonds d'écran
-- Toute nouvelle section ou page utilise l'une des 13 illustrations déjà en ligne (public/ui/fonds/,
+- Toute nouvelle section ou page utilise l'une des 17 illustrations déjà en ligne (public/ui/fonds/,
   choisie dans src/page/fonds.ts), celle qui est en lien avec sa section. En cas de doute sur
   l'illustration à utiliser, demande-moi avant.
 

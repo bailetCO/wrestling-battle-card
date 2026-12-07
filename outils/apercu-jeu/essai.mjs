@@ -11,11 +11,15 @@
 //
 // La fluidité mesurée ici ne veut rien dire (rendu logiciel) : la vraie mesure se fait sur le téléphone.
 //
-// Refonte, étape A : l'essai parcourt tout seul TOUS les lieux (window.__lieux, posé par apercu.ts) : il entre dans
-// chaque bâtiment, ouvre la petite fenêtre de chaque élément, la ferme par la croix, ouvre chaque choix (la section
-// dans la fenêtre), vérifie que rien ne déborde de l'écran, revient au monde par la croix au même endroit, ressort.
-// Puis : le bouton Menus, le conseil de Darius, le déplacement au doigt (et son blocage quand une fenêtre est ouverte),
-// et un combat (plein écran, puis retour au monde). Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
+// L'essai parcourt tout seul les lieux (window.__lieux, posé par apercu.ts). Devant chaque élément : la petite
+// fenêtre apparaît toute seule, la croix l'écarte, elle revient quand on s'éloigne puis revient ; chaque choix ouvre
+// sa section dans la fenêtre (rien ne déborde, boutons d'au moins 44 px), la croix ramène au monde au même endroit.
+// Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
+//
+// Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
+//   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
+//   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
+//   node outils/apercu-jeu/essai.mjs                 tout (15 min) : quand du code partagé a changé (navigation, scène, style)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -69,11 +73,14 @@ const controle = async (ou) => {
     const hors = vus.map((e) => ({ e: e.className || e.id, r: e.getBoundingClientRect() })).filter((x) => x.r.width && (x.r.left < -1 || x.r.right > l + 1 || x.r.top < -1 || x.r.bottom > h + 1)).map((x) => x.e);
     const app = document.getElementById('app');
     const large = document.body.classList.contains('monde-fenetre') && app.scrollWidth > app.clientWidth + 2;
-    return { casse, hors, large };
+    const petits = [...document.querySelectorAll('.monde button, .monde-entete button')].filter((b) => b.offsetParent !== null && !b.hidden)
+      .map((b) => ({ b: b.className || b.textContent, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
+    return { casse, hors, large, petits };
   }, [L, H]);
   if (d.casse.length) note(`${ou} : image(s) non affichée(s) ${d.casse.join(', ')}`);
   if (d.hors.length) note(`${ou} : hors de l'écran ${d.hors.join(', ')}`);
   if (d.large) note(`${ou} : la section est plus large que la fenêtre`);
+  if (d.petits.length) note(`${ou} : zone à toucher de moins de 44 px : ${d.petits.join(', ')}`);
 };
 const fenetreOuverte = () => p.evaluate(() => document.body.classList.contains('monde-fenetre') && !!document.querySelector('.monde-entete') && !!document.querySelector('#app > *'));
 // Une annonce du jeu (« Quoi de neuf ? »…) peut s'ouvrir par-dessus une section : on la lit, on la ferme, on continue.
@@ -95,51 +102,70 @@ const lieux = await p.evaluate(() => window.__lieux);
 const ile = lieux.find((l) => l.id === 'ile');
 const vus = { fenetres: 0, choix: 0, batiments: 0 };
 
-// Tous les éléments d'un lieu qui ouvrent une fenêtre.
+const carte = () => p.$('.monde-carte');
+const LOIN = { ile: { x: 0, z: 14 } }; // un endroit sans rien autour (dans une salle : son point de départ)
+const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
+
+// Tous les éléments d'un lieu qui ont une petite fenêtre.
 async function essayerLieu(lieu) {
+  const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
-    await va(o.porte);
-    verifier((await bulle())?.includes(o.nom), `${ou} : pas de bulle`);
-    await p.tap('.monde-bulle'); await pause(500);
-    verifier(await p.$('.monde-carte'), `${ou} : la petite fenêtre ne s'ouvre pas`);
+    await va(o.porte); await pause(300);
+    verifier(await carte(), `${ou} : la petite fenêtre n'apparaît pas toute seule`);
+    if (!(await carte())) continue;
+    verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     verifier((await p.textContent('.monde-carte h2')) === o.nom, `${ou} : mauvais nom`);
-    verifier((await p.$$('.monde-carte .mc-choix button')).length >= o.choix.length, `${ou} : il manque des choix`);
-    await pause(400); await controle(ou); await photo(`${lieu.id}-${o.id}`);
+    await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
-    // La croix referme, le monde reprend.
+    // La croix l'écarte ; elle revient quand on s'éloigne puis revient.
     await p.tap('.monde-carte .monde-croix'); await pause(300);
-    verifier(!(await p.$('.monde-carte')), `${ou} : la croix ne ferme pas la petite fenêtre`);
-    verifier(await bulle(), `${ou} : la bulle ne revient pas après la croix`);
-    const boutons = await p.$$eval('.monde-bulle', () => 0).then(async () => { await p.tap('.monde-bulle'); await pause(400); return p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent)); });
-    await p.tap('.monde-carte .monde-croix'); await pause(200);
+    verifier(!(await carte()), `${ou} : la croix ne ferme pas la petite fenêtre`);
+    await va(loin);
+    verifier(!(await carte()) && !(await bulle()), `${ou} : il reste une fenêtre ou une bulle loin de tout`);
+    await va(o.porte); await pause(300);
+    verifier(await carte(), `${ou} : la petite fenêtre ne revient pas`);
+    const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
+    verifier(boutons.length >= o.choix.filter((c) => c.ecran).length, `${ou} : il manque des choix`);
     for (let i = 0; i < boutons.length; i++) {
       const avant = await etat();
-      await p.tap('.monde-bulle'); await pause(400);
-      await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(1800);
+      verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
+      const cadeau = o.choix[i]?.action === 'cadeau';
+      await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(cadeau ? 1500 : 1800);
+      if (cadeau) { // le cadeau du jour : l'animation de la récompense, puis plus de cadeau ni d'alerte
+        verifier(await p.$('.revelation'), `${ou} : l'animation du cadeau ne s'ouvre pas`);
+        await photo(`${lieu.id}-${o.id}-cadeau`);
+        for (let k = 0; k < 25 && (await p.$('.revelation, .voile')); k++) {
+          await p.evaluate(() => { const r = document.querySelector('.revelation, .voile'); const b = [...r.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled).pop(); (b ?? r).click(); });
+          await pause(700);
+        }
+        verifier(!(await p.$('.revelation')), `${ou} : l'animation du cadeau ne se ferme pas`);
+        await pause(800);
+        verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
+        verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
+        verifier((await p.$$('.monde-carte .mc-choix button')).length === 0, `${ou} : le cadeau est encore proposé`);
+        verifier(!(await alertes()).some((t) => t.includes(o.nom)), `${ou} : l'alerte reste après le cadeau`);
+        await photo(`${lieu.id}-${o.id}-apres-cadeau`);
+        vus.choix++;
+        continue;
+      }
       const adresse = await p.evaluate(() => location.hash);
       verifier(await fenetreOuverte(), `${ou} → ${boutons[i]} (${adresse}) : la section ne s'ouvre pas dans la fenêtre`);
       verifier(!(await p.$('.barre-onglets')) || !(await p.isVisible('.barre-onglets')), `${ou} → ${boutons[i]} : la barre d'onglets est visible`);
       verifier(await p.evaluate(() => !!document.querySelector('.monde-toile') && document.querySelector('.monde-toile').getBoundingClientRect().height > 0), `${ou} → ${boutons[i]} : le monde n'est plus derrière`);
       await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-choix${i + 1}`);
-      // Bas de la section (rien de caché sous le bord).
-      const long = await p.evaluate(() => { const a = document.getElementById('app'); const l = a.scrollHeight > a.clientHeight + 40; a.scrollTop = a.scrollHeight; return l; });
-      if (long) { await pause(300); await photo(`${lieu.id}-${o.id}-choix${i + 1}-bas`); }
       vus.choix++;
       await croixSection(ou);
       const apres = await etat();
       verifier(await p.evaluate(() => location.hash === '#monde' && !document.body.classList.contains('monde-fenetre') && !document.querySelector('.monde-entete')), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
       verifier(apres && avant && apres.lieu === avant.lieu && Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
-      verifier(await bulle(), `${ou} → ${boutons[i]} : la bulle ne revient pas`);
+      await pause(400);
     }
   }
 }
 
-// COMBAT_SEUL=1 : seulement l'essai du combat (plus rapide quand on ne retouche que lui).
-if (!process.env.COMBAT_SEUL) {
-await photo('ile');
-await essayerLieu(ile);
-for (const b of ile.objets.filter((x) => x.interieur)) {
+const SEUL = process.env.LIEU;
+async function entrerEtEssayer(b) {
   await va(b.porte);
   verifier((await bulle())?.startsWith('Entrer'), `${b.id} : pas de bulle Entrer`);
   await p.tap('.monde-bulle'); await pause(900);
@@ -153,6 +179,40 @@ for (const b of ile.objets.filter((x) => x.interieur)) {
   await p.tap('.monde-bulle'); await pause(900);
   verifier((await etat()).lieu === 'ile', `${b.interieur} : on ne ressort pas`);
 }
+const bilan = async () => {
+  console.log(JSON.stringify({ vus, annonces: [...annonces], defauts, sorties, erreurs }, null, 1));
+  if (sorties.length) console.error('ALERTE : des appels sont sortis vers l\'extérieur (bloqués). À corriger avant tout.');
+  await navigateur.close();
+  process.exit(sorties.length || erreurs.length || defauts.length ? 1 : 0);
+};
+if (SEUL) { // un seul lieu
+  if (SEUL === 'ile') await essayerLieu(ile);
+  else {
+    const b = ile.objets.find((x) => x.interieur === SEUL);
+    if (!b) { console.error(`Lieu inconnu : ${SEUL}`); process.exit(2); }
+    await entrerEtEssayer(b);
+  }
+  await bilan();
+}
+
+// COMBAT_SEUL=1 : seulement l'essai du combat (plus rapide quand on ne retouche que lui).
+if (!process.env.COMBAT_SEUL) {
+await photo('ile');
+// Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
+verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
+verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alerte : pas de signe sur la Boîte aux lettres alors que le cadeau du jour attend');
+verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || b.hidden) return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.right <= innerWidth && r.top > 0; }), 'Bouton JARVIS : pas visible dans le monde');
+await controle('Monde');
+await essayerLieu(ile);
+for (const b of ile.objets.filter((x) => x.interieur)) await entrerEtEssayer(b);
+
+// L'objectif en haut : un appui ouvre le conseil de Darius ; toucher à côté le referme.
+await va({ x: 0, z: 14 });
+await p.tap('.monde-objectif'); await pause(500);
+verifier(await p.$('.monde-carte .mc-portrait'), 'Objectif : le conseil de Darius ne s\'ouvre pas');
+await controle('Objectif'); await photo('objectif-conseil');
+await p.touchscreen.tap(195, 300); await pause(300);
+verifier(!(await carte()), 'Conseil : toucher à côté ne le ferme pas');
 
 // Le bouton Menus : les menus du jeu dans la fenêtre, puis une rubrique, puis la croix.
 await p.tap('.monde-menus'); await pause(1800);
@@ -184,15 +244,23 @@ const d0 = await etat();
 await glisser(195, 600, 265, 540);
 const d1 = await etat();
 verifier(d1.x > d0.x + 0.5 && d1.z < d0.z - 0.5, `Doigt : le personnage ne suit pas (${JSON.stringify(d0)} → ${JSON.stringify(d1)})`);
+// Devant un élément, la petite fenêtre ne fige pas : on repart en glissant, et elle disparaît.
 const quetes = ile.objets.find((x) => x.id === 'quetes');
-await va(quetes.porte); await p.tap('.monde-bulle'); await pause(400);
+await va(quetes.porte); await pause(300);
+verifier(await carte(), 'Doigt : pas de petite fenêtre devant le Tableau des quêtes');
 const f0 = await etat();
-await glisser(195, 300, 265, 240);
+await glisser(195, 300, 195, 400);
 const f1 = await etat();
-verifier(Math.abs(f1.x - f0.x) < 0.01 && Math.abs(f1.z - f0.z) < 0.01, 'Doigt : le personnage bouge alors que la petite fenêtre est ouverte');
-// Toucher à côté de la petite fenêtre la referme.
-if (await p.$('.monde-carte')) { await p.touchscreen.tap(195, 80); await pause(300); }
-verifier(!(await p.$('.monde-carte')), 'Petite fenêtre : toucher à côté ne la ferme pas');
+verifier(f1.z > f0.z + 0.5, 'Doigt : la petite fenêtre empêche de repartir');
+await va({ x: 0, z: 14 });
+verifier(!(await carte()), 'Doigt : la petite fenêtre reste après être parti');
+// Section ouverte : le personnage ne bouge pas, même en glissant sur la bande de monde du haut.
+await p.tap('.monde-menus'); await pause(1500); await fermerAnnonces('Menus');
+const g0 = await etat();
+await glisser(195, 30, 300, 30);
+const g1 = await etat();
+verifier(Math.abs(g1.x - g0.x) < 0.01 && Math.abs(g1.z - g0.z) < 0.01, 'Doigt : le personnage bouge alors qu\'une section est ouverte');
+await croixSection('Menus');
 
 // Le conseil de Darius (rond qui apparaît après un moment sans toucher l'écran).
 await va({ x: 0, z: 4 });
@@ -202,10 +270,12 @@ if (await p.$('.monde-darius:not([hidden])')) {
   await p.tap('.monde-darius'); await pause(500);
   verifier(await p.$('.monde-carte .mc-portrait'), 'Darius : pas de portrait dans sa fenêtre');
   await controle('Darius'); await photo('darius-conseil');
-  await p.tap('.monde-carte .mc-choix button'); await pause(1800);
-  verifier(await fenetreOuverte(), 'Darius : son choix n\'ouvre pas la fenêtre');
-  await photo('darius-choix');
-  await croixSection();
+  if (await p.$('.monde-carte .mc-choix button')) { // son conseil mène à une section
+    await p.tap('.monde-carte .mc-choix button'); await pause(1800);
+    verifier(await fenetreOuverte(), 'Darius : son choix n\'ouvre pas la fenêtre');
+    await photo('darius-choix');
+    await croixSection('Darius');
+  } else { await p.tap('.monde-carte .monde-croix'); await pause(300); }
 }
 
 }
@@ -245,7 +315,4 @@ verifier(apresCombat && apresCombat.lieu === avantCombat.lieu && Math.abs(apresC
 verifier(await p.evaluate(() => location.hash === '#monde' && !document.body.classList.contains('monde-fenetre')), 'Après le combat : pas revenu au monde');
 await photo('apres-combat');
 
-console.log(JSON.stringify({ vus, annonces: [...annonces], avantCombat, defauts, sorties, erreurs, manquants: [...manquants] }, null, 1));
-if (sorties.length) console.error('ALERTE : des appels sont sortis vers l\'extérieur (bloqués). À corriger avant tout.');
-await navigateur.close();
-process.exit(sorties.length || erreurs.length || defauts.length ? 1 : 0);
+await bilan();

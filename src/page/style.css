@@ -4194,7 +4194,7 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .monde-aide, .monde-charge { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
 .monde-charge { bottom: 50%; }
 .monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238, 242, 248, 0.8); box-shadow: 0 0 0 6px rgba(6, 17, 39, 0.25); pointer-events: none; }
-body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }
+body.dans-monde .coup-de-pouce { display: none; }
 .monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
 .monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
 .monde-menus { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font: 700 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
@@ -4222,7 +4222,7 @@ body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }
 .monde-carte.mc-sans-image h2 { margin-right: 0; }
 .monde-entete { position: fixed; z-index: 45; top: calc(var(--mf-haut) + env(safe-area-inset-top)); left: 0; right: 0; width: calc(100% - 2 * var(--mf-marge)); max-width: 560px; height: var(--mf-entete); margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 0 16px; border: 2px solid #e8b64c; border-bottom: 0; border-radius: 18px 18px 0 0; background: #0e2a5a; color: #e8b64c; font: 800 17px/1.2 system-ui, -apple-system, sans-serif; }
 .monde-entete b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.monde-entete .monde-croix { flex: none; width: 40px; height: 40px; }
+.monde-entete .monde-croix { flex: none; }
 body.monde-fenetre #app {
   position: fixed; z-index: 10; top: calc(var(--mf-haut) + var(--mf-entete) + env(safe-area-inset-top)); bottom: 0; left: 0; right: 0;
   width: calc(100% - 2 * var(--mf-marge)); max-width: 560px; margin: 0 auto; box-sizing: border-box;
@@ -4241,3 +4241,26 @@ body.dans-monde.avec-onglets .barre-bas.barre-fixe { bottom: 0; padding-bottom: 
 /* Les menus dans la fenêtre : ils tiennent dans sa hauteur (sans défiler ; sur un petit téléphone, ils gardent 600 px de haut et défilent), sous la barre des ressources, qui garde son fond. */
 body.monde-fenetre #app > main.menu { height: calc(100dvh - var(--mf-haut) - var(--mf-entete) - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 600px; padding-top: 6px; }
 body.dans-monde:has(#app > main.menu) .barre-ressources { background: linear-gradient(180deg, rgba(4, 10, 26, .98), rgba(4, 10, 26, .9)); box-shadow: 0 6px 14px rgba(0, 0, 0, .4); }
+
+/* Finitions de l'étape A (07/12/2026). La petite fenêtre « libre » accompagne le joueur devant un élément : elle ne
+   bloque ni le doigt ni la vue autour d'elle. */
+.monde-voile.libre { background: none; pointer-events: none; }
+.monde-voile.libre .monde-carte { pointer-events: auto; }
+/* Réponse immédiate : la fenêtre monte en glissant, les boutons s'enfoncent sous le doigt. */
+@keyframes monde-monte { from { transform: translateY(18px); opacity: 0; } }
+.monde-carte { animation: monde-monte .16s ease-out; }
+body.monde-fenetre #app, .monde-entete { animation: monde-monte .18s ease-out; }
+.monde-carte .mc-choix button, .monde-croix, .monde-menus, .monde-objectif, .monde-bulle { transition: filter .08s, scale .08s; -webkit-tap-highlight-color: transparent; }
+.monde-carte .mc-choix button:active, .monde-croix:active, .monde-menus:active, .monde-objectif:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
+/* Objectif court, en haut du monde (un appui : le conseil de Darius). Caché quand une section est ouverte. */
+.monde-objectif { position: absolute; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3; min-height: 44px; max-width: calc(100% - 132px); padding: 0; border: 0; background: none; cursor: pointer; }
+.monde-objectif span { display: block; padding: 7px 14px 7px 30px; border-radius: 16px; border: 1px solid #e8b64c; background: rgba(6, 17, 39, .82) radial-gradient(circle at 15px 50%, #f2a33a 0 5px, transparent 6px); color: #eef2f8; font: 700 13px/1.25 system-ui, -apple-system, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.monde-objectif span:empty { display: none; }
+body.monde-fenetre .monde-objectif { display: none; }
+/* Alerte : quelque chose attend le joueur ici (cadeau du jour, récompenses à ouvrir). */
+.monde-etiquette.alerte { background: #f2a33a; color: #061127; animation: monde-alerte 1s ease-in-out infinite alternate; }
+.monde-etiquette.alerte::before { content: '!'; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: #e5394a; color: #fff; font-weight: 900; line-height: 18px; text-align: center; }
+@keyframes monde-alerte { from { box-shadow: 0 0 0 0 rgba(242, 163, 58, .7); } to { box-shadow: 0 0 0 9px rgba(242, 163, 58, 0); } }
+/* Bouton JARVIS (aide, signalement) : visible dans le monde, en haut à droite, sous le compteur. */
+body.dans-monde:not(.monde-fenetre):not(:has(.revelation)) .bouton-bug { left: auto !important; right: 10px !important; top: calc(58px + env(safe-area-inset-top)) !important; bottom: auto !important; width: 44px; height: 44px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .monde-carte, body.monde-fenetre #app, .monde-entete, .monde-etiquette.alerte { animation: none; } }

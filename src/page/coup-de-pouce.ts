@@ -48,3 +48,19 @@ export function conseilDarius(e: EtatJoueur): Conseil {
   const texte = c.texte.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   return ici(c.lien) === ici(e.ecran) ? { texte, lien: '', bouton: 'Compris' } : { ...c, texte };
 }
+
+// Monde ouvert (07/12/2026) : l'objectif court affiché en haut du monde, et ce que Darius en dit. Même ordre de
+// priorité que son conseil ; dans le monde, le cadeau du jour est à la Boîte aux lettres et les récompenses au Coffre
+// du Vestiaire (plus d'accueil). `lien` vide : rien à ouvrir, il faut y aller à pied.
+export interface ObjectifMonde { court: string; texte: string; lien: string; bouton: string }
+export function objectifMonde(e: EtatJoueur): ObjectifMonde {
+  if (e.cadeau) return { court: 'Cadeau du jour : Boîte aux lettres', texte: 'Ton cadeau du jour t\'attend, Coach ! Il est dans la Boîte aux lettres, sur la place.', lien: '', bouton: '' };
+  if (e.aOuvrir > 0) return { court: `${pluriel(e.aOuvrir, 'récompense')} au Vestiaire`, texte: `Tu as ${pluriel(e.aOuvrir, 'récompense')} à ouvrir : passe au Coffre du Vestiaire, ou ouvre-les d'ici.`, lien: '#recompenses', bouton: 'Ouvrir' };
+  const c = conseilDarius({ ...e, ecran: '#monde' });
+  const court =
+    e.tournoiNoel ? 'Tournoi de Noël' :
+    e.championnat > 0 ? `Championnat : ${pluriel(e.championnat, 'duel')} à jouer` :
+    e.histoire ? `Histoire : ${e.histoire.titre}` :
+    e.quete ? 'Quête du jour en cours' : 'Carrière : ton prochain combat';
+  return { court, texte: c.texte, lien: c.lien, bouton: c.bouton };
+}

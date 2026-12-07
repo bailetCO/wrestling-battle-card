@@ -27,7 +27,8 @@ export const BATIMENTS: Batiment[] = [
   maison('club', 'Maison du club', null, 0, -15, 10, 6, 5.5, 'sud', { interieur: 'club' }),
   maison('lutteur', 'Maison du lutteur', null, -14, -9, 5, 5, 4, 'est', { interieur: 'lutteur' }),
   maison('quetes', 'Tableau des quêtes', '#quetes', -8, 6, 3.2, 0.5, 2.4, 'sud', { verbe: 'Lire' }),
-  maison('lettres', 'Boîte aux lettres', '#recompenses', -4.6, 6.6, 1, 1, 1.6, 'sud', { verbe: 'Ouvrir' }),
+  // Le cadeau du jour (Corentin, 07/12/2026) ; les récompenses à ouvrir sont au Coffre du Vestiaire.
+  maison('lettres', 'Boîte aux lettres', null, -4.6, 6.6, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Prendre mon cadeau du jour', action: 'cadeau' }] }),
   maison('boutique', 'Boutique', null, 14, -7, 6, 5, 4, 'ouest', { interieur: 'boutique' }),
   maison('vestiaire', 'Vestiaire', null, 15, 5, 5, 4, 3.5, 'ouest', { interieur: 'vestiaire' }),
   maison('forge', 'Forge', null, -14, 4, 5, 5, 4, 'est', { interieur: 'forge' }),

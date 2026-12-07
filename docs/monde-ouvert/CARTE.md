@@ -1,6 +1,6 @@
 # Carte du jeu : chaque section → sa place dans le monde
 
-Tenue à jour à chaque étape (dernière mise à jour : 7 décembre 2026, après l'étape A de la refonte).
+Tenue à jour à chaque étape (dernière mise à jour : 7 décembre 2026, après les finitions de l'étape A).
 À relire avant chaque étape : ce qu'on code doit rester cohérent avec elle.
 
 Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulement par le bouton « ☰ Menus »
@@ -11,7 +11,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Lieu du monde | Élément | Section du jeu (adresse) | État |
 |---|---|---|---|
 | Place | Tableau des quêtes | Quêtes du jour (`#quetes`) | Relié |
-| Place | Boîte aux lettres | Récompenses à ouvrir (`#recompenses`) | Relié (voir question 1) |
+| Place | Boîte aux lettres | Cadeau du jour (pris sur place, avec son animation) | Relié ; alerte animée quand il attend |
 | Place | Kiosque du Pass | Pass Lutteur (`#pass`) | Relié |
 | Place | Port | Bateaux vers les autres îles | Prévu (étape E) |
 | Maison du club | Bureau du club | Mon club (`#club`) | Relié ; contenu à trier à l'étape B |
@@ -28,12 +28,14 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Boutique | Le marchand | Dialogue seul | Relié ; sans image |
 | Boutique | Marchand d'événement | Marché de Noël, Nemea | Prévu (étape B) |
 | Vestiaire | Casiers | Collection (`#collection`) | Relié |
-| Vestiaire | Coffre des récompenses | Récompenses à ouvrir (`#recompenses`) | Relié (doublon, voir question 1) |
+| Vestiaire | Coffre des récompenses | Récompenses à ouvrir (`#recompenses`) | Relié ; alerte animée (aussi sur la porte du Vestiaire) |
 | Vestiaire | Gardien | Mon équipe, Objets | Prévu (étape B) |
 | Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran à l'étape B |
 | Forge | Le forgeron | Dialogue seul | Relié ; sans image |
 | Forge | Marchand | Fusion d'objets (nouveau) | Prévu (étape D, règle à valider) |
-| Place | JARVIS en hologramme | Aide et support (`#support`), signalement | Prévu (étape B) ; aujourd'hui par Bureau → Mon profil |
+| Place | JARVIS en hologramme | Aide et support (`#support`), signalement | Prévu (étape B) ; en attendant, son bouton rond est en haut à droite du monde |
+| Place | Personnage du Défi du jour | Défi du jour : un personnage différent chaque jour, avec l'animation d'alerte quand le défi est renouvelé (Corentin, 7 décembre) | Prévu (étape B) |
+| Partout | Objectif en haut de l'écran | Le conseil de Darius, en une ligne ; un appui l'ouvre | Fait |
 | Place | Facteur | Parrainage | Prévu (étape B) |
 
 ## Autres îles (prévues, étape E)
@@ -49,8 +51,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 
 ## Pas encore de place décidée
 
-- Cadeau du jour (calendrier de 7 jours) et Défi du jour : aujourd'hui sur l'accueil du jeu, donc par Menus.
-- Règles du jeu et tutoriel (`#regles`, `#tutoriel`).
+- Règles du jeu et tutoriel (`#regles`, `#tutoriel`) : question posée, pas encore de réponse.
 - Tableau de bord de l'administrateur (`#tableau`) : restera sans doute hors du monde.
 
 ## Ce qui prend tout l'écran (hors fenêtre)
@@ -58,11 +59,25 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 - Les combats (tous les modes), le tutoriel, les combats en ligne : plein écran tant que les combats ne sont
   pas en 3D (Corentin, 7 décembre 2026). Retour au monde au même endroit ensuite.
 
+## Alertes (demande de Corentin, 7 décembre)
+
+Une animation doit prévenir le joueur partout où quelque chose l'attend : récompense, cadeau du jour, événement,
+quête, tâche, tournoi, combat en cours.
+- Fait : cadeau du jour (Boîte aux lettres), récompenses à ouvrir (Coffre, et porte du Vestiaire). Règle :
+  `alertesMonde` (`src/moteur/monde.ts`).
+- À faire, lieu par lieu, quand ils existent : quête du jour réussie (Tableau des quêtes), quête d'histoire (Carnet
+  de route), palier du Pass (Kiosque), tournoi ou championnat en cours (Île Compétition), Défi du jour renouvelé
+  (son personnage), événement (île ou marchand d'événement).
+
+## Décisions prises (Corentin, 7 décembre)
+
+- La petite fenêtre remplace la bulle : elle apparaît toute seule devant un élément et sert à lancer ou non
+  l'interaction (une section, ou le choix entre plusieurs sections). La bulle ne reste que pour Entrer et Sortir.
+- Boîte aux lettres = cadeau du jour ; Coffre du Vestiaire = récompenses à ouvrir.
+- Tapis de l'équipe = Mon équipe seulement ; Casiers = Collection (à faire à l'étape B).
+- Il faudra générer beaucoup d'images et d'objets pour l'habillage du monde (prompts en page « Pièces à joindre »).
+
 ## Questions ouvertes (à poser à Corentin)
 
-1. La Boîte aux lettres et le Coffre du Vestiaire ouvrent la même section. La passation prévoit « Boîte aux
-   lettres = récompense du jour » : le cadeau du jour irait donc à la Boîte, et les récompenses au Coffre ?
-2. Le Tapis de l'équipe et les Casiers ouvrent tous deux la Collection : à séparer à l'étape B (Tapis = Mon
-   équipe seulement, Casiers = Collection).
-3. Où vont les Règles du jeu, le tutoriel et le Défi du jour ?
-4. La Saison sportive : Île Compétition (proposé ici) ou ailleurs ?
+1. Où vont les Règles du jeu et le tutoriel ?
+2. La Saison sportive : Île Compétition (proposé ici) ou ailleurs ?

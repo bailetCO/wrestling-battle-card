@@ -78,8 +78,9 @@ export interface Batiment {
   interieur?: string; sortie?: boolean; dialogue?: { qui: string; texte: string }; verbe?: string; plat?: boolean;
   choix?: Choix[]; // refonte, étape A : les choix de sa fenêtre (sinon un seul choix : son écran)
 }
-// Un choix de la fenêtre d'interaction : son nom et l'adresse de la section du jeu qu'il ouvre dans la fenêtre.
-export interface Choix { nom: string; ecran: string }
+// Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
+// (`ecran`), soit une action faite sur place (`action` ; « cadeau » : prendre le cadeau du jour).
+export interface Choix { nom: string; ecran?: string; action?: 'cadeau' }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
@@ -143,7 +144,9 @@ export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number,
 
 // ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------
 
-// Une fenêtre s'ouvre pour tout élément sauf une porte (Entrer) et un paillasson (Sortir), qui agissent tout de suite.
+// La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive
+// devant un élément, sans figer le personnage, et propose ses choix ; un seul appui ouvre la section. Une porte
+// (Entrer) et un paillasson (Sortir) gardent la bulle, qui agit tout de suite.
 export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie;
 
 // Les choix de la fenêtre d'un élément : sa liste (`choix`), sinon un seul choix vers son écran (son verbe comme nom).
@@ -161,4 +164,22 @@ export type AffichageMonde = 'monde' | 'fenetre' | 'plein';
 export function affichageMonde(adresse: string, combat: boolean): AffichageMonde {
   if (combat) return 'plein';
   return adresse === '#monde' || adresse === '' || adresse === '#' ? 'monde' : 'fenetre';
+}
+
+// Ce que le joueur a à récupérer, vu par le monde (tiré de sa sauvegarde par la page).
+export interface AFaireMonde { cadeau: boolean; aOuvrir: number }
+
+// Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus.
+export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
+  return choixDe(b).filter((c) => c.action !== 'cadeau' || e.cadeau);
+}
+
+// Alertes (Corentin, 07/12/2026) : un signe animé sur les éléments où quelque chose attend le joueur. Le cadeau du
+// jour s'annonce sur l'élément qui le donne (la Boîte aux lettres), les récompenses à ouvrir sur ceux qui ouvrent
+// `#recompenses` (le Coffre du Vestiaire). Vue depuis un autre lieu, l'alerte se montre sur la porte du bâtiment qui
+// contient l'élément. Renvoie les identifiants des éléments du lieu `ici` à signaler.
+export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
+  const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || (c.ecran === '#recompenses' && e.aOuvrir > 0));
+  const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
+  return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

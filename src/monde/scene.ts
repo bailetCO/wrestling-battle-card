@@ -9,18 +9,21 @@
 
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
 export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
-// figer : une fenêtre est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void }
+// figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
+// alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; alertes: (ids: string[]) => void }
 export interface OptionsMonde {
-  ouvrir?: (b: Batiment) => void; // « Utiliser » un élément ou « Parler » à un personnage : la page ouvre sa fenêtre
+  // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
+  // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
+  devant?: (b: Batiment | null) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
-  surLieu?: (nom: string) => void; // le nom du lieu a changé
+  surLieu?: (nom: string, id: string) => void; // le lieu a changé
 }
 
 // Couleurs de la direction artistique WBC (fiche de style).
@@ -195,6 +198,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   conteneur.append(bulle);
   let devant: Batiment | null = null;
   let fige = false;
+  let alertes = new Set<string>();
+  const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
 
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
@@ -218,10 +223,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       conteneur.append(e);
       return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z) };
     });
+    if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
+    marquer();
     perso = { ...nouveauPersonnage(), angle: Math.PI };
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
-    options.surLieu?.(lieu.nom);
+    options.surLieu?.(lieu.nom, lieu.id);
   }
   const agir = () => {
     const b = devant;
@@ -232,7 +239,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (!cible || !dehors) return charger('ile');
       const dx = dehors.porte.x - dehors.x, dz = dehors.porte.z - dehors.z, d = Math.hypot(dx, dz) || 1;
       charger(cible.lieu, { x: dehors.porte.x + (dx / d) * 1.2, z: dehors.porte.z + (dz / d) * 1.2 });
-    } else options.ouvrir?.(b);
+    }
   };
   bulle.addEventListener('click', agir);
 
@@ -333,8 +340,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const proche = fige ? null : batimentProche(perso, lieu.objets);
     if (proche !== devant) {
       devant = proche;
-      bulle.hidden = !proche;
-      if (proche) bulle.textContent = verbeDe(proche);
+      const fenetre = !!proche && ouvreFenetre(proche);
+      bulle.hidden = !proche || fenetre;
+      if (proche && !fenetre) bulle.textContent = verbeDe(proche);
+      options.devant?.(fenetre ? proche : null);
     }
     rendu.render(scene, camera);
     images++;
@@ -347,6 +356,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     placer,
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
+    alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     arreter() {
       cancelAnimationFrame(boucle);
       observateur.disconnect();
