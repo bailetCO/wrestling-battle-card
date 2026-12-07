@@ -6,6 +6,7 @@ import { proposerCompte, quandLibre } from './retour';
 import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
+import { versionApercu } from '../canal';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { lirePhotosEnAttente } from '../photos';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet } from '../personnage';
@@ -309,6 +310,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
+  if (versionApercu) cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'Aperçu d’essai' }] });
   if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }, { href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'En construction (étape 1)' }] });
   return cat;
 }

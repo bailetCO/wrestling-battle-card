@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e2a5a" />
+    <title>WBC Monde ouvert — aperçu d’essai</title>
+    <meta name="description" content="Le jeu de cartes de lutte : collectionne tes lutteurs et affronte tes amis." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- Ouverture (03/12/2026) : le logo STUDIO COCOACH est demandé en premier, pour réduire l'écran noir du début. -->
+    <link rel="preload" as="image" href="./ui/studio-cocoach-hd.webp" fetchpriority="high" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Wrestling BC" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Vignette quand le lien est partagé (Instagram, WhatsApp, Messenger…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Wrestling Battle Card" />
+    <meta property="og:title" content="Wrestling Battle Card — bêta" />
+    <meta property="og:description" content="Le jeu de cartes de lutte : collectionne tes lutteurs et affronte tes amis." />
+    <meta property="og:url" content="https://bailetco.github.io/wrestling-battle-card/" />
+    <meta property="og:image" content="https://bailetco.github.io/wrestling-battle-card/partage-3.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Le logo Wrestling Battle Card (deux lutteurs en clinch sur un écusson de champion) et trois cartes peintes de lutteurs" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <!-- Écran de chargement (29/11/2026) : une des deux illustrations de Quentin, tirée au hasard à
+         chaque ouverture (hasard d'affichage seulement, sans lien avec les combats). Retiré par
+         finirChargement() (src/page/chargement.ts) après REGLES.chargement.ouvertureMs (config.ts). -->
+    <!-- Écran d'ouverture « STUDIO COCOACH » (02/12/2026, illustration animée de Corentin) : par-dessus le
+         chargement, retiré par src/page/studio.ts après REGLES.chargement.studioMs ou d'un appui. -->
+    <div id="studio" aria-label="Studio Cocoach" role="img"><div class="st-logo"><img src="./ui/studio-cocoach-hd.webp" alt="" fetchpriority="high" onerror="document.getElementById('studio').remove()" /></div></div>
+    <div id="chargement" aria-label="Chargement du jeu" role="status">
+      <img id="chargement-img" alt="" />
+      <img class="ch-titre" src="./ui/titre.webp" alt="Wrestling Battle Card" />
+      <div class="ch-bas"><div class="ch-barre"><i></i><b class="ch-pourcent">0%</b></div></div>
+    </div>
+    <script>
+      document.getElementById('chargement-img').src = './ui/chargement/quentin-' + (Math.random() < 0.5 ? 'bleu' : 'rouge') + '.webp';
+    </script>
+    <style>
+      /* Ouverture façon grands jeux mobiles (03/12/2026, vidéo de Clash Royale envoyée par Corentin) : le logo
+         s'allume d'un coup avec un halo doré, reste, s'éteint vers le noir (studio.ts), puis l'écran de chargement
+         apparaît net, avec une grosse barre en bas et le pourcentage dedans (chargement.ts). */
+      #studio { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #000a1d; cursor: pointer; overflow: hidden; }
+            #studio::after { --d: min(150vw, 760px); content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; background: radial-gradient(circle, rgba(255,210,110,.42) 0%, rgba(255,180,60,.22) 36%, rgba(255,180,60,0) 68%); mix-blend-mode: screen; animation: st-halo 1.3s ease-out both; pointer-events: none; }
+      @keyframes st-halo { 0% { opacity: 0; transform: scale(.55); } 14% { opacity: 1; } 100% { opacity: .3; transform: scale(1.06); } }
+      #studio.fini { pointer-events: none; }
+      #studio.fini::after { animation: none; opacity: 0; }
+      #studio .st-logo { transition: opacity .2s ease-in; }
+      #studio.fini .st-logo { opacity: 0; }
+      .st-logo { position: relative; width: min(84vw, 440px); aspect-ratio: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; }
+      .st-logo img { width: 100%; height: 100%; display: block; animation: st-allume .25s ease-out both; }
+      .st-logo::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255,240,190,.55) 50%, transparent 60%); mix-blend-mode: screen; transform: translateX(-100%); animation: st-reflet .9s ease-in-out .5s both; pointer-events: none; }
+      @keyframes st-allume { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+      @keyframes st-reflet { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+      @media (prefers-reduced-motion: reduce) { .st-logo img, .st-logo::after, #studio::after { animation: none; } }
+      #chargement { position: fixed; inset: 0; z-index: 9999; background: #061127; overflow: hidden; transition: opacity .4s ease; }
+      #chargement.fini { opacity: 0; pointer-events: none; }
+      #chargement-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+      #chargement::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,17,39,.85) 0%, rgba(6,17,39,0) 24%, rgba(6,17,39,0) 76%, rgba(6,17,39,.9) 100%); pointer-events: none; }
+      .ch-titre { position: absolute; z-index: 1; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(84vw, 380px); height: auto; }
+      .ch-logo { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: 50%; width: min(42vw, 190px); transform: translateX(-50%); filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
+      .ch-bas { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 10px; color: #fff; font: 700 15px "Roboto Condensed", Arial, sans-serif; text-shadow: 0 2px 4px #000; }
+      .ch-barre { position: relative; width: 100%; box-sizing: content-box; height: 34px; background: linear-gradient(180deg, #0a1533, #142a58); border-top: 3px solid #2f5498; border-bottom: calc(3px + env(safe-area-inset-bottom)) solid #050b1c; box-shadow: 0 -3px 12px rgba(0,0,0,.55); overflow: hidden; }
+      .ch-barre i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffe48c 0%, #f8b640 48%, #e3881c 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.18); }
+      .ch-pourcent { position: absolute; inset: 0; display: grid; place-items: center; font: 900 22px/1 "Roboto Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; color: #fff; -webkit-text-stroke: 1.2px #0a1533; text-shadow: 0 2px 0 #050b1c, 0 0 6px rgba(0,0,0,.8); }
+    </style>
+    <div id="tourner" aria-hidden="true"><div><span class="tourner-tel">📱</span><p>Remets ton téléphone droit</p><small>Wrestling Battle Card se joue en mode portrait.</small></div></div>
+    <div id="app"></div>
+    <script type="module" src="./apercu.ts"></script>
+  </body>
+</html>

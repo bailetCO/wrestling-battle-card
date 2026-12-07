@@ -40,7 +40,7 @@ function depuis(): string {
 export const coupDePouceEnMarche = () => coupDePouceActif(depuis(), jourDe(), reglageCoupDePouce());
 
 // Ce que Darius sait du joueur à cet instant.
-function etatJoueur(): EtatJoueur {
+export function etatJoueur(): EtatJoueur {
   const c = S.collection;
   const jour = jourDe();
   const etape = histoireFinie(c) ? null : ETAPES[c.histoire.etape];

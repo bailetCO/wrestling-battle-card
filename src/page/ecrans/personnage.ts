@@ -33,6 +33,8 @@ const etat: { etape: Etape; source: string | null; nation: string | null; action
 export let creationRemise = false;
 
 // À proposer : pseudo choisi, pas encore de personnage (et pas remis à plus tard).
+// Aperçu d'essai du monde ouvert : la partie fictive commence sans carte Personnage, sans forcer sa création.
+export function remettreCreationPersonnage() { creationRemise = true; }
 export const doitCreerPersonnage = () => !!S.collection.coach && !S.collection.personnage && !creationRemise;
 export function darius(texte: string, humeur: 'neutre' | 'content' | 'malin' | 'vainqueur' = 'neutre'): string {
   return `<section class="darius-bulle marge">

@@ -5,7 +5,9 @@
 //     réservée au compte administrateur, qui la valide depuis son tableau de bord.
 // Le choix se fait à la construction (variable CANAL=test, voir vite.config.ts et .github/workflows/pages.yml).
 
-export const CANAL: 'normal' | 'test' = typeof __CANAL__ !== 'undefined' && __CANAL__ === 'test' ? 'test' : 'normal';
+// « apercu » (07/12/2026) : l'aperçu d'essai du monde ouvert, publié sur claude.ai, coupé du serveur (outils/apercu-jeu).
+export const CANAL: 'normal' | 'test' | 'apercu' = typeof __CANAL__ !== 'undefined' && __CANAL__ === 'test' ? 'test' : typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu' ? 'apercu' : 'normal';
+export const versionApercu = CANAL === 'apercu';
 export const versionTest = CANAL === 'test';
 
 // Adresses des deux versions, vues depuis la page ouverte.

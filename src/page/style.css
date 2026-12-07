@@ -4197,3 +4197,15 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }
 .monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
 .monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.monde-menus { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font: 700 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.monde-darius { position: absolute; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; width: 58px; height: 58px; padding: 0; border: 3px solid #e8b64c; border-radius: 50%; background: #0e2a5a; overflow: hidden; box-shadow: 0 0 0 6px rgba(232, 182, 76, 0.25); animation: monde-clignote 1.2s ease-in-out infinite alternate; cursor: pointer; }
+.monde-darius img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes monde-clignote { from { box-shadow: 0 0 0 2px rgba(232, 182, 76, 0.2); } to { box-shadow: 0 0 0 10px rgba(232, 182, 76, 0.45); } }
+.monde-conseil { position: absolute; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 6; display: grid; grid-template-columns: 56px 1fr; gap: 10px 12px; padding: 14px; border-radius: 18px; background: #0e2a5a; color: #eef2f8; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.monde-conseil img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #e8b64c; object-fit: cover; }
+.monde-conseil p { margin: 0; font-size: 15px; line-height: 1.4; }
+.monde-conseil p b { display: block; color: #e8b64c; }
+.monde-conseil .mc-boutons { grid-column: 1 / -1; display: flex; gap: 10px; }
+.monde-conseil button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid #3a5a8f; background: transparent; color: #eef2f8; font-weight: 700; font-size: 15px; }
+.monde-conseil .mc-aller { background: #f2a33a; border-color: #f2a33a; color: #061127; }
+@media (prefers-reduced-motion: reduce) { .monde-darius { animation: none; } }
