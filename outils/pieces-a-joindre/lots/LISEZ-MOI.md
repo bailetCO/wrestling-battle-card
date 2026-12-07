@@ -50,3 +50,6 @@ Lots :
   Légendaire, Champion du Monde), une image par fiche. Visages : leurs cartes déjà dans le jeu. Photos de pose `@page/pose-NN.png`
   (photos de beach wrestling servant UNIQUEMENT de modèle de posture, jamais dans le dépôt) sur la page
   https://claude.ai/artifact/TDPExUxGvvxf5juxakWDTM. Sorties : `generations/beach/` (cadres, badge) et `generations/beach-<nom>/<rareté>.png`.
+  **Sans attendre de validation** (accord de Corentin, 07/12/2026) : tout générer d'affilée. Les images sont montrées dans la galerie
+  https://claude.ai/artifact/UcuKjcrU56JSPccFNE6FvB ; une image que Corentin marque « Modifier » (collection `avis` de cette page,
+  `traite: false`) est à refaire avec sa remarque.
