@@ -141,5 +141,6 @@
   {"id": "classique-virgil", "niveau": "presentation", "fichier": "generations/classique-virgil/presentation.png", "date": "2026-12-06T21:39"},
   {"id": "classique-axel", "niveau": "champion", "fichier": "generations/classique-axel/champion.png", "date": "2026-12-06T21:52"},
   {"id": "classique-axel", "niveau": "epique", "fichier": "generations/classique-axel/epique.png", "date": "2026-12-06T21:45"},
-  {"id": "classique-axel", "niveau": "legendaire", "fichier": "generations/classique-axel/legendaire.png", "date": "2026-12-06T21:48"}
+  {"id": "classique-axel", "niveau": "legendaire", "fichier": "generations/classique-axel/legendaire.png", "date": "2026-12-06T21:48"},
+  {"id": "classique-axel", "niveau": "presentation", "fichier": "generations/classique-axel/presentation.png", "date": "2026-12-06T21:54"}
 ]
