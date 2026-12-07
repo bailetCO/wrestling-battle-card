@@ -134,7 +134,7 @@ test('classique : numérotation à part, 3 numéros par carte ; les épiques et 
 });
 
 test('classique : dans les boosters toute l\'année (1 %, 3 %, 5 %), une au plus, en priorité une carte manquante', () => {
-  assert.deepEqual(CHANCES_CLASSIQUE, { classique: 0.01, rare: 0.03, epique: 0.05 });
+  assert.deepEqual(CHANCES_CLASSIQUE, { classique: 0.2, rare: 0.4, epique: 0.55 });
   const essai = (type: 'classique' | 'rare' | 'epique', jour: string, n = 20000) => {
     const c = nouvelleCollection(); const h = creerHasard(11); let avec = 0;
     for (let i = 0; i < n; i++) {
