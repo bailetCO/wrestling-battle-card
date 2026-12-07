@@ -326,5 +326,6 @@
   {"id": "beach-marwan", "niveau": "rare", "fichier": "generations/beach-marwan/rare.png", "date": "2026-12-07T10:13"},
   {"id": "refaire-beach-quentin-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-quentin/epique-v2.png", "date": "2026-12-07T10:31"},
   {"id": "refaire-beach-resul-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-resul/epique-v2.png", "date": "2026-12-07T10:31"},
-  {"id": "refaire-beach-resul-rare-v2", "niveau": "rare-v2", "fichier": "generations/beach-resul/rare-v2.png", "date": "2026-12-07T10:32"}
+  {"id": "refaire-beach-resul-rare-v2", "niveau": "rare-v2", "fichier": "generations/beach-resul/rare-v2.png", "date": "2026-12-07T10:32"},
+  {"id": "refaire-beach-eric-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-eric/epique-v2.png", "date": "2026-12-07T10:54"}
 ]
