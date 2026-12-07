@@ -714,6 +714,114 @@
     "epique": "generations/classique-ameline/epique.png",
     "legendaire": "generations/classique-ameline/legendaire.png"
    }
+  },
+  {
+   "id": "createur-manon",
+   "nom": "Manon Fiorot",
+   "groupe": "Manon Fiorot",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Manon Fiorot, combattante de MMA de haut niveau (France), pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Les photos jointes la montrent.\n- Garde Manon parfaitement reconnaissable : longs cheveux châtain blond aux reflets cuivrés, souvent tressés (nattes collées ou boxer braids), yeux bleu clair, taches de rousseur, visage fin aux pommettes marquées, la trentaine, silhouette athlétique, sèche et musclée, féminine (pas de carrure masculine). Même visage, même âge, mêmes cheveux sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CRÉATEUR, niveau CHAMPION DU MONDE : Manon, en débardeur à motifs japonais (vagues et fleurs orange et noires, sans marque) et short noir, gants de boxe dorés, décoche un coup de pied haut spectaculaire dans un grand sac de frappe doré et blanc, la jambe tendue au-dessus de sa tête, sa longue tresse qui vole ; salle d'entraînement de nuit éclairée par des néons hexagonaux au plafond, son visage concentré bien visible.",
+   "pieces": [
+    [
+     "Manon (visage, entraînement)",
+     "@page/photo-manon-1.jpg"
+    ],
+    [
+     "Manon (coup de pied au sac)",
+     "@page/photo-manon-2.jpg"
+    ],
+    [
+     "Manon (sourire, cheveux détachés)",
+     "@page/photo-manon-9.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-manon/champion.png",
+    "presentation": "generations/createur-manon/presentation.png"
+   }
+  },
+  {
+   "id": "classique-manon",
+   "nom": "Manon Fiorot",
+   "groupe": "Manon Fiorot",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Manon Fiorot, combattante de MMA de haut niveau (France), pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Les photos jointes la montrent.\n- Garde Manon parfaitement reconnaissable : longs cheveux châtain blond aux reflets cuivrés, souvent tressés (nattes collées ou boxer braids), yeux bleu clair, taches de rousseur, visage fin aux pommettes marquées, la trentaine, silhouette athlétique, sèche et musclée, féminine (pas de carrure masculine). Même visage, même âge, mêmes cheveux sur toutes les images.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu : même personne, même style, mais NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC féminin. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a une, porte la même coupe en bleu (#1F4FA8). Chaussures de lutte sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE CLASSIQUE, TROIS IMAGES (même personne, même maillot WBC, une scène différente par niveau, de plus en plus spectaculaire) :\nIMAGE 1 — niveau ÉPIQUE : Manon tresse ses cheveux en deux nattes collées, assise sur le bord du tapis encore vide, regard déterminé vers nous, lumière bleue froide.\nIMAGE 2 — niveau LÉGENDAIRE : Manon esquive l'attaque de son adversaire en maillot bleu et la fait basculer au sol d'un balayage, ses nattes en mouvement, la foule debout.\nIMAGE 3 — niveau CHAMPION DU MONDE : Manon fait le signe de la victoire (V) avec un grand sourire, médaille d'or au cou, ses longs cheveux détachés et ondulés, confettis dorés et projecteurs derrière elle.",
+   "pieces": [
+    [
+     "Manon (visage, entraînement)",
+     "@page/photo-manon-1.jpg"
+    ],
+    [
+     "Manon (coup de pied au sac)",
+     "@page/photo-manon-2.jpg"
+    ],
+    [
+     "Manon (sourire, cheveux détachés)",
+     "@page/photo-manon-9.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-manon/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-manon/epique.png",
+    "legendaire": "generations/classique-manon/legendaire.png",
+    "champion": "generations/classique-manon/champion.png",
+    "presentation": "generations/classique-manon/presentation.png"
+   }
+  },
+  {
+   "id": "grand-champion-manon",
+   "nom": "Manon Fiorot",
+   "groupe": "Manon Fiorot",
+   "quoi": "Carte Grand Champion + présentation",
+   "note": "Look validé par Corentin : cage, ceinture dorée, noir et or, victoire écrasante.",
+   "prompt": "Tu vas créer l'illustration de Manon Fiorot, combattante de MMA de haut niveau (France), pour Wrestling Battle Card, un jeu mobile de cartes de lutte. Les photos jointes la montrent.\n- Garde Manon parfaitement reconnaissable : longs cheveux châtain blond aux reflets cuivrés, souvent tressés (nattes collées ou boxer braids), yeux bleu clair, taches de rousseur, visage fin aux pommettes marquées, la trentaine, silhouette athlétique, sèche et musclée, féminine (pas de carrure masculine). Même visage, même âge, mêmes cheveux sur toutes les images.\n- L'illustration jointe « carte Créateur » sert de référence pour la personne et le rendu.\n- Les photos de combat jointes montrent sa tenue et ses coups ; ne reprends AUCUN logo, AUCUNE marque ni AUCUN texte de ces photos.\n- ÉDITION GRAND CHAMPION, la plus prestigieuse du jeu : palette NOIR profond et OR (#E8B64C, reflets #FFD98A), touches de rouge (#E5394A), lumière dorée spectaculaire, poussière d'or et confettis dorés dans l'air.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nCARTE GRAND CHAMPION : VICTOIRE ÉCRASANTE : dans la cage octogonale d'une immense arène de nuit pleine, Manon, cheveux en nattes « boxer braids » relevées, brassière et short de combat noirs, gants de MMA noirs, vient de toucher son adversaire (inventée, visage caché) d'un coup de pied haut retourné ; l'adversaire s'effondre, l'arbitre se précipite ; Manon retombe en garde, regard de feu, et une immense ceinture de champion dorée (sans texte ni logo) brille au premier plan sur la toile. Pour la PRÉSENTATION : buste de face, la ceinture dorée sur l'épaule, regard de championne vers nous, fond flou de la cage.",
+   "pieces": [
+    [
+     "Manon en combat (coup de pied haut)",
+     "@page/photo-manon-5.jpg"
+    ],
+    [
+     "Manon en combat (direct)",
+     "@page/photo-manon-6.jpg"
+    ],
+    [
+     "Manon en combat (coup de pied)",
+     "@page/photo-manon-7.jpg"
+    ],
+    [
+     "Manon après le combat",
+     "@page/photo-manon-8.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-manon/champion.png"
+   ],
+   "sorties": {
+    "champion": "generations/grand-champion-manon/champion.png",
+    "presentation": "generations/grand-champion-manon/presentation.png"
+   }
   }
  ]
 }

@@ -40,3 +40,5 @@ Lots :
   Épique et Légendaire à générer à partir de leur Champion du Monde (`public/createurs/<nom>/classique/champion.webp`).
   Photos `@page/` sur la page https://claude.ai/artifact/V4FRziqTE4ZA81psX8RQ1v. Sorties : `generations/createur-<nom>/`,
   `generations/classique-<nom>/`, `generations/grand-champion-<nom>/`.
+  Fiches `createur-manon`, `classique-manon`, `grand-champion-manon` (07/12/2026) : Manon Fiorot, combattante de MMA, France
+  (photos `@page/photo-manon-*.jpg` sur la même page). Sorties : `generations/createur-manon/`, `classique-manon/`, `grand-champion-manon/`.
