@@ -207,5 +207,11 @@
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:43"},
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:51"},
   {"id": "recap-bulles", "niveau": "bulles", "fichier": "generations/recap/bulles.png", "date": "2026-12-07T02:07"},
-  {"id": "recap-plaques", "niveau": "plaques", "fichier": "generations/recap/plaques.png", "date": "2026-12-07T02:07"}
+  {"id": "recap-plaques", "niveau": "plaques", "fichier": "generations/recap/plaques.png", "date": "2026-12-07T02:07"},
+  {"id": "beach-cadres-badge", "niveau": "badge", "fichier": "generations/beach/badge.png", "date": "2026-12-07T03:30"},
+  {"id": "beach-cadres-badge", "niveau": "cadre-champion", "fichier": "generations/beach/cadre-champion.png", "date": "2026-12-07T03:41"},
+  {"id": "beach-cadres-badge", "niveau": "cadre-commune", "fichier": "generations/beach/cadre-commune.png", "date": "2026-12-07T03:30"},
+  {"id": "beach-cadres-badge", "niveau": "cadre-epique", "fichier": "generations/beach/cadre-epique.png", "date": "2026-12-07T03:41"},
+  {"id": "beach-cadres-badge", "niveau": "cadre-legendaire", "fichier": "generations/beach/cadre-legendaire.png", "date": "2026-12-07T03:41"},
+  {"id": "beach-cadres-badge", "niveau": "cadre-rare", "fichier": "generations/beach/cadre-rare.png", "date": "2026-12-07T03:41"}
 ]
