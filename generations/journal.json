@@ -395,5 +395,6 @@
   {"id": "yalouz-annonces", "niveau": "duo", "fichier": "generations/yalouz-annonces/duo.png", "date": "2026-12-07T19:29"},
   {"id": "yalouz-annonces", "niveau": "trio-cocoach", "fichier": "generations/yalouz-annonces/trio-cocoach.png", "date": "2026-12-07T19:36"},
   {"id": "yalouz-annonces", "niveau": "yalouz", "fichier": "generations/yalouz-annonces/yalouz.png", "date": "2026-12-07T19:22"},
-  {"id": "yalouz-annonces", "niveau": "yanis", "fichier": "generations/yalouz-annonces/yanis.png", "date": "2026-12-07T19:26"}
+  {"id": "yalouz-annonces", "niveau": "yanis", "fichier": "generations/yalouz-annonces/yanis.png", "date": "2026-12-07T19:26"},
+  {"id": "yalouz-expressions-yanis", "niveau": "content", "fichier": "generations/yalouz-yanis/expressions/content.png", "date": "2026-12-07T19:17"}
 ]
