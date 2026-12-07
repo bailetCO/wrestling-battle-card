@@ -369,5 +369,6 @@
   {"id": "marque-yalouz-yanis", "niveau": "champion", "fichier": "generations/marque-yalouz-yanis/champion.png", "date": "2026-12-07T19:03"},
   {"id": "marque-yalouz-yanis", "niveau": "epique", "fichier": "generations/marque-yalouz-yanis/epique.png", "date": "2026-12-07T18:56"},
   {"id": "marque-yalouz-yanis", "niveau": "legendaire", "fichier": "generations/marque-yalouz-yanis/legendaire.png", "date": "2026-12-07T19:00"},
-  {"id": "marque-yalouz-yanis", "niveau": "presentation", "fichier": "generations/marque-yalouz-yanis/presentation.png", "date": "2026-12-07T19:07"}
+  {"id": "marque-yalouz-yanis", "niveau": "presentation", "fichier": "generations/marque-yalouz-yanis/presentation.png", "date": "2026-12-07T19:07"},
+  {"id": "beach-yalouz", "niveau": "champion", "fichier": "generations/beach-yalouz/champion.png", "date": "2026-12-07T19:09"}
 ]
