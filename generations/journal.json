@@ -241,5 +241,6 @@
   {"id": "beach-tengiz", "niveau": "rare", "fichier": "generations/beach-tengiz/rare.png", "date": "2026-12-07T05:25"},
   {"id": "beach-christophe", "niveau": "champion", "fichier": "generations/beach-christophe/champion.png", "date": "2026-12-07T05:49"},
   {"id": "beach-christophe", "niveau": "commune", "fichier": "generations/beach-christophe/commune.png", "date": "2026-12-07T05:45"},
-  {"id": "beach-christophe", "niveau": "epique", "fichier": "generations/beach-christophe/epique.png", "date": "2026-12-07T05:47"}
+  {"id": "beach-christophe", "niveau": "epique", "fichier": "generations/beach-christophe/epique.png", "date": "2026-12-07T05:47"},
+  {"id": "beach-christophe", "niveau": "legendaire", "fichier": "generations/beach-christophe/legendaire.png", "date": "2026-12-07T05:40"}
 ]
