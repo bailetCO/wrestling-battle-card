@@ -293,5 +293,6 @@
   {"id": "beach-virgil", "niveau": "commune", "fichier": "generations/beach-virgil/commune.png", "date": "2026-12-07T08:29"},
   {"id": "beach-virgil", "niveau": "epique", "fichier": "generations/beach-virgil/epique.png", "date": "2026-12-07T08:35"},
   {"id": "beach-virgil", "niveau": "legendaire", "fichier": "generations/beach-virgil/legendaire.png", "date": "2026-12-07T08:35"},
-  {"id": "beach-virgil", "niveau": "rare", "fichier": "generations/beach-virgil/rare.png", "date": "2026-12-07T08:29"}
+  {"id": "beach-virgil", "niveau": "rare", "fichier": "generations/beach-virgil/rare.png", "date": "2026-12-07T08:29"},
+  {"id": "beach-stephan", "niveau": "commune", "fichier": "generations/beach-stephan/commune.png", "date": "2026-12-07T08:54"}
 ]
