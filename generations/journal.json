@@ -392,5 +392,6 @@
   {"id": "beach-yalouz", "niveau": "commune", "fichier": "generations/beach-yalouz/commune.png", "date": "2026-12-07T19:30"},
   {"id": "marque-yalouz-yalouz", "niveau": "champion", "fichier": "generations/marque-yalouz-yalouz/champion.png", "date": "2026-12-07T19:30"},
   {"id": "refaire-createur-yanis-champion-v2", "niveau": "champion-v2", "fichier": "generations/createur-yanis/champion-v2.png", "date": "2026-12-07T19:30"},
-  {"id": "yalouz-annonces", "niveau": "duo", "fichier": "generations/yalouz-annonces/duo.png", "date": "2026-12-07T19:29"}
+  {"id": "yalouz-annonces", "niveau": "duo", "fichier": "generations/yalouz-annonces/duo.png", "date": "2026-12-07T19:29"},
+  {"id": "yalouz-annonces", "niveau": "trio-cocoach", "fichier": "generations/yalouz-annonces/trio-cocoach.png", "date": "2026-12-07T19:36"}
 ]
