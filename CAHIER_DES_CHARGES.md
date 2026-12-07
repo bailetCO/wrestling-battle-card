@@ -1767,7 +1767,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   carte, dans l'ordre de la série (001 à 063), puis la série de base habillée.
 - **Édition Grand Champion** (Virgil, Axel, Manon) : cartes au niveau Champion du Monde, chiffres et actions de leur
   modèle de Champion du Monde + `BONUS_GRAND_CHAMPION` (5 %) : puissance 71 à 75, au niveau des meilleurs Champions du
-  Monde (60 à 72). La moyenne des 12 Champions + 5 % avait été essayée : elle ne collait pas aux actions des modèles
+  Monde (60 à 72). Illustration sur toute la carte, jusqu'au bord, sous un cadre doré fin posé par-dessus (0.122.1). La moyenne des 12 Champions + 5 % avait été essayée : elle ne collait pas aux actions des modèles
   (Axel à 38) ; à confirmer par Corentin. Cadre noir et or ;
   images dans `public/createurs/<code>/grand-champion/`. Onglet « Grand Champion » de la Collection **visible
   seulement par l'administrateur** ; les moyens de les gagner (quêtes exclusives, boutique exclusive, événement)
