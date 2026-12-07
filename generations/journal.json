@@ -178,5 +178,6 @@
   {"id": "classique-ameline-niveaux", "niveau": "epique", "fichier": "generations/classique-ameline/epique.png", "date": "2026-12-06T23:20"},
   {"id": "classique-ameline-niveaux", "niveau": "legendaire", "fichier": "generations/classique-ameline/legendaire.png", "date": "2026-12-06T23:22"},
   {"id": "classique-quentin-niveaux", "niveau": "epique", "fichier": "generations/classique-quentin/epique.png", "date": "2026-12-06T23:27"},
-  {"id": "classique-stephan", "niveau": "legendaire", "fichier": "generations/classique-stephan/legendaire.png", "date": "2026-12-06T23:27"}
+  {"id": "classique-stephan", "niveau": "legendaire", "fichier": "generations/classique-stephan/legendaire.png", "date": "2026-12-06T23:27"},
+  {"id": "classique-quentin-niveaux", "niveau": "epique", "fichier": "generations/classique-quentin/epique.png", "date": "2026-12-06T23:29"}
 ]
