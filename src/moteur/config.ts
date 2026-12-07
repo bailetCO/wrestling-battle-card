@@ -1804,11 +1804,11 @@ export const entreeBeach = (id: string): EntreeBeach | undefined => SERIE_BEACH.
 // Carte Beach cachée aux joueurs : celle d'une personne dont la carte classique est encore cachée.
 export const beachCachee = (id: string) => { const e = entreeBeach(id); return !!e?.classique && !!SERIE_CLASSIQUE.find((x) => x.id === e.classique)?.cachee; };
 // Images peintes déjà dans public/beach/<nom>/<rarete>.webp (« nom-rarete ») ; les autres : image de repli (portrait.ts).
-export const ILLUSTRATIONS_BEACH_FAITES: string[] = [];
+export const ILLUSTRATIONS_BEACH_FAITES: string[] = ['cocoach-champion'];
 // Cadres peints déjà dans public/ui/beach/cadre-<rarete>.webp ; les autres : cadre dessiné en code. Badge peint :
 // public/ui/beach/badge-beach.webp (BADGE_BEACH_PEINT), sinon le logo WBC.
-export const CADRES_BEACH_PEINTS: NiveauCarte[] = [];
-export const BADGE_BEACH_PEINT = false;
+export const CADRES_BEACH_PEINTS: NiveauCarte[] = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
+export const BADGE_BEACH_PEINT = true;
 export const SACHET_BEACH_PEINT = false; // public/ui/boosters/beach.webp, sinon le sachet épique
 export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
   const cl = e.classique ? SERIE_CLASSIQUE.find((x) => x.id === e.classique)! : null;
