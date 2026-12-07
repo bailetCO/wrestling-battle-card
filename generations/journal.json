@@ -203,5 +203,6 @@
   {"id": "classique-teamwarrior-niveaux", "niveau": "legendaire", "fichier": "generations/classique-teamwarrior/legendaire.png", "date": "2026-12-07T00:23"},
   {"id": "badge-boxing-squad", "niveau": "boxing-squad", "fichier": "generations/badges/boxing-squad.png", "date": "2026-12-07T00:25"},
   {"id": "badge-boxing-squad-grand-champion", "niveau": "boxing-squad-grand-champion", "fichier": "generations/badges/boxing-squad-grand-champion.png", "date": "2026-12-07T00:29"},
-  {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-07T00:43"}
+  {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-07T00:43"},
+  {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:43"}
 ]
