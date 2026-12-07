@@ -146,5 +146,7 @@
   {"id": "classique-stephan", "niveau": "champion", "fichier": "generations/classique-stephan/champion.png", "date": "2026-12-06T22:03"},
   {"id": "classique-stephan", "niveau": "epique", "fichier": "generations/classique-stephan/epique.png", "date": "2026-12-06T21:57"},
   {"id": "classique-stephan", "niveau": "legendaire", "fichier": "generations/classique-stephan/legendaire.png", "date": "2026-12-06T22:00"},
-  {"id": "classique-stephan", "niveau": "presentation", "fichier": "generations/classique-stephan/presentation.png", "date": "2026-12-06T22:06"}
+  {"id": "classique-stephan", "niveau": "presentation", "fichier": "generations/classique-stephan/presentation.png", "date": "2026-12-06T22:06"},
+  {"id": "grand-champion-virgil", "niveau": "champion", "fichier": "generations/grand-champion-virgil/champion.png", "date": "2026-12-06T22:13"},
+  {"id": "grand-champion-virgil", "niveau": "presentation", "fichier": "generations/grand-champion-virgil/presentation.png", "date": "2026-12-06T22:16"}
 ]
