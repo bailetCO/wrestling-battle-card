@@ -373,5 +373,6 @@
   {"id": "beach-yalouz", "niveau": "champion", "fichier": "generations/beach-yalouz/champion.png", "date": "2026-12-07T19:09"},
   {"id": "beach-yalouz", "niveau": "epique", "fichier": "generations/beach-yalouz/epique.png", "date": "2026-12-07T19:03"},
   {"id": "beach-yalouz", "niveau": "legendaire", "fichier": "generations/beach-yalouz/legendaire.png", "date": "2026-12-07T19:07"},
-  {"id": "beach-yalouz", "niveau": "rare", "fichier": "generations/beach-yalouz/rare.png", "date": "2026-12-07T19:00"}
+  {"id": "beach-yalouz", "niveau": "rare", "fichier": "generations/beach-yalouz/rare.png", "date": "2026-12-07T19:00"},
+  {"id": "marque-yalouz-yalouz", "niveau": "epique", "fichier": "generations/marque-yalouz-yalouz/epique.png", "date": "2026-12-07T18:58"}
 ]
