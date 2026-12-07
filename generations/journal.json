@@ -297,5 +297,6 @@
   {"id": "beach-stephan", "niveau": "commune", "fichier": "generations/beach-stephan/commune.png", "date": "2026-12-07T08:54"},
   {"id": "beach-stephan", "niveau": "epique", "fichier": "generations/beach-stephan/epique.png", "date": "2026-12-07T08:57"},
   {"id": "beach-stephan", "niveau": "legendaire", "fichier": "generations/beach-stephan/legendaire.png", "date": "2026-12-07T08:57"},
-  {"id": "beach-stephan", "niveau": "rare", "fichier": "generations/beach-stephan/rare.png", "date": "2026-12-07T08:57"}
+  {"id": "beach-stephan", "niveau": "rare", "fichier": "generations/beach-stephan/rare.png", "date": "2026-12-07T08:57"},
+  {"id": "beach-manon", "niveau": "champion", "fichier": "generations/beach-manon/champion.png", "date": "2026-12-07T09:13"}
 ]
