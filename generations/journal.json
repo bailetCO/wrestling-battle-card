@@ -151,5 +151,7 @@
   {"id": "grand-champion-virgil", "niveau": "presentation", "fichier": "generations/grand-champion-virgil/presentation.png", "date": "2026-12-06T22:16"},
   {"id": "grand-champion-axel", "niveau": "champion", "fichier": "generations/grand-champion-axel/champion.png", "date": "2026-12-06T22:20"},
   {"id": "grand-champion-axel", "niveau": "presentation", "fichier": "generations/grand-champion-axel/presentation.png", "date": "2026-12-06T22:23"},
-  {"id": "classique-micka", "niveau": "legendaire", "fichier": "generations/classique-micka/legendaire.png", "date": "2026-12-06T22:27"}
+  {"id": "classique-micka", "niveau": "legendaire", "fichier": "generations/classique-micka/legendaire.png", "date": "2026-12-06T22:27"},
+  {"id": "classique-cocoach-niveaux", "niveau": "epique", "fichier": "generations/classique-cocoach/epique.png", "date": "2026-12-06T22:29"},
+  {"id": "classique-cocoach-niveaux", "niveau": "legendaire", "fichier": "generations/classique-cocoach/legendaire.png", "date": "2026-12-06T22:32"}
 ]
