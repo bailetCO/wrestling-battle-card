@@ -198,5 +198,6 @@
   {"id": "classique-manon", "niveau": "epique", "fichier": "generations/classique-manon/epique.png", "date": "2026-12-07T00:11"},
   {"id": "classique-manon", "niveau": "legendaire", "fichier": "generations/classique-manon/legendaire.png", "date": "2026-12-07T00:13"},
   {"id": "classique-manon", "niveau": "presentation", "fichier": "generations/classique-manon/presentation.png", "date": "2026-12-07T00:17"},
-  {"id": "createur-manon", "niveau": "presentation", "fichier": "generations/createur-manon/presentation.png", "date": "2026-12-07T00:20"}
+  {"id": "createur-manon", "niveau": "presentation", "fichier": "generations/createur-manon/presentation.png", "date": "2026-12-07T00:20"},
+  {"id": "createur-manon", "niveau": "champion", "fichier": "generations/createur-manon/champion.png", "date": "2026-12-07T00:21"}
 ]
