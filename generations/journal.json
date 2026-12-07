@@ -314,5 +314,6 @@
   {"id": "beach-stickiflo", "niveau": "epique", "fichier": "generations/beach-stickiflo/epique.png", "date": "2026-12-07T09:46"},
   {"id": "beach-stickiflo", "niveau": "legendaire", "fichier": "generations/beach-stickiflo/legendaire.png", "date": "2026-12-07T09:49"},
   {"id": "beach-stickiflo", "niveau": "rare", "fichier": "generations/beach-stickiflo/rare.png", "date": "2026-12-07T09:33"},
-  {"id": "beach-johnny", "niveau": "commune", "fichier": "generations/beach-johnny/commune.png", "date": "2026-12-07T09:55"}
+  {"id": "beach-johnny", "niveau": "commune", "fichier": "generations/beach-johnny/commune.png", "date": "2026-12-07T09:55"},
+  {"id": "beach-johnny", "niveau": "epique", "fichier": "generations/beach-johnny/epique.png", "date": "2026-12-07T10:05"}
 ]
