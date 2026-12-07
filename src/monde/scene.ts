@@ -210,18 +210,46 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   repere.hidden = true;
   conteneur.append(repere);
   const toile = rendu.domElement;
-  const appui = (e: PointerEvent) => {
+  const commencer = (id: number, x: number, y: number) => {
+    Object.assign(doigt, { actif: true, x0: x, y0: y, x, y, id });
+    repere.style.left = `${x}px`; repere.style.top = `${y}px`; repere.hidden = false;
+  };
+  const finir = () => { doigt.actif = false; repere.hidden = true; };
+  // Deux façons d'écouter le doigt : les événements tactiles (téléphones, y compris dans une page intégrée comme
+  // l'aperçu claude.ai, où le défilement de la page autour pourrait sinon voler le geste) et, sans écran tactile,
+  // la souris (ordinateur). Les écouteurs sont posés sur toute la zone du monde, pas seulement sur l'image 3D.
+  const tactile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const surBouton = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.('button, a');
+  const tDebut = (e: TouchEvent) => {
+    if (surBouton(e.target)) return;
+    e.preventDefault();
     if (doigt.actif) return;
-    Object.assign(doigt, { actif: true, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId });
+    const t = e.changedTouches[0];
+    commencer(t.identifier, t.clientX, t.clientY);
+  };
+  const tBouge = (e: TouchEvent) => {
+    if (!doigt.actif) return;
+    e.preventDefault();
+    for (const t of Array.from(e.changedTouches)) if (t.identifier === doigt.id) { doigt.x = t.clientX; doigt.y = t.clientY; }
+  };
+  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) if (t.identifier === doigt.id) finir(); };
+  const appui = (e: PointerEvent) => {
+    if (e.pointerType === 'touch' && tactile) return; // déjà géré par les événements tactiles
+    if (doigt.actif || surBouton(e.target)) return;
     toile.setPointerCapture?.(e.pointerId);
-    repere.style.left = `${e.clientX}px`; repere.style.top = `${e.clientY}px`; repere.hidden = false;
+    commencer(e.pointerId, e.clientX, e.clientY);
   };
   const glisse = (e: PointerEvent) => { if (doigt.actif && e.pointerId === doigt.id) { doigt.x = e.clientX; doigt.y = e.clientY; } };
-  const lache = (e: PointerEvent) => { if (e.pointerId === doigt.id) { doigt.actif = false; repere.hidden = true; } };
-  toile.addEventListener('pointerdown', appui);
-  toile.addEventListener('pointermove', glisse);
-  toile.addEventListener('pointerup', lache);
-  toile.addEventListener('pointercancel', lache);
+  const lache = (e: PointerEvent) => { if (e.pointerId === doigt.id) finir(); };
+  const zone = conteneur;
+  zone.addEventListener('touchstart', tDebut, { passive: false });
+  zone.addEventListener('touchmove', tBouge, { passive: false });
+  zone.addEventListener('touchend', tFin);
+  zone.addEventListener('touchcancel', tFin);
+  zone.addEventListener('pointerdown', appui);
+  window.addEventListener('pointermove', glisse);
+  window.addEventListener('pointerup', lache);
+  window.addEventListener('pointercancel', lache);
 
   // ---------- Taille de l'écran ----------
   let largeur = 1, hauteur = 1;
@@ -292,10 +320,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     arreter() {
       cancelAnimationFrame(boucle);
       observateur.disconnect();
-      toile.removeEventListener('pointerdown', appui);
-      toile.removeEventListener('pointermove', glisse);
-      toile.removeEventListener('pointerup', lache);
-      toile.removeEventListener('pointercancel', lache);
+      zone.removeEventListener('touchstart', tDebut);
+      zone.removeEventListener('touchmove', tBouge);
+      zone.removeEventListener('touchend', tFin);
+      zone.removeEventListener('touchcancel', tFin);
+      zone.removeEventListener('pointerdown', appui);
+      window.removeEventListener('pointermove', glisse);
+      window.removeEventListener('pointerup', lache);
+      window.removeEventListener('pointercancel', lache);
       bulle.removeEventListener('click', entrer);
       scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); });
       mats.forEach((m) => m.dispose());
