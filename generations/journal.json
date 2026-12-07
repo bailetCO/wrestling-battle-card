@@ -376,5 +376,6 @@
   {"id": "beach-yalouz", "niveau": "rare", "fichier": "generations/beach-yalouz/rare.png", "date": "2026-12-07T19:00"},
   {"id": "marque-yalouz-yalouz", "niveau": "epique", "fichier": "generations/marque-yalouz-yalouz/epique.png", "date": "2026-12-07T18:58"},
   {"id": "marque-yalouz-yalouz", "niveau": "legendaire", "fichier": "generations/marque-yalouz-yalouz/legendaire.png", "date": "2026-12-07T19:02"},
-  {"id": "marque-yalouz-yalouz", "niveau": "presentation", "fichier": "generations/marque-yalouz-yalouz/presentation.png", "date": "2026-12-07T19:11"}
+  {"id": "marque-yalouz-yalouz", "niveau": "presentation", "fichier": "generations/marque-yalouz-yalouz/presentation.png", "date": "2026-12-07T19:11"},
+  {"id": "beach-yanis", "niveau": "champion", "fichier": "generations/beach-yanis/champion.png", "date": "2026-12-07T19:22"}
 ]
