@@ -321,5 +321,6 @@
   {"id": "beach-johnny", "niveau": "champion", "fichier": "generations/beach-johnny/champion.png", "date": "2026-12-07T10:16"},
   {"id": "beach-marwan", "niveau": "champion", "fichier": "generations/beach-marwan/champion.png", "date": "2026-12-07T10:18"},
   {"id": "beach-marwan", "niveau": "commune", "fichier": "generations/beach-marwan/commune.png", "date": "2026-12-07T10:13"},
-  {"id": "beach-marwan", "niveau": "epique", "fichier": "generations/beach-marwan/epique.png", "date": "2026-12-07T10:15"}
+  {"id": "beach-marwan", "niveau": "epique", "fichier": "generations/beach-marwan/epique.png", "date": "2026-12-07T10:15"},
+  {"id": "beach-marwan", "niveau": "legendaire", "fichier": "generations/beach-marwan/legendaire.png", "date": "2026-12-07T10:15"}
 ]
