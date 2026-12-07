@@ -404,5 +404,6 @@
   {"id": "yalouz-expressions-yanis", "niveau": "surpris", "fichier": "generations/yalouz-yanis/expressions/surpris.png", "date": "2026-12-07T19:29"},
   {"id": "yalouz-expressions-yanis", "niveau": "vainqueur", "fichier": "generations/yalouz-yanis/expressions/vainqueur.png", "date": "2026-12-07T19:26"},
   {"id": "yalouz-fonds", "niveau": "duo-arene", "fichier": "generations/yalouz-fonds/duo-arene.png", "date": "2026-12-07T19:36"},
-  {"id": "yalouz-fonds", "niveau": "duo-stand", "fichier": "generations/yalouz-fonds/duo-stand.png", "date": "2026-12-07T19:40"}
+  {"id": "yalouz-fonds", "niveau": "duo-stand", "fichier": "generations/yalouz-fonds/duo-stand.png", "date": "2026-12-07T19:40"},
+  {"id": "yalouz-fonds", "niveau": "trio-cocoach", "fichier": "generations/yalouz-fonds/trio-cocoach.png", "date": "2026-12-07T19:46"}
 ]
