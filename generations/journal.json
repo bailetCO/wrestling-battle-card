@@ -189,5 +189,7 @@
   {"id": "classique-pedro", "niveau": "presentation", "fichier": "generations/classique-pedro/presentation.png", "date": "2026-12-07T00:01"},
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:04"},
   {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-07T00:05"},
-  {"id": "createur-pedro", "niveau": "presentation", "fichier": "generations/createur-pedro/presentation.png", "date": "2026-12-07T00:06"}
+  {"id": "createur-pedro", "niveau": "presentation", "fichier": "generations/createur-pedro/presentation.png", "date": "2026-12-07T00:06"},
+  {"id": "createur-manon", "niveau": "champion", "fichier": "generations/createur-manon/champion.png", "date": "2026-12-07T00:06"},
+  {"id": "createur-manon", "niveau": "presentation", "fichier": "generations/createur-manon/presentation.png", "date": "2026-12-07T00:07"}
 ]
