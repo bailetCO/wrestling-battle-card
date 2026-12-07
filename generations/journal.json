@@ -206,5 +206,6 @@
   {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-07T00:43"},
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:43"},
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:51"},
-  {"id": "recap-bulles", "niveau": "bulles", "fichier": "generations/recap/bulles.png", "date": "2026-12-07T02:07"}
+  {"id": "recap-bulles", "niveau": "bulles", "fichier": "generations/recap/bulles.png", "date": "2026-12-07T02:07"},
+  {"id": "recap-plaques", "niveau": "plaques", "fichier": "generations/recap/plaques.png", "date": "2026-12-07T02:07"}
 ]
