@@ -5,7 +5,7 @@
 import { adminConnu } from '../admin';
 import { app } from './commun';
 
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement) => { arreter: () => void } }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { ouvrir?: (b: { ecran: string | null }) => void }) => { arreter: () => void } }
 
 let enCours: { arreter: () => void } | null = null;
 
@@ -33,7 +33,7 @@ export function ecranMonde() {
   app.innerHTML = `<main class="monde">
     <div class="monde-scene" id="monde-scene"></div>
     <a class="monde-retour" href="#" aria-label="Retour au jeu">‹ Retour</a>
-    <p class="monde-titre">Monde ouvert · étape 1</p>
+    <p class="monde-titre">Monde ouvert · étape 2</p>
     <p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Plus loin, il court.</p>
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>
   </main>`;
@@ -42,7 +42,7 @@ export function ecranMonde() {
     .then((m) => {
       if (!document.body.contains(scene)) return; // le joueur est déjà reparti
       document.getElementById('monde-charge')?.remove();
-      enCours = m.lancerMonde(scene);
+      enCours = m.lancerMonde(scene, { ouvrir: (b) => { if (b.ecran) location.hash = b.ecran; } });
       scene.addEventListener('pointerdown', () => document.getElementById('monde-aide')?.remove(), { once: true });
     })
     .catch(() => {

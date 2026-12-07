@@ -1,20 +1,26 @@
-// Monde ouvert, étape 1 (socle) : l'affichage en 3D avec Three.js.
-// Une île plate (plage et herbe) sur la mer, un tapis de lutte au centre, quelques arbres pour se repérer,
-// un personnage simple (une capsule bleue) qui marche quand on glisse le doigt, et la caméra qui le suit.
-// La logique du déplacement est dans src/moteur/monde.ts (testée) ; les chiffres dans REGLES.monde.
-// Ce fichier est construit à part (monde.js, voir vite.config.ts) : un joueur qui n'ouvre pas le monde ne le
-// télécharge pas.
+// Monde ouvert : l'affichage en 3D avec Three.js.
+// Étape 1 (socle) : une île, un personnage simple (capsule bleue) qui marche quand on glisse le doigt, une caméra qui le suit.
+// Étape 2 (Île principale) : les maisons en volumes simples (src/monde/ile-principale.ts), les chemins pavés, le port,
+// les collisions, le nom des maisons proches et la bulle « Entrer » devant une porte.
+// La logique est dans src/moteur/monde.ts (testée) ; les chiffres dans REGLES.monde.
+// Ce fichier est construit à part (monde.js, voir vite.config.ts) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
-import { avancer, nouveauPersonnage, placeCamera, rapprocher, type Personnage } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, placeCamera, rapprocher, type Batiment, type Personnage } from '../moteur/monde';
+import { BATIMENTS, COULEURS, DEPART } from './ile-principale';
 
-export interface MondeLance { arreter: () => void }
+// placer : met le personnage à un endroit (au retour d'un écran, devant la porte de la maison quittée ; et pour les essais).
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void }
+export interface OptionsMonde {
+  // Toucher « Entrer » : dans le jeu, ouvre l'écran de la maison ; dans l'aperçu d'essai, l'annonce seulement.
+  ouvrir?: (b: Batiment) => void;
+}
 
 // Couleurs de la direction artistique WBC (fiche de style).
-const C = { mer: 0x1f9fb4, merProfonde: 0x0b3b6b, sable: 0xe8d39b, herbe: 0x4f8a5b, tapis: 0x17396f, passivite: 0xf2a33a, blanc: 0xeef2f8, bleuCoin: 0x5fb0ff, ciel: 0x9fd6f0, tronc: 0x7a4f2e, feuillage: 0x2f6b3d };
+const C = { mer: 0x1f9fb4, merProfonde: 0x0b3b6b, sable: 0xe8d39b, herbe: 0x4f8a5b, tapis: 0x17396f, passivite: 0xf2a33a, blanc: 0xeef2f8, bleuCoin: 0x5fb0ff, ciel: 0x9fd6f0, tronc: 0x7a4f2e, feuillage: 0x2f6b3d, pave: 0xcdb991, toit: 0x5a3b2a, bois: 0x8a6a4a, or: 0xe8b64c, porte: 0x2a1a12 };
 
-export function lancerMonde(conteneur: HTMLElement): MondeLance {
+export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}): MondeLance {
   const R = REGLES.monde;
   // ---------- Rendu ----------
   const rendu = new THREE.WebGLRenderer({ antialias: true });
@@ -32,21 +38,37 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   // Lumière de fin d'après-midi : ciel + soleil doré qui fait des ombres douces.
   scene.add(new THREE.HemisphereLight(0xdff3ff, 0x3a5a3a, 1.1));
   const soleil = new THREE.DirectionalLight(0xffe2b0, 2.2);
-  soleil.position.set(-20, 35, 15);
   soleil.castShadow = true;
   soleil.shadow.mapSize.set(1024, 1024);
   const ombre = soleil.shadow.camera;
-  ombre.left = -20; ombre.right = 20; ombre.top = 20; ombre.bottom = -20; ombre.near = 1; ombre.far = 90;
+  ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
 
-  // ---------- Décor ----------
-  const mat = (color: number, rugosite = 0.9) => new THREE.MeshStandardMaterial({ color, roughness: rugosite });
-  const mer = new THREE.Mesh(new THREE.CircleGeometry(220, 48), mat(C.mer, 0.35));
-  mer.rotation.x = -Math.PI / 2;
-  scene.add(mer);
-  const fond = new THREE.Mesh(new THREE.RingGeometry(R.rayonIle + 14, 220, 48), mat(C.merProfonde, 0.4));
-  fond.rotation.x = -Math.PI / 2; fond.position.y = 0.01;
-  scene.add(fond);
+  // ---------- Outils ----------
+  const mats = new Map<number, THREE.MeshStandardMaterial>();
+  const mat = (color: number, rugosite = 0.9) => {
+    const cle = color * 10 + Math.round(rugosite * 9);
+    let m = mats.get(cle);
+    if (!m) { m = new THREE.MeshStandardMaterial({ color, roughness: rugosite }); mats.set(cle, m); }
+    return m;
+  };
+  const bloc = (l: number, h: number, p: number, color: number, x: number, y: number, z: number, ombres = true) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), mat(color));
+    m.position.set(x, y, z);
+    m.castShadow = ombres; m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  };
+  const aplat = (geo: THREE.BufferGeometry, color: number, y: number, x = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, mat(color, 0.8));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  };
+
+  // ---------- Île ----------
+  aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
+  aplat(new THREE.RingGeometry(R.rayonIle + 14, 220, 48), C.merProfonde, 0.01);
   const plage = new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable));
   plage.position.y = 0.3; plage.receiveShadow = true;
   scene.add(plage);
@@ -55,25 +77,95 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   scene.add(herbe);
   const SOL = 0.88; // hauteur du sol où marche le personnage
 
-  // Tapis de lutte au centre : bleu, anneau orange de passivité, cercle central blanc.
-  const disque = (r1: number, r2: number, color: number, y: number) => {
-    const m = new THREE.Mesh(r1 ? new THREE.RingGeometry(r1, r2, 48) : new THREE.CircleGeometry(r2, 48), mat(color, 0.7));
-    m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true;
-    scene.add(m);
-  };
-  disque(0, 5, C.tapis, SOL);
-  disque(3.6, 4.2, C.passivite, SOL + 0.01);
-  disque(0.45, 0.6, C.blanc, SOL + 0.01);
+  // Place centrale : dallage clair, tapis de lutte bleu, anneau orange de passivité, cercle central blanc.
+  aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
+  aplat(new THREE.CircleGeometry(5, 48), C.tapis, SOL + 0.01);
+  aplat(new THREE.RingGeometry(3.6, 4.2, 48), C.passivite, SOL + 0.02);
+  aplat(new THREE.RingGeometry(0.45, 0.6, 32), C.blanc, SOL + 0.02);
 
-  // Arbres pour se repérer (placés à la main, toujours les mêmes).
-  const PLACES_ARBRES: [number, number][] = [[-12, -8], [-9, -14], [10, -12], [15, -4], [13, 9], [-14, 7], [-4, 16], [6, 18], [20, 14], [-20, -2], [2, -20], [-18, -16], [22, -10], [-6, 22]];
+  // Chemins pavés : de la place à chaque porte.
+  for (const b of BATIMENTS) {
+    const dx = b.porte.x, dz = b.porte.z, long = Math.hypot(dx, dz) - 7;
+    if (long <= 0) continue;
+    const ang = Math.atan2(dx, dz), milieu = 7 + long / 2;
+    const chemin = new THREE.Mesh(new THREE.PlaneGeometry(2.2, long + 1), mat(C.pave, 0.85));
+    chemin.rotation.x = -Math.PI / 2; chemin.rotation.z = ang;
+    chemin.position.set(Math.sin(ang) * milieu, SOL + 0.005, Math.cos(ang) * milieu);
+    chemin.receiveShadow = true;
+    scene.add(chemin);
+  }
+
+  // ---------- Maisons (volumes simples, chacune reconnaissable à un détail) ----------
+  for (const b of BATIMENTS) {
+    const couleur = COULEURS[b.id] ?? C.bois;
+    if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
+      bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
+      bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
+      bloc(b.l, 1.5, 0.2, couleur, b.x, SOL + 1.6, b.z);
+      for (let i = 0; i < 4; i++) bloc(0.5, 0.6, 0.05, C.blanc, b.x - 1.1 + i * 0.75, SOL + 1.6 + (i % 2) * 0.2, b.z + 0.13, false);
+      continue;
+    }
+    if (b.id === 'lettres') { // boîte aux lettres dorée sur un poteau
+      bloc(0.18, 1.1, 0.18, C.tronc, b.x, SOL + 0.55, b.z);
+      bloc(b.l, 0.7, b.p, couleur, b.x, SOL + 1.35, b.z);
+      continue;
+    }
+    if (b.rond) { // kiosque rond, toit conique
+      const corps = new THREE.Mesh(new THREE.CylinderGeometry(b.l / 2, b.l / 2, b.h, 20), mat(couleur));
+      corps.position.set(b.x, SOL + b.h / 2, b.z); corps.castShadow = true;
+      const toit = new THREE.Mesh(new THREE.ConeGeometry(b.l / 2 + 0.5, 1.6, 20), mat(C.tapis));
+      toit.position.set(b.x, SOL + b.h + 0.8, b.z); toit.castShadow = true;
+      scene.add(corps, toit);
+    } else {
+      bloc(b.l, b.h, b.p, couleur, b.x, SOL + b.h / 2, b.z);
+      // Toit à deux pentes (prisme), un peu plus large que les murs.
+      const toit = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 1, 1, 4, 1), mat(b.id === 'club' ? C.or : C.toit));
+      toit.scale.set((b.l + 0.4) * Math.SQRT1_2, 1.3, (b.p + 0.4) * Math.SQRT1_2);
+      toit.rotation.y = Math.PI / 4;
+      toit.position.set(b.x, SOL + b.h + 0.65, b.z);
+      toit.castShadow = true;
+      scene.add(toit);
+    }
+    // Porte, sur le mur qui fait face à sa bulle.
+    const vx = Math.sign(Math.round(b.porte.x - b.x)), vz = Math.sign(Math.round(b.porte.z - b.z));
+    const porte = new THREE.Mesh(new THREE.BoxGeometry(vx ? 0.1 : 1.3, 2, vz ? 0.1 : 1.3), mat(C.porte, 0.6));
+    porte.position.set(
+      b.x + (b.rond ? vx * b.l / 2 : vx * (b.l / 2 + 0.05)),
+      SOL + 1,
+      b.z + (b.rond ? vz * b.l / 2 : vz * (b.p / 2 + 0.05)),
+    );
+    scene.add(porte);
+    // Détails : auvent rayé de la boutique, lueur de la forge, fenêtres du club, ponton et ferry du port.
+    if (b.id === 'boutique') for (let i = 0; i < 6; i++) { // auvent rayé rouge et blanc au-dessus de la porte
+      const bande = bloc(1, 0.08, b.p * 0.8 / 6, i % 2 ? C.blanc : 0xe5394a, b.x - b.l / 2 - 0.4, SOL + 3.1, b.z - b.p * 0.4 + (i + 0.5) * b.p * 0.8 / 6, false);
+      bande.rotation.z = -0.35;
+    }
+    if (b.id === 'forge') {
+      const lueur = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 1.6), new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0xff7a1a, emissiveIntensity: 1.6 }));
+      lueur.position.set(b.x + b.l / 2 + 0.06, SOL + 2.4, b.z - 1.4);
+      scene.add(lueur);
+      bloc(0.6, 1.6, 0.6, 0x2a2a2a, b.x - 1.4, SOL + b.h + 1.2, b.z - 1.2); // cheminée
+    }
+    if (b.id === 'club') for (const fx of [-3.2, 3.2]) bloc(2.2, 1.6, 0.1, C.bleuCoin, b.x + fx, SOL + 2.6, b.z + b.p / 2 + 0.05, false);
+    if (b.id === 'port') {
+      bloc(3, 0.3, 9, C.bois, b.x + 4, SOL - 0.2, b.z + 4.5); // ponton
+      const coque = bloc(4, 1.6, 10, 0xeef2f8, b.x + 9, 0.6, b.z + 9);
+      coque.castShadow = true;
+      bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8); // cabine du ferry
+    }
+  }
+
+  // Arbres pour se repérer, en couronne autour du village (jamais sur une maison ni un chemin du port).
   const geoTronc = new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8);
   const geoFeuilles = new THREE.ConeGeometry(1.6, 3.2, 10);
-  const matTronc = mat(C.tronc), matFeuilles = mat(C.feuillage);
-  for (const [x, z] of PLACES_ARBRES) {
-    const tronc = new THREE.Mesh(geoTronc, matTronc);
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2;
+    const x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (z > 18 && Math.abs(x) < 9) continue; // devant le port
+    if (BATIMENTS.some((b) => Math.abs(x - b.x) < b.l / 2 + 2.5 && Math.abs(z - b.z) < b.p / 2 + 2.5)) continue;
+    const tronc = new THREE.Mesh(geoTronc, mat(C.tronc));
     tronc.position.set(x, SOL + 1.1, z); tronc.castShadow = true;
-    const feuilles = new THREE.Mesh(geoFeuilles, matFeuilles);
+    const feuilles = new THREE.Mesh(geoFeuilles, mat(C.feuillage));
     feuilles.position.set(x, SOL + 3.4, z); feuilles.castShadow = true;
     scene.add(tronc, feuilles);
   }
@@ -88,11 +180,28 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   corps.position.y = SOL;
   scene.add(corps);
 
-  let perso: Personnage = { ...nouveauPersonnage(), z: 7 }; // départ au sud du tapis, face à lui (la caméra est au sud)
-  perso.angle = Math.PI;
+  let perso: Personnage = { ...nouveauPersonnage(), x: DEPART.x, z: DEPART.z, angle: Math.PI }; // face au nord, vers la place
   const cam = placeCamera(perso);
   camera.position.set(cam.x, cam.y, cam.z);
   const vise = new THREE.Vector3(perso.x, SOL, perso.z);
+
+  // ---------- Noms des maisons (au-dessus d'elles, quand on s'approche) et bulle « Entrer » ----------
+  const etiquettes = BATIMENTS.map((b) => {
+    const e = document.createElement('div');
+    e.className = 'monde-etiquette';
+    e.textContent = b.nom;
+    e.hidden = true;
+    conteneur.append(e);
+    return { b, e, pos: new THREE.Vector3(b.x, SOL + b.h + 1.1, b.z) };
+  });
+  const bulle = document.createElement('button');
+  bulle.type = 'button';
+  bulle.className = 'monde-bulle';
+  bulle.hidden = true;
+  conteneur.append(bulle);
+  let devant: Batiment | null = null;
+  const entrer = () => { if (devant) options.ouvrir?.(devant); };
+  bulle.addEventListener('click', entrer);
 
   // ---------- Doigt ----------
   const doigt = { actif: false, x0: 0, y0: 0, x: 0, y: 0, id: -1 };
@@ -106,7 +215,6 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
     Object.assign(doigt, { actif: true, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId });
     toile.setPointerCapture?.(e.pointerId);
     repere.style.left = `${e.clientX}px`; repere.style.top = `${e.clientY}px`; repere.hidden = false;
-    conteneur.classList.add('monde-touche');
   };
   const glisse = (e: PointerEvent) => { if (doigt.actif && e.pointerId === doigt.id) { doigt.x = e.clientX; doigt.y = e.clientY; } };
   const lache = (e: PointerEvent) => { if (e.pointerId === doigt.id) { doigt.actif = false; repere.hidden = true; } };
@@ -116,10 +224,11 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   toile.addEventListener('pointercancel', lache);
 
   // ---------- Taille de l'écran ----------
+  let largeur = 1, hauteur = 1;
   const ajuster = () => {
-    const l = conteneur.clientWidth || window.innerWidth, h = conteneur.clientHeight || window.innerHeight;
-    rendu.setSize(l, h);
-    camera.aspect = l / h;
+    largeur = conteneur.clientWidth || window.innerWidth; hauteur = conteneur.clientHeight || window.innerHeight;
+    rendu.setSize(largeur, hauteur);
+    camera.aspect = largeur / hauteur;
     camera.updateProjectionMatrix();
   };
   const observateur = new ResizeObserver(ajuster);
@@ -133,14 +242,14 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   let images = 0, depuis = performance.now();
 
   // ---------- Boucle ----------
+  const ecran = new THREE.Vector3();
   let avant = performance.now(), boucle = 0;
   const image = (maintenant: number) => {
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
-    perso = avancer(perso, doigt.actif ? doigt.x - doigt.x0 : 0, doigt.actif ? doigt.y - doigt.y0 : 0, dt);
+    perso = avancerSurIle(perso, doigt.actif ? doigt.x - doigt.x0 : 0, doigt.actif ? doigt.y - doigt.y0 : 0, dt, BATIMENTS);
     corps.position.set(perso.x, SOL, perso.z);
     corps.rotation.y = perso.angle;
-    // Petit balancement quand il marche, pour sentir le mouvement.
     capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0);
     const c = placeCamera(perso);
     camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y, rapprocher(camera.position.z, c.z, dt));
@@ -148,6 +257,24 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
     camera.lookAt(vise);
     soleil.position.set(perso.x - 20, 35, perso.z + 15);
     soleil.target.position.set(perso.x, 0, perso.z);
+    camera.updateMatrixWorld();
+
+    // Noms des maisons proches, placés au-dessus d'elles à l'écran.
+    for (const t of etiquettes) {
+      const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > R.distanceEtiquette;
+      ecran.copy(t.pos).project(camera);
+      const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.1 && Math.abs(ecran.y) < 1.1;
+      t.e.hidden = !visible;
+      if (visible) t.e.style.transform = `translate(${Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70)}px, ${Math.max(((1 - ecran.y) / 2) * hauteur, 90)}px) translate(-50%, -100%)`;
+    }
+    // Bulle « Entrer » devant une porte.
+    const proche = batimentProche(perso, BATIMENTS);
+    if (proche !== devant) {
+      devant = proche;
+      bulle.hidden = !proche;
+      if (proche) bulle.textContent = proche.ecran ? `Entrer · ${proche.nom}` : proche.nom;
+    }
+
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }
@@ -156,6 +283,12 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
   boucle = requestAnimationFrame(image);
 
   return {
+    placer(x: number, z: number) {
+      perso = { ...perso, x, z, vitesse: 0 };
+      const c2 = placeCamera(perso);
+      camera.position.set(c2.x, c2.y, c2.z);
+      vise.set(x, SOL, z);
+    },
     arreter() {
       cancelAnimationFrame(boucle);
       observateur.disconnect();
@@ -163,14 +296,12 @@ export function lancerMonde(conteneur: HTMLElement): MondeLance {
       toile.removeEventListener('pointermove', glisse);
       toile.removeEventListener('pointerup', lache);
       toile.removeEventListener('pointercancel', lache);
-      scene.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (m.geometry) m.geometry.dispose();
-        const mt = m.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(mt)) mt.forEach((x) => x.dispose()); else mt?.dispose();
-      });
+      bulle.removeEventListener('click', entrer);
+      scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); });
+      mats.forEach((m) => m.dispose());
       rendu.dispose();
-      toile.remove(); repere.remove(); ips.remove();
+      toile.remove(); repere.remove(); ips.remove(); bulle.remove();
+      etiquettes.forEach((t) => t.e.remove());
     },
   };
 }

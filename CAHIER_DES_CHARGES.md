@@ -1791,6 +1791,14 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée
   seulement à l'ouverture du monde (le fichier du jeu ne grossit pas).
+- **Étape 2, Île principale** (07/12/2026) : l'île en volumes simples, d'après l'image de référence de l'archipel :
+  place centrale (dallage, tapis), chemins pavés vers chaque porte, 9 lieux décrits en données dans
+  `src/monde/ile-principale.ts` (position, taille, porte, écran ouvert) : Maison du club (`#club`), Maison du lutteur
+  (`#profil`), Tableau des quêtes (`#quetes`), Boîte aux lettres (`#recompenses`), Boutique (`#boutique`), Vestiaire
+  (`#collection`), Forge (`#fusion`), Kiosque du Pass (`#pass`), Port (bateaux à l'étape 4). Le personnage ne traverse
+  pas les maisons (il glisse le long des murs) ; le nom d'une maison flotte au-dessus d'elle quand on s'approche
+  (`distanceEtiquette`) ; devant une porte (`distancePorte`), la bulle « Entrer · <nom> » ouvre l'écran actuel. Essais
+  sur l'aperçu d'essai séparé du jeu (`outils/apercu-monde/`), où la bulle annonce seulement l'écran.
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

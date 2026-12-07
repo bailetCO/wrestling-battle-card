@@ -4195,3 +4195,5 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .monde-charge { bottom: 50%; }
 .monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238, 242, 248, 0.8); box-shadow: 0 0 0 6px rgba(6, 17, 39, 0.25); pointer-events: none; }
 body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }
+.monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
+.monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }

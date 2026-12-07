@@ -62,3 +62,56 @@ export function rapprocher(de: number, vers: number, dt: number): number {
   const k = 1 - Math.exp(-REGLES.monde.camera.suivi * Math.min(Math.max(dt, 0), REGLES.monde.pasMax));
   return de + (vers - de) * k;
 }
+
+// ---------- Étape 2 : les maisons de l'île (collisions et portes) ----------
+
+// Une maison : un bloc posé à plat (rectangle de largeur `l` sur l'axe x et de profondeur `p` sur l'axe z, centré en
+// (x, z)), ou un rond de diamètre `l` (`rond`). Sa porte est le point devant lequel la bulle « Entrer » apparaît.
+// `ecran` : l'adresse de l'écran actuel du jeu qu'elle ouvre (null : pas encore d'écran, par exemple le port).
+export interface Batiment {
+  id: string; nom: string; ecran: string | null;
+  x: number; z: number; l: number; p: number; h: number; rond?: boolean;
+  porte: Position;
+}
+
+// Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
+// de les traverser. Puis il reste sur l'île.
+export function collisionner(pos: Position, batiments: readonly Batiment[]): Position {
+  const r = REGLES.monde.rayonPerso;
+  let { x, z } = pos;
+  for (const b of batiments) {
+    if (b.rond) {
+      const min = b.l / 2 + r, dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz);
+      if (d < min) {
+        if (d === 0) { z = b.z + min; continue; }
+        x = b.x + (dx / d) * min; z = b.z + (dz / d) * min;
+      }
+      continue;
+    }
+    const demiL = b.l / 2 + r, demiP = b.p / 2 + r;
+    const dx = x - b.x, dz = z - b.z;
+    if (Math.abs(dx) >= demiL || Math.abs(dz) >= demiP) continue;
+    // Dedans : on sort par le côté le plus proche.
+    const sortieX = demiL - Math.abs(dx), sortieZ = demiP - Math.abs(dz);
+    if (sortieX < sortieZ) x = b.x + Math.sign(dx || 1) * demiL;
+    else z = b.z + Math.sign(dz || 1) * demiP;
+  }
+  return resterSurIle({ x, z });
+}
+
+// La maison dont la porte est la plus proche, si le personnage est à moins de distancePorte ; sinon null.
+export function batimentProche(pos: Position, batiments: readonly Batiment[]): Batiment | null {
+  let meilleur: Batiment | null = null, dMin: number = REGLES.monde.distancePorte;
+  for (const b of batiments) {
+    const d = Math.hypot(pos.x - b.porte.x, pos.z - b.porte.z);
+    if (d <= dMin) { dMin = d; meilleur = b; }
+  }
+  return meilleur;
+}
+
+// Avancer en tenant compte des maisons.
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[]): Personnage {
+  const q = avancer(p, dx, dy, dt);
+  const pos = collisionner(q, batiments);
+  return { ...q, x: pos.x, z: pos.z };
+}

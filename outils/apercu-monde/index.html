@@ -14,16 +14,34 @@
   .monde-ips { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; color: #eef2f8; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; }
   .aide { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6,17,39,.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
   .monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238,242,248,.8); box-shadow: 0 0 0 6px rgba(6,17,39,.25); pointer-events: none; }
+.monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
+.monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.panneau { position: fixed; inset: auto 16px calc(24px + env(safe-area-inset-bottom)) 16px; z-index: 5; padding: 18px; border-radius: 18px; background: #0e2a5a; color: #eef2f8; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .panneau h2 { margin: 0 0 6px; font-size: 20px; } .panneau p { margin: 0 0 14px; color: #b8c7e0; }
+  .panneau button { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: #f2a33a; color: #061127; font-weight: 800; font-size: 16px; }
 </style>
 </head>
 <body>
 <div id="scene"></div>
-<p class="bandeau">WBC · Monde ouvert<small>Aperçu d'essai, séparé du jeu (étape 1 : le socle)</small></p>
+<p class="bandeau">WBC · Monde ouvert<small>Aperçu d'essai, séparé du jeu (étape 2 : l'Île principale)</small></p>
 <p class="aide" id="aide">Glissez le doigt pour marcher. Plus loin, il court.</p>
 <script type="module">
   import { lancerMonde } from '../../src/monde/scene.ts';
   const scene = document.getElementById('scene');
-  lancerMonde(scene);
+  const SANS = { port: 'Les bateaux vers les autres îles arrivent à l’étape 4.' };
+  window.__monde = lancerMonde(scene, {
+    ouvrir(b) {
+      document.querySelector('.panneau')?.remove();
+      const p = document.createElement('div');
+      p.className = 'panneau';
+      const h = document.createElement('h2'); h.textContent = b.nom;
+      const t = document.createElement('p');
+      t.textContent = b.ecran ? `Dans le jeu, cette porte ouvrira l’écran actuel « ${b.nom} ». Ici, c’est un aperçu séparé du jeu : rien n’est relié.` : (SANS[b.id] ?? '');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Retour au monde';
+      ok.onclick = () => p.remove();
+      p.append(h, t, ok); document.body.append(p);
+    },
+  });
   scene.addEventListener('pointerdown', () => document.getElementById('aide')?.remove(), { once: true });
 </script>
 </body>

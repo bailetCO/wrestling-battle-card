@@ -66,3 +66,61 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
   assert.ok(rapprocher(0, 10, 10) <= 10);
   assert.equal(rapprocher(4, 4, 0.05), 4);
 });
+
+// ---------- Étape 2 : l'Île principale ----------
+import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
+import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
+
+const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
+const rond: Batiment = { id: 'r', nom: 'Rond', ecran: '#y', x: 10, z: 0, l: 4, p: 4, h: 3, rond: true, porte: { x: 10, z: 3 } };
+
+test('le personnage ne traverse pas une maison : il est repoussé par le mur le plus proche', () => {
+  const p = collisionner({ x: 0.2, z: 0.9 }, [bloc]); // tout près du mur sud
+  proche(p.x, 0.2);
+  proche(p.z, 1 + R.rayonPerso);
+  const q = collisionner({ x: 1.9, z: 0 }, [bloc]); // tout près du mur est
+  proche(q.x, 2 + R.rayonPerso);
+  assert.deepEqual(collisionner({ x: 5, z: 5 }, [bloc]), { x: 5, z: 5 }); // loin : rien ne change
+});
+
+test('une maison ronde (kiosque) repousse aussi le personnage', () => {
+  const p = collisionner({ x: 11, z: 0 }, [rond]);
+  proche(Math.hypot(p.x - 10, p.z), 2 + R.rayonPerso, 1e-9);
+});
+
+test('en marchant droit vers une maison, on s\'arrête contre le mur sans entrer', () => {
+  let p = { ...nouveauPersonnage(), x: 0, z: 6 };
+  for (let i = 0; i < 60; i++) p = avancerSurIle(p, 0, -100, 0.05, [bloc]);
+  proche(p.z, 1 + R.rayonPerso, 1e-6);
+});
+
+test('la bulle « Entrer » : seulement près d\'une porte, et la porte la plus proche gagne', () => {
+  assert.equal(batimentProche({ x: 0, z: 2.5 }, [bloc, rond])?.id, 'b');
+  assert.equal(batimentProche({ x: 0, z: 2.1 + R.distancePorte + 0.1 }, [bloc]), null);
+  const deux = [bloc, { ...bloc, id: 'c', porte: { x: 1, z: 2.1 } }];
+  assert.equal(batimentProche({ x: 0.9, z: 2.1 }, deux)?.id, 'c');
+});
+
+test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est atteignable', () => {
+  const ids = new Set<string>();
+  for (const b of BATIMENTS) {
+    assert.ok(!ids.has(b.id), `id en double : ${b.id}`); ids.add(b.id);
+    assert.ok(b.nom.length > 0);
+    assert.ok(Math.hypot(b.x, b.z) + Math.max(b.l, b.p) / 2 < R.rayonIle, `${b.id} déborde de l'île`);
+    const porte = collisionner(b.porte, BATIMENTS);
+    proche(porte.x, b.porte.x, 1e-9); // la porte n'est dans aucune maison
+    proche(porte.z, b.porte.z, 1e-9);
+    assert.equal(batimentProche(b.porte, BATIMENTS)?.id, b.id, `la porte de ${b.id} ouvre ${b.id}`);
+  }
+});
+
+test('Île principale : chaque maison ouvre un écran qui existe déjà dans le jeu', () => {
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass'];
+  for (const b of BATIMENTS) if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
+  assert.equal(BATIMENTS.filter((b) => b.ecran).length, ECRANS.length);
+});
+
+test('Île principale : le départ est libre et ne touche aucune porte', () => {
+  assert.deepEqual(collisionner(DEPART, BATIMENTS), DEPART);
+  assert.equal(batimentProche(DEPART, BATIMENTS), null);
+});

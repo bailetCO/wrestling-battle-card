@@ -926,6 +926,12 @@ export const REGLES = {
     camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55 },
     rotationMax: 12,
     pasMax: 0.1,
+    // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;
+    // la bulle « Entrer » apparaît à `distancePorte` d'une porte ; le nom d'une maison flotte au-dessus d'elle
+    // quand le personnage est à moins de `distanceEtiquette`.
+    rayonPerso: 0.45,
+    distancePorte: 2.2,
+    distanceEtiquette: 16,
   },
   histoire: {
     nbEtapes: 33,
