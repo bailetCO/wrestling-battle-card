@@ -248,5 +248,6 @@
   {"id": "beach-sofiane", "niveau": "commune", "fichier": "generations/beach-sofiane/commune.png", "date": "2026-12-07T05:52"},
   {"id": "beach-sofiane", "niveau": "epique", "fichier": "generations/beach-sofiane/epique.png", "date": "2026-12-07T06:06"},
   {"id": "beach-sofiane", "niveau": "legendaire", "fichier": "generations/beach-sofiane/legendaire.png", "date": "2026-12-07T05:56"},
-  {"id": "beach-sofiane", "niveau": "rare", "fichier": "generations/beach-sofiane/rare.png", "date": "2026-12-07T05:52"}
+  {"id": "beach-sofiane", "niveau": "rare", "fichier": "generations/beach-sofiane/rare.png", "date": "2026-12-07T05:52"},
+  {"id": "beach-coachdavilutte", "niveau": "champion", "fichier": "generations/beach-coachdavilutte/champion.png", "date": "2026-12-07T06:37"}
 ]
