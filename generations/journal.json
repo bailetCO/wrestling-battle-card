@@ -271,5 +271,6 @@
   {"id": "beach-ameline", "niveau": "rare", "fichier": "generations/beach-ameline/rare.png", "date": "2026-12-07T07:19"},
   {"id": "beach-tony", "niveau": "champion", "fichier": "generations/beach-tony/champion.png", "date": "2026-12-07T07:50"},
   {"id": "beach-tony", "niveau": "commune", "fichier": "generations/beach-tony/commune.png", "date": "2026-12-07T07:37"},
-  {"id": "beach-tony", "niveau": "epique", "fichier": "generations/beach-tony/epique.png", "date": "2026-12-07T07:46"}
+  {"id": "beach-tony", "niveau": "epique", "fichier": "generations/beach-tony/epique.png", "date": "2026-12-07T07:46"},
+  {"id": "beach-tony", "niveau": "legendaire", "fichier": "generations/beach-tony/legendaire.png", "date": "2026-12-07T07:46"}
 ]
