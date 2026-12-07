@@ -262,5 +262,6 @@
   {"id": "beach-rifat", "niveau": "commune", "fichier": "generations/beach-rifat/commune.png", "date": "2026-12-07T07:05"},
   {"id": "beach-rifat", "niveau": "epique", "fichier": "generations/beach-rifat/epique.png", "date": "2026-12-07T07:06"},
   {"id": "beach-rifat", "niveau": "legendaire", "fichier": "generations/beach-rifat/legendaire.png", "date": "2026-12-07T07:13"},
-  {"id": "beach-rifat", "niveau": "rare", "fichier": "generations/beach-rifat/rare.png", "date": "2026-12-07T07:06"}
+  {"id": "beach-rifat", "niveau": "rare", "fichier": "generations/beach-rifat/rare.png", "date": "2026-12-07T07:06"},
+  {"id": "beach-rifat", "niveau": "champion", "fichier": "generations/beach-rifat/champion.png", "date": "2026-12-07T07:22"}
 ]
