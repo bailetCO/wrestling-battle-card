@@ -1,4 +1,5 @@
 import { lancerPremierCombat } from './tutoriel';
+import { beachVisible } from '../beach';
 import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, estPremierJour, finPriseEnMainAAnnoncer } from '../prise-en-main';
 import { CLE_LENDEMAIN, accueilLendemainAMontrer, recompensesBrillent, texteAccueilLendemain } from '../lendemain';
 import { jourParis } from '../phrases-chargement';
@@ -29,7 +30,7 @@ import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../cla
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
-import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur } from '../../moteur';
+import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_BEACH, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur } from '../../moteur';
 import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
@@ -39,7 +40,7 @@ import { dureeCourte, resteJusqua } from '../temps-restant';
 import { maintenant } from '../heure';
 import { NOUVEAUTES } from '../nouveautes';
 
-import { annonceEvenement, annonceNemea } from './annonce-evenement';
+import { annonceBeach, annonceEvenement, annonceNemea } from './annonce-evenement';
 import { annoncerD1, annoncerPole } from './annonces-d1-pole';
 import { puissanceDe } from './filtres';
 import { NB_ETAPES as NB_ETAPES_HISTOIRE } from '../histoire';
@@ -69,7 +70,7 @@ import { poseJarvis } from '../support';
 // ---------- Accueil, menu principal ----------
 
 export function compteur(): string {
-  const total = cartesATrouver(marquesVisibles(jourDe(), estAdmin())).length;
+  const total = cartesATrouver(marquesVisibles(jourDe(), estAdmin()), beachVisible(jourDe(), estAdmin())).length;
   const n = S.collection.toutDebloque ? total : cartesTrouvees(S.collection);
   return `<b>${n}/${total}</b> cartes${S.collection.toutDebloque ? ' (mode test)' : ''} · ${nbDoubles(S.collection)} double${nbDoubles(S.collection) > 1 ? 's' : ''} · ${S.collection.victoires} victoire${S.collection.victoires > 1 ? 's' : ''}`;
 }
@@ -294,7 +295,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#histoire', nom: 'Mode histoire', ico: 'histoire', detail: `Quête ${Math.min(c.histoire.etape + 1, NB_ETAPES_HISTOIRE)}/${NB_ETAPES_HISTOIRE}` },
       { href: '#arene', nom: 'Carrière', ico: 'carriere', detail: e.nation ? `${e.nation.nom}, ${e.rang + 1}/${PAR_NATION}` : 'Terminée' },
       { href: '#saison', nom: 'Saison sportive', ico: 'saison', detail: `Saison ${c.saison.numero}`, verrou: saisonOuverte(c) ? undefined : `Club niveau ${R_.club.niveauSaison}` },
-      { href: '#fusion', nom: 'Fusion', ico: 'fusion', detail: (() => { const n = [...LUTTEURS, ...CHAMPIONS, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES].filter((l) => fusionPrete(c, l.id)).length; return n ? `${n} fusion${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}` : 'Monte tes cartes'; })(), verrou: verrou('fusion') }, // accès direct (Corentin, 04/12/2026)
+      { href: '#fusion', nom: 'Fusion', ico: 'fusion', detail: (() => { const n = [...LUTTEURS, ...CHAMPIONS, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH].filter((l) => fusionPrete(c, l.id)).length; return n ? `${n} fusion${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}` : 'Monte tes cartes'; })(), verrou: verrou('fusion') }, // accès direct (Corentin, 04/12/2026)
       ...(c.personnage ? [{ href: '#personnage', nom: 'Mon lutteur', ico: 'personnage-bleu', detail: `Quêtes ${c.personnage.quete}/${NB_QUETES_PERSO}` }] : []),
     ] },
     { titre: 'Compétitions', entrees: [
@@ -564,7 +565,7 @@ export function ecranMenu() {
   if (presenterJarvis()) return;
   // Une fois, l'événement en cours (Noël, Nemea) s'il n'est pas encore allé le voir : avant la D1 et le pôle, car il
   // ne dure qu'un temps et rapporte des récompenses (06/12/2026).
-  if (annonceEvenement() || annonceNemea()) return;
+  if (annonceEvenement() || annonceNemea() || annonceBeach()) return;
   // Une fois : la D1 par équipe (inscriptions ouvertes) et l'entraînement du pôle (04/12/2026).
   if (annoncerD1()) return;
   if (premierJour) return void montrerCommunaute(); // rien d'autre à montrer : la Communauté a sa place

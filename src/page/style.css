@@ -4182,3 +4182,59 @@ body.chrono-urgent .combat .choisis-vite {
   opacity: 1; filter: drop-shadow(0 0 .3cqw #000); }
 .cs-face.cs-grand-champion .cs-int { box-shadow: inset 0 0 0 2.2cqw transparent, inset 0 0 0 2.6cqw #0b0802; }
 .cs-face.cs-grand-champion .cs-puiss { top: 4.2cqw; right: 4.4cqw; }
+/* Série Beach Wrestling Summer (Corentin, 07/12/2026) : illustration jusqu'au bord à toutes les raretés ; un cadre posé
+   par-dessus (anneau masqué au centre) qui change avec la rareté ; petits coins décoratifs ; reflet qui passe sur le
+   cadre du Champion du Monde. Un cadre peint (public/ui/beach/cadre-<rareté>.webp) remplace le cadre dessiné. */
+.cs-face.cs-beach { background: #0b2430; box-shadow: 0 3cqw 6cqw rgba(0,0,0,.55); --cb-anneau: 2.6cqw; }
+.cs-face.cs-beach .cs-int { inset: 0; border-radius: 5.6cqw; padding: 3.2cqw; box-shadow: none; background: #0b2430; }
+.cs-face.cs-beach.cs-plein::after { content: none; }
+.cs-face.cs-beach .cs-puiss { top: 4.2cqw; right: 4.4cqw; }
+.cs-cadre-peint { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; object-fit: fill; }
+.cs-cadre-beach { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: 5.6cqw;
+  border: var(--cb-anneau) solid transparent; background: var(--cb-fond) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+/* liseré intérieur, juste en dedans de l'anneau */
+.cs-face.cs-beach .cs-int::before { content: ""; position: absolute; inset: var(--cb-anneau); border-radius: 3.6cqw; z-index: 6; pointer-events: none;
+  box-shadow: inset 0 0 0 .45cqw var(--cb-filet), inset 0 0 1.8cqw rgba(0,0,0,.5); }
+.cs-coins-beach { position: absolute; inset: .6cqw; z-index: 7; pointer-events: none; border-radius: 5cqw;
+  background: radial-gradient(circle at center, var(--cb-coin) 0 1.4cqw, var(--cb-coin2) 1.4cqw 2.1cqw, transparent 2.2cqw) 0 0 / 5cqw 5cqw no-repeat,
+    radial-gradient(circle at center, var(--cb-coin) 0 1.4cqw, var(--cb-coin2) 1.4cqw 2.1cqw, transparent 2.2cqw) 100% 0 / 5cqw 5cqw no-repeat,
+    radial-gradient(circle at center, var(--cb-coin) 0 1.4cqw, var(--cb-coin2) 1.4cqw 2.1cqw, transparent 2.2cqw) 0 100% / 5cqw 5cqw no-repeat,
+    radial-gradient(circle at center, var(--cb-coin) 0 1.4cqw, var(--cb-coin2) 1.4cqw 2.1cqw, transparent 2.2cqw) 100% 100% / 5cqw 5cqw no-repeat;
+  filter: drop-shadow(0 .2cqw .4cqw rgba(0,0,0,.6)); }
+/* Commune : sable et corde */
+.cs-beach.cs-commune { --cb-fond: repeating-linear-gradient(60deg, #e9d3a1 0 1.1cqw, #b98d52 1.1cqw 1.5cqw, #f3e2b8 1.5cqw 2.4cqw, #a57a43 2.4cqw 2.8cqw);
+  --cb-filet: #f3e2b8; --cb-coin: #f6e7c4; --cb-coin2: #8a6234; }
+/* Rare : sable et turquoise */
+.cs-beach.cs-rare { --cb-fond: linear-gradient(145deg, #f6e5bd, #d9b77a 30%, #2ec4c4 48%, #f0dcab 66%, #1aa6b0 86%, #f6e5bd);
+  --cb-filet: #6fe3e0; --cb-coin: #6fe3e0; --cb-coin2: #f6e5bd; }
+/* Épique : vagues turquoise et coquillages */
+.cs-beach.cs-epique { --cb-anneau: 2.9cqw;
+  --cb-fond: radial-gradient(circle at 50% 0, #bff6f2 0 .9cqw, transparent 1cqw) 0 0 / 3.2cqw 3.2cqw, linear-gradient(160deg, #0fb3c2, #087c95 35%, #3fe0d4 55%, #06607a 80%, #2ad0d0);
+  --cb-filet: #a9f3ee; --cb-coin: #ffe6ee; --cb-coin2: #f29bb6; }
+/* Légendaire : or et soleil */
+.cs-beach.cs-legendaire { --cb-anneau: 3cqw;
+  --cb-fond: repeating-conic-gradient(from 0deg at 50% 50%, #ffe9a0 0 4deg, #d9a630 4deg 8deg), linear-gradient(145deg, #ffe9a0, #b8861f);
+  --cb-filet: #ffd76a; --cb-coin: #fff3b8; --cb-coin2: #ff9f1c; }
+/* Champion du Monde : or et coucher de soleil, reflet qui passe */
+.cs-beach.cs-champion { --cb-anneau: 3.2cqw;
+  --cb-fond: linear-gradient(180deg, #ffe17a, #ffb347 22%, #ff6f61 45%, #c2417f 68%, #5b2a86 86%, #ffd76a);
+  --cb-filet: #ffe17a; --cb-coin: #fff3b8; --cb-coin2: #ff6f61; box-shadow: 0 0 2.4cqw rgba(255, 170, 80, .5), 0 3cqw 6cqw rgba(0,0,0,.55); }
+.cs-beach.cs-champion .cs-int::after { z-index: 5; } /* reflet arc-en-ciel habituel du Champion, sous le cadre */
+.cb-reflet { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%);
+  transform: translateX(-70%); animation: cb-reflet 3.6s ease-in-out infinite; }
+@keyframes cb-reflet { 0%, 35% { transform: translateX(-70%); } 75%, 100% { transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) { .cb-reflet { animation: none; opacity: .35; transform: none; } }
+.cs-beach .cs-collection { color: rgba(255, 244, 214, .95); letter-spacing: .3cqw; }
+.cs-beach .cs-badge-beach { object-fit: contain; }
+.chances-beach { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 4px 0 6px; }
+.chances-beach th, .chances-beach td { padding: 3px 4px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.08); }
+.chances-beach tbody th { text-align: left; font-weight: 700; }
+.boutique-beach .offre-detail { display: block; font-size: .75rem; opacity: .85; margin-top: 2px; }
+.serie-beach .beach-rarete { margin: 14px 0 6px; }
+.beach-quetes ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.beach-quetes li { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.beach-quetes li small { display: block; text-indent: 0; opacity: .8; }
+.beach-quetes li.faite { opacity: .65; }
+.beach-quetes li i { font-style: normal; color: #ffd166; display: inline-block; width: 1.2em; text-indent: 0; }

@@ -4,6 +4,7 @@ import { brancherGlissants, glissant } from './glissant';
 import type { Ligne } from '../annonces';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterMarques } from '../marques';
+import { noterBeach } from '../beach';
 import { noterNoel } from '../noel';
 import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
@@ -238,6 +239,13 @@ export function quete(ev: EvenementQuete) {
     for (const x of gm) mettreEnBoite(`Événement Nemea : ${x.titre}`, 'evenement', x.boosters);
     sauver(S.collection);
     annoncer(gm.length > 1 ? `Événement Nemea : ${gm.length} quêtes réussies !` : `Événement Nemea : ${gm[0].titre} !`, '#recompenses', 'Touche ici pour ouvrir ta carte');
+  }
+  // Événement Beach Wrestling Summer (07/12/2026) : chaque quête réussie donne une carte Beach d'une rareté donnée.
+  const gb = S.collection.coach && ev.type !== 'etat' ? noterBeach(S.collection, ev, jourDe(), Math.random) : [];
+  if (gb.length) {
+    for (const x of gb) mettreEnBoite(`Beach Wrestling Summer : ${x.titre}`, 'evenement', x.boosters);
+    sauver(S.collection);
+    annoncer(gb.length > 1 ? `Beach Wrestling Summer : ${gb.length} quêtes réussies !` : `Beach Wrestling Summer : ${gb[0].titre} !`, '#recompenses', 'Touche ici pour ouvrir ta carte');
   }
   // Entraînement du jour et Stage de la semaine du pôle (étape 6, 04/12/2026).
   if (ev.type === 'combat') noterPole({ type: 'combat', gagne: ev.gagne, enLigne: ev.mode === 'enLigne', nation: ev.nation });

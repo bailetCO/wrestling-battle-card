@@ -134,7 +134,7 @@ test('classique : numérotation à part, 3 numéros par carte ; les épiques et 
 });
 
 test('classique : dans les boosters toute l\'année (1 %, 3 %, 5 %), une au plus, en priorité une carte manquante', () => {
-  assert.deepEqual(CHANCES_CLASSIQUE, { classique: 0.2, rare: 0.4, epique: 0.55 });
+  assert.deepEqual(CHANCES_CLASSIQUE, { classique: 0.25, rare: 0.5, epique: 0.75 });
   const essai = (type: 'classique' | 'rare' | 'epique', jour: string, n = 20000) => {
     const c = nouvelleCollection(); const h = creerHasard(11); let avec = 0;
     for (let i = 0; i < n; i++) {
@@ -144,8 +144,8 @@ test('classique : dans les boosters toute l\'année (1 %, 3 %, 5 %), une au plus
       assert.equal(b.cartes.length, { classique: 3, rare: 5, epique: 8 }[type], 'le booster garde son nombre de cartes');
       if (nb) {
         avec++;
-        const fin = b.cartes.at(-1)!.startsWith('noel-') ? b.cartes.at(-2)! : b.cartes.at(-1)!;
-        assert.ok(fin.startsWith('classique-'), 's\'ouvre en dernier (avant une éventuelle carte Noël)');
+        const fin = b.cartes.filter((id) => !id.startsWith('noel-') && !id.startsWith('beach-')).at(-1)!;
+        assert.ok(fin.startsWith('classique-'), 's\'ouvre en dernier (avant une éventuelle carte Noël ou Beach)');
       }
     }
     return avec / n;

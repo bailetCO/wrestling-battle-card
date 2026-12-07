@@ -12,13 +12,15 @@ import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
-import { CARTES_NOEL, EVENEMENT_NOEL, REGLES } from '../../moteur';
+import { CARTES_NOEL, EVENEMENT_BEACH, EVENEMENT_NOEL, REGLES } from '../../moteur';
 import { changerLienInstagram, lireLiensInstagram } from '../instagram';
 import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce } from '../annonces-chat';
 import { actionChat } from '../chat-general';
 import { jourParis } from '../phrases-chargement';
+import { maintenant } from '../heure';
 import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
+import { chargerFinBeach, changerFinBeach } from '../beach-en-ligne';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
 import { remplirPublication } from './publication';
 
@@ -142,6 +144,25 @@ function remplirNoel(zone: HTMLElement) {
     zone.querySelector<HTMLButtonElement>('[data-boutique-noel]')!.addEventListener('click', (ev) => {
       (ev.currentTarget as HTMLButtonElement).disabled = true;
       changerBoutiqueNoel(!ouverte).then(() => remplirNoel(zone)).catch((e) => { zone.querySelector('.tb-noel-msg')!.textContent = (e as Error).message; });
+    });
+  });
+}
+
+// Événement Beach Wrestling Summer (07/12/2026) : pas de date de fin, l'administrateur le termine (ou le rouvre).
+function remplirBeach(zone: HTMLElement) {
+  void chargerFinBeach().then((fin) => {
+    if (!zone.isConnected) return;
+    const jour = jourParis(maintenant());
+    const avant = jour < EVENEMENT_BEACH.debut;
+    const etat = fin ? `terminé le ${fin}` : avant ? `commence le ${EVENEMENT_BEACH.debut}` : 'en cours';
+    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Événement Beach <small>${etat}</small></h2>
+      <p class="note">Beach Wrestling Summer commence le ${EVENEMENT_BEACH.debut} et n'a pas de date de fin : il continue jusqu'à ce que tu le termines ici. Terminé : plus de cartes Beach dans les boosters, plus de boosters Beach à la Boutique, plus de quêtes ; les cartes gagnées restent aux joueurs.</p>
+      <button class="${fin ? 'principal' : 'secondaire'}" data-fin-beach>${fin ? 'Rouvrir l\'événement Beach' : 'Terminer l\'événement Beach (à partir d\'aujourd\'hui)'}</button>
+      <p class="note tb-beach-msg" role="status"></p></section>`;
+    zone.querySelector<HTMLButtonElement>('[data-fin-beach]')!.addEventListener('click', (ev) => {
+      if (!fin && !confirm('Terminer l\'événement Beach pour tous les joueurs, à partir d\'aujourd\'hui ?')) return;
+      (ev.currentTarget as HTMLButtonElement).disabled = true;
+      changerFinBeach(fin ? null : jour).then(() => remplirBeach(zone)).catch((e) => { zone.querySelector('.tb-beach-msg')!.textContent = (e as Error).message; });
     });
   });
 }
@@ -489,7 +510,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-beach"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -499,6 +520,8 @@ export function ecranTableau() {
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
+  const zoneBeach = app.querySelector<HTMLElement>('.zone-beach')!;
+  void pret.then((oui) => { if (oui && zoneBeach.isConnected) remplirBeach(zoneBeach); });
   // Raccourci vers le bloc tournoi du Profil (03/12/2026, demande de Corentin).
   const zoneTournoi = app.querySelector<HTMLElement>('.zone-tournoi-admin')!;
   void pret.then((oui) => {

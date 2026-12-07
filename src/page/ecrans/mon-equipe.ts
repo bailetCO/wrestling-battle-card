@@ -2,7 +2,7 @@
 // le coach (la carte jouée dans les modes solo) et le bonus d'équipe ; un bouton dévoile la collection.
 // Logique : src/page/mon-equipe.ts.
 
-import { CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, NATIONS, NIVEAUX, REGLES, trouverLutteur, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, NATIONS, NIVEAUX, REGLES, trouverLutteur, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { serieDe, type IdSerie } from '../series';
 import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
@@ -104,13 +104,13 @@ export function brancherOngletsEquipes(racine: ParentNode, apres: () => void) {
 // les filtres Collection puis Rareté (gardés pendant la partie).
 type Pour = 'equipe' | 'coach' | { remplacer: string };
 const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
-const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'grandchampion'];
-const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', grandchampion: 'Grand Champion' };
+const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'grandchampion'];
+const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', grandchampion: 'Grand Champion' };
 function fenetreChoix(pour: Pour, apres: () => void) {
   const eq = equipeDe(S.collection);
   const coach = coachDe(S.collection);
   // Toutes les collections (signalement de Corentin, 07/12/2026 : Noël, Classique… manquaient à la liste).
-  const toutes = [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
+  const toutes = [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
   const libres = toutes.filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
     .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
   const liste = pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres;
