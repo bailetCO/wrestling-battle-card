@@ -3054,7 +3054,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-poids { position: absolute; left: 2cqw; bottom: 2cqw; padding: 1cqw 2.8cqw; border-radius: 2.4cqw; background: rgba(5,11,28,.82); font-weight: 900; font-size: 5.6cqw; box-shadow: 0 0 0 .5cqw var(--cs-filet); }
 .cs-bande { position: relative; z-index: 2; margin: 2cqw 4.2cqw 0; padding: 1cqw 2.8cqw; border-radius: 7cqw; background: rgba(0,0,0,.35); font-family: Inter, Arial, sans-serif; font-style: italic; font-weight: 600; font-size: 3.5cqw; line-height: 1.2; color: #e7eefc; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; margin: 2cqw 3.5cqw 0; }
-.cs-stats span { display: grid; justify-items: center; padding: 1cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .35cqw rgba(255,255,255,.14); }
+.cs-stats span { display: grid; justify-items: center; padding: 1.6cqw 0; border-radius: 2.8cqw; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .35cqw rgba(255,255,255,.14); }
 .cs-stats small { font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 2.6cqw; letter-spacing: .2cqw; color: #c9d6f2; }
 .cs-stats b { font-weight: 900; font-size: 6cqw; line-height: 1; }
 .cs-stats .cs-or { box-shadow: inset 0 0 0 .5cqw #ffd23f; }
@@ -4133,3 +4133,22 @@ body.chrono-urgent .combat .choisis-vite {
 .eq-places, .eq-coach { position: relative; }
 .eq-place .mini-carte.carte-choisie { position: relative; z-index: 4; transform: scale(1.06); box-shadow: 0 0 0 3px #ffd76a, 0 8px 22px rgba(0, 0, 0, .6); border-radius: 10px; }
 .ce-nom { flex: none; align-self: center; width: 74px; font: 800 12px var(--police); color: var(--doux, #9fb3d9); text-transform: uppercase; letter-spacing: .5px; }
+/* Récap des petites cartes (Corentin, 07/12/2026) : dernier tiers de la carte, voile un peu transparent.
+   Ligne 1 : force, récupération, endurance (plus brillants pour les plus élevés). Ligne 2 : une bulle par
+   action, couleur de sa famille, coût en endurance. */
+.recap-c { position: absolute; left: 6%; right: 6%; bottom: 11%; z-index: 6; display: grid; gap: 3cqw; padding: 3cqw 2.6cqw;
+  border-radius: 4cqw; background: linear-gradient(180deg, rgba(6, 15, 36, .42), rgba(6, 15, 36, .68)); box-shadow: inset 0 0 0 .5cqw rgba(255, 255, 255, .14); pointer-events: none; }
+.rc-stats, .rc-act { display: flex; justify-content: center; gap: 2.4cqw; }
+.rc-stats b { flex: 1; min-width: 0; text-align: center; padding: 1.6cqw 0; border-radius: 2.8cqw; font: 900 11.5cqw/1 var(--police-titre, var(--police)); color: #e9f0ff;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 .5cqw rgba(255, 255, 255, .22); text-shadow: 0 .5cqw 1cqw rgba(0, 0, 0, .8); }
+.rc-stats b.rc-b1 { color: #ffe9a8; background: rgba(255, 209, 102, .18); box-shadow: inset 0 0 0 .6cqw rgba(255, 209, 102, .55); }
+.rc-stats b.rc-b2 { color: #fff6c9; background: linear-gradient(180deg, rgba(255, 220, 120, .42), rgba(232, 160, 30, .3)); box-shadow: inset 0 0 0 .7cqw #ffd166, 0 0 3cqw rgba(255, 209, 102, .75);
+  text-shadow: 0 0 2.4cqw rgba(255, 220, 120, .95), 0 .5cqw 1cqw rgba(0, 0, 0, .8); animation: rc-brille 2.6s ease-in-out infinite; }
+@keyframes rc-brille { 50% { box-shadow: inset 0 0 0 .7cqw #ffe7a0, 0 0 5cqw rgba(255, 209, 102, .95); } }
+@media (prefers-reduced-motion: reduce) { .rc-stats b.rc-b2 { animation: none; } }
+.rc-act i { display: grid; place-items: center; width: 18cqw; height: 18cqw; border-radius: 50%; font: 900 10cqw/1 var(--police); font-style: normal; color: #1a1205;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--c) 45%); box-shadow: 0 0 0 .6cqw rgba(0, 0, 0, .45), 0 .6cqw 1.2cqw rgba(0, 0, 0, .5); }
+/* Badge de la collection, en haut à gauche sous l'en-tête */
+.cs-badge-mini { position: absolute; left: 4%; top: 19%; z-index: 6; width: 20cqw; height: 20cqw; object-fit: contain; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); pointer-events: none; }
+.recap-c.recap-dans { position: static; width: 100%; padding: 0; gap: 2.2cqw; background: none; box-shadow: none; }
+.cf-info.cf-mini:has(.recap-dans) { display: flex; align-items: center; justify-content: center; }
