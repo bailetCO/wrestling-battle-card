@@ -407,5 +407,6 @@
   {"id": "yalouz-fonds", "niveau": "duo-stand", "fichier": "generations/yalouz-fonds/duo-stand.png", "date": "2026-12-07T19:40"},
   {"id": "yalouz-fonds", "niveau": "trio-cocoach", "fichier": "generations/yalouz-fonds/trio-cocoach.png", "date": "2026-12-07T19:46"},
   {"id": "yalouz-fonds", "niveau": "yalouz-1", "fichier": "generations/yalouz-fonds/yalouz-1.png", "date": "2026-12-07T19:22"},
-  {"id": "yalouz-fonds", "niveau": "yalouz-2", "fichier": "generations/yalouz-fonds/yalouz-2.png", "date": "2026-12-07T19:26"}
+  {"id": "yalouz-fonds", "niveau": "yalouz-2", "fichier": "generations/yalouz-fonds/yalouz-2.png", "date": "2026-12-07T19:26"},
+  {"id": "yalouz-fonds", "niveau": "yanis-1", "fichier": "generations/yalouz-fonds/yanis-1.png", "date": "2026-12-07T19:29"}
 ]
