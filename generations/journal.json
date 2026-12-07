@@ -350,5 +350,6 @@
   {"id": "monde-ouvert-route-nations", "niveau": "route-nations", "fichier": "generations/monde-ouvert/route-nations.png", "date": "2026-12-07T14:17"},
   {"id": "monde-ouvert-ile-competition", "niveau": "ile-competition", "fichier": "generations/monde-ouvert/ile-competition.png", "date": "2026-12-07T14:22"},
   {"id": "monde-ouvert-ile-sable", "niveau": "ile-sable", "fichier": "generations/monde-ouvert/ile-sable.png", "date": "2026-12-07T14:22"},
-  {"id": "createur-yanis", "niveau": "champion", "fichier": "generations/createur-yanis/champion.png", "date": "2026-12-07T18:33"}
+  {"id": "createur-yanis", "niveau": "champion", "fichier": "generations/createur-yanis/champion.png", "date": "2026-12-07T18:33"},
+  {"id": "createur-yanis", "niveau": "presentation", "fichier": "generations/createur-yanis/presentation.png", "date": "2026-12-07T18:35"}
 ]
