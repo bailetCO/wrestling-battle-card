@@ -331,5 +331,6 @@
   {"id": "refaire-beach-jo-legendaire-v2", "niveau": "legendaire-v2", "fichier": "generations/beach-jo/legendaire-v2.png", "date": "2026-12-07T10:50"},
   {"id": "refaire-beach-rifat-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-rifat/epique-v2.png", "date": "2026-12-07T10:52"},
   {"id": "refaire-beach-rifat-legendaire-v2", "niveau": "legendaire-v2", "fichier": "generations/beach-rifat/legendaire-v2.png", "date": "2026-12-07T10:53"},
-  {"id": "refaire-beach-tony-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-tony/epique-v2.png", "date": "2026-12-07T10:54"}
+  {"id": "refaire-beach-tony-epique-v2", "niveau": "epique-v2", "fichier": "generations/beach-tony/epique-v2.png", "date": "2026-12-07T10:54"},
+  {"id": "beach-axel", "niveau": "champion", "fichier": "generations/beach-axel/champion.png", "date": "2026-12-07T11:05"}
 ]
