@@ -172,5 +172,7 @@
   {"id": "classique-coachdavilutte-niveaux", "niveau": "epique", "fichier": "generations/classique-coachdavilutte/epique.png", "date": "2026-12-06T23:12"},
   {"id": "classique-coachdavilutte-niveaux", "niveau": "legendaire", "fichier": "generations/classique-coachdavilutte/legendaire.png", "date": "2026-12-06T23:14"},
   {"id": "classique-jo-niveaux", "niveau": "epique", "fichier": "generations/classique-jo/epique.png", "date": "2026-12-06T23:13"},
-  {"id": "classique-jo-niveaux", "niveau": "legendaire", "fichier": "generations/classique-jo/legendaire.png", "date": "2026-12-06T23:17"}
+  {"id": "classique-jo-niveaux", "niveau": "legendaire", "fichier": "generations/classique-jo/legendaire.png", "date": "2026-12-06T23:17"},
+  {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-06T23:19"},
+  {"id": "classique-rifat-niveaux", "niveau": "legendaire", "fichier": "generations/classique-rifat/legendaire.png", "date": "2026-12-06T23:21"}
 ]
