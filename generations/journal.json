@@ -224,5 +224,6 @@
   {"id": "beach-malik", "niveau": "champion", "fichier": "generations/beach-malik/champion.png", "date": "2026-12-07T04:57"},
   {"id": "beach-malik", "niveau": "commune", "fichier": "generations/beach-malik/commune.png", "date": "2026-12-07T04:42"},
   {"id": "beach-malik", "niveau": "epique", "fichier": "generations/beach-malik/epique.png", "date": "2026-12-07T04:48"},
-  {"id": "beach-malik", "niveau": "legendaire", "fichier": "generations/beach-malik/legendaire.png", "date": "2026-12-07T04:48"}
+  {"id": "beach-malik", "niveau": "legendaire", "fichier": "generations/beach-malik/legendaire.png", "date": "2026-12-07T04:48"},
+  {"id": "beach-malik", "niveau": "rare", "fichier": "generations/beach-malik/rare.png", "date": "2026-12-07T04:42"}
 ]
