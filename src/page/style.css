@@ -4110,7 +4110,7 @@ body.chrono-urgent .combat .choisis-vite {
 .pf-langues small { padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); color: var(--doux); font: 700 12px var(--police-texte); }
 
 /* Édition Grand Champion (07/12/2026) : cadre noir et or, badge doré plus grand qui ressort. */
-.cs-face.cs-grand-champion { box-shadow: 0 0 0 .9cqw #E8B64C, 0 0 3cqw 1cqw rgba(255, 217, 138, .55), 0 1.5cqw 4cqw rgba(0, 0, 0, .7); }
+.cs-face.cs-grand-champion { background: #000; box-shadow: 0 0 2.4cqw rgba(255, 217, 138, .45), 0 1.5cqw 4cqw rgba(0, 0, 0, .7); }
 .cs-face.cs-grand-champion .cs-bande, .cs-face.cs-grand-champion .cs-stats, .cs-face.cs-grand-champion .cs-actions { background: linear-gradient(180deg, rgba(14, 10, 2, .82), rgba(0, 0, 0, .9)); border-color: #E8B64C; }
 .cs-face.cs-grand-champion .cs-collection { color: #FFD98A; letter-spacing: .12em; text-shadow: 0 0 1.5cqw rgba(232, 182, 76, .8); }
 .cs-badge-wbc.cs-badge-gc { width: 25cqw; height: 25cqw; filter: drop-shadow(0 0 2.2cqw rgba(255, 217, 138, .85)) drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); }
@@ -4164,3 +4164,12 @@ body.chrono-urgent .combat .choisis-vite {
 .car-vers-boss { justify-self: end; font-weight: 800; }
 .car-retour { display: block; margin: 0 0 6px; font-weight: 800; }
 .arene-nation .bloc-coach { margin-top: 6px; }
+/* Grand Champion (Corentin, 07/12/2026) : l'illustration couvre toute la carte, jusqu'au bord ; le cadre noir et or est
+   posé par-dessus (anneau), et l'image passe dessous. */
+.cs-face.cs-grand-champion .cs-int { inset: 0; border-radius: 5.6cqw; padding: 3.2cqw; }
+.cs-face.cs-grand-champion.cs-plein::after { inset: 0; border-radius: 5.6cqw; border: 2.2cqw solid transparent; box-shadow: none; z-index: 6;
+  background: linear-gradient(135deg, #FFF1BF, #E8B64C 22%, #6B4A10 45%, #FFD98A 60%, #B8862B 78%, #FFF1BF) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  opacity: 1; filter: drop-shadow(0 0 .3cqw #000); }
+.cs-face.cs-grand-champion .cs-int { box-shadow: inset 0 0 0 2.2cqw transparent, inset 0 0 0 2.6cqw #0b0802; }
+.cs-face.cs-grand-champion .cs-puiss { top: 4.2cqw; right: 4.4cqw; }
