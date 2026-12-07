@@ -4124,9 +4124,9 @@ body.chrono-urgent .combat .choisis-vite {
 .choix-equipe { display: flex; flex-direction: column; min-height: 0; max-height: calc(92dvh - 36px); gap: 8px; }
 .ce-haut { flex: none; display: grid; gap: 6px; }
 .ce-haut .note { margin: 0; }
-.ce-filtres { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ce-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 2px; } /* tout visible, sur plusieurs lignes (07/12/2026) */
 .ce-filtres::-webkit-scrollbar { display: none; }
-.eq-puce { flex: none; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 2px solid #2b4a86; background: #0c1d42; color: var(--texte); font: 800 13px var(--police); white-space: nowrap; }
+.eq-puce { flex: none; min-height: 32px; padding: 3px 10px; border-radius: 999px; border: 2px solid #2b4a86; background: #0c1d42; color: var(--texte); font: 800 13px var(--police); white-space: nowrap; }
 .eq-puce.on { background: linear-gradient(180deg, #ffe38a, #f2b02c); border-color: #ffd166; color: #3a2200; }
 .choix-equipe .liste-recrues { flex: 1; min-height: 0; max-height: none; padding-top: 4px; }
 .choix-equipe .liste-recrues button[hidden] { display: none; }
@@ -4150,6 +4150,13 @@ body.chrono-urgent .combat .choisis-vite {
 /* Bulle peinte (public/ui/recap/bulle-<famille>.webp) : coût écrit au centre de la pierre. */
 .rc-act i { display: grid; place-items: center; width: 19cqw; aspect-ratio: 128 / 135; padding-bottom: 2.4cqw; box-sizing: border-box; font: 900 9cqw/1 var(--police-titre, var(--police)); font-style: normal;
   color: #fff; text-shadow: 0 0 .6cqw rgba(0, 0, 0, .9), 0 .4cqw .8cqw rgba(0, 0, 0, .8); background: center / contain no-repeat; filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .5)); }
+/* Cartes à illustration pleine (Corentin, 07/12/2026) : le récap laisse voir l'image. Plaques légèrement
+   transparentes, d'autant plus visibles que le chiffre est fort ; bulles juste un peu transparentes. */
+.cs-plein .recap-c { background: linear-gradient(180deg, rgba(6, 15, 36, 0), rgba(6, 15, 36, .22) 45%, rgba(6, 15, 36, .32)); }
+.cs-plein .rc-stats b { opacity: .62; }
+.cs-plein .rc-stats b.rc-b1 { opacity: .82; }
+.cs-plein .rc-stats b.rc-b2 { opacity: 1; }
+.cs-plein .rc-act i { opacity: .82; }
 /* Badge de la collection, en haut à gauche sous l'en-tête */
 .cs-badge-mini { position: absolute; left: 4%; top: 19%; z-index: 6; width: 20cqw; height: 20cqw; object-fit: contain; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); pointer-events: none; }
 .recap-c.recap-dans { position: static; width: 100%; padding: 0; gap: 2.2cqw; background: none; box-shadow: none; }
