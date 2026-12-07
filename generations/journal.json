@@ -384,5 +384,6 @@
   {"id": "beach-yanis", "niveau": "rare", "fichier": "generations/beach-yanis/rare.png", "date": "2026-12-07T19:09"},
   {"id": "yalouz-expressions-yalouz", "niveau": "content", "fichier": "generations/yalouz-yalouz/expressions/content.png", "date": "2026-12-07T19:08"},
   {"id": "yalouz-expressions-yalouz", "niveau": "decu", "fichier": "generations/yalouz-yalouz/expressions/decu.png", "date": "2026-12-07T19:26"},
-  {"id": "yalouz-expressions-yalouz", "niveau": "encourageant", "fichier": "generations/yalouz-yalouz/expressions/encourageant.png", "date": "2026-12-07T19:22"}
+  {"id": "yalouz-expressions-yalouz", "niveau": "encourageant", "fichier": "generations/yalouz-yalouz/expressions/encourageant.png", "date": "2026-12-07T19:22"},
+  {"id": "yalouz-expressions-yalouz", "niveau": "malin", "fichier": "generations/yalouz-yalouz/expressions/malin.png", "date": "2026-12-07T19:11"}
 ]
