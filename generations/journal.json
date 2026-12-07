@@ -205,5 +205,6 @@
   {"id": "badge-boxing-squad-grand-champion", "niveau": "boxing-squad-grand-champion", "fichier": "generations/badges/boxing-squad-grand-champion.png", "date": "2026-12-07T00:29"},
   {"id": "classique-rifat-niveaux", "niveau": "epique", "fichier": "generations/classique-rifat/epique.png", "date": "2026-12-07T00:43"},
   {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:43"},
-  {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:51"}
+  {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:51"},
+  {"id": "recap-bulles", "niveau": "bulles", "fichier": "generations/recap/bulles.png", "date": "2026-12-07T02:07"}
 ]
