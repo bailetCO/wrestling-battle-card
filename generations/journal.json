@@ -134,5 +134,9 @@
   {"id": "classique-aldric", "niveau": "champion", "fichier": "generations/classique-aldric/champion.png", "date": "2026-12-06T21:18"},
   {"id": "classique-aldric", "niveau": "epique", "fichier": "generations/classique-aldric/epique.png", "date": "2026-12-06T21:12"},
   {"id": "classique-aldric", "niveau": "legendaire", "fichier": "generations/classique-aldric/legendaire.png", "date": "2026-12-06T21:15"},
-  {"id": "classique-aldric", "niveau": "presentation", "fichier": "generations/classique-aldric/presentation.png", "date": "2026-12-06T21:21"}
+  {"id": "classique-aldric", "niveau": "presentation", "fichier": "generations/classique-aldric/presentation.png", "date": "2026-12-06T21:21"},
+  {"id": "classique-virgil", "niveau": "champion", "fichier": "generations/classique-virgil/champion.png", "date": "2026-12-06T21:36"},
+  {"id": "classique-virgil", "niveau": "epique", "fichier": "generations/classique-virgil/epique.png", "date": "2026-12-06T21:27"},
+  {"id": "classique-virgil", "niveau": "legendaire", "fichier": "generations/classique-virgil/legendaire.png", "date": "2026-12-06T21:33"},
+  {"id": "classique-virgil", "niveau": "presentation", "fichier": "generations/classique-virgil/presentation.png", "date": "2026-12-06T21:39"}
 ]
