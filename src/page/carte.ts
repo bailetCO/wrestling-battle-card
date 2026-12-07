@@ -4,7 +4,7 @@ import { ACTIONS, NIVEAUX, REGLES, coutAction, niveauCarte, nomLocal, type DefLu
 import { APPARENCE, COULEURS_NATION, PHOTOS_CARTES, portraitSVG } from './portrait';
 import { EFFET_SPECIALE, ICONE, NOM_FAMILLE, effetAction } from './textes';
 import { puissanceDe } from './ecrans/filtres';
-import { faceSerie } from './carte-serie';
+import { faceSerie, recapHTML } from './carte-serie';
 import { habillageClassique, serieDe, type IdStyle } from './series';
 
 export const NOM_RARETE: Record<NiveauCarte, string> = {
@@ -62,12 +62,12 @@ function ornementsStyle(style: number, teinte: string): string {
 let stylePose: (id: string) => IdStyle | null = () => null;
 export function brancherStylesSerie(f: (id: string) => IdStyle | null) { stylePose = f; }
 
-export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; uid?: string; style?: number } = {}): string {
+export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; uid?: string; style?: number; recap?: boolean } = {}): string {
   // Séries (02/12/2026) : carte de la série Noël ou carte habillée d'un style : nouvelle mise en page.
   const st = stylePose(def.id);
   // Image stylisée d'un joueur (02/12/2026) : même mise en page que la série Noël, illustration sur toute la carte.
   // Cartes Créateur (Corentin, 05/12/2026) : même patron que les séries, thème « Creator Collection ».
-  if (st || serieDe(def.id) === 'noel' || serieDe(def.id) === 'createurs' || serieDe(def.id) === 'marques' || habillageClassique(def.id) || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid });
+  if (st || serieDe(def.id) === 'noel' || serieDe(def.id) === 'createurs' || serieDe(def.id) === 'marques' || habillageClassique(def.id) || PHOTOS_CARTES[def.id]?.pleine) return faceSerie(def, niveau, { mini: opts.mini, puissance: opts.puissance, style: st, uid: opts.uid, recap: opts.recap });
   const g = GABARIT[niveau];
   const uid = opts.uid ?? `f${compteur++}`;
   const col = COULEURS_NATION[def.nation];
@@ -91,7 +91,7 @@ export function faceCarte(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
       <div class="cf-nom" style="${boite(g.nom)};font-size:${r(tailleNom(def.nom, opts.mini ? 8.4 : 6.2, opts.mini ? 13 : 20))}">${echap(def.nom)}</div>
       <div class="cf-med" style="${med};font-size:${r(8.6)}"><img src="${IMAGES_UI}ui/icones/puissance.webp" alt="" aria-hidden="true">${opts.puissance ?? '·'}</div>
       <div class="cf-info${opts.mini ? ' cf-mini' : ''}" style="${boite(g.info)}">
-        <div class="cf-ligne"><span class="cf-pays">${echap(def.origine)}</span>${opts.mini ? '' : `<span class="cf-style" style="font-size:${r(tailleNom(def.style, 3.6, 32))}">${echap(def.style)}</span>`}</div>
+        ${opts.mini && opts.recap !== false ? recapHTML(def, true) : `<div class="cf-ligne"><span class="cf-pays">${echap(def.origine)}</span>${opts.mini ? '' : `<span class="cf-style" style="font-size:${r(tailleNom(def.style, 3.6, 32))}">${echap(def.style)}</span>`}</div>`}
         ${stats}
       </div>
       <div class="cf-etiquette" style="${boite(g.lab)};color:${g.etiquette};font-size:${r(opts.mini ? 5.8 : niveau === 'champion' ? 3.6 : 4.4)}">${NOM_RARETE[niveau].toUpperCase()}</div>

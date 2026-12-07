@@ -406,6 +406,11 @@ export const REGLES = {
     pivotDegresParLargeur: 180,
     pivotSeuilAppuiPx: 8,
     pivotDureeRetourMs: 450,
+    // Récap sur les petites cartes (Corentin, 07/12/2026) : force, récupération et endurance, chacune comparée
+    // aux 120 lutteurs. Au-dessus de la part recapPartFort des cartes (les 25 % les plus forts), le chiffre
+    // brille fort ; au-dessus de recapPartLeger (les 25 % suivants), il brille un peu ; sinon il reste normal.
+    recapPartFort: 0.75,
+    recapPartLeger: 0.5,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
     offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.

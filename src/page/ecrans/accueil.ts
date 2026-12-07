@@ -313,7 +313,8 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   return cat;
 }
 function fenetreModes() {
-  const f = ouvrirFenetre(`<h2>Tous les modes</h2>${entreesModes().map((g) => `
+  // Croix en haut, toujours visible en faisant défiler (Corentin, 07/12/2026 : « Fermer » était tout en bas).
+  const f = ouvrirFenetre(`<div class="modes-tete"><h2>Tous les modes</h2><button class="fermer-croix" data-fermer aria-label="Fermer">✕</button></div>${entreesModes().map((g) => `
     <h3 class="modes-cat">${g.titre}</h3>
     <div class="modes-grille">${g.entrees.map((m) => m.verrou
       ? `<span class="mode-tuile verrouille">${icone(m.ico, 'mode-ico')}<b>${m.nom}</b><small>${icone('cadenas', 'mode-cadenas')} ${m.verrou}</small></span>`

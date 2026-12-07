@@ -20,10 +20,12 @@
 
 import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, SERIE_MARQUES, TEAM_BOXING_SQUAD, estFondateur, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
+import { recapCarte } from './recap-carte';
 import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
 const IMG = `${import.meta.env?.BASE_URL ?? './'}ui/noel/`;
 const ICONES = `${import.meta.env?.BASE_URL ?? './'}ui/icones/`;
+const RECAP = `${import.meta.env?.BASE_URL ?? './'}ui/recap/`;
 const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 // Badge Player du modèle personnage (ChatGPT, 04/12/2026).
 export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
@@ -45,6 +47,19 @@ export const SEUILS_OR = {
   endurance: quart(LUTTEURS.map((l) => l.enduranceMax)),
 };
 
+// Récap des petites cartes (Corentin, 07/12/2026) : dans le dernier tiers, sur un voile un peu transparent,
+// les chiffres de force, récupération et endurance (plus brillants pour les plus élevés) puis une bulle par
+// action (couleur de sa famille, coût en endurance). Règle : src/page/recap-carte.ts.
+const COULEUR_RECAP: Record<string, string> = { attaque: '#ff8a5c', defense: '#7fd18b', contre: '#c79bff', feinte: '#ffd166' };
+const NOM_STAT: Record<string, string> = { force: 'Force', recup: 'Récupération', endurance: 'Endurance' };
+// dans : dans le cadre sombre du bas de l'ancien modèle de carte (à la place de la nation).
+export function recapHTML(def: DefLutteur, dans = false): string {
+  const r = recapCarte(def);
+  // Plaques et bulles peintes (Corentin, 07/12/2026) : le jeu écrit seulement le chiffre dessus.
+  return `<div class="recap-c${dans ? ' recap-dans' : ''}" aria-hidden="true"><div class="rc-stats">${r.stats.map((x) => `<b class="rc-b${x.brillance}" style="background-image:url(${RECAP}plaque-${x.stat}-${x.brillance}.webp)" title="${NOM_STAT[x.stat]}"><span>${x.texte}</span></b>`).join('')}</div>`
+    + `<div class="rc-act">${r.actions.map((a) => `<i style="--c:${COULEUR_RECAP[a.famille] ?? '#b3c3dc'};${COULEUR_RECAP[a.famille] ? `background-image:url(${RECAP}bulle-${a.famille}.webp)` : ''}">${a.cout}</i>`).join('')}</div></div>`;
+}
+
 const echap = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let compteur = 0;
@@ -55,7 +70,7 @@ export function etiquetteFamille(famille?: string): string {
   return `<span class="cs-bonus" data-famille="${famille ?? 'bleu'}" style="${style}" title="Famille de la série Noël ; bonus : endurance, force et récupération">❄ ${f.nom} · +${Math.round(BONUS_SERIE_NOEL * 100)} %</span>`;
 }
 
-export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string; theme?: 'classique' }): string {
+export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: boolean; puissance?: number | null; style: IdStyle | null; uid?: string; theme?: 'classique'; recap?: boolean }): string {
   const a = apparenceDe(def);
   // Patron retenu (Corentin, 02/12/2026) : l'illustration couvre toute la carte (Légendaire et Champion, et
   // l'image stylisée d'un joueur à toutes les raretés).
@@ -81,11 +96,14 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const rec = Math.round(def.recuperation * 100);
   const cadre = serieNoel && niveau === 'champion' ? 'champion-noel' : niveau;
   const tailleNom = def.nom.length > 14 ? Math.max(5, 7 * 14 / def.nom.length) : 7;
-  const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant.webp')"></div>` : '';
+  const neige = noel ? `<div class="cs-neige cs-n-fond" aria-hidden="true" style="background-image:url('${IMG}neige-fond-v2.webp')"></div><div class="cs-neige cs-n-devant" aria-hidden="true" style="background-image:url('${IMG}neige-devant-v2.webp')"></div>` : '';
   const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss" aria-label="Puissance ${opts.puissance ?? 'inconnue'}"><img src="${ICONES}puissance.webp" alt=""><b>${opts.puissance ?? '·'}</b></span></div>`;
   const sym = `<img class="cs-sym" src="${IMG}rarete-${niveau}.webp" alt="">`;
   if (opts.mini) {
-    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}<div class="cs-pied-mini">${sym}</div></div></div>`;
+    // Badge de la collection en haut à gauche (Corentin, 07/12/2026), le même que sur la grande carte.
+    const badge = noel ? `${IMG}badge-pere-noel.webp` : classique ? `${CLASSIQUE}badge-wbc.webp` : createur ? badgeCreateur : joueur ? BADGE_PERSONNAGE
+      : marque !== null ? BADGES_MARQUES[marque] ?? null : null;
+    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}${badge ? `<img class="cs-badge-mini" src="${badge}" alt="">` : ''}${opts.recap === false ? '' : recapHTML(def)}<div class="cs-pied-mini">${sym}</div></div></div>`;
   }
   const stat = (lab: string, v: number, aff: string, seuil: number) => `<span class="${v >= seuil ? 'cs-or' : ''}"><small>${lab}</small><b>${aff}</b></span>`;
   const actions = def.actions.map((x) => `<li><span><i style="background:${COULEUR[ACTIONS[x].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, x))}</span><b>−${coutAction(def, x)}</b></li>`).join('');

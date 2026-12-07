@@ -3054,7 +3054,7 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-poids { position: absolute; left: 2cqw; bottom: 2cqw; padding: 1cqw 2.8cqw; border-radius: 2.4cqw; background: rgba(5,11,28,.82); font-weight: 900; font-size: 5.6cqw; box-shadow: 0 0 0 .5cqw var(--cs-filet); }
 .cs-bande { position: relative; z-index: 2; margin: 2cqw 4.2cqw 0; padding: 1cqw 2.8cqw; border-radius: 7cqw; background: rgba(0,0,0,.35); font-family: Inter, Arial, sans-serif; font-style: italic; font-weight: 600; font-size: 3.5cqw; line-height: 1.2; color: #e7eefc; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; margin: 2cqw 3.5cqw 0; }
-.cs-stats span { display: grid; justify-items: center; padding: 1cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .35cqw rgba(255,255,255,.14); }
+.cs-stats span { display: grid; justify-items: center; padding: 1.6cqw 0; border-radius: 2.8cqw; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .35cqw rgba(255,255,255,.14); }
 .cs-stats small { font-family: Inter, Arial, sans-serif; font-weight: 700; font-size: 2.6cqw; letter-spacing: .2cqw; color: #c9d6f2; }
 .cs-stats b { font-weight: 900; font-size: 6cqw; line-height: 1; }
 .cs-stats .cs-or { box-shadow: inset 0 0 0 .5cqw #ffd23f; }
@@ -3101,8 +3101,9 @@ body.engage.avec-onglets { padding-bottom: 0; }
 .cs-marques.cs-champion { --cs-cadre: repeating-linear-gradient(135deg, #fff3b8 0 2cqw, #c8102e 2cqw 4cqw, #ffe17a 4cqw 6cqw); --cs-filet: #ffe17a; --cs-accent: #ffe17a; }
 .cs-marques .cs-badge-marque { object-fit: contain; }
 .cs-marques .cs-collection { color: rgba(255,255,255,.92); }
-/* Style Noël : deux couches de neige qui tombent (fond noir posé en mode « éclaircir ») */
-.cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
+/* Style Noël : deux couches de neige qui tombent (images à fond transparent : le mode « éclaircir » sur fond noir
+   ne marchait pas sur iPhone quand la carte pivote, la carte de l'accueil paraissait voilée, 07/12/2026) */
+.cs-neige { position: absolute; inset: 0; z-index: 4; pointer-events: none; background-size: 100% 100%; background-repeat: repeat-y; animation: cs-neige linear infinite; }
 .cs-n-fond { opacity: .75; animation-duration: 22s; }
 .cs-n-devant { opacity: .8; animation-duration: 11s; }
 @keyframes cs-neige { from { background-position: 0 0; } to { background-position: 0 100%; } }
@@ -4113,6 +4114,58 @@ body.chrono-urgent .combat .choisis-vite {
 .cs-face.cs-grand-champion .cs-bande, .cs-face.cs-grand-champion .cs-stats, .cs-face.cs-grand-champion .cs-actions { background: linear-gradient(180deg, rgba(14, 10, 2, .82), rgba(0, 0, 0, .9)); border-color: #E8B64C; }
 .cs-face.cs-grand-champion .cs-collection { color: #FFD98A; letter-spacing: .12em; text-shadow: 0 0 1.5cqw rgba(232, 182, 76, .8); }
 .cs-badge-wbc.cs-badge-gc { width: 25cqw; height: 25cqw; filter: drop-shadow(0 0 2.2cqw rgba(255, 217, 138, .85)) drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); }
+
+/* Fenêtre « Tous les modes » : titre et croix collés en haut pendant le défilement (07/12/2026) */
+.modes-tete { position: sticky; top: -18px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -18px -14px 0; padding: 18px 14px 8px; background: #10275a; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .6); }
+.modes-tete h2 { margin: 0; }
+.modes-tete .fermer-croix { position: static; float: none; margin: 0; flex: none; }
+/* Choix d'une carte pour Mon équipe (07/12/2026) : titre, croix et filtres collés en haut, seule la liste défile. */
+.voile:has(.choix-equipe) .fenetre { display: flex; flex-direction: column; overflow: hidden; }
+.choix-equipe { display: flex; flex-direction: column; min-height: 0; max-height: calc(92dvh - 36px); gap: 8px; }
+.ce-haut { flex: none; display: grid; gap: 6px; }
+.ce-haut .note { margin: 0; }
+.ce-filtres { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ce-filtres::-webkit-scrollbar { display: none; }
+.eq-puce { flex: none; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 2px solid #2b4a86; background: #0c1d42; color: var(--texte); font: 800 13px var(--police); white-space: nowrap; }
+.eq-puce.on { background: linear-gradient(180deg, #ffe38a, #f2b02c); border-color: #ffd166; color: #3a2200; }
+.choix-equipe .liste-recrues { flex: 1; min-height: 0; max-height: none; padding-top: 4px; }
+.choix-equipe .liste-recrues button[hidden] { display: none; }
+.eq-places, .eq-coach { position: relative; }
+.eq-place .mini-carte.carte-choisie { position: relative; z-index: 4; transform: scale(1.06); box-shadow: 0 0 0 3px #ffd76a, 0 8px 22px rgba(0, 0, 0, .6); border-radius: 10px; }
+.ce-nom { flex: none; align-self: center; width: 74px; font: 800 12px var(--police); color: var(--doux, #9fb3d9); text-transform: uppercase; letter-spacing: .5px; }
+/* Récap des petites cartes (Corentin, 07/12/2026) : dernier tiers de la carte, voile un peu transparent.
+   Ligne 1 : force, récupération, endurance (plus brillants pour les plus élevés). Ligne 2 : une bulle par
+   action, couleur de sa famille, coût en endurance. */
+.recap-c { position: absolute; left: 5%; right: 5%; bottom: 10.5%; z-index: 6; display: grid; gap: 2cqw; padding: 2cqw 1.6cqw;
+  border-radius: 4cqw; background: linear-gradient(180deg, rgba(6, 15, 36, 0), rgba(6, 15, 36, .45) 40%, rgba(6, 15, 36, .6)); pointer-events: none; }
+.rc-stats, .rc-act { display: flex; justify-content: center; gap: 1.2cqw; }
+/* Plaque peinte (public/ui/recap/plaque-<stat>-<éclat>.webp) : icône à gauche, chiffre écrit dans la zone sombre à droite. */
+.rc-stats b { flex: 1; min-width: 0; aspect-ratio: 476 / 232; display: grid; grid-template-columns: 37fr 63fr; align-items: center; background: center / 100% 100% no-repeat;
+  font: 900 8.6cqw/1 var(--police-titre, var(--police)); color: #eef3ff; text-shadow: 0 .4cqw .8cqw rgba(0, 0, 0, .9); filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+.rc-stats b span { grid-column: 2; text-align: center; padding-right: 8%; }
+.rc-stats b.rc-b1 { color: #ffeab0; }
+.rc-stats b.rc-b2 { color: #fff4c4; text-shadow: 0 0 2cqw rgba(255, 214, 110, .95), 0 .4cqw .8cqw rgba(0, 0, 0, .9); animation: rc-brille 2.6s ease-in-out infinite; }
+@keyframes rc-brille { 50% { filter: drop-shadow(0 0 2.4cqw rgba(255, 209, 102, .9)); } }
+@media (prefers-reduced-motion: reduce) { .rc-stats b.rc-b2 { animation: none; } }
+/* Bulle peinte (public/ui/recap/bulle-<famille>.webp) : coût écrit au centre de la pierre. */
+.rc-act i { display: grid; place-items: center; width: 19cqw; aspect-ratio: 128 / 135; padding-bottom: 2.4cqw; box-sizing: border-box; font: 900 9cqw/1 var(--police-titre, var(--police)); font-style: normal;
+  color: #fff; text-shadow: 0 0 .6cqw rgba(0, 0, 0, .9), 0 .4cqw .8cqw rgba(0, 0, 0, .8); background: center / contain no-repeat; filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .5)); }
+/* Badge de la collection, en haut à gauche sous l'en-tête */
+.cs-badge-mini { position: absolute; left: 4%; top: 19%; z-index: 6; width: 20cqw; height: 20cqw; object-fit: contain; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); pointer-events: none; }
+.recap-c.recap-dans { position: static; width: 100%; padding: 0; gap: 2.2cqw; background: none; box-shadow: none; }
+.cf-info.cf-mini:has(.recap-dans) { display: flex; align-items: center; justify-content: center; }
+/* Carrière allégée (Corentin, 07/12/2026) : panneau 1 = adversaire actuel + coach + Combattre ; panneau 2 =
+   boss à réaffronter. On glisse d'un panneau à l'autre (défilement à cran). */
+.car-glisse { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; transition: height .25s ease; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; align-items: start; }
+.car-glisse::-webkit-scrollbar { display: none; }
+.car-panneau { scroll-snap-align: start; min-width: 0; }
+.car-panneau > .bloc { margin: 0; }
+.car-points { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+.car-points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: background .2s, transform .2s; }
+.car-points i.on { background: #ffd166; transform: scale(1.25); }
+.car-vers-boss { justify-self: end; font-weight: 800; }
+.car-retour { display: block; margin: 0 0 6px; font-weight: 800; }
+.arene-nation .bloc-coach { margin-top: 6px; }
 /* Grand Champion (Corentin, 07/12/2026) : l'illustration couvre toute la carte, jusqu'au bord ; le cadre noir et or est
    posé par-dessus (anneau), et l'image passe dessous. */
 .cs-face.cs-grand-champion .cs-int { inset: 0; border-radius: 5.6cqw; padding: 3.2cqw; }
