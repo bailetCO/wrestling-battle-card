@@ -29,24 +29,24 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
-import { arreterMonde, ecranMonde, majBoutonMonde, retourVersMonde } from './monde';
+import { ecranMonde, majAffichageMonde, quitterMondeSiBesoin, retourVersMonde } from './monde';
 
 // ---------- Navigation ----------
 
 export function route() {
-  setTimeout(majBoutonMonde, 0); // bouton « Monde » (retour au monde ouvert), une fois l'écran dessiné
+  setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
   // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).
   if (S.engage) return S.engage.rendu();
   arreterChrono();
   const h = location.hash;
-  if (h !== '#monde') arreterMonde(); // monde ouvert : la 3D s'arrête dès qu'on le quitte
+  quitterMondeSiBesoin(h); // monde ouvert : la 3D ne s'arrête que pour un combat, ou si le joueur n'y est pas entré
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
-  if (retourVersMonde(h)) return; // revenu d'une maison du monde : retour devant sa porte
+  if (retourVersMonde(h)) return; // entré dans le monde : l'accueil du jeu ramène au monde
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)

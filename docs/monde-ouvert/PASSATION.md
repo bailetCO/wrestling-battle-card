@@ -37,8 +37,32 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
   (île + intérieurs : club, lutteur, boutique, vestiaire, forge).
 - Affichage : `src/monde/scene.ts` (`lancerMonde`), écran `src/page/ecrans/monde.ts`, routes dans
   `src/page/ecrans/navigation.ts`, styles `monde-*` dans `src/page/style.css`.
-- Interactions actuelles : Entrer/Sortir (change de scène), Parler (boîte de dialogue), Utiliser (ouvre
-  aujourd'hui l'ancien écran en plein écran, avec un bouton « ↩ Monde » pour revenir).
+- Interactions : Entrer/Sortir (change de scène, tout de suite) ; Parler et Utiliser ouvrent la petite
+  fenêtre (étape A de la refonte, ci-dessous).
+- **Étape A de la refonte : faite le 7 décembre (à valider par Corentin sur son iPhone).**
+  - Le monde vit dans sa propre couche (`.monde`, posée dans la page à côté de `#app`) : il ne s'arrête plus
+    quand une section s'ouvre. `src/page/ecrans/monde.ts` gère tout : la petite fenêtre (`ouvrirPetite`,
+    `fenetreDe`), la section en fenêtre (classe `monde-fenetre` sur la page : `#app` est posé par-dessus le
+    monde, sous la barre `.monde-entete` avec le nom et la croix), et `majAffichageMonde`, appelée à chaque
+    changement d'adresse et à chaque écran redessiné.
+  - Règles (testées) dans `src/moteur/monde.ts` : `ouvreFenetre`, `choixDe` (les choix d'un élément : sa
+    liste `choix`, sinon un seul choix vers son `ecran`), `affichageMonde` (monde / fenêtre / plein écran).
+    Tailles : `REGLES.monde.fenetre`.
+  - Une fois entré dans le monde, toute adresse du jeu s'ouvre en fenêtre ; l'accueil (`#`) ramène au monde
+    (c'est ce que font la croix et les boutons « Retour » des sections) ; un combat (aussi tutoriel, combat
+    en ligne) prend tout l'écran et arrête la 3D, puis on retrouve le monde au même endroit.
+  - Plus de barre d'onglets ni de bouton « ↩ Monde ». « ☰ Menus » ouvre les menus dans la fenêtre. La barre
+    des pièces et médailles est rangée en haut de la fenêtre.
+  - La scène 3D ne dessine plus de dialogue : elle prévient la page (`options.ouvrir`) et se fige (`figer`).
+  - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
+    fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
+  - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
+    l'étape C) ; les lieux sans illustration propre (Comptoir, Casiers, Enclume, Bureau) montrent le fond
+    « léger » commun ; le marchand et le forgeron n'ont pas d'image (à générer plus tard, accord de Corentin) ;
+    le titre de la fenêtre reste celui du lieu d'où l'on vient quand on change de rubrique dedans ; le bouton
+    JARVIS (signalement) reste caché dans le monde, on passe par Bureau → Mon profil → Aide et support ; les
+    annonces du jeu (« Quoi de neuf ? », scènes du mode histoire, JARVIS) s'ouvrent par-dessus la fenêtre ;
+    certains textes parlent encore de « l'accueil » (conseil de Darius).
 - Le doigt : événements tactiles natifs sur toute la zone, avec `preventDefault` (sinon le personnage ne
   bouge pas dans la page d'aperçu sur iPhone). Ne pas revenir en arrière là-dessus.
 - Aperçu : `outils/apercu-jeu/` (`construire.mjs`, `apercu.ts`, `garde-reseau.ts`, `paquets.ts`,
@@ -50,7 +74,7 @@ L'ancien jeu (menus, onglets) ne sert plus que de référence : quels menus exis
 possibles. Le joueur ne quitte plus vraiment le monde. Refonte presque complète, en réutilisant les
 fonctions et les illustrations existantes. Plan validé par Corentin, une étape à la fois :
 
-**A. La fenêtre d'interaction.** Toucher la bulle ouvre une petite fenêtre par-dessus le monde, qui reste
+**A. La fenêtre d'interaction (FAITE, voir section 2).** Toucher la bulle ouvre une petite fenêtre par-dessus le monde, qui reste
 visible derrière : nom du lieu ou du personnage, illustration existante, liste des choix. Un choix ouvre sa
 section dans cette même fenêtre, avec une croix pour revenir au monde. Plus de barre d'onglets ni d'écran
 plein. D'abord, chaque choix affiche la section actuelle du jeu dans la fenêtre (tout est relié tout de
@@ -91,17 +115,19 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1048 tests au 7 décembre).
+1. `npm test` : tout passe (1052 tests après l'étape A).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis `node outils/apercu-jeu/essai.mjs`
-   (taille iPhone, tactile, réseau bloqué). Compléter le script avec ce que l'étape ajoute : chaque
-   bâtiment, chaque fenêtre, chaque choix, la croix, le retour au monde, le déplacement au doigt.
+   (taille iPhone, tactile, réseau bloqué ; compter 12 à 15 minutes, le rendu 3D est logiciel). Depuis
+   l'étape A, l'essai parcourt tout seul tous les lieux de `lieux.ts` : il entre dans chaque bâtiment, ouvre
+   chaque petite fenêtre, chaque choix, la croix, le retour au même endroit, puis Menus, le conseil de
+   Darius, le doigt, un combat et le retour au monde. Il s'arrête en erreur s'il trouve un défaut (liste
+   « defauts »). `COMBAT_SEUL=1` ne rejoue que le combat. Compléter le script avec ce que l'étape ajoute.
 4. Regarder les photos : rien de coupé, caché ou illisible ; « sorties » et « erreurs » vides.
 5. Corriger, puis refaire 1 à 4.
-Point connu au 7 décembre : l'essai liste environ 25 fichiers « manquants » (demandés en direct avant que
-les paquets d'images ne répondent : titre, icônes de la barre, plaques du récap, version.json). Pas encore
-vérifié s'ils s'affichent quand même ; à regarder sur les photos, et à corriger dans paquets.ts ou images.py
-si une image manque à l'écran.
+Point connu : l'essai liste des fichiers « manquants » (demandés en direct avant que les paquets d'images
+ne répondent : titre, icônes, fonds, plaques du récap, version.json). Vérifié à l'étape A : les images
+s'affichent quand même (l'essai contrôle les images cassées des fenêtres, aucune) ; rien à corriger.
 
 Ensuite seulement : ce qui a changé, ce qui a été testé, les photos, ce qui reste imparfait (franchement),
 et comment essayer.
@@ -132,6 +158,9 @@ et comment essayer.
 - Répartition des 21 lutteurs Classique entre les 12 Champions ; premier booster du monde ; créateurs par île.
 - Facultatif : protéger la branche dans GitHub ; effacer la fiche « Testeur » dans Firebase
   (`joueursEnLigne`), laissée par l'incident.
+
+- Info de Corentin (7 décembre) : il a pris l'abonnement Higgsfield (compte cocoachwrestling@gmail.com),
+  pour les images et vidéos à générer.
 
 ## 8. Autres liens
 

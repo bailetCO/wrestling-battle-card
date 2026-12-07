@@ -1807,6 +1807,17 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   le monde au même endroit. Bouton « ↩ Monde » sur tous les écrans du jeu (hors combat) et bouton « ☰ Menus » dans le
   monde ; conseil de Darius après 5 s sans toucher l'écran. Aperçu d'essai avec le vrai jeu et une partie fictive,
   coupé du serveur : `outils/apercu-jeu/`.
+- **Refonte « tout dans le monde », étape A : la fenêtre d'interaction** (07/12/2026) : le joueur ne quitte plus le
+  monde. Toucher la bulle d'un meuble, d'un panneau ou d'un personnage ouvre une petite fenêtre par-dessus le monde :
+  son nom, l'illustration existante de sa section (les personnages sans image n'en ont pas encore ; Darius a son
+  portrait et donne son conseil du moment), la liste de ses choix (`choixDe`), une croix. Un choix affiche la section
+  actuelle du jeu dans une fenêtre par-dessus le monde (barre avec le nom du lieu et une croix ; pièces et médailles
+  en haut de la fenêtre). La croix, ou le bouton « Retour » d'une section, ramène au monde au même endroit. Plus de
+  barre d'onglets ni de bouton « ↩ Monde » ; « ☰ Menus » ouvre les menus dans la fenêtre (jusqu'au sac à dos, étape
+  E). Fenêtre ouverte, le personnage ne bouge pas. Entrer et Sortir agissent tout de suite, sans fenêtre. Un combat
+  prend tout l'écran tant que les combats ne sont pas en 3D (Corentin, 07/12/2026), puis on retrouve le monde au même
+  endroit. Règles : `ouvreFenetre`, `choixDe`, `affichageMonde` (`src/moteur/monde.ts`) ; tailles :
+  `REGLES.monde.fenetre` ; affichage : `src/page/ecrans/monde.ts`.
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

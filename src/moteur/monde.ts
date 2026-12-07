@@ -76,7 +76,10 @@ export interface Batiment {
   x: number; z: number; l: number; p: number; h: number; rond?: boolean;
   porte: Position;
   interieur?: string; sortie?: boolean; dialogue?: { qui: string; texte: string }; verbe?: string; plat?: boolean;
+  choix?: Choix[]; // refonte, étape A : les choix de sa fenêtre (sinon un seul choix : son écran)
 }
+// Un choix de la fenêtre d'interaction : son nom et l'adresse de la section du jeu qu'il ouvre dans la fenêtre.
+export interface Choix { nom: string; ecran: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
@@ -136,4 +139,26 @@ export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number,
   const q = avancer(p, dx, dy, dt);
   const pos = collisionner(q, batiments, limite);
   return { ...q, x: pos.x, z: pos.z };
+}
+
+// ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------
+
+// Une fenêtre s'ouvre pour tout élément sauf une porte (Entrer) et un paillasson (Sortir), qui agissent tout de suite.
+export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie;
+
+// Les choix de la fenêtre d'un élément : sa liste (`choix`), sinon un seul choix vers son écran (son verbe comme nom).
+// Un personnage qui ne fait que parler, ou un lieu pas encore relié (le port), n'a aucun choix : la croix suffit.
+export function choixDe(b: Batiment): Choix[] {
+  if (!ouvreFenetre(b)) return [];
+  if (b.choix?.length) return b.choix;
+  return b.ecran ? [{ nom: b.verbe ?? 'Ouvrir', ecran: b.ecran }] : [];
+}
+
+// Où s'affiche le jeu une fois le joueur dans le monde : le monde seul (adresse du monde, ou retour à l'accueil : la
+// croix et les boutons « Retour » des sections y ramènent), une section dans la fenêtre par-dessus le monde, ou le
+// plein écran pendant un combat (tant que les combats ne sont pas en 3D ; Corentin, 07/12/2026).
+export type AffichageMonde = 'monde' | 'fenetre' | 'plein';
+export function affichageMonde(adresse: string, combat: boolean): AffichageMonde {
+  if (combat) return 'plein';
+  return adresse === '#monde' || adresse === '' || adresse === '#' ? 'monde' : 'fenetre';
 }

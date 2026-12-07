@@ -8,6 +8,8 @@ import { demarrerPaquets } from './paquets';
 import { nouvelleCollection } from '../../src/page/collection';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { REGLES } from '../../src/moteur';
+import { LIEUX } from '../../src/monde/lieux';
+import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
 
 const CLE = 'wbc-collection-v1';
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -26,5 +28,9 @@ if (!lire(CLE)) {
   ecrire(CLE, JSON.stringify(c));
 }
 if (!location.hash) location.replace('#monde');
+// Pour les essais automatiques (essai.mjs) : la liste des lieux, de leurs éléments et de leurs choix.
+(window as unknown as { __lieux?: unknown }).__lieux = Object.values(LIEUX).map((l) => ({
+  id: l.id, objets: l.objets.map((b) => ({ id: b.id, nom: b.nom, porte: b.porte, interieur: b.interieur ?? null, sortie: !!b.sortie, fenetre: ouvreFenetre(b), choix: choixDe(b) })),
+}));
 
 void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage());

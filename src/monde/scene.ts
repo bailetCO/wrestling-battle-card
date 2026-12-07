@@ -3,7 +3,8 @@
 // Étape 2 : l'Île principale en volumes simples (src/monde/ile-principale.ts), collisions, noms, bulle d'interaction.
 // Étape 3b : des lieux (src/monde/lieux.ts). « Entrer » téléporte dans la salle du bâtiment ; dedans, des meubles et
 // des personnages : « Utiliser » ouvre un écran actuel du jeu, « Parler » ouvre une boîte de dialogue, « Sortir » ramène
-// devant la porte. La logique est dans src/moteur/monde.ts (testée) ; les chiffres dans REGLES.monde.
+// devant la porte. Refonte, étape A : « Utiliser » et « Parler » ne dessinent plus rien ici, ils préviennent la page
+// (options.ouvrir), qui ouvre la fenêtre d'interaction et fige le personnage (figer). La logique est dans src/moteur/monde.ts (testée) ; les chiffres dans REGLES.monde.
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
@@ -14,9 +15,10 @@ import { LIEUX } from './lieux';
 
 export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde }
+// figer : une fenêtre est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void }
 export interface OptionsMonde {
-  ouvrir?: (b: Batiment) => void; // « Utiliser » un élément relié à un écran du jeu
+  ouvrir?: (b: Batiment) => void; // « Utiliser » un élément ou « Parler » à un personnage : la page ouvre sa fenêtre
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string) => void; // le nom du lieu a changé
 }
@@ -192,7 +194,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   bulle.hidden = true;
   conteneur.append(bulle);
   let devant: Batiment | null = null;
-  let dialogue: HTMLElement | null = null;
+  let fige = false;
 
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
@@ -217,22 +219,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z) };
     });
     devant = null; bulle.hidden = true;
-    dialogue?.remove(); dialogue = null;
     perso = { ...nouveauPersonnage(), angle: Math.PI };
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
     options.surLieu?.(lieu.nom);
-  }
-  function parler(b: Batiment) {
-    dialogue?.remove();
-    const d = document.createElement('div');
-    d.className = 'monde-dialogue';
-    const qui = document.createElement('b'); qui.textContent = b.dialogue!.qui;
-    const texte = document.createElement('p'); texte.textContent = b.dialogue!.texte;
-    const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'D’accord';
-    ok.addEventListener('click', () => { d.remove(); dialogue = null; });
-    d.append(qui, texte, ok);
-    conteneur.append(d);
-    dialogue = d;
   }
   const agir = () => {
     const b = devant;
@@ -243,8 +232,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (!cible || !dehors) return charger('ile');
       const dx = dehors.porte.x - dehors.x, dz = dehors.porte.z - dehors.z, d = Math.hypot(dx, dz) || 1;
       charger(cible.lieu, { x: dehors.porte.x + (dx / d) * 1.2, z: dehors.porte.z + (dz / d) * 1.2 });
-    } else if (b.dialogue) parler(b);
-    else options.ouvrir?.(b);
+    } else options.ouvrir?.(b);
   };
   bulle.addEventListener('click', agir);
 
@@ -323,7 +311,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const image = (maintenant: number) => {
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
-    const libre = doigt.actif && !dialogue;
+    const libre = doigt.actif && !fige;
     perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, lieu.objets, lieu.limite);
     corps.position.set(perso.x, SOL, perso.z);
     corps.rotation.y = perso.angle;
@@ -342,7 +330,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       t.e.hidden = !visible;
       if (visible) t.e.style.transform = `translate(${Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70)}px, ${Math.max(((1 - ecran.y) / 2) * hauteur, 90)}px) translate(-50%, -100%)`;
     }
-    const proche = dialogue ? null : batimentProche(perso, lieu.objets);
+    const proche = fige ? null : batimentProche(perso, lieu.objets);
     if (proche !== devant) {
       devant = proche;
       bulle.hidden = !proche;
@@ -358,6 +346,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   return {
     placer,
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z }),
+    figer(oui: boolean) { fige = oui; if (oui) finir(); },
     arreter() {
       cancelAnimationFrame(boucle);
       observateur.disconnect();
@@ -373,7 +362,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
       mats.forEach((m) => m.dispose());
       rendu.dispose();
-      toile.remove(); repere.remove(); ips.remove(); bulle.remove(); dialogue?.remove();
+      toile.remove(); repere.remove(); ips.remove(); bulle.remove();
       etiquettes.forEach((t) => t.e.remove());
     },
   };

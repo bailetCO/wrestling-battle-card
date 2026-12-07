@@ -932,6 +932,10 @@ export const REGLES = {
     rayonPerso: 0.45,
     distancePorte: 2.2,
     distanceEtiquette: 16,
+    // Refonte, étape A : la fenêtre d'une section, par-dessus le monde. `haut` : la bande de monde qui reste visible
+    // au-dessus d'elle ; `marge` : l'écart avec les bords de l'écran ; `entete` : la hauteur de sa barre (nom et croix).
+    // En pixels.
+    fenetre: { haut: 56, marge: 6, entete: 48 },
   },
   histoire: {
     nbEtapes: 33,

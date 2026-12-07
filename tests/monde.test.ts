@@ -155,3 +155,39 @@ test('Île principale : le départ est libre et ne touche aucune porte', () => {
   assert.deepEqual(collisionner(DEPART, BATIMENTS), DEPART);
   assert.equal(batimentProche(DEPART, BATIMENTS), null);
 });
+
+// ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------
+import { affichageMonde, choixDe, ouvreFenetre } from '../src/moteur/monde';
+
+test('fenêtre : une porte et un paillasson agissent tout de suite, tout le reste ouvre une fenêtre', () => {
+  assert.equal(ouvreFenetre({ ...bloc, interieur: 'club' }), false);
+  assert.equal(ouvreFenetre({ ...bloc, sortie: true }), false);
+  assert.equal(ouvreFenetre(bloc), true);
+  assert.equal(ouvreFenetre({ ...bloc, ecran: null, dialogue: { qui: 'A', texte: 'B' } }), true);
+});
+
+test('fenêtre : les choix d\'un élément sont sa liste, sinon un seul choix vers son écran ; un simple dialogue n\'en a pas', () => {
+  assert.deepEqual(choixDe({ ...bloc, verbe: 'Acheter' }), [{ nom: 'Acheter', ecran: '#x' }]);
+  assert.deepEqual(choixDe(bloc), [{ nom: 'Ouvrir', ecran: '#x' }]);
+  const liste = [{ nom: 'Un', ecran: '#a' }, { nom: 'Deux', ecran: '#b' }];
+  assert.deepEqual(choixDe({ ...bloc, choix: liste }), liste);
+  assert.deepEqual(choixDe({ ...bloc, ecran: null, dialogue: { qui: 'A', texte: 'B' } }), []);
+  assert.deepEqual(choixDe({ ...bloc, interieur: 'club' }), []);
+});
+
+test('fenêtre : dans tous les lieux, chaque élément relié à un écran propose au moins un choix', () => {
+  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
+    if (b.ecran && ouvreFenetre(b)) assert.ok(choixDe(b).length > 0, `${lieu.id}/${b.id}`);
+    for (const c of choixDe(b)) assert.ok(c.nom.length > 0 && c.ecran.startsWith('#'), `${lieu.id}/${b.id}`);
+  }
+});
+
+test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil ramène au monde, un combat prend tout l\'écran', () => {
+  assert.equal(affichageMonde('#monde', false), 'monde');
+  assert.equal(affichageMonde('', false), 'monde');
+  assert.equal(affichageMonde('#', false), 'monde');
+  assert.equal(affichageMonde('#boutique', false), 'fenetre');
+  assert.equal(affichageMonde('#menu', false), 'fenetre');
+  assert.equal(affichageMonde('#arene', true), 'plein');
+  assert.equal(affichageMonde('#monde', true), 'plein');
+});
