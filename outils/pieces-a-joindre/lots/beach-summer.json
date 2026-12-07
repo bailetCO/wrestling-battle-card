@@ -3996,6 +3996,184 @@
     "generations/beach-resul/rare.png"
    ],
    "sortie": "generations/beach-resul/rare-v2.png"
+  },
+  {
+   "id": "refaire-beach-eric-epique-v2",
+   "nom": "Eric — Épique — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Épique (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Eric » (Épique) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Eric, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Eric (barbe épaisse brun-roux grisonnante bien taillée, cheveux courts châtain, regard dur et calme, bras épais couverts de tatouages, la quarantaine, carrure solide) ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — DEMI-FINALE DU TOURNOI DE BEACH WRESTLING : Eric ramasse les deux jambes de son adversaire en bleu (double jambe) et le couche dans le sable.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une crique turquoise entourée de falaises ocre et de pins, en fin d'après-midi dorée ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : contre-plongée héroïque.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). À l'entraînement ou à la baignade : short de bain ou débardeur aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : L'image est très bien, mais les jambes du lutteur en bleu rentrent dans le corps d'Eric. Garde tout le reste et corrige seulement ça : les jambes du lutteur en bleu passent SOUS le bras gauche d'Eric, bien visibles, sans traverser son corps.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Eric",
+     "public/createurs/eric/classique/champion.webp"
+    ],
+    [
+     "Eric (autre carte)",
+     "public/createurs/eric/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-03.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-33.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-eric/epique.png"
+   ],
+   "sortie": "generations/beach-eric/epique-v2.png"
+  },
+  {
+   "id": "refaire-beach-jo-legendaire-v2",
+   "nom": "Jo — Légendaire — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Légendaire (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Jo » (Légendaire) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Jo, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Jo (femme d'environ 30 ans, longs cheveux blonds ondulés (lâchés ou en queue de cheval), yeux bleus, visage fin, regard intense, silhouette très musclée et athlétique, genouillère blanche au genou droit) ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\n- Images 6, 7 : photos d'un vrai tournoi de beach wrestling, UNIQUEMENT pour l'ambiance du décor (sable, paillotes, mer, installations). Ne reprends ni les personnes, ni les logos, ni les sponsors, ni les drapeaux, ni les écritures.\nSCÈNE — GRANDE FINALE DU TOURNOI DE BEACH WRESTLING : Jo projette son adversaire en bleu dans un énorme nuage de sable devant les tribunes pleines.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une large plage de sable brun foncé au bord d'une mer grise et agitée, rangées de paillotes en paille et de transats blancs, fanions colorés tendus entre elles, plusieurs cercles de lutte côte à côte, une tribune couverte en structure métallique noire, au coucher du soleil flamboyant ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan large qui montre bien le décor.\n- TENUE : brassière de sport et short de lutte moulant rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint, pieds nus ; l'adversaire porte la même coupe en bleu (#1F4FA8). À l'entraînement ou à la baignade : tenue de sport ou maillot de bain une pièce sportif, aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Le corps de la lutteuse en bleu est mal dessiné : il lui manque un bras et on dirait qu'il manque une jambe. Redessine-la avec un corps entier et cohérent (1 tête, 2 bras, 2 jambes, torse et bassin bien reliés), dans une position de projection réaliste. Garde absolument le sable projeté, c'est une très bonne idée.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Jo",
+     "public/createurs/jo/classique/champion.webp"
+    ],
+    [
+     "Jo (autre carte)",
+     "public/createurs/jo/noel/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-31.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-23.png"
+    ],
+    [
+     "Ambiance du décor 1",
+     "@page/pose-40.png"
+    ],
+    [
+     "Ambiance du décor 2",
+     "@page/pose-42.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-jo/legendaire.png"
+   ],
+   "sortie": "generations/beach-jo/legendaire-v2.png"
+  },
+  {
+   "id": "refaire-beach-rifat-epique-v2",
+   "nom": "Rifat — Épique — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Épique (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Rifat » (Épique) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Rifat, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Rifat (adolescent d'environ 16 ans (respecte son âge réel, ne le vieillis pas), cheveux noirs courts, sourcils épais, yeux sombres, visage fin, silhouette jeune et sèche) ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — DEMI-FINALE DU TOURNOI DE BEACH WRESTLING : Rifat réussit une projection par-dessus l'épaule, son adversaire en bleu vole au-dessus du sable.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : un lagon turquoise bordé de cocotiers, sable blanc très fin, en fin d'après-midi dorée ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan moyen de trois quarts.\n- TENUE : t-shirt de lycra (rashguard) et short de lutte rouge profond (#C8202F) à liserés or (#E8B64C), petit logo joint, pieds nus ; l'adversaire, du même âge, porte la même tenue en bleu (#1F4FA8). Image sobre et adaptée à un adolescent.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Il manque un bras au lutteur en rouge (Rifat), et le bras qui existe est fusionné avec celui du lutteur en bleu. Redessine les deux lutteurs avec chacun 2 bras bien attachés aux épaules, des mains qui saisissent clairement, et aucun membre fusionné ou qui traverse l'autre corps.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Rifat",
+     "public/createurs/rifat/classique/champion.webp"
+    ],
+    [
+     "Rifat (autre carte)",
+     "public/createurs/rifat/noel/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-16.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-02.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-rifat/epique.png"
+   ],
+   "sortie": "generations/beach-rifat/epique-v2.png"
+  },
+  {
+   "id": "refaire-beach-rifat-legendaire-v2",
+   "nom": "Rifat — Légendaire — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Légendaire (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Rifat » (Légendaire) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Rifat, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Rifat (adolescent d'environ 16 ans (respecte son âge réel, ne le vieillis pas), cheveux noirs courts, sourcils épais, yeux sombres, visage fin, silhouette jeune et sèche) ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — GRANDE FINALE DU TOURNOI DE BEACH WRESTLING : Rifat soulève son adversaire en bleu en ceinture très haut au-dessus du sable, la foule debout.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une plage tropicale aux rochers volcaniques noirs où les vagues éclatent en écume, au crépuscule violet, projecteurs allumés ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan dynamique proche de l'action.\n- TENUE : t-shirt de lycra (rashguard) et short de lutte rouge profond (#C8202F) à liserés or (#E8B64C), petit logo joint, pieds nus ; l'adversaire, du même âge, porte la même tenue en bleu (#1F4FA8). Image sobre et adaptée à un adolescent.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Le corps du lutteur en bleu est mal dessiné. Redessine-le avec un corps entier et cohérent (1 tête, 2 bras, 2 jambes, torse et bassin bien reliés), dans une position réaliste pour cette prise ; garde Rifat et le reste de la scène.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Rifat",
+     "public/createurs/rifat/classique/champion.webp"
+    ],
+    [
+     "Rifat (autre carte)",
+     "public/createurs/rifat/noel/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-36.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-02.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-rifat/legendaire.png"
+   ],
+   "sortie": "generations/beach-rifat/legendaire-v2.png"
+  },
+  {
+   "id": "refaire-beach-tony-epique-v2",
+   "nom": "Sensei Tony — Épique — version 2",
+   "groupe": "À refaire (remarques de Corentin)",
+   "quoi": "Carte Beach Épique (1024 × 1536, verticale)",
+   "prompt": "Tu vas créer l'illustration de la carte « Sensei Tony » (Épique) de la série « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique.\n- Images 1 et 2 : Sensei Tony, sur ses cartes déjà dans le jeu. C'est la MÊME PERSONNE dans toutes les séries du jeu : garde son IDENTITÉ et les TRAITS DE SON VISAGE exactement, parfaitement reconnaissable pour qui connaît cette personne : Sensei Tony (cheveux bruns foncés courts coiffés vers l'arrière, visage large et carré, mâchoire forte, peau hâlée, la quarantaine, carrure massive et très musclée) ; même forme du visage, mêmes yeux, même nez, même bouche, même coiffure, même barbe, même carrure, même couleur de peau, même âge, et le même rendu que l'image 1. Seuls le décor, la tenue et l'action changent.\n- Image 3 : le logo WBC (sur la tenue et les panneaux, petit et sobre).\n- Images 4, 5 : photos de beach wrestling qui servent UNIQUEMENT de modèle pour la posture, la prise et le cadrage. Ne reprends RIEN d'autre de ces photos : ni les visages, ni les personnes, ni les tenues, ni les drapeaux, ni les logos, ni les sponsors, ni les écritures.\nSCÈNE — DEMI-FINALE DU TOURNOI DE BEACH WRESTLING : Sensei Tony réussit une projection de hanche, l'adversaire en bleu tourne dans les airs.\n- DÉCOR (propre à cette carte, différent des autres cartes de la série) : une île paradisiaque au pied de montagnes vertes couvertes de jungle, cascade au loin, un après-midi brûlant, air qui tremble de chaleur ; sur place : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des tentes, une arche gonflable turquoise et des panneaux qui ne montrent QUE le logo WBC joint (aucun mot), des tribunes avec un public inventé.\n- CADRAGE : plan large qui montre bien le décor.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). À l'entraînement ou à la baignade : short de bain ou débardeur aux mêmes couleurs.\n- Style des cartes du jeu : un peu réel mais DESSINÉ façon manga sportif (pas une photo, pas un rendu photoréaliste) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes (partenaires, adversaires, arbitre, public) sont des personnages inventés, au visage différent de toutes les photos jointes.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains et pieds corrects, aucun membre en trop ni fondu dans un autre corps.\n- Aucune marque, aucun logo de sponsor ou de fédération, aucun drapeau, aucun anneau olympique, aucun mot écrit, aucun chiffre, pas de cadre, pas de bordure, pas de signature : le jeu ajoute le cadre, le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et action principale entre 15 % et 55 % de la hauteur, rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques s'y affichent), et RIEN d'important à moins de 7 % des bords (un cadre décoré viendra se poser par-dessus).\n\nÀ REFAIRE — je te joins aussi en dernière image la version déjà générée de cette carte. Garde sa scène, son décor, son cadrage, ses couleurs et le visage, et corrige ceci : Les deux corps sont fusionnés et mal dessinés. Redessine les deux lutteurs bien séparés et lisibles : chacun avec 1 tête, 2 bras, 2 jambes, on voit clairement où commence et où finit chaque corps, aucun membre qui traverse l'autre.",
+   "note": "Joindre aussi l'image déjà générée (joindreAussi) : on garde sa scène, son décor et son cadrage.",
+   "pieces": [
+    [
+     "Sensei Tony",
+     "public/createurs/tony/classique/champion.webp"
+    ],
+    [
+     "Sensei Tony (autre carte)",
+     "public/createurs/tony/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Pose 1 (modèle de posture)",
+     "@page/pose-04.png"
+    ],
+    [
+     "Pose 2 (modèle de posture)",
+     "@page/pose-31.png"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/beach-tony/epique.png"
+   ],
+   "sortie": "generations/beach-tony/epique-v2.png"
   }
  ]
 }
