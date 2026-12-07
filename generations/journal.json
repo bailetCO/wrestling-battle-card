@@ -386,5 +386,6 @@
   {"id": "yalouz-expressions-yalouz", "niveau": "decu", "fichier": "generations/yalouz-yalouz/expressions/decu.png", "date": "2026-12-07T19:26"},
   {"id": "yalouz-expressions-yalouz", "niveau": "encourageant", "fichier": "generations/yalouz-yalouz/expressions/encourageant.png", "date": "2026-12-07T19:22"},
   {"id": "yalouz-expressions-yalouz", "niveau": "malin", "fichier": "generations/yalouz-yalouz/expressions/malin.png", "date": "2026-12-07T19:11"},
-  {"id": "yalouz-expressions-yalouz", "niveau": "neutre", "fichier": "generations/yalouz-yalouz/expressions/neutre.png", "date": "2026-12-07T19:05"}
+  {"id": "yalouz-expressions-yalouz", "niveau": "neutre", "fichier": "generations/yalouz-yalouz/expressions/neutre.png", "date": "2026-12-07T19:05"},
+  {"id": "yalouz-expressions-yalouz", "niveau": "surpris", "fichier": "generations/yalouz-yalouz/expressions/surpris.png", "date": "2026-12-07T19:19"}
 ]
