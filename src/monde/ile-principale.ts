@@ -8,13 +8,13 @@ import type { Batiment, Position } from '../moteur/monde';
 type Cote = 'nord' | 'sud' | 'est' | 'ouest';
 const ECART_PORTE = 1.1; // la porte est un peu devant le mur
 
-function maison(id: string, nom: string, ecran: string | null, x: number, z: number, l: number, p: number, h: number, cote: Cote): Batiment {
+export function maison(id: string, nom: string, ecran: string | null, x: number, z: number, l: number, p: number, h: number, cote: Cote, plus: Partial<Batiment> = {}): Batiment {
   const porte: Position =
     cote === 'sud' ? { x, z: z + p / 2 + ECART_PORTE } :
     cote === 'nord' ? { x, z: z - p / 2 - ECART_PORTE } :
     cote === 'est' ? { x: x + l / 2 + ECART_PORTE, z } :
     { x: x - l / 2 - ECART_PORTE, z };
-  return { id, nom, ecran, x, z, l, p, h, porte };
+  return { id, nom, ecran, x, z, l, p, h, porte, ...plus };
 }
 
 // Couleur de chaque maison (affichage seulement, palette WBC).
@@ -24,14 +24,14 @@ export const COULEURS: Record<string, number> = {
 };
 
 export const BATIMENTS: Batiment[] = [
-  maison('club', 'Maison du club', '#club', 0, -15, 10, 6, 5.5, 'sud'),
-  maison('lutteur', 'Maison du lutteur', '#profil', -14, -9, 5, 5, 4, 'est'),
-  maison('quetes', 'Tableau des quêtes', '#quetes', -8, 6, 3.2, 0.5, 2.4, 'sud'),
-  maison('lettres', 'Boîte aux lettres', '#recompenses', -4.6, 6.6, 1, 1, 1.6, 'sud'),
-  maison('boutique', 'Boutique', '#boutique', 14, -7, 6, 5, 4, 'ouest'),
-  maison('vestiaire', 'Vestiaire', '#collection', 15, 5, 5, 4, 3.5, 'ouest'),
-  maison('forge', 'Forge', '#fusion', -14, 4, 5, 5, 4, 'est'),
-  { ...maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud'), rond: true },
+  maison('club', 'Maison du club', null, 0, -15, 10, 6, 5.5, 'sud', { interieur: 'club' }),
+  maison('lutteur', 'Maison du lutteur', null, -14, -9, 5, 5, 4, 'est', { interieur: 'lutteur' }),
+  maison('quetes', 'Tableau des quêtes', '#quetes', -8, 6, 3.2, 0.5, 2.4, 'sud', { verbe: 'Lire' }),
+  maison('lettres', 'Boîte aux lettres', '#recompenses', -4.6, 6.6, 1, 1, 1.6, 'sud', { verbe: 'Ouvrir' }),
+  maison('boutique', 'Boutique', null, 14, -7, 6, 5, 4, 'ouest', { interieur: 'boutique' }),
+  maison('vestiaire', 'Vestiaire', null, 15, 5, 5, 4, 3.5, 'ouest', { interieur: 'vestiaire' }),
+  maison('forge', 'Forge', null, -14, 4, 5, 5, 4, 'est', { interieur: 'forge' }),
+  maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud', { rond: true, verbe: 'Voir' }),
   maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord'),
 ];
 

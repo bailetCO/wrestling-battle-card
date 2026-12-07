@@ -68,18 +68,36 @@ export function rapprocher(de: number, vers: number, dt: number): number {
 // Une maison : un bloc posé à plat (rectangle de largeur `l` sur l'axe x et de profondeur `p` sur l'axe z, centré en
 // (x, z)), ou un rond de diamètre `l` (`rond`). Sa porte est le point devant lequel la bulle « Entrer » apparaît.
 // `ecran` : l'adresse de l'écran actuel du jeu qu'elle ouvre (null : pas encore d'écran, par exemple le port).
+// Étape 3b (interactions) : un élément peut aussi mener à l'intérieur d'un bâtiment (`interieur` : identifiant du lieu),
+// faire sortir (`sortie`), ou porter un dialogue (`dialogue`). `verbe` : le mot de la bulle (« Utiliser » par défaut).
+// `plat` : posé au sol (tapis, paillasson), on marche dessus.
 export interface Batiment {
   id: string; nom: string; ecran: string | null;
   x: number; z: number; l: number; p: number; h: number; rond?: boolean;
   porte: Position;
+  interieur?: string; sortie?: boolean; dialogue?: { qui: string; texte: string }; verbe?: string; plat?: boolean;
+}
+// Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
+export interface Limite { l: number; p: number }
+// Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string } }
+
+// Le mot de la bulle d'interaction d'un élément.
+export function verbeDe(b: Batiment): string {
+  if (b.interieur) return `Entrer · ${b.nom}`;
+  if (b.sortie) return 'Sortir';
+  if (b.dialogue) return `Parler · ${b.nom}`;
+  if (b.ecran) return `${b.verbe ?? 'Utiliser'} · ${b.nom}`;
+  return b.nom;
 }
 
 // Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
 // de les traverser. Puis il reste sur l'île.
-export function collisionner(pos: Position, batiments: readonly Batiment[]): Position {
+export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Limite | null = null): Position {
   const r = REGLES.monde.rayonPerso;
   let { x, z } = pos;
   for (const b of batiments) {
+    if (b.plat) continue;
     if (b.rond) {
       const min = b.l / 2 + r, dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz);
       if (d < min) {
@@ -96,6 +114,10 @@ export function collisionner(pos: Position, batiments: readonly Batiment[]): Pos
     if (sortieX < sortieZ) x = b.x + Math.sign(dx || 1) * demiL;
     else z = b.z + Math.sign(dz || 1) * demiP;
   }
+  if (limite) { // intérieur : on reste entre les murs
+    const mx = limite.l / 2 - r, mz = limite.p / 2 - r;
+    return { x: Math.min(Math.max(x, -mx), mx), z: Math.min(Math.max(z, -mz), mz) };
+  }
   return resterSurIle({ x, z });
 }
 
@@ -110,8 +132,8 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 }
 
 // Avancer en tenant compte des maisons.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[]): Personnage {
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Limite | null = null): Personnage {
   const q = avancer(p, dx, dy, dt);
-  const pos = collisionner(q, batiments);
+  const pos = collisionner(q, batiments, limite);
   return { ...q, x: pos.x, z: pos.z };
 }

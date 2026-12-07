@@ -7,24 +7,27 @@
 import { REGLES } from '../../moteur';
 import { adminConnu } from '../admin';
 import { versionApercu } from '../canal';
-import { BATIMENTS } from '../../monde/ile-principale';
 import { conseilDarius } from '../coup-de-pouce';
-import { app, echap } from './commun';
+import { S, app, echap } from './commun';
 import { etatJoueur } from './coup-de-pouce';
 
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { ouvrir?: (b: { id: string; ecran: string | null }) => void }) => Lance }
+interface Ou { lieu: string; x: number; z: number }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { ouvrir?: (b: { id: string; ecran: string | null }) => void; depart?: Ou | null; surLieu?: (nom: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 let enCours: Lance | null = null;
 let minuteur = 0;
-// Maison dont le joueur vient de passer la porte (null : il n'est pas parti du monde par une porte).
+// Le joueur a quitté le monde en utilisant un élément (meuble, panneau) : le retour de l'écran le ramène au monde.
 let porteQuittee: string | null = null;
+// Où il était dans le monde (lieu et position), pour l'y remettre à son retour.
+let memo: Ou | null = null;
 
 export const mondeOuvert = () => versionApercu || adminConnu();
 
 // Quitter l'écran (changement d'adresse) arrête la 3D et libère la mémoire du téléphone.
 export function arreterMonde() {
+  if (enCours) memo = enCours.etat();
   enCours?.arreter();
   enCours = null;
   clearTimeout(minuteur);
@@ -87,19 +90,21 @@ export function ecranMonde() {
   app.innerHTML = `<main class="monde">
     <div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
-    <p class="monde-titre">Monde ouvert · étape 3</p>
+    <p class="monde-titre" id="monde-titre">Monde ouvert</p>
     <p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>
   </main>`;
   app.querySelector('[data-menus]')!.addEventListener('click', () => { porteQuittee = null; location.hash = '#menu'; });
   const scene = document.getElementById('monde-scene')!;
-  const retour = porteQuittee;
   porteQuittee = null;
   chargerModule()
     .then((m) => {
       if (!document.body.contains(scene)) return; // le joueur est déjà reparti
       document.getElementById('monde-charge')?.remove();
+      if (memo) document.getElementById('monde-aide')?.remove();
       enCours = m.lancerMonde(scene, {
+        depart: memo,
+        surLieu: (nom) => { const t = document.getElementById('monde-titre'); if (t) t.textContent = nom; },
         ouvrir: (b) => {
           if (!b.ecran) return;
           porteQuittee = b.id;
@@ -107,13 +112,6 @@ export function ecranMonde() {
         },
       });
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
-      // De retour d'une maison : devant sa porte, un pas plus loin que la bulle (elle ne s'ouvre pas toute seule).
-      const b = BATIMENTS.find((x) => x.id === retour);
-      if (b) {
-        const dx = b.porte.x - b.x, dz = b.porte.z - b.z, d = Math.hypot(dx, dz) || 1;
-        enCours.placer(b.porte.x + (dx / d) * 1.4, b.porte.z + (dz / d) * 1.4);
-        document.getElementById('monde-aide')?.remove();
-      }
       scene.addEventListener('pointerdown', () => document.getElementById('monde-aide')?.remove(), { once: true });
       scene.addEventListener('touchstart', () => document.getElementById('monde-aide')?.remove(), { once: true, passive: true });
       brancherCoupDePouce(scene);
@@ -122,4 +120,22 @@ export function ecranMonde() {
       const c = document.getElementById('monde-charge');
       if (c) c.textContent = 'Le monde n’a pas pu se charger. Vérifiez la connexion, puis revenez.';
     });
+}
+
+// Bouton « Monde », sur tous les écrans du jeu quand le monde est ouvert (aperçu d'essai, administrateur) : le retour
+// au monde, toujours au même endroit. Jamais pendant un combat, le tutoriel ou un combat en ligne.
+let boutonMonde: HTMLButtonElement | null = null;
+let surveille = false;
+export function majBoutonMonde() {
+  if (!surveille) { surveille = true; new MutationObserver(() => majBoutonMonde()).observe(app, { childList: true }); }
+  const visible = mondeOuvert() && location.hash !== '#monde' && !!S.collection.coach && !S.partie && S.mode !== 'ligne' && !S.engage && !S.tuto;
+  if (!visible) { boutonMonde?.remove(); boutonMonde = null; return; }
+  if (boutonMonde) return;
+  boutonMonde = document.createElement('button');
+  boutonMonde.type = 'button';
+  boutonMonde.className = 'retour-monde';
+  boutonMonde.textContent = '↩ Monde';
+  boutonMonde.setAttribute('aria-label', 'Retourner dans le monde ouvert');
+  boutonMonde.addEventListener('click', () => { porteQuittee = null; location.hash = '#monde'; });
+  document.body.append(boutonMonde);
 }

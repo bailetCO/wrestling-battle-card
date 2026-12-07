@@ -70,6 +70,8 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 // ---------- Étape 2 : l'Île principale ----------
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
+import { LIEUX } from '../src/monde/lieux';
+import { verbeDe } from '../src/moteur/monde';
 
 const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
 const rond: Batiment = { id: 'r', nom: 'Rond', ecran: '#y', x: 10, z: 0, l: 4, p: 4, h: 3, rond: true, porte: { x: 10, z: 3 } };
@@ -114,10 +116,39 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
   }
 });
 
-test('Île principale : chaque maison ouvre un écran qui existe déjà dans le jeu', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass'];
-  for (const b of BATIMENTS) if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
-  assert.equal(BATIMENTS.filter((b) => b.ecran).length, ECRANS.length);
+test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire'];
+  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
+    if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
+    if (b.interieur) assert.ok(LIEUX[b.interieur], `${b.id} → intérieur ${b.interieur}`);
+    assert.ok(b.ecran || b.interieur || b.sortie || b.dialogue || b.id === 'port', `${b.id} ne mène nulle part`);
+    assert.ok(verbeDe(b).length > 0);
+  }
+});
+
+test('intérieurs : une sortie qui ramène devant le bon bâtiment, des éléments entre les murs, des portes atteignables', () => {
+  for (const lieu of Object.values(LIEUX)) {
+    if (!lieu.limite) continue;
+    assert.equal(lieu.objets.filter((b) => b.sortie).length, 1, `${lieu.id} : une sortie`);
+    const dehors = LIEUX[lieu.dehors!.lieu].objets.find((b) => b.id === lieu.dehors!.objet);
+    assert.equal(dehors?.interieur, lieu.id);
+    for (const b of lieu.objets) {
+      assert.ok(Math.abs(b.x) + b.l / 2 <= lieu.limite.l / 2 + 1e-9 && Math.abs(b.z) + b.p / 2 <= lieu.limite.p / 2 + 1e-9, `${lieu.id}/${b.id} dépasse les murs`);
+      const porte = collisionner(b.porte, lieu.objets, lieu.limite);
+      proche(porte.x, b.porte.x, 1e-9); proche(porte.z, b.porte.z, 1e-9);
+      assert.equal(batimentProche(b.porte, lieu.objets)?.id, b.id, `${lieu.id} : la porte de ${b.id}`);
+    }
+    assert.deepEqual(collisionner(lieu.depart, lieu.objets, lieu.limite), lieu.depart);
+    assert.equal(batimentProche(lieu.depart, lieu.objets), null, `${lieu.id} : départ loin de toute bulle`);
+  }
+});
+
+test('intérieur : on ne traverse pas les murs, et on marche sur un tapis', () => {
+  const club = LIEUX.club;
+  const p = collisionner({ x: 50, z: -50 }, club.objets, club.limite);
+  proche(p.x, club.limite!.l / 2 - R.rayonPerso); proche(p.z, -club.limite!.p / 2 + R.rayonPerso);
+  const tapis = club.objets.find((b) => b.plat && !b.sortie)!;
+  assert.deepEqual(collisionner({ x: tapis.x, z: tapis.z }, club.objets, club.limite), { x: tapis.x, z: tapis.z });
 });
 
 test('Île principale : le départ est libre et ne touche aucune porte', () => {

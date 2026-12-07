@@ -1799,6 +1799,14 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   pas les maisons (il glisse le long des murs) ; le nom d'une maison flotte au-dessus d'elle quand on s'approche
   (`distanceEtiquette`) ; devant une porte (`distancePorte`), la bulle « Entrer · <nom> » ouvre l'écran actuel. Essais
   sur l'aperçu d'essai séparé du jeu (`outils/apercu-monde/`), où la bulle annonce seulement l'écran.
+- **Étape 3, vrais écrans et intérieurs** (07/12/2026) : les lieux sont décrits dans `src/monde/lieux.ts` (l'île et
+  l'intérieur de 5 bâtiments : Maison du club, Maison du lutteur, Boutique, Vestiaire, Forge). Quatre interactions,
+  annoncées par la bulle : « Entrer » (téléporte dans la salle du bâtiment), « Sortir » (paillasson vert, retour devant
+  la porte), « Parler » (boîte de dialogue d'un personnage), et un verbe d'usage (« Acheter · Comptoir », « Fusionner ·
+  Enclume », « Lire · Tableau des quêtes »…) qui ouvre l'écran actuel du jeu. Au retour d'un écran, le joueur retrouve
+  le monde au même endroit. Bouton « ↩ Monde » sur tous les écrans du jeu (hors combat) et bouton « ☰ Menus » dans le
+  monde ; conseil de Darius après 5 s sans toucher l'écran. Aperçu d'essai avec le vrai jeu et une partie fictive,
+  coupé du serveur : `outils/apercu-jeu/`.
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

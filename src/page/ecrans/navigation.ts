@@ -29,11 +29,12 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
-import { arreterMonde, ecranMonde, retourVersMonde } from './monde';
+import { arreterMonde, ecranMonde, majBoutonMonde, retourVersMonde } from './monde';
 
 // ---------- Navigation ----------
 
 export function route() {
+  setTimeout(majBoutonMonde, 0); // bouton « Monde » (retour au monde ouvert), une fois l'écran dessiné
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
   // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).

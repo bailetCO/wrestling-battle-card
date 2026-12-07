@@ -4209,3 +4209,8 @@ body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }
 .monde-conseil button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid #3a5a8f; background: transparent; color: #eef2f8; font-weight: 700; font-size: 15px; }
 .monde-conseil .mc-aller { background: #f2a33a; border-color: #f2a33a; color: #061127; }
 @media (prefers-reduced-motion: reduce) { .monde-darius { animation: none; } }
+.retour-monde { position: fixed; right: 12px; bottom: calc(118px + env(safe-area-inset-bottom)); z-index: 60; min-height: 46px; padding: 10px 16px; border: 2px solid #e8b64c; border-radius: 24px; background: #0e2a5a; color: #eef2f8; font: 800 15px system-ui, -apple-system, sans-serif; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); cursor: pointer; }
+.monde-dialogue { position: absolute; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 6; padding: 16px; border-radius: 18px; background: #0e2a5a; border: 2px solid #e8b64c; color: #eef2f8; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.monde-dialogue b { color: #e8b64c; font-size: 16px; }
+.monde-dialogue p { margin: 6px 0 14px; font-size: 16px; line-height: 1.45; }
+.monde-dialogue button { width: 100%; min-height: 46px; border: 0; border-radius: 14px; background: #f2a33a; color: #061127; font-weight: 800; font-size: 16px; }
