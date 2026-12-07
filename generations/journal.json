@@ -142,5 +142,9 @@
   {"id": "classique-axel", "niveau": "champion", "fichier": "generations/classique-axel/champion.png", "date": "2026-12-06T21:52"},
   {"id": "classique-axel", "niveau": "epique", "fichier": "generations/classique-axel/epique.png", "date": "2026-12-06T21:45"},
   {"id": "classique-axel", "niveau": "legendaire", "fichier": "generations/classique-axel/legendaire.png", "date": "2026-12-06T21:48"},
-  {"id": "classique-axel", "niveau": "presentation", "fichier": "generations/classique-axel/presentation.png", "date": "2026-12-06T21:54"}
+  {"id": "classique-axel", "niveau": "presentation", "fichier": "generations/classique-axel/presentation.png", "date": "2026-12-06T21:54"},
+  {"id": "classique-stephan", "niveau": "champion", "fichier": "generations/classique-stephan/champion.png", "date": "2026-12-06T22:03"},
+  {"id": "classique-stephan", "niveau": "epique", "fichier": "generations/classique-stephan/epique.png", "date": "2026-12-06T21:57"},
+  {"id": "classique-stephan", "niveau": "legendaire", "fichier": "generations/classique-stephan/legendaire.png", "date": "2026-12-06T22:00"},
+  {"id": "classique-stephan", "niveau": "presentation", "fichier": "generations/classique-stephan/presentation.png", "date": "2026-12-06T22:06"}
 ]
