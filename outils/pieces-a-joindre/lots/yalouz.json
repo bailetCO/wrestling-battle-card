@@ -1,0 +1,668 @@
+{
+ "titre": "Pièces à joindre — Yalouz",
+ "soustitre": "Yalouz père et Yanis, sponsors : cartes Créateur, Classique, Noël et Beach (un simple rappel de la marque), puis l'événement Yalouz (cartes d'événement, expressions, bannières, fonds d'écran : les produits au cœur de l'image). Commencer par les 2 cartes Créateur. Aucun logo France Lutte tant que la fédération n'a pas donné son accord.",
+ "cle": "wbc-pieces-yalouz",
+ "fiches": [
+  {
+   "id": "createur-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Yalouz : cartes (rappel de la marque)",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- MARQUE, UN SIMPLE RAPPEL : le seul signe de la marque est le petit logo « YZ » blanc (image jointe « Logo YZ ») sur son vêtement, à la poitrine, discret. Aucun autre produit, aucune enseigne, aucun mot écrit.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nIMAGE 1 — CARTE CRÉATEUR, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés. Yalouz en doudoune sans manches noire au petit logo YZ sur un polo noir, debout au bord d'un tapis de lutte dans une grande salle de compétition de nuit, les bras croisés, il regarde un jeune lutteur (de dos, flou) s'échauffer, petit sourire fier de celui qui a tout vu ; projecteurs et gradins dans la pénombre.\n\nIMAGE 2 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yalouz en doudoune noire au logo YZ, pouce levé, sourire chaleureux.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-yalouz/champion.png",
+    "presentation": "generations/createur-yalouz/presentation.png"
+   }
+  },
+  {
+   "id": "createur-yanis",
+   "nom": "Yanis",
+   "groupe": "Yanis : cartes (rappel de la marque)",
+   "quoi": "Carte Créateur (Champion du Monde) + présentation",
+   "prompt": "Tu vas créer l'illustration de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- Style des cartes du jeu (comme la carte jointe « style ») : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- MARQUE, UN SIMPLE RAPPEL : le seul signe de la marque est le petit logo « YZ » blanc (image jointe « Logo YZ ») sur son vêtement, à la poitrine, discret. Aucun autre produit, aucune enseigne, aucun mot écrit.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nIMAGE 1 — CARTE CRÉATEUR, niveau CHAMPION DU MONDE, format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés. Yanis en tee-shirt rouge moulant au petit logo YZ blanc, au centre d'un tapis de lutte dans une salle d'entraînement de nuit, il montre une prise de bras à deux jeunes lutteurs attentifs (inventés), un genou au sol, grand sourire, son visage tourné vers nous ; lumière chaude de projecteur.\n\nIMAGE 2 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yanis en tee-shirt rouge au logo YZ, bras croisés, grand sourire.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Carte Créateur (style)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/createur-yanis/champion.png",
+    "presentation": "generations/createur-yanis/presentation.png"
+   }
+  },
+  {
+   "id": "classique-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Yalouz : cartes (rappel de la marque)",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu : même personne, même style, NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo WBC joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo WBC joint brodé sur la poitrine. RAPPEL DE LA MARQUE : un tout petit logo « YZ » blanc (image jointe) sur la cuisse du maillot, rien d'autre. L'adversaire porte la même coupe en bleu (#1F4FA8), sans logo YZ.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nCARTE CLASSIQUE, une image par message (même personne, même maillot, une scène différente par niveau, de plus en plus spectaculaire), chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau ÉPIQUE : Yalouz, assis sur la chaise du coin, lunettes sur le nez, il serre calmement la sangle de ses chaussures de lutte, la salle encore vide, lumière bleue froide.\nIMAGE 2 — niveau LÉGENDAIRE : Yalouz, il bloque l'attaque de son adversaire en maillot bleu et le retourne au sol d'un bras roulé puissant, l'arbitre penché, la foule debout, son visage calme tourné vers nous.\nIMAGE 3 — niveau CHAMPION DU MONDE : Yalouz, debout au centre du tapis, il remet ses lunettes d'une main et lève l'autre poing, médaille d'or au cou, sourire tranquille de patriarche, confettis dorés et projecteurs.\nIMAGE 4 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yalouz en maillot WBC, bras croisés.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-yalouz/epique.png",
+    "legendaire": "generations/classique-yalouz/legendaire.png",
+    "champion": "generations/classique-yalouz/champion.png",
+    "presentation": "generations/classique-yalouz/presentation.png"
+   }
+  },
+  {
+   "id": "noel-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Yalouz : cartes (rappel de la marque)",
+   "quoi": "Carte Noël (groupe maillot WBC) : Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël de la carte de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu.\n- Style de la série Noël (comme la carte Noël jointe, même marché) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière chaude de fête, flocons.\n- TENUE : un maillot de lutte (singlet) aux couleurs du jeu : bleu tapis (#0E2A5A à #17396F), bandes orange (#F2A33A) et fins liserés or (#E8B64C), sans logo ni lettre, avec par-dessus une doudoune sans manches noire au petit logo YZ blanc (image jointe), et un bonnet de père Noël.\n- DÉCOR : le marché de Noël WBC, la nuit sous la neige. Il tient le stand Yalouz : un chalet en bois décoré de guirlandes et de branches de sapin, lanternes orange et or, neige sur le toit ; le logo YZ et le mot YALOUZ sur l'enseigne du chalet ; à l'intérieur, quelques maillots de lutte et tee-shirts sur un portant (sobre, sans autre écriture). En arrière-plan, décalés sur la gauche : d'autres chalets du marché (sans logo ni texte) ; au fond à gauche, une patinoire avec le logo WBC joint au centre de la glace, où des lutteurs en maillot essaient le patin et tombent.\n- Le logo YZ et le mot YALOUZ seulement sur sa doudoune et sur l'enseigne ; le logo WBC seulement sur la patinoire.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Les autres personnes sont des personnages inventés. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n\nUne image par message, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau LÉGENDAIRE : Yalouz, derrière le comptoir du chalet Yalouz, il enfile une doudoune noire YZ à un jeune lutteur ravi (inventé) pour la lui faire essayer, tasse de chocolat chaud fumante posée à côté, pile de tee-shirts pliés sur le comptoir.\nIMAGE 2 — niveau CHAMPION DU MONDE : Yalouz, debout devant le chalet Yalouz pris d'assaut par la foule, il lance des tee-shirts roulés vers les mains tendues comme un père Noël qui distribue ses cadeaux, grand rire, sacs qui passent au-dessus des têtes, confettis dorés et flocons.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Noël du marché (style et décor)",
+     "public/createurs/johnny/noel/legendaire.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png"
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-yalouz/legendaire.png",
+    "champion": "generations/noel-yalouz/champion.png"
+   }
+  },
+  {
+   "id": "marque-yalouz-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "Carte d'événement : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer les cartes de l'événement Yalouz de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu.\n- Style des cartes du jeu (comme la carte d'événement jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- LES PRODUITS YALOUZ SONT AU CŒUR DE L'IMAGE (images jointes « stand », « maillots », « tee-shirts ») : portants chargés de maillots de lutte (singlets) bleu marine et rouges à motifs géométriques avec le logo YZ blanc sur la poitrine, débardeurs et tee-shirts de sport unis (noir, blanc, rouge, bleu, jaune, camouflage), tee-shirts noirs à la statue antique de lutteur assis sur un trône (dessin gris, lettres jaunes « YALOUZ »), tee-shirts rouges au logo YZ, doudounes sans manches noires au logo YZ, survêtements bleu marine à bandes blanches et rouges, sacs de sport, casquettes. Le logo YZ et le mot YALOUZ sont autorisés sur ces produits et sur l'enseigne du stand, nulle part ailleurs.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- DÉCOR : le grand stand Yalouz installé au bord des tapis dans une salle de compétition de lutte (charpente en bois, tapis bleus et rouges, gradins).\n\nUne image par message, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau ÉPIQUE — L'INSTALLATION DU STAND : au petit matin dans la salle de compétition encore vide, il accroche soigneusement un maillot de lutte bleu marine au logo YZ sur un long portant déjà chargé de maillots bleus et rouges, des cartons ouverts à ses pieds, tapis de lutte au loin.\nIMAGE 2 — niveau LÉGENDAIRE — LE CONSEIL DU PATRON : en pleine compétition, au milieu des portants, il tient un maillot de lutte rouge devant un jeune lutteur (inventé) pour vérifier la taille, regard d'expert par-dessus ses lunettes, clients et portants de débardeurs colorés autour d'eux.\nIMAGE 3 — niveau CHAMPION DU MONDE — LA FINALE : sur le tapis de compétition, en maillot de lutte bleu marine à motifs géométriques avec le logo YZ blanc sur la poitrine, sans lunettes posées au bord du tapis, il soulève son adversaire en maillot rouge à la ceinture pour une grande projection, puissance tranquille, le public debout ; au bord du tapis, le stand Yalouz et ses portants bien visibles.\nIMAGE 4 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yalouz en tee-shirt noir à la statue de lutteur (image jointe), bras croisés, devant les portants du stand flous.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Stand Yalouz (portants)",
+     "@page/yalouz-stand-portants.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (1)",
+     "@page/yalouz-maillots-1.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (2)",
+     "@page/yalouz-maillots-2.jpg"
+    ],
+    [
+     "Tee-shirt noir à la statue",
+     "@page/yalouz-tshirt-statue.jpg"
+    ],
+    [
+     "Tee-shirt rouge Yalouz (dos)",
+     "@page/yalouz-tshirt-rouge-dos.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Carte d'événement de marque (style)",
+     "public/marques/nemea-marwan/epique.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/marque-yalouz-yalouz/epique.png",
+    "legendaire": "generations/marque-yalouz-yalouz/legendaire.png",
+    "champion": "generations/marque-yalouz-yalouz/champion.png",
+    "presentation": "generations/marque-yalouz-yalouz/presentation.png"
+   }
+  },
+  {
+   "id": "classique-yanis",
+   "nom": "Yanis",
+   "groupe": "Yanis : cartes (rappel de la marque)",
+   "quoi": "Carte Classique : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer l'illustration de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu : même personne, même style, NOUVELLE POSE et nouveau décor.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo WBC joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo WBC joint brodé sur la poitrine. RAPPEL DE LA MARQUE : un tout petit logo « YZ » blanc (image jointe) sur la cuisse du maillot, rien d'autre. L'adversaire porte la même coupe en bleu (#1F4FA8), sans logo YZ.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nCARTE CLASSIQUE, une image par message (même personne, même maillot, une scène différente par niveau, de plus en plus spectaculaire), chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau ÉPIQUE : Yanis, il sautille sur place au bord du tapis en secouant les bras, capuche de survêtement sur les épaules, regard joueur vers nous, lumière bleue de l'échauffement.\nIMAGE 2 — niveau LÉGENDAIRE : Yanis, il plonge en double jambe explosive et soulève son adversaire en maillot bleu du sol, ses boucles en mouvement, la foule debout, visage déterminé bien visible.\nIMAGE 3 — niveau CHAMPION DU MONDE : Yanis, il embrasse sa médaille d'or en regardant vers nous, l'autre bras levé, grand sourire, confettis dorés et projecteurs derrière lui.\nIMAGE 4 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yanis en maillot WBC, bras croisés.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/classique-yanis/epique.png",
+    "legendaire": "generations/classique-yanis/legendaire.png",
+    "champion": "generations/classique-yanis/champion.png",
+    "presentation": "generations/classique-yanis/presentation.png"
+   }
+  },
+  {
+   "id": "noel-yanis",
+   "nom": "Yanis",
+   "groupe": "Yanis : cartes (rappel de la marque)",
+   "quoi": "Carte Noël (groupe maillot WBC) : Légendaire, Champion du Monde",
+   "prompt": "Tu vas créer la version Noël de la carte de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu.\n- Style de la série Noël (comme la carte Noël jointe, même marché) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière chaude de fête, flocons.\n- TENUE : un maillot de lutte (singlet) aux couleurs du jeu : bleu tapis (#0E2A5A à #17396F), bandes orange (#F2A33A) et fins liserés or (#E8B64C), sans logo ni lettre, avec par-dessus une doudoune sans manches noire au petit logo YZ blanc (image jointe), et un bonnet de père Noël.\n- DÉCOR : le marché de Noël WBC, la nuit sous la neige. Il tient le stand Yalouz : un chalet en bois décoré de guirlandes et de branches de sapin, lanternes orange et or, neige sur le toit ; le logo YZ et le mot YALOUZ sur l'enseigne du chalet ; à l'intérieur, quelques maillots de lutte et tee-shirts sur un portant (sobre, sans autre écriture). En arrière-plan, décalés sur la gauche : d'autres chalets du marché (sans logo ni texte) ; au fond à gauche, une patinoire avec le logo WBC joint au centre de la glace, où des lutteurs en maillot essaient le patin et tombent.\n- Le logo YZ et le mot YALOUZ seulement sur sa doudoune et sur l'enseigne ; le logo WBC seulement sur la patinoire.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Les autres personnes sont des personnages inventés. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n\nUne image par message, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau LÉGENDAIRE : Yanis, derrière le comptoir du chalet Yalouz, il tend vers nous à bout de bras un tee-shirt rouge au logo YZ comme pour nous le proposer, clin d'œil et grand sourire, portant de maillots de lutte derrière lui, petit sapin décoré sur le comptoir.\nIMAGE 2 — niveau CHAMPION DU MONDE : Yanis, debout sur le comptoir du chalet Yalouz, un mégaphone doré à la main, il annonce la dernière vente de la nuit à une foule en délire qui tend les bras, maillots et tee-shirts qui volent, confettis dorés et flocons.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Noël du marché (style et décor)",
+     "public/createurs/johnny/noel/legendaire.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "legendaire": "generations/noel-yanis/legendaire.png",
+    "champion": "generations/noel-yanis/champion.png"
+   }
+  },
+  {
+   "id": "marque-yalouz-yanis",
+   "nom": "Yanis",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "Carte d'événement : Épique, Légendaire, Champion du Monde + présentation",
+   "prompt": "Tu vas créer les cartes de l'événement Yalouz de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu.\n- Style des cartes du jeu (comme la carte d'événement jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (clients, lutteurs, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, mains correctes, aucun membre en trop.\n- LES PRODUITS YALOUZ SONT AU CŒUR DE L'IMAGE (images jointes « stand », « maillots », « tee-shirts ») : portants chargés de maillots de lutte (singlets) bleu marine et rouges à motifs géométriques avec le logo YZ blanc sur la poitrine, débardeurs et tee-shirts de sport unis (noir, blanc, rouge, bleu, jaune, camouflage), tee-shirts noirs à la statue antique de lutteur assis sur un trône (dessin gris, lettres jaunes « YALOUZ »), tee-shirts rouges au logo YZ, doudounes sans manches noires au logo YZ, survêtements bleu marine à bandes blanches et rouges, sacs de sport, casquettes. Le logo YZ et le mot YALOUZ sont autorisés sur ces produits et sur l'enseigne du stand, nulle part ailleurs.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- DÉCOR : le grand stand Yalouz installé au bord des tapis dans une salle de compétition de lutte (charpente en bois, tapis bleus et rouges, gradins).\n\nUne image par message, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés :\nIMAGE 1 — niveau ÉPIQUE — LA PRÉSENTATION : devant le long portant de maillots de lutte YZ bleus et rouges, il en décroche un et le présente au spectateur, micro-cravate au col, comme s'il tournait une vidéo pour la marque, sourire d'animateur.\nIMAGE 2 — niveau LÉGENDAIRE — LA VENTE : derrière la table du stand couverte de tee-shirts pliés (tee-shirts noirs à la statue de lutteur), il tend un sac à un jeune lutteur (inventé) tout content, portants de débardeurs colorés derrière lui, la compétition en fond.\nIMAGE 3 — niveau CHAMPION DU MONDE — LA FINALE : sur le tapis de compétition, en maillot de lutte rouge à motifs géométriques avec le logo YZ blanc sur la poitrine, il passe dans le dos de son adversaire en maillot bleu et le projette en arrière (souplesse), boucles et sueur dans la lumière, le public debout ; au bord du tapis, le stand Yalouz et ses portants bien visibles.\nIMAGE 4 — PRÉSENTATION, format HORIZONTAL 1536 × 1024 : buste de face, regard vers nous, fond flou du même décor, visage bien visible au centre, marge sur les bords. Yanis en veste beige ouverte sur un tee-shirt noir au logo YZ, mains ouvertes vers nous, devant les portants du stand flous.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Stand Yalouz (portants)",
+     "@page/yalouz-stand-portants.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (1)",
+     "@page/yalouz-maillots-1.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (2)",
+     "@page/yalouz-maillots-2.jpg"
+    ],
+    [
+     "Tee-shirt noir à la statue",
+     "@page/yalouz-tshirt-statue.jpg"
+    ],
+    [
+     "Tee-shirt rouge Yalouz (dos)",
+     "@page/yalouz-tshirt-rouge-dos.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Carte d'événement de marque (style)",
+     "public/marques/nemea-marwan/epique.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "epique": "generations/marque-yalouz-yanis/epique.png",
+    "legendaire": "generations/marque-yalouz-yanis/legendaire.png",
+    "champion": "generations/marque-yalouz-yanis/champion.png",
+    "presentation": "generations/marque-yalouz-yanis/presentation.png"
+   }
+  },
+  {
+   "id": "beach-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Beach Wrestling Summer (rappel de la marque)",
+   "quoi": "5 cartes Beach : Commune, Rare, Épique, Légendaire, Champion du Monde",
+   "note": "Série de janvier, préparée par l'autre session : ces cartes s'ajoutent quand sa branche est fusionnée.",
+   "prompt": "Tu vas créer les 5 cartes « Beach Wrestling Summer » de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu : seuls le décor, la tenue et l'action changent.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo WBC joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). RAPPEL DE LA MARQUE : un petit logo « YZ » blanc (image jointe) sur la ceinture du short ou sur le débardeur, rien d'autre.\n- En compétition : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des panneaux qui ne montrent QUE le logo WBC joint, un public inventé.\n- Style des cartes du jeu : DESSINÉ façon manga sportif (pas une photo) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes sont des personnages inventés. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne, mains et pieds corrects.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, un décor différent à chaque carte, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés (le jeu ajoute le cadre) :\nIMAGE 1 — COMMUNE — DÉTENTE : assis dans un transat sous un parasol, lunettes sur le nez, en débardeur noir au petit logo YZ et short de bain, il regarde les jeunes lutter au loin, un jus de fruits à la main. Décor : une longue plage de sable blond, paillotes et transats, plein midi.\nIMAGE 2 — RARE — ENTRAÎNEMENT SUR SABLE : il tient un bouclier de frappe pendant qu'un jeune lutteur (inventé) plonge dessus, ses pieds enfoncés dans le sable, il encourage de la voix. Décor : une crique aux rochers ocre, eau turquoise, matin clair.\nIMAGE 3 — ÉPIQUE — QUART DE FINALE : en corps à corps tête contre tête avec son adversaire en short bleu au centre du cercle de sable, mains verrouillées, visage concentré. Décor : une plage méditerranéenne au pied de falaises blanches, ciel bleu.\nIMAGE 4 — LÉGENDAIRE — FINALE : il renverse son adversaire en short bleu d'un bras roulé, gerbe de sable dans la lumière du couchant, la foule debout derrière le boudin du cercle. Décor : de grandes dunes au bord de l'océan, fin d'après-midi dorée.\nIMAGE 5 — CHAMPION DU MONDE — CHAMPION : debout dans le cercle, les deux bras levés, médaille d'or au cou, il rit aux éclats, porté par les acclamations, confettis et feu d'artifice sur la mer. Décor : une plage au coucher du soleil, ciel orange et violet, projecteurs allumés.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png"
+   ],
+   "sorties": {
+    "commune": "generations/beach-yalouz/commune.png",
+    "rare": "generations/beach-yalouz/rare.png",
+    "epique": "generations/beach-yalouz/epique.png",
+    "legendaire": "generations/beach-yalouz/legendaire.png",
+    "champion": "generations/beach-yalouz/champion.png"
+   }
+  },
+  {
+   "id": "beach-yanis",
+   "nom": "Yanis",
+   "groupe": "Beach Wrestling Summer (rappel de la marque)",
+   "quoi": "5 cartes Beach : Commune, Rare, Épique, Légendaire, Champion du Monde",
+   "note": "Série de janvier, préparée par l'autre session : ces cartes s'ajoutent quand sa branche est fusionnée.",
+   "prompt": "Tu vas créer les 5 cartes « Beach Wrestling Summer » de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- L'illustration jointe « carte Créateur » (déjà générée) sert de référence pour la personne et le rendu : seuls le décor, la tenue et l'action changent.\n- TENUE : torse nu, short de beach wrestling rouge profond (#C8202F) avec des liserés or (#E8B64C) et le petit logo WBC joint sur la cuisse, pieds nus ; l'adversaire porte le même short en bleu (#1F4FA8). RAPPEL DE LA MARQUE : un petit logo « YZ » blanc (image jointe) sur la ceinture du short ou sur le débardeur, rien d'autre.\n- En compétition : un cercle de lutte en sable de 6 m bordé d'un boudin en mousse bleu marine et orange SANS AUCUNE ÉCRITURE, des panneaux qui ne montrent QUE le logo WBC joint, un public inventé.\n- Style des cartes du jeu : DESSINÉ façon manga sportif (pas une photo) : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, couleurs d'été (turquoise, sable doré, orange du soleil, rouge #E5394A, or #E8B64C).\n- Les autres personnes sont des personnages inventés. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne, mains et pieds corrects.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nUne image par message, un décor différent à chaque carte, chacune au format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte ; son visage vers 20 à 35 % de la hauteur ; rien d'important dans les 8 % du haut (le nom y est écrit) ; moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent) ; marge de 5 % sur les côtés (le jeu ajoute le cadre) :\nIMAGE 1 — COMMUNE — DÉTENTE : il court vers la mer une planche de surf sous le bras, en short de bain rouge au petit logo YZ, grand sourire, éclaboussures. Décor : une plage au coucher du soleil, ciel orange et violet, projecteurs allumés.\nIMAGE 2 — RARE — ENTRAÎNEMENT SUR SABLE : il tire une grosse corde de traction dans le sable, muscles tendus, d'autres lutteurs (inventés) s'entraînent derrière. Décor : de grandes dunes au bord de l'océan, fin d'après-midi dorée.\nIMAGE 3 — ÉPIQUE — QUART DE FINALE : il saisit la jambe de son adversaire en short bleu (simple jambe) au centre du cercle de sable, regard malin vers nous. Décor : une plage méditerranéenne au pied de falaises blanches, ciel bleu.\nIMAGE 4 — LÉGENDAIRE — FINALE : il projette son adversaire en short bleu par-dessus sa hanche, gerbe de sable dorée, la foule debout derrière le boudin du cercle. Décor : une crique aux rochers ocre, eau turquoise, matin clair.\nIMAGE 5 — CHAMPION DU MONDE — CHAMPION : à genoux dans le sable, il lève la coupe dorée (sans texte) vers le ciel en criant de joie, médaille d'or au cou, coucher de soleil sur la mer. Décor : une longue plage de sable blond, paillotes et transats, plein midi.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "commune": "generations/beach-yanis/commune.png",
+    "rare": "generations/beach-yanis/rare.png",
+    "epique": "generations/beach-yanis/epique.png",
+    "legendaire": "generations/beach-yanis/legendaire.png",
+    "champion": "generations/beach-yanis/champion.png"
+   }
+  },
+  {
+   "id": "yalouz-expressions-yalouz",
+   "nom": "Yalouz",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "7 expressions pour les dialogues : neutre, content, malin, vainqueur, surpris, encourageant, déçu",
+   "prompt": "Tu vas créer 7 portraits de Yalouz, fondateur de la marque française de vêtements de sport et de lutte Yalouz (depuis 1984), le père (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yalouz parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur. Même visage, même âge sur toutes les images.\n- Même visage que sur sa carte Créateur déjà générée (jointe).\n- Style du jeu (comme les images jointes) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière de cinéma ; univers Yalouz noir, blanc et rouge, touches de jaune d'or.\n- Les autres personnes (clients, jeunes lutteurs, public) ont des visages fictifs. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nCrée 7 images séparées, une par message, toutes au même cadrage pour passer de l'une à l'autre dans un dialogue : format CARRÉ 1024 × 1024, Yalouz en buste (tête et haut des épaules), légèrement de trois quarts, visage centré dans la moitié haute, en doudoune sans manches noire au petit logo YZ blanc sur un polo noir, fond bleu nuit uni (#041E4E) sans décor, comme le portrait joint de Cocoach.\n\nIMAGE 1 — NEUTRE : Yalouz neutre et accueillant, petit sourire poli, regard droit vers nous.\nIMAGE 2 — CONTENT : Yalouz content, grand sourire franc, yeux qui pétillent.\nIMAGE 3 — MALIN : Yalouz malin, sourire en coin, un sourcil levé, il a une bonne affaire à proposer.\nIMAGE 4 — VAINQUEUR : Yalouz vainqueur, poing levé à hauteur d'épaule, sourire triomphant.\nIMAGE 5 — SURPRIS : Yalouz surpris et impressionné, sourcils hauts, bouche entrouverte, mains ouvertes.\nIMAGE 6 — ENCOURAGEANT : Yalouz encourageant, pouce levé vers nous, sourire chaleureux.\nIMAGE 7 — DECU : Yalouz déçu mais bon joueur, petite moue, épaules légèrement tombées, sourire résigné.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yalouz père (au stand)",
+     "@page/photo-yalouz-3.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Cocoach (cadrage des portraits)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png"
+   ],
+   "sorties": {
+    "neutre": "generations/yalouz-yalouz/expressions/neutre.png",
+    "content": "generations/yalouz-yalouz/expressions/content.png",
+    "malin": "generations/yalouz-yalouz/expressions/malin.png",
+    "vainqueur": "generations/yalouz-yalouz/expressions/vainqueur.png",
+    "surpris": "generations/yalouz-yalouz/expressions/surpris.png",
+    "encourageant": "generations/yalouz-yalouz/expressions/encourageant.png",
+    "decu": "generations/yalouz-yalouz/expressions/decu.png"
+   }
+  },
+  {
+   "id": "yalouz-expressions-yanis",
+   "nom": "Yanis",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "7 expressions pour les dialogues : neutre, content, malin, vainqueur, surpris, encourageant, déçu",
+   "prompt": "Tu vas créer 7 portraits de Yanis, dirigeant de la marque française de vêtements de sport et de lutte Yalouz, le fils du fondateur (partenaire officiel, accord donné pour son image et celle de ses produits), pour Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Les photos jointes le montrent.\n- Garde Yanis parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais). Même visage, même âge sur toutes les images.\n- Même visage que sur sa carte Créateur déjà générée (jointe).\n- Style du jeu (comme les images jointes) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière de cinéma ; univers Yalouz noir, blanc et rouge, touches de jaune d'or.\n- Les autres personnes (clients, jeunes lutteurs, public) ont des visages fictifs. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n\nCrée 7 images séparées, une par message, toutes au même cadrage pour passer de l'une à l'autre dans un dialogue : format CARRÉ 1024 × 1024, Yanis en buste (tête et haut des épaules), légèrement de trois quarts, visage centré dans la moitié haute, en tee-shirt rouge au petit logo YZ blanc, fond bleu nuit uni (#041E4E) sans décor, comme le portrait joint de Cocoach.\n\nIMAGE 1 — NEUTRE : Yanis neutre et accueillant, petit sourire poli, regard droit vers nous.\nIMAGE 2 — CONTENT : Yanis content, grand sourire franc, yeux qui pétillent.\nIMAGE 3 — MALIN : Yanis malin, sourire en coin, un sourcil levé, il a une bonne affaire à proposer.\nIMAGE 4 — VAINQUEUR : Yanis vainqueur, poing levé à hauteur d'épaule, sourire triomphant.\nIMAGE 5 — SURPRIS : Yanis surpris et impressionné, sourcils hauts, bouche entrouverte, mains ouvertes.\nIMAGE 6 — ENCOURAGEANT : Yanis encourageant, pouce levé vers nous, sourire chaleureux.\nIMAGE 7 — DECU : Yanis déçu mais bon joueur, petite moue, épaules légèrement tombées, sourire résigné.",
+   "pieces": [
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Cocoach (cadrage des portraits)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "neutre": "generations/yalouz-yanis/expressions/neutre.png",
+    "content": "generations/yalouz-yanis/expressions/content.png",
+    "malin": "generations/yalouz-yanis/expressions/malin.png",
+    "vainqueur": "generations/yalouz-yanis/expressions/vainqueur.png",
+    "surpris": "generations/yalouz-yanis/expressions/surpris.png",
+    "encourageant": "generations/yalouz-yanis/expressions/encourageant.png",
+    "decu": "generations/yalouz-yanis/expressions/decu.png"
+   }
+  },
+  {
+   "id": "yalouz-annonces",
+   "nom": "Yalouz et Yanis",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "4 bannières d'annonce : le père, Yanis, les deux, les deux avec Cocoach",
+   "prompt": "Tu vas créer des illustrations de Yalouz et de son fils Yanis, de la marque française de vêtements de sport et de lutte Yalouz (partenaire officiel de Wrestling Battle Card, accord donné pour leur image et celle de leurs produits), pour ce jeu mobile de cartes de lutte olympique. Les photos jointes les montrent.\n- Garde Yalouz (le père) parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur.\n- Garde Yanis (le fils) parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais).\n- Même visage que sur leurs cartes déjà générées (jointes).\n- Style du jeu (comme les images jointes) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière de cinéma ; univers Yalouz noir, blanc et rouge, touches de jaune d'or.\n- Les autres personnes (clients, jeunes lutteurs, public) ont des visages fictifs. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n- LES PRODUITS YALOUZ SONT AU CŒUR DE L'IMAGE (images jointes « stand », « maillots », « tee-shirts ») : portants chargés de maillots de lutte (singlets) bleu marine et rouges à motifs géométriques avec le logo YZ blanc sur la poitrine, débardeurs et tee-shirts de sport unis (noir, blanc, rouge, bleu, jaune, camouflage), tee-shirts noirs à la statue antique de lutteur assis sur un trône (dessin gris, lettres jaunes « YALOUZ »), tee-shirts rouges au logo YZ, doudounes sans manches noires au logo YZ, survêtements bleu marine à bandes blanches et rouges, sacs de sport, casquettes. Le logo YZ et le mot YALOUZ sont autorisés sur ces produits et sur l'enseigne du stand, nulle part ailleurs.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Cocoach (image jointe « Cocoach ») : garde-le identique (cheveux châtain bouclés, moustache et barbiche, survêtement noir à bandes jaunes). Il apparaît seulement dans l'image 4.\n\nUne image par message :\nIMAGE 1 — YALOUZ PÈRE SEUL, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : devant le stand Yalouz dans une salle de compétition, il tient à deux mains un maillot de lutte bleu marine au logo YZ et nous le présente fièrement, portants de maillots bleus et rouges derrière lui.\n\nIMAGE 2 — YANIS SEUL, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : au milieu des portants, il lance vers nous un tee-shirt rouge au logo YZ roulé en boule, grand sourire, tee-shirts noirs à la statue de lutteur empilés sur la table.\n\nIMAGE 3 — LES DEUX, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : père et fils se serrent la main poing contre poing (bras de fer amical, comme sur la photo de studio jointe) devant l'enseigne YALOUZ éclairée du stand, entourés de portants de maillots, de débardeurs et de doudounes.\n\nIMAGE 4 — LES DEUX AVEC COCOACH, format HORIZONTAL 1536 × 1024 (bannière d'annonce dans le jeu, comme l'image jointe « annonce »), personnages entre 35 % et 95 % de la largeur ; le tiers GAUCHE plus calme et sombre (le jeu y écrit le titre) : Cocoach sort de la cabine d'essayage du stand en maillot de lutte Yalouz rouge trop grand pour lui, bras écartés, l'air ravi ; Yanis éclate de rire et le père lève le pouce, portants autour d'eux.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père (studio)",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Stand Yalouz (portants)",
+     "@page/yalouz-stand-portants.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (1)",
+     "@page/yalouz-maillots-1.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (2)",
+     "@page/yalouz-maillots-2.jpg"
+    ],
+    [
+     "Tee-shirt noir à la statue",
+     "@page/yalouz-tshirt-statue.jpg"
+    ],
+    [
+     "Tee-shirt rouge Yalouz (dos)",
+     "@page/yalouz-tshirt-rouge-dos.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Cocoach",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "Annonce de Noël (format)",
+     "public/ui/evenements/annonce-noel.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png",
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "yalouz": "generations/yalouz-annonces/yalouz.png",
+    "yanis": "generations/yalouz-annonces/yanis.png",
+    "duo": "generations/yalouz-annonces/duo.png",
+    "trio": "generations/yalouz-annonces/trio-cocoach.png"
+   }
+  },
+  {
+   "id": "yalouz-fonds",
+   "nom": "Yalouz et Yanis",
+   "groupe": "Événement Yalouz (produits au cœur de l'image)",
+   "quoi": "7 fonds d'écran verticaux : 2 du père, 2 de Yanis, 3 à deux",
+   "prompt": "Tu vas créer des illustrations de Yalouz et de son fils Yanis, de la marque française de vêtements de sport et de lutte Yalouz (partenaire officiel de Wrestling Battle Card, accord donné pour leur image et celle de leurs produits), pour ce jeu mobile de cartes de lutte olympique. Les photos jointes les montrent.\n- Garde Yalouz (le père) parfaitement reconnaissable : crâne entièrement chauve et lisse, lunettes rectangulaires à monture noire épaisse, peau brun clair, visage rond et plein, rasé de près, regard calme et bienveillant, la soixantaine, carrure large et trapue, cou épais, avant-bras puissants d'ancien lutteur.\n- Garde Yanis (le fils) parfaitement reconnaissable : cheveux noirs BOUCLÉS serrés sur le dessus, dégradé net sur les côtés (comme sur la photo de profil), barbe noire fournie et bien taillée, peau mate claire, sourcils épais, large sourire franc, fine chaîne en argent au cou, la trentaine, carrure très musclée (épaules larges, bras épais).\n- Même visage que sur leurs cartes déjà générées (jointes).\n- Style du jeu (comme les images jointes) : illustration peinte façon manga sportif, contours encrés nets, couleurs franches, lumière de cinéma ; univers Yalouz noir, blanc et rouge, touches de jaune d'or.\n- Les autres personnes (clients, jeunes lutteurs, public) ont des visages fictifs. Anatomie stricte : 1 tête, 2 bras, 2 jambes par personne.\n- LES PRODUITS YALOUZ SONT AU CŒUR DE L'IMAGE (images jointes « stand », « maillots », « tee-shirts ») : portants chargés de maillots de lutte (singlets) bleu marine et rouges à motifs géométriques avec le logo YZ blanc sur la poitrine, débardeurs et tee-shirts de sport unis (noir, blanc, rouge, bleu, jaune, camouflage), tee-shirts noirs à la statue antique de lutteur assis sur un trône (dessin gris, lettres jaunes « YALOUZ »), tee-shirts rouges au logo YZ, doudounes sans manches noires au logo YZ, survêtements bleu marine à bandes blanches et rouges, sacs de sport, casquettes. Le logo YZ et le mot YALOUZ sont autorisés sur ces produits et sur l'enseigne du stand, nulle part ailleurs.\n- INTERDIT : aucun logo ni nom de fédération (pas de « France Lutte », pas de « French Wrestling Team »), aucun drapeau de fédération, aucun anneau olympique, aucune autre marque, aucun prix, aucun chiffre ; pas de cadre, pas de bandeau, pas de nom écrit, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Cocoach (image jointe « Cocoach ») : garde-le identique. Il apparaît seulement dans l'image 7.\n\nUne image par message :\nIMAGE 1 — LE PÈRE, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : l'atelier Yalouz, le soir : seul sous une lampe d'atelier, il inspecte la couture d'un maillot de lutte bleu marine au logo YZ, rouleaux de tissu rouge et bleu, machine à coudre, piles de maillots finis autour de lui.\n\nIMAGE 2 — LE PÈRE, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : la réserve derrière le stand : il porte une pile de cartons marqués du logo YZ, étagères de tee-shirts pliés par couleur (noir, blanc, rouge, bleu, jaune), veille de compétition.\n\nIMAGE 3 — YANIS, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le stand en pleine compétition : il aide un jeune lutteur (inventé) à choisir entre un maillot de lutte bleu et un rouge qu'il tient dans chaque main, long portant de maillots YZ derrière eux, tapis et public flous.\n\nIMAGE 4 — YANIS, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le showroom Yalouz : seul, il ajuste un tee-shirt noir à la statue de lutteur sur un mannequin sous un projecteur, murs noirs avec le grand logo YZ blanc, portants de doudounes et de survêtements, reflets sur le sol.\n\nIMAGE 5 — LES DEUX, THÈME DU JEU, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : l'arène de la finale de Wrestling Battle Card, grand tapis bleu sous les projecteurs ; père et fils en maillots de lutte Yalouz (le père en bleu marine, Yanis en rouge, logo YZ blanc sur la poitrine) se font face au centre, mains sur la nuque l'un de l'autre, sourire de défi complice.\n\nIMAGE 6 — LES DEUX, THÈME STAND, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : le grand stand Yalouz le jour de l'ouverture, vue de face en légère contre-plongée ; père et fils derrière la table couverte de tee-shirts, bras écartés pour accueillir, l'enseigne YALOUZ au logo YZ éclairée au-dessus, portants de maillots, débardeurs, doudounes et survêtements tout autour.\n\nIMAGE 7 — AVEC COCOACH, format VERTICAL 1080 × 1920 (fond d'écran du jeu et de téléphone), sujet principal entre 15 % et 60 % de la hauteur ; le tiers BAS plus sombre et calme (le jeu y pose des listes et des boutons) ; le haut assez sombre : au stand, Cocoach croule sous une pile de vêtements Yalouz qu'il veut tous acheter (maillots, tee-shirts, doudoune sur l'épaule) ; Yanis en rajoute un en riant, le père fait les comptes sur ses doigts, amusé.",
+   "pieces": [
+    [
+     "Yalouz père (doudoune YZ)",
+     "@page/photo-yalouz-1.jpg"
+    ],
+    [
+     "Yalouz père (de face)",
+     "@page/photo-yalouz-2.jpg"
+    ],
+    [
+     "Yanis (de profil, sourire)",
+     "@page/photo-yanis-1.jpg"
+    ],
+    [
+     "Yanis (de face)",
+     "@page/photo-yanis-2.jpg"
+    ],
+    [
+     "Yanis et son père (studio)",
+     "@page/photo-duo-1.jpg"
+    ],
+    [
+     "Stand Yalouz (portants)",
+     "@page/yalouz-stand-portants.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (1)",
+     "@page/yalouz-maillots-1.jpg"
+    ],
+    [
+     "Maillots de lutte YZ (2)",
+     "@page/yalouz-maillots-2.jpg"
+    ],
+    [
+     "Tee-shirt noir à la statue",
+     "@page/yalouz-tshirt-statue.jpg"
+    ],
+    [
+     "Tee-shirt rouge Yalouz (dos)",
+     "@page/yalouz-tshirt-rouge-dos.jpg"
+    ],
+    [
+     "Logo YZ (sur la doudoune)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Cocoach",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "Fond du jeu (style)",
+     "public/ui/fonds/club.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/createur-yalouz/champion.png",
+    "generations/createur-yanis/champion.png"
+   ],
+   "sorties": {
+    "yalouz-1": "generations/yalouz-fonds/yalouz-1.png",
+    "yalouz-2": "generations/yalouz-fonds/yalouz-2.png",
+    "yanis-1": "generations/yalouz-fonds/yanis-1.png",
+    "yanis-2": "generations/yalouz-fonds/yanis-2.png",
+    "duo-arene": "generations/yalouz-fonds/duo-arene.png",
+    "duo-stand": "generations/yalouz-fonds/duo-stand.png",
+    "trio-cocoach": "generations/yalouz-fonds/trio-cocoach.png"
+   }
+  }
+ ]
+}
