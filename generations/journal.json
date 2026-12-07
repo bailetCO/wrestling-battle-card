@@ -365,5 +365,6 @@
   {"id": "noel-yalouz", "niveau": "champion", "fichier": "generations/noel-yalouz/champion.png", "date": "2026-12-07T18:51"},
   {"id": "noel-yalouz", "niveau": "legendaire", "fichier": "generations/noel-yalouz/legendaire.png", "date": "2026-12-07T18:47"},
   {"id": "noel-yanis", "niveau": "champion", "fichier": "generations/noel-yanis/champion.png", "date": "2026-12-07T19:02"},
-  {"id": "noel-yanis", "niveau": "legendaire", "fichier": "generations/noel-yanis/legendaire.png", "date": "2026-12-07T18:58"}
+  {"id": "noel-yanis", "niveau": "legendaire", "fichier": "generations/noel-yanis/legendaire.png", "date": "2026-12-07T18:58"},
+  {"id": "marque-yalouz-yanis", "niveau": "champion", "fichier": "generations/marque-yalouz-yanis/champion.png", "date": "2026-12-07T19:03"}
 ]
