@@ -266,5 +266,6 @@
   {"id": "beach-rifat", "niveau": "champion", "fichier": "generations/beach-rifat/champion.png", "date": "2026-12-07T07:22"},
   {"id": "beach-ameline", "niveau": "champion", "fichier": "generations/beach-ameline/champion.png", "date": "2026-12-07T07:37"},
   {"id": "beach-ameline", "niveau": "commune", "fichier": "generations/beach-ameline/commune.png", "date": "2026-12-07T07:19"},
-  {"id": "beach-ameline", "niveau": "epique", "fichier": "generations/beach-ameline/epique.png", "date": "2026-12-07T07:27"}
+  {"id": "beach-ameline", "niveau": "epique", "fichier": "generations/beach-ameline/epique.png", "date": "2026-12-07T07:27"},
+  {"id": "beach-ameline", "niveau": "legendaire", "fichier": "generations/beach-ameline/legendaire.png", "date": "2026-12-07T07:27"}
 ]
