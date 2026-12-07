@@ -345,5 +345,6 @@
   {"id": "monde-ouvert-archipel", "niveau": "archipel", "fichier": "generations/monde-ouvert/archipel.png", "date": "2026-12-07T14:00"},
   {"id": "monde-ouvert-ile-sociale", "niveau": "ile-sociale", "fichier": "generations/monde-ouvert/ile-sociale.png", "date": "2026-12-07T14:08"},
   {"id": "monde-ouvert-ile-evenement-noel", "niveau": "ile-evenement-noel", "fichier": "generations/monde-ouvert/ile-evenement-noel.png", "date": "2026-12-07T14:14"},
-  {"id": "monde-ouvert-ile-montagne", "niveau": "ile-montagne", "fichier": "generations/monde-ouvert/ile-montagne.png", "date": "2026-12-07T14:14"}
+  {"id": "monde-ouvert-ile-montagne", "niveau": "ile-montagne", "fichier": "generations/monde-ouvert/ile-montagne.png", "date": "2026-12-07T14:14"},
+  {"id": "monde-ouvert-ile-principale", "niveau": "ile-principale", "fichier": "generations/monde-ouvert/ile-principale.png", "date": "2026-12-07T14:14"}
 ]
