@@ -1745,3 +1745,5 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Manon Fiorot** (Corentin, 07/12/2026, accord donné pour son image) : combattante de MMA, France, code **MANON**
   (fiche Firebase créée par Corentin), mention « MMA Champion · France 🇫🇷 ». Carte Créateur, Classique en 3 niveaux et
   édition Grand Champion, comme Virgil et Axel ; images à générer (même lot de prompts), puis à intégrer.
+- **Pedro** (Corentin, 07/12/2026) : coach de jiu-jitsu brésilien, France, code **PEDRO**, mention « Coach · France 🇫🇷 ».
+  Carte Créateur et Classique en 3 niveaux ; images à générer (même lot de prompts), puis à intégrer.
