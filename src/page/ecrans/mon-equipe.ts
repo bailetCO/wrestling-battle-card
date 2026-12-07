@@ -2,10 +2,11 @@
 // le coach (la carte jouée dans les modes solo) et le bonus d'équipe ; un bouton dévoile la collection.
 // Logique : src/page/mon-equipe.ts.
 
-import { NATIONS, REGLES, trouverLutteur, type DefLutteur } from '../../moteur';
+import { NATIONS, NIVEAUX, REGLES, trouverLutteur, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { serieDe, type IdSerie } from '../series';
 import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
-import { NB_EQUIPES, changerEquipeActive, equipeActive, equipeOuverte, estEquipeDuChampionnat, niveauEquipe, ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, type BonusFamille } from '../mon-equipe';
+import { NB_EQUIPES, changerEquipeActive, equipeActive, equipeOuverte, estEquipeDuChampionnat, niveauEquipe, ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, remplacerEquipe, type BonusFamille } from '../mon-equipe';
 import { NOM_FAMILLE } from '../textes';
 import { carteJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -47,7 +48,7 @@ export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | 
   const quete = queteProchainePlace(S.collection);
   const cases = Array.from({ length: E.places }, (_, i) => {
     const id = eq[i];
-    if (id) return `<button class="eq-place" data-eq-carte="${id}" aria-label="${echap(trouverLutteur(id).nom)} : voir ou retirer">${miniCarteLutteur(trouverLutteur(id), etiquette(trouverLutteur(id)), '', niveauDe(id))}</button>`;
+    if (id) return `<button class="eq-place" data-eq-carte="${id}" aria-label="${echap(trouverLutteur(id).nom)} : infos ou changer">${miniCarteLutteur(trouverLutteur(id), etiquette(trouverLutteur(id)), '', niveauDe(id))}</button>`;
     if (i < places) return '<button class="place-vide" data-eq-ajouter>+ Ajouter</button>';
     return `<div class="place-vide place-verrou">${icone('cadenas')} ${i === places && quete ? `Quête « ${echap(quete)} »` : 'Mode histoire'}</div>`;
   }).join('');
@@ -65,7 +66,7 @@ export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | 
       <div class="eq-places">${cases}</div>
       <div class="eq-coach">
         ${coach ? `<button class="eq-place" data-eq-coach="${coach}" aria-label="${equipeVerrouillee() ? 'Voir mon coach' : 'Changer de coach'}">${miniCarteLutteur(trouverLutteur(coach), etiquette(trouverLutteur(coach)), '', niveauDe(coach))}</button>` : '<button class="place-vide" data-eq-coach>+ Coach</button>'}
-        <div><h3>Coach</h3><p class="note">Il joue tes combats solo. Touche-le pour en changer.</p></div>
+        <div><h3>Coach</h3><p class="note">Il joue tes combats solo. Touche-le pour voir sa carte ou en changer.</p></div>
       </div>
       <div class="eq-bonus">
         <h3>Bonus d'équipe <b>+${b.total} % de force</b></h3>
@@ -98,27 +99,88 @@ export function brancherOngletsEquipes(racine: ParentNode, apres: () => void) {
   }));
 }
 
-// Fenêtre de choix d'une carte (pour l'équipe ou comme coach).
-function fenetreChoix(pour: 'equipe' | 'coach', apres: () => void) {
+// Fenêtre de choix d'une carte : pour une place vide de l'équipe, comme coach, ou à la place d'un lutteur de
+// l'équipe (« Changer », Corentin, 07/12/2026). En haut, collé pendant le défilement : le titre, la croix et
+// les filtres Collection puis Rareté (gardés pendant la partie).
+type Pour = 'equipe' | 'coach' | { remplacer: string };
+const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
+const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'grandchampion'];
+const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', grandchampion: 'Grand Champion' };
+function fenetreChoix(pour: Pour, apres: () => void) {
   const eq = equipeDe(S.collection);
   const coach = coachDe(S.collection);
   const libres = cartes().filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
     .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
-  const f = ouvrirFenetre(`
-    <h2>${pour === 'coach' ? 'Choisir mon coach' : 'Ajouter à mon équipe'}</h2>
-    ${pour === 'coach' ? '<p class="note">Il jouera tous tes combats solo. Une carte de l\'équipe choisie comme coach quitte l\'équipe.</p>' : ''}
-    ${(pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres).length
-      ? `<div class="liste-recrues">${(pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres).map((l) => `<button data-eq-pris="${l.id}" aria-label="${echap(l.nom)}">${miniCarteLutteur(l, etiquette(l), '', niveauDe(l.id))}</button>`).join('')}</div>`
+  const liste = pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres;
+  const titre = pour === 'coach' ? 'Choisir mon coach' : pour === 'equipe' ? 'Ajouter à mon équipe' : `Remplacer ${echap(trouverLutteur(pour.remplacer).nom)}`;
+  const series = SERIES_ORDRE.filter((x) => liste.some((l) => serieDe(l.id) === x));
+  const raretes = NIVEAUX.filter((n) => liste.some((l) => niveauDe(l.id) === n));
+  if (FILTRE_EQ.serie !== 'toutes' && !series.includes(FILTRE_EQ.serie)) FILTRE_EQ.serie = 'toutes';
+  if (FILTRE_EQ.rarete !== 'toutes' && !raretes.includes(FILTRE_EQ.rarete)) FILTRE_EQ.rarete = 'toutes';
+  const puce = (groupe: string, val: string, nom: string, on: boolean) => `<button type="button" class="eq-puce${on ? ' on' : ''}" data-eq-filtre="${groupe}" data-val="${val}" aria-pressed="${on}">${nom}</button>`;
+  const f = ouvrirFenetre(`<div class="choix-equipe">
+    <div class="ce-haut">
+      <div class="cc-tete"><h2>${titre}</h2><button class="fermer-croix" data-fermer aria-label="Fermer et revenir à la Collection">✕</button></div>
+      ${pour === 'coach' ? '<p class="note">Il jouera tous tes combats solo. Une carte de l\'équipe choisie comme coach quitte l\'équipe.</p>' : ''}
+      ${liste.length ? `<div class="ce-filtres" role="group" aria-label="Collection"><span class="ce-nom">Collection</span>${puce('serie', 'toutes', 'Toutes', FILTRE_EQ.serie === 'toutes')}${series.map((x) => puce('serie', x, NOM_SERIE_FILTRE[x], FILTRE_EQ.serie === x)).join('')}</div>
+      <div class="ce-filtres" role="group" aria-label="Rareté"><span class="ce-nom">Rareté</span>${puce('rarete', 'toutes', 'Toutes', FILTRE_EQ.rarete === 'toutes')}${raretes.map((n) => puce('rarete', n, NOM_RARETE[n], FILTRE_EQ.rarete === n)).join('')}</div>` : ''}
+    </div>
+    ${liste.length
+      ? `<div class="liste-recrues">${liste.map((l) => `<button data-eq-pris="${l.id}" data-serie="${serieDe(l.id)}" data-niv="${niveauDe(l.id)}" aria-label="${echap(l.nom)}">${miniCarteLutteur(l, etiquette(l), '', niveauDe(l.id))}</button>`).join('')}</div>
+        <p class="note ce-vide" hidden>Aucune carte avec ces filtres.</p>`
       : '<p>Toutes tes cartes sont déjà prises. Ouvre des boosters pour en avoir d\'autres.</p>'}
-    <button class="lien" data-fermer>Annuler</button>`, true);
+    </div>`, true);
   activerReflets(f);
+  const filtrer = () => {
+    let n = 0;
+    f.querySelectorAll<HTMLButtonElement>('[data-eq-pris]').forEach((b) => {
+      const ok = (FILTRE_EQ.serie === 'toutes' || b.dataset.serie === FILTRE_EQ.serie) && (FILTRE_EQ.rarete === 'toutes' || b.dataset.niv === FILTRE_EQ.rarete);
+      b.hidden = !ok; if (ok) n++;
+    });
+    const vide = f.querySelector<HTMLElement>('.ce-vide'); if (vide) vide.hidden = n > 0;
+    f.querySelectorAll<HTMLButtonElement>('[data-eq-filtre]').forEach((b) => {
+      const on = (b.dataset.eqFiltre === 'serie' ? FILTRE_EQ.serie : FILTRE_EQ.rarete) === b.dataset.val;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  f.querySelectorAll<HTMLButtonElement>('[data-eq-filtre]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.eqFiltre === 'serie') FILTRE_EQ.serie = b.dataset.val as IdSerie | 'toutes';
+    else FILTRE_EQ.rarete = b.dataset.val as NiveauCarte | 'toutes';
+    filtrer();
+    f.querySelector('.liste-recrues')?.scrollTo(0, 0);
+  }));
+  filtrer();
   // Signalement d'un joueur (04/12/2026) : le 1er toucher montre la carte en grand (statistiques, actions),
   // avec le bouton pour la prendre ; toucher à côté de la carte ramène à la liste des choix.
   f.querySelectorAll<HTMLButtonElement>('[data-eq-pris]').forEach((b) => b.addEventListener('click', () => apercuChoix(b.dataset.eqPris!, pour, apres)));
 }
 
+// « Infos / Changer » (Corentin, 07/12/2026) : toucher le coach ou un lutteur de l'équipe montre deux boutons
+// sous la carte, comme pour les cartes de la collection ; toucher ailleurs les referme.
+function fermerChoixEquipe() {
+  document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
+  document.querySelectorAll('.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
+}
+function montrerChoixEquipe(b: HTMLButtonElement, infos: () => void, changer: () => void) {
+  const mini = b.querySelector<HTMLElement>('.mini-carte') ?? b;
+  const deja = mini.classList.contains('carte-choisie');
+  fermerChoixEquipe();
+  if (deja) return;
+  mini.classList.add('carte-choisie');
+  const pop = document.createElement('div');
+  pop.className = 'choix-carte';
+  pop.innerHTML = '<button class="secondaire" data-choix-infos>Infos</button><button class="principal" data-choix-changer>Changer</button>';
+  const parent = b.offsetParent as HTMLElement ?? b.parentElement!;
+  const r = b.getBoundingClientRect(), rp = parent.getBoundingClientRect();
+  pop.style.left = `${r.left - rp.left + r.width / 2}px`;
+  pop.style.top = `${r.top - rp.top + r.height * 0.55}px`;
+  parent.append(pop);
+  pop.querySelector('[data-choix-infos]')!.addEventListener('click', () => { fermerChoixEquipe(); infos(); });
+  pop.querySelector('[data-choix-changer]')!.addEventListener('click', () => { fermerChoixEquipe(); changer(); });
+}
+
 // La carte en grand, posée par-dessus la liste des choix (qui reste ouverte dessous).
-function apercuChoix(id: string, pour: 'equipe' | 'coach', apres: () => void) {
+function apercuChoix(id: string, pour: Pour, apres: () => void) {
   document.querySelector('.voile-apercu')?.remove();
   const v = document.createElement('div');
   v.className = 'voile voile-carte voile-apercu';
@@ -126,14 +188,14 @@ function apercuChoix(id: string, pour: 'equipe' | 'coach', apres: () => void) {
     <button class="fermer-croix" data-retour aria-label="Retour au choix">✕</button>
     <div class="fenetre-carte">${carteJoueur(trouverLutteur(id))}</div>
     <p class="alerte" data-erreur hidden></p>
-    <button class="principal" data-prendre>${pour === 'coach' ? 'Choisir comme coach' : 'Ajouter à mon équipe'}</button>
+    <button class="principal" data-prendre>${pour === 'coach' ? 'Choisir comme coach' : pour === 'equipe' ? 'Ajouter à mon équipe' : 'Le mettre à sa place'}</button>
     <button class="secondaire" data-retour>Retour au choix</button></div>`;
   document.body.appendChild(v);
   activerReflets(v);
   const fermer = () => v.remove();
   v.addEventListener('click', (ev) => { if (ev.target === v || (ev.target as HTMLElement).closest('[data-retour]')) fermer(); });
   v.querySelector('[data-prendre]')!.addEventListener('click', () => {
-    const erreur = pour === 'coach' ? choisirCoach(S.collection, id) : ajouterEquipe(S.collection, id);
+    const erreur = pour === 'coach' ? choisirCoach(S.collection, id) : pour === 'equipe' ? ajouterEquipe(S.collection, id) : remplacerEquipe(S.collection, pour.remplacer, id);
     if (erreur) { const p = v.querySelector<HTMLElement>('[data-erreur]')!; p.textContent = erreur; p.hidden = false; return; }
     sauver(S.collection);
     fermer();
@@ -182,16 +244,21 @@ export function brancherEquipeCarte(f: HTMLElement, apres: () => void, changer?:
 export function brancherMonEquipe(racine: HTMLElement, rafraichir: () => void, ouvrirCarte: (id: string) => void, basculer: () => void) {
   brancherOngletsEquipes(racine, rafraichir);
   racine.querySelector('[data-eq-collection]')?.addEventListener('click', basculer);
-  racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () => ouvrirCarte(b.dataset.eqCarte!)));
   void lireChampionnat().then((change) => { if (change && racine.isConnected) rafraichir(); }).catch(() => undefined);
   if (equipeVerrouillee()) {
     // Équipe engagée dans le championnat : le coach est verrouillé aussi ; le toucher ouvre sa fiche, qui le dit
     // (signalement 5PtWuhqA, 05/12/2026 : le toucher ne faisait rien).
+    racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () => ouvrirCarte(b.dataset.eqCarte!)));
     racine.querySelectorAll<HTMLButtonElement>('[data-eq-coach]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.eqCoach) ouvrirCarte(b.dataset.eqCoach); }));
     return;
   }
+  racine.querySelectorAll<HTMLButtonElement>('[data-eq-carte]').forEach((b) => b.addEventListener('click', () =>
+    montrerChoixEquipe(b, () => ouvrirCarte(b.dataset.eqCarte!), () => fenetreChoix({ remplacer: b.dataset.eqCarte! }, rafraichir))));
   racine.querySelectorAll<HTMLButtonElement>('[data-eq-ajouter]').forEach((b) => b.addEventListener('click', () => fenetreChoix('equipe', rafraichir)));
-  racine.querySelector('[data-eq-coach]')?.addEventListener('click', () => fenetreChoix('coach', rafraichir));
+  racine.querySelectorAll<HTMLButtonElement>('[data-eq-coach]').forEach((b) => b.addEventListener('click', () => {
+    if (!b.dataset.eqCoach) { fenetreChoix('coach', rafraichir); return; }
+    montrerChoixEquipe(b, () => ouvrirCarte(b.dataset.eqCoach!), () => fenetreChoix('coach', rafraichir));
+  }));
 }
 
 // Rappel du coach avant un combat solo (Carrière, entraînement, défis…) : il part au combat directement.
