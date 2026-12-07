@@ -157,5 +157,6 @@
   {"id": "classique-quentin-niveaux", "niveau": "epique", "fichier": "generations/classique-quentin/epique.png", "date": "2026-12-06T22:30"},
   {"id": "classique-quentin-niveaux", "niveau": "legendaire", "fichier": "generations/classique-quentin/legendaire.png", "date": "2026-12-06T22:52"},
   {"id": "classique-malik-niveaux", "niveau": "epique", "fichier": "generations/classique-malik/epique.png", "date": "2026-12-06T22:53"},
-  {"id": "classique-malik-niveaux", "niveau": "legendaire", "fichier": "generations/classique-malik/legendaire.png", "date": "2026-12-06T22:56"}
+  {"id": "classique-malik-niveaux", "niveau": "legendaire", "fichier": "generations/classique-malik/legendaire.png", "date": "2026-12-06T22:56"},
+  {"id": "classique-resul-niveaux", "niveau": "epique", "fichier": "generations/classique-resul/epique.png", "date": "2026-12-06T22:54"}
 ]
