@@ -897,6 +897,61 @@
     "champion": "generations/classique-pedro/champion.png",
     "presentation": "generations/classique-pedro/presentation.png"
    }
+  },
+  {
+   "id": "badge-boxing-squad",
+   "nom": "Badge Boxing Squad",
+   "groupe": "Badges d'équipe",
+   "quoi": "Badge rond (cartes Créateur)",
+   "prompt": "Tu vas créer un BADGE rond pour Wrestling Battle Card, un jeu mobile de cartes de lutte : l'emblème de l'équipe Boxing Squad (club partenaire), posé au centre de la carte de ses combattants. Les images jointes montrent le logo du club et le badge actuel du jeu pour le style.\n- Reprends fidèlement l'EMBLÈME du logo joint : la tête de mort souriante à la moustache en croissant, posée sur une croix faite d'os, trait noir épais façon tatouage.\n- AUCUN TEXTE, AUCUNE LETTRE dans le badge (ni « Boxing Squad », ni autre) : le jeu écrit le nom lui-même.\n- Même construction que le badge joint : médaillon rond au bord épais en volume, contours nets, lisible en tout petit (40 px).\n- Fond transparent, format carré 1024 × 1024, le badge centré avec une petite marge.\n\nBADGE CLASSIQUE : médaillon blanc cassé (comme le logo du club) cerclé d'un anneau noir épais puis d'un fin liseré or (#E8B64C) ; l'emblème en noir au centre ; une légère ombre portée. Sobre, de la même taille et du même poids visuel que le badge Créateur joint.",
+   "pieces": [
+    [
+     "Logo Boxing Squad",
+     "@page/boxing-squad-logo.jpg"
+    ],
+    [
+     "Logo sur le tee-shirt",
+     "@page/boxing-squad-tshirt.jpg"
+    ],
+    [
+     "Bannière du club",
+     "@page/boxing-squad-banniere.jpg"
+    ],
+    [
+     "Badge Créateur actuel (style)",
+     "public/ui/createurs/badge-createur.webp"
+    ]
+   ],
+   "sortie": "generations/badges/boxing-squad.png"
+  },
+  {
+   "id": "badge-boxing-squad-grand-champion",
+   "nom": "Badge Boxing Squad · Grand Champion",
+   "groupe": "Badges d'équipe",
+   "quoi": "Badge rond (cartes Grand Champion), plus spectaculaire",
+   "prompt": "Tu vas créer un BADGE rond pour Wrestling Battle Card, un jeu mobile de cartes de lutte : l'emblème de l'équipe Boxing Squad (club partenaire), posé au centre de la carte de ses combattants. Les images jointes montrent le logo du club et le badge actuel du jeu pour le style.\n- Reprends fidèlement l'EMBLÈME du logo joint : la tête de mort souriante à la moustache en croissant, posée sur une croix faite d'os, trait noir épais façon tatouage.\n- AUCUN TEXTE, AUCUNE LETTRE dans le badge (ni « Boxing Squad », ni autre) : le jeu écrit le nom lui-même.\n- Même construction que le badge joint : médaillon rond au bord épais en volume, contours nets, lisible en tout petit (40 px).\n- Fond transparent, format carré 1024 × 1024, le badge centré avec une petite marge.\n\nBADGE GRAND CHAMPION, il doit RESSORTIR beaucoup plus que le badge classique : médaillon NOIR profond, l'emblème en OR massif (#E8B64C, reflets #FFD98A) en relief ciselé, double anneau doré orné (petites étoiles ou rivets), une couronne de lauriers dorés qui dépasse légèrement du cercle, un éclat de lumière dorée derrière et quelques étincelles ; touche de rouge (#E5394A) dans les yeux de la tête de mort. Joins aussi le badge classique déjà généré : même emblème, version de prestige.",
+   "pieces": [
+    [
+     "Logo Boxing Squad",
+     "@page/boxing-squad-logo.jpg"
+    ],
+    [
+     "Logo sur le tee-shirt",
+     "@page/boxing-squad-tshirt.jpg"
+    ],
+    [
+     "Bannière du club",
+     "@page/boxing-squad-banniere.jpg"
+    ],
+    [
+     "Badge Créateur actuel (style)",
+     "public/ui/createurs/badge-createur.webp"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/badges/boxing-squad.png"
+   ],
+   "sortie": "generations/badges/boxing-squad-grand-champion.png"
   }
  ]
 }

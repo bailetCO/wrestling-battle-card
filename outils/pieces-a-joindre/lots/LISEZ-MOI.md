@@ -43,3 +43,5 @@ Lots :
   Fiches `createur-manon`, `classique-manon`, `grand-champion-manon` (07/12/2026) : Manon Fiorot, combattante de MMA, France
   (photos `@page/photo-manon-*.jpg` sur la même page). Sorties : `generations/createur-manon/`, `classique-manon/`, `grand-champion-manon/`.
   Fiches `createur-pedro`, `classique-pedro` (07/12/2026) : Pedro, coach de jiu-jitsu brésilien, France (photos `@page/photo-pedro-*.jpg`).
+  Fiches `badge-boxing-squad`, `badge-boxing-squad-grand-champion` (07/12/2026) : badge d'équipe Boxing Squad (Aldric, Manon, Virgil, Axel),
+  pièces `@page/boxing-squad-*.jpg` (logo du club, jamais dans le dépôt). Sorties : `generations/badges/`.

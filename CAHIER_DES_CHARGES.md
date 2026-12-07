@@ -1747,3 +1747,6 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   édition Grand Champion, comme Virgil et Axel ; images à générer (même lot de prompts), puis à intégrer.
 - **Pedro** (Corentin, 07/12/2026) : coach de jiu-jitsu brésilien, France, code **PEDRO**, mention « Coach · France 🇫🇷 ».
   Carte Créateur et Classique en 3 niveaux ; images à générer (même lot de prompts), puis à intégrer.
+- **Badge « Team Boxing Squad »** (Corentin, 07/12/2026) : sur les cartes Créateur d'Aldric, Manon, Virgil et Axel, à la
+  place du badge Créateur ; une version Grand Champion plus spectaculaire (noir et or, lauriers) sur leurs cartes Grand
+  Champion. Emblème du club sans texte (le jeu écrit le nom) ; images à générer (lot `nouveaux-createurs.json`).
