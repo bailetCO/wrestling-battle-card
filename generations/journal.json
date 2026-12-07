@@ -290,5 +290,6 @@
   {"id": "beach-aldric", "niveau": "rare", "fichier": "generations/beach-aldric/rare.png", "date": "2026-12-07T08:19"},
   {"id": "beach-aldric", "niveau": "legendaire", "fichier": "generations/beach-aldric/legendaire.png", "date": "2026-12-07T08:29"},
   {"id": "beach-virgil", "niveau": "champion", "fichier": "generations/beach-virgil/champion.png", "date": "2026-12-07T08:46"},
-  {"id": "beach-virgil", "niveau": "commune", "fichier": "generations/beach-virgil/commune.png", "date": "2026-12-07T08:29"}
+  {"id": "beach-virgil", "niveau": "commune", "fichier": "generations/beach-virgil/commune.png", "date": "2026-12-07T08:29"},
+  {"id": "beach-virgil", "niveau": "epique", "fichier": "generations/beach-virgil/epique.png", "date": "2026-12-07T08:35"}
 ]
