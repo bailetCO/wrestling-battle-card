@@ -362,5 +362,6 @@
   {"id": "classique-yalouz", "niveau": "epique", "fichier": "generations/classique-yalouz/epique.png", "date": "2026-12-07T18:39"},
   {"id": "classique-yalouz", "niveau": "legendaire", "fichier": "generations/classique-yalouz/legendaire.png", "date": "2026-12-07T18:43"},
   {"id": "classique-yalouz", "niveau": "presentation", "fichier": "generations/classique-yalouz/presentation.png", "date": "2026-12-07T18:51"},
-  {"id": "noel-yalouz", "niveau": "champion", "fichier": "generations/noel-yalouz/champion.png", "date": "2026-12-07T18:51"}
+  {"id": "noel-yalouz", "niveau": "champion", "fichier": "generations/noel-yalouz/champion.png", "date": "2026-12-07T18:51"},
+  {"id": "noel-yalouz", "niveau": "legendaire", "fichier": "generations/noel-yalouz/legendaire.png", "date": "2026-12-07T18:47"}
 ]
