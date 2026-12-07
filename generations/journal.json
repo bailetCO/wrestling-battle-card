@@ -381,5 +381,6 @@
   {"id": "beach-yanis", "niveau": "commune", "fichier": "generations/beach-yanis/commune.png", "date": "2026-12-07T19:05"},
   {"id": "beach-yanis", "niveau": "epique", "fichier": "generations/beach-yanis/epique.png", "date": "2026-12-07T19:12"},
   {"id": "beach-yanis", "niveau": "legendaire", "fichier": "generations/beach-yanis/legendaire.png", "date": "2026-12-07T19:19"},
-  {"id": "beach-yanis", "niveau": "rare", "fichier": "generations/beach-yanis/rare.png", "date": "2026-12-07T19:09"}
+  {"id": "beach-yanis", "niveau": "rare", "fichier": "generations/beach-yanis/rare.png", "date": "2026-12-07T19:09"},
+  {"id": "yalouz-expressions-yalouz", "niveau": "content", "fichier": "generations/yalouz-yalouz/expressions/content.png", "date": "2026-12-07T19:08"}
 ]
