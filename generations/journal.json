@@ -351,5 +351,6 @@
   {"id": "monde-ouvert-ile-competition", "niveau": "ile-competition", "fichier": "generations/monde-ouvert/ile-competition.png", "date": "2026-12-07T14:22"},
   {"id": "monde-ouvert-ile-sable", "niveau": "ile-sable", "fichier": "generations/monde-ouvert/ile-sable.png", "date": "2026-12-07T14:22"},
   {"id": "createur-yanis", "niveau": "champion", "fichier": "generations/createur-yanis/champion.png", "date": "2026-12-07T18:33"},
-  {"id": "createur-yanis", "niveau": "presentation", "fichier": "generations/createur-yanis/presentation.png", "date": "2026-12-07T18:35"}
+  {"id": "createur-yanis", "niveau": "presentation", "fichier": "generations/createur-yanis/presentation.png", "date": "2026-12-07T18:35"},
+  {"id": "createur-yalouz", "niveau": "champion", "fichier": "generations/createur-yalouz/champion.png", "date": "2026-12-07T18:35"}
 ]
