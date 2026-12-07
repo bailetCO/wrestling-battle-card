@@ -1742,3 +1742,6 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   le jeu, et l'**édition Grand Champion** de Virgil et Axel : statistiques = moyenne des Champions du Monde + 5 %,
   obtenue par quêtes exclusives, boutique exclusive ou événement ; look cage, ceinture dorée, noir et or, victoire
   écrasante.
+- **Manon Fiorot** (Corentin, 07/12/2026, accord donné pour son image) : combattante de MMA, France, code **MANON**
+  (fiche Firebase créée par Corentin), mention « MMA Champion · France 🇫🇷 ». Carte Créateur, Classique en 3 niveaux et
+  édition Grand Champion, comme Virgil et Axel ; images à générer (même lot de prompts), puis à intégrer.
