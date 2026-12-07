@@ -45,3 +45,8 @@ Lots :
   Fiches `createur-pedro`, `classique-pedro` (07/12/2026) : Pedro, coach de jiu-jitsu brésilien, France (photos `@page/photo-pedro-*.jpg`).
   Fiches `badge-boxing-squad`, `badge-boxing-squad-grand-champion` (07/12/2026) : badge d'équipe Boxing Squad (Aldric, Manon, Virgil, Axel),
   pièces `@page/boxing-squad-*.jpg` (logo du club, jamais dans le dépôt). Sorties : `generations/badges/`.
+- `beach-summer.json` (07/12/2026) : série **Beach Wrestling Summer** de janvier. D'abord les 5 cadres (Commune, puis les 4 autres qui
+  joignent le cadre Commune généré, centre vert #00FF00 à détourer) et le badge, puis 24 personnes × 5 cartes (Commune, Rare, Épique,
+  Légendaire, Champion du Monde), une image par fiche. Visages : leurs cartes déjà dans le jeu. Photos de pose `@page/pose-NN.png`
+  (photos de beach wrestling servant UNIQUEMENT de modèle de posture, jamais dans le dépôt) sur la page
+  https://claude.ai/artifact/TDPExUxGvvxf5juxakWDTM. Sorties : `generations/beach/` (cadres, badge) et `generations/beach-<nom>/<rareté>.png`.
