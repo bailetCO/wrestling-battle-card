@@ -4152,3 +4152,15 @@ body.chrono-urgent .combat .choisis-vite {
 .cs-badge-mini { position: absolute; left: 4%; top: 19%; z-index: 6; width: 20cqw; height: 20cqw; object-fit: contain; filter: drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); pointer-events: none; }
 .recap-c.recap-dans { position: static; width: 100%; padding: 0; gap: 2.2cqw; background: none; box-shadow: none; }
 .cf-info.cf-mini:has(.recap-dans) { display: flex; align-items: center; justify-content: center; }
+/* Carrière allégée (Corentin, 07/12/2026) : panneau 1 = adversaire actuel + coach + Combattre ; panneau 2 =
+   boss à réaffronter. On glisse d'un panneau à l'autre (défilement à cran). */
+.car-glisse { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; transition: height .25s ease; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; align-items: start; }
+.car-glisse::-webkit-scrollbar { display: none; }
+.car-panneau { scroll-snap-align: start; min-width: 0; }
+.car-panneau > .bloc { margin: 0; }
+.car-points { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+.car-points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: background .2s, transform .2s; }
+.car-points i.on { background: #ffd166; transform: scale(1.25); }
+.car-vers-boss { justify-self: end; font-weight: 800; }
+.car-retour { display: block; margin: 0 0 6px; font-weight: 800; }
+.arene-nation .bloc-coach { margin-top: 6px; }

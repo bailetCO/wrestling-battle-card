@@ -116,19 +116,23 @@ function presentationAdversaire(base: DefLutteur, toujoursCarte = false): string
 }
 
 // En-tête de l'arène : la nation en cours, ses 5 adversaires et l'adversaire à battre.
-export function blocArene(): string {
+// combat : le coach et le bouton « Combattre », posés juste sous la carte de l'adversaire (Corentin, 07/12/2026 :
+// écran allégé). Les boss à réaffronter sont sur un 2e panneau : on glisse vers la gauche pour les voir, vers la
+// droite pour revenir à l'adversaire actuel.
+export function blocArene(combat = ''): string {
   if (S.bossChoisi) {
     const n = nationsArene(S.collection).find((x) => x.id === S.bossChoisi)!;
     const boss = trouverLutteur(adversairesDe(n.id)[PAR_NATION - 1]);
     return `<section class="bloc arene-nation">${drapeauSVG(n.id)}<h2>Revanche : ${echap(boss.nom)}</h2>
       <p>Boss de ${echap(n.nom)}, ordinateur fort. Victoire : +1 médaille et 1 chance sur 3 de gagner sa carte.</p>
       ${presentationAdversaire(boss, true)}
+      ${combat}
       <button class="lien" data-annuler-boss>Revenir à la Carrière</button></section>`;
   }
   const e = etapeArene(S.collection);
   const battues = e.nationsBattues;
   const boss = battues.length
-    ? `<section class="bloc"><h2>Boss à réaffronter</h2><p>1 chance sur 3 de gagner sa carte à chaque victoire.</p>
+    ? `<section class="bloc car-boss"><h2>Boss à réaffronter</h2><p>1 chance sur 3 de gagner sa carte à chaque victoire.</p>
         <div class="boss-liste">${battues.map((n) => {
           const b = defCarriere(adversairesDe(n.id)[PAR_NATION - 1]);
           const r = renfortDe(S.collection, 'carriere', b.id);
@@ -146,15 +150,21 @@ export function blocArene(): string {
       <small>${i === PAR_NATION - 1 ? 'Boss' : `${i + 1}`}</small></li>`;
   }).join('');
   const adv = trouverLutteur(e.adversaire!);
-  return `
+  const actuel = `
     <section class="bloc arene-nation">
       <div class="arene-titre">${drapeauSVG(e.nation.id)}<h2>${echap(e.nation.nom)}</h2><small>Nation ${nationsArene(S.collection).indexOf(e.nation) + 1}/${nationsArene(S.collection).length}</small></div>
       <ol class="etapes-arene">${etapes}</ol>
       <p class="prochain">${e.rang === PAR_NATION - 1 ? `${icone('ceinture')} Boss : ` : 'Adversaire : '}<b>${echap(adv.nom)}</b> · ${NOM_RARETE[adv.rarete]} · ordinateur ${NOM_NIVEAU[e.niveau].toLowerCase()}</p>
       ${presentationAdversaire(adv)}
-      <p class="note">Bats les 5 lutteurs pour gagner 2 ou 3 boosters et ${R_.arene.medaillesParNation} médailles (+1 médaille par victoire, et un booster pour chacune des ${R_.collection.boostersParJour.carriere} premières du jour). Le boss : 1 chance sur 3 de gagner sa carte. Touche « Combattre » pour choisir ton lutteur.</p>
-    </section>
-    ${boss}`;
+      ${combat}
+      ${boss ? '<button type="button" class="lien car-vers-boss" data-car-panneau="1">Boss à réaffronter ›</button>' : ''}
+    </section>`;
+  if (!boss) return actuel;
+  return `<div class="car-glisse" aria-label="Glisse pour voir les boss à réaffronter">
+      <div class="car-panneau">${actuel}</div>
+      <div class="car-panneau">${boss.replace('<h2>Boss à réaffronter</h2>', '<button type="button" class="lien car-retour" data-car-panneau="0">‹ Adversaire actuel</button><h2>Boss à réaffronter</h2>')}</div>
+    </div>
+    <div class="car-points" aria-hidden="true"><i class="on"></i><i></i></div>`;
 }
 
 
@@ -167,6 +177,36 @@ function bandeauPerso(): string {
   if (nationLanceeAvecLui(S.collection)) return `<p class="bandeau-bonus">Nation lancée avec ton lutteur (${e.rang}/5) : finis-la avec lui pour gagner un exemplaire de sa carte.</p>`;
   if (e.rang === 0) return '<p class="bandeau-bonus">Gagne les 5 combats de cette nation avec ton lutteur : elle comptera pour lui (un exemplaire pour sa fusion).</p>';
   return '';
+}
+
+// Panneaux de la Carrière : glisser (défilement natif à cran), points en dessous, liens pour passer de l'un à l'autre.
+function brancherGlisse() {
+  const g = app.querySelector<HTMLElement>('.car-glisse');
+  if (!g) return;
+  const points = [...app.querySelectorAll<HTMLElement>('.car-points i')];
+  const panneaux = [...g.querySelectorAll<HTMLElement>('.car-panneau')];
+  // Hauteur du cadre = celle du panneau affiché (sinon un grand vide sous la liste des boss).
+  let actif = -1;
+  const ajuster = () => {
+    g.style.height = `${panneaux[Math.max(0, actif)]?.offsetHeight ?? 0}px`;
+    g.scrollTop = 0; // pas de défilement vertical caché dans le cadre
+  };
+  // Suit la hauteur quand une image du panneau finit de se charger.
+  if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(ajuster); panneaux.forEach((x) => ro.observe(x)); }
+  const montrer = (i: number) => {
+    if (i === actif) return;
+    actif = i;
+    points.forEach((p, k) => p.classList.toggle('on', k === i));
+    ajuster();
+    // Le début du panneau reste visible (après le changement de hauteur du cadre).
+    setTimeout(() => { const haut = g.getBoundingClientRect().top; if (haut < 70) window.scrollBy({ top: haut - 80, behavior: 'smooth' }); }, 280);
+  };
+  const aller = (i: number) => g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' });
+  app.querySelectorAll<HTMLButtonElement>('[data-car-panneau]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.carPanneau))));
+  g.addEventListener('scroll', () => montrer(Math.round(g.scrollLeft / Math.max(1, g.clientWidth))), { passive: true });
+  requestAnimationFrame(() => montrer(0));
+  g.tabIndex = 0;
+  g.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight') aller(1); if (ev.key === 'ArrowLeft') aller(0); });
 }
 
 export function ecranArene(rapide = false) {
@@ -201,6 +241,10 @@ export function ecranArene(rapide = false) {
   const carriereSeule = mode === 'carriere';
   const avecCartes = (!carriereSeule || engage) && !coach; // avec un coach, pas de liste : il part au combat
   const advCarriere = carriereSeule && advListe ? trouverLutteur(advListe) : null;
+  // Le coach et « Combattre » sous la carte de l'adversaire (Carrière, hors écran « Choisis ta carte »).
+  const blocCombat = coach ? `<div class="bloc-coach">${blocCoach(coach)}<button class="principal gros" data-combattre>Combattre avec ${echap(trouverLutteur(coach).nom)}</button>${!rapide && !defi && !ordiLigne && advListe ? boutonAuto('data-lutteur-auto', coach, 'carriere', coach, advListe) : ''}</div>`
+    : `<div><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », ${carriereSeule ? 'un écran s\'ouvre : ' : ''}tu as 30 secondes pour choisir ta carte.</p></div>`;
+  const combatDansArene = carriereSeule && !engage && !!advListe;
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
   app.innerHTML = `
@@ -214,11 +258,10 @@ export function ecranArene(rapide = false) {
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#challenges')}<div class="marge">${blocDefi(defi.code)}</div>`
         : engage ? `${enTete('Choisis ta carte', advCarriere ? `Contre ${echap(advCarriere.nom)} · ${NOM_RARETE[advCarriere.rarete]}${S.bossChoisi ? ' (revanche, ordinateur fort)' : ''}` : 'Carrière')}<div class="marge">${bandeauPerso()}</div>`
-        : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene()}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
+        : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene(combatDansArene ? blocCombat : '')}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       ${engage ? '<p class="bandeau-bonus marge">Choisis ta carte : à la fin du chronomètre, ta dernière carte jouée dans ce mode part au combat.</p>'
-        : coach ? `<div class="marge bloc-coach">${blocCoach(coach)}<button class="principal gros" data-combattre>Combattre avec ${echap(trouverLutteur(coach).nom)}</button>${!rapide && !defi && !ordiLigne && advListe ? boutonAuto('data-lutteur-auto', coach, 'carriere', coach, advListe) : ''}</div>`
-        : `<div class="marge"><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », ${carriereSeule ? 'un écran s\'ouvre : ' : ''}tu as 30 secondes pour choisir ta carte.</p></div>`}
+        : combatDansArene ? '' : `<div class="marge">${blocCombat}</div>`}
       ${avecCartes ? `<div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
       <div class="defile" tabindex="0" aria-label="Tes lutteurs">${cartes}</div>
@@ -290,6 +333,7 @@ export function ecranArene(rapide = false) {
   app.querySelectorAll<HTMLButtonElement>('[data-voir-carte-adv]').forEach((b) =>
     b.addEventListener('click', () => { ouvrirFenetre(`<div class="fenetre-carte">${carteHTML(defCarriere(b.dataset.voirCarteAdv!))}</div>`, true); activerReflets(document.body); }),
   );
+  brancherGlisse();
   app.querySelector('[data-annuler-boss]')?.addEventListener('click', () => { S.bossChoisi = null; ecranArene(); });
   app.querySelector('[data-combattre]')?.addEventListener('click', (ev) => {
     if (coach) { if (avertir(ev.currentTarget as HTMLButtonElement, coach)) return; engager(mode, () => ecranArene(rapide)); lutter(coach, false); return; }
