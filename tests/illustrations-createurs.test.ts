@@ -18,12 +18,12 @@ function tailleWebp(chemin: string): [number, number] {
 
 test('chaque créateur illustré a sa carte, sa présentation et son visage aux bons formats', () => {
   const noms = ['christophe', 'cocoach', 'malik', 'quentin', 'resul', 'tengiz'];
-  const autres = ['createur-teamwarrior', 'noel-sofiane', 'noel-teamwarrior', 'createur-coachdavilutte', 'noel-coachdavilutte', 'noel-jo', 'noel-rifat', 'noel-ameline', 'noel-stickiflo', 'createur-marwan', 'createur-johnny', 'noel-marwan', 'noel-johnny', 'noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis', 'createur-tony', 'createur-micka', 'createur-eric', 'createur-aldric', 'createur-virgil', 'createur-axel']; // nouveaux créateurs 06/12/2026 ; 02/12/2026 ; Jo, Rifat et Améline, StickiFlo 03/12/2026 ; Marwan et Johnny 06/12/2026 (et leurs cartes Noël WBC, avec Cocoach)
+  const autres = ['createur-teamwarrior', 'noel-sofiane', 'noel-teamwarrior', 'createur-coachdavilutte', 'noel-coachdavilutte', 'noel-jo', 'noel-rifat', 'noel-ameline', 'noel-stickiflo', 'createur-marwan', 'createur-johnny', 'noel-marwan', 'noel-johnny', 'noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis', 'createur-tony', 'createur-micka', 'createur-eric', 'createur-aldric', 'createur-virgil', 'createur-axel', 'createur-manon', 'createur-pedro', 'grand-champion-virgil', 'grand-champion-axel', 'grand-champion-manon']; // nouveaux créateurs 06/12/2026, Manon, Pedro et l'édition Grand Champion 07/12/2026 ; 02/12/2026 ; Jo, Rifat et Améline, StickiFlo 03/12/2026 ; Marwan et Johnny 06/12/2026 (et leurs cartes Noël WBC, avec Cocoach)
   // Cartes créateurs, et leurs versions de la série Noël (02/12/2026 : pleine carte 800 × 1120, dossier noel/).
   assert.deepEqual(Object.keys(ILLUSTRATIONS_CREATEURS).sort(), [...noms.map((n) => `createur-${n}`), ...noms.map((n) => `noel-${n}`), ...autres].sort());
   for (const [id, s] of Object.entries(ILLUSTRATIONS_CREATEURS)) {
     const noel = id.startsWith('noel-');
-    assert.equal(s.dossier, noel ? `createurs/${id.replace('noel-', '')}/noel/` : `createurs/${id.replace('createur-', '')}/`);
+    assert.equal(s.dossier, noel ? `createurs/${id.replace('noel-', '')}/noel/` : id.startsWith('grand-champion-') ? `createurs/${id.replace('grand-champion-', '')}/grand-champion/` : `createurs/${id.replace('createur-', '')}/`);
     const vertical = tailleWebp(`public/${s.dossier}champion.webp`)[0] < tailleWebp(`public/${s.dossier}champion.webp`)[1];
     assert.deepEqual(tailleWebp(`public/${s.dossier}champion.webp`), noel ? [800, 1120] : vertical ? [1024, 1536] : [1152, 768], id);
     for (const n of s.niveaux) assert.deepEqual(tailleWebp(`public/${s.dossier}${n}.webp`), noel ? [800, 1120] : tailleWebp(`public/${s.dossier}champion.webp`), `${id} ${n}`);
@@ -72,4 +72,26 @@ test('Améline (série Noël) : lutteuse française du groupe rouge, mention et 
   assert.equal(a.familleNoel, 'rouge');
   assert.equal(a.style, 'Lutteuse rapide et explosive');
   assert.match(a.origine ?? '', /^Lutteuse · France/);
+});
+
+test('édition Grand Champion et Team Boxing Squad (07/12/2026) : chiffres, badge et mention', async () => {
+  const { CARTES_GRAND_CHAMPION, CHAMPIONS, BONUS_GRAND_CHAMPION, trouverLutteur } = await import('../src/moteur');
+  const { faceSerie } = await import('../src/page/carte-serie');
+  assert.deepEqual(CARTES_GRAND_CHAMPION.map((l) => l.id), ['grand-champion-virgil', 'grand-champion-axel', 'grand-champion-manon']);
+  for (const l of CARTES_GRAND_CHAMPION) {
+    assert.equal(l.rarete, 'champion');
+    const m = CHAMPIONS.find((c) => c.nation === l.nation)!;
+    assert.equal(l.force, Math.round(m.force * (1 + BONUS_GRAND_CHAMPION)));
+    assert.equal(l.enduranceMax, Math.round(m.enduranceMax * (1 + BONUS_GRAND_CHAMPION)));
+    assert.equal(trouverLutteur(l.id).id, l.id);
+    const h = faceSerie(l, 'champion', { style: null, uid: 't' });
+    assert.match(h, /cs-grand-champion/); assert.match(h, /badge-boxing-squad-grand-champion\.webp/); assert.match(h, />Grand Champion</);
+  }
+  for (const code of ['ALDRIC', 'MANON', 'VIRGIL', 'AXEL']) {
+    const d = enregistrerCreateur({ code, nom: code, nation: 'france', image: '' });
+    const h = faceSerie(d, 'champion', { style: null, uid: 't' });
+    assert.match(h, /badge-boxing-squad\.webp/, code); assert.match(h, />Team Boxing Squad</, code);
+  }
+  const tony = faceSerie(enregistrerCreateur({ code: 'TONY', nom: 'Sensei Tony', nation: 'france', image: '' }), 'champion', { style: null, uid: 't' });
+  assert.match(tony, /badge-createur\.webp/); assert.match(tony, />Creator Collection</);
 });

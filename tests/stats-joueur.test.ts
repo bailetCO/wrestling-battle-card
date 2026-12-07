@@ -80,7 +80,7 @@ test('prochain badge : le badge à compteur le plus proche, compteur borné au b
 });
 
 test('Cartes trouvées : toutes les cartes à gagner comptent, pas seulement les 120 lutteurs (06/12/2026)', () => {
-  const total = 120 + CHAMPIONS.length + CARTES_SPECIALES.length + CARTES_NOEL.length + CARTES_CLASSIQUE.length;
+  const total = 120 + CHAMPIONS.length + CARTES_SPECIALES.length + CARTES_NOEL.length + CARTES_CLASSIQUE.length - 4; // sans les 4 classiques cachées (07/12/2026)
   assert.equal(cartesATrouver(false).length, total);
   assert.equal(cartesATrouver(true).length, total + CARTES_MARQUES.length);
   assert.ok(cartesATrouver(true).length > 120);

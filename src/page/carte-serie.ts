@@ -18,7 +18,7 @@
 // Thème « marques » (Corentin, 05/12/2026) : collection Marques & Sponsors, cadre noir, blanc et rouge, logo de la
 // marque au centre (BADGES_MARQUES), « Sponsor Collection », illustration pleine carte à toutes les raretés, sans neige.
 
-import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, SERIE_MARQUES, estFondateur, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
+import { ACTIONS, BONUS_SERIE_NOEL, FAMILLES_NOEL, LUTTEURS, REGLES, SERIE_MARQUES, TEAM_BOXING_SQUAD, estFondateur, coutAction, nomLocal, type DefLutteur, type NiveauCarte } from '../moteur';
 import { apparenceDe, portraitSVG } from './portrait';
 import { habillageClassique, numeroSerie, poidsDe, serieDe, texteNumero, type IdStyle } from './series';
 
@@ -29,6 +29,9 @@ const CLASSIQUE = `${import.meta.env?.BASE_URL ?? './'}ui/classique/`;
 export const BADGE_PERSONNAGE = `${import.meta.env?.BASE_URL ?? './'}ui/personnage/badge-personnage.webp`;
 // Badge Créateur : provisoire, le logo WBC (prompt dans direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md).
 export const BADGE_CREATEUR = `${import.meta.env?.BASE_URL ?? './'}ui/createurs/badge-createur.webp`; // badge peint par Corentin (05/12/2026)
+// Team Boxing Squad (07/12/2026) : badge d'équipe sur leurs cartes Créateur, version dorée sur leurs cartes Grand Champion.
+export const BADGE_BOXING_SQUAD = `${import.meta.env?.BASE_URL ?? './'}ui/createurs/badge-boxing-squad.webp`;
+export const BADGE_BOXING_SQUAD_GC = `${import.meta.env?.BASE_URL ?? './'}ui/createurs/badge-boxing-squad-grand-champion.webp`;
 const MARQUES = `${import.meta.env?.BASE_URL ?? './'}marques/`;
 export const BADGES_MARQUES: Record<string, string> = { Nemea: `${MARQUES}nemea-logo.webp` };
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
@@ -58,12 +61,16 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   // l'image stylisée d'un joueur à toutes les raretés).
   const serie = serieDe(def.id);
   const marque = serie === 'marques' ? SERIE_MARQUES.find((x) => x.id === def.id)?.marque ?? '' : null;
-  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte || marque !== null;
+  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte || marque !== null || serie === 'classique'; // classique : pleine carte aussi en Épique (07/12/2026)
   const classique = opts.theme === 'classique' || habillageClassique(def.id); // série de base habillée aussi (03/12/2026)
   const noel = !classique && marque === null && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
   const joueur = !classique && serie === 'personnage' && !!a.pleineCarte;
-  const createur = !classique && serie === 'createurs';
+  const grandChampion = serie === 'grandchampion';
+  const createur = !classique && (serie === 'createurs' || grandChampion);
+  const boxing = TEAM_BOXING_SQUAD.includes(def.id);
+  const badgeCreateur = grandChampion ? BADGE_BOXING_SQUAD_GC : boxing ? BADGE_BOXING_SQUAD : BADGE_CREATEUR;
+  const nomCollection = grandChampion ? 'Grand Champion' : boxing ? 'Team Boxing Squad' : 'Creator Collection';
   // L'illustration choisie par le joueur (une par rareté atteinte) reste au choix même avec un style posé :
   // le style habille la carte, il ne remplace pas son illustration (Corentin, 02/12/2026).
   const image = (def.illustration && a.images?.[def.illustration]) || a.images?.[niveau] || a.image || null;
@@ -78,12 +85,12 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const tete = `<div class="cs-tete"><img class="cs-type" src="${IMG}type-${def.familleSpeciale}.webp" alt="Carte ${NOM_FAMILLE[def.familleSpeciale] ?? ''}"><span class="cs-nom" style="font-size:${tailleNom.toFixed(2)}cqw">${echap(def.nom)}</span><span class="cs-puiss" aria-label="Puissance ${opts.puissance ?? 'inconnue'}"><img src="${ICONES}puissance.webp" alt=""><b>${opts.puissance ?? '·'}</b></span></div>`;
   const sym = `<img class="cs-sym" src="${IMG}rarete-${niveau}.webp" alt="">`;
   if (opts.mini) {
-    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}<div class="cs-pied-mini">${sym}</div></div></div>`;
+    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${neige}${tete}<div class="cs-pied-mini">${sym}</div></div></div>`;
   }
   const stat = (lab: string, v: number, aff: string, seuil: number) => `<span class="${v >= seuil ? 'cs-or' : ''}"><small>${lab}</small><b>${aff}</b></span>`;
   const actions = def.actions.map((x) => `<li><span><i style="background:${COULEUR[ACTIONS[x].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, x))}</span><b>−${coutAction(def, x)}</b></li>`).join('');
   return `
-    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}${createur ? ' cs-createur' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}">
+    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}${createur ? ' cs-createur' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}" data-rarete="${niveau}">
       <div class="cs-int">
         ${plein ? fond : ''}
         ${neige}
@@ -92,7 +99,7 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
         ${serieNoel ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(Math.round(def.enduranceMax * 10) / 10).replace('.', ','), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${createur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_CREATEUR}" alt="">` : ''}${createur ? '<span class="cs-collection">Creator Collection</span>' : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}${marque !== null ? `${BADGES_MARQUES[marque] ? `<img class="cs-badge-wbc cs-badge-marque" src="${BADGES_MARQUES[marque]}" alt="${echap(marque)}">` : ''}<span class="cs-collection">Sponsor Collection</span>${estFondateur(def.id) ? `<span class="cs-fondateur">Fondateur ${echap(marque)}</span>` : ''}` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${createur && !noel ? `<img class="cs-badge-wbc${grandChampion ? ' cs-badge-gc' : ''}" src="${badgeCreateur}" alt="${boxing ? 'Team Boxing Squad' : ''}">` : ''}${createur ? `<span class="cs-collection">${nomCollection}</span>` : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}${marque !== null ? `${BADGES_MARQUES[marque] ? `<img class="cs-badge-wbc cs-badge-marque" src="${BADGES_MARQUES[marque]}" alt="${echap(marque)}">` : ''}<span class="cs-collection">Sponsor Collection</span>${estFondateur(def.id) ? `<span class="cs-fondateur">Fondateur ${echap(marque)}</span>` : ''}` : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>

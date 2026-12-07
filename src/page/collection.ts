@@ -19,7 +19,7 @@ import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
-import { CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
+import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
@@ -190,7 +190,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
@@ -217,6 +217,15 @@ export function migrerHistoire33(c: Collection) {
   c.scenesVues = [...c.scenesVues.filter((k) => !/^h\d+$/.test(k)), ...Array.from({ length: nouvelle }, (_, i) => `h${i}`), 'histoire33'];
 }
 
+// 07/12/2026 : les cartes classiques passent à 3 niveaux et arrivent en Épique. Une carte déjà possédée garde son
+// niveau : son grade monte d'autant que son ancien niveau de départ était au-dessus d'Épique.
+export function migrerClassique3(c: Collection) {
+  for (const [id, depart] of Object.entries(ANCIEN_DEPART_CLASSIQUE)) {
+    if ((c.exemplaires[id] ?? 0) > 0) c.grades[id] = (c.grades[id] ?? 1) + (depart === 'champion' ? 2 : 1);
+  }
+  c.scenesVues.unshift('classique3'); // en tête : la sauvegarde garde les 200 premières scènes
+}
+
 function nouvelId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -231,7 +240,7 @@ export function nouvelleCollection(): Collection {
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
-    scenesVues: ['histoire15', 'histoire33'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
+    scenesVues: ['histoire15', 'histoire33', 'classique3'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
     ouverts: [],
     palmares: { fort: 0, derniereFort: 0 },
     combosVus: [],
@@ -302,7 +311,7 @@ export const cartesPossedees = (c: Collection) => LUTTEURS.filter((l) => nbExemp
 // Monde, Darius et Cocoach, Noël, Classique, et Marques & Sponsors une fois l'événement ouvert). Ni les cartes Créateur
 // par code ni la carte Personnage. Le total suit tout seul les nouvelles collections.
 export const cartesATrouver = (marques: boolean): DefLutteur[] =>
-  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...(marques ? CARTES_MARQUES : [])];
+  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE.filter((l) => !SERIE_CLASSIQUE.find((x) => x.id === l.id)?.cachee), ...(marques ? CARTES_MARQUES : [])]; // sans les cartes classiques cachées (07/12/2026)
 export const cartesTrouvees = (c: Collection) => cartesATrouver(true).filter((l) => nbExemplaires(c, l.id) > 0).length;
 export const nbDoubles = (c: Collection) => LUTTEURS.reduce((n, l) => n + Math.max(0, nbExemplaires(c, l.id) - 1), 0);
 
@@ -401,7 +410,9 @@ function tirerCarte(hasard: Hasard, rarete?: Rarete): string {
 // 03/12/2026) : une chance par booster, toute l'année ; en priorité une carte que le joueur n'a pas.
 // Une carte classique est dévoilée le même jour que sa carte Noël (Corentin, 04/12/2026) : avant, elle n'est ni
 // montrée dans l'onglet Classique (sauf si le joueur l'a déjà), ni gagnable dans un booster.
+// Carte « cachée » (nouvelles personnes, 07/12/2026) : jamais dévoilée aux joueurs tant que Corentin ne l'a pas ouverte.
 export function classiqueDevoilee(id: string, jour: string): boolean {
+  if (SERIE_CLASSIQUE.find((x) => x.id === id)?.cachee) return false;
   const noel = SERIE_CLASSIQUE.find((x) => x.id === id)?.noel;
   const g = noel ? SERIE_NOEL.find((x) => x.id === noel)?.groupe : undefined;
   const d = g ? GROUPES_NOEL.find((x) => x.id === g)?.devoile : undefined;
@@ -869,6 +880,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   if (Array.isArray(b.ouverts)) c.ouverts = [...new Set(b.ouverts.filter((x): x is string => typeof x === 'string'))].slice(0, 30);
   if (!c.scenesVues.includes('histoire33')) migrerHistoire33(c);
+  if (!c.scenesVues.includes('classique3')) migrerClassique3(c);
   if (b.fragments && typeof b.fragments === 'object') {
     c.fragments = Object.fromEntries(Object.entries(b.fragments as Record<string, unknown>).map(([k, v]) => [k, entier(v)]));
   }

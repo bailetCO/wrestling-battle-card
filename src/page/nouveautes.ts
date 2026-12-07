@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.121.2';
+export const VERSION = '0.122.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.122.0',
+    date: '2026-12-07',
+    lignes: [
+      'Collection Classique : chaque carte a maintenant 3 illustrations, Épique, Légendaire et Champion du Monde. Elle sort en Épique et monte par la fusion ; tes cartes gardent leur niveau.',
+      'Nouvelles cartes classiques : Sensei Tony, Micka, Eric, Pedro et Stephan, dans l\'arène WBC.',
+      'Nouvelles cartes Créateur : Sensei Tony, Micka, Eric et Pedro, avec leur code.',
+    ],
+  },
   {
     version: '0.121.2',
     date: '2026-12-07',

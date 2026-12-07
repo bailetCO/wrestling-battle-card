@@ -27,6 +27,12 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'createur-aldric': createur('aldric', '50% 25%', '50% 20%'), // coach de boxe et MMA, pattes d'ours
   'createur-virgil': createur('virgil', '50% 25%', '50% 20%'), // Virgil Augen, champion de MMA
   'createur-axel': createur('axel', '50% 25%', '50% 20%'), // Axel Sola, champion de MMA
+  'createur-manon': createur('manon', '50% 25%', '50% 20%'), // Manon Fiorot, championne de MMA (07/12/2026)
+  'createur-pedro': createur('pedro', '50% 25%', '50% 15%'), // Pedro, coach de jiu-jitsu brésilien (07/12/2026)
+  // Édition Grand Champion (07/12/2026) : createurs/<code>/grand-champion/ (carte 1024 × 1536, présentation, visage).
+  'grand-champion-virgil': createur('virgil/grand-champion', '50% 25%', '45% 15%'),
+  'grand-champion-axel': createur('axel/grand-champion', '50% 25%', '45% 15%'),
+  'grand-champion-manon': createur('manon/grand-champion', '50% 25%', '45% 15%'),
   // Série Noël (02/12/2026) : illustrations verticales pleine carte (800 × 1120) dans createurs/<code>/noel/.
   'noel-cocoach': createur('cocoach/noel', '50% 20%', '50% 0%'),
   'noel-quentin': createur('quentin/noel', '50% 20%', '50% 0%'),
@@ -52,21 +58,11 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
 // Collection classique (03/12/2026, étape 2) : arène WBC, maillot WBC, nouvelles poses, images validées par
 // Corentin dans createurs/<code>/classique/ (direction-artistique/classique/PROMPTS_CLASSIQUE.md). Clé : la carte
 // classique (classique-<code>, SERIE_CLASSIQUE dans config.ts ; étape 3, cartes dans le jeu).
-const deux = (x: IllustrationsStudio): IllustrationsStudio => ({ ...x, niveaux: ['legendaire', 'champion'] });
-export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = {
-  'classique-cocoach': createur('cocoach/classique', '50% 20%', '50% 0%'),
-  'classique-quentin': createur('quentin/classique', '50% 20%', '50% 0%'),
-  'classique-malik': createur('malik/classique', '50% 20%', '50% 0%'),
-  'classique-resul': createur('resul/classique', '50% 20%', '50% 0%'),
-  'classique-tengiz': createur('tengiz/classique', '50% 20%', '50% 0%'),
-  'classique-christophe': createur('christophe/classique', '50% 20%', '50% 0%'),
-  'classique-sofiane': deux(createur('sofiane/classique', '50% 20%', '50% 0%')),
-  'classique-teamwarrior': deux(createur('teamwarrior/classique', '50% 20%', '50% 0%')),
-  'classique-coachdavilutte': deux(createur('coachdavilutte/classique', '50% 20%', '50% 0%')),
-  'classique-jo': deux(createur('jo/classique', '50% 20%', '50% 0%')),
-  'classique-rifat': deux(createur('rifat/classique', '50% 20%', '50% 0%')),
-  'classique-ameline': deux(createur('ameline/classique', '50% 20%', '50% 0%')),
-};
+// 3 niveaux pour toutes (07/12/2026) : epique.webp, legendaire.webp, champion.webp.
+const CLASSIQUES = ['cocoach', 'quentin', 'malik', 'resul', 'tengiz', 'christophe', 'sofiane', 'teamwarrior', 'coachdavilutte', 'jo', 'rifat', 'ameline',
+  'tony', 'micka', 'eric', 'aldric', 'virgil', 'axel', 'stephan', 'manon', 'pedro'];
+export const ILLUSTRATIONS_CLASSIQUE: Record<string, IllustrationsStudio> = Object.fromEntries(CLASSIQUES.map((n) =>
+  [`classique-${n}`, { ...createur(`${n}/classique`, '50% 20%', '50% 0%'), niveaux: ['epique', 'legendaire', 'champion'] }]));
 
 // Série de base au modèle classique (Corentin, 04/12/2026) : les 36 épiques et légendaires de la série de base reçoivent
 // de nouvelles illustrations classiques (arène et maillot WBC), une scène différente par image

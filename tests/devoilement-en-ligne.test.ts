@@ -9,8 +9,11 @@ test('carte classique : dévoilée le même jour que sa carte Noël', () => {
   assert.equal(classiqueDevoilee('classique-cocoach', '2026-12-04'), true); // maillot bleu : déjà là
   assert.equal(classiqueDevoilee('classique-jo', '2026-12-07'), false); // maillot rouge : mardi 8 décembre
   assert.equal(classiqueDevoilee('classique-jo', '2026-12-08'), true);
-  assert.equal(cartesClassiquesDevoilees('2026-12-04').length, 6);
-  assert.equal(cartesClassiquesDevoilees('2026-12-08').length, CARTES_CLASSIQUE.length);
+  assert.equal(cartesClassiquesDevoilees('2026-12-04').length, 6 + 5); // + les 5 nouvelles ouvertes (07/12/2026)
+  // Les cartes cachées (07/12/2026 : Aldric, Virgil, Axel, Manon) restent cachées aux joueurs.
+  assert.equal(cartesClassiquesDevoilees('2026-12-08').length, CARTES_CLASSIQUE.length - 4);
+  for (const id of ['classique-aldric', 'classique-virgil', 'classique-axel', 'classique-manon']) assert.equal(classiqueDevoilee(id, '2027-06-01'), false, id);
+  for (const id of ['classique-tony', 'classique-micka', 'classique-eric', 'classique-stephan', 'classique-pedro']) assert.equal(classiqueDevoilee(id, '2026-12-08'), true, id);
 });
 
 test('booster : jamais une carte classique pas encore dévoilée', () => {

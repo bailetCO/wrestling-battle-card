@@ -86,10 +86,10 @@ test('saison : compétitions à la bonne taille et au bon niveau', () => {
 test('saison et scènes gardées dans la sauvegarde', () => {
   const c = ouverte();
   c.saison = { palier: 2, victoires: 0, numero: 1, terminees: 0 };
-  c.scenesVues = ['histoire15', 'histoire33', 'h0', 's1'];
+  c.scenesVues = ['classique3', 'histoire15', 'histoire33', 'h0', 's1'];
   const d = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
   assert.deepEqual(d.saison, { palier: 2, victoires: 0, numero: 1, terminees: 0 });
-  assert.deepEqual(d.scenesVues, ['histoire15', 'histoire33', 'h0', 's1']);
+  assert.deepEqual(d.scenesVues, ['classique3', 'histoire15', 'histoire33', 'h0', 's1']);
   assert.deepEqual(depuisSauvegarde({}).saison, { palier: 0, victoires: 0, numero: 1, terminees: 0 });
 });
 

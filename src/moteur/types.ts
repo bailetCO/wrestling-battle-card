@@ -68,7 +68,11 @@ export interface DefLutteur {
   enduranceRendue?: Partial<Record<IdAction, number>>; // objet « maillot » : endurance rendue quand l'action réussit
   precisionAttaque?: number; // objet « chaussures » : chance de réussite des attaques en plus hors zone verte
   familleNoel?: string; // série Noël : sa famille (bleu, rouge, wbc, noel), 2e critère à côté de la nation (02/12/2026)
+  // Chiffres et actions propres à un niveau (collection Classique en 3 niveaux, 07/12/2026) : à ce niveau, la carte prend
+  // ceux de son modèle de ce niveau (avecGrade). Sans entrée pour un niveau : ceux de la carte.
+  parNiveau?: Partial<Record<NiveauCarte, NiveauPropre>>;
 }
+export type NiveauPropre = Pick<DefLutteur, 'enduranceMax' | 'force' | 'recuperation' | 'actions' | 'actionsPossibles' | 'deblocages' | 'familleSpeciale'> & { actionChampion?: IdAction };
 
 // « lutte » : seule action possible à 0 d'endurance ; « souffle » : second souffle (une fois par combat).
 export interface Choix {

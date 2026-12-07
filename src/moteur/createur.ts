@@ -13,9 +13,9 @@ export const EQUIPES_CREATEURS = ['TEAMWARRIOR'];
 // Pays d'affichage d'un créateur qui n'est pas une nation du jeu (NATIONS_CREATEURS dans config.ts).
 export const PAYS_CREATEURS: Record<string, string> = { TEAMWARRIOR: 'reunion', COACHDAVILUTTE: 'france' };
 // Coachs renommés (02/12/2026) : mention « Coach ».
-export const COACHS_CREATEURS = ['COACHDAVILUTTE', 'TONY', 'MICKA', 'ERIC', 'ALDRIC'];
+export const COACHS_CREATEURS = ['COACHDAVILUTTE', 'TONY', 'MICKA', 'ERIC', 'ALDRIC', 'PEDRO'];
 // Combattants de MMA champions (Corentin, 06/12/2026) : mention « MMA Champion ».
-export const MMA_CREATEURS = ['VIRGIL', 'AXEL'];
+export const MMA_CREATEURS = ['VIRGIL', 'AXEL', 'MANON'];
 
 export function defCreateur(cr: FicheCreateur): DefLutteur {
   // Nation de créateur (ex. « reunion » dans la fiche Firebase) : statistiques de sa nation de jeu, pays écrit sur la carte.

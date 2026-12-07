@@ -372,6 +372,6 @@ test('JO & PROZIS : dans le jeu, mais jamais dévoilée tant que l\'accord de Pr
 
 test('nouveaux créateurs (06/12/2026) : mention « Coach » pour les 4 coachs, « MMA Champion » pour Virgil et Axel', async () => {
   const { defCreateur } = await import('../src/moteur/createur');
-  for (const code of ['TONY', 'MICKA', 'ERIC', 'ALDRIC']) assert.equal(defCreateur({ code, nom: code, nation: 'france' }).origine, 'Coach · France 🇫🇷', code);
-  for (const code of ['VIRGIL', 'AXEL']) assert.equal(defCreateur({ code, nom: code, nation: 'france' }).origine, 'MMA Champion · France 🇫🇷', code);
+  for (const code of ['TONY', 'MICKA', 'ERIC', 'ALDRIC', 'PEDRO']) assert.equal(defCreateur({ code, nom: code, nation: 'france' }).origine, 'Coach · France 🇫🇷', code);
+  for (const code of ['VIRGIL', 'AXEL', 'MANON']) assert.equal(defCreateur({ code, nom: code, nation: 'france' }).origine, 'MMA Champion · France 🇫🇷', code);
 });

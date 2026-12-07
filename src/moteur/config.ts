@@ -2,7 +2,7 @@
 // sans toucher aux règles.
 
 import { PRODUITS } from '../../functions/src/regles';
-import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, Rarete } from './types';
+import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, NiveauPropre, Rarete } from './types';
 import type { Niveau } from './ia';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
@@ -1198,6 +1198,8 @@ export function stylesDebloques(def: DefLutteur, grade: number, nbEtoiles: numbe
 export function avecGrade(def: DefLutteur, grade: number, etoiles: Partial<Record<IdAction, number>> = {}, buff = 0): DefLutteur {
   const F = REGLES.fusion;
   const g = borner(def, grade);
+  const propreNiveau = def.parNiveau?.[niveauCarte(def, g)];
+  if (propreNiveau) def = { ...def, ...propreNiveau, actions: [...propreNiveau.actions], actionsPossibles: [...propreNiveau.actionsPossibles], deblocages: [...propreNiveau.deblocages] };
   const b = F.bonus[g] + buff / 100;
   const debloquees = actionsDebloquees(def, g);
   // Les actions du deck, celles débloquées, puis les actions en plus propres à la carte (nouvelle
@@ -1586,32 +1588,93 @@ export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).m
     actions: [...(c.actions ?? base.actions)], actionsPossibles: [...(c.actions ?? base.actionsPossibles)], deblocages: [...(c.deblocages ?? base.deblocages)] }), c.renfort);
 });
 
-// Collection classique (Corentin, 03/12/2026) : les mêmes 12 personnes que la série Noël, en arène WBC et maillot
-// WBC (illustrations dans createurs/<code>/classique/). Statistiques et actions d'un AUTRE modèle que leur carte Noël
-// (tableau validé le 03/12/2026), sans le bonus de Noël. Ordre = numérotation ; le total s'ajuste à chaque ajout.
-export const SERIE_CLASSIQUE: { id: string; noel: string; modele: string; style?: string }[] = [
-  { id: 'classique-cocoach', noel: 'noel-cocoach', modele: 'champion-japon' },
-  { id: 'classique-quentin', noel: 'noel-quentin', modele: 'champion-usa' },
-  { id: 'classique-malik', noel: 'noel-malik', modele: 'champion-iran' },
-  { id: 'classique-resul', noel: 'noel-resul', modele: 'champion-azerbaidjan' },
-  { id: 'classique-tengiz', noel: 'noel-tengiz', modele: 'champion-turquie' },
-  { id: 'classique-christophe', noel: 'noel-christophe', modele: 'champion-ouzbekistan' },
-  { id: 'classique-sofiane', noel: 'noel-sofiane', modele: 'georgie-2' },
-  { id: 'classique-teamwarrior', noel: 'noel-teamwarrior', modele: 'russie-pression' },
-  { id: 'classique-coachdavilutte', noel: 'noel-coachdavilutte', modele: 'afrique-4' },
-  { id: 'classique-jo', noel: 'noel-jo', modele: 'kazakhstan-2' },
-  { id: 'classique-rifat', noel: 'noel-rifat', modele: 'iran-2' },
-  { id: 'classique-ameline', noel: 'noel-ameline', modele: 'turquie-1' },
+// Collection classique (Corentin, 03/12/2026) : les 12 personnes de la série Noël, en arène WBC et maillot WBC
+// (illustrations dans createurs/<code>/classique/), avec un AUTRE modèle que leur carte Noël (tableau validé le
+// 03/12/2026), sans le bonus de Noël. Ordre = numérotation ; le total s'ajuste à chaque ajout.
+// 3 niveaux (Corentin, 07/12/2026) : toutes les cartes classiques arrivent en Épique et montent Légendaire puis
+// Champion du Monde ; à chaque niveau, les chiffres et les actions du modèle de ce niveau (`epique`, `legendaire`,
+// `modele` = Champion du Monde), tous de la même nation. Une carte déjà possédée garde son niveau (migration
+// « classique3 » de la sauvegarde). Nouvelles personnes sans carte Noël (07/12/2026) : `nom`, `categorie`,
+// `mention`, `pays` ; `cachee` : visible seulement par l'administrateur (ni dans l'onglet ni dans les boosters des
+// joueurs) jusqu'à ce que Corentin l'ouvre.
+export interface EntreeClassique {
+  id: string; noel?: string; modele: string; legendaire: string; epique: string; style?: string;
+  nom?: string; categorie?: CategorieCreateur | 'mma'; mention?: MentionLutteur; pays?: string; cachee?: boolean;
+}
+export const SERIE_CLASSIQUE: EntreeClassique[] = [
+  { id: 'classique-cocoach', noel: 'noel-cocoach', modele: 'champion-japon', legendaire: 'japon-5', epique: 'japon-8' },
+  { id: 'classique-quentin', noel: 'noel-quentin', modele: 'champion-usa', legendaire: 'usa', epique: 'usa-6' },
+  { id: 'classique-malik', noel: 'noel-malik', modele: 'champion-iran', legendaire: 'iran-2', epique: 'iran-10' },
+  { id: 'classique-resul', noel: 'noel-resul', modele: 'champion-azerbaidjan', legendaire: 'azerbaidjan-1', epique: 'azerbaidjan-4' },
+  { id: 'classique-tengiz', noel: 'noel-tengiz', modele: 'champion-turquie', legendaire: 'turquie-1', epique: 'turquie-4' },
+  { id: 'classique-christophe', noel: 'noel-christophe', modele: 'champion-ouzbekistan', legendaire: 'ouzbekistan-3', epique: 'ouzbekistan-1' },
+  { id: 'classique-sofiane', noel: 'noel-sofiane', modele: 'georgie-2', legendaire: 'georgie-2', epique: 'georgie-5' },
+  { id: 'classique-teamwarrior', noel: 'noel-teamwarrior', modele: 'russie-pression', legendaire: 'russie-pression', epique: 'russie-5' },
+  { id: 'classique-coachdavilutte', noel: 'noel-coachdavilutte', modele: 'afrique-4', legendaire: 'afrique-4', epique: 'afrique-explosif' },
+  { id: 'classique-jo', noel: 'noel-jo', modele: 'kazakhstan-2', legendaire: 'kazakhstan-2', epique: 'kazakhstan-3' },
+  { id: 'classique-rifat', noel: 'noel-rifat', modele: 'iran-2', legendaire: 'iran-2', epique: 'iran-1' },
+  { id: 'classique-ameline', noel: 'noel-ameline', modele: 'turquie-1', legendaire: 'turquie-1', epique: 'turquie-3' },
+  // Nouvelles personnes (07/12/2026), nation France, un modèle par niveau choisi d'après leur style.
+  { id: 'classique-tony', nom: 'Sensei Tony', categorie: 'coach', pays: 'france', modele: 'champion-europe', legendaire: 'europe-technicien', epique: 'europe-4' }, // jiu-jitsu brésilien
+  { id: 'classique-micka', nom: 'Micka', categorie: 'coach', pays: 'france', modele: 'champion-kirghizistan', legendaire: 'kirghizistan-1', epique: 'kirghizistan-5' }, // sambo
+  { id: 'classique-eric', nom: 'Eric', categorie: 'coach', pays: 'france', modele: 'champion-kazakhstan', legendaire: 'kazakhstan-2', epique: 'kazakhstan-5' }, // grappling, défenseur
+  { id: 'classique-aldric', nom: 'Aldric', categorie: 'coach', pays: 'france', modele: 'champion-usa', legendaire: 'usa', epique: 'usa-7', cachee: true }, // boxe, pression
+  { id: 'classique-virgil', nom: 'Virgil Augen', categorie: 'mma', pays: 'france', modele: 'champion-azerbaidjan', legendaire: 'azerbaidjan-1', epique: 'azerbaidjan-10', cachee: true }, // explosif
+  { id: 'classique-axel', nom: 'Axel Sola', categorie: 'mma', pays: 'france', modele: 'champion-afrique', legendaire: 'afrique-4', epique: 'afrique', cachee: true }, // athlétique, amenées
+  { id: 'classique-stephan', nom: 'Stephan', categorie: 'lutteur', mention: 'Lutteur', pays: 'france', modele: 'champion-georgie', legendaire: 'georgie-2', epique: 'georgie-1' }, // équipe de France de lutte
+  { id: 'classique-manon', nom: 'Manon Fiorot', categorie: 'mma', pays: 'france', modele: 'champion-ouzbekistan', legendaire: 'ouzbekistan-3', epique: 'ouzbekistan-6', style: 'Explosive, feintes et bras roulés', cachee: true },
+  { id: 'classique-pedro', nom: 'Pedro', categorie: 'coach', pays: 'france', modele: 'champion-turquie', legendaire: 'turquie-1', epique: 'turquie-3' }, // jiu-jitsu brésilien
 ];
 // Cartes classiques dans les boosters ordinaires (Corentin, 03/12/2026) : toute l'année, une chance par booster qu'une
 // de ses cartes soit remplacée par une carte classique, en priorité une que le joueur n'a pas.
 export const CHANCES_CLASSIQUE = { classique: 0.01, rare: 0.03, epique: 0.05 };
+// Niveau de départ des cartes classiques avant le 07/12/2026 (migration de la sauvegarde : elles gardent leur niveau).
+export const ANCIEN_DEPART_CLASSIQUE: Record<string, 'champion' | 'legendaire'> = {
+  'classique-cocoach': 'champion', 'classique-quentin': 'champion', 'classique-malik': 'champion', 'classique-resul': 'champion',
+  'classique-tengiz': 'champion', 'classique-christophe': 'champion', 'classique-sofiane': 'legendaire', 'classique-teamwarrior': 'legendaire',
+  'classique-coachdavilutte': 'legendaire', 'classique-jo': 'legendaire', 'classique-rifat': 'legendaire', 'classique-ameline': 'legendaire',
+};
+const propre = (id: string): NiveauPropre => {
+  const m = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === id)!;
+  return { enduranceMax: m.enduranceMax, force: m.force, recuperation: m.recuperation, actions: [...m.actions], actionsPossibles: [...m.actionsPossibles],
+    deblocages: [...m.deblocages], familleSpeciale: m.familleSpeciale, ...(m.actionChampion ? { actionChampion: m.actionChampion } : {}) };
+};
+const mentionClassique = (c: EntreeClassique) => {
+  const noel = c.noel ? SERIE_NOEL.find((x) => x.id === c.noel)! : null;
+  const cat = noel?.categorie ?? c.categorie ?? 'contenu';
+  const mention = noel?.mention ?? c.mention;
+  return mentionCarte(cat === 'lutteur' ? (mention ?? 'Lutteur') : cat === 'equipe' ? 'Team' : cat === 'coach' ? 'Coach' : cat === 'mma' ? 'MMA Champion' : 'Créateur', noel?.pays ?? c.pays);
+};
 export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
-  const noel = SERIE_NOEL.find((x) => x.id === c.noel)!;
-  const base = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
-  return { ...base, id: c.id, nom: noel.createur, origine: mentionCarte(noel.categorie === 'lutteur' ? (noel.mention ?? 'Lutteur') : noel.categorie === 'equipe' ? 'Team' : noel.categorie === 'coach' ? 'Coach' : 'Créateur', noel.pays), rarete: noel.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
-    actions: [...base.actions], actionsPossibles: [...base.actionsPossibles], deblocages: [...base.deblocages] };
+  const noel = c.noel ? SERIE_NOEL.find((x) => x.id === c.noel)! : null;
+  const ep = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.epique)!;
+  const champion = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
+  return { ...ep, ...propre(c.epique), id: c.id, nom: noel?.createur ?? c.nom!, origine: mentionClassique(c), rarete: 'epique', depart: false,
+    style: c.style ?? champion.style, parNiveau: { legendaire: propre(c.legendaire), champion: propre(c.modele) } };
 });
+
+// Édition Grand Champion (Corentin, 07/12/2026) : les champions de MMA de la Team Boxing Squad. Carte au niveau
+// Champion du Monde (pas de fusion de rareté) : chiffres et actions de leur modèle de Champion du Monde (le même que leur
+// carte classique), + BONUS_GRAND_CHAMPION. (Essai du 07/12/2026 : la moyenne des 12 Champions + 5 % ne collait pas aux
+// actions des modèles, puissance 38 à 79 ; le modèle + 5 % donne 71 à 75, au niveau des meilleurs Champions du Monde, 60 à 72.)
+// Pour l'instant visible seulement par l'administrateur (onglet « Grand Champion » de la Collection) ; moyens de les
+// gagner (quêtes, boutique, événement) à venir.
+export const BONUS_GRAND_CHAMPION = 0.05;
+export const SERIE_GRAND_CHAMPION: { id: string; nom: string; modele: string; style?: string }[] = [
+  { id: 'grand-champion-virgil', nom: 'Virgil Augen', modele: 'champion-azerbaidjan' },
+  { id: 'grand-champion-axel', nom: 'Axel Sola', modele: 'champion-afrique' },
+  { id: 'grand-champion-manon', nom: 'Manon Fiorot', modele: 'champion-ouzbekistan', style: 'Explosive, feintes et bras roulés' },
+];
+export const CARTES_GRAND_CHAMPION: DefLutteur[] = SERIE_GRAND_CHAMPION.map((c) => {
+  const m = CHAMPIONS.find((x) => x.id === c.modele)!;
+  const k = 1 + BONUS_GRAND_CHAMPION;
+  return { ...m, id: c.id, nom: c.nom, origine: mentionCarte('MMA Champion', 'france'), rarete: 'champion', depart: false, style: c.style ?? m.style,
+    enduranceMax: Math.round(m.enduranceMax * k), force: Math.round(m.force * k), recuperation: Math.round(m.recuperation * k * 100) / 100,
+    actions: [...m.actions], actionsPossibles: [...m.actionsPossibles], deblocages: [...m.deblocages] };
+});
+// Team Boxing Squad (Corentin, 07/12/2026, accord du club) : leurs cartes Créateur portent le badge de l'équipe à la
+// place du badge Créateur ; leurs cartes Grand Champion, la version dorée.
+export const TEAM_BOXING_SQUAD = ['createur-aldric', 'createur-manon', 'createur-virgil', 'createur-axel', 'grand-champion-virgil', 'grand-champion-axel', 'grand-champion-manon'];
 
 // Collection « Marques & Sponsors » (Corentin, 05/12/2026) : cartes des marques partenaires, avec leur accord
 // (Nemea : accord donné, visuels à faire valider avant la publication). Illustrations de WBC Studio, pleine carte, une
@@ -1687,7 +1750,7 @@ export const EVENEMENT_NEMEA = {
 
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

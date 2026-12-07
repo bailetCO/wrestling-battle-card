@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -232,6 +232,8 @@ function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
   // Du plus récent au plus ancien (Corentin, 03/12/2026).
   const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
+    // Édition Grand Champion (07/12/2026) : pour l'instant, seulement pour l'administrateur.
+    ...(estAdmin() ? [{ id: 'grandchampion' as IdSerie, nom: 'Grand Champion', ico: 'createur', info: 'admin' }] : []),
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
@@ -363,10 +365,20 @@ function contenuMarques(): string {
     </section>`;
 }
 
+// Édition Grand Champion (07/12/2026) : aperçu administrateur ; les moyens de les gagner viendront dans une prochaine étape.
+function contenuGrandChampion(): string {
+  return `
+    <section class="groupe serie-grand-champion">
+      <h2>Édition Grand Champion <small>${CARTES_GRAND_CHAMPION.filter((l) => possede(S.collection, l.id)).length}/${CARTES_GRAND_CHAMPION.length} cartes</small></h2>
+      <p class="note">Aperçu administrateur : les joueurs ne voient pas encore cet onglet. Les champions de MMA de la Team Boxing Squad, au-dessus des Champions du Monde (+${Math.round(BONUS_GRAND_CHAMPION * 100)} %).</p>
+      ${glissant('col:grandchampion', CARTES_GRAND_CHAMPION.map((l) => miniCarteCollection(l)))}
+    </section>`;
+}
+
 function contenuClassique(): string {
   const pc = (x: number) => `${Math.round(x * 100)} %`;
   // Cartes dévoilées avec leur carte Noël (04/12/2026) : les autres « à venir », sauf celles déjà gagnées.
-  const visibles = CARTES_CLASSIQUE.filter((l) => classiqueDevoilee(l.id, jourDe()) || possede(S.collection, l.id));
+  const visibles = CARTES_CLASSIQUE.filter((l) => classiqueDevoilee(l.id, jourDe()) || possede(S.collection, l.id) || estAdmin()); // l'administrateur voit aussi les cartes cachées (07/12/2026)
   const aVenir = CARTES_CLASSIQUE.length - visibles.length;
   const n = visibles.filter((l) => possede(S.collection, l.id)).length;
   const triees = [...visibles.filter((l) => possede(S.collection, l.id)), ...visibles.filter((l) => !possede(S.collection, l.id))];
@@ -537,7 +549,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste }) => {
