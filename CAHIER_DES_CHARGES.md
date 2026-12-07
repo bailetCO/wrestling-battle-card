@@ -1795,8 +1795,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des
     statistiques et des actions différentes : jamais deux versions de la même personne dans l'équipe.
-  - Actions : à chaque montée de rareté, la carte apprend une nouvelle action à la place d'une des 4 actuelles, comme
-    dans Pokémon ; le joueur choisit l'action oubliée, ou refuse la nouvelle. Une action oubliée n'est plus jouable.
+  - Équipe façon Pokémon : 5 lutteurs + coach ; sac et cartes de l'équipe accessibles en se baladant ; dojo de l'équipe
+    dans la Maison du club, où l'on retrouve son équipe en personnages 3D pour régler ses cartes.
+  - Actions : une action de chaque famille (attaque, défense, contre, feinte) et l'action spéciale comme 5e action, de
+    la famille de la carte. À chaque montée de rareté, la nouvelle action remplace l'action de sa propre famille, ou le
+    joueur garde l'ancienne ; l'action remplacée ou refusée n'est plus jouable.
   - Vieux sage : une petite salle de sport miteuse, cachée (easter egg), où l'on réapprend une action oubliée contre
     un objet rare.
   - Cartes : collection Classique gagnée en Carrière (défi bonus après le Champion d'une nation), puis dans les hautes
