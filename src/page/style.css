@@ -4107,3 +4107,9 @@ body.chrono-urgent .combat .choisis-vite {
 .pf-langues { display: inline-flex; gap: 6px; }
 .pf-interrupteur.fixe .pf-langues b { padding: 3px 10px; border-radius: 8px; background: linear-gradient(180deg, #ffd76a, #e99a12); color: var(--encre); font-weight: 800; }
 .pf-langues small { padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); color: var(--doux); font: 700 12px var(--police-texte); }
+
+/* Édition Grand Champion (07/12/2026) : cadre noir et or, badge doré plus grand qui ressort. */
+.cs-face.cs-grand-champion { box-shadow: 0 0 0 .9cqw #E8B64C, 0 0 3cqw 1cqw rgba(255, 217, 138, .55), 0 1.5cqw 4cqw rgba(0, 0, 0, .7); }
+.cs-face.cs-grand-champion .cs-bande, .cs-face.cs-grand-champion .cs-stats, .cs-face.cs-grand-champion .cs-actions { background: linear-gradient(180deg, rgba(14, 10, 2, .82), rgba(0, 0, 0, .9)); border-color: #E8B64C; }
+.cs-face.cs-grand-champion .cs-collection { color: #FFD98A; letter-spacing: .12em; text-shadow: 0 0 1.5cqw rgba(232, 182, 76, .8); }
+.cs-badge-wbc.cs-badge-gc { width: 25cqw; height: 25cqw; filter: drop-shadow(0 0 2.2cqw rgba(255, 217, 138, .85)) drop-shadow(0 .7cqw 1.4cqw rgba(0, 0, 0, .7)); }

@@ -1750,3 +1750,27 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Badge « Team Boxing Squad »** (Corentin, 07/12/2026) : sur les cartes Créateur d'Aldric, Manon, Virgil et Axel, à la
   place du badge Créateur ; une version Grand Champion plus spectaculaire (noir et or, lauriers) sur leurs cartes Grand
   Champion. Accord du club confirmé par Corentin (07/12/2026). Emblème du club sans texte (le jeu écrit le nom) ; images à générer (lot `nouveaux-createurs.json`).
+
+### Collection Classique en 3 niveaux, édition Grand Champion, Team Boxing Squad (0.122.0, Corentin, 07/12/2026)
+- **Classique en 3 niveaux** : les 21 cartes classiques (les 12 personnes de la série Noël, plus Sensei Tony, Micka, Eric,
+  Aldric, Virgil Augen, Axel Sola, Stephan, Manon Fiorot et Pedro) ont une illustration Épique, Légendaire et Champion
+  du Monde (`public/createurs/<code>/classique/`). Elles sortent des boosters en **Épique** et montent par la fusion
+  (Légendaire → Champion du Monde aussi avec des pièces, comme avant). À chaque niveau, la carte prend les chiffres et
+  les actions d'un modèle de ce niveau, tous de la même nation (`SERIE_CLASSIQUE` : `epique`, `legendaire`, `modele`
+  = Champion du Monde ; `parNiveau` dans `avecGrade`). Les 12 premières gardent leur modèle de Champion du Monde.
+- **Cartes déjà possédées** : elles gardent leur niveau (migration « classique3 » de la sauvegarde : grade +2 pour une
+  ancienne carte de départ Champion du Monde, +1 pour une ancienne Légendaire), et leurs étoiles.
+- **Nouvelles personnes** (France) : mention « Coach » (Tony, Micka, Eric, Aldric, Pedro), « MMA Champion » (Virgil,
+  Axel, Manon), « Lutteur » (Stephan). Cartes **cachées** aux joueurs (`cachee`, visibles seulement par
+  l'administrateur dans l'onglet Classique, jamais dans les boosters des joueurs) : Aldric, Virgil, Axel et Manon,
+  jusqu'à ce que Corentin les ouvre. Ouvertes : Tony, Micka, Eric, Stephan et Pedro. Numérotation : 3 numéros par
+  carte, dans l'ordre de la série (001 à 063), puis la série de base habillée.
+- **Édition Grand Champion** (Virgil, Axel, Manon) : cartes au niveau Champion du Monde, chiffres = moyenne des 12
+  Champions du Monde + `BONUS_GRAND_CHAMPION` (5 %), actions de leur modèle de Champion du Monde ; cadre noir et or ;
+  images dans `public/createurs/<code>/grand-champion/`. Onglet « Grand Champion » de la Collection **visible
+  seulement par l'administrateur** ; les moyens de les gagner (quêtes exclusives, boutique exclusive, événement)
+  viendront dans une prochaine étape.
+- **Team Boxing Squad** (accord du club) : sur les cartes Créateur d'Aldric, Manon, Virgil et Axel, le badge de l'équipe
+  remplace le badge Créateur et la mention « Team Boxing Squad » remplace « Creator Collection » ; sur leurs cartes
+  Grand Champion, le badge doré, plus grand (`TEAM_BOXING_SQUAD`). Cartes Créateur de Manon (MANON) et Pedro (PEDRO),
+  et nouvelles versions plus peintes de Virgil et Axel.

@@ -12,7 +12,7 @@
 import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, SERIE_MARQUES, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
-export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques';
+export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques' | 'grandchampion';
 export type IdStyle = 'noel';
 export const STYLES: IdStyle[] = ['noel'];
 export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
@@ -40,6 +40,7 @@ export function serieDe(id: string): IdSerie {
   if (id.startsWith('classique-')) return 'classique';
   if (id.startsWith('marque-')) return 'marques';
   if (id.startsWith('createur-')) return 'createurs';
+  if (id.startsWith('grand-champion-')) return 'grandchampion'; // édition Grand Champion (07/12/2026)
   return 'base';
 }
 
@@ -78,10 +79,7 @@ export const TOTAL_NOEL = NUMEROS_NOEL.size + Math.max(0, TAILLE_SERIE_NOEL - SE
 const NUMEROS_CLASSIQUE = (() => {
   const m = new Map<string, number>();
   let n = 0;
-  for (const c of SERIE_CLASSIQUE) {
-    const rarete = SERIE_NOEL.find((x) => x.id === c.noel)!.rarete;
-    for (const r of raretesDe(rarete)) m.set(`${c.id}|${r}`, ++n);
-  }
+  for (const c of SERIE_CLASSIQUE) for (const r of raretesDe('epique')) m.set(`${c.id}|${r}`, ++n); // 3 niveaux (07/12/2026)
   for (const nation of NATIONS) {
     for (const l of LUTTEURS_CLASSIQUES.filter((x) => x.nation === nation.id)) for (const r of raretesDe(l.rarete)) m.set(`${l.id}|${r}`, ++n);
   }
