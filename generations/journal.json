@@ -400,5 +400,6 @@
   {"id": "yalouz-expressions-yanis", "niveau": "decu", "fichier": "generations/yalouz-yanis/expressions/decu.png", "date": "2026-12-07T19:36"},
   {"id": "yalouz-expressions-yanis", "niveau": "encourageant", "fichier": "generations/yalouz-yanis/expressions/encourageant.png", "date": "2026-12-07T19:33"},
   {"id": "yalouz-expressions-yanis", "niveau": "malin", "fichier": "generations/yalouz-yanis/expressions/malin.png", "date": "2026-12-07T19:22"},
-  {"id": "yalouz-expressions-yanis", "niveau": "neutre", "fichier": "generations/yalouz-yanis/expressions/neutre.png", "date": "2026-12-07T19:12"}
+  {"id": "yalouz-expressions-yanis", "niveau": "neutre", "fichier": "generations/yalouz-yanis/expressions/neutre.png", "date": "2026-12-07T19:12"},
+  {"id": "yalouz-expressions-yanis", "niveau": "surpris", "fichier": "generations/yalouz-yanis/expressions/surpris.png", "date": "2026-12-07T19:29"}
 ]
