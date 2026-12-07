@@ -29,6 +29,7 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
+import { arreterMonde, ecranMonde } from './monde';
 
 // ---------- Navigation ----------
 
@@ -39,6 +40,7 @@ export function route() {
   if (S.engage) return S.engage.rendu();
   arreterChrono();
   const h = location.hash;
+  if (h !== '#monde') arreterMonde(); // monde ouvert : la 3D s'arrête dès qu'on le quitte
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
@@ -46,6 +48,7 @@ export function route() {
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
+  if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur seulement)
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
   if (S.mode === 'ligne') return; // un combat en ligne est en cours : on n'y touche pas
   if (h === '#collection' || h === '#galerie') return ecranCollection();

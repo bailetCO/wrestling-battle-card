@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/three": "^0.170.0",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
     "vite": "^8.3.8",
@@ -30,6 +31,7 @@
   "dependencies": {
     "firebase": "13.3.0",
     "html-to-image": "1.11.11",
-    "mqtt": "^5.16.1"
+    "mqtt": "^5.16.1",
+    "three": "^0.170.0"
   }
 }

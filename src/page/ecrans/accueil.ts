@@ -309,7 +309,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
-  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }] });
+  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }, { href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'En construction (étape 1)' }] });
   return cat;
 }
 function fenetreModes() {

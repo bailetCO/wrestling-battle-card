@@ -4182,3 +4182,16 @@ body.chrono-urgent .combat .choisis-vite {
   opacity: 1; filter: drop-shadow(0 0 .3cqw #000); }
 .cs-face.cs-grand-champion .cs-int { box-shadow: inset 0 0 0 2.2cqw transparent, inset 0 0 0 2.6cqw #0b0802; }
 .cs-face.cs-grand-champion .cs-puiss { top: 4.2cqw; right: 4.4cqw; }
+
+/* Monde ouvert, étape 1 (07/12/2026) : la 3D occupe tout l'écran, sans barre d'onglets ni fond de section. */
+body.dans-monde { overflow: hidden; overscroll-behavior: none; }
+.monde { position: fixed; inset: 0; z-index: 5; background: #061127; }
+.monde-scene { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.monde-toile { display: block; width: 100%; height: 100%; touch-action: none; }
+.monde-retour { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 2; padding: 10px 14px; min-height: 44px; border-radius: 22px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-weight: 700; text-decoration: none; }
+.monde-titre { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; color: #eef2f8; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; white-space: nowrap; }
+.monde-ips { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 14px; z-index: 2; color: #eef2f8; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.monde-aide, .monde-charge { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
+.monde-charge { bottom: 50%; }
+.monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238, 242, 248, 0.8); box-shadow: 0 0 0 6px rgba(6, 17, 39, 0.25); pointer-events: none; }
+body.dans-monde .bouton-bug, body.dans-monde .coup-de-pouce { display: none; }

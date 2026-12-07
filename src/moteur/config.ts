@@ -909,6 +909,24 @@ export const REGLES = {
   // un petit rond de Darius clignote (une fois par écran) ; il ouvre un court conseil sur ce que le joueur a à faire.
   // Actif pour tous les joueurs pendant leurs `joursNouveau` premiers jours, puis à réactiver dans le Profil.
   coupDePouce: { inactiviteMs: 5000, joursNouveau: 10 },
+  // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
+  // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
+  // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
+  //   en dessous de `glisserMin` pixels, le personnage ne bouge pas (un simple appui n'est pas un déplacement).
+  // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.
+  // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
+  // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.
+  monde: {
+    vitesseMarche: 2.2,
+    vitesseCourse: 5.5,
+    glisserMin: 8,
+    glisserCourse: 70,
+    rayonIle: 30,
+    margeBord: 1,
+    camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55 },
+    rotationMax: 12,
+    pasMax: 0.1,
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat

@@ -1779,3 +1779,27 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   remplace le badge Créateur et la mention « Team Boxing Squad » remplace « Creator Collection » ; sur leurs cartes
   Grand Champion, le badge doré, plus grand (`TEAM_BOXING_SQUAD`). Cartes Créateur de Manon (MANON) et Pedro (PEDRO),
   et nouvelles versions plus peintes de Virgil et Axel.
+
+## Monde ouvert (en construction, branche monde-ouvert, Corentin, 07/12/2026)
+- Projet validé par Corentin le 07/12/2026 : le jeu passe en monde ouvert, un archipel en 3D où chaque fonctionnalité
+  actuelle devient un lieu (décisions, diaporama et plan technique en 15 étapes dans le projet claude.ai « J.A.R.V.I.S »,
+  documents `claude/wbc-monde-ouvert-*`). Images de référence : lot `outils/pieces-a-joindre/lots/monde-ouvert-archipel.json`.
+- **Étape 1, socle** : écran `#monde`, réservé à l'administrateur (« Tous les modes » → Administration → Monde ouvert).
+  Une île plate (plage, herbe, tapis de lutte au centre, arbres pour se repérer), un personnage provisoire (capsule bleue)
+  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course), ne quitte pas l'île, se
+  tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
+  droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
+  (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée
+  seulement à l'ouverture du monde (le fichier du jeu ne grossit pas).
+- **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
+  - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
+    collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des
+    statistiques et des actions différentes : jamais deux versions de la même personne dans l'équipe.
+  - Actions : à chaque montée de rareté, la carte apprend une nouvelle action à la place d'une des 4 actuelles, comme
+    dans Pokémon ; le joueur choisit l'action oubliée, ou refuse la nouvelle. Une action oubliée n'est plus jouable.
+  - Vieux sage : une petite salle de sport miteuse, cachée (easter egg), où l'on réapprend une action oubliée contre
+    un objet rare.
+  - Cartes : collection Classique gagnée en Carrière (défi bonus après le Champion d'une nation), puis dans les hautes
+    herbes ; boosters du monde limités aux lutteurs de la série de base déjà battus.
+  - Guidage façon Pokémon (objectif, signes au-dessus des personnages, flèche, carte) et easter eggs cachés dans les
+    dialogues (objets, cartes, duels spéciaux).

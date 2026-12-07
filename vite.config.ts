@@ -40,8 +40,39 @@ function fichierVersion(): Plugin {
   };
 }
 
+// Monde ouvert (07/12/2026) : la 3D (Three.js) est lourde. Elle n'entre pas dans le fichier unique du jeu : elle est
+// construite à part, dans monde.js, publié à côté de index.html, et chargée seulement quand on ouvre le monde
+// (src/page/ecrans/monde.ts). Les deux constructions (normale et test) le produisent.
+function moduleMonde(): Plugin {
+  return {
+    name: 'module-monde',
+    apply: 'build',
+    async generateBundle() {
+      const { build } = await import('vite');
+      const sortie = await build({
+        configFile: false,
+        logLevel: 'warn',
+        define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
+        build: {
+          write: false,
+          emptyOutDir: false,
+          minify: true,
+          lib: { entry: 'src/monde/scene.ts', formats: ['es'], fileName: () => 'monde.js' },
+        },
+      });
+      const resultats = Array.isArray(sortie) ? sortie : [sortie];
+      for (const r of resultats) {
+        if (!('output' in r)) continue;
+        for (const f of r.output) {
+          if (f.type === 'chunk') this.emitFile({ type: 'asset', fileName: 'monde.js', source: f.code.replaceAll('�', '\\ufffd') });
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
-  plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion()],
+  plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion(), moduleMonde()],
 });
