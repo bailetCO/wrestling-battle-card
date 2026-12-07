@@ -310,5 +310,6 @@
   {"id": "beach-pedro", "niveau": "rare", "fichier": "generations/beach-pedro/rare.png", "date": "2026-12-07T09:22"},
   {"id": "beach-pedro", "niveau": "champion", "fichier": "generations/beach-pedro/champion.png", "date": "2026-12-07T09:39"},
   {"id": "beach-stickiflo", "niveau": "champion", "fichier": "generations/beach-stickiflo/champion.png", "date": "2026-12-07T09:58"},
-  {"id": "beach-stickiflo", "niveau": "commune", "fichier": "generations/beach-stickiflo/commune.png", "date": "2026-12-07T09:42"}
+  {"id": "beach-stickiflo", "niveau": "commune", "fichier": "generations/beach-stickiflo/commune.png", "date": "2026-12-07T09:42"},
+  {"id": "beach-stickiflo", "niveau": "epique", "fichier": "generations/beach-stickiflo/epique.png", "date": "2026-12-07T09:46"}
 ]
