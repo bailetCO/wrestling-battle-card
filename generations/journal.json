@@ -193,5 +193,9 @@
   {"id": "createur-manon", "niveau": "champion", "fichier": "generations/createur-manon/champion.png", "date": "2026-12-07T00:06"},
   {"id": "createur-manon", "niveau": "presentation", "fichier": "generations/createur-manon/presentation.png", "date": "2026-12-07T00:07"},
   {"id": "grand-champion-manon", "niveau": "champion", "fichier": "generations/grand-champion-manon/champion.png", "date": "2026-12-07T00:13"},
-  {"id": "grand-champion-manon", "niveau": "presentation", "fichier": "generations/grand-champion-manon/presentation.png", "date": "2026-12-07T00:14"}
+  {"id": "grand-champion-manon", "niveau": "presentation", "fichier": "generations/grand-champion-manon/presentation.png", "date": "2026-12-07T00:14"},
+  {"id": "classique-manon", "niveau": "champion", "fichier": "generations/classique-manon/champion.png", "date": "2026-12-07T00:16"},
+  {"id": "classique-manon", "niveau": "epique", "fichier": "generations/classique-manon/epique.png", "date": "2026-12-07T00:11"},
+  {"id": "classique-manon", "niveau": "legendaire", "fichier": "generations/classique-manon/legendaire.png", "date": "2026-12-07T00:13"},
+  {"id": "classique-manon", "niveau": "presentation", "fichier": "generations/classique-manon/presentation.png", "date": "2026-12-07T00:17"}
 ]
