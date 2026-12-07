@@ -353,5 +353,6 @@
   {"id": "createur-yanis", "niveau": "champion", "fichier": "generations/createur-yanis/champion.png", "date": "2026-12-07T18:33"},
   {"id": "createur-yanis", "niveau": "presentation", "fichier": "generations/createur-yanis/presentation.png", "date": "2026-12-07T18:35"},
   {"id": "createur-yalouz", "niveau": "champion", "fichier": "generations/createur-yalouz/champion.png", "date": "2026-12-07T18:35"},
-  {"id": "createur-yalouz", "niveau": "presentation", "fichier": "generations/createur-yalouz/presentation.png", "date": "2026-12-07T18:38"}
+  {"id": "createur-yalouz", "niveau": "presentation", "fichier": "generations/createur-yalouz/presentation.png", "date": "2026-12-07T18:38"},
+  {"id": "classique-yanis", "niveau": "champion", "fichier": "generations/classique-yanis/champion.png", "date": "2026-12-07T18:46"}
 ]
