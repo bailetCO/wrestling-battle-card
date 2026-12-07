@@ -2,7 +2,7 @@
 // le coach (la carte jouée dans les modes solo) et le bonus d'équipe ; un bouton dévoile la collection.
 // Logique : src/page/mon-equipe.ts.
 
-import { NATIONS, NIVEAUX, REGLES, trouverLutteur, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, NATIONS, NIVEAUX, REGLES, trouverLutteur, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { serieDe, type IdSerie } from '../series';
 import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
@@ -109,7 +109,9 @@ const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'M
 function fenetreChoix(pour: Pour, apres: () => void) {
   const eq = equipeDe(S.collection);
   const coach = coachDe(S.collection);
-  const libres = cartes().filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
+  // Toutes les collections (signalement de Corentin, 07/12/2026 : Noël, Classique… manquaient à la liste).
+  const toutes = [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
+  const libres = toutes.filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
     .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
   const liste = pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres;
   const titre = pour === 'coach' ? 'Choisir mon coach' : pour === 'equipe' ? 'Ajouter à mon équipe' : `Remplacer ${echap(trouverLutteur(pour.remplacer).nom)}`;
