@@ -254,5 +254,6 @@
   {"id": "beach-coachdavilutte", "niveau": "epique", "fichier": "generations/beach-coachdavilutte/epique.png", "date": "2026-12-07T06:34"},
   {"id": "beach-coachdavilutte", "niveau": "legendaire", "fichier": "generations/beach-coachdavilutte/legendaire.png", "date": "2026-12-07T06:34"},
   {"id": "beach-coachdavilutte", "niveau": "rare", "fichier": "generations/beach-coachdavilutte/rare.png", "date": "2026-12-07T06:37"},
-  {"id": "beach-jo", "niveau": "champion", "fichier": "generations/beach-jo/champion.png", "date": "2026-12-07T07:10"}
+  {"id": "beach-jo", "niveau": "champion", "fichier": "generations/beach-jo/champion.png", "date": "2026-12-07T07:10"},
+  {"id": "beach-jo", "niveau": "commune", "fichier": "generations/beach-jo/commune.png", "date": "2026-12-07T06:45"}
 ]
