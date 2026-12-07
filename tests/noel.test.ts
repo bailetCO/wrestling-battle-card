@@ -332,7 +332,7 @@ test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de No
   assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [19, 20]); // après Jo, Rifat et Améline
 });
 
-test('groupe WBC : Johnny, Marwan, Cocoach et TEAM NEMEA, cachés jusqu\'au mardi 15 décembre, numérotés après StickiFlo (06/12/2026)', async () => {
+test('groupe WBC : Johnny et Marwan cachés jusqu\'au mardi 15 décembre ; Cocoach WBC Game et TEAM NEMEA gardés pour un easter egg (07/12/2026)', async () => {
   const { CARTES_NOEL } = await import('../src/moteur/config');
   const { cartesNoelDevoilees } = await import('../src/page/noel');
   const { numeroSerie } = await import('../src/page/series');
@@ -341,7 +341,8 @@ test('groupe WBC : Johnny, Marwan, Cocoach et TEAM NEMEA, cachés jusqu\'au mard
     assert.equal(c.familleNoel, 'wbc', id);
     assert.equal(c.familleSpeciale, 'feinte', id);
     assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
-    assert.ok(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), `${id} dévoilé le 15`);
+    const easter = id === 'noel-cocoach-wbc' || id === 'noel-jo-nemea';
+    assert.equal(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), !easter, `${id} ${easter ? 'jamais dévoilé (easter egg)' : 'dévoilé le 15'}`);
   }
   assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28]);
 });
@@ -367,7 +368,7 @@ test('JO & PROZIS : dans le jeu, mais jamais dévoilée tant que l\'accord de Pr
   assert.ok(SERIE_NOEL.find((x) => x.id === 'noel-jo-prozis')!.attente, 'en attente');
   assert.ok(!devoileeLe('noel-jo-prozis', '2026-12-31'));
   assert.ok(!cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-prozis'));
-  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-nemea'), 'les autres cartes WBC restent dévoilées');
+  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-johnny'), 'les autres cartes WBC restent dévoilées');
 });
 
 test('nouveaux créateurs (06/12/2026) : mention « Coach » pour les 4 coachs, « MMA Champion » pour Virgil et Axel', async () => {

@@ -1779,3 +1779,16 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   remplace le badge Créateur et la mention « Team Boxing Squad » remplace « Creator Collection » ; sur leurs cartes
   Grand Champion, le badge doré, plus grand (`TEAM_BOXING_SQUAD`). Cartes Créateur de Manon (MANON) et Pedro (PEDRO),
   et nouvelles versions plus peintes de Virgil et Axel.
+
+## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
+- **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
+  tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un
+  futur **easter egg** (`attente: 'easter egg'` dans `SERIE_NOEL` : jamais dévoilées aux joueurs, images et chiffres conservés).
+  Leurs places vont aux deux sponsors Yalouz.
+- **Yalouz** (marque française de vêtements de sport et de lutte, accord donné pour leur image et leurs produits) : **Yalouz
+  père** (code créateur **YALOUZ**) et son fils **Yanis** (code **YANIS**), mention « Sponsor · France 🇫🇷 ». Cartes Créateur,
+  Classique (3 niveaux), Noël (stand Yalouz du marché), Beach Wrestling Summer, et leur **événement Yalouz** la 2e semaine de
+  janvier (du 11 au 17, annonce de teasing dès le 2) avec cartes d'événement, quêtes, fonds d'écran et bannières.
+  Sur l'événement, les **produits Yalouz sont au cœur de l'image** ; sur les autres cartes, un simple rappel de la marque
+  (petit logo YZ). **Aucun logo France Lutte** tant que la fédération n'a pas donné son accord. Prompts : lot
+  `outils/pieces-a-joindre/lots/yalouz.json`.
