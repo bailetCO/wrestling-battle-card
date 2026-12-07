@@ -186,5 +186,6 @@
   {"id": "classique-pedro", "niveau": "champion", "fichier": "generations/classique-pedro/champion.png", "date": "2026-12-07T00:00"},
   {"id": "classique-pedro", "niveau": "epique", "fichier": "generations/classique-pedro/epique.png", "date": "2026-12-06T23:58"},
   {"id": "classique-pedro", "niveau": "legendaire", "fichier": "generations/classique-pedro/legendaire.png", "date": "2026-12-06T23:59"},
-  {"id": "classique-pedro", "niveau": "presentation", "fichier": "generations/classique-pedro/presentation.png", "date": "2026-12-07T00:01"}
+  {"id": "classique-pedro", "niveau": "presentation", "fichier": "generations/classique-pedro/presentation.png", "date": "2026-12-07T00:01"},
+  {"id": "createur-pedro", "niveau": "champion", "fichier": "generations/createur-pedro/champion.png", "date": "2026-12-07T00:04"}
 ]
