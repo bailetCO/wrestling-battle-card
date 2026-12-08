@@ -167,3 +167,6 @@ validation).
   fois au premier passage ; on peut les redéfier après avoir fini la première saison, puis à chaque nouvelle saison.
   À lui faire préciser : ces lutteurs sont-ils les fantômes (Tengiz, Pedro) ; montant des récompenses.
 - Corentin (8 décembre) confirme : « île entraînement » = Île Montagne ; le lien entre les îles est bien un pont.
+- Corentin (8 décembre) : les lutteurs des ponts sont les fantômes — Tengiz, Pedro et d'autres, pris parmi les
+  adversaires déjà créés pour la Carrière. Récompenses des ponts (pièces, objets) : équilibre laissé à Claude, à
+  proposer dans le plan court des ponts.
