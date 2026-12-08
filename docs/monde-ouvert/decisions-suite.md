@@ -157,3 +157,7 @@ validation).
   Beach Wrestling.
 - Corentin (8 décembre, commentaire sur le diaporama) : pendant les essais, toutes les îles sont accessibles
   directement, pour aller plus vite ; le verrouillage par la progression du mode histoire sera remis ensuite.
+- Corentin (8 décembre, commentaire sur le diaporama), place des derniers personnages : Christophe sur l'Île du
+  Sable, guide de l'île, défiable une fois tous les défis de l'île réalisés (easter egg) ; Yalouz et Yanis sur l'île
+  de l'entraînement (Île Montagne), ils donnent des conseils au joueur ; Cocoach bloque la route de la Carrière au
+  début, puis informe et félicite le joueur à chaque début de nouvelle nation.
