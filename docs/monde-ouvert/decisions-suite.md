@@ -204,3 +204,14 @@ validation).
     Légendaire donne la carte Classique en Légendaire, un double Champion du Monde en Champion du Monde ; déjà
     possédée à ce niveau ou plus haut : un exemplaire en plus). Codé le 08/12.
   - Îlot du vieux sage : il se débloque en finissant la Carrière 2 fois (2 cycles complets).
+- Corentin (8 décembre, fin d'après-midi) :
+  - L'**analyse comparative** (étude des bases du jeu, jeux existants) se place **juste après l'étape 4** du plan
+    technique (toutes les îles posées et reliées), avant le verrouillage par l'histoire.
+  - Plan du **stand Yalouz** validé (1er au 15 janvier 2027 inclus, objets Nemea à la marque Yalouz, mêmes prix,
+    stands qui se chevauchent, sponsors qui s'annoncent et se remercient).
+  - Page de validation des 17 images de référence (Validé / À modifier, retours à copier) :
+    https://claude.ai/artifact/2nymA9JEHQY5Rd6FLgmrTp
+  - Tenues « incognito » des professeurs de l'École (Eric, Tony, Resul) : lot
+    `outils/pieces-a-joindre/lots/monde-incognito.json`, page https://claude.ai/artifact/YWUwEt49SoKnu12DhULAgU ;
+    sorties attendues `generations/monde-createurs/<nom>-incognito.png`.
+  - Bug corrigé : la barre des onglets de la Boutique passait derrière les cartes (test `tests/style-raccourcis.test.ts`).
