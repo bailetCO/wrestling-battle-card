@@ -1,0 +1,33 @@
+{
+  "titre": "Pièces à joindre — Île d’événement",
+  "cle": "wbc-pieces-monde-evenement-v1",
+  "soustitre": "Île d'événement : Jo en tenue de Noël, marchande du Marché de Noël. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. L'image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+  "fiches": [
+    {
+      "id": "monde-jo-noel",
+      "nom": "Jo · La marchande du Marché de Noël",
+      "groupe": "Île d’événement",
+      "quoi": "Fiche personnage : 4 vues en pied, tenue de Noël",
+      "prompt": "Tu vas créer la FICHE PERSONNAGE de Jo en TENUE DE NOËL : elle tient le Marché de Noël de l'Île d'événement, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Jo est une créatrice partenaire du jeu (elle a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées (sa carte Classique, son visage, puis sa carte de Noël : reprends l'esprit de sa tenue de Noël). Garde Jo parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, en version FÊTES DE NOËL (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Festive mais sportive : pas de déguisement de Père Noël complet, pas de barbe postiche, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Jo, dans son rôle : la marchande du Marché de Noël. Veste de survêtement officielle ROUGE à col et poignets de fourrure blanche, liserés or, le logo WBC joint côté cœur. BONNET DE NOËL rouge à bord blanc et pompon blanc, bien visible sur les 4 vues. Écharpe verte sapin à fines rayures or. Pantalon bleu nuit à bande rouge, bottines blanches fourrées à semelle rouge. À la ceinture, une petite sacoche rouge fermée par une boucle dorée et un grelot doré. Même visage et mêmes cheveux que sur ses cartes.\n\nCouleur dominante (elle doit se voir de loin) : rouge #E5394A et blanc, touches de vert sapin et d'or.",
+      "note": "Même personne que la fiche « Jo · La vendeuse de soins » : seule la tenue change. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-createurs/jo-noel.png",
+      "pieces": [
+        [
+          "Jo (carte Classique)",
+          "public/createurs/jo/classique/champion.webp"
+        ],
+        [
+          "Jo (visage)",
+          "public/createurs/jo/classique/visage.webp"
+        ],
+        [
+          "Jo (carte de Noël)",
+          "public/createurs/jo/noel/champion.webp"
+        ],
+        [
+          "Logo WBC",
+          "public/ui/logo.webp"
+        ]
+      ]
+    }
+  ]
+}
