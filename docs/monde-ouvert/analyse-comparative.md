@@ -110,6 +110,82 @@ Classées de la plus utile à la moins urgente. Chacune attend un oui ou un non.
    saison) te convient-il comme base du plan ?
 5. Faut-il faire relire les points réglementaires (PEGI, projet européen) par quelqu'un avant l'ouverture au public ?
 
+## 5. Les cartes, la collection et le but du jeu dans le monde (demande de Corentin, 8 décembre au soir)
+
+Trois questions de Corentin : les cartes sont-elles bien intégrées au monde ? La collection aussi ? Les joueurs
+comprennent-ils le but du jeu ? Avec une exigence : une dynamique de jeu utile et agréable.
+
+Cette partie est un **examen de notre monde tel qu'il est codé aujourd'hui**, à la lumière des jeux étudiés plus
+haut. Ce n'est pas une mesure : **seuls de vrais testeurs diront si le but est compris** (voir la proposition 8).
+
+### Constat 1 : les cartes pèsent peu dans le monde
+
+- Contre Malik et contre les fantômes des ponts, le joueur combat **avec sa carte de coach, toujours la même**. Seul
+  Cocoach laisse choisir un lutteur de l'équipe. Avoir 5 cartes ou 100 ne change donc presque rien dans le monde.
+- Les fantômes donnent des **pièces et des objets, jamais de carte**. Le monde ne nourrit pas la collection
+  directement.
+- On ne **voit** aucune carte dans le monde : le joueur est une silhouette, son équipe n'apparaît nulle part.
+- À l'inverse, dans Pokémon Trading Card Game (Game Boy), chaque adversaire battu donne des paquets de cartes, et
+  chaque club pousse à construire un jeu différent. Dans Duel Links, les adversaires du monde sont la première
+  source de cartes.
+
+### Constat 2 : la collection est rangée, pas vivante
+
+- Elle s'ouvre au Vestiaire (Casiers) et au Tapis de l'équipe : ce sont des portes vers les écrans existants. C'est
+  propre, mais rien dans le monde ne **montre** où en est la collection, ni ne donne envie de la compléter.
+- Aucun lieu ne **demande** une carte précise (une nation, une rareté, un style). La collection ne sert donc pas à
+  ouvrir quoi que ce soit.
+
+### Constat 3 : le but du jeu n'est écrit nulle part dans le monde
+
+- La pastille du haut dit la **prochaine petite chose** (cadeau du jour, récompenses, étape d'Histoire, Carrière).
+  C'est utile, mais ce n'est pas un but.
+- Rien ne dit au joueur : « voilà où tu vas, voilà où tu en es ». Il n'existe pas de vue d'ensemble : ponts ouverts,
+  nations battues, collection, classement.
+- Les ponts sont tous accessibles d'emblée (pour les essais) : aucun ordre conseillé n'apparaît.
+
+### Ce qui marche déjà comme dynamique
+
+Une journée dans le monde a déjà ses rendez-vous : le cadeau du jour, la question de l'arbitre, les cinq combats de
+Malik, le défi du jour, et bientôt le fantôme du jour de la ville vivante. Ce qui manque, c'est le **lien** entre
+ces rendez-vous et les cartes : « je gagne des pièces → j'ouvre des paquets → mon équipe grandit → j'ouvre le pont
+suivant ».
+
+### Propositions (rien de codé sans accord)
+
+1. **Choisir son lutteur pour chaque combat du monde.** Comme chez Cocoach : avant un fantôme ou Malik, le joueur
+   choisit une carte de son équipe. Petit changement, gros effet : toute la collection devient utile.
+2. **Des ponts qui demandent une carte.** Chaque pont a sa règle, annoncée sur un panneau : « ici, seulement des
+   lutteurs d'Afrique ou d'Asie », « ici, pas de carte au-dessus de Rare », « ici, un lutteur de style explosif ».
+   C'est ce qui donne une raison de collectionner, et c'est l'idée des clubs de Pokémon.
+3. **Les fantômes donnent des cartes.** Le dernier fantôme d'un pont offre un paquet (ou sa propre carte en version
+   « fantôme », à garder pour plus tard). Le monde nourrit la collection.
+4. **Mon équipe visible.** Le lutteur choisi marche à côté du joueur, ou les cartes de l'équipe sont posées sur le
+   Tapis du dojo. À faire avec les modèles 3D.
+5. **Le but, écrit et suivi : « Deviens le champion de l'archipel ».** Un tableau des médailles dans la Maison du
+   lutteur : une médaille par pont ouvert, par nation battue en Carrière, et une pour la collection. Darius annonce
+   ce but au premier dialogue ; la pastille du haut montre la prochaine médaille quand rien d'autre n'attend.
+6. **« Ma journée », en un coup d'œil.** Chez Darius ou sur le tableau du dojo : les rendez-vous du jour (cadeau,
+   arbitre, Malik, défi, fantôme du jour), cochés ou non. Cinq lignes au plus, rien à perdre si on en saute une :
+   c'est la limite conseillée par la recherche pour ne pas en faire une corvée.
+7. **Un ordre conseillé pour les ponts**, sans l'imposer : Montagne, Compétition, Sociale, Sable. Le panneau de
+   chaque pont dit ce qu'il y a derrière et la force de ses fantômes (déjà proposé plus haut).
+8. **Un essai de compréhension avec de vrais joueurs.** Trois à cinq personnes qui ne connaissent pas le jeu, cinq
+   minutes dans l'aperçu, puis trois questions : « Quel est le but ? », « Que fais-tu maintenant ? », « À quoi
+   servent tes cartes ? ». C'est la seule façon de répondre vraiment à « est-ce que les gens comprennent ».
+
+**Ordre conseillé** : 1 (petit, tout de suite utile), puis 5 et 7 (le but devient lisible), puis 3 et 2 (la
+collection prend du sens), puis 6. La proposition 8 peut se faire à tout moment, et le plus tôt est le mieux.
+
+### Questions pour Corentin (suite)
+
+6. Choisir son lutteur avant chaque combat du monde (fantômes et Malik) : oui ou non ?
+7. Des ponts à règle (nation, rareté, style) : oui ou non ? Si oui, je te propose une règle par pont.
+8. Une carte ou un paquet en récompense du dernier fantôme de chaque pont : oui ou non ?
+9. Le but « Deviens le champion de l'archipel » et son tableau des médailles : oui ou non ? Un autre titre ?
+10. « Ma journée » : oui ou non ?
+11. Veux-tu que je prépare la fiche de l'essai de compréhension (trois questions, à envoyer à quelques testeurs) ?
+
 ## Sources (adresses renvoyées par la recherche, non relues page par page)
 
 Monde et menus : bulbapedia.bulbagarden.net/wiki/Pokémon_Card_GB · nintendolife.com/reviews/gbc/pokemon-trading-card-game ·
