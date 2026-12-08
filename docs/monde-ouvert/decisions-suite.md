@@ -128,4 +128,5 @@ validation).
 - Corentin (8 décembre), à faire APRÈS les ajouts complexes en cours (pas maintenant) : une étude des bases du
   jeu. Regarder ce qui se fait déjà et ce qui marche (autres jeux de cartes et jeux mobiles), trouver les liens avec
   ce qui est déjà en place dans WBC, et proposer des applications logiques pour le projet. Rapport d'abord, rien de
-  codé avant son accord. Point à préciser avec lui : le périmètre exact (voir la question posée le 8 décembre).
+  codé avant son accord. Périmètre (réponse de Corentin le 8 décembre) : tout, c'est-à-dire les règles du combat, la boucle
+  du joueur (ce qu'il fait chaque jour et ce qui le fait revenir) et le monde ouvert.
