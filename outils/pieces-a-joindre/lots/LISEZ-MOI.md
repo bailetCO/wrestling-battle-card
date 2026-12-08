@@ -49,3 +49,8 @@ Lots :
   (5 marchands, forgeron, gardien du Vestiaire, facteur, annonceur du Défi du jour), une fiche personnage chacun
   (4 vues en pied sur fond uni, pour fabriquer leur modèle 3D), page https://claude.ai/artifact/QamefDVaqkzHj5k6EgmyNB
   (aucune photo). Sorties : `generations/monde-personnages/`.
+- `monde-createurs.json` (08/12/2026, branche `monde-ouvert`) : 14 créateurs qui deviennent des personnages du monde
+  ouvert (Resul facteur, Tony forgeron, Eric gardien, Jo vendeuse de soins, Marwan et Johnny forains de Noël, Malik,
+  Quentin, Tengiz, Pedro, David, Christophe, Mika, Cocoach), une fiche personnage chacun (4 vues en pied), à partir
+  de leurs illustrations déjà dans le jeu (aucune photo), page https://claude.ai/artifact/XSgBdyvGfn27wqaJgFbJ6b.
+  Sorties : `generations/monde-createurs/`. Manquent : Yalouz et Yanis (aucune illustration dans le jeu).
