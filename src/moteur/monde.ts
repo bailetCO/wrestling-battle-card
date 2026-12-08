@@ -89,9 +89,10 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
-export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string }
+// `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
+export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
@@ -183,7 +184,7 @@ export function affichageMonde(adresse: string, combat: boolean): AffichageMonde
 // Ce que le joueur a à récupérer, vu par le monde (tiré de sa sauvegarde par la page).
 // `defi` : le Défi du jour (« neuf » : pas encore tenté aujourd'hui ; « encours » : tenté, pas réussi ; « fait » :
 // réussi ; « ferme » : pas encore ouvert au joueur). `evenements` : les événements en cours.
-export interface AFaireMonde { malik?: number; cadeau: boolean; aOuvrir: number; defi?: 'neuf' | 'encours' | 'fait' | 'ferme'; evenements?: string[]; persos?: string[] }
+export interface AFaireMonde { arbitre?: boolean; malik?: number; cadeau: boolean; aOuvrir: number; defi?: 'neuf' | 'encours' | 'fait' | 'ferme'; evenements?: string[]; persos?: string[] }
 
 // Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus, ni un coffre vide, ni un défi
 // déjà réussi ou pas encore ouvert, ni le stand d'un événement terminé.
@@ -201,7 +202,7 @@ export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
 export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
   // Le Défi du jour s'annonce tant qu'il n'a pas été tenté (il vient d'être renouvelé).
   const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0)
-    || (c.action === 'defi' && e.defi === 'neuf') || (c.action === 'malik' && (e.malik ?? 0) > 0)) || !!e.persos?.includes(b.id); // persos : un personnage attend le joueur (félicitations, quête mystère)
+    || (c.action === 'defi' && e.defi === 'neuf') || (c.action === 'malik' && (e.malik ?? 0) > 0)) || (!!e.arbitre && b.id === REGLES.arbitre.perso) || !!e.persos?.includes(b.id); // persos : un personnage attend le joueur (félicitations, quête mystère)
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

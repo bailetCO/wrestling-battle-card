@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -22,6 +22,7 @@ import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
 import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
+import { gagnerObjet, nomObjet } from '../objets';
 import { revelerPaquet } from './fin';
 import { versionApercu } from '../canal';
 import { objectifMonde } from '../coup-de-pouce';
@@ -247,6 +248,17 @@ function fondDuChoix(c: Choix): string | null {
   return f?.startsWith('#') ? fondDe(f) : f ?? null;
 }
 
+// L'arbitre de l'entraînement : la liste des sujets (par pages), ou la leçon choisie.
+let vueArbitre: { page: number; lecon?: number } = { page: 0 };
+function fenetreLecons(nom: string) {
+  if (vueArbitre.lecon !== undefined) {
+    const l = lecon(vueArbitre.lecon), s = lecon(l.suivante);
+    return ouvrirPetite({ nom, texte: `${l.lecon.titre}. ${l.lecon.texte}`, choix: [{ nom: `Suite : ${s.lecon.titre}`, action: 'arbitreLecon', arg: String(l.suivante) }, { nom: 'Tous les sujets', action: 'arbitreSujets', arg: String(l.page) }] });
+  }
+  const p = pageLecons(vueArbitre.page);
+  ouvrirPetite({ nom, texte: 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?', choix: [...p.sujets.map((x) => ({ nom: x.titre, action: 'arbitreLecon' as const, arg: String(x.rang) })), { nom: 'Autres sujets', action: 'arbitreSujets', arg: String(p.suivante) }] });
+}
+
 function agir(c: Choix, titre: string) {
   if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
   if (c.evenement === 'nemea-edition') choisirOngletObjets('nemea');
@@ -276,6 +288,23 @@ function agir(c: Choix, titre: string) {
       ouvrirPetite({ nom: 'Cocoach', visage: visageDe(REGLES.routeNations.perso), texte: `${quoi}, bravo Coach ! Tiens : +${r.pieces} pièces. Mon astuce pour la suite : ${r.astuce}`, choix: [], modale: true });
       return rafraichirApresGain();
     }
+    // Les deux arbitres (Corentin, 08/12/2026 ; règles : src/moteur/arbitre.ts).
+    case 'arbitreReponse': {
+      const jour = jourDe(), r = repondreArbitre(S.collection.arbitre, jour, Number(c.arg), Math.random);
+      if (!r.compte) return;
+      S.collection.arbitre = r.etat;
+      S.collection.dollars += r.pieces;
+      if (r.objet) gagnerObjet(S.collection, r.objet);
+      sauver(S.collection);
+      if (r.juste) { jouer('pop'); vibrer('marque'); enCours?.feter(); }
+      const regle = questionDuJour(jour).regle;
+      const texte = r.juste ? `Exact, Coach ! +${r.pieces} pièces${r.objet ? `, et un objet : ${nomObjet(r.objet)}` : ''}. ${r.serie > 1 ? `${r.serie} bonnes réponses d’affilée. ` : ''}La règle : ${regle} Reviens demain, la récompense grandit.`
+        : `Ce n’est pas ça, Coach. La règle : ${regle} Ta série repart de zéro : reviens demain pour une nouvelle question.`;
+      ouvrirPetite({ nom: titre, texte, choix: [], modale: true });
+      return rafraichirApresGain();
+    }
+    case 'arbitreSujets': vueArbitre = { page: Number(c.arg) || 0 }; return fenetreLecons(titre);
+    case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
@@ -398,7 +427,7 @@ const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jour
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),
-    malik: restantsMalik(S.collection.malik, jour),
+    malik: restantsMalik(S.collection.malik, jour), arbitre: !arbitreRepondu(S.collection.arbitre, jour),
     persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()) };
 };
 
@@ -509,6 +538,14 @@ function fenetreDe(b: Batiment) {
         : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.') + yalouz;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
   }
+  if (b.id === REGLES.arbitre.persoLecon) return fenetreLecons(b.nom);
+  if (b.id === REGLES.arbitre.perso) { // l'arbitre des tournois : la question du jour, puis l'explication de la règle
+    const jour = jourDe(), e = S.collection.arbitre, q = questionDuJour(jour);
+    if (e && arbitreRepondu(e, jour)) return ouvrirPetite({ nom: b.nom, texte: `${e.juste ? `Bonne réponse, tout à l’heure${e.serie > 1 ? ` : ${e.serie} d’affilée` : ''}.` : 'Tu t’es trompé tout à l’heure, ça arrive.'} La question était : « ${q.question} » La règle : ${q.regle} Reviens demain pour une nouvelle question.`, choix: [] });
+    const s = serieArbitre(e, jour), r = recompenseArbitre(s + 1);
+    return ouvrirPetite({ nom: b.nom, texte: `Question du jour${s ? ` (${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} d’affilée)` : ''}. Bonne réponse : ${r.pieces} pièces${r.objetNiveau ? ' et un objet' : ''}. ${q.question}`,
+      choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
+  }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
     const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
@@ -540,7 +577,7 @@ function fenetreDe(b: Batiment) {
 
 // La scène prévient : le joueur arrive devant un élément, ou s'en éloigne.
 function surDevant(b: Batiment | null) {
-  if (b?.id !== devantMoi?.id) ecartee = null;
+  if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; }
   devantMoi = b;
   if (petite && petiteModale) return;
   if (b && ecartee !== b.id) fenetreDe(b); else oterPetite();

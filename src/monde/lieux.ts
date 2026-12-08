@@ -84,6 +84,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('competition-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     maison('competition-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     maison('competition-tournois', 'Salle des tournois', '#tournois', -13, -6, 6, 5, 4, 'est', { verbe: 'Voir les tournois' }),
+    // L'arbitre des tournois : une question par jour sur le vrai règlement (règles : src/moteur/arbitre.ts).
+    perso('competition-arbitre', 'L’arbitre des tournois', -8.5, -1.5, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
     maison('competition-championnat', 'Stade du Championnat', '#championnat', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Voir le Championnat' }),
     maison('competition-classement', 'Tour du Classement', '#classement', 0, -16, 5, 5, 5.5, 'sud', { verbe: 'Voir le Classement' }),
     maison('competition-saison', 'Village de la Saison sportive', '#saison', 14, 9, 5, 4, 3.5, 'ouest', { verbe: 'Voir la Saison' }),
@@ -119,6 +121,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', ecran: '#club', partie: '.paliers-club' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
     perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik', action: 'malik' }]),
+    // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).
+    perso('club-arbitre', 'L’arbitre du club', -4, 2.6, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
     perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
   ]),
   lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [

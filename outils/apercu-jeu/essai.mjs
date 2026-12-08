@@ -24,6 +24,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
+//   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
 //   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
@@ -919,6 +920,68 @@ if (process.env.ILE_EVENEMENT) {
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
+// ARBITRE=1 : les deux arbitres. Au dojo, l'arbitre du club : ses sujets, une leçon, la suite, le retour aux sujets.
+// Sur l'Île Compétition, l'arbitre des tournois : la question du jour, une réponse, puis l'explication quand on lui reparle.
+if (process.env.ARBITRE) {
+  const texteCarte = async () => ((await p.textContent('.monde-carte p').catch(() => '')) ?? '');
+  const boutons = () => p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
+  const toucher = async (i) => { await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(500); };
+  // Le dojo.
+  await va(ile.objets.find((x) => x.id === 'club').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+  verifier((await etat()).lieu === 'club', `Arbitre : pas entré au dojo (${(await etat()).lieu})`);
+  const club = lieux.find((l) => l.id === 'club');
+  await va(club.objets.find((x) => x.id === 'club-arbitre').porte); await pause(600);
+  let b = await boutons();
+  verifier(b.length === 4 && b[3] === 'Autres sujets', `Arbitre du club : sujets inattendus (${b.join(' | ')})`);
+  console.log('  arbitre du club, sujets :', b.join(' | '));
+  await controle('Arbitre du club, sujets'); await photo('arbitre-club-sujets');
+  const sujet = b[0];
+  await toucher(0);
+  verifier((await texteCarte()).startsWith(sujet), `Arbitre du club : la leçon « ${sujet} » ne s'ouvre pas (${(await texteCarte()).slice(0, 60)})`);
+  b = await boutons();
+  verifier(b.length === 2 && b[0].startsWith('Suite : ') && b[1] === 'Tous les sujets', `Arbitre du club : choix de leçon inattendus (${b.join(' | ')})`);
+  await controle('Arbitre du club, leçon'); await photo('arbitre-club-lecon');
+  const suite = b[0].replace('Suite : ', '');
+  await toucher(0);
+  verifier((await texteCarte()).startsWith(suite), `Arbitre du club : « Suite » n'ouvre pas ${suite}`);
+  await toucher(1);
+  verifier((await boutons()).length === 4, 'Arbitre du club : « Tous les sujets » ne revient pas à la liste');
+  await toucher(3);
+  const page2 = await boutons();
+  verifier(page2[0] !== sujet, 'Arbitre du club : « Autres sujets » ne change pas de page');
+  await controle('Arbitre du club, page 2');
+  // L'Île Compétition (pont libéré par la sauvegarde fictive).
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = { ...(c.ponts ?? {}), 'pont-competition': 1 }; delete c.arbitre; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; });
+  await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  if ((await etat()).lieu === 'club') { await va(club.objets.find((x) => x.id === 'sortie').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400); }
+  verifier((await etat()).lieu === 'ile', `Arbitre : pas sur l'Île principale (${(await etat()).lieu})`);
+  await va(ile.objets.find((x) => x.id === 'pont-competition').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1300);
+  await va(lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id === 'pont-vers-arrivee').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+  verifier((await etat()).lieu === 'competition', `Arbitre : pas arrivé sur l'Île Compétition (${(await etat()).lieu})`);
+  await pause(600); await photo('arbitre-ile-alerte');
+  const arb = lieux.find((l) => l.id === 'competition').objets.find((x) => x.id === 'competition-arbitre');
+  await va({ x: 0, z: 6 }); await va(arb.porte); await pause(600);
+  const question = await texteCarte();
+  b = await boutons();
+  verifier(/Question du jour/.test(question) && /20 pièces/.test(question) && b.length === 3, `Arbitre des tournois : question inattendue (${question.slice(0, 80)} · ${b.length} réponses)`);
+  console.log('  arbitre des tournois :', question, '→', b.join(' | '));
+  await controle('Arbitre des tournois, question'); await photo('arbitre-question');
+  const avant = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars);
+  await toucher(0);
+  const s = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const verdict = await texteCarte();
+  verifier(s.arbitre && s.arbitre.jour && /La règle :/.test(verdict), `Arbitre des tournois : pas de verdict (${verdict.slice(0, 80)})`);
+  verifier(s.dollars - avant === (s.arbitre?.juste ? 20 : 0), `Arbitre des tournois : ${s.dollars - avant} pièces pour une réponse ${s.arbitre?.juste ? 'juste' : 'fausse'}`);
+  console.log('  verdict :', verdict);
+  await controle('Arbitre des tournois, verdict'); await photo('arbitre-verdict');
+  await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(400);
+  await va({ x: 0, z: 6 }); await va(arb.porte); await pause(600);
+  const apres = await texteCarte();
+  verifier(/La question était/.test(apres) && /Reviens demain/.test(apres) && !(await boutons()).length, `Arbitre des tournois : il ne réexplique pas la règle (${apres.slice(0, 80)})`);
+  await controle('Arbitre des tournois, explication'); await photo('arbitre-explication');
+  await bilan();
+}
+
 // ILES=1 : les ponts et les îles Compétition, Sociale et du Sable. Pour chaque pont : son entrée sur l'Île principale,
 // le défi de son premier fantôme (sans le combattre), puis, fantômes battus par la sauvegarde fictive, la traversée,
 // l'île et chacun de ses éléments (fenêtre ouverte et contrôlée), et le retour par le pont. Enfin Yalouz et Yanis sur

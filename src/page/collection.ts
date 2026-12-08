@@ -22,7 +22,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lirePonts, type EtatPonts, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireArbitre, type EtatArbitre, lirePonts, type EtatPonts, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -82,6 +82,7 @@ export interface Collection {
   mercato?: EtatMercato; // échanges du Mercato saisonnier faits aujourd'hui (src/moteur/mercato.ts)
   routeNations?: number; // nations déjà félicitées par Cocoach sur la Route des Nations (src/moteur/route-nations.ts)
   ponts?: EtatPonts; // gardiens battus sur chaque pont du monde ouvert (src/moteur/ponts.ts)
+  arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
   malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
   mystere?: EtatMystere; // félicitations de Darius et quête mystère (monde ouvert, src/moteur/quete-mystere.ts)
   defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
@@ -907,6 +908,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
   if (b.mystere) c.mystere = lireMystere(b.mystere);
   if (b.malik) c.malik = lireMalik(b.malik);
+  if (b.arbitre) c.arbitre = lireArbitre(b.arbitre);
   if (b.ponts) c.ponts = lirePonts(b.ponts);
   if (b.routeNations) c.routeNations = lireRouteNations(b.routeNations);
   if (b.mercato) c.mercato = lireMercato(b.mercato);

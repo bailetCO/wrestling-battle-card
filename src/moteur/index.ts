@@ -10,6 +10,8 @@ export * from './equipe';
 export * from './objets';
 export * from './quete-mystere';
 export * from './malik';
+export * from './arbitre';
+export * from './reglement-lutte';
 export * from './ponts';
 export * from './route-nations';
 export * from './ile-evenement';

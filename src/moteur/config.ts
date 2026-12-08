@@ -947,6 +947,13 @@ export const REGLES = {
     perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
     paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
   },
+  // Les deux arbitres du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/arbitre.ts, textes dans
+  // src/moteur/reglement-lutte.ts). `perso` : l'arbitre des tournois, une question par jour ; `persoLecon` : l'arbitre
+  // de l'entraînement, qui apprend le règlement. Bonne réponse : `pieces`, plus `piecesParJour` par jour de série
+  // (bonnes réponses d'affilée, jour après jour), au plus `piecesMax`. Tous les `objetTous` jours de série : un objet
+  // classique de niveau I, puis de niveau II à partir de `objetNiveauIIDes` jours. `sujetsParPage` : sujets proposés
+  // à la fois par l'arbitre de l'entraînement (exception voulue à `monde.choixMax`, comme les 3 réponses du quiz).
+  arbitre: { perso: 'competition-arbitre', persoLecon: 'club-arbitre', pieces: 20, piecesParJour: 10, piecesMax: 80, objetTous: 7, objetNiveauIIDes: 28, sujetsParPage: 3 },
   // Stands d'événement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/stands.ts). Un stand vend les
   // objets de sa marque en pièces, du `debut` à la `fin` inclus (le dernier jour compte). Plusieurs stands peuvent
   // être ouverts en même temps. Yalouz : mêmes objets et mêmes prix que le stand Nemea (I et II ; pas de III).

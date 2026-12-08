@@ -239,6 +239,12 @@ validation).
   des fantômes et des bâtiments différents. But : que les joueurs aient plaisir à y revenir chaque jour et chaque
   semaine pour découvrir ce qui est apparu. À rapprocher de l'Île d'événement (bateau, forains selon le calendrier)
   et à étudier dans l'analyse comparative. Plan court et questions à lui proposer avant de coder.
+  Précision de Corentin (8 décembre, soir) : cette ville sera surtout animée par **cinq fantômes qui sont les avatars
+  de vrais joueurs du jeu**. Par défaut, l'avatar du joueur est choisi entre une fille et un garçon, attribué
+  automatiquement au début du jeu ; ces deux avatars sont **à créer, au thème de WBC, en mode aventurier** (prompts à
+  lui proposer en page « Pièces à joindre »). Questions à lui poser avant de coder : quels joueurs deviennent
+  fantômes (amis, club, classement, hasard), avec quelle équipe, à quel rythme ils changent, et l'accord des joueurs
+  pour apparaître chez les autres (pseudo affiché ou non).
 
 ## Objets Yalouz illustrés (8 décembre)
 
@@ -275,3 +281,17 @@ validation).
 - L'étape 4 du plan technique (îles reliées) est faite, sauf l'îlot du vieux sage et le verrouillage par l'histoire.
   Étape suivante décidée par Corentin : l'analyse comparative (rapport d'abord, rien de codé sans accord).
 - Demande d'image envoyée à la session locale (fil n° 244) : Jo en tenue de Noël, lot `monde-evenement.json`.
+
+## Les deux arbitres et l'analyse comparative (8 décembre, soir)
+
+- Demande de Corentin : un arbitre « dans le bâtiment des tournois » qui pose une question par jour sur le vrai
+  règlement (cadeau en pièces et objets selon les bonnes réponses d'affilée, récompenses calculées par Claude ; il
+  explique la règle quand on lui reparle), et un arbitre « dans la salle d'entraînement » avec un dialogue à
+  plusieurs choix pour apprendre le règlement. Envoi sur GitHub et mise à jour de l'aperçu autorisés d'avance.
+- Choix de Claude, à confirmer : la Salle des tournois n'a pas d'intérieur, l'arbitre est donc **devant** elle ; il
+  n'y a pas encore de salle d'entraînement, l'arbitre des leçons est donc au **dojo de la Maison du club**, à côté de
+  Malik (il déménagera quand l'Entraînement ouvrira sur l'Île Montagne). Trois réponses par question.
+- Récompenses : 20 pièces, +10 par jour de série, plafond 80 ; un objet I tous les 7 jours, II à partir de 28.
+- Les 26 questions et les 9 leçons sont à relire par Corentin (il est coach) : `src/moteur/reglement-lutte.ts`.
+- Analyse comparative : rapport dans `docs/monde-ouvert/analyse-comparative.md` (5 questions pour Corentin, rien de
+  codé sans son accord).
