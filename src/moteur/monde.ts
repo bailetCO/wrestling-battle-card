@@ -193,7 +193,7 @@ export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
 export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
   // Le Défi du jour s'annonce tant qu'il n'a pas été tenté (il vient d'être renouvelé).
   const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0)
-    || (c.action === 'defi' && e.defi === 'neuf')) || !!e.persos?.includes(b.id); // persos : un personnage attend le joueur (félicitations, quête mystère)
+    || (c.action === 'defi' && e.defi === 'neuf') || (c.action === 'malik' && (e.malik ?? 0) > 0)) || !!e.persos?.includes(b.id); // persos : un personnage attend le joueur (félicitations, quête mystère)
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

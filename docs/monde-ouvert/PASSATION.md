@@ -168,7 +168,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1101 tests après Malik et l'alerte de Quentin).
+1. `npm test` : tout passe (1102 tests après Malik et l'alerte de Quentin).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

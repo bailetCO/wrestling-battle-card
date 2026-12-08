@@ -208,7 +208,8 @@ l'affronte avec son coach (celui de Mon équipe) contre la carte Classique de Ma
 25 pièces, jusqu'à 5 par jour ; une défaite ne compte pas (on retente). Il monte en puissance à chaque victoire du
 jour : ordinateur facile, normal, fort, puis fort avec sa carte Légendaire, puis fort avec sa carte Champion du Monde ;
 tout repart de zéro le lendemain (`REGLES.malik`, règles dans `src/moteur/malik.ts`). Ces combats ne comptent ni pour
-la Carrière ni pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
+la Carrière ni pour les jetons ; ils comptent pour les quêtes comme un combat rapide. Malik et la Maison du club
+sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
 Validé, pas encore codé : Mika, Christophe, David (quand la Carrière, l'École et le Pôle auront leur lieu), stands
 « édition limitée ».
 

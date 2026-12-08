@@ -117,3 +117,5 @@ validation).
   existe ; Quentin est en alerte tant qu'on ne lui a pas parlé. Choix de Claude à confirmer : le joueur affronte
   Malik avec son coach (Mon équipe) ; Malik est placé à gauche du tapis. Lot 3D : à lancer personne par personne dès
   qu'il y a au moins 2 images par personne.
+- Corentin (8 décembre) : Malik avec le coach : validé ; ses combats hors Carrière et jetons : validé ; alerte sur
+  Malik et la Maison du club tant qu'il reste des affrontements : validé et codé.

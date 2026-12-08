@@ -71,3 +71,12 @@ test('Malik : ses victoires du jour sont gardées dans la sauvegarde', async () 
   assert.deepEqual(depuisSauvegarde(JSON.parse(JSON.stringify(c))).malik, { jour: J, victoires: 3 });
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(nouvelleCollection()))).malik, undefined, 'ancienne sauvegarde : rien à inventer');
 });
+
+test('Malik : alerte sur lui et sur la Maison du club tant qu’il reste des affrontements aujourd’hui', async () => {
+  const { alertesMonde } = await import('../src/moteur/monde');
+  const base = { cadeau: false, aOuvrir: 0 };
+  assert.deepEqual(alertesMonde({ ...base, malik: 2 }, LIEUX, 'club'), [M.perso]);
+  assert.deepEqual(alertesMonde({ ...base, malik: 2 }, LIEUX, 'ile'), ['club']);
+  assert.deepEqual(alertesMonde({ ...base, malik: 0 }, LIEUX, 'club'), [], 'journée finie : plus d’alerte');
+  assert.deepEqual(alertesMonde({ ...base, malik: 0 }, LIEUX, 'ile'), []);
+});

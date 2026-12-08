@@ -1897,7 +1897,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   jour** ; seule une victoire compte (une défaite ne retire rien, on peut retenter). Il est plus fort à chaque
   victoire du jour : ordinateur facile, normal, fort, fort + carte Légendaire, fort + carte Champion du Monde ; remis
   à zéro le lendemain. Chiffres dans `REGLES.malik`, règles dans `src/moteur/malik.ts`, tests `tests/malik.test.ts`.
-  Ces combats ne comptent pas pour la Carrière ni pour les jetons.
+  Ces combats ne comptent pas pour la Carrière ni pour les jetons (quêtes : comme un combat rapide). Malik et la
+  Maison du club sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (validé le 08/12/2026, pas encore codé) : un double d'une carte de la collection la plus
