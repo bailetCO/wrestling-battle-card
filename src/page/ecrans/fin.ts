@@ -1,4 +1,6 @@
 import { noterResultat } from '../stats-joueur';
+import { NOM_BOOSTER_BEACH } from '../beach';
+import { SACHETS_BEACH_PEINTS } from '../../moteur';
 import { conseilOuvrirRecompenses, noterCarriere, texteConseilRecompenses } from '../lendemain';
 import { darius } from './personnage';
 import { compterCombatPriseEnMain } from '../prise-en-main';
@@ -89,7 +91,7 @@ export function cartesDuPaquet(p: Paquet): CarteTiree[] {
 }
 
 export const nomBooster = (b: Booster) =>
-  b.serie === 'noel' ? `Booster de Noël${b.cartes.length ? ` · ${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}` : ''}` : b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
+  b.serie === 'beach' ? `${b.type === 'recompense' ? 'Beach Wrestling Summer' : NOM_BOOSTER_BEACH[b.type]}${b.cartes.length ? ` · ${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}` : ''}` : b.serie === 'noel' ? `Booster de Noël${b.cartes.length ? ` · ${b.cartes.length} carte${b.cartes.length > 1 ? 's' : ''}` : ''}` : b.type === 'recompense' ? 'Récompense' : b.type === 'epique' ? 'Booster épique · 8 cartes' : b.type === 'rare' ? 'Booster rare · 5 cartes' : 'Booster classique · 3 cartes';
 
 // Ce que contient le booster en plus des cartes : médailles, pièces et objets (0.70.0).
 export function texteGains(g: { medailles?: number; dollars?: number; objets?: ObjetGagne[] }): string {
@@ -109,12 +111,15 @@ export function visuelPaquet(b: Booster, extra = ''): string {
   // écrits en code dans les bandes vides.
   // Booster de Noël (03/12/2026) : son sachet rouge et or, « NOËL » dans la bande.
   // Récompenses (04/12/2026) : leur sachet or peint (public/ui/boosters/recompense.webp) remplace le paquet dessiné.
-  const sachet = b.serie === 'noel' ? 'noel' : b.type;
+  // Boosters Beach (07/12/2026) : un sachet peint par type (public/ui/boosters/beach-<type>.webp, SACHETS_BEACH_PEINTS,
+  // 08/12/2026), sinon celui de leur type, avec « BEACH » dans la bande.
+  const sachet = b.serie === 'noel' ? 'noel' : b.serie === 'beach' && SACHETS_BEACH_PEINTS.includes(b.type as 'classique') ? `beach-${b.type}` : b.type;
+  const typeBeach = b.type === 'epique' ? ' ÉPIQUE' : b.type === 'rare' ? ' RARE' : '';
   return `
     <span class="sachet s-${sachet}">
       <img src="${IMAGES_UI}ui/boosters/${sachet}.webp" alt="" aria-hidden="true" decoding="async">
       <span class="sachet-logo">WRESTLING BATTLE CARD</span>
-      <span class="sachet-type">${sachet === 'noel' ? 'NOËL' : b.type === 'recompense' ? 'RÉCOMPENSE' : b.type === 'epique' ? 'ÉPIQUE' : b.type === 'rare' ? 'RARE' : 'CLASSIQUE'}</span>
+      <span class="sachet-type">${b.serie === 'beach' ? `BEACH${typeBeach}` : sachet === 'noel' ? 'NOËL' : b.type === 'recompense' ? 'RÉCOMPENSE' : b.type === 'epique' ? 'ÉPIQUE' : b.type === 'rare' ? 'RARE' : 'CLASSIQUE'}</span>
       <span class="sachet-nb">${contenu}</span>
       ${extra}
     </span>`;

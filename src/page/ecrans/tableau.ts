@@ -12,13 +12,16 @@ import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
 import { lireEnLigne, lireVisites, resumeVisites, type JourVisites } from '../visites';
-import { CARTES_NOEL, EVENEMENT_NOEL, REGLES } from '../../moteur';
+import { CARTES_NOEL, EVENEMENT_BEACH, EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from '../../moteur';
 import { changerLienInstagram, lireLiensInstagram } from '../instagram';
 import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce } from '../annonces-chat';
 import { actionChat } from '../chat-general';
 import { jourParis } from '../phrases-chargement';
+import { maintenant } from '../heure';
 import { idCarteCreateur, lireCreateursActifs } from '../createurs';
 import { boutiqueNoelOuverte, changerBoutiqueNoel } from '../noel-en-ligne';
+import { chargerFinBeach, changerFinBeach } from '../beach-en-ligne';
+import { FIN_PREVUE, IDS_EVENEMENTS_DATES, NOM_EVENEMENT, chargerFinsEvenements, changerFinEvenement, finChoisie, finsActuelles, type IdEvenementDate } from '../dates-evenements';
 import { adminConnu, verifierAdmin, filtrerJoueurs, lireAlertesParfaites, lireJoueursAvecCompte, PARFAITES_ALERTE, type JoueurCompte } from '../admin';
 import { remplirPublication } from './publication';
 
@@ -136,12 +139,99 @@ function remplirNoel(zone: HTMLElement) {
   void boutiqueNoelOuverte(true).then((ouverte) => {
     if (!zone.isConnected) return;
     zone.innerHTML = `<section class="bloc tb-bloc"><h2>Boutique de Noël <small>${ouverte ? 'ouverte' : 'fermée'}</small></h2>
-      <p class="note">Quand elle est ouverte (et pendant l'événement, du 1er au 24 décembre), la Boutique propose un style Noël (${EVENEMENT_NOEL.prixStyle} pièces) et une carte de la série Noël (${EVENEMENT_NOEL.prixCarte} pièces). Fermée, elle n'apparaît pas.</p>
+      <p class="note">Quand elle est ouverte (et pendant l'événement, du ${EVENEMENT_NOEL.debut} au ${EVENEMENT_NOEL.fin}), la Boutique propose un style Noël (${EVENEMENT_NOEL.prixStyle} pièces) et une carte de la série Noël (${EVENEMENT_NOEL.prixCarte} pièces). Fermée, elle n'apparaît pas.</p>
       <button class="${ouverte ? 'secondaire' : 'principal'}" data-boutique-noel>${ouverte ? 'Fermer la boutique de Noël' : 'Ouvrir la boutique de Noël'}</button>
       <p class="note tb-noel-msg" role="status"></p></section>`;
     zone.querySelector<HTMLButtonElement>('[data-boutique-noel]')!.addEventListener('click', (ev) => {
       (ev.currentTarget as HTMLButtonElement).disabled = true;
       changerBoutiqueNoel(!ouverte).then(() => remplirNoel(zone)).catch((e) => { zone.querySelector('.tb-noel-msg')!.textContent = (e as Error).message; });
+    });
+  });
+}
+
+// Événement Beach Wrestling Summer (07/12/2026) : pas de date de fin fixe. L'administrateur le termine tout de suite,
+// choisit son dernier jour (terminer plus tard ou prolonger, Corentin 08/12/2026), ou le laisse sans date de fin.
+// Stocké : `fin` = premier jour où l'événement est fini (src/page/beach.ts) ; affiché : le dernier jour (la veille).
+const decalerJour = (jour: string, n: number) => new Date(Date.parse(`${jour}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const jourLisible = (jour: string) => new Date(`${jour}T12:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function remplirBeach(zone: HTMLElement) {
+  void chargerFinBeach().then((fin) => {
+    if (!zone.isConnected) return;
+    const jour = jourParis(maintenant());
+    const avant = jour < EVENEMENT_BEACH.debut;
+    const fini = !!fin && jour >= fin;
+    const dernier = fin ? decalerJour(fin, -1) : '';
+    const etat = fini ? `terminé (dernier jour : ${dernier})` : fin ? `${avant ? `commence le ${EVENEMENT_BEACH.debut}, ` : 'en cours, '}dernier jour le ${dernier}` : avant ? `commence le ${EVENEMENT_BEACH.debut}, sans date de fin` : 'en cours, sans date de fin';
+    const minDernier = jour < EVENEMENT_BEACH.debut ? EVENEMENT_BEACH.debut : jour;
+    zone.innerHTML = `<section class="bloc tb-bloc tb-beach"><h2>Événement Beach <small>${etat}</small></h2>
+      <p class="note">Beach Wrestling Summer commence le ${EVENEMENT_BEACH.debut}. Tu choisis ici quand il s'arrête : tout de suite, à une date (pour le terminer plus tard ou le prolonger), ou jamais tant que tu ne le décides pas. Terminé : plus de cartes Beach dans les boosters, plus de boosters Beach à la Boutique, plus de quêtes ; les cartes gagnées restent aux joueurs.</p>
+      <label class="tb-beach-date">Dernier jour de l'événement <input type="date" data-dernier-beach min="${minDernier}" value="${dernier && dernier >= minDernier ? dernier : ''}"></label>
+      <div class="tb-beach-boutons">
+        <button class="principal" data-date-beach>Enregistrer ce dernier jour</button>
+        ${fin ? '<button class="secondaire" data-sans-fin-beach>Sans date de fin (prolonger)</button>' : ''}
+        ${fini ? '' : '<button class="secondaire" data-fin-beach>Terminer aujourd\'hui</button>'}
+      </div>
+      <p class="note tb-beach-msg" role="status"></p></section>`;
+    const msg = zone.querySelector<HTMLElement>('.tb-beach-msg')!;
+    const changer = (nouvelle: string | null, bouton: HTMLButtonElement) => {
+      bouton.disabled = true;
+      changerFinBeach(nouvelle).then(() => remplirBeach(zone)).catch((e) => { bouton.disabled = false; msg.textContent = (e as Error).message; });
+    };
+    zone.querySelector<HTMLButtonElement>('[data-date-beach]')!.addEventListener('click', (ev) => {
+      const choisi = zone.querySelector<HTMLInputElement>('[data-dernier-beach]')!.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(choisi) || choisi < minDernier) { msg.textContent = `Choisis un dernier jour à partir du ${minDernier}.`; return; }
+      if (!confirm(`L'événement Beach s'arrêtera après le ${jourLisible(choisi)}, pour tous les joueurs. D'accord ?`)) return;
+      changer(decalerJour(choisi, 1), ev.currentTarget as HTMLButtonElement);
+    });
+    zone.querySelector<HTMLButtonElement>('[data-sans-fin-beach]')?.addEventListener('click', (ev) => changer(null, ev.currentTarget as HTMLButtonElement));
+    zone.querySelector<HTMLButtonElement>('[data-fin-beach]')?.addEventListener('click', (ev) => {
+      if (!confirm('Terminer l\'événement Beach pour tous les joueurs, à partir d\'aujourd\'hui ?')) return;
+      changer(jour, ev.currentTarget as HTMLButtonElement);
+    });
+  });
+}
+
+// Dates de fin des autres événements (Corentin, 08/12/2026) : choisir le dernier jour de Noël ou de Nemea (terminer plus
+// tôt ou prolonger), ou revenir à la date prévue. src/page/dates-evenements.ts, Firestore reglages/evenements.
+function remplirDatesEvenements(zone: HTMLElement) {
+  void chargerFinsEvenements().then(() => {
+    if (!zone.isConnected) return;
+    const jour = jourParis(maintenant());
+    const fins = finsActuelles();
+    const debut: Record<IdEvenementDate, string> = { noel: EVENEMENT_NOEL.debut, nemea: EVENEMENT_NEMEA.debut };
+    const ligne = (id: IdEvenementDate) => {
+      const fin = fins[id];
+      const etat = jour > fin ? 'terminé' : jour < debut[id] ? `commence le ${debut[id]}` : 'en cours';
+      const choisie = finChoisie(id);
+      return `<div class="tb-evt" data-evt="${id}"><h3>${NOM_EVENEMENT[id]} <small>${etat} · du ${debut[id]} au ${fin}${choisie ? ` (prévu : ${FIN_PREVUE[id]})` : ''}</small></h3>
+        <label class="tb-beach-date">Dernier jour <input type="date" data-dernier-evt min="${debut[id]}" value="${fin}"></label>
+        <div class="tb-beach-boutons">
+          <button class="principal" data-date-evt>Enregistrer ce dernier jour</button>
+          ${choisie ? `<button class="secondaire" data-prevue-evt>Revenir à la date prévue (${FIN_PREVUE[id]})</button>` : ''}
+          ${jour >= debut[id] && jour <= fin ? '<button class="secondaire" data-fin-evt>Terminer aujourd\'hui</button>' : ''}
+        </div><p class="note tb-evt-msg" role="status"></p></div>`;
+    };
+    zone.innerHTML = `<section class="bloc tb-bloc tb-dates"><h2>Dates de fin des événements</h2>
+      <p class="note">Pour chaque événement, choisis son dernier jour : plus tard pour le prolonger, plus tôt pour le terminer. Tous les joueurs suivent la nouvelle date (boutique, boosters, quêtes, annonces). L'événement Beach a son propre bloc juste en dessous.</p>
+      ${IDS_EVENEMENTS_DATES.map(ligne).join('')}</section>`;
+    zone.querySelectorAll<HTMLElement>('[data-evt]').forEach((el) => {
+      const id = el.dataset.evt as IdEvenementDate;
+      const msg = el.querySelector<HTMLElement>('.tb-evt-msg')!;
+      const changer = (dernier: string | null, bouton: HTMLButtonElement) => {
+        bouton.disabled = true;
+        changerFinEvenement(id, dernier).then(() => remplirDatesEvenements(zone)).catch((e) => { bouton.disabled = false; msg.textContent = (e as Error).message; });
+      };
+      el.querySelector<HTMLButtonElement>('[data-date-evt]')!.addEventListener('click', (ev) => {
+        const choisi = el.querySelector<HTMLInputElement>('[data-dernier-evt]')!.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(choisi) || choisi < debut[id]) { msg.textContent = `Choisis un dernier jour à partir du ${debut[id]}.`; return; }
+        if (!confirm(`L'événement ${NOM_EVENEMENT[id]} s'arrêtera après le ${jourLisible(choisi)}, pour tous les joueurs. D'accord ?`)) return;
+        changer(choisi === FIN_PREVUE[id] ? null : choisi, ev.currentTarget as HTMLButtonElement);
+      });
+      el.querySelector<HTMLButtonElement>('[data-prevue-evt]')?.addEventListener('click', (ev) => changer(null, ev.currentTarget as HTMLButtonElement));
+      el.querySelector<HTMLButtonElement>('[data-fin-evt]')?.addEventListener('click', (ev) => {
+        if (!confirm(`Terminer l'événement ${NOM_EVENEMENT[id]} pour tous les joueurs ? Aujourd'hui sera son dernier jour.`)) return;
+        changer(jour, ev.currentTarget as HTMLButtonElement);
+      });
     });
   });
 }
@@ -489,7 +579,7 @@ function rendu(t: Tableau): string {
 
 export function ecranTableau() {
   S.partie = null;
-  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
+  app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-dates-evenements"></div><div class="zone-beach"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
   const zone = app.querySelector<HTMLElement>('.zone-tableau')!;
   const zonePhotos = app.querySelector<HTMLElement>('.zone-photos')!;
   const zoneJoueurs = app.querySelector<HTMLElement>('.zone-joueurs')!;
@@ -499,6 +589,10 @@ export function ecranTableau() {
   // La fiche administrateur est d'abord vérifiée (et créée par le serveur si besoin, 30/11/2026).
   const pret = adminConnu() ? verifierAdmin().catch(() => false) : Promise.resolve(false);
   void pret.then((oui) => { if (oui && zoneNoel.isConnected) remplirNoel(zoneNoel); });
+  const zoneDates = app.querySelector<HTMLElement>('.zone-dates-evenements')!;
+  void pret.then((oui) => { if (oui && zoneDates.isConnected) remplirDatesEvenements(zoneDates); });
+  const zoneBeach = app.querySelector<HTMLElement>('.zone-beach')!;
+  void pret.then((oui) => { if (oui && zoneBeach.isConnected) remplirBeach(zoneBeach); });
   // Raccourci vers le bloc tournoi du Profil (03/12/2026, demande de Corentin).
   const zoneTournoi = app.querySelector<HTMLElement>('.zone-tournoi-admin')!;
   void pret.then((oui) => {

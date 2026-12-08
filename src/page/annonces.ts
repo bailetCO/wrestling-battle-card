@@ -2,7 +2,7 @@
 // cours, avec ce qui est vrai ce jour-là (quête de la semaine, boutique ouverte ou non). Vérifiées par
 // tests/dialogues-a-jour.test.ts (chaque quête de l'événement doit y être présentée).
 
-import { CARTES_MARQUES, CHAMPIONNAT, ENTRAINEMENT_POLE, EVENEMENT_NEMEA, EVENEMENT_NOEL, GROUPES_NOEL, STAGE_POLE } from '../moteur';
+import { CARTES_BEACH, CARTES_MARQUES, CHAMPIONNAT, EVENEMENT_BEACH, ENTRAINEMENT_POLE, EVENEMENT_NEMEA, EVENEMENT_NOEL, GROUPES_NOEL, STAGE_POLE } from '../moteur';
 import type { Humeur, Personnage } from './dialogues';
 import { queteNoelDu, texteRecompenseNoel } from './noel';
 import { entrainementDuJour, stageDeLaSemaine, texteQuetePole, texteRecompensePole } from './entrainement-pole';
@@ -58,6 +58,27 @@ export function repliquesNemea(): Ligne[] {
     { qui: 'johnny', humeur: 'malin', texte: `Et moi Johnny, l'autre fondateur. Ma carte « ${johnny.nom} » : ${titres(johnny.id)}.` },
     { qui: 'cocoach', humeur: 'mefiant', texte: 'Bon… eux, je ne les taquine pas.' },
     { qui: 'johnny', humeur: 'encourageant', texte: 'Chaque quête réussie donne un exemplaire de la carte et un objet Nemea. Avec les 5, fusionne-la jusqu\'en Champion du Monde. Les cartes gagnées restent à toi après l\'événement.' },
+  ];
+}
+
+// Événement Beach Wrestling Summer (Corentin, 07/12/2026) : Darius présente la série, ses chances dans les boosters, les
+// boosters Beach de la Boutique et chaque quête (par jour d'ouverture) ; Cocoach le taquine. Pas de date de fin fixe.
+// Chaque quête de l'événement y est citée (tests/dialogues-a-jour.test.ts).
+export function repliquesBeach(): Ligne[] {
+  const E = EVENEMENT_BEACH;
+  const date = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+  const pc = (x: number) => `${Math.round(x * 100)} %`;
+  const D = E.dansBoosters.chances;
+  const personnes = new Set(CARTES_BEACH.map((l) => l.id.replace(/-[a-z]+$/, ''))).size;
+  const jours = [...new Set(E.quetes.map((q) => q.des))];
+  const derniere = E.quetes[E.quetes.length - 1];
+  return [
+    { qui: 'darius', humeur: 'content', texte: `Coach ! Le soleil arrive sur le tapis : Beach Wrestling Summer, dès le ${date(E.debut)}. ${CARTES_BEACH.length} cartes : ${personnes} coachs, en 5 raretés.` },
+    { qui: 'darius', humeur: 'malin', texte: `Une carte Beach peut tomber dans tes boosters : classique ${pc(D.classique)}, rare ${pc(D.rare)}, épique ${pc(D.epique)}. Et 3 boosters Beach t'attendent à la Boutique.` },
+    { qui: 'cocoach', humeur: 'arrogant', texte: 'Moi, en short de plage ? Ma carte Champion du Monde va faire fondre le sable.' },
+    ...jours.map((j, i): Ligne => ({ qui: i % 2 ? 'cocoach' : 'darius', humeur: i % 2 ? 'mefiant' : 'encourageant',
+      texte: `${i ? `Dès le ${date(j)}` : 'Les premières quêtes'} : ${E.quetes.filter((q) => q.des === j).map((q) => `« ${q.titre} »`).join(', ')}.` })),
+    { qui: 'darius', humeur: 'content', texte: `Chaque quête donne une carte Beach, et « ${derniere.titre} » un Champion du Monde. Chaque carte garde sa rareté ; les cartes gagnées restent à toi.` },
   ];
 }
 

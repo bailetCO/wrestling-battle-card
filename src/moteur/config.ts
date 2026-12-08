@@ -1174,7 +1174,8 @@ export const NIVEAUX: NiveauCarte[] = ['commune', 'rare', 'epique', 'legendaire'
 const rangDe = (def: DefLutteur) => NIVEAUX.indexOf(def.rarete);
 
 // Grade maximal d'une carte : commune 5 (4 fusions), rare 4, épique 3, légendaire 2.
-export const gradeMaxDe = (def: DefLutteur) => NIVEAUX.length - rangDe(def);
+// Carte à rareté fixe (série Beach, 07/12/2026) : un seul grade.
+export const gradeMaxDe = (def: DefLutteur) => (def.rareteFixe ? 1 : NIVEAUX.length - rangDe(def));
 const borner = (def: DefLutteur, grade: number) => Math.max(1, Math.min(gradeMaxDe(def), Math.floor(grade)));
 
 // Niveau de rareté atteint par la carte à ce grade.
@@ -1634,7 +1635,8 @@ export const SERIE_CLASSIQUE: EntreeClassique[] = [
 ];
 // Cartes classiques dans les boosters ordinaires (Corentin, 03/12/2026) : toute l'année, une chance par booster qu'une
 // de ses cartes soit remplacée par une carte classique, en priorité une que le joueur n'a pas.
-export const CHANCES_CLASSIQUE = { classique: 0.01, rare: 0.03, epique: 0.05 };
+// Chances montées le 07/12/2026 (Corentin) : classique 20 %, rare 40 %, épique 55 %.
+export const CHANCES_CLASSIQUE = { classique: 0.25, rare: 0.5, epique: 0.75 }; // 25/50/75 % (Corentin, 07/12/2026 ; avant 20/40/55)
 // Niveau de départ des cartes classiques avant le 07/12/2026 (migration de la sauvegarde : elles gardent leur niveau).
 export const ANCIEN_DEPART_CLASSIQUE: Record<string, 'champion' | 'legendaire'> = {
   'classique-cocoach': 'champion', 'classique-quentin': 'champion', 'classique-malik': 'champion', 'classique-resul': 'champion',
@@ -1755,9 +1757,120 @@ export const EVENEMENT_NEMEA = {
   },
 };
 
+// Série « Beach Wrestling Summer » (Corentin, 07/12/2026) : saison de janvier, 24 vraies personnes du jeu, chacune en
+// 5 cartes SÉPARÉES (commune, rare, épique, légendaire, champion), chaque carte à rareté FIXE (pas de montée de rareté par
+// la fusion ; le Champion gagne des étoiles comme les autres). Illustration sur toute la carte et cadre « Summer » qui
+// change avec la rareté (src/page/carte-serie.ts). Chiffres et actions : ceux d'un vrai lutteur de cette rareté
+// (`modeles`, même nation pour les 5 cartes d'une personne ; épique et légendaire = les modèles de sa carte classique,
+// champion = le Champion du Monde de cette nation ; commune et rare : variées entre personnes d'une même nation).
+// Pas de bonus de chiffres. Ordre de la liste = numérotation (001/120, personne puis rareté).
+// `cachee` : suit la carte classique de la personne (visible seulement par l'administrateur tant qu'elle est cachée).
+export const RARETES_BEACH: NiveauCarte[] = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
+export interface EntreeBeach {
+  nom: string; // code de la personne (dossier des images, id des cartes : beach-<nom>-<rarete>)
+  modeles: Record<NiveauCarte, string>;
+  classique?: string; // carte classique de la personne (nom, mention, pays, `cachee`)
+  noel?: string; // ou sa carte Noël (StickiFlo)
+  nomAffiche?: string; mention?: string; // sinon (fondateurs Nemea)
+}
+const plage = (nom: string, commune: string, rare: string, epique: string, legendaire: string, champion: string, autre: Partial<EntreeBeach> = {}): EntreeBeach =>
+  ({ nom, modeles: { commune, rare, epique, legendaire, champion }, classique: `classique-${nom}`, ...autre });
+export const SERIE_BEACH: EntreeBeach[] = [
+  plage('cocoach', 'japon-10', 'japon-6', 'japon-8', 'japon-5', 'champion-japon'),
+  plage('quentin', 'usa-8', 'usa-5', 'usa-6', 'usa', 'champion-usa'),
+  plage('malik', 'iran-9', 'iran-5', 'iran-10', 'iran-2', 'champion-iran'),
+  plage('resul', 'azerbaidjan-2', 'azerbaidjan-9', 'azerbaidjan-4', 'azerbaidjan-1', 'champion-azerbaidjan'),
+  plage('tengiz', 'turquie-7', 'turquie-10', 'turquie-4', 'turquie-1', 'champion-turquie'),
+  plage('christophe', 'ouzbekistan-9', 'ouzbekistan-7', 'ouzbekistan-1', 'ouzbekistan-3', 'champion-ouzbekistan'),
+  plage('sofiane', 'georgie-3', 'georgie-8', 'georgie-5', 'georgie-2', 'champion-georgie'),
+  plage('teamwarrior', 'russie', 'russie-contre', 'russie-5', 'russie-pression', 'champion-russie'),
+  plage('coachdavilutte', 'afrique-8', 'afrique-5', 'afrique-explosif', 'afrique-4', 'champion-afrique'),
+  plage('jo', 'kazakhstan-7', 'kazakhstan-1', 'kazakhstan-3', 'kazakhstan-2', 'champion-kazakhstan'),
+  plage('rifat', 'iran-3', 'iran-8', 'iran-1', 'iran-2', 'champion-iran'),
+  plage('ameline', 'turquie-9', 'turquie-5', 'turquie-3', 'turquie-1', 'champion-turquie'),
+  plage('tony', 'europe-8', 'europe', 'europe-4', 'europe-technicien', 'champion-europe'),
+  plage('micka', 'kirghizistan-9', 'kirghizistan-4', 'kirghizistan-5', 'kirghizistan-1', 'champion-kirghizistan'),
+  plage('eric', 'kazakhstan-9', 'kazakhstan-4', 'kazakhstan-5', 'kazakhstan-2', 'champion-kazakhstan'),
+  plage('aldric', 'usa-10', 'usa-4', 'usa-7', 'usa', 'champion-usa'),
+  plage('virgil', 'azerbaidjan-7', 'azerbaidjan-6', 'azerbaidjan-10', 'azerbaidjan-1', 'champion-azerbaidjan'),
+  plage('axel', 'afrique-10', 'afrique-defenseur', 'afrique', 'afrique-4', 'champion-afrique'),
+  plage('stephan', 'georgie-10', 'georgie-9', 'georgie-1', 'georgie-2', 'champion-georgie'),
+  plage('manon', 'ouzbekistan-4', 'ouzbekistan-2', 'ouzbekistan-6', 'ouzbekistan-3', 'champion-ouzbekistan'),
+  plage('pedro', 'turquie-2', 'turquie-6', 'turquie-3', 'turquie-1', 'champion-turquie'),
+  plage('stickiflo', 'georgie-7', 'georgie-6', 'georgie-5', 'georgie-2', 'champion-georgie', { classique: undefined, noel: 'noel-stickiflo' }),
+  plage('johnny', 'georgie-4', 'georgie-8', 'georgie-1', 'georgie-2', 'champion-georgie', { classique: undefined, nomAffiche: 'Johnny', mention: 'Nemea Creator' }),
+  plage('marwan', 'ouzbekistan-5', 'ouzbekistan-10', 'ouzbekistan-6', 'ouzbekistan-3', 'champion-ouzbekistan', { classique: undefined, nomAffiche: 'Marwan', mention: 'Nemea Creator' }),
+];
+export const idBeach = (nom: string, r: NiveauCarte) => `beach-${nom}-${r}`;
+export const entreeBeach = (id: string): EntreeBeach | undefined => SERIE_BEACH.find((e) => id.startsWith(`beach-${e.nom}-`) && RARETES_BEACH.includes(id.slice(`beach-${e.nom}-`.length) as NiveauCarte));
+// Carte Beach cachée aux joueurs : celle d'une personne dont la carte classique est encore cachée.
+export const beachCachee = (id: string) => { const e = entreeBeach(id); return !!e?.classique && !!SERIE_CLASSIQUE.find((x) => x.id === e.classique)?.cachee; };
+// Images peintes déjà dans public/beach/<nom>/<rarete>.webp (« nom-rarete ») ; les autres : image de repli (portrait.ts).
+export const ILLUSTRATIONS_BEACH_FAITES: string[] = ['cocoach-champion', 'cocoach-commune', 'cocoach-epique', 'cocoach-legendaire', 'cocoach-rare', 'christophe-champion', 'christophe-commune', 'malik-champion', 'malik-commune', 'malik-epique', 'malik-legendaire', 'malik-rare', 'quentin-champion', 'quentin-commune', 'quentin-epique', 'quentin-legendaire', 'quentin-rare', 'resul-champion', 'resul-commune', 'resul-epique', 'resul-legendaire', 'resul-rare', 'tengiz-champion', 'tengiz-commune', 'tengiz-epique', 'tengiz-legendaire', 'tengiz-rare', 'christophe-epique', 'christophe-legendaire', 'christophe-rare', 'coachdavilutte-champion', 'coachdavilutte-commune', 'coachdavilutte-epique', 'coachdavilutte-legendaire', 'coachdavilutte-rare', 'sofiane-champion', 'sofiane-commune', 'sofiane-epique', 'sofiane-legendaire', 'sofiane-rare', 'jo-champion', 'jo-commune', 'jo-epique', 'jo-legendaire', 'jo-rare', 'rifat-commune', 'rifat-epique', 'rifat-legendaire', 'rifat-rare', 'rifat-champion', 'ameline-champion', 'ameline-commune', 'ameline-epique', 'ameline-legendaire', 'ameline-rare', 'eric-commune', 'eric-epique', 'eric-legendaire', 'micka-champion', 'micka-commune', 'micka-epique', 'micka-legendaire', 'micka-rare', 'tony-champion', 'tony-commune', 'tony-epique', 'tony-legendaire', 'tony-rare', 'aldric-champion', 'aldric-commune', 'aldric-epique', 'aldric-legendaire', 'aldric-rare', 'eric-champion', 'eric-rare', 'manon-champion', 'manon-commune', 'manon-epique', 'manon-legendaire', 'manon-rare', 'stephan-commune', 'stephan-epique', 'stephan-legendaire', 'stephan-rare', 'virgil-champion', 'virgil-commune', 'virgil-epique', 'virgil-legendaire', 'virgil-rare', 'johnny-champion', 'johnny-commune', 'johnny-epique', 'johnny-legendaire', 'johnny-rare', 'marwan-champion', 'pedro-champion', 'pedro-commune', 'pedro-epique', 'pedro-legendaire', 'pedro-rare', 'stephan-champion', 'stickiflo-champion', 'stickiflo-commune', 'stickiflo-epique', 'stickiflo-legendaire', 'stickiflo-rare', 'axel-champion', 'axel-commune', 'axel-epique', 'axel-legendaire', 'axel-rare', 'marwan-commune', 'marwan-epique', 'marwan-legendaire', 'marwan-rare', 'teamwarrior-champion', 'teamwarrior-commune', 'teamwarrior-epique', 'teamwarrior-legendaire', 'teamwarrior-rare'];
+// Cadres peints déjà dans public/ui/beach/cadre-<rarete>.webp ; les autres : cadre dessiné en code. Badge peint :
+// public/ui/beach/badge-beach.webp (BADGE_BEACH_PEINT), sinon le logo WBC.
+export const CADRES_BEACH_PEINTS: NiveauCarte[] = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
+export const BADGE_BEACH_PEINT = true;
+// Sachets peints des 3 boosters Beach (Corentin, 08/12/2026 : un par booster, à générer avec ChatGPT) :
+// public/ui/boosters/beach-<type>.webp pour chaque type listé ici ; sinon le sachet ordinaire du même type.
+export const SACHETS_BEACH_PEINTS: ('classique' | 'rare' | 'epique')[] = [];
+export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
+  const cl = e.classique ? SERIE_CLASSIQUE.find((x) => x.id === e.classique)! : null;
+  const noel = e.noel ? SERIE_NOEL.find((x) => x.id === e.noel)! : null;
+  const nom = cl ? (cl.noel ? SERIE_NOEL.find((x) => x.id === cl.noel)!.createur : cl.nom!) : noel ? noel.createur : e.nomAffiche!;
+  const origine = cl ? mentionClassique(cl) : noel ? mentionCarte(noel.mention ?? 'Lutteur', noel.pays) : e.mention!;
+  return RARETES_BEACH.map((r): DefLutteur => {
+    const m = [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === e.modeles[r])!;
+    return { ...m, ...propre(m.id), id: idBeach(e.nom, r), nom, origine, rarete: r, depart: false, rareteFixe: true, style: cl?.style ?? m.style };
+  });
+});
+// Événement de janvier (jours de Paris). Début le 1er janvier 2027 ; PAS de date de fin fixe : l'administrateur
+// termine l'événement depuis le tableau de bord (Firestore reglages/beach, src/page/beach-en-ligne.ts). Avant le
+// début : seulement l'administrateur voit la série (aperçu). Les cartes gagnées restent ensuite.
+export type QueteBeach = 'victoires' | 'enLigne' | 'victoiresEnLigne' | 'tombes' | 'boosters' | 'fusions' | 'carteBeach';
+export const EVENEMENT_BEACH = {
+  debut: '2027-01-01',
+  // 1) Boosters ordinaires : une chance par booster qu'une carte soit remplacée par une carte Beach (rareté tirée avec ces
+  // poids ; jamais de Champion), en priorité une que le joueur n'a pas ; elle s'ouvre en dernier.
+  dansBoosters: {
+    chances: { classique: 0.25, rare: 0.5, epique: 0.75 }, // Corentin, 07/12/2026
+    poids: {
+      classique: { commune: 60, rare: 30, epique: 9, legendaire: 1, champion: 0 },
+      rare: { commune: 40, rare: 40, epique: 16, legendaire: 4, champion: 0 },
+      epique: { commune: 10, rare: 35, epique: 40, legendaire: 15, champion: 0 },
+    } as Record<'classique' | 'rare' | 'epique', Record<NiveauCarte, number>>,
+  },
+  // 2) Quêtes : visibles à partir de leur jour (`des`), chacune réussie une fois : une carte Beach de cette rareté au
+  // hasard (en priorité une que le joueur n'a pas).
+  quetes: [
+    { id: 'beach-q1', des: '2027-01-01', titre: 'Gagne 3 combats', type: 'victoires', but: 3, rarete: 'commune' },
+    { id: 'beach-q2', des: '2027-01-01', titre: 'Ouvre 3 boosters', type: 'boosters', but: 3, rarete: 'commune' },
+    { id: 'beach-q3', des: '2027-01-01', titre: 'Joue 2 combats en ligne', type: 'enLigne', but: 2, rarete: 'rare' },
+    { id: 'beach-q4', des: '2027-01-08', titre: 'Gagne 6 combats', type: 'victoires', but: 6, rarete: 'rare' },
+    { id: 'beach-q5', des: '2027-01-08', titre: 'Gagne 3 combats avec une carte Beach', type: 'carteBeach', but: 3, rarete: 'rare' },
+    { id: 'beach-q6', des: '2027-01-08', titre: 'Gagne 2 combats par tombé', type: 'tombes', but: 2, rarete: 'epique' },
+    { id: 'beach-q7', des: '2027-01-15', titre: 'Gagne 4 combats en ligne', type: 'victoiresEnLigne', but: 4, rarete: 'epique' },
+    { id: 'beach-q8', des: '2027-01-15', titre: 'Fais 2 fusions', type: 'fusions', but: 2, rarete: 'epique' },
+    { id: 'beach-q9', des: '2027-01-15', titre: 'Gagne 6 combats avec une carte Beach', type: 'carteBeach', but: 6, rarete: 'legendaire' },
+    { id: 'beach-q10', des: '2027-01-22', titre: 'Ouvre 10 boosters', type: 'boosters', but: 10, rarete: 'epique' },
+    { id: 'beach-q11', des: '2027-01-22', titre: 'Gagne 15 combats', type: 'victoires', but: 15, rarete: 'legendaire' },
+    { id: 'beach-q12', des: '2027-01-22', titre: 'Gagne 10 combats avec une carte Beach', type: 'carteBeach', but: 10, rarete: 'champion' },
+  ] as { id: string; des: string; titre: string; type: QueteBeach; but: number; rarete: NiveauCarte }[],
+  // 3) Trois boosters Beach à la boutique (pièces, Corentin 07/12/2026) : des cartes Beach (rareté tirée avec ces poids,
+  // en priorité une carte manquante ; Beach épique : au moins une Épique ou mieux) et des bonus, chacun un objet de
+  // lutteur classique (niveau II avec la chance `objetNiveauII`) ou un buff (taille tirée avec `buffs`).
+  boosters: {
+    classique: { prix: 80, cartes: 1, bonus: 2, garantieEpique: 0, objetNiveauII: 0, poids: { commune: 55, rare: 30, epique: 12, legendaire: 3, champion: 0 } },
+    rare: { prix: 200, cartes: 3, bonus: 4, garantieEpique: 0, objetNiveauII: 0.25, poids: { commune: 36, rare: 35, epique: 18, legendaire: 6, champion: 5 } },
+    epique: { prix: 400, cartes: 5, bonus: 6, garantieEpique: 1, objetNiveauII: 0.5, poids: { commune: 25, rare: 30, epique: 25, legendaire: 12, champion: 8 } },
+  } as Record<'classique' | 'rare' | 'epique', { prix: number; cartes: number; bonus: number; garantieEpique: number; objetNiveauII: number; poids: Record<NiveauCarte, number> }>,
+  chanceBuff: 0.4, // part des bonus qui sont des buffs (le reste : des objets de lutteur)
+  buffs: { 1: 75, 2: 22, 5: 3 } as Record<1 | 2 | 5, number>, // poids des tailles de buff (+1 %, +2 %, +5 %)
+};
+
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

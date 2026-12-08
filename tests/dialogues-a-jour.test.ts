@@ -96,3 +96,12 @@ test('dialogues à jour : l\'événement Nemea est annoncé, avec chacune de ses
   for (const c of CARTES_MARQUES) assert.ok(textes.includes(c.nom), c.nom);
   assert.ok(textes.includes('1er janvier'));
 });
+
+test('dialogues à jour : l\'événement Beach est annoncé, avec chacune de ses quêtes et ses chances en booster', async () => {
+  const { repliquesBeach } = await import('../src/page/annonces');
+  const { EVENEMENT_BEACH } = await import('../src/moteur');
+  const textes = repliquesBeach().map((r) => r.texte).join(' ');
+  for (const q of EVENEMENT_BEACH.quetes) assert.ok(textes.includes(q.titre), `quête « ${q.titre} » absente de l'annonce`);
+  for (const p of Object.values(EVENEMENT_BEACH.dansBoosters.chances)) assert.ok(textes.includes(`${Math.round(p * 100)} %`), `chance ${p}`);
+  assert.ok(textes.includes('1er janvier'));
+});

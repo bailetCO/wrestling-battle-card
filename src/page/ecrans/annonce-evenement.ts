@@ -10,7 +10,9 @@ import { faceCarte } from '../carte';
 import { jourDe } from '../club';
 import { sauver } from '../collection';
 import { annonceAMontrer, cartesNoelDevoilees, noterAnnonceVue } from '../noel';
-import { repliquesNemea, repliquesNoel, type Ligne } from '../annonces';
+import { repliquesBeach, repliquesNemea, repliquesNoel, type Ligne } from '../annonces';
+import { annonceBeachAMontrer, cartesBeachVisibles } from '../beach';
+import { badgeBeach } from '../carte-serie';
 import { CARTES_MARQUES, EVENEMENT_NEMEA } from '../../moteur';
 import { annonceNemeaAMontrer, quetesDeCarte } from '../marques';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
@@ -102,6 +104,41 @@ export function annonceNemea(): boolean {
       <img class="ae-banniere" src="${IMG}ui/evenements/nemea-duo.webp" alt="Marwan et Johnny, fondateurs de Nemea, ouvrent le rideau du stand" decoding="async">
       <div class="scene-bulles ae-bulles">${repliquesNemea().map(bulle).join('')}</div>
       <h3 class="ae-sous-titre">À gagner : les 2 cartes Nemea</h3>
+      <div class="ae-cartes">${cartes}</div>
+      <div class="ae-boutons">
+        <a class="principal lien-bouton" href="#collection" data-voir-evt>Voir l'événement</a>
+        <button class="lien" data-plus-tard>Plus tard</button>
+      </div>
+    </div>`;
+  el.querySelector('[data-voir-evt]')!.addEventListener('click', () => el.remove());
+  el.querySelector('[data-plus-tard]')!.addEventListener('click', () => el.remove());
+  document.body.append(el);
+  el.scrollTop = 0;
+  return true;
+}
+
+// Annonce de l'événement Beach Wrestling Summer (07/12/2026) : une seule fois, pendant l'événement, comme celle de Nemea
+// (jamais en même temps). Fond : la scène du coucher de soleil (ui/fonds/histoire.webp, le plus proche d'un été, en
+// attendant un fond de plage) ; à gagner : une carte de chaque rareté.
+export function annonceBeach(): boolean {
+  const c = S.collection;
+  if (!annonceBeachAMontrer(c.scenesVues, !!c.coach, c.histoire.etape, jourDe()) || document.querySelector('.voile, .scene-dialogue, .revelation, .annonce-evt')) return false;
+  noterAnnonceVue(c, 'evt-beach');
+  sauver(c);
+  const el = document.createElement('div');
+  el.className = 'annonce-evt annonce-beach';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'Événement Beach Wrestling Summer');
+  el.style.setProperty('--fond-annonce', `url(${IMG}ui/fonds/histoire.webp)`);
+  const visibles = cartesBeachVisibles(jourDe());
+  const choix = (['rare', 'epique', 'champion'] as const).map((r) => visibles.find((d) => d.rarete === r)).filter((d) => !!d);
+  const cartes = choix.map((d) => `<div class="ae-carte">${faceCarte(d, d.rarete, { mini: true, puissance: puissanceDe(d, d.rarete) })}</div>`).join('');
+  el.innerHTML = `
+    <div class="ae-cadre">
+      <header class="ae-tete"><img src="${badgeBeach()}" alt=""><div><small>Événement · Summer Collection</small><h2 class="wbc-o">Beach Wrestling Summer</h2></div></header>
+      <div class="scene-bulles ae-bulles">${repliquesBeach().map(bulle).join('')}</div>
+      <h3 class="ae-sous-titre">À gagner : les cartes Beach</h3>
       <div class="ae-cartes">${cartes}</div>
       <div class="ae-boutons">
         <a class="principal lien-bouton" href="#collection" data-voir-evt>Voir l'événement</a>

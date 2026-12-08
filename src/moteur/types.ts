@@ -71,6 +71,8 @@ export interface DefLutteur {
   // Chiffres et actions propres à un niveau (collection Classique en 3 niveaux, 07/12/2026) : à ce niveau, la carte prend
   // ceux de son modèle de ce niveau (avecGrade). Sans entrée pour un niveau : ceux de la carte.
   parNiveau?: Partial<Record<NiveauCarte, NiveauPropre>>;
+  // Rareté fixe (série Beach Wrestling Summer, 07/12/2026) : la carte ne monte jamais de rareté par la fusion.
+  rareteFixe?: boolean;
 }
 export type NiveauPropre = Pick<DefLutteur, 'enduranceMax' | 'force' | 'recuperation' | 'actions' | 'actionsPossibles' | 'deblocages' | 'familleSpeciale'> & { actionChampion?: IdAction };
 

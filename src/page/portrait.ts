@@ -3,7 +3,7 @@
 // (chemin d'une image), elle remplacera le dessin.
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
-import { SERIE_MARQUES } from '../moteur';
+import { ILLUSTRATIONS_BEACH_FAITES, SERIE_MARQUES, entreeBeach } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 import { ILLUSTRATIONS_BASE_CLASSIQUE, ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS, ILLUSTRATIONS_MARQUES } from './illustrations-createurs';
 import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
@@ -151,6 +151,21 @@ export function apparenceDe(def: DefLutteur): Apparence {
       ...(photo.pleine ? { pleineCarte: true } : {}),
       images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, photo.carte])),
     };
+  }
+  // Série Beach (07/12/2026) : une illustration pleine carte par carte (public/beach/<nom>/<rareté>.webp). Pas encore
+  // peinte : l'image la plus haute de la carte classique de la personne (carte Noël pour StickiFlo, carte Créateur pour
+  // les fondateurs Nemea), sans recadrage.
+  const beach = entreeBeach(def.id);
+  if (beach) {
+    const r = def.rarete as NiveauCarte;
+    let image = `${IMAGES}beach/${beach.nom}/${r}.webp`;
+    let a: Apparence = { ...base, cadrage: '50% 20%', cadrageVignette: '50% 20%', vignette: image, visage: image };
+    if (!ILLUSTRATIONS_BEACH_FAITES.includes(`${beach.nom}-${r}`)) {
+      a = apparenceDe({ ...def, id: beach.classique ?? beach.noel ?? `createur-${beach.nom}` });
+      const imgs = a.images ?? {};
+      image = imgs.champion ?? imgs.legendaire ?? Object.values(imgs).at(-1) ?? a.image ?? image;
+    }
+    return { ...a, image, pleineCarte: true, images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, image])) };
   }
   // Série de base au modèle classique : ses nouvelles images d'abord (04/12/2026).
   const studio = ILLUSTRATIONS_BASE_CLASSIQUE[def.id] ?? ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id] ?? ILLUSTRATIONS_MARQUES[def.id];
