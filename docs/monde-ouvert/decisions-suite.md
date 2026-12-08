@@ -189,3 +189,6 @@ validation).
     Île d'événement : le petit bateau, pendant un événement, une fois la Boutique ouverte.
     À chaque ouverture : message de Darius, puis petit événement sur la carte.
   - Étapes suivantes confirmées : École des lutteurs, puis Mercato saisonnier.
+- Corentin (8 décembre, commentaire sur le diaporama) : les îles se placent autour de l'île centrale. Le bâtiment du
+  vieux sage est sur une petite île à part, qui se débloque ; un bateau y emmène depuis l'île de l'entraînement
+  (Île Montagne). À lui faire préciser : ce qui débloque cet îlot.
