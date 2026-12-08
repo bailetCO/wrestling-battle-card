@@ -161,3 +161,8 @@ validation).
   Sable, guide de l'île, défiable une fois tous les défis de l'île réalisés (easter egg) ; Yalouz et Yanis sur l'île
   de l'entraînement (Île Montagne), ils donnent des conseils au joueur ; Cocoach bloque la route de la Carrière au
   début, puis informe et félicite le joueur à chaque début de nouvelle nation.
+- Corentin (8 décembre, commentaire sur le diaporama) : plan du village validé. École des lutteurs : pas loin du
+  chemin qui mène à l'île de la Carrière (Route des Nations). Lien entre les îles : un pont, avec 1 à 3 lutteurs
+  placés au centre qui bloquent le passage (dialogue puis combat, pièces et objets en récompense). On les bat une
+  fois au premier passage ; on peut les redéfier après avoir fini la première saison, puis à chaque nouvelle saison.
+  À lui faire préciser : ces lutteurs sont-ils les fantômes (Tengiz, Pedro) ; montant des récompenses.
