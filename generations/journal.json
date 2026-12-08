@@ -449,5 +449,6 @@
   {"id": "beach-icone", "niveau": "icone", "fichier": "generations/beach/icone.png", "date": "2026-12-08T11:42"},
   {"id": "monde-eric-incognito", "niveau": "eric-incognito", "fichier": "generations/monde-createurs/eric-incognito.png", "date": "2026-12-08T11:56"},
   {"id": "monde-resul-incognito", "niveau": "resul-incognito", "fichier": "generations/monde-createurs/resul-incognito.png", "date": "2026-12-08T11:57"},
-  {"id": "monde-tony-incognito", "niveau": "tony-incognito", "fichier": "generations/monde-createurs/tony-incognito.png", "date": "2026-12-08T11:57"}
+  {"id": "monde-tony-incognito", "niveau": "tony-incognito", "fichier": "generations/monde-createurs/tony-incognito.png", "date": "2026-12-08T11:57"},
+  {"id": "yalouz-objets-y1", "niveau": "y1", "fichier": "generations/yalouz-objets/y1.png", "date": "2026-12-08T12:07"}
 ]
