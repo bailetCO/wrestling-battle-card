@@ -192,3 +192,4 @@ validation).
 - Corentin (8 décembre, commentaire sur le diaporama) : les îles se placent autour de l'île centrale. Le bâtiment du
   vieux sage est sur une petite île à part, qui se débloque ; un bateau y emmène depuis l'île de l'entraînement
   (Île Montagne). À lui faire préciser : ce qui débloque cet îlot.
+- Corentin (8 décembre) : stand Yalouz, du 1er janvier au 15 janvier 2027. Restent à fixer : ses objets et leurs prix.
