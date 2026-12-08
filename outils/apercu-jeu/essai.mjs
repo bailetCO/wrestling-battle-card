@@ -124,7 +124,7 @@ const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-eti
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
 // Le sachet d'une récompense remise par un personnage : on touche l'écran jusqu'à la fin de la révélation.
-const ouvrirSachet = async (quoi) => { // touche l'écran jusqu'à la fin de la révélation
+const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'à la fin de la révélation
   await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
   await photo(`mystere-${quoi}-sachet`);
   for (let i = 0; i < 40 && await p.$('body > .revelation'); i++) {
@@ -134,6 +134,8 @@ const ouvrirSachet = async (quoi) => { // touche l'écran jusqu'à la fin de la 
   }
   verifier(!(await p.$('body > .revelation')), `${quoi} : le sachet ne se referme pas`);
   await pause(1200);
+  // Une carte nouvelle est proposée à l'équipe ou au Club : « Plus tard », sauf pour l'essai qui vérifie la proposition.
+  for (let i = 0; !garder && i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'); if (!b) break; await b.tap(); await pause(700); }
 };
 
 // Un personnage qui a un cadeau, des félicitations ou une quête mystère les montre à la place de sa fenêtre
@@ -194,6 +196,7 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
+      if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
@@ -1024,7 +1027,7 @@ if (process.env.SAC) {
     await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde && window.__booster, null, { timeout: 60000 }); await pause(1500);
     for (let essai = 0; essai < 10; essai++) {
       await p.evaluate(() => window.__booster());
-      await ouvrirSachet(quoi);
+      await ouvrirSachet(quoi, true);
       if (await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`)) break;
       verifier(!(await p.$('.monde-carte .mc-choix button[data-action="equipeMettre"], .monde-carte .mc-choix button[data-action="clubMettre"]')), `${quoi} : mauvaise proposition`);
     }
