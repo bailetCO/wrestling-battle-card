@@ -10,6 +10,7 @@ await build({
   root: 'outils/apercu-jeu',
   base: './',
   publicDir: false,
+  assetsInclude: ['**/*.glb'],
   logLevel: 'warn',
   define: { __BUILD__: JSON.stringify(`apercu-${Date.now()}`), __CANAL__: '"apercu"' },
   plugins: [viteSingleFile()],

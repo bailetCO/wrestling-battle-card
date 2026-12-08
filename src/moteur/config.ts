@@ -923,6 +923,15 @@ export const REGLES = {
   //   histoireEpique = une quête d'histoire réussie (ou, histoire finie, un palier de saison sportive franchi)
   //   avec au moins un lutteur de rareté `rareteMin` (épique) ou plus dans Mon équipe (Corentin, 08/12/2026 : la
   //   série de base, donc les communes, ne sera plus jouable dans l'équipe). 5 easter eggs au plus dans le jeu.
+  // - Cadeau de première rencontre : les `persosCadeau` donnent un booster `boosterCadeau` la première fois qu'on
+  //   leur parle. Ceux de `propositionImmediate` (le facteur) proposent leur quête juste après ; les autres quand le
+  //   joueur revient après les avoir perdus de vue (autre lieu, ou plus loin que `distancePerduDeVue`). Ceux de
+  //   `persosEvenement` (le forain) n'ont de cadeau et de quête que pendant un événement.
+  // - Autres comptes : defiJourSuite = Défi du jour réussi, plusieurs jours d'affilée ; championsEtoiles = cartes
+  //   possédées au niveau Champion du Monde avec au moins `etoilesMin` étoiles ; palierSaison = paliers de la saison
+  //   sportive franchis ; quetesEvenement = quêtes de l'événement en cours réussies depuis le départ de la quête.
+  //   `remise` : l'élément où la récompense se prend (sinon le personnage). `evenement` : quête perdue si
+  //   l'événement finit avant.
   mystere: {
     persoFelicitations: 'club-darius',
     felicitationToutesLes: 5,
@@ -932,10 +941,35 @@ export const REGLES = {
     oeufInactiviteMs: 10000,
     oeufRattrapageMs: 6000,
     rareteMin: 'epique',
+    persosCadeau: ['facteur', 'forge-forgeron', 'vestiaire-gardien', 'boutique-evenement'],
+    persosEvenement: ['boutique-evenement'],
+    propositionImmediate: ['facteur'],
+    boosterCadeau: 'classique',
+    distancePerduDeVue: 14,
+    etoilesMin: 3,
+    // Ce que dit chaque personnage en donnant son cadeau de première rencontre.
+    cadeaux: {
+      facteur: 'Ah, c’est toi le nouveau coach ! J’ai un colis de bienvenue à ton nom depuis des jours. Signe ici… voilà.',
+      'forge-forgeron': 'Un nouveau visage à la Forge. Tiens, prends ça : on ne repart jamais d’ici les mains vides.',
+      'vestiaire-gardien': 'Bienvenue au Vestiaire, petit. Quarante ans que je garde ces casiers. Tiens, celui-ci était pour toi.',
+      'boutique-evenement': 'Approche, approche ! Pour fêter l’événement, le premier tour est offert par la maison.',
+    } as Record<string, string>,
     quetes: [
       { id: 'premier-adversaire', perso: 'club-darius', easterEgg: true, titre: 'Le premier adversaire', but: 3, compte: 'histoireEpique',
         annonce: 'Tu sais contre qui j’ai gagné mon tout premier combat ? Un inconnu, sans médaille, sans palmarès. Il m’a tout appris. Aujourd’hui, à toi de me montrer ce que valent tes meilleurs : avec un lutteur de rareté épique ou plus dans ton équipe, réussis 3 quêtes d’histoire.',
         objectif: 'Réussis 3 quêtes d’histoire avec un lutteur de rareté épique ou plus dans Mon équipe' },
+      { id: 'lettre-perdue', perso: 'facteur', easterEgg: true, titre: 'La lettre perdue', but: 3, compte: 'defiJourSuite',
+        annonce: 'Attends ! Au fond de ma sacoche, il y a une enveloppe dorée que je n’ai jamais réussi à livrer. Son destinataire ne se montre qu’aux coachs réguliers : réussis le Défi du jour 3 jours d’affilée, et je te la confie.',
+        objectif: 'Réussis le Défi du jour 3 jours d’affilée' },
+      { id: 'marteau-champion', perso: 'forge-forgeron', easterEgg: true, titre: 'Le marteau du champion', but: 2, compte: 'championsEtoiles',
+        annonce: 'Te revoilà. Toute ma vie, j’ai cherché à forger la carte parfaite. Montre-moi deux cartes Champion du Monde à 3 étoiles, et je te donnerai ce que je garde sous l’enclume.',
+        objectif: 'Montre au forgeron deux cartes Champion du Monde avec au moins 3 étoiles' },
+      { id: 'casier-13', perso: 'vestiaire-gardien', remise: 'casier-13', easterEgg: true, titre: 'Le casier n° 13', but: 3, compte: 'palierSaison',
+        annonce: 'Te revoilà, petit. Tu as vu, dehors, derrière le bâtiment ? Le casier n° 13. Personne ne l’a ouvert depuis des années. Franchis 3 paliers de ta saison sportive, et son cadenas sautera tout seul.',
+        objectif: 'Franchis 3 paliers de ta saison sportive, puis ouvre le casier n° 13, derrière le Vestiaire' },
+      { id: 'invite-surprise', perso: 'boutique-evenement', evenement: true, easterEgg: true, titre: 'L’invité surprise', but: 4, compte: 'quetesEvenement',
+        annonce: 'Psst, te revoilà ! Un invité surprise passe pendant l’événement, mais il ne salue que les plus actifs. Réussis 4 quêtes de l’événement avant sa fin, et je te le présente.',
+        objectif: 'Réussis 4 quêtes de l’événement en cours avant sa fin' },
     ],
   },
   // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.

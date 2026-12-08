@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { ID_DARIUS, LUTTEURS, REGLES } from '../src/moteur';
 import { alertesMonde } from '../src/moteur/monde';
 import {
-  QUETES_MYSTERE, accepterQuete, feliciter, felicitationDue, lireMystere, mystereVide, noterMystere, oeufAPrevenir, oeufRange, oeufVisible,
+  QUETES_MYSTERE, accepterQuete, cadeauDu, donnerCadeau, fixerMystere, lieuRemise, noterEloignement, noterMystereJour, perduDeVue, progresMystere, verifierEvenement, feliciter, felicitationDue, lireMystere, mystereVide, noterMystere, oeufAPrevenir, oeufRange, oeufVisible,
   persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf, terminerQuete,
 } from '../src/moteur/quete-mystere';
 import { LIEUX } from '../src/monde/lieux';
 import { depuisSauvegarde, nbExemplaires, nouvelleCollection } from '../src/page/collection';
-import { equipeAvecEpique, mystereDe, noterMystereHistoire, recevoirFelicitation, recevoirRecompenseMystere } from '../src/page/mystere';
+import { accepterQueteMystere, championsEtoiles, equipeAvecEpique, majMystere, mystereDe, noterMystereDefi, noterMystereHistoire, noterMystereSaison, quetesEvenementFaites, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../src/page/mystere';
 
 const M = REGLES.mystere;
 const DARIUS = M.persoFelicitations;
@@ -56,7 +56,7 @@ test('une seule quête mystère à la fois', () => {
   feliciter(m, N, DARIUS);
   accepterQuete(m, DARIUS);
   feliciter(m, 2 * N, DARIUS);
-  assert.equal(m.aProposer, null, 'pas de nouvelle proposition pendant une quête');
+  assert.deepEqual(m.aProposer, [], 'pas de nouvelle proposition pendant une quête');
   assert.equal(accepterQuete(m, DARIUS), null);
 });
 
@@ -112,6 +112,7 @@ test('l’œuf : visible pendant la quête, rangé par JARVIS, qui prévient une
 
 test('alerte sur le personnage : félicitations, quête à proposer, récompense à prendre', () => {
   const m = mystereVide();
+  m.rencontres = [...M.persosCadeau]; // les cadeaux de première rencontre sont déjà pris
   assert.deepEqual(persosEnAttente(m, N - 1), []);
   assert.deepEqual(persosEnAttente(m, N), [DARIUS]);
   feliciter(m, N, DARIUS);
@@ -179,4 +180,139 @@ test('félicitations : un booster rare ; quête réussie : un booster épique et
   if (avant === 0) assert.deepEqual(r.boosters[1].cartes, [ID_DARIUS]);
   assert.equal(nbExemplaires(c, ID_DARIUS), 1);
   assert.equal(recevoirRecompenseMystere(c, hasard, DARIUS), null, 'une seule fois');
+});
+
+// ---------- Quêtes 2 à 5 : facteur, forgeron, gardien, forain ----------
+
+const FACTEUR = 'facteur', FORGERON = 'forge-forgeron', GARDIEN = 'vestiaire-gardien', FORAIN = 'boutique-evenement';
+
+test('première rencontre : un cadeau, une seule fois ; le forain seulement pendant un événement', () => {
+  const m = mystereVide();
+  for (const p of [FACTEUR, FORGERON, GARDIEN]) assert.equal(cadeauDu(m, p), true, p);
+  assert.equal(cadeauDu(m, DARIUS), false, 'Darius félicite, il n’a pas de cadeau de rencontre');
+  assert.equal(cadeauDu(m, FORAIN), false, 'pas d’événement : pas de forain');
+  assert.equal(cadeauDu(m, FORAIN, ['noel']), true);
+  assert.equal(donnerCadeau(m, FORGERON), true);
+  assert.equal(donnerCadeau(m, FORGERON), false);
+  assert.equal(cadeauDu(m, FORGERON), false);
+  assert.ok(persosEnAttente(m, 0).includes(FACTEUR) && !persosEnAttente(m, 0).includes(FORGERON));
+  const c = nouvelleCollection();
+  assert.deepEqual(recevoirCadeau(c, hasard, GARDIEN, [])!.map((b) => b.type), [M.boosterCadeau]);
+  assert.equal(recevoirCadeau(c, hasard, GARDIEN, []), null);
+});
+
+test('le facteur propose sa quête juste après son cadeau ; les autres quand le joueur les a perdus de vue', () => {
+  const m = mystereVide();
+  donnerCadeau(m, FACTEUR);
+  assert.equal(queteProposee(m, FACTEUR)?.id, 'lettre-perdue');
+  donnerCadeau(m, FORGERON);
+  assert.equal(queteProposee(m, FORGERON), null, 'le joueur est encore devant lui');
+  assert.equal(noterEloignement(m, GARDIEN), false, 'il n’a encore rien donné');
+  assert.equal(noterEloignement(m, FORGERON), true);
+  assert.equal(queteProposee(m, FORGERON)?.id, 'marteau-champion');
+  assert.equal(noterEloignement(m, FORGERON), false);
+});
+
+test('perdu de vue : dans un autre lieu, ou trop loin dans le même lieu', () => {
+  const D = M.distancePerduDeVue;
+  assert.equal(perduDeVue('ile', 0, 0, 'forge', 0, 0), true);
+  assert.equal(perduDeVue('forge', 0, 0, 'forge', D - 1, 0), false);
+  assert.equal(perduDeVue('forge', 0, 0, 'forge', D + 1, 0), true);
+});
+
+test('un seul personnage à la fois : les autres attendent la fin de la quête en cours', () => {
+  const m = mystereVide();
+  donnerCadeau(m, FACTEUR);
+  donnerCadeau(m, FORGERON); noterEloignement(m, FORGERON);
+  assert.ok(accepterQuete(m, FACTEUR));
+  assert.equal(queteProposee(m, FORGERON), null);
+  assert.equal(persosEnAttente(m, 0).includes(FORGERON), false);
+  noterMystereJour(m, 'defiJourSuite', '2026-12-01'); noterMystereJour(m, 'defiJourSuite', '2026-12-02'); noterMystereJour(m, 'defiJourSuite', '2026-12-03');
+  assert.ok(terminerQuete(m, FACTEUR));
+  assert.equal(queteProposee(m, FORGERON)?.id, 'marteau-champion', 'son tour vient ensuite');
+});
+
+test('facteur : le Défi du jour 3 jours d’affilée ; un jour manqué et la série repart', () => {
+  const m = mystereVide();
+  donnerCadeau(m, FACTEUR); accepterQuete(m, FACTEUR);
+  assert.equal(noterMystereJour(m, 'defiJourSuite', '2026-12-30'), true);
+  assert.equal(noterMystereJour(m, 'defiJourSuite', '2026-12-30'), false, 'un seul défi par jour');
+  assert.equal(noterMystereJour(m, 'defiJourSuite', '2026-12-31'), true);
+  assert.equal(m.enCours!.progres, 2);
+  assert.equal(progresMystere(m, '2027-01-01'), 2, 'le lendemain, la série tient encore');
+  assert.equal(progresMystere(m, '2027-01-02'), 0, 'un jour manqué : elle est retombée');
+  noterMystereJour(m, 'defiJourSuite', '2027-01-02');
+  assert.equal(m.enCours!.progres, 1, 'la série repart à 1');
+  noterMystereJour(m, 'defiJourSuite', '2027-01-03'); noterMystereJour(m, 'defiJourSuite', '2027-01-04');
+  assert.equal(queteReussie(m), true, 'changement d’année compris');
+  assert.equal(progresMystere(m, '2027-02-01'), 3, 'réussie : elle le reste');
+  const c = nouvelleCollection();
+  donnerCadeau(mystereDe(c), FACTEUR); accepterQuete(mystereDe(c), FACTEUR);
+  assert.equal(noterMystereDefi(c, '2026-12-08'), true);
+  assert.equal(c.mystere!.enCours!.progres, 1);
+});
+
+test('forgeron : deux cartes Champion du Monde à 3 étoiles, comptées sur la collection', () => {
+  const c = nouvelleCollection(), m = mystereDe(c);
+  donnerCadeau(m, FORGERON); noterEloignement(m, FORGERON);
+  assert.ok(accepterQueteMystere(c, FORGERON));
+  assert.equal(championsEtoiles(c), 0);
+  const champions = LUTTEURS.filter((l) => l.rarete === 'legendaire').slice(0, 2).map((l) => l.id);
+  for (const id of champions) { c.exemplaires[id] = 1; c.grades[id] = 9; }
+  const action = (id: string) => LUTTEURS.find((l) => l.id === id)!.actions[0];
+  c.etoiles[champions[0]] = { [action(champions[0])]: 3 };
+  c.etoiles[champions[1]] = { [action(champions[1])]: 2 };
+  assert.equal(championsEtoiles(c), 1, '2 étoiles ne suffisent pas');
+  assert.equal(majMystere(c, []), true);
+  assert.equal(m.enCours!.progres, 1);
+  c.etoiles[champions[1]] = { [action(champions[1])]: 3 };
+  majMystere(c, []);
+  assert.equal(queteReussie(m), true);
+  delete c.etoiles[champions[1]];
+  assert.equal(majMystere(c, []), false, 'réussie : elle le reste');
+});
+
+test('gardien : 3 paliers de saison sportive, et la récompense se prend au casier n° 13, pas chez lui', () => {
+  const c = nouvelleCollection(), m = mystereDe(c);
+  donnerCadeau(m, GARDIEN); noterEloignement(m, GARDIEN);
+  const q = accepterQueteMystere(c, GARDIEN)!;
+  assert.equal(lieuRemise(q), 'casier-13');
+  assert.ok(Object.values(LIEUX).find((l) => l.id === 'ile')!.objets.some((o) => o.id === 'casier-13'), 'le casier est dehors, sur l’île');
+  assert.equal(recevoirRecompenseMystere(c, hasard, 'casier-13'), null, 'verrouillé tant que la quête n’est pas réussie');
+  for (let i = 0; i < 3; i++) assert.equal(noterMystereSaison(c), true);
+  assert.equal(queteReussie(m), true);
+  assert.deepEqual(persosEnAttente(m, 0).filter((p) => p === 'casier-13' || p === GARDIEN), ['casier-13'], 'l’alerte est sur le casier');
+  assert.equal(recevoirRecompenseMystere(c, hasard, GARDIEN), null);
+  const r = recevoirRecompenseMystere(c, hasard, 'casier-13')!;
+  assert.equal(r.boosters[0].type, M.boosterQuete);
+  assert.equal(r.boosters.length, 2);
+});
+
+test('forain : 4 quêtes de l’événement depuis le départ ; événement fini avant : quête perdue, à reprendre au prochain', () => {
+  const c = nouvelleCollection(), m = mystereDe(c);
+  c.noel.faites = ['a', 'b'];
+  assert.equal(quetesEvenementFaites(c, 'noel'), 2);
+  recevoirCadeau(c, hasard, FORAIN, ['noel']); noterEloignement(m, FORAIN);
+  assert.equal(queteProposee(m, FORAIN), null, 'pas d’événement : pas de proposition');
+  assert.ok(accepterQueteMystere(c, FORAIN, ['noel']));
+  assert.equal(m.enCours!.progres, 0, 'les quêtes déjà faites avant ne comptent pas');
+  c.noel.faites.push('c'); c.noel.jetonsFaites = ['j1'];
+  assert.equal(majMystere(c, ['noel']), true);
+  assert.equal(m.enCours!.progres, 2);
+  assert.equal(majMystere(c, []), true, 'l’événement est fini');
+  assert.equal(m.enCours, null);
+  assert.deepEqual(m.faites, []);
+  assert.equal(queteProposee(m, FORAIN, ['nemea'])?.id, 'invite-surprise', 'il la repropose au prochain événement');
+  accepterQueteMystere(c, FORAIN, ['nemea']);
+  fixerMystere(m, 'quetesEvenement', 4);
+  assert.equal(verifierEvenement(m, []), false, 'réussie : elle n’est plus perdue');
+});
+
+test('sauvegarde : rencontres, personnages à quitter et à proposer sont relus ; ancienne forme acceptée', () => {
+  const m = mystereVide();
+  donnerCadeau(m, FACTEUR); donnerCadeau(m, GARDIEN); accepterQuete(m, FACTEUR);
+  noterMystereJour(m, 'defiJourSuite', '2026-12-08');
+  assert.deepEqual(lireMystere(JSON.parse(JSON.stringify(m))), m);
+  assert.deepEqual(lireMystere({ aProposer: DARIUS }).aProposer, [DARIUS], 'ancienne forme : un seul personnage, en texte');
+  assert.deepEqual(lireMystere({ aProposer: ['inconnu', 3], aQuitter: 'x', rencontres: [FACTEUR, FACTEUR, 7] }), { ...mystereVide(), rencontres: [FACTEUR] });
 });

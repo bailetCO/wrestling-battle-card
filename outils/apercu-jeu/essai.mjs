@@ -111,6 +111,37 @@ const LOIN = { ile: { x: 0, z: 14 } }; // un endroit sans rien autour (dans une 
 const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
+// Le sachet d'une récompense remise par un personnage : on touche l'écran jusqu'à la fin de la révélation.
+const ouvrirSachet = async (quoi) => { // touche l'écran jusqu'à la fin de la révélation
+  await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
+  await photo(`mystere-${quoi}-sachet`);
+  for (let i = 0; i < 40 && await p.$('body > .revelation'); i++) {
+    const b = await p.$('body > .revelation button:not([disabled])');
+    if (b) await b.evaluate((x) => x.click()); else await p.tap('body > .revelation', { position: { x: 195, y: 420 } });
+    await pause(700);
+  }
+  verifier(!(await p.$('body > .revelation')), `${quoi} : le sachet ne se referme pas`);
+  await pause(1200);
+};
+
+// Un personnage qui a un cadeau, des félicitations ou une quête mystère les montre à la place de sa fenêtre
+// habituelle : on prend le cadeau, on répond « Plus tard » à la quête, puis l'essai continue comme d'habitude.
+// (Le parcours complet des quêtes mystère est essayé à part : MYSTERE=1.)
+const ecarterMystere = async (ou) => {
+  for (let k = 0; k < 3; k++) {
+    const actions = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.dataset.action ?? ''));
+    if (actions[0] === 'cadeauPerso' || actions[0] === 'felicitation') {
+      await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet(ou.replace(/[^a-z0-9-]+/gi, '-'));
+      vus.cadeaux = (vus.cadeaux ?? 0) + 1;
+    } else if (actions.includes('mysterePlusTard')) {
+      await photo(`mystere-proposee-${ou.replace(/[^a-z0-9-]+/gi, '-')}`);
+      await p.tap('.monde-carte .mc-choix button[data-action="mysterePlusTard"]'); await pause(400);
+      vus.plusTard = (vus.plusTard ?? 0) + 1;
+    } else return;
+    await pause(400);
+  }
+};
+
 async function essayerLieu(lieu) {
   const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
@@ -118,6 +149,8 @@ async function essayerLieu(lieu) {
     await va(o.porte); await pause(300);
     verifier(await carte(), `${ou} : la petite fenêtre n'apparaît pas toute seule`);
     if (!(await carte())) continue;
+    await ecarterMystere(ou);
+    verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     verifier((await p.textContent('.monde-carte h2')) === o.nom, `${ou} : mauvais nom`);
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
@@ -136,7 +169,7 @@ async function essayerLieu(lieu) {
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
-      if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
+      if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf', 'cadeauPerso'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
@@ -287,17 +320,6 @@ if (process.env.MYSTERE) {
     .map((c) => ({ ...c, d: Math.min(...salle.objets.map((o) => Math.hypot(o.porte.x - c.x, o.porte.z - c.z))) })).sort((a, b) => b.d - a.d)[0];
   const alerte = (id) => p.evaluate((i) => [...document.querySelectorAll('.monde-etiquette.alerte')].some((e) => e.dataset.id === i || e.textContent.includes(i)), id);
   const choixCarte = () => p.$$eval('.monde-carte .mc-choix button', (bs) => bs.map((b) => b.dataset.action ?? b.textContent.trim()));
-  const ouvrirSachet = async (quoi) => { // touche l'écran jusqu'à la fin de la révélation
-    await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
-    await photo(`mystere-${quoi}-sachet`);
-    for (let i = 0; i < 40 && await p.$('body > .revelation'); i++) {
-      const b = await p.$('body > .revelation button:not([disabled])');
-      if (b) await b.evaluate((x) => x.click()); else await p.tap('body > .revelation', { position: { x: 195, y: 420 } });
-      await pause(700);
-    }
-    verifier(!(await p.$('body > .revelation')), `${quoi} : le sachet ne se referme pas`);
-    await pause(1200);
-  };
   const mystere = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere ?? null);
 
   console.log('alertes île :', await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent.trim())));
@@ -313,7 +335,7 @@ if (process.env.MYSTERE) {
   verifier((await mystere())?.felicitees > 0, 'Félicitations : pas enregistrées');
   // 2. Lui reparler : la quête mystère.
   await va(loin); await va(darius.porte); await pause(400);
-  verifier((await choixCarte()).join() === 'mystere', 'Darius : ne propose pas sa quête mystère : ' + (await choixCarte()).join());
+  verifier((await choixCarte()).join() === 'mystere,mysterePlusTard', 'Darius : ne propose pas sa quête mystère (avec « Plus tard ») : ' + (await choixCarte()).join());
   await controle('Darius propose'); await photo('mystere-proposition');
   await p.tap('.monde-carte .mc-choix button'); await pause(600);
   verifier((await mystere())?.enCours?.progres === 0, 'Quête mystère : pas lancée');
@@ -369,6 +391,51 @@ if (process.env.MYSTERE) {
   verifier(!(await choixCarte()).some((c) => /mystere|felicitation/.test(c)), 'Darius : propose encore quelque chose après la récompense');
   await photo('mystere-apres');
   console.log('mystère :', JSON.stringify(fin));
+  // 8. Les autres personnages. Le facteur : un cadeau à la première rencontre, puis sa quête tout de suite.
+  await va(salle.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(900);
+  const facteur = ile.objets.find((x) => x.id === 'facteur');
+  await va(facteur.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'cadeauPerso', 'Facteur : ne propose pas (seulement) son cadeau : ' + (await choixCarte()).join());
+  await controle('Facteur, cadeau'); await photo('mystere-facteur-cadeau');
+  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('facteur');
+  verifier((await choixCarte()).join() === 'mystere,mysterePlusTard', 'Facteur : ne propose pas sa quête juste après son cadeau : ' + (await choixCarte()).join());
+  await controle('Facteur, quête'); await photo('mystere-facteur-quete');
+  // « Plus tard » : il retrouve sa fenêtre habituelle.
+  await p.tap('.monde-carte .mc-choix button[data-action="mysterePlusTard"]'); await pause(400);
+  verifier((await choixCarte()).includes('parrainage'), 'Facteur : « Plus tard » ne rend pas sa fenêtre habituelle : ' + (await choixCarte()).join());
+  // Le casier n° 13, derrière le Vestiaire : verrouillé.
+  const casier = ile.objets.find((x) => x.id === 'casier-13');
+  verifier(casier, 'Casier n° 13 : absent de l\'île');
+  if (casier) {
+    await va(casier.porte); await pause(400);
+    verifier(/cadenass/.test((await p.textContent('.monde-carte')) ?? '') && !(await choixCarte()).length, 'Casier n° 13 : pas verrouillé');
+    await controle('Casier 13'); await photo('mystere-casier');
+  }
+  // Le forgeron : son cadeau, puis sa quête seulement quand on revient après l'avoir perdu de vue.
+  const forge = ile.objets.find((x) => x.interieur === 'forge');
+  const atelier = lieux.find((l) => l.id === 'forge');
+  const forgeron = atelier.objets.find((x) => x.id === 'forge-forgeron');
+  await va(forge.porte); await p.tap('.monde-bulle'); await pause(900);
+  await va(forgeron.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'cadeauPerso', 'Forgeron : ne propose pas (seulement) son cadeau : ' + (await choixCarte()).join());
+  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('forgeron');
+  verifier(!(await choixCarte()).includes('mystere'), 'Forgeron : propose sa quête alors que le joueur est encore devant lui');
+  verifier((await mystere())?.aQuitter?.includes('forge-forgeron'), 'Forgeron : pas noté comme « à quitter »');
+  await va(atelier.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(2500);
+  verifier((await mystere())?.aProposer?.includes('forge-forgeron'), 'Forgeron : perdu de vue, mais pas prêt à proposer sa quête');
+  await va(forge.porte); await p.tap('.monde-bulle'); await pause(900);
+  await va(forgeron.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'mystere,mysterePlusTard', 'Forgeron : ne propose pas sa quête au retour : ' + (await choixCarte()).join());
+  await controle('Forgeron, quête'); await photo('mystere-forgeron-quete');
+  await p.tap('.monde-carte .mc-choix button[data-action="mystere"]'); await pause(600);
+  verifier((await mystere())?.enCours?.id === 'marteau-champion', 'Forgeron : quête pas lancée');
+  await photo('mystere-forgeron-acceptee');
+  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  // Une seule quête à la fois : le facteur ne propose plus la sienne tant que celle du forgeron est en cours.
+  await va(atelier.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(900);
+  await va(facteur.porte); await pause(400);
+  verifier(!(await choixCarte()).includes('mystere'), 'Facteur : propose sa quête alors qu\'une autre est en cours');
+  console.log('mystère (fin) :', JSON.stringify(await mystere()));
   await bilan();
 }
 if (SEUL) { // un seul lieu

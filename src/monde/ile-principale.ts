@@ -28,7 +28,7 @@ export const COULEURS: Record<string, number> = {
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b,
-  'vestiaire-gardien': 0x5fb0ff, 'forge-forgeron': 0x3a3f4a,
+  'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
 };
 
 export const BATIMENTS: Batiment[] = [
@@ -40,6 +40,9 @@ export const BATIMENTS: Batiment[] = [
   maison('boutique', 'Boutique', null, 14, -7, 6, 5, 4, 'ouest', { interieur: 'boutique' }),
   maison('vestiaire', 'Vestiaire', null, 15, 5, 5, 4, 3.5, 'ouest', { interieur: 'vestiaire' }),
   maison('forge', 'Forge', null, -14, 4, 5, 5, 4, 'est', { interieur: 'forge' }),
+  // Easter egg (Corentin, 08/12/2026) : un casier cadenassé caché derrière le Vestiaire. Il ne s'ouvre que pour la
+  // récompense de la quête mystère du gardien (src/moteur/quete-mystere.ts, `remise`).
+  { ...maison('casier-13', 'Casier n° 13', null, 19.2, 5, 0.9, 0.9, 1.9, 'est', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
   maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud', { rond: true, verbe: 'Voir' }),
   maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord'),
   // Étape B2 : les personnages de la place.

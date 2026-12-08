@@ -156,15 +156,30 @@ Les 5 quêtes easter egg validées par Corentin (8 décembre) :
 | # | Personnage | Quête | État |
 |---|---|---|---|
 | 1 | Darius | Le premier adversaire : réussir 3 quêtes d'histoire avec un lutteur de rareté épique ou plus dans Mon équipe (histoire finie : un palier de saison sportive compte) | Codé |
-| 2 | Le facteur | La lettre perdue : relever le Défi du jour 3 jours d'affilée. Il la propose juste après son premier dialogue (où il donne un booster) | À coder |
-| 3 | Le forgeron | Le marteau du champion : lui montrer deux cartes Champion du Monde à 3 étoiles | À coder |
-| 4 | Le gardien | Le casier n° 13 : franchir 3 paliers de la saison sportive en cours, puis prendre la récompense dans un casier caché à l'extérieur du bâtiment (casier « easter egg », verrouillé jusqu'à la quête réussie) | À coder |
-| 5 | Le forain | L'invité surprise : pendant un événement, finir 4 quêtes de cet événement | À coder |
+| 2 | Le facteur | La lettre perdue : relever le Défi du jour 3 jours d'affilée. Il la propose juste après son premier dialogue (où il donne un booster) | Codé |
+| 3 | Le forgeron | Le marteau du champion : lui montrer deux cartes Champion du Monde à 3 étoiles (au moins 3 étoiles au total sur la carte : hypothèse à confirmer) | Codé |
+| 4 | Le gardien | Le casier n° 13 : franchir 3 paliers de la saison sportive en cours, puis prendre la récompense dans un casier caché à l'extérieur du bâtiment (casier « easter egg », verrouillé jusqu'à la quête réussie). Le casier est derrière le Vestiaire, sur l'Île principale | Codé |
+| 5 | Le forain | L'invité surprise : pendant un événement, finir 4 quêtes de cet événement. Si l'événement se termine avant, la quête est perdue et reproposée au suivant (hypothèse à confirmer) | Codé |
 
 Comment les autres personnages proposent leur quête (Corentin, 8 décembre) : la première fois qu'on leur parle,
 ils donnent un booster. Le forgeron, le gardien et le forain proposent ensuite leur quête quand le joueur revient
 après s'être éloigné assez pour qu'ils ne soient plus visibles à l'écran ; le facteur la propose juste après la fin
 de son premier dialogue.
+
+Détails pris en codant (8 décembre, à confirmer par Corentin) :
+- Le cadeau de première rencontre est un **booster classique**.
+- La proposition de quête offre deux choix : « Accepter la quête mystère » ou « **Plus tard** ». « Plus tard » rend
+  au personnage sa fenêtre habituelle jusqu'à ce que le joueur change de lieu (sinon la quête cacherait ses
+  services tant qu'une autre quête mystère est refusée).
+- Le facteur, le forgeron, le gardien et le forain n'ont pas de carte à eux : leur « carte mystère » est une carte
+  légendaire (avec le booster épique).
+- Le forain ne donne son cadeau et ne propose sa quête que pendant un événement.
+
+## Créateurs en personnages (Corentin, 8 décembre ; pas encore codé)
+
+Les créateurs (coachs et lutteurs) deviennent des personnages du monde, avec leur avatar et une action :
+**Tony** = le forgeron ; **Eric** = le gardien du Vestiaire ; **Jo** = une vendeuse de la Boutique (bandages et
+soins d'un lutteur blessé, à voir avec la refonte des combats). Les autres : répartition à proposer à Corentin.
 
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 
@@ -174,7 +189,7 @@ disparaît.
 
 ## Questions ouvertes (à poser à Corentin)
 
-1. Quêtes mystère : comment un personnage autre que Darius propose-t-il la sienne (après quel premier cadeau) ?
+1. Quêtes mystère : confirmer les détails pris en codant (ci-dessus) ; répartition des autres créateurs.
 2. Mercato saisonnier : que veut dire « même valeur » (même rareté ?), combien d'échanges par jour, et que devient
    le transfert actuel (un double contre un autre lutteur) ?
 3. Technique pour l'habillage du monde en 3D : modèles 3D, ou illustrations posées dans le décor ?

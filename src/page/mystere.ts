@@ -1,26 +1,61 @@
-// Félicitations de Darius et quêtes mystère (Corentin, 08/12/2026) : le lien entre les règles
+// Cadeaux des personnages et quêtes mystère (Corentin, 08/12/2026) : le lien entre les règles
 // (src/moteur/quete-mystere.ts) et la sauvegarde du joueur. Sans affichage.
-import { ID_DARIUS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, accepterQuete, feliciter, mystereVide, noterMystere, terminerQuete, type EtatMystere, type Hasard, type QueteMystere } from '../moteur';
-import { gradeDe, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import {
+  ID_DARIUS, NIVEAUX, REGLES, accepterQuete, donnerCadeau, feliciter, fixerMystere, mystereVide, niveauCarte, noterMystere, noterMystereJour,
+  queteEnCours, terminerQuete, trouverLutteur, verifierEvenement, type EtatMystere, type Hasard, type QueteMystere,
+} from '../moteur';
+import { gradeDe, nbEtoiles, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { carteDarius, histoireFinie, legendaireOfferte } from './histoire';
 
 export const mystereDe = (c: Collection): EtatMystere => (c.mystere ??= mystereVide());
+
+const niveauDe = (c: Collection, id: string): number => {
+  try { return NIVEAUX.indexOf(niveauCarte(trouverLutteur(id), gradeDe(c, id))); } catch { return -1; }
+};
 
 // Mon équipe a-t-elle un lutteur de la rareté demandée (épique) ou plus ? La rareté est celle de la carte aujourd'hui
 // (une carte montée par la fusion compte).
 export function equipeAvecEpique(c: Collection): boolean {
   const min = NIVEAUX.indexOf(REGLES.mystere.rareteMin);
-  return !!c.equipe?.lutteurs.some((id) => {
-    try { return NIVEAUX.indexOf(niveauCarte(trouverLutteur(id), gradeDe(c, id))) >= min; } catch { return false; }
-  });
+  return !!c.equipe?.lutteurs.some((id) => niveauDe(c, id) >= min);
 }
 
 // `n` quêtes d'histoire viennent d'être réussies : elles comptent si Mon équipe a un lutteur épique ou plus.
 export function noterMystereHistoire(c: Collection, n: number): boolean {
   return equipeAvecEpique(c) && noterMystere(mystereDe(c), 'histoireEpique', n);
 }
-// Histoire finie : un palier de saison sportive franchi compte comme une quête d'histoire.
-export const noterMystereSaison = (c: Collection) => histoireFinie(c) && noterMystereHistoire(c, 1);
+// Un palier de saison sportive franchi : il compte pour la quête du gardien et, histoire finie, comme une quête
+// d'histoire pour celle de Darius.
+export function noterMystereSaison(c: Collection): boolean {
+  const a = noterMystere(mystereDe(c), 'palierSaison');
+  const b = histoireFinie(c) && noterMystereHistoire(c, 1);
+  return a || b;
+}
+// Le Défi du jour vient d'être réussi (quête du facteur : plusieurs jours d'affilée).
+export const noterMystereDefi = (c: Collection, jour: string) => noterMystereJour(mystereDe(c), 'defiJourSuite', jour);
+
+// Cartes possédées au niveau Champion du Monde avec au moins `etoilesMin` étoiles (quête du forgeron).
+export function championsEtoiles(c: Collection): number {
+  const champion = NIVEAUX.indexOf('champion');
+  return Object.keys(c.exemplaires).filter((id) => nbExemplaires(c, id) > 0 && niveauDe(c, id) >= champion && nbEtoiles(c, id) >= REGLES.mystere.etoilesMin).length;
+}
+// Quêtes réussies dans un événement (Noël : quêtes de la série et quêtes à jetons ; Nemea : quêtes des cartes).
+export function quetesEvenementFaites(c: Collection, evenement: string | undefined): number {
+  if (evenement === 'noel') return c.noel.faites.length + (c.noel.jetonsFaites?.length ?? 0);
+  if (evenement === 'nemea') return c.marques.faites.length;
+  return 0;
+}
+
+// Met à jour les quêtes mesurées sur l'état du joueur, et abandonne une quête d'événement dont l'événement est
+// fini. Renvoie true si quelque chose a changé (à sauvegarder).
+export function majMystere(c: Collection, evenements: readonly string[]): boolean {
+  const m = mystereDe(c);
+  let change = verifierEvenement(m, evenements);
+  const q = queteEnCours(m);
+  if (q?.compte === 'championsEtoiles') change = fixerMystere(m, 'championsEtoiles', championsEtoiles(c)) || change;
+  if (q?.compte === 'quetesEvenement') change = fixerMystere(m, 'quetesEvenement', quetesEvenementFaites(c, m.enCours?.evenement)) || change;
+  return change;
+}
 
 // Darius félicite : le booster est tiré tout de suite (ses cartes entrent dans la collection).
 export function recevoirFelicitation(c: Collection, hasard: Hasard, perso: string): Booster[] | null {
@@ -28,18 +63,29 @@ export function recevoirFelicitation(c: Collection, hasard: Hasard, perso: strin
   return [ouvrirBooster(c, hasard, REGLES.mystere.boosterFelicitation)];
 }
 
-export const accepterQueteMystere = (c: Collection, perso: string) => accepterQuete(mystereDe(c), perso);
+// Cadeau de première rencontre d'un personnage.
+export function recevoirCadeau(c: Collection, hasard: Hasard, perso: string, evenements: readonly string[]): Booster[] | null {
+  if (!donnerCadeau(mystereDe(c), perso, evenements)) return null;
+  return [ouvrirBooster(c, hasard, REGLES.mystere.boosterCadeau)];
+}
 
-// La carte mystère du personnage. Darius : sa carte ; si le joueur l'a déjà (un seul exemplaire possible), une
-// carte légendaire à la place.
+export function accepterQueteMystere(c: Collection, perso: string, evenements: readonly string[] = []): QueteMystere | null {
+  const q = accepterQuete(mystereDe(c), perso, evenements, quetesEvenementFaites(c, evenements[0]));
+  if (q) majMystere(c, evenements); // une quête mesurée sur l'état du joueur part de ce qu'il a déjà
+  return q;
+}
+
+// La carte mystère du personnage. Darius : sa carte ; si le joueur l'a déjà (un seul exemplaire possible), ou pour
+// les autres personnages (qui n'ont pas encore de carte) : une carte légendaire.
 function carteMystere(c: Collection, q: QueteMystere, hasard: Hasard): Booster {
   if (q.perso === 'club-darius' && nbExemplaires(c, ID_DARIUS) === 0) return carteDarius(c, hasard);
   return legendaireOfferte(c, hasard);
 }
 
-// Quête réussie, le joueur revient voir le personnage : booster et carte mystère.
-export function recevoirRecompenseMystere(c: Collection, hasard: Hasard, perso: string): { quete: QueteMystere; boosters: Booster[] } | null {
-  const q = terminerQuete(mystereDe(c), perso);
+// Quête réussie, le joueur vient chercher sa récompense (chez le personnage, ou à l'endroit prévu) : booster et
+// carte mystère.
+export function recevoirRecompenseMystere(c: Collection, hasard: Hasard, element: string): { quete: QueteMystere; boosters: Booster[] } | null {
+  const q = terminerQuete(mystereDe(c), element);
   if (!q) return null;
   return { quete: q, boosters: [ouvrirBooster(c, hasard, REGLES.mystere.boosterQuete), carteMystere(c, q, hasard)] };
 }

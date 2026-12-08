@@ -14,13 +14,13 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, noterMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
-import { accepterQueteMystere, mystereDe, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
+import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
 import { revelerPaquet } from './fin';
 import { versionApercu } from '../canal';
@@ -64,6 +64,7 @@ let petite: HTMLElement | null = null; // la petite fenêtre d'interaction (nom,
 let entete: HTMLElement | null = null; // la barre de la fenêtre d'une section (nom et croix)
 let titreSection = 'Menus';
 let relancerConseil: () => void = () => {};
+let veilleMystere = 0;
 
 export const mondeOuvert = () => versionApercu || adminConnu();
 
@@ -239,8 +240,15 @@ function agir(c: Choix, titre: string) {
       sauver(S.collection);
       return void recompenseSurPlace('paquet', { titre: 'Félicitations de Darius', boosters: b });
     }
+    case 'mysterePlusTard': if (devantMoi) plusTard.add(devantMoi.id); return rafraichirMonde();
+    case 'cadeauPerso': {
+      const b = devantMoi && recevoirCadeau(S.collection, Math.random, devantMoi.id, evenementsActifs());
+      if (!b) return;
+      sauver(S.collection);
+      return void recompenseSurPlace('paquet', { titre: `Cadeau : ${devantMoi?.nom ?? ''}`, boosters: b });
+    }
     case 'mystere': {
-      const q = devantMoi && accepterQueteMystere(S.collection, devantMoi.id);
+      const q = devantMoi && accepterQueteMystere(S.collection, devantMoi.id, evenementsActifs());
       if (!q) return;
       sauver(S.collection);
       jouer('pop');
@@ -256,7 +264,7 @@ function agir(c: Choix, titre: string) {
     case 'oeuf': {
       const m = mystereDe(S.collection), q = queteEnCours(m);
       if (!q || !m.enCours) return;
-      return ouvrirPetite({ nom: `Quête mystère : ${q.titre}`, texte: `${q.objectif}. Avancée : ${m.enCours.progres}/${q.but}.${queteReussie(m) ? ' Réussie : retourne voir le personnage qui te l’a confiée.' : ''}`, choix: [], modale: true });
+      return ouvrirPetite({ nom: `Quête mystère : ${q.titre}`, texte: `${q.objectif}. Avancée : ${progresMystere(m, jourDe())}/${q.but}.${queteReussie(m) ? ' Réussie : retourne voir le personnage qui te l’a confiée.' : ''}`, choix: [], modale: true });
     }
     case 'question': case 'probleme': titreSection = titre; oterPetite(); return ouvrirSupport(c.action);
     default:
@@ -323,10 +331,11 @@ function ouvrirPetite(f: Petite) {
 
 // Ce que le joueur a à récupérer (cadeau du jour, récompenses fermées).
 const EVENEMENTS = ['noel', 'nemea'] as const;
+const evenementsActifs = (): string[] => { const jour = jourDe(); return EVENEMENTS.filter((x) => ongletActif(x, jour)); };
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)),
-    persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape) };
+    persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()) };
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -345,23 +354,46 @@ function ouvrirConseil() {
 // Le personnage qui a confié la quête en cours la rappelle.
 function rappelMystere(perso: string): string {
   const m = mystereDe(S.collection), q = queteEnCours(m);
-  return q && m.enCours && q.perso === perso ? `Ta quête mystère : ${q.objectif.charAt(0).toLowerCase()}${q.objectif.slice(1)} (${m.enCours.progres}/${q.but}).` : '';
+  if (!q || !m.enCours || q.perso !== perso) return '';
+  if (queteReussie(m)) return `Quête mystère réussie ! Ta récompense t’attend : ${q.objectif.split(', puis ').pop()}.`;
+  return `Ta quête mystère : ${q.objectif.charAt(0).toLowerCase()}${q.objectif.slice(1)} (${progresMystere(m, jourDe())}/${q.but}).`;
 }
 
-// Ce qu'un personnage a à dire quand une félicitation ou une quête mystère l'attend ; rien sinon.
+// Ce qu'un élément a à dire quand un cadeau, une félicitation ou une quête mystère l'attend ; rien sinon.
 function fenetreMystere(b: Batiment): boolean {
-  const m = mystereDe(S.collection), M = REGLES.mystere;
+  const m = mystereDe(S.collection), M = REGLES.mystere, ev = evenementsActifs();
   const image = b.id === 'club-darius' ? DARIUS : null;
-  const dire = (texte: string, nom: string, action: Choix['action']) => { ouvrirPetite({ nom: b.nom, image, portrait: true, texte, choix: [{ nom, action }] }); return true; };
+  const dire = (texte: string, nom: string, action: Choix['action']) => { ouvrirPetite({ nom: b.nom, image, portrait: !!image, texte, choix: [{ nom, action }] }); return true; };
   const q = queteEnCours(m);
-  if (q && q.perso === b.id && queteReussie(m)) return dire(`Tu l’as fait, Coach ! « ${q.titre} » : quête mystère réussie. Voici ce que je te gardais.`, 'Recevoir ma récompense', 'mystereRecompense');
+  if (q && lieuRemise(q) === b.id && queteReussie(m)) {
+    return q.perso === b.id ? dire(`Tu l’as fait, Coach ! « ${q.titre} » : quête mystère réussie. Voici ce que je te gardais.`, 'Recevoir ma récompense', 'mystereRecompense')
+      : dire(`« ${q.titre} » : quête mystère réussie. Le cadenas saute tout seul…`, 'Ouvrir', 'mystereRecompense');
+  }
   if (b.id === M.persoFelicitations && felicitationDue(m, S.collection.histoire.etape)) {
     const n = Math.floor(S.collection.histoire.etape / M.felicitationToutesLes) * M.felicitationToutesLes;
     return dire(`${n} quêtes d’histoire réussies : bravo, Coach ! Tu avances vite. Tiens, tu l’as mérité.`, 'Recevoir mon booster rare', 'felicitation');
   }
-  const p = queteProposee(m, b.id);
-  if (p) return dire(p.annonce, 'Accepter la quête mystère', 'mystere');
+  if (cadeauDu(m, b.id, ev)) return dire(M.cadeaux[b.id] ?? 'Tiens, c’est pour toi.', 'Recevoir mon booster', 'cadeauPerso');
+  // « Plus tard » : le personnage retrouve sa fenêtre habituelle jusqu'à ce que le joueur change de lieu.
+  const p = plusTard.has(b.id) ? null : queteProposee(m, b.id, ev);
+  if (p) { ouvrirPetite({ nom: b.nom, image, portrait: !!image, texte: p.annonce, choix: [{ nom: 'Accepter la quête mystère', action: 'mystere' }, { nom: 'Plus tard', action: 'mysterePlusTard' }] }); return true; }
   return false;
+}
+
+const plusTard = new Set<string>();
+
+// Un personnage qui a donné son cadeau propose sa quête quand le joueur revient après l'avoir perdu de vue.
+function verifierEloignement() {
+  const m = mystereDe(S.collection);
+  if (!m.aQuitter.length || !enCours) return;
+  const e = enCours.etat();
+  let change = false;
+  for (const perso of [...m.aQuitter]) {
+    const lieu = Object.values(LIEUX).find((l) => l.objets.some((o) => o.id === perso));
+    const o = lieu?.objets.find((x) => x.id === perso);
+    if (!lieu || !o || perduDeVue(e.lieu, e.x, e.z, lieu.id, o.x, o.z)) change = noterEloignement(m, perso) || change;
+  }
+  if (change) { sauver(S.collection); rafraichirMonde(); }
 }
 
 function fenetreDe(b: Batiment) {
@@ -391,7 +423,7 @@ function fenetreDe(b: Batiment) {
   ouvrirPetite({
     nom: b.nom,
     image: fond ? `${IMG}ui/fonds/${fond}.webp` : null,
-    texte: b.dialogue?.texte ?? (cadeau ? 'Ton cadeau du jour est arrivé !' : n ? `${n} récompense${n > 1 ? 's' : ''} à ouvrir.` : choix.length ? '' : coffre ? 'Le coffre est vide. Tes prochaines récompenses arriveront ici.' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
+    texte: rappelMystere(b.id) || b.dialogue?.texte || (cadeau ? 'Ton cadeau du jour est arrivé !' : n ? `${n} récompense${n > 1 ? 's' : ''} à ouvrir.` : choix.length ? '' : coffre ? 'Le coffre est vide. Tes prochaines récompenses arriveront ici.' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
     choix,
   });
 }
@@ -407,6 +439,7 @@ function surDevant(b: Batiment | null) {
 // Tout ce qui dépend de la sauvegarde : signes d'alerte, objectif en haut, petite fenêtre affichée.
 function rafraichirMonde() {
   if (!couche) return;
+  if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
@@ -525,9 +558,10 @@ function assurerMonde() {
       c.querySelector('#monde-charge')?.remove();
       enCours = m.lancerMonde(scene, {
         depart: memo,
-        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); },
+        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); },
         devant: surDevant,
       });
+      if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };

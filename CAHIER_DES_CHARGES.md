@@ -1882,7 +1882,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   devient un de ses deux choix (à la place de « Aide et support ») et JARVIS prévient le joueur à sa reprise.
   Quête réussie : le personnage est en alerte et remet un booster épique et sa carte mystère (Darius : sa carte ;
   déjà possédée : une carte légendaire). 5 easter eggs au plus dans le jeu (`easterEggsMax`) ; les quatre autres
-  (facteur, forgeron, gardien, forain) sont décrites dans docs/monde-ouvert/CARTE.md, pas encore codées.
+  (facteur, forgeron, gardien, forain) sont codées (08/12/2026, `REGLES.mystere.quetes`) : « La lettre perdue »
+  (Défi du jour 3 jours d'affilée), « Le marteau du champion » (2 cartes Champion du Monde à 3 étoiles ou plus),
+  « Le casier n° 13 » (3 paliers de la saison sportive, récompense à prendre dans le casier caché derrière le
+  Vestiaire, verrouillé jusque-là), « L'invité surprise » (4 quêtes de l'événement en cours ; perdue si l'événement
+  finit). Ces personnages (`persosCadeau`) donnent un booster classique à la première rencontre ; le facteur
+  propose sa quête aussitôt (`propositionImmediate`), les autres quand le joueur revient après les avoir perdus de
+  vue (`distancePerduDeVue`, ou changement de lieu). Choix « Plus tard » : le personnage retrouve sa fenêtre
+  habituelle jusqu'au changement de lieu. Leur carte mystère est une carte légendaire. Détails dans
+  docs/monde-ouvert/CARTE.md.
 - **Mercato saisonnier** (validé le 08/12/2026, pas encore codé) : un double d'une carte de la collection la plus
   récente contre une carte choisie, de même rareté, d'une collection plus ancienne ; un échange par jour ; le
   transfert actuel disparaît.

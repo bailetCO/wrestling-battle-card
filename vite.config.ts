@@ -75,4 +75,6 @@ export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
   plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion(), moduleMonde()],
+  // Les modèles 3D des personnages (src/monde/modeles.ts) sont rangés dans le jeu, pas téléchargés.
+  assetsInclude: ['**/*.glb'],
 });

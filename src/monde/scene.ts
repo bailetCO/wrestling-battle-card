@@ -8,6 +8,7 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
+import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
 import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquettesSerrees, largeurEtiquette } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
@@ -83,9 +84,23 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   };
   // Un personnage (provisoire). `holo` : un hologramme (JARVIS), lumineux et à moitié transparent, sur son socle.
   // Chaque personnage a un nez : il regarde vers sa « porte », et se tourne vers le joueur quand il approche.
-  let tetes: { x: number; z: number; y: number; nez: THREE.Mesh; face: number; angle: number }[] = [];
-  const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0) => {
+  let tetes: { x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D }[] = [];
+  const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
     const y = SOL + (holo ? 2 : 1.85);
+    // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
+    if (aUnModele(id)) {
+      const tete = { x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined as THREE.Object3D | undefined };
+      tetes.push(tete);
+      const ici = decor;
+      chargerModele(id).then((g) => {
+        const boite = new THREE.Box3().setFromObject(g);
+        g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
+        g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
+        g.traverse((o) => { o.castShadow = true; });
+        ici.add(g); tete.corps = g;
+      }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
+      return;
+    }
     const nez = poser(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(holo ? 0xe8fbff : C.blanc, 0.6, holo ? 1 : 0)), x, y, z, false);
     tetes.push({ x, z, y, nez, face, angle: face });
     if (holo) {
@@ -119,7 +134,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
-      if (b.dialogue) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z)); continue; }
+      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
         bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
@@ -186,7 +201,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(0.2, 2.2, 0.3, C.or, b.x - b.l / 2 - 0.1, SOL + 1.1, p / 2 + 0.15, false);
         bloc(0.2, 2.2, 0.3, C.or, b.x + b.l / 2 + 0.1, SOL + 1.1, p / 2 + 0.15, false);
       } else if (b.plat) tapisLutte(b.x, b.z, b.l / 2, SOL + 0.01);
-      else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z));
+      else if (b.dialogue && !b.objet) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
       else {
         bloc(b.l, b.h, b.p, C.bois, b.x, SOL + b.h / 2, b.z);
         bloc(b.l + 0.1, 0.08, b.p + 0.1, C.or, b.x, SOL + b.h + 0.04, b.z, false); // liseré doré : « on peut l'utiliser »
@@ -277,6 +292,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
+    tetes.forEach((t) => t.corps?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
     decor.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     scene.remove(decor);
     decor = new THREE.Group();
@@ -291,10 +308,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
       e.textContent = noms.get(b.id) ?? b.nom;
-      if (b.dialogue) e.classList.add('parle');
+      if (b.dialogue && !b.objet) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
-      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
+      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
     });
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
@@ -425,6 +442,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
       t.nez.position.set(t.x + Math.sin(t.angle) * 0.3, t.y, t.z + Math.cos(t.angle) * 0.3);
       t.nez.rotation.y = t.angle;
+      if (t.corps) t.corps.rotation.y = t.angle;
     }
     // La flèche d'aide : posée autour du personnage, tournée vers l'élément en alerte le plus proche.
     const cible = flecheVisible ? cibleAlerte(perso, lieu.objets, [...alertes]) : null;

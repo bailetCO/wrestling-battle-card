@@ -20,7 +20,7 @@ import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
 import { noterMystereHistoire, noterMystereSaison, mystereDe } from '../mystere';
-import { queteEnCours, queteReussie } from '../../moteur';
+import { progresMystere, queteEnCours, queteReussie } from '../../moteur';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
@@ -330,8 +330,8 @@ export function blocMystere(): string {
   return `<section class="bloc bloc-mystere${q.easterEgg ? ' easter-egg' : ''}">
     <h2><span class="oeuf-mystere" aria-hidden="true"></span> Quête mystère : ${echap(q.titre)}</h2>
     <p>${echap(q.objectif)}.</p>
-    <p class="progres">${jauge([m.enCours.progres, q.but])} ${m.enCours.progres}/${q.but}</p>
-    <p class="note">${fini ? 'Réussie ! Retourne voir le personnage qui te l’a confiée : ta récompense t’attend.' : 'Récompense : un booster épique et une carte mystère.'}</p>
+    <p class="progres">${jauge([progresMystere(m, jourDe()), q.but])} ${progresMystere(m, jourDe())}/${q.but}</p>
+    <p class="note">${fini ? (q.remise ? 'Réussie ! Va chercher ta récompense là où le personnage te l’a dit.' : 'Réussie ! Retourne voir le personnage qui te l’a confiée : ta récompense t’attend.') : 'Récompense : un booster épique et une carte mystère.'}</p>
   </section>`;
 }
 

@@ -89,6 +89,14 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     Alerte d'un personnage : `AFaireMonde.persos`. Ajouter une quête : une ligne dans `REGLES.mystere.quetes`
     (et un nouveau `compte` à noter là où l'événement se produit). Essai : `MYSTERE=1 node outils/apercu-jeu/essai.mjs`
     (l'aperçu expose `window.__mystere(n)` pour faire avancer la quête sans jouer).
+  - **Quêtes mystère 2 à 5 (8 décembre)** : facteur, forgeron, gardien, forain (`persosCadeau`). Cadeau de
+    première rencontre (`cadeauDu`, action `cadeauPerso`), proposition après avoir perdu le personnage de vue
+    (`perduDeVue`, `noterEloignement`, veille d'une seconde dans `monde.ts`), « Plus tard » (`mysterePlusTard`,
+    oublié au changement de lieu), remise dans un autre élément (`remise: 'casier-13'`, `lieuRemise`). Le casier
+    est un élément `objet: true` : il a un texte mais on ne lui dessine pas de bonhomme. Les compteurs sont notés
+    dans `src/page/mystere.ts` (`noterMystereDefi`, `championsEtoiles`, `noterMystereSaison`,
+    `quetesEvenementFaites`). Dans l'essai, `ecarterMystere` prend le cadeau et répond « Plus tard » pour que le
+    tour habituel continue.
   - Une fenêtre du jeu ouverte dans le monde (celle de JARVIS…) efface le rond de Darius, le bouton JARVIS et la flèche.
   - **Finitions de l'étape B (8 décembre)** : `choixMax` (test : aucun élément n'a plus de 2 choix) ; bannières
     des choix (`fondDuChoix`, classe `mc-banniere`) ; étiquettes en icône quand elles se chevauchent
@@ -156,7 +164,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1081 tests après la quête mystère de Darius).
+1. `npm test` : tout passe (1090 tests après les quêtes mystère 2 à 5).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

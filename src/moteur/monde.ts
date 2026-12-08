@@ -76,6 +76,7 @@ export interface Batiment {
   x: number; z: number; l: number; p: number; h: number; rond?: boolean;
   porte: Position;
   interieur?: string; sortie?: boolean; dialogue?: { qui: string; texte: string }; verbe?: string; plat?: boolean;
+  objet?: boolean; // il porte un texte (`dialogue`) mais c'est un objet, pas un personnage (le casier n° 13)
   choix?: Choix[]; // refonte, étape A : les choix de sa fenêtre (sinon un seul choix : son écran)
 }
 // Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
@@ -84,7 +85,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'cadeauPerso' | 'mysterePlusTard';
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }

@@ -79,3 +79,8 @@ validation).
 - Mercato saisonnier : collection la plus récente = Noël ; le joueur choisit sa carte dans la collection Classique.
 - Quêtes des autres personnages : un booster au premier dialogue ; le forgeron, le gardien et le forain proposent
   leur quête quand le joueur revient après les avoir perdus de vue ; le facteur juste après son premier dialogue.
+- Créateurs en personnages : générer les avatars des créateurs (coachs et lutteurs) pour en faire des personnages
+  qui ont une action. Tony = forgeron ; Eric = gardien du Vestiaire ; Jo = une vendeuse de la Boutique (bandages et
+  soins quand un lutteur est blessé, à voir avec la refonte des combats) ; les autres : à proposer par Claude.
+- Premier modèle 3D reçu (3D Jutsu, le gardien) : 111 Ko, 2 848 triangles, sans texture, pièces nommées (tête,
+  bras, jambes). Assez léger pour le téléphone ; essai d'intégration à faire dans l'aperçu.
