@@ -6,13 +6,13 @@ import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CARTES_MERCATO_CHOIX, apercuMercato, doublesMercato, echangesRestants, CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
 import { acheterBooster, acheterChampion, joindreObjets, objetBuff, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
-import { Echange, accepterOffre, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offreFaite, offrePrise, offresDuJour, type VueEchange } from '../club';
+import { Echange, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offrePrise, echangerAuMercato, type VueEchange } from '../club';
 
 
 import { avecIllustration, carteJoueur, niveauDe } from './accueil';
@@ -219,6 +219,7 @@ function noelEnBoosters(jour = jourParis(Date.now())): string {
 
 // Petite carte simple (portrait, nom, rareté) avec une ligne en dessous.
 // Refonte v1 (étape 2) : la mini face de carte (nom, puissance, nation, rareté) et la ligne dessous.
+let mercatoDonne: string | null = null; // le double choisi au Mercato saisonnier
 export function miniCarteLutteur(l: DefLutteur, bas: string, attrs = '', niveau: NiveauCarte = l.rarete): string {
   return `
     <span class="mini-carte nouvelle" data-rarete="${niveau}" ${attrs}>
@@ -249,26 +250,26 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   S.partie = null;
   quitterEchange();
   const jour = jourDe();
-  const offres = offresDuJour(jour).map((o, i) => {
-    const donne = trouverLutteur(o.donne);
-    const demande = trouverLutteur(o.demande);
-    const fait = offreFaite(S.collection, jour, i);
-    const doubles = nbExemplaires(S.collection, o.demande) - 1;
-    const bouton = fait
-      ? '<button class="secondaire petit-bouton" disabled>Fait</button>'
-      : doubles > 0
-        ? `<button class="principal petit-bouton" data-offre="${i}">Transférer</button>`
-        : '<button class="secondaire petit-bouton" disabled>Pas de double</button>';
-    return `
-      <li class="offre ${fait ? 'faite' : ''}">
-        <div class="offre-cartes">
-          <div><small>Tu reçois</small>${miniCarteLutteur(donne, `${echap(donne.origine)} · ${NOM_RARETE[donne.rarete]}${possede(S.collection, donne.id) ? '' : ' · nouvelle'}`)}</div>
-          <span class="offre-fleche" aria-hidden="true">⇄</span>
-          <div><small>Contre ton double</small>${miniCarteLutteur(demande, doubles > 0 ? `Tu en as ${doubles} en trop` : 'Aucun double')}</div>
-        </div>
-        ${bouton}
-      </li>`;
-  }).join('');
+  // Mercato saisonnier : 1) choisir un double de la collection récente, 2) choisir la carte Classique reçue.
+  const restants = echangesRestants(S.collection.mercato, jour);
+  const doublesM = doublesMercato(S.collection);
+  if (mercatoDonne && !doublesM.some((l) => l.id === mercatoDonne)) mercatoDonne = null;
+  const donneM = mercatoDonne ? trouverLutteur(mercatoDonne) : null;
+  const TEXTE_EFFET = { nouvelle: 'Nouvelle carte', monte: 'Elle monte', exemplaire: '+1 exemplaire' };
+  const mercato = restants <= 0
+    ? '<p class="note">Échange du jour fait. Le Mercato rouvre demain.</p>'
+    : !doublesM.length
+      ? '<p class="note">Aucun double de la collection Noël pour l’instant. Reviens avec une carte de Noël en double.</p>'
+      : `<h3 class="mercato-etape">1. Ton double de Noël</h3>
+        <ul class="cartes-jour mercato-doubles">${doublesM.map((l) => `
+          <li><button class="mercato-carte ${l.id === mercatoDonne ? 'choisie' : ''}" data-mercato-donne="${l.id}" aria-pressed="${l.id === mercatoDonne}">
+            ${miniCarteLutteur(l, `${nbExemplaires(S.collection, l.id) - 1} en trop`)}</button></li>`).join('')}</ul>
+        ${donneM ? `<h3 class="mercato-etape">2. Ta carte Classique, en ${NOM_RARETE[donneM.rarete]}</h3>
+        <ul class="cartes-jour mercato-choix">${CARTES_MERCATO_CHOIX.map((l) => {
+          const a = apercuMercato(S.collection, donneM, l);
+          return `<li><button class="mercato-carte" data-mercato-recoit="${l.id}">
+            ${miniCarteLutteur(l, TEXTE_EFFET[a.effet], '', a.niveau)}</button></li>`;
+        }).join('')}</ul>` : '<p class="note">Touche le double que tu veux échanger.</p>'}`;
   const amis = listeAmis(S.collection);
   const listeA = amis.length
     ? `<ul class="amis-liste">${amis.map((a) => `
@@ -344,9 +345,9 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         <p class="note">De nouvelles Légendaires demain.</p>
       </section>
       <section class="bloc boutique-transferts">
-        <h2>Transfert de lutteur</h2>
-        <p>3 offres par jour, chacune une fois : on te transfère un lutteur contre un de tes doubles de même rareté. Nouvelles offres demain.</p>
-        <ul class="offres">${offres}</ul>
+        <h2>Mercato saisonnier</h2>
+        <p>Donne un double d’une carte de la collection Noël et choisis une carte Classique : elle arrive au niveau de ton double. Un échange par jour, et tu gardes toujours un exemplaire de ta carte.</p>
+        ${mercato}
       </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc">
         <h2>Transfert entre amis</h2>
@@ -389,22 +390,42 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       allerSection('[data-boutique-objets]');
     });
   });
-  app.querySelectorAll<HTMLButtonElement>('[data-offre]').forEach((b) =>
+  app.querySelectorAll<HTMLButtonElement>('[data-mercato-donne]').forEach((b) =>
     b.addEventListener('click', () => {
-      const i = Number(b.dataset.offre);
-      const o = offresDuJour(jour)[i];
-      const erreur = accepterOffre(S.collection, jour, i);
-      if (erreur) return refaire(`<p class="alerte">${echap(erreur)}</p>`);
-      sauver(S.collection);
+      mercatoDonne = mercatoDonne === b.dataset.mercatoDonne ? null : b.dataset.mercatoDonne!;
       refaire();
+      allerSection('.boutique-transferts');
+    }));
+  app.querySelectorAll<HTMLButtonElement>('[data-mercato-recoit]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!mercatoDonne) return;
+      const donne: DefLutteur = trouverLutteur(mercatoDonne);
+      const recoit: DefLutteur = trouverLutteur(b.dataset.mercatoRecoit!);
+      const a = apercuMercato(S.collection, donne, recoit);
+      const quoi = a.effet === 'nouvelle' ? `tu reçois <b>${echap(recoit.nom)}</b> en ${NOM_RARETE[a.niveau]}`
+        : a.effet === 'monte' ? `ta carte <b>${echap(recoit.nom)}</b> monte en ${NOM_RARETE[a.niveau]}`
+        : `tu reçois un exemplaire de plus de <b>${echap(recoit.nom)}</b>`;
       const f = ouvrirFenetre(`
-        <h2 class="onomato rouge">TRANSFERT !</h2>
-        <div class="fenetre-carte eclat-fusion">${carteJoueur(trouverLutteur(o.donne))}</div>
-        <p>Tu as reçu <b>${echap(trouverLutteur(o.donne).nom)}</b> contre un double de ${echap(trouverLutteur(o.demande).nom)}.</p>
-        <button class="principal" data-fermer>Continuer</button>`, true);
-      activerReflets(f);
-    }),
-  );
+        <h2>Mercato saisonnier</h2>
+        <div class="fenetre-carte">${miniCarteLutteur(recoit, TEXTE_EFFET[a.effet], '', a.niveau)}</div>
+        <p>Contre un double de ${echap(donne.nom)}, ${quoi}. Un seul échange par jour.</p>
+        <button class="principal" data-mercato-oui>Échanger</button>
+        <button class="secondaire" data-fermer>Annuler</button>`, true);
+      f.querySelector('[data-mercato-oui]')?.addEventListener('click', () => {
+        const r = echangerAuMercato(S.collection, jour, donne.id, recoit.id);
+        fermerFenetre();
+        if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
+        mercatoDonne = null;
+        sauver(S.collection);
+        refaire();
+        const g = ouvrirFenetre(`
+          <h2 class="onomato rouge">TRANSFERT !</h2>
+          <div class="fenetre-carte eclat-fusion">${carteJoueur(recoit)}</div>
+          <p>${r.effet === 'nouvelle' ? `<b>${echap(recoit.nom)}</b> rejoint ta collection en ${NOM_RARETE[r.niveau]}` : r.effet === 'monte' ? `<b>${echap(recoit.nom)}</b> monte en ${NOM_RARETE[r.niveau]}` : `Un exemplaire de plus de <b>${echap(recoit.nom)}</b>`}, contre un double de ${echap(donne.nom)}.</p>
+          <button class="principal" data-fermer>Continuer</button>`, true);
+        activerReflets(g);
+      });
+    }));
   app.querySelectorAll<HTMLButtonElement>('[data-acheter-buff]').forEach((b) =>
     b.addEventListener('click', () => {
       const t = Number(b.dataset.acheterBuff);

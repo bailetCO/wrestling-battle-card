@@ -34,7 +34,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Boutique | Boosters (marchand) | Boutique : Boosters ; Légendaires en Champion | Relié (B3) |
 | Boutique | Objets et buffs (marchand) | Boutique : Objets ; Buffs | Relié (B3) |
 | Boutique | Offres et pièces (marchand) | Boutique : Offre du jour ; Pièces (achats en euros coupés dans l'aperçu) | Relié (B3) |
-| Boutique | Mercato saisonnier (marchand) | Aujourd'hui : Transfert de lutteur. À venir : échanger des cartes de la saison la plus récente contre des cartes de même valeur d'anciennes saisons | Relié (B3) ; nouvelle règle à écrire |
+| Boutique | Mercato saisonnier (marchand) | Un double de la collection la plus récente (Noël) contre une carte Classique au même niveau, un échange par jour | Fait (08/12) |
 | Boutique | Stand d'événement (marchand) | Marché de Noël, Stand Nemea : seulement pendant l'événement | Relié (B3) |
 | Vestiaire | Casiers | Collection entière (`#collection`) | Relié |
 | Vestiaire | Coffre des récompenses | Récompenses à ouvrir, sur place | Relié ; alerte (aussi sur la porte du Vestiaire) |
@@ -233,15 +233,14 @@ panneau. Pendant les essais, le pont est ouvert d'emblée ; le verrouillage par 
 (après la première saison, puis à chaque saison) viendront ensuite. Ces combats ne comptent ni pour la Carrière ni
 pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
 
-## Mercato saisonnier (validé le 8 décembre, pas encore codé)
+## Mercato saisonnier (codé le 8 décembre)
 
-Le joueur donne un double d'une carte de la **collection** la plus récente (aujourd'hui : Noël) et choisit une
-carte de même rareté dans la collection Classique (la série de base devient un livret, on n'y choisit pas). Un échange par jour. Le transfert actuel (un double contre un lutteur proposé)
-disparaît.
+À la Boutique, rayon « Mercato saisonnier » (le marchand du même nom y mène). Un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`.
+L'ancien transfert (3 offres par jour) a disparu. Essai : `MERCATO=1 node outils/apercu-jeu/essai.mjs` ; dans l'aperçu, la partie
+fictive a deux cartes de Noël en double pour essayer.
 
 ## Questions ouvertes (à poser à Corentin)
 
 1. Quêtes mystère : confirmer les détails pris en codant (ci-dessus) ; répartition des autres créateurs.
-2. Mercato saisonnier : que veut dire « même valeur » (même rareté ?), combien d'échanges par jour, et que devient
-   le transfert actuel (un double contre un autre lutteur) ?
+2. Mercato saisonnier : répondu et codé (voir plus haut).
 3. Technique pour l'habillage du monde en 3D : modèles 3D, ou illustrations posées dans le décor ?

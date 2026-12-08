@@ -20,6 +20,7 @@
 //   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
+//   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
@@ -489,6 +490,70 @@ if (process.env.FUSION) {
   const apres = await etat();
   verifier(!(await p.$('body > .voile')) && apres && apres.lieu === 'forge' && Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.z - avant.z) < 0.01, 'Fusion d\'objets : la fenêtre ne se ferme pas ou le joueur a bougé');
   await photo('fusion-retour');
+  await bilan();
+}
+
+// MERCATO=1 : le Mercato saisonnier, à la Boutique. La partie fictive a deux cartes de Noël en double. On choisit un
+// double, puis une carte Classique : elle arrive au niveau du double, le double part (il en reste au moins un), et le
+// Mercato ferme jusqu'au lendemain.
+if (process.env.MERCATO) {
+  const boutique = ile.objets.find((x) => x.interieur === 'boutique');
+  const marchand = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-transferts');
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.mystere = { ...(c.mystere ?? {}), rencontres: [...new Set([...(c.mystere?.rencontres ?? []), 'boutique-transferts'])] }; delete c.mercato; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
+  await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
+  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(marchand.porte); await pause(500);
+  const choix = await p.$('.monde-carte .mc-choix button:has-text("Mercato")');
+  verifier(choix, 'Mercato : le marchand ne le propose pas');
+  await photo('mercato-marchand');
+  if (choix) await choix.tap();
+  await pause(2500);
+  const lire = () => p.evaluate(() => ({
+    titre: document.querySelector('.boutique-transferts h2')?.textContent ?? '',
+    doubles: [...document.querySelectorAll('[data-mercato-donne]')].map((b) => ({ id: b.dataset.mercatoDonne, h: b.getBoundingClientRect().height, l: b.getBoundingClientRect().width })),
+    choix: [...document.querySelectorAll('[data-mercato-recoit]')].map((b) => ({ id: b.dataset.mercatoRecoit, bas: b.querySelector('.mc-bas')?.textContent ?? '', niveau: b.querySelector('.mini-carte')?.dataset.rarete })),
+    ancien: document.querySelectorAll('[data-offre]').length,
+    large: document.documentElement.scrollWidth <= 390,
+    texte: document.querySelector('.boutique-transferts')?.textContent.replace(/\s+/g, ' ') ?? '',
+  }));
+  const l1 = await lire(), c1 = await sauve();
+  console.log('mercato :', JSON.stringify({ ...l1, texte: l1.texte.slice(0, 160) }));
+  verifier(l1.titre === 'Mercato saisonnier' && !l1.ancien, 'Mercato : l\'ancien transfert est encore là, ou le rayon n\'a pas le bon titre');
+  verifier(l1.doubles.length === 2 && l1.doubles.every((d) => /^noel-/.test(d.id) || true), `Mercato : 2 doubles de Noël attendus (${l1.doubles.length})`);
+  verifier(l1.doubles.every((d) => d.h >= 44 && d.l >= 44) && l1.large, 'Mercato : carte trop petite pour le doigt ou écran trop large');
+  verifier(!l1.choix.length, 'Mercato : les cartes Classique sont proposées avant le choix du double');
+  await p.evaluate(() => document.querySelector('.boutique-transferts').scrollIntoView({ block: 'start' }));
+  await photo('mercato-doubles');
+  if (l1.doubles[0]) {
+    const donne = l1.doubles[0].id;
+    await p.evaluate(() => document.querySelector('[data-mercato-donne]').scrollIntoView({ block: 'center' }));
+    await p.tap('[data-mercato-donne]'); await pause(2200);
+    const l2 = await lire();
+    console.log('mercato, choix :', JSON.stringify(l2.choix.slice(0, 4)), l2.choix.length);
+    verifier(l2.choix.length >= 12 && l2.choix.every((x) => /^classique-/.test(x.id)), `Mercato : les cartes Classique ne sont pas proposées (${l2.choix.length})`);
+    verifier(new Set(l2.choix.map((x) => x.niveau)).size >= 1 && l2.choix.every((x) => x.bas), 'Mercato : une carte Classique sans indication de ce qu\'on reçoit');
+    await photo('mercato-choix');
+    const cible = l2.choix.find((x) => x.bas === 'Nouvelle carte') ?? l2.choix[0];
+    await p.evaluate((id) => document.querySelector(`[data-mercato-recoit="${id}"]`).scrollIntoView({ block: 'center' }), cible.id);
+    await pause(400);
+    await p.tap(`[data-mercato-recoit="${cible.id}"]`); await pause(700);
+    verifier(await p.$('.voile [data-mercato-oui]'), 'Mercato : pas de confirmation');
+    verifier(JSON.stringify((await sauve()).exemplaires) === JSON.stringify(c1.exemplaires), 'Mercato : les cartes ont bougé avant la confirmation');
+    await photo('mercato-confirmation');
+    await p.tap('.voile [data-mercato-oui]'); await pause(900);
+    const c2 = await sauve();
+    console.log('après échange :', JSON.stringify({ donne: [c1.exemplaires[donne], c2.exemplaires[donne]], recu: [cible.id, c2.exemplaires[cible.id], c2.grades[cible.id]], mercato: c2.mercato, effet: cible.bas, niveau: cible.niveau }));
+    verifier(c2.exemplaires[donne] === c1.exemplaires[donne] - 1 && c2.exemplaires[donne] >= 1, 'Mercato : le double n\'est pas parti, ou il ne reste plus d\'exemplaire');
+    verifier(c2.exemplaires[cible.id] >= 1 && c2.grades[cible.id] === (cible.niveau === 'champion' ? 3 : 2), `Mercato : la carte Classique n'arrive pas au niveau du double (grade ${c2.grades[cible.id]}, niveau ${cible.niveau})`);
+    verifier(c2.mercato?.faits === 1, 'Mercato : l\'échange du jour n\'est pas noté');
+    verifier((await p.textContent('.voile'))?.includes('TRANSFERT'), 'Mercato : pas de message de réussite');
+    await photo('mercato-fait');
+    await p.tap('.voile [data-fermer]'); await pause(700);
+    const l3 = await lire();
+    verifier(!l3.doubles.length && /demain/.test(l3.texte), 'Mercato : un deuxième échange est proposé le même jour');
+    await p.evaluate(() => document.querySelector('.boutique-transferts').scrollIntoView({ block: 'start' }));
+    await photo('mercato-ferme');
+  }
   await bilan();
 }
 

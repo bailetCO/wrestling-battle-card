@@ -200,4 +200,7 @@ validation).
     dialogues, les sponsors qui partent annoncent les nouveaux, et les nouveaux remercient les anciens de leur travail.
   - Mercato saisonnier : plan confirmé (un double de Noël contre une carte Classique de même rareté, un échange par
     jour, l'ancien transfert disparaît de la Boutique).
+  - Mercato, niveau de la carte reçue (réponse de Corentin, 08/12) : **même niveau que le double** (un double
+    Légendaire donne la carte Classique en Légendaire, un double Champion du Monde en Champion du Monde ; déjà
+    possédée à ce niveau ou plus haut : un exemplaire en plus). Codé le 08/12.
   - Îlot du vieux sage : il se débloque en finissant la Carrière 2 fois (2 cycles complets).

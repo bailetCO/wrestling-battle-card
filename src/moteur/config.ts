@@ -412,7 +412,6 @@ export const REGLES = {
     recapPartFort: 0.75,
     recapPartLeger: 0.5,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
-    offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.
     multiplicateurApresTutoriel: 2,
   },
@@ -943,6 +942,9 @@ export const REGLES = {
     perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
     paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
   },
+  // Mercato saisonnier (Corentin, 08/12/2026 ; règles dans src/moteur/mercato.ts) : un double de la collection la plus
+  // récente contre une carte Classique au même niveau, `parJour` échange(s) par jour.
+  mercato: { parJour: 1 },
   // Les ponts entre les îles et leurs gardiens fantômes (Corentin, 08/12/2026 ; règles dans src/moteur/ponts.ts).
   // Par pont, les fantômes dans l'ordre où on les rencontre. `carte` : le lutteur qu'ils jouent ; `niveau` : la force
   // de l'ordinateur ; `grade` : le niveau de leur carte (1 Épique, 2 Légendaire, 3 Champion du Monde) ; `pieces` :

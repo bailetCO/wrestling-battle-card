@@ -70,9 +70,8 @@ export const LIEUX: Record<string, Lieu> = {
       { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
       { nom: 'Offre du jour', ecran: '#boutique', partie: '.boutique-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
-    // Le Mercato saisonnier (Corentin, 08/12/2026) : aujourd'hui il ouvre les transferts actuels ; sa règle d'échange
-    // entre saisons reste à écrire (CARTE.md).
-    perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double qui traîne ? Je l’échange contre un autre lutteur.', [
+    // Le Mercato saisonnier (Corentin, 08/12/2026) : un double de Noël contre une carte Classique (src/moteur/mercato.ts).
+    perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double de Noël qui traîne ? Je l’échange contre la carte Classique de ton choix.', [
       { nom: 'Voir le Mercato', ecran: '#boutique', partie: '.boutique-transferts' }]),
     // Le stand d'événement est tenu par deux forains, côte à côte : Marwan et Johnny (Noël, Nemea). Yalouz et Yanis les
     // remplaceront pendant l'événement Yalouz. La quête mystère du stand est confiée par le premier.

@@ -169,11 +169,12 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1115 tests après la fusion d'objets).
+1. `npm test` : tout passe (1132 tests après le Mercato saisonnier).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
    - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
+   - `MERCATO=1 node outils/apercu-jeu/essai.mjs` : le Mercato saisonnier de la Boutique (un échange) ;
    - `EDITION=1 node outils/apercu-jeu/essai.mjs` : le stand « édition limitée » Nemea (un achat) ;
    - `PONT=1 node outils/apercu-jeu/essai.mjs` : le pont de l'Île Montagne (entrée, défi de Tengiz impossible à fermer,
      un combat joué, retour, pont libre, Île Montagne, retour au village) : 3 à 5 min.

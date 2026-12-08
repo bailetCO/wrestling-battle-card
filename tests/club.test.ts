@@ -2,9 +2,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trouverLutteur } from '../src/moteur/config';
 import { nbExemplaires, nouvelleCollection, type Collection } from '../src/page/collection';
-import { Echange, accepterOffre, jourDe, listeAmis, noterAmi, offreFaite, offresDuJour } from '../src/page/club';
+import { Echange, jourDe, listeAmis, noterAmi } from '../src/page/club';
 import type { Salle } from '../src/page/enligne';
 
 function salleMemoire() {
@@ -49,34 +48,8 @@ test('amis : un combat n\'est compté qu\'une fois, la liste est triée par date
   assert.equal(l[0].defaites, 1);
 });
 
-test('marchand : 3 offres par jour, les mêmes pour tous, même rareté, cartes différentes', () => {
-  const j = '2026-11-24';
-  assert.deepEqual(offresDuJour(j), offresDuJour(j));
-  assert.notDeepEqual(offresDuJour(j), offresDuJour('2026-11-25'));
-  for (const jour of ['2026-11-24', '2026-11-25', '2026-12-01', '2027-01-01']) {
-    const o = offresDuJour(jour);
-    assert.equal(o.length, 3);
-    for (const x of o) {
-      assert.notEqual(x.donne, x.demande);
-      assert.equal(trouverLutteur(x.donne).rarete, trouverLutteur(x.demande).rarete);
-    }
-  }
+test('jourDe : la date du jour sous la forme 2026-11-05', () => {
   assert.match(jourDe(new Date(2026, 10, 5)), /^2026-11-05$/);
-});
-
-test('marchand : il faut un double, une seule fois par offre et par jour', () => {
-  const j = '2026-11-24';
-  const o = offresDuJour(j)[0];
-  const c = coach('A', { [o.demande]: 1 });
-  assert.ok(accepterOffre(c, j, 0)); // pas de double
-  c.exemplaires[o.demande] = 2;
-  assert.equal(accepterOffre(c, j, 0), null);
-  assert.equal(nbExemplaires(c, o.demande), 1);
-  assert.equal(nbExemplaires(c, o.donne), 1);
-  assert.ok(offreFaite(c, j, 0));
-  c.exemplaires[o.demande] = 3;
-  assert.ok(accepterOffre(c, j, 0)); // déjà fait aujourd'hui
-  assert.equal(offreFaite(c, '2026-11-25', 0), false);
 });
 
 test('échange : chacun propose un double, les deux acceptent, les cartes changent de main', async () => {

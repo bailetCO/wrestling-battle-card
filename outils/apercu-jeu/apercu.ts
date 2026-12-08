@@ -8,7 +8,7 @@ import { demarrerPaquets } from './paquets';
 import { nouvelleCollection, ouvrirBooster, type Collection } from '../../src/page/collection';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
-import { REGLES } from '../../src/moteur';
+import { CARTES_NOEL, REGLES } from '../../src/moteur';
 import { LIEUX } from '../../src/monde/lieux';
 import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
 
@@ -48,6 +48,20 @@ if (!lire(CLE_DEFI)) {
     c.combatsOrdi = Math.max(c.combatsOrdi ?? 0, REGLES.chrono.combatsSansChrono);
     ecrire(CLE, JSON.stringify(c));
     ecrire(CLE_DEFI, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
+// Mercato saisonnier : la partie fictive a deux cartes de Noël en double (une Légendaire, une Champion du Monde),
+// une seule fois, pour essayer l'échange.
+const CLE_MERCATO = 'apercu-mercato-v1';
+if (!lire(CLE_MERCATO)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    for (const r of ['legendaire', 'champion'] as const) {
+      const l = CARTES_NOEL.find((x) => x.rarete === r);
+      if (l) c.exemplaires[l.id] = Math.max(c.exemplaires[l.id] ?? 0, 3);
+    }
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_MERCATO, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
 if (!location.hash) location.replace('#monde');
