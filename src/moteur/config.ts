@@ -944,7 +944,7 @@ export const REGLES = {
     persosCadeau: ['facteur', 'forge-forgeron', 'vestiaire-gardien', 'boutique-evenement'],
     persosEvenement: ['boutique-evenement'],
     propositionImmediate: ['facteur'],
-    boosterCadeau: 'classique',
+    boosterCadeau: 'rare',
     distancePerduDeVue: 14,
     etoilesMin: 3,
     // Ce que dit chaque personnage en donnant son cadeau de première rencontre.

@@ -1886,7 +1886,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   (Défi du jour 3 jours d'affilée), « Le marteau du champion » (2 cartes Champion du Monde à 3 étoiles ou plus),
   « Le casier n° 13 » (3 paliers de la saison sportive, récompense à prendre dans le casier caché derrière le
   Vestiaire, verrouillé jusque-là), « L'invité surprise » (4 quêtes de l'événement en cours ; perdue si l'événement
-  finit). Ces personnages (`persosCadeau`) donnent un booster classique à la première rencontre ; le facteur
+  finit). Ces personnages (`persosCadeau`) donnent un booster rare à la première rencontre ; le facteur
   propose sa quête aussitôt (`propositionImmediate`), les autres quand le joueur revient après les avoir perdus de
   vue (`distancePerduDeVue`, ou changement de lieu). Choix « Plus tard » : le personnage retrouve sa fenêtre
   habituelle jusqu'au changement de lieu. Leur carte mystère est une carte légendaire. Détails dans

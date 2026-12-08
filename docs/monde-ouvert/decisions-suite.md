@@ -87,3 +87,8 @@ validation).
 - Déplacements et interactions du monde : validés par Corentin après essai. La petite fenêtre d'action (devant un
   personnage ou un objet) se pose en haut de l'écran, très légèrement transparente : le jeu se joue à deux pouces,
   en portrait, surtout dans les deux tiers bas ; un choix dans cette fenêtre est un appui occasionnel.
+- Réponses de Corentin (8 décembre, suite) : fenêtre d'action un peu plus transparente, et davantage quand elle est
+  haute ; « 3 étoiles » = au moins 3 étoiles au total ; cadeau de première rencontre = booster rare ; carte mystère
+  = la carte du créateur qui incarne le personnage ; quête du forain reproposée quand l'événement de la marque
+  revient ; « Plus tard » gardé. Rôles de tous les créateurs : tableau dans CARTE.md.
+
