@@ -4,6 +4,7 @@
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
 import type { Batiment, Lieu } from '../moteur/monde';
+import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, DEPART, maison, perso } from './ile-principale';
 
@@ -21,21 +22,31 @@ const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
   // Stand Yalouz (1er au 15 janvier 2027) : il peut être ouvert en même temps qu'un autre stand (src/moteur/stands.ts).
   { nom: 'Stand Yalouz', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'yalouz' }];
 
+const PONT = { l: 5, p: 40 };
 // Un pont : une longue passerelle nord-sud (on avance vers le haut de l'écran). Au sud, le retour vers l'île de départ ;
 // au nord, l'île d'arrivée ; entre les deux, ses gardiens fantômes, qui barrent toute la largeur tant qu'ils ne sont
 // pas battus (src/moteur/ponts.ts). `zs` : la place de chaque gardien, du premier (au sud) au dernier.
-function pont(id: string, nom: string, depuis: { lieu: string; objet: string; nom: string }, jusqua: { lieu: string; objet: string; nom: string }, zs: number[]): Lieu {
-  const l = 5, p = 40;
+// `jusqua` peut aussi être un élément tout fait (l'entrée de la Route des Nations ouvre la Carrière) ; `autres` :
+// des personnages posés sur le pont.
+function pont(id: string, nom: string, depuis: { lieu: string; objet: string; nom: string }, jusqua: { lieu: string; objet: string; nom: string } | Batiment, zs: number[], autres: Batiment[] = []): Lieu {
+  const l = PONT.l, p = PONT.p;
   const bout = (idBout: string, vers: { lieu: string; objet: string; nom: string }, z: number, cote: 'nord' | 'sud'): Batiment =>
     maison(idBout, vers.nom, null, 0, z, 2.4, 0.4, 0.05, cote, { plat: true, vers: { lieu: vers.lieu, objet: vers.objet }, verbe: `Aller · ${vers.nom}` });
   return { id, nom, decor: 'pont', limite: { l, p }, depart: { x: 0, z: p / 2 - 5 }, objets: [
-    bout('pont-vers-village', depuis, p / 2 - 0.2, 'nord'), bout('pont-vers-arrivee', jusqua, -p / 2 + 0.2, 'sud'),
-    ...gardiensDuPont(id).map((g, i) => maison(g.perso, g.nom, null, 0, zs[i], l, 0.9, 1.8, 'sud', { gardien: true, dialogue: { qui: g.nom, texte: g.texte }, choix: [{ nom: 'Combattre', action: 'gardien' }] })),
+    bout('pont-vers-village', depuis, p / 2 - 0.2, 'nord'), 'id' in jusqua ? jusqua : bout('pont-vers-arrivee', jusqua, -p / 2 + 0.2, 'sud'),
+    ...gardiensDuPont(id).map((g, i) => maison(g.perso, g.nom, null, 0, zs[i], l, 0.9, 1.8, 'sud', { gardien: true, ...(g.laissePasser ? { vivant: true } : {}), dialogue: { qui: g.nom, texte: g.texte }, choix: [{ nom: g.equipe ? 'Choisir mon lutteur' : 'Combattre', action: 'gardien' }] })),
+    ...autres,
   ] };
 }
 
 export const LIEUX: Record<string, Lieu> = {
   'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [0]),
+  // La Route des Nations (08/12/2026) : un chemin à l'est du village. Cocoach barre le passage une fois (combat avec un
+  // lutteur de l'équipe, gagné ou perdu il s'écarte) ; au bout, l'entrée de la Route ouvre la Carrière. Ensuite Cocoach
+  // attend près de l'entrée et félicite le joueur à chaque nation battue (src/moteur/route-nations.ts).
+  'pont-nations': pont('pont-nations', 'Route des Nations', { lieu: 'ile', objet: 'pont-nations', nom: 'Île principale' },
+    maison('nations-entree', 'Route des Nations', '#arene', 0, -PONT.p / 2 + 0.2, 2.4, 0.4, 0.05, 'sud', { plat: true, verbe: 'Entrer sur la Route' }), [0],
+    [perso(REGLES.routeNations.perso, 'Cocoach', 1.7, -15, 'ouest', REGLES.routeNations.attente, [{ nom: 'Parler à Cocoach', action: 'nations' }])]),
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
   montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, depart: { x: 0, z: 20 }, objets: [

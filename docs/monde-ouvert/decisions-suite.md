@@ -220,3 +220,8 @@ validation).
   - Prompts des 30 objets Yalouz (3 planches de 10) : lot `outils/pieces-a-joindre/lots/yalouz-objets.json`, page
     https://claude.ai/artifact/3G51654UDqUmxSGzLPxoSa. Une fois les planches arrivées : les découper en
     `public/ui/icones/objet-yalouz-….webp` et brancher `imageObjet` (comme Nemea).
+  - **Cocoach devant la Route des Nations** (réponses de Corentin du 8 décembre) : adversaire = sa carte Classique ;
+    le joueur choisit son lutteur dans son équipe ; gagné ou perdu, un conseil et le passage s'ouvre (40 pièces si
+    gagné) ; à chaque nation battue, 20 pièces et une astuce de jeu. Codé : chemin `pont-nations` à l'est du village,
+    essai `NATIONS=1 node outils/apercu-jeu/essai.mjs`. Les 12 astuces sont dans `REGLES.routeNations.astuces` :
+    à faire relire par Corentin.

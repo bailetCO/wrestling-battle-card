@@ -9,7 +9,15 @@ import type { Hasard } from './hasard';
 import type { Niveau } from './ia';
 import { OBJETS_CLASSIQUES, lireObjet } from './objets';
 
-export interface Gardien { perso: string; nom: string; carte: string; niveau: Niveau; grade: number; pieces: number; objetNiveau?: number; texte: string }
+export interface Gardien {
+  perso: string; nom: string; carte: string; niveau: Niveau; grade: number; pieces: number; objetNiveau?: number; texte: string;
+  /** Il laisse passer après le combat, gagné ou perdu (Cocoach devant la Route des Nations) ; les pièces restent pour une victoire. */
+  laissePasser?: boolean;
+  /** Le joueur choisit son lutteur dans son équipe (sinon : son coach). */
+  equipe?: boolean;
+  /** Ce qu'il dit après le combat. */
+  conseil?: { gagne: string; perdu: string };
+}
 /** Les gardiens battus sur chaque pont (ils se battent dans l'ordre : un nombre suffit). */
 export type EtatPonts = Record<string, number>;
 
@@ -59,12 +67,16 @@ export const gardiensPartis = (e: EtatPonts | undefined, R: ReglesPonts = P): st
 
 /** Fin d'un combat contre un fantôme. Gagné contre le prochain gardien du pont : il est battu, ses pièces sont
  * gagnées, et son objet (un objet classique de son niveau, tiré au hasard) s'il en donne un. Sinon rien ne change. */
-export function finGardien(e: EtatPonts | undefined, perso: string, gagne: boolean, hasard: Hasard, R: ReglesPonts = P): { etat: EtatPonts; pieces: number; objet: string | null } {
+export function finGardien(e: EtatPonts | undefined, perso: string, gagne: boolean, hasard: Hasard, R: ReglesPonts = P): { etat: EtatPonts; pieces: number; objet: string | null; passe: boolean; conseil: string | null } {
   const etat = { ...(e ?? {}) };
   const g = gardienDe(perso, R);
-  if (!gagne || !g || g.rang !== gardiensBattus(e, g.pont, R)) return { etat, pieces: 0, objet: null };
+  if (!g || g.rang !== gardiensBattus(e, g.pont, R)) return { etat, pieces: 0, objet: null, passe: false, conseil: null };
+  const conseil = g.gardien.conseil ? (gagne ? g.gardien.conseil.gagne : g.gardien.conseil.perdu) : null;
+  // Un gardien qui « laisse passer » s'écarte après le combat, gagné ou perdu ; pièces et objet restent pour une victoire.
+  if (!gagne && !g.gardien.laissePasser) return { etat, pieces: 0, objet: null, passe: false, conseil };
   etat[g.pont] = g.rang + 1;
+  if (!gagne) return { etat, pieces: 0, objet: null, passe: true, conseil };
   const choix = g.gardien.objetNiveau ? OBJETS_CLASSIQUES.filter((id) => lireObjet(id)?.niveau === g.gardien.objetNiveau) : [];
   const objet = choix.length ? choix[Math.min(choix.length - 1, Math.floor(hasard() * choix.length))] : null;
-  return { etat, pieces: g.gardien.pieces, objet };
+  return { etat, pieces: g.gardien.pieces, objet, passe: true, conseil };
 }

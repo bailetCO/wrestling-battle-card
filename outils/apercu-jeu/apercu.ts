@@ -5,7 +5,8 @@
 
 import './garde-reseau'; // en premier : aucun autre site joignable
 import { demarrerPaquets } from './paquets';
-import { nouvelleCollection, ouvrirBooster, type Collection } from '../../src/page/collection';
+import { nouvelleCollection, ouvrirBooster, possede, type Collection } from '../../src/page/collection';
+import { equipeDe, placesEquipe } from '../../src/page/mon-equipe';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { CARTES_NOEL, REGLES } from '../../src/moteur';
@@ -62,6 +63,20 @@ if (!lire(CLE_MERCATO)) {
     }
     ecrire(CLE, JSON.stringify(c));
     ecrire(CLE_MERCATO, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
+// Mon équipe : la partie fictive y met ses premières cartes (une seule fois), pour essayer le choix du lutteur devant
+// Cocoach, sur la Route des Nations.
+const CLE_EQUIPE = 'apercu-equipe-v1';
+if (!lire(CLE_EQUIPE)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    if (!equipeDe(c).length) {
+      const cartes = Object.keys(c.exemplaires).filter((id) => possede(c, id)).slice(0, placesEquipe(c));
+      c.equipe = { ...(c.equipe ?? { coach: null }), lutteurs: cartes };
+    }
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_EQUIPE, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
 if (!location.hash) location.replace('#monde');

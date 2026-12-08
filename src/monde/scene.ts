@@ -222,11 +222,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     for (const b of visibles()) {
       courant = b.id;
-      if (b.vers) { // les deux bouts : un paillasson doré et un portique
+      if (b.vers || (b.plat && !b.dialogue)) { // les deux bouts : un paillasson doré et un portique
         aplat(new THREE.PlaneGeometry(b.l, 1), C.or, SOL + 0.01, b.x, b.z);
         for (const k of [-1, 1]) bloc(0.3, 3, 0.3, C.tronc, k * (l / 2 + 0.25), SOL + 1.5, b.z);
         bloc(l + 0.8, 0.35, 0.4, C.or, 0, SOL + 3.1, b.z, false);
-      } else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.blanc, !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
+      } else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.blanc, !!b.gardien && !b.vivant, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
     }
   }
 

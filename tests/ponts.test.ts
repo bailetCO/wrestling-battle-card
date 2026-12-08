@@ -48,7 +48,7 @@ test('Pont : une victoire bat le gardien, donne ses pièces, et le suivant atten
 
 test('Pont : une défaite ne change rien et ne rapporte rien', () => {
   const r = finGardien({ [PONT]: 1 }, deux.perso, false, () => 0, R);
-  assert.deepEqual(r, { etat: { [PONT]: 1 }, pieces: 0, objet: null });
+  assert.deepEqual(r, { etat: { [PONT]: 1 }, pieces: 0, objet: null, passe: false, conseil: null });
 });
 
 test('Pont : le dernier gardien donne en plus un objet classique de niveau I, et le pont est libre', () => {
@@ -93,8 +93,9 @@ test('Pont, dans le monde : chaque gardien est posé sur son pont, barre toute l
     // dans l'ordre depuis le départ (au sud) : le premier gardien est le plus au sud
     assert.deepEqual(zs, [...zs].sort((a, b) => b - a));
     assert.ok(lieu.depart.z > zs[0]);
+    // deux passages vers une île ; la Route des Nations n'en a qu'un : son autre bout ouvre la Carrière
     const sorties = lieu.objets.filter((o) => o.vers);
-    assert.equal(sorties.length, 2);
+    assert.equal(sorties.length + lieu.objets.filter((o) => o.plat && o.ecran).length, 2);
     for (const s of sorties) assert.ok(LIEUX[s.vers!.lieu]?.objets.some((o) => o.id === s.vers!.objet && o.vers?.lieu === pont), s.id);
   }
 });

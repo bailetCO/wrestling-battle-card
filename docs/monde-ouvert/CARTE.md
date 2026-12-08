@@ -233,6 +233,10 @@ panneau. Pendant les essais, le pont est ouvert d'emblée ; le verrouillage par 
 (après la première saison, puis à chaque saison) viendront ensuite. Ces combats ne comptent ni pour la Carrière ni
 pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
 
+## Route des Nations et Cocoach (codé le 8 décembre)
+
+**Route des Nations et Cocoach** (Corentin, 08/12/2026) : un chemin part de l'est du village, sous l'École des lutteurs. Au milieu, **Cocoach** barre le passage une seule fois : dialogue puis combat impossible à refuser. Le joueur **choisit son lutteur dans son équipe** (équipe vide : son coach) et affronte la carte Classique de Cocoach (ordinateur facile). **Gagné ou perdu, Cocoach donne un conseil et s'écarte pour de bon** ; 40 pièces seulement si le combat est gagné, pas de nouveau combat. Au bout du chemin, l'entrée de la Route ouvre la **Carrière**. Ensuite Cocoach attend près de l'entrée : à **chaque nation battue en Carrière**, il félicite le joueur une fois, avec **20 pièces par nation** et **une astuce de jeu** (une par nation, 12 en tout). Chiffres et textes : `REGLES.ponts['pont-nations']` et `REGLES.routeNations` ; règles : `src/moteur/ponts.ts` et `src/moteur/route-nations.ts`.
+
 ## Mercato saisonnier (codé le 8 décembre)
 
 À la Boutique, rayon « Mercato saisonnier » (le marchand du même nom y mène). Un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`.

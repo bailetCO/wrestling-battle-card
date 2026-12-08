@@ -967,6 +967,38 @@ export const REGLES = {
       { perso: 'fantome-tengiz', nom: 'Tengiz, le fantôme', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, objetNiveau: 1,
         texte: 'Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu sur le tapis. En garde !' },
     ] },
+    // La Route des Nations (Corentin, 08/12/2026) : Cocoach barre le passage une seule fois. Le joueur choisit son
+    // lutteur dans son équipe ; gagné ou perdu, Cocoach donne un conseil et s'écarte pour de bon (pièces si gagné).
+    'pont-nations': { gardiens: [
+      { perso: 'route-cocoach', nom: 'Cocoach', carte: 'classique-cocoach', niveau: 'facile', grade: 1, pieces: 40, laissePasser: true, equipe: true,
+        texte: 'Stop, Coach ! Derrière moi commence la Route des Nations : douze nations, les meilleurs lutteurs du monde. Avant de te laisser passer, je veux voir ce que vaut ton équipe. Choisis ton lutteur !',
+        conseil: {
+          gagne: 'Beau combat ! Retiens ceci pour la Route : garde ton endurance dans le vert, une action y réussit toujours. La route est à toi.',
+          perdu: 'Ne baisse pas la tête : on apprend plus dans une défaite. Passe à l’École des lutteurs revoir « qui bat qui », puis lance-toi : la route est à toi.',
+        } },
+    ] },
+  },
+  // Sur la Route des Nations, Cocoach félicite le joueur à chaque nation battue en Carrière : quelques pièces et une
+  // astuce pour la suite (Corentin, 08/12/2026). Une astuce par nation battue, dans l'ordre ; la dernière sert ensuite.
+  routeNations: {
+    perso: 'nations-cocoach',
+    pieces: 20,
+    accueil: 'La Route des Nations est devant toi, Coach. Bats une nation entière et reviens me voir : j’aurai quelques pièces et un conseil pour la suite.',
+    attente: 'Continue sur la Route, Coach. Reviens me voir quand tu auras battu une nouvelle nation.',
+    astuces: [
+      'L’attaque bat la feinte, la feinte bat la défense et le contre, la défense bat l’attaque. Devine ce que prépare l’adversaire !',
+      'Surveille ta barre d’endurance : dans le vert, ton action réussit toujours. Dans le rouge, elle rate souvent.',
+      'Une feinte réussie donne un bonus à ta prochaine attaque ou à ton prochain contre. Prépare tes gros coups.',
+      'Le contre prend l’attaque adverse et renvoie ses points, mais seulement si ton endurance est bonne.',
+      'Le dernier adversaire d’une nation est son champion : garde ton meilleur lutteur et tes objets pour lui.',
+      'Fais monter tes cartes à la Forge : une carte fusionnée devient plus forte.',
+      'Appuie longtemps sur une action pendant le combat : tu verras son effet et son combo.',
+      'Ne répète pas toujours la même action : un adversaire fort lit vite ton jeu.',
+      'Ton action spéciale peut renverser un combat. Ne la gaspille pas quand ton endurance est dans le rouge.',
+      'Entre deux périodes, l’endurance remonte. Finis une période à fond si la pause arrive.',
+      'Les objets de la Boutique se fusionnent aussi : trois objets identiques et quelques pièces en donnent un plus fort.',
+      'Tu as battu les douze nations. Recommence la Carrière avec d’autres lutteurs : chaque carte a son style.',
+    ],
   },
   mystere: {
     persoFelicitations: 'club-darius',

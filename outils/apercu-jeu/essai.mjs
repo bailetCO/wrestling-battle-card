@@ -22,6 +22,7 @@
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
+//   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
@@ -744,6 +745,107 @@ if (process.env.PONT) {
   await p.tap('.monde-bulle'); await pause(1200);
   verifier((await etat()).lieu === 'ile', 'Pont : on ne revient pas sur l\'Île principale');
   await photo('pont-retour-village');
+  await bilan();
+}
+// NATIONS=1 : la Route des Nations. Le chemin à l'est de l'île, Cocoach qui barre le passage (fenêtre impossible à
+// fermer), le choix du lutteur dans l'équipe, un combat joué jusqu'au bout (gagné ou perdu : son conseil, les pièces
+// seulement si gagné, pas de bouton pour retenter), le passage libre ensuite, puis les félicitations de Cocoach (deux
+// nations battues, par la sauvegarde fictive), leur fin, et l'entrée qui ouvre la Carrière.
+if (process.env.NATIONS) {
+  const route = lieux.find((l) => l.id === 'pont-nations');
+  const entree = ile.objets.find((x) => x.id === 'pont-nations');
+  const obj = (id) => route.objets.find((x) => x.id === id);
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const noms = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette')].map((e) => e.textContent));
+  verifier(route && entree, 'Route : le chemin ou son entrée manquent dans la liste des lieux');
+  await va(entree.porte); await pause(300);
+  verifier(/Route des Nations/.test((await bulle()) ?? ''), `Route : pas de bulle à l'entrée (${await bulle()})`);
+  await photo('route-entree');
+  await p.tap('.monde-bulle'); await pause(1200);
+  verifier((await etat()).lieu === 'pont-nations', 'Route : on n\'arrive pas sur le chemin');
+  verifier((await noms()).filter((n) => /Cocoach/.test(n)).length <= 1, 'Route : Cocoach est là deux fois avant le combat');
+  await photo('route-debut');
+  const coco = obj('route-cocoach');
+  await va(coco.porte); await pause(600);
+  const bouton = () => p.$('.monde-carte .mc-choix button[data-action="gardien"]');
+  verifier(await bouton(), 'Route : Cocoach ne lance pas son défi');
+  verifier(await p.evaluate(() => { const c = document.querySelector('.monde-carte .monde-croix'); return !c || c.hidden || c.offsetParent === null; }), 'Route : la fenêtre de Cocoach a une croix');
+  verifier(/40 pièces si tu gagnes/.test((await p.textContent('.monde-carte')) ?? ''), 'Route : Cocoach n\'annonce pas ses 40 pièces');
+  await controle('Route, Cocoach'); await photo('route-cocoach');
+  const piecesAvant = (await sauve()).dollars;
+  await (await bouton()).tap(); await pause(800);
+  const cartes = await p.$$('[data-choix-lutteur]');
+  console.log('Route, lutteurs au choix :', cartes.length);
+  verifier(cartes.length >= 2, `Route : pas de choix du lutteur (${cartes.length} carte)`);
+  await controle('Route, choix du lutteur'); await photo('route-choix');
+  const choisi = cartes.length ? await cartes[cartes.length - 1].getAttribute('data-choix-lutteur') : null;
+  if (cartes.length) await cartes[cartes.length - 1].tap();
+  await pause(2500);
+  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Route : le combat ne démarre pas'));
+  await photo('route-combat');
+  let fin = null;
+  for (let i = 0; i < 400 && !fin; i++) {
+    fin = await p.evaluate(() => {
+      const texte = document.querySelector('#app')?.textContent ?? '';
+      if (/Cocoach : «/.test(texte)) return /\+40 pièces/.test(texte) ? 'gagne' : 'perdu';
+      const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
+      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+        ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
+      if (b) b.click();
+      return null;
+    });
+    await pause(350);
+  }
+  await pause(1500); await photo('route-fin');
+  const apresFin = await sauve();
+  console.log('Route, fin du combat :', fin, 'avec', choisi, JSON.stringify(apresFin.ponts ?? null), 'pièces', piecesAvant, '→', apresFin.dollars);
+  verifier(fin, 'Route : le combat ne se termine pas (le robot n\'a pas su le jouer)');
+  if (fin) {
+    verifier(apresFin.ponts?.['pont-nations'] === 1, 'Route : Cocoach ne s\'écarte pas après le combat');
+    verifier(apresFin.dollars === piecesAvant + (fin === 'gagne' ? 40 : 0), `Route : mauvais compte de pièces (${fin}, ${piecesAvant} → ${apresFin.dollars})`);
+    verifier(!(await p.$('[data-revanche]')), 'Route : un bouton propose de retenter Cocoach');
+  }
+  for (let i = 0; i < 8 && (await p.evaluate(() => location.hash !== '#monde' || !window.__monde || !document.querySelector('.monde-toile'))); i++) {
+    await p.evaluate(() => { const vis = [...document.querySelectorAll('button, a')].filter((x) => x.offsetParent !== null && !x.disabled && !x.matches('[data-revanche]')); const b = vis.find((x) => /retour|continuer|monde|quitter|accueil|fermer|ok/i.test(x.textContent)); if (b) b.click(); });
+    await pause(2000);
+  }
+  await pause(800);
+  verifier((await etat())?.lieu === 'pont-nations', `Route : pas revenu sur le chemin après le combat (${JSON.stringify(await etat())})`);
+  verifier(!(await bouton()), 'Route : le défi se relance au retour');
+  await photo('route-retour');
+  // Deux nations battues (par la sauvegarde fictive) : Cocoach attend près de l'entrée et félicite une fois.
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = { ...(c.ponts ?? {}), 'pont-nations': 1 }; c.arene = 10; c.carrieres = 0; c.routeNations = 0; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
+  await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  if ((await etat()).lieu !== 'pont-nations') { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1200); }
+  await va(coco.porte); await pause(500);
+  verifier(!(await p.$('.monde-carte')), 'Route : Cocoach barre encore le passage');
+  const ami = obj('nations-cocoach');
+  await va(ami.porte); await pause(600);
+  const feliciter = () => p.$('.monde-carte .mc-choix button[data-action="nations"]');
+  verifier(await feliciter(), `Route : Cocoach ne propose pas ses félicitations (${await p.textContent('.monde-carte').catch(() => 'pas de fenêtre')})`);
+  await controle('Route, Cocoach félicite'); await photo('route-felicite-avant');
+  const p0 = (await sauve()).dollars;
+  if (await feliciter()) await (await feliciter()).tap();
+  await pause(700);
+  const s1 = await sauve(), texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+  console.log('Route, félicitations :', p0, '→', s1.dollars, '|', texte.slice(0, 220));
+  verifier(s1.dollars === p0 + 40 && s1.routeNations === 2, `Route : deux nations = 40 pièces et la sauvegarde (${p0} → ${s1.dollars}, ${s1.routeNations})`);
+  verifier(/astuce/i.test(texte), 'Route : pas d\'astuce dans les félicitations');
+  await controle('Route, félicitations'); await photo('route-felicite');
+  await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(500);
+  await va({ x: 0, z: 5 }); await pause(300); await va(ami.porte); await pause(600);
+  verifier(!(await feliciter()) && (await sauve()).dollars === s1.dollars, 'Route : Cocoach félicite deux fois pour les mêmes nations');
+  await photo('route-attente');
+  await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300);
+  // L'entrée, au bout du chemin : elle ouvre la Carrière dans la fenêtre du monde.
+  await va(obj('nations-entree').porte); await pause(600);
+  await photo('route-bout');
+  const ouvrir = await p.$('.monde-carte .mc-choix button') ?? await p.$('.monde-bulle');
+  verifier(ouvrir, 'Route : rien à toucher à l\'entrée de la Route');
+  if (ouvrir) await ouvrir.tap();
+  await pause(1500);
+  verifier(await p.evaluate(() => /Carrière/i.test(document.body.textContent ?? '') && location.hash.startsWith('#arene')), `Route : l'entrée n'ouvre pas la Carrière (${await p.evaluate(() => location.hash)})`);
+  await controle('Route, Carrière'); await photo('route-carriere');
   await bilan();
 }
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué

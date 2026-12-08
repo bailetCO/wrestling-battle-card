@@ -27,7 +27,7 @@ import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { chronoDebutant, niveauCompte, defJouee, defPossede, styleDe, sauver } from '../collection';
+import { chronoDebutant, niveauCompte, defJouee, defPossede, possede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -1340,8 +1340,9 @@ export function lancerMalik() {
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
 }
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
-export function lancerGardien(perso: string) {
-  const g = gardienDe(perso), moi = coachDe(S.collection);
+// `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
+export function lancerGardien(perso: string, lutteur?: string) {
+  const g = gardienDe(perso), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);

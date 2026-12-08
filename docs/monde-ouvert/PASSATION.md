@@ -169,11 +169,12 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1140 tests après le stand Yalouz).
+1. `npm test` : tout passe (1147 tests après Cocoach et la Route des Nations).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
    - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
+   - `NATIONS=1 node outils/apercu-jeu/essai.mjs` : la Route des Nations (Cocoach, choix du lutteur, un combat, félicitations) ;
    - `YALOUZ=1 node outils/apercu-jeu/essai.mjs` : le stand Yalouz chez le forain (un achat) ;
    - `MERCATO=1 node outils/apercu-jeu/essai.mjs` : le Mercato saisonnier de la Boutique (un échange) ;
    - `EDITION=1 node outils/apercu-jeu/essai.mjs` : le stand « édition limitée » Nemea (un achat) ;

@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -35,6 +35,8 @@ import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerGardien, lancerMalik } from './combat';
 import { ouvrirTuto } from './tutos-courts';
+import { fenetreChoixLutteur } from './choix-lutteur';
+import { nationsBattues } from '../histoire';
 import type { IdTuto } from '../tutos';
 import { fenetreFusionObjets } from './fusion-objets';
 import { fenetreNotifications } from './notifications';
@@ -55,7 +57,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
-  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage',
+  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
@@ -253,7 +255,26 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
-    case 'gardien': { const id = defiGardien; oterPetite(); return id ? lancerGardien(id) : undefined; }
+    case 'gardien': {
+      const id = defiGardien, g = id ? gardienDe(id) : null;
+      oterPetite();
+      if (!id || !g) return;
+      // Cocoach : le joueur choisit son lutteur dans son équipe (Corentin, 08/12/2026).
+      if (g.gardien.equipe) return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${g.gardien.nom} ? Touche une carte de ton équipe.`, (l) => lancerGardien(id, l || undefined));
+      return lancerGardien(id);
+    }
+    // Cocoach sur la Route des Nations : des pièces et une astuce à chaque nation battue (src/moteur/route-nations.ts).
+    case 'nations': {
+      const r = feliciterNations(S.collection.routeNations, nationsBattues(S.collection));
+      if (!r.nations) return;
+      S.collection.routeNations = r.felicitees;
+      S.collection.dollars += r.pieces;
+      sauver(S.collection);
+      jouer('pop'); vibrer('marque'); enCours?.feter();
+      const quoi = r.nations > 1 ? `${r.nations} nations battues` : 'Une nation de plus';
+      ouvrirPetite({ nom: 'Cocoach', visage: visageDe(REGLES.routeNations.perso), texte: `${quoi}, bravo Coach ! Tiens : +${r.pieces} pièces. Mon astuce pour la suite : ${r.astuce}`, choix: [], modale: true });
+      return rafraichirApresGain();
+    }
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
@@ -444,8 +465,14 @@ function fenetreDe(b: Batiment) {
     const g = gardienDe(b.id);
     if (!g || gardienBattu(S.collection.ponts, b.id)) return oterPetite();
     defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
-    const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}`;
+    const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: choixDe(b), modale: true, forcee: true });
+  }
+  // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
+  if (b.id === REGLES.routeNations.perso) {
+    const n = nationsAFeliciter(S.collection.routeNations, nationsBattues(S.collection));
+    const texte = n ? `Te revoilà, Coach ! ${n > 1 ? `${n} nations battues` : 'Une nation battue'} depuis ta dernière visite : j’ai quelque chose pour toi.` : nationsBattues(S.collection) ? REGLES.routeNations.attente : REGLES.routeNations.accueil;
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: n ? [{ nom: 'Recevoir les félicitations', action: 'nations' }] : [] });
   }
   if (fenetreMystere(b)) return;
   // JARVIS garde l'œuf de la quête mystère : il remplace « Aide et support » (2 choix au plus par élément).
@@ -509,12 +536,20 @@ function surDevant(b: Batiment | null) {
   if (b && ecartee !== b.id) fenetreDe(b); else oterPetite();
 }
 
+// Après un gain reçu dans une fenêtre restée ouverte : le compteur de pièces et les alertes, sans toucher à la fenêtre.
+function rafraichirApresGain() {
+  const pieces = couche?.querySelector('.monde-gain b');
+  if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
+  enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
+}
+
 // Tout ce qui dépend de la sauvegarde : signes d'alerte, objectif en haut, petite fenêtre affichée.
 function rafraichirMonde() {
   if (!couche) return;
   if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
-  enCours?.cacher(gardiensPartis(S.collection.ponts));
+  // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
+  enCours?.cacher([...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso])]);
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');

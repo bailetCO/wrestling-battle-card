@@ -117,7 +117,7 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
 });
 
 test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel'];
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel', '#arene'];
   const tous = Object.values(LIEUX).flatMap((l) => l.objets);
   for (const c of tous.flatMap((b) => b.choix ?? [])) {
     assert.ok(c.nom.length > 0 && (c.ecran || c.action), `choix « ${c.nom} » : ni écran ni action`);
@@ -332,4 +332,18 @@ test('École des lutteurs : quatre professeurs, chacun ouvre des règles ou un t
   }
   // les règles, le tutoriel de base, les combos, et deux tutoriels avancés
   assert.deepEqual(profs.flatMap((p) => p.choix!.map((c) => c.ecran ?? c.tuto)).sort(), ['#regles', '#tutoriel', 'combos', 'enchainement', 'infini']);
+});
+
+// ---------- La Route des Nations (Cocoach, 08/12/2026) ----------
+test('Route des Nations : un chemin part de l\'île, Cocoach le barre, et l\'entrée au bout ouvre la Carrière', () => {
+  const entree = BATIMENTS.find((b) => b.id === 'pont-nations');
+  assert.deepEqual(entree?.vers, { lieu: 'pont-nations', objet: 'pont-vers-village' });
+  const route = LIEUX['pont-nations'];
+  const gardien = route.objets.find((o) => o.id === 'route-cocoach'), bout = route.objets.find((o) => o.id === 'nations-entree'), coach = route.objets.find((o) => o.id === 'nations-cocoach');
+  assert.ok(gardien?.gardien && gardien.vivant, 'Cocoach barre le passage, et ce n\'est pas un fantôme');
+  assert.equal(gardien!.l, route.limite!.l, 'il barre toute la largeur');
+  assert.equal(bout?.ecran, '#arene');
+  assert.ok(bout!.z < gardien!.z && gardien!.z < route.depart.z, 'on rencontre Cocoach avant l\'entrée');
+  assert.deepEqual(coach?.choix, [{ nom: 'Parler à Cocoach', action: 'nations' }]);
+  assert.ok(Math.abs(coach!.x) + 0.45 <= route.limite!.l / 2 && Math.abs(coach!.x) - 0.45 > 0.6, 'Cocoach attend sur le côté, sans boucher le chemin');
 });

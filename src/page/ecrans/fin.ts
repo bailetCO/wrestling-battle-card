@@ -451,7 +451,10 @@ export function ecranFin() {
       S.collection.dollars += r.pieces;
       if (r.objet) gagnerObjet(S.collection, r.objet);
       const nom = g?.gardien.nom ?? 'Le fantôme';
-      S.messageSolo = gagne
+      // Un gardien qui laisse passer (Cocoach) : gagné ou perdu, son conseil, et le passage est libre.
+      S.messageSolo = r.conseil && r.passe
+        ? `${nom} : « ${r.conseil} »${r.pieces ? ` +${r.pieces} pièces !` : ''}`
+        : gagne
         ? `${nom} est battu : +${r.pieces} pièces${r.objet ? `, et un objet : ${nomObjet(r.objet)}` : ''} ! Le passage est libre.`
         : `${nom} a gagné cette fois. Tu repars du début du pont : retente ta chance !`;
     } else if (S.malik) {
@@ -595,7 +598,7 @@ export function ecranFin() {
           ? `${etapeArene(S.collection).adversaire ? `<button class="principal" data-suivant-arene>Adversaire suivant avec ${echap(h.def.nom)}</button>${boutonAuto('data-suivant-arene-auto', '', 'carriere', idHumain, etapeArene(S.collection).adversaire ?? '')}` : ''}`
           : S.areneCtx?.type === 'perso' ? (S.collection.personnage?.rejeu ? `<button class="principal" data-revanche>${gagne ? 'Combat suivant' : 'Retenter'} avec ton lutteur</button>` : '<a class="principal lien-bouton" href="#personnage">Voir ton lutteur</a>')
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
-          : S.gardien ? (gagne ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
+          : S.gardien ? (gagne || gardienDe(S.gardien)?.gardien.laissePasser ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
