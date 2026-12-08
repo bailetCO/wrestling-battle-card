@@ -420,5 +420,6 @@
   {"id": "perso-mercato", "niveau": "mercato", "fichier": "generations/monde-personnages/mercato.png", "date": "2026-12-07T23:50"},
   {"id": "perso-forgeron", "niveau": "forgeron", "fichier": "generations/monde-personnages/forgeron.png", "date": "2026-12-07T23:55"},
   {"id": "perso-facteur", "niveau": "facteur", "fichier": "generations/monde-personnages/facteur.png", "date": "2026-12-07T23:59"},
-  {"id": "perso-annonceur-defi", "niveau": "annonceur-defi", "fichier": "generations/monde-personnages/annonceur-defi.png", "date": "2026-12-08T00:03"}
+  {"id": "perso-annonceur-defi", "niveau": "annonceur-defi", "fichier": "generations/monde-personnages/annonceur-defi.png", "date": "2026-12-08T00:03"},
+  {"id": "perso-gardien-vestiaire", "niveau": "gardien-vestiaire", "fichier": "generations/monde-personnages/gardien-vestiaire.png", "date": "2026-12-08T00:06"}
 ]
