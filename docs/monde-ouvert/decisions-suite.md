@@ -166,3 +166,4 @@ validation).
   placés au centre qui bloquent le passage (dialogue puis combat, pièces et objets en récompense). On les bat une
   fois au premier passage ; on peut les redéfier après avoir fini la première saison, puis à chaque nouvelle saison.
   À lui faire préciser : ces lutteurs sont-ils les fantômes (Tengiz, Pedro) ; montant des récompenses.
+- Corentin (8 décembre) confirme : « île entraînement » = Île Montagne ; le lien entre les îles est bien un pont.
