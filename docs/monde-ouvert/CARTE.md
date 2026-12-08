@@ -250,6 +250,12 @@ un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
 
 Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`.
 
+## L'Île des Lutteurs (étape 1 commencée le 8 décembre)
+
+**L'Île des Lutteurs, la ville vivante** (Corentin, 08/12/2026). Une dernière île qui change avec le temps. **Accès** : par la navette, une fois les quatre ponts ouverts (Montagne, Compétition, Sociale, Sable) ; le Calendrier du Port et la Carte de l'archipel l'annoncent. **Codé** : l'île, son quai, sa boîte aux lettres et son panneau. **Décidé, à coder** : cinq fantômes présents toute la semaine, renouvelés chaque lundi ; ce sont les avatars des amis et du club du joueur (pseudo affiché, chacun peut refuser d'apparaître), sinon des bots habillés au hasard avec les fantômes déjà créés ; un combat par jour, dans un ordre tiré au hasard que le joueur doit trouver lui-même ; force comme Malik (calée sur le joueur) ; 40 pièces par fantôme battu ; les cinq battus dans l'ordre : une carte mystère et un booster de saison ; rattrapage du week-end : 2 fantômes non battus. **Points à préciser avec Corentin avant de coder le combat** : voir `docs/monde-ouvert/decisions-suite.md`. Ensuite : le rendez-vous de la semaine, le décor de saison, puis les vrais joueurs (serveur, hors de la branche d'essai). Chiffres : `REGLES.voyage.escales` (accès).
+
+Scène d'essai : « L'Île des Lutteurs » (`#scene=lutteurs`).
+
 ## Scènes d'essai de l'aperçu (codées le 8 décembre)
 
 Des points de sauvegarde pour les essais (idée de Corentin, 08/12/2026) : chaque scène règle la partie fictive de l'aperçu et amène tout droit à un lieu ou à une situation (devant un fantôme, dans le club, équipe complète avant un booster, tous les ponts ouverts…). **Aperçu seulement** : `outils/apercu-jeu/scenes.ts` n'est pas dans le jeu. Une adresse par scène (`#scene=<id>`) ; la liste s'ouvre par Menus → « Scènes d'essai » (ou `#scenes`). Ajouter une scène : une ligne dans `SCENES`. Essai : `SCENES=1 node outils/apercu-jeu/essai.mjs`. L'essai général, qui parcourt tout à pied, reste nécessaire : un raccourci ne voit pas un défaut qui se trouve sur le trajet.

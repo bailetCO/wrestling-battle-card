@@ -7,15 +7,17 @@
 import { EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from './config';
 import { pontLibre, type EtatPonts } from './ponts';
 
-export interface Escale { lieu: string; nom: string; quai: string; pont?: string; bateau?: boolean }
-/** `ouverte` : la navette y va. `pont` : il faut d'abord ouvrir son pont. `absent` : le bateau des événements n'est pas là. */
-export type EtatEscale = 'ouverte' | 'pont' | 'absent';
+export interface Escale { lieu: string; nom: string; quai: string; pont?: string; ponts?: string[]; bateau?: boolean }
+/** `ouverte` : la navette y va. `pont` : il faut d'abord ouvrir son pont. `ponts` : il faut d'abord ouvrir tous les
+ * ponts de la liste (l'Île des Lutteurs). `absent` : le bateau des événements n'est pas là. */
+export type EtatEscale = 'ouverte' | 'pont' | 'ponts' | 'absent';
 export interface Passage { nom: string; debut: string; fin: string }
 
 const ESCALES: readonly Escale[] = REGLES.voyage.escales;
 
 export function etatEscale(e: Escale, ponts: EtatPonts | undefined, bateauLa: boolean): EtatEscale {
   if (e.bateau) return bateauLa ? 'ouverte' : 'absent';
+  if (e.ponts) return e.ponts.every((p) => pontLibre(ponts, p)) ? 'ouverte' : 'ponts';
   return !e.pont || pontLibre(ponts, e.pont) ? 'ouverte' : 'pont';
 }
 
@@ -56,10 +58,12 @@ export function texteCalendrier(jour: string, ponts: EtatPonts | undefined, E: r
   const iles = E.filter((e) => !e.bateau && e.pont);
   const dispo = iles.filter((e) => etatEscale(e, ponts, false) === 'ouverte').map((e) => e.nom);
   const bientot = iles.filter((e) => etatEscale(e, ponts, false) === 'pont').map((e) => e.nom);
+  const derniere = E.filter((e) => e.ponts && etatEscale(e, ponts, false) === 'ponts').map((e) => e.nom);
   const c = calendrierBateau(jour, passages);
   const lignes = [
     dispo.length ? `Navettes disponibles : ${liste(dispo)}.` : 'Aucune navette pour l’instant.',
     bientot.length ? `Bientôt disponibles : ${liste(bientot)}. Ouvre d’abord leur pont : bats ses fantômes.` : 'Toutes les navettes sont ouvertes, bravo !',
+    ...(derniere.length ? [`${liste(derniere)} : la navette y va quand tous les ponts sont ouverts.`] : []),
     c.aQuai.length ? `Bateau des événements : à quai pour ${liste(c.aQuai.map((p) => `${p.nom} (jusqu’au ${dateFr(p.fin)} inclus)`))}.` : 'Bateau des événements : pas à quai aujourd’hui.',
     ...(c.aVenir.length ? [`Prochains passages : ${liste(c.aVenir.map((p) => `${p.nom}, du ${dateFr(p.debut)} au ${dateFr(p.fin)}`))}.`] : []),
   ];

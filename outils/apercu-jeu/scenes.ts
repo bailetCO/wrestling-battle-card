@@ -43,6 +43,8 @@ export const SCENES: Scene[] = [
   ile('competition', 'Île Compétition', 'pont-competition'),
   ile('sociale', 'Île Sociale', 'pont-sociale'),
   ile('sable', 'Île du Sable', 'pont-sable'),
+  { id: 'lutteurs', nom: 'L’Île des Lutteurs', detail: 'La ville vivante : les quatre ponts sont ouverts, la navette y va.', lieu: 'lutteurs',
+    regler: (c) => ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable') },
   { id: 'evenement', nom: 'Île d’événement', detail: 'Le bateau des événements est toujours là dans l’aperçu.', lieu: 'evenement' },
   { id: 'nations', nom: 'Route des Nations', detail: 'À l’entrée de la route, devant Cocoach.', lieu: 'pont-nations' },
   fantome('pont-montagne', 'fantome-tengiz', 'Tengiz, le fantôme'),

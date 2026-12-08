@@ -962,7 +962,9 @@ export const REGLES = {
     { lieu: 'sociale', nom: 'Île Sociale', quai: 'sociale-navette', pont: 'pont-sociale' },
     { lieu: 'sable', nom: 'Île du Sable', quai: 'sable-navette', pont: 'pont-sable' },
     { lieu: 'evenement', nom: 'Île d’événement', quai: 'evenement-bateau', bateau: true },
-  ] as { lieu: string; nom: string; quai: string; pont?: string; bateau?: boolean }[] },
+    // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : la navette y va quand les quatre ponts sont ouverts.
+    { lieu: 'lutteurs', nom: 'L’Île des Lutteurs', quai: 'lutteurs-navette', ponts: ['pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable'] },
+  ] as { lieu: string; nom: string; quai: string; pont?: string; ponts?: string[]; bateau?: boolean }[] },
   // Les deux arbitres du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/arbitre.ts, textes dans
   // src/moteur/reglement-lutte.ts). `perso` : l'arbitre des tournois, une question par jour ; `persoLecon` : l'arbitre
   // de l'entraînement, qui apprend le règlement. Bonne réponse : `pieces`, plus `piecesParJour` par jour de série

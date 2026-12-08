@@ -70,3 +70,13 @@ test('Voyage : le Port propose la Carte de l’archipel et le Calendrier des bat
   const port = LIEUX.ile.objets.find((o) => o.id === 'port')!;
   assert.deepEqual(choixDe(port).map((c) => c.action), ['carte', 'calendrier']);
 });
+
+test('Voyage : la navette va sur l’Île des Lutteurs quand les quatre ponts sont ouverts, pas avant', () => {
+  const quatre = ['pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable'];
+  assert.equal(noms(destinations('ile', ouvert(...quatre.slice(0, 3)), false)).includes('lutteurs'), false);
+  assert.equal(noms(destinations('ile', ouvert(...quatre), false)).includes('lutteurs'), true);
+  assert.equal(peutVoyager('ile', 'lutteurs', ouvert(...quatre.slice(1)), false), null);
+  assert.match(texteCalendrier('2027-02-01', ouvert('pont-montagne')), /L’Île des Lutteurs : la navette y va quand tous les ponts sont ouverts\./);
+  assert.doesNotMatch(texteCalendrier('2027-02-01', ouvert(...quatre)), /L’Île des Lutteurs/);
+});
+

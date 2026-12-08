@@ -306,7 +306,8 @@ function ouvrirCarte() {
   const ou = destinations(idLieu, S.collection.ponts, bateauLa());
   const fermees = escales(S.collection.ponts, bateauLa()).filter((x) => x.etat !== 'ouverte');
   const pont = fermees.filter((x) => x.etat === 'pont').map((x) => x.escale.nom), absent = fermees.some((x) => x.etat === 'absent');
-  const texte = `Tu es ici : ${nomLieu}. ${ou.length ? 'Où t’emmène la navette ?' : 'Aucune navette pour l’instant.'}${pont.length ? ` Pas encore de navette pour : ${pont.join(', ')}. Ouvre d’abord leur pont.` : ''}${absent ? ' L’Île d’événement n’est desservie que pendant les événements.' : ''}`;
+  const derniere = fermees.filter((x) => x.etat === 'ponts').map((x) => x.escale.nom);
+  const texte = `Tu es ici : ${nomLieu}. ${ou.length ? 'Où t’emmène la navette ?' : 'Aucune navette pour l’instant.'}${pont.length ? ` Pas encore de navette pour : ${pont.join(', ')}. Ouvre d’abord leur pont.` : ''}${derniere.length ? ` ${derniere.join(', ')} : quand tous les ponts seront ouverts.` : ''}${absent ? ' L’Île d’événement n’est desservie que pendant les événements.' : ''}`;
   ouvrirPetite({ nom: 'Carte de l’archipel', texte, choix: ou.map((e) => ({ nom: e.nom, action: 'voyage' as const, arg: e.lieu })), modale: true });
 }
 

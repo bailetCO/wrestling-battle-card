@@ -354,3 +354,20 @@ l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Co
 - **Scènes d'essai** : oui, avec un accès direct pour lui. Codé dans l'aperçu (Menus → « Scènes d'essai »).
 - La génération 3D a repris côté session locale (17 fiches) ; on intègre quand les modèles arrivent sur main.
 
+## L'Île des Lutteurs : réponses de Corentin au plan (8 décembre, nuit)
+
+1. Accès par la navette, une fois les quatre ponts ouverts : **oui**. Codé.
+2. Les cinq fantômes sont présents toute la semaine et changent chaque lundi. « On peut combattre chaque fantôme dans
+   un ordre aléatoirement défini (1/jour), le joueur doit trouver l'ordre de lui-même. Cadeaux une fois les 5 battus
+   dans l'ordre : une carte mystère et un booster de saison. Rattrapage du week-end : peut combattre 2 fantômes non
+   gagnés pour essayer d'atteindre les 5 victoires. »
+3. 40 pièces par fantôme battu : oui ; la récompense des cinq est celle du point 2 (plus de booster rare).
+4. Force : comme Malik.
+5. Nom : **L'Île des Lutteurs**.
+6. Vrais joueurs plus tard : pseudo affiché, et chacun peut refuser d'apparaître : oui aux deux.
+
+Questions posées à Corentin avant de coder le combat (règle ambiguë, on ne devine pas) : ce que veut dire « trouver
+l'ordre » (un seul fantôme accepte le défi chaque jour, ou n'importe lequel mais la récompense demande le bon ordre) ;
+ce qui se passe après une défaite ; « carte mystère » et « booster de saison » (ni l'un ni l'autre n'existe sous ce
+nom pour l'île) ; le rattrapage (2 fantômes en tout sur le week-end, ou 2 par jour).
+
