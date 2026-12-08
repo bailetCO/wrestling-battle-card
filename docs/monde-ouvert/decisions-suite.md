@@ -234,6 +234,11 @@ validation).
   monde, soit de faire l'un des choix proposés. Réponses de Corentin (8 décembre) : avatars en **3D animée** ;
   les combats impossibles à refuser (Tengiz, Cocoach) **restent sans croix** ; dialogue en **plusieurs bulles qui se
   suivent** quand c'est nécessaire. Plan court à lui proposer avant de coder.
+- **Une dernière ville, vivante selon le calendrier** (Corentin, 8 décembre) — idée en attente, rien de codé.
+  Une dernière ville (île) qui change avec le temps : selon la période de l'année, elle accueille des évènements,
+  des fantômes et des bâtiments différents. But : que les joueurs aient plaisir à y revenir chaque jour et chaque
+  semaine pour découvrir ce qui est apparu. À rapprocher de l'Île d'événement (bateau, forains selon le calendrier)
+  et à étudier dans l'analyse comparative. Plan court et questions à lui proposer avant de coder.
 
 ## Objets Yalouz illustrés (8 décembre)
 
