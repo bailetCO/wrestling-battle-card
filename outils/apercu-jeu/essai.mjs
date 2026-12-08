@@ -134,6 +134,7 @@ async function essayerLieu(lieu) {
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
+      if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
