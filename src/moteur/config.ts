@@ -864,6 +864,11 @@ export const REGLES = {
       { objets: 2, endurance: 1, force: 0 },
       { objets: 4, endurance: 2, force: 5 },
     ] as readonly { objets: number; endurance: number; force: number }[],
+    // Objets Yalouz (Corentin, 08/12/2026) : « pareil que Nemea », à la marque Yalouz : mêmes effets, même bonus de série.
+    serieYalouz: [
+      { objets: 2, endurance: 1, force: 0 },
+      { objets: 4, endurance: 2, force: 5 },
+    ] as readonly { objets: number; endurance: number; force: number }[],
   },
   // Équilibre des objets (Corentin, 06/12/2026) : chaque objet d'un même niveau vise le même gain de victoires
   // (en points, deux lutteurs forts) ; scripts/equilibrer-objets.ts cherche les chiffres ci-dessus.
@@ -941,6 +946,12 @@ export const REGLES = {
   malik: {
     perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
     paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
+  },
+  // Stands d'événement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/stands.ts). Un stand vend les
+  // objets de sa marque en pièces, du `debut` à la `fin` inclus (le dernier jour compte). Plusieurs stands peuvent
+  // être ouverts en même temps. Yalouz : mêmes objets et mêmes prix que le stand Nemea (I et II ; pas de III).
+  stands: {
+    yalouz: { marque: 'yalouz', nom: 'Yalouz', debut: '2027-01-01', fin: '2027-01-15', prix: { 1: 40, 2: 100 } as Record<number, number> },
   },
   // Mercato saisonnier (Corentin, 08/12/2026 ; règles dans src/moteur/mercato.ts) : un double de la collection la plus
   // récente contre une carte Classique au même niveau, `parJour` échange(s) par jour.

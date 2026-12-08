@@ -18,9 +18,9 @@ function collection() {
   return c;
 }
 
-test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures, puis les 30 Nemea et les 30 Noël', () => {
+test('catalogue : 12 maillots (4 familles × 3 niveaux) et 18 objets de tête, d’outil et chaussures, puis les 30 Nemea, les 30 Noël et les 30 Yalouz', () => {
   assert.equal(OBJETS_CLASSIQUES.length, 30);
-  assert.equal(TOUS_LES_OBJETS.length, 90);
+  assert.equal(TOUS_LES_OBJETS.length, 120);
   assert.deepEqual(lireObjet('chaussures-2'), { sorte: 'chaussures', niveau: 2 });
   assert.deepEqual(lireObjet('maillot-contre-2'), { sorte: 'maillot', famille: 'contre', niveau: 2 });
   assert.deepEqual(lireObjet('casque-3'), { sorte: 'casque', niveau: 3 });

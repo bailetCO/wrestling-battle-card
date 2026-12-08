@@ -239,6 +239,20 @@ pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
 L'ancien transfert (3 offres par jour) a disparu. Essai : `MERCATO=1 node outils/apercu-jeu/essai.mjs` ; dans l'aperçu, la partie
 fictive a deux cartes de Noël en double pour essayer.
 
+## Stand Yalouz (codé le 8 décembre)
+
+Du **1er au 15 janvier 2027 inclus**, les objets à la
+marque Yalouz (les mêmes 30 que Nemea : mêmes effets, même bonus de série, `REGLES.objets.serieYalouz`) ; le stand
+vend les niveaux I et II aux prix du stand Nemea (40 et 100 pièces, `REGLES.stands.yalouz`), pas de III ; ils ne
+fusionnent pas. Onglet « Yalouz » des Objets de la Boutique ; dans le monde, les forains proposent « Stand Yalouz ».
+Plusieurs stands peuvent être ouverts en même temps : les sponsors déjà là annoncent les nouveaux (codé chez les
+forains), les nouveaux remercient les anciens (règle `voisinsDuStand`, dialogues de Yalouz et Yanis à écrire avec
+l'Île d'événement). Jamais plus de 2 stands proposés par un forain. Règles : `src/moteur/stands.ts`, tests :
+`tests/stands.test.ts`. En attendant leurs illustrations, les objets Yalouz prennent l'image de l'objet classique
+dans un cadre noir et or. Dans l'aperçu d'essai, le stand est ouvert en avance.
+Essai : `YALOUZ=1 node outils/apercu-jeu/essai.mjs`. Reste : les 30 illustrations d'objets Yalouz (prompts à préparer),
+Yalouz et Yanis à leur stand sur l'Île d'événement.
+
 ## Questions ouvertes (à poser à Corentin)
 
 1. Quêtes mystère : confirmer les détails pris en codant (ci-dessus) ; répartition des autres créateurs.

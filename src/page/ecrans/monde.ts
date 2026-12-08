@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -247,6 +247,7 @@ function fondDuChoix(c: Choix): string | null {
 function agir(c: Choix, titre: string) {
   if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
   if (c.evenement === 'nemea-edition') choisirOngletObjets('nemea');
+  if (c.evenement === 'yalouz') choisirOngletObjets('yalouz');
   if (c.ecran) return ouvrirSection(titre, c.ecran, c.partie ?? null);
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
@@ -371,7 +372,7 @@ function ouvrirPetite(f: Petite) {
 // les quêtes mystère des forains.
 const evenementsActifs = (): string[] => { const jour = jourDe(); return [...(ongletActif('noel', jour) ? ['noel'] : []), ...(modeNemea(jour) === 'stand' ? ['nemea'] : [])]; };
 // Les choix des stands : les événements en cours, plus l'édition limitée Nemea quand elle est ouverte.
-const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jourDe()) === 'edition' ? ['nemea-edition'] : [])];
+const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jourDe()) === 'edition' ? ['nemea-edition'] : []), ...(ongletActif('yalouz', jourDe()) ? ['yalouz'] : [])];
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),
@@ -457,11 +458,18 @@ function fenetreDe(b: Batiment) {
   }
   // Premier contact (Quentin, sur la place) : lui parler éteint son alerte.
   if (noterRencontre(mystereDe(S.collection), b.id)) { sauver(S.collection); enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu)); }
-  const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
+  const tous = choixDe(b), dispo = choixDisponibles(b, aFaire());
+  // Les forains : jamais plus de `choixMax` stands à la fois. Dans le calendrier réel ça n'arrive pas ; dans l'aperçu
+  // d'essai (stands ouverts en avance), on garde les plus récents, les autres restent dans la Boutique.
+  const choix = b.id.startsWith('boutique-evenement') ? dispo.slice(-REGLES.monde.choixMax) : dispo;
   if (b.id.startsWith('boutique-evenement') && choix.length) { // les forains : le stand est ouvert, ils le disent
     const edition = choix.some((c) => c.evenement === 'nemea-edition');
-    const texte = edition ? 'Il nous reste quelques pièces du dernier événement Nemea. Édition limitée : prix doublé, et tout n’est pas en stock tous les jours !'
-      : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.';
+    // Plusieurs stands ouverts en même temps : les sponsors déjà là annoncent les nouveaux (Corentin, 08/12/2026).
+    const yalouz = choix.some((c) => c.evenement === 'yalouz') ? ` Et du nouveau : nos amis de chez Yalouz ont ouvert leur stand, jusqu’au ${new Date(`${STANDS.yalouz.fin}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })} inclus. Va les voir de notre part !` : '';
+    const seulYalouz = yalouz && choix.length === 1;
+    const texte = seulYalouz ? `Notre stand est fermé, Coach.${yalouz}`
+      : (edition ? 'Il nous reste quelques pièces du dernier événement Nemea. Édition limitée : prix doublé, et tout n’est pas en stock tous les jours !'
+        : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.') + yalouz;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
   }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force

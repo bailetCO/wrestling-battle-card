@@ -17,7 +17,9 @@ const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
   { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
   { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' },
   // Hors événement : les restes du dernier événement Nemea, prix doublé, certains en rupture (src/moteur/edition-limitee.ts).
-  { nom: 'Édition limitée Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea-edition' }];
+  { nom: 'Édition limitée Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea-edition' },
+  // Stand Yalouz (1er au 15 janvier 2027) : il peut être ouvert en même temps qu'un autre stand (src/moteur/stands.ts).
+  { nom: 'Stand Yalouz', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'yalouz' }];
 
 // Un pont : une longue passerelle nord-sud (on avance vers le haut de l'écran). Au sud, le retour vers l'île de départ ;
 // au nord, l'île d'arrivée ; entre les deux, ses gardiens fantômes, qui barrent toute la largeur tant qu'ils ne sont

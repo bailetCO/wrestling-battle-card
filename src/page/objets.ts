@@ -74,7 +74,7 @@ const NOM_FAMILLE_OBJET: Record<Famille, string> = { attaque: 'Attaque', defense
 export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement", pieds: 'Chaussures' };
 export const romain = (n: number) => ROMAIN[n] ?? '';
 
-export const NOM_MARQUE: Record<MarqueObjet, string> = { nemea: 'Nemea', noel: 'Noël' };
+export const NOM_MARQUE: Record<MarqueObjet, string> = { nemea: 'Nemea', noel: 'Noël', yalouz: 'Yalouz' };
 
 export function nomObjet(id: string): string {
   const o = lireObjet(id);

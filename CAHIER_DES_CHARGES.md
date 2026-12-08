@@ -1917,6 +1917,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.
+- **Stand Yalouz** (branche monde-ouvert, codé le 08/12/2026) : du **1er au 15 janvier 2027 inclus**, les objets à la
+  marque Yalouz (les mêmes 30 que Nemea : mêmes effets, même bonus de série, `REGLES.objets.serieYalouz`) ; le stand
+  vend les niveaux I et II aux prix du stand Nemea (40 et 100 pièces, `REGLES.stands.yalouz`), pas de III ; ils ne
+  fusionnent pas. Onglet « Yalouz » des Objets de la Boutique ; dans le monde, les forains proposent « Stand Yalouz ».
+  Plusieurs stands peuvent être ouverts en même temps : les sponsors déjà là annoncent les nouveaux (codé chez les
+  forains), les nouveaux remercient les anciens (règle `voisinsDuStand`, dialogues de Yalouz et Yanis à écrire avec
+  l'Île d'événement). Jamais plus de 2 stands proposés par un forain. Règles : `src/moteur/stands.ts`, tests :
+  `tests/stands.test.ts`. En attendant leurs illustrations, les objets Yalouz prennent l'image de l'objet classique
+  dans un cadre noir et or. Dans l'aperçu d'essai, le stand est ouvert en avance.
 - **Règle générale (décidée le 08/12/2026)** : certains personnages donnent une récompense à la fin de leur
   premier dialogue (adversaires des hautes herbes, boss de la Carrière, personnages d'événement, Darius quand le
   joueur progresse) ; leur reparler ensuite ouvre une **quête mystère** (dont 5 **easter eggs** au plus dans le jeu),

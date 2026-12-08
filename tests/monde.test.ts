@@ -1,7 +1,7 @@
 // Monde ouvert, étape 1 (socle) : déplacement du personnage au doigt, sans affichage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES } from '../src/moteur/config';
+import { EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from '../src/moteur/config';
 import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, resterSurIle } from '../src/moteur/monde';
 
 const R = REGLES.monde;
@@ -288,10 +288,18 @@ test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entièr
 
 // ---------- Finitions de l'étape B ----------
 test('petite fenêtre : jamais plus de choixMax choix par élément', () => {
-  // Le stand Nemea (pendant l'événement) et son édition limitée (après) ne sont jamais ouverts en même temps.
-  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) for (const sans of ['nemea', 'nemea-edition']) {
-    const n = choixDe(b).filter((c) => c.evenement !== sans).length;
-    assert.ok(n <= REGLES.monde.choixMax, `${lieu.id}/${b.id} : ${n} choix`);
+  // Les choix d'événement ne sont proposés que pendant leur événement : on compte, jour après jour, ceux qui sont
+  // ouverts ensemble (Noël, stand Nemea puis son édition limitée, stand Yalouz qui chevauche l'édition Nemea).
+  const N = EVENEMENT_NOEL, M = EVENEMENT_NEMEA, E = M.objets.editionLimitee, Y = REGLES.stands.yalouz;
+  const ouverts = (j: string) => new Set([
+    ...(j >= N.debut && j <= N.fin ? ['noel'] : []), ...(j >= M.debut && j <= M.fin ? ['nemea'] : []),
+    ...(j >= E.depuis && !(j >= M.debut && j <= M.fin) ? ['nemea-edition'] : []), ...(j >= Y.debut && j <= Y.fin ? ['yalouz'] : [])]);
+  for (let d = new Date('2026-11-25T12:00:00Z'); d < new Date('2027-03-01T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+    const j = d.toISOString().slice(0, 10), o = ouverts(j);
+    for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
+      const n = choixDe(b).filter((c) => !c.evenement || o.has(c.evenement)).length;
+      assert.ok(n <= REGLES.monde.choixMax, `${lieu.id}/${b.id} : ${n} choix le ${j}`);
+    }
   }
 });
 

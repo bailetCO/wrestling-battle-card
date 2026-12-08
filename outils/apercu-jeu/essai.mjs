@@ -20,6 +20,7 @@
 //   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
+//   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
@@ -490,6 +491,51 @@ if (process.env.FUSION) {
   const apres = await etat();
   verifier(!(await p.$('body > .voile')) && apres && apres.lieu === 'forge' && Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.z - avant.z) < 0.01, 'Fusion d\'objets : la fenêtre ne se ferme pas ou le joueur a bougé');
   await photo('fusion-retour');
+  await bilan();
+}
+
+// YALOUZ=1 : le stand Yalouz (du 1er au 15 janvier 2027 ; ouvert en avance dans l'aperçu). Le forain l'annonce à côté
+// de son propre stand ; 20 objets Yalouz I et II à 40 et 100 pièces ; un achat : les pièces partent, l'objet arrive.
+if (process.env.YALOUZ) {
+  const boutique = ile.objets.find((x) => x.interieur === 'boutique');
+  const forain = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-evenement-2');
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(forain.porte); await pause(500);
+  const boutons = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent.trim()));
+  const choix = await p.$('.monde-carte .mc-choix button:has-text("Stand Yalouz")');
+  console.log('forain :', JSON.stringify(boutons), (await p.textContent('.monde-carte'))?.replace(/\s+/g, ' ').slice(0, 330));
+  verifier(choix, 'Stand Yalouz : le forain ne le propose pas');
+  verifier(boutons.length <= 2, `Stand Yalouz : trop de choix chez le forain (${boutons.length})`);
+  verifier((await p.textContent('.monde-carte'))?.includes('Yalouz ont ouvert leur stand'), 'Stand Yalouz : le forain n\'annonce pas les nouveaux sponsors');
+  await photo('yalouz-forain');
+  if (choix) await choix.tap();
+  await pause(1800);
+  const lire = () => p.evaluate(() => ({
+    onglet: document.querySelector('[data-onglet-objets].actif')?.textContent.trim() ?? '',
+    vente: [...document.querySelectorAll('[data-objet-yalouz]')].map((b) => ({ id: b.dataset.objetYalouz, prix: parseInt(b.textContent, 10), h: b.getBoundingClientRect().height })),
+    cadres: document.querySelectorAll('.boutique-objets .obj-ico.yalouz').length,
+    note: document.querySelector('.boutique-objets .obj-choix')?.previousElementSibling?.textContent ?? '',
+    large: document.documentElement.scrollWidth <= 390,
+  }));
+  const l1 = await lire(), c1 = await sauve();
+  console.log('stand Yalouz :', JSON.stringify({ ...l1, vente: l1.vente.slice(0, 3), nb: l1.vente.length }));
+  verifier(l1.onglet === 'Yalouz', `Stand Yalouz : l'onglet ouvert n'est pas Yalouz (« ${l1.onglet} »)`);
+  verifier(l1.vente.length === 20 && l1.cadres === 20, `Stand Yalouz : 20 objets attendus (${l1.vente.length} en vente, ${l1.cadres} cadres Yalouz)`);
+  verifier(l1.vente.every((v) => /^yalouz-/.test(v.id) && (v.prix === 40 || v.prix === 100) && !/-3$/.test(v.id)), 'Stand Yalouz : un prix n\'est pas 40 ou 100, ou un objet III est en vente');
+  verifier(l1.vente.every((v) => v.h >= 40) && l1.large, 'Stand Yalouz : bouton trop petit ou écran trop large');
+  verifier(/15 janvier inclus/.test(l1.note), 'Stand Yalouz : la date de fin (15 janvier inclus) n\'est pas affichée');
+  await p.evaluate(() => document.querySelector('[data-boutique-objets]').scrollIntoView({ block: 'start' }));
+  await photo('yalouz-stand');
+  if (l1.vente[0]) {
+    await p.evaluate(() => document.querySelector('[data-objet-yalouz]').scrollIntoView({ block: 'center' }));
+    await p.tap('[data-objet-yalouz]'); await pause(900);
+    const c2 = await sauve();
+    console.log('après achat :', JSON.stringify({ objet: l1.vente[0].id, sac: c2.objets?.[l1.vente[0].id], pieces: [c1.dollars, c2.dollars] }));
+    verifier(c2.dollars === c1.dollars - l1.vente[0].prix, `Stand Yalouz : les pièces ne suivent pas (${c1.dollars} → ${c2.dollars})`);
+    verifier((c2.objets?.[l1.vente[0].id] ?? 0) === (c1.objets?.[l1.vente[0].id] ?? 0) + 1, 'Stand Yalouz : l\'objet n\'est pas dans le sac');
+    verifier((await p.textContent('#app'))?.includes('ajouté'), 'Stand Yalouz : pas de message de réussite');
+    await photo('yalouz-achete');
+  }
   await bilan();
 }
 

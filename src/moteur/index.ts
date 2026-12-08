@@ -12,5 +12,6 @@ export * from './quete-mystere';
 export * from './malik';
 export * from './ponts';
 export * from './mercato';
+export * from './stands';
 export * from './edition-limitee';
 export * from './fusion-objets';

@@ -3977,6 +3977,9 @@ body.chrono-urgent .combat .choisis-vite {
 .obj-ico.nemea { background: radial-gradient(circle at 35% 30%, #ffffff, #c9c3b8 75%); /* fond clair : les objets Nemea sont noirs (06/12/2026) */ box-shadow: 0 0 0 2px #d4232f, 0 0 0 3.5px #f4f1ea; }
 .obj-ico.nemea b { background: #d4232f; color: #fff; }
 .obj-ico.mini.nemea { box-shadow: 0 0 0 1.5px #d4232f, 1px 1px 0 var(--encre); }
+.obj-ico.yalouz { box-shadow: 0 0 0 2px #14110b, 0 0 0 3.5px #e8b64c; } /* objets Yalouz : cadre noir et or (08/12/2026) */
+.obj-ico.yalouz b { background: #14110b; color: #e8b64c; }
+.badge-yalouz { display: inline-block; padding: 1px 8px; border-radius: 999px; background: linear-gradient(180deg, #2a2418, #0f0d08); color: #e8b64c; font: 800 12px var(--police); letter-spacing: .02em; box-shadow: 0 0 0 1px #e8b64c; }
 .obj-ico.noel { box-shadow: 0 0 0 2px #c8102e, 0 0 0 3.5px #1f6b3a; } /* objets Noël : cadre rouge et vert sapin (06/12/2026) */
 .obj-ico.noel b { background: #1f6b3a; color: #fff; }
 .obj-ico.mini.noel { box-shadow: 0 0 0 1.5px #c8102e, 1px 1px 0 var(--encre); }
