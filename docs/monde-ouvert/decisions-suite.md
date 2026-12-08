@@ -170,3 +170,5 @@ validation).
 - Corentin (8 décembre) : les lutteurs des ponts sont les fantômes — Tengiz, Pedro et d'autres, pris parmi les
   adversaires déjà créés pour la Carrière. Récompenses des ponts (pièces, objets) : équilibre laissé à Claude, à
   proposer dans le plan court des ponts.
+- Corentin (8 décembre) : l'ordre d'ouverture des îles et des bâtiments suit l'ordre de l'histoire. À chaque
+  déblocage : un message de Darius, puis un petit événement sur la carte qui situe la nouvelle zone débloquée.
