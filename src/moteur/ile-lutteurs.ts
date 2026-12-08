@@ -3,11 +3,12 @@
 // accepte le combat chaque jour, dans un ordre tiré au hasard que le joueur doit trouver lui-même (il fait le tour ;
 // les autres répondent « pas aujourd'hui »). Un seul combat par jour : perdu, la journée est passée. Le week-end,
 // rattrapage : `rattrapages` combats en tout, contre les fantômes pas encore battus, au choix. Chaque victoire
-// rapporte des pièces ; les cinq battus dans la semaine : le cadeau de la semaine. Les fantômes sont plus forts à
+// rapporte des pièces ; les cinq battus dans la semaine : le cadeau de la semaine (une carte mystère de la collection
+// Classique et un booster d'événement). Les fantômes sont plus forts à
 // chaque victoire de la semaine, comme Malik. Ce sont les avatars des amis et du club du joueur ; sans eux (et dans
 // l'aperçu d'essai, coupé du serveur), des bots habillés au hasard avec les fantômes déjà créés.
 // Réglages : REGLES.ileLutteurs (config.ts).
-import { REGLES } from './config';
+import { CARTES_CLASSIQUE, LUTTEURS, REGLES } from './config';
 import { creerHasard, type Hasard } from './hasard';
 import type { Niveau } from './ia';
 import { gardiensDuPont } from './ponts';
@@ -84,6 +85,11 @@ export function palierIle(e: EtatIleLutteurs | undefined, jour: string): { nivea
   const p = I.paliers[Math.min(semaineIle(e, jour).battus.length, I.paliers.length - 1)];
   return { niveau: p.niveau as Niveau, grade: p.grade };
 }
+
+/** Les cartes de la collection Classique (son onglet) : les cartes Classique, et les Épiques et Légendaires de la série de base. */
+export const cartesMystereIle = (): string[] => [...CARTES_CLASSIQUE.map((l) => l.id), ...LUTTEURS.filter((l) => l.rarete === 'epique' || l.rarete === 'legendaire').map((l) => l.id)];
+/** La carte mystère du cadeau de la semaine : une carte au hasard de la collection Classique (Corentin, 08/12/2026). */
+export const carteMystereIle = (hasard: Hasard): string => { const l = cartesMystereIle(); return l[Math.min(l.length - 1, Math.floor(hasard() * l.length))]; };
 
 /**
  * Fin d'un combat contre le fantôme `i`. Le combat du jour (ou un rattrapage du week-end) est compté, gagné ou perdu.

@@ -607,7 +607,7 @@ function textePanneauIle(): string {
   const ou = n >= I.persos.length ? 'Les cinq sont battus, bravo ! Nouveaux fantômes lundi.'
     : estWeekend(jour) ? `C’est le week-end : ${reste ? `il te reste ${reste} combat${reste > 1 ? 's' : ''} de rattrapage, contre les fantômes de ton choix.` : 'tes combats de rattrapage sont joués. Nouveaux fantômes lundi.'}`
     : 'Fais le tour pour trouver celui du jour.';
-  return `Bienvenue sur l’Île des Lutteurs ! Cinq fantômes de lutteurs sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque fantôme battu : ${I.pieces} pièces. Les cinq dans la semaine : un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
+  return `Bienvenue sur l’Île des Lutteurs ! Cinq fantômes de lutteurs sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque fantôme battu : ${I.pieces} pièces. Les cinq dans la semaine : une carte mystère et un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
 }
 
 function fenetreDe(b: Batiment) {

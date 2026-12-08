@@ -398,3 +398,7 @@ Constat de Corentin sur les premiers modèles 3D : « on ne reconnaît pas les t
 - Taille du personnage à l'écran : proposition de passer d'environ 1,1 cm à 2 cm en marche, et de rapprocher la caméra
   devant un personnage (2,5 à 3 cm). **En attente de l'accord de Corentin** (photos comparatives proposées).
 
+Carte mystère (Corentin, 8 décembre, nuit) : « une carte au hasard parmi la collection classique ». Codé : tirage au
+hasard, sans priorité aux cartes manquantes, dans l'onglet Classique (cartes Classique, Épiques et Légendaires de la
+série de base). Comparatif de taille du personnage envoyé à Corentin (1,1 / 1,5 / 2 / 2,5 cm) : choix en attente.
+

@@ -2,7 +2,7 @@
 // dans un ordre secret, rattrapage du week-end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, estWeekend, fantomeDuJour, fantomesDeLaSemaine, finIle, habillagesIle, ileVide, jourDeSemaine, lireIleLutteurs, lundiDe, ordreDeLaSemaine, palierIle, rattrapagesRestants, refusIle, semaineIle, trouverLutteur, type EtatIleLutteurs } from '../src/moteur';
+import { REGLES, carteMystereIle, cartesMystereIle, creerHasard, estWeekend, fantomeDuJour, fantomesDeLaSemaine, finIle, habillagesIle, ileVide, jourDeSemaine, lireIleLutteurs, lundiDe, ordreDeLaSemaine, palierIle, rattrapagesRestants, refusIle, semaineIle, trouverLutteur, type EtatIleLutteurs } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
 
 const I = REGLES.ileLutteurs;
@@ -110,3 +110,15 @@ test('Île des Lutteurs, lecture : une sauvegarde abîmée donne des valeurs sû
   assert.deepEqual(lireIleLutteurs({ semaine: 'hier', battus: [0, 0, 9, 'a', 2], joue: 3, rattrapages: 99, recompense: 'oui' }),
     { semaine: '', battus: [0, 2], joue: '', rattrapages: I.rattrapages, recompense: false });
 });
+
+test('Île des Lutteurs : la carte mystère du cadeau est une carte au hasard de la collection Classique', () => {
+  const pool = cartesMystereIle();
+  assert.ok(pool.length > 30);
+  assert.equal(new Set(pool).size, pool.length);
+  for (const id of pool) { const l = trouverLutteur(id); assert.ok(id.startsWith('classique-') || l.rarete === 'epique' || l.rarete === 'legendaire', id); }
+  assert.equal(carteMystereIle(() => 0), pool[0]);
+  assert.equal(carteMystereIle(() => 0.999999), pool[pool.length - 1]);
+  const h = creerHasard(7), tirees = new Set(Array.from({ length: 60 }, () => carteMystereIle(h)));
+  assert.ok(tirees.size > 10, 'toujours les mêmes cartes');
+});
+

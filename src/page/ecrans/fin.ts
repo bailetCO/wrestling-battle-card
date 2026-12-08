@@ -14,7 +14,7 @@ import { noterVictoireClassee } from '../championnat-en-ligne';
 import { jouer, sonCarte, sonFin } from '../son';
 import { ecranRecherche } from './recherche';
 import { pertesClassement } from '../engagement';
-import { niveauCompte } from '../collection';
+import { nbExemplaires, niveauCompte } from '../collection';
 import { noterCombatAuto } from '../auto';
 import { combatEnLigne, moisUTC, programmerPublication, programmerPublicationChallenge, victoireFort } from '../classement';
 // Fin du combat et ouverture des boosters.
@@ -44,7 +44,7 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { gagnerObjet, nomObjet } from '../objets';
-import { CARTES_SPECIALES, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
+import { CARTES_SPECIALES, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
 import { boosterNoel } from '../noel';
 import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
@@ -469,13 +469,18 @@ export function ecranFin() {
       const nom = fantomesDeLaSemaine(lundiDe(jour))[S.fantomeIle]?.pseudo ?? 'Le fantôme';
       S.collection.ileLutteurs = r.etat;
       S.collection.dollars += r.pieces;
-      // Les cinq battus dans la semaine : un booster de l'événement en cours ou passé, à ouvrir à la boîte aux lettres.
-      const cadeau = r.cadeau ? boosterNoel(S.collection, Math.random) : null;
-      if (cadeau) S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq fantômes battus', source: 'quetes', boosters: [cadeau] });
+      // Les cinq battus dans la semaine : une carte mystère (au hasard dans la collection Classique) et un booster de
+      // l'événement en cours ou passé, à ouvrir à la boîte aux lettres.
+      if (r.cadeau) {
+        const carte = carteMystereIle(Math.random), nouvelle = nbExemplaires(S.collection, carte) === 0;
+        S.collection.exemplaires[carte] = nbExemplaires(S.collection, carte) + 1;
+        const evenement = boosterNoel(S.collection, Math.random);
+        S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq fantômes battus', source: 'quetes', boosters: [{ type: 'recompense', cartes: [carte], nouvelles: nouvelle ? [carte] : [] }, ...(evenement ? [evenement] : [])] });
+      }
       const n = r.etat.battus.length, reste = rattrapagesRestants(r.etat, jour);
       const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre fantôme t’attendra. Le week-end, trois combats de rattrapage.';
       S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
-        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq fantômes de la semaine sont battus${cadeau ? ' : un booster d’événement t’attend à la boîte aux lettres de l’île' : ''}. Nouveaux fantômes lundi.`
+        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq fantômes de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux fantômes lundi.`
         : `${nom} est battu : +${r.pieces} pièces ! ${n} fantôme${n > 1 ? 's' : ''} sur 5 cette semaine. ${suite}`;
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.
