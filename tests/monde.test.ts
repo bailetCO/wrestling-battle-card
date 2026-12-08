@@ -201,7 +201,7 @@ test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil
   assert.equal(affichageMonde('#monde', true), 'plein');
 });
 
-import { alertesMonde, choixDisponibles, cibleAlerte, etiquettesSerrees, largeurEtiquette, piecesEnVol } from '../src/moteur/monde';
+import { alertesMonde, choixDisponibles, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, piecesEnVol } from '../src/moteur/monde';
 
 test('Boîte aux lettres : elle donne le cadeau du jour, et ne le propose plus une fois pris', () => {
   const boite = LIEUX.ile.objets.find((b) => b.id === 'lettres')!;
@@ -396,3 +396,18 @@ test('Îles reliées : Compétition et Sociale ouvrent leurs écrans ; le Sable 
     assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
   }
 });
+
+test('Monde : un nom ne passe pas sous les boutons du haut de l’écran (Menus, objectif, Carte, Sac, pièces)', () => {
+  const E = REGLES.monde.etiquette, Z = E.bandeau, w = 120, libre = E.hauteur + Z.marge;
+  // Sous le bandeau du haut, sur toute la largeur : caché.
+  assert.equal(etiquetteSousBoutons({ x: 320, y: Z.haut + libre - 1, w }), true);
+  assert.equal(etiquetteSousBoutons({ x: 320, y: Z.haut + libre, w }), false); // à droite des boutons : visible
+  // À la hauteur de Carte / Sac / pièces : caché à gauche, visible à droite.
+  assert.equal(etiquetteSousBoutons({ x: 100, y: Z.bas + libre - 1, w }), true);
+  assert.equal(etiquetteSousBoutons({ x: Z.droite + w / 2 + Z.marge, y: Z.bas + libre - 1, w }), false);
+  // Plus bas : toujours visible.
+  assert.equal(etiquetteSousBoutons({ x: 100, y: Z.bas + libre, w }), false);
+  // La zone mesurée à l'écran remplace les chiffres par défaut.
+  assert.equal(etiquetteSousBoutons({ x: 100, y: 300, w }, { haut: 100, bas: 400, droite: 250 }), true);
+});
+

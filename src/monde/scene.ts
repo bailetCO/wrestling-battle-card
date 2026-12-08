@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquettesSerrees, largeurEtiquette } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -25,6 +25,7 @@ export interface OptionsMonde {
   devant?: (b: Batiment | null) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
+  caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
 }
 
 // Couleurs de la direction artistique WBC (fiche de style).
@@ -53,7 +54,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Outils de construction (tout va dans « decor », vidé à chaque changement de lieu) ----------
   let decor = new THREE.Group();
-  let caches = new Set<string>(); // éléments à ne pas montrer (fantômes battus)
+  let caches = new Set<string>(options.caches ?? []); // éléments à ne pas montrer (fantômes battus)
   let presents: Batiment[] = [];
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   scene.add(decor);
@@ -447,6 +448,15 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Taille de l'écran ----------
   let largeur = 1, hauteur = 1;
+  // La place des boutons du haut de l'écran, mesurée de temps en temps (les noms ne passent pas dessous).
+  let zoneBoutons: ZoneBoutons = R.etiquette.bandeau, zoneVue = 0;
+  const mesurerZone = () => {
+    const page = conteneur.parentElement, o = conteneur.getBoundingClientRect();
+    const bas = (sel: string) => Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>(sel) ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().bottom - o.top));
+    const droite = Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>('.monde-plan, .monde-gain') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().right - o.left));
+    const haut = bas('.monde-objectif, .monde-menus, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
+    zoneBoutons = haut || boutons ? { haut: haut || R.etiquette.bandeau.haut, bas: Math.max(boutons, haut), droite: droite || R.etiquette.bandeau.droite } : R.etiquette.bandeau;
+  };
   const ajuster = () => {
     largeur = conteneur.clientWidth || window.innerWidth; hauteur = conteneur.clientHeight || window.innerHeight;
     rendu.setSize(largeur, hauteur);
@@ -486,6 +496,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     soleil.position.set(perso.x - 20, 35, perso.z + 15);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
+    if (performance.now() - zoneVue > 1000) { zoneVue = performance.now(); mesurerZone(); }
     for (const t of etiquettes) {
       const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > R.distanceEtiquette;
       ecran.copy(t.pos).project(camera);
@@ -494,6 +505,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (!visible) continue;
       t.x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70);
       t.y = Math.max(((1 - ecran.y) / 2) * hauteur, 90);
+      if (etiquetteSousBoutons({ x: t.x, y: t.y, w: largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)) }, zoneBoutons)) { t.e.hidden = true; continue; }
       t.e.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`;
     }
     // Deux noms qui se chevauchent : une icône d'interaction à la place de chacun (Corentin, 08/12/2026).

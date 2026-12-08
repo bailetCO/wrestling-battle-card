@@ -1145,7 +1145,10 @@ export const REGLES = {
     // s'est éloigné d'au moins `distanceMin` mètres. `indiceMs` : durée du petit signal « Position sauvegardée ».
     // `repli` : le point sûr si le lieu noté n'est plus accessible. `borne` : au-delà, une position notée est fausse.
     position: { toutesLes: 30, distanceMin: 2, indiceMs: 1800, borne: 300, repli: { lieu: 'ile', quai: 'port-navette' } },
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24 },
+    // `bandeau` : la place des boutons du haut de l'écran (px), où un nom ne s'affiche pas : toute la largeur jusqu'à
+    // `haut` (Menus, titre, objectif), puis jusqu'à `bas` à gauche de `droite` (Carte, Sac, pièces). L'affichage mesure
+    // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux

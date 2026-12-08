@@ -57,7 +57,7 @@ import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
 interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[] }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -108,6 +108,13 @@ function retourSurPont(ou: Ou | null): Ou | null {
   return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z } : ou;
 }
 
+// Les éléments du monde à ne pas montrer : fantômes battus, forains absents, bateau des événements reparti.
+function aCacher(): string[] {
+  const ouverts = standsOuverts();
+  return [...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+    ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
+}
+
 // Sauvegarde automatique de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). `montrer` : le
 // petit signal « Position sauvegardée » prévient le joueur.
 let veillePosition = 0, minuteurIndice = 0;
@@ -124,8 +131,11 @@ function noterPosition(montrer = false): void {
   minuteurIndice = window.setTimeout(() => { e.hidden = true; }, REGLES.monde.position.indiceMs);
 }
 // Le joueur quitte le jeu (autre application, écran éteint, onglet fermé) : on note où il est.
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noterPosition(); });
-window.addEventListener('pagehide', () => noterPosition());
+// Aperçu seulement : le robot d'essai (`__robot`) modifie la sauvegarde fictive puis recharge la page ; ce rechargement
+// ne doit pas réécrire par-dessus. Un départ simulé par l'essai (événement non « trusted ») est, lui, bien noté.
+const quitter = (e: Event) => { if (versionApercu && e.isTrusted && (window as unknown as { __robot?: boolean }).__robot) return; noterPosition(); };
+document.addEventListener('visibilitychange', (e) => { if (document.visibilityState === 'hidden') quitter(e); });
+window.addEventListener('pagehide', quitter);
 
 // La 3D s'arrête et sa couche disparaît (mémoire du téléphone libérée) ; on retient où était le joueur.
 export function arreterMonde() {
@@ -179,6 +189,7 @@ function oterPetite() {
 
 function fermerPetite() {
   if (!petite) return;
+  if (carteProposee) { connues.add(carteProposee); carteProposee = null; } // la croix sur « Nouvelle carte » vaut « Plus tard »
   const modale = petiteModale;
   if (!modale && devantMoi) ecartee = devantMoi.id;
   oterPetite();
@@ -276,11 +287,13 @@ function fondDuChoix(c: Choix): string | null {
 
 // Les cartes que le joueur avait en entrant dans le monde : une carte gagnée depuis est proposée au Club.
 let connues = new Set<string>();
+let carteProposee: string | null = null; // la carte de la fenêtre « Nouvelle carte » ouverte
 function proposerAuClub() {
   if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return;
   const p = aProposer(S.collection, connues);
   if (!p) { connues = cartesConnues(S.collection); return; } // rien à proposer : les cartes gagnées restent dans la Collection
   const nom = trouverLutteur(p.id).nom;
+  carteProposee = p.id;
   ouvrirPetite({ nom: 'Nouvelle carte', texte: p.ou === 'equipe' ? `${nom} rejoint ta Collection. Il reste une place dans ton équipe : tu l’ajoutes tout de suite ?`
     : `${nom} rejoint ta Collection. Ton équipe est complète, mais il reste une place dans l’effectif de ton Club : tu l’y mets tout de suite ? Tu pourras ensuite le prendre dans ton sac à dos.`,
     choix: [p.ou === 'equipe' ? { nom: 'Ajouter à mon équipe', action: 'equipeMettre', arg: p.id } : { nom: 'Mettre au Club', action: 'clubMettre', arg: p.id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: p.id }], modale: true });
@@ -327,13 +340,14 @@ function agir(c: Choix, titre: string) {
     }
     // Carte gagnée : la mettre au Club tout de suite, ou plus tard (règles : src/page/sac.ts).
     case 'clubMettre': case 'equipeMettre': {
+      carteProposee = null;
       const refus = !c.arg ? 'Carte inconnue.' : c.action === 'equipeMettre' ? ajouterEquipe(S.collection, c.arg) : recruter(S.collection, c.arg);
       if (c.arg) connues.add(c.arg);
       if (!refus) { sauver(S.collection); jouer('pop'); }
       oterPetite(); enCours?.figer(false);
       return rafraichirMonde();
     }
-    case 'clubPlusTard': if (c.arg) connues.add(c.arg); oterPetite(); enCours?.figer(false); return rafraichirMonde();
+    case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
     case 'gardien': {
       const id = defiGardien, g = id ? gardienDe(id) : null;
       oterPetite();
@@ -677,9 +691,7 @@ function rafraichirMonde() {
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.
-  const ouverts = standsOuverts();
-  enCours?.cacher([...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
-    ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])]);
+  enCours?.cacher(aCacher());
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');
@@ -807,6 +819,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
         surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
         devant: surDevant,
+        caches: aCacher(),
       });
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);

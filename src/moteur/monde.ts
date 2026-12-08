@@ -226,6 +226,16 @@ export function etiquettesSerrees(boites: BoiteEtiquette[]): boolean[] {
   return boites.map((a, i) => boites.some((b, j) => j !== i && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < h));
 }
 
+// Un nom ne passe jamais sous les boutons du haut de l'écran (Menus, objectif, Carte, Sac, pièces ; Corentin,
+// 08/12/2026) : là, il est caché, et revient dès que son élément redescend à l'écran. `x` : le centre du nom ;
+// `y` : son bas ; `w` : sa largeur. `zone` : la place des boutons (mesurée à l'écran, sinon REGLES.monde.etiquette.bandeau).
+export interface ZoneBoutons { haut: number; bas: number; droite: number }
+export function etiquetteSousBoutons(b: BoiteEtiquette, zone: ZoneBoutons = REGLES.monde.etiquette.bandeau): boolean {
+  const E = REGLES.monde.etiquette, dessus = b.y - E.hauteur - E.bandeau.marge;
+  if (dessus < zone.haut) return true;
+  return dessus < zone.bas && b.x - b.w / 2 - E.bandeau.marge < zone.droite;
+}
+
 // La flèche d'aide (affichée avec le rond de Darius) : elle montre l'élément en alerte le plus proche, sauf si le
 // joueur est déjà devant lui. Aucune alerte dans ce lieu : pas de flèche.
 export function cibleAlerte(p: Position, objets: Batiment[], ids: string[]): Batiment | null {

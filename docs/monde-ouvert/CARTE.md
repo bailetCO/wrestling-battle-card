@@ -250,6 +250,10 @@ un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
 
 Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`.
 
+## Noms et boutons du haut (codé le 8 décembre)
+
+**Les noms et les boutons du haut** (Corentin, 08/12/2026) : un nom du monde ne passe jamais sous les boutons du haut de l'écran (Menus, objectif, Carte, Sac, pièces) ; là, il est caché, et revient dès que son élément redescend à l'écran (la flèche d'aide continue de montrer un élément en alerte). Règle : `etiquetteSousBoutons` (`src/moteur/monde.ts`), chiffres : `REGLES.monde.etiquette.bandeau`. Le robot d'essai le contrôle à chaque photo. La croix de la fenêtre « Nouvelle carte » vaut « Plus tard ». Un fantôme battu est caché dès le retour dans le jeu.
+
 ## Sauvegarde de la position (codée le 8 décembre)
 
 **Sauvegarde automatique de la position** (Corentin, 08/12/2026). Le jeu note tout seul où est le joueur dans le monde (lieu et endroit) : à chaque changement de lieu, quand il quitte le monde (combat) ou le jeu (autre application, écran éteint), et toutes les 30 secondes s'il s'est éloigné d'au moins 2 mètres. Un petit signal « Position sauvegardée », en bas à gauche, prévient le joueur (changement de lieu et note régulière). **Au retour dans le jeu, il réapparaît au même endroit** ; sur un pont, les fantômes battus le restent, il se retrouve donc **devant le fantôme suivant**. Si le lieu n'est plus accessible (bateau des événements reparti, pont pas ouvert, lieu inconnu de la version), il réapparaît au **quai de l'Île principale**. La position fait partie de la sauvegarde du joueur : elle suivra son compte sur un autre appareil une fois le monde relié au serveur (pas sur la branche d'essai). Chiffres : `REGLES.monde.position` ; règles : `src/moteur/position.ts`.

@@ -61,6 +61,7 @@ await ctx.route('**/*', (r) => {
   sorties.push(r.request().method() + ' ' + u.slice(0, 100));
   return r.abort();
 });
+await ctx.addInitScript(() => { window.__robot = true; }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
 const p = await ctx.newPage();
 p.on('pageerror', (e) => { erreurs.push(String(e).slice(0, 200)); if (process.env.PILE) console.error('PILE :', e.stack); });
 p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push('console: ' + m.text().slice(0, 200)); });
@@ -91,11 +92,16 @@ const controle = async (ou) => {
     const large = document.body.classList.contains('monde-fenetre') && app.scrollWidth > app.clientWidth + 2;
     const petits = [...document.querySelectorAll('.monde button, .monde-entete button')].filter((b) => b.offsetParent !== null && !b.hidden)
       .map((b) => ({ b: b.className || b.textContent, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
-    return { casse, hors, large, petits };
+    // Un nom du monde ne passe jamais sous les boutons du haut (Menus, objectif, Carte, Sac, pièces).
+    const boutons = [...document.querySelectorAll('.monde-menus, .monde-objectif, .monde-plan, .monde-gain')].filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+    const dessous = document.body.classList.contains('monde-fenetre') ? [] : [...document.querySelectorAll('.monde-etiquette')].filter((e) => !e.hidden && e.offsetParent !== null)
+      .filter((e) => { const r = e.getBoundingClientRect(); return boutons.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top); }).map((e) => e.textContent);
+    return { casse, hors, large, petits, dessous };
   }, [L, H]);
   if (d.casse.length) note(`${ou} : image(s) non affichée(s) ${d.casse.join(', ')}`);
   if (d.hors.length) note(`${ou} : hors de l'écran ${d.hors.join(', ')}`);
   if (d.large) note(`${ou} : la section est plus large que la fenêtre`);
+  if (d.dessous.length) note(`${ou} : nom(s) sous les boutons du haut : ${d.dessous.join(', ')}`);
   if (d.petits.length) note(`${ou} : zone à toucher de moins de 44 px : ${d.petits.join(', ')}`);
 };
 const fenetreOuverte = () => p.evaluate(() => document.body.classList.contains('monde-fenetre') && !!document.querySelector('.monde-entete') && !!document.querySelector('#app > *'));
@@ -124,6 +130,8 @@ const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-eti
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
 // Le sachet d'une récompense remise par un personnage : on touche l'écran jusqu'à la fin de la révélation.
+// Une carte nouvelle est proposée à l'équipe ou au Club (essai SAC=1) : le robot répond « Plus tard » et continue.
+const passerCartes = async () => { for (let i = 0; i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'); if (!b) break; await b.tap(); await pause(700); } };
 const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'à la fin de la révélation
   await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
   await photo(`mystere-${quoi}-sachet`);
@@ -135,7 +143,7 @@ const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'
   verifier(!(await p.$('body > .revelation')), `${quoi} : le sachet ne se referme pas`);
   await pause(1200);
   // Une carte nouvelle est proposée à l'équipe ou au Club : « Plus tard », sauf pour l'essai qui vérifie la proposition.
-  for (let i = 0; !garder && i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'); if (!b) break; await b.tap(); await pause(700); }
+  if (!garder) await passerCartes();
 };
 
 // Un personnage qui a un cadeau, des félicitations ou une quête mystère les montre à la place de sa fenêtre
@@ -160,7 +168,9 @@ async function essayerLieu(lieu) {
   const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
+    await passerCartes();
     await va(o.porte); await pause(300);
+    await passerCartes();
     verifier(await carte(), `${ou} : la petite fenêtre n'apparaît pas toute seule`);
     if (!(await carte())) continue;
     await ecarterMystere(ou);
@@ -197,6 +207,7 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
+      if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
