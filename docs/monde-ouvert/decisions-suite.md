@@ -125,3 +125,7 @@ validation).
   deux » est remplacée par ce stand ; ouverture le 2 janvier 2027, visible avant dans l'aperçu seulement. Choix de
   Claude : les objets en vente tournent de jour en jour parmi les 3. À revoir : la nouveauté déjà publiée (0.110.0)
   annonce encore « un week-end sur deux » (`src/page/nouveautes.ts`), texte d'historique laissé tel quel.
+- Corentin (8 décembre), à faire APRÈS les ajouts complexes en cours (pas maintenant) : une étude des bases du
+  jeu. Regarder ce qui se fait déjà et ce qui marche (autres jeux de cartes et jeux mobiles), trouver les liens avec
+  ce qui est déjà en place dans WBC, et proposer des applications logiques pour le projet. Rapport d'abord, rien de
+  codé avant son accord. Point à préciser avec lui : le périmètre exact (voir la question posée le 8 décembre).
