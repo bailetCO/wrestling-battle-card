@@ -141,3 +141,6 @@ validation).
   son dialogue se lance, il est impossible de refuser le combat. **Personnages de décor** : ajouter des personnages
   qui n'ont que des dialogues simples, du style informations sur le jeu et sur la lutte dans le monde (pas de
   combat, pas de choix).
+- Corentin (8 décembre) : l'événement du stand Yalouz débute le **1er janvier** (2027). À préciser avant de coder :
+  sa date de fin, ses objets et ses prix, et le chevauchement avec le dernier jour de l'événement Nemea (1er janvier).
+- Lot 3D relancé au fil de l'eau (ids en -v3) : Resul, Tony, Jo, Johnny, Marwan, Quentin envoyés à la session locale.
