@@ -7,7 +7,7 @@ import { LIEUX } from '../src/monde/lieux';
 import { medaillesPourNiveau } from '../functions/src/puissance-clan';
 import { niveauClub, niveauDeLaPlaceClub, nouvelleCollection, placesAuNiveauClub, placesClub, type Collection } from '../src/page/collection';
 import { coachDe, equipeDe, niveauClubProchainePlace, placesEquipe, queteProchainePlace } from '../src/page/mon-equipe';
-import { aProposerAuClub, cartesConnues, contenuSac, echangerSac, reserveSac } from '../src/page/sac';
+import { aProposer, aProposerAuClub, cartesConnues, contenuSac, echangerSac, reserveSac } from '../src/page/sac';
 
 const K = REGLES.club, E = REGLES.equipe;
 const IDS = LUTTEURS.slice(0, 12).map((l) => l.id);
@@ -114,6 +114,22 @@ test('Carte gagnée : proposée au Club s’il est ouvert et qu’il reste une p
   const avant = cartesConnues(ferme);
   ferme.exemplaires['nouvelle-carte'] = 1;
   assert.equal(aProposerAuClub(ferme, avant), null, 'Club fermé');
+});
+
+test('Carte gagnée : d’abord l’équipe s’il reste une place, sinon le Club, sinon elle reste dans la Collection', () => {
+  const c = partie(2, [IDS[4]], [IDS[1]], IDS[0]); // 3 places d'équipe, 1 lutteur ; Club niveau 2, 1 sur 2
+  const connues = cartesConnues(c);
+  assert.equal(aProposer(c, connues), null, 'rien de nouveau');
+  c.exemplaires['nouvelle-carte'] = 1;
+  assert.deepEqual(aProposer(c, connues), { id: 'nouvelle-carte', ou: 'equipe' });
+  c.equipe!.lutteurs = [IDS[1], IDS[2], IDS[3]]; // équipe complète
+  assert.deepEqual(aProposer(c, connues), { id: 'nouvelle-carte', ou: 'club' });
+  c.club = [IDS[4], IDS[5]]; // Club plein
+  assert.equal(aProposer(c, connues), null, 'ni l’équipe ni le Club : dans la Collection');
+  const ferme = partie(0, [], [IDS[1], IDS[2], IDS[3]], IDS[0]);
+  const avant = cartesConnues(ferme);
+  ferme.exemplaires['nouvelle-carte'] = 1;
+  assert.equal(aProposer(ferme, avant), null, 'équipe complète et Club fermé');
 });
 
 test('Combats du monde : Malik se joue avec le coach ou avec un membre de l’équipe', () => {

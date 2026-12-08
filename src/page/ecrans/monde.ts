@@ -23,9 +23,10 @@ import { NOUVEAUTES } from '../nouveautes';
 import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
-import { aProposerAuClub, cartesConnues } from '../sac';
+import { aProposer, cartesConnues } from '../sac';
 import { recruter } from '../collection';
-import { equipeDe } from '../mon-equipe';
+import { ajouterEquipe, equipeDe } from '../mon-equipe';
+import { ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
@@ -257,10 +258,12 @@ function fondDuChoix(c: Choix): string | null {
 let connues = new Set<string>();
 function proposerAuClub() {
   if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return;
-  const id = aProposerAuClub(S.collection, connues);
-  if (!id) return;
-  ouvrirPetite({ nom: 'Nouvelle carte', texte: `${trouverLutteur(id).nom} rejoint ta Collection. Il reste une place dans l’effectif de ton Club : tu l’y mets tout de suite ? Tu pourras ensuite le prendre dans ton sac à dos.`,
-    choix: [{ nom: 'Mettre au Club', action: 'clubMettre', arg: id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: id }], modale: true });
+  const p = aProposer(S.collection, connues);
+  if (!p) { connues = cartesConnues(S.collection); return; } // rien à proposer : les cartes gagnées restent dans la Collection
+  const nom = trouverLutteur(p.id).nom;
+  ouvrirPetite({ nom: 'Nouvelle carte', texte: p.ou === 'equipe' ? `${nom} rejoint ta Collection. Il reste une place dans ton équipe : tu l’ajoutes tout de suite ?`
+    : `${nom} rejoint ta Collection. Ton équipe est complète, mais il reste une place dans l’effectif de ton Club : tu l’y mets tout de suite ? Tu pourras ensuite le prendre dans ton sac à dos.`,
+    choix: [p.ou === 'equipe' ? { nom: 'Ajouter à mon équipe', action: 'equipeMettre', arg: p.id } : { nom: 'Mettre au Club', action: 'clubMettre', arg: p.id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: p.id }], modale: true });
 }
 
 // Voyage rapide : le bateau des événements est-il là (toujours dans l'aperçu d'essai) ?
@@ -303,8 +306,8 @@ function agir(c: Choix, titre: string) {
       return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${g.gardien.nom} ? Touche une carte de ton équipe.`, (l) => lancerGardien(id, l || undefined));
     }
     // Carte gagnée : la mettre au Club tout de suite, ou plus tard (règles : src/page/sac.ts).
-    case 'clubMettre': {
-      const refus = c.arg ? recruter(S.collection, c.arg) : 'Carte inconnue.';
+    case 'clubMettre': case 'equipeMettre': {
+      const refus = !c.arg ? 'Carte inconnue.' : c.action === 'equipeMettre' ? ajouterEquipe(S.collection, c.arg) : recruter(S.collection, c.arg);
       if (c.arg) connues.add(c.arg);
       if (!refus) { sauver(S.collection); jouer('pop'); }
       oterPetite(); enCours?.figer(false);
@@ -784,6 +787,8 @@ function assurerMonde() {
       });
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
+      // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
+      if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
       const oterAide = () => c.querySelector('#monde-aide')?.remove();

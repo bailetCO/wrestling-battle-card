@@ -965,6 +965,36 @@ if (process.env.SAC) {
   const cartes = await p.$$eval('button[data-choix-lutteur]', (l) => l.map((b) => b.dataset.choixLutteur));
   verifier(cartes.length === apres.equipe.lutteurs.length && cartes.includes(club0[0]), `Sac : le choix du lutteur ne montre pas l'équipe (${cartes.join(' | ')})`);
   await controle('Sac, choix du lutteur'); await photo('sac-choix-lutteur');
+  // Carte gagnée : le robot se donne des boosters (window.__booster, aperçu seulement) jusqu'à recevoir une carte
+  // nouvelle. Une place libre dans l'équipe : « Ajouter à mon équipe ». Équipe complète, place au Club : « Mettre au Club ».
+  const gagner = async (quoi, action, regler) => {
+    await p.evaluate(regler.fn, regler.arg);
+    await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde && window.__booster, null, { timeout: 60000 }); await pause(1500);
+    for (let essai = 0; essai < 10; essai++) {
+      await p.evaluate(() => window.__booster());
+      await ouvrirSachet(quoi);
+      if (await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`)) break;
+      verifier(!(await p.$('.monde-carte .mc-choix button[data-action="equipeMettre"], .monde-carte .mc-choix button[data-action="clubMettre"]')), `${quoi} : mauvaise proposition`);
+    }
+    const bouton = await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`);
+    verifier(bouton, `${quoi} : aucune proposition après 10 boosters`);
+    if (!bouton) return null;
+    const texte = (await p.textContent('.monde-carte p')) ?? '';
+    console.log(`  ${quoi} :`, texte);
+    await controle(quoi); await photo(quoi);
+    const avant = await lire();
+    await bouton.tap(); await pause(600);
+    // Un paquet peut donner plusieurs cartes nouvelles : la suivante est alors proposée à son tour, jamais la même.
+    const suite = (await p.textContent('.monde-carte p').catch(() => '')) ?? '';
+    verifier(suite !== texte, `${quoi} : la même carte est proposée deux fois`);
+    if (suite) console.log(`  ${quoi}, ensuite :`, suite);
+    return { avant, apres: await lire() };
+  };
+  const dans = (l, avant) => l.filter((id) => !avant.includes(id));
+  const a = await gagner('carte-gagnee-equipe', 'equipeMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.equipe.lutteurs = c.equipe.lutteurs.slice(0, 2); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
+  if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length === 1 && a.apres.club.length === a.avant.club.length, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
+  const b2 = await gagner('carte-gagnee-club', 'clubMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const tous = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== c.equipe.coach && !id.startsWith('personnage')); c.equipe.lutteurs = tous.slice(0, 5); c.club = tous.slice(5, 6); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
+  if (b2) verifier(dans(b2.apres.club, b2.avant.club).length === 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
   await bilan();
 }
 

@@ -325,8 +325,10 @@ l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Co
   les lutteurs du Club ne sont pas les mêmes que ceux de l'équipe (échange) ; bouton à côté de la carte ; carte
   gagnée proposée au Club ; avant un combat du monde, « commencer avec mon coach » ou « faire intervenir un membre
   de l'équipe ».
-- Codé. Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`. La proposition « carte gagnée → au Club » n'est vérifiée
-  que par ses tests de règle (l'essai automatique ne sait pas faire gagner une carte).
+- Codé. Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`.
+- Précision de Corentin (8 décembre, soir) : une carte gagnée se propose d'abord **à l'équipe** s'il y a de la place,
+  sinon elle va dans la Collection ; Claude garde en plus la proposition au Club quand l'équipe est complète (réponse
+  « oui » du même soir). Le robot d'essai se donne un booster (`window.__booster`, aperçu seulement) pour le vérifier.
 - **Ces règles changent aussi le jeu hors du monde** (25 places au Club, places d'équipe par le niveau du Club) :
   à relire au moment d'une éventuelle fusion, et à annoncer aux joueurs.
 - Avatars aventuriers : les deux images sont livrées par la session locale sur sa branche

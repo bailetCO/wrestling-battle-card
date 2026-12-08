@@ -3,7 +3,8 @@
 // l'effectif de son Club : la carte qui sort du sac retourne au Club, à la place de celle qui entre. Tant que le Club
 // n'est pas ouvert, il choisit librement dans sa Collection. Cette règle ne vaut que dans le monde : l'écran
 // Collection reste libre (à revoir plus tard, décision de Corentin).
-// Carte gagnée : s'il reste une place au Club, le monde propose de l'y mettre tout de suite.
+// Carte gagnée : s'il reste une place dans l'équipe, le monde propose de l'y ajouter ; sinon, s'il reste une place au
+// Club, de l'y mettre ; sinon elle reste simplement dans la Collection.
 import { niveauClub, placesClub, possede, type Collection } from './collection';
 import { assurerEquipe, coachDe, equipeDe, placesEquipe, utiliserCarte } from './mon-equipe';
 import { ID_PERSONNAGE } from './personnage';
@@ -53,6 +54,19 @@ export function aProposerAuClub(c: Collection, connues: ReadonlySet<string>): st
   if (niveauClub(c) === 0 || c.club.length >= placesClub(c)) return null;
   const pris = new Set([...c.club, ...equipeDe(c), coachDe(c) ?? '', ID_PERSONNAGE]);
   return possedees(c).find((id) => !connues.has(id) && !pris.has(id)) ?? null;
+}
+
+/**
+ * Carte gagnée depuis `connues` : où la proposer. D'abord l'équipe, s'il lui reste une place ; sinon le Club, s'il
+ * est ouvert et qu'il lui reste une place ; sinon rien (elle est dans la Collection).
+ */
+export function aProposer(c: Collection, connues: ReadonlySet<string>): { id: string; ou: 'equipe' | 'club' } | null {
+  const equipe = equipeDe(c), pris = new Set([...equipe, coachDe(c) ?? '', ID_PERSONNAGE]);
+  const nouvelle = possedees(c).find((id) => !connues.has(id) && !pris.has(id));
+  if (!nouvelle) return null;
+  if (equipe.length < placesEquipe(c)) return { id: nouvelle, ou: 'equipe' };
+  const club = aProposerAuClub(c, connues);
+  return club ? { id: club, ou: 'club' } : null;
 }
 
 /** Les cartes possédées à cet instant (pour repérer ensuite celles qui viennent d'être gagnées). */
