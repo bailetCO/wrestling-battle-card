@@ -84,7 +84,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf';
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
@@ -174,7 +174,7 @@ export function affichageMonde(adresse: string, combat: boolean): AffichageMonde
 // Ce que le joueur a à récupérer, vu par le monde (tiré de sa sauvegarde par la page).
 // `defi` : le Défi du jour (« neuf » : pas encore tenté aujourd'hui ; « encours » : tenté, pas réussi ; « fait » :
 // réussi ; « ferme » : pas encore ouvert au joueur). `evenements` : les événements en cours.
-export interface AFaireMonde { cadeau: boolean; aOuvrir: number; defi?: 'neuf' | 'encours' | 'fait' | 'ferme'; evenements?: string[] }
+export interface AFaireMonde { cadeau: boolean; aOuvrir: number; defi?: 'neuf' | 'encours' | 'fait' | 'ferme'; evenements?: string[]; persos?: string[] }
 
 // Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus, ni un coffre vide, ni un défi
 // déjà réussi ou pas encore ouvert, ni le stand d'un événement terminé.
@@ -191,7 +191,7 @@ export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
 export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
   // Le Défi du jour s'annonce tant qu'il n'a pas été tenté (il vient d'être renouvelé).
   const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0)
-    || (c.action === 'defi' && e.defi === 'neuf'));
+    || (c.action === 'defi' && e.defi === 'neuf')) || !!e.persos?.includes(b.id); // persos : un personnage attend le joueur (félicitations, quête mystère)
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

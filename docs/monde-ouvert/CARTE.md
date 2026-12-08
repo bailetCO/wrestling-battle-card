@@ -116,7 +116,7 @@ quête, tâche, tournoi, combat en cours.
 - Deux noms qui se chevauchent à l'écran deviennent chacun une icône d'interaction ; sinon le nom s'affiche.
 - Les personnages se tournent vers le joueur quand il approche.
 
-## Personnages qui donnent une récompense, et quêtes mystère (Corentin, 8 décembre ; à coder après les réponses)
+## Personnages qui donnent une récompense, et quêtes mystère (Corentin, 8 décembre ; règle générale)
 
 - Qui : les personnes qui défient le joueur dans les hautes herbes, les boss de fin de niveau de la Carrière, les
   personnages d'événement (présents seulement pendant l'événement), et Darius quand le joueur avance dans le jeu.
@@ -125,9 +125,36 @@ quête, tâche, tournoi, combat en cours.
   Certaines sont des **quêtes easter egg** (5 au plus dans tout le jeu). Une quête mystère se réussit en avançant
   dans le jeu (histoire, niveau, défis, quêtes) et demande de 2 à 5 paliers.
 
+## Félicitations de Darius et quête mystère (codé le 8 décembre, premier personnage : Darius)
+
+- Darius (Maison du club) est en alerte toutes les 5 quêtes d'histoire réussies : il donne un **booster rare**.
+- Lui reparler ensuite lance sa **quête mystère**. Une seule quête mystère à la fois dans tout le jeu, donc un seul
+  personnage à la fois. Elle est rappelée en haut du Tableau des quêtes.
+- Un **œuf scintillant** gravite autour du rond de Darius, à l'opposé du bouton JARVIS. Après 10 secondes sans
+  toucher l'écran, JARVIS le rattrape et le range : l'œuf devient un choix de JARVIS (à la place de « Aide et
+  support »), et JARVIS prévient le joueur à sa reprise.
+- Quête réussie : alerte sur le personnage, qui remet un **booster épique et sa carte mystère** (Darius : sa carte ;
+  s'il l'a déjà, une carte légendaire).
+
+Les 5 quêtes easter egg validées par Corentin (8 décembre) :
+
+| # | Personnage | Quête | État |
+|---|---|---|---|
+| 1 | Darius | Le premier adversaire : réussir 3 quêtes d'histoire avec un lutteur de rareté commune dans Mon équipe (histoire finie : un palier de saison sportive compte) | Codé |
+| 2 | Le facteur | La lettre perdue : relever le Défi du jour 3 jours d'affilée | À coder |
+| 3 | Le forgeron | Le marteau du champion : lui montrer deux cartes Champion du Monde à 3 étoiles | À coder |
+| 4 | Le gardien | Le casier n° 13 : franchir 3 paliers de la saison sportive en cours, puis prendre la récompense dans un casier caché à l'extérieur du bâtiment (casier « easter egg », verrouillé jusqu'à la quête réussie) | À coder |
+| 5 | Le forain | L'invité surprise : pendant un événement, finir 4 quêtes de cet événement | À coder |
+
+## Mercato saisonnier (validé le 8 décembre, pas encore codé)
+
+Le joueur donne un double d'une carte de la **collection** la plus récente et choisit une carte de même rareté
+d'une collection plus ancienne. Un échange par jour. Le transfert actuel (un double contre un lutteur proposé)
+disparaît.
+
 ## Questions ouvertes (à poser à Corentin)
 
-1. Quêtes mystère : quelle récompense, combien en même temps, où le joueur les retrouve-t-il ?
+1. Quêtes mystère : comment un personnage autre que Darius propose-t-il la sienne (après quel premier cadeau) ?
 2. Mercato saisonnier : que veut dire « même valeur » (même rareté ?), combien d'échanges par jour, et que devient
    le transfert actuel (un double contre un autre lutteur) ?
 3. Technique pour l'habillage du monde en 3D : modèles 3D, ou illustrations posées dans le décor ?

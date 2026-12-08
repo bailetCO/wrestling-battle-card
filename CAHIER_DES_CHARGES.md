@@ -1871,7 +1871,22 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   disparaît dès que le joueur touche l'écran. Le quatrième marchand s'appelle le **Mercato saisonnier** (sa règle
   d'échange entre saisons reste à écrire). Dans l'aperçu d'essai, « Mon compte » n'ouvre qu'un message (coupé du
   serveur).
-- **À écrire (décidé le 08/12/2026, pas encore codé)** : certains personnages donnent une récompense à la fin de leur
+- **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
+  `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
+  Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).
+  Lui reparler ensuite lance sa **quête mystère** : une seule à la fois dans tout le jeu, 2 à 5 paliers, rappelée en
+  haut du Tableau des quêtes. Première quête, easter egg n° 1 : « Le premier adversaire », réussir 3 quêtes
+  d'histoire avec un lutteur de rareté commune dans Mon équipe (histoire finie : un palier de saison sportive
+  franchi compte). Tant qu'elle est en cours, un **œuf scintillant** gravite autour du rond de Darius, à l'opposé
+  du bouton JARVIS ; après `oeufInactiviteMs` (10 s) sans toucher l'écran, JARVIS le rattrape et le range : l'œuf
+  devient un de ses deux choix (à la place de « Aide et support ») et JARVIS prévient le joueur à sa reprise.
+  Quête réussie : le personnage est en alerte et remet un booster épique et sa carte mystère (Darius : sa carte ;
+  déjà possédée : une carte légendaire). 5 easter eggs au plus dans le jeu (`easterEggsMax`) ; les quatre autres
+  (facteur, forgeron, gardien, forain) sont décrites dans docs/monde-ouvert/CARTE.md, pas encore codées.
+- **Mercato saisonnier** (validé le 08/12/2026, pas encore codé) : un double d'une carte de la collection la plus
+  récente contre une carte choisie, de même rareté, d'une collection plus ancienne ; un échange par jour ; le
+  transfert actuel disparaît.
+- **Règle générale (décidée le 08/12/2026)** : certains personnages donnent une récompense à la fin de leur
   premier dialogue (adversaires des hautes herbes, boss de la Carrière, personnages d'événement, Darius quand le
   joueur progresse) ; leur reparler ensuite ouvre une **quête mystère** (dont 5 **easter eggs** au plus dans le jeu),
   réussie en avançant de 2 à 5 paliers (histoire, niveau, défis, quêtes).

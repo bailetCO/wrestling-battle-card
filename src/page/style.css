@@ -4303,3 +4303,18 @@ body.dans-monde:not(.monde-fenetre) .revelation .rev-paquet { animation: monde-j
 .monde-fleche[hidden] { display: none; }
 body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .monde-fleche { animation: none; } }
+
+/* Quête mystère (Corentin, 08/12/2026) : l'œuf scintillant gravite autour du rond de Darius, à l'opposé de JARVIS. */
+.monde-oeuf, .oeuf-mystere { width: 22px; height: 28px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, #ffe9a8 28%, #e8b64c 62%, #b9791f 100%); box-shadow: 0 0 10px 3px rgba(255, 224, 138, .75), inset 0 -3px 5px rgba(120, 70, 10, .45); }
+.monde-oeuf { position: absolute; z-index: 5; right: 68px; bottom: calc(165px + env(safe-area-inset-bottom)); pointer-events: none; animation: monde-electron 9s linear -4.5s infinite, monde-scintille 1.1s ease-in-out infinite alternate; transition: opacity .5s, scale .5s; }
+.monde-oeuf[hidden] { display: none; }
+.monde-oeuf.fatigue { animation-play-state: paused, running; }
+.monde-oeuf.absorbe { opacity: 0; scale: .1; }
+@keyframes monde-scintille { from { filter: brightness(.9); } to { filter: brightness(1.35); } }
+.bouton-bug.avale { box-shadow: 0 0 0 6px rgba(255, 224, 138, .7), 0 0 18px 8px rgba(255, 224, 138, .8); }
+@media (prefers-reduced-motion: reduce) { .monde-oeuf { animation: none; transform: translate(52px, 0); } }
+.monde-note { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(6, 17, 39, .92); border: 1px solid #4fb3ff; color: #eaf4ff; font: 600 14px/1.35 system-ui, -apple-system, sans-serif; text-align: center; pointer-events: none; animation: monde-note .3s ease-out; }
+.monde-note[hidden] { display: none; }
+@keyframes monde-note { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.oeuf-mystere { display: inline-block; width: 14px; height: 18px; vertical-align: -3px; margin-right: 4px; box-shadow: 0 0 6px 2px rgba(255, 224, 138, .7); }
+.bloc-mystere { border: 1px solid #e8b64c; box-shadow: 0 0 14px rgba(232, 182, 76, .25); }

@@ -913,6 +913,29 @@ export const REGLES = {
   // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
   // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
   //   en dessous de `glisserMin` pixels, le personnage ne bouge pas (un simple appui n'est pas un déplacement).
+  // Félicitations et quêtes mystère (Corentin, 08/12/2026 ; règles dans quete-mystere.ts).
+  // - Darius (`persoFelicitations`) félicite toutes les `felicitationToutesLes` quêtes d'histoire réussies et donne
+  //   un booster `boosterFelicitation`. Lui reparler ensuite lance sa quête mystère (une seule à la fois dans le jeu).
+  // - Récompense d'une quête mystère : un booster `boosterQuete` et la carte mystère du personnage.
+  // - L'œuf de la quête gravite autour du rond de Darius ; après `oeufInactiviteMs` sans toucher l'écran, JARVIS
+  //   le rattrape (au plus tard `oeufRattrapageMs` après) et le range chez lui.
+  // - `quetes` : dans l'ordre pour chaque personnage. `compte` : ce qui fait avancer la quête.
+  //   histoireCommune = une quête d'histoire réussie (ou, histoire finie, un palier de saison sportive franchi)
+  //   avec au moins une carte de rareté commune dans Mon équipe. 5 easter eggs au plus dans tout le jeu.
+  mystere: {
+    persoFelicitations: 'club-darius',
+    felicitationToutesLes: 5,
+    boosterFelicitation: 'rare',
+    boosterQuete: 'epique',
+    easterEggsMax: 5,
+    oeufInactiviteMs: 10000,
+    oeufRattrapageMs: 6000,
+    quetes: [
+      { id: 'premier-adversaire', perso: 'club-darius', easterEgg: true, titre: 'Le premier adversaire', but: 3, compte: 'histoireCommune',
+        annonce: 'Tu sais contre qui j’ai gagné mon tout premier combat ? Un inconnu, sans médaille, sans palmarès. Il m’a tout appris. Prouve-moi que tu sais gagner avec les petits : fais équipe avec un lutteur de rareté commune et réussis 3 quêtes d’histoire.',
+        objectif: 'Réussis 3 quêtes d’histoire avec un lutteur de rareté commune dans Mon équipe' },
+    ],
+  },
   // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.
   // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
   // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.

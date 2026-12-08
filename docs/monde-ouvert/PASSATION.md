@@ -81,6 +81,15 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     figent le personnage comme une récompense. Le personnage du Défi du jour : `resumeDefiJour` (defi-jour.ts),
     `Lance.nommer`. Compteur de pièces permanent : `.monde-gain`. L'essai lit `data-action` sur les boutons ;
     il n'essaie pas le bouton du défi (il lance un combat).
+  - **Félicitations de Darius et quête mystère (8 décembre)** : règles dans `src/moteur/quete-mystere.ts`
+    (chiffres : `REGLES.mystere`), lien avec la sauvegarde dans `src/page/mystere.ts` (champ `mystere` de la
+    collection, facultatif), affichage dans `monde.ts` (`fenetreMystere`, actions `felicitation`, `mystere`,
+    `mystereRecompense`, `oeuf` ; œuf `.monde-oeuf` et note `.monde-note` dans `brancherCoupDePouce`), bloc
+    `blocMystere` du Tableau des quêtes. La quête avance dans `progression.ts` (`etapesValidees`, `palierValide`).
+    Alerte d'un personnage : `AFaireMonde.persos`. Ajouter une quête : une ligne dans `REGLES.mystere.quetes`
+    (et un nouveau `compte` à noter là où l'événement se produit). Essai : `MYSTERE=1 node outils/apercu-jeu/essai.mjs`
+    (l'aperçu expose `window.__mystere(n)` pour faire avancer la quête sans jouer).
+  - Une fenêtre du jeu ouverte dans le monde (celle de JARVIS…) efface le rond de Darius, le bouton JARVIS et la flèche.
   - **Finitions de l'étape B (8 décembre)** : `choixMax` (test : aucun élément n'a plus de 2 choix) ; bannières
     des choix (`fondDuChoix`, classe `mc-banniere`) ; étiquettes en icône quand elles se chevauchent
     (`etiquettesSerrees`, classe `serree`) ; nez des personnages qui suit le joueur (`tetes` dans la scène) ;
@@ -148,7 +157,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1068 tests après les finitions de l'étape B).
+1. `npm test` : tout passe (1081 tests après la quête mystère de Darius).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

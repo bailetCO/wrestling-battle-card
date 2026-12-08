@@ -14,12 +14,15 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES } from '../../moteur';
+import { REGLES, noterMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
+import { accepterQueteMystere, mystereDe, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
+import { sauver, type Booster } from '../collection';
+import { revelerPaquet } from './fin';
 import { versionApercu } from '../canal';
 import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
@@ -143,7 +146,7 @@ function ouvrirSection(titre: string, ecran: string, partie: string | null = nul
 let ouverture = false; // l'élément est en train de s'ouvrir, le sachet n'est pas encore là
 let gainAttendu: { avant: number; boosters: number } | null = null;
 let enVol = false; // des pièces volent vers le compteur : on ne touche pas à son nombre
-async function recompenseSurPlace(action: 'cadeau' | 'recompenses') {
+async function recompenseSurPlace(action: 'cadeau' | 'recompenses' | 'paquet', paquet?: { titre: string; boosters: Booster[] }) {
   if (ouverture || recompenseOuverte()) return; // pas de double appui
   const id = devantMoi?.id;
   ouverture = true;
@@ -157,10 +160,13 @@ async function recompenseSurPlace(action: 'cadeau' | 'recompenses') {
   style.setProperty('--rev-x', `${Math.round((pt?.x ?? innerWidth / 2) - innerWidth / 2)}px`);
   style.setProperty('--rev-y', `${Math.round((pt?.y ?? innerHeight / 2) - innerHeight / 2)}px`);
   // Les pièces des récompenses du coffre sont déjà comptées quand elles y arrivent : on les relit dans les sachets.
-  const boosters = action === 'recompenses' ? S.collection.aOuvrir.reduce((n, r) => n + r.boosters.reduce((m, b) => m + (b.dollars ?? 0), 0), 0) : 0;
+  const lots = action === 'recompenses' ? S.collection.aOuvrir : paquet ? [paquet] : [];
+  const boosters = lots.reduce((n, r) => n + r.boosters.reduce((m, b) => m + (b.dollars ?? 0), 0), 0);
   gainAttendu = { avant: S.collection.dollars, boosters };
   ouverture = false;
-  if (action === 'cadeau') reclamerQuotidien(); else ouvrirRecompensesALaSuite(() => majAffichageMonde());
+  if (action === 'cadeau') reclamerQuotidien();
+  else if (action === 'paquet') { if (paquet) revelerPaquet({ ...paquet, ouvert: false }, () => majAffichageMonde()); }
+  else ouvrirRecompensesALaSuite(() => majAffichageMonde());
   if (!recompenseOuverte()) finRecompense(); // rien à ouvrir, finalement
   majAffichageMonde();
 }
@@ -226,6 +232,32 @@ function agir(c: Choix, titre: string) {
     case 'compte': return versionApercu ? ouvrirPetite({ nom: 'Mon compte', texte: 'Dans l’aperçu d’essai, le compte et la sauvegarde en ligne sont coupés : ta partie fictive reste sur ce téléphone.', choix: [], modale: true }) : void fenetreCompte();
     case 'notifications': return void fenetreNotifications();
     case 'nouveautes': return void fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
+    // Félicitations et quêtes mystère (Corentin, 08/12/2026).
+    case 'felicitation': {
+      const b = devantMoi && recevoirFelicitation(S.collection, Math.random, devantMoi.id);
+      if (!b) return;
+      sauver(S.collection);
+      return void recompenseSurPlace('paquet', { titre: 'Félicitations de Darius', boosters: b });
+    }
+    case 'mystere': {
+      const q = devantMoi && accepterQueteMystere(S.collection, devantMoi.id);
+      if (!q) return;
+      sauver(S.collection);
+      jouer('pop');
+      ouvrirPetite({ nom: `Quête mystère : ${q.titre}`, image: devantMoi?.id === 'club-darius' ? DARIUS : null, portrait: true, texte: `${q.objectif}. Un œuf scintillant te la rappellera, et tu la retrouves au Tableau des quêtes.`, choix: [], modale: true });
+      return rafraichirMonde();
+    }
+    case 'mystereRecompense': {
+      const r = devantMoi && recevoirRecompenseMystere(S.collection, Math.random, devantMoi.id);
+      if (!r) return;
+      sauver(S.collection);
+      return void recompenseSurPlace('paquet', { titre: `Quête mystère réussie : ${r.quete.titre}`, boosters: r.boosters });
+    }
+    case 'oeuf': {
+      const m = mystereDe(S.collection), q = queteEnCours(m);
+      if (!q || !m.enCours) return;
+      return ouvrirPetite({ nom: `Quête mystère : ${q.titre}`, texte: `${q.objectif}. Avancée : ${m.enCours.progres}/${q.but}.${queteReussie(m) ? ' Réussie : retourne voir le personnage qui te l’a confiée.' : ''}`, choix: [], modale: true });
+    }
     case 'question': case 'probleme': titreSection = titre; oterPetite(); return ouvrirSupport(c.action);
     default:
   }
@@ -293,7 +325,8 @@ function ouvrirPetite(f: Petite) {
 const EVENEMENTS = ['noel', 'nemea'] as const;
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
-  return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)) };
+  return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)),
+    persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape) };
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -309,10 +342,37 @@ function ouvrirConseil() {
 
 // La fenêtre d'un élément du monde. Illustration : celle de la section de son premier choix (src/page/fonds.ts) ;
 // Darius a son portrait et ajoute son conseil du moment ; les autres personnages n'ont pas encore d'image.
+// Le personnage qui a confié la quête en cours la rappelle.
+function rappelMystere(perso: string): string {
+  const m = mystereDe(S.collection), q = queteEnCours(m);
+  return q && m.enCours && q.perso === perso ? `Ta quête mystère : ${q.objectif.charAt(0).toLowerCase()}${q.objectif.slice(1)} (${m.enCours.progres}/${q.but}).` : '';
+}
+
+// Ce qu'un personnage a à dire quand une félicitation ou une quête mystère l'attend ; rien sinon.
+function fenetreMystere(b: Batiment): boolean {
+  const m = mystereDe(S.collection), M = REGLES.mystere;
+  const image = b.id === 'club-darius' ? DARIUS : null;
+  const dire = (texte: string, nom: string, action: Choix['action']) => { ouvrirPetite({ nom: b.nom, image, portrait: true, texte, choix: [{ nom, action }] }); return true; };
+  const q = queteEnCours(m);
+  if (q && q.perso === b.id && queteReussie(m)) return dire(`Tu l’as fait, Coach ! « ${q.titre} » : quête mystère réussie. Voici ce que je te gardais.`, 'Recevoir ma récompense', 'mystereRecompense');
+  if (b.id === M.persoFelicitations && felicitationDue(m, S.collection.histoire.etape)) {
+    const n = Math.floor(S.collection.histoire.etape / M.felicitationToutesLes) * M.felicitationToutesLes;
+    return dire(`${n} quêtes d’histoire réussies : bravo, Coach ! Tu avances vite. Tiens, tu l’as mérité.`, 'Recevoir mon booster rare', 'felicitation');
+  }
+  const p = queteProposee(m, b.id);
+  if (p) return dire(p.annonce, 'Accepter la quête mystère', 'mystere');
+  return false;
+}
+
 function fenetreDe(b: Batiment) {
+  if (fenetreMystere(b)) return;
+  // JARVIS garde l'œuf de la quête mystère : il remplace « Aide et support » (2 choix au plus par élément).
+  if (b.id === 'jarvis' && oeufRange(mystereDe(S.collection))) {
+    return ouvrirPetite({ nom: b.nom, texte: `${b.dialogue?.texte ?? ''} J’ai mis l’œuf de ta quête mystère en sécurité.`.trim(), choix: [...choixDisponibles(b, aFaire()).slice(0, REGLES.monde.choixMax - 1), { nom: 'Œuf de la quête mystère', action: 'oeuf' }] });
+  }
   if (b.id === 'club-darius') {
     const c = conseilMonde();
-    return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${b.dialogue?.texte ?? ''} ${c.texte}`.trim(), choix: [...choixDe(b), ...c.choix] });
+    return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${rappelMystere(b.id) || (b.dialogue?.texte ?? '')} ${c.texte}`.trim(), choix: [...choixDe(b), ...c.choix] });
   }
   const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
   if (b.id === 'defi') { // le personnage du jour annonce son défi
@@ -371,14 +431,60 @@ function brancherCoupDePouce(zone: HTMLElement) {
   zone.parentElement!.append(rond);
   // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
   // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.
+  // L'œuf de la quête mystère gravite à l'opposé de JARVIS. Joueur toujours inactif : l'œuf s'essouffle, JARVIS le
+  // rattrape et le range chez lui (il préviendra le joueur à sa reprise).
+  const oeuf = document.createElement('div');
+  oeuf.className = 'monde-oeuf';
+  oeuf.hidden = true;
+  zone.parentElement!.append(oeuf);
+  const note = document.createElement('p');
+  note.className = 'monde-note';
+  note.hidden = true;
+  zone.parentElement!.append(note);
+  let minuteurOeuf = 0, poursuite = 0, minuteurNote = 0;
+  const centre = (e: Element) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const absorber = () => {
+    clearInterval(poursuite);
+    oeuf.classList.add('absorbe');
+    document.querySelector('.bouton-bug')?.classList.add('avale');
+    jouer('pop');
+    if (rangerOeuf(mystereDe(S.collection))) sauver(S.collection);
+    minuteurOeuf = window.setTimeout(() => { oeuf.hidden = true; document.querySelector('.bouton-bug')?.classList.remove('avale'); }, 600);
+  };
+  const poursuivre = () => {
+    if (rond.hidden || !oeufVisible(mystereDe(S.collection))) return;
+    oeuf.classList.add('fatigue');
+    const debut = Date.now();
+    poursuite = window.setInterval(() => {
+      const j = document.querySelector<HTMLElement>('.bouton-bug');
+      const pres = j && !j.hidden && Math.hypot(centre(j).x - centre(oeuf).x, centre(j).y - centre(oeuf).y) < 30;
+      if (pres || Date.now() - debut > REGLES.mystere.oeufRattrapageMs) absorber();
+    }, 100);
+  };
   const aide = (oui: boolean) => {
     rond.hidden = !oui;
     document.body.classList.toggle('monde-conseil', oui);
     enCours?.fleche(oui);
+    clearTimeout(minuteurOeuf); clearInterval(poursuite);
+    oeuf.classList.remove('fatigue', 'absorbe');
+    document.querySelector('.bouton-bug')?.classList.remove('avale');
+    oeuf.hidden = !(oui && oeufVisible(mystereDe(S.collection)));
+    if (oui && !oeuf.hidden) minuteurOeuf = window.setTimeout(poursuivre, REGLES.mystere.oeufInactiviteMs - REGLES.coupDePouce.inactiviteMs);
+  };
+  // À la reprise du joueur : JARVIS prévient, une seule fois, qu'il garde l'œuf.
+  const prevenir = () => {
+    if (!oeufAPrevenir(mystereDe(S.collection))) return;
+    sauver(S.collection);
+    note.textContent = 'JARVIS : j’ai mis l’œuf de ta quête mystère en sécurité. Viens me voir sur la place.';
+    note.hidden = false;
+    clearTimeout(minuteurNote);
+    minuteurNote = window.setTimeout(() => { note.hidden = true; }, 5000);
+    rafraichirMonde();
   };
   relancerConseil = () => {
     clearTimeout(minuteur);
     aide(false);
+    prevenir();
     minuteur = window.setTimeout(() => { if (!petite && !fenetreDuJeu() && location.hash === '#monde') aide(true); }, REGLES.coupDePouce.inactiviteMs);
   };
   zone.addEventListener('pointerdown', relancerConseil);
@@ -423,6 +529,8 @@ function assurerMonde() {
         devant: surDevant,
       });
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
+      // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
+      if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireCommune', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
       const oterAide = () => c.querySelector('#monde-aide')?.remove();
       scene.addEventListener('pointerdown', oterAide, { once: true });
       scene.addEventListener('touchstart', oterAide, { once: true, passive: true });

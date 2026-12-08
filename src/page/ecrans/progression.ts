@@ -19,6 +19,8 @@ import { jourDe } from '../club';
 import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
+import { noterMystereHistoire, noterMystereSaison, mystereDe } from '../mystere';
+import { queteEnCours, queteReussie } from '../../moteur';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
@@ -108,6 +110,7 @@ export function etapesValidees(r: ReturnType<typeof noterHistoire>) {
     const titre = `Quête ${x.etape + 1} réussie${legendaire ? ', carte légendaire' : ''}`;
     if (x.boosters.length) mettreEnBoite(titre, 'histoire', x.boosters);
   }
+  noterMystereHistoire(S.collection, r.length); // quête mystère de Darius (monde ouvert)
   sauver(S.collection);
   for (const x of r) noterParcours('histoire', `etape ${x.etape + 1} ${ETAPES[x.etape].id}`);
   const der = r[r.length - 1].etape;
@@ -126,6 +129,7 @@ export function palierValide(r: ReturnType<typeof noterSaison>) {
   sauver(S.collection);
   if (!r) return;
   programmerPublication(S.collection); // classement « Saison sportive »
+  noterMystereSaison(S.collection);
   mettreEnBoite(`${PALIERS[r.palier].nom} : réussi${r.finSaison ? ', fin de saison' : ''}`, 'saison', r.boosters);
   sauver(S.collection);
   annoncer(r.finSaison ? `Saison ${S.collection.saison.numero} terminée !` : `${PALIERS[r.palier].nom} : objectif atteint !`);
@@ -318,6 +322,19 @@ function calendrierSemaine(): string {
     <p class="note">${dispo ? `Jour ${rang + 1} : à récupérer sur l'accueil.` : 'Reçue aujourd\'hui : reviens demain !'} Le 7e jour, un booster rare.</p></section>`;
 }
 
+// Quête mystère en cours (monde ouvert, Corentin, 08/12/2026) : rappelée en haut du Tableau des quêtes.
+export function blocMystere(): string {
+  const m = mystereDe(S.collection), q = queteEnCours(m);
+  if (!q || !m.enCours) return '';
+  const fini = queteReussie(m);
+  return `<section class="bloc bloc-mystere${q.easterEgg ? ' easter-egg' : ''}">
+    <h2><span class="oeuf-mystere" aria-hidden="true"></span> Quête mystère : ${echap(q.titre)}</h2>
+    <p>${echap(q.objectif)}.</p>
+    <p class="progres">${jauge([m.enCours.progres, q.but])} ${m.enCours.progres}/${q.but}</p>
+    <p class="note">${fini ? 'Réussie ! Retourne voir le personnage qui te l’a confiée : ta récompense t’attend.' : 'Récompense : un booster épique et une carte mystère.'}</p>
+  </section>`;
+}
+
 export function ecranQuetes(message = '') {
   S.partie = null;
   document.querySelector('.bulle-histoire')?.remove();
@@ -341,6 +358,7 @@ export function ecranQuetes(message = '') {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Quêtes du jour', 'Trois nouvelles quêtes chaque jour à minuit. Celles qui ne sont pas finies disparaissent.')}
+      ${blocMystere()}
       ${message}
       ${calendrierSemaine()}
       ${lienBoite()}

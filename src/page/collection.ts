@@ -21,7 +21,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  lireMystere, type EtatMystere, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -76,6 +76,7 @@ export interface Collection {
   equipeActive?: number; // numéro (0 à 4) de l'équipe en cours, celle de « equipe »
   equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
   reactionsMuettes?: boolean; // réactions de l'adversaire coupées en combat (0.97.0, src/page/reactions.ts)
+  mystere?: EtatMystere; // félicitations de Darius et quête mystère (monde ouvert, src/moteur/quete-mystere.ts)
   defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
   stats?: StatsJoueur; // Mes stats du profil (0.93.0, src/page/stats-joueur.ts) : séries, tombés, victoires par carte, jours de suite ; absente : à zéro
   equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
@@ -892,6 +893,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
+  if (b.mystere) c.mystere = lireMystere(b.mystere);
   const dj = lireDefiJour(b.defiJour);
   if (dj) c.defiJour = dj;
   if (b.reactionsMuettes === true) c.reactionsMuettes = true;

@@ -20,6 +20,7 @@
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
 //   COMBAT_SEUL=1 DEFI=1 node outils/apercu-jeu/essai.mjs   le même, lancé par le personnage du Défi du jour
+//   MYSTERE=1 node outils/apercu-jeu/essai.mjs   félicitations de Darius, quête mystère, œuf et JARVIS : 2 min
 //   node outils/apercu-jeu/essai.mjs                 tout (15 min) : quand du code partagé a changé (navigation, scène, style)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -235,6 +236,102 @@ const bilan = async () => {
   await navigateur.close();
   process.exit(sorties.length || erreurs.length || defauts.length ? 1 : 0);
 };
+// MYSTERE=1 : Darius félicite (booster rare), propose sa quête mystère ; l'œuf gravite, JARVIS le range ; quête
+// réussie, Darius remet la récompense.
+if (process.env.MYSTERE) {
+  const club = ile.objets.find((x) => x.interieur === 'club');
+  const salle = lieux.find((l) => l.id === 'club');
+  const darius = salle.objets.find((x) => x.id === 'club-darius');
+  const jarvis = ile.objets.find((x) => x.id === 'jarvis');
+  // Un endroit du dojo loin de tout élément (sinon une petite fenêtre s'ouvre et le rond de Darius n'apparaît pas).
+  const loin = [-4, -2, 0, 2, 4].flatMap((x) => [-2, 0, 2, 4].map((z) => ({ x, z })))
+    .map((c) => ({ ...c, d: Math.min(...salle.objets.map((o) => Math.hypot(o.porte.x - c.x, o.porte.z - c.z))) })).sort((a, b) => b.d - a.d)[0];
+  const alerte = (id) => p.evaluate((i) => [...document.querySelectorAll('.monde-etiquette.alerte')].some((e) => e.dataset.id === i || e.textContent.includes(i)), id);
+  const choixCarte = () => p.$$eval('.monde-carte .mc-choix button', (bs) => bs.map((b) => b.dataset.action ?? b.textContent.trim()));
+  const ouvrirSachet = async (quoi) => { // touche l'écran jusqu'à la fin de la révélation
+    await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
+    await photo(`mystere-${quoi}-sachet`);
+    for (let i = 0; i < 40 && await p.$('body > .revelation'); i++) {
+      const b = await p.$('body > .revelation button:not([disabled])');
+      if (b) await b.evaluate((x) => x.click()); else await p.tap('body > .revelation', { position: { x: 195, y: 420 } });
+      await pause(700);
+    }
+    verifier(!(await p.$('body > .revelation')), `${quoi} : le sachet ne se referme pas`);
+    await pause(1200);
+  };
+  const mystere = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere ?? null);
+
+  console.log('alertes île :', await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent.trim())));
+  await va(club.porte); await p.tap('.monde-bulle'); await pause(900);
+  verifier((await etat()).lieu === 'club', 'on n\'entre pas au club');
+  console.log('alertes club :', await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent.trim())));
+  verifier((await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent))).some((t) => t.includes('Darius')), 'Darius : pas d\'alerte alors qu\'il a des félicitations');
+  // 1. Félicitations : un booster rare.
+  await va(darius.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'felicitation', 'Darius : ne propose pas (seulement) ses félicitations : ' + (await choixCarte()).join());
+  await controle('Darius félicite'); await photo('mystere-felicitations');
+  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('felicitations');
+  verifier((await mystere())?.felicitees > 0, 'Félicitations : pas enregistrées');
+  // 2. Lui reparler : la quête mystère.
+  await va(loin); await va(darius.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'mystere', 'Darius : ne propose pas sa quête mystère : ' + (await choixCarte()).join());
+  await controle('Darius propose'); await photo('mystere-proposition');
+  await p.tap('.monde-carte .mc-choix button'); await pause(600);
+  verifier((await mystere())?.enCours?.progres === 0, 'Quête mystère : pas lancée');
+  await controle('Quête acceptée'); await photo('mystere-acceptee');
+  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  verifier(!(await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent))).some((t) => t.includes('Darius')), 'Darius : encore en alerte pendant la quête');
+  // 3. Tableau des quêtes : la quête y est.
+  await p.evaluate(() => { location.hash = '#quetes'; }); await pause(1500); await fermerAnnonces('Quêtes');
+  verifier(await p.$('#app .bloc-mystere'), 'Tableau des quêtes : la quête mystère n\'y est pas');
+  await photo('mystere-tableau');
+  await p.evaluate(() => { location.hash = '#monde'; }); await pause(1500);
+  // 4. L'œuf : il gravite avec le rond de Darius, puis JARVIS le range.
+  await va(loin);
+  await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); // un appui relance le délai d'inactivité
+  await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('le rond de Darius n\'apparaît pas'));
+  await pause(400);
+  verifier(await p.$('.monde-oeuf:not([hidden])'), 'Œuf : pas visible autour du rond de Darius');
+  const ecart = await p.evaluate(() => { const c = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }; const o = c(document.querySelector('.monde-oeuf')), j = c(document.querySelector('.bouton-bug')), d = c(document.querySelector('.monde-darius')); return { oj: Math.hypot(o.x - j.x, o.y - j.y), od: Math.hypot(o.x - d.x, o.y - d.y), jd: Math.hypot(j.x - d.x, j.y - d.y) }; });
+  console.log('œuf :', ecart);
+  verifier(ecart.oj > 80 && Math.abs(ecart.od - ecart.jd) < 12, 'Œuf : pas à l\'opposé de JARVIS autour de Darius');
+  await photo('mystere-oeuf');
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere?.enCours?.range === true, null, { timeout: 25000 }).catch(() => note('Œuf : JARVIS ne le range pas'));
+  await pause(900);
+  verifier(!(await p.$('.monde-oeuf:not([hidden])')), 'Œuf : encore visible après avoir été rangé');
+  await photo('mystere-oeuf-range');
+  // 5. À la reprise : JARVIS prévient, une fois.
+  await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); await pause(400);
+  verifier(await p.$('.monde-note:not([hidden])'), 'JARVIS : ne prévient pas qu\'il garde l\'œuf');
+  await controle('Note de JARVIS'); await photo('mystere-note');
+  // 6. JARVIS garde l'œuf dans ses choix.
+  await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click());
+  await va(salle.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(900);
+  verifier((await etat()).lieu === 'ile', 'on ne ressort pas du club');
+  await va(jarvis.porte); await pause(400);
+  const cj = await choixCarte();
+  verifier(cj.length === 2 && cj.includes('oeuf'), 'JARVIS : ne propose pas l\'œuf (2 choix au plus) : ' + cj.join());
+  await controle('JARVIS et l\'œuf'); await photo('mystere-jarvis');
+  await p.tap('.monde-carte .mc-choix button[data-action="oeuf"]'); await pause(500);
+  verifier(/0\/3/.test((await p.textContent('.monde-carte')) ?? ''), 'JARVIS : l\'œuf ne montre pas l\'avancée');
+  await photo('mystere-jarvis-oeuf');
+  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  // 7. Quête réussie : Darius en alerte, il remet la récompense.
+  await p.evaluate(() => window.__mystere(3)); await pause(500);
+  verifier((await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent))).some((t) => t.includes('club')), 'Maison du club : pas d\'alerte quand la quête est réussie');
+  await va(club.porte); await p.tap('.monde-bulle'); await pause(900);
+  await va(darius.porte); await pause(400);
+  verifier((await choixCarte()).join() === 'mystereRecompense', 'Darius : ne remet pas la récompense : ' + (await choixCarte()).join());
+  await photo('mystere-reussie');
+  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('recompense');
+  const fin = await mystere();
+  verifier(fin?.enCours === null && fin?.faites?.length === 1, 'Quête mystère : pas rangée dans les quêtes faites');
+  await va(loin); await va(darius.porte); await pause(400);
+  verifier(!(await choixCarte()).some((c) => /mystere|felicitation/.test(c)), 'Darius : propose encore quelque chose après la récompense');
+  await photo('mystere-apres');
+  console.log('mystère :', JSON.stringify(fin));
+  await bilan();
+}
 if (SEUL) { // un seul lieu
   if (SEUL === 'ile') await essayerLieu(ile);
   else {
