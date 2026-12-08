@@ -409,5 +409,6 @@
   {"id": "yalouz-fonds", "niveau": "yalouz-1", "fichier": "generations/yalouz-fonds/yalouz-1.png", "date": "2026-12-07T19:22"},
   {"id": "yalouz-fonds", "niveau": "yalouz-2", "fichier": "generations/yalouz-fonds/yalouz-2.png", "date": "2026-12-07T19:26"},
   {"id": "yalouz-fonds", "niveau": "yanis-1", "fichier": "generations/yalouz-fonds/yanis-1.png", "date": "2026-12-07T19:29"},
-  {"id": "yalouz-fonds", "niveau": "yanis-2", "fichier": "generations/yalouz-fonds/yanis-2.png", "date": "2026-12-07T19:33"}
+  {"id": "yalouz-fonds", "niveau": "yanis-2", "fichier": "generations/yalouz-fonds/yanis-2.png", "date": "2026-12-07T19:33"},
+  {"id": "refaire-createur-yanis-champion-v3", "niveau": "champion-v3", "fichier": "generations/createur-yanis/champion-v3.png", "date": "2026-12-07T20:47"}
 ]
