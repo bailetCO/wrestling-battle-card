@@ -4219,6 +4219,10 @@ body.dans-monde .coup-de-pouce { display: none; }
 .monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
 .monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
 .monde-menus { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font: 700 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
+/* Le bouton « Carte » (voyage rapide), sous « Menus ». */
+.monde-plan { position: absolute; top: calc(108px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 8px 14px; min-height: 44px; border: 1px solid #e8b64c; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #ffe08a; font: 700 14px system-ui, -apple-system, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-plan:active { filter: brightness(.82); scale: .96; }
+body.monde-fenetre .monde-plan { display: none; }
 .monde-darius { position: absolute; right: 50px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; width: 58px; height: 58px; padding: 0; border: 3px solid #e8b64c; border-radius: 50%; background: #0e2a5a; overflow: hidden; box-shadow: 0 0 0 6px rgba(232, 182, 76, 0.25); animation: monde-clignote 1.2s ease-in-out infinite alternate; cursor: pointer; }
 .monde-darius img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @keyframes monde-clignote { from { box-shadow: 0 0 0 2px rgba(232, 182, 76, 0.2); } to { box-shadow: 0 0 0 10px rgba(232, 182, 76, 0.45); } }
@@ -4307,7 +4311,7 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @keyframes monde-recompense { from { opacity: 0; } }
 body.dans-monde:not(.monde-fenetre) .revelation { background: linear-gradient(rgba(6, 17, 39, .9), rgba(6, 17, 39, 0) 26%), radial-gradient(circle at 50% 46%, rgba(29, 74, 150, .42), rgba(6, 17, 39, .8) 72%); animation: monde-recompense .22s ease-out; }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-recap { padding: 14px; border-radius: 18px; background: rgba(6, 17, 39, .86); border: 2px solid #e8b64c; box-sizing: border-box; }
-body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-darius, .monde-titre, .monde-ips, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
+body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { body.dans-monde .revelation { animation: none; } }
 
 /* Étape B1 : le sachet jaillit du coffre ou de la boîte aux lettres (--rev-x, --rev-y : leur place à l'écran, comptée

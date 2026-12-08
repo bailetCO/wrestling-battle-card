@@ -107,6 +107,9 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Couleurs de la marque : bleu marine, liserés blancs, rouge, hachures bleu clair, monogramme YZ blanc. Pièces `@page/`
   (logo YZ recadré sur le seul monogramme, photo des maillots) sur cette page. **Ni bande tricolore ni mot « France »**
   (pas d'accord de la fédération). Sorties : `generations/yalouz-objets/y1.png`, `y2.png`, `y3.png`.
+- `monde-avatars.json` (08/12/2026, branche `monde-ouvert`) : les deux avatars par défaut du joueur, fille et garçon, en
+  mode aventurier (fiches 4 vues, pour leur modèle 3D). Sorties : `generations/monde-avatars/aventuriere.png` et
+  `aventurier.png`.
 - `monde-evenement.json` (08/12/2026, branche `monde-ouvert`) : Jo en tenue de Noël, marchande du Marché de Noël de
   l'Île d'événement (fiche 4 vues, pour son modèle 3D). Sortie : `generations/monde-createurs/jo-noel.png`.
 - `monde-incognito.json` (08/12/2026) : Eric, Tony et Resul en professeurs « incognito » de l'École des lutteurs (fiches

@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -50,7 +50,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -248,6 +248,17 @@ function fondDuChoix(c: Choix): string | null {
   return f?.startsWith('#') ? fondDe(f) : f ?? null;
 }
 
+// Voyage rapide : le bateau des événements est-il là (toujours dans l'aperçu d'essai) ?
+const bateauLa = () => bateauPresent(standsOuverts()) || versionApercu;
+// La Carte de l'archipel : un bouton par île que la navette dessert ; les autres sont annoncées dans le texte.
+function ouvrirCarte() {
+  const ou = destinations(idLieu, S.collection.ponts, bateauLa());
+  const fermees = escales(S.collection.ponts, bateauLa()).filter((x) => x.etat !== 'ouverte');
+  const pont = fermees.filter((x) => x.etat === 'pont').map((x) => x.escale.nom), absent = fermees.some((x) => x.etat === 'absent');
+  const texte = `Tu es ici : ${nomLieu}. ${ou.length ? 'Où t’emmène la navette ?' : 'Aucune navette pour l’instant.'}${pont.length ? ` Pas encore de navette pour : ${pont.join(', ')}. Ouvre d’abord leur pont.` : ''}${absent ? ' L’Île d’événement n’est desservie que pendant les événements.' : ''}`;
+  ouvrirPetite({ nom: 'Carte de l’archipel', texte, choix: ou.map((e) => ({ nom: e.nom, action: 'voyage' as const, arg: e.lieu })), modale: true });
+}
+
 // L'arbitre de l'entraînement : la liste des sujets (par pages), ou la leçon choisie.
 let vueArbitre: { page: number; lecon?: number } = { page: 0 };
 function fenetreLecons(nom: string) {
@@ -305,6 +316,16 @@ function agir(c: Choix, titre: string) {
     }
     case 'arbitreSujets': vueArbitre = { page: Number(c.arg) || 0 }; return fenetreLecons(titre);
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
+    // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
+    case 'carte': return ouvrirCarte();
+    case 'calendrier': return ouvrirPetite({ nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
+    case 'voyage': {
+      const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
+      oterPetite(); enCours?.figer(false);
+      if (!e) return;
+      jouer('pop');
+      return enCours?.voyager(e.lieu, e.quai);
+    }
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
@@ -702,6 +723,7 @@ function assurerMonde() {
   c.className = 'monde';
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
+    <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide">Carte</button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
@@ -710,6 +732,7 @@ function assurerMonde() {
   document.body.append(c);
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
+  c.querySelector('[data-plan]')!.addEventListener('click', ouvrirCarte);
   c.querySelector('.monde-objectif')!.addEventListener('click', ouvrirConseil);
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;
   chargerModule()

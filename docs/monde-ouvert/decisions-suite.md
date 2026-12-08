@@ -295,3 +295,22 @@ validation).
 - Les 26 questions et les 9 leçons sont à relire par Corentin (il est coach) : `src/moteur/reglement-lutte.ts`.
 - Analyse comparative : rapport dans `docs/monde-ouvert/analyse-comparative.md` (5 questions pour Corentin, rien de
   codé sans son accord).
+
+## Réponses de Corentin à l'analyse comparative (8 décembre, soir)
+
+1. **Voyage rapide : oui, les deux.** Une carte, et un nouveau bateau qui relie les îles, joignable sur la carte.
+   Codé : navette, bouton « Carte », quais, Port. Essai : `VOYAGE=1 node outils/apercu-jeu/essai.mjs`.
+2. **Calendrier : oui.** Il annonce les navettes disponibles et bientôt disponibles. Codé au Port.
+3. **Série de l'arbitre : stricte** (retour à zéro après une erreur ou un jour manqué). Rien à changer.
+4. **Ville vivante : rythme validé** comme base du plan (un fantôme par jour, un rendez-vous par semaine, un décor
+   par saison).
+5. **Fantômes-avatars : les amis et le club du joueur.** S'il n'y en a aucun : des bots, avec un habillage tiré au
+   hasard parmi les fantômes déjà créés.
+6. **Page « Pièces à joindre » des deux avatars aventuriers : oui.** Lot `monde-avatars.json`, page :
+   https://claude.ai/artifact/5KphXd9Qcz1KmqmySeEhT1 (sorties : `generations/monde-avatars/aventuriere.png`,
+   `aventurier.png`).
+
+À savoir pour la ville vivante : montrer les avatars des amis et du club demande de lire leurs données sur le
+serveur. La règle d'or interdit de toucher au serveur depuis cette branche, et l'aperçu en est coupé : dans
+l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Corentin avant de coder.
+

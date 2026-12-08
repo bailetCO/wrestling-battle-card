@@ -49,7 +49,9 @@ export const BATIMENTS: Batiment[] = [
   // récompense de la quête mystère du gardien (src/moteur/quete-mystere.ts, `remise`).
   { ...maison('casier-13', 'Casier n° 13', null, 19.2, 5, 0.9, 0.9, 1.9, 'est', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
   maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud', { rond: true, verbe: 'Voir' }),
-  maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord'),
+  // Le Port : la Carte de l'archipel (voyage rapide) et le Calendrier des bateaux (src/moteur/voyage.ts).
+  maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }, { nom: 'Calendrier des bateaux', action: 'calendrier' }] }),
+  maison('port-navette', 'Navette', null, -4.6, 26.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
   // L'École des lutteurs (08/12/2026), au nord-est, près du futur chemin de la Route des Nations (à l'est).
   maison('ecole', 'École des lutteurs', null, 20, -14, 5, 4, 3.5, 'sud', { interieur: 'ecole' }),
   // Le pont de l'Île Montagne (08/12/2026), à l'ouest du village, entre la Maison du lutteur et la Forge.
@@ -69,12 +71,12 @@ export const BATIMENTS: Batiment[] = [
   perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
     { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
   // Le champion de la place : le premier personnage devant le joueur à son arrivée ; il annonce l'Île Compétition.
-  perso('quentin', 'Quentin, le champion', 3.2, 11.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, tout au sud ? Bientôt, un bateau t’emmènera sur l’Île Compétition : les tournois, le championnat, les meilleurs coachs. Prépare ton équipe d’ici là !'),
+  perso('quentin', 'Quentin, le champion', 3.2, 11.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, tout au sud ? La navette relie les îles dont tu as ouvert le pont : bats leurs fantômes une fois, et tu voyageras d’un toucher. Prépare ton équipe !'),
   perso('facteur', 'Resul, le facteur', -8.5, 10.5, 'est', 'Salut Coach, c’est Resul ! Lutteur le matin, facteur toute la journée, et toujours en maillot. Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 
 // Ce que la bulle « Entrer » annonce pour une maison sans écran (le port ouvrira les bateaux à l'étape 4).
-export const SANS_ECRAN: Record<string, string> = { port: 'Les bateaux vers les autres îles arrivent à l’étape 4.' };
+export const SANS_ECRAN: Record<string, string> = {};
 
 // Départ du personnage : au sud de la place, face au tapis.
 export const DEPART: Position = { x: 0, z: 9 };

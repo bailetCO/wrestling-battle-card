@@ -24,6 +24,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
+//   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
 //   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
@@ -920,6 +921,66 @@ if (process.env.ILE_EVENEMENT) {
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
+// VOYAGE=1 : le voyage rapide. Le bouton « Carte », la navette d'une île à l'autre, le retour par le quai, et le
+// Calendrier des bateaux au Port.
+if (process.env.VOYAGE) {
+  const texteCarte = async () => ((await p.textContent('.monde-carte p').catch(() => '')) ?? '');
+  const boutons = () => p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
+  const choisir = async (nom) => { const l = await p.$$('.monde-carte .mc-choix button'); for (const b of l) if ((await b.textContent()) === nom) { await b.tap(); await pause(1500); return true; } return false; };
+  const fermer = async () => { await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300); };
+  const regler = async (ponts) => {
+    await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = v; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; }, ponts);
+    await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  };
+  // Aucun pont ouvert : la Carte n'offre que l'Île d'événement (bateau toujours là dans l'aperçu).
+  await regler({});
+  verifier(await p.$('.monde-plan'), 'Voyage : pas de bouton « Carte »');
+  await p.tap('.monde-plan'); await pause(500);
+  let b = await boutons();
+  verifier(b.join() === 'Île d’événement', `Voyage : sans pont ouvert, destinations inattendues (${b.join(' | ')})`);
+  verifier(/Pas encore de navette pour : Île Montagne, Île Compétition, Île Sociale, Île du Sable/.test(await texteCarte()), `Voyage : les îles fermées ne sont pas annoncées (${await texteCarte()})`);
+  await controle('Voyage, carte sans pont'); await photo('voyage-carte-fermee'); await fermer();
+  // Deux ponts ouverts.
+  await regler({ 'pont-montagne': 1, 'pont-competition': 1 });
+  await photo('voyage-bouton');
+  await p.tap('.monde-plan'); await pause(500);
+  b = await boutons();
+  verifier(b.join(' | ') === 'Île Montagne | Île Compétition | Île d’événement', `Voyage : destinations inattendues (${b.join(' | ')})`);
+  console.log('  carte :', await texteCarte(), '→', b.join(' | '));
+  await controle('Voyage, carte'); await photo('voyage-carte');
+  verifier(await choisir('Île Compétition'), 'Voyage : pas de bouton Île Compétition');
+  verifier((await etat()).lieu === 'competition', `Voyage : pas arrivé sur l'Île Compétition (${(await etat()).lieu})`);
+  verifier(!(await p.$('.monde-voile:not(.libre)')), 'Voyage : la carte reste ouverte après le voyage');
+  await pause(500); await photo('voyage-arrivee');
+  // Le quai de l'île : la navette ouvre la même carte.
+  const quai = lieux.find((l) => l.id === 'competition').objets.find((x) => x.id === 'competition-navette');
+  verifier(quai, 'Voyage : pas de quai sur l\'Île Compétition');
+  await va({ x: 0, z: 14 }); await va(quai.porte); await pause(600);
+  verifier((await boutons()).join() === 'Carte de l’archipel', `Voyage : le quai ne propose pas la carte (${(await boutons()).join(' | ')})`);
+  await controle('Voyage, quai'); await photo('voyage-quai');
+  await choisir('Carte de l’archipel');
+  b = await boutons();
+  verifier(b.join(' | ') === 'Île principale | Île Montagne | Île d’événement', `Voyage : depuis l'Île Compétition, destinations inattendues (${b.join(' | ')})`);
+  await choisir('Île Montagne');
+  verifier((await etat()).lieu === 'montagne', `Voyage : pas arrivé sur l'Île Montagne (${(await etat()).lieu})`);
+  await p.tap('.monde-plan'); await pause(500); await choisir('Île principale');
+  const e = await etat();
+  verifier(e.lieu === 'ile' && e.z > 20, `Voyage : le retour n'arrive pas au port (${JSON.stringify(e)})`);
+  await pause(500); await photo('voyage-port');
+  // Le Port : carte et calendrier.
+  const port = ile.objets.find((x) => x.id === 'port');
+  await va({ x: 0, z: 16 }); await va(port.porte); await pause(600);
+  b = await boutons();
+  verifier(b.join(' | ') === 'Carte de l’archipel | Calendrier des bateaux', `Voyage : choix du Port inattendus (${b.join(' | ')})`);
+  await controle('Voyage, Port'); await photo('voyage-port-choix');
+  await choisir('Calendrier des bateaux');
+  const cal = await texteCarte();
+  verifier(/Navettes disponibles : Île Montagne et Île Compétition\./.test(cal) && /Bientôt disponibles : Île Sociale et Île du Sable\./.test(cal) && /Bateau des événements/.test(cal), `Voyage : calendrier inattendu (${cal})`);
+  console.log('  calendrier :', cal);
+  await controle('Voyage, calendrier'); await photo('voyage-calendrier');
+  await bilan();
+}
+
 // ARBITRE=1 : les deux arbitres. Au dojo, l'arbitre du club : ses sujets, une leçon, la suite, le retour aux sujets.
 // Sur l'Île Compétition, l'arbitre des tournois : la question du jour, une réponse, puis l'explication quand on lui reparle.
 if (process.env.ARBITRE) {

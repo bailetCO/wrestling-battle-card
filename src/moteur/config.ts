@@ -947,6 +947,17 @@ export const REGLES = {
     perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
     paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
   },
+  // Le voyage rapide (Corentin, 08/12/2026 ; règles dans src/moteur/voyage.ts). `escales` : les îles que la navette
+  // relie. `quai` : l'élément où l'on arrive ; `pont` : le pont à ouvrir d'abord (tous ses fantômes battus) ;
+  // `bateau` : l'île n'est desservie que lorsque le bateau des événements est là.
+  voyage: { escales: [
+    { lieu: 'ile', nom: 'Île principale', quai: 'port-navette' },
+    { lieu: 'montagne', nom: 'Île Montagne', quai: 'montagne-navette', pont: 'pont-montagne' },
+    { lieu: 'competition', nom: 'Île Compétition', quai: 'competition-navette', pont: 'pont-competition' },
+    { lieu: 'sociale', nom: 'Île Sociale', quai: 'sociale-navette', pont: 'pont-sociale' },
+    { lieu: 'sable', nom: 'Île du Sable', quai: 'sable-navette', pont: 'pont-sable' },
+    { lieu: 'evenement', nom: 'Île d’événement', quai: 'evenement-bateau', bateau: true },
+  ] as { lieu: string; nom: string; quai: string; pont?: string; bateau?: boolean }[] },
   // Les deux arbitres du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/arbitre.ts, textes dans
   // src/moteur/reglement-lutte.ts). `perso` : l'arbitre des tournois, une question par jour ; `persoLecon` : l'arbitre
   // de l'entraînement, qui apprend le règlement. Bonne réponse : `pieces`, plus `piecesParJour` par jour de série

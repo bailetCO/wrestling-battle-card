@@ -18,7 +18,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -150,7 +150,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
-      if (b.id.endsWith('-bateau')) { bateau(b); continue; }
+      if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
@@ -552,6 +552,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const touche = lieu.objets.some((b) => caches.has(b.id) !== ids.includes(b.id));
       caches = new Set(ids);
       if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else presents = visibles();
+    },
+    // Voyage rapide : le joueur arrive devant le quai `objet` du lieu `id`, assez loin pour que la fenêtre du quai
+    // ne s'ouvre pas toute seule (plus loin que `distancePorte`).
+    voyager(id: string, objet: string) {
+      const quai = LIEUX[id]?.objets.find((o) => o.id === objet);
+      if (!quai) return;
+      const dx = quai.porte.x - quai.x, dz = quai.porte.z - quai.z, d = Math.hypot(dx, dz) || 1, recul = REGLES.monde.distancePorte + 1;
+      charger(id, { x: quai.porte.x + (dx / d) * recul, z: quai.porte.z + (dz / d) * recul });
     },
     arreter() {
       refermer();
