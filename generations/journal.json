@@ -451,5 +451,6 @@
   {"id": "monde-resul-incognito", "niveau": "resul-incognito", "fichier": "generations/monde-createurs/resul-incognito.png", "date": "2026-12-08T11:57"},
   {"id": "monde-tony-incognito", "niveau": "tony-incognito", "fichier": "generations/monde-createurs/tony-incognito.png", "date": "2026-12-08T11:57"},
   {"id": "yalouz-objets-y1", "niveau": "y1", "fichier": "generations/yalouz-objets/y1.png", "date": "2026-12-08T12:07"},
-  {"id": "yalouz-objets-y2", "niveau": "y2", "fichier": "generations/yalouz-objets/y2.png", "date": "2026-12-08T12:11"}
+  {"id": "yalouz-objets-y2", "niveau": "y2", "fichier": "generations/yalouz-objets/y2.png", "date": "2026-12-08T12:11"},
+  {"id": "yalouz-objets-y3", "niveau": "y3", "fichier": "generations/yalouz-objets/y3.png", "date": "2026-12-08T12:15"}
 ]
