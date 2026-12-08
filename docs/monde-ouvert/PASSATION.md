@@ -68,6 +68,12 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     existe toujours (Menus, autres écrans du jeu) mais le monde n'y mène plus. L'aperçu pose une fois deux
     récompenses fictives au Coffre (`apercu-coffre-v1`). Pour qu'un personnage donne une récompense : ajouter une
     valeur d'`action` dans `Choix` et son cas dans `agir`.
+  - **Étape B1 (8 décembre)** : `recompenseSurPlace` (page du monde) : `Lance.ouvrir(id)` anime l'élément dans la
+    scène (les volumes de chaque élément sont gardés dans `volumes`) et renvoie sa place à l'écran, posée en
+    `--rev-x` / `--rev-y` pour l'animation `monde-jaillit` du sachet ; `finRecompense` referme l'élément et fait
+    voler les pièces (`piecesEnVol`, `.monde-gain`, `.monde-piece`). Chiffres : `REGLES.monde.recompense`.
+    Essais : le rendu sans carte graphique est trop lent pour contrôler une animation au quart de seconde ;
+    l'essai appelle `window.__monde.ouvrir` pour la photo du coffre ouvert.
   - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
     fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
   - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
@@ -129,7 +135,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1060 tests après les récompenses par-dessus le monde).
+1. `npm test` : tout passe (1061 tests après l'étape B1).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

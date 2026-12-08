@@ -184,3 +184,10 @@ export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: s
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }
+
+// Étape B1 : combien de pièces on voit voler vers le compteur pour un gain donné (rien si l'on n'a rien gagné).
+export function piecesEnVol(gain: number): number {
+  const R = REGLES.monde.recompense;
+  if (!(gain > 0)) return 0;
+  return Math.min(R.piecesMax, Math.max(R.piecesMin, Math.ceil(gain / R.parPiece)));
+}

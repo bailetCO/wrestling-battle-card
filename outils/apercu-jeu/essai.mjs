@@ -131,10 +131,18 @@ async function essayerLieu(lieu) {
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const cadeau = !!o.choix[i]?.action; // fait sur place : cadeau du jour, récompenses du coffre
-      await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(cadeau ? 1500 : 1800);
+      if (cadeau) { // l'élément s'ouvre dans le monde (dessus soulevé, lueur) : photo, puis on le referme
+        const pt = await p.evaluate(async (id) => { const r = await window.__monde.ouvrir(id); return r; }, o.id);
+        verifier(pt && pt.x > 0 && pt.x < 390 && pt.y > 0 && pt.y < 844, `${ou} : l'élément ne s'ouvre pas dans le monde`);
+        await pause(700); await photo(`${lieu.id}-${o.id}-ouverture`);
+        await p.evaluate(() => window.__monde.refermer());
+      }
+      await (await p.$$('.monde-carte .mc-choix button'))[i].tap();
+      await pause(cadeau ? 1600 : 1800);
       if (cadeau) { // le cadeau du jour : l'animation de la récompense, puis plus de cadeau ni d'alerte
         verifier(await p.$('.revelation'), `${ou} : l'animation du cadeau ne s'ouvre pas`);
         vus.recompenses = (vus.recompenses ?? 0) + 1;
+        verifier(await p.evaluate(() => document.body.style.getPropertyValue('--rev-x') !== ''), `${ou} : le sachet ne part pas de l'élément ouvert`);
         // Par-dessus le monde : fond transparent, monde toujours dessiné derrière, personnage figé, rien d'autre à toucher.
         verifier(await p.evaluate(() => /rgba/.test(getComputedStyle(document.querySelector('.revelation')).backgroundImage) && !!document.querySelector('.monde-toile') && !document.querySelector('.monde-carte')), `${ou} : la récompense ne s'ouvre pas par-dessus le monde`);
         verifier(await p.evaluate(() => { const r = document.querySelector('.revelation').getBoundingClientRect(); const e = document.elementFromPoint(195, 30); return r.width >= innerWidth && r.height >= innerHeight && !!e?.closest('.revelation'); }), `${ou} : on peut toucher le monde pendant la récompense`);
@@ -142,9 +150,16 @@ async function essayerLieu(lieu) {
         await photo(`${lieu.id}-${o.id}-cadeau`);
         for (let k = 0; k < 60 && (await p.$('.revelation, .voile')); k++) {
           await p.evaluate(() => { const r = document.querySelector('.revelation, .voile'); const b = [...r.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled).pop(); (b ?? r).click(); });
-          await pause(700);
+          for (let w = 0; w < 7 && (await p.$('.revelation, .voile')); w++) await pause(100); // dès qu'elle se ferme, on regarde les pièces
         }
         verifier(!(await p.$('.revelation')), `${ou} : l'animation du cadeau ne se ferme pas`);
+        if (o.choix[i].action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
+          const gain = await p.evaluate(() => { const e = document.querySelector('.monde-gain'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, texte: e.textContent, pieces: document.querySelectorAll('.monde-piece').length }; });
+          console.log('compteur de pièces :', JSON.stringify(gain));
+          verifier(gain && gain.w > 60 && gain.h >= 44 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t > 40 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
+          await photo(`${lieu.id}-${o.id}-pieces`);
+          await pause(3600); verifier(!(await p.$('.monde-gain, .monde-piece')), `${ou} : le compteur de pièces reste affiché`);
+        }
         const figeApres = await etat();
         verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);
         await pause(800);

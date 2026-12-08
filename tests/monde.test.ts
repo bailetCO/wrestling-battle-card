@@ -192,7 +192,7 @@ test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil
   assert.equal(affichageMonde('#monde', true), 'plein');
 });
 
-import { alertesMonde, choixDisponibles } from '../src/moteur/monde';
+import { alertesMonde, choixDisponibles, piecesEnVol } from '../src/moteur/monde';
 
 test('Boîte aux lettres : elle donne le cadeau du jour, et ne le propose plus une fois pris', () => {
   const boite = LIEUX.ile.objets.find((b) => b.id === 'lettres')!;
@@ -222,4 +222,13 @@ test('Coffre du Vestiaire : il ouvre les récompenses sur place, et ne propose r
   assert.deepEqual(choixDisponibles(coffre, { cadeau: false, aOuvrir: 2 }).map((c) => c.action), ['recompenses']);
   assert.deepEqual(choixDisponibles(coffre, { cadeau: true, aOuvrir: 0 }), []);
   assert.equal(coffre.ecran, null); // plus de liste à part : tout s'ouvre dans le monde
+});
+
+test('pièces en vol : aucune sans gain, au moins quelques-unes pour un petit gain, jamais trop', () => {
+  const R = REGLES.monde.recompense;
+  assert.equal(piecesEnVol(0), 0);
+  assert.equal(piecesEnVol(-5), 0);
+  assert.equal(piecesEnVol(1), R.piecesMin);
+  assert.equal(piecesEnVol(R.parPiece * (R.piecesMin + 2)), R.piecesMin + 2);
+  assert.equal(piecesEnVol(100000), R.piecesMax);
 });

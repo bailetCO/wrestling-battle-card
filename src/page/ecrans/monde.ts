@@ -15,20 +15,22 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES } from '../../moteur';
-import { affichageMonde, alertesMonde, choixDe, choixDisponibles, type Batiment, type Choix } from '../../moteur/monde';
+import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { versionApercu } from '../canal';
 import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
+import { jouer, vibrer } from '../son';
 import { S, app } from './commun';
 import { etatJoueur } from './coup-de-pouce';
+import { icone } from './icones';
 import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; alertes: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; alertes: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -124,10 +126,77 @@ function ouvrirSection(titre: string, ecran: string) {
 }
 
 // Un choix fait sur place. Le cadeau du jour : l'animation de la récompense, puis le monde se met à jour.
+// Étape B1 : une récompense prise sur place. Le coffre (ou la boîte aux lettres) s'ouvre dans le monde, le sachet en
+// jaillit ; à la fin, les pièces gagnées volent vers un compteur. Le personnage est figé du début à la fin.
+let ouverture = false; // l'élément est en train de s'ouvrir, le sachet n'est pas encore là
+let gainAttendu: { avant: number; boosters: number } | null = null;
+async function recompenseSurPlace(action: NonNullable<Choix['action']>) {
+  if (ouverture || recompenseOuverte()) return; // pas de double appui
+  const id = devantMoi?.id;
+  ouverture = true;
+  oterPetite();
+  clearTimeout(minuteur);
+  enCours?.figer(true);
+  jouer('pop');
+  vibrer('marque');
+  const pt = id ? await enCours?.ouvrir(id) : null;
+  const style = document.body.style;
+  style.setProperty('--rev-x', `${Math.round((pt?.x ?? innerWidth / 2) - innerWidth / 2)}px`);
+  style.setProperty('--rev-y', `${Math.round((pt?.y ?? innerHeight / 2) - innerHeight / 2)}px`);
+  // Les pièces des récompenses du coffre sont déjà comptées quand elles y arrivent : on les relit dans les sachets.
+  const boosters = action === 'recompenses' ? S.collection.aOuvrir.reduce((n, r) => n + r.boosters.reduce((m, b) => m + (b.dollars ?? 0), 0), 0) : 0;
+  gainAttendu = { avant: S.collection.dollars, boosters };
+  ouverture = false;
+  if (action === 'cadeau') reclamerQuotidien(); else ouvrirRecompensesALaSuite(() => majAffichageMonde());
+  if (!recompenseOuverte()) finRecompense(); // rien à ouvrir, finalement
+  majAffichageMonde();
+}
+function finRecompense() {
+  enCours?.refermer();
+  const g = gainAttendu;
+  gainAttendu = null;
+  if (!g || !couche || !actif()) return;
+  const gain = Math.max(S.collection.dollars - g.avant, g.boosters);
+  const n = piecesEnVol(gain);
+  if (!n) return;
+  const R = REGLES.monde.recompense;
+  couche.querySelector('.monde-gain')?.remove();
+  const compteur = document.createElement('div');
+  compteur.className = 'monde-gain';
+  compteur.innerHTML = `${icone('piece', 'mg-ico')}<b></b>`;
+  const nombre = compteur.querySelector('b')!;
+  const total = S.collection.dollars;
+  nombre.textContent = String(total - gain);
+  couche.append(compteur);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const but = compteur.getBoundingClientRect();
+  for (let i = 0; i < (calme ? 0 : n); i++) {
+    const p = document.createElement('div');
+    p.className = 'monde-piece';
+    p.innerHTML = icone('piece', 'mg-ico');
+    couche.append(p);
+    const dx = but.left + 18 - innerWidth / 2, dy = but.top + but.height / 2 - innerHeight / 2;
+    const ex = (Math.random() - 0.5) * 120, ey = (Math.random() - 0.5) * 90; // elles s'éparpillent, puis filent au compteur
+    p.animate([
+      { transform: 'translate(-50%, -50%) scale(.3)', opacity: 0 },
+      { transform: `translate(calc(-50% + ${ex}px), calc(-50% + ${ey}px)) scale(1)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity: 1 },
+    ], { duration: R.envolMs, delay: i * 45, easing: 'ease-in', fill: 'both' }).finished.then(() => p.remove(), () => p.remove());
+  }
+  const debut = performance.now(), duree = calme ? 1 : R.envolMs + n * 45;
+  jouer('gain', calme ? 0 : R.envolMs / 1000);
+  const compter = (t: number) => {
+    const a = Math.min(1, Math.max(0, (t - debut - (calme ? 0 : R.envolMs * 0.8)) / (duree * 0.4)));
+    nombre.textContent = String(Math.round(total - gain + gain * a));
+    if (a < 1 && compteur.isConnected) requestAnimationFrame(compter);
+    else setTimeout(() => { compteur.classList.add('part'); setTimeout(() => compteur.remove(), 400); }, R.compteurMs);
+  };
+  requestAnimationFrame(compter);
+}
+
 function agir(c: Choix, titre: string) {
   if (c.ecran) return ouvrirSection(titre, c.ecran);
-  if (c.action === 'cadeau') { oterPetite(); reclamerQuotidien(); }
-  if (c.action === 'recompenses') { oterPetite(); ouvrirRecompensesALaSuite(() => majAffichageMonde()); }
+  if (c.action) void recompenseSurPlace(c.action);
 }
 
 function ouvrirPetite(f: Petite) {
@@ -323,13 +392,20 @@ let surveille = false;
 let adresseVue = '';
 // Une récompense est en train de s'ouvrir par-dessus le monde.
 const recompenseOuverte = () => !!document.querySelector('body > .revelation');
+const recompenseEnCours = () => ouverture || recompenseOuverte();
 export function majAffichageMonde() {
   if (!surveille) {
     surveille = true;
     new MutationObserver(() => majAffichageMonde()).observe(app, { childList: true });
     // L'animation d'une récompense se pose dans la page, hors de #app : on la suit pour figer puis rendre la main.
     let avant = false;
-    new MutationObserver(() => { const r = recompenseOuverte(); if (r !== avant) { avant = r; majAffichageMonde(); } }).observe(document.body, { childList: true });
+    new MutationObserver(() => {
+      const r = recompenseOuverte();
+      if (r === avant) return;
+      avant = r;
+      if (!r) finRecompense(); // le coffre se referme, les pièces gagnées volent vers le compteur
+      majAffichageMonde();
+    }).observe(document.body, { childList: true });
   }
   if (!actif()) return;
   const a = affichageMonde(location.hash, enCombat());
@@ -344,7 +420,7 @@ export function majAffichageMonde() {
     clearTimeout(minuteur);
     enCours?.figer(true);
     if (adresseVue !== location.hash) app.scrollTop = 0; // nouvelle section : on la lit depuis le haut
-  } else if (recompenseOuverte()) { // le sachet à ouvrir : rien d'autre ne répond
+  } else if (recompenseEnCours()) { // le sachet à ouvrir : rien d'autre ne répond
     oterPetite();
     clearTimeout(minuteur);
     enCours?.figer(true);

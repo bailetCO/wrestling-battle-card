@@ -1,6 +1,6 @@
 # Carte du jeu : chaque section → sa place dans le monde
 
-Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, récompenses par-dessus le monde).
+Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, étape B1).
 À relire avant chaque étape : ce qu'on code doit rester cohérent avec elle.
 
 Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulement par le bouton « ☰ Menus »
@@ -52,7 +52,8 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 ## Pas encore de place décidée
 
 - Règles du jeu et tutoriels (`#regles`, `#tutoriel`) : un bâtiment à créer, **l'École des lutteurs**, avec plusieurs
-  professeurs répartis dans le bâtiment, un par tutoriel (Corentin, 8 décembre). Prévu ; île et étape à décider.
+  professeurs répartis dans le bâtiment, un par tutoriel (Corentin, 8 décembre). Sur l'**Île principale** ;
+  prévu à l'étape B (après B3).
 - Tableau de bord de l'administrateur (`#tableau`) : restera sans doute hors du monde.
 
 ## Ce qui prend tout l'écran (hors fenêtre)
@@ -83,12 +84,23 @@ quête, tâche, tournoi, combat en cours.
 - Une récompense ou un booster s'ouvre **par-dessus le monde**, qui reste visible derrière ; le personnage est figé
   tant que le joueur ne l'a pas ouverte. Fait : cadeau du jour (Boîte aux lettres), Coffre du Vestiaire.
 - Les récompenses gagnées ailleurs (fin de combat, quêtes, club…) vont au Coffre, signalé par l'alerte « ! ».
-- À faire (étape B) : un personnage qui donne une récompense dans son dialogue (même mécanisme : un choix avec
+- Fait (étape B1) : le coffre ou la boîte aux lettres s'ouvre dans le monde (dessus soulevé, lueur dorée), le
+  sachet en jaillit, un son court (et une vibration là où le téléphone le permet) ; à la fin, les pièces gagnées
+  volent vers un compteur qui apparaît en haut.
+- La vérification « le joueur reçoit bien sa récompense après un combat » se fera pendant la restructuration des
+  combats (Corentin, 8 décembre).
+- À faire (étape B2) : un personnage qui donne une récompense dans son dialogue (même mécanisme : un choix avec
   une `action`).
 - À faire (étape E) : **une boîte aux lettres ou un point de récupération des récompenses sur chaque île qui s'y
   prête**, pour ne pas obliger à revenir sur l'île principale.
 
+## Décisions du 8 décembre (Corentin)
+
+- Saison sportive : sur l'Île Compétition. La bulle reste pour « Entrer » et « Sortir ».
+- Boutique : 4 marchands (boosters ; objets ; tenues ; pièces et offres) et un marchand d'événement.
+- Étape B en trois morceaux : B1 récompenses animées (fait) ; B2 personnages de la place et maisons ; B3 Boutique
+  et Vestiaire ; puis l'École des lutteurs.
+
 ## Questions ouvertes (à poser à Corentin)
 
-1. L'École des lutteurs : sur l'île principale ou sur l'Île Montagne ? Quels professeurs pour quels tutoriels ?
-2. La Saison sportive : Île Compétition (proposé ici) ou ailleurs ?
+1. École des lutteurs : quels professeurs pour quels tutoriels ?

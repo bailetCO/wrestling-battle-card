@@ -936,6 +936,11 @@ export const REGLES = {
     // au-dessus d'elle ; `marge` : l'écart avec les bords de l'écran ; `entete` : la hauteur de sa barre (nom et croix).
     // En pixels.
     fenetre: { haut: 56, marge: 6, entete: 48 },
+    // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux
+    // lettres à s'ouvrir avant que le sachet en jaillisse ; `envolMs` : le vol des pièces vers le compteur ; une pièce
+    // dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax` ; `compteurMs` : durée d'affichage
+    // du compteur après le vol.
+    recompense: { ouvertureMs: 480, envolMs: 750, parPiece: 5, piecesMin: 3, piecesMax: 10, compteurMs: 2200 },
   },
   histoire: {
     nbEtapes: 33,

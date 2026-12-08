@@ -17,7 +17,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; alertes: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; alertes: (ids: string[]) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -60,9 +60,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (!m) { m = new THREE.MeshStandardMaterial({ color, roughness: rugosite, emissive: lueur ? color : 0, emissiveIntensity: lueur }); mats.set(cle, m); }
     return m;
   };
+  // Les volumes de chaque élément du lieu, pour pouvoir l'animer (un coffre qui s'ouvre).
+  const volumes = new Map<string, THREE.Mesh[]>();
+  let courant: string | null = null;
   const poser = (m: THREE.Mesh, x: number, y: number, z: number, ombres = true) => {
     m.position.set(x, y, z); m.castShadow = ombres; m.receiveShadow = true;
     decor.add(m);
+    if (courant) volumes.set(courant, [...(volumes.get(courant) ?? []), m]);
     return m;
   };
   const bloc = (l: number, h: number, p: number, color: number, x: number, y: number, z: number, ombres = true) =>
@@ -100,6 +104,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       chemin.rotation.z = ang;
     }
     for (const b of lieu.objets) {
+      courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
       if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
@@ -161,6 +166,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     bloc(0.3, 3.4, p, C.mur, l / 2 + 0.15, SOL + 1.7, 0);
     bloc(l + 0.6, 0.25, 0.3, C.mur, 0, SOL + 0.12, p / 2 + 0.15, false); // seuil, côté caméra
     for (const b of lieu.objets) {
+      courant = b.id;
       if (b.sortie) { // paillasson vert et montants de porte
         aplat(new THREE.PlaneGeometry(b.l, 1), C.vert, SOL + 0.01, b.x, b.z - 0.3);
         bloc(0.2, 2.2, 0.3, C.or, b.x - b.l / 2 - 0.1, SOL + 1.1, p / 2 + 0.15, false);
@@ -201,6 +207,46 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let alertes = new Set<string>();
   const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
 
+  // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
+  // en sort. Il reste ouvert jusqu'à `refermer`. Renvoie l'endroit de l'écran d'où la récompense jaillit.
+  let ouvert: { debut: number; tous: THREE.Mesh[]; dessus: THREE.Mesh; y0: number; lueur: THREE.Mesh } | null = null;
+  function refermer() {
+    if (!ouvert) return;
+    ouvert.tous.forEach((m) => m.scale.setScalar(1));
+    ouvert.dessus.position.y = ouvert.y0;
+    ouvert.dessus.rotation.z = 0;
+    scene.remove(ouvert.lueur);
+    ouvert.lueur.geometry.dispose();
+    (ouvert.lueur.material as THREE.Material).dispose();
+    ouvert = null;
+  }
+  function ouvrir(id: string): Promise<{ x: number; y: number } | null> {
+    refermer();
+    const tous = volumes.get(id) ?? [];
+    if (!tous.length) return Promise.resolve(null);
+    const dessus = tous.reduce((a, m) => (m.position.y > a.position.y ? m : a));
+    const lueur = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.9, depthWrite: false }));
+    lueur.position.set(dessus.position.x, dessus.position.y + 0.2, dessus.position.z);
+    scene.add(lueur);
+    ouvert = { debut: performance.now(), tous, dessus, y0: dessus.position.y, lueur };
+    return new Promise((fini) => setTimeout(() => {
+      if (!ouvert) return fini(null);
+      const p = ouvert.lueur.position.clone().project(camera);
+      fini({ x: ((p.x + 1) / 2) * largeur, y: ((1 - p.y) / 2) * hauteur });
+    }, R.recompense.ouvertureMs));
+  }
+  function animerOuverture(maintenant: number) {
+    if (!ouvert) return;
+    const t = Math.min(1, (maintenant - ouvert.debut) / R.recompense.ouvertureMs);
+    const doux = 1 - (1 - t) * (1 - t);
+    const saut = 1 + 0.14 * Math.sin(Math.PI * t);
+    ouvert.tous.forEach((m) => m.scale.setScalar(m === ouvert!.dessus ? 1 : saut));
+    ouvert.dessus.position.y = ouvert.y0 + 0.55 * doux;
+    ouvert.dessus.rotation.z = 0.45 * doux;
+    ouvert.lueur.scale.setScalar(0.3 + 1.5 * doux + (t >= 1 ? 0.12 * Math.sin(maintenant / 260) : 0));
+    (ouvert.lueur.material as THREE.MeshBasicMaterial).opacity = 0.9 - 0.45 * doux;
+  }
+
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     const c = placeCamera(perso);
@@ -213,7 +259,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     scene.remove(decor);
     decor = new THREE.Group();
     scene.add(decor);
+    refermer();
+    volumes.clear();
     if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = lieu.objets.filter((b) => !b.sortie).map((b) => {
       const e = document.createElement('div');
@@ -345,6 +394,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (proche && !fenetre) bulle.textContent = verbeDe(proche);
       options.devant?.(fenetre ? proche : null);
     }
+    animerOuverture(maintenant);
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }
@@ -356,8 +406,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     placer,
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
+    ouvrir,
+    refermer,
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     arreter() {
+      refermer();
       cancelAnimationFrame(boucle);
       observateur.disconnect();
       zone.removeEventListener('touchstart', tDebut);

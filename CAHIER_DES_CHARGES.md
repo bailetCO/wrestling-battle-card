@@ -1836,6 +1836,13 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   en a : `choixDisponibles`) ; chacune quitte la boîte dès son ouverture. Les récompenses gagnées ailleurs (fin de
   combat, quêtes, club…) continuent d'arriver au Coffre, signalé par l'alerte. Quand une section est ouverte en
   fenêtre, l'animation garde son fond habituel. Prévu : un point de récupération sur chaque île qui s'y prête.
+- **Étape B1, récompenses animées** (Corentin, 08/12/2026) : quand le joueur prend une récompense sur place, l'élément
+  (Boîte aux lettres, Coffre) **s'ouvre dans le monde** pendant `REGLES.monde.recompense.ouvertureMs` (il sursaute, son
+  dessus se soulève, une lueur dorée en sort), avec un son court et une vibration (si le téléphone le permet et si les
+  réglages l'autorisent) ; le **sachet jaillit** ensuite de cet endroit. Un deuxième appui pendant l'ouverture ne fait
+  rien. À la fermeture, si des pièces ont été gagnées, un **compteur** apparaît en haut et des pièces volent vers lui
+  (`piecesEnVol` : une pièce dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax`), puis il
+  s'efface. Sans animation si le téléphone demande moins d'animations (le compteur s'affiche quand même).
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des
