@@ -19,6 +19,7 @@
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
+//   COMBAT_SEUL=1 DEFI=1 node outils/apercu-jeu/essai.mjs   le même, lancé par le personnage du Défi du jour
 //   node outils/apercu-jeu/essai.mjs                 tout (15 min) : quand du code partagé a changé (navigation, scène, style)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -133,6 +134,15 @@ async function essayerLieu(lieu) {
       const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
+      if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
+        verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);
+        await photo(`${lieu.id}-${o.id}-compte`);
+        await p.tap('.monde-carte .monde-croix'); await pause(400);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++;
+        continue;
+      }
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
@@ -321,14 +331,26 @@ if (await p.$('.monde-darius:not([hidden])')) {
 }
 
 // Un combat : plein écran (le monde s'arrête), puis retour au monde, au même endroit.
+// DEFI=1 : le combat est lancé par le personnage du Défi du jour, sur la place (sinon : un combat rapide).
+const defiPerso = process.env.DEFI ? ile.objets.find((x) => x.id === 'defi') : null;
+if (defiPerso) { await va(defiPerso.porte); await pause(400); }
 const avantCombat = await etat();
-await p.evaluate(() => { location.hash = '#rapide'; }); await pause(1800);
-await photo('combat-choix');
-const lance = await p.evaluate(() => {
-  const b = [...document.querySelectorAll('#app button, #app a')].find((x) => /combattre|lancer|commencer|jouer|c'est parti/i.test(x.textContent) && !x.disabled);
-  if (b) b.click();
-  return b ? b.textContent.trim().slice(0, 40) : null;
-});
+let lance;
+if (defiPerso) {
+  const b = await p.$('.monde-carte .mc-choix button[data-action="defi"]');
+  verifier(b, 'Défi du jour : son personnage ne propose pas de relever le défi');
+  await photo('defi-perso');
+  lance = b ? await b.textContent() : null;
+  if (b) await b.tap();
+} else {
+  await p.evaluate(() => { location.hash = '#rapide'; }); await pause(1800);
+  await photo('combat-choix');
+  lance = await p.evaluate(() => {
+    const b = [...document.querySelectorAll('#app button, #app a')].find((x) => /combattre|lancer|commencer|jouer|c'est parti/i.test(x.textContent) && !x.disabled);
+    if (b) b.click();
+    return b ? b.textContent.trim().slice(0, 40) : null;
+  });
+}
 await pause(2500);
 const enCombat = await p.evaluate(() => ({ plein: !document.body.classList.contains('monde-fenetre') && !document.querySelector('.monde'), main: document.querySelector('#app main')?.className ?? null, hash: location.hash }));
 await photo('combat');

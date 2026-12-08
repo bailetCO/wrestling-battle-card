@@ -215,7 +215,8 @@ function agir(c: Choix, titre: string) {
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
-    case 'compte': return void fenetreCompte();
+    // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).
+    case 'compte': return versionApercu ? ouvrirPetite({ nom: 'Mon compte', texte: 'Dans l’aperçu d’essai, le compte et la sauvegarde en ligne sont coupés : ta partie fictive reste sur ce téléphone.', choix: [], modale: true }) : void fenetreCompte();
     case 'notifications': return void fenetreNotifications();
     case 'nouveautes': return void fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
     case 'question': case 'probleme': titreSection = titre; oterPetite(); return ouvrirSupport(c.action);
