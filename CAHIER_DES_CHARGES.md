@@ -1925,8 +1925,9 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Plusieurs stands peuvent être ouverts en même temps : les sponsors déjà là annoncent les nouveaux (codé chez les
   forains), les nouveaux remercient les anciens (règle `voisinsDuStand`, dialogues de Yalouz et Yanis à écrire avec
   l'Île d'événement). Jamais plus de 2 stands proposés par un forain. Règles : `src/moteur/stands.ts`, tests :
-  `tests/stands.test.ts`. En attendant leurs illustrations, les objets Yalouz prennent l'image de l'objet classique
-  dans un cadre noir et or. Dans l'aperçu d'essai, le stand est ouvert en avance.
+  `tests/stands.test.ts`. Chaque objet Yalouz a son image (planches Y1 à Y3 découpées le 08/12/2026,
+  `outils/importer_objets_yalouz.py`), sur fond clair dans un cadre bleu marine à liseré blanc ; Yalouz doit valider
+  ces visuels avant la publication aux joueurs. Dans l'aperçu d'essai, le stand est ouvert en avance.
 - **Règle générale (décidée le 08/12/2026)** : certains personnages donnent une récompense à la fin de leur
   premier dialogue (adversaires des hautes herbes, boss de la Carrière, personnages d'événement, Darius quand le
   joueur progresse) ; leur reparler ensuite ouvre une **quête mystère** (dont 5 **easter eggs** au plus dans le jeu),

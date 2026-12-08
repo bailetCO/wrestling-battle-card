@@ -231,5 +231,13 @@ validation).
 - **Dialogues avec les deux avatars** (Corentin, 8 décembre) — **à faire une fois les modèles 3D générés**.
   Quand un dialogue se lance : afficher à l'écran l'avatar du joueur et celui du personnage à qui il parle, avec
   leur échange et les choix possibles. Une petite croix permet, une fois la discussion terminée, soit de revenir au
-  monde, soit de faire l'un des choix proposés. À préciser avec Corentin avant de coder (plan court d'abord) :
-  avatars en 3D ou en image, combats impossibles à refuser (pas de croix aujourd'hui), dialogue en plusieurs bulles.
+  monde, soit de faire l'un des choix proposés. Réponses de Corentin (8 décembre) : avatars en **3D animée** ;
+  les combats impossibles à refuser (Tengiz, Cocoach) **restent sans croix** ; dialogue en **plusieurs bulles qui se
+  suivent** quand c'est nécessaire. Plan court à lui proposer avant de coder.
+
+## Objets Yalouz illustrés (8 décembre)
+
+- Les 3 planches (Y1 à Y3) sont découpées en 30 icônes par `outils/importer_objets_yalouz.py` (fond gris rendu
+  transparent, 128 px) : `public/ui/icones/objet-yalouz-….webp`, branchées par `YALOUZ_ILLUSTRE` (src/page/objets.ts).
+- Cadre des objets Yalouz : fond clair, bleu marine à liseré blanc (les objets sont bleu marine), à la place du noir et or.
+- Rappel : Yalouz doit valider les visuels avant la publication aux joueurs.

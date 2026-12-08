@@ -59,3 +59,18 @@ test('Stands : plusieurs ouverts en même temps ; les anciens annoncent les nouv
   assert.deepEqual(voisinsDuStand(Y, '2027-01-03', tous), { remercie: [ancien], annonce: [] });
   assert.deepEqual(voisinsDuStand(Y, '2027-01-10', tous), { remercie: [], annonce: [] });
 });
+
+test('chaque objet Yalouz a sa propre image (planches Y1 à Y3, 08/12/2026)', async () => {
+  const { existsSync } = await import('node:fs');
+  const { YALOUZ_ILLUSTRE, imageObjet } = await import('../src/page/objets');
+  const { OBJETS_YALOUZ } = await import('../src/moteur/objets');
+  assert.ok(YALOUZ_ILLUSTRE);
+  const vues = new Set<string>();
+  for (const id of OBJETS_YALOUZ) {
+    const img = imageObjet(id);
+    assert.match(img, /^objet-yalouz-/, id);
+    assert.ok(existsSync(`public/ui/icones/${img}.webp`), `${id} : public/ui/icones/${img}.webp manquante`);
+    vues.add(img);
+  }
+  assert.equal(vues.size, 30, 'une image différente par objet');
+});
