@@ -425,5 +425,6 @@
   {"id": "monde-resul", "niveau": "resul", "fichier": "generations/monde-createurs/resul.png", "date": "2026-12-08T02:29"},
   {"id": "monde-tony", "niveau": "tony", "fichier": "generations/monde-createurs/tony.png", "date": "2026-12-08T02:31"},
   {"id": "monde-eric", "niveau": "eric", "fichier": "generations/monde-createurs/eric.png", "date": "2026-12-08T02:32"},
-  {"id": "monde-resul-v2", "niveau": "resul-v2", "fichier": "generations/monde-createurs/resul-v2.png", "date": "2026-12-08T08:55"}
+  {"id": "monde-resul-v2", "niveau": "resul-v2", "fichier": "generations/monde-createurs/resul-v2.png", "date": "2026-12-08T08:55"},
+  {"id": "monde-tony-v2", "niveau": "tony-v2", "fichier": "generations/monde-createurs/tony-v2.png", "date": "2026-12-08T08:55"}
 ]
