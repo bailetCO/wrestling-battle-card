@@ -53,7 +53,10 @@ Lots :
   ouvert (Resul facteur, Tony forgeron, Eric gardien, Jo vendeuse de soins, Marwan et Johnny forains de Noël, Malik,
   Quentin, Tengiz, Pedro, David, Christophe, Mika, Cocoach), une fiche personnage chacun (4 vues en pied), à partir
   de leurs illustrations déjà dans le jeu (aucune photo), page https://claude.ai/artifact/XSgBdyvGfn27wqaJgFbJ6b.
-  Sorties : `generations/monde-createurs/`. Manquent : Yalouz et Yanis (aucune illustration dans le jeu).
+  **Version 2 (08/12/2026)** : 16 fiches `monde-<nom>-v2` (Yalouz et Yanis ajoutés), tenues de sport officielles aux
+  couleurs du jeu avec logos (WBC pour tous, Nemea et Yalouz pour les sponsors, Blackout Academy pour Eric). Les
+  fiches de la version 1 (resul, tony, eric déjà générées) sont abandonnées. Pièces `@page/` (logo Blackout Academy,
+  illustrations de Yalouz et Yanis) : sur la page. Sorties : `generations/monde-createurs/<nom>-v2.png`.
 
 ## Circuit 3D (Corentin, 08/12/2026)
 

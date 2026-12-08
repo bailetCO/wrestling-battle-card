@@ -104,4 +104,8 @@ validation).
   devient plus fort à chaque affrontement de la journée et repart de zéro le lendemain. Stands « édition limitée »
   de Nemea et de Yalouz : objets de lutteur et cartes de leur événement ; un produit « en rupture » est affiché
   mais ne peut pas être acheté ; prix doublé par rapport au prix pendant leur événement. Pas encore codé.
+- Tenues validées (Corentin, 8 décembre) : tenue de sport officielle très travaillée ; logo WBC sur tout le monde,
+  certains restent sobres (petit rappel) ; les sponsors portent leur marque ; Eric porte l'écusson de la Blackout
+  Academy (logo fourni par Corentin, jamais dans le dépôt). Page « Pièces à joindre » relancée en version 2 ; le
+  lot 3D reste en pause jusqu'à la validation des nouvelles fiches 4 vues.
 
