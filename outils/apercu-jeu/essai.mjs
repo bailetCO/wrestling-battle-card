@@ -251,7 +251,9 @@ await photo('ile');
 // Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
 verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
 verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alerte : pas de signe sur la Boîte aux lettres alors que le cadeau du jour attend');
-verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); return !b || getComputedStyle(b).visibility === 'hidden'; }), 'Bouton JARVIS : visible dans le monde sans le rond de Darius');
+// Le bouton JARVIS ne se montre qu'avec le rond de Darius (joueur inactif) : on touche l'écran, tout doit disparaître.
+await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); await pause(300);
+verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); const r = document.querySelector('.monde-darius'); return (!r || r.hidden) && (!b || getComputedStyle(b).visibility === 'hidden') && (document.querySelector('.monde-fleche')?.hidden ?? true); }), 'Bouton JARVIS, rond de Darius ou flèche : encore visibles juste après avoir touché l\'écran');
 await controle('Monde');
 await essayerLieu(ile);
 for (const b of ile.objets.filter((x) => x.interieur)) await entrerEtEssayer(b);
