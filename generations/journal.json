@@ -415,5 +415,6 @@
   {"id": "refaire-beach-yanis-legendaire-v2", "niveau": "legendaire-v2", "fichier": "generations/beach-yanis/legendaire-v2.png", "date": "2026-12-07T21:01"},
   {"id": "perso-marchand-pieces", "niveau": "marchand-pieces", "fichier": "generations/monde-personnages/marchand-pieces.png", "date": "2026-12-07T23:46"},
   {"id": "perso-marchande-boosters", "niveau": "marchande-boosters", "fichier": "generations/monde-personnages/marchande-boosters.png", "date": "2026-12-07T23:46"},
-  {"id": "perso-forain-evenement", "niveau": "forain-evenement", "fichier": "generations/monde-personnages/forain-evenement.png", "date": "2026-12-07T23:50"}
+  {"id": "perso-forain-evenement", "niveau": "forain-evenement", "fichier": "generations/monde-personnages/forain-evenement.png", "date": "2026-12-07T23:50"},
+  {"id": "perso-marchand-objets", "niveau": "marchand-objets", "fichier": "generations/monde-personnages/marchand-objets.png", "date": "2026-12-07T23:50"}
 ]
