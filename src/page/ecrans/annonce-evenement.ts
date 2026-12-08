@@ -118,8 +118,8 @@ export function annonceNemea(): boolean {
 }
 
 // Annonce de l'événement Beach Wrestling Summer (07/12/2026) : une seule fois, pendant l'événement, comme celle de Nemea
-// (jamais en même temps). Fond : la scène du coucher de soleil (ui/fonds/histoire.webp, le plus proche d'un été, en
-// attendant un fond de plage) ; à gagner : une carte de chaque rareté.
+// (jamais en même temps). Fond : l'arène de plage au coucher du soleil (ui/fonds/evenement-beach.webp, peinte le
+// 08/12/2026) ; à gagner : une carte de chaque rareté.
 export function annonceBeach(): boolean {
   const c = S.collection;
   if (!annonceBeachAMontrer(c.scenesVues, !!c.coach, c.histoire.etape, jourDe()) || document.querySelector('.voile, .scene-dialogue, .revelation, .annonce-evt')) return false;
@@ -130,7 +130,7 @@ export function annonceBeach(): boolean {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Événement Beach Wrestling Summer');
-  el.style.setProperty('--fond-annonce', `url(${IMG}ui/fonds/histoire.webp)`);
+  el.style.setProperty('--fond-annonce', `url(${IMG}ui/fonds/evenement-beach.webp)`);
   const visibles = cartesBeachVisibles(jourDe());
   const choix = (['rare', 'epique', 'champion'] as const).map((r) => visibles.find((d) => d.rarete === r)).filter((d) => !!d);
   const cartes = choix.map((d) => `<div class="ae-carte">${faceCarte(d, d.rarete, { mini: true, puissance: puissanceDe(d, d.rarete) })}</div>`).join('');

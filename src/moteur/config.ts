@@ -1813,7 +1813,7 @@ export const CADRES_BEACH_PEINTS: NiveauCarte[] = ['commune', 'rare', 'epique', 
 export const BADGE_BEACH_PEINT = true;
 // Sachets peints des 3 boosters Beach (Corentin, 08/12/2026 : un par booster, à générer avec ChatGPT) :
 // public/ui/boosters/beach-<type>.webp pour chaque type listé ici ; sinon le sachet ordinaire du même type.
-export const SACHETS_BEACH_PEINTS: ('classique' | 'rare' | 'epique')[] = [];
+export const SACHETS_BEACH_PEINTS: ('classique' | 'rare' | 'epique')[] = ['classique', 'rare', 'epique']; // peints le 08/12/2026
 export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
   const cl = e.classique ? SERIE_CLASSIQUE.find((x) => x.id === e.classique)! : null;
   const noel = e.noel ? SERIE_NOEL.find((x) => x.id === e.noel)! : null;
