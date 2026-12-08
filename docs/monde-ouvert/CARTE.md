@@ -41,7 +41,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Vestiaire | Le gardien | Mon équipe ; Ma collection | Relié (B3) ; « Mes objets » à l'étape C |
 | Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran plus tard |
 | Forge | Le forgeron | Dialogue seul | Relié ; sans image |
-| Forge | Marchand | Fusion d'objets (nouveau) | Prévu (étape D, règle à valider) |
+| Forge | Marchand | Fusion d'objets (nouveau) | Prévu (étape D, règle validée le 8 décembre) |
 
 ## Autres îles (prévues, étape E)
 
@@ -118,12 +118,27 @@ quête, tâche, tournoi, combat en cours.
 
 ## Personnages qui donnent une récompense, et quêtes mystère (Corentin, 8 décembre ; règle générale)
 
-- Qui : les personnes qui défient le joueur dans les hautes herbes, les boss de fin de niveau de la Carrière, les
+- Qui : les boss de fin de niveau de la Carrière, les
   personnages d'événement (présents seulement pendant l'événement), et Darius quand le joueur avance dans le jeu.
 - Première fois : à la fin de son dialogue, le personnage donne un booster ou la récompense liée.
 - Si le joueur lui reparle ensuite, sans quête ni événement en cours avec lui : un dialogue de **quête mystère**.
   Certaines sont des **quêtes easter egg** (5 au plus dans tout le jeu). Une quête mystère se réussit en avançant
   dans le jeu (histoire, niveau, défis, quêtes) et demande de 2 à 5 paliers.
+
+## Décisions du 8 décembre qui touchent la carte
+
+- **École des lutteurs** : sur l'Île principale (Eric : règles ; Tony : tutoriel de base ; David : combos ; Resul :
+  tutoriels avancés). Plus tard : Cocoach et 2 ou 3 coachs créateurs par semaine, avec un lien vers leur dernière
+  vidéo (avertissement avant tout lien externe).
+- **Hautes herbes retirées.** À la place : des zones de **fantômes** (équipes d'autres joueurs qui s'entraînent
+  dehors, pêchent ou marchent au bord de l'eau), à défier au tour par tour ; des fantômes sur les passages entre
+  deux îles, comme mini-défis pour traverser ; les lutteurs Classique déjà battus se retrouvent dans ces zones.
+- **Saison sportive** : sur l'Île Compétition.
+- **Fusion d'objets** (Forge, marchand) : validée. I → II = 3 identiques + 25 pièces ; II → III = 3 identiques +
+  75 pièces ; même objet et même série ; résultat certain ; seuls les objets du sac comptent.
+- **Série de base** : un livret de collection, cartes non jouables dans l'équipe ; on les débloque en battant
+  les lutteurs en Carrière.
+- Aussi validés : mode photo, stands partenaires, mode menus intégré au monde (mêmes fenêtres).
 
 ## Félicitations de Darius et quête mystère (codé le 8 décembre, premier personnage : Darius)
 

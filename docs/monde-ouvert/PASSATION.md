@@ -141,8 +141,7 @@ suite) ; le redessin vient à l'étape C.
 **C. Les fenêtres redessinées** en vraies fenêtres « monde » : club, tapis de l'équipe, carte au trésor,
 marchands.
 
-**D. La fusion d'objets** (nouveau mode). Proposition de JARVIS, **pas encore validée par Corentin : lui
-redemander avant de coder** :
+**D. La fusion d'objets** (nouveau mode). **Validée par Corentin le 8 décembre**, telle que proposée :
 - I → II : 3 objets identiques + 25 pièces. II → III : 3 objets identiques + 75 pièces.
 - Identiques = même objet et même série (les objets Nemea et Noël fusionnent entre eux et gardent leur
   bonus de série).
@@ -195,15 +194,25 @@ et comment essayer.
 - Terminer chaque réponse par la liste « Reste à faire ».
 - Dire tout de suite ses erreurs, et comment les réparer.
 
+## Décisions du 8 décembre (détail dans decisions-suite.md)
+
+- 3D stylisée ; règles du monde ouvert pour toute la 1.0 ; série de base en livret (non jouable dans l'équipe) ;
+  la 1.0 sort quand elle est aboutie, publiée par Corentin ; tests finaux par Corentin et deux amis.
+- Validés : fantômes, mode photo, stands partenaires, École des lutteurs (Île principale), mode menus intégré au
+  monde, Saison sportive sur l'Île Compétition, fusion d'objets. Hautes herbes retirées (zones de fantômes à la place).
+- Bêta : 10 jours de Pass gratuits pour tous les joueurs de la bêta ; profils Cocoach et Jo comme base de
+  personnage pour les anciens joueurs qui ont un compte (éditeur, phase 6).
+- Plan en 6 phases proposé par JARVIS (option B), en attente de validation : Île principale finie ; pilote 3D en
+  parallèle ; règles du monde ; archipel ; temps réel ; habillage et finitions.
+- Essais : `REPRISE=1 node outils/apercu-jeu/essai.mjs` repart du dernier point de sauvegarde validé.
+
 ## 7. En attente chez Corentin
 
 - Rôle demandé à Claude (7 décembre) : développeur principal et responsable qualité, jeu « 10/10 sur
   téléphone » ; contredire Corentin quand une idée nuit au jeu. Appareil de référence : iPhone 12 Pro, portrait,
   Safari. À chaque fin d'étape : incohérences sous forme de questions, et 3 améliorations au plus (impact,
   effort), sans rien appliquer sans accord. Tenir `CARTE.md` à jour.
-- Répondre : où vont les Règles du jeu et le tutoriel ; la Saison sportive sur l'Île Compétition ?
 
-- Valider ou corriger la règle de fusion d'objets (étape D).
 - Valider ou modifier les 7 images d'îles : https://claude.ai/artifact/4BC15hMpsbjbH97PVFbfU1 (ce sont des
   maquettes de référence, pas les décors finaux ; garder la cohérence entre maisons, îles et personnages).
 - Liste d'easter eggs à lui proposer, dont la cachette du vieux sage et son objet rare.

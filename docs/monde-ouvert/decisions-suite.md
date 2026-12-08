@@ -25,3 +25,57 @@ Complète decisions.md et plan-technique.md.
 ## Rappels de règles déjà prises
 - Équipe du monde : 5 lutteurs + coach, toute carte possédée sauf la série de base, une seule version par personne ; sac et équipe accessibles partout ; dojo de l'équipe dans la Maison du club.
 - Actions : une par famille + la spéciale en 5e ; à la montée de rareté, la nouvelle action remplace celle de sa famille ou est refusée ; vieux sage caché (easter egg) pour réapprendre contre un objet rare.
+
+# Décisions du 8 décembre 2026 (Corentin, avec JARVIS)
+
+Diaporama /pbstrat : https://claude.ai/artifact/Q9pN7tW2GWD9L6U8cyeb5R (plan en 6 phases proposé, en attente de
+validation).
+
+## Décisions
+- 3D stylisée, proche des illustrations WBC (et non « réaliste »).
+- Règles du monde ouvert gardées pour toute la 1.0 (plus deux modèles en parallèle).
+- Série de base : rangée dans un livret de collection unique par joueur (cartes non jouables dans l'équipe) ; le
+  joueur affronte ces lutteurs en Carrière et débloque les cartes qui lui manquent en les battant.
+- Date : la 1.0 sort quand elle est aboutie ; Corentin la publie lui-même.
+- Accord des créateurs pour toute utilisation de leurs images et vidéos (dit par Corentin).
+- Nouveautés validées : fantômes (équipes d'autres joueurs à défier), mode photo, stands partenaires, École des
+  lutteurs (règles et tutoriels ; Cocoach + 2 ou 3 coachs créateurs par semaine, qui renvoient vers leur dernière
+  vidéo ou actu).
+- Tests finaux : Corentin et deux amis, sur leurs différents appareils.
+- Mode menus : oui, mais intégré au monde ouvert (mêmes fenêtres), pour ne pas faire bugger les interfaces.
+- Conformité : JARVIS ajoute ce qu'il faut (probabilités affichées, contrôle parental, mention « Partenaire »,
+  fantômes et photos limités au pseudo et à l'équipe avec réglage pour se cacher, avertissement avant les liens
+  externes de l'École, registre des accords d'image, textes légaux mis à jour ; relecture juridique conseillée).
+- GitHub : question posée ; recommandation de JARVIS = un seul dépôt (branche monde-ouvert jusqu'à la 1.0), à valider.
+- Ordre de travail : à réorganiser par JARVIS après la prochaine réflexion de la session Claude Code ;
+  proposition = option B, 6 phases (Île principale finie ; pilote 3D en parallèle ; règles du monde ; archipel ;
+  temps réel ; habillage et finitions).
+
+## Complément du 8 décembre
+1. Joueurs de la bêta : 10 jours de Pass gratuits pour tous les joueurs de la bêta (anciens et nouveaux) ; les
+   anciens joueurs qui ont un compte ont accès aux profils Cocoach et Jo comme base pour personnaliser leur
+   personnage (éditeur, phase 6).
+2. École des lutteurs (règles et tutoriels) : sur l'Île principale. Avis de la session Claude Code : phase 1 pour le
+   bâtiment et ses professeurs (Eric : règles ; Tony : tutoriel de base ; David : combos ; Resul : tutoriels
+   avancés), car ils ouvrent des écrans qui existent déjà ; les coachs créateurs de la semaine et leurs liens
+   externes en phase 6, avec l'avertissement de conformité.
+3. Hautes herbes retirées du plan. À la place, aux mêmes endroits : des zones où des fantômes (équipes d'autres
+   joueurs) s'entraînent en extérieur, pêchent ou marchent au bord de l'eau, à défier au tour par tour ; et des
+   fantômes sur les passages entre deux îles, comme mini-défis pour traverser. Les lutteurs Classique déjà battus
+   se retrouvent dans ces zones, à la place des hautes herbes.
+4. Saison sportive : sur l'Île Compétition.
+5. Fusion d'objets validée telle que proposée : I → II = 3 objets identiques + 25 pièces ; II → III = 3 identiques
+   + 75 pièces ; identiques = même objet et même série (Nemea et Noël gardent leur bonus) ; résultat certain ; rien
+   au-dessus de III ; seuls les objets du sac comptent. Équilibre contrôlé avant de coder (voir PASSATION.md).
+
+## Modèles 3D (8 décembre)
+- Corentin choisit de vrais modèles 3D. Son abonnement Higgsfield a un outil « 3D Jutsu » (scènes 3D décrites en
+  texte, export GLB). À essayer sur un personnage avant de générer les autres ; fiches personnages (4 vues) :
+  https://claude.ai/artifact/QamefDVaqkzHj5k6EgmyNB.
+
+## Points à trancher (relevés par la session Claude Code le 8 décembre)
+- La quête mystère de Darius demande « un lutteur de rareté commune dans Mon équipe ». Or les lutteurs de rareté
+  commune sont tous dans la série de base, qui ne sera plus jouable dans l'équipe du monde ouvert : la quête devra
+  changer avant la 1.0 (par exemple : gagner avec la carte la moins rare de son équipe).
+- Mercato saisonnier : même question pour les cartes de la série de base (le joueur peut-il en recevoir ?).
+
