@@ -175,6 +175,8 @@ Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce s
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
    - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
    - `SCENES=1 node outils/apercu-jeu/essai.mjs` : les scènes d'essai (points de sauvegarde de l'aperçu, `scenes.ts`) ;
+     les essais SAC, ARBITRE, MALIK, YALOUZ, MERCATO, EDITION, FUSION et ILES s'en servent (`allerScene`) pour arriver
+     tout droit ; l'essai général, PONT, NATIONS et ILE_EVENEMENT gardent la marche (ils vérifient le trajet) ;
    - `POSITION=1 node outils/apercu-jeu/essai.mjs` : la sauvegarde de la position (quitter, revenir au même endroit) ;
    - `SAC=1 node outils/apercu-jeu/essai.mjs` : le sac à dos (échange avec le Club, coach ou équipe au combat) ;
    - `VOYAGE=1 node outils/apercu-jeu/essai.mjs` : le voyage rapide (carte, navette, calendrier des bateaux) ;

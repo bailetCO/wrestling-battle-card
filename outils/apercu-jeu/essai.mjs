@@ -77,6 +77,9 @@ const photo = (nom) => p.screenshot({ path: `${PHOTOS}/${String(++n).padStart(2,
 const pause = (ms) => p.waitForTimeout(ms);
 const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden ? e.textContent : null; });
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
+// Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
+// général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
+const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 60000 }); await pause(1500); };
 const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
 const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); };
@@ -474,12 +477,15 @@ if (process.env.MYSTERE) {
 // FUSION=1 : la fusion d'objets chez Tony, à la Forge. On met dans le sac fictif de quoi fusionner (3 casques I),
 // un objet en nombre insuffisant et des objets Nemea (qui ne fusionnent pas), puis on fusionne et on vérifie.
 if (process.env.FUSION) {
+  // D'abord la Forge (scène d'essai) : les récompenses que la partie fictive reçoit une fois en arrivant sont déjà là
+  // quand on règle ensuite le sac d'objets.
+  await allerScene('forge'); await pause(1500);
   await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.objets = { ...(c.objets ?? {}), 'casque-1': 3, 'corde-1': 2, 'nemea-poids-1': 5 }; c.mystere = { ...(c.mystere ?? {}), rencontres: [...new Set([...(c.mystere?.rencontres ?? []), 'forge-forgeron'])] }; /* cadeau de première rencontre déjà pris */ localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
   await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
   const forge = ile.objets.find((x) => x.interieur === 'forge');
   const tony = lieux.find((l) => l.id === 'forge').objets.find((x) => x.id === 'forge-forgeron');
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
-  await va(forge.porte); await p.tap('.monde-bulle'); await pause(900); await va(tony.porte); await pause(500);
+  await va(tony.porte); await pause(500);
   const choix = await p.$('.monde-carte .mc-choix button[data-action="fusionObjets"]');
   verifier(choix, 'Fusion d\'objets : Tony ne la propose pas');
   await photo('fusion-tony');
@@ -525,7 +531,7 @@ if (process.env.YALOUZ) {
   const boutique = ile.objets.find((x) => x.interieur === 'boutique');
   const forain = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-evenement-2');
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
-  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(forain.porte); await pause(500);
+  await allerScene('boutique'); await va(forain.porte); await pause(500);
   const boutons = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent.trim()));
   const choix = await p.$('.monde-carte .mc-choix button:has-text("Stand Yalouz")');
   console.log('forain :', JSON.stringify(boutons), (await p.textContent('.monde-carte'))?.replace(/\s+/g, ' ').slice(0, 330));
@@ -573,7 +579,7 @@ if (process.env.MERCATO) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.mystere = { ...(c.mystere ?? {}), rencontres: [...new Set([...(c.mystere?.rencontres ?? []), 'boutique-transferts'])] }; delete c.mercato; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
   await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
-  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(marchand.porte); await pause(500);
+  await allerScene('boutique'); await va(marchand.porte); await pause(500);
   const choix = await p.$('.monde-carte .mc-choix button:has-text("Mercato")');
   verifier(choix, 'Mercato : le marchand ne le propose pas');
   await photo('mercato-marchand');
@@ -635,7 +641,7 @@ if (process.env.EDITION) {
   const boutique = ile.objets.find((x) => x.interieur === 'boutique');
   const forain = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-evenement-2'); // Johnny : pas de cadeau de première rencontre à prendre d'abord
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
-  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(forain.porte); await pause(500);
+  await allerScene('boutique'); await va(forain.porte); await pause(500);
   const choix = await p.$('.monde-carte .mc-choix button:has-text("Édition limitée")');
   verifier(choix, 'Édition limitée : le forain ne la propose pas');
   verifier((await p.textContent('.monde-carte'))?.includes('prix doublé'), 'Édition limitée : le forain n\'annonce pas le prix doublé');
@@ -946,7 +952,7 @@ if (process.env.ILE_EVENEMENT) {
 if (process.env.SCENES) {
   const scenes = await p.evaluate(() => window.__scenes);
   verifier(Array.isArray(scenes) && scenes.length >= 10, `Scènes : liste absente ou trop courte (${scenes?.length})`);
-  const aller = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1800); };
+  const aller = async (id) => { await allerScene(id); await pause(300); };
   for (const s of scenes ?? []) {
     await aller(s.id);
     const e = await etat();
@@ -1062,7 +1068,7 @@ if (process.env.SAC) {
   await p.tap('[data-sac-fermer]'); await pause(400);
   verifier(!(await p.$('[data-sac]')), 'Sac : la fenêtre ne se ferme pas');
   // Devant un fantôme : le coach, ou un membre de l'équipe.
-  await va(ile.objets.find((x) => x.id === 'pont-competition').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1300);
+  await allerScene('fantome-pedro');
   const fantome = lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id.startsWith('fantome-'));
   await va(fantome.porte); await pause(700);
   const choix = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
@@ -1172,7 +1178,7 @@ if (process.env.ARBITRE) {
   const boutons = () => p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
   const toucher = async (i) => { await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(500); };
   // Le dojo.
-  await va(ile.objets.find((x) => x.id === 'club').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+  await allerScene('club');
   verifier((await etat()).lieu === 'club', `Arbitre : pas entré au dojo (${(await etat()).lieu})`);
   const club = lieux.find((l) => l.id === 'club');
   await va(club.objets.find((x) => x.id === 'club-arbitre').porte); await pause(600);
@@ -1197,11 +1203,7 @@ if (process.env.ARBITRE) {
   await controle('Arbitre du club, page 2');
   // L'Île Compétition (pont libéré par la sauvegarde fictive).
   await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = { ...(c.ponts ?? {}), 'pont-competition': 1 }; delete c.arbitre; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; });
-  await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
-  if ((await etat()).lieu === 'club') { await va(club.objets.find((x) => x.id === 'sortie').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400); }
-  verifier((await etat()).lieu === 'ile', `Arbitre : pas sur l'Île principale (${(await etat()).lieu})`);
-  await va(ile.objets.find((x) => x.id === 'pont-competition').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1300);
-  await va(lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id === 'pont-vers-arrivee').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+  await allerScene('competition');
   verifier((await etat()).lieu === 'competition', `Arbitre : pas arrivé sur l'Île Compétition (${(await etat()).lieu})`);
   await pause(600); await photo('arbitre-ile-alerte');
   const arb = lieux.find((l) => l.id === 'competition').objets.find((x) => x.id === 'competition-arbitre');
@@ -1299,8 +1301,7 @@ if (process.env.ILES) {
   const montagne = lieux.find((l) => l.id === 'montagne'), pm = ile.objets.find((x) => x.id === 'pont-montagne'), pontM = lieux.find((l) => l.id === 'pont-montagne');
   await recharger({ 'pont-montagne': 1 });
   if ((await etat()).lieu === 'ile') {
-    await va(pm.porte); await p.tap('.monde-bulle'); await pause(1300);
-    await va(pontM.objets.find((x) => x.id === 'pont-vers-arrivee').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+    await allerScene('montagne');
     for (const id of ['montagne-yalouz', 'montagne-yanis']) {
       await va({ x: 0, z: 14 }); await va(montagne.objets.find((x) => x.id === id).porte); await pause(600);
       const t = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
@@ -1318,7 +1319,7 @@ if (process.env.MALIK) {
   const salle = lieux.find((l) => l.id === 'club');
   const malik = salle.objets.find((x) => x.id === 'club-malik');
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
-  const entrer = async () => { await va(club.porte); await p.tap('.monde-bulle'); await pause(900); await va(malik.porte); await pause(500); };
+  const entrer = async () => { if ((await etat()).lieu !== 'club') await allerScene('club'); await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500); };
   const bouton = () => p.$('.monde-carte .mc-choix button[data-action="malik"]');
   await entrer();
   verifier(await bouton(), 'Malik : il ne propose pas de l\'affronter');
