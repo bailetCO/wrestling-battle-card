@@ -108,4 +108,8 @@ validation).
   certains restent sobres (petit rappel) ; les sponsors portent leur marque ; Eric porte l'écusson de la Blackout
   Academy (logo fourni par Corentin, jamais dans le dépôt). Page « Pièces à joindre » relancée en version 2 ; le
   lot 3D reste en pause jusqu'à la validation des nouvelles fiches 4 vues.
+- Corentin (8 décembre) : Malik « plus fort » = +1 niveau de difficulté à chaque affrontement ; étape 1 du plan
+  créateurs validée et codée ; le lot 3D sera relancé par Claude dès que les fiches ChatGPT sont bonnes ; le casier
+  n° 13 passe par le même circuit (fiche ChatGPT, puis modèle 3D envoyé avec les personnages). La session locale est
+  prévenue par GitHub (note n° 244 et section « Message pour la session locale » du LISEZ-MOI des lots).
 

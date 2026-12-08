@@ -196,6 +196,13 @@ Les créateurs (coachs et lutteurs) deviennent des personnages du monde, avec le
 | Mika | Boss de la Carrière : première nation et sixième nation (plus fort, mais jouable et gagnable) |
 | Cocoach | Base de personnage (profil déjà décidé) |
 
+Étape 1 codée le 8 décembre : le facteur s'appelle Resul, le forgeron Tony, le gardien Eric, Jo tient le comptoir
+« Objets et buffs », et le stand d'événement a deux forains côte à côte, Marwan et Johnny (mêmes choix ; la quête
+mystère du stand est confiée par Marwan). Chacun montre son visage (illustration déjà dans le jeu) dans sa fenêtre.
+Yalouz et Yanis remplaceront les forains pendant l'événement Yalouz (pas encore codé).
+Validé, pas encore codé : Malik (25 pièces par affrontement gagné, 5 par jour, +1 niveau de difficulté à chaque
+affrontement, remis à zéro le lendemain), Quentin, Mika, Christophe, David, stands « édition limitée ».
+
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 
 Le joueur donne un double d'une carte de la **collection** la plus récente (aujourd'hui : Noël) et choisit une

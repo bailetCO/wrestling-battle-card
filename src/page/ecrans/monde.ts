@@ -48,6 +48,12 @@ interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
+// Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
+const VISAGES: Record<string, string> = {
+  facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
+  'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage',
+};
+const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
 let enCours: Lance | null = null;
 let minuteur = 0;
@@ -115,7 +121,7 @@ function chargerModule(): Promise<ModuleMonde> {
 
 // `modale` : ouverte par un appui (conseil de Darius, objectif) : elle fige le personnage et se ferme par la croix ou
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
-interface Petite { nom: string; image?: string | null; portrait?: boolean; texte?: string; choix: Choix[]; modale?: boolean }
+interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; texte?: string; choix: Choix[]; modale?: boolean }
 let petiteModale = false;
 
 function oterPetite() {
@@ -292,16 +298,24 @@ function ouvrirPetite(f: Petite) {
   croix.textContent = '✕';
   croix.addEventListener('click', fermerPetite);
   const bannieres = f.choix.length >= 2; // deux choix : chacun montre sa bannière, à la place de l'image du haut
-  const bandeau = !!f.image && !f.portrait && !bannieres;
+  // Un personnage qui a un visage le montre à la place de l'image du haut : la fenêtre reste basse.
+  const bandeau = !!f.image && !f.portrait && !bannieres && !f.visage;
   carte.classList.toggle('mc-sans-image', !bandeau);
   if (!bandeau) carte.append(croix);
-  if (f.image && (f.portrait || !bannieres)) {
+  if (f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
     const img = document.createElement('img');
     img.className = f.portrait ? 'mc-portrait' : 'mc-image';
     img.src = f.image;
     img.alt = '';
     img.addEventListener('error', () => img.remove()); // image absente : la fenêtre reste lisible sans elle
     carte.append(img);
+  }
+  // Le visage du créateur qui incarne le personnage, en plus de l'image de sa fenêtre.
+  if (f.visage && !f.portrait) {
+    const v = document.createElement('img');
+    v.className = 'mc-portrait'; v.src = f.visage; v.alt = '';
+    v.addEventListener('error', () => v.remove());
+    carte.append(v);
   }
   const nom = document.createElement('h2');
   nom.textContent = f.nom;
@@ -362,7 +376,7 @@ function rappelMystere(perso: string): string {
 // Ce qu'un élément a à dire quand un cadeau, une félicitation ou une quête mystère l'attend ; rien sinon.
 function fenetreMystere(b: Batiment): boolean {
   const m = mystereDe(S.collection), M = REGLES.mystere, ev = evenementsActifs();
-  const image = b.id === 'club-darius' ? DARIUS : null;
+  const image = b.id === 'club-darius' ? DARIUS : visageDe(b.id);
   const dire = (texte: string, nom: string, action: Choix['action']) => { ouvrirPetite({ nom: b.nom, image, portrait: !!image, texte, choix: [{ nom, action }] }); return true; };
   const q = queteEnCours(m);
   if (q && lieuRemise(q) === b.id && queteReussie(m)) {
@@ -422,6 +436,7 @@ function fenetreDe(b: Batiment) {
   const coffre = tous.some((c) => c.action === 'recompenses');
   ouvrirPetite({
     nom: b.nom,
+    visage: visageDe(b.id),
     image: fond ? `${IMG}ui/fonds/${fond}.webp` : null,
     texte: rappelMystere(b.id) || b.dialogue?.texte || (cadeau ? 'Ton cadeau du jour est arrivé !' : n ? `${n} récompense${n > 1 ? 's' : ''} à ouvrir.` : choix.length ? '' : coffre ? 'Le coffre est vide. Tes prochaines récompenses arriveront ici.' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
     choix,

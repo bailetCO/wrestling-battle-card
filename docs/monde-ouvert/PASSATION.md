@@ -97,6 +97,10 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     dans `src/page/mystere.ts` (`noterMystereDefi`, `championsEtoiles`, `noterMystereSaison`,
     `quetesEvenementFaites`). Dans l'essai, `ecarterMystere` prend le cadeau et répond « Plus tard » pour que le
     tour habituel continue.
+  - **Créateurs en personnages, étape 1 (8 décembre)** : noms et textes dans `src/monde/ile-principale.ts` et
+    `src/monde/lieux.ts` (`STAND_EVENEMENT` : les choix partagés par les deux forains, `boutique-evenement` et
+    `boutique-evenement-2`), visages dans `monde.ts` (`VISAGES`, `visageDe`, champ `visage` de la petite fenêtre :
+    il remplace l'image du haut). Répartition complète et suite : CARTE.md, « Créateurs en personnages ».
   - Une fenêtre du jeu ouverte dans le monde (celle de JARVIS…) efface le rond de Darius, le bouton JARVIS et la flèche.
   - **Finitions de l'étape B (8 décembre)** : `choixMax` (test : aucun élément n'a plus de 2 choix) ; bannières
     des choix (`fondDuChoix`, classe `mc-banniere`) ; étiquettes en icône quand elles se chevauchent
@@ -164,7 +168,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1090 tests après les quêtes mystère 2 à 5).
+1. `npm test` : tout passe (1091 tests après les créateurs en personnages, étape 1).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

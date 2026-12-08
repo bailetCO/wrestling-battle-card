@@ -949,10 +949,10 @@ export const REGLES = {
     etoilesMin: 3,
     // Ce que dit chaque personnage en donnant son cadeau de première rencontre.
     cadeaux: {
-      facteur: 'Ah, c’est toi le nouveau coach ! J’ai un colis de bienvenue à ton nom depuis des jours. Signe ici… voilà.',
-      'forge-forgeron': 'Un nouveau visage à la Forge. Tiens, prends ça : on ne repart jamais d’ici les mains vides.',
-      'vestiaire-gardien': 'Bienvenue au Vestiaire, petit. Quarante ans que je garde ces casiers. Tiens, celui-ci était pour toi.',
-      'boutique-evenement': 'Approche, approche ! Pour fêter l’événement, le premier tour est offert par la maison.',
+      facteur: 'Ah, c’est toi le nouveau coach ! Moi, c’est Resul. J’ai un colis de bienvenue à ton nom depuis des jours. Signe ici… voilà.',
+      'forge-forgeron': 'Un nouveau visage à la Forge. Moi, c’est Tony. Tiens, prends ça : on ne repart jamais d’ici les mains vides.',
+      'vestiaire-gardien': 'Bienvenue au Vestiaire, Coach. Moi, c’est Eric : j’ai dirigé une grande académie, la Blackout Academy, et aujourd’hui je veille sur cette salle. Tiens, ce casier était pour toi.',
+      'boutique-evenement': 'Approche, approche ! Ici Marwan. Pour fêter l’événement, le premier tour est offert par la maison.',
     } as Record<string, string>,
     quetes: [
       { id: 'premier-adversaire', perso: 'club-darius', easterEgg: true, titre: 'Le premier adversaire', but: 3, compte: 'histoireEpique',
@@ -963,9 +963,9 @@ export const REGLES = {
         objectif: 'Réussis le Défi du jour 3 jours d’affilée' },
       { id: 'marteau-champion', perso: 'forge-forgeron', easterEgg: true, titre: 'Le marteau du champion', but: 2, compte: 'championsEtoiles',
         annonce: 'Te revoilà. Toute ma vie, j’ai cherché à forger la carte parfaite. Montre-moi deux cartes Champion du Monde à 3 étoiles, et je te donnerai ce que je garde sous l’enclume.',
-        objectif: 'Montre au forgeron deux cartes Champion du Monde avec au moins 3 étoiles' },
+        objectif: 'Montre à Tony deux cartes Champion du Monde avec au moins 3 étoiles' },
       { id: 'casier-13', perso: 'vestiaire-gardien', remise: 'casier-13', easterEgg: true, titre: 'Le casier n° 13', but: 3, compte: 'palierSaison',
-        annonce: 'Te revoilà, petit. Tu as vu, dehors, derrière le bâtiment ? Le casier n° 13. Personne ne l’a ouvert depuis des années. Franchis 3 paliers de ta saison sportive, et son cadenas sautera tout seul.',
+        annonce: 'Te revoilà, Coach. Tu as vu, dehors, derrière le bâtiment ? Le casier n° 13. Personne ne l’a ouvert depuis des années. Franchis 3 paliers de ta saison sportive, et son cadenas sautera tout seul.',
         objectif: 'Franchis 3 paliers de ta saison sportive, puis ouvre le casier n° 13, derrière le Vestiaire' },
       { id: 'invite-surprise', perso: 'boutique-evenement', evenement: true, easterEgg: true, titre: 'L’invité surprise', but: 4, compte: 'quetesEvenement',
         annonce: 'Psst, te revoilà ! Un invité surprise passe pendant l’événement, mais il ne salue que les plus actifs. Réussis 4 quêtes de l’événement avant sa fin, et je te le présente.',

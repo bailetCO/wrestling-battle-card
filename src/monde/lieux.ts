@@ -11,6 +11,11 @@ function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]
   return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: 1 }, dehors: { lieu: 'ile', objet: id } };
 }
 
+// Ce que propose le stand d'événement (ses deux forains proposent la même chose).
+const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
+  { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
+  { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' }];
+
 export const LIEUX: Record<string, Lieu> = {
   ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
@@ -35,7 +40,7 @@ export const LIEUX: Record<string, Lieu> = {
   boutique: salle('boutique', 'Boutique', 12, 10, [
     perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
       { nom: 'Boosters', ecran: '#boutique', partie: 'section.bloc.boutique' }, { nom: 'Légendaires en Champion', ecran: '#boutique', partie: '.boutique-champions' }]),
-    perso('boutique-objets', 'Objets et buffs', -1.5, -3.8, 'sud', 'Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
+    perso('boutique-objets', 'Jo · Objets et buffs', -1.5, -3.8, 'sud', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
       { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
       { nom: 'Offre du jour', ecran: '#boutique', partie: '.boutique-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
@@ -43,19 +48,20 @@ export const LIEUX: Record<string, Lieu> = {
     // entre saisons reste à écrire (CARTE.md).
     perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double qui traîne ? Je l’échange contre un autre lutteur.', [
       { nom: 'Voir le Mercato', ecran: '#boutique', partie: '.boutique-transferts' }]),
-    perso('boutique-evenement', 'Stand d’événement', -5, 1.5, 'est', 'Je n’ouvre mon stand que pendant les événements. Reviens me voir à ce moment-là !', [
-      { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
-      { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' }]),
+    // Le stand d'événement est tenu par deux forains, côte à côte : Marwan et Johnny (Noël, Nemea). Yalouz et Yanis les
+    // remplaceront pendant l'événement Yalouz. La quête mystère du stand est confiée par le premier.
+    perso('boutique-evenement', 'Marwan, le forain', -5, 1.5, 'est', 'Ici Marwan. Avec Johnny, on n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
+    perso('boutique-evenement-2', 'Johnny, le forain', -5, 3.2, 'est', 'Johnny, enchanté ! Le stand, c’est Marwan et moi, et seulement pendant les événements.', STAND_EVENEMENT),
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    perso('vestiaire-gardien', 'Le gardien', -5, 0, 'est', 'Tout est rangé, Coach. Ton équipe est prête ?', [
+    perso('vestiaire-gardien', 'Eric, le gardien', -5, 0, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
       { nom: 'Mon équipe', ecran: '#collection', partie: '.mon-equipe' }, { nom: 'Ma collection', ecran: '#collection' }]),
   ]),
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),
-    perso('forge-forgeron', 'Le forgeron', 4, -3, 'ouest', 'Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut.'),
+    perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut.'),
   ]),
 };

@@ -261,11 +261,19 @@ test('marchand d\'événement : son stand n\'est proposé que pendant l\'événe
 });
 
 test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutique', () => {
-  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && b.id !== 'boutique-evenement');
+  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement'));
   assert.equal(marchands.length, 4);
   const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie));
   assert.ok(rayons.every((r) => !!r));
   assert.equal(new Set(rayons).size, rayons.length);
+});
+
+test('Stand d\'événement : deux forains côte à côte, qui proposent la même chose', () => {
+  const forains = LIEUX.boutique.objets.filter((b) => b.id.startsWith('boutique-evenement'));
+  assert.equal(forains.length, 2);
+  assert.deepEqual(choixDe(forains[0]), choixDe(forains[1]));
+  assert.ok(forains.every((b) => b.dialogue), 'ce sont des personnages');
+  assert.ok(Math.hypot(forains[0].x - forains[1].x, forains[0].z - forains[1].z) < 2.5, 'ils se tiennent côte à côte');
 });
 
 test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entière est aux Casiers', () => {
