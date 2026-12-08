@@ -1,6 +1,6 @@
 # Carte du jeu : chaque section → sa place dans le monde
 
-Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, étapes B2 et B3).
+Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, finitions de l'étape B).
 À relire avant chaque étape : ce qu'on code doit rester cohérent avec elle.
 
 Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulement par le bouton « ☰ Menus »
@@ -16,7 +16,8 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Place | Boîte aux lettres | Cadeau du jour (pris sur place, la boîte s'ouvre) | Relié ; alerte quand il attend |
 | Place | Kiosque du Pass | Pass Lutteur (`#pass`) | Relié |
 | Place | Personnage du Défi du jour | Défi du jour : il porte le nom de l'adversaire du jour, annonce le défi et le lance (combat en plein écran) | Relié (B2) ; alerte tant que le défi n'est pas tenté |
-| Place | JARVIS en hologramme | Poser une question, Signaler un problème, Aide et support (`#support`) | Relié (B2) ; son bouton rond reste aussi en haut à droite |
+| Place | JARVIS en hologramme | Signaler un problème ; Aide et support (`#support`) | Relié (B2) |
+| Partout | Bouton rond de JARVIS | N'apparaît qu'avec le rond de Darius (joueur inactif) et gravite autour de lui ; une flèche montre alors l'alerte la plus proche | Fait |
 | Place | Le facteur | Inviter un ami (parrainage) | Relié (B2) |
 | Place | Port | Bateaux vers les autres îles | Prévu (étape E) |
 | Place | École des lutteurs | Règles du jeu et tutoriels, avec les coachs Eric, Tony, David et Resul | Prévu (prochaine étape) |
@@ -25,14 +26,15 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Maison du club | Tableau du club | Paliers du club (`#club`, partie Paliers) | Relié (B2) |
 | Maison du club | Darius | Dialogue + conseil du moment | Relié |
 | Maison du lutteur | Miroir | Mon lutteur (`#personnage`) | Relié |
-| Maison du lutteur | Bureau (et son tiroir) | Mon profil (`#profil`) ; Son et vibrations ; Mon compte et ma sauvegarde ; Notifications | Relié (B2) |
+| Maison du lutteur | Bureau | Mon profil (`#profil`) ; Mon compte et ma sauvegarde | Relié (B2) |
+| Maison du lutteur | Tiroir des réglages | Son et vibrations ; Notifications | Relié |
 | Maison du lutteur | Carnet de route | Mode histoire (`#histoire`) | Relié ; carte au trésor à l'étape C |
 | Maison du lutteur | Appareil photo | Ma photo (`#photo`) | Relié (B2) |
 | Maison du lutteur | Journal | Les dernières nouveautés ; Mentions légales (`#legal`) | Relié (B2) |
 | Boutique | Boosters (marchand) | Boutique : Boosters ; Légendaires en Champion | Relié (B3) |
 | Boutique | Objets et buffs (marchand) | Boutique : Objets ; Buffs | Relié (B3) |
 | Boutique | Offres et pièces (marchand) | Boutique : Offre du jour ; Pièces (achats en euros coupés dans l'aperçu) | Relié (B3) |
-| Boutique | Transferts (marchand) | Boutique : Transfert de lutteur | Relié (B3) |
+| Boutique | Mercato saisonnier (marchand) | Aujourd'hui : Transfert de lutteur. À venir : échanger des cartes de la saison la plus récente contre des cartes de même valeur d'anciennes saisons | Relié (B3) ; nouvelle règle à écrire |
 | Boutique | Stand d'événement (marchand) | Marché de Noël, Stand Nemea : seulement pendant l'événement | Relié (B3) |
 | Vestiaire | Casiers | Collection entière (`#collection`) | Relié |
 | Vestiaire | Coffre des récompenses | Récompenses à ouvrir, sur place | Relié ; alerte (aussi sur la porte du Vestiaire) |
@@ -107,9 +109,25 @@ quête, tâche, tournoi, combat en cours.
 - Étape B en trois morceaux : B1 récompenses animées (fait) ; B2 personnages de la place et maisons ; B3 Boutique
   et Vestiaire ; puis l'École des lutteurs.
 
+## Règles d'affichage décidées le 8 décembre (Corentin)
+
+- Deux choix au plus par élément ; au-delà, on crée un autre élément ou un autre endroit. Avec deux choix, chacun
+  s'affiche comme une bannière (l'illustration de ce qu'il ouvre).
+- Deux noms qui se chevauchent à l'écran deviennent chacun une icône d'interaction ; sinon le nom s'affiche.
+- Les personnages se tournent vers le joueur quand il approche.
+
+## Personnages qui donnent une récompense, et quêtes mystère (Corentin, 8 décembre ; à coder après les réponses)
+
+- Qui : les personnes qui défient le joueur dans les hautes herbes, les boss de fin de niveau de la Carrière, les
+  personnages d'événement (présents seulement pendant l'événement), et Darius quand le joueur avance dans le jeu.
+- Première fois : à la fin de son dialogue, le personnage donne un booster ou la récompense liée.
+- Si le joueur lui reparle ensuite, sans quête ni événement en cours avec lui : un dialogue de **quête mystère**.
+  Certaines sont des **quêtes easter egg** (5 au plus dans tout le jeu). Une quête mystère se réussit en avançant
+  dans le jeu (histoire, niveau, défis, quêtes) et demande de 2 à 5 paliers.
+
 ## Questions ouvertes (à poser à Corentin)
 
-1. Quel personnage donne une récompense dans son dialogue, laquelle, et combien de fois ?
-2. Les « tenues » n'ont pas de rayon dans la Boutique actuelle : le quatrième marchand tient les Transferts. Faut-il
-   créer un rayon Tenues ?
-3. Le bouton rond de JARVIS : le garder en plus de l'hologramme ?
+1. Quêtes mystère : quelle récompense, combien en même temps, où le joueur les retrouve-t-il ?
+2. Mercato saisonnier : que veut dire « même valeur » (même rareté ?), combien d'échanges par jour, et que devient
+   le transfert actuel (un double contre un autre lutteur) ?
+3. Technique pour l'habillage du monde en 3D : modèles 3D, ou illustrations posées dans le décor ?

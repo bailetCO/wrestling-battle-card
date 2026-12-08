@@ -22,10 +22,11 @@ export const LIEUX: Record<string, Lieu> = {
   ]),
   lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [
     maison('moi-miroir', 'Miroir', '#personnage', -4, -4.6, 2, 0.4, 2.2, 'sud', { verbe: 'Me regarder' }),
-    // Le Bureau et son tiroir : le profil, puis les réglages (son, compte et sauvegarde, notifications).
+    // Deux choix au plus par élément (Corentin, 08/12/2026) : le Bureau (profil, compte) et le Tiroir (réglages).
     maison('moi-bureau', 'Bureau', null, 2.5, -4.3, 3, 1.2, 1, 'sud', { choix: [
-      { nom: 'Ouvrir mon profil', ecran: '#profil' }, { nom: 'Son et vibrations', action: 'son' },
-      { nom: 'Mon compte et ma sauvegarde', action: 'compte' }, { nom: 'Notifications', action: 'notifications' }] }),
+      { nom: 'Ouvrir mon profil', ecran: '#profil' }, { nom: 'Mon compte et ma sauvegarde', action: 'compte' }] }),
+    maison('moi-tiroir', 'Tiroir des réglages', null, -0.8, -4.5, 1.2, 0.6, 0.9, 'sud', { choix: [
+      { nom: 'Son et vibrations', action: 'son' }, { nom: 'Notifications', action: 'notifications' }] }),
     maison('moi-carnet', 'Carnet de route', '#histoire', 5.5, 0, 0.6, 2.4, 1.6, 'ouest', { verbe: 'Lire' }),
     maison('moi-photo', 'Appareil photo', '#photo', -5.5, 0, 0.6, 0.6, 1.4, 'est', { verbe: 'Prendre ma photo' }),
     maison('moi-journal', 'Journal', null, 4.6, 3, 0.8, 0.8, 0.8, 'ouest', { choix: [{ nom: 'Lire les nouveautés', action: 'nouveautes' }, { nom: 'Mentions légales', ecran: '#legal' }] }),
@@ -38,8 +39,10 @@ export const LIEUX: Record<string, Lieu> = {
       { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
       { nom: 'Offre du jour', ecran: '#boutique', partie: '.boutique-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
-    perso('boutique-transferts', 'Transferts', 4.5, -3.8, 'sud', 'Un double qui traîne ? Je l’échange contre un autre lutteur.', [
-      { nom: 'Transferts de lutteur', ecran: '#boutique', partie: '.boutique-transferts' }]),
+    // Le Mercato saisonnier (Corentin, 08/12/2026) : aujourd'hui il ouvre les transferts actuels ; sa règle d'échange
+    // entre saisons reste à écrire (CARTE.md).
+    perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double qui traîne ? Je l’échange contre un autre lutteur.', [
+      { nom: 'Voir le Mercato', ecran: '#boutique', partie: '.boutique-transferts' }]),
     perso('boutique-evenement', 'Stand d’événement', -5, 1.5, 'est', 'Je n’ouvre mon stand que pendant les événements. Reviens me voir à ce moment-là !', [
       { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
       { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' }]),

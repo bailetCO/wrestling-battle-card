@@ -81,6 +81,12 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     figent le personnage comme une récompense. Le personnage du Défi du jour : `resumeDefiJour` (defi-jour.ts),
     `Lance.nommer`. Compteur de pièces permanent : `.monde-gain`. L'essai lit `data-action` sur les boutons ;
     il n'essaie pas le bouton du défi (il lance un combat).
+  - **Finitions de l'étape B (8 décembre)** : `choixMax` (test : aucun élément n'a plus de 2 choix) ; bannières
+    des choix (`fondDuChoix`, classe `mc-banniere`) ; étiquettes en icône quand elles se chevauchent
+    (`etiquettesSerrees`, classe `serree`) ; nez des personnages qui suit le joueur (`tetes` dans la scène) ;
+    `Lance.fleche` et `cibleAlerte` ; classe `monde-conseil` sur `body` quand le rond de Darius est là (le
+    bouton JARVIS n'est visible dans le monde qu'à ce moment). L'aperçu ne doit jamais ouvrir `fenetreCompte`
+    (elle charge la connexion Google : l'essai l'a détecté et bloqué).
   - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
     fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
   - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
@@ -142,7 +148,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1065 tests après les étapes B2 et B3).
+1. `npm test` : tout passe (1068 tests après les finitions de l'étape B).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

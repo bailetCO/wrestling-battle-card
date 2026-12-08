@@ -40,7 +40,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; alertes: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -207,6 +207,13 @@ function finRecompense() {
   requestAnimationFrame(compter);
 }
 
+// L'illustration d'un choix (sa bannière, quand la fenêtre en propose deux) : celle de sa section.
+const FOND_ACTION: Record<string, string> = { cadeau: 'recompenses', recompenses: 'recompenses', defi: 'entrainement', son: '#profil', notifications: '#profil', compte: '#profil', nouveautes: '#legal', probleme: '#support', question: '#support', parrainage: '#social' };
+function fondDuChoix(c: Choix): string | null {
+  const f = c.ecran ? fondDe(c.ecran) : c.action ? FOND_ACTION[c.action] ?? null : null;
+  return f?.startsWith('#') ? fondDe(f) : f ?? null;
+}
+
 function agir(c: Choix, titre: string) {
   if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
   if (c.ecran) return ouvrirSection(titre, c.ecran, c.partie ?? null);
@@ -244,10 +251,11 @@ function ouvrirPetite(f: Petite) {
   croix.setAttribute('aria-label', 'Fermer');
   croix.textContent = '✕';
   croix.addEventListener('click', fermerPetite);
-  const bandeau = !!f.image && !f.portrait;
+  const bannieres = f.choix.length >= 2; // deux choix : chacun montre sa bannière, à la place de l'image du haut
+  const bandeau = !!f.image && !f.portrait && !bannieres;
   carte.classList.toggle('mc-sans-image', !bandeau);
   if (!bandeau) carte.append(croix);
-  if (f.image) {
+  if (f.image && (f.portrait || !bannieres)) {
     const img = document.createElement('img');
     img.className = f.portrait ? 'mc-portrait' : 'mc-image';
     img.src = f.image;
@@ -267,6 +275,8 @@ function ouvrirPetite(f: Petite) {
       b.type = 'button';
       b.textContent = c.nom;
       if (c.action) b.dataset.action = c.action;
+      const fond = bannieres ? fondDuChoix(c) : null;
+      if (fond) { b.classList.add('mc-banniere'); b.style.setProperty('--mc-fond', `url(${IMG}ui/fonds/${fond}.webp)`); }
       b.addEventListener('click', () => agir(c, f.nom));
       liste.append(b);
     }
@@ -359,17 +369,24 @@ function brancherCoupDePouce(zone: HTMLElement) {
   rond.setAttribute('aria-label', 'Un conseil de Darius');
   rond.innerHTML = `<img src="${DARIUS}" alt="">`;
   zone.parentElement!.append(rond);
+  // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
+  // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.
+  const aide = (oui: boolean) => {
+    rond.hidden = !oui;
+    document.body.classList.toggle('monde-conseil', oui);
+    enCours?.fleche(oui);
+  };
   relancerConseil = () => {
     clearTimeout(minuteur);
-    rond.hidden = true;
-    minuteur = window.setTimeout(() => { if (!petite && location.hash === '#monde') rond.hidden = false; }, REGLES.coupDePouce.inactiviteMs);
+    aide(false);
+    minuteur = window.setTimeout(() => { if (!petite && location.hash === '#monde') aide(true); }, REGLES.coupDePouce.inactiviteMs);
   };
   zone.addEventListener('pointerdown', relancerConseil);
   zone.addEventListener('touchstart', relancerConseil, { passive: true });
   // Marcher longtemps sans lever le doigt, c'est toucher l'écran : le rond n'apparaît pas pendant la marche.
   zone.addEventListener('touchmove', relancerConseil, { passive: true });
   zone.addEventListener('pointermove', (e) => { if (e.buttons) relancerConseil(); });
-  rond.addEventListener('click', () => { rond.hidden = true; ouvrirConseil(); });
+  rond.addEventListener('click', () => { aide(false); ouvrirConseil(); });
   relancerConseil();
 }
 

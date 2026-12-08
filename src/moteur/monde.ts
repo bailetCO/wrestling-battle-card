@@ -202,3 +202,27 @@ export function piecesEnVol(gain: number): number {
   if (!(gain > 0)) return 0;
   return Math.min(R.piecesMax, Math.max(R.piecesMin, Math.ceil(gain / R.parPiece)));
 }
+
+// Finitions de l'étape B. Deux noms qui se chevauchent à l'écran deviennent chacun une icône d'interaction (le nom
+// revient dès qu'ils ne se gênent plus). `x`, `y` : le centre du nom ; `w` : sa largeur, en pixels.
+export interface BoiteEtiquette { x: number; y: number; w: number }
+export const largeurEtiquette = (nom: string, alerte = false): number => {
+  const E = REGLES.monde.etiquette;
+  return nom.length * E.lettre + E.marges + (alerte ? E.alerte : 0);
+};
+export function etiquettesSerrees(boites: BoiteEtiquette[]): boolean[] {
+  const h = REGLES.monde.etiquette.hauteur;
+  return boites.map((a, i) => boites.some((b, j) => j !== i && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < h));
+}
+
+// La flèche d'aide (affichée avec le rond de Darius) : elle montre l'élément en alerte le plus proche, sauf si le
+// joueur est déjà devant lui. Aucune alerte dans ce lieu : pas de flèche.
+export function cibleAlerte(p: Position, objets: Batiment[], ids: string[]): Batiment | null {
+  let mieux: Batiment | null = null, d = Infinity;
+  for (const b of objets) {
+    if (!ids.includes(b.id)) continue;
+    const e = Math.hypot(b.porte.x - p.x, b.porte.z - p.z);
+    if (e < d) { d = e; mieux = b; }
+  }
+  return mieux && d > REGLES.monde.distancePorte ? mieux : null;
+}

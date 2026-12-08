@@ -45,8 +45,8 @@ export const BATIMENTS: Batiment[] = [
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
   perso('defi', 'Défi du jour', 4, 7, 'sud', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
-  perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Une question, un problème, une idée ? Je transmets tout à l’équipe.', [
-    { nom: 'Poser une question', action: 'question' }, { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
+  perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
+    { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
   perso('facteur', 'Le facteur', -8.5, 10.5, 'est', 'Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 

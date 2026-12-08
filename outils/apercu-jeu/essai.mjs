@@ -251,7 +251,7 @@ await photo('ile');
 // Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
 verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
 verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alerte : pas de signe sur la Boîte aux lettres alors que le cadeau du jour attend');
-verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || b.hidden) return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.right <= innerWidth && r.top > 0; }), 'Bouton JARVIS : pas visible dans le monde');
+verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); return !b || getComputedStyle(b).visibility === 'hidden'; }), 'Bouton JARVIS : visible dans le monde sans le rond de Darius');
 await controle('Monde');
 await essayerLieu(ile);
 for (const b of ile.objets.filter((x) => x.interieur)) await entrerEtEssayer(b);
@@ -316,7 +316,10 @@ await croixSection('Menus');
 await va({ x: 0, z: 4 });
 await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('Darius : son rond n\'apparaît pas'));
 if (await p.$('.monde-darius:not([hidden])')) {
-  await photo('darius-rond');
+  await pause(600); await photo('darius-rond');
+  // Avec le rond : le bouton JARVIS (assez grand, dans l'écran) et la flèche vers ce qui attend le joueur.
+  verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || getComputedStyle(b).visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom <= innerHeight; }), 'Bouton JARVIS : pas visible (ou hors écran) autour du rond de Darius');
+  console.log('flèche :', await p.evaluate(() => { const f = document.querySelector('.monde-fleche'); return f ? { cachee: f.hidden, alertes: [...document.querySelectorAll('.monde-etiquette.alerte')].length } : null; }));
   await p.tap('.monde-darius'); await pause(500);
   verifier(await p.$('.monde-carte .mc-portrait'), 'Darius : pas de portrait dans sa fenêtre');
   await controle('Darius'); await photo('darius-conseil');

@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquettesSerrees, largeurEtiquette } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -17,7 +17,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; alertes: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -82,7 +82,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.RingGeometry(r * 0.09, r * 0.12, 32), C.blanc, y + 0.01, x, z);
   };
   // Un personnage (provisoire). `holo` : un hologramme (JARVIS), lumineux et à moitié transparent, sur son socle.
-  const bonhomme = (x: number, z: number, couleur: number, holo = false) => {
+  // Chaque personnage a un nez : il regarde vers sa « porte », et se tourne vers le joueur quand il approche.
+  let tetes: { x: number; z: number; y: number; nez: THREE.Mesh; face: number; angle: number }[] = [];
+  const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0) => {
+    const y = SOL + (holo ? 2 : 1.85);
+    const nez = poser(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(holo ? 0xe8fbff : C.blanc, 0.6, holo ? 1 : 0)), x, y, z, false);
+    tetes.push({ x, z, y, nez, face, angle: face });
     if (holo) {
       const m = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 1.1, transparent: true, opacity: 0.6, roughness: 0.3 });
       poser(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), mat(0x26344f, 0.5)), x, SOL + 0.08, z);
@@ -114,7 +119,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
-      if (b.dialogue) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis'); continue; }
+      if (b.dialogue) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z)); continue; }
       if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
         bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
@@ -181,7 +186,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(0.2, 2.2, 0.3, C.or, b.x - b.l / 2 - 0.1, SOL + 1.1, p / 2 + 0.15, false);
         bloc(0.2, 2.2, 0.3, C.or, b.x + b.l / 2 + 0.1, SOL + 1.1, p / 2 + 0.15, false);
       } else if (b.plat) tapisLutte(b.x, b.z, b.l / 2, SOL + 0.01);
-      else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin);
+      else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z));
       else {
         bloc(b.l, b.h, b.p, C.bois, b.x, SOL + b.h / 2, b.z);
         bloc(b.l + 0.1, 0.08, b.p + 0.1, C.or, b.x, SOL + b.h + 0.04, b.z, false); // liseré doré : « on peut l'utiliser »
@@ -205,12 +210,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
-  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3 }[] = [];
+  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3; x: number; y: number }[] = [];
   const bulle = document.createElement('button');
   bulle.type = 'button';
   bulle.className = 'monde-bulle';
   bulle.hidden = true;
   conteneur.append(bulle);
+  const fleche = document.createElement('div');
+  fleche.className = 'monde-fleche';
+  fleche.hidden = true;
+  fleche.setAttribute('aria-hidden', 'true');
+  conteneur.append(fleche);
+  let flecheVisible = false;
   let devant: Batiment | null = null;
   let fige = false;
   let alertes = new Set<string>();
@@ -272,6 +283,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     scene.add(decor);
     refermer();
     volumes.clear();
+    tetes = [];
     if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
@@ -279,9 +291,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
       e.textContent = noms.get(b.id) ?? b.nom;
+      if (b.dialogue) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
-      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z) };
+      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
     });
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
@@ -396,7 +409,32 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       ecran.copy(t.pos).project(camera);
       const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.1 && Math.abs(ecran.y) < 1.1;
       t.e.hidden = !visible;
-      if (visible) t.e.style.transform = `translate(${Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70)}px, ${Math.max(((1 - ecran.y) / 2) * hauteur, 90)}px) translate(-50%, -100%)`;
+      if (!visible) continue;
+      t.x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70);
+      t.y = Math.max(((1 - ecran.y) / 2) * hauteur, 90);
+      t.e.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`;
+    }
+    // Deux noms qui se chevauchent : une icône d'interaction à la place de chacun (Corentin, 08/12/2026).
+    const vues = etiquettes.filter((t) => !t.e.hidden);
+    const serrees = etiquettesSerrees(vues.map((t) => ({ x: t.x, y: t.y, w: largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)) })));
+    vues.forEach((t, k) => t.e.classList.toggle('serree', serrees[k]));
+    // Les personnages se tournent vers le joueur quand il approche, puis reprennent leur place.
+    for (const t of tetes) {
+      const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
+      const vers = pres ? Math.atan2(perso.x - t.x, perso.z - t.z) : t.face;
+      t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
+      t.nez.position.set(t.x + Math.sin(t.angle) * 0.3, t.y, t.z + Math.cos(t.angle) * 0.3);
+      t.nez.rotation.y = t.angle;
+    }
+    // La flèche d'aide : posée autour du personnage, tournée vers l'élément en alerte le plus proche.
+    const cible = flecheVisible ? cibleAlerte(perso, lieu.objets, [...alertes]) : null;
+    fleche.hidden = !cible;
+    if (cible) {
+      ecran.set(perso.x, SOL + 1, perso.z).project(camera);
+      const px = ((ecran.x + 1) / 2) * largeur, py = ((1 - ecran.y) / 2) * hauteur;
+      ecran.set(cible.porte.x, SOL + 1, cible.porte.z).project(camera);
+      const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
+      fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
     }
     const proche = fige ? null : batimentProche(perso, lieu.objets);
     if (proche !== devant) {
@@ -422,6 +460,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     refermer,
     nommer(id: string, nom: string) { noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id); if (t) t.e.textContent = nom; },
     feter() { fete = performance.now() + 150 * Math.PI * 3; },
+    fleche(oui: boolean) { flecheVisible = oui; if (!oui) fleche.hidden = true; },
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     arreter() {
       refermer();
@@ -439,7 +478,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
       mats.forEach((m) => m.dispose());
       rendu.dispose();
-      toile.remove(); repere.remove(); ips.remove(); bulle.remove();
+      toile.remove(); repere.remove(); ips.remove(); bulle.remove(); fleche.remove();
       etiquettes.forEach((t) => t.e.remove());
     },
   };

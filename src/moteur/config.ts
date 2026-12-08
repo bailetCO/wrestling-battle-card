@@ -937,6 +937,14 @@ export const REGLES = {
     // En pixels.
     // `partie` : la place laissée au-dessus de la partie d'écran demandée (barres collées en haut de la section).
     fenetre: { haut: 56, marge: 6, entete: 48, partie: 110 },
+    // Finitions de l'étape B (Corentin, 08/12/2026). `choixMax` : pas plus de choix que ça dans une petite fenêtre
+    // (au-delà, on crée un autre élément). `etiquette` : hauteur d'un nom, largeur d'une lettre et marges (px), pour
+    // savoir si deux noms se chevauchent à l'écran. `fleche` : à quelle distance du personnage (px) se pose la flèche
+    // qui montre où aller. `distanceRegard` : un personnage se tourne vers le joueur quand il est plus près que ça (m).
+    choixMax: 2,
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24 },
+    fleche: 105,
+    distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux
     // lettres à s'ouvrir avant que le sachet en jaillisse ; `envolMs` : le vol des pièces vers le compteur ; une pièce
     // dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax` ; `compteurMs` : durée d'affichage

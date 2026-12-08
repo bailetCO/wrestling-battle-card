@@ -1861,6 +1861,20 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     saute de joie.
   - Prévu ensuite : l'**École des lutteurs** sur l'Île principale (règles et tutoriels, coachs Eric, Tony, David et
     Resul) ; la Saison sportive ira sur l'Île Compétition.
+- **Finitions de l'étape B** (Corentin, 08/12/2026) : une petite fenêtre propose **deux choix au plus**
+  (`REGLES.monde.choixMax` ; au-delà, un autre élément : le Tiroir des réglages à côté du Bureau) ; avec deux choix,
+  chacun s'affiche comme une **bannière** (l'illustration de ce qu'il ouvre). Deux **noms qui se chevauchent** à
+  l'écran deviennent chacun une icône d'interaction (`etiquettesSerrees`), sinon le nom s'affiche. Les personnages
+  **se tournent vers le joueur** à moins de `distanceRegard`. Le **bouton JARVIS** n'apparaît dans le monde qu'avec
+  le rond de Darius (joueur inactif) et gravite autour de lui ; en même temps, une **flèche** autour du personnage
+  montre l'élément en alerte le plus proche (`cibleAlerte` ; pas de flèche sans alerte, ni devant l'élément). Tout
+  disparaît dès que le joueur touche l'écran. Le quatrième marchand s'appelle le **Mercato saisonnier** (sa règle
+  d'échange entre saisons reste à écrire). Dans l'aperçu d'essai, « Mon compte » n'ouvre qu'un message (coupé du
+  serveur).
+- **À écrire (décidé le 08/12/2026, pas encore codé)** : certains personnages donnent une récompense à la fin de leur
+  premier dialogue (adversaires des hautes herbes, boss de la Carrière, personnages d'événement, Darius quand le
+  joueur progresse) ; leur reparler ensuite ouvre une **quête mystère** (dont 5 **easter eggs** au plus dans le jeu),
+  réussie en avançant de 2 à 5 paliers (histoire, niveau, défis, quêtes).
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

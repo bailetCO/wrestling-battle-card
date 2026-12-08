@@ -198,7 +198,7 @@ test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil
   assert.equal(affichageMonde('#monde', true), 'plein');
 });
 
-import { alertesMonde, choixDisponibles, piecesEnVol } from '../src/moteur/monde';
+import { alertesMonde, choixDisponibles, cibleAlerte, etiquettesSerrees, largeurEtiquette, piecesEnVol } from '../src/moteur/monde';
 
 test('Boîte aux lettres : elle donne le cadeau du jour, et ne le propose plus une fois pris', () => {
   const boite = LIEUX.ile.objets.find((b) => b.id === 'lettres')!;
@@ -273,4 +273,27 @@ test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entièr
   assert.deepEqual(choixDe(tapis).map((c) => [c.ecran, c.partie]), [['#collection', '.mon-equipe']]);
   const casiers = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-casiers')!;
   assert.deepEqual(choixDe(casiers).map((c) => [c.ecran, c.partie]), [['#collection', undefined]]);
+});
+
+// ---------- Finitions de l'étape B ----------
+test('petite fenêtre : jamais plus de choixMax choix par élément', () => {
+  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets)
+    assert.ok(choixDe(b).length <= REGLES.monde.choixMax, `${lieu.id}/${b.id} : ${choixDe(b).length} choix`);
+});
+
+test('étiquettes : deux noms qui se chevauchent deviennent des icônes, les autres gardent leur nom', () => {
+  const w = largeurEtiquette('Boosters');
+  assert.ok(largeurEtiquette('Boosters', true) > w); // le signe d'alerte prend de la place
+  const h = REGLES.monde.etiquette.hauteur;
+  assert.deepEqual(etiquettesSerrees([{ x: 100, y: 200, w }, { x: 100 + w - 4, y: 205, w }, { x: 320, y: 200, w }]), [true, true, false]);
+  assert.deepEqual(etiquettesSerrees([{ x: 100, y: 200, w }, { x: 100, y: 200 + h + 1, w }]), [false, false]); // l'un au-dessus de l'autre
+  assert.deepEqual(etiquettesSerrees([{ x: 100, y: 200, w }]), [false]);
+});
+
+test('flèche d\'aide : vers l\'alerte la plus proche, pas quand on est déjà devant, pas sans alerte', () => {
+  const lettres = BATIMENTS.find((b) => b.id === 'lettres')!, defi = BATIMENTS.find((b) => b.id === 'defi')!;
+  assert.equal(cibleAlerte({ x: 0, z: 0 }, BATIMENTS, []), null);
+  assert.equal(cibleAlerte({ x: lettres.porte.x - 6, z: lettres.porte.z }, BATIMENTS, ['lettres', 'defi'])?.id, 'lettres');
+  assert.equal(cibleAlerte({ x: defi.porte.x + 5, z: defi.porte.z }, BATIMENTS, ['lettres', 'defi'])?.id, 'defi');
+  assert.equal(cibleAlerte(lettres.porte, BATIMENTS, ['lettres']), null);
 });
