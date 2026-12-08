@@ -1,12 +1,14 @@
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
+import { NOM_BOOSTER_BEACH, acheterBoosterBeach, evenementBeachEnCours, type TypeBoosterBeach } from '../beach';
 import { vitrine } from './vitrine';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { brancherAmisEnLigne, zoneActionsAmi } from './amis-en-ligne';
 import { pseudoAffichable } from '../../../functions/src/clans-regles';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
-import { CARTES_MERCATO_CHOIX, apercuMercato, doublesMercato, echangesRestants, CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CARTES_MERCATO_CHOIX, apercuMercato, doublesMercato, echangesRestants, EVENEMENT_BEACH, RARETES_BEACH, CHANCES_CLASSIQUE, PRIX_ECHANGE_CHAMPION, EVENEMENT_NOEL, NATIONS, trouverLutteur, REGLES as R_, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { estAdmin } from '../dev';
 import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
@@ -199,7 +201,7 @@ function tableauChances(): string {
   const raretes = (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => (C[r] ?? 0) > 0);
   const nom = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
   return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${pourcentChance(C[r] ?? 0)}</b></li>`).join('')}</ul>
-    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}${objetsEnBoosters()}<p class="note">Toute l'année, chaque booster peut contenir une carte de la collection classique : classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %.</p></div>`;
+    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}${beachEnBoosters()}${objetsEnBoosters()}<p class="note">Toute l'année, chaque booster peut contenir une carte de la collection classique : classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %.</p></div>`;
 }
 
 // Chances d'un objet de lutteur par booster (06/12/2026), depuis REGLES.collection.objetsEnBooster.
@@ -207,6 +209,40 @@ function objetsEnBoosters(): string {
   const O = R_.collection.objetsEnBooster;
   const pc = (x: number) => `${Math.round(x * 100)} %`;
   return `<p class="note">Objets de lutteur : booster rare ${pc(O.rare.chance)} (un objet I), booster épique ${pc(O.epique.chance)} (un objet I, ou II une fois sur ${Math.round(1 / O.epique.chanceNiveauII)}), jamais dans un booster classique.</p>`;
+}
+
+// Chances d'une carte Beach par booster (événement Beach Wrestling Summer, 07/12/2026).
+function beachEnBoosters(jour = jourParis(Date.now())): string {
+  if (!evenementBeachEnCours(jour)) return '';
+  const D = EVENEMENT_BEACH.dansBoosters.chances;
+  const pc = (x: number) => `${Math.round(x * 100)} %`;
+  return `<p class="note">☀ Pendant l'événement Beach Wrestling Summer, chaque booster peut contenir une carte Beach : classique ${pc(D.classique)}, rare ${pc(D.rare)}, épique ${pc(D.epique)} (jamais de Champion du Monde ; une au plus, ouverte en dernier).</p>`;
+}
+
+// Boosters Beach (07/12/2026) : pendant l'événement (aperçu pour l'administrateur avant le début).
+function blocBoostersBeach(jour: string): string {
+  const enCours = evenementBeachEnCours(jour);
+  if (!enCours && !(estAdmin() && jour < EVENEMENT_BEACH.debut)) return '';
+  const B = EVENEMENT_BEACH.boosters;
+  const nomR: Record<NiveauCarte, string> = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', champion: 'Champion du Monde' };
+  const pc = (poids: Record<NiveauCarte, number>, r: NiveauCarte) => { const t = Object.values(poids).reduce((a, b) => a + b, 0); return `${Math.round((poids[r] / t) * 1000) / 10} %`.replace('.', ','); };
+  return `<section class="bloc boutique boutique-beach">
+    <h2>Boosters Beach</h2>
+    <p class="note">Beach Wrestling Summer${enCours ? '' : ` (aperçu administrateur : en vente à partir du ${new Date(`${EVENEMENT_BEACH.debut}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ')})`} : des cartes Beach et des bonus (objets de lutteur ou buffs).</p>
+    <div class="boutique-offres">${(['classique', 'rare', 'epique'] as const).map((t) => {
+      const prix = B[t].prix;
+      const ok = enCours && S.collection.dollars >= prix;
+      return `<button class="boutique-offre" data-acheter-beach="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un ${NOM_BOOSTER_BEACH[t]} pour ${prix} pièces">
+        ${visuelPaquet({ type: t, cartes: Array(B[t].cartes).fill(''), nouvelles: [], serie: 'beach' })}
+        <small class="offre-detail">${B[t].cartes} carte${B[t].cartes > 1 ? 's' : ''} Beach + ${B[t].bonus} bonus</small>
+        <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span>
+        ${enCours && !ok ? `<small class="offre-manque">encore ${(prix - S.collection.dollars).toLocaleString('fr-FR')} pièces</small>` : ''}
+      </button>`;
+    }).join('')}</div>
+    <div class="chances"><h3>Chances d'obtention (par carte Beach)</h3>
+      <table class="chances-beach"><thead><tr><th></th><th>Beach</th><th>Rare</th><th>Épique</th></tr></thead><tbody>${RARETES_BEACH.map((r) => `<tr class="ch-${r}"><th>${nomR[r]}</th>${(['classique', 'rare', 'epique'] as const).map((t) => `<td>${pc(B[t].poids, r)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <p class="note">Booster Beach épique : au moins ${B.epique.garantieEpique} carte Épique ou mieux. Chaque bonus : un buff (${Math.round(EVENEMENT_BEACH.chanceBuff * 100)} % : +1 %, parfois +2 % ou +5 %) ou un objet de lutteur (niveau II : ${Math.round(B.rare.objetNiveauII * 100)} % dans le rare, ${Math.round(B.epique.objetNiveauII * 100)} % dans l'épique). En priorité des cartes que tu n'as pas encore.</p>
+    </div></section>`;
 }
 
 // Chances d'une carte Noël par booster (décembre), depuis EVENEMENT_NOEL.dansBoosters.
@@ -312,6 +348,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         </div>
         ${tableauChances()}
       </section>
+      ${blocBoostersBeach(jour)}
       <section class="bloc boutique-buffs">
         <h2>Buffs</h2>
         <p class="note">Un buff améliore une carte (endurance, force, récupération) pour toujours, jusqu'à +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Il compte contre l'ordinateur, jamais en ligne. Pose-le ensuite depuis la Collection.</p>
@@ -443,6 +480,16 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       sauver(S.collection);
       histoire({ type: 'achat' });
       revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => refaire());
+    }),
+  );
+  app.querySelectorAll<HTMLButtonElement>('[data-acheter-beach]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const t = b.dataset.acheterBeach as TypeBoosterBeach;
+      const r = acheterBoosterBeach(S.collection, t, Math.random, jourDe());
+      if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
+      sauver(S.collection);
+      histoire({ type: 'achat' });
+      revelerPaquet({ titre: NOM_BOOSTER_BEACH[t], boosters: [r], ouvert: false }, () => refaire());
     }),
   );
   app.querySelector('[data-offre-jour]')?.addEventListener('click', () => {

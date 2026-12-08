@@ -8,6 +8,8 @@ import { S } from './ecrans/commun';
 import { route } from './ecrans/navigation';
 import { chargerTournoi } from './ecrans/tournois';
 import { demarrerBeta } from './ecrans/beta';
+import { chargerFinsEvenements } from './dates-evenements';
+import { chargerFinBeach } from './beach-en-ligne';
 import { demarrerParrainage } from './ecrans/parrainage';
 import { demarrerQuotidien } from './ecrans/quotidien';
 import { demarrerAvis, installerBoutonBug } from './ecrans/avis';
@@ -43,6 +45,8 @@ const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne
 
 // Démarrage : tournoi en cours relu, puis premier écran.
 demarrerBeta(); // code d'invitation, nouveautés, installation
+void chargerFinBeach(); // événement Beach : terminé ou non par l'administrateur (07/12/2026)
+void chargerFinsEvenements(); // dates de fin de Noël et Nemea choisies par l'administrateur (08/12/2026)
 demarrerQuotidien(); // visite du jour, cadeau de retour après une longue absence
 demarrerParrainage(); // lien de parrainage (fait entrer dans la bêta), récompenses du parrain
 // Lien d'invitation de clan (?clan=CODE) : gardé pour la session, proposé dans Social (étape C1, 29/11/2026).

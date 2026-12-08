@@ -68,6 +68,19 @@ exactement « Prompts 3D — <nom du lot> », dont l'index.html contient sur une
 Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - Lot « Créateurs du monde » (08/12/2026) : 16 créateurs en GLB (Yalouz et Yanis compris ; Resul, Tony, Eric en -v2 avec leur fiche 4 vues), sur le modèle du gardien du Vestiaire, page
   https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
+- `beach-summer.json` (07/12/2026) : série **Beach Wrestling Summer** de janvier. D'abord les 5 cadres (Commune, puis les 4 autres qui
+  joignent le cadre Commune généré, centre vert #00FF00 à détourer) et le badge, puis 24 personnes × 5 cartes (Commune, Rare, Épique,
+  Légendaire, Champion du Monde), une image par fiche. Visages : leurs cartes déjà dans le jeu. Photos de pose `@page/pose-NN.png`
+  (photos de beach wrestling servant UNIQUEMENT de modèle de posture, jamais dans le dépôt) sur la page
+  https://claude.ai/artifact/TDPExUxGvvxf5juxakWDTM. Sorties : `generations/beach/` (cadres, badge) et `generations/beach-<nom>/<rareté>.png`.
+  **Sans attendre de validation** (accord de Corentin, 07/12/2026) : tout générer d'affilée. Les images sont montrées dans la galerie
+  https://claude.ai/artifact/UcuKjcrU56JSPccFNE6FvB ; une image que Corentin marque « Modifier » (collection `avis` de cette page,
+  `traite: false`) est à refaire avec sa remarque.
+  Fiches `refaire-beach-<nom>-<rareté>-v2` (en fin de lot, 07/12/2026 : Quentin Épique, Resul Épique et Rare, Eric Épique, Jo Légendaire, Rifat Épique et Légendaire, Tony Épique) : joindre aussi
+  l'image déjà générée (`joindreAussi`) ; sortie `generations/beach-<nom>/<rareté>-v2.png` (la plus récente remplace l'ancienne dans le jeu).
+  Fiches `beach-fond`, `beach-icone` et `beach-sachet-classique`, `-rare`, `-epique` (08/12/2026, en fin de lot) : le fond d'écran de
+  l'événement, l'icône de l'onglet Beach et un sachet par booster Beach (à faire dans ChatGPT, choix de Corentin). Sorties :
+  `generations/beach/fond.png`, `icone.png`, `sachet-classique.png`, `sachet-rare.png`, `sachet-epique.png`.
 - `yalouz.json` (07/12/2026) : Yalouz père et Yanis, sponsors (marque Yalouz, accord donné pour leur image et leurs produits).
   D'abord les 2 cartes Créateur (référence du visage pour tout le reste), puis par personne : Classique (3 niveaux), Noël (stand
   Yalouz du marché de Noël WBC, Légendaire et Champion), carte de l'événement Yalouz (Épique, Légendaire, Champion), 5 cartes Beach

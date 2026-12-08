@@ -31,3 +31,11 @@ test('instagram : bouton dans la fiche de la carte, bloc dans le tableau de bord
   assert.match(bloc, /id == 'instagram' && admin\(\)/);
   assert.match(bloc, /hasOnly\(\['liens'\]\)/);
 });
+
+test('beach : seul l\'administrateur écrit reglages/beach, et seulement la date de fin', () => {
+  const r = readFileSync('firebase/firestore.rules', 'utf8');
+  const bloc = r.slice(r.indexOf('match /reglages/{id}'), r.indexOf('match /presences/'));
+  assert.match(bloc, /id == 'beach' && admin\(\)/);
+  assert.match(bloc, /hasOnly\(\['fin'\]\)/);
+  assert.match(bloc, /fin\.matches\('\^\[0-9\]\{4\}-\[0-9\]\{2\}-\[0-9\]\{2\}\$'\)/);
+});

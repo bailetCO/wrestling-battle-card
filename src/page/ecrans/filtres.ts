@@ -4,7 +4,7 @@
 // saison, combats en ligne et entre amis. Chaque lutteur de la liste porte data-niv, data-puis et
 // data-ordre ; les filtres masquent ou réordonnent ces éléments, sans redessiner l'écran.
 
-import { CHAMPIONS, LUTTEURS, NIVEAUX, SERIE_MARQUES, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { CHAMPIONS, LUTTEURS, NIVEAUX, SERIE_MARQUES, entreeBeach, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { PUISSANCES } from '../puissances';
 import { icone } from './icones';
@@ -20,6 +20,9 @@ export const FILTRES: { rarete: NiveauCarte | 'toutes'; tri: Tri } = { rarete: '
 // sa commune d'origine, retrouvée par son style et ses chiffres (audit B7, 30/11/2026 : avant, « · »).
 // Une carte Marques & Sponsors (05/12/2026) reprend celle de son modèle (mêmes statistiques et actions).
 export function puissanceDe(def: DefLutteur, niveau: NiveauCarte): number | null {
+  // Carte Beach : la puissance de sa carte modèle, à sa rareté (07/12/2026).
+  const beach = entreeBeach(def.id);
+  if (beach) return PUISSANCES[beach.modeles[def.rarete as NiveauCarte]]?.[def.rarete as NiveauCarte] ?? null;
   const id = def.id.startsWith('createur-') ? CHAMPIONS.find((c) => c.nation === def.nation)?.id ?? def.id
     : SERIE_MARQUES.find((m) => m.id === def.id)?.modele ?? def.id;
   const p = PUISSANCES[id]?.[niveau];

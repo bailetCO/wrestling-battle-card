@@ -2,6 +2,7 @@ import { createurValide, enregistrerCreateur, type Createur } from './createurs'
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { lireMarques, marquesVide, type EtatMarques } from './marques';
+import { beachVide, carteBeachEnBooster, lireBeach, type EtatBeach } from './beach';
 import { jourParis } from './phrases-chargement';
 import { lireStats, type StatsJoueur } from './stats-joueur';
 import { lireDefiJour, type EtatDefiJour } from './defi-jour-regles';
@@ -19,7 +20,7 @@ import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
-import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
+import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   lireMystere, type EtatMystere, lireMalik, type EtatMalik, lirePonts, type EtatPonts, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
@@ -61,6 +62,7 @@ export interface Collection {
   objetsCartes: Record<string, ObjetsCarte>; // objets posés sur chaque carte (retirables)
   objetsRecus: string[]; // récompenses en objets déjà données (« jn-perso », « noel-s1 », « defi:2026-12-05 »…), une seule fois chacune
   objetsNouveaux: string[]; // objets gagnés pas encore annoncés (fenêtre « Nouvel objet ! » de l'accueil)
+  beach: EtatBeach; // événement Beach Wrestling Summer (janvier 2027) : progression des quêtes (07/12/2026, src/page/beach.ts)
   marques: EtatMarques; // événement Nemea, collection Marques & Sponsors : progression des quêtes (05/12/2026, src/page/marques.ts)
   noel: EtatNoel; // événement de Noël : progression des quêtes de la semaine (02/12/2026, src/page/noel.ts)
   stylesSerie: EtatStyles; // styles de série (Noël…) gagnés et posés sur des cartes (02/12/2026, src/page/series.ts)
@@ -159,7 +161,7 @@ export interface Booster {
   dollars?: number;
   motifDollars?: string; // d'où viennent les pièces (0.70.0) ; sans motif : palier de médailles
   objets?: ObjetGagne[]; // le reste de la récompense, révélé comme une carte (0.70.0)
-  serie?: 'noel'; // booster de Noël (03/12/2026) : son propre sachet (public/ui/boosters/noel.webp)
+  serie?: 'noel' | 'beach'; // booster de Noël (03/12/2026) : son propre sachet (public/ui/boosters/noel.webp) ; booster Beach (07/12/2026)
 }
 
 // Toute récompense qui n'est ni une carte, ni des médailles, ni des pièces (0.70.0, choix de Corentin :
@@ -196,7 +198,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id) || CARTES_BEACH.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
@@ -242,7 +244,7 @@ export function nouvelleCollection(): Collection {
     version: 2, coach: null, idCoach: nouvelId(),
     exemplaires: Object.fromEntries(cartesDeDepart().map((id) => [id, 1])), grades: {}, etoiles: {},
     decks: {}, niveau: 'normal', toutDebloque: false, victoires: 0, defaitesDeSuite: 0, defaitesCarriere: 0, recompensesEnLigne: [], aOuvrir: [],
-    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, priseEnMain: null, premierJour: null, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(),
+    amis: {}, combatsComptes: [], echangesFaits: [], marchand: { jour: '', faits: [] }, boostersJour: boostersJourVide(), combatsOrdi: 0, boutique: { jour: '', offre: false, cartes: [] }, creditsAppliques: [], semaine: semaineVide(), createursAOffrir: 0, photoGrade: 0, passJusqua: '', pass: passVide(), bonusTutoriel: false, tutorielFini: false, priseEnMain: null, premierJour: null, personnage: null, buffs: { 1: 0, 2: 0, 5: 0 }, buffsEchelle: 2, buffsCartes: {}, objets: {}, objetsCartes: {}, objetsRecus: [], objetsNouveaux: [], stylesSerie: stylesVides(), noel: noelVide(), marques: marquesVide(), beach: beachVide(),
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
@@ -316,9 +318,9 @@ export const cartesPossedees = (c: Collection) => LUTTEURS.filter((l) => nbExemp
 // Cartes à trouver (Corentin, 06/12/2026) : toutes les cartes que tout joueur peut gagner (120 lutteurs, Champions du
 // Monde, Darius et Cocoach, Noël, Classique, et Marques & Sponsors une fois l'événement ouvert). Ni les cartes Créateur
 // par code ni la carte Personnage. Le total suit tout seul les nouvelles collections.
-export const cartesATrouver = (marques: boolean): DefLutteur[] =>
-  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE.filter((l) => !SERIE_CLASSIQUE.find((x) => x.id === l.id)?.cachee), ...(marques ? CARTES_MARQUES : [])]; // sans les cartes classiques cachées (07/12/2026)
-export const cartesTrouvees = (c: Collection) => cartesATrouver(true).filter((l) => nbExemplaires(c, l.id) > 0).length;
+export const cartesATrouver = (marques: boolean, beach = false): DefLutteur[] =>
+  [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE.filter((l) => !SERIE_CLASSIQUE.find((x) => x.id === l.id)?.cachee), ...(marques ? CARTES_MARQUES : []), ...(beach ? CARTES_BEACH.filter((l) => !beachCachee(l.id)) : [])]; // sans les cartes classiques cachées (07/12/2026)
+export const cartesTrouvees = (c: Collection) => cartesATrouver(true, true).filter((l) => nbExemplaires(c, l.id) > 0).length;
 export const nbDoubles = (c: Collection) => LUTTEURS.reduce((n, l) => n + Math.max(0, nbExemplaires(c, l.id) - 1), 0);
 
 // ---------- Pseudo ----------
@@ -450,8 +452,11 @@ export function ouvrirBooster(c: Collection, hasard: Hasard, impose?: TypeBooste
   // Carte classique (toute l'année) : elle remplace une autre carte tirée au hasard et s'ouvre en dernier (juste
   // avant la carte Noël s'il y en a une aussi).
   const classique = carteClassiqueEnBooster(c, type, hasard, jour);
+  // Carte Beach (janvier 2027, EVENEMENT_BEACH) : au plus une par booster, elle s'ouvre tout en dernier.
+  const beach = carteBeachEnBooster(c, type, hasard, jour);
   if (classique) { cartes.shift(); cartes.push(classique); }
   if (noel) { cartes.shift(); cartes.push(noel); }
+  if (beach) { cartes.shift(); cartes.push(beach); }
   const nouvelles: string[] = [];
   for (const id of cartes) {
     if (nbExemplaires(c, id) === 0) nouvelles.push(id);
@@ -697,6 +702,8 @@ export function prochaineFusion(c: Collection, id: string): ProchaineFusion | nu
   const base = trouverLutteur(id);
   const g = gradeDe(c, id);
   const dispo = nbExemplaires(c, id) - 1;
+  // Carte à rareté fixe (série Beach) : jamais de montée de rareté ; étoiles seulement sur la carte Champion.
+  if (base.rareteFixe && base.rarete !== 'champion') return null;
   if (g < gradeMaxDe(base)) {
     return { type: 'grade', grade: g + 1, niveau: niveauCarte(base, g + 1), doublesNecessaires: exemplairesPourGrade(base, g + 1) - 1, doublesDispo: dispo };
   }
@@ -990,6 +997,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // Buffs posés (après le personnage : sa carte doit être connue).
   c.stylesSerie = lireStyles(b.stylesSerie); // styles de série (02/12/2026)
   c.noel = lireNoel(b.noel); // quêtes de Noël (02/12/2026)
+  c.beach = lireBeach(b.beach); // quêtes de l'événement Beach (07/12/2026)
   c.marques = lireMarques(b.marques); // quêtes de l'événement Nemea (05/12/2026)
   if (b.buffsCartes && typeof b.buffsCartes === 'object') {
     for (const [id, v] of Object.entries(b.buffsCartes as Record<string, unknown>)) {

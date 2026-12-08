@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -14,8 +14,9 @@ import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
+import { beachVisible, cartesBeachVisibles, evenementBeachEnCours, finBeach, quetesBeach } from '../beach';
 import { estAdmin } from '../dev';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 import { blocQuetesJetons } from './marche-noel';
@@ -220,13 +221,17 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
     { id: 'noel', nom: 'Noël', n: illustrationsObtenues(CARTES_NOEL), total: TOTAL_NOEL },
     { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', n: illustrationsObtenues(CARTES_MARQUES), total: TOTAL_MARQUES }] : []),
+    ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach Wrestling Summer', n: illustrationsObtenues(CARTES_BEACH), total: TOTAL_BEACH }] : []),
   ];
 }
+// Série Beach Wrestling Summer (07/12/2026) : visible dès le début de l'événement (aperçu pour l'administrateur), et pour
+// toujours dès qu'une de ses cartes est gagnée.
+const beachOuverte = () => beachVisible(jourDe(), estAdmin()) || CARTES_BEACH.some((l) => possede(S.collection, l.id));
 // Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
 // et pour toujours dès qu'une de ses cartes est gagnée.
 const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));
 // Doubles de toutes les collections (exemplaires en plus du premier).
-export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES].map((l) => [l.id, l])).keys()]
+export const doublesToutes = () => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => [l.id, l])).keys()]
   .reduce((n, id) => n + Math.max(0, nbExemplaires(S.collection, id) - 1), 0);
 function ongletsSeries(): string {
   const persos = groupesCollection().some((g) => g.titre === TITRE_PERSONNAGE) || CARTES_AMIS.length > 0;
@@ -234,6 +239,7 @@ function ongletsSeries(): string {
   const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
     // Édition Grand Champion (07/12/2026) : pour l'instant, seulement pour l'administrateur.
     ...(estAdmin() ? [{ id: 'grandchampion' as IdSerie, nom: 'Grand Champion', ico: 'createur', info: 'admin' }] : []),
+    ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach', info: `${illustrationsObtenues(CARTES_BEACH)}/${String(TOTAL_BEACH).padStart(3, '0')}` }] : []),
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },
@@ -245,7 +251,7 @@ function ongletsSeries(): string {
     ...(totalObjets(S.collection) ? [{ id: 'objets' as const, nom: 'Objets', ico: 'objet-maillot-attaque', info: `${totalObjets(S.collection)}` }] : []),
   ];
   // Onglet par défaut : la collection de l'événement en cours, sinon le premier à gauche (Corentin, 03/12/2026).
-  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementNemeaEnCours(jourParis(maintenant())) && marquesOuvertes() ? 'marques' : evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
+  if (!liste.some((o) => o.id === ongletSerie)) ongletSerie = evenementBeachEnCours(jourParis(maintenant())) && beachOuverte() ? 'beach' : evenementNemeaEnCours(jourParis(maintenant())) && marquesOuvertes() ? 'marques' : evenementNoelEnCours(jourParis(maintenant())) ? 'noel' : liste[0].id;
   return `<nav class="onglets-classement onglets-series marge" role="tablist" aria-label="Séries">${liste.map((o) => `<button type="button" role="tab" class="${ongletSerie === o.id ? 'actif' : ''}" aria-selected="${ongletSerie === o.id}" data-serie="${o.id}">${o.ico ? `<span>${icone(o.ico)} ${o.nom}</span>` : o.nom}${o.info ? `<small>${o.info}</small>` : ''}</button>`).join('')}</nav>`;
 }
 
@@ -362,6 +368,38 @@ function contenuMarques(): string {
       <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte et un objet Nemea ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
       ${blocs}
       ${enCours || (avant && estAdmin()) ? `<div class="stand-nemea"><p><span class="badge-nemea">Nemea</span> <b>Stand Nemea</b> : objets Nemea I (${EVENEMENT_NEMEA.objets.stand[1]} pièces) et II (${EVENEMENT_NEMEA.objets.stand[2]} pièces), jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}, dans la Boutique (Objets de lutteur, onglet Nemea). Chaque quête donne aussi un objet Nemea.${avant ? ' <small>(aperçu administrateur)</small>' : ''}</p><button class="achat" data-stand-nemea>Ouvrir le stand</button></div>` : ''}
+    </section>`;
+}
+
+// Série Beach Wrestling Summer (07/12/2026) : les cartes rangées par rareté (une bande par rareté), les quêtes de
+// l'événement et les moyens de gagner les cartes.
+function contenuBeach(): string {
+  const jour = jourDe();
+  const enCours = evenementBeachEnCours(jour);
+  const avant = jour < EVENEMENT_BEACH.debut;
+  const pc = (x: number) => `${Math.round(x * 100)} %`;
+  const visibles = [...new Map([...cartesBeachVisibles(jour, estAdmin()), ...CARTES_BEACH.filter((l) => possede(S.collection, l.id))].map((l) => [l.id, l])).values()];
+  const n = visibles.filter((l) => possede(S.collection, l.id)).length;
+  const debut = dateCourte(EVENEMENT_BEACH.debut);
+  const etat = enCours ? `Événement en cours depuis le ${debut}.` : avant ? `Événement à partir du ${debut}${estAdmin() ? ' (aperçu administrateur : les joueurs ne voient pas encore cet onglet)' : ''}.`
+    : `L'événement est terminé${finBeach() ? ` (le ${dateCourte(finBeach()!)})` : ''} : les cartes gagnées restent à toi.`;
+  const bandes = RARETES_BEACH.map((r) => {
+    const liste = visibles.filter((l) => l.rarete === r);
+    if (!liste.length) return '';
+    const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...liste.filter((l) => !possede(S.collection, l.id))];
+    return `<h3 class="beach-rarete">${NOM_RARETE[r]} <small>${liste.filter((l) => possede(S.collection, l.id)).length}/${liste.length}</small></h3>
+      ${glissant(`col:beach:${r}`, triees.map((l) => miniCarteCollection(l)))}`;
+  }).join('');
+  const qs = quetesBeach(S.collection, jour);
+  const D = EVENEMENT_BEACH.dansBoosters.chances;
+  const B = EVENEMENT_BEACH.boosters;
+  return `
+    <section class="groupe serie-beach">
+      <h2>Beach Wrestling Summer <small>${n}/${visibles.length} cartes</small></h2>
+      <p class="note">${etat} 5 cartes par personne, une par rareté : chaque carte garde sa rareté (pas de montée par la fusion). ${enCours || (avant && estAdmin()) ? `Pour les gagner : dans les boosters (classique ${pc(D.classique)}, rare ${pc(D.rare)}, épique ${pc(D.epique)} de chances d'y trouver une carte Beach), avec les quêtes ci-dessous, ou avec les boosters Beach de la Boutique (${B.classique.prix}, ${B.rare.prix} et ${B.epique.prix} pièces).` : ''}</p>
+      ${bandes}
+      ${enCours || (avant && estAdmin()) ? `<div class="beach-quetes"><h3>Quêtes de l'événement <small>${qs.filter((q) => q.faite).length}/${qs.length}</small></h3>
+        <ul>${qs.map((q) => `<li class="${q.faite ? 'faite' : ''}"><i>${q.faite ? '✓' : '•'}</i>${echap(q.titre)} <small>${q.faite ? '' : q.ouverte ? `${q.progres}/${q.but} · ` : `dès le ${dateCourte(q.des)} · `}carte ${NOM_RARETE[q.rarete].toLowerCase()}</small></li>`).join('')}</ul></div>` : ''}
     </section>`;
 }
 
@@ -549,7 +587,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'beach' ? contenuBeach() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste }) => {
@@ -686,7 +724,7 @@ export function ecranCollection() {
 // (doubles disponibles / doubles nécessaires), verte avec « Fusion ! » quand c'est possible.
 function barreFusion(id: string): string {
   const f = prochaineFusion(S.collection, id);
-  if (!f) return '<span class="mc-fusion max"><i style="width:100%"></i><b>Max</b></span>';
+  if (!f) return `<span class="mc-fusion max"><i style="width:100%"></i><b>${trouverLutteur(id).rareteFixe && trouverLutteur(id).rarete !== 'champion' ? 'Rareté fixe' : 'Max'}</b></span>`;
   const pct = Math.min(100, Math.round((f.doublesDispo / Math.max(1, f.doublesNecessaires)) * 100));
   const prete = f.doublesDispo >= f.doublesNecessaires;
   return `<span class="mc-fusion${prete ? ' prete' : ''}"><i style="width:${pct}%"></i><b>${prete ? 'Fusion !' : `${f.doublesDispo}/${f.doublesNecessaires}`}</b></span>`;
@@ -778,6 +816,7 @@ function blocCadres(def: DefLutteur): string {
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
+  if (serieDe(def.id) === 'beach') return `Beach Wrestling Summer : pendant l'événement (dès le ${dateCourte(EVENEMENT_BEACH.debut)}), dans les boosters, avec les quêtes de l'événement et avec les boosters Beach de la Boutique.`;
   if (serieDe(def.id) === 'marques') return `Marques & Sponsors : quêtes de l'événement Nemea, du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)} (5 quêtes par carte).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
   if (CHAMPIONS.includes(def)) return 'Récompense de fin de saison sportive.';
@@ -947,7 +986,7 @@ export function sectionFragments(): string {
 export function ecranFusion(message = '') {
   const E = R_.fusion.exemplairesParNiveau;
   S.partie = null;
-  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
+  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
     .sort((a, b) => {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);
