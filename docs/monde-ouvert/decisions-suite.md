@@ -155,3 +155,5 @@ validation).
   bateau qui n'apparaît que pendant les événements.
 - Corentin (8 décembre, commentaire sur le diaporama) : sur l'Île du Sable, ajouter des fantômes de la collection
   Beach Wrestling.
+- Corentin (8 décembre, commentaire sur le diaporama) : pendant les essais, toutes les îles sont accessibles
+  directement, pour aller plus vite ; le verrouillage par la progression du mode histoire sera remis ensuite.
