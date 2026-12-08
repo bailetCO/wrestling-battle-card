@@ -170,7 +170,8 @@ async function essayerLieu(lieu) {
     const ou = `${lieu.id}/${o.id}`;
     await passerCartes();
     await va(o.porte); await pause(300);
-    await passerCartes();
+    // La proposition « Nouvelle carte » peut arriver ici : « Plus tard », puis on revient devant l'élément.
+    if (((await p.textContent('.monde-carte h2').catch(() => '')) ?? '') === 'Nouvelle carte') { await passerCartes(); await va(loin); await passerCartes(); await va(o.porte); await pause(300); }
     verifier(await carte(), `${ou} : la petite fenêtre n'apparaît pas toute seule`);
     if (!(await carte())) continue;
     await ecarterMystere(ou);
@@ -208,6 +209,7 @@ async function essayerLieu(lieu) {
       }
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
+      if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
