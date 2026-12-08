@@ -258,6 +258,9 @@ async function essayerLieu(lieu) {
         const figeApres = await etat();
         verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);
         await pause(800);
+        // Une carte nouvelle sortie de la récompense est proposée (essai SAC=1) : « Plus tard », puis la fenêtre de l'élément doit revenir.
+        const carteGagnee = !!(await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'));
+        if (carteGagnee) { await passerCartes(); await pause(500); }
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
         verifier((await p.$$('.monde-carte .mc-choix button')).length === 0, `${ou} : le cadeau est encore proposé`);
