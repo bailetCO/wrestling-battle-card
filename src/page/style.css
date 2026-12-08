@@ -4224,7 +4224,7 @@ body.dans-monde .coup-de-pouce { display: none; }
 .monde-plan:active { filter: brightness(.82); scale: .96; }
 body.monde-fenetre .monde-plan { display: none; }
 /* Le signal de la sauvegarde automatique de la position : discret, en bas à gauche, il s'efface tout seul. */
-.monde-sauve { position: absolute; z-index: 3; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 6px 12px 6px 26px; border-radius: 14px; background: rgba(6, 17, 39, .78); border: 1px solid rgba(76, 211, 138, .7); color: #c9f5dc; font: 700 12px/1.2 system-ui, -apple-system, sans-serif; pointer-events: none; animation: monde-sauve .25s ease-out; }
+.monde-sauve { position: absolute; z-index: 6; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 6px 12px 6px 26px; border-radius: 14px; background: rgba(6, 17, 39, .78); border: 1px solid rgba(76, 211, 138, .7); color: #c9f5dc; font: 700 12px/1.2 system-ui, -apple-system, sans-serif; pointer-events: none; animation: monde-sauve .25s ease-out; }
 .monde-sauve::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #4cd38a; }
 .monde-sauve[hidden] { display: none; }
 @keyframes monde-sauve { from { transform: translateY(6px); } to { transform: none; } }
