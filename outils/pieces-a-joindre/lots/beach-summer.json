@@ -4174,6 +4174,74 @@
     "generations/beach-tony/epique.png"
    ],
    "sortie": "generations/beach-tony/epique-v2.png"
+  },
+  {
+   "id": "beach-fond",
+   "nom": "Fond d'écran de l'événement Beach",
+   "groupe": "Interface Beach",
+   "quoi": "Fond vertical (1024 × 1792), sans personnage",
+   "prompt": "Tu vas créer le FOND D'ÉCRAN de l'événement « Beach Wrestling Summer » de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique (il remplace le fond de Noël joint, image 1, pendant l'événement de janvier).\n- Format VERTICAL 1024 × 1792 (téléphone).\n- Une arène de beach wrestling au coucher du soleil, sur une plage : au centre, le cercle de combat tracé dans le sable (sable doré, corde ou bourrelet orange #F2A33A autour), des tribunes en bois et des drapeaux de plage sur les côtés, des palmiers, la mer turquoise et un grand soleil orange à l'horizon, quelques projecteurs qui s'allument.\n- Même composition que l'image 1 : le centre et le bas restent calmes et assez sombres (le jeu écrit des textes et pose des boutons par-dessus), les détails sont en haut et sur les bords.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme les images jointes).\n- Aucun personnage, aucun mot, aucun chiffre, aucun logo.",
+   "note": "Remplacera public/ui/fonds/evenement-noel.webp sur les écrans de l'événement Beach (annonce, quêtes, boutique).",
+   "pieces": [
+    [
+     "Fond de l'événement Noël (composition)",
+     "public/ui/fonds/evenement-noel.webp"
+    ],
+    [
+     "Badge Summer Collection (couleurs)",
+     "public/ui/beach/badge-beach.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/beach/fond.png"
+  },
+  {
+   "id": "beach-icone",
+   "nom": "Icône de l'onglet Beach",
+   "groupe": "Interface Beach",
+   "quoi": "Icône carrée (1024 × 1024), fond gris #808080",
+   "prompt": "Tu vas créer l'ICÔNE de l'onglet « Beach » de la Collection de Wrestling Battle Card (affichée en petit, 32 à 64 px, à côté des icônes jointes).\n- Un petit médaillon simple, un soleil orange qui se couche sur une vague turquoise, avec une feuille de palmier dorée, rappel du badge joint (image 1) mais beaucoup plus simple, deux ou trois formes seulement.\n- Même rendu que les icônes du jeu jointes (images 2 et 3) : contours épais, formes nettes, très lisible tout petit.\n- Aucun mot, aucune lettre, aucun chiffre.\n- Format carré 1024 × 1024, l'icône centrée occupe 85 % de l'image, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "",
+   "pieces": [
+    [
+     "Badge Summer Collection",
+     "public/ui/beach/badge-beach.webp"
+    ],
+    [
+     "Icône Collection (rendu)",
+     "public/ui/icones/collection.webp"
+    ],
+    [
+     "Icône Jeton Noël (rendu)",
+     "public/ui/icones/jeton-noel.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/beach/icone.png"
+  },
+  {
+   "id": "beach-sachet",
+   "nom": "Sachet du booster Beach",
+   "groupe": "Interface Beach",
+   "quoi": "Sachet de booster (1024 × 1536), fond gris #808080",
+   "prompt": "Tu vas créer le SACHET des boosters Beach de Wrestling Battle Card (le paquet que le joueur déchire pour ouvrir ses cartes), dans le même modèle que les sachets joints (images 1 et 2) : même forme, même emballage métallisé brillant, bords dentelés en haut et en bas, une grande fenêtre centrale avec une scène de combat.\n- Couleurs de l'été : emballage turquoise et sable doré, reflets irisés, liserés or (#E8B64C), petits soleils et feuilles de palmier à la place des flocons.\n- Dans la fenêtre : deux lutteurs inventés en corps à corps sur le sable d'un cercle de beach wrestling au coucher du soleil (maillot rouge contre maillot bleu), la mer et des palmiers derrière, gerbes de sable.\n- Le badge joint (image 3) petit, en bas de la fenêtre, comme le nœud du sachet de Noël.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme les images jointes).\n- Aucun mot, aucune lettre, aucun chiffre (le jeu écrit lui-même le nom du booster).\n- Format VERTICAL 1024 × 1536, le sachet centré et droit, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "Remplace le sachet épique utilisé en attendant (SACHET_BEACH_PEINT dans config.ts).",
+   "pieces": [
+    [
+     "Sachet du booster Noël (modèle)",
+     "public/ui/boosters/noel.webp"
+    ],
+    [
+     "Sachet du booster épique (modèle)",
+     "public/ui/boosters/epique.webp"
+    ],
+    [
+     "Badge Summer Collection",
+     "public/ui/beach/badge-beach.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/beach/sachet.png"
   }
  ]
 }

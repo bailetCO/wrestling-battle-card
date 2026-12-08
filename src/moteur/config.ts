@@ -1859,8 +1859,8 @@ export const EVENEMENT_BEACH = {
   // lutteur classique (niveau II avec la chance `objetNiveauII`) ou un buff (taille tirée avec `buffs`).
   boosters: {
     classique: { prix: 80, cartes: 1, bonus: 2, garantieEpique: 0, objetNiveauII: 0, poids: { commune: 55, rare: 30, epique: 12, legendaire: 3, champion: 0 } },
-    rare: { prix: 200, cartes: 3, bonus: 4, garantieEpique: 0, objetNiveauII: 0.25, poids: { commune: 40, rare: 35, epique: 18, legendaire: 6, champion: 1 } },
-    epique: { prix: 400, cartes: 5, bonus: 6, garantieEpique: 1, objetNiveauII: 0.5, poids: { commune: 30, rare: 30, epique: 25, legendaire: 12, champion: 3 } },
+    rare: { prix: 200, cartes: 3, bonus: 4, garantieEpique: 0, objetNiveauII: 0.25, poids: { commune: 36, rare: 35, epique: 18, legendaire: 6, champion: 5 } },
+    epique: { prix: 400, cartes: 5, bonus: 6, garantieEpique: 1, objetNiveauII: 0.5, poids: { commune: 25, rare: 30, epique: 25, legendaire: 12, champion: 8 } },
   } as Record<'classique' | 'rare' | 'epique', { prix: number; cartes: number; bonus: number; garantieEpique: number; objetNiveauII: number; poids: Record<NiveauCarte, number> }>,
   chanceBuff: 0.4, // part des bonus qui sont des buffs (le reste : des objets de lutteur)
   buffs: { 1: 75, 2: 22, 5: 3 } as Record<1 | 2 | 5, number>, // poids des tailles de buff (+1 %, +2 %, +5 %)

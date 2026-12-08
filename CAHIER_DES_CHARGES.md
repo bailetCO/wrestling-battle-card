@@ -1536,7 +1536,8 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   - **trois boosters Beach** à la Boutique : **Beach** (1 carte + 2 bonus, 80 pièces), **Beach rare** (3 cartes + 4 bonus,
     200 pièces), **Beach épique** (5 cartes + 6 bonus, 400 pièces, au moins une Épique). Chaque bonus : un buff (40 % : +1 %,
     parfois +2 % ou +5 %) ou un objet de lutteur classique (niveau II : 25 % dans le rare, 50 % dans l'épique). Chances par
-    carte affichées dans la Boutique. Chiffres : `EVENEMENT_BEACH` (config).
+    carte affichées dans la Boutique ; Champion du Monde : **5 %** par carte dans le Beach rare, **8 %** dans le Beach épique
+    (Corentin, 08/12/2026), jamais dans le Beach classique. Prix validés : 80, 200 et 400 pièces. Chiffres : `EVENEMENT_BEACH` (config).
 - **Annonce** : Darius présente l'événement une fois (dès le début), avec les chances en booster, les boosters Beach et chaque
   quête ; Cocoach le taquine. Fond : la scène du coucher de soleil (`histoire.webp`), en attendant un fond de plage.
 
