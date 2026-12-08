@@ -265,7 +265,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Événement Nemea (du 26 décembre au 1er janvier) : chaque quête Nemea donne aussi un objet Nemea, jusqu\'au niveau III.',
       'Pendant l\'événement : le stand Nemea vend les objets Nemea I et II en pièces, et le défi du jour réussi donne un objet Nemea.',
-      'Après l\'événement, les objets Nemea reviennent dans la boutique un week-end sur deux.',
+      'Après l\'événement, le stand Nemea passe en édition limitée : 3 objets par semaine, au prix doublé, certains en rupture selon les jours.',
     ],
   },
   {
