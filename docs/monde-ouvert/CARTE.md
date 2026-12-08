@@ -50,9 +50,9 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Île Montagne | Entraînement (`#combat`, `#rapide`), Pôle Espoir (`#clan`), dojos des coachs | Menus |
 | Île Compétition | Tournois (`#tournois`), D1 / Championnat (`#championnat`), combat classé et Classement (`#classement`), Saison sportive (`#saison`) | Menus |
 | Île Sociale | Combat entre amis (`#amis`), chat et Social (`#social`), Challenge ton Créateur (`#challenges`), hautes herbes | Menus |
-| Route des Nations | Carrière (`#arene`), 12 îlots, un Champion par nation | Menus |
+| Route des Nations | Carrière (`#arene`), 12 îlots, un Champion par nation | Chemin et Cocoach codés le 8 décembre |
 | Île du Sable | Lutte sur sable (nouveau) | Rien encore |
-| Île d'événement | Tournoi de Noël (`#tournoi-noel`), Nemea, marché de Noël | Menus |
+| Île d'événement | Tournoi de Noël (`#tournoi-noel`), Nemea, marché de Noël, Yalouz | Codé le 8 décembre |
 
 ## Pas encore de place décidée
 
@@ -236,6 +236,13 @@ pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
 ## Route des Nations et Cocoach (codé le 8 décembre)
 
 **Route des Nations et Cocoach** (Corentin, 08/12/2026) : un chemin part de l'est du village, sous l'École des lutteurs. Au milieu, **Cocoach** barre le passage une seule fois : dialogue puis combat impossible à refuser. Le joueur **choisit son lutteur dans son équipe** (équipe vide : son coach) et affronte la carte Classique de Cocoach (ordinateur facile). **Gagné ou perdu, Cocoach donne un conseil et s'écarte pour de bon** ; 40 pièces seulement si le combat est gagné, pas de nouveau combat. Au bout du chemin, l'entrée de la Route ouvre la **Carrière**. Ensuite Cocoach attend près de l'entrée : à **chaque nation battue en Carrière**, il félicite le joueur une fois, avec **20 pièces par nation** et **une astuce de jeu** (une par nation, 12 en tout). Chiffres et textes : `REGLES.ponts['pont-nations']` et `REGLES.routeNations` ; règles : `src/moteur/ponts.ts` et `src/moteur/route-nations.ts`.
+
+## Île d'événement (codé le 8 décembre)
+
+**Île d'événement** (Corentin, 08/12/2026) : on la rejoint par un **petit bateau au Port** de l'Île principale, qui n'est là que pendant un événement (Noël, Nemea, Yalouz ; l'édition limitée Nemea, hors événement, ne le fait pas venir ; toujours là dans l'aperçu d'essai). Sur l'île : une boîte aux lettres, le panneau du **Tournoi de Noël** (il ouvre l'écran du tournoi), le bateau du retour, et **un stand par événement**, côte à côte : le **Marché de Noël** tenu par **Jo en tenue de Noël**, le **stand Nemea** (Marwan et Johnny), le **stand Yalouz** (Yalouz et Yanis). Les forains ne sont là que si leur stand est ouvert ; fermé, le comptoir reste, vide, avec son panneau « De retour au prochain événement ». Chaque forain n'ouvre que le rayon de son stand. **Entre stands ouverts, les nouveaux remercient ceux qui étaient là avant eux et les anciens annoncent les nouveaux** (ordre d'arrivée : Noël, Nemea, Yalouz). Les forains de la Boutique (Marwan et Johnny) **restent aussi à la Boutique** (choix de Corentin : « les deux »). Textes et réglages : `REGLES.ileEvenement` ; règles : `src/moteur/ile-evenement.ts` ; tests : `tests/ile-evenement.test.ts`. Le Tournoi de Noël a besoin du serveur : il n'est pas jouable dans l'aperçu d'essai.
+
+Essai : `ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs`. Reste : les modèles 3D (Jo en tenue de Noël, Yalouz, Yanis),
+un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
 
 ## Mercato saisonnier (codé le 8 décembre)
 

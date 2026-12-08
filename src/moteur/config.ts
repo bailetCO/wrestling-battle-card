@@ -980,6 +980,29 @@ export const REGLES = {
   },
   // Sur la Route des Nations, Cocoach félicite le joueur à chaque nation battue en Carrière : quelques pièces et une
   // astuce pour la suite (Corentin, 08/12/2026). Une astuce par nation battue, dans l'ordre ; la dernière sert ensuite.
+  // L'Île d'événement (Corentin, 08/12/2026, src/moteur/ile-evenement.ts). `bateau` : les événements pendant lesquels le
+  // petit bateau attend au Port (l'édition limitée Nemea, hors événement, ne le fait pas venir). `stands` : du plus
+  // ancien au plus récent ; les nouveaux remercient les anciens, les anciens annoncent les nouveaux.
+  ileEvenement: {
+    bateau: ['noel', 'nemea', 'yalouz'],
+    stands: [
+      { id: 'evenement-stand-noel', nom: 'le Marché de Noël', qui: 'Jo', evenements: ['noel'],
+        ferme: 'Marché de Noël : fermé. De retour aux prochaines fêtes !',
+        persos: { 'evenement-jo': 'Ho ho ho, Coach ! C’est Jo. J’ai sorti le bonnet et les guirlandes : bienvenue au Marché de Noël. Tout ce qui brille ici repart avec les fêtes, alors ne traîne pas.' } },
+      { id: 'evenement-stand-nemea', nom: 'le stand Nemea', qui: 'Marwan et Johnny', evenements: ['nemea', 'nemea-edition'],
+        ferme: 'Stand Nemea : fermé. De retour au prochain événement !',
+        persos: {
+          'evenement-marwan': 'Approche, Coach ! Marwan, du stand Nemea. Ici, tout est noir et rouge, et tout est fait pour gagner.',
+          'evenement-johnny': 'Johnny, toujours fidèle au poste ! Le stand Nemea, c’est Marwan et moi : regarde, compare, et repars plus fort.',
+        } },
+      { id: 'evenement-stand-yalouz', nom: 'le stand Yalouz', qui: 'Yalouz et Yanis', evenements: ['yalouz'],
+        ferme: 'Stand Yalouz : fermé. De retour au prochain événement !',
+        persos: {
+          'evenement-yalouz': 'Bienvenue chez nous, Coach. Moi, c’est Yalouz. On habille les lutteurs de la tête aux pieds : bleu marine, liseré blanc, et du solide. Touche, c’est fait pour durer.',
+          'evenement-yanis': 'Salut Coach, c’est Yanis ! Chez Yalouz, on dit qu’un bon équipement, c’est déjà un point de gagné. Deux objets de chez nous sur la même carte, et tu sens la différence.',
+        } },
+    ],
+  },
   routeNations: {
     perso: 'nations-cocoach',
     pieces: 20,

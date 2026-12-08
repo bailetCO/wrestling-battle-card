@@ -117,7 +117,7 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
 });
 
 test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel', '#arene'];
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel', '#arene', '#tournoi-noel'];
   const tous = Object.values(LIEUX).flatMap((l) => l.objets);
   for (const c of tous.flatMap((b) => b.choix ?? [])) {
     assert.ok(c.nom.length > 0 && (c.ecran || c.action), `choix « ${c.nom} » : ni écran ni action`);
@@ -346,4 +346,27 @@ test('Route des Nations : un chemin part de l\'île, Cocoach le barre, et l\'ent
   assert.ok(bout!.z < gardien!.z && gardien!.z < route.depart.z, 'on rencontre Cocoach avant l\'entrée');
   assert.deepEqual(coach?.choix, [{ nom: 'Parler à Cocoach', action: 'nations' }]);
   assert.ok(Math.abs(coach!.x) + 0.45 <= route.limite!.l / 2 && Math.abs(coach!.x) - 0.45 > 0.6, 'Cocoach attend sur le côté, sans boucher le chemin');
+});
+
+// ---------- L'Île d'événement (08/12/2026) ----------
+test('Île d\'événement : un bateau y mène depuis le Port et en revient ; trois comptoirs, leurs forains devant', () => {
+  const quai = BATIMENTS.find((b) => b.id === 'port-bateau'), fete = LIEUX.evenement;
+  assert.deepEqual(quai?.vers, { lieu: 'evenement', objet: 'evenement-bateau' });
+  assert.deepEqual(fete.objets.find((o) => o.id === 'evenement-bateau')?.vers, { lieu: 'ile', objet: 'port-bateau' });
+  for (const s of REGLES.ileEvenement.stands) {
+    const comptoir = fete.objets.find((o) => o.id === s.id);
+    assert.ok(comptoir?.objet && comptoir.dialogue, `${s.id} : un comptoir avec son panneau`);
+    for (const id of Object.keys(s.persos)) {
+      const f = fete.objets.find((o) => o.id === id);
+      assert.ok(f?.dialogue && !f.objet, `${id} : un personnage`);
+      assert.ok(f!.choix!.length >= 1 && f!.choix!.every((c) => (s.evenements as readonly string[]).includes(c.evenement ?? '')), `${id} ne propose que son stand`);
+      assert.ok(Math.hypot(f!.x - comptoir!.porte.x, f!.z - comptoir!.porte.z) > 1.5, `${id} ne cache pas le panneau de son comptoir`);
+    }
+  }
+  // sur l'île : tout est sur la terre ferme, et aucune porte n'est dans un autre élément
+  for (const b of fete.objets) {
+    assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
+    const porte = collisionner(b.porte, fete.objets);
+    assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
+  }
 });

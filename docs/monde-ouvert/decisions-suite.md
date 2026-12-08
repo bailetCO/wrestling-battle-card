@@ -249,3 +249,12 @@ validation).
   https://claude.ai/artifact/FyRDZjSSukHEaFAd1NqmVR. Images : `generations/monde-createurs/<nom>-incognito.png`
   (branche generations-chrome). Transmis à la session locale (fil GitHub n° 244) pour les modèles 3D.
 - Corentin valide aussi les 30 images des objets Yalouz (la validation de la marque Yalouz reste à obtenir).
+
+## Île d'événement (8 décembre)
+
+- Réponses de Corentin : les forains sont **à la Boutique et sur l'île** (« les deux ») ; les dialogues de Yalouz et
+  Yanis sont écrits par Claude, validés d'avance (il y reviendra si besoin) ; le Marché de Noël est tenu par
+  **Jo en tenue de Noël**.
+- Codé : bateau au Port pendant les événements, île avec trois stands, forains présents seulement si leur stand est
+  ouvert, remerciements et annonces entre sponsors. Essai : `ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs`.
+- À demander plus tard : image de référence 4 vues de Jo en tenue de Noël (pour son modèle 3D).

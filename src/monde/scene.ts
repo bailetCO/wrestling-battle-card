@@ -150,7 +150,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (b.id.endsWith('-bateau')) { bateau(b); continue; }
       if (b.vers) { arche(b); continue; }
+      if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
+        bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
+        for (const kx of [-1, 1]) for (const kz of [-1, 1]) bloc(0.18, b.h + 0.4, 0.18, C.tronc, b.x + kx * (b.l / 2 - 0.1), SOL + (b.h + 0.4) / 2, b.z + kz * (b.p / 2 - 0.1));
+        for (let i = 0; i < 6; i++) bloc(b.l / 6, 0.12, b.p + 0.8, i % 2 ? C.blanc : couleur, b.x - b.l / 2 + (i + 0.5) * b.l / 6, SOL + b.h + 0.45, b.z, false);
+        continue;
+      }
       if (b.id === 'quetes' || b.id.endsWith('-panneau')) { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
         bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
@@ -197,6 +204,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       poser(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8), mat(C.tronc)), x, SOL + 1.1, z);
       poser(new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 10), mat(C.feuillage)), x, SOL + 3.4, z);
     }
+  }
+
+  // Un petit bateau au bord de l'île (l'Île d'événement) : une passerelle, une coque, un mât et sa voile.
+  function bateau(b: Batiment) {
+    const versZ = Math.sign(Math.round(b.z - b.porte.z)) || 1; // vers le large
+    bloc(1.4, 0.2, 3, C.bois, b.x, SOL - 0.05, b.z + versZ * 1.2, false);
+    bloc(2.6, 1, 5, C.blanc, b.x, 0.5, b.z + versZ * 5.2);
+    bloc(2.2, 0.3, 4.4, C.rougeCoin, b.x, 1.05, b.z + versZ * 5.2, false);
+    bloc(0.16, 4, 0.16, C.tronc, b.x, 3, b.z + versZ * 5.2);
+    bloc(0.06, 2.4, 1.8, C.or, b.x, 3.6, b.z + versZ * 6.2, false);
   }
 
   // L'entrée d'un pont, sur une île : deux poteaux, un linteau doré, et les premières planches vers le large.

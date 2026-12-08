@@ -23,6 +23,7 @@
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
+//   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
@@ -846,6 +847,75 @@ if (process.env.NATIONS) {
   await pause(1500);
   verifier(await p.evaluate(() => /Carrière/i.test(document.body.textContent ?? '') && location.hash.startsWith('#arene')), `Route : l'entrée n'ouvre pas la Carrière (${await p.evaluate(() => location.hash)})`);
   await controle('Route, Carrière'); await photo('route-carriere');
+  await bilan();
+}
+// ILE_EVENEMENT=1 : l'Île d'événement. Le petit bateau du Port, l'arrivée sur l'île, la boîte aux lettres, le panneau
+// du Tournoi de Noël, puis chaque stand : son comptoir (panneau ouvert ou fermé) et ses forains (présents seulement
+// si le stand est ouvert, avec leur dialogue et leurs choix), et le retour en bateau.
+if (process.env.ILE_EVENEMENT) {
+  const fete = lieux.find((l) => l.id === 'evenement');
+  const quai = ile.objets.find((x) => x.id === 'port-bateau');
+  const obj = (id) => fete.objets.find((x) => x.id === id);
+  const noms = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette')].map((e) => e.textContent));
+  const fermer = async () => { await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300); };
+  verifier(fete && quai, 'Île d\'événement : l\'île ou le bateau manquent dans la liste des lieux');
+  await va(quai.porte); await pause(400);
+  verifier(/Embarquer/.test((await bulle()) ?? ''), `Île d'événement : pas de bulle « Embarquer » au bateau (${await bulle()})`);
+  await photo('evenement-bateau');
+  await p.tap('.monde-bulle'); await pause(1400);
+  verifier((await etat()).lieu === 'evenement', 'Île d\'événement : le bateau n\'y mène pas');
+  await photo('evenement-arrivee');
+  await va({ x: 0, z: 4 }); await pause(500); await photo('evenement-vue');
+  const presents = await noms();
+  console.log('Île d\'événement, étiquettes :', presents.join(' | '));
+  for (const id of ['evenement-lettres', 'evenement-tournoi-panneau']) {
+    await va(obj(id).porte); await pause(500);
+    verifier(await p.$('.monde-carte'), `Île d'événement : ${id} n'ouvre pas sa fenêtre`);
+    await controle(`Île d'événement, ${id}`); await photo(id); await fermer();
+  }
+  const stands = fete.objets.filter((x) => x.id.startsWith('evenement-stand-'));
+  verifier(stands.length === 3, `Île d'événement : ${stands.length} stands au lieu de 3`);
+  let ouverts = 0;
+  for (const s of stands) {
+    await va(s.porte); await pause(500);
+    const panneau = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const ouvert = /ouvert !/.test(panneau);
+    verifier(/ouvert !|fermé/.test(panneau), `Île d'événement : le comptoir ${s.id} n'a pas de panneau (${panneau.slice(0, 80)})`);
+    await photo(s.id); await fermer();
+    if (ouvert) ouverts++;
+    // ses forains : les personnages posés juste devant ce comptoir
+    const QUI = { 'evenement-stand-noel': ['evenement-jo'], 'evenement-stand-nemea': ['evenement-marwan', 'evenement-johnny'], 'evenement-stand-yalouz': ['evenement-yalouz', 'evenement-yanis'] };
+    const forains = (QUI[s.id] ?? []).map(obj).filter(Boolean);
+    verifier(forains.length === (QUI[s.id] ?? []).length && forains.length, `Île d'événement : les forains de ${s.id} manquent`);
+    for (const f of forains) {
+      await va({ x: 0, z: 2 }); await pause(200);
+      await va(f.porte); await pause(600);
+      const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+      const choix = await p.$$('.monde-carte .mc-choix button');
+      console.log(`  ${s.id} ${ouvert ? 'ouvert' : 'fermé'} · ${f.id} :`, texte.slice(0, 260).replace(/\s+/g, ' '), `[${choix.length} choix]`);
+      if (ouvert) {
+        verifier(texte.length > 30 && choix.length >= 1 && choix.length <= 2, `Île d'événement : ${f.id} devrait parler et proposer son stand (${choix.length} choix)`);
+        await controle(`Île d'événement, ${f.id}`); await photo(f.id);
+      } else verifier(!texte, `Île d'événement : ${f.id} est là alors que son stand est fermé`);
+      await fermer();
+    }
+  }
+  verifier(ouverts >= 1, 'Île d\'événement : aucun stand ouvert dans l\'aperçu (rien à essayer)');
+  // Un stand ouvert : son premier choix ouvre bien la Boutique, sur le rayon des objets.
+  const premier = fete.objets.find((x) => /evenement-(jo|marwan|yalouz)$/.test(x.id) && presents.includes(x.nom));
+  if (premier) {
+    await va({ x: 0, z: 2 }); await va(premier.porte); await pause(600);
+    const b = await p.$('.monde-carte .mc-choix button');
+    if (b) { await b.tap(); await pause(1500); verifier(await p.$('[data-boutique-objets]'), `Île d'événement : ${premier.id} n'ouvre pas le rayon des objets`); await controle(`Île d'événement, rayon de ${premier.id}`); await photo('evenement-rayon'); }
+    await p.evaluate(() => (document.querySelector('.monde-section .monde-croix') ?? document.querySelector('[data-fermer-section]') ?? document.querySelector('.monde-croix'))?.click()); await pause(800);
+  }
+  if ((await etat())?.lieu === 'evenement') {
+    await va(obj('evenement-bateau').porte); await pause(400);
+    verifier(/Embarquer/.test((await bulle()) ?? ''), 'Île d\'événement : pas de bateau pour le retour');
+    await p.tap('.monde-bulle'); await pause(1400);
+    verifier((await etat()).lieu === 'ile', 'Île d\'événement : le bateau ne ramène pas sur l\'Île principale');
+    await photo('evenement-retour');
+  } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué

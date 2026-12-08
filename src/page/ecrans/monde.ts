@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -58,6 +58,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
   'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage',
+  'evenement-jo': 'jo/noel/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
@@ -474,6 +475,15 @@ function fenetreDe(b: Batiment) {
     const texte = n ? `Te revoilà, Coach ! ${n > 1 ? `${n} nations battues` : 'Une nation battue'} depuis ta dernière visite : j’ai quelque chose pour toi.` : nationsBattues(S.collection) ? REGLES.routeNations.attente : REGLES.routeNations.accueil;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: n ? [{ nom: 'Recevoir les félicitations', action: 'nations' }] : [] });
   }
+  // L'Île d'événement : le panneau d'un comptoir, ou un forain qui remercie les anciens et annonce les nouveaux.
+  if (standIleDe(b.id)) {
+    const ouverts = standsOuverts();
+    const panneau = panneauStand(b.id, ouverts);
+    if (panneau) return ouvrirPetite({ nom: b.nom, texte: panneau, choix: [] });
+    const texte = dialogueForain(b.id, ouverts);
+    if (!texte) return oterPetite();
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choixDisponibles(b, aFaire()).slice(-REGLES.monde.choixMax) });
+  }
   if (fenetreMystere(b)) return;
   // JARVIS garde l'œuf de la quête mystère : il remplace « Aide et support » (2 choix au plus par élément).
   if (b.id === 'jarvis' && oeufRange(mystereDe(S.collection))) {
@@ -549,7 +559,11 @@ function rafraichirMonde() {
   if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
-  enCours?.cacher([...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso])]);
+  // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
+  // forains d'un stand fermé ne sont pas sur l'île.
+  const ouverts = standsOuverts();
+  enCours?.cacher([...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+    ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])]);
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');

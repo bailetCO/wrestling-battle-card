@@ -39,7 +39,36 @@ function pont(id: string, nom: string, depuis: { lieu: string; objet: string; no
   ] };
 }
 
+// L'Île d'événement (08/12/2026, src/moteur/ile-evenement.ts) : un comptoir par événement, ses forains devant. Les
+// forains d'un stand fermé ne sont pas là (la page les cache) ; le comptoir reste, avec son panneau.
+const I = REGLES.ileEvenement.stands;
+const CHOIX_STAND: Record<string, NonNullable<Batiment['choix']>> = {
+  'evenement-stand-noel': STAND_EVENEMENT.filter((c) => c.evenement === 'noel'),
+  'evenement-stand-nemea': STAND_EVENEMENT.filter((c) => c.evenement === 'nemea' || c.evenement === 'nemea-edition'),
+  'evenement-stand-yalouz': STAND_EVENEMENT.filter((c) => c.evenement === 'yalouz'),
+};
+const PLACE_STAND: Record<string, { x: number; z: number; noms: string[] }> = {
+  'evenement-stand-noel': { x: -12, z: -9, noms: ['Jo, au Marché de Noël'] },
+  'evenement-stand-nemea': { x: 0, z: -14, noms: ['Marwan, le forain', 'Johnny, le forain'] },
+  'evenement-stand-yalouz': { x: 12, z: -9, noms: ['Yalouz', 'Yanis'] },
+};
+const standsIle = (): Batiment[] => I.flatMap((s) => {
+  const p = PLACE_STAND[s.id], forains = Object.entries(s.persos);
+  return [
+    { ...maison(s.id, s.nom.charAt(0).toUpperCase() + s.nom.slice(1), null, p.x, p.z, 5, 2, 2.4, 'sud', {}), objet: true, dialogue: { qui: s.nom, texte: s.ferme } },
+    // les forains de part et d'autre du comptoir, pour laisser son panneau accessible
+    ...forains.map(([id, texte], i) => perso(id, p.noms[i] ?? id, p.x + (forains.length === 1 ? -2.2 : i ? 2.2 : -2.2), p.z + 2.6, 'sud', texte, CHOIX_STAND[s.id])),
+  ];
+});
+
 export const LIEUX: Record<string, Lieu> = {
+  evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, depart: { x: 0, z: 20 }, objets: [
+    maison('evenement-bateau', 'Bateau du retour', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'ile', objet: 'port-bateau' }, verbe: 'Embarquer · Île principale' }),
+    maison('evenement-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    // Le tapis du centre : le Tournoi de Noël.
+    { ...maison('evenement-tournoi', 'Tapis du Tournoi de Noël', null, 5, 6, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Voir le Tournoi de Noël', ecran: '#tournoi-noel' }] }), id: 'evenement-tournoi-panneau', objet: true, dialogue: { qui: 'Tournoi de Noël', texte: 'Le Tournoi de Noël se dispute sur le grand tapis de l’île, pendant les fêtes. Inscriptions et tableau ici.' } },
+    ...standsIle(),
+  ] },
   'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [0]),
   // La Route des Nations (08/12/2026) : un chemin à l'est du village. Cocoach barre le passage une fois (combat avec un
   // lutteur de l'équipe, gagné ou perdu il s'écarte) ; au bout, l'entrée de la Route ouvre la Carrière. Ensuite Cocoach
