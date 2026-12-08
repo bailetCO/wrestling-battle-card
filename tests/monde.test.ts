@@ -127,7 +127,8 @@ test('lieux : chaque élément mène quelque part (écran existant, intérieur e
   for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
     if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
     if (b.interieur) assert.ok(LIEUX[b.interieur], `${b.id} → intérieur ${b.interieur}`);
-    assert.ok(b.ecran || b.interieur || b.sortie || b.dialogue || b.choix?.length || b.id === 'port', `${b.id} ne mène nulle part`);
+    if (b.vers) assert.ok(LIEUX[b.vers.lieu]?.objets.some((o) => o.id === b.vers!.objet), `${b.id} → passage vers ${b.vers.lieu}/${b.vers.objet}`);
+    assert.ok(b.ecran || b.interieur || b.sortie || b.vers || b.dialogue || b.choix?.length || b.id === 'port', `${b.id} ne mène nulle part`);
     assert.ok(verbeDe(b).length > 0);
   }
 });
@@ -135,9 +136,11 @@ test('lieux : chaque élément mène quelque part (écran existant, intérieur e
 test('intérieurs : une sortie qui ramène devant le bon bâtiment, des éléments entre les murs, des portes atteignables', () => {
   for (const lieu of Object.values(LIEUX)) {
     if (!lieu.limite) continue;
-    assert.equal(lieu.objets.filter((b) => b.sortie).length, 1, `${lieu.id} : une sortie`);
-    const dehors = LIEUX[lieu.dehors!.lieu].objets.find((b) => b.id === lieu.dehors!.objet);
-    assert.equal(dehors?.interieur, lieu.id);
+    if (lieu.decor !== 'pont') { // un pont n'a pas de sortie : ses deux bouts sont des passages (tests/ponts.test.ts)
+      assert.equal(lieu.objets.filter((b) => b.sortie).length, 1, `${lieu.id} : une sortie`);
+      const dehors = LIEUX[lieu.dehors!.lieu].objets.find((b) => b.id === lieu.dehors!.objet);
+      assert.equal(dehors?.interieur, lieu.id);
+    }
     for (const b of lieu.objets) {
       assert.ok(Math.abs(b.x) + b.l / 2 <= lieu.limite.l / 2 + 1e-9 && Math.abs(b.z) + b.p / 2 <= lieu.limite.p / 2 + 1e-9, `${lieu.id}/${b.id} dépasse les murs`);
       const porte = collisionner(b.porte, lieu.objets, lieu.limite);

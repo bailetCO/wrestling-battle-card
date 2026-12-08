@@ -18,7 +18,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -53,6 +53,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Outils de construction (tout va dans « decor », vidé à chaque changement de lieu) ----------
   let decor = new THREE.Group();
+  let caches = new Set<string>(); // éléments à ne pas montrer (fantômes battus)
+  let presents: Batiment[] = [];
+  const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   scene.add(decor);
   const mats = new Map<string, THREE.MeshStandardMaterial>();
   const mat = (color: number, rugosite = 0.9, lueur = 0) => {
@@ -121,10 +124,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
     aplat(new THREE.RingGeometry(R.rayonIle + 14, 220, 48), C.merProfonde, 0.01);
     poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(C.herbe)), 0, 0.72, 0, false);
-    aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
-    tapisLutte(0, 0, 5, SOL + 0.01);
-    for (const b of lieu.objets) { // chemins pavés : de la place à chaque porte
+    const roche = lieu.decor === 'montagne';
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : C.herbe)), 0, 0.72, 0, false);
+    if (roche) { // une île de roche : un grand sommet au nord, des rochers en couronne
+      poser(new THREE.Mesh(new THREE.ConeGeometry(11, 20, 7), mat(0x6b7280)), 0, SOL + 10, -12);
+      poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), 0, SOL + 18.4, -12, false);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.3, r = 20 + (i % 3) * 2;
+        const x = Math.sin(a) * r, z = Math.cos(a) * r;
+        if (z > 16 && Math.abs(x) < 8) continue;
+        poser(new THREE.Mesh(new THREE.ConeGeometry(1.4 + (i % 2), 2.4 + (i % 3), 6), mat(0x6b7280)), x, SOL + 1.2, z);
+      }
+    } else {
+      aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
+      tapisLutte(0, 0, 5, SOL + 0.01);
+    }
+    for (const b of roche ? [] : lieu.objets) { // chemins pavés : de la place à chaque porte
       const long = Math.hypot(b.porte.x, b.porte.z) - 7;
       if (long <= 0) continue;
       const ang = Math.atan2(b.porte.x, b.porte.z), milieu = 7 + long / 2;
@@ -134,15 +149,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
-      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
-      if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
+      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (b.vers) { arche(b); continue; }
+      if (b.id === 'quetes' || b.id.endsWith('-panneau')) { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
         bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
         bloc(b.l, 1.5, 0.2, couleur, b.x, SOL + 1.6, b.z);
         for (let i = 0; i < 4; i++) bloc(0.5, 0.6, 0.05, C.blanc, b.x - 1.1 + i * 0.75, SOL + 1.6 + (i % 2) * 0.2, b.z + 0.13, false);
         continue;
       }
-      if (b.id === 'lettres') { // boîte aux lettres dorée sur un poteau
+      if (b.id === 'lettres' || b.id.endsWith('-lettres')) { // boîte aux lettres dorée sur un poteau
         bloc(0.18, 1.1, 0.18, C.tronc, b.x, SOL + 0.55, b.z);
         bloc(b.l, 0.7, b.p, couleur, b.x, SOL + 1.35, b.z);
         continue;
@@ -173,13 +189,44 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8);
       }
     }
-    for (let i = 0; i < 26; i++) { // arbres en couronne autour du village
+    for (let i = 0; i < (roche ? 0 : 26); i++) { // arbres en couronne autour du village
       const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2;
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (z > 18 && Math.abs(x) < 9) continue;
       if (lieu.objets.some((b) => Math.abs(x - b.x) < b.l / 2 + 2.5 && Math.abs(z - b.z) < b.p / 2 + 2.5)) continue;
       poser(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8), mat(C.tronc)), x, SOL + 1.1, z);
       poser(new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 10), mat(C.feuillage)), x, SOL + 3.4, z);
+    }
+  }
+
+  // L'entrée d'un pont, sur une île : deux poteaux, un linteau doré, et les premières planches vers le large.
+  function arche(b: Batiment) {
+    const versX = Math.sign(Math.round(b.x - b.porte.x)), versZ = Math.sign(Math.round(b.z - b.porte.z)); // vers le large
+    const large = Math.max(b.l, b.p);
+    for (const k of [-1, 1]) bloc(0.4, 3, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + 1.5, b.z + (versZ ? 0 : k * large / 2));
+    bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + 3.1, b.z, false);
+    bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
+  }
+
+  // ---------- Un pont : des planches au-dessus de la mer, deux rambardes, ses gardiens fantômes ----------
+  function construirePont(lieu: Lieu) {
+    const { l, p } = lieu.limite!;
+    scene.background = new THREE.Color(C.ciel);
+    scene.fog = new THREE.Fog(C.ciel, 60, 140);
+    aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
+    bloc(l + 0.6, 0.3, p + 8, C.bois, 0, SOL - 0.15, 0);
+    for (let z = -p / 2; z <= p / 2; z += 2) aplat(new THREE.PlaneGeometry(l + 0.6, 0.12), C.tronc, SOL + 0.005, 0, z);
+    for (const k of [-1, 1]) {
+      bloc(0.15, 0.15, p + 8, C.tronc, k * (l / 2 + 0.25), SOL + 1, 0, false);
+      for (let z = -p / 2 - 4; z <= p / 2 + 4; z += 4) bloc(0.25, 1.1, 0.25, C.tronc, k * (l / 2 + 0.25), SOL + 0.55, z);
+    }
+    for (const b of visibles()) {
+      courant = b.id;
+      if (b.vers) { // les deux bouts : un paillasson doré et un portique
+        aplat(new THREE.PlaneGeometry(b.l, 1), C.or, SOL + 0.01, b.x, b.z);
+        for (const k of [-1, 1]) bloc(0.3, 3, 0.3, C.tronc, k * (l / 2 + 0.25), SOL + 1.5, b.z);
+        bloc(l + 0.8, 0.35, 0.4, C.or, 0, SOL + 3.1, b.z, false);
+      } else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.blanc, !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
     }
   }
 
@@ -292,6 +339,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    presents = visibles();
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     tetes.forEach((t) => t.corps?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
     decor.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
@@ -301,10 +349,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     refermer();
     volumes.clear();
     tetes = [];
-    if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
-    etiquettes = lieu.objets.filter((b) => !b.sortie).map((b) => {
+    etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
       e.textContent = noms.get(b.id) ?? b.nom;
@@ -324,8 +372,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const b = devant;
     if (!b) return;
     if (b.interieur && LIEUX[b.interieur]) charger(b.interieur);
-    else if (b.sortie) { // dehors, un pas devant la porte du bâtiment
-      const cible = lieu.dehors, dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
+    else if (b.sortie || b.vers) { // dehors, un pas devant la porte du bâtiment ; ou de l'autre côté d'un passage
+      const cible = b.vers ?? lieu.dehors, dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
       if (!cible || !dehors) return charger('ile');
       const dx = dehors.porte.x - dehors.x, dz = dehors.porte.z - dehors.z, d = Math.hypot(dx, dz) || 1;
       charger(cible.lieu, { x: dehors.porte.x + (dx / d) * 1.2, z: dehors.porte.z + (dz / d) * 1.2 });
@@ -409,7 +457,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
     const libre = doigt.actif && !fige;
-    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, lieu.objets, lieu.limite);
+    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, lieu.limite);
     corps.position.set(perso.x, SOL, perso.z);
     corps.rotation.y = perso.angle;
     capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
@@ -454,7 +502,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
       fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
     }
-    const proche = fige ? null : batimentProche(perso, lieu.objets);
+    const proche = fige ? null : batimentProche(perso, presents);
     if (proche !== devant) {
       devant = proche;
       const fenetre = !!proche && ouvreFenetre(proche);
@@ -480,6 +528,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     feter() { fete = performance.now() + 150 * Math.PI * 3; },
     fleche(oui: boolean) { flecheVisible = oui; if (!oui) fleche.hidden = true; },
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
+    // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
+    cacher(ids: string[]) {
+      const avant = [...caches].sort().join(), apres = [...ids].sort().join();
+      if (avant === apres) return;
+      const touche = lieu.objets.some((b) => caches.has(b.id) !== ids.includes(b.id));
+      caches = new Set(ids);
+      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else presents = visibles();
+    },
     arreter() {
       refermer();
       cancelAnimationFrame(boucle);

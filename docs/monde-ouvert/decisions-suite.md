@@ -172,3 +172,6 @@ validation).
   proposer dans le plan court des ponts.
 - Corentin (8 décembre) : l'ordre d'ouverture des îles et des bâtiments suit l'ordre de l'histoire. À chaque
   déblocage : un message de Darius, puis un petit événement sur la carte qui situe la nouvelle zone débloquée.
+- Corentin (8 décembre) : premier pont = Île Montagne, gardé par Tengiz puis Pedro (« Lise » dans son message, lu
+  par Claude comme Tengiz) ; récompenses validées : 40 pièces par fantôme, un objet classique de niveau I au dernier.
+  Ordre d'ouverture des îles calé sur les 33 quêtes de l'histoire : proposé par Claude, en attente de son accord.

@@ -4,6 +4,7 @@
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
 import type { Batiment, Lieu } from '../moteur/monde';
+import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, DEPART, maison, perso } from './ile-principale';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
@@ -18,7 +19,28 @@ const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
   // Hors événement : les restes du dernier événement Nemea, prix doublé, certains en rupture (src/moteur/edition-limitee.ts).
   { nom: 'Édition limitée Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea-edition' }];
 
+// Un pont : une longue passerelle nord-sud (on avance vers le haut de l'écran). Au sud, le retour vers l'île de départ ;
+// au nord, l'île d'arrivée ; entre les deux, ses gardiens fantômes, qui barrent toute la largeur tant qu'ils ne sont
+// pas battus (src/moteur/ponts.ts). `zs` : la place de chaque gardien, du premier (au sud) au dernier.
+function pont(id: string, nom: string, depuis: { lieu: string; objet: string; nom: string }, jusqua: { lieu: string; objet: string; nom: string }, zs: number[]): Lieu {
+  const l = 5, p = 40;
+  const bout = (idBout: string, vers: { lieu: string; objet: string; nom: string }, z: number, cote: 'nord' | 'sud'): Batiment =>
+    maison(idBout, vers.nom, null, 0, z, 2.4, 0.4, 0.05, cote, { plat: true, vers: { lieu: vers.lieu, objet: vers.objet }, verbe: `Aller · ${vers.nom}` });
+  return { id, nom, decor: 'pont', limite: { l, p }, depart: { x: 0, z: p / 2 - 5 }, objets: [
+    bout('pont-vers-village', depuis, p / 2 - 0.2, 'nord'), bout('pont-vers-arrivee', jusqua, -p / 2 + 0.2, 'sud'),
+    ...gardiensDuPont(id).map((g, i) => maison(g.perso, g.nom, null, 0, zs[i], l, 0.9, 1.8, 'sud', { gardien: true, dialogue: { qui: g.nom, texte: g.texte }, choix: [{ nom: 'Combattre', action: 'gardien' }] })),
+  ] };
+}
+
 export const LIEUX: Record<string, Lieu> = {
+  'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [5, -6]),
+  // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
+  // Pôle Espoir, dojos des coachs) arrivent ensuite.
+  montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, depart: { x: 0, z: 20 }, objets: [
+    maison('pont-village', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+    maison('montagne-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    { ...maison('montagne-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
+  ] },
   ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
     maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),

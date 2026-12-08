@@ -29,6 +29,7 @@ export const COULEURS: Record<string, number> = {
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
   'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
+  'fantome-tengiz': 0x9fe8ff, 'fantome-pedro': 0xc9b8ff, 'montagne-lettres': 0xe8b64c, 'montagne-panneau': 0x7a4f2e,
 };
 
 export const BATIMENTS: Batiment[] = [
@@ -45,6 +46,8 @@ export const BATIMENTS: Batiment[] = [
   { ...maison('casier-13', 'Casier n° 13', null, 19.2, 5, 0.9, 0.9, 1.9, 'est', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
   maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud', { rond: true, verbe: 'Voir' }),
   maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord'),
+  // Le pont de l'Île Montagne (08/12/2026), à l'ouest du village, entre la Maison du lutteur et la Forge.
+  maison('pont-montagne', 'Pont de l’Île Montagne', null, -26, -2.5, 1.2, 3.4, 3, 'est', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Montagne' }),
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
   perso('defi', 'Défi du jour', 4, 7, 'sud', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),

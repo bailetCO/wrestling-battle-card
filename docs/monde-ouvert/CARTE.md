@@ -220,6 +220,19 @@ partir du 2 janvier 2027 ; visible d'avance dans l'aperçu d'essai. Le cadeau et
 liés aux vrais événements. Yalouz : même stand quand son événement existera.
 Validé, pas encore codé : Mika, Christophe, David (quand la Carrière, l'École et le Pôle auront leur lieu).
 
+**Ponts et fantômes** (Corentin, 08/12/2026 ; règles `src/moteur/ponts.ts`, chiffres `REGLES.ponts`, tests
+`tests/ponts.test.ts`) : chaque île est reliée au village par un pont, qui est un lieu à part (une passerelle
+nord-sud ; une seule île chargée à la fois). Au milieu, 1 à 3 **fantômes** barrent toute la largeur, dans l'ordre :
+s'approcher lance leur dialogue puis le combat, **impossible à refuser** (fenêtre sans croix). Le joueur joue avec son
+coach contre la carte du fantôme. Victoire : le fantôme disparaît pour de bon, ses pièces sont gagnées (et un objet
+classique tiré au hasard pour certains). Défaite ou combat quitté : retour au début du pont, on peut réessayer tout
+de suite. Premier pont : **Pont de l'Île Montagne**, à l'ouest du village (entre la Maison du lutteur et la Forge),
+gardé par **Tengiz** (ordinateur facile, 40 pièces) puis **Pedro** (ordinateur normal, 40 pièces et un objet de
+niveau I). L'**Île Montagne** n'a pour l'instant que son sol, une boîte aux lettres (récompenses à ouvrir) et un
+panneau. Pendant les essais, le pont est ouvert d'emblée ; le verrouillage par l'histoire et la revanche des fantômes
+(après la première saison, puis à chaque saison) viendront ensuite. Ces combats ne comptent ni pour la Carrière ni
+pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
+
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 
 Le joueur donne un double d'une carte de la **collection** la plus récente (aujourd'hui : Noël) et choisit une

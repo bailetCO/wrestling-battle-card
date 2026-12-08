@@ -78,6 +78,9 @@ export interface Batiment {
   interieur?: string; sortie?: boolean; dialogue?: { qui: string; texte: string }; verbe?: string; plat?: boolean;
   objet?: boolean; // il porte un texte (`dialogue`) mais c'est un objet, pas un personnage (le casier n° 13)
   choix?: Choix[]; // refonte, étape A : les choix de sa fenêtre (sinon un seul choix : son écran)
+  // Ponts (08/12/2026). `vers` : un passage vers un autre lieu ; on arrive devant l'élément `objet` de ce lieu.
+  // `gardien` : un fantôme qui barre un pont (src/moteur/ponts.ts) ; battu, il n'est plus là.
+  vers?: { lieu: string; objet: string }; gardien?: boolean;
 }
 // Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
 // (`ecran`), soit une action faite sur place (`action`) : « cadeau », prendre le cadeau du jour ; « recompenses »,
@@ -85,17 +88,20 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets';
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string } }
+// `decor` : l'allure du lieu quand ce n'est ni le village ni une salle (« pont » : des planches au-dessus de la mer ;
+// « montagne » : une île de roche).
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' }
 
 // Le mot de la bulle d'interaction d'un élément.
 export function verbeDe(b: Batiment): string {
   if (b.interieur) return `Entrer · ${b.nom}`;
   if (b.sortie) return 'Sortir';
+  if (b.vers) return b.verbe ?? `Traverser · ${b.nom}`;
   if (b.dialogue) return `Parler · ${b.nom}`;
   if (b.ecran) return `${b.verbe ?? 'Utiliser'} · ${b.nom}`;
   return b.nom;
@@ -153,7 +159,7 @@ export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number,
 // La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive
 // devant un élément, sans figer le personnage, et propose ses choix ; un seul appui ouvre la section. Une porte
 // (Entrer) et un paillasson (Sortir) gardent la bulle, qui agit tout de suite.
-export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie;
+export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie && !b.vers;
 
 // Les choix de la fenêtre d'un élément : sa liste (`choix`), sinon un seul choix vers son écran (son verbe comme nom).
 // Un personnage qui ne fait que parler, ou un lieu pas encore relié (le port), n'a aucun choix : la croix suffit.

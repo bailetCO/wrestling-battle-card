@@ -20,6 +20,7 @@
 //   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
+//   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
 //   COMBAT_SEUL=1 DEFI=1 node outils/apercu-jeu/essai.mjs   le même, lancé par le personnage du Défi du jour
@@ -532,6 +533,115 @@ if (process.env.EDITION) {
   await bilan();
 }
 
+// PONT=1 : le pont de l'Île Montagne et ses deux fantômes. L'entrée du pont sur l'île, le défi de Tengiz (fenêtre
+// impossible à fermer), un combat joué jusqu'au bout (récompense et sauvegarde), le retour (au même endroit après une
+// victoire, au début du pont après une défaite), le défi de Pedro (il annonce un objet), puis le pont libre :
+// l'arrivée sur l'Île Montagne, sa boîte aux lettres, son panneau, et le retour par le pont.
+if (process.env.PONT) {
+  const pont = lieux.find((l) => l.id === 'pont-montagne'), montagne = lieux.find((l) => l.id === 'montagne');
+  const entree = ile.objets.find((x) => x.id === 'pont-montagne');
+  const obj = (l, id) => l.objets.find((x) => x.id === id);
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const ecrire = async (n) => { await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = { 'pont-montagne': v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, n); await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500); };
+  const noms = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette')].map((e) => e.textContent));
+  verifier(pont && montagne && entree, 'Pont : le pont, l\'île ou l\'entrée manquent dans la liste des lieux');
+  await va(entree.porte); await pause(300);
+  verifier(/Traverser/.test((await bulle()) ?? ''), `Pont : pas de bulle « Traverser » à l'entrée (${await bulle()})`);
+  await photo('pont-entree');
+  await p.tap('.monde-bulle'); await pause(1200);
+  verifier((await etat()).lieu === 'pont-montagne', 'Pont : on n\'arrive pas sur le pont');
+  await photo('pont-debut');
+  // Tengiz : sa fenêtre s'impose, sans croix, et ne se ferme pas en touchant à côté.
+  const tengiz = obj(pont, 'fantome-tengiz'), pedro = obj(pont, 'fantome-pedro');
+  await va(tengiz.porte); await pause(600);
+  const bouton = () => p.$('.monde-carte .mc-choix button[data-action="gardien"]');
+  verifier(await bouton(), 'Pont : Tengiz ne lance pas son défi');
+  verifier(await p.evaluate(() => { const c = document.querySelector('.monde-carte .monde-croix'); return !c || c.hidden || c.offsetParent === null; }), 'Pont : la fenêtre du fantôme a une croix');
+  await p.tap('.monde-voile', { position: { x: 8, y: 8 } }).catch(() => {}); await pause(400);
+  verifier(await bouton(), 'Pont : la fenêtre du fantôme se ferme en touchant à côté');
+  verifier(/40 pièces/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Tengiz n\'annonce pas ses 40 pièces');
+  await controle('Pont, Tengiz'); await photo('pont-tengiz');
+  const avant = await etat(), piecesAvant = (await sauve()).dollars;
+  await (await bouton()).tap(); await pause(2500);
+  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Pont : le combat ne démarre pas'));
+  await photo('pont-combat');
+  let fin = null;
+  for (let i = 0; i < 400 && !fin; i++) {
+    fin = await p.evaluate(() => {
+      const texte = document.querySelector('#app')?.textContent ?? '';
+      if (/est battu : \+|a gagné cette fois/.test(texte)) return /est battu : \+/.test(texte) ? 'gagne' : 'perdu';
+      const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
+      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+        ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
+      if (b) b.click();
+      return null;
+    });
+    await pause(350);
+  }
+  await pause(1500); await photo('pont-fin');
+  const apresFin = await sauve();
+  console.log('Pont, fin du combat :', fin, JSON.stringify(apresFin.ponts ?? null), 'pièces', piecesAvant, '→', apresFin.dollars);
+  verifier(fin, 'Pont : le combat ne se termine pas (le robot n\'a pas su le jouer)');
+  if (fin === 'gagne') {
+    verifier(apresFin.ponts?.['pont-montagne'] === 1, 'Pont : la victoire n\'est pas notée');
+    verifier(apresFin.dollars === piecesAvant + 40, `Pont : pas 40 pièces de plus (${piecesAvant} → ${apresFin.dollars})`);
+  } else if (fin === 'perdu') {
+    verifier(!(apresFin.ponts?.['pont-montagne']), 'Pont : une défaite a été comptée');
+    verifier(apresFin.dollars === piecesAvant, 'Pont : des pièces données après une défaite');
+    verifier(await p.$('[data-revanche]'), 'Pont : pas de bouton pour retenter après une défaite');
+  }
+  for (let i = 0; i < 8 && (await p.evaluate(() => location.hash !== '#monde' || !window.__monde || !document.querySelector('.monde-toile'))); i++) {
+    await p.evaluate(() => { const vis = [...document.querySelectorAll('button, a')].filter((x) => x.offsetParent !== null && !x.disabled && !x.matches('[data-revanche]')); const b = vis.find((x) => /retour|continuer|monde|quitter|accueil|fermer|ok/i.test(x.textContent)); if (b) b.click(); });
+    await pause(2000);
+  }
+  await pause(800);
+  const apres = await etat();
+  if (fin === 'gagne') {
+    verifier(apres?.lieu === 'pont-montagne' && Math.abs(apres.z - avant.z) < 0.01, `Pont : pas revenu au même endroit après la victoire (${JSON.stringify(apres)})`);
+    verifier(!(await noms()).some((n) => /Tengiz/.test(n)), 'Pont : Tengiz est encore là après sa défaite');
+    verifier(!(await p.$('.monde-carte')), 'Pont : une fenêtre s\'ouvre encore là où était Tengiz');
+  } else {
+    verifier(apres?.lieu === 'pont-montagne' && apres.z > tengiz.porte.z + 3, `Pont : pas ramené au début du pont après la défaite (${JSON.stringify(apres)})`);
+    verifier(!(await bouton()), 'Pont : le défi se relance tout seul au retour');
+  }
+  await photo('pont-retour');
+  // Pedro (Tengiz battu, par la sauvegarde fictive) : il annonce aussi un objet.
+  await ecrire(1);
+  if ((await etat()).lieu !== 'pont-montagne') { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1200); }
+  verifier(!(await noms()).some((n) => /Tengiz/.test(n)), 'Pont : Tengiz réapparaît après rechargement');
+  await va(pedro.porte); await pause(600);
+  verifier(await bouton(), 'Pont : Pedro ne lance pas son défi');
+  verifier(/40 pièces et un objet/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Pedro n\'annonce pas ses 40 pièces et son objet');
+  await controle('Pont, Pedro'); await photo('pont-pedro');
+  // Pont libre : plus de fantôme, on arrive sur l'Île Montagne.
+  await ecrire(2);
+  if ((await etat()).lieu !== 'pont-montagne') { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1200); }
+  await va(pedro.porte); await pause(500);
+  verifier(!(await p.$('.monde-carte')), 'Pont : Pedro défie encore alors qu\'il est battu');
+  const bout = obj(pont, 'pont-vers-arrivee');
+  await va(bout.porte); await pause(400);
+  verifier(/Île Montagne/.test((await bulle()) ?? ''), `Pont : pas de bulle vers l'Île Montagne (${await bulle()})`);
+  await photo('pont-bout');
+  await p.tap('.monde-bulle'); await pause(1200);
+  verifier((await etat()).lieu === 'montagne', 'Pont : on n\'arrive pas sur l\'Île Montagne');
+  await pause(600); await photo('montagne-arrivee');
+  await va({ x: 0, z: 10 }); await pause(500); await photo('montagne-vue');
+  for (const id of ['montagne-lettres', 'montagne-panneau']) {
+    await va(obj(montagne, id).porte); await pause(500);
+    verifier(await p.$('.monde-carte'), `Île Montagne : ${id} n'ouvre pas sa fenêtre`);
+    await controle(`Île Montagne, ${id}`); await photo(id);
+  }
+  await va(obj(montagne, 'pont-village').porte); await pause(400);
+  verifier(/Traverser/.test((await bulle()) ?? ''), 'Île Montagne : pas de bulle pour reprendre le pont');
+  await p.tap('.monde-bulle'); await pause(1200);
+  const retour = await etat();
+  verifier(retour.lieu === 'pont-montagne' && retour.z < 0, `Île Montagne : le retour n'arrive pas au bout nord du pont (${JSON.stringify(retour)})`);
+  await va(obj(pont, 'pont-vers-village').porte); await pause(400);
+  await p.tap('.monde-bulle'); await pause(1200);
+  verifier((await etat()).lieu === 'ile', 'Pont : on ne revient pas sur l\'Île principale');
+  await photo('pont-retour-village');
+  await bilan();
+}
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué
 // jusqu'au bout (gagné ou perdu : le message et la sauvegarde doivent suivre), le retour au même endroit, puis sa
 // fenêtre au dernier affrontement (5/5) et quand la journée est finie.

@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -33,7 +33,7 @@ import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerMalik } from './combat';
+import { lancerGardien, lancerMalik } from './combat';
 import { fenetreFusionObjets } from './fusion-objets';
 import { fenetreNotifications } from './notifications';
 import { fenetreInvitation } from './parrainage';
@@ -45,7 +45,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -65,6 +65,7 @@ let dedans = false;
 let memo: Ou | null = null;
 let nomLieu = 'Monde ouvert';
 let idLieu = 'ile';
+let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
 let signature = ''; // ce que montre la petite fenêtre affichée (pour ne la redessiner que si elle change)
@@ -83,6 +84,16 @@ function enCombat(): boolean {
   return (!!p && !fini) || S.mode === 'ligne' || !!S.engage || !!S.tuto;
 }
 const actif = () => dedans && mondeOuvert() && !!S.collection.coach;
+
+// Retour dans le monde sur un pont, devant un fantôme pas encore battu (combat perdu ou quitté) : le joueur repart du
+// début du pont, sinon le défi se relancerait aussitôt.
+function retourSurPont(ou: Ou | null): Ou | null {
+  const lieu = ou && LIEUX[ou.lieu];
+  if (!ou || !lieu || lieu.decor !== 'pont') return ou;
+  const g = gardienSuivant(S.collection.ponts, lieu.id), b = g && lieu.objets.find((o) => o.id === g.perso);
+  const pres = !!b && Math.hypot(ou.x - b.porte.x, ou.z - b.porte.z) <= REGLES.monde.distancePorte + 1;
+  return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z } : ou;
+}
 
 // La 3D s'arrête et sa couche disparaît (mémoire du téléphone libérée) ; on retient où était le joueur.
 export function arreterMonde() {
@@ -123,7 +134,8 @@ function chargerModule(): Promise<ModuleMonde> {
 
 // `modale` : ouverte par un appui (conseil de Darius, objectif) : elle fige le personnage et se ferme par la croix ou
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
-interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; texte?: string; choix: Choix[]; modale?: boolean }
+// `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
+interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
 function oterPetite() {
@@ -237,6 +249,7 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    case 'gardien': { const id = defiGardien; oterPetite(); return id ? lancerGardien(id) : undefined; }
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
@@ -302,6 +315,7 @@ function ouvrirPetite(f: Petite) {
   croix.setAttribute('aria-label', 'Fermer');
   croix.textContent = '✕';
   croix.addEventListener('click', fermerPetite);
+  croix.hidden = !!f.forcee;
   const bannieres = f.choix.length >= 2; // deux choix : chacun montre sa bannière, à la place de l'image du haut
   // Un personnage qui a un visage le montre à la place de l'image du haut : la fenêtre reste basse.
   const bandeau = !!f.image && !f.portrait && !bannieres && !f.visage;
@@ -343,7 +357,7 @@ function ouvrirPetite(f: Petite) {
   }
   if (bandeau) carte.append(croix);
   voile.append(carte);
-  if (f.modale) voile.addEventListener('click', (ev) => { if (ev.target === voile) fermerPetite(); });
+  if (f.modale && !f.forcee) voile.addEventListener('click', (ev) => { if (ev.target === voile) fermerPetite(); });
   couche.append(voile);
   petite = voile;
 }
@@ -420,6 +434,14 @@ function verifierEloignement() {
 }
 
 function fenetreDe(b: Batiment) {
+  // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
+  if (b.gardien) {
+    const g = gardienDe(b.id);
+    if (!g || gardienBattu(S.collection.ponts, b.id)) return oterPetite();
+    defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
+    const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}`;
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: choixDe(b), modale: true, forcee: true });
+  }
   if (fenetreMystere(b)) return;
   // JARVIS garde l'œuf de la quête mystère : il remplace « Aide et support » (2 choix au plus par élément).
   if (b.id === 'jarvis' && oeufRange(mystereDe(S.collection))) {
@@ -480,6 +502,7 @@ function rafraichirMonde() {
   if (!couche) return;
   if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
+  enCours?.cacher(gardiensPartis(S.collection.ponts));
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');
@@ -596,7 +619,7 @@ function assurerMonde() {
       if (couche !== c) return; // le joueur est déjà reparti (combat)
       c.querySelector('#monde-charge')?.remove();
       enCours = m.lancerMonde(scene, {
-        depart: memo,
+        depart: retourSurPont(memo),
         surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); },
         devant: surDevant,
       });
