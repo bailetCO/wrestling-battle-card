@@ -153,3 +153,5 @@ validation).
   leurs lieux est validée. Chaque île est reliée par un passage à pied (mot dicté : « canton », forme à lui faire
   préciser), accessible seulement quand l'histoire en donne l'accès. L'Île d'événement se rejoint par un petit
   bateau qui n'apparaît que pendant les événements.
+- Corentin (8 décembre, commentaire sur le diaporama) : sur l'Île du Sable, ajouter des fantômes de la collection
+  Beach Wrestling.
