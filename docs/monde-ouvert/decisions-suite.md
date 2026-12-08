@@ -97,4 +97,7 @@ validation).
 - Nemea (Marwan, Johnny) et Yalouz (Yalouz, Yanis) : chacun son stand « édition limitée » chez les marchands, avec
   des produits en rupture et les produits de leur dernier événement, prix doublé (détails à préciser avant de coder).
 - Circuit 3D : lot « Prompts 3D — Créateurs du monde » (16 fiches), https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
+- Tenues des créateurs refusées (Corentin, 8 décembre) : elles collent à leur métier mais n'ont aucun design de
+  marque. Il veut des tenues stylisées au thème du jeu, avec des designs « qui en jettent ». Les deux lots (page
+  « Pièces à joindre » des créateurs et « Prompts 3D — Créateurs du monde ») sont en pause en attendant la refonte.
 
