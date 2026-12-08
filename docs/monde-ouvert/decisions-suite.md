@@ -385,3 +385,16 @@ nom pour l'île) ; le rattrapage (2 fantômes en tout sur le week-end, ou 2 par 
 Reste à préciser : la « carte mystère » du cadeau (une carte au hasard ? celle d'un des cinq fantômes ?) ; si un combat
 de rattrapage perdu compte bien dans les 3 (codé ainsi).
 
+## Visages des personnages : 3D de loin, illustration dans les dialogues (Corentin, 8 décembre, nuit)
+
+Constat de Corentin sur les premiers modèles 3D : « on ne reconnaît pas les traits du visage ». Décision :
+- Les modèles 3D restent **tels quels** (silhouette, tenue, coiffure). Les visages 3D : « on verra après la publication
+  officielle et les retours après un mois ». Transmis à la session locale (issue #244).
+- Dans les **dialogues**, on garde les illustrations ChatGPT : une planche de **6 expressions** en buste (neutre,
+  content, surpris, défi, déçu, rire) et **2 ou 3 poses en pied** par personnage, en commençant par ceux qui parlent déjà
+  dans le monde. Lot `outils/pieces-a-joindre/lots/monde-expressions.json`, page
+  https://claude.ai/artifact/2XfVSrKMn8LktGwgTiNPuJ.
+- À coder quand les planches arrivent : découpe, portrait plus grand dans la fenêtre de dialogue, expression selon la phrase.
+- Taille du personnage à l'écran : proposition de passer d'environ 1,1 cm à 2 cm en marche, et de rapprocher la caméra
+  devant un personnage (2,5 à 3 cm). **En attente de l'accord de Corentin** (photos comparatives proposées).
+

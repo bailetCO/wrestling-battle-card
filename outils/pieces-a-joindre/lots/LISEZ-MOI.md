@@ -114,3 +114,11 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   l'Île d'événement (fiche 4 vues, pour son modèle 3D). Sortie : `generations/monde-createurs/jo-noel.png`.
 - `monde-incognito.json` (08/12/2026) : Eric, Tony et Resul en professeurs « incognito » de l'École des lutteurs (fiches
   4 vues), page https://claude.ai/artifact/YWUwEt49SoKnu12DhULAgU. Sorties : `generations/monde-createurs/<nom>-incognito.png`.
+- `monde-expressions.json` (08/12/2026, branche `monde-ouvert`) : expressions et poses des 13 personnages qui parlent déjà
+  dans le monde (Resul, Tony, Eric, Jo, Quentin, Malik, David, Christophe, Tengiz, Pedro, Cocoach, Marwan, Johnny). Deux
+  fiches chacun : planche de 6 expressions en buste (grille 3 × 2 de cases 512 × 512 : neutre, content, surpris, défi,
+  déçu, rire ; fond #041E4E) et planche de 3 poses en pied (bras croisés, salut, garde de lutte ; fond #EDEFF3). La
+  première pièce de chaque fiche est la fiche personnage déjà générée (`generations/monde-createurs/<nom>-v2.png`, branche
+  `generations-chrome`) : même tenue. Page https://claude.ai/artifact/2XfVSrKMn8LktGwgTiNPuJ. Sorties :
+  `generations/monde-expressions/<nom>-expressions.png` et `<nom>-poses.png`. La session du jeu découpe les planches.
+

@@ -1,0 +1,657 @@
+{
+ "titre": "Pièces à joindre — Expressions et poses des personnages du monde",
+ "soustitre": "13 personnages qui parlent déjà dans le monde ouvert. Deux fiches chacun : 6 expressions pour les dialogues, puis 3 poses en pied. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "cle": "wbc-pieces-monde-expressions-v1",
+ "fiches": [
+  {
+   "id": "expressions-resul",
+   "nom": "Resul · 6 expressions",
+   "groupe": "Resul",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Resul, le facteur de l’île, lutteur toujours en maillot, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Resul est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Resul parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Resul en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Resul calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Resul (fiche personnage : sa tenue)",
+     "generations/monde-createurs/resul-v2.png"
+    ],
+    [
+     "Resul (visage)",
+     "public/createurs/resul/visage.webp"
+    ],
+    [
+     "Resul (carte : le rendu)",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/resul-expressions.png"
+  },
+  {
+   "id": "poses-resul",
+   "nom": "Resul · 3 poses en pied",
+   "groupe": "Resul",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Resul, le facteur de l’île, lutteur toujours en maillot, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Resul est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Resul parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Resul (fiche personnage : sa tenue)",
+     "generations/monde-createurs/resul-v2.png"
+    ],
+    [
+     "Resul (visage)",
+     "public/createurs/resul/visage.webp"
+    ],
+    [
+     "Resul (carte : le rendu)",
+     "public/createurs/resul/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/resul-poses.png"
+  },
+  {
+   "id": "expressions-tony",
+   "nom": "Tony · 6 expressions",
+   "groupe": "Tony",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Tony, le forgeron de l’île, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tony est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Tony parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Tony en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Tony calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Tony (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tony-v2.png"
+    ],
+    [
+     "Tony (visage)",
+     "public/createurs/tony/visage.webp"
+    ],
+    [
+     "Tony (carte : le rendu)",
+     "public/createurs/tony/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tony-expressions.png"
+  },
+  {
+   "id": "poses-tony",
+   "nom": "Tony · 3 poses en pied",
+   "groupe": "Tony",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Tony, le forgeron de l’île, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tony est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Tony parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Tony (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tony-v2.png"
+    ],
+    [
+     "Tony (visage)",
+     "public/createurs/tony/visage.webp"
+    ],
+    [
+     "Tony (carte : le rendu)",
+     "public/createurs/tony/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tony-poses.png"
+  },
+  {
+   "id": "expressions-eric",
+   "nom": "Eric · 6 expressions",
+   "groupe": "Eric",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Eric, le gardien du Vestiaire, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Eric parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Eric en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Eric calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Eric (fiche personnage : sa tenue)",
+     "generations/monde-createurs/eric-v2.png"
+    ],
+    [
+     "Eric (visage)",
+     "public/createurs/eric/visage.webp"
+    ],
+    [
+     "Eric (carte : le rendu)",
+     "public/createurs/eric/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/eric-expressions.png"
+  },
+  {
+   "id": "poses-eric",
+   "nom": "Eric · 3 poses en pied",
+   "groupe": "Eric",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Eric, le gardien du Vestiaire, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Eric parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Eric (fiche personnage : sa tenue)",
+     "generations/monde-createurs/eric-v2.png"
+    ],
+    [
+     "Eric (visage)",
+     "public/createurs/eric/visage.webp"
+    ],
+    [
+     "Eric (carte : le rendu)",
+     "public/createurs/eric/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/eric-poses.png"
+  },
+  {
+   "id": "expressions-jo",
+   "nom": "Jo · 6 expressions",
+   "groupe": "Jo",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Jo, la vendeuse de soins de la Boutique, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Jo est une créatrice partenaire du jeu (elle a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Jo parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Jo en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Jo calme et accueillante, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, elle est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionnée.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : elle nous défie avant un combat.\nCASE 5 — DÉÇU : battue mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : elle rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Jo (fiche personnage : sa tenue)",
+     "generations/monde-createurs/jo-v2.png"
+    ],
+    [
+     "Jo (visage)",
+     "public/createurs/jo/classique/visage.webp"
+    ],
+    [
+     "Jo (carte : le rendu)",
+     "public/createurs/jo/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/jo-expressions.png"
+  },
+  {
+   "id": "poses-jo",
+   "nom": "Jo · 3 poses en pied",
+   "groupe": "Jo",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Jo, la vendeuse de soins de la Boutique, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Jo est une créatrice partenaire du jeu (elle a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Jo parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : elle nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant elle, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Jo (fiche personnage : sa tenue)",
+     "generations/monde-createurs/jo-v2.png"
+    ],
+    [
+     "Jo (visage)",
+     "public/createurs/jo/classique/visage.webp"
+    ],
+    [
+     "Jo (carte : le rendu)",
+     "public/createurs/jo/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/jo-poses.png"
+  },
+  {
+   "id": "expressions-quentin",
+   "nom": "Quentin · 6 expressions",
+   "groupe": "Quentin",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Quentin, le champion de la place, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Quentin est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Quentin parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Quentin en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Quentin calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Quentin (fiche personnage : sa tenue)",
+     "generations/monde-createurs/quentin-v2.png"
+    ],
+    [
+     "Quentin (visage)",
+     "public/createurs/quentin/visage.webp"
+    ],
+    [
+     "Quentin (carte : le rendu)",
+     "public/createurs/quentin/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/quentin-expressions.png"
+  },
+  {
+   "id": "poses-quentin",
+   "nom": "Quentin · 3 poses en pied",
+   "groupe": "Quentin",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Quentin, le champion de la place, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Quentin est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Quentin parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Quentin (fiche personnage : sa tenue)",
+     "generations/monde-createurs/quentin-v2.png"
+    ],
+    [
+     "Quentin (visage)",
+     "public/createurs/quentin/visage.webp"
+    ],
+    [
+     "Quentin (carte : le rendu)",
+     "public/createurs/quentin/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/quentin-poses.png"
+  },
+  {
+   "id": "expressions-malik",
+   "nom": "Malik · 6 expressions",
+   "groupe": "Malik",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Malik, l’adversaire d’entraînement de la Maison du club, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Malik est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Malik parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Malik en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Malik calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Malik (fiche personnage : sa tenue)",
+     "generations/monde-createurs/malik-v2.png"
+    ],
+    [
+     "Malik (visage)",
+     "public/createurs/malik/visage.webp"
+    ],
+    [
+     "Malik (carte : le rendu)",
+     "public/createurs/malik/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/malik-expressions.png"
+  },
+  {
+   "id": "poses-malik",
+   "nom": "Malik · 3 poses en pied",
+   "groupe": "Malik",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Malik, l’adversaire d’entraînement de la Maison du club, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Malik est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Malik parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Malik (fiche personnage : sa tenue)",
+     "generations/monde-createurs/malik-v2.png"
+    ],
+    [
+     "Malik (visage)",
+     "public/createurs/malik/visage.webp"
+    ],
+    [
+     "Malik (carte : le rendu)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/malik-poses.png"
+  },
+  {
+   "id": "expressions-coachdavilutte",
+   "nom": "David · 6 expressions",
+   "groupe": "David",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de David, le coach, professeur de l’École des lutteurs, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. David est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde David parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : David en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : David calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "David (fiche personnage : sa tenue)",
+     "generations/monde-createurs/coachdavilutte-v2.png"
+    ],
+    [
+     "David (visage)",
+     "public/createurs/coachdavilutte/visage.webp"
+    ],
+    [
+     "David (carte : le rendu)",
+     "public/createurs/coachdavilutte/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/coachdavilutte-expressions.png"
+  },
+  {
+   "id": "poses-coachdavilutte",
+   "nom": "David · 3 poses en pied",
+   "groupe": "David",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de David, le coach, professeur de l’École des lutteurs, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. David est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde David parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "David (fiche personnage : sa tenue)",
+     "generations/monde-createurs/coachdavilutte-v2.png"
+    ],
+    [
+     "David (visage)",
+     "public/createurs/coachdavilutte/visage.webp"
+    ],
+    [
+     "David (carte : le rendu)",
+     "public/createurs/coachdavilutte/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/coachdavilutte-poses.png"
+  },
+  {
+   "id": "expressions-christophe",
+   "nom": "Christophe · 6 expressions",
+   "groupe": "Christophe",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Christophe, le guide de l’Île du Sable, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Christophe est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Christophe parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Christophe en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Christophe calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Christophe (fiche personnage : sa tenue)",
+     "generations/monde-createurs/christophe-v2.png"
+    ],
+    [
+     "Christophe (visage)",
+     "public/createurs/christophe/visage.webp"
+    ],
+    [
+     "Christophe (carte : le rendu)",
+     "public/createurs/christophe/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/christophe-expressions.png"
+  },
+  {
+   "id": "poses-christophe",
+   "nom": "Christophe · 3 poses en pied",
+   "groupe": "Christophe",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Christophe, le guide de l’Île du Sable, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Christophe est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Christophe parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Christophe (fiche personnage : sa tenue)",
+     "generations/monde-createurs/christophe-v2.png"
+    ],
+    [
+     "Christophe (visage)",
+     "public/createurs/christophe/visage.webp"
+    ],
+    [
+     "Christophe (carte : le rendu)",
+     "public/createurs/christophe/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/christophe-poses.png"
+  },
+  {
+   "id": "expressions-tengiz",
+   "nom": "Tengiz · 6 expressions",
+   "groupe": "Tengiz",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Tengiz, le fantôme gardien du premier pont, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tengiz est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Tengiz parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Tengiz en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Tengiz calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Tengiz (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tengiz-v2.png"
+    ],
+    [
+     "Tengiz (visage)",
+     "public/createurs/tengiz/visage.webp"
+    ],
+    [
+     "Tengiz (carte : le rendu)",
+     "public/createurs/tengiz/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tengiz-expressions.png"
+  },
+  {
+   "id": "poses-tengiz",
+   "nom": "Tengiz · 3 poses en pied",
+   "groupe": "Tengiz",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Tengiz, le fantôme gardien du premier pont, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tengiz est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Tengiz parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Tengiz (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tengiz-v2.png"
+    ],
+    [
+     "Tengiz (visage)",
+     "public/createurs/tengiz/visage.webp"
+    ],
+    [
+     "Tengiz (carte : le rendu)",
+     "public/createurs/tengiz/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tengiz-poses.png"
+  },
+  {
+   "id": "expressions-pedro",
+   "nom": "Pedro · 6 expressions",
+   "groupe": "Pedro",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Pedro, le fantôme gardien du pont de la Compétition, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Pedro est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Pedro parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Pedro en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Pedro calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Pedro (fiche personnage : sa tenue)",
+     "generations/monde-createurs/pedro-v2.png"
+    ],
+    [
+     "Pedro (visage)",
+     "public/createurs/pedro/visage.webp"
+    ],
+    [
+     "Pedro (carte : le rendu)",
+     "public/createurs/pedro/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/pedro-expressions.png"
+  },
+  {
+   "id": "poses-pedro",
+   "nom": "Pedro · 3 poses en pied",
+   "groupe": "Pedro",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Pedro, le fantôme gardien du pont de la Compétition, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Pedro est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Pedro parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Pedro (fiche personnage : sa tenue)",
+     "generations/monde-createurs/pedro-v2.png"
+    ],
+    [
+     "Pedro (visage)",
+     "public/createurs/pedro/visage.webp"
+    ],
+    [
+     "Pedro (carte : le rendu)",
+     "public/createurs/pedro/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/pedro-poses.png"
+  },
+  {
+   "id": "expressions-cocoach",
+   "nom": "Cocoach · 6 expressions",
+   "groupe": "Cocoach",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Cocoach, le coach qui attend à l’entrée de la Route des Nations, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cocoach est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Cocoach parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Cocoach en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Cocoach calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Cocoach (fiche personnage : sa tenue)",
+     "generations/monde-createurs/cocoach-v2.png"
+    ],
+    [
+     "Cocoach (visage)",
+     "public/createurs/cocoach/visage.webp"
+    ],
+    [
+     "Cocoach (carte : le rendu)",
+     "public/createurs/cocoach/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/cocoach-expressions.png"
+  },
+  {
+   "id": "poses-cocoach",
+   "nom": "Cocoach · 3 poses en pied",
+   "groupe": "Cocoach",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Cocoach, le coach qui attend à l’entrée de la Route des Nations, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cocoach est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Cocoach parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Cocoach (fiche personnage : sa tenue)",
+     "generations/monde-createurs/cocoach-v2.png"
+    ],
+    [
+     "Cocoach (visage)",
+     "public/createurs/cocoach/visage.webp"
+    ],
+    [
+     "Cocoach (carte : le rendu)",
+     "public/createurs/cocoach/classique/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/cocoach-poses.png"
+  },
+  {
+   "id": "expressions-marwan",
+   "nom": "Marwan · 6 expressions",
+   "groupe": "Marwan",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Marwan, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Marwan est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Marwan parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Marwan en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Marwan calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Marwan (fiche personnage : sa tenue)",
+     "generations/monde-createurs/marwan-v2.png"
+    ],
+    [
+     "Marwan (visage)",
+     "public/createurs/marwan/visage.webp"
+    ],
+    [
+     "Marwan (carte : le rendu)",
+     "public/createurs/marwan/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/marwan-expressions.png"
+  },
+  {
+   "id": "poses-marwan",
+   "nom": "Marwan · 3 poses en pied",
+   "groupe": "Marwan",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Marwan, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Marwan est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Marwan parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Marwan (fiche personnage : sa tenue)",
+     "generations/monde-createurs/marwan-v2.png"
+    ],
+    [
+     "Marwan (visage)",
+     "public/createurs/marwan/visage.webp"
+    ],
+    [
+     "Marwan (carte : le rendu)",
+     "public/createurs/marwan/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/marwan-poses.png"
+  },
+  {
+   "id": "expressions-johnny",
+   "nom": "Johnny · 6 expressions",
+   "groupe": "Johnny",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Johnny, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Johnny est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Johnny parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Johnny en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Johnny calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage partout. »",
+   "pieces": [
+    [
+     "Johnny (fiche personnage : sa tenue)",
+     "generations/monde-createurs/johnny-v2.png"
+    ],
+    [
+     "Johnny (visage)",
+     "public/createurs/johnny/visage.webp"
+    ],
+    [
+     "Johnny (carte : le rendu)",
+     "public/createurs/johnny/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/johnny-expressions.png"
+  },
+  {
+   "id": "poses-johnny",
+   "nom": "Johnny · 3 poses en pied",
+   "groupe": "Johnny",
+   "quoi": "Planche de poses : bras croisés, salut, garde de lutte (en pied)",
+   "prompt": "Tu vas créer une PLANCHE de Johnny, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Johnny est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Johnny parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte. Sur la même image, de gauche à droite, le MÊME personnage trois fois, EN PIED (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés (un tiers de l'image chacun), tourné vers nous :\nPOSE 1 — BRAS CROISÉS : debout, bras croisés sur la poitrine, sûr de lui, petit sourire.\nPOSE 2 — SALUT : il nous salue d'une main levée, l'autre le long du corps, grand sourire accueillant.\nPOSE 3 — GARDE DE LUTTE : position de lutteur, genoux fléchis, buste penché en avant, mains ouvertes devant lui, regard déterminé.\nMains VIDES sur les trois poses ; les accessoires portés (sac, ceinture, tablier, casquette) restent en place.",
+   "note": "Si un personnage est coupé ou si la tenue change d’une pose à l’autre, redemande : « Refais la planche, le même personnage exactement, en entier, sur les 3 poses. »",
+   "pieces": [
+    [
+     "Johnny (fiche personnage : sa tenue)",
+     "generations/monde-createurs/johnny-v2.png"
+    ],
+    [
+     "Johnny (visage)",
+     "public/createurs/johnny/visage.webp"
+    ],
+    [
+     "Johnny (carte : le rendu)",
+     "public/createurs/johnny/champion.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/johnny-poses.png"
+  }
+ ]
+}
