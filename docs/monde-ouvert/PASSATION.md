@@ -74,6 +74,13 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     voler les pièces (`piecesEnVol`, `.monde-gain`, `.monde-piece`). Chiffres : `REGLES.monde.recompense`.
     Essais : le rendu sans carte graphique est trop lent pour contrôler une animation au quart de seconde ;
     l'essai appelle `window.__monde.ouvrir` pour la photo du coffre ouvert.
+  - **Étapes B2 et B3 (8 décembre)** : un personnage = `perso(...)` (ile-principale.ts) avec un texte et des
+    `choix`. `Choix` a gagné `partie` (sélecteur de la partie d'écran à montrer : la page du monde y fait défiler
+    `#app` une fois la section dessinée), `evenement` et d'autres `action` (`ActionMonde`) ; leur effet est dans
+    `agir` (page du monde). `AFaireMonde` porte aussi `defi` et `evenements`. Les fenêtres du jeu (`body > .voile`)
+    figent le personnage comme une récompense. Le personnage du Défi du jour : `resumeDefiJour` (defi-jour.ts),
+    `Lance.nommer`. Compteur de pièces permanent : `.monde-gain`. L'essai lit `data-action` sur les boutons ;
+    il n'essaie pas le bouton du défi (il lance un combat).
   - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
     fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
   - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
@@ -135,7 +142,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1061 tests après l'étape B1).
+1. `npm test` : tout passe (1065 tests après les étapes B2 et B3).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

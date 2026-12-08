@@ -57,6 +57,17 @@ export function blocDefiJour(): string {
   </section>`;
 }
 
+// Monde ouvert (étape B2) : ce que dit le personnage du Défi du jour.
+export function resumeDefiJour(): { etat: 'neuf' | 'encours' | 'fait' | 'ferme'; essais: number; adversaire: string; texte: string } {
+  const d = defiDuJour(), e = etat();
+  const carte = trouverLutteur(d.carte), adv = trouverLutteur(d.adversaire);
+  const ouvert = S.collection.combatsOrdi >= REGLES.chrono.combatsSansChrono;
+  return {
+    etat: !ouvert ? 'ferme' : e.reussi ? 'fait' : e.essais ? 'encours' : 'neuf', essais: e.essais, adversaire: adv.nom,
+    texte: `${texteCondition(d.condition)} avec ${carte.nom} (carte prêtée) contre ${adv.nom}.`,
+  };
+}
+
 export function brancherDefiJour(racine: ParentNode) {
   racine.querySelector('[data-defi-jour]')?.addEventListener('click', () => lancerDefiJour());
 }

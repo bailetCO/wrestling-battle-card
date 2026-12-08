@@ -4270,16 +4270,16 @@ body.dans-monde:not(.monde-fenetre):not(:has(.revelation)) .bouton-bug { left: a
 @keyframes monde-recompense { from { opacity: 0; } }
 body.dans-monde:not(.monde-fenetre) .revelation { background: linear-gradient(rgba(6, 17, 39, .9), rgba(6, 17, 39, 0) 26%), radial-gradient(circle at 50% 46%, rgba(29, 74, 150, .42), rgba(6, 17, 39, .8) 72%); animation: monde-recompense .22s ease-out; }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-recap { padding: 14px; border-radius: 18px; background: rgba(6, 17, 39, .86); border: 2px solid #e8b64c; box-sizing: border-box; }
-body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-darius, .monde-titre, .monde-ips, .monde-etiquette, .monde-aide) { visibility: hidden; }
+body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-darius, .monde-titre, .monde-ips, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { body.dans-monde .revelation { animation: none; } }
 
 /* Étape B1 : le sachet jaillit du coffre ou de la boîte aux lettres (--rev-x, --rev-y : leur place à l'écran, comptée
    depuis le centre), et les pièces gagnées volent vers un compteur qui apparaît en haut. */
-@keyframes monde-gain { from { opacity: 0; transform: translate(-50%, 14px); } }
 @keyframes monde-jaillit { 0% { transform: translate(var(--rev-x, 0px), var(--rev-y, 0px)) scale(.08) rotate(-18deg); opacity: 0; } 25% { opacity: 1; } 70% { transform: translate(0, -14px) scale(1.08) rotate(3deg); } 100% { transform: none; } }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-paquet { animation: monde-jaillit .55s cubic-bezier(.2, .8, .3, 1) both; }
-.monde-gain { position: absolute; z-index: 6; left: 50%; top: calc(112px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 12px; border-radius: 22px; background: rgba(6, 17, 39, .9); border: 2px solid #e8b64c; color: #ffe08a; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); animation: monde-gain .25s ease-out; transition: opacity .35s, transform .35s; pointer-events: none; }
-.monde-gain.part { opacity: 0; transform: translate(-50%, -12px); }
-.monde-gain .mg-ico, .monde-piece .mg-ico { width: 26px; height: 26px; display: block; }
+.monde-gain { position: absolute; z-index: 3; left: 50%; top: calc(108px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 16px; background: rgba(6, 17, 39, .82); border: 1px solid #e8b64c; color: #ffe08a; font: 800 15px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
+.monde-gain.gagne { transform: translateX(-50%) scale(1.35); box-shadow: 0 0 18px rgba(255, 215, 106, .8); z-index: 6; }
+.monde-gain .mg-ico { width: 20px; height: 20px; display: block; }
+.monde-piece .mg-ico { width: 26px; height: 26px; display: block; }
 .monde-piece { position: absolute; z-index: 7; left: 50%; top: 50%; pointer-events: none; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { body.dans-monde .revelation .rev-paquet, .monde-gain { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body.dans-monde .revelation .rev-paquet { animation: none; } .monde-gain { transition: none; } }

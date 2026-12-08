@@ -1843,6 +1843,24 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   rien. À la fermeture, si des pièces ont été gagnées, un **compteur** apparaît en haut et des pièces volent vers lui
   (`piecesEnVol` : une pièce dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax`), puis il
   s'efface. Sans animation si le téléphone demande moins d'animations (le compteur s'affiche quand même).
+- **Étapes B2 et B3, personnages et marchands** (Corentin, 08/12/2026) : un personnage parle (son texte s'affiche dans
+  sa petite fenêtre) et propose des choix. Un choix ouvre une section, **directement à la bonne partie** (`partie` : le
+  rayon d'un marchand), ou fait une action sur place : relever le Défi du jour, ouvrir une petite fenêtre du jeu (son,
+  compte, notifications, invitation d'un ami, nouveautés), écrire à JARVIS. Pendant qu'une fenêtre du jeu est ouverte
+  par-dessus le monde, le personnage est figé.
+  - **Place** : le personnage du **Défi du jour** porte le nom de l'adversaire du jour ; il annonce le défi, le lance
+    (le défi n'est plus proposé une fois réussi, ni avant les premiers combats) et porte l'alerte tant que le défi
+    n'a pas été tenté. **JARVIS** en hologramme (question, problème, aide). **Le facteur** (inviter un ami).
+  - **Maison du club** : le Tapis n'ouvre que Mon équipe ; le Tableau ouvre les paliers du club.
+  - **Maison du lutteur** : le Bureau ouvre le profil et les réglages (son, compte et sauvegarde, notifications) ;
+    Appareil photo (ma photo) ; Journal (nouveautés, mentions légales).
+  - **Boutique** : quatre marchands, un par rayon (Boosters ; Objets et buffs ; Offres et pièces ; Transferts), et
+    un Stand d'événement dont les choix n'existent que pendant l'événement (`evenement`).
+  - **Vestiaire** : le gardien (Mon équipe, Ma collection).
+  - **Compteur de pièces** toujours visible sous l'objectif ; les pièces gagnées volent vers lui et le personnage
+    saute de joie.
+  - Prévu ensuite : l'**École des lutteurs** sur l'Île principale (règles et tutoriels, coachs Eric, Tony, David et
+    Resul) ; la Saison sportive ira sur l'Île Compétition.
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

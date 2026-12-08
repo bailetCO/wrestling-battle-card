@@ -18,19 +18,29 @@ import { REGLES } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
+import { jourDe } from '../club';
+import { NOUVEAUTES } from '../nouveautes';
 import { versionApercu } from '../canal';
 import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { jouer, vibrer } from '../son';
+import { fenetreNouveautes } from './beta';
+import { choisirOngletObjets, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
+import { fenetreCompte } from './compte';
+import { lancerDefiJour, resumeDefiJour } from './defi-jour';
+import { fenetreNotifications } from './notifications';
+import { fenetreInvitation } from './parrainage';
+import { fenetreReglagesSon } from './reglages-son';
+import { ouvrirSupport } from './support';
 import { etatJoueur } from './coup-de-pouce';
 import { icone } from './icones';
 import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; alertes: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; alertes: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -119,7 +129,9 @@ function fermerPetite() {
 }
 
 // Un choix : sa section s'ouvre dans la fenêtre, sous le nom du lieu.
-function ouvrirSection(titre: string, ecran: string) {
+let partieVoulue: string | null = null; // la partie de la section à montrer d'abord (le rayon d'un marchand)
+function ouvrirSection(titre: string, ecran: string, partie: string | null = null) {
+  partieVoulue = partie;
   titreSection = titre;
   oterPetite();
   location.hash = ecran;
@@ -130,7 +142,8 @@ function ouvrirSection(titre: string, ecran: string) {
 // jaillit ; à la fin, les pièces gagnées volent vers un compteur. Le personnage est figé du début à la fin.
 let ouverture = false; // l'élément est en train de s'ouvrir, le sachet n'est pas encore là
 let gainAttendu: { avant: number; boosters: number } | null = null;
-async function recompenseSurPlace(action: NonNullable<Choix['action']>) {
+let enVol = false; // des pièces volent vers le compteur : on ne touche pas à son nombre
+async function recompenseSurPlace(action: 'cadeau' | 'recompenses') {
   if (ouverture || recompenseOuverte()) return; // pas de double appui
   const id = devantMoi?.id;
   ouverture = true;
@@ -153,6 +166,7 @@ async function recompenseSurPlace(action: NonNullable<Choix['action']>) {
 }
 function finRecompense() {
   enCours?.refermer();
+  enCours?.feter();
   const g = gainAttendu;
   gainAttendu = null;
   if (!g || !couche || !actif()) return;
@@ -160,14 +174,13 @@ function finRecompense() {
   const n = piecesEnVol(gain);
   if (!n) return;
   const R = REGLES.monde.recompense;
-  couche.querySelector('.monde-gain')?.remove();
-  const compteur = document.createElement('div');
-  compteur.className = 'monde-gain';
-  compteur.innerHTML = `${icone('piece', 'mg-ico')}<b></b>`;
-  const nombre = compteur.querySelector('b')!;
+  const compteur = couche.querySelector<HTMLElement>('.monde-gain');
+  const nombre = compteur?.querySelector('b');
+  if (!compteur || !nombre) return;
   const total = S.collection.dollars;
+  enVol = true;
   nombre.textContent = String(total - gain);
-  couche.append(compteur);
+  compteur.classList.add('gagne');
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const but = compteur.getBoundingClientRect();
   for (let i = 0; i < (calme ? 0 : n); i++) {
@@ -189,14 +202,25 @@ function finRecompense() {
     const a = Math.min(1, Math.max(0, (t - debut - (calme ? 0 : R.envolMs * 0.8)) / (duree * 0.4)));
     nombre.textContent = String(Math.round(total - gain + gain * a));
     if (a < 1 && compteur.isConnected) requestAnimationFrame(compter);
-    else setTimeout(() => { compteur.classList.add('part'); setTimeout(() => compteur.remove(), 400); }, R.compteurMs);
+    else setTimeout(() => { enVol = false; compteur.classList.remove('gagne'); nombre.textContent = String(S.collection.dollars); }, R.compteurMs);
   };
   requestAnimationFrame(compter);
 }
 
 function agir(c: Choix, titre: string) {
-  if (c.ecran) return ouvrirSection(titre, c.ecran);
-  if (c.action) void recompenseSurPlace(c.action);
+  if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
+  if (c.ecran) return ouvrirSection(titre, c.ecran, c.partie ?? null);
+  switch (c.action) {
+    case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
+    case 'defi': oterPetite(); return lancerDefiJour();
+    case 'parrainage': return void fenetreInvitation();
+    case 'son': return void fenetreReglagesSon();
+    case 'compte': return void fenetreCompte();
+    case 'notifications': return void fenetreNotifications();
+    case 'nouveautes': return void fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
+    case 'question': case 'probleme': titreSection = titre; oterPetite(); return ouvrirSupport(c.action);
+    default:
+  }
 }
 
 function ouvrirPetite(f: Petite) {
@@ -241,6 +265,7 @@ function ouvrirPetite(f: Petite) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = c.nom;
+      if (c.action) b.dataset.action = c.action;
       b.addEventListener('click', () => agir(c, f.nom));
       liste.append(b);
     }
@@ -254,7 +279,11 @@ function ouvrirPetite(f: Petite) {
 }
 
 // Ce que le joueur a à récupérer (cadeau du jour, récompenses fermées).
-const aFaire = () => { const e = etatJoueur(); return { cadeau: e.cadeau, aOuvrir: e.aOuvrir }; };
+const EVENEMENTS = ['noel', 'nemea'] as const;
+const aFaire = () => {
+  const e = etatJoueur(), jour = jourDe();
+  return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)) };
+};
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
 function conseilMonde(): { texte: string; choix: Choix[] } {
@@ -275,8 +304,16 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${b.dialogue?.texte ?? ''} ${c.texte}`.trim(), choix: [...choixDe(b), ...c.choix] });
   }
   const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
+  if (b.id === 'defi') { // le personnage du jour annonce son défi
+    const d = resumeDefiJour();
+    const texte = d.etat === 'ferme' ? 'Fais d’abord tes premiers combats, Coach. Ensuite, je te lancerai un défi chaque jour.'
+      : d.etat === 'fait' ? 'Défi réussi, bravo ! Reviens demain : un autre adversaire t’attendra ici.'
+      : `Aujourd’hui : ${d.texte.charAt(0).toLowerCase()}${d.texte.slice(1)}`;
+    return ouvrirPetite({ nom: b.nom, image: `${IMG}ui/fonds/entrainement.webp`, texte, choix: choix.map((c) => ({ ...c, nom: d.essais ? `${c.nom} · essai ${d.essais + 1}` : c.nom })) });
+  }
   const premier = tous[0];
-  const fond = premier ? (premier.ecran ? fondDe(premier.ecran) : 'recompenses') : null;
+  const surPlace = premier?.action === 'cadeau' || premier?.action === 'recompenses';
+  const fond = premier?.ecran ? fondDe(premier.ecran) : surPlace ? 'recompenses' : null;
   const cadeau = choix.some((c) => c.action === 'cadeau');
   const n = choix.some((c) => c.action === 'recompenses') ? aFaire().aOuvrir : 0;
   const coffre = tous.some((c) => c.action === 'recompenses');
@@ -302,6 +339,11 @@ function rafraichirMonde() {
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
+  const pieces = couche.querySelector('.monde-gain b');
+  if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
+  // Le personnage du Défi du jour porte le nom de l'adversaire du jour.
+  const d = resumeDefiJour();
+  enCours?.nommer('defi', d.etat === 'ferme' ? 'Défi du jour' : `Défi : ${d.adversaire}`);
   // Devant un élément : sa fenêtre suit la sauvegarde (cadeau pris : il n'est plus proposé), sauf écartée par la croix.
   if (devantMoi && ecartee !== devantMoi.id && !(petite && petiteModale)) fenetreDe(devantMoi);
 }
@@ -345,6 +387,7 @@ function assurerMonde() {
     <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
+    <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
     ${memo ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
   document.body.append(c);
@@ -393,17 +436,21 @@ let adresseVue = '';
 // Une récompense est en train de s'ouvrir par-dessus le monde.
 const recompenseOuverte = () => !!document.querySelector('body > .revelation');
 const recompenseEnCours = () => ouverture || recompenseOuverte();
+// Une petite fenêtre du jeu (réglages, compte, invitation, annonce…) est ouverte par-dessus le monde.
+const fenetreDuJeu = () => !!document.querySelector('body > .voile, body > .scene-dialogue');
 export function majAffichageMonde() {
   if (!surveille) {
     surveille = true;
     new MutationObserver(() => majAffichageMonde()).observe(app, { childList: true });
     // L'animation d'une récompense se pose dans la page, hors de #app : on la suit pour figer puis rendre la main.
     let avant = false;
+    let avantJeu = false;
     new MutationObserver(() => {
-      const r = recompenseOuverte();
-      if (r === avant) return;
-      avant = r;
-      if (!r) finRecompense(); // le coffre se referme, les pièces gagnées volent vers le compteur
+      const r = recompenseOuverte(), j = fenetreDuJeu();
+      if (r === avant && j === avantJeu) return;
+      const finie = avant && !r;
+      avant = r; avantJeu = j;
+      if (finie) finRecompense(); // le coffre se referme, les pièces gagnées volent vers le compteur
       majAffichageMonde();
     }).observe(document.body, { childList: true });
   }
@@ -420,7 +467,16 @@ export function majAffichageMonde() {
     clearTimeout(minuteur);
     enCours?.figer(true);
     if (adresseVue !== location.hash) app.scrollTop = 0; // nouvelle section : on la lit depuis le haut
-  } else if (recompenseEnCours()) { // le sachet à ouvrir : rien d'autre ne répond
+    if (partieVoulue && app.firstElementChild) { // le rayon demandé (un marchand) : on y descend, une fois l'écran dessiné
+      const sel = partieVoulue;
+      partieVoulue = null;
+      const aller = () => {
+        const e = app.querySelector<HTMLElement>(sel);
+        if (e && document.body.classList.contains('monde-fenetre')) app.scrollTop += e.getBoundingClientRect().top - app.getBoundingClientRect().top - REGLES.monde.fenetre.partie;
+      };
+      setTimeout(aller, 60); setTimeout(aller, 450); // deux fois : des images peuvent décaler la page en arrivant
+    }
+  } else if (recompenseEnCours() || fenetreDuJeu()) { // le sachet à ouvrir, ou une fenêtre du jeu : rien d'autre ne répond
     oterPetite();
     clearTimeout(minuteur);
     enCours?.figer(true);

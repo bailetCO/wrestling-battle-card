@@ -3,7 +3,7 @@
 // regarde vers le nord). Le centre (0, 0) est la place avec le tapis de lutte. Tailles en mètres.
 // Disposition inspirée de l'image de référence de l'archipel validée par Corentin le 07/12/2026.
 
-import type { Batiment, Position } from '../moteur/monde';
+import type { Batiment, Choix, Position } from '../moteur/monde';
 
 type Cote = 'nord' | 'sud' | 'est' | 'ouest';
 const ECART_PORTE = 1.1; // la porte est un peu devant le mur
@@ -17,10 +17,18 @@ export function maison(id: string, nom: string, ecran: string | null, x: number,
   return { id, nom, ecran, x, z, l, p, h, porte, ...plus };
 }
 
+// Un personnage : il parle (son texte s'affiche dans sa fenêtre) et peut proposer des choix.
+export const perso = (id: string, nom: string, x: number, z: number, cote: Cote, texte: string, choix: Choix[] = []): Batiment =>
+  maison(id, nom, null, x, z, 0.9, 0.9, 1.8, cote, { rond: true, dialogue: { qui: nom, texte }, ...(choix.length ? { choix } : {}) });
+
 // Couleur de chaque maison (affichage seulement, palette WBC).
 export const COULEURS: Record<string, number> = {
   club: 0x17396f, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
+  // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
+  defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, 'club-darius': 0x17396f,
+  'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b,
+  'vestiaire-gardien': 0x5fb0ff, 'forge-forgeron': 0x3a3f4a,
 };
 
 export const BATIMENTS: Batiment[] = [
@@ -34,6 +42,12 @@ export const BATIMENTS: Batiment[] = [
   maison('forge', 'Forge', null, -14, 4, 5, 5, 4, 'est', { interieur: 'forge' }),
   maison('kiosque', 'Kiosque du Pass', '#pass', 7, 9, 3.6, 3.6, 3, 'sud', { rond: true, verbe: 'Voir' }),
   maison('port', 'Port', null, 0, 25, 4, 3, 2.2, 'nord'),
+  // Étape B2 : les personnages de la place.
+  // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
+  perso('defi', 'Défi du jour', 4, 7, 'sud', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
+  perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Une question, un problème, une idée ? Je transmets tout à l’équipe.', [
+    { nom: 'Poser une question', action: 'question' }, { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
+  perso('facteur', 'Le facteur', -8.5, 10.5, 'est', 'Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 
 // Ce que la bulle « Entrer » annonce pour une maison sans écran (le port ouvrira les bateaux à l'étape 4).

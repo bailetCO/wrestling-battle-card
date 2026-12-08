@@ -1,6 +1,6 @@
 # Carte du jeu : chaque section → sa place dans le monde
 
-Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, étape B1).
+Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, étapes B2 et B3).
 À relire avant chaque étape : ce qu'on code doit rester cohérent avec elle.
 
 Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulement par le bouton « ☰ Menus »
@@ -10,33 +10,36 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 
 | Lieu du monde | Élément | Section du jeu (adresse) | État |
 |---|---|---|---|
+| Partout | Objectif en haut de l'écran | Le conseil de Darius, en une ligne ; un appui l'ouvre | Fait |
+| Partout | Compteur de pièces, sous l'objectif | Toujours visible ; les pièces gagnées volent vers lui | Fait (B2) |
 | Place | Tableau des quêtes | Quêtes du jour (`#quetes`) | Relié |
-| Place | Boîte aux lettres | Cadeau du jour (pris sur place, avec son animation) | Relié ; alerte animée quand il attend |
+| Place | Boîte aux lettres | Cadeau du jour (pris sur place, la boîte s'ouvre) | Relié ; alerte quand il attend |
 | Place | Kiosque du Pass | Pass Lutteur (`#pass`) | Relié |
+| Place | Personnage du Défi du jour | Défi du jour : il porte le nom de l'adversaire du jour, annonce le défi et le lance (combat en plein écran) | Relié (B2) ; alerte tant que le défi n'est pas tenté |
+| Place | JARVIS en hologramme | Poser une question, Signaler un problème, Aide et support (`#support`) | Relié (B2) ; son bouton rond reste aussi en haut à droite |
+| Place | Le facteur | Inviter un ami (parrainage) | Relié (B2) |
 | Place | Port | Bateaux vers les autres îles | Prévu (étape E) |
-| Maison du club | Bureau du club | Mon club (`#club`) | Relié ; contenu à trier à l'étape B |
-| Maison du club | Tapis de l'équipe | Collection → Mon équipe (`#collection`) | Relié ; « Info / Changer » à l'étape B |
-| Maison du club | Tableau | Paliers et quêtes du club | Prévu (étape B) |
-| Maison du club | Darius | Dialogue + conseil du moment | Relié ; « où aller, événements, quêtes spéciales » à l'étape B |
+| Place | École des lutteurs | Règles du jeu et tutoriels, avec les coachs Eric, Tony, David et Resul | Prévu (prochaine étape) |
+| Maison du club | Bureau du club | Mon club (`#club`) | Relié |
+| Maison du club | Tapis de l'équipe | Mon équipe seulement (`#collection`, partie Mon équipe) | Relié (B2) |
+| Maison du club | Tableau du club | Paliers du club (`#club`, partie Paliers) | Relié (B2) |
+| Maison du club | Darius | Dialogue + conseil du moment | Relié |
 | Maison du lutteur | Miroir | Mon lutteur (`#personnage`) | Relié |
-| Maison du lutteur | Bureau | Mon profil (`#profil`) : compte, réglages, son, notifications, langue | Relié |
+| Maison du lutteur | Bureau (et son tiroir) | Mon profil (`#profil`) ; Son et vibrations ; Mon compte et ma sauvegarde ; Notifications | Relié (B2) |
 | Maison du lutteur | Carnet de route | Mode histoire (`#histoire`) | Relié ; carte au trésor à l'étape C |
-| Maison du lutteur | Appareil photo | Ma photo (`#photo`) | Prévu (étape B) |
-| Maison du lutteur | Tiroir du Bureau | Réglages, son, compte, sauvegarde | Prévu (étape B) |
-| Maison du lutteur | Journal | Nouveautés, mentions légales (`#legal`) | Prévu (étape B) |
-| Boutique | Comptoir | Boutique entière (`#boutique`) | Relié ; 4 marchands à l'étape B |
-| Boutique | Le marchand | Dialogue seul | Relié ; sans image |
-| Boutique | Marchand d'événement | Marché de Noël, Nemea | Prévu (étape B) |
-| Vestiaire | Casiers | Collection (`#collection`) | Relié |
-| Vestiaire | Coffre des récompenses | Récompenses à ouvrir : ouvertes sur place, à la suite, par-dessus le monde (plus de liste) | Relié ; alerte animée (aussi sur la porte du Vestiaire) |
-| Vestiaire | Gardien | Mon équipe, Objets | Prévu (étape B) |
-| Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran à l'étape B |
+| Maison du lutteur | Appareil photo | Ma photo (`#photo`) | Relié (B2) |
+| Maison du lutteur | Journal | Les dernières nouveautés ; Mentions légales (`#legal`) | Relié (B2) |
+| Boutique | Boosters (marchand) | Boutique : Boosters ; Légendaires en Champion | Relié (B3) |
+| Boutique | Objets et buffs (marchand) | Boutique : Objets ; Buffs | Relié (B3) |
+| Boutique | Offres et pièces (marchand) | Boutique : Offre du jour ; Pièces (achats en euros coupés dans l'aperçu) | Relié (B3) |
+| Boutique | Transferts (marchand) | Boutique : Transfert de lutteur | Relié (B3) |
+| Boutique | Stand d'événement (marchand) | Marché de Noël, Stand Nemea : seulement pendant l'événement | Relié (B3) |
+| Vestiaire | Casiers | Collection entière (`#collection`) | Relié |
+| Vestiaire | Coffre des récompenses | Récompenses à ouvrir, sur place | Relié ; alerte (aussi sur la porte du Vestiaire) |
+| Vestiaire | Le gardien | Mon équipe ; Ma collection | Relié (B3) ; « Mes objets » à l'étape C |
+| Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran plus tard |
 | Forge | Le forgeron | Dialogue seul | Relié ; sans image |
 | Forge | Marchand | Fusion d'objets (nouveau) | Prévu (étape D, règle à valider) |
-| Place | JARVIS en hologramme | Aide et support (`#support`), signalement | Prévu (étape B) ; en attendant, son bouton rond est en haut à droite du monde |
-| Place | Personnage du Défi du jour | Défi du jour : un personnage différent chaque jour, avec l'animation d'alerte quand le défi est renouvelé (Corentin, 7 décembre) | Prévu (étape B) |
-| Partout | Objectif en haut de l'écran | Le conseil de Darius, en une ligne ; un appui l'ouvre | Fait |
-| Place | Facteur | Parrainage | Prévu (étape B) |
 
 ## Autres îles (prévues, étape E)
 
@@ -65,7 +68,8 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 
 Une animation doit prévenir le joueur partout où quelque chose l'attend : récompense, cadeau du jour, événement,
 quête, tâche, tournoi, combat en cours.
-- Fait : cadeau du jour (Boîte aux lettres), récompenses à ouvrir (Coffre, et porte du Vestiaire). Règle :
+- Fait : cadeau du jour (Boîte aux lettres), récompenses à ouvrir (Coffre, et porte du Vestiaire), Défi du jour
+  renouvelé (son personnage). Règle :
   `alertesMonde` (`src/moteur/monde.ts`).
 - À faire, lieu par lieu, quand ils existent : quête du jour réussie (Tableau des quêtes), quête d'histoire (Carnet
   de route), palier du Pass (Kiosque), tournoi ou championnat en cours (Île Compétition), Défi du jour renouvelé
@@ -89,8 +93,10 @@ quête, tâche, tournoi, combat en cours.
   volent vers un compteur qui apparaît en haut.
 - La vérification « le joueur reçoit bien sa récompense après un combat » se fera pendant la restructuration des
   combats (Corentin, 8 décembre).
-- À faire (étape B2) : un personnage qui donne une récompense dans son dialogue (même mécanisme : un choix avec
-  une `action`).
+- En attente d'une règle : un personnage qui donne une récompense dans son dialogue. Le mécanisme est prêt (un
+  choix avec une `action`), mais il faut décider qui donne quoi, et combien de fois (question posée à Corentin).
+- Plus tard, avec les vrais modèles et objets WBC : confettis quand le sachet contient une carte rare, personnage
+  qui lève les bras (aujourd'hui : il saute de joie).
 - À faire (étape E) : **une boîte aux lettres ou un point de récupération des récompenses sur chaque île qui s'y
   prête**, pour ne pas obliger à revenir sur l'île principale.
 
@@ -103,4 +109,7 @@ quête, tâche, tournoi, combat en cours.
 
 ## Questions ouvertes (à poser à Corentin)
 
-1. École des lutteurs : quels professeurs pour quels tutoriels ?
+1. Quel personnage donne une récompense dans son dialogue, laquelle, et combien de fois ?
+2. Les « tenues » n'ont pas de rayon dans la Boutique actuelle : le quatrième marchand tient les Transferts. Faut-il
+   créer un rayon Tenues ?
+3. Le bouton rond de JARVIS : le garder en plus de l'hologramme ?

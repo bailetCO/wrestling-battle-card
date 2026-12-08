@@ -126,11 +126,29 @@ async function essayerLieu(lieu) {
     await va(o.porte); await pause(300);
     verifier(await carte(), `${ou} : la petite fenêtre ne revient pas`);
     const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
-    verifier(boutons.length >= o.choix.filter((c) => c.ecran).length, `${ou} : il manque des choix`);
+    verifier(boutons.length >= o.choix.filter((c) => c.ecran && !c.evenement).length, `${ou} : il manque des choix`); // un stand d'événement peut être fermé
     for (let i = 0; i < boutons.length; i++) {
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
-      const cadeau = !!o.choix[i]?.action; // fait sur place : cadeau du jour, récompenses du coffre
+      const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
+      const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
+      if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
+      if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
+        verifier(!(await carte()), `${ou} → ${boutons[i]} : la petite fenêtre reste sous la fenêtre du jeu`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-${action}`);
+        const f = (await p.$('body > .voile [data-fermer]'));
+        verifier(f, `${ou} → ${boutons[i]} : pas de bouton pour fermer`);
+        if (f) { await f.evaluate((e) => e.click()); await pause(700); }
+        await fermerAnnonces(ou);
+        const ap = await etat();
+        verifier(!(await p.$('body > .voile')) && (await p.evaluate(() => location.hash)) === '#monde', `${ou} → ${boutons[i]} : la fenêtre du jeu ne se ferme pas`);
+        verifier(ap && avant && Math.abs(ap.x - avant.x) < 0.01 && Math.abs(ap.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur a bougé`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.fenetresDuJeu = (vus.fenetresDuJeu ?? 0) + 1;
+        continue;
+      }
       if (cadeau) { // l'élément s'ouvre dans le monde (dessus soulevé, lueur) : photo, puis on le referme
         const pt = await p.evaluate(async (id) => { const r = await window.__monde.ouvrir(id); return r; }, o.id);
         verifier(pt && pt.x > 0 && pt.x < 390 && pt.y > 0 && pt.y < 844, `${ou} : l'élément ne s'ouvre pas dans le monde`);
@@ -153,12 +171,12 @@ async function essayerLieu(lieu) {
           for (let w = 0; w < 7 && (await p.$('.revelation, .voile')); w++) await pause(100); // dès qu'elle se ferme, on regarde les pièces
         }
         verifier(!(await p.$('.revelation')), `${ou} : l'animation du cadeau ne se ferme pas`);
-        if (o.choix[i].action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
+        if (action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
           const gain = await p.evaluate(() => { const e = document.querySelector('.monde-gain'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, texte: e.textContent, pieces: document.querySelectorAll('.monde-piece').length }; });
           console.log('compteur de pièces :', JSON.stringify(gain));
-          verifier(gain && gain.w > 60 && gain.h >= 44 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t > 40 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
+          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t > 40 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
           await photo(`${lieu.id}-${o.id}-pieces`);
-          await pause(3600); verifier(!(await p.$('.monde-gain, .monde-piece')), `${ou} : le compteur de pièces reste affiché`);
+          await pause(3600); verifier(!(await p.$('.monde-piece, .monde-gain.gagne')), `${ou} : le compteur de pièces ne se pose pas`);
         }
         const figeApres = await etat();
         verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);

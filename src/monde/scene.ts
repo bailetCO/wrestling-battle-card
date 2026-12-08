@@ -17,7 +17,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; alertes: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; feter: () => void; alertes: (ids: string[]) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -81,7 +81,15 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.RingGeometry(r * 0.72, r * 0.84, 48), C.passivite, y + 0.01, x, z);
     aplat(new THREE.RingGeometry(r * 0.09, r * 0.12, 32), C.blanc, y + 0.01, x, z);
   };
-  const bonhomme = (x: number, z: number, couleur: number) => {
+  // Un personnage (provisoire). `holo` : un hologramme (JARVIS), lumineux et à moitié transparent, sur son socle.
+  const bonhomme = (x: number, z: number, couleur: number, holo = false) => {
+    if (holo) {
+      const m = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 1.1, transparent: true, opacity: 0.6, roughness: 0.3 });
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), mat(0x26344f, 0.5)), x, SOL + 0.08, z);
+      poser(new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.85, 6, 12), m), x, SOL + 1.05, z, false);
+      poser(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), m), x, SOL + 2, z, false);
+      return;
+    }
     poser(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.9, 6, 12), mat(couleur, 0.6)), x, SOL + 0.85, z);
     poser(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat(C.peau, 0.7)), x, SOL + 1.85, z);
   };
@@ -106,6 +114,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
+      if (b.dialogue) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis'); continue; }
       if (b.id === 'quetes') { // grand panneau en bois sur deux poteaux, feuilles épinglées
         bloc(0.25, 2.4, 0.25, C.tronc, b.x - b.l / 2 + 0.3, SOL + 1.2, b.z);
         bloc(0.25, 2.4, 0.25, C.tronc, b.x + b.l / 2 - 0.3, SOL + 1.2, b.z);
@@ -172,7 +181,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(0.2, 2.2, 0.3, C.or, b.x - b.l / 2 - 0.1, SOL + 1.1, p / 2 + 0.15, false);
         bloc(0.2, 2.2, 0.3, C.or, b.x + b.l / 2 + 0.1, SOL + 1.1, p / 2 + 0.15, false);
       } else if (b.plat) tapisLutte(b.x, b.z, b.l / 2, SOL + 0.01);
-      else if (b.dialogue) bonhomme(b.x, b.z, C.rougeCoin);
+      else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin);
       else {
         bloc(b.l, b.h, b.p, C.bois, b.x, SOL + b.h / 2, b.z);
         bloc(b.l + 0.1, 0.08, b.p + 0.1, C.or, b.x, SOL + b.h + 0.04, b.z, false); // liseré doré : « on peut l'utiliser »
@@ -205,6 +214,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let devant: Batiment | null = null;
   let fige = false;
   let alertes = new Set<string>();
+  const noms = new Map<string, string>(); // un nom qui change (le personnage du Défi du jour)
+  let fete = 0; // le personnage saute de joie jusqu'à cet instant
   const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
 
   // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
@@ -267,7 +278,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etiquettes = lieu.objets.filter((b) => !b.sortie).map((b) => {
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
-      e.textContent = b.nom;
+      e.textContent = noms.get(b.id) ?? b.nom;
       e.hidden = true;
       conteneur.append(e);
       return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z) };
@@ -371,7 +382,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, lieu.objets, lieu.limite);
     corps.position.set(perso.x, SOL, perso.z);
     corps.rotation.y = perso.angle;
-    capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0);
+    capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
+      + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     const c = placeCamera(perso);
     camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y, rapprocher(camera.position.z, c.z, dt));
     vise.set(rapprocher(vise.x, perso.x, dt), SOL, rapprocher(vise.z, perso.z, dt));
@@ -408,6 +420,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     ouvrir,
     refermer,
+    nommer(id: string, nom: string) { noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id); if (t) t.e.textContent = nom; },
+    feter() { fete = performance.now() + 150 * Math.PI * 3; },
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     arreter() {
       refermer();

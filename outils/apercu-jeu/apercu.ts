@@ -40,6 +40,16 @@ if (!lire(CLE_COFFRE)) {
     ecrire(CLE_COFFRE, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
+// Le Défi du jour demande quelques combats : la partie fictive les a déjà faits (une seule fois).
+const CLE_DEFI = 'apercu-defi-v1';
+if (!lire(CLE_DEFI)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    c.combatsOrdi = Math.max(c.combatsOrdi ?? 0, REGLES.chrono.combatsSansChrono);
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_DEFI, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
 if (!location.hash) location.replace('#monde');
 // Pour les essais automatiques (essai.mjs) : la liste des lieux, de leurs éléments et de leurs choix.
 (window as unknown as { __lieux?: unknown }).__lieux = Object.values(LIEUX).map((l) => ({

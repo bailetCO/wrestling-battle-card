@@ -81,7 +81,11 @@ export interface Batiment {
 // Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
 // (`ecran`), soit une action faite sur place (`action`) : « cadeau », prendre le cadeau du jour ; « recompenses »,
 // ouvrir à la suite les récompenses qui attendent. Dans les deux cas le sachet s'ouvre par-dessus le monde.
-export interface Choix { nom: string; ecran?: string; action?: 'cadeau' | 'recompenses' }
+// Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
+// compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
+// (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme';
+export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
@@ -168,11 +172,16 @@ export function affichageMonde(adresse: string, combat: boolean): AffichageMonde
 }
 
 // Ce que le joueur a à récupérer, vu par le monde (tiré de sa sauvegarde par la page).
-export interface AFaireMonde { cadeau: boolean; aOuvrir: number }
+// `defi` : le Défi du jour (« neuf » : pas encore tenté aujourd'hui ; « encours » : tenté, pas réussi ; « fait » :
+// réussi ; « ferme » : pas encore ouvert au joueur). `evenements` : les événements en cours.
+export interface AFaireMonde { cadeau: boolean; aOuvrir: number; defi?: 'neuf' | 'encours' | 'fait' | 'ferme'; evenements?: string[] }
 
-// Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus, ni un coffre vide.
+// Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus, ni un coffre vide, ni un défi
+// déjà réussi ou pas encore ouvert, ni le stand d'un événement terminé.
 export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
-  return choixDe(b).filter((c) => (c.action !== 'cadeau' || e.cadeau) && (c.action !== 'recompenses' || e.aOuvrir > 0));
+  return choixDe(b).filter((c) => (c.action !== 'cadeau' || e.cadeau) && (c.action !== 'recompenses' || e.aOuvrir > 0)
+    && (c.action !== 'defi' || e.defi === 'neuf' || e.defi === 'encours')
+    && (!c.evenement || !!e.evenements?.includes(c.evenement)));
 }
 
 // Alertes (Corentin, 07/12/2026) : un signe animé sur les éléments où quelque chose attend le joueur. Le cadeau du
@@ -180,7 +189,9 @@ export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
 // ouvrent (le Coffre du Vestiaire). Vue depuis un autre lieu, l'alerte se montre sur la porte du bâtiment qui
 // contient l'élément. Renvoie les identifiants des éléments du lieu `ici` à signaler.
 export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
-  const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0));
+  // Le Défi du jour s'annonce tant qu'il n'a pas été tenté (il vient d'être renouvelé).
+  const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0)
+    || (c.action === 'defi' && e.defi === 'neuf'));
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

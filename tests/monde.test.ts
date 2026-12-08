@@ -117,7 +117,13 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
 });
 
 test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire'];
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support'];
+  const tous = Object.values(LIEUX).flatMap((l) => l.objets);
+  for (const c of tous.flatMap((b) => b.choix ?? [])) {
+    assert.ok(c.nom.length > 0 && (c.ecran || c.action), `choix « ${c.nom} » : ni écran ni action`);
+    if (c.ecran) assert.ok(ECRANS.includes(c.ecran), `choix « ${c.nom} » → ${c.ecran}`);
+    assert.ok(!c.partie || c.ecran, `choix « ${c.nom} » : une partie sans écran`);
+  }
   for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) {
     if (b.ecran) assert.ok(ECRANS.includes(b.ecran), `${b.id} → ${b.ecran}`);
     if (b.interieur) assert.ok(LIEUX[b.interieur], `${b.id} → intérieur ${b.interieur}`);
@@ -231,4 +237,40 @@ test('pièces en vol : aucune sans gain, au moins quelques-unes pour un petit ga
   assert.equal(piecesEnVol(1), R.piecesMin);
   assert.equal(piecesEnVol(R.parPiece * (R.piecesMin + 2)), R.piecesMin + 2);
   assert.equal(piecesEnVol(100000), R.piecesMax);
+});
+
+// ---------- Étape B2-B3 : personnages de la place, des maisons, marchands ----------
+test('Défi du jour : proposé tant qu\'il n\'est pas réussi, signalé tant qu\'il n\'est pas tenté', () => {
+  const defi = BATIMENTS.find((b) => b.id === 'defi')!;
+  const e = { cadeau: false, aOuvrir: 0 };
+  assert.equal(choixDisponibles(defi, { ...e, defi: 'neuf' }).length, 1);
+  assert.equal(choixDisponibles(defi, { ...e, defi: 'encours' }).length, 1);
+  assert.equal(choixDisponibles(defi, { ...e, defi: 'fait' }).length, 0);
+  assert.equal(choixDisponibles(defi, { ...e, defi: 'ferme' }).length, 0);
+  assert.ok(alertesMonde({ ...e, defi: 'neuf' }, LIEUX, 'ile').includes('defi'));
+  assert.ok(!alertesMonde({ ...e, defi: 'encours' }, LIEUX, 'ile').includes('defi'));
+  assert.ok(!alertesMonde({ ...e, defi: 'fait' }, LIEUX, 'ile').includes('defi'));
+});
+
+test('marchand d\'événement : son stand n\'est proposé que pendant l\'événement', () => {
+  const m = LIEUX.boutique.objets.find((b) => b.id === 'boutique-evenement')!;
+  const e = { cadeau: false, aOuvrir: 0 };
+  assert.deepEqual(choixDisponibles(m, e), []);
+  assert.deepEqual(choixDisponibles(m, { ...e, evenements: ['noel'] }).map((c) => c.nom), ['Marché de Noël']);
+  assert.equal(choixDisponibles(m, { ...e, evenements: ['noel', 'nemea'] }).length, 2);
+});
+
+test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutique', () => {
+  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && b.id !== 'boutique-evenement');
+  assert.equal(marchands.length, 4);
+  const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie));
+  assert.ok(rayons.every((r) => !!r));
+  assert.equal(new Set(rayons).size, rayons.length);
+});
+
+test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entière est aux Casiers', () => {
+  const tapis = LIEUX.club.objets.find((b) => b.id === 'club-tapis')!;
+  assert.deepEqual(choixDe(tapis).map((c) => [c.ecran, c.partie]), [['#collection', '.mon-equipe']]);
+  const casiers = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-casiers')!;
+  assert.deepEqual(choixDe(casiers).map((c) => [c.ecran, c.partie]), [['#collection', undefined]]);
 });

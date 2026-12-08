@@ -4,12 +4,9 @@
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
 import type { Batiment, Lieu } from '../moteur/monde';
-import { BATIMENTS, DEPART, maison } from './ile-principale';
+import { BATIMENTS, DEPART, maison, perso } from './ile-principale';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
-const perso = (id: string, nom: string, x: number, z: number, cote: 'sud' | 'est' | 'ouest', texte: string): Batiment =>
-  maison(id, nom, null, x, z, 0.9, 0.9, 1.8, cote, { rond: true, dialogue: { qui: nom, texte } });
-
 function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]): Lieu {
   return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: 1 }, dehors: { lieu: 'ile', objet: id } };
 }
@@ -18,22 +15,41 @@ export const LIEUX: Record<string, Lieu> = {
   ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
     maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),
-    maison('club-tapis', 'Tapis de l’équipe', '#collection', 4.5, -2.5, 4.4, 4.4, 0.05, 'sud', { rond: true, plat: true, verbe: 'Voir mon équipe' }),
+    // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
+    maison('club-tapis', 'Tapis de l’équipe', null, 4.5, -2.5, 4.4, 4.4, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', ecran: '#collection', partie: '.mon-equipe' }] }),
+    maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', ecran: '#club', partie: '.paliers-club' }] }),
     perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
   ]),
   lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [
     maison('moi-miroir', 'Miroir', '#personnage', -4, -4.6, 2, 0.4, 2.2, 'sud', { verbe: 'Me regarder' }),
-    maison('moi-bureau', 'Bureau', '#profil', 2.5, -4.3, 3, 1.2, 1, 'sud', { verbe: 'Ouvrir mon profil' }),
+    // Le Bureau et son tiroir : le profil, puis les réglages (son, compte et sauvegarde, notifications).
+    maison('moi-bureau', 'Bureau', null, 2.5, -4.3, 3, 1.2, 1, 'sud', { choix: [
+      { nom: 'Ouvrir mon profil', ecran: '#profil' }, { nom: 'Son et vibrations', action: 'son' },
+      { nom: 'Mon compte et ma sauvegarde', action: 'compte' }, { nom: 'Notifications', action: 'notifications' }] }),
     maison('moi-carnet', 'Carnet de route', '#histoire', 5.5, 0, 0.6, 2.4, 1.6, 'ouest', { verbe: 'Lire' }),
+    maison('moi-photo', 'Appareil photo', '#photo', -5.5, 0, 0.6, 0.6, 1.4, 'est', { verbe: 'Prendre ma photo' }),
+    maison('moi-journal', 'Journal', null, 4.6, 3, 0.8, 0.8, 0.8, 'ouest', { choix: [{ nom: 'Lire les nouveautés', action: 'nouveautes' }, { nom: 'Mentions légales', ecran: '#legal' }] }),
   ]),
+  // Étape B3 : quatre marchands, chacun son rayon de la Boutique, et le marchand d'événement.
   boutique: salle('boutique', 'Boutique', 12, 10, [
-    maison('boutique-comptoir', 'Comptoir', '#boutique', 1.5, -3.6, 6, 1.2, 1.1, 'sud', { verbe: 'Acheter' }),
-    perso('boutique-marchand', 'Le marchand', -4.6, -2, 'est', 'Boosters, objets, buffs : tout est au comptoir. Repasse chaque jour, l’offre change à minuit.'),
+    perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
+      { nom: 'Boosters', ecran: '#boutique', partie: 'section.bloc.boutique' }, { nom: 'Légendaires en Champion', ecran: '#boutique', partie: '.boutique-champions' }]),
+    perso('boutique-objets', 'Objets et buffs', -1.5, -3.8, 'sud', 'Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
+      { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
+    perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
+      { nom: 'Offre du jour', ecran: '#boutique', partie: '.boutique-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
+    perso('boutique-transferts', 'Transferts', 4.5, -3.8, 'sud', 'Un double qui traîne ? Je l’échange contre un autre lutteur.', [
+      { nom: 'Transferts de lutteur', ecran: '#boutique', partie: '.boutique-transferts' }]),
+    perso('boutique-evenement', 'Stand d’événement', -5, 1.5, 'est', 'Je n’ouvre mon stand que pendant les événements. Reviens me voir à ce moment-là !', [
+      { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
+      { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' }]),
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    perso('vestiaire-gardien', 'Le gardien', -5, 0, 'est', 'Tout est rangé, Coach. Ton équipe est prête ?', [
+      { nom: 'Mon équipe', ecran: '#collection', partie: '.mon-equipe' }, { nom: 'Ma collection', ecran: '#collection' }]),
   ]),
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),
