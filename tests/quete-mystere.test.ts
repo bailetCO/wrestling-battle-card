@@ -9,7 +9,7 @@ import {
 } from '../src/moteur/quete-mystere';
 import { LIEUX } from '../src/monde/lieux';
 import { depuisSauvegarde, nbExemplaires, nouvelleCollection } from '../src/page/collection';
-import { equipeAvecCommune, mystereDe, noterMystereHistoire, recevoirFelicitation, recevoirRecompenseMystere } from '../src/page/mystere';
+import { equipeAvecEpique, mystereDe, noterMystereHistoire, recevoirFelicitation, recevoirRecompenseMystere } from '../src/page/mystere';
 
 const M = REGLES.mystere;
 const DARIUS = M.persoFelicitations;
@@ -17,6 +17,8 @@ const N = M.felicitationToutesLes;
 const hasard = () => 0.4;
 const commune = LUTTEURS.find((l) => l.rarete === 'commune')!.id;
 const rare = LUTTEURS.find((l) => l.rarete === 'rare')!.id;
+const epique = LUTTEURS.find((l) => l.rarete === 'epique')!.id;
+const legendaire = LUTTEURS.find((l) => l.rarete === 'legendaire')!.id;
 
 test('Darius félicite toutes les 5 quêtes d’histoire, pas avant', () => {
   const m = mystereVide();
@@ -60,16 +62,16 @@ test('une seule quête mystère à la fois', () => {
 
 test('la quête avance seulement avec le bon événement, et s’arrête à son but', () => {
   const m = mystereVide();
-  assert.equal(noterMystere(m, 'histoireCommune'), false, 'aucune quête en cours');
+  assert.equal(noterMystere(m, 'histoireEpique'), false, 'aucune quête en cours');
   feliciter(m, N, DARIUS);
   const q = accepterQuete(m, DARIUS)!;
-  assert.equal(noterMystere(m, 'histoireCommune'), true);
+  assert.equal(noterMystere(m, 'histoireEpique'), true);
   assert.equal(m.enCours!.progres, 1);
   assert.equal(queteReussie(m), false);
-  noterMystere(m, 'histoireCommune', q.but + 5);
+  noterMystere(m, 'histoireEpique', q.but + 5);
   assert.equal(m.enCours!.progres, q.but);
   assert.equal(queteReussie(m), true);
-  assert.equal(noterMystere(m, 'histoireCommune'), false, 'réussie : elle n’avance plus');
+  assert.equal(noterMystere(m, 'histoireEpique'), false, 'réussie : elle n’avance plus');
 });
 
 test('la récompense se prend chez le personnage qui a confié la quête, une seule fois', () => {
@@ -77,7 +79,7 @@ test('la récompense se prend chez le personnage qui a confié la quête, une se
   feliciter(m, N, DARIUS);
   const q = accepterQuete(m, DARIUS)!;
   assert.equal(terminerQuete(m, DARIUS), null, 'pas encore réussie');
-  noterMystere(m, 'histoireCommune', q.but);
+  noterMystere(m, 'histoireEpique', q.but);
   assert.equal(terminerQuete(m, 'facteur'), null);
   assert.equal(terminerQuete(m, DARIUS)?.id, q.id);
   assert.equal(m.enCours, null);
@@ -116,7 +118,7 @@ test('alerte sur le personnage : félicitations, quête à proposer, récompense
   assert.deepEqual(persosEnAttente(m, N), [DARIUS], 'il a une quête à proposer');
   const q = accepterQuete(m, DARIUS)!;
   assert.deepEqual(persosEnAttente(m, N), [], 'quête en cours : plus d’alerte');
-  noterMystere(m, 'histoireCommune', q.but);
+  noterMystere(m, 'histoireEpique', q.but);
   assert.deepEqual(persosEnAttente(m, N), [DARIUS]);
 });
 
@@ -131,7 +133,7 @@ test('sauvegarde : l’état est relu, et une valeur inconnue ne casse rien', ()
   const m = mystereVide();
   feliciter(m, N, DARIUS);
   accepterQuete(m, DARIUS);
-  noterMystere(m, 'histoireCommune');
+  noterMystere(m, 'histoireEpique');
   rangerOeuf(m);
   assert.deepEqual(lireMystere(JSON.parse(JSON.stringify(m))), m);
   assert.deepEqual(lireMystere(null), mystereVide());
@@ -143,18 +145,21 @@ test('sauvegarde : l’état est relu, et une valeur inconnue ne casse rien', ()
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(nouvelleCollection()))).mystere, undefined, 'ancienne sauvegarde : rien à relire');
 });
 
-test('la quête de Darius ne compte que si Mon équipe a un lutteur de rareté commune', () => {
+test('la quête de Darius ne compte que si Mon équipe a un lutteur de rareté épique ou plus', () => {
   const c = nouvelleCollection();
   c.histoire.etape = N;
   assert.ok(recevoirFelicitation(c, hasard, DARIUS));
   accepterQuete(mystereDe(c), DARIUS);
-  c.equipe = { lutteurs: [rare], coach: null };
-  assert.equal(equipeAvecCommune(c), false);
+  c.equipe = { lutteurs: [commune, rare], coach: null };
+  assert.equal(equipeAvecEpique(c), false);
   assert.equal(noterMystereHistoire(c, 1), false);
   assert.equal(c.mystere!.enCours!.progres, 0);
-  c.equipe = { lutteurs: [rare, commune], coach: null };
+  c.equipe = { lutteurs: [rare, epique], coach: null };
+  assert.equal(equipeAvecEpique(c), true);
   assert.equal(noterMystereHistoire(c, 2), true);
   assert.equal(c.mystere!.enCours!.progres, 2);
+  c.equipe = { lutteurs: [legendaire, 'carte-inconnue'], coach: null };
+  assert.equal(equipeAvecEpique(c), true, 'légendaire : plus qu’épique, ça compte');
 });
 
 test('félicitations : un booster rare ; quête réussie : un booster épique et la carte de Darius', () => {
@@ -166,7 +171,7 @@ test('félicitations : un booster rare ; quête réussie : un booster épique et
   assert.equal(recevoirFelicitation(c, hasard, DARIUS), null);
   const q = accepterQuete(mystereDe(c), DARIUS)!;
   assert.equal(recevoirRecompenseMystere(c, hasard, DARIUS), null, 'quête pas finie');
-  noterMystere(mystereDe(c), 'histoireCommune', q.but);
+  noterMystere(mystereDe(c), 'histoireEpique', q.but);
   const avant = nbExemplaires(c, ID_DARIUS);
   const r = recevoirRecompenseMystere(c, hasard, DARIUS)!;
   assert.equal(r.boosters[0].type, M.boosterQuete);

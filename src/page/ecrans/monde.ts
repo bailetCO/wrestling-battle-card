@@ -530,7 +530,7 @@ function assurerMonde() {
       });
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
-      if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireCommune', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
+      if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
       const oterAide = () => c.querySelector('#monde-aide')?.remove();
       scene.addEventListener('pointerdown', oterAide, { once: true });
       scene.addEventListener('touchstart', oterAide, { once: true, passive: true });

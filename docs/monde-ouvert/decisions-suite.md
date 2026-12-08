@@ -73,9 +73,9 @@ validation).
   texte, export GLB). À essayer sur un personnage avant de générer les autres ; fiches personnages (4 vues) :
   https://claude.ai/artifact/QamefDVaqkzHj5k6EgmyNB.
 
-## Points à trancher (relevés par la session Claude Code le 8 décembre)
-- La quête mystère de Darius demande « un lutteur de rareté commune dans Mon équipe ». Or les lutteurs de rareté
-  commune sont tous dans la série de base, qui ne sera plus jouable dans l'équipe du monde ouvert : la quête devra
-  changer avant la 1.0 (par exemple : gagner avec la carte la moins rare de son équipe).
-- Mercato saisonnier : même question pour les cartes de la série de base (le joueur peut-il en recevoir ?).
-
+## Tranché le 8 décembre au soir (Corentin)
+- Quête mystère de Darius : « réussis 3 quêtes d'histoire avec, dans ton équipe, un lutteur de rareté épique ou
+  plus » (les communes, série de base, ne seront plus jouables). Histoire finie : un palier de saison sportive compte.
+- Mercato saisonnier : collection la plus récente = Noël ; le joueur choisit sa carte dans la collection Classique.
+- Quêtes des autres personnages : un booster au premier dialogue ; le forgeron, le gardien et le forain proposent
+  leur quête quand le joueur revient après les avoir perdus de vue ; le facteur juste après son premier dialogue.

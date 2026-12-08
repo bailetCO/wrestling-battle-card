@@ -155,16 +155,21 @@ Les 5 quêtes easter egg validées par Corentin (8 décembre) :
 
 | # | Personnage | Quête | État |
 |---|---|---|---|
-| 1 | Darius | Le premier adversaire : réussir 3 quêtes d'histoire avec un lutteur de rareté commune dans Mon équipe (histoire finie : un palier de saison sportive compte) | Codé |
-| 2 | Le facteur | La lettre perdue : relever le Défi du jour 3 jours d'affilée | À coder |
+| 1 | Darius | Le premier adversaire : réussir 3 quêtes d'histoire avec un lutteur de rareté épique ou plus dans Mon équipe (histoire finie : un palier de saison sportive compte) | Codé |
+| 2 | Le facteur | La lettre perdue : relever le Défi du jour 3 jours d'affilée. Il la propose juste après son premier dialogue (où il donne un booster) | À coder |
 | 3 | Le forgeron | Le marteau du champion : lui montrer deux cartes Champion du Monde à 3 étoiles | À coder |
 | 4 | Le gardien | Le casier n° 13 : franchir 3 paliers de la saison sportive en cours, puis prendre la récompense dans un casier caché à l'extérieur du bâtiment (casier « easter egg », verrouillé jusqu'à la quête réussie) | À coder |
 | 5 | Le forain | L'invité surprise : pendant un événement, finir 4 quêtes de cet événement | À coder |
 
+Comment les autres personnages proposent leur quête (Corentin, 8 décembre) : la première fois qu'on leur parle,
+ils donnent un booster. Le forgeron, le gardien et le forain proposent ensuite leur quête quand le joueur revient
+après s'être éloigné assez pour qu'ils ne soient plus visibles à l'écran ; le facteur la propose juste après la fin
+de son premier dialogue.
+
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 
-Le joueur donne un double d'une carte de la **collection** la plus récente et choisit une carte de même rareté
-d'une collection plus ancienne. Un échange par jour. Le transfert actuel (un double contre un lutteur proposé)
+Le joueur donne un double d'une carte de la **collection** la plus récente (aujourd'hui : Noël) et choisit une
+carte de même rareté dans la collection Classique (la série de base devient un livret, on n'y choisit pas). Un échange par jour. Le transfert actuel (un double contre un lutteur proposé)
 disparaît.
 
 ## Questions ouvertes (à poser à Corentin)

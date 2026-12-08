@@ -1876,7 +1876,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).
   Lui reparler ensuite lance sa **quête mystère** : une seule à la fois dans tout le jeu, 2 à 5 paliers, rappelée en
   haut du Tableau des quêtes. Première quête, easter egg n° 1 : « Le premier adversaire », réussir 3 quêtes
-  d'histoire avec un lutteur de rareté commune dans Mon équipe (histoire finie : un palier de saison sportive
+  d'histoire avec un lutteur de rareté épique ou plus dans Mon équipe (histoire finie : un palier de saison sportive
   franchi compte). Tant qu'elle est en cours, un **œuf scintillant** gravite autour du rond de Darius, à l'opposé
   du bouton JARVIS ; après `oeufInactiviteMs` (10 s) sans toucher l'écran, JARVIS le rattrape et le range : l'œuf
   devient un de ses deux choix (à la place de « Aide et support ») et JARVIS prévient le joueur à sa reprise.

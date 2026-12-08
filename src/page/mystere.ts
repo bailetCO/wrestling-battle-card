@@ -1,17 +1,23 @@
 // Félicitations de Darius et quêtes mystère (Corentin, 08/12/2026) : le lien entre les règles
 // (src/moteur/quete-mystere.ts) et la sauvegarde du joueur. Sans affichage.
-import { ID_DARIUS, LUTTEURS, REGLES, accepterQuete, feliciter, mystereVide, noterMystere, terminerQuete, type EtatMystere, type Hasard, type QueteMystere } from '../moteur';
-import { nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
+import { ID_DARIUS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, accepterQuete, feliciter, mystereVide, noterMystere, terminerQuete, type EtatMystere, type Hasard, type QueteMystere } from '../moteur';
+import { gradeDe, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { carteDarius, histoireFinie, legendaireOfferte } from './histoire';
 
 export const mystereDe = (c: Collection): EtatMystere => (c.mystere ??= mystereVide());
 
-const COMMUNES = new Set(LUTTEURS.filter((l) => l.rarete === 'commune').map((l) => l.id));
-export const equipeAvecCommune = (c: Collection) => !!c.equipe?.lutteurs.some((id) => COMMUNES.has(id));
+// Mon équipe a-t-elle un lutteur de la rareté demandée (épique) ou plus ? La rareté est celle de la carte aujourd'hui
+// (une carte montée par la fusion compte).
+export function equipeAvecEpique(c: Collection): boolean {
+  const min = NIVEAUX.indexOf(REGLES.mystere.rareteMin);
+  return !!c.equipe?.lutteurs.some((id) => {
+    try { return NIVEAUX.indexOf(niveauCarte(trouverLutteur(id), gradeDe(c, id))) >= min; } catch { return false; }
+  });
+}
 
-// `n` quêtes d'histoire viennent d'être réussies : elles comptent si Mon équipe a un lutteur de rareté commune.
+// `n` quêtes d'histoire viennent d'être réussies : elles comptent si Mon équipe a un lutteur épique ou plus.
 export function noterMystereHistoire(c: Collection, n: number): boolean {
-  return equipeAvecCommune(c) && noterMystere(mystereDe(c), 'histoireCommune', n);
+  return equipeAvecEpique(c) && noterMystere(mystereDe(c), 'histoireEpique', n);
 }
 // Histoire finie : un palier de saison sportive franchi compte comme une quête d'histoire.
 export const noterMystereSaison = (c: Collection) => histoireFinie(c) && noterMystereHistoire(c, 1);
