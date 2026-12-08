@@ -148,21 +148,44 @@ function remplirNoel(zone: HTMLElement) {
   });
 }
 
-// Événement Beach Wrestling Summer (07/12/2026) : pas de date de fin, l'administrateur le termine (ou le rouvre).
+// Événement Beach Wrestling Summer (07/12/2026) : pas de date de fin fixe. L'administrateur le termine tout de suite,
+// choisit son dernier jour (terminer plus tard ou prolonger, Corentin 08/12/2026), ou le laisse sans date de fin.
+// Stocké : `fin` = premier jour où l'événement est fini (src/page/beach.ts) ; affiché : le dernier jour (la veille).
+const decalerJour = (jour: string, n: number) => new Date(Date.parse(`${jour}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const jourLisible = (jour: string) => new Date(`${jour}T12:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function remplirBeach(zone: HTMLElement) {
   void chargerFinBeach().then((fin) => {
     if (!zone.isConnected) return;
     const jour = jourParis(maintenant());
     const avant = jour < EVENEMENT_BEACH.debut;
-    const etat = fin ? `terminé le ${fin}` : avant ? `commence le ${EVENEMENT_BEACH.debut}` : 'en cours';
-    zone.innerHTML = `<section class="bloc tb-bloc"><h2>Événement Beach <small>${etat}</small></h2>
-      <p class="note">Beach Wrestling Summer commence le ${EVENEMENT_BEACH.debut} et n'a pas de date de fin : il continue jusqu'à ce que tu le termines ici. Terminé : plus de cartes Beach dans les boosters, plus de boosters Beach à la Boutique, plus de quêtes ; les cartes gagnées restent aux joueurs.</p>
-      <button class="${fin ? 'principal' : 'secondaire'}" data-fin-beach>${fin ? 'Rouvrir l\'événement Beach' : 'Terminer l\'événement Beach (à partir d\'aujourd\'hui)'}</button>
+    const fini = !!fin && jour >= fin;
+    const dernier = fin ? decalerJour(fin, -1) : '';
+    const etat = fini ? `terminé (dernier jour : ${dernier})` : fin ? `${avant ? `commence le ${EVENEMENT_BEACH.debut}, ` : 'en cours, '}dernier jour le ${dernier}` : avant ? `commence le ${EVENEMENT_BEACH.debut}, sans date de fin` : 'en cours, sans date de fin';
+    const minDernier = jour < EVENEMENT_BEACH.debut ? EVENEMENT_BEACH.debut : jour;
+    zone.innerHTML = `<section class="bloc tb-bloc tb-beach"><h2>Événement Beach <small>${etat}</small></h2>
+      <p class="note">Beach Wrestling Summer commence le ${EVENEMENT_BEACH.debut}. Tu choisis ici quand il s'arrête : tout de suite, à une date (pour le terminer plus tard ou le prolonger), ou jamais tant que tu ne le décides pas. Terminé : plus de cartes Beach dans les boosters, plus de boosters Beach à la Boutique, plus de quêtes ; les cartes gagnées restent aux joueurs.</p>
+      <label class="tb-beach-date">Dernier jour de l'événement <input type="date" data-dernier-beach min="${minDernier}" value="${dernier && dernier >= minDernier ? dernier : ''}"></label>
+      <div class="tb-beach-boutons">
+        <button class="principal" data-date-beach>Enregistrer ce dernier jour</button>
+        ${fin ? '<button class="secondaire" data-sans-fin-beach>Sans date de fin (prolonger)</button>' : ''}
+        ${fini ? '' : '<button class="secondaire" data-fin-beach>Terminer aujourd\'hui</button>'}
+      </div>
       <p class="note tb-beach-msg" role="status"></p></section>`;
-    zone.querySelector<HTMLButtonElement>('[data-fin-beach]')!.addEventListener('click', (ev) => {
-      if (!fin && !confirm('Terminer l\'événement Beach pour tous les joueurs, à partir d\'aujourd\'hui ?')) return;
-      (ev.currentTarget as HTMLButtonElement).disabled = true;
-      changerFinBeach(fin ? null : jour).then(() => remplirBeach(zone)).catch((e) => { zone.querySelector('.tb-beach-msg')!.textContent = (e as Error).message; });
+    const msg = zone.querySelector<HTMLElement>('.tb-beach-msg')!;
+    const changer = (nouvelle: string | null, bouton: HTMLButtonElement) => {
+      bouton.disabled = true;
+      changerFinBeach(nouvelle).then(() => remplirBeach(zone)).catch((e) => { bouton.disabled = false; msg.textContent = (e as Error).message; });
+    };
+    zone.querySelector<HTMLButtonElement>('[data-date-beach]')!.addEventListener('click', (ev) => {
+      const choisi = zone.querySelector<HTMLInputElement>('[data-dernier-beach]')!.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(choisi) || choisi < minDernier) { msg.textContent = `Choisis un dernier jour à partir du ${minDernier}.`; return; }
+      if (!confirm(`L'événement Beach s'arrêtera après le ${jourLisible(choisi)}, pour tous les joueurs. D'accord ?`)) return;
+      changer(decalerJour(choisi, 1), ev.currentTarget as HTMLButtonElement);
+    });
+    zone.querySelector<HTMLButtonElement>('[data-sans-fin-beach]')?.addEventListener('click', (ev) => changer(null, ev.currentTarget as HTMLButtonElement));
+    zone.querySelector<HTMLButtonElement>('[data-fin-beach]')?.addEventListener('click', (ev) => {
+      if (!confirm('Terminer l\'événement Beach pour tous les joueurs, à partir d\'aujourd\'hui ?')) return;
+      changer(jour, ev.currentTarget as HTMLButtonElement);
     });
   });
 }

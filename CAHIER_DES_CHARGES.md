@@ -1524,8 +1524,9 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   coucher de soleil avec un reflet qui passe (Champion du Monde ; immobile si « réduire les animations »). Badge Beach au centre
   (`public/ui/beach/badge-beach.webp`, logo WBC en attendant), sans neige. Images : `public/beach/<nom>/<rareté>.webp` ; en
   attendant, l'image la plus haute de la carte classique de la personne (Noël pour StickiFlo, Créateur pour Johnny et Marwan).
-- **Événement** : à partir du **1er janvier 2027** (jours de Paris), **sans date de fin fixe** : l'administrateur le termine (ou le
-  rouvre) depuis le tableau de bord (Firestore `reglages/beach = { fin }` ; règle : seul l'administrateur l'écrit, champ `fin` vide ou AAAA-MM-JJ, accord de Corentin
+- **Événement** : à partir du **1er janvier 2027** (jours de Paris), **sans date de fin fixe** : depuis le tableau de bord,
+  l'administrateur le termine aujourd'hui, choisit son **dernier jour** (pour le terminer plus tard ou le **prolonger**), ou le
+  remet **sans date de fin** (Corentin, 08/12/2026) (Firestore `reglages/beach = { fin }`, `fin` = lendemain du dernier jour ; règle : seul l'administrateur l'écrit, champ `fin` vide ou AAAA-MM-JJ, accord de Corentin
   du 08/12/2026, active après la publication du soir). Avant le début, seul l'administrateur voit la série et
   les boosters Beach (aperçu). Les cartes gagnées restent ensuite. Le 1er janvier, il chevauche le dernier jour de Nemea (quêtes
   seulement) : pas de gêne.
@@ -1539,6 +1540,8 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     parfois +2 % ou +5 %) ou un objet de lutteur classique (niveau II : 25 % dans le rare, 50 % dans l'épique). Chances par
     carte affichées dans la Boutique ; Champion du Monde : **5 %** par carte dans le Beach rare, **8 %** dans le Beach épique
     (Corentin, 08/12/2026), jamais dans le Beach classique. Prix validés : 80, 200 et 400 pièces. Chiffres : `EVENEMENT_BEACH` (config).
+    **Un sachet peint par booster Beach** (`public/ui/boosters/beach-<type>.webp`, listé dans `SACHETS_BEACH_PEINTS`, à générer
+    dans ChatGPT : fiches `beach-sachet-*` du lot Beach) ; en attendant, le sachet ordinaire du même type avec « BEACH ».
 - **Annonce** : Darius présente l'événement une fois (dès le début), avec les chances en booster, les boosters Beach et chaque
   quête ; Cocoach le taquine. Fond : la scène du coucher de soleil (`histoire.webp`), en attendant un fond de plage.
 

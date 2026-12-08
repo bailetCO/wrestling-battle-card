@@ -55,8 +55,9 @@ Lots :
   `traite: false`) est à refaire avec sa remarque.
   Fiches `refaire-beach-<nom>-<rareté>-v2` (en fin de lot, 07/12/2026 : Quentin Épique, Resul Épique et Rare, Eric Épique, Jo Légendaire, Rifat Épique et Légendaire, Tony Épique) : joindre aussi
   l'image déjà générée (`joindreAussi`) ; sortie `generations/beach-<nom>/<rareté>-v2.png` (la plus récente remplace l'ancienne dans le jeu).
-  Fiches `beach-fond`, `beach-icone`, `beach-sachet` (08/12/2026, en fin de lot) : le fond d'écran de l'événement, l'icône de l'onglet
-  Beach et le sachet des boosters Beach. Sorties : `generations/beach/fond.png`, `icone.png`, `sachet.png`.
+  Fiches `beach-fond`, `beach-icone` et `beach-sachet-classique`, `-rare`, `-epique` (08/12/2026, en fin de lot) : le fond d'écran de
+  l'événement, l'icône de l'onglet Beach et un sachet par booster Beach (à faire dans ChatGPT, choix de Corentin). Sorties :
+  `generations/beach/fond.png`, `icone.png`, `sachet-classique.png`, `sachet-rare.png`, `sachet-epique.png`.
 - `yalouz.json` (07/12/2026) : Yalouz père et Yanis, sponsors (marque Yalouz, accord donné pour leur image et leurs produits).
   D'abord les 2 cartes Créateur (référence du visage pour tout le reste), puis par personne : Classique (3 niveaux), Noël (stand
   Yalouz du marché de Noël WBC, Légendaire et Champion), carte de l'événement Yalouz (Épique, Légendaire, Champion), 5 cartes Beach

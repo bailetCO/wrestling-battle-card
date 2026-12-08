@@ -4239,3 +4239,7 @@ body.chrono-urgent .combat .choisis-vite {
 .beach-quetes li small { display: block; text-indent: 0; opacity: .8; }
 .beach-quetes li.faite { opacity: .65; }
 .beach-quetes li i { font-style: normal; color: #ffd166; display: inline-block; width: 1.2em; text-indent: 0; }
+/* Tableau de bord, événement Beach (08/12/2026) : choix du dernier jour. */
+.tb-beach-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
+.tb-beach-date input { font: inherit; padding: 6px 8px; border-radius: 8px; }
+.tb-beach-boutons { display: flex; flex-wrap: wrap; gap: 8px; }

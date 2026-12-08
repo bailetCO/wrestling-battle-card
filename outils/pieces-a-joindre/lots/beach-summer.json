@@ -4220,17 +4220,53 @@
    "sortie": "generations/beach/icone.png"
   },
   {
-   "id": "beach-sachet",
-   "nom": "Sachet du booster Beach",
+   "id": "beach-sachet-classique",
+   "nom": "Sachet du Booster Beach",
    "groupe": "Interface Beach",
-   "quoi": "Sachet de booster (1024 × 1536), fond gris #808080",
-   "prompt": "Tu vas créer le SACHET des boosters Beach de Wrestling Battle Card (le paquet que le joueur déchire pour ouvrir ses cartes), dans le même modèle que les sachets joints (images 1 et 2) : même forme, même emballage métallisé brillant, bords dentelés en haut et en bas, une grande fenêtre centrale avec une scène de combat.\n- Couleurs de l'été : emballage turquoise et sable doré, reflets irisés, liserés or (#E8B64C), petits soleils et feuilles de palmier à la place des flocons.\n- Dans la fenêtre : deux lutteurs inventés en corps à corps sur le sable d'un cercle de beach wrestling au coucher du soleil (maillot rouge contre maillot bleu), la mer et des palmiers derrière, gerbes de sable.\n- Le badge joint (image 3) petit, en bas de la fenêtre, comme le nœud du sachet de Noël.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme les images jointes).\n- Aucun mot, aucune lettre, aucun chiffre (le jeu écrit lui-même le nom du booster).\n- Format VERTICAL 1024 × 1536, le sachet centré et droit, fond GRIS UNI #808080 autour (il sera détouré).",
-   "note": "Remplace le sachet épique utilisé en attendant (SACHET_BEACH_PEINT dans config.ts).",
+   "quoi": "Sachet de booster (1024 × 1536), fond gris #808080 — 80 pièces, 1 carte",
+   "prompt": "Tu vas créer le SACHET du « Booster Beach » de Wrestling Battle Card (le paquet que le joueur déchire pour ouvrir ses cartes, vendu 80 pièces, 1 carte), dans le même modèle que le sachet joint (image 1) : même forme, même emballage métallisé brillant, mêmes bandes vides en haut et en bas (le jeu y écrit le nom), bords dentelés en haut et en bas, une grande fenêtre centrale avec une scène de combat.\n- Emballage : emballage sable doré et blanc nacré, reflets discrets, liserés turquoise, simple et lumineux (le plus modeste des trois).\n- Dans la fenêtre : un lutteur inventé qui fait une projection dans le sable en plein midi, une vague derrière.\n- Le badge joint (image 2) petit, en bas de la fenêtre.\n- Les trois sachets Beach (Booster Beach, Rare, Épique) forment une famille : même forme et même badge, seules les couleurs et la scène changent, du plus simple au plus précieux.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme l'image 1).\n- Aucun mot, aucune lettre, aucun chiffre, aucun logo autre que le badge joint.\n- Format VERTICAL 1024 × 1536, le sachet centré et droit, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "Remplacera le sachet classique ordinaire pour ce booster (SACHETS_BEACH_PEINTS dans config.ts, fichier public/ui/boosters/beach-classique.webp).",
    "pieces": [
     [
-     "Sachet du booster Noël (modèle)",
-     "public/ui/boosters/noel.webp"
+     "Sachet du booster classique (modèle)",
+     "public/ui/boosters/classique.webp"
     ],
+    [
+     "Badge Summer Collection",
+     "public/ui/beach/badge-beach.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/beach/sachet-classique.png"
+  },
+  {
+   "id": "beach-sachet-rare",
+   "nom": "Sachet du Booster Beach Rare",
+   "groupe": "Interface Beach",
+   "quoi": "Sachet de booster (1024 × 1536), fond gris #808080 — 200 pièces, 3 cartes",
+   "prompt": "Tu vas créer le SACHET du « Booster Beach Rare » de Wrestling Battle Card (le paquet que le joueur déchire pour ouvrir ses cartes, vendu 200 pièces, 3 cartes), dans le même modèle que le sachet joint (image 1) : même forme, même emballage métallisé brillant, mêmes bandes vides en haut et en bas (le jeu y écrit le nom), bords dentelés en haut et en bas, une grande fenêtre centrale avec une scène de combat.\n- Emballage : emballage turquoise et bleu lagon, reflets irisés, liserés argent, petites vagues et coquillages à la place des flocons (plus riche que le Booster Beach).\n- Dans la fenêtre : deux lutteurs inventés en corps à corps au bord de l'eau, gerbes d'écume et de sable, l'après-midi.\n- Le badge joint (image 2) petit, en bas de la fenêtre.\n- Les trois sachets Beach (Booster Beach, Rare, Épique) forment une famille : même forme et même badge, seules les couleurs et la scène changent, du plus simple au plus précieux.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme l'image 1).\n- Aucun mot, aucune lettre, aucun chiffre, aucun logo autre que le badge joint.\n- Format VERTICAL 1024 × 1536, le sachet centré et droit, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "Remplacera le sachet rare ordinaire pour ce booster (SACHETS_BEACH_PEINTS dans config.ts, fichier public/ui/boosters/beach-rare.webp).",
+   "pieces": [
+    [
+     "Sachet du booster rare (modèle)",
+     "public/ui/boosters/rare.webp"
+    ],
+    [
+     "Badge Summer Collection",
+     "public/ui/beach/badge-beach.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/beach/sachet-rare.png"
+  },
+  {
+   "id": "beach-sachet-epique",
+   "nom": "Sachet du Booster Beach Épique",
+   "groupe": "Interface Beach",
+   "quoi": "Sachet de booster (1024 × 1536), fond gris #808080 — 400 pièces, 5 cartes",
+   "prompt": "Tu vas créer le SACHET du « Booster Beach Épique » de Wrestling Battle Card (le paquet que le joueur déchire pour ouvrir ses cartes, vendu 400 pièces, 5 cartes), dans le même modèle que le sachet joint (image 1) : même forme, même emballage métallisé brillant, mêmes bandes vides en haut et en bas (le jeu y écrit le nom), bords dentelés en haut et en bas, une grande fenêtre centrale avec une scène de combat.\n- Emballage : emballage violet profond et orange coucher de soleil, reflets or (#E8B64C) très brillants, petits soleils et feuilles de palmier dorées, éclats lumineux (le plus précieux des trois).\n- Dans la fenêtre : deux lutteurs inventés en plein assaut dans un cercle de beach wrestling au coucher du soleil (maillot rouge contre maillot bleu), la mer et des palmiers derrière, gerbes de sable dorées.\n- Le badge joint (image 2) petit, en bas de la fenêtre.\n- Les trois sachets Beach (Booster Beach, Rare, Épique) forment une famille : même forme et même badge, seules les couleurs et la scène changent, du plus simple au plus précieux.\n- Style du jeu : illustration peinte façon manga sportif, contours encrés, couleurs franches et lumineuses, reflets brillants (comme l'image 1).\n- Aucun mot, aucune lettre, aucun chiffre, aucun logo autre que le badge joint.\n- Format VERTICAL 1024 × 1536, le sachet centré et droit, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "Remplacera le sachet epique ordinaire pour ce booster (SACHETS_BEACH_PEINTS dans config.ts, fichier public/ui/boosters/beach-epique.webp).",
+   "pieces": [
     [
      "Sachet du booster épique (modèle)",
      "public/ui/boosters/epique.webp"
@@ -4241,7 +4277,7 @@
     ]
    ],
    "joindreAussi": [],
-   "sortie": "generations/beach/sachet.png"
+   "sortie": "generations/beach/sachet-epique.png"
   }
  ]
 }

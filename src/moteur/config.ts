@@ -1811,7 +1811,9 @@ export const ILLUSTRATIONS_BEACH_FAITES: string[] = ['cocoach-champion', 'cocoac
 // public/ui/beach/badge-beach.webp (BADGE_BEACH_PEINT), sinon le logo WBC.
 export const CADRES_BEACH_PEINTS: NiveauCarte[] = ['commune', 'rare', 'epique', 'legendaire', 'champion'];
 export const BADGE_BEACH_PEINT = true;
-export const SACHET_BEACH_PEINT = false; // public/ui/boosters/beach.webp, sinon le sachet épique
+// Sachets peints des 3 boosters Beach (Corentin, 08/12/2026 : un par booster, à générer avec ChatGPT) :
+// public/ui/boosters/beach-<type>.webp pour chaque type listé ici ; sinon le sachet ordinaire du même type.
+export const SACHETS_BEACH_PEINTS: ('classique' | 'rare' | 'epique')[] = [];
 export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
   const cl = e.classique ? SERIE_CLASSIQUE.find((x) => x.id === e.classique)! : null;
   const noel = e.noel ? SERIE_NOEL.find((x) => x.id === e.noel)! : null;
