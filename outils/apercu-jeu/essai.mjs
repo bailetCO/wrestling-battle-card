@@ -17,6 +17,7 @@
 // Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
 //
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
+//   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
@@ -440,6 +441,47 @@ if (process.env.MYSTERE) {
   console.log('mystère (fin) :', JSON.stringify(await mystere()));
   await bilan();
 }
+// EDITION=1 : le stand « édition limitée » Nemea chez le forain de la Boutique (visible d'avance dans l'aperçu).
+// Trois objets à l'affiche, au moins un en vente et un en rupture ; un achat : les pièces partent, l'objet est noté
+// « Acheté », un objet en rupture ne s'achète pas.
+if (process.env.EDITION) {
+  const boutique = ile.objets.find((x) => x.interieur === 'boutique');
+  const forain = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-evenement-2'); // Johnny : pas de cadeau de première rencontre à prendre d'abord
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  await va(boutique.porte); await p.tap('.monde-bulle'); await pause(900); await va(forain.porte); await pause(500);
+  const choix = await p.$('.monde-carte .mc-choix button:has-text("Édition limitée")');
+  verifier(choix, 'Édition limitée : le forain ne la propose pas');
+  verifier((await p.textContent('.monde-carte'))?.includes('prix doublé'), 'Édition limitée : le forain n\'annonce pas le prix doublé');
+  await photo('edition-forain');
+  if (choix) await choix.tap();
+  await pause(1500);
+  const lire = () => p.evaluate(() => ({
+    vente: [...document.querySelectorAll('[data-objet-edition]')].map((b) => ({ id: b.dataset.objetEdition, prix: parseInt(b.textContent, 10), h: b.getBoundingClientRect().height, bloque: b.disabled })),
+    rupture: [...document.querySelectorAll('.obj-rupture button')].map((b) => ({ texte: b.textContent.trim(), bloque: b.disabled })),
+    achetes: [...document.querySelectorAll('.boutique-objets .obj-ligne button')].filter((b) => b.textContent.trim() === 'Acheté').length,
+  }));
+  const avant = await lire(), piecesAvant = (await sauve()).dollars;
+  console.log('édition limitée :', JSON.stringify(avant));
+  verifier(avant.vente.length + avant.rupture.length === 3, `Édition limitée : pas 3 objets à l'affiche (${avant.vente.length} en vente, ${avant.rupture.length} en rupture)`);
+  verifier(avant.vente.length >= 1 && avant.vente.length <= 2 && avant.rupture.length >= 1, 'Édition limitée : il faut 1 ou 2 objets en vente et le reste en rupture');
+  verifier(avant.rupture.every((r) => r.bloque && r.texte === 'En rupture'), 'Édition limitée : un objet en rupture a un bouton actif');
+  verifier(avant.vente.every((v) => v.prix === 80 || v.prix === 200), 'Édition limitée : un prix n\'est pas doublé (80 ou 200 attendus)');
+  verifier(avant.vente.every((v) => v.h >= 40), 'Édition limitée : bouton d\'achat trop petit pour le doigt');
+  await photo('edition-stand');
+  if (avant.vente[0]) {
+    await p.evaluate(() => document.querySelector('[data-objet-edition]').scrollIntoView({ block: 'center' }));
+    await p.tap('[data-objet-edition]'); await pause(900);
+    const c = await sauve(), apres = await lire();
+    console.log('après achat :', JSON.stringify({ editions: c.editions, pieces: [piecesAvant, c.dollars], apres }));
+    verifier(c.dollars === piecesAvant - avant.vente[0].prix, `Édition limitée : les pièces ne suivent pas (${piecesAvant} → ${c.dollars})`);
+    verifier((c.objets?.[avant.vente[0].id] ?? 0) >= 1, 'Édition limitée : l\'objet n\'est pas dans l\'inventaire');
+    verifier(c.editions?.nemea?.achats?.[avant.vente[0].id] === 1, 'Édition limitée : l\'achat de la semaine n\'est pas noté');
+    verifier(apres.achetes === 1 && apres.vente.length === avant.vente.length - 1, 'Édition limitée : l\'objet acheté n\'est pas marqué « Acheté »');
+    await photo('edition-achete');
+  }
+  await bilan();
+}
+
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué
 // jusqu'au bout (gagné ou perdu : le message et la sauvegarde doivent suivre), le retour au même endroit, puis sa
 // fenêtre au dernier affrontement (5/5) et quand la journée est finie.

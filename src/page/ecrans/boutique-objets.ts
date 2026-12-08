@@ -14,7 +14,8 @@ import { evenementNemeaEnCours } from '../marques';
 import { evenementNoelEnCours, jetonsDe } from '../noel';
 import { boutiqueNoelOuverte } from '../noel-en-ligne';
 import { effetObjet, nbObjets, nomObjet, reglesSerie, reglesSerieNemea } from '../objets';
-import { acheterObjetNemeaDuJour, acheterObjetStand, objetNemeaDuJour, objetNemeaPris, objetsAuStand, prixObjetNemea } from '../objets-nemea';
+import { acheterEditionNemea, acheterObjetStand, afficheNemea, editionNemeaOuverte, editionNemeaPrise, objetsAuStand, prixEditionNemea, prixObjetNemea } from '../objets-nemea';
+import { versionApercu } from '../canal';
 import { acheterObjetMarche, objetsAuMarche, prixObjetMarche } from '../objets-noel';
 import { passActif } from '../pass';
 import { S, echap } from './commun';
@@ -31,11 +32,18 @@ const dateCourte = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString(
 const PIECE = icone('piece', 'prix-ico');
 
 // Stand Nemea ouvert (pendant l'événement, ou aperçu de l'administrateur avant).
-const standNemea = (jour: string) => evenementNemeaEnCours(jour) || (jour < EVENEMENT_NEMEA.debut && estAdmin());
+// L'onglet Nemea : le stand pendant l'événement, l'édition limitée après (prix doublé, objets en rupture), sinon
+// l'aperçu du stand pour l'administrateur avant l'événement. Rien : onglet fermé.
+export function modeNemea(jour: string): 'stand' | 'edition' | null {
+  if (evenementNemeaEnCours(jour)) return 'stand';
+  if (editionNemeaOuverte(jour, versionApercu)) return 'edition';
+  return jour < EVENEMENT_NEMEA.debut && estAdmin() ? 'stand' : null;
+}
+const standNemea = (jour: string) => modeNemea(jour) === 'stand';
 // Un onglet est actif seulement pendant son événement.
 export function ongletActif(o: OngletObjets, jour: string): boolean {
   if (o === 'classique') return true;
-  if (o === 'nemea') return standNemea(jour) || objetNemeaDuJour(jour) !== null;
+  if (o === 'nemea') return modeNemea(jour) !== null;
   return evenementNoelEnCours(jour);
 }
 
@@ -61,9 +69,12 @@ function contenuNemea(jour: string): string {
     return `<p class="note"><b>Stand Nemea</b> jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}${avant ? ' <small>(aperçu administrateur)</small>' : ''}. Bonus de série : ${reglesSerieNemea()}. Les objets III se gagnent avec les quêtes Nemea.</p>
       <div class="obj-choix">${lignes}</div>`;
   }
-  const id = objetNemeaDuJour(jour)!;
-  return `<p class="note"><b>Objet Nemea du week-end</b> : un achat aujourd'hui. Les objets Nemea reviennent un week-end sur deux.</p>
-    <div class="obj-choix">${ligne(id, boutonPieces(prixObjetNemea(id)!, 'data-objet-nemea-jour', objetNemeaPris(S.collection, jour)))}</div>`;
+  const E = EVENEMENT_NEMEA.objets.editionLimitee;
+  const lignes = afficheNemea(jour).map((o) => o.enVente
+    ? ligne(o.id, boutonPieces(prixEditionNemea(o.id)!, `data-objet-edition="${o.id}"`, editionNemeaPrise(S.collection, jour, o.id)))
+    : `<div class="obj-rupture">${ligne(o.id, '<button class="secondaire petit-bouton" disabled>En rupture</button>')}</div>`).join('');
+  return `<p class="note"><b>Édition limitée Nemea</b> : les derniers objets de l'événement, ${E.aLaffiche} par semaine, au prix doublé. Certains sont en rupture selon les jours : repasse demain ! Un exemplaire de chaque par semaine, nouveaux objets lundi.${jour < E.depuis ? ' <small>(aperçu d\'essai)</small>' : ''}</p>
+    <div class="obj-choix">${lignes}</div>`;
 }
 
 // Onglet Noël : rempli quand on sait si le Marché est ouvert (lecture en ligne).
@@ -122,10 +133,10 @@ export function brancherBoutiqueObjets(racine: ParentNode, jour: string, refaire
     // Aperçu administrateur avant l'événement : on montre le stand, l'achat reste fermé.
     apres(acheterObjetStand(S.collection, id, jour), id);
   }));
-  racine.querySelector('[data-objet-nemea-jour]')?.addEventListener('click', () => {
-    const id = objetNemeaDuJour(jour)!;
-    apres(acheterObjetNemeaDuJour(S.collection, jour), id);
-  });
+  racine.querySelectorAll<HTMLButtonElement>('[data-objet-edition]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.objetEdition!;
+    apres(acheterEditionNemea(S.collection, id, jour, versionApercu), id);
+  }));
   const zone = racine.querySelector<HTMLElement>('[data-objets-noel]');
   if (zone) void boutiqueNoelOuverte().then((ouvert) => {
     if (!zone.isConnected) return;

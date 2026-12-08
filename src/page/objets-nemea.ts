@@ -3,11 +3,11 @@
 // - Chaque quête Nemea donne un objet Nemea (I, II ou III) en plus de l'exemplaire de sa carte.
 // - Un défi du jour réussi pendant l'événement donne un objet Nemea I, tiré d'après la date.
 // - Le stand Nemea vend les objets Nemea I et II en pièces pendant l'événement.
-// - Après l'événement, un week-end sur deux, la boutique propose un objet Nemea du jour (un achat par jour).
+// - Après l'événement : le stand « édition limitée » (3 objets par semaine, prix doublé, certains en rupture).
 // Rattrapage : `donnerObjetsNemea` donne une seule fois chaque objet des récompenses déjà réussies ; il est appelé à
 // chaque passage sur l'accueil, comme pour Noël.
 
-import { EVENEMENT_NEMEA as E, OBJETS_NEMEA, REGLES, lireObjet } from '../moteur';
+import { EVENEMENT_NEMEA as E, OBJETS_NEMEA, REGLES, lireObjet, achatsEdition, afficheEdition, editionOuverte, noterAchatEdition, prixEdition, refusEdition, type ObjetEdition } from '../moteur';
 import type { Collection } from './collection';
 import { lireDefiJour } from './defi-jour-regles';
 import { evenementNemeaEnCours } from './marques';
@@ -49,8 +49,7 @@ export function donnerObjetsNemea(c: Collection, jour: string): string[] {
 export const objetsAuStand = () => OBJETS_NEMEA.filter((id) => OB.stand[lireObjet(id)!.niveau] !== undefined);
 export const prixObjetNemea = (id: string): number | undefined => (lireObjet(id)?.marque === 'nemea' ? OB.stand[lireObjet(id)!.niveau] : undefined);
 
-function payer(c: Collection, id: string): string | null {
-  const prix = prixObjetNemea(id);
+function payer(c: Collection, id: string, prix = prixObjetNemea(id)): string | null {
   if (prix === undefined) return 'Cet objet ne s’achète pas.';
   if ((c.objets[id] ?? 0) >= REGLES.objets.maxInventaire) return 'Tu en as déjà le maximum.';
   if (c.dollars < prix) return `Il te faut ${prix} pièces (tu as ${c.dollars} pièces).`;
@@ -66,33 +65,24 @@ export function acheterObjetStand(c: Collection, id: string, jour: string): stri
   return payer(c, id);
 }
 
-// ---------- Retours dans la boutique (après l'événement) ----------
+// ---------- Stand « édition limitée » (après l'événement) ----------
+// Règles dans src/moteur/edition-limitee.ts ; remplace l'objet Nemea du week-end (Corentin, 08/12/2026).
 
-const JOUR_MS = 86_400_000;
-// Week-end de retour : samedi ou dimanche, à partir de `depuis` (un samedi), une semaine sur `toutesLesSemaines`.
-export function weekEndNemea(jour: string): boolean {
-  const ecart = Math.round((Date.parse(`${jour}T12:00:00Z`) - Date.parse(`${OB.retours.depuis}T12:00:00Z`)) / JOUR_MS);
-  if (!(ecart >= 0)) return false;
-  return ecart % 7 <= 1 && Math.floor(ecart / 7) % OB.retours.toutesLesSemaines === 0;
-}
+const EL = OB.editionLimitee;
+// `apercu` : l'aperçu d'essai du monde ouvert montre le stand avant son ouverture, pour l'essayer.
+export const editionNemeaOuverte = (jour: string, apercu = false): boolean =>
+  editionOuverte(EL, jour, E) || (apercu && jour < EL.depuis && !evenementNemeaEnCours(jour));
+export const afficheNemea = (jour: string): ObjetEdition[] => afficheEdition(EL, objetsAuStand(), jour, 'nemea');
+export const prixEditionNemea = (id: string): number | undefined => { const p = prixObjetNemea(id); return p === undefined ? undefined : prixEdition(EL, p); };
+export const editionNemeaPrise = (c: Collection, jour: string, id: string): boolean => achatsEdition(c.editions?.nemea, jour, id) >= EL.parRotation;
 
-// L'objet Nemea du jour dans la boutique (I ou II, le même pour tous), ou null hors des week-ends de retour.
-export function objetNemeaDuJour(jour: string): string | null {
-  if (!weekEndNemea(jour)) return null;
-  const liste = objetsAuStand();
-  return liste[hacher(`boutique-${jour}`) % liste.length];
-}
-
-export const objetNemeaPris = (c: Collection, jour: string) => c.boutique.jour === jour && c.boutique.objetNemea === true;
-
-// Achat de l'objet Nemea du jour : null si c'est fait, sinon la raison.
-export function acheterObjetNemeaDuJour(c: Collection, jour: string): string | null {
-  const id = objetNemeaDuJour(jour);
-  if (!id) return 'Pas d’objet Nemea en boutique aujourd’hui.';
-  if (objetNemeaPris(c, jour)) return 'Déjà acheté aujourd’hui : reviens au prochain week-end Nemea !';
-  const pb = payer(c, id);
+// Achat à l'édition limitée : null si c'est fait, sinon la raison.
+export function acheterEditionNemea(c: Collection, id: string, jour: string, apercu = false): string | null {
+  if (!editionNemeaOuverte(jour, apercu)) return 'Le stand édition limitée est fermé.';
+  const refus = refusEdition(EL, afficheNemea(jour), c.editions?.nemea, jour, id);
+  if (refus) return refus;
+  const pb = payer(c, id, prixEditionNemea(id));
   if (pb) return pb;
-  if (c.boutique.jour !== jour) c.boutique = { jour, offre: false, cartes: [] };
-  c.boutique.objetNemea = true;
+  c.editions = { ...c.editions, nemea: noterAchatEdition(c.editions?.nemea, jour, id) };
   return null;
 }

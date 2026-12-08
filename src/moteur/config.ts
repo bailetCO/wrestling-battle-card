@@ -1863,9 +1863,11 @@ export const EVENEMENT_NEMEA = {
     } as Record<string, string>,
     defiDuJour: 1, // niveau de l'objet Nemea tiré d'après la date pour un défi du jour réussi pendant l'événement
     stand: { 1: 40, 2: 100 } as Record<number, number>, // prix en pièces au stand Nemea (pendant l'événement ; pas de III)
-    // Après l'événement : un objet Nemea du jour dans la boutique, le samedi et le dimanche, un week-end sur deux
-    // à partir de `depuis` (un samedi), au prix du stand, un achat par jour.
-    retours: { depuis: '2027-01-02', toutesLesSemaines: 2 },
+    // Après l'événement : le stand « édition limitée » (Corentin, 08/12/2026 ; remplace l'objet Nemea du week-end).
+    // Ouvert à partir de `depuis`, sauf pendant l'événement. Chaque semaine `aLaffiche` objets, au prix du stand
+    // multiplié par `prixFois` ; un jour sur deux `enVente[0]` s'achètent (les autres « en rupture »), l'autre jour
+    // `enVente[1]` ; `parRotation` achat de chaque objet par semaine. Règles : src/moteur/edition-limitee.ts.
+    editionLimitee: { depuis: '2027-01-02', prixFois: 2, aLaffiche: 3, enVente: [1, 2], parRotation: 1 },
   },
 };
 

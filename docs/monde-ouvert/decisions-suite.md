@@ -119,3 +119,9 @@ validation).
   qu'il y a au moins 2 images par personne.
 - Corentin (8 décembre) : Malik avec le coach : validé ; ses combats hors Carrière et jetons : validé ; alerte sur
   Malik et la Maison du club tant qu'il reste des affrontements : validé et codé.
+- Corentin (8 décembre), stands « édition limitée » : 3 objets à l'affiche par semaine (changés le lundi) ; un jour
+  sur deux 1 en vente et 2 en rupture, l'autre jour 2 en vente et 1 en rupture ; un exemplaire de chaque par semaine ;
+  seulement des objets (pas de cartes) ; Yalouz quand son événement existera ; la règle « objet Nemea un week-end sur
+  deux » est remplacée par ce stand ; ouverture le 2 janvier 2027, visible avant dans l'aperçu seulement. Choix de
+  Claude : les objets en vente tournent de jour en jour parmi les 3. À revoir : la nouveauté déjà publiée (0.110.0)
+  annonce encore « un week-end sur deux » (`src/page/nouveautes.ts`), texte d'historique laissé tel quel.

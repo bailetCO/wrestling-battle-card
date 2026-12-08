@@ -285,8 +285,11 @@ test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entièr
 
 // ---------- Finitions de l'étape B ----------
 test('petite fenêtre : jamais plus de choixMax choix par élément', () => {
-  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets)
-    assert.ok(choixDe(b).length <= REGLES.monde.choixMax, `${lieu.id}/${b.id} : ${choixDe(b).length} choix`);
+  // Le stand Nemea (pendant l'événement) et son édition limitée (après) ne sont jamais ouverts en même temps.
+  for (const lieu of Object.values(LIEUX)) for (const b of lieu.objets) for (const sans of ['nemea', 'nemea-edition']) {
+    const n = choixDe(b).filter((c) => c.evenement !== sans).length;
+    assert.ok(n <= REGLES.monde.choixMax, `${lieu.id}/${b.id} : ${n} choix`);
+  }
 });
 
 test('étiquettes : deux noms qui se chevauchent deviennent des icônes, les autres gardent leur nom', () => {

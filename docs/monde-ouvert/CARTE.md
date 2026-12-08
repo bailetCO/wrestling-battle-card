@@ -210,8 +210,12 @@ jour : ordinateur facile, normal, fort, puis fort avec sa carte Légendaire, pui
 tout repart de zéro le lendemain (`REGLES.malik`, règles dans `src/moteur/malik.ts`). Ces combats ne comptent ni pour
 la Carrière ni pour les jetons ; ils comptent pour les quêtes comme un combat rapide. Malik et la Maison du club
 sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
-Validé, pas encore codé : Mika, Christophe, David (quand la Carrière, l'École et le Pôle auront leur lieu), stands
-« édition limitée ».
+**Stand « édition limitée » Nemea** (codé le 8 décembre) : hors événement, Marwan et Johnny proposent « Édition
+limitée Nemea » : 3 objets par semaine au prix doublé, 1 en vente et 2 en rupture un jour, 2 en vente et 1 en rupture
+le lendemain, un exemplaire de chaque par semaine (détails dans le cahier des charges, « Objets Nemea »). Ouvert à
+partir du 2 janvier 2027 ; visible d'avance dans l'aperçu d'essai. Le cadeau et la quête mystère des forains restent
+liés aux vrais événements. Yalouz : même stand quand son événement existera.
+Validé, pas encore codé : Mika, Christophe, David (quand la Carrière, l'École et le Pôle auront leur lieu).
 
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 

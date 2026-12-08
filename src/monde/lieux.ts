@@ -14,7 +14,9 @@ function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]
 // Ce que propose le stand d'événement (ses deux forains proposent la même chose).
 const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
   { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
-  { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' }];
+  { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' },
+  // Hors événement : les restes du dernier événement Nemea, prix doublé, certains en rupture (src/moteur/edition-limitee.ts).
+  { nom: 'Édition limitée Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea-edition' }];
 
 export const LIEUX: Record<string, Lieu> = {
   ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },

@@ -1553,7 +1553,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     pour tous) : **3 objets, 6 avec le Pass Lutteur** (les 3 premiers sont les mêmes). **I = 30 pièces, II = 80
     pièces**, chacun **une fois par jour** ; les III ne s'achètent pas (`REGLES.objets.boutique`, sauvegarde
     `boutique.objets`, logique `src/page/boutique-objets.ts`).
-  - **Nemea** : le stand Nemea pendant l'événement (26/12 → 01/01), puis l'objet Nemea du week-end (voir « Objets Nemea »).
+  - **Nemea** : le stand Nemea pendant l'événement (26/12 → 01/01), puis le stand « édition limitée » (voir « Objets Nemea »).
   - **Noël** : pendant l'événement de Noël, quand le Marché est ouvert, les objets I et II en jetons de Noël (prix
     du Marché). La ligne « Objets de lutteur » du Marché de Noël (« Voir ») ouvre cet onglet.
 - Écran : `src/page/ecrans/boutique-objets.ts`.
@@ -1610,7 +1610,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   III 48,7 % : effet presque nul (comme le casque), car la chance de réussite est de 100 % tant que l'endurance reste
   au-dessus de la moitié. À revoir avec le rééquilibrage des objets.
 - Collection d'objets **Nemea** : faite en 0.106.0 (voir « Objets Nemea »). Restent : quêtes de l'événement Nemea,
-  défi du jour, stand en pièces, retours ponctuels dans la boutique du week-end après l'événement.
+  défi du jour, stand en pièces, puis stand « édition limitée » après l'événement.
 
 ## Équilibre des objets et zones d'endurance (0.105.0, Corentin, 06/12/2026)
 - **Règle des 3 zones** (voir Système de combat, Précision) : verte 100 %, orange 85 %, rouge 60 %.
@@ -1679,9 +1679,17 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Stand Nemea** (Boutique, « Objets de lutteur », onglet **Nemea**, depuis 0.110.0 ; le bouton « Ouvrir le stand »
   de l'onglet Marques & Sponsors y mène ; pendant l'événement ; aperçu pour l'administrateur avant, sans achat possible) : les 20 objets Nemea I et II, **I = 40 pièces, II = 100 pièces**, sans
   limite (jusqu'à 99 exemplaires). Les III ne s'achètent pas.
-- **Après l'événement** : le samedi et le dimanche, **un week-end sur deux** à partir du samedi 2 janvier 2027, la
-  boutique (onglet Nemea des objets de lutteur, depuis 0.110.0) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
-  achat par jour** (`boutique.objetNemea` dans la sauvegarde).
+- **Après l'événement : stand « édition limitée »** (Corentin, 08/12/2026 ; remplace l'objet Nemea du week-end, un
+  week-end sur deux, prévu avant). À partir du 2 janvier 2027, hors événement Nemea, l'onglet Nemea des objets de
+  lutteur (et les forains Marwan et Johnny dans la Boutique du monde, choix « Édition limitée Nemea ») montre
+  **3 objets Nemea par semaine** (I ou II, les mêmes pour tous, changés le lundi), au **prix doublé** (80 et
+  200 pièces). **Un jour sur deux, 1 est en vente et 2 sont « en rupture »** (affichés, grisés, impossibles à
+  acheter) ; **l'autre jour, 2 en vente et 1 en rupture** ; ceux qui sont en vente tournent de jour en jour. **Un
+  exemplaire de chaque objet par semaine.** Pendant l'événement, le stand normal reprend, aux prix normaux. Chiffres :
+  `EVENEMENT_NEMEA.objets.editionLimitee` ; règles : `src/moteur/edition-limitee.ts` ; achats de la semaine :
+  `editions.nemea` dans la sauvegarde ; tests : `tests/edition-limitee.test.ts`. Dans l'aperçu d'essai du monde
+  ouvert seulement, le stand est visible avant le 2 janvier pour l'essayer. Yalouz aura le même stand quand son
+  événement existera.
 
 ### Fondateurs de Nemea : Marwan et Johnny (0.108.0, Corentin, 06/12/2026)
 - Les deux fondateurs de la marque (accord donné pour leur image) rejoignent la collection Marques & Sponsors :

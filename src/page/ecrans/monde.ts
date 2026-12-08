@@ -29,7 +29,7 @@ import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { jouer, vibrer } from '../son';
 import { fenetreNouveautes } from './beta';
-import { choisirOngletObjets, ongletActif } from './boutique-objets';
+import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
@@ -230,6 +230,7 @@ function fondDuChoix(c: Choix): string | null {
 
 function agir(c: Choix, titre: string) {
   if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
+  if (c.evenement === 'nemea-edition') choisirOngletObjets('nemea');
   if (c.ecran) return ouvrirSection(titre, c.ecran, c.partie ?? null);
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
@@ -346,11 +347,14 @@ function ouvrirPetite(f: Petite) {
 }
 
 // Ce que le joueur a à récupérer (cadeau du jour, récompenses fermées).
-const EVENEMENTS = ['noel', 'nemea'] as const;
-const evenementsActifs = (): string[] => { const jour = jourDe(); return EVENEMENTS.filter((x) => ongletActif(x, jour)); };
+// Les événements en cours (le stand Nemea, pas son édition limitée d'après l'événement) : ils ouvrent les cadeaux et
+// les quêtes mystère des forains.
+const evenementsActifs = (): string[] => { const jour = jourDe(); return [...(ongletActif('noel', jour) ? ['noel'] : []), ...(modeNemea(jour) === 'stand' ? ['nemea'] : [])]; };
+// Les choix des stands : les événements en cours, plus l'édition limitée Nemea quand elle est ouverte.
+const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jourDe()) === 'edition' ? ['nemea-edition'] : [])];
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
-  return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)),
+  return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),
     malik: restantsMalik(S.collection.malik, jour),
     persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()) };
 };
@@ -426,6 +430,12 @@ function fenetreDe(b: Batiment) {
   // Premier contact (Quentin, sur la place) : lui parler éteint son alerte.
   if (noterRencontre(mystereDe(S.collection), b.id)) { sauver(S.collection); enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu)); }
   const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
+  if (b.id.startsWith('boutique-evenement') && choix.length) { // les forains : le stand est ouvert, ils le disent
+    const edition = choix.some((c) => c.evenement === 'nemea-edition');
+    const texte = edition ? 'Il nous reste quelques pièces du dernier événement Nemea. Édition limitée : prix doublé, et tout n’est pas en stock tous les jours !'
+      : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.';
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
+  }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
     const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
