@@ -193,3 +193,11 @@ validation).
   vieux sage est sur une petite île à part, qui se débloque ; un bateau y emmène depuis l'île de l'entraînement
   (Île Montagne). À lui faire préciser : ce qui débloque cet îlot.
 - Corentin (8 décembre) : stand Yalouz, du 1er janvier au 15 janvier 2027. Restent à fixer : ses objets et leurs prix.
+- Corentin (8 décembre, suite) :
+  - Stand Yalouz : le 15 janvier 2027 est le dernier jour d'ouverture. Mêmes objets et mêmes prix que Nemea, avec la
+    marque Yalouz.
+  - Plusieurs stands d'événement peuvent être ouverts en même temps (les événements se chevauchent). Dans les
+    dialogues, les sponsors qui partent annoncent les nouveaux, et les nouveaux remercient les anciens de leur travail.
+  - Mercato saisonnier : plan confirmé (un double de Noël contre une carte Classique de même rareté, un échange par
+    jour, l'ancien transfert disparaît de la Boutique).
+  - Îlot du vieux sage : il se débloque en finissant la Carrière 2 fois (2 cycles complets).
