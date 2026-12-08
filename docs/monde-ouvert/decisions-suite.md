@@ -215,3 +215,5 @@ validation).
     `outils/pieces-a-joindre/lots/monde-incognito.json`, page https://claude.ai/artifact/YWUwEt49SoKnu12DhULAgU ;
     sorties attendues `generations/monde-createurs/<nom>-incognito.png`.
   - Bug corrigé : la barre des onglets de la Boutique passait derrière les cartes (test `tests/style-raccourcis.test.ts`).
+  - Les 17 images de référence (fiches 4 vues version 2 : 16 créateurs et le casier n° 13) sont **toutes validées**
+    par Corentin, sans retouche. Transmis à la session locale (fil GitHub n° 244) : le lot 3D peut partir en entier.
