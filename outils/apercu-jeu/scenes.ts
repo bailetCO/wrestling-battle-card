@@ -1,0 +1,85 @@
+// Les scènes d'essai de l'aperçu (Corentin, 08/12/2026) : des points de sauvegarde qui amènent tout droit à un lieu ou
+// à une situation du monde ouvert, pour vérifier une chose précise sans refaire tout le chemin.
+// Aperçu seulement : ce fichier n'est pas dans le jeu. Il ne touche que la partie fictive de l'aperçu.
+// - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
+// - La liste : « #scenes », ou Menus → « Scènes d'essai ».
+// Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
+import { REGLES, gardiensDuPont } from '../../src/moteur';
+import { LIEUX } from '../../src/monde/lieux';
+import { possede, type Collection } from '../../src/page/collection';
+import { placesEquipe } from '../../src/page/mon-equipe';
+
+export interface Scene {
+  id: string;
+  nom: string;
+  detail: string;
+  lieu?: string; // le lieu où arriver (rien : le départ habituel)
+  objet?: string; // l'élément devant lequel arriver (rien : l'entrée du lieu)
+  regler?: (c: Collection) => void; // le réglage de la partie fictive
+  apres?: 'booster'; // une fois dans le monde : ouvrir un booster d'essai
+  neuf?: boolean; // repartir d'une partie fictive toute neuve
+}
+
+const ouvrir = (c: Collection, ...ponts: string[]) => { c.ponts = { ...(c.ponts ?? {}), ...Object.fromEntries(ponts.map((p) => [p, gardiensDuPont(p).length])) }; };
+const fermer = (c: Collection, pont: string) => { c.ponts = { ...(c.ponts ?? {}), [pont]: 0 }; };
+const cartes = (c: Collection) => Object.keys(c.exemplaires).filter((id) => possede(c, id) && !id.startsWith('personnage') && id !== c.equipe?.coach);
+const ile = (id: string, nom: string, pont: string): Scene => ({ id, nom, detail: 'Le pont est ouvert, on arrive à l’entrée de l’île.', lieu: id, regler: (c) => ouvrir(c, pont) });
+const fantome = (pont: string, perso: string, nom: string): Scene => ({ id: perso, nom: `Devant ${nom}`, detail: 'Le fantôme n’est pas encore battu : son défi s’affiche.', lieu: pont, objet: perso, regler: (c) => fermer(c, pont) });
+
+export const SCENES: Scene[] = [
+  { id: 'depart', nom: 'Île principale · le départ', detail: 'Le point de départ habituel.' },
+  { id: 'port', nom: 'Île principale · le Port', detail: 'Devant le quai de la navette (Carte et Calendrier).', lieu: 'ile', objet: 'port-navette' },
+  { id: 'club', nom: 'Maison du club · le dojo', detail: 'À l’intérieur du club.', lieu: 'club' },
+  { id: 'malik', nom: 'Devant Malik (entraînement)', detail: 'Coach ou équipe avant le combat.', lieu: 'club', objet: 'club-malik' },
+  { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
+  { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
+    regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  ile('montagne', 'Île Montagne', 'pont-montagne'),
+  ile('competition', 'Île Compétition', 'pont-competition'),
+  ile('sociale', 'Île Sociale', 'pont-sociale'),
+  ile('sable', 'Île du Sable', 'pont-sable'),
+  { id: 'evenement', nom: 'Île d’événement', detail: 'Le bateau des événements est toujours là dans l’aperçu.', lieu: 'evenement' },
+  { id: 'nations', nom: 'Route des Nations', detail: 'À l’entrée de la route, devant Cocoach.', lieu: 'pont-nations' },
+  fantome('pont-montagne', 'fantome-tengiz', 'Tengiz, le fantôme'),
+  fantome('pont-competition', 'fantome-pedro', 'Pedro, le fantôme'),
+  fantome('pont-sociale', 'fantome-afrique', 'Bakary, le fantôme'),
+  fantome('pont-sable', 'fantome-kirghizistan', 'le premier fantôme du Sable'),
+  { id: 'carte-equipe', nom: 'Carte gagnée · une place dans l’équipe', detail: 'Un booster s’ouvre : une carte nouvelle se propose à l’équipe.', lieu: 'ile', apres: 'booster',
+    regler: (c) => { c.equipe = { coach: c.equipe?.coach ?? null, lutteurs: (c.equipe?.lutteurs ?? []).slice(0, 2) }; } },
+  { id: 'carte-club', nom: 'Carte gagnée · équipe complète', detail: 'Un booster s’ouvre : une carte nouvelle se propose au Club.', lieu: 'ile', apres: 'booster',
+    regler: (c) => { const l = cartes(c), n = placesEquipe(c); c.equipe = { coach: c.equipe?.coach ?? null, lutteurs: l.slice(0, n) }; c.medailles = Math.max(c.medailles ?? 0, 30); c.club = l.slice(n, n + 1); } },
+  { id: 'tous-les-ponts', nom: 'Tous les ponts ouverts', detail: 'La navette dessert toutes les îles : essayer la Carte.', lieu: 'ile', objet: 'port-navette',
+    regler: (c) => ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))) },
+  { id: 'aucun-pont', nom: 'Aucun pont ouvert', detail: 'Tous les fantômes sont de retour sur leurs ponts.', lieu: 'ile', regler: (c) => { c.ponts = {}; } },
+  { id: 'neuf', nom: 'Repartir d’une partie fictive neuve', detail: 'Efface la partie d’essai de l’aperçu (jamais le vrai jeu).', neuf: true },
+];
+
+export const sceneDe = (id: string | undefined): Scene | null => SCENES.find((s) => s.id === id) ?? null;
+
+/** Règle la partie fictive pour la scène, et note la position d'arrivée. */
+export function appliquerScene(s: Scene, c: Collection): void {
+  s.regler?.(c);
+  const lieu = s.lieu ? LIEUX[s.lieu] : null;
+  if (!lieu) { delete c.position; return; }
+  const o = s.objet ? lieu.objets.find((b) => b.id === s.objet) : null;
+  const ou = o ? o.porte : lieu.depart;
+  c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10 };
+}
+
+/** La liste des scènes, par-dessus le jeu : un bouton par scène. */
+export function ouvrirScenes(): void {
+  document.querySelector('.apercu-scenes')?.remove();
+  const v = document.createElement('div');
+  v.className = 'apercu-scenes';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-label', 'Scènes d’essai');
+  v.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 24px;background:#061127;color:#eef2f8;font:500 15px/1.35 system-ui,-apple-system,sans-serif;';
+  const bouton = 'display:block;width:100%;min-height:56px;margin:0 0 8px;padding:10px 14px;text-align:left;border:1px solid #e8b64c;border-radius:14px;background:#0e2a5a;color:#eef2f8;font:inherit;cursor:pointer;';
+  v.innerHTML = `<h2 style="margin:0 0 4px;color:#ffe08a;font-size:20px">Scènes d’essai</h2>
+    <p style="margin:0 0 14px;opacity:.85">Choisis une scène : l’aperçu t’y emmène directement. Seule la partie fictive de l’aperçu est modifiée.</p>
+    ${SCENES.map((s) => `<button type="button" data-scene="${s.id}" style="${bouton}"><b style="display:block;color:#ffe08a">${s.nom}</b><span style="font-size:13px;opacity:.85">${s.detail}</span></button>`).join('')}
+    <button type="button" data-fermer-scenes style="${bouton}text-align:center;border-color:#5fb0ff">Fermer</button>`;
+  v.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => { location.hash = `#scene=${b.dataset.scene}`; location.reload(); }));
+  v.querySelector('[data-fermer-scenes]')!.addEventListener('click', () => { v.remove(); if (location.hash === '#scenes') location.hash = '#monde'; });
+  document.body.append(v);
+}

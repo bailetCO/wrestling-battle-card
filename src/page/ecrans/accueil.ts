@@ -311,7 +311,7 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
-  if (versionApercu) cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'Aperçu d’essai' }] });
+  if (versionApercu) cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'Aperçu d’essai' }, { href: '#scenes', nom: 'Scènes d’essai', ico: 'reglages', detail: 'Aller droit à un lieu ou une situation' }] });
   if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }, { href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'En construction (étape 1)' }] });
   return cat;
 }

@@ -1115,10 +1115,10 @@ export const REGLES = {
   // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
   // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.
   monde: {
-    vitesseMarche: 2.2,
-    vitesseCourse: 5.5,
+    vitesseMarche: 3,
+    vitesseCourse: 7.5,
     glisserMin: 8,
-    glisserCourse: 70,
+    glisserCourse: 55,
     rayonIle: 30,
     margeBord: 1,
     camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55 },

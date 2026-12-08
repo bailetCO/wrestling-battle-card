@@ -174,6 +174,7 @@ Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce s
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
    - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
+   - `SCENES=1 node outils/apercu-jeu/essai.mjs` : les scènes d'essai (points de sauvegarde de l'aperçu, `scenes.ts`) ;
    - `POSITION=1 node outils/apercu-jeu/essai.mjs` : la sauvegarde de la position (quitter, revenir au même endroit) ;
    - `SAC=1 node outils/apercu-jeu/essai.mjs` : le sac à dos (échange avec le Club, coach ou équipe au combat) ;
    - `VOYAGE=1 node outils/apercu-jeu/essai.mjs` : le voyage rapide (carte, navette, calendrier des bateaux) ;

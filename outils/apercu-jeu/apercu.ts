@@ -12,10 +12,15 @@ import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { CARTES_NOEL, REGLES } from '../../src/moteur';
 import { LIEUX } from '../../src/monde/lieux';
 import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
+import { SCENES, appliquerScene, ouvrirScenes, sceneDe } from './scenes';
 
 const CLE = 'wbc-collection-v1';
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const ecrire = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } };
+
+// Scène d'essai demandée par l'adresse (« #scene=<id> », voir scenes.ts). « neuf » : on efface d'abord la partie fictive.
+const scene = sceneDe(/^#scene=([a-z0-9-]+)/.exec(location.hash)?.[1]);
+if (scene?.neuf) { try { for (const k of Object.keys(localStorage)) if (k === CLE || k.startsWith('apercu-')) localStorage.removeItem(k); } catch { /* navigation privée */ } }
 
 // Partie fictive : un coach « Testeur » qui a fini le mode histoire (tous les lieux ouverts), avec des pièces.
 if (!lire(CLE)) {
@@ -79,10 +84,32 @@ if (!lire(CLE_EQUIPE)) {
     ecrire(CLE_EQUIPE, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
-if (!location.hash) location.replace('#monde');
+// La scène d'essai : la partie fictive est réglée, puis le monde s'ouvre à l'endroit voulu.
+if (scene) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    appliquerScene(scene, c);
+    ecrire(CLE, JSON.stringify(c));
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+  location.replace('#monde');
+}
+const listeDemandee = location.hash === '#scenes';
+if (!location.hash || listeDemandee) location.replace('#monde');
+window.addEventListener('hashchange', () => { if (location.hash === '#scenes') ouvrirScenes(); });
 // Pour les essais automatiques (essai.mjs) : la liste des lieux, de leurs éléments et de leurs choix.
 (window as unknown as { __lieux?: unknown }).__lieux = Object.values(LIEUX).map((l) => ({
   id: l.id, objets: l.objets.map((b) => ({ id: b.id, nom: b.nom, porte: b.porte, interieur: b.interieur ?? null, sortie: !!b.sortie, fenetre: ouvreFenetre(b), choix: choixDe(b) })),
 }));
 
-void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage());
+(window as unknown as { __scenes?: unknown }).__scenes = SCENES.map((s) => ({ id: s.id, lieu: s.lieu ?? null, objet: s.objet ?? null, apres: s.apres ?? null }));
+
+void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
+  if (listeDemandee) ouvrirScenes();
+  // Scène « carte gagnée » : un booster d'essai s'ouvre dès que le monde est prêt.
+  if (scene?.apres !== 'booster') return;
+  let essais = 0;
+  const attente = window.setInterval(() => {
+    const b = (window as unknown as { __booster?: () => void }).__booster;
+    if (b) { clearInterval(attente); window.setTimeout(b, 1500); } else if (++essais > 200) clearInterval(attente);
+  }, 300);
+});

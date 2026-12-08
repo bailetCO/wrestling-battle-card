@@ -345,3 +345,12 @@ l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Co
 - **Tutoriel de lancement, plus tard** : reprendre la scène du tout premier lancement pour un nouveau joueur, qui
   doit être guidé et découvrir le concept et la façon de jouer. À faire après les modèles 3D et le but du jeu
   (partie 5 de l'analyse), pour ne pas le refaire deux fois.
+
+## Façon de travailler, vitesse et scènes d'essai (Corentin, 8 décembre, nuit)
+
+- **Envoi sur GitHub** : « Ne garde plus rien en local : quand c'est prêt, envoie directement sur GitHub » (branche
+  monde-ouvert uniquement ; jamais main, jamais de demande de fusion, jamais /publier : inchangé).
+- **Vitesse** : marche 3, course 7,5, course dès 55 px ; Corentin teste et dira s'il faut plus.
+- **Scènes d'essai** : oui, avec un accès direct pour lui. Codé dans l'aperçu (Menus → « Scènes d'essai »).
+- La génération 3D a repris côté session locale (17 fiches) ; on intègre quand les modèles arrivent sur main.
+

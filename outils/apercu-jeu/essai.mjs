@@ -938,6 +938,42 @@ if (process.env.ILE_EVENEMENT) {
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
+// SCENES=1 : les scènes d'essai (outils/apercu-jeu/scenes.ts). Chaque scène amène au bon lieu, devant le bon élément ;
+// la liste « #scenes » s'ouvre et un bouton emmène à sa scène.
+if (process.env.SCENES) {
+  const scenes = await p.evaluate(() => window.__scenes);
+  verifier(Array.isArray(scenes) && scenes.length >= 10, `Scènes : liste absente ou trop courte (${scenes?.length})`);
+  const aller = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1800); };
+  for (const s of scenes ?? []) {
+    await aller(s.id);
+    const e = await etat();
+    verifier(e?.lieu === (s.lieu ?? 'ile'), `Scène ${s.id} : arrivé dans ${e?.lieu} au lieu de ${s.lieu ?? 'ile'}`);
+    verifier((await p.evaluate(() => location.hash)) === '#monde', `Scène ${s.id} : l'adresse n'est pas revenue au monde`);
+    if (s.objet) {
+      const o = lieux.find((l) => l.id === s.lieu)?.objets.find((x) => x.id === s.objet);
+      verifier(o && Math.hypot(e.x - o.porte.x, e.z - o.porte.z) < 1.5, `Scène ${s.id} : pas devant ${s.objet}`);
+      verifier((await p.$('.monde-carte')) || (await bulle()), `Scène ${s.id} : rien ne s'affiche devant ${s.objet}`);
+    }
+    if (s.apres === 'booster') {
+      await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note(`Scène ${s.id} : le booster ne s'ouvre pas`));
+      await ouvrirSachet(`scene-${s.id}`, true);
+      const action = s.id === 'carte-equipe' ? 'equipeMettre' : 'clubMettre';
+      const propose = await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`), autre = await p.$('.monde-carte .mc-choix button[data-action="equipeMettre"], .monde-carte .mc-choix button[data-action="clubMettre"]');
+      verifier(propose || !autre, `Scène ${s.id} : mauvaise proposition de carte`);
+      console.log(`  scène ${s.id} :`, propose ? 'carte proposée' : 'pas de carte nouvelle dans ce booster');
+    }
+    await controle(`Scène ${s.id}`); await photo(`scene-${s.id}`);
+  }
+  // La liste des scènes, puis un bouton.
+  await p.evaluate(() => { location.hash = '#scenes'; }); await pause(800);
+  const boutons = await p.$$('.apercu-scenes [data-scene]');
+  verifier(boutons.length === (scenes ?? []).length, `Scènes : la liste montre ${boutons.length} boutons pour ${(scenes ?? []).length} scènes`);
+  await photo('scenes-liste');
+  await p.tap('.apercu-scenes [data-scene="sable"]'); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1800);
+  verifier((await etat())?.lieu === 'sable', `Scènes : le bouton « Île du Sable » n'y emmène pas (${(await etat())?.lieu})`);
+  await bilan();
+}
+
 // POSITION=1 : la sauvegarde de la position. Le robot se déplace, quitte, revient : il doit réapparaître au même
 // endroit ; le signal « Position sauvegardée » s'affiche au changement de lieu ; un lieu fermé ramène au quai.
 if (process.env.POSITION) {

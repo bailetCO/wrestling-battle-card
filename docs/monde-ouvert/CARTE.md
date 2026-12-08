@@ -250,6 +250,12 @@ un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
 
 Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`.
 
+## Scènes d'essai de l'aperçu (codées le 8 décembre)
+
+Des points de sauvegarde pour les essais (idée de Corentin, 08/12/2026) : chaque scène règle la partie fictive de l'aperçu et amène tout droit à un lieu ou à une situation (devant un fantôme, dans le club, équipe complète avant un booster, tous les ponts ouverts…). **Aperçu seulement** : `outils/apercu-jeu/scenes.ts` n'est pas dans le jeu. Une adresse par scène (`#scene=<id>`) ; la liste s'ouvre par Menus → « Scènes d'essai » (ou `#scenes`). Ajouter une scène : une ligne dans `SCENES`. Essai : `SCENES=1 node outils/apercu-jeu/essai.mjs`. L'essai général, qui parcourt tout à pied, reste nécessaire : un raccourci ne voit pas un défaut qui se trouve sur le trajet.
+
+Vitesse (8 décembre) : marche 3 m/s, course 7,5 m/s, course dès 55 px de glissement.
+
 ## Noms et boutons du haut (codé le 8 décembre)
 
 **Les noms et les boutons du haut** (Corentin, 08/12/2026) : un nom du monde ne passe jamais sous les boutons du haut de l'écran (Menus, objectif, Carte, Sac, pièces) ; là, il est caché, et revient dès que son élément redescend à l'écran (la flèche d'aide continue de montrer un élément en alerte). Règle : `etiquetteSousBoutons` (`src/moteur/monde.ts`), chiffres : `REGLES.monde.etiquette.bandeau`. Le robot d'essai le contrôle à chaque photo. La croix de la fenêtre « Nouvelle carte » vaut « Plus tard ». Un fantôme battu est caché dès le retour dans le jeu.
