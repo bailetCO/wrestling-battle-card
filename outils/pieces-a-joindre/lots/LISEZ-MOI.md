@@ -65,3 +65,12 @@ exactement « Prompts 3D — <nom du lot> », dont l'index.html contient sur une
 Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - Lot « Créateurs du monde » (08/12/2026) : 14 créateurs en GLB, sur le modèle du gardien du Vestiaire, page
   https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
+- `yalouz.json` (07/12/2026) : Yalouz père et Yanis, sponsors (marque Yalouz, accord donné pour leur image et leurs produits).
+  D'abord les 2 cartes Créateur (référence du visage pour tout le reste), puis par personne : Classique (3 niveaux), Noël (stand
+  Yalouz du marché de Noël WBC, Légendaire et Champion), carte de l'événement Yalouz (Épique, Légendaire, Champion), 5 cartes Beach
+  Wrestling Summer ; enfin les scènes de l'événement : 7 expressions chacun, 4 bannières d'annonce, 7 fonds d'écran verticaux.
+  Consigne de Corentin : produits Yalouz au cœur de l'image pour l'événement (cartes, bannières, fonds), simple rappel de la marque
+  (petit logo YZ) sur les autres cartes. **Aucun logo France Lutte** tant que la fédération n'a pas donné son accord.
+  Pièces `@page/` (photos et produits) sur la page https://claude.ai/artifact/MDT9oYwMDRxX51Fo2BGogZ.
+  Sorties : `generations/createur-<nom>/`, `classique-<nom>/`, `noel-<nom>/`, `marque-yalouz-<nom>/`, `beach-<nom>/`,
+  `yalouz-<nom>/expressions/`, `yalouz-annonces/`, `yalouz-fonds/` (`<nom>` : `yalouz` ou `yanis`).

@@ -1486,13 +1486,15 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
   // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
   { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', renfort: 0.09, style: 'Technicien des feintes et des ceintures',
-    actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'] },
+    actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'], attente: 'easter egg' },
+  // Cocoach WBC Game et TEAM NEMEA (Corentin, 07/12/2026) : retirées de la série Noël, gardées pour un futur easter egg
+  // (`attente`, jamais dévoilées aux joueurs ; images et chiffres conservés). Leurs places vont à Yalouz et Yanis.
   // Jo vendeuse, deux profils (Corentin, 06/12/2026) : « TEAM NEMEA » au stand de vêtements Nemea (Légendaire avec
   // Améline, Champion avec Johnny et Marwan), carte d'équipe. Modèle afrique-4 (partagé avec Coach David en classique),
   // ses propres actions (double jambe, sprawl, feinte, bras roulé), renfort de 5 % (puissance 71 et 75) ; celles du modèle
   // se débloquent ensuite.
   { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.05, style: 'Puissante et athlétique',
-    actions: ['double_jambe', 'sprawl', 'feinte', 'bras_roule'], deblocages: ['grande_projection', 'relance', 'german_suplex', 'defense'] },
+    actions: ['double_jambe', 'sprawl', 'feinte', 'bras_roule'], deblocages: ['grande_projection', 'relance', 'german_suplex', 'defense'], attente: 'easter egg' },
   // « JO & PROZIS » (Corentin, 06/12/2026) : Jo au stand gourmand sponsorisé par Prozis (Légendaire : Améline parmi les
   // clients goûte les produits ; Champion : Améline l'aide à vendre). attente : jamais dévoilée aux joueurs tant que
   // Corentin n'a pas confirmé l'accord de Prozis pour son logo (retirer le champ à ce moment-là).
