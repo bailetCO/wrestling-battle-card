@@ -11,3 +11,4 @@ export * from './objets';
 export * from './quete-mystere';
 export * from './malik';
 export * from './edition-limitee';
+export * from './fusion-objets';

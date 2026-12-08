@@ -153,7 +153,8 @@ suite) ; le redessin vient à l'étape C.
 **C. Les fenêtres redessinées** en vraies fenêtres « monde » : club, tapis de l'équipe, carte au trésor,
 marchands.
 
-**D. La fusion d'objets** (nouveau mode). **Validée par Corentin le 8 décembre**, telle que proposée :
+**D. La fusion d'objets** (nouveau mode). **Codée le 8 décembre** (seulement à la Forge, avec confirmation, objets
+classiques seulement : pas de fusion pour les séries d'événement). Règle validée par Corentin :
 - I → II : 3 objets identiques + 25 pièces. II → III : 3 objets identiques + 75 pièces.
 - Identiques = même objet et même série (les objets Nemea et Noël fusionnent entre eux et gardent leur
   bonus de série).
@@ -168,10 +169,11 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1108 tests après le stand édition limitée).
+1. `npm test` : tout passe (1115 tests après la fusion d'objets).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
+   - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
    - `EDITION=1 node outils/apercu-jeu/essai.mjs` : le stand « édition limitée » Nemea (un achat) ;
    - `MALIK=1 node outils/apercu-jeu/essai.mjs` : Malik (fenêtre, un combat joué jusqu'au bout, pièces, 5/5, journée
      finie) ;

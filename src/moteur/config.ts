@@ -847,6 +847,9 @@ export const REGLES = {
     chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
     chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
+    // Fusion d'objets à la Forge du monde (Corentin, 08/12/2026, src/moteur/fusion-objets.ts) : `exemplaires`
+    // objets identiques du sac + `pieces[niveau]` pièces = 1 objet du niveau au-dessus. Objets classiques seulement.
+    fusion: { exemplaires: 3, pieces: { 1: 25, 2: 75 } as Record<number, number> },
     // Boutique d'objets, onglet Classique (Corentin, 06/12/2026) : chaque jour, quelques objets classiques en pièces,
     // les mêmes pour tous ; plus avec le Pass Lutteur. Un achat par objet et par jour. Les III ne s'achètent pas.
     boutique: { parJour: 3, parJourPass: 6, prix: { 1: 30, 2: 80 } as Record<number, number> },

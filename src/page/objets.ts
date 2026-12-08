@@ -1,7 +1,7 @@
 // Objets de lutteur dans la collection (05/12/2026) : inventaire, poser, retirer, gagner. Sans affichage ;
 // règles et effets dans src/moteur/objets.ts, chiffres dans REGLES.objets.
 
-import { EMPLACEMENT_DE, MARQUES_OBJET, PALIERS_SERIE, REGLES, bonusSerie, demandeCase, lireObjet, type Emplacement, type Famille, type MarqueObjet, type ObjetsCarte, type SorteObjet } from '../moteur';
+import { fusionnerObjet, refusFusionObjet, EMPLACEMENT_DE, MARQUES_OBJET, PALIERS_SERIE, REGLES, bonusSerie, demandeCase, lireObjet, type Emplacement, type Famille, type MarqueObjet, type ObjetsCarte, type SorteObjet } from '../moteur';
 import type { Collection } from './collection';
 
 const O = REGLES.objets;
@@ -13,6 +13,18 @@ export function gagnerObjet(c: Collection, id: string, n = 1): boolean {
   if (!lireObjet(id) || n <= 0) return false;
   c.objets[id] = Math.min(O.maxInventaire, nbObjets(c, id) + n);
   return true;
+}
+
+// Fusion d'objets à la Forge (src/moteur/fusion-objets.ts) : null si c'est fait, sinon la raison. Les objets posés
+// sur une carte ne sont pas dans le sac : ils ne comptent pas.
+export function fusionnerObjetDuSac(c: Collection, id: string): string | null {
+  const refus = refusFusionObjet(c.objets, c.dollars, id);
+  if (refus) return refus;
+  const r = fusionnerObjet(c.objets, c.dollars, id)!;
+  c.objets = r.sac;
+  c.dollars = r.pieces;
+  c.objetsNouveaux = [...c.objetsNouveaux, r.vers].slice(-50);
+  return null;
 }
 
 // Retire l'objet d'un emplacement d'une carte et le remet dans l'inventaire. null si c'est fait.

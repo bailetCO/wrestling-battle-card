@@ -144,3 +144,6 @@ validation).
 - Corentin (8 décembre) : l'événement du stand Yalouz débute le **1er janvier** (2027). À préciser avant de coder :
   sa date de fin, ses objets et ses prix, et le chevauchement avec le dernier jour de l'événement Nemea (1er janvier).
 - Lot 3D relancé au fil de l'eau (ids en -v3) : Resul, Tony, Jo, Johnny, Marwan, Quentin envoyés à la session locale.
+- Corentin (8 décembre), fusion d'objets : seulement à la Forge ; confirmation avant de fusionner ; pas de fusion
+  pour les séries d'événement (lu par Claude comme : aucun objet Nemea ou Noël ne fusionne, à aucun niveau). À
+  regarder avec lui : le prix d'un objet III par ce chemin (3 objets II à 80 pièces en boutique + 75 = 315 pièces).

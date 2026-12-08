@@ -1900,6 +1900,12 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   habituelle jusqu'au changement de lieu. Leur carte mystère est la carte du créateur qui les incarne
   (`REGLES.mystere.cartes` : Resul, Tony, Eric en Classique, Marwan en Nemea) ; déjà possédée : une carte légendaire. Détails dans
   docs/monde-ouvert/CARTE.md.
+- **Fusion d'objets à la Forge du monde** (Corentin, 08/12/2026) : chez Tony, le forgeron, choix « Fusionner des
+  objets ». **3 objets identiques du sac + 25 pièces = 1 objet de niveau II ; 3 objets II identiques + 75 pièces =
+  1 objet de niveau III.** Résultat certain, rien au-dessus du niveau III, confirmation avant de fusionner. Seuls
+  les **objets classiques** fusionnent (pas les séries d'événement Nemea et Noël) ; les objets posés sur une carte ne
+  comptent pas. Seulement dans le monde ouvert, pas dans les menus habituels. Chiffres : `REGLES.objets.fusion` ;
+  règles : `src/moteur/fusion-objets.ts` ; tests : `tests/fusion-objets.test.ts`.
 - **Malik, l'adversaire d'entraînement du monde** (Corentin, 08/12/2026) : dans la Maison du club. Le joueur
   l'affronte avec son coach contre la carte Classique de Malik. **25 pièces par victoire, 5 victoires payées par
   jour** ; seule une victoire compte (une défaite ne retire rien, on peut retenter). Il est plus fort à chaque

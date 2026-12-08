@@ -34,6 +34,7 @@ import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerMalik } from './combat';
+import { fenetreFusionObjets } from './fusion-objets';
 import { fenetreNotifications } from './notifications';
 import { fenetreInvitation } from './parrainage';
 import { fenetreReglagesSon } from './reglages-son';
@@ -236,6 +237,7 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
     // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).

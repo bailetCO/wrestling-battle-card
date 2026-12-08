@@ -41,7 +41,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Vestiaire | Le gardien | Mon équipe ; Ma collection | Relié (B3) ; « Mes objets » à l'étape C |
 | Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran plus tard |
 | Forge | Le forgeron | Dialogue seul | Relié ; sans image |
-| Forge | Marchand | Fusion d'objets (nouveau) | Prévu (étape D, règle validée le 8 décembre) |
+| Forge | Tony, le forgeron | Fusion d'objets (nouveau) | Codé le 8 décembre |
 
 ## Autres îles (prévues, étape E)
 
@@ -135,7 +135,10 @@ quête, tâche, tournoi, combat en cours.
   deux îles, comme mini-défis pour traverser ; les lutteurs Classique déjà battus se retrouvent dans ces zones.
 - **Saison sportive** : sur l'Île Compétition.
 - **Fusion d'objets** (Forge, marchand) : validée. I → II = 3 identiques + 25 pièces ; II → III = 3 identiques +
-  75 pièces ; même objet et même série ; résultat certain ; seuls les objets du sac comptent.
+  75 pièces ; résultat certain ; seuls les objets du sac comptent. **Codée le 8 décembre**, avec les réponses de
+  Corentin : seulement à la Forge (choix « Fusionner des objets » de Tony, fenêtre par-dessus le monde), avec une
+  confirmation, et **pas de fusion pour les séries d'événement** (Nemea, Noël) : seuls les objets classiques
+  fusionnent. Règles : `src/moteur/fusion-objets.ts` ; chiffres : `REGLES.objets.fusion`.
 - **Série de base** : un livret de collection, cartes non jouables dans l'équipe ; on les débloque en battant
   les lutteurs en Carrière.
 - Aussi validés : mode photo, stands partenaires, mode menus intégré au monde (mêmes fenêtres).

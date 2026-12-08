@@ -17,6 +17,7 @@
 // Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
 //
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
+//   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
@@ -174,6 +175,7 @@ async function essayerLieu(lieu) {
       if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf', 'cadeauPerso'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
+      if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
         verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);
@@ -441,6 +443,54 @@ if (process.env.MYSTERE) {
   console.log('mystère (fin) :', JSON.stringify(await mystere()));
   await bilan();
 }
+// FUSION=1 : la fusion d'objets chez Tony, à la Forge. On met dans le sac fictif de quoi fusionner (3 casques I),
+// un objet en nombre insuffisant et des objets Nemea (qui ne fusionnent pas), puis on fusionne et on vérifie.
+if (process.env.FUSION) {
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.objets = { ...(c.objets ?? {}), 'casque-1': 3, 'corde-1': 2, 'nemea-poids-1': 5 }; c.mystere = { ...(c.mystere ?? {}), rencontres: [...new Set([...(c.mystere?.rencontres ?? []), 'forge-forgeron'])] }; /* cadeau de première rencontre déjà pris */ localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
+  await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
+  const forge = ile.objets.find((x) => x.interieur === 'forge');
+  const tony = lieux.find((l) => l.id === 'forge').objets.find((x) => x.id === 'forge-forgeron');
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  await va(forge.porte); await p.tap('.monde-bulle'); await pause(900); await va(tony.porte); await pause(500);
+  const choix = await p.$('.monde-carte .mc-choix button[data-action="fusionObjets"]');
+  verifier(choix, 'Fusion d\'objets : Tony ne la propose pas');
+  await photo('fusion-tony');
+  const avant = await etat(), piecesAvant = (await sauve()).dollars;
+  if (choix) await choix.tap();
+  await pause(900);
+  const lire = () => p.evaluate(() => ({
+    lignes: [...document.querySelectorAll('.voile .obj-ligne')].map((l) => l.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)),
+    boutons: [...document.querySelectorAll('.voile [data-fusion-objet]')].map((b) => ({ id: b.dataset.fusionObjet, h: b.getBoundingClientRect().height })),
+    large: document.querySelector('.voile .fenetre')?.scrollWidth <= 390,
+  }));
+  const l1 = await lire();
+  console.log('fusion d\'objets :', JSON.stringify(l1));
+  verifier(l1.lignes.length >= 2 && l1.lignes[0].includes('Casque I'), `Fusion d'objets : le casque (prêt) doit être en tête, suivi des objets en attente (${l1.lignes.length} lignes)`);
+  verifier(l1.boutons.length === 1 && l1.boutons[0].id === 'casque-1', 'Fusion d\'objets : seul le casque I doit pouvoir fusionner');
+  verifier(!l1.lignes.some((t) => /Nemea/.test(t)), 'Fusion d\'objets : un objet Nemea est proposé');
+  verifier(l1.boutons.every((b) => b.h >= 40) && l1.large, 'Fusion d\'objets : bouton trop petit ou fenêtre trop large');
+  await photo('fusion-liste');
+  if (l1.boutons[0]) {
+    await p.tap('.voile [data-fusion-objet]'); await pause(600);
+    verifier(await p.$('.voile [data-fusion-oui]'), 'Fusion d\'objets : pas de confirmation');
+    verifier((await sauve()).dollars === piecesAvant, 'Fusion d\'objets : des pièces sont parties avant la confirmation');
+    await photo('fusion-confirmation');
+    await p.tap('.voile [data-fusion-oui]'); await pause(700);
+    const c = await sauve();
+    console.log('après fusion :', JSON.stringify({ objets: c.objets, pieces: [piecesAvant, c.dollars] }));
+    verifier(c.dollars === piecesAvant - 25, `Fusion d'objets : pas 25 pièces de moins (${piecesAvant} → ${c.dollars})`);
+    verifier(!c.objets['casque-1'] && c.objets['casque-2'] >= 1, 'Fusion d\'objets : le sac ne suit pas (3 casques I → 1 casque II)');
+    verifier(c.objets['nemea-poids-1'] === 5 && c.objets['corde-1'] === 2, 'Fusion d\'objets : un autre objet a bougé');
+    verifier((await p.textContent('.voile'))?.includes('forgé'), 'Fusion d\'objets : pas de message de réussite');
+    await photo('fusion-faite');
+  }
+  await p.tap('.voile [data-fermer]'); await pause(600);
+  const apres = await etat();
+  verifier(!(await p.$('body > .voile')) && apres && apres.lieu === 'forge' && Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.z - avant.z) < 0.01, 'Fusion d\'objets : la fenêtre ne se ferme pas ou le joueur a bougé');
+  await photo('fusion-retour');
+  await bilan();
+}
+
 // EDITION=1 : le stand « édition limitée » Nemea chez le forain de la Boutique (visible d'avance dans l'aperçu).
 // Trois objets à l'affiche, au moins un en vente et un en rupture ; un achat : les pièces partent, l'objet est noté
 // « Acheté », un objet en rupture ne s'achète pas.
