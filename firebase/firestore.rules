@@ -66,7 +66,13 @@ service cloud.firestore {
         && request.resource.data.liens.size() <= 300
         || id == 'beach' && admin()
         && request.resource.data.keys().hasOnly(['fin']) && request.resource.data.fin is string
-        && (request.resource.data.fin == '' || request.resource.data.fin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+        && (request.resource.data.fin == '' || request.resource.data.fin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        || id == 'evenements' && admin()
+        && request.resource.data.keys().hasOnly(['noel', 'nemea'])
+        && (!('noel' in request.resource.data) || request.resource.data.noel is string
+          && (request.resource.data.noel == '' || request.resource.data.noel.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('nemea' in request.resource.data) || request.resource.data.nemea is string
+          && (request.resource.data.nemea == '' || request.resource.data.nemea.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
     }
     match /presences/{appareil} {
       allow read: if admin();

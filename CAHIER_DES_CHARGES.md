@@ -1478,6 +1478,18 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   `direction-artistique/createurs/PROMPTS_PLEINE_CARTE.md`), les images horizontales actuelles sont recadrées.
   Cocoach a déjà une image verticale.
 
+## Dates de fin des événements (Corentin, 08/12/2026)
+
+- **Tous les événements** : l'administrateur peut changer leur date de fin depuis le tableau de bord, pour les **prolonger** ou
+  les **terminer plus tôt** ; tous les joueurs suivent la nouvelle date (boutique, boosters, quêtes, stands, annonces).
+- **Noël et Nemea** (dates prévues dans `config.ts`) : bloc « Dates de fin des événements » : choisir le **dernier jour**,
+  « Terminer aujourd'hui », ou « Revenir à la date prévue ». Firestore `reglages/evenements = { noel, nemea }` (dernier jour,
+  vide = date prévue) ; règle : seul l'administrateur l'écrit, seulement ces deux champs, vides ou AAAA-MM-JJ, jamais avant le
+  début de l'événement. La dernière valeur lue est gardée sur l'appareil (jeu hors ligne). `src/page/dates-evenements.ts`.
+- **Beach** (sans date de fin prévue) : son propre bloc (voir la série Beach).
+- Un **nouvel événement** à dates fixes s'ajoute à cette liste (`dates-evenements.ts` et la règle Firestore).
+- Comme toute règle Firestore, elle n'est active qu'après la publication du soir.
+
 ## Collection « Marques & Sponsors » et événement Nemea (0.102.0, plan validé par Corentin le 05/12/2026)
 - Nouvelle collection pour les marques partenaires, avec leur accord écrit. Premier partenaire : **Nemea**
   (accord donné ; visuels à faire valider par Nemea avant la publication aux joueurs).

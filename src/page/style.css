@@ -4243,3 +4243,5 @@ body.chrono-urgent .combat .choisis-vite {
 .tb-beach-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
 .tb-beach-date input { font: inherit; padding: 6px 8px; border-radius: 8px; }
 .tb-beach-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.tb-evt { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
+.tb-evt h3 { margin: 4px 0; }
