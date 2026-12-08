@@ -1,7 +1,7 @@
 {
  "titre": "Pièces à joindre — Créateurs en personnages du monde",
  "cle": "wbc-pieces-monde-createurs-v2",
- "soustitre": "Version 2 (tenues officielles aux couleurs du jeu, avec logos) : 16 créateurs qui deviennent des personnages du monde ouvert. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. Chaque image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+ "soustitre": "Version 2 (tenues officielles aux couleurs du jeu, avec logos) : 16 créateurs qui deviennent des personnages du monde ouvert, et le casier n° 13. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. Chaque image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
  "fiches": [
   {
    "id": "monde-resul-v2",
@@ -410,6 +410,25 @@
     ]
    ],
    "sortie": "generations/monde-createurs/yanis-v2.png"
+  },
+  {
+   "id": "monde-casier-13",
+   "nom": "Le casier n° 13",
+   "groupe": "Objets du monde",
+   "quoi": "Fiche objet : 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE OBJET du « casier n° 13 », un objet secret (easter egg) du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cette fiche servira à fabriquer son modèle 3D : il faut voir l'objet en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme la première image jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Couleurs du jeu : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol.\n- Sur la même image, de gauche à droite, le MÊME objet quatre fois, entier, à la même taille, bien séparé : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Porte FERMÉE sur les quatre vues.\n- Formes simples et très lisibles de loin, peu de petits détails.\n\nL'OBJET : un vieux casier de vestiaire en métal, haut et étroit (environ 1,90 m de haut pour 45 cm de large), seul, posé au sol sur quatre petits pieds. Métal bleu nuit patiné, quelques bosses et éraflures, coins renforcés par des cornières dorées usées. Sur la porte : trois fentes d'aération horizontales en haut, une plaque ovale dorée gravée du nombre « 13 » (seul texte autorisé), et en dessous le logo WBC joint, comme un vieil autocollant un peu passé. La porte est fermée par un GROS CADENAS doré en forme de médaille, bien visible. Une lueur orange-or très légère filtre par les fentes et le tour de la porte : on devine un trésor à l'intérieur. Dos et côtés : tôle bleu nuit unie, rivets dorés.\n\nAucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte ni chiffre, aucune signature. Couleur dominante : bleu nuit #0E2A5A et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si l'objet change d'une vue à l'autre, redemande : « Refais la fiche, le même objet exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Style du jeu (Darius)",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/casier-13.png"
   }
  ]
 }

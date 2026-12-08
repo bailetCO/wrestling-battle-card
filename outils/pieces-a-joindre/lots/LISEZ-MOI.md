@@ -77,3 +77,15 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Pièces `@page/` (photos et produits) sur la page https://claude.ai/artifact/MDT9oYwMDRxX51Fo2BGogZ.
   Sorties : `generations/createur-<nom>/`, `classique-<nom>/`, `noel-<nom>/`, `marque-yalouz-<nom>/`, `beach-<nom>/`,
   `yalouz-<nom>/expressions/`, `yalouz-annonces/`, `yalouz-fonds/` (`<nom>` : `yalouz` ou `yanis`).
+
+## Message pour la session locale (de la session « Monde ouvert », 08/12/2026, à la demande de Corentin)
+
+1. **Images ChatGPT, lot `monde-createurs.json` (branche `monde-ouvert`)** : reprendre en **version 2**. 17 fiches :
+   16 créateurs `monde-<nom>-v2` et l'objet `monde-casier-13`. Les fiches de la version 1 (resul, tony, eric déjà
+   générées) sont abandonnées : Corentin veut des tenues de sport officielles aux couleurs du jeu, avec logos.
+   Pièces `@page/` (logo Blackout Academy, illustrations de Yalouz et Yanis) : sur la page
+   https://claude.ai/artifact/XSgBdyvGfn27wqaJgFbJ6b. Sorties : `generations/monde-createurs/<nom>-v2.png` et
+   `generations/monde-createurs/casier-13.png`.
+2. **3D Higgsfield, « Prompts 3D — Créateurs du monde »** : en pause (liste de fiches vide). Ne rien générer. Le lot
+   sera republié, avec de nouveaux identifiants, quand Corentin aura validé les nouvelles fiches 4 vues.
+3. Rien d'autre à modifier dans le dépôt ; la session « Monde ouvert » intègre les résultats.
