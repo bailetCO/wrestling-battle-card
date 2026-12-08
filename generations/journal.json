@@ -446,5 +446,6 @@
   {"id": "beach-sachet-epique", "niveau": "sachet-epique", "fichier": "generations/beach/sachet-epique.png", "date": "2026-12-08T11:38"},
   {"id": "beach-sachet-rare", "niveau": "sachet-rare", "fichier": "generations/beach/sachet-rare.png", "date": "2026-12-08T11:38"},
   {"id": "beach-fond", "niveau": "fond", "fichier": "generations/beach/fond.png", "date": "2026-12-08T11:41"},
-  {"id": "beach-icone", "niveau": "icone", "fichier": "generations/beach/icone.png", "date": "2026-12-08T11:42"}
+  {"id": "beach-icone", "niveau": "icone", "fichier": "generations/beach/icone.png", "date": "2026-12-08T11:42"},
+  {"id": "monde-eric-incognito", "niveau": "eric-incognito", "fichier": "generations/monde-createurs/eric-incognito.png", "date": "2026-12-08T11:56"}
 ]
