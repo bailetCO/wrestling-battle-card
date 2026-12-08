@@ -21,9 +21,11 @@
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
 //   COMBAT_SEUL=1 DEFI=1 node outils/apercu-jeu/essai.mjs   le même, lancé par le personnage du Défi du jour
 //   MYSTERE=1 node outils/apercu-jeu/essai.mjs   félicitations de Darius, quête mystère, œuf et JARVIS : 2 min
+//   REPRISE=1 node outils/apercu-jeu/essai.mjs       tout, en repartant du dernier point de sauvegarde validé (voir « Points de sauvegarde »)
 //   node outils/apercu-jeu/essai.mjs                 tout (15 min) : quand du code partagé a changé (navigation, scène, style)
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(fileURLToPath(new URL('../../package.json', import.meta.url)));
@@ -237,6 +239,42 @@ const bilan = async () => {
   await navigateur.close();
   process.exit(sorties.length || erreurs.length || defauts.length ? 1 : 0);
 };
+// ---------- Points de sauvegarde (Corentin, 08/12/2026) ----------
+// Le tour complet est découpé en étapes. Une étape passée sans défaut, sans erreur et sans sortie réseau devient un
+// point de sauvegarde validé : son nom et la partie fictive à cet instant sont notés dans POINTS. Avec REPRISE=1,
+// l'essai saute les étapes déjà validées (tant que l'aperçu construit est le même) et repart de la partie fictive
+// du dernier point : après une erreur, on ne rejoue que ce qui suit le dernier point validé.
+const POINTS = process.env.POINTS ?? '/tmp/essais-monde/points.json';
+const empreinte = createHash('sha1').update(await (await fetch(ADRESSE)).text()).digest('hex');
+let points = { empreinte, faits: [] };
+if (process.env.REPRISE && existsSync(POINTS)) {
+  try { const lu = JSON.parse(readFileSync(POINTS, 'utf8')); if (lu.empreinte === empreinte && Array.isArray(lu.faits)) points = lu; else console.log('Points de sauvegarde : l\'aperçu a changé, on repart du début.'); } catch { /* fichier illisible : on repart du début */ }
+}
+const dejaValidees = points.faits.map((f) => f.nom);
+let aRestaurer = points.faits.length ? points.faits[points.faits.length - 1].sauvegarde : null;
+let rang = 0;
+async function etape(nom, faire) {
+  // On ne saute que les étapes validées à la suite depuis le début : après la première à rejouer, tout est rejoué.
+  if (rang < dejaValidees.length && dejaValidees[rang] === nom) { rang++; console.log(`point de sauvegarde : « ${nom} » déjà validé, sauté`); return; }
+  if (rang < dejaValidees.length) { points.faits = points.faits.slice(0, rang); aRestaurer = rang ? points.faits[rang - 1].sauvegarde : null; }
+  rang = Infinity;
+  if (aRestaurer) { // la partie fictive du dernier point validé
+    await p.evaluate((sv) => { localStorage.clear(); for (const [k, v] of Object.entries(JSON.parse(sv))) localStorage.setItem(k, v); location.hash = '#monde'; }, aRestaurer);
+    await p.reload();
+    await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 });
+    await pause(1500);
+    aRestaurer = null;
+    console.log(`point de sauvegarde : reprise avant « ${nom} »`);
+  }
+  const avant = defauts.length + erreurs.length + sorties.length;
+  await faire();
+  if (defauts.length + erreurs.length + sorties.length !== avant) return console.log(`étape « ${nom} » : des défauts, pas de point de sauvegarde`);
+  points.faits.push({ nom, sauvegarde: await p.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage)))) });
+  mkdirSync(POINTS.replace(/\/[^/]*$/, ''), { recursive: true });
+  writeFileSync(POINTS, JSON.stringify(points));
+  console.log(`point de sauvegarde validé : « ${nom} »`);
+}
+
 // MYSTERE=1 : Darius félicite (booster rare), propose sa quête mystère ; l'œuf gravite, JARVIS le range ; quête
 // réussie, Darius remet la récompense.
 if (process.env.MYSTERE) {
@@ -345,6 +383,7 @@ if (SEUL) { // un seul lieu
 
 // COMBAT_SEUL=1 : seulement l'essai du combat (plus rapide quand on ne retouche que lui).
 if (!process.env.COMBAT_SEUL) {
+await etape('départ', async () => {
 await photo('ile');
 // Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
 verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
@@ -353,8 +392,10 @@ verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alert
 await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); await pause(300);
 verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); const r = document.querySelector('.monde-darius'); return (!r || r.hidden) && (!b || getComputedStyle(b).visibility === 'hidden') && (document.querySelector('.monde-fleche')?.hidden ?? true); }), 'Bouton JARVIS, rond de Darius ou flèche : encore visibles juste après avoir touché l\'écran');
 await controle('Monde');
-await essayerLieu(ile);
-for (const b of ile.objets.filter((x) => x.interieur)) await entrerEtEssayer(b);
+});
+await etape('île principale', () => essayerLieu(ile));
+for (const b of ile.objets.filter((x) => x.interieur)) await etape(`bâtiment ${b.interieur}`, () => entrerEtEssayer(b));
+await etape('objectif, menus, doigt et conseil de Darius', async () => {
 
 // L'objectif en haut : un appui ouvre le conseil de Darius ; toucher à côté le referme.
 await va({ x: 0, z: 14 });
@@ -440,11 +481,13 @@ if (await p.$('.monde-darius:not([hidden])')) {
     await croixSection('Darius');
   } else { await p.tap('.monde-carte .monde-croix'); await pause(300); }
 }
+});
 
 }
 
 // Un combat : plein écran (le monde s'arrête), puis retour au monde, au même endroit.
 // DEFI=1 : le combat est lancé par le personnage du Défi du jour, sur la place (sinon : un combat rapide).
+await etape(process.env.DEFI ? 'combat du Défi du jour' : 'combat', async () => {
 const defiPerso = process.env.DEFI ? ile.objets.find((x) => x.id === 'defi') : null;
 if (defiPerso) { await va(defiPerso.porte); await pause(400); }
 const avantCombat = await etat();
@@ -489,5 +532,6 @@ const apresCombat = await etat();
 verifier(apresCombat && apresCombat.lieu === avantCombat.lieu && Math.abs(apresCombat.x - avantCombat.x) < 0.01 && Math.abs(apresCombat.z - avantCombat.z) < 0.01, `Après le combat : pas au même endroit (${JSON.stringify(apresCombat)})`);
 verifier(await p.evaluate(() => location.hash === '#monde' && !document.body.classList.contains('monde-fenetre')), 'Après le combat : pas revenu au monde');
 await photo('apres-combat');
+});
 
 await bilan();
