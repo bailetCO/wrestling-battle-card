@@ -89,3 +89,10 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 2. **3D Higgsfield, « Prompts 3D — Créateurs du monde »** : en pause (liste de fiches vide). Ne rien générer. Le lot
    sera republié, avec de nouveaux identifiants, quand Corentin aura validé les nouvelles fiches 4 vues.
 3. Rien d'autre à modifier dans le dépôt ; la session « Monde ouvert » intègre les résultats.
+- `yalouz-objets.json` (08/12/2026) : les 10 objets de lutteur à la marque Yalouz, 3 planches (niveaux I, II, III), à
+  générer dans l'ordre (chaque planche joint les précédentes), page https://claude.ai/artifact/3G51654UDqUmxSGzLPxoSa.
+  Couleurs de la marque : bleu marine, liserés blancs, rouge, hachures bleu clair, monogramme YZ blanc. Pièces `@page/`
+  (logo YZ recadré sur le seul monogramme, photo des maillots) sur cette page. **Ni bande tricolore ni mot « France »**
+  (pas d'accord de la fédération). Sorties : `generations/yalouz-objets/y1.png`, `y2.png`, `y3.png`.
+- `monde-incognito.json` (08/12/2026) : Eric, Tony et Resul en professeurs « incognito » de l'École des lutteurs (fiches
+  4 vues), page https://claude.ai/artifact/YWUwEt49SoKnu12DhULAgU. Sorties : `generations/monde-createurs/<nom>-incognito.png`.

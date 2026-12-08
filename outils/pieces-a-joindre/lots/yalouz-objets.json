@@ -1,0 +1,83 @@
+{
+ "titre": "Pièces à joindre — Objets Yalouz",
+ "cle": "wbc-pieces-yalouz-objets",
+ "soustitre": "Les 3 planches des objets Yalouz (niveaux I, II, III), à générer dans l'ordre : chaque planche joint les précédentes. Yalouz doit valider les visuels avant la publication aux joueurs.",
+ "fiches": [
+  {
+   "id": "yalouz-objets-y1",
+   "nom": "Objets Yalouz — NIVEAU 1 (équipement de club)",
+   "groupe": "Objets Yalouz",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION YALOUZ des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Yalouz (équipementier de lutte), comme les maillots de la photo jointe « maillots Yalouz » : BLEU MARINE profond (#14264f) comme couleur principale, LISERÉS BLANCS (#f4f4f0) bien nets sur les bords, ROUGE vif (#d8262c) en accent, et le motif de la marque : des HACHURES DIAGONALES géométriques bleu clair (#3f8fd6) en dégradé sur les côtés. Exception à la fiche de style : Yalouz est notre partenaire officiel, son monogramme est autorisé. Le MONOGRAMME « YZ » blanc de l'image jointe « logo YZ » (les deux lettres anguleuses accolées, reproduites fidèlement) apparaît en petit sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures). ATTENTION : seulement le monogramme YZ ; ne reproduis PAS la bande tricolore ni le mot écrit sous le logo de la photo. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est bleu marine à liserés blancs, avec les hachures diagonales bleu clair.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 1 : matières simples et mates (tissu technique bleu marine, plastique, métal simple), liserés blancs, petites touches de rouge, un petit éclat, aucune aura.\nAucun texte, aucune lettre, aucun chiffre en dehors du monogramme YZ, pas le mot YALOUZ, pas le mot FRANCE, aucun drapeau, aucune bande tricolore, aucun autre logo, aucune marque.",
+   "note": "Planche Y1. Sortie : generations/yalouz-objets/y1.png (branche generations-chrome).",
+   "sortie": "generations/yalouz-objets/y1.png",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-1.png"
+    ],
+    [
+     "Logo YZ (monogramme seulement)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Maillots Yalouz (couleurs et motif)",
+     "@page/yalouz-maillots-1.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "yalouz-objets-y2",
+   "nom": "Objets Yalouz — NIVEAU 2 (équipement de compétition)",
+   "groupe": "Objets Yalouz",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION YALOUZ des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Yalouz (équipementier de lutte), comme les maillots de la photo jointe « maillots Yalouz » : BLEU MARINE profond (#14264f) comme couleur principale, LISERÉS BLANCS (#f4f4f0) bien nets sur les bords, ROUGE vif (#d8262c) en accent, et le motif de la marque : des HACHURES DIAGONALES géométriques bleu clair (#3f8fd6) en dégradé sur les côtés. Exception à la fiche de style : Yalouz est notre partenaire officiel, son monogramme est autorisé. Le MONOGRAMME « YZ » blanc de l'image jointe « logo YZ » (les deux lettres anguleuses accolées, reproduites fidèlement) apparaît en petit sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures). ATTENTION : seulement le monogramme YZ ; ne reproduis PAS la bande tricolore ni le mot écrit sous le logo de la photo. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est bleu marine à liserés blancs, avec les hachures diagonales bleu clair.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 2, visiblement plus puissant que la planche jointe « Yalouz niveau 1 » (mêmes objets, même place) : bleu marine satiné, finitions en argent chromé (bandes, boucles, bagues, œillets), coutures et renforts rouges visibles, le monogramme YZ en métal argenté, un léger halo bleu clair (#3f8fd6) autour de chaque objet et deux ou trois étincelles blanches.\nAucun texte, aucune lettre, aucun chiffre en dehors du monogramme YZ, pas le mot YALOUZ, pas le mot FRANCE, aucun drapeau, aucune bande tricolore, aucun autre logo, aucune marque.",
+   "note": "Planche Y2. Joindre aussi la planche Y1 générée. Sortie : generations/yalouz-objets/y2.png (branche generations-chrome).",
+   "sortie": "generations/yalouz-objets/y2.png",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-2.png"
+    ],
+    [
+     "Logo YZ (monogramme seulement)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Maillots Yalouz (couleurs et motif)",
+     "@page/yalouz-maillots-1.jpg"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/yalouz-objets/y1.png"
+   ]
+  },
+  {
+   "id": "yalouz-objets-y3",
+   "nom": "Objets Yalouz — NIVEAU 3 (équipement de champion, le maximum)",
+   "groupe": "Objets Yalouz",
+   "quoi": "Planche de 10 objets (1536 × 1536), fond gris #808080",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nCrée une planche carrée 1536 × 1536 px de 10 objets de jeu mobile, fond gris neutre uni #808080, aucune bordure de case dessinée, exactement la même disposition que la planche jointe « objets classiques » : rangée du haut 4 objets, rangée du milieu 4 objets, rangée du bas 2 objets centrés ; chaque objet bien séparé des autres par du fond gris (au moins 80 px), aucun objet ne touche un autre ni le bord.\nC'est la COLLECTION YALOUZ des 10 objets de la planche jointe « objets classiques » : exactement les mêmes objets, dans le même ordre, à la même place, avec le même angle de vue et la même silhouette générale, mais aux couleurs de la marque partenaire Yalouz (équipementier de lutte), comme les maillots de la photo jointe « maillots Yalouz » : BLEU MARINE profond (#14264f) comme couleur principale, LISERÉS BLANCS (#f4f4f0) bien nets sur les bords, ROUGE vif (#d8262c) en accent, et le motif de la marque : des HACHURES DIAGONALES géométriques bleu clair (#3f8fd6) en dégradé sur les côtés. Exception à la fiche de style : Yalouz est notre partenaire officiel, son monogramme est autorisé. Le MONOGRAMME « YZ » blanc de l'image jointe « logo YZ » (les deux lettres anguleuses accolées, reproduites fidèlement) apparaît en petit sur chaque objet (poitrine des maillots, coque, oreillette, poignées, plaque, coin de serviette, languette des chaussures). ATTENTION : seulement le monogramme YZ ; ne reproduis PAS la bande tricolore ni le mot écrit sous le logo de la photo. Même style que la planche jointe : objets en volume, gros contour sombre (#0b1020), biseaux, ombre franche, lumière venant d'en haut à gauche, très lisibles en petit (affichés à 24 px).\nLes 4 maillots gardent leur couleur de famille sur les bandes latérales et sur le motif de poitrine, pour qu'on les reconnaisse : 1. ATTAQUE orange (#ff8a5c, flamme), 2. DÉFENSE vert (#7fd18b, bouclier), 3. CONTRE violet (#c79bff, flèches qui tournent), 4. FEINTE jaune (#ffd166, éclair) ; le corps du maillot est bleu marine à liserés blancs, avec les hachures diagonales bleu clair.\nPuis : 5. ÉCOUTEURS dans leur boîtier ouvert, 6. CASQUE audio, 7. CORDE À SAUTER, 8. POIDS LESTÉ (bracelet de cheville), 9. SERVIETTE MOUILLÉE pliée, 10. CHAUSSURES DE LUTTE montantes.\nNiveau 3, nettement plus puissant et précieux que les planches jointes « Yalouz niveau 1 » et « Yalouz niveau 2 » (mêmes objets, même place) : bleu marine laqué très brillant, finitions OR (#E8B64C) et blanc nacré, le monogramme YZ en relief doré qui brille, une aura bleu clair et or intense autour de chaque objet, des particules d'énergie blanches et dorées et une petite traînée lumineuse. Les maillots gardent une lueur de leur couleur de famille sur les bandes.\nAucun texte, aucune lettre, aucun chiffre en dehors du monogramme YZ, pas le mot YALOUZ, pas le mot FRANCE, aucun drapeau, aucune bande tricolore, aucun autre logo, aucune marque.",
+   "note": "Planche Y3. Joindre aussi la planche Y1 générée et la planche Y2. Sortie : generations/yalouz-objets/y3.png (branche generations-chrome).",
+   "sortie": "generations/yalouz-objets/y3.png",
+   "pieces": [
+    [
+     "Objets classiques (même disposition)",
+     "direction-artistique/icones/references/objets-niveau-3.png"
+    ],
+    [
+     "Logo YZ (monogramme seulement)",
+     "@page/yalouz-logo-yz.jpg"
+    ],
+    [
+     "Maillots Yalouz (couleurs et motif)",
+     "@page/yalouz-maillots-1.jpg"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/yalouz-objets/y1.png",
+    "generations/yalouz-objets/y2.png"
+   ]
+  }
+ ]
+}

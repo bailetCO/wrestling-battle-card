@@ -217,3 +217,6 @@ validation).
   - Bug corrigé : la barre des onglets de la Boutique passait derrière les cartes (test `tests/style-raccourcis.test.ts`).
   - Les 17 images de référence (fiches 4 vues version 2 : 16 créateurs et le casier n° 13) sont **toutes validées**
     par Corentin, sans retouche. Transmis à la session locale (fil GitHub n° 244) : le lot 3D peut partir en entier.
+  - Prompts des 30 objets Yalouz (3 planches de 10) : lot `outils/pieces-a-joindre/lots/yalouz-objets.json`, page
+    https://claude.ai/artifact/3G51654UDqUmxSGzLPxoSa. Une fois les planches arrivées : les découper en
+    `public/ui/icones/objet-yalouz-….webp` et brancher `imageObjet` (comme Nemea).
