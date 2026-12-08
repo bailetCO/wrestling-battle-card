@@ -45,3 +45,7 @@ Lots :
   Fiches `createur-pedro`, `classique-pedro` (07/12/2026) : Pedro, coach de jiu-jitsu brésilien, France (photos `@page/photo-pedro-*.jpg`).
   Fiches `badge-boxing-squad`, `badge-boxing-squad-grand-champion` (07/12/2026) : badge d'équipe Boxing Squad (Aldric, Manon, Virgil, Axel),
   pièces `@page/boxing-squad-*.jpg` (logo du club, jamais dans le dépôt). Sorties : `generations/badges/`.
+- `monde-personnages.json` (08/12/2026, branche `monde-ouvert`) : 9 personnages de l'île principale du monde ouvert
+  (5 marchands, forgeron, gardien du Vestiaire, facteur, annonceur du Défi du jour), une fiche personnage chacun
+  (4 vues en pied sur fond uni, pour fabriquer leur modèle 3D), page https://claude.ai/artifact/QamefDVaqkzHj5k6EgmyNB
+  (aucune photo). Sorties : `generations/monde-personnages/`.
