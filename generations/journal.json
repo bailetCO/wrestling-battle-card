@@ -439,5 +439,6 @@
   {"id": "monde-micka-v2", "niveau": "micka-v2", "fichier": "generations/monde-createurs/micka-v2.png", "date": "2026-12-08T09:47"},
   {"id": "monde-christophe-v2", "niveau": "christophe-v2", "fichier": "generations/monde-createurs/christophe-v2.png", "date": "2026-12-08T09:59"},
   {"id": "monde-pedro-v2", "niveau": "pedro-v2", "fichier": "generations/monde-createurs/pedro-v2.png", "date": "2026-12-08T09:59"},
-  {"id": "monde-casier-13", "niveau": "casier-13", "fichier": "generations/monde-createurs/casier-13.png", "date": "2026-12-08T10:02"}
+  {"id": "monde-casier-13", "niveau": "casier-13", "fichier": "generations/monde-createurs/casier-13.png", "date": "2026-12-08T10:02"},
+  {"id": "monde-yalouz-v2", "niveau": "yalouz-v2", "fichier": "generations/monde-createurs/yalouz-v2.png", "date": "2026-12-08T10:02"}
 ]
