@@ -423,5 +423,6 @@
   {"id": "perso-annonceur-defi", "niveau": "annonceur-defi", "fichier": "generations/monde-personnages/annonceur-defi.png", "date": "2026-12-08T00:03"},
   {"id": "perso-gardien-vestiaire", "niveau": "gardien-vestiaire", "fichier": "generations/monde-personnages/gardien-vestiaire.png", "date": "2026-12-08T00:06"},
   {"id": "monde-resul", "niveau": "resul", "fichier": "generations/monde-createurs/resul.png", "date": "2026-12-08T02:29"},
-  {"id": "monde-tony", "niveau": "tony", "fichier": "generations/monde-createurs/tony.png", "date": "2026-12-08T02:31"}
+  {"id": "monde-tony", "niveau": "tony", "fichier": "generations/monde-createurs/tony.png", "date": "2026-12-08T02:31"},
+  {"id": "monde-eric", "niveau": "eric", "fichier": "generations/monde-createurs/eric.png", "date": "2026-12-08T02:32"}
 ]
