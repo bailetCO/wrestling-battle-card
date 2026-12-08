@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -33,6 +33,7 @@ import { choisirOngletObjets, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
+import { lancerMalik } from './combat';
 import { fenetreNotifications } from './notifications';
 import { fenetreInvitation } from './parrainage';
 import { fenetreReglagesSon } from './reglages-son';
@@ -51,7 +52,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
-  'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage',
+  'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
@@ -233,6 +234,7 @@ function agir(c: Choix, titre: string) {
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
+    case 'malik': oterPetite(); return lancerMalik();
     case 'parrainage': return void fenetreInvitation();
     case 'son': return void fenetreReglagesSon();
     // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).
@@ -349,6 +351,7 @@ const evenementsActifs = (): string[] => { const jour = jourDe(); return EVENEME
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: EVENEMENTS.filter((x) => ongletActif(x, jour)),
+    malik: restantsMalik(S.collection.malik, jour),
     persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()) };
 };
 
@@ -420,7 +423,16 @@ function fenetreDe(b: Batiment) {
     const c = conseilMonde();
     return ouvrirPetite({ nom: b.nom, image: DARIUS, portrait: true, texte: `${rappelMystere(b.id) || (b.dialogue?.texte ?? '')} ${c.texte}`.trim(), choix: [...choixDe(b), ...c.choix] });
   }
+  // Premier contact (Quentin, sur la place) : lui parler éteint son alerte.
+  if (noterRencontre(mystereDe(S.collection), b.id)) { sauver(S.collection); enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu)); }
   const tous = choixDe(b), choix = choixDisponibles(b, aFaire());
+  if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
+    const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
+    const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
+    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu joues avec ton coach.`
+      : `Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui. Reviens demain, on repart de zéro.`;
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choix.map((c) => ({ ...c, nom: `${c.nom} · ${n + 1}/${M.parJour}` })) });
+  }
   if (b.id === 'defi') { // le personnage du jour annonce son défi
     const d = resumeDefiJour();
     const texte = d.etat === 'ferme' ? 'Fais d’abord tes premiers combats, Coach. Ensuite, je te lancerai un défi chaque jour.'

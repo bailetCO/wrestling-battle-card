@@ -208,10 +208,18 @@ export function oeufAPrevenir(m: EtatMystere): boolean {
 
 // Les éléments du monde où quelque chose attend le joueur (alerte) : félicitations, cadeau de première rencontre,
 // quête à proposer, récompense à prendre.
+/** Le joueur vient de parler à un personnage de premier contact : son alerte s'éteint. Vrai si c'était la première fois. */
+export function noterRencontre(m: EtatMystere, perso: string): boolean {
+  if (!(M.premierContact as readonly string[]).includes(perso) || m.rencontres.includes(perso)) return false;
+  m.rencontres.push(perso);
+  return true;
+}
+
 export function persosEnAttente(m: EtatMystere, etapeHistoire: number, evenements: readonly string[] = []): string[] {
   const ids = new Set<string>();
   if (felicitationDue(m, etapeHistoire)) ids.add(M.persoFelicitations);
   for (const p of M.persosCadeau) if (cadeauDu(m, p, evenements)) ids.add(p);
+  for (const p of M.premierContact) if (!m.rencontres.includes(p)) ids.add(p);
   for (const p of m.aProposer) if (queteProposee(m, p, evenements)) ids.add(p);
   const q = queteEnCours(m);
   if (q && queteReussie(m)) ids.add(lieuRemise(q));

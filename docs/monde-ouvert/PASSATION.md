@@ -168,10 +168,12 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1092 tests après la carte mystère des créateurs).
+1. `npm test` : tout passe (1101 tests après Malik et l'alerte de Quentin).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
+   - `MALIK=1 node outils/apercu-jeu/essai.mjs` : Malik (fenêtre, un combat joué jusqu'au bout, pièces, 5/5, journée
+     finie) ;
    - `LIEU=boutique node outils/apercu-jeu/essai.mjs` : un seul lieu (ile, club, lutteur, boutique, vestiaire,
      forge), 1 à 2 minutes. C'est l'essai normal avant de montrer.
    - `COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs` : le combat et le retour au monde, 2 minutes.

@@ -9,3 +9,4 @@ export * from './createur';
 export * from './equipe';
 export * from './objets';
 export * from './quete-mystere';
+export * from './malik';

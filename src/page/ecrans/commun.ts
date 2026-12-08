@@ -46,6 +46,7 @@ export const S = {
   ordiEnLigne: (false) as boolean, // recherche d'adversaire sans personne : combat contre l'ordinateur (compte à moitié en ligne)
   adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
+  malik: (false) as boolean, // affrontement d'entraînement contre Malik en cours (monde ouvert)
   defiJour: (null) as DefiJour | null, // défi du jour en cours de combat (0.96.0)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur
   enTournoi: (null) as CleMatch | number | null,

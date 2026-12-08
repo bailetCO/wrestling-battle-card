@@ -5,7 +5,7 @@ import { ID_DARIUS, LUTTEURS, REGLES, trouverLutteur } from '../src/moteur';
 import { alertesMonde } from '../src/moteur/monde';
 import {
   QUETES_MYSTERE, accepterQuete, cadeauDu, donnerCadeau, fixerMystere, lieuRemise, noterEloignement, noterMystereJour, perduDeVue, progresMystere, verifierEvenement, feliciter, felicitationDue, lireMystere, mystereVide, noterMystere, oeufAPrevenir, oeufRange, oeufVisible,
-  persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf, terminerQuete,
+  noterRencontre, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf, terminerQuete,
 } from '../src/moteur/quete-mystere';
 import { LIEUX } from '../src/monde/lieux';
 import { depuisSauvegarde, nbExemplaires, nouvelleCollection } from '../src/page/collection';
@@ -112,7 +112,7 @@ test('l’œuf : visible pendant la quête, rangé par JARVIS, qui prévient une
 
 test('alerte sur le personnage : félicitations, quête à proposer, récompense à prendre', () => {
   const m = mystereVide();
-  m.rencontres = [...M.persosCadeau]; // les cadeaux de première rencontre sont déjà pris
+  m.rencontres = [...M.persosCadeau, ...M.premierContact]; // cadeaux de première rencontre pris, Quentin déjà vu
   assert.deepEqual(persosEnAttente(m, N - 1), []);
   assert.deepEqual(persosEnAttente(m, N), [DARIUS]);
   feliciter(m, N, DARIUS);
@@ -334,4 +334,16 @@ test('sauvegarde : rencontres, personnages à quitter et à proposer sont relus 
   assert.deepEqual(lireMystere(JSON.parse(JSON.stringify(m))), m);
   assert.deepEqual(lireMystere({ aProposer: DARIUS }).aProposer, [DARIUS], 'ancienne forme : un seul personnage, en texte');
   assert.deepEqual(lireMystere({ aProposer: ['inconnu', 3], aQuitter: 'x', rencontres: [FACTEUR, FACTEUR, 7] }), { ...mystereVide(), rencontres: [FACTEUR] });
+});
+
+test('premier contact : Quentin est en alerte tant qu’on ne lui a pas parlé', () => {
+  const m = mystereVide();
+  m.rencontres = [...M.persosCadeau];
+  assert.deepEqual(M.premierContact, ['quentin']);
+  assert.deepEqual(persosEnAttente(m, 0), ['quentin']);
+  assert.equal(noterRencontre(m, 'quentin'), true, 'première discussion');
+  assert.deepEqual(persosEnAttente(m, 0), []);
+  assert.equal(noterRencontre(m, 'quentin'), false, 'déjà rencontré');
+  assert.equal(noterRencontre(m, 'facteur'), false, 'seulement les personnages de premier contact');
+  assert.deepEqual(lireMystere(JSON.parse(JSON.stringify(m))).rencontres, m.rencontres, 'gardé dans la sauvegarde');
 });

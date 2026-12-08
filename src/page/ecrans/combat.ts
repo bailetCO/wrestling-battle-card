@@ -22,7 +22,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -618,7 +618,7 @@ export function suiteSequence(seqH: Choix[], seqO: Choix[]) {
 }
 
 export function resoudreSequenceHumain(seqH: Choix[], seqO: Choix[], change: boolean, faces: Face[]) {
-  if (!S.partie) return;
+  if (!S.partie || S.partie.etat.termine) return;
   const r = S.partie.resoudreSequence(seqH, seqO, change, faces);
   if (r === 'pileOuFace') {
     const f = ouvrirFenetre(`
@@ -1218,7 +1218,7 @@ export function suite(choixHumain: Choix, choixOrdi: Choix) {
 }
 
 export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, face?: Face) {
-  if (!S.partie) return;
+  if (!S.partie || S.partie.etat.termine) return; // un deuxième appui sur une fenêtre déjà jouée, après la fin : sans effet
   const r = S.partie.resoudre(choixHumain, choixOrdi, change, face);
   if (r === 'pileOuFace') return fenetrePileOuFace(choixHumain, choixOrdi, change);
   S.tours.push(r);
@@ -1329,6 +1329,16 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
   humainImpose = def;
   lancer(def.id, idOrdi, graine, false, niveau);
 }
+// Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
+// prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
+export function lancerMalik() {
+  const p = palierMalik(S.collection.malik, jourDe()), moi = coachDe(S.collection);
+  if (!p || !moi) return;
+  ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
+  lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
+  S.malik = true;
+  S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
+}
 export const ID_PERSO_ORDI = 'personnage-ordi';
 export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
@@ -1370,6 +1380,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.mode = 'solo';
   S.defiCreateur = null;
   S.defiJour = null;
+  S.malik = false;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;

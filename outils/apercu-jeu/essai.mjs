@@ -17,6 +17,7 @@
 // Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
 //
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
+//   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
 //   COMBAT_SEUL=1 DEFI=1 node outils/apercu-jeu/essai.mjs   le même, lancé par le personnage du Défi du jour
@@ -50,7 +51,7 @@ await ctx.route('**/*', (r) => {
   return r.abort();
 });
 const p = await ctx.newPage();
-p.on('pageerror', (e) => erreurs.push(String(e).slice(0, 200)));
+p.on('pageerror', (e) => { erreurs.push(String(e).slice(0, 200)); if (process.env.PILE) console.error('PILE :', e.stack); });
 p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push('console: ' + m.text().slice(0, 200)); });
 // Fichiers demandés à l'aperçu mais absents (souvent une image oubliée par images.py) : listés à part.
 const manquants = new Set();
@@ -171,6 +172,7 @@ async function essayerLieu(lieu) {
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
       if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf', 'cadeauPerso'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
+      if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
         verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);
@@ -436,6 +438,71 @@ if (process.env.MYSTERE) {
   await va(facteur.porte); await pause(400);
   verifier(!(await choixCarte()).includes('mystere'), 'Facteur : propose sa quête alors qu\'une autre est en cours');
   console.log('mystère (fin) :', JSON.stringify(await mystere()));
+  await bilan();
+}
+// MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué
+// jusqu'au bout (gagné ou perdu : le message et la sauvegarde doivent suivre), le retour au même endroit, puis sa
+// fenêtre au dernier affrontement (5/5) et quand la journée est finie.
+if (process.env.MALIK) {
+  const club = ile.objets.find((x) => x.interieur === 'club');
+  const salle = lieux.find((l) => l.id === 'club');
+  const malik = salle.objets.find((x) => x.id === 'club-malik');
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const entrer = async () => { await va(club.porte); await p.tap('.monde-bulle'); await pause(900); await va(malik.porte); await pause(500); };
+  const bouton = () => p.$('.monde-carte .mc-choix button[data-action="malik"]');
+  await entrer();
+  verifier(await bouton(), 'Malik : il ne propose pas de l\'affronter');
+  verifier((await p.textContent('.monde-carte'))?.includes('Affrontement 1 sur 5'), 'Malik : il n\'annonce pas l\'affrontement 1 sur 5');
+  await controle('Malik'); await photo('malik-fenetre');
+  const avant = await etat(), piecesAvant = (await sauve()).dollars;
+  await (await bouton()).tap(); await pause(2500);
+  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Malik : le combat ne démarre pas'));
+  await photo('malik-combat');
+  // Jouer le combat : on remplit la séquence avec la première action possible, on valide, jusqu'à l'écran de fin.
+  let fin = null;
+  for (let i = 0; i < 400 && !fin; i++) {
+    fin = await p.evaluate(() => {
+      const texte = document.querySelector('#app')?.textContent ?? '';
+      if (/Victoire contre Malik|Malik a gagné cette fois/.test(texte)) return texte.includes('Victoire contre Malik') ? 'gagne' : 'perdu';
+      const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
+      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+        ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
+      if (b) b.click();
+      return null;
+    });
+    await pause(350);
+  }
+  await pause(1500); await photo('malik-fin');
+  const apresFin = await sauve();
+  console.log('Malik, fin du combat :', fin, JSON.stringify(apresFin.malik ?? null), 'pièces', piecesAvant, '→', apresFin.dollars);
+  verifier(fin, 'Malik : le combat ne se termine pas (le robot n\'a pas su le jouer)');
+  if (fin === 'gagne') {
+    verifier(apresFin.malik?.victoires === 1, 'Malik : la victoire n\'est pas notée');
+    verifier(apresFin.dollars === piecesAvant + 25, `Malik : pas 25 pièces de plus (${piecesAvant} → ${apresFin.dollars})`);
+  } else if (fin === 'perdu') {
+    verifier(!(apresFin.malik?.victoires), 'Malik : une défaite a été comptée');
+    verifier(apresFin.dollars === piecesAvant, 'Malik : des pièces données après une défaite');
+  }
+  verifier(await p.$('[data-revanche]'), 'Malik : pas de bouton pour l\'affronter à nouveau');
+  // Retour au monde : au même endroit, dans la Maison du club.
+  for (let i = 0; i < 8 && (await p.evaluate(() => location.hash !== '#monde' || !window.__monde || !document.querySelector('.monde-toile'))); i++) {
+    await p.evaluate(() => { const vis = [...document.querySelectorAll('button, a')].filter((x) => x.offsetParent !== null && !x.disabled && !x.matches('[data-revanche]')); const b = vis.find((x) => /retour|continuer|monde|quitter|accueil|fermer|ok/i.test(x.textContent)); if (b) b.click(); });
+    await pause(2000);
+  }
+  const apres = await etat();
+  verifier(apres && apres.lieu === 'club' && Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.z - avant.z) < 0.01, `Malik : pas revenu au même endroit (${JSON.stringify(apres)})`);
+  await photo('malik-retour');
+  // Dernier affrontement puis journée finie : on écrit la sauvegarde fictive et on recharge.
+  for (const [victoires, attendu, nom] of [[4, 'Affrontement 5 sur 5', 'malik-5-sur-5'], [5, 'Reviens demain', 'malik-fini']]) {
+    await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const j = (() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; })(); c.malik = { jour: j, victoires: v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, victoires);
+    await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
+    if ((await etat()).lieu !== 'club') await entrer(); else { await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500); }
+    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    console.log(nom, ':', texte.slice(0, 200));
+    verifier(texte.includes(attendu), `Malik (${victoires} victoires) : « ${attendu} » absent de sa fenêtre`);
+    verifier(!!(await bouton()) === (victoires < 5), `Malik (${victoires} victoires) : son bouton n'est pas dans le bon état`);
+    await controle(nom); await photo(nom);
+  }
   await bilan();
 }
 if (SEUL) { // un seul lieu

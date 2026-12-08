@@ -201,9 +201,16 @@ Les créateurs (coachs et lutteurs) deviennent des personnages du monde, avec le
 « Objets et buffs », et le stand d'événement a deux forains côte à côte, Marwan et Johnny (mêmes choix ; la quête
 mystère du stand est confiée par Marwan). Chacun montre son visage (illustration déjà dans le jeu) dans sa fenêtre.
 Yalouz et Yanis remplaceront les forains pendant l'événement Yalouz (pas encore codé).
-Étape 2 : **Quentin, le champion** est sur la place, près du point de départ, et annonce l'Île Compétition (codé).
-Validé, pas encore codé : Malik (25 pièces par affrontement gagné, 5 par jour, +1 niveau de difficulté à chaque
-affrontement, remis à zéro le lendemain), Quentin, Mika, Christophe, David, stands « édition limitée ».
+Étape 2 (codée le 8 décembre) : **Quentin, le champion** est sur la place, près du point de départ, et annonce
+l'Île Compétition ; il est en alerte tant que le joueur ne lui a pas parlé une première fois
+(`REGLES.mystere.premierContact`). **Malik, l'entraînement** attend dans la Maison du club, près du tapis : le joueur
+l'affronte avec son coach (celui de Mon équipe) contre la carte Classique de Malik. Chaque **victoire** rapporte
+25 pièces, jusqu'à 5 par jour ; une défaite ne compte pas (on retente). Il monte en puissance à chaque victoire du
+jour : ordinateur facile, normal, fort, puis fort avec sa carte Légendaire, puis fort avec sa carte Champion du Monde ;
+tout repart de zéro le lendemain (`REGLES.malik`, règles dans `src/moteur/malik.ts`). Ces combats ne comptent ni pour
+la Carrière ni pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
+Validé, pas encore codé : Mika, Christophe, David (quand la Carrière, l'École et le Pôle auront leur lieu), stands
+« édition limitée ».
 
 ## Mercato saisonnier (validé le 8 décembre, pas encore codé)
 

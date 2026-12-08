@@ -1892,6 +1892,14 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   habituelle jusqu'au changement de lieu. Leur carte mystère est la carte du créateur qui les incarne
   (`REGLES.mystere.cartes` : Resul, Tony, Eric en Classique, Marwan en Nemea) ; déjà possédée : une carte légendaire. Détails dans
   docs/monde-ouvert/CARTE.md.
+- **Malik, l'adversaire d'entraînement du monde** (Corentin, 08/12/2026) : dans la Maison du club. Le joueur
+  l'affronte avec son coach contre la carte Classique de Malik. **25 pièces par victoire, 5 victoires payées par
+  jour** ; seule une victoire compte (une défaite ne retire rien, on peut retenter). Il est plus fort à chaque
+  victoire du jour : ordinateur facile, normal, fort, fort + carte Légendaire, fort + carte Champion du Monde ; remis
+  à zéro le lendemain. Chiffres dans `REGLES.malik`, règles dans `src/moteur/malik.ts`, tests `tests/malik.test.ts`.
+  Ces combats ne comptent pas pour la Carrière ni pour les jetons.
+- **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
+  (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (validé le 08/12/2026, pas encore codé) : un double d'une carte de la collection la plus
   récente contre une carte choisie, de même rareté, d'une collection plus ancienne ; un échange par jour ; le
   transfert actuel disparaît.

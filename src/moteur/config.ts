@@ -932,6 +932,14 @@ export const REGLES = {
   //   sportive franchis ; quetesEvenement = quêtes de l'événement en cours réussies depuis le départ de la quête.
   //   `remise` : l'élément où la récompense se prend (sinon le personnage). `evenement` : quête perdue si
   //   l'événement finit avant.
+  // Malik, l'adversaire d'entraînement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/malik.ts).
+  // `pieces` : gagnées à chaque victoire ; `parJour` : victoires payées par jour (une défaite ne compte pas) ;
+  // `paliers` : la force de Malik à chaque affrontement du jour (niveau de l'ordinateur, et niveau de sa carte :
+  // 1 Épique, 2 Légendaire, 3 Champion du Monde). Il repart du premier palier le lendemain.
+  malik: {
+    perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
+    paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
+  },
   mystere: {
     persoFelicitations: 'club-darius',
     felicitationToutesLes: 5,
@@ -941,6 +949,8 @@ export const REGLES = {
     oeufInactiviteMs: 10000,
     oeufRattrapageMs: 6000,
     rareteMin: 'epique',
+    // `premierContact` : en alerte tant que le joueur ne leur a pas parlé une première fois (Quentin, sur la place).
+    premierContact: ['quentin'],
     persosCadeau: ['facteur', 'forge-forgeron', 'vestiaire-gardien', 'boutique-evenement'],
     persosEvenement: ['boutique-evenement'],
     propositionImmediate: ['facteur'],

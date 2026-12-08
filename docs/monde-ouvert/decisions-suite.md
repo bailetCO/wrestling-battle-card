@@ -112,4 +112,8 @@ validation).
   créateurs validée et codée ; le lot 3D sera relancé par Claude dès que les fiches ChatGPT sont bonnes ; le casier
   n° 13 passe par le même circuit (fiche ChatGPT, puis modèle 3D envoyé avec les personnages). La session locale est
   prévenue par GitHub (note n° 244 et section « Message pour la session locale » du LISEZ-MOI des lots).
-
+- Corentin (8 décembre, étape 2) : Malik : seules les victoires comptent ; montée en puissance validée (facile,
+  normal, fort, fort + Légendaire, fort + Champion du Monde) ; Mika, Christophe et David attendent que leur lieu
+  existe ; Quentin est en alerte tant qu'on ne lui a pas parlé. Choix de Claude à confirmer : le joueur affronte
+  Malik avec son coach (Mon équipe) ; Malik est placé à gauche du tapis. Lot 3D : à lancer personne par personne dès
+  qu'il y a au moins 2 images par personne.
