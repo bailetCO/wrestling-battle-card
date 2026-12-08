@@ -51,7 +51,8 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 
 ## Pas encore de place décidée
 
-- Règles du jeu et tutoriel (`#regles`, `#tutoriel`) : question posée, pas encore de réponse.
+- Règles du jeu et tutoriels (`#regles`, `#tutoriel`) : un bâtiment à créer, **l'École des lutteurs**, avec plusieurs
+  professeurs répartis dans le bâtiment, un par tutoriel (Corentin, 8 décembre). Prévu ; île et étape à décider.
 - Tableau de bord de l'administrateur (`#tableau`) : restera sans doute hors du monde.
 
 ## Ce qui prend tout l'écran (hors fenêtre)
@@ -89,5 +90,5 @@ quête, tâche, tournoi, combat en cours.
 
 ## Questions ouvertes (à poser à Corentin)
 
-1. Où vont les Règles du jeu et le tutoriel ?
+1. L'École des lutteurs : sur l'île principale ou sur l'Île Montagne ? Quels professeurs pour quels tutoriels ?
 2. La Saison sportive : Île Compétition (proposé ici) ou ailleurs ?
