@@ -250,6 +250,12 @@ un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
 
 Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`.
 
+## Sauvegarde de la position (codée le 8 décembre)
+
+**Sauvegarde automatique de la position** (Corentin, 08/12/2026). Le jeu note tout seul où est le joueur dans le monde (lieu et endroit) : à chaque changement de lieu, quand il quitte le monde (combat) ou le jeu (autre application, écran éteint), et toutes les 30 secondes s'il s'est éloigné d'au moins 2 mètres. Un petit signal « Position sauvegardée », en bas à gauche, prévient le joueur (changement de lieu et note régulière). **Au retour dans le jeu, il réapparaît au même endroit** ; sur un pont, les fantômes battus le restent, il se retrouve donc **devant le fantôme suivant**. Si le lieu n'est plus accessible (bateau des événements reparti, pont pas ouvert, lieu inconnu de la version), il réapparaît au **quai de l'Île principale**. La position fait partie de la sauvegarde du joueur : elle suivra son compte sur un autre appareil une fois le monde relié au serveur (pas sur la branche d'essai). Chiffres : `REGLES.monde.position` ; règles : `src/moteur/position.ts`.
+
+Essai : `POSITION=1 node outils/apercu-jeu/essai.mjs`.
+
 ## Voyage rapide (codé le 8 décembre)
 
 **Voyage rapide : la navette, la Carte de l'archipel et le Calendrier des bateaux** (Corentin, 08/12/2026). Une navette (un bateau) relie les îles. Elle dessert une île **dès que le joueur a ouvert son pont** (tous ses fantômes battus) : le pont ne se marche qu'une fois. L'Île principale est toujours desservie ; l'Île d'événement seulement quand le bateau des événements est là. On voyage d'un toucher sur la **Carte de l'archipel**, qu'on ouvre de trois façons : le bouton « Carte » toujours à l'écran, le quai « Navette » de chaque île, ou le Port de l'Île principale. La Carte ne propose jamais l'île où l'on est déjà, et annonce les îles pas encore desservies. Le joueur arrive devant le quai de l'île choisie. Au Port, le **Calendrier des bateaux** annonce les navettes disponibles, celles qui le seront bientôt (pont à ouvrir), et les passages du bateau des événements : ceux en cours (avec leur dernier jour) et les prochains (avec leurs dates). Réglages : `REGLES.voyage` ; règles : `src/moteur/voyage.ts`.

@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -108,8 +108,28 @@ function retourSurPont(ou: Ou | null): Ou | null {
   return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z } : ou;
 }
 
+// Sauvegarde automatique de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). `montrer` : le
+// petit signal « Position sauvegardée » prévient le joueur.
+let veillePosition = 0, minuteurIndice = 0;
+function noterPosition(montrer = false): void {
+  if (!enCours) return;
+  const ici = enCours.etat();
+  if (!positionANoter(S.collection.position, ici)) return;
+  S.collection.position = positionNotee(ici);
+  sauver(S.collection);
+  const e = montrer ? couche?.querySelector<HTMLElement>('.monde-sauve') : null;
+  if (!e) return;
+  e.hidden = false;
+  clearTimeout(minuteurIndice);
+  minuteurIndice = window.setTimeout(() => { e.hidden = true; }, REGLES.monde.position.indiceMs);
+}
+// Le joueur quitte le jeu (autre application, écran éteint, onglet fermé) : on note où il est.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noterPosition(); });
+window.addEventListener('pagehide', () => noterPosition());
+
 // La 3D s'arrête et sa couche disparaît (mémoire du téléphone libérée) ; on retient où était le joueur.
 export function arreterMonde() {
+  noterPosition();
   if (enCours) memo = enCours.etat();
   enCours?.arreter();
   enCours = null;
@@ -765,8 +785,9 @@ function assurerMonde() {
     <button type="button" class="monde-plan monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe">Sac</button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
+    <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
-    ${memo ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
+    ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
   document.body.append(c);
   couche = c;
@@ -780,11 +801,15 @@ function assurerMonde() {
     .then((m) => {
       if (couche !== c) return; // le joueur est déjà reparti (combat)
       c.querySelector('#monde-charge')?.remove();
+      // Retour d'un combat : là où il était (memo). Retour dans le jeu : la position sauvegardée, ou le point sûr.
+      const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
       enCours = m.lancerMonde(scene, {
-        depart: retourSurPont(memo),
-        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); },
+        depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
+        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
         devant: surDevant,
       });
+      if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
+      if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).

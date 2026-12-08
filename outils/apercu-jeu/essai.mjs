@@ -922,6 +922,58 @@ if (process.env.ILE_EVENEMENT) {
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
+// POSITION=1 : la sauvegarde de la position. Le robot se déplace, quitte, revient : il doit réapparaître au même
+// endroit ; le signal « Position sauvegardée » s'affiche au changement de lieu ; un lieu fermé ramène au quai.
+if (process.env.POSITION) {
+  const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const ici = () => p.evaluate(() => window.__monde.etat());
+  const revenir = async (regler) => {
+    if (regler) await p.evaluate(regler.fn, regler.arg);
+    await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  };
+  const pres = (a, b, d = 0.5) => a.lieu === b.lieu && Math.hypot(a.x - b.x, a.z - b.z) <= d;
+  await revenir({ fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.position; c.ponts = {}; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
+  const depart = await ici();
+  verifier(depart.lieu === 'ile', `Position : sans sauvegarde, départ inattendu (${depart.lieu})`);
+  // 1. Sur l'île : on s'éloigne, on quitte le jeu, on revient.
+  await va({ x: depart.x + 4, z: depart.z + 1 }); await pause(300);
+  const la = await ici();
+  await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await pause(200);
+  const note1 = (await lire()).position;
+  verifier(note1 && pres(note1, la), `Position : pas notée en quittant (${JSON.stringify(note1)} pour ${JSON.stringify(la)})`);
+  await revenir();
+  const retour1 = await ici();
+  verifier(pres(retour1, la), `Position : pas au même endroit au retour (${JSON.stringify(retour1)} au lieu de ${JSON.stringify(la)})`);
+  verifier(!(await p.$('#monde-aide')), 'Position : l\'aide du premier pas revient à chaque retour');
+  console.log('  retour sur l\'île :', JSON.stringify(retour1));
+  await controle('Position, retour sur l\'île'); await photo('position-retour-ile');
+  // 2. Changement de lieu : le signal s'affiche, et on revient sur la nouvelle île.
+  await p.evaluate(() => window.__monde.voyager('evenement', 'evenement-bateau')); await pause(500);
+  verifier(await p.$('.monde-sauve:not([hidden])'), 'Position : pas de signal « Position sauvegardée » au changement de lieu');
+  await photo('position-signal');
+  const note2 = (await lire()).position;
+  verifier(note2?.lieu === 'evenement', `Position : le changement de lieu n'est pas noté (${JSON.stringify(note2)})`);
+  await pause(2200);
+  verifier(!(await p.$('.monde-sauve:not([hidden])')), 'Position : le signal ne s\'efface pas');
+  await revenir();
+  const retour2 = await ici();
+  verifier(retour2.lieu === 'evenement' && pres(retour2, note2, 1.5), `Position : pas revenu sur l'île d'événement (${JSON.stringify(retour2)})`);
+  await controle('Position, retour sur l\'île d\'événement');
+  // 3. Sur un pont, devant le fantôme suivant.
+  const pont = lieux.find((l) => l.id === 'pont-competition'), fantomes = pont.objets.filter((x) => x.id.startsWith('fantome-'));
+  const devant = { lieu: pont.id, x: fantomes[0].porte.x, z: fantomes[0].porte.z + 2.5 };
+  await revenir({ fn: (v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = {}; c.position = v; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: devant });
+  const retour3 = await ici();
+  verifier(pres(retour3, devant, 1), `Position : pas revenu sur le pont devant le fantôme suivant (${JSON.stringify(retour3)})`);
+  await controle('Position, retour sur le pont'); await photo('position-pont');
+  // 4. Un lieu qui n'est plus accessible (pont fermé) : le quai de l'Île principale.
+  await revenir({ fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = {}; c.position = { lieu: 'sable', x: 0, z: 10 }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
+  const retour4 = await ici(), quai = ile.objets.find((x) => x.id === 'port-navette');
+  verifier(retour4.lieu === 'ile' && Math.hypot(retour4.x - quai.porte.x, retour4.z - quai.porte.z) < 6, `Position : lieu fermé, pas ramené au quai (${JSON.stringify(retour4)})`);
+  await controle('Position, lieu fermé'); await photo('position-quai');
+  await bilan();
+}
+
 // SAC=1 : le sac à dos. Le bouton « Sac », le coach et l'équipe, l'échange contre un lutteur du Club (la carte sortie
 // retourne au Club), puis le choix « coach ou équipe » devant un fantôme de pont.
 if (process.env.SAC) {

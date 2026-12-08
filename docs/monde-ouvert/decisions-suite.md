@@ -338,8 +338,10 @@ l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Co
 ## Deux idées notées (Corentin, 8 décembre, nuit) — pas encore codées
 
 - **Points de sauvegarde** : garder la position du joueur ; quand il revient dans le jeu, il réapparaît au même
-  endroit si possible. Aujourd'hui la position n'est pas gardée (on repart du point de départ de l'île). Plan et
-  questions proposés à Corentin, en attente de ses réponses.
+  endroit si possible. **Codé le 8 décembre.** Réponses de Corentin : sauvegarde automatique avec un
+  signal qui prévient le joueur ; sur un pont, devant le fantôme suivant ; même endroit sur un autre appareil : oui
+  (la position est dans la sauvegarde du joueur, elle suivra le compte quand le monde sera relié au serveur).
+  Les essais du robot qui rechargent la page repartent désormais de la position notée.
 - **Tutoriel de lancement, plus tard** : reprendre la scène du tout premier lancement pour un nouveau joueur, qui
   doit être guidé et découvrir le concept et la façon de jouer. À faire après les modèles 3D et le but du jeu
   (partie 5 de l'analyse), pour ne pas le refaire deux fois.

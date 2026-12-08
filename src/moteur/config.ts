@@ -1140,6 +1140,11 @@ export const REGLES = {
     // savoir si deux noms se chevauchent à l'écran. `fleche` : à quelle distance du personnage (px) se pose la flèche
     // qui montre où aller. `distanceRegard` : un personnage se tourne vers le joueur quand il est plus près que ça (m).
     choixMax: 2,
+    // La sauvegarde de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). Le jeu note où est le
+    // joueur à chaque changement de lieu, quand il quitte le monde ou le jeu, et toutes les `toutesLes` secondes s'il
+    // s'est éloigné d'au moins `distanceMin` mètres. `indiceMs` : durée du petit signal « Position sauvegardée ».
+    // `repli` : le point sûr si le lieu noté n'est plus accessible. `borne` : au-delà, une position notée est fausse.
+    position: { toutesLes: 30, distanceMin: 2, indiceMs: 1800, borne: 300, repli: { lieu: 'ile', quai: 'port-navette' } },
     etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24 },
     fleche: 105,
     distanceRegard: 6,
