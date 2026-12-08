@@ -137,3 +137,7 @@ validation).
   et chaque type de combat ou d'événement de combat (Carrière, défi du jour, entraînement, combat classé, entre amis,
   tournois, interclubs, défis des créateurs…). Plan court à proposer avant de coder. Malik et le personnage du Défi
   du jour suivent déjà ce principe.
+- Corentin (8 décembre), précisions pour la suite : **fantômes** : dès que le fantôme a repéré le joueur et que
+  son dialogue se lance, il est impossible de refuser le combat. **Personnages de décor** : ajouter des personnages
+  qui n'ont que des dialogues simples, du style informations sur le jeu et sur la lutte dans le monde (pas de
+  combat, pas de choix).
