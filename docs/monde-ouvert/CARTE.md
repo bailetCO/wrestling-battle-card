@@ -227,8 +227,8 @@ s'approcher lance leur dialogue puis le combat, **impossible à refuser** (fenê
 coach contre la carte du fantôme. Victoire : le fantôme disparaît pour de bon, ses pièces sont gagnées (et un objet
 classique tiré au hasard pour certains). Défaite ou combat quitté : retour au début du pont, on peut réessayer tout
 de suite. Premier pont : **Pont de l'Île Montagne**, à l'ouest du village (entre la Maison du lutteur et la Forge),
-gardé par **Tengiz** (ordinateur facile, 40 pièces) puis **Pedro** (ordinateur normal, 40 pièces et un objet de
-niveau I). L'**Île Montagne** n'a pour l'instant que son sol, une boîte aux lettres (récompenses à ouvrir) et un
+gardé par un seul fantôme, **Tengiz** (ordinateur facile, 40 pièces et un objet de niveau I) : ce pont s'ouvre dès
+le premier jour. Pedro et les autres fantômes garderont les ponts suivants. L'**Île Montagne** n'a pour l'instant que son sol, une boîte aux lettres (récompenses à ouvrir) et un
 panneau. Pendant les essais, le pont est ouvert d'emblée ; le verrouillage par l'histoire et la revanche des fantômes
 (après la première saison, puis à chaque saison) viendront ensuite. Ces combats ne comptent ni pour la Carrière ni
 pour les jetons ; ils comptent pour les quêtes comme un combat rapide.

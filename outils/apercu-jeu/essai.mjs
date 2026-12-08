@@ -533,9 +533,9 @@ if (process.env.EDITION) {
   await bilan();
 }
 
-// PONT=1 : le pont de l'Île Montagne et ses deux fantômes. L'entrée du pont sur l'île, le défi de Tengiz (fenêtre
+// PONT=1 : le pont de l'Île Montagne et son fantôme. L'entrée du pont sur l'île, le défi de Tengiz (fenêtre
 // impossible à fermer), un combat joué jusqu'au bout (récompense et sauvegarde), le retour (au même endroit après une
-// victoire, au début du pont après une défaite), le défi de Pedro (il annonce un objet), puis le pont libre :
+// victoire, au début du pont après une défaite), puis le pont libre :
 // l'arrivée sur l'Île Montagne, sa boîte aux lettres, son panneau, et le retour par le pont.
 if (process.env.PONT) {
   const pont = lieux.find((l) => l.id === 'pont-montagne'), montagne = lieux.find((l) => l.id === 'montagne');
@@ -552,14 +552,14 @@ if (process.env.PONT) {
   verifier((await etat()).lieu === 'pont-montagne', 'Pont : on n\'arrive pas sur le pont');
   await photo('pont-debut');
   // Tengiz : sa fenêtre s'impose, sans croix, et ne se ferme pas en touchant à côté.
-  const tengiz = obj(pont, 'fantome-tengiz'), pedro = obj(pont, 'fantome-pedro');
+  const tengiz = obj(pont, 'fantome-tengiz');
   await va(tengiz.porte); await pause(600);
   const bouton = () => p.$('.monde-carte .mc-choix button[data-action="gardien"]');
   verifier(await bouton(), 'Pont : Tengiz ne lance pas son défi');
   verifier(await p.evaluate(() => { const c = document.querySelector('.monde-carte .monde-croix'); return !c || c.hidden || c.offsetParent === null; }), 'Pont : la fenêtre du fantôme a une croix');
   await p.tap('.monde-voile', { position: { x: 8, y: 8 } }).catch(() => {}); await pause(400);
   verifier(await bouton(), 'Pont : la fenêtre du fantôme se ferme en touchant à côté');
-  verifier(/40 pièces/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Tengiz n\'annonce pas ses 40 pièces');
+  verifier(/40 pièces et un objet/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Tengiz n\'annonce pas ses 40 pièces et son objet');
   await controle('Pont, Tengiz'); await photo('pont-tengiz');
   const avant = await etat(), piecesAvant = (await sauve()).dollars;
   await (await bouton()).tap(); await pause(2500);
@@ -605,19 +605,12 @@ if (process.env.PONT) {
     verifier(!(await bouton()), 'Pont : le défi se relance tout seul au retour');
   }
   await photo('pont-retour');
-  // Pedro (Tengiz battu, par la sauvegarde fictive) : il annonce aussi un objet.
+  // Pont libre (Tengiz battu, par la sauvegarde fictive) : plus de fantôme, on arrive sur l'Île Montagne.
   await ecrire(1);
   if ((await etat()).lieu !== 'pont-montagne') { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1200); }
   verifier(!(await noms()).some((n) => /Tengiz/.test(n)), 'Pont : Tengiz réapparaît après rechargement');
-  await va(pedro.porte); await pause(600);
-  verifier(await bouton(), 'Pont : Pedro ne lance pas son défi');
-  verifier(/40 pièces et un objet/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Pedro n\'annonce pas ses 40 pièces et son objet');
-  await controle('Pont, Pedro'); await photo('pont-pedro');
-  // Pont libre : plus de fantôme, on arrive sur l'Île Montagne.
-  await ecrire(2);
-  if ((await etat()).lieu !== 'pont-montagne') { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1200); }
-  await va(pedro.porte); await pause(500);
-  verifier(!(await p.$('.monde-carte')), 'Pont : Pedro défie encore alors qu\'il est battu');
+  await va(tengiz.porte); await pause(500);
+  verifier(!(await p.$('.monde-carte')), 'Pont : Tengiz défie encore alors qu\'il est battu');
   const bout = obj(pont, 'pont-vers-arrivee');
   await va(bout.porte); await pause(400);
   verifier(/Île Montagne/.test((await bulle()) ?? ''), `Pont : pas de bulle vers l'Île Montagne (${await bulle()})`);

@@ -949,10 +949,10 @@ export const REGLES = {
   // gagnées en les battant ; `objetNiveau` : ils donnent en plus un objet classique de ce niveau, tiré au hasard.
   ponts: {
     'pont-montagne': { gardiens: [
-      { perso: 'fantome-tengiz', nom: 'Tengiz, le fantôme', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40,
+      // Un seul fantôme, facile : ce pont s'ouvre dès le premier jour (Corentin, 08/12/2026). Pedro et les autres
+      // fantômes garderont les ponts suivants.
+      { perso: 'fantome-tengiz', nom: 'Tengiz, le fantôme', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, objetNiveau: 1,
         texte: 'Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu sur le tapis. En garde !' },
-      { perso: 'fantome-pedro', nom: 'Pedro, le fantôme', carte: 'classique-pedro', niveau: 'normal', grade: 1, pieces: 40, objetNiveau: 1,
-        texte: 'Tu as passé Tengiz ? Joli. Moi, c’est Pedro, et la montagne est derrière moi. Montre-moi ce que tu vaux !' },
     ] },
   },
   mystere: {

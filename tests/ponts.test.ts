@@ -1,11 +1,16 @@
 // Les ponts et leurs gardiens fantômes (src/moteur/ponts.ts) : un test par règle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, finGardien, gardienBattu, gardienDe, gardienSuivant, gardiensBattus, gardiensDuPont, gardiensPartis, lireObjet, lirePonts, pontLibre, trouverLutteur } from '../src/moteur';
+import { REGLES, type ReglesPonts, finGardien, gardienBattu, gardienDe, gardienSuivant, gardiensBattus, gardiensDuPont, gardiensPartis, lireObjet, lirePonts, pontLibre, trouverLutteur } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
 
-const PONT = 'pont-montagne';
-const [un, deux] = gardiensDuPont(PONT);
+// Un pont d'essai à deux gardiens, pour les règles d'ordre (le premier pont du jeu n'en a qu'un).
+const PONT = 'pont-essai';
+const R: ReglesPonts = { [PONT]: { gardiens: [
+  { perso: 'essai-un', nom: 'Un', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, texte: 'Premier gardien du pont.' },
+  { perso: 'essai-deux', nom: 'Deux', carte: 'classique-pedro', niveau: 'normal', grade: 1, pieces: 40, objetNiveau: 1, texte: 'Second gardien du pont.' },
+] } };
+const [un, deux] = gardiensDuPont(PONT, R);
 
 test('Pont : 1 à 3 gardiens par pont, chacun avec une carte qui existe et des pièces à gagner', () => {
   for (const [pont, p] of Object.entries(REGLES.ponts)) {
@@ -14,62 +19,65 @@ test('Pont : 1 à 3 gardiens par pont, chacun avec une carte qui existe et des p
   }
 });
 
-test('Pont : le premier pont est gardé par Tengiz puis Pedro, 40 pièces chacun, un objet I pour le dernier', () => {
-  assert.deepEqual(gardiensDuPont(PONT).map((g) => g.perso), ['fantome-tengiz', 'fantome-pedro']);
-  assert.deepEqual(gardiensDuPont(PONT).map((g) => g.pieces), [40, 40]);
-  assert.equal(un.objetNiveau, undefined);
-  assert.equal(deux.objetNiveau, 1);
+test('Pont de l\'Île Montagne : un seul fantôme, Tengiz, facile, 40 pièces et un objet I', () => {
+  const g = gardiensDuPont('pont-montagne');
+  assert.deepEqual(g.map((x) => [x.perso, x.niveau, x.pieces, x.objetNiveau]), [['fantome-tengiz', 'facile', 40, 1]]);
+  const r = finGardien(undefined, 'fantome-tengiz', true, () => 0.5);
+  assert.equal(r.pieces, 40);
+  assert.equal(lireObjet(r.objet ?? '')?.niveau, 1);
+  assert.equal(pontLibre(r.etat, 'pont-montagne'), true);
 });
 
 test('Pont : au départ rien n\'est battu, le premier gardien attend', () => {
-  assert.equal(gardiensBattus(undefined, PONT), 0);
-  assert.equal(gardienSuivant(undefined, PONT)?.perso, un.perso);
-  assert.equal(pontLibre(undefined, PONT), false);
-  assert.deepEqual(gardiensPartis(undefined), []);
+  assert.equal(gardiensBattus(undefined, PONT, R), 0);
+  assert.equal(gardienSuivant(undefined, PONT, R)?.perso, un.perso);
+  assert.equal(pontLibre(undefined, PONT, R), false);
+  assert.deepEqual(gardiensPartis(undefined, R), []);
 });
 
 test('Pont : une victoire bat le gardien, donne ses pièces, et le suivant attend', () => {
-  const r = finGardien(undefined, un.perso, true, () => 0);
+  const r = finGardien(undefined, un.perso, true, () => 0, R);
   assert.equal(r.pieces, 40);
   assert.equal(r.objet, null);
-  assert.equal(gardiensBattus(r.etat, PONT), 1);
-  assert.equal(gardienBattu(r.etat, un.perso), true);
-  assert.equal(gardienBattu(r.etat, deux.perso), false);
-  assert.equal(gardienSuivant(r.etat, PONT)?.perso, deux.perso);
-  assert.deepEqual(gardiensPartis(r.etat), [un.perso]);
+  assert.equal(gardiensBattus(r.etat, PONT, R), 1);
+  assert.equal(gardienBattu(r.etat, un.perso, R), true);
+  assert.equal(gardienBattu(r.etat, deux.perso, R), false);
+  assert.equal(gardienSuivant(r.etat, PONT, R)?.perso, deux.perso);
+  assert.deepEqual(gardiensPartis(r.etat, R), [un.perso]);
 });
 
 test('Pont : une défaite ne change rien et ne rapporte rien', () => {
-  const r = finGardien({ [PONT]: 1 }, deux.perso, false, () => 0);
+  const r = finGardien({ [PONT]: 1 }, deux.perso, false, () => 0, R);
   assert.deepEqual(r, { etat: { [PONT]: 1 }, pieces: 0, objet: null });
 });
 
 test('Pont : le dernier gardien donne en plus un objet classique de niveau I, et le pont est libre', () => {
   for (const h of [0, 0.5, 0.999]) {
-    const r = finGardien({ [PONT]: 1 }, deux.perso, true, () => h);
+    const r = finGardien({ [PONT]: 1 }, deux.perso, true, () => h, R);
     assert.equal(r.pieces, 40);
     const o = lireObjet(r.objet ?? '');
     assert.ok(o && o.niveau === 1 && !o.marque, String(r.objet));
-    assert.equal(pontLibre(r.etat, PONT), true);
-    assert.equal(gardienSuivant(r.etat, PONT), null);
+    assert.equal(pontLibre(r.etat, PONT, R), true);
+    assert.equal(gardienSuivant(r.etat, PONT, R), null);
   }
 });
 
 test('Pont : on ne gagne rien deux fois sur le même gardien, ni en sautant un gardien', () => {
-  assert.equal(finGardien({ [PONT]: 1 }, un.perso, true, () => 0).pieces, 0);
-  const saut = finGardien(undefined, deux.perso, true, () => 0);
+  assert.equal(finGardien({ [PONT]: 1 }, un.perso, true, () => 0, R).pieces, 0);
+  const saut = finGardien(undefined, deux.perso, true, () => 0, R);
   assert.equal(saut.pieces, 0);
-  assert.equal(gardiensBattus(saut.etat, PONT), 0);
+  assert.equal(gardiensBattus(saut.etat, PONT, R), 0);
 });
 
 test('Pont : la lecture d\'une sauvegarde borne les valeurs et ignore les ponts inconnus', () => {
-  assert.deepEqual(lirePonts({ [PONT]: 9, autre: 2, x: 'a' }), { [PONT]: 2 });
-  assert.deepEqual(lirePonts({ [PONT]: -3 }), { [PONT]: 0 });
+  assert.deepEqual(lirePonts({ 'pont-montagne': 9, autre: 2, x: 'a' }), { 'pont-montagne': 1 });
+  assert.deepEqual(lirePonts({ 'pont-montagne': -3 }), { 'pont-montagne': 0 });
   assert.deepEqual(lirePonts(null), {});
 });
 
 test('Pont : gardienDe retrouve le pont et la place d\'un fantôme', () => {
-  assert.deepEqual({ pont: gardienDe(deux.perso)?.pont, rang: gardienDe(deux.perso)?.rang }, { pont: PONT, rang: 1 });
+  assert.deepEqual({ pont: gardienDe(deux.perso, R)?.pont, rang: gardienDe(deux.perso, R)?.rang }, { pont: PONT, rang: 1 });
+  assert.equal(gardienDe('fantome-tengiz')?.pont, 'pont-montagne');
   assert.equal(gardienDe('club-malik'), null);
 });
 

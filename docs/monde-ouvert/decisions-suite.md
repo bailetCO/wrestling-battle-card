@@ -175,3 +175,17 @@ validation).
 - Corentin (8 décembre) : premier pont = Île Montagne, gardé par Tengiz puis Pedro (« Lise » dans son message, lu
   par Claude comme Tengiz) ; récompenses validées : 40 pièces par fantôme, un objet classique de niveau I au dernier.
   Ordre d'ouverture des îles calé sur les 33 quêtes de l'histoire : proposé par Claude, en attente de son accord.
+- Corentin (8 décembre, suite) :
+  - Pont de l'Île Montagne : un seul fantôme (Tengiz, facile) ; Pedro et les autres iront sur les ponts suivants.
+  - Cocoach bloque la route de la Carrière ; elle se débloque après l'avoir combattu, gagné ou perdu, et il donne
+    alors un conseil.
+  - Île du Sable : pour l'instant, un panneau « Arrive bientôt ».
+  - Ordre d'ouverture confirmé (calé sur les 33 quêtes de l'histoire) :
+    au départ la place, la Maison du lutteur, l'École des lutteurs, Cocoach devant la Route des Nations ;
+    après le combat contre Cocoach : la Route des Nations, le Vestiaire, la boîte aux lettres ;
+    quête 3 (entraînement) : pont de l'Île Montagne ; quête 4 : Tableau des quêtes ; quête 5 : Maison du club ;
+    quête 8 : pont de l'Île Compétition ; quête 9 : Boutique et Kiosque du Pass ; quête 10 : pont de l'Île Sociale ;
+    quête 12 : Forge ; quête 14 : pont de l'Île du Sable ; quête 24 : Village olympique et Saison sportive.
+    Île d'événement : le petit bateau, pendant un événement, une fois la Boutique ouverte.
+    À chaque ouverture : message de Darius, puis petit événement sur la carte.
+  - Étapes suivantes confirmées : École des lutteurs, puis Mercato saisonnier.

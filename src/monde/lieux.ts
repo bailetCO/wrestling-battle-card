@@ -33,7 +33,7 @@ function pont(id: string, nom: string, depuis: { lieu: string; objet: string; no
 }
 
 export const LIEUX: Record<string, Lieu> = {
-  'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [5, -6]),
+  'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [0]),
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
   montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, depart: { x: 0, z: 20 }, objets: [

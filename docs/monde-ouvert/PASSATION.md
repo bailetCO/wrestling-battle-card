@@ -176,7 +176,7 @@ Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce s
    - `FUSION=1 node outils/apercu-jeu/essai.mjs` : la fusion d'objets chez Tony (une fusion) ;
    - `EDITION=1 node outils/apercu-jeu/essai.mjs` : le stand « édition limitée » Nemea (un achat) ;
    - `PONT=1 node outils/apercu-jeu/essai.mjs` : le pont de l'Île Montagne (entrée, défi de Tengiz impossible à fermer,
-     un combat joué, retour, Pedro, pont libre, Île Montagne, retour au village) : 3 à 5 min.
+     un combat joué, retour, pont libre, Île Montagne, retour au village) : 3 à 5 min.
    - `MALIK=1 node outils/apercu-jeu/essai.mjs` : Malik (fenêtre, un combat joué jusqu'au bout, pièces, 5/5, journée
      finie) ;
    - `LIEU=boutique node outils/apercu-jeu/essai.mjs` : un seul lieu (ile, club, lutteur, boutique, vestiaire,

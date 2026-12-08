@@ -29,7 +29,7 @@ export const COULEURS: Record<string, number> = {
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
   'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
-  'fantome-tengiz': 0x9fe8ff, 'fantome-pedro': 0xc9b8ff, 'montagne-lettres': 0xe8b64c, 'montagne-panneau': 0x7a4f2e,
+  'fantome-tengiz': 0x9fe8ff, 'montagne-lettres': 0xe8b64c, 'montagne-panneau': 0x7a4f2e,
 };
 
 export const BATIMENTS: Batiment[] = [
