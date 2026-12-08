@@ -945,6 +945,9 @@ export const REGLES = {
     persosEvenement: ['boutique-evenement'],
     propositionImmediate: ['facteur'],
     boosterCadeau: 'rare',
+    // La carte mystère de chaque personnage : la carte du créateur qui l'incarne (Corentin, 08/12/2026). Déjà
+    // possédée : une carte légendaire à la place.
+    cartes: { facteur: 'classique-resul', 'forge-forgeron': 'classique-tony', 'vestiaire-gardien': 'classique-eric', 'boutique-evenement': 'marque-nemea-marwan' } as Record<string, string>,
     distancePerduDeVue: 14,
     etoilesMin: 3,
     // Ce que dit chaque personnage en donnant son cadeau de première rencontre.

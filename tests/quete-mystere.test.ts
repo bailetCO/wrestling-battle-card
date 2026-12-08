@@ -1,7 +1,7 @@
 // Félicitations de Darius et quêtes mystère (Corentin, 08/12/2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ID_DARIUS, LUTTEURS, REGLES } from '../src/moteur';
+import { ID_DARIUS, LUTTEURS, REGLES, trouverLutteur } from '../src/moteur';
 import { alertesMonde } from '../src/moteur/monde';
 import {
   QUETES_MYSTERE, accepterQuete, cadeauDu, donnerCadeau, fixerMystere, lieuRemise, noterEloignement, noterMystereJour, perduDeVue, progresMystere, verifierEvenement, feliciter, felicitationDue, lireMystere, mystereVide, noterMystere, oeufAPrevenir, oeufRange, oeufVisible,
@@ -286,6 +286,25 @@ test('gardien : 3 paliers de saison sportive, et la récompense se prend au casi
   const r = recevoirRecompenseMystere(c, hasard, 'casier-13')!;
   assert.equal(r.boosters[0].type, M.boosterQuete);
   assert.equal(r.boosters.length, 2);
+  // La carte mystère est celle du créateur qui incarne le gardien (Eric).
+  assert.deepEqual(r.boosters[1].cartes, ['classique-eric']);
+  assert.deepEqual(r.boosters[1].nouvelles, ['classique-eric']);
+  assert.equal(nbExemplaires(c, 'classique-eric'), 1);
+});
+
+test('carte mystère : la carte du créateur qui incarne le personnage existe dans le jeu ; déjà possédée, une légendaire', () => {
+  for (const [perso, id] of Object.entries(M.cartes)) {
+    assert.ok(trouverLutteur(id), `${perso} : la carte ${id} existe`);
+    assert.ok(QUETES_MYSTERE.some((q) => q.perso === perso), `${perso} a une quête mystère`);
+  }
+  const c = nouvelleCollection(), m = mystereDe(c);
+  c.exemplaires['classique-eric'] = 1;
+  donnerCadeau(m, GARDIEN); noterEloignement(m, GARDIEN);
+  accepterQueteMystere(c, GARDIEN);
+  for (let i = 0; i < 3; i++) noterMystereSaison(c);
+  const r = recevoirRecompenseMystere(c, hasard, 'casier-13')!;
+  assert.equal(nbExemplaires(c, 'classique-eric'), 1, 'pas de deuxième exemplaire');
+  assert.equal(trouverLutteur(r.boosters[1].cartes[0]).rarete, 'legendaire');
 });
 
 test('forain : 4 quêtes de l’événement depuis le départ ; événement fini avant : quête perdue, à reprendre au prochain', () => {

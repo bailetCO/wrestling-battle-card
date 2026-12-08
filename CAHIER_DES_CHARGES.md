@@ -1889,7 +1889,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   finit). Ces personnages (`persosCadeau`) donnent un booster rare à la première rencontre ; le facteur
   propose sa quête aussitôt (`propositionImmediate`), les autres quand le joueur revient après les avoir perdus de
   vue (`distancePerduDeVue`, ou changement de lieu). Choix « Plus tard » : le personnage retrouve sa fenêtre
-  habituelle jusqu'au changement de lieu. Leur carte mystère est une carte légendaire. Détails dans
+  habituelle jusqu'au changement de lieu. Leur carte mystère est la carte du créateur qui les incarne
+  (`REGLES.mystere.cartes` : Resul, Tony, Eric en Classique, Marwan en Nemea) ; déjà possédée : une carte légendaire. Détails dans
   docs/monde-ouvert/CARTE.md.
 - **Mercato saisonnier** (validé le 08/12/2026, pas encore codé) : un double d'une carte de la collection la plus
   récente contre une carte choisie, de même rareté, d'une collection plus ancienne ; un échange par jour ; le

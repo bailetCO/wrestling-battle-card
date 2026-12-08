@@ -171,8 +171,9 @@ Détails pris en codant, confirmés par Corentin le 8 décembre :
 - La proposition de quête offre deux choix : « Accepter la quête mystère » ou « **Plus tard** ». « Plus tard » rend
   au personnage sa fenêtre habituelle jusqu'à ce que le joueur change de lieu (sinon la quête cacherait ses
   services tant qu'une autre quête mystère est refusée).
-- Carte mystère : **la carte du créateur qui incarne le personnage** (Corentin, 8 décembre). Pas encore codé : ces
-  cartes dépendent des codes créateurs, tenus sur le serveur ; en attendant, le jeu donne une carte légendaire.
+- Carte mystère : **la carte du créateur qui incarne le personnage** (Corentin, 8 décembre ; codé) : la carte
+  Classique de Resul, de Tony et d'Eric, et la carte Nemea de Marwan pour le stand d'événement
+  (`REGLES.mystere.cartes`). Déjà possédée : une carte légendaire à la place.
 - Le forain ne donne son cadeau et ne propose sa quête que pendant un événement.
 
 ## Créateurs en personnages (Corentin, 8 décembre ; pas encore codé)
@@ -200,6 +201,7 @@ Les créateurs (coachs et lutteurs) deviennent des personnages du monde, avec le
 « Objets et buffs », et le stand d'événement a deux forains côte à côte, Marwan et Johnny (mêmes choix ; la quête
 mystère du stand est confiée par Marwan). Chacun montre son visage (illustration déjà dans le jeu) dans sa fenêtre.
 Yalouz et Yanis remplaceront les forains pendant l'événement Yalouz (pas encore codé).
+Étape 2 : **Quentin, le champion** est sur la place, près du point de départ, et annonce l'Île Compétition (codé).
 Validé, pas encore codé : Malik (25 pièces par affrontement gagné, 5 par jour, +1 niveau de difficulté à chaque
 affrontement, remis à zéro le lendemain), Quentin, Mika, Christophe, David, stands « édition limitée ».
 

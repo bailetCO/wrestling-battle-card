@@ -51,7 +51,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
-  'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage',
+  'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app

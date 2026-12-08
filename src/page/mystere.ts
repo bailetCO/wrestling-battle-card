@@ -75,10 +75,12 @@ export function accepterQueteMystere(c: Collection, perso: string, evenements: r
   return q;
 }
 
-// La carte mystère du personnage. Darius : sa carte ; si le joueur l'a déjà (un seul exemplaire possible), ou pour
-// les autres personnages (qui n'ont pas encore de carte) : une carte légendaire.
+// La carte mystère du personnage. Darius : sa carte ; les autres : la carte du créateur qui les incarne
+// (`REGLES.mystere.cartes`). Si le joueur l'a déjà : une carte légendaire.
 function carteMystere(c: Collection, q: QueteMystere, hasard: Hasard): Booster {
   if (q.perso === 'club-darius' && nbExemplaires(c, ID_DARIUS) === 0) return carteDarius(c, hasard);
+  const id = REGLES.mystere.cartes[q.perso];
+  if (id && nbExemplaires(c, id) === 0) { c.exemplaires[id] = 1; return { type: 'recompense', cartes: [id], nouvelles: [id] }; }
   return legendaireOfferte(c, hasard);
 }
 

@@ -26,7 +26,7 @@ export const COULEURS: Record<string, number> = {
   club: 0x17396f, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
-  defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, 'club-darius': 0x17396f,
+  defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
   'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
 };
@@ -50,6 +50,8 @@ export const BATIMENTS: Batiment[] = [
   perso('defi', 'Défi du jour', 4, 7, 'sud', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
   perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
     { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
+  // Le champion de la place : le premier personnage devant le joueur à son arrivée ; il annonce l'Île Compétition.
+  perso('quentin', 'Quentin, le champion', 3.2, 11.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, tout au sud ? Bientôt, un bateau t’emmènera sur l’Île Compétition : les tournois, le championnat, les meilleurs coachs. Prépare ton équipe d’ici là !'),
   perso('facteur', 'Resul, le facteur', -8.5, 10.5, 'est', 'Salut Coach, c’est Resul ! Lutteur le matin, facteur toute la journée, et toujours en maillot. Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 
