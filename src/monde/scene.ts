@@ -150,7 +150,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
-      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien || !!b.fantome, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs

@@ -110,12 +110,13 @@ export const LIEUX: Record<string, Lieu> = {
     perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois fantômes du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
   ] },
   // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : on y vient par la navette, une fois les quatre ponts
-  // ouverts. Chaque lundi, cinq fantômes de lutteurs s'y installent pour la semaine (à venir). Pour l'instant : le
-  // quai, la boîte aux lettres et le panneau qui l'annonce.
+  // ouverts. Chaque lundi, cinq fantômes de lutteurs s'y installent pour la semaine (règles : src/moteur/ile-lutteurs.ts).
+  // Leurs noms (les pseudos de la semaine) et leurs paroles sont écrits par l'écran du monde, comme le texte du panneau.
   lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, depart: { x: 0, z: 20 }, objets: [
     maison('lutteurs-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     maison('lutteurs-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq fantômes de lutteurs s’installeront ici pour la semaine. Ils arrivent bientôt.' } },
+    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq fantômes de lutteurs s’installent ici pour la semaine.' } },
+    ...([[-8, 9], [-4, 6], [0, 5], [4, 6], [8, 9]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Fantôme', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.

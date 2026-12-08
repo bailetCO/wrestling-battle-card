@@ -19,6 +19,7 @@
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
 //   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
+//   LUTTEURS=1 node outils/apercu-jeu/essai.mjs        l'Île des Lutteurs (les cinq fantômes, un combat joué) : 3 à 6 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
@@ -212,6 +213,7 @@ async function essayerLieu(lieu) {
       }
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
+      if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
@@ -1314,6 +1316,93 @@ if (process.env.ILES) {
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué
 // jusqu'au bout (gagné ou perdu : le message et la sauvegarde doivent suivre), le retour au même endroit, puis sa
 // fenêtre au dernier affrontement (5/5) et quand la journée est finie.
+// L'Île des Lutteurs (ville vivante) : les cinq fantômes de la semaine, un seul accepte le combat en semaine (tous le
+// week-end), puis le dernier fantôme de la semaine : le combat, les pièces, le cadeau, et plus de combat ensuite.
+if (process.env.LUTTEURS) {
+  const lieuIle = lieux.find((l) => l.id === 'lutteurs');
+  const fantomes = lieuIle.objets.filter((x) => x.id.startsWith('lutteurs-fantome-'));
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const weekend = [0, 6].includes(new Date().getDay());
+  const bouton = () => p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]');
+  const devant = async (f) => { await va({ x: 0, z: 14 }); await va(f.porte); await pause(500); };
+  verifier(fantomes.length === 5, `Île des Lutteurs : ${fantomes.length} fantômes au lieu de 5`);
+  await allerScene('lutteurs'); await pause(1200);
+  await controle('Île des Lutteurs'); await photo('lutteurs-ile');
+  let prets = 0; const noms = new Set();
+  for (const f of fantomes) {
+    await devant(f);
+    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    verifier(texte.length > 20, `Île des Lutteurs : ${f.id} ne dit rien`);
+    noms.add(await p.evaluate(() => document.querySelector('.monde-carte b, .monde-carte h2, .monde-carte .mc-nom')?.textContent ?? ''));
+    const pret = !!(await bouton());
+    console.log(f.id, pret ? 'ACCEPTE' : 'refuse', ':', texte.slice(0, 130));
+    verifier(pret || /Pas aujourd/.test(texte), `Île des Lutteurs : ${f.id} refuse sans dire « pas aujourd'hui »`);
+    if (pret) { prets++; await controle(`Île des Lutteurs, ${f.id}`); await photo('lutteurs-fantome-du-jour'); } else if (f === fantomes[0] || prets === 0) await photo(`lutteurs-refus-${f.id}`);
+    await p.tap('.monde-carte .monde-croix').catch(() => {}); await pause(300);
+  }
+  verifier(prets === (weekend ? 5 : 1), `Île des Lutteurs : ${prets} fantôme(s) acceptent le combat (attendu : ${weekend ? 5 : 1})`);
+  verifier(noms.size === 5, `Île des Lutteurs : les cinq fantômes n'ont pas cinq pseudos différents (${[...noms].join(', ')})`);
+  const panneau = lieuIle.objets.find((x) => x.id === 'lutteurs-panneau');
+  await va({ x: 0, z: 18 }); await va(panneau.porte); await pause(500);
+  const affiche = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+  console.log('Panneau :', affiche.slice(0, 400));
+  verifier(/Cette semaine : 0 sur 5/.test(affiche), 'Île des Lutteurs : le panneau ne donne pas le compte de la semaine');
+  await controle('Île des Lutteurs, panneau'); await photo('lutteurs-panneau');
+  // Le dernier fantôme de la semaine (scène d'essai : quatre déjà battus).
+  await allerScene('lutteurs-cadeau'); await pause(1200);
+  let dernier = null;
+  for (const f of fantomes) { await devant(f); if (await bouton()) { dernier = f; break; } await p.tap('.monde-carte .monde-croix').catch(() => {}); await pause(200); }
+  verifier(dernier, 'Île des Lutteurs (dernier fantôme) : aucun fantôme n\'accepte le combat');
+  if (dernier) {
+    const avant = await sauve();
+    await photo('lutteurs-dernier');
+    await (await bouton()).tap(); await pause(2500);
+    await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Île des Lutteurs : le combat ne démarre pas'));
+    await photo('lutteurs-combat');
+    let fin = null;
+    for (let i = 0; i < 900 && !fin; i++) {
+      fin = await p.evaluate(() => {
+        const texte = document.querySelector('#app')?.textContent ?? '';
+        if (/est battu : \+|a gagné cette fois/.test(texte)) return /est battu : \+/.test(texte) ? 'gagne' : 'perdu';
+        const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
+        const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+          ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
+        if (b) b.click();
+        return null;
+      });
+      await pause(350);
+    }
+    await pause(1500); await photo('lutteurs-fin');
+    const apres = await sauve();
+    console.log('Île des Lutteurs, fin du combat :', fin, JSON.stringify(apres.ileLutteurs ?? null), 'pièces', avant.dollars, '→', apres.dollars, 'à ouvrir', avant.aOuvrir.length, '→', apres.aOuvrir.length);
+    console.log('Message :', (await p.evaluate(() => [...document.querySelectorAll('#app *')].map((x) => x.childNodes.length === 1 ? x.textContent : '').find((t) => /est battu : \+|a gagné cette fois/.test(t ?? '')) ?? '')));
+    verifier(fin, 'Île des Lutteurs : le combat ne se termine pas (le robot n\'a pas su le jouer)');
+    verifier(!(await p.$('[data-revanche]')), 'Île des Lutteurs : un bouton de revanche est proposé (un seul combat par jour)');
+    if (fin === 'gagne') {
+      verifier(apres.ileLutteurs?.battus?.length === 5 && apres.ileLutteurs?.recompense === true, 'Île des Lutteurs : les cinq victoires ne sont pas notées');
+      verifier(apres.dollars === avant.dollars + 40, `Île des Lutteurs : pas 40 pièces de plus (${avant.dollars} → ${apres.dollars})`);
+      verifier(apres.aOuvrir.length === avant.aOuvrir.length + 1, 'Île des Lutteurs : le booster des cinq victoires n\'est pas à la boîte aux lettres');
+    } else if (fin === 'perdu') {
+      verifier(apres.ileLutteurs?.battus?.length === 4, 'Île des Lutteurs : une défaite a compté comme une victoire');
+      verifier(apres.dollars === avant.dollars && apres.aOuvrir.length === avant.aOuvrir.length, 'Île des Lutteurs : une récompense après une défaite');
+      verifier(weekend ? apres.ileLutteurs?.rattrapages === 1 : !!apres.ileLutteurs?.joue, 'Île des Lutteurs : le combat perdu n\'est pas compté');
+    }
+    // Retour au monde : le fantôme ne propose plus de combat aujourd'hui (en semaine).
+    for (let i = 0; i < 8 && (await p.evaluate(() => location.hash !== '#monde' || !window.__monde || !document.querySelector('.monde-toile'))); i++) {
+      await p.evaluate(() => { const vis = [...document.querySelectorAll('button, a')].filter((x) => x.offsetParent !== null && !x.disabled && !x.matches('[data-revanche]')); const b = vis.find((x) => /retour|continuer|monde|quitter|accueil|fermer|ok/i.test(x.textContent)); if (b) b.click(); });
+      await pause(2000);
+    }
+    const ou = await etat();
+    verifier(ou && ou.lieu === 'lutteurs', `Île des Lutteurs : pas revenu sur l'île après le combat (${JSON.stringify(ou)})`);
+    await devant(dernier);
+    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    console.log('Après le combat :', texte.slice(0, 160));
+    if (fin === 'gagne' || !weekend) verifier(!(await bouton()), 'Île des Lutteurs : le fantôme propose encore un combat après celui du jour');
+    await controle('Île des Lutteurs, après le combat'); await photo('lutteurs-apres');
+  }
+  await bilan();
+}
+
 if (process.env.MALIK) {
   const club = ile.objets.find((x) => x.interieur === 'club');
   const salle = lieux.find((l) => l.id === 'club');

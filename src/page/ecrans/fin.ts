@@ -44,7 +44,8 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { gagnerObjet, nomObjet } from '../objets';
-import { CARTES_SPECIALES, finGardien, finMalik, gardienDe, restantsMalik } from '../../moteur';
+import { CARTES_SPECIALES, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
+import { boosterNoel } from '../noel';
 import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
 import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
@@ -415,7 +416,7 @@ export function ecranFin() {
     S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
     const fe = S.partie.etat; // Mes stats du profil (0.93.0) : série, tombés, carte préférée
     if (fe.vainqueur !== null) noterResultat(S.collection, { gagne: fe.vainqueur === S.HUMAIN, carte: fe.joueurs[S.HUMAIN].def.id, tombe: fe.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
-    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.gardien) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
+    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.gardien && S.fantomeIle === null) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
   }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';
@@ -462,6 +463,20 @@ export function ecranFin() {
         : gagne
         ? `${nom} est battu : +${r.pieces} pièces${r.objet ? `, et un objet : ${nomObjet(r.objet)}` : ''} ! Le passage est libre.`
         : `${nom} a gagné cette fois. Tu repars du début du pont : retente ta chance !`;
+    } else if (S.fantomeIle !== null) {
+      // Un fantôme de l'Île des Lutteurs : le combat du jour (ou un rattrapage du week-end) est joué, gagné ou perdu.
+      const jour = jourDe(), r = finIle(S.collection.ileLutteurs, jour, S.fantomeIle, gagne);
+      const nom = fantomesDeLaSemaine(lundiDe(jour))[S.fantomeIle]?.pseudo ?? 'Le fantôme';
+      S.collection.ileLutteurs = r.etat;
+      S.collection.dollars += r.pieces;
+      // Les cinq battus dans la semaine : un booster de l'événement en cours ou passé, à ouvrir à la boîte aux lettres.
+      const cadeau = r.cadeau ? boosterNoel(S.collection, Math.random) : null;
+      if (cadeau) S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq fantômes battus', source: 'quetes', boosters: [cadeau] });
+      const n = r.etat.battus.length, reste = rattrapagesRestants(r.etat, jour);
+      const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre fantôme t’attendra. Le week-end, trois combats de rattrapage.';
+      S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
+        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq fantômes de la semaine sont battus${cadeau ? ' : un booster d’événement t’attend à la boîte aux lettres de l’île' : ''}. Nouveaux fantômes lundi.`
+        : `${nom} est battu : +${r.pieces} pièces ! ${n} fantôme${n > 1 ? 's' : ''} sur 5 cette semaine. ${suite}`;
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.
       const r = finMalik(S.collection.malik, jourDe(), gagne);
@@ -563,7 +578,7 @@ export function ecranFin() {
         S.messageSolo = `${darius(texteConseilRecompenses(S.collection.aOuvrir.length), 'malin')}<p class="fin-conseil"><a class="principal lien-bouton" href="#recompenses">Ouvrir mes récompenses</a></p>`;
       }
     }
-    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.gardien || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
+    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.gardien || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
   }
   // Partie d'essai d'un tutoriel court gagnée : un booster classique, une seule fois par tutoriel.
@@ -604,6 +619,7 @@ export function ecranFin() {
           : S.areneCtx?.type === 'perso' ? (S.collection.personnage?.rejeu ? `<button class="principal" data-revanche>${gagne ? 'Combat suivant' : 'Retenter'} avec ton lutteur</button>` : '<a class="principal lien-bouton" href="#personnage">Voir ton lutteur</a>')
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
           : S.gardien ? (gagne || gardienDe(S.gardien)?.gardien.laissePasser ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
+          : S.fantomeIle !== null ? '' // un seul combat par jour : pas de revanche
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)

@@ -47,6 +47,7 @@ export const S = {
   adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
   malik: (false) as boolean, // affrontement d'entraînement contre Malik en cours (monde ouvert)
+  fantomeIle: (null) as number | null, // combat contre un fantôme de l'Île des Lutteurs en cours (son rang, de 0 à 4)
   gardien: (null) as string | null, // combat contre un fantôme de pont en cours (son identifiant ; monde ouvert)
   defiJour: (null) as DefiJour | null, // défi du jour en cours de combat (0.96.0)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur

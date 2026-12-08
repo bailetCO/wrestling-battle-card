@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -40,7 +40,7 @@ import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerGardien, lancerMalik } from './combat';
+import { lancerFantomeIle, lancerGardien, lancerMalik } from './combat';
 import { ouvrirTuto } from './tutos-courts';
 import { fenetreChoixLutteur } from './choix-lutteur';
 import { nationsBattues } from '../histoire';
@@ -78,6 +78,7 @@ let dedans = false;
 let memo: Ou | null = null;
 let nomLieu = 'Monde ouvert';
 let idLieu = 'ile';
+let defiIle: number | null = null; // le fantôme de l'Île des Lutteurs dont le défi est affiché (son rang)
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
@@ -331,6 +332,13 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    case 'ileLutteurs': { const i = defiIle; oterPetite(); if (i !== null) lancerFantomeIle(i); return; }
+    case 'ileLutteursEquipe': {
+      const i = defiIle;
+      oterPetite();
+      if (i === null) return;
+      return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${fantomesDeLaSemaine(lundiDe(jourDe()))[i].pseudo} ? Touche une carte de ton équipe.`, (l) => lancerFantomeIle(i, l || undefined));
+    }
     // Avant un combat du monde : le coach, ou un membre de l'équipe (Corentin, 08/12/2026).
     case 'malikEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', 'Qui affrontera Malik ? Touche une carte de ton équipe.', (l) => lancerMalik(l || undefined));
     case 'gardienEquipe': {
@@ -580,7 +588,32 @@ function verifierEloignement() {
   if (change) { sauver(S.collection); rafraichirMonde(); }
 }
 
+// L'Île des Lutteurs : ce que dit un fantôme (il accepte le combat, ou pourquoi pas), et le texte du panneau.
+function fenetreFantomeIle(i: number) {
+  const I = REGLES.ileLutteurs, jour = jourDe(), e = S.collection.ileLutteurs, f = fantomesDeLaSemaine(lundiDe(jour))[i];
+  const refus = refusIle(e, jour, i), reste = rattrapagesRestants(e, jour);
+  const texte = refus === 'battu' ? 'Bien joué, Coach : tu m’as battu cette semaine. On se revoit peut-être lundi, avec les nouveaux.'
+    : refus === 'pasAujourdhui' ? 'Pas aujourd’hui, Coach. Un seul d’entre nous combat chaque jour : à toi de trouver lequel.'
+    : refus === 'dejaJoue' ? 'Tu as eu ton combat du jour, Coach. Reviens demain, ou ce week-end pour le rattrapage.'
+    : refus === 'rattrapageFini' ? 'Tes trois combats de rattrapage sont joués. Nouvelle semaine lundi, Coach.'
+    : estWeekend(jour) ? `Rattrapage du week-end, Coach ! Il te reste ${reste} combat${reste > 1 ? 's' : ''}. Me battre : ${I.pieces} pièces.`
+    : `Bien vu, Coach : aujourd’hui, c’est moi qui combats ! Un seul combat par jour. Me battre : ${I.pieces} pièces.`;
+  defiIle = i;
+  const choix: Choix[] = refus ? [] : [{ nom: equipeDe(S.collection).length ? 'Commencer avec mon coach' : 'Combattre', action: 'ileLutteurs' }, ...(equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
+  return ouvrirPetite({ nom: f.pseudo, texte, choix });
+}
+function textePanneauIle(): string {
+  const I = REGLES.ileLutteurs, jour = jourDe(), s = semaineIle(S.collection.ileLutteurs, jour), n = s.battus.length, reste = rattrapagesRestants(s, jour);
+  const ou = n >= I.persos.length ? 'Les cinq sont battus, bravo ! Nouveaux fantômes lundi.'
+    : estWeekend(jour) ? `C’est le week-end : ${reste ? `il te reste ${reste} combat${reste > 1 ? 's' : ''} de rattrapage, contre les fantômes de ton choix.` : 'tes combats de rattrapage sont joués. Nouveaux fantômes lundi.'}`
+    : 'Fais le tour pour trouver celui du jour.';
+  return `Bienvenue sur l’Île des Lutteurs ! Cinq fantômes de lutteurs sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque fantôme battu : ${I.pieces} pièces. Les cinq dans la semaine : un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
+}
+
 function fenetreDe(b: Batiment) {
+  const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
+  if (rangIle >= 0) return fenetreFantomeIle(rangIle);
+  if (b.id === 'lutteurs-panneau') return ouvrirPetite({ nom: b.nom, texte: textePanneauIle(), choix: [] });
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
     const g = gardienDe(b.id);
@@ -697,6 +730,8 @@ function rafraichirMonde() {
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');
   if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
+  // Les fantômes de l'Île des Lutteurs portent leur pseudo de la semaine.
+  for (const f of fantomesDeLaSemaine(lundiDe(jourDe()))) enCours?.nommer(f.perso, f.pseudo);
   // Le personnage du Défi du jour porte le nom de l'adversaire du jour.
   const d = resumeDefiJour();
   enCours?.nommer('defi', d.etat === 'ferme' ? 'Défi du jour' : `Défi : ${d.adversaire}`);

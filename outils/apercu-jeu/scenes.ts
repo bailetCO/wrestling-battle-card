@@ -4,7 +4,8 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, gardiensDuPont } from '../../src/moteur';
+import { REGLES, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { jourDe } from '../../src/page/club';
 import { LIEUX } from '../../src/monde/lieux';
 import { possede, type Collection } from '../../src/page/collection';
 import { placesEquipe } from '../../src/page/mon-equipe';
@@ -45,6 +46,12 @@ export const SCENES: Scene[] = [
   ile('sable', 'Île du Sable', 'pont-sable'),
   { id: 'lutteurs', nom: 'L’Île des Lutteurs', detail: 'La ville vivante : les quatre ponts sont ouverts, la navette y va.', lieu: 'lutteurs',
     regler: (c) => ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable') },
+  { id: 'lutteurs-cadeau', nom: 'Île des Lutteurs : le dernier fantôme', detail: 'Quatre fantômes battus cette semaine : il en reste un, et le cadeau.', lieu: 'lutteurs',
+    regler: (c) => {
+      const jour = jourDe(), du = fantomeDuJour(jour) ?? 4;
+      ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable');
+      c.ileLutteurs = { ...ileVide(lundiDe(jour)), battus: [0, 1, 2, 3, 4].filter((i) => i !== du) };
+    } },
   { id: 'evenement', nom: 'Île d’événement', detail: 'Le bateau des événements est toujours là dans l’aperçu.', lieu: 'evenement' },
   { id: 'nations', nom: 'Route des Nations', detail: 'À l’entrée de la route, devant Cocoach.', lieu: 'pont-nations' },
   fantome('pont-montagne', 'fantome-tengiz', 'Tengiz, le fantôme'),

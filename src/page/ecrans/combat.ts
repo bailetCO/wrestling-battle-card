@@ -22,7 +22,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { gardienDe, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -1340,6 +1340,17 @@ export function lancerMalik(lutteur?: string) {
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
 }
+// Un fantôme de l'Île des Lutteurs (règles : src/moteur/ile-lutteurs.ts) : le coach du joueur (ou une carte de son
+// équipe) contre l'habillage du fantôme, à la force de la semaine. Sans effet si le fantôme refuse le combat aujourd'hui.
+export function lancerFantomeIle(i: number, lutteur?: string) {
+  const jour = jourDe(), f = fantomesDeLaSemaine(lundiDe(jour))[i], moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  if (!f || !moi || refusIle(S.collection.ileLutteurs, jour, i)) return;
+  const p = palierIle(S.collection.ileLutteurs, jour);
+  ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
+  lancer(moi, f.carte, nouvelleGraine(), false, p.niveau);
+  S.fantomeIle = i;
+  S.bonusCeCombat = false;
+}
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
 // `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
 export function lancerGardien(perso: string, lutteur?: string) {
@@ -1393,6 +1404,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.defiJour = null;
   S.malik = false;
   S.gardien = null;
+  S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;

@@ -371,3 +371,17 @@ l'ordre » (un seul fantôme accepte le défi chaque jour, ou n'importe lequel m
 ce qui se passe après une défaite ; « carte mystère » et « booster de saison » (ni l'un ni l'autre n'existe sous ce
 nom pour l'île) ; le rattrapage (2 fantômes en tout sur le week-end, ou 2 par jour).
 
+## L'Île des Lutteurs : précisions de Corentin (8 décembre, nuit) et ce qui est codé
+
+1. « Trouver l'ordre » : **première lecture**. Un seul fantôme accepte le combat chaque jour ; les autres répondent
+   « pas aujourd'hui ». Aucun indice : le joueur fait le tour.
+2. Après une défaite : la journée est passée, **rattrapage du week-end**.
+3. Rattrapage : **3 fantômes sur le week-end** (et non plus 2). Codé : 3 combats en tout, gagnés ou perdus.
+4. Cadeau des cinq victoires : **un booster de l'événement en cours ou passé**. Codé avec le booster de Noël.
+   « Si un événement futur arrive et qu'il est déjà codé et illustré, permet de débloquer en exclusivité les nouvelles
+   cartes, qui seront jouables une fois la nouvelle collection officiellement dispo pour tous les joueurs » : **pas
+   codé**, c'est une nouvelle règle (cartes possédées mais pas encore jouables) à planifier à part.
+
+Reste à préciser : la « carte mystère » du cadeau (une carte au hasard ? celle d'un des cinq fantômes ?) ; si un combat
+de rattrapage perdu compte bien dans les 3 (codé ainsi).
+

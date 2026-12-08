@@ -169,7 +169,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1210 tests après le début de l’Île des Lutteurs).
+1. `npm test` : tout passe (1220 tests après les cinq fantômes de l’Île des Lutteurs).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :
@@ -189,6 +189,9 @@ Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce s
    - `EDITION=1 node outils/apercu-jeu/essai.mjs` : le stand « édition limitée » Nemea (un achat) ;
    - `PONT=1 node outils/apercu-jeu/essai.mjs` : le pont de l'Île Montagne (entrée, défi de Tengiz impossible à fermer,
      un combat joué, retour, pont libre, Île Montagne, retour au village) : 3 à 5 min.
+   - `LUTTEURS=1 node outils/apercu-jeu/essai.mjs` : l'Île des Lutteurs (tour des cinq fantômes, un seul accepte en
+     semaine, panneau, un combat joué jusqu'au bout sur la scène « le dernier fantôme »). Le robot joue mal et perd
+     presque toujours : la victoire et le cadeau sont couverts par `tests/ile-lutteurs.test.ts`.
    - `MALIK=1 node outils/apercu-jeu/essai.mjs` : Malik (fenêtre, un combat joué jusqu'au bout, pièces, 5/5, journée
      finie) ;
    - `LIEU=boutique node outils/apercu-jeu/essai.mjs` : un seul lieu (ile, club, lutteur, boutique, vestiaire,

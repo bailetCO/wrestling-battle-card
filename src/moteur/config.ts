@@ -952,6 +952,16 @@ export const REGLES = {
     perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5,
     paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
   },
+  // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026 ; règles dans src/moteur/ile-lutteurs.ts). `persos` :
+  // les cinq fantômes de la semaine, posés sur l'île ; `pieces` : gagnées à chaque fantôme battu ; `rattrapages` :
+  // combats du week-end, en tout, contre les fantômes pas encore battus ; `paliers` : la force du fantôme selon le
+  // nombre de victoires de la semaine (comme Malik) ; `pseudos` : les noms des bots (fictifs), tirés chaque lundi.
+  ileLutteurs: {
+    persos: ['lutteurs-fantome-1', 'lutteurs-fantome-2', 'lutteurs-fantome-3', 'lutteurs-fantome-4', 'lutteurs-fantome-5'],
+    pieces: 40, rattrapages: 3,
+    paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
+    pseudos: ['Tigre_31', 'LaTenaille', 'Souplesse', 'DoubleJambe', 'Petit_Pont', 'Le_Roc', 'Koala_Lutteur', 'Tapis_Rouge', 'Bras_Roule', 'Ceinture_Avant', 'Mamie_Suplex', 'Zig_Zag'],
+  },
   // Le voyage rapide (Corentin, 08/12/2026 ; règles dans src/moteur/voyage.ts). `escales` : les îles que la navette
   // relie. `quai` : l'élément où l'on arrive ; `pont` : le pont à ouvrir d'abord (tous ses fantômes battus) ;
   // `bateau` : l'île n'est desservie que lorsque le bateau des événements est là.
