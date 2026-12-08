@@ -128,7 +128,7 @@ export const LIEUX: Record<string, Lieu> = {
     maison('club-tapis', 'Tapis de l’équipe', null, 4.5, -2.5, 4.4, 4.4, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', ecran: '#collection', partie: '.mon-equipe' }] }),
     maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', ecran: '#club', partie: '.paliers-club' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
-    perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik', action: 'malik' }]),
+    perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
     // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).
     perso('club-arbitre', 'L’arbitre du club', -4, 2.6, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
     perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),

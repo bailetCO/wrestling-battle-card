@@ -23,6 +23,11 @@ import { NOUVEAUTES } from '../nouveautes';
 import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
+import { aProposerAuClub, cartesConnues } from '../sac';
+import { recruter } from '../collection';
+import { equipeDe } from '../mon-equipe';
+import { fenetreSac } from './sac';
+import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { versionApercu } from '../canal';
 import { objectifMonde } from '../coup-de-pouce';
@@ -248,6 +253,16 @@ function fondDuChoix(c: Choix): string | null {
   return f?.startsWith('#') ? fondDe(f) : f ?? null;
 }
 
+// Les cartes que le joueur avait en entrant dans le monde : une carte gagnée depuis est proposée au Club.
+let connues = new Set<string>();
+function proposerAuClub() {
+  if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return;
+  const id = aProposerAuClub(S.collection, connues);
+  if (!id) return;
+  ouvrirPetite({ nom: 'Nouvelle carte', texte: `${trouverLutteur(id).nom} rejoint ta Collection. Il reste une place dans l’effectif de ton Club : tu l’y mets tout de suite ? Tu pourras ensuite le prendre dans ton sac à dos.`,
+    choix: [{ nom: 'Mettre au Club', action: 'clubMettre', arg: id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: id }], modale: true });
+}
+
 // Voyage rapide : le bateau des événements est-il là (toujours dans l'aperçu d'essai) ?
 const bateauLa = () => bateauPresent(standsOuverts()) || versionApercu;
 // La Carte de l'archipel : un bouton par île que la navette dessert ; les autres sont annoncées dans le texte.
@@ -279,6 +294,23 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    // Avant un combat du monde : le coach, ou un membre de l'équipe (Corentin, 08/12/2026).
+    case 'malikEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', 'Qui affrontera Malik ? Touche une carte de ton équipe.', (l) => lancerMalik(l || undefined));
+    case 'gardienEquipe': {
+      const id = defiGardien, g = id ? gardienDe(id) : null;
+      oterPetite();
+      if (!id || !g) return;
+      return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${g.gardien.nom} ? Touche une carte de ton équipe.`, (l) => lancerGardien(id, l || undefined));
+    }
+    // Carte gagnée : la mettre au Club tout de suite, ou plus tard (règles : src/page/sac.ts).
+    case 'clubMettre': {
+      const refus = c.arg ? recruter(S.collection, c.arg) : 'Carte inconnue.';
+      if (c.arg) connues.add(c.arg);
+      if (!refus) { sauver(S.collection); jouer('pop'); }
+      oterPetite(); enCours?.figer(false);
+      return rafraichirMonde();
+    }
+    case 'clubPlusTard': if (c.arg) connues.add(c.arg); oterPetite(); enCours?.figer(false); return rafraichirMonde();
     case 'gardien': {
       const id = defiGardien, g = id ? gardienDe(id) : null;
       oterPetite();
@@ -517,7 +549,9 @@ function fenetreDe(b: Batiment) {
     if (!g || gardienBattu(S.collection.ponts, b.id)) return oterPetite();
     defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: choixDe(b), modale: true, forcee: true });
+    // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
+    const equipe: Choix[] = !g.gardien.equipe && equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
   if (b.id === REGLES.routeNations.perso) {
@@ -616,6 +650,7 @@ function rafraichirMonde() {
   if (!couche) return;
   if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
   enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
+  proposerAuClub();
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.
@@ -724,6 +759,7 @@ function assurerMonde() {
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
     <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide">Carte</button>
+    <button type="button" class="monde-plan monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe">Sac</button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
@@ -733,6 +769,8 @@ function assurerMonde() {
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
   c.querySelector('[data-plan]')!.addEventListener('click', ouvrirCarte);
+  c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
+  connues = cartesConnues(S.collection);
   c.querySelector('.monde-objectif')!.addEventListener('click', ouvrirConseil);
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;
   chargerModule()

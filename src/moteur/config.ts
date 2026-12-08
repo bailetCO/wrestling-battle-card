@@ -650,6 +650,9 @@ export const REGLES = {
   club: { medaillesOuverture: 10, medaillesParNiveau: 10, niveauMax: 10, placesParNiveau: 1, niveauTournoiEquipe: 5,
     niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10,
     niveauPlafond: 50,
+    // Effectif du Club (Corentin, 08/12/2026) : 25 places au plus. Les 10 premières : une par niveau, jusqu'au
+    // niveau 10 ; puis une de plus tous les `tousLes` niveaux à partir du niveau `depuis` (12, 14… 40).
+    placesMax: 25, placesEnPlus: { depuis: 12, tousLes: 2 },
     tranches: [{ jusqua: 10, medailles: 10 }, { jusqua: 20, medailles: 25 }, { jusqua: 35, medailles: 50 }, { jusqua: 50, medailles: 100 }],
   },
 
@@ -661,6 +664,8 @@ export const REGLES = {
   // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
   equipe: {
     places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    // Deux chemins pour la 4e et la 5e place (Corentin, 08/12/2026) : la quête d'histoire, ou ce niveau de Mon Club.
+    niveauxClubPlaces: [3, 6],
     // 5 équipes (0.93.0) : niveau de compte qui ouvre chaque équipe (la 1re dès le départ).
     niveauxEquipes: [1, 5, 10, 15, 20],
     paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],

@@ -60,7 +60,7 @@ test('Malik : il attend dans la Maison du club, et son choix disparaît quand la
   const club = LIEUX.club.objets.find((b) => b.id === M.perso);
   assert.ok(club, 'Malik est dans la Maison du club');
   const base = { cadeau: false, aOuvrir: 0 };
-  assert.deepEqual(choixDisponibles(club, { ...base, malik: 3 }).map((c) => c.action), ['malik']);
+  assert.deepEqual(choixDisponibles(club, { ...base, malik: 3 }).map((c) => c.action), ['malik', 'malikEquipe']); // coach ou équipe (08/12/2026)
   assert.deepEqual(choixDisponibles(club, { ...base, malik: 0 }), []);
 });
 

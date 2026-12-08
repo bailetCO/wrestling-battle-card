@@ -1,0 +1,47 @@
+// La fenêtre du sac à dos (monde ouvert, Corentin, 08/12/2026 ; règles : src/page/sac.ts). Le coach et l'équipe du
+// joueur ; un appui sur une carte (ou une place vide) montre l'effectif du Club, un appui sur un lutteur fait l'échange.
+import { trouverLutteur } from '../../moteur';
+import { NOM_RARETE } from '../carte';
+import { niveauClub, sauver } from '../collection';
+import { contenuSac, echangerSac, reserveSac } from '../sac';
+import { jouer } from '../son';
+import { niveauDe } from './accueil';
+import { miniCarteLutteur } from './club';
+import { fermerFenetre, ouvrirFenetre } from './combat';
+import { S, echap } from './commun';
+
+const mini = (id: string) => { const l = trouverLutteur(id); return miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(id)]}`, '', niveauDe(id)); };
+
+export function fenetreSac(message = ''): void {
+  const sac = contenuSac(S.collection), club = niveauClub(S.collection) > 0;
+  const f = ouvrirFenetre(`
+    <h2>Mon sac à dos</h2>
+    <p class="note">${message ? `<b>${echap(message)}</b> ` : ''}${club ? 'Touche une carte pour l’échanger contre un lutteur de ton Club.' : 'Ton Club n’est pas encore ouvert : choisis librement dans ta Collection.'}</p>
+    <h3 class="sac-titre">Mon coach</h3>
+    <div class="liste-recrues choix-lutteur">${sac.coach ? `<button data-sac="coach" aria-label="Changer de coach">${mini(sac.coach)}</button>` : '<button class="place-vide" data-sac="coach">+ Choisir un coach</button>'}</div>
+    <h3 class="sac-titre">Mon équipe</h3>
+    <div class="liste-recrues choix-lutteur">${sac.equipe.map((id) => `<button data-sac="${id}" aria-label="Échanger ${echap(trouverLutteur(id).nom)}">${mini(id)}</button>`).join('')}${
+      Array.from({ length: sac.vides }, () => '<button class="place-vide" data-sac="">+ Ajouter</button>').join('')}</div>
+    <button class="lien" data-sac-fermer>Fermer</button>`, true);
+  f.dataset.fenetreSac = '';
+  f.querySelector('[data-sac-fermer]')!.addEventListener('click', fermerFenetre);
+  f.querySelectorAll<HTMLButtonElement>('[data-sac]').forEach((b) => b.addEventListener('click', () => fenetreReserve(b.dataset.sac === 'coach' ? 'coach' : b.dataset.sac || null)));
+}
+
+function fenetreReserve(place: string | 'coach' | null): void {
+  const ids = reserveSac(S.collection), club = niveauClub(S.collection) > 0;
+  const quoi = place === 'coach' ? 'ton coach' : place ? trouverLutteur(place).nom : 'la place libre';
+  const f = ouvrirFenetre(`
+    <h2>${club ? 'L’effectif de mon Club' : 'Ma Collection'}</h2>
+    <p class="note">${ids.length ? `Qui prend la place de ${echap(quoi)} ?${club && place ? ' La carte remplacée retourne au Club.' : ''}`
+      : club ? 'Aucun lutteur disponible dans ton Club. Recrute d’abord à la Maison du club.' : 'Aucune autre carte pour l’instant.'}</p>
+    <div class="liste-recrues choix-lutteur">${ids.map((id) => `<button data-reserve="${id}" aria-label="Prendre ${echap(trouverLutteur(id).nom)}">${mini(id)}</button>`).join('')}</div>
+    <button class="lien" data-sac-retour>Retour au sac</button>`, true);
+  f.dataset.fenetreSacReserve = '';
+  f.querySelector('[data-sac-retour]')!.addEventListener('click', () => fenetreSac());
+  f.querySelectorAll<HTMLButtonElement>('[data-reserve]').forEach((b) => b.addEventListener('click', () => {
+    const refus = echangerSac(S.collection, place, b.dataset.reserve!);
+    if (!refus) { sauver(S.collection); jouer('pop'); }
+    fenetreSac(refus ?? 'Échange fait.');
+  }));
+}

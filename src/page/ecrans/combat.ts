@@ -1331,8 +1331,9 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
 }
 // Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
 // prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
-export function lancerMalik() {
-  const p = palierMalik(S.collection.malik, jourDe()), moi = coachDe(S.collection);
+// `lutteur` : la carte de son équipe que le joueur fait intervenir à la place de son coach (Corentin, 08/12/2026).
+export function lancerMalik(lutteur?: string) {
+  const p = palierMalik(S.collection.malik, jourDe()), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
   if (!p || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);

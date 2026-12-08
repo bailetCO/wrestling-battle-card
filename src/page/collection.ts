@@ -580,7 +580,19 @@ export const niveauClub = (c: Collection): number => niveauDepuisMedailles(c.med
 // Le niveau qui compte pour le club lui-même (places, boosters rares, saison) : 10 au plus.
 export const niveauUtileClub = (c: Collection) => Math.min(REGLES.club.niveauMax, niveauClub(c));
 
-export const placesClub = (c: Collection) => niveauUtileClub(c) * REGLES.club.placesParNiveau;
+// Places de l'effectif à un niveau de club : une par niveau jusqu'au 10e, puis une tous les deux niveaux à partir du
+// 12e, 25 au plus (Corentin, 08/12/2026).
+export function placesAuNiveauClub(n: number): number {
+  const K = REGLES.club, base = Math.min(K.niveauMax, Math.max(0, n)) * K.placesParNiveau;
+  const plus = n >= K.placesEnPlus.depuis ? Math.floor((n - K.placesEnPlus.depuis) / K.placesEnPlus.tousLes) + 1 : 0;
+  return Math.min(K.placesMax, base + plus);
+}
+// Le niveau de club qui ouvre la place n° `i` (comptée à partir de 0).
+export function niveauDeLaPlaceClub(i: number): number {
+  for (let n = 1; n <= REGLES.club.niveauPlafond; n++) if (placesAuNiveauClub(n) > i) return n;
+  return REGLES.club.niveauPlafond;
+}
+export const placesClub = (c: Collection) => placesAuNiveauClub(niveauClub(c));
 
 // Médailles à atteindre pour le niveau suivant (null au niveau 50).
 export function medaillesNiveauSuivant(c: Collection): number | null {

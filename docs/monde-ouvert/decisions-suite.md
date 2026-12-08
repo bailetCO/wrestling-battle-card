@@ -314,3 +314,21 @@ validation).
 serveur. La règle d'or interdit de toucher au serveur depuis cette branche, et l'aperçu en est coupé : dans
 l'aperçu, la ville ne pourra montrer que des bots. Plan court à proposer à Corentin avant de coder.
 
+## Le sac à dos (8 décembre, soir)
+
+- Idée de Corentin : dans son sac à dos, le joueur a son coach et son équipe ; il ne peut les échanger que contre
+  le stock de lutteurs de son Club, « ça donne un dynamisme au club ». L'effectif du Club passe de 10 à 25 places.
+- Ses réponses : la règle vaut **seulement dans le monde** pour l'instant (à analyser plus tard pour l'écran
+  Collection) ; les places du Club se gagnent **par le niveau du Club** (répartition laissée à Claude : une par
+  niveau jusqu'à 10, puis une tous les 2 niveaux du 12e au 40e) ; avant l'ouverture du Club, un coach et 3 lutteurs,
+  puis jusqu'à 5 avec les niveaux du Club (3 et 6), **en gardant aussi** les deux quêtes d'histoire (deux chemins) ;
+  les lutteurs du Club ne sont pas les mêmes que ceux de l'équipe (échange) ; bouton à côté de la carte ; carte
+  gagnée proposée au Club ; avant un combat du monde, « commencer avec mon coach » ou « faire intervenir un membre
+  de l'équipe ».
+- Codé. Essai : `SAC=1 node outils/apercu-jeu/essai.mjs`. La proposition « carte gagnée → au Club » n'est vérifiée
+  que par ses tests de règle (l'essai automatique ne sait pas faire gagner une carte).
+- **Ces règles changent aussi le jeu hors du monde** (25 places au Club, places d'équipe par le niveau du Club) :
+  à relire au moment d'une éventuelle fusion, et à annoncer aux joueurs.
+- Avatars aventuriers : les deux images sont livrées par la session locale sur sa branche
+  (`generations/monde-avatars/aventuriere.png`, `aventurier.png`) ; à valider par Corentin avant la 3D.
+

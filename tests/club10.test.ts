@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { creerHasard } from '../src/moteur';
-import { depuisSauvegarde, medaillesNiveauSuivant, niveauClub, nouvelleCollection, placesClub, recompensesClub } from '../src/page/collection';
+import { depuisSauvegarde, medaillesNiveauSuivant, niveauClub, nouvelleCollection, placesAuNiveauClub, placesClub, recompensesClub } from '../src/page/collection';
 import { noterSaison, saisonOuverte } from '../src/page/saison';
 
 const h = creerHasard(7);
@@ -55,7 +55,7 @@ test('ancien joueur : saison déjà ouverte par l\'histoire, mais club trop bas 
 
 // 1er/12/2026 (choix de Corentin) : le club monte jusqu'au niveau 50, sans rien de plus pour lui après
 // le 10 ; ses médailles font la puissance du clan.
-test('Mon Club : niveaux 11 à 50, de plus en plus longs ; places et boosters s\'arrêtent au niveau 10', async () => {
+test('Mon Club : niveaux 11 à 50, de plus en plus longs ; les boosters s\'arrêtent au niveau 10, les places montent jusqu\'à 25', async () => {
   const { medaillesPourNiveau, MEDAILLES_PLAFOND } = await import('../functions/src/puissance-clan');
   assert.deepEqual([1, 10, 11, 20, 21, 35, 36, 50].map(medaillesPourNiveau), [10, 100, 125, 350, 400, 1100, 1200, 2600]);
   assert.equal(MEDAILLES_PLAFOND, 2600);
@@ -63,7 +63,7 @@ test('Mon Club : niveaux 11 à 50, de plus en plus longs ; places et boosters s\
   for (const [m, n] of [[124, 10], [125, 11], [350, 20], [1100, 35], [2599, 49], [2600, 50], [9999, 50]] as [number, number][]) {
     c.medailles = m;
     assert.equal(niveauClub(c), n, `${m} médailles`);
-    assert.equal(placesClub(c), Math.min(n, 10));
+    assert.equal(placesClub(c), placesAuNiveauClub(n)); // 25 places au plus (08/12/2026) : voir tests/sac.test.ts
   }
   c.medailles = 2600;
   assert.equal(medaillesNiveauSuivant(c), null);

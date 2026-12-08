@@ -89,7 +89,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -191,7 +191,7 @@ export interface AFaireMonde { arbitre?: boolean; malik?: number; cadeau: boolea
 export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
   return choixDe(b).filter((c) => (c.action !== 'cadeau' || e.cadeau) && (c.action !== 'recompenses' || e.aOuvrir > 0)
     && (c.action !== 'defi' || e.defi === 'neuf' || e.defi === 'encours')
-    && (c.action !== 'malik' || (e.malik ?? 0) > 0) // Malik : tant qu'il reste des affrontements aujourd'hui
+    && ((c.action !== 'malik' && c.action !== 'malikEquipe') || (e.malik ?? 0) > 0) // Malik : tant qu'il reste des affrontements aujourd'hui
     && (!c.evenement || !!e.evenements?.includes(c.evenement)));
 }
 

@@ -1,0 +1,59 @@
+// Le sac à dos du monde ouvert (Corentin, 08/12/2026). Sans affichage.
+// Dans le monde, le joueur porte son coach et son équipe. Il ne peut les échanger que contre les lutteurs de
+// l'effectif de son Club : la carte qui sort du sac retourne au Club, à la place de celle qui entre. Tant que le Club
+// n'est pas ouvert, il choisit librement dans sa Collection. Cette règle ne vaut que dans le monde : l'écran
+// Collection reste libre (à revoir plus tard, décision de Corentin).
+// Carte gagnée : s'il reste une place au Club, le monde propose de l'y mettre tout de suite.
+import { niveauClub, placesClub, possede, type Collection } from './collection';
+import { assurerEquipe, coachDe, equipeDe, placesEquipe, utiliserCarte } from './mon-equipe';
+import { ID_PERSONNAGE } from './personnage';
+
+const possedees = (c: Collection): string[] => Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0);
+
+/** Le contenu du sac : le coach, les lutteurs de l'équipe, et les places d'équipe encore vides. */
+export function contenuSac(c: Collection): { coach: string | null; equipe: string[]; vides: number } {
+  const equipe = equipeDe(c);
+  return { coach: coachDe(c), equipe, vides: Math.max(0, placesEquipe(c) - equipe.length) };
+}
+
+/** Les cartes contre lesquelles on peut échanger : l'effectif du Club (ou toute la Collection, Club fermé), hors sac. */
+export function reserveSac(c: Collection): string[] {
+  const pris = new Set([...equipeDe(c), coachDe(c) ?? '']);
+  const source = niveauClub(c) > 0 ? [...new Set(c.club)].filter((id) => possede(c, id)) : possedees(c).filter((id) => id !== ID_PERSONNAGE);
+  return source.filter((id) => !pris.has(id));
+}
+
+/**
+ * Échange dans le sac : `nouveau` (une carte de la réserve) prend la `place` touchée — l'id d'un lutteur de l'équipe,
+ * 'coach', ou null pour une place vide. La carte sortie retourne au Club, à la place de celle qui entre.
+ * Renvoie null si c'est fait, sinon la raison.
+ */
+export function echangerSac(c: Collection, place: string | 'coach' | null, nouveau: string): string | null {
+  const clubOuvert = niveauClub(c) > 0;
+  if (!reserveSac(c).includes(nouveau)) return clubOuvert ? 'Ce lutteur n’est pas dans l’effectif de ton Club.' : 'Tu ne possèdes pas cette carte.';
+  const ancien = place === 'coach' ? coachDe(c) : place;
+  // Le coach du moment est noté avant l'échange : sans ça, un coach « par défaut » changerait tout seul quand une
+  // carte sort de l'équipe.
+  const eq = assurerEquipe(c);
+  eq.coach ??= coachDe(c);
+  const refus = utiliserCarte(c, nouveau, place);
+  if (refus) return refus;
+  if (clubOuvert) {
+    const club = [...c.club], i = club.indexOf(nouveau);
+    if (i >= 0) {
+      if (ancien && possede(c, ancien) && !club.includes(ancien)) club[i] = ancien; else club.splice(i, 1);
+    }
+    c.club = club;
+  }
+  return null;
+}
+
+/** Une carte gagnée depuis `connues` à proposer au Club : il est ouvert, il lui reste une place, elle n'y est pas. */
+export function aProposerAuClub(c: Collection, connues: ReadonlySet<string>): string | null {
+  if (niveauClub(c) === 0 || c.club.length >= placesClub(c)) return null;
+  const pris = new Set([...c.club, ...equipeDe(c), coachDe(c) ?? '', ID_PERSONNAGE]);
+  return possedees(c).find((id) => !connues.has(id) && !pris.has(id)) ?? null;
+}
+
+/** Les cartes possédées à cet instant (pour repérer ensuite celles qui viennent d'être gagnées). */
+export const cartesConnues = (c: Collection): Set<string> => new Set(possedees(c));

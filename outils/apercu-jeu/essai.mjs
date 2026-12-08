@@ -24,6 +24,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
+//   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
 //   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
@@ -921,6 +922,52 @@ if (process.env.ILE_EVENEMENT) {
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
   await bilan();
 }
+// SAC=1 : le sac à dos. Le bouton « Sac », le coach et l'équipe, l'échange contre un lutteur du Club (la carte sortie
+// retourne au Club), puis le choix « coach ou équipe » devant un fantôme de pont.
+if (process.env.SAC) {
+  const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  // Une partie fictive réglée pour l'essai : Club au niveau 3, trois lutteurs dans l'effectif, hors de l'équipe.
+  const depart = await lire();
+  const equipe0 = depart.equipe?.lutteurs ?? [], coach0 = depart.equipe?.coach ?? null;
+  const libres = Object.keys(depart.exemplaires).filter((id) => depart.exemplaires[id] > 0 && !equipe0.includes(id) && id !== coach0 && !id.startsWith('personnage'));
+  verifier(equipe0.length >= 1 && libres.length >= 4, `Sac : la partie fictive n'a pas assez de cartes (équipe ${equipe0.length}, libres ${libres.length})`);
+  const club0 = libres.slice(1, 4); // la première carte libre sert de coach par défaut
+  await p.evaluate(([club]) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.medailles = Math.max(c.medailles ?? 0, 30); c.club = club; c.ponts = { ...(c.ponts ?? {}), 'pont-competition': 0 }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; }, [club0]);
+  await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  verifier(await p.$('.monde-sac'), 'Sac : pas de bouton « Sac »');
+  await photo('sac-bouton');
+  await p.tap('.monde-sac'); await pause(600);
+  const cases = await p.$$eval('[data-sac]', (l) => l.map((b) => b.dataset.sac));
+  verifier(cases[0] === 'coach' && cases.length >= 2, `Sac : contenu inattendu (${cases.join(' | ')})`);
+  console.log('  sac :', cases.join(' | '), '· club :', club0.join(' | '));
+  await controle('Sac, contenu'); await photo('sac-contenu');
+  const sortie = cases[1];
+  await p.tap(`[data-sac="${sortie}"]`); await pause(600);
+  const reserve = await p.$$eval('[data-reserve]', (l) => l.map((b) => b.dataset.reserve));
+  verifier(reserve.join() === club0.join(), `Sac : la réserve n'est pas l'effectif du Club (${reserve.join(' | ')})`);
+  await controle('Sac, effectif du Club'); await photo('sac-club');
+  await p.tap(`[data-reserve="${club0[0]}"]`); await pause(700);
+  const apres = await lire();
+  verifier(apres.equipe.lutteurs.includes(club0[0]) && !apres.equipe.lutteurs.includes(sortie), `Sac : l'équipe n'a pas changé (${apres.equipe.lutteurs.join(' | ')})`);
+  verifier(apres.club.includes(sortie) && !apres.club.includes(club0[0]), `Sac : la carte sortie n'est pas retournée au Club (${apres.club.join(' | ')})`);
+  verifier(/Échange fait/.test((await p.textContent('.note').catch(() => '')) ?? ''), 'Sac : pas de message après l\'échange');
+  await controle('Sac, après échange'); await photo('sac-apres');
+  await p.tap('[data-sac-fermer]'); await pause(400);
+  verifier(!(await p.$('[data-sac]')), 'Sac : la fenêtre ne se ferme pas');
+  // Devant un fantôme : le coach, ou un membre de l'équipe.
+  await va(ile.objets.find((x) => x.id === 'pont-competition').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1300);
+  const fantome = lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id.startsWith('fantome-'));
+  await va(fantome.porte); await pause(700);
+  const choix = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
+  verifier(choix.join(' | ') === 'Commencer avec mon coach | Faire intervenir mon équipe', `Sac : choix du fantôme inattendus (${choix.join(' | ')})`);
+  await controle('Sac, défi du fantôme'); await photo('sac-fantome');
+  await p.tap('.monde-carte .mc-choix button[data-action="gardienEquipe"]'); await pause(700);
+  const cartes = await p.$$eval('button[data-choix-lutteur]', (l) => l.map((b) => b.dataset.choixLutteur));
+  verifier(cartes.length === apres.equipe.lutteurs.length && cartes.includes(club0[0]), `Sac : le choix du lutteur ne montre pas l'équipe (${cartes.join(' | ')})`);
+  await controle('Sac, choix du lutteur'); await photo('sac-choix-lutteur');
+  await bilan();
+}
+
 // VOYAGE=1 : le voyage rapide. Le bouton « Carte », la navette d'une île à l'autre, le retour par le quai, et le
 // Calendrier des bateaux au Port.
 if (process.env.VOYAGE) {

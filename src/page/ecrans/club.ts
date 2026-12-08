@@ -13,7 +13,7 @@ import { salleEnLigne } from '../firebase';
 import { ADRESSE_PUBLIQUE, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais } from '../enligne';
 import { NOM_RARETE, activerReflets, carteHTML } from '../carte';
 import { MEDAILLES_PLAFOND, medaillesPourNiveau, medaillesPuissance } from '../../../functions/src/puissance-clan';
-import { acheterBooster, acheterChampion, joindreObjets, objetBuff, libererPlace, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
+import { acheterBooster, acheterChampion, joindreObjets, objetBuff, libererPlace, niveauDeLaPlaceClub, medaillesNiveauSuivant, niveauClub, ouvrirBooster, chancesRarete, pourcentChance, placesClub, prochaineFusion, recruter, nbExemplaires, possede, sauver } from '../collection';
 import { Echange, acheterCarteDuJour, acheterOffre, carteDuJourPrise, cartesDuJour, championsDuJour, jourDe, listeAmis, offreDuJour, offrePrise, echangerAuMercato, type VueEchange } from '../club';
 
 
@@ -74,7 +74,8 @@ export function ecranMonClub(message = '') {
   const suivant = medaillesNiveauSuivant(S.collection);
   const debutNiveau = medaillesPourNiveau(niv);
   const progression = suivant === null ? 100 : ((S.collection.medailles - debutNiveau) / (suivant - debutNiveau)) * 100;
-  const cases = Array.from({ length: K.niveauMax * K.placesParNiveau }, (_, i) => {
+  // Les places ouvertes, puis les deux prochaines sous cadenas (au moins les 10 premières ; 25 au plus).
+  const cases = Array.from({ length: Math.min(K.placesMax, Math.max(K.niveauMax * K.placesParNiveau, places + 2, S.collection.club.length)) }, (_, i) => {
     const id = S.collection.club[i];
     if (id) {
       const l = trouverLutteur(id);
@@ -82,7 +83,7 @@ export function ecranMonClub(message = '') {
         <button class="lien petit" data-liberer="${id}">Libérer la place</button></div>`;
     }
     if (i < places) return '<button class="place-vide" data-recruter>+ Recruter</button>';
-    const nivPlace = Math.floor(i / K.placesParNiveau) + 1;
+    const nivPlace = niveauDeLaPlaceClub(i);
     return `<div class="place-vide place-verrou">${icone('cadenas')} Niveau ${nivPlace}</div>`;
   }).join('');
   app.innerHTML = `
@@ -130,7 +131,8 @@ function paliersClub(niv: number): string {
   const paliers: { de: number; a: number; titre: string; detail: string; ico: string }[] = [
     { de: K.niveauTournoiEquipe, a: K.niveauTournoiEquipe, titre: 'Tournoi par équipe', detail: `Niveau ${K.niveauTournoiEquipe} (${med(K.niveauTournoiEquipe)}) : le tournoi par équipe s'ouvre, avec Mon équipe.`, ico: 'tournois' },
     { de: K.niveauBooster, a: K.niveauMax, titre: `${K.boostersRaresParNiveau} booster rare par niveau`, detail: `Niveaux ${K.niveauBooster} à ${K.niveauMax} : chaque niveau gagné donne ${K.boostersRaresParNiveau} booster rare.`, ico: 'cadeau' },
-    { de: K.niveauSaison, a: K.niveauSaison, titre: 'Saison sportive', detail: `Niveau ${K.niveauSaison} (${med(K.niveauSaison)}) : la saison sportive s'ouvre, et ton club a toutes ses places (${K.niveauMax * K.placesParNiveau}).`, ico: 'saison' },
+    { de: K.niveauSaison, a: K.niveauSaison, titre: 'Saison sportive', detail: `Niveau ${K.niveauSaison} (${med(K.niveauSaison)}) : la saison sportive s'ouvre, et ton club a ses ${K.niveauMax * K.placesParNiveau} premières places.`, ico: 'saison' },
+    { de: K.placesEnPlus.depuis, a: niveauDeLaPlaceClub(K.placesMax - 1), titre: `Jusqu'à ${K.placesMax} places`, detail: `Du niveau ${K.placesEnPlus.depuis} au niveau ${niveauDeLaPlaceClub(K.placesMax - 1)} : une place de plus tous les ${K.placesEnPlus.tousLes} niveaux, jusqu'à ${K.placesMax} lutteurs dans l'effectif.`, ico: 'club' },
     { de: K.niveauPlafond, a: K.niveauPlafond, titre: 'Niveau maximum', detail: `Niveau ${K.niveauPlafond} (${med(K.niveauPlafond)}) : les médailles du club font la puissance de ton pôle.`, ico: 'medailles' },
   ];
   const cours = paliers.findIndex((p) => niv < p.a);
