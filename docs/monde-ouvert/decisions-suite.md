@@ -130,3 +130,10 @@ validation).
   ce qui est déjà en place dans WBC, et proposer des applications logiques pour le projet. Rapport d'abord, rien de
   codé avant son accord. Périmètre (réponse de Corentin le 8 décembre) : tout, c'est-à-dire les règles du combat, la boucle
   du joueur (ce qu'il fait chaque jour et ce qui le fait revenir) et le monde ouvert.
+- Corentin (8 décembre), pour la suite (pas maintenant) : **dans le monde, un combat ne se lance plus que par un
+  dialogue avec un personnage lié à ce combat**, à la manière de Pokémon. Carrière : chaque lutteur à affronter
+  apparaît dans le monde l'un après l'autre, quand celui du palier précédent est battu. Fantômes : quand on
+  s'approche, un dialogue se lance, puis le combat. À préparer : la liste des liens logiques entre les personnages
+  et chaque type de combat ou d'événement de combat (Carrière, défi du jour, entraînement, combat classé, entre amis,
+  tournois, interclubs, défis des créateurs…). Plan court à proposer avant de coder. Malik et le personnage du Défi
+  du jour suivent déjà ce principe.
