@@ -100,4 +100,8 @@ validation).
 - Tenues des créateurs refusées (Corentin, 8 décembre) : elles collent à leur métier mais n'ont aucun design de
   marque. Il veut des tenues stylisées au thème du jeu, avec des designs « qui en jettent ». Les deux lots (page
   « Pièces à joindre » des créateurs et « Prompts 3D — Créateurs du monde ») sont en pause en attendant la refonte.
+- Précisions de Corentin (8 décembre) : Malik donne 25 pièces par affrontement gagné, 5 affrontements par jour ; il
+  devient plus fort à chaque affrontement de la journée et repart de zéro le lendemain. Stands « édition limitée »
+  de Nemea et de Yalouz : objets de lutteur et cartes de leur événement ; un produit « en rupture » est affiché
+  mais ne peut pas être acheté ; prix doublé par rapport au prix pendant leur événement. Pas encore codé.
 
