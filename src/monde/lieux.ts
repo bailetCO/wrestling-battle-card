@@ -76,11 +76,39 @@ export const LIEUX: Record<string, Lieu> = {
   'pont-nations': pont('pont-nations', 'Route des Nations', { lieu: 'ile', objet: 'pont-nations', nom: 'Île principale' },
     maison('nations-entree', 'Route des Nations', '#arene', 0, -PONT.p / 2 + 0.2, 2.4, 0.4, 0.05, 'sud', { plat: true, verbe: 'Entrer sur la Route' }), [0],
     [perso(REGLES.routeNations.perso, 'Cocoach', 1.7, -15, 'ouest', REGLES.routeNations.attente, [{ nom: 'Parler à Cocoach', action: 'nations' }])]),
+  // Les trois ponts suivants et leurs îles (08/12/2026). Chaque île ouvre des écrans qui existent déjà.
+  'pont-competition': pont('pont-competition', 'Pont de l’Île Compétition', { lieu: 'ile', objet: 'pont-competition', nom: 'Île principale' }, { lieu: 'competition', objet: 'competition-pont', nom: 'Île Compétition' }, [0]),
+  'pont-sociale': pont('pont-sociale', 'Pont de l’Île Sociale', { lieu: 'ile', objet: 'pont-sociale', nom: 'Île principale' }, { lieu: 'sociale', objet: 'sociale-pont', nom: 'Île Sociale' }, [5, -6]),
+  'pont-sable': pont('pont-sable', 'Pont de l’Île du Sable', { lieu: 'ile', objet: 'pont-sable', nom: 'Île principale' }, { lieu: 'sable', objet: 'sable-pont', nom: 'Île du Sable' }, [8, 0, -8]),
+  competition: { id: 'competition', nom: 'Île Compétition', limite: null, depart: { x: 0, z: 20 }, objets: [
+    maison('competition-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+    maison('competition-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('competition-tournois', 'Salle des tournois', '#tournois', -13, -6, 6, 5, 4, 'est', { verbe: 'Voir les tournois' }),
+    maison('competition-championnat', 'Stade du Championnat', '#championnat', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Voir le Championnat' }),
+    maison('competition-classement', 'Tour du Classement', '#classement', 0, -16, 5, 5, 5.5, 'sud', { verbe: 'Voir le Classement' }),
+    maison('competition-saison', 'Village de la Saison sportive', '#saison', 14, 9, 5, 4, 3.5, 'ouest', { verbe: 'Voir la Saison' }),
+  ] },
+  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, depart: { x: 0, z: 20 }, objets: [
+    maison('sociale-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+    maison('sociale-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('sociale-amis', 'Tapis des amis', '#amis', -13, -6, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
+    maison('sociale-chat', 'Café des lutteurs', '#social', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
+    maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -16, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
+  ] },
+  // L'Île du Sable : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce.
+  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, depart: { x: 0, z: 20 }, objets: [
+    maison('sable-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+    { ...maison('sable-panneau', 'Lutte sur sable', null, 0, 10, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
+    perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois fantômes du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+  ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
   montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, depart: { x: 0, z: 20 }, objets: [
     maison('pont-village', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     maison('montagne-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    // Yalouz et Yanis, les équipementiers, donnent des conseils au joueur (Corentin, 08/12/2026).
+    perso('montagne-yalouz', 'Yalouz', -6, 8, 'est', 'Un conseil d’équipementier, Coach : regarde ce que tu poses sur tes cartes. Un objet au bon endroit vaut mieux que trois objets au hasard. Et deux objets de la même marque sur une carte, ça donne un bonus de série.'),
+    perso('montagne-yanis', 'Yanis', 6, 8, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
     { ...maison('montagne-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
   ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },

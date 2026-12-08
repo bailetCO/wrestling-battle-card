@@ -48,10 +48,10 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Île | Sections du jeu | État |
 |---|---|---|
 | Île Montagne | Entraînement (`#combat`, `#rapide`), Pôle Espoir (`#clan`), dojos des coachs | Menus |
-| Île Compétition | Tournois (`#tournois`), D1 / Championnat (`#championnat`), combat classé et Classement (`#classement`), Saison sportive (`#saison`) | Menus |
-| Île Sociale | Combat entre amis (`#amis`), chat et Social (`#social`), Challenge ton Créateur (`#challenges`), hautes herbes | Menus |
+| Île Compétition | Tournois (`#tournois`), D1 / Championnat (`#championnat`), combat classé et Classement (`#classement`), Saison sportive (`#saison`) | Codé le 8 décembre |
+| Île Sociale | Combat entre amis (`#amis`), chat et Social (`#social`), Challenge ton Créateur (`#challenges`) | Codé le 8 décembre |
 | Route des Nations | Carrière (`#arene`), 12 îlots, un Champion par nation | Chemin et Cocoach codés le 8 décembre |
-| Île du Sable | Lutte sur sable (nouveau) | Rien encore |
+| Île du Sable | Lutte sur sable (nouveau) | Pont, panneau « Arrive bientôt » et Christophe : codé le 8 décembre |
 | Île d'événement | Tournoi de Noël (`#tournoi-noel`), Nemea, marché de Noël, Yalouz | Codé le 8 décembre |
 
 ## Pas encore de place décidée
@@ -243,6 +243,12 @@ pour les jetons ; ils comptent pour les quêtes comme un combat rapide.
 
 Essai : `ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs`. Reste : les modèles 3D (Jo en tenue de Noël, Yalouz, Yanis),
 un décor de fête plus riche, et le Tournoi de Noël posé sur le grand tapis.
+
+## Ponts et îles Compétition, Sociale, Sable (codé le 8 décembre)
+
+**Ponts et îles Compétition, Sociale et du Sable** (Corentin, 08/12/2026) : trois nouveaux ponts partent de l'Île principale, de plus en plus durs. **Pont de l'Île Compétition** (sud-ouest) : Pedro en fantôme (ordinateur normal, 60 pièces et un objet de niveau I). **Pont de l'Île Sociale** (sud-est) : deux fantômes, les champions d'Afrique et d'Ouzbékistan de la Carrière, Bakary N'Dale puis Jasur Rakhimel (normal, 60 pièces chacun, un objet de niveau I au dernier). **Pont de l'Île du Sable** (nord-ouest) : trois fantômes, les champions du Kirghizistan, d'Iran et de Géorgie, Almaz Terekov, Kian Rostavari puis Levan Kvaratskhelia (80 pièces chacun, le dernier en ordinateur fort, un objet de niveau II au dernier). Sur l'**Île Compétition** : la Salle des tournois, le Stade du Championnat, la Tour du Classement, le Village de la Saison sportive. Sur l'**Île Sociale** : le Tapis des amis, le Café des lutteurs (chat), la Scène des Créateurs (Challenge ton Créateur). Sur l'**Île du Sable** : le panneau « Arrive bientôt » et Christophe, le guide de l'île. Sur l'**Île Montagne** : Yalouz et Yanis donnent des conseils. Pendant les essais, tous les ponts sont accessibles d'emblée ; le verrouillage par l'histoire viendra ensuite. L'îlot du vieux sage est reporté. Chiffres : `REGLES.ponts` ; lieux : `src/monde/lieux.ts`.
+
+Essai : `ILES=1 node outils/apercu-jeu/essai.mjs`.
 
 ## Mercato saisonnier (codé le 8 décembre)
 

@@ -258,3 +258,15 @@ validation).
 - Codé : bateau au Port pendant les événements, île avec trois stands, forains présents seulement si leur stand est
   ouvert, remerciements et annonces entre sponsors. Essai : `ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs`.
 - À demander plus tard : image de référence 4 vues de Jo en tenue de Noël (pour son modèle 3D).
+
+## Ponts et îles Compétition, Sociale, Sable (8 décembre)
+
+- Réponses de Corentin : chiffres des fantômes validés (Compétition : Pedro, normal, 60 pièces et un objet I ;
+  Sociale : 2 fantômes, 60 pièces chacun, objet I au dernier ; Sable : 3 fantômes, 80 pièces chacun, le dernier en
+  ordinateur fort, objet II au dernier) ; les lutteurs de la Carrière sont choisis par Claude (les champions des cinq
+  premières nations : Afrique, Ouzbékistan, Kirghizistan, Iran, Géorgie) ; le pont du Sable a ses trois fantômes et
+  mène au panneau « Arrive bientôt » ; l'îlot du vieux sage est reporté.
+- Codé : les trois ponts, les trois îles, Yalouz et Yanis sur l'Île Montagne. Essai : `ILES=1 node outils/apercu-jeu/essai.mjs`.
+- L'étape 4 du plan technique (îles reliées) est faite, sauf l'îlot du vieux sage et le verrouillage par l'histoire.
+  Étape suivante décidée par Corentin : l'analyse comparative (rapport d'abord, rien de codé sans accord).
+- Demande d'image envoyée à la session locale (fil n° 244) : Jo en tenue de Noël, lot `monde-evenement.json`.

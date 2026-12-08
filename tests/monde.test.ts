@@ -117,7 +117,7 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
 });
 
 test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel', '#arene', '#tournoi-noel'];
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel', '#arene', '#tournoi-noel', '#tournois', '#championnat', '#classement', '#saison', '#amis', '#social', '#challenges'];
   const tous = Object.values(LIEUX).flatMap((l) => l.objets);
   for (const c of tous.flatMap((b) => b.choix ?? [])) {
     assert.ok(c.nom.length > 0 && (c.ecran || c.action), `choix « ${c.nom} » : ni écran ni action`);
@@ -367,6 +367,32 @@ test('Île d\'événement : un bateau y mène depuis le Port et en revient ; tro
   for (const b of fete.objets) {
     assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
     const porte = collisionner(b.porte, fete.objets);
+    assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
+  }
+});
+
+// ---------- Îles Compétition, Sociale et du Sable (08/12/2026) ----------
+test('Îles reliées : chaque pont part de l\'Île principale et mène à son île, qui a un pont de retour', () => {
+  for (const [pont, ile] of [['pont-competition', 'competition'], ['pont-sociale', 'sociale'], ['pont-sable', 'sable'], ['pont-montagne', 'montagne']]) {
+    assert.deepEqual(BATIMENTS.find((b) => b.id === pont)?.vers, { lieu: pont, objet: 'pont-vers-village' }, pont);
+    const arrivee = LIEUX[pont].objets.find((o) => o.id === 'pont-vers-arrivee')!.vers!;
+    assert.equal(arrivee.lieu, ile);
+    assert.equal(LIEUX[ile].objets.find((o) => o.id === arrivee.objet)?.vers?.lieu, pont, `${ile} : pont de retour`);
+  }
+});
+
+test('Îles reliées : Compétition et Sociale ouvrent leurs écrans ; le Sable annonce « Arrive bientôt » ; Yalouz et Yanis conseillent sur la Montagne', () => {
+  const ecrans = (id: string) => LIEUX[id].objets.map((o) => o.ecran).filter(Boolean).sort();
+  assert.deepEqual(ecrans('competition'), ['#championnat', '#classement', '#saison', '#tournois']);
+  assert.deepEqual(ecrans('sociale'), ['#amis', '#challenges', '#social']);
+  assert.deepEqual(ecrans('sable'), []);
+  assert.match(LIEUX.sable.objets.find((o) => o.id === 'sable-panneau')!.dialogue!.texte, /Arrive bientôt/);
+  assert.ok(LIEUX.sable.objets.find((o) => o.id === 'sable-christophe')?.dialogue);
+  for (const id of ['montagne-yalouz', 'montagne-yanis']) assert.ok((LIEUX.montagne.objets.find((o) => o.id === id)?.dialogue?.texte.length ?? 0) > 40, id);
+  // sur chaque île : tout est sur la terre ferme, et aucune porte n'est dans un autre élément
+  for (const id of ['competition', 'sociale', 'sable', 'montagne']) for (const b of LIEUX[id].objets) {
+    assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
+    const porte = collisionner(b.porte, LIEUX[id].objets);
     assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
   }
 });

@@ -99,3 +99,22 @@ test('Pont, dans le monde : chaque gardien est posé sur son pont, barre toute l
     for (const s of sorties) assert.ok(LIEUX[s.vers!.lieu]?.objets.some((o) => o.id === s.vers!.objet && o.vers?.lieu === pont), s.id);
   }
 });
+
+test('Ponts des îles, réglages : de plus en plus durs (1, 2 puis 3 fantômes), cartes qui existent, un objet au dernier', async () => {
+  const { trouverLutteur } = await import('../src/moteur');
+  const P = REGLES.ponts;
+  assert.deepEqual([P['pont-competition'], P['pont-sociale'], P['pont-sable']].map((p) => p.gardiens.length), [1, 2, 3]);
+  assert.equal(P['pont-competition'].gardiens[0].carte, 'classique-pedro');
+  for (const id of ['pont-competition', 'pont-sociale', 'pont-sable'] as const) {
+    const g = P[id].gardiens as readonly { carte: string; pieces: number; objetNiveau?: number; perso: string }[];
+    for (const x of g) { assert.ok(trouverLutteur(x.carte), x.carte); assert.match(x.perso, /^fantome-/); }
+    assert.ok(g[g.length - 1].objetNiveau, `${id} : le dernier fantôme donne un objet`);
+    assert.ok(g.slice(0, -1).every((x) => !x.objetNiveau), `${id} : seul le dernier donne un objet`);
+  }
+  const sable = P['pont-sable'].gardiens;
+  assert.equal(sable[2].niveau, 'fort');
+  assert.ok(sable.every((g) => g.pieces === 80) && P['pont-sociale'].gardiens.every((g) => g.pieces === 60));
+  // aucun personnage n'est gardien de deux ponts
+  const tous = Object.values(P).flatMap((p) => p.gardiens.map((g) => g.perso));
+  assert.equal(new Set(tous).size, tous.length);
+});

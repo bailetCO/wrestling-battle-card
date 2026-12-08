@@ -24,6 +24,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
+//   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
 //   PONT=1 node outils/apercu-jeu/essai.mjs            le pont de l'Île Montagne, ses fantômes et l'île (un combat joué) : 3 à 5 min
 //   LIEU=boutique node outils/apercu-jeu/essai.mjs   un seul lieu (ile, club, lutteur, boutique, vestiaire, forge) : 1 à 2 min
 //   COMBAT_SEUL=1 node outils/apercu-jeu/essai.mjs   seulement le combat et le retour au monde : 2 min
@@ -916,6 +917,89 @@ if (process.env.ILE_EVENEMENT) {
     verifier((await etat()).lieu === 'ile', 'Île d\'événement : le bateau ne ramène pas sur l\'Île principale');
     await photo('evenement-retour');
   } else note('Île d\'événement : le retour n\'a pas pu être essayé (la fenêtre de la Boutique est restée ouverte)');
+  await bilan();
+}
+// ILES=1 : les ponts et les îles Compétition, Sociale et du Sable. Pour chaque pont : son entrée sur l'Île principale,
+// le défi de son premier fantôme (sans le combattre), puis, fantômes battus par la sauvegarde fictive, la traversée,
+// l'île et chacun de ses éléments (fenêtre ouverte et contrôlée), et le retour par le pont. Enfin Yalouz et Yanis sur
+// l'Île Montagne.
+if (process.env.ILES) {
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const fermer = async () => { await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300); };
+  const recharger = async (ponts) => {
+    await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = { ...(c.ponts ?? {}), ...v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, ponts);
+    await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  };
+  const versIle = async () => { if ((await etat()).lieu !== 'ile') { await recharger({}); } if ((await etat()).lieu !== 'ile') note(`Îles : pas revenu sur l'Île principale (${(await etat()).lieu})`); };
+  const TOUR = [['pont-competition', 'competition', 1, /60 pièces et un objet/], ['pont-sociale', 'sociale', 2, /60 pièces/], ['pont-sable', 'sable', 3, /80 pièces/]];
+  for (const [idPont, idIle, nb, gain] of TOUR) {
+    const pont = lieux.find((l) => l.id === idPont), terre = lieux.find((l) => l.id === idIle), entree = ile.objets.find((x) => x.id === idPont);
+    verifier(pont && terre && entree, `Îles : ${idPont} ou ${idIle} manquent dans la liste des lieux`);
+    if (!pont || !terre || !entree) continue;
+    await recharger({ [idPont]: 0 });
+    if ((await etat()).lieu !== 'ile') { note(`Îles : départ hors de l'Île principale pour ${idPont}`); continue; }
+    await va(entree.porte); await pause(400);
+    verifier(/Traverser/.test((await bulle()) ?? ''), `Îles : pas de bulle « Traverser » devant ${idPont} (${await bulle()})`);
+    await photo(`${idIle}-entree`);
+    await p.tap('.monde-bulle'); await pause(1300);
+    verifier((await etat()).lieu === idPont, `Îles : on n'arrive pas sur ${idPont}`);
+    const gardiens = pont.objets.filter((x) => x.id.startsWith('fantome-'));
+    verifier(gardiens.length === nb, `Îles : ${idPont} a ${gardiens.length} fantômes au lieu de ${nb}`);
+    const premier = [...gardiens].sort((a, b) => b.z - a.z)[0];
+    await va(premier.porte); await pause(600);
+    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    verifier(await p.$('.monde-carte .mc-choix button[data-action="gardien"]'), `Îles : ${premier.id} ne lance pas son défi`);
+    verifier(gain.test(texte), `Îles : ${premier.id} n'annonce pas sa récompense (${texte.slice(-80)})`);
+    console.log(`  ${idPont} · ${premier.id} :`, texte.slice(0, 200).replace(/\s+/g, ' '));
+    await controle(`Îles, ${premier.id}`); await photo(`${idIle}-fantome`);
+    // Fantômes battus (par la sauvegarde fictive) : la traversée.
+    await recharger({ [idPont]: nb });
+    if ((await etat()).lieu !== idPont) { await va(entree.porte); await p.tap('.monde-bulle'); await pause(1300); }
+    const bout = pont.objets.find((x) => x.id === 'pont-vers-arrivee');
+    await va(bout.porte); await pause(500);
+    verifier(!(await p.$('.monde-carte')), `Îles : un fantôme barre encore ${idPont}`);
+    verifier(/Aller · Île/.test((await bulle()) ?? ''), `Îles : pas de bulle vers ${idIle} (${await bulle()})`);
+    await p.tap('.monde-bulle'); await pause(1400);
+    verifier((await etat()).lieu === idIle, `Îles : on n'arrive pas sur ${idIle}`);
+    await photo(`${idIle}-arrivee`);
+    await va({ x: 0, z: 6 }); await pause(500); await photo(`${idIle}-vue`);
+    for (const b of terre.objets.filter((x) => !x.id.endsWith('-pont'))) {
+      await va({ x: 0, z: 6 }); await va(b.porte); await pause(600);
+      const fenetre = await p.$('.monde-carte');
+      verifier(fenetre, `Îles : ${b.id} n'ouvre pas sa fenêtre`);
+      const choix = await p.$('.monde-carte .mc-choix button');
+      if (b.ecran && choix) {
+        await choix.tap(); await pause(1600);
+        verifier(await p.evaluate((h) => location.hash.startsWith(h), b.ecran), `Îles : ${b.id} n'ouvre pas ${b.ecran} (${await p.evaluate(() => location.hash)})`);
+        await controle(`Îles, ${b.id} → ${b.ecran}`); await photo(b.id);
+        await recharger({});
+        if ((await etat()).lieu !== idIle) { note(`Îles : après ${b.ecran}, le joueur n'est plus sur ${idIle} (${(await etat()).lieu})`); break; }
+      } else { await controle(`Îles, ${b.id}`); await photo(b.id); await fermer(); }
+    }
+    if ((await etat()).lieu === idIle) {
+      await va({ x: 0, z: 18 }); await va(terre.objets.find((x) => x.id.endsWith('-pont')).porte); await pause(400);
+      verifier(/Traverser/.test((await bulle()) ?? ''), `Îles : pas de pont de retour sur ${idIle}`);
+      await p.tap('.monde-bulle'); await pause(1300);
+      verifier((await etat()).lieu === idPont, `Îles : le retour de ${idIle} n'arrive pas sur son pont`);
+      await va(pont.objets.find((x) => x.id === 'pont-vers-village').porte); await pause(400);
+      await p.tap('.monde-bulle'); await pause(1300);
+      verifier((await etat()).lieu === 'ile', `Îles : ${idPont} ne ramène pas sur l'Île principale`);
+    }
+    await versIle();
+  }
+  // Yalouz et Yanis, sur l'Île Montagne.
+  const montagne = lieux.find((l) => l.id === 'montagne'), pm = ile.objets.find((x) => x.id === 'pont-montagne'), pontM = lieux.find((l) => l.id === 'pont-montagne');
+  await recharger({ 'pont-montagne': 1 });
+  if ((await etat()).lieu === 'ile') {
+    await va(pm.porte); await p.tap('.monde-bulle'); await pause(1300);
+    await va(pontM.objets.find((x) => x.id === 'pont-vers-arrivee').porte); await pause(400); await p.tap('.monde-bulle'); await pause(1400);
+    for (const id of ['montagne-yalouz', 'montagne-yanis']) {
+      await va({ x: 0, z: 14 }); await va(montagne.objets.find((x) => x.id === id).porte); await pause(600);
+      const t = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+      verifier(/conseil/i.test(t), `Île Montagne : ${id} ne donne pas de conseil (${t.slice(0, 60)})`);
+      await controle(`Île Montagne, ${id}`); await photo(id); await fermer();
+    }
+  } else note('Île Montagne : essai de Yalouz et Yanis sauté (départ hors de l\'Île principale)');
   await bilan();
 }
 // MALIK=1 : Malik, l'adversaire d'entraînement de la Maison du club. Sa fenêtre (affrontement 1/5), un combat joué

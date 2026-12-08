@@ -29,7 +29,9 @@ export const COULEURS: Record<string, number> = {
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
   'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
-  'fantome-tengiz': 0x9fe8ff, 'route-cocoach': 0xc8102e, 'evenement-lettres': 0xe8b64c, 'evenement-tournoi-panneau': 0x7a4f2e,
+  'fantome-tengiz': 0x9fe8ff, 'route-cocoach': 0xc8102e, 'evenement-lettres': 0xe8b64c, 'competition-lettres': 0xe8b64c, 'sociale-lettres': 0xe8b64c, 'sable-panneau': 0x7a4f2e,
+  'competition-tournois': 0xc8102e, 'competition-championnat': 0x17396f, 'competition-classement': 0xe8b64c, 'competition-saison': 0x3fae6b,
+  'sociale-amis': 0x5fb0ff, 'sociale-chat': 0xf2a33a, 'sociale-createurs': 0x7a5cc9, 'sable-christophe': 0xf2a33a, 'montagne-yalouz': 0x14264f, 'montagne-yanis': 0x3f8fd6, 'evenement-tournoi-panneau': 0x7a4f2e,
   'evenement-stand-noel': 0xc8102e, 'evenement-stand-nemea': 0x1a1a1e, 'evenement-stand-yalouz': 0x14264f,
   'evenement-jo': 0x2e8b57, 'evenement-marwan': 0xd4232f, 'evenement-johnny': 0x2a2a2e, 'evenement-yalouz': 0x14264f, 'evenement-yanis': 0x3f8fd6, 'nations-cocoach': 0xc8102e, ecole: 0x3fae6b, 'ecole-eric': 0x8a8f98, 'ecole-tony': 0xc98f62, 'ecole-david': 0xf2a33a, 'ecole-resul': 0x7a5cc9, 'montagne-lettres': 0xe8b64c, 'montagne-panneau': 0x7a4f2e,
 };
@@ -54,6 +56,10 @@ export const BATIMENTS: Batiment[] = [
   maison('pont-montagne', 'Pont de l’Île Montagne', null, -26, -2.5, 1.2, 3.4, 3, 'est', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Montagne' }),
   // Le chemin de la Route des Nations (08/12/2026), à l'est du village, sous l'École : le pendant du pont de l'ouest.
   maison('pont-nations', 'Route des Nations', null, 26, -2.5, 1.2, 3.4, 3, 'ouest', { vers: { lieu: 'pont-nations', objet: 'pont-vers-village' }, verbe: 'Prendre · Route des Nations' }),
+  // Les ponts des trois autres îles (08/12/2026) : Compétition au sud-ouest, Sociale au sud-est, Sable au nord-ouest.
+  maison('pont-competition', 'Pont de l’Île Compétition', null, -15, 22, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Compétition' }),
+  maison('pont-sociale', 'Pont de l’Île Sociale', null, 15, 22, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Sociale' }),
+  maison('pont-sable', 'Pont de l’Île du Sable', null, -11, -24.5, 3.4, 1.2, 3, 'sud', { vers: { lieu: 'pont-sable', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île du Sable' }),
   // Le petit bateau de l'Île d'événement (08/12/2026), au ponton du Port : il n'est là que pendant un événement
   // (src/moteur/ile-evenement.ts ; la page le cache le reste du temps).
   maison('port-bateau', 'Bateau des événements', null, 4.6, 26.6, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),

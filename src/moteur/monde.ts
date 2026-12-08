@@ -97,7 +97,7 @@ export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
 // `decor` : l'allure du lieu quand ce n'est ni le village ni une salle (« pont » : des planches au-dessus de la mer ;
 // « montagne » : une île de roche).
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' }
 
 // Le mot de la bulle d'interaction d'un élément.
 export function verbeDe(b: Batiment): string {

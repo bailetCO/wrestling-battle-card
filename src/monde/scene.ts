@@ -124,8 +124,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
     aplat(new THREE.RingGeometry(R.rayonIle + 14, 220, 48), C.merProfonde, 0.01);
     poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
-    const roche = lieu.decor === 'montagne';
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : C.herbe)), 0, 0.72, 0, false);
+    const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
     if (roche) { // une île de roche : un grand sommet au nord, des rochers en couronne
       poser(new THREE.Mesh(new THREE.ConeGeometry(11, 20, 7), mat(0x6b7280)), 0, SOL + 10, -12);
       poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), 0, SOL + 18.4, -12, false);
@@ -196,7 +196,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8);
       }
     }
-    for (let i = 0; i < (roche ? 0 : 26); i++) { // arbres en couronne autour du village
+    for (let i = 0; i < (roche || plage ? 0 : 26); i++) { // arbres en couronne autour du village
       const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2;
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (z > 18 && Math.abs(x) < 9) continue;
