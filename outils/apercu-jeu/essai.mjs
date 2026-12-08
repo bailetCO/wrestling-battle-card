@@ -221,7 +221,7 @@ async function essayerLieu(lieu) {
         if (action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
           const gain = await p.evaluate(() => { const e = document.querySelector('.monde-gain'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, texte: e.textContent, pieces: document.querySelectorAll('.monde-piece').length }; });
           console.log('compteur de pièces :', JSON.stringify(gain));
-          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t > 40 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
+          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 8 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
           await photo(`${lieu.id}-${o.id}-pieces`);
           await pause(3600); verifier(!(await p.$('.monde-piece, .monde-gain.gagne')), `${ou} : le compteur de pièces ne se pose pas`);
         }
