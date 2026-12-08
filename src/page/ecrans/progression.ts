@@ -50,6 +50,16 @@ export function mettreEnBoite(titre: string, source: SourceRecompense, boosters:
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
 }
 
+// Monde ouvert (Corentin, 08/12/2026) : les récompenses de la boîte s'ouvrent à la suite, l'une après l'autre, chacune
+// retirée de la boîte dès son ouverture (elle ne peut pas être découverte deux fois). `fin` : quand il n'en reste plus.
+export function ouvrirRecompensesALaSuite(fin: () => void) {
+  S.paquetBoite = null;
+  const r = S.collection.aOuvrir.shift();
+  if (!r) return fin();
+  sauver(S.collection);
+  revelerPaquet({ titre: r.titre, boosters: r.boosters, ouvert: false }, () => ouvrirRecompensesALaSuite(fin));
+}
+
 // Petit lien vers la boîte, en haut des écrans qui donnent des récompenses.
 export function lienBoite(): string {
   const n = S.collection.aOuvrir.length;

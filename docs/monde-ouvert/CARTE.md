@@ -1,6 +1,6 @@
 # Carte du jeu : chaque section → sa place dans le monde
 
-Tenue à jour à chaque étape (dernière mise à jour : 7 décembre 2026, après les finitions de l'étape A).
+Tenue à jour à chaque étape (dernière mise à jour : 8 décembre 2026, récompenses par-dessus le monde).
 À relire avant chaque étape : ce qu'on code doit rester cohérent avec elle.
 
 Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulement par le bouton « ☰ Menus »
@@ -28,7 +28,7 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Boutique | Le marchand | Dialogue seul | Relié ; sans image |
 | Boutique | Marchand d'événement | Marché de Noël, Nemea | Prévu (étape B) |
 | Vestiaire | Casiers | Collection (`#collection`) | Relié |
-| Vestiaire | Coffre des récompenses | Récompenses à ouvrir (`#recompenses`) | Relié ; alerte animée (aussi sur la porte du Vestiaire) |
+| Vestiaire | Coffre des récompenses | Récompenses à ouvrir : ouvertes sur place, à la suite, par-dessus le monde (plus de liste) | Relié ; alerte animée (aussi sur la porte du Vestiaire) |
 | Vestiaire | Gardien | Mon équipe, Objets | Prévu (étape B) |
 | Forge | Enclume | Fusion des cartes (`#fusion`) | Relié ; coach vétéran à l'étape B |
 | Forge | Le forgeron | Dialogue seul | Relié ; sans image |
@@ -76,6 +76,16 @@ quête, tâche, tournoi, combat en cours.
 - Boîte aux lettres = cadeau du jour ; Coffre du Vestiaire = récompenses à ouvrir.
 - Tapis de l'équipe = Mon équipe seulement ; Casiers = Collection (à faire à l'étape B).
 - Il faudra générer beaucoup d'images et d'objets pour l'habillage du monde (prompts en page « Pièces à joindre »).
+
+## Récompenses (Corentin, 8 décembre)
+
+- Une récompense ou un booster s'ouvre **par-dessus le monde**, qui reste visible derrière ; le personnage est figé
+  tant que le joueur ne l'a pas ouverte. Fait : cadeau du jour (Boîte aux lettres), Coffre du Vestiaire.
+- Les récompenses gagnées ailleurs (fin de combat, quêtes, club…) vont au Coffre, signalé par l'alerte « ! ».
+- À faire (étape B) : un personnage qui donne une récompense dans son dialogue (même mécanisme : un choix avec
+  une `action`).
+- À faire (étape E) : **une boîte aux lettres ou un point de récupération des récompenses sur chaque île qui s'y
+  prête**, pour ne pas obliger à revenir sur l'île principale.
 
 ## Questions ouvertes (à poser à Corentin)
 

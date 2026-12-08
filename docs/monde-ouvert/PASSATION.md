@@ -61,6 +61,13 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
     `choixDisponibles`) ; alertes animées (`alertesMonde`, `Lance.alertes`) ; objectif en haut (`objectifMonde`
     dans `src/page/coup-de-pouce.ts`) ; bouton JARVIS visible en haut à droite ; croix de 44 px ; animations
     d'ouverture. Fenêtre « modale » (conseil de Darius, objectif) : seule à figer le personnage.
+  - **Récompenses par-dessus le monde (8 décembre)** : `revelerPaquet` (fin.ts) n'a pas changé ; dans le monde,
+    son fond devient transparent (fin de style.css) et la page du monde (`majAffichageMonde`) surveille
+    `body > .revelation` pour figer le personnage, ôter la petite fenêtre et couper le rond de Darius. Coffre du
+    Vestiaire : `action: 'recompenses'` → `ouvrirRecompensesALaSuite` (progression.ts). L'écran `#recompenses`
+    existe toujours (Menus, autres écrans du jeu) mais le monde n'y mène plus. L'aperçu pose une fois deux
+    récompenses fictives au Coffre (`apercu-coffre-v1`). Pour qu'un personnage donne une récompense : ajouter une
+    valeur d'`action` dans `Choix` et son cas dans `agir`.
   - Pour l'étape B : donner à un élément de `lieux.ts` une liste `choix: [{ nom, ecran }]` suffit pour que sa
     fenêtre propose plusieurs choix ; l'essai automatique les parcourt tout seul.
   - Imparfait, dit à Corentin : les sections sont celles du plein écran, posées telles quelles (redessin à
@@ -122,7 +129,7 @@ guidage, bancs et pêche, easter eggs, puis la suite de `plan-technique.md`.
 ## 4. Tester avant de montrer (demande expresse de Corentin)
 
 Il veut éviter les corrections prévisibles. Avant de lui montrer quoi que ce soit :
-1. `npm test` : tout passe (1059 tests après les finitions de l'étape A).
+1. `npm test` : tout passe (1060 tests après les récompenses par-dessus le monde).
 2. `node outils/apercu-jeu/construire.mjs`.
 3. `python3 -m http.server 5288 -d outils/apercu-jeu/dist &` puis l'essai (taille iPhone, tactile, réseau
    bloqué), selon ce que l'étape touche (demande de Corentin : tester intelligemment) :

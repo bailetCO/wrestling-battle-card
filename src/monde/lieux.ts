@@ -32,7 +32,8 @@ export const LIEUX: Record<string, Lieu> = {
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),
-    maison('vestiaire-coffre', 'Coffre des récompenses', '#recompenses', 5, 0, 1.2, 1.2, 0.9, 'ouest', { verbe: 'Ouvrir' }),
+    // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
+    maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
   ]),
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),

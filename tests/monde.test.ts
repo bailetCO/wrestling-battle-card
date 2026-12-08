@@ -216,3 +216,10 @@ test('alertes : des récompenses à ouvrir s\'annoncent sur le Coffre, et sur la
   assert.deepEqual(alertesMonde({ cadeau: true, aOuvrir: 2 }, LIEUX, 'ile').sort(), ['lettres', 'vestiaire']);
   assert.deepEqual(alertesMonde({ cadeau: true, aOuvrir: 2 }, LIEUX, 'club'), []);
 });
+
+test('Coffre du Vestiaire : il ouvre les récompenses sur place, et ne propose rien quand il est vide', () => {
+  const coffre = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-coffre')!;
+  assert.deepEqual(choixDisponibles(coffre, { cadeau: false, aOuvrir: 2 }).map((c) => c.action), ['recompenses']);
+  assert.deepEqual(choixDisponibles(coffre, { cadeau: true, aOuvrir: 0 }), []);
+  assert.equal(coffre.ecran, null); // plus de liste à part : tout s'ouvre dans le monde
+});

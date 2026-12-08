@@ -1828,6 +1828,14 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   de Darius, sans parler de l'accueil) ; un appui ouvre le conseil de Darius. Le bouton JARVIS est visible dans le
   monde, en haut à droite. Zones à toucher d'au moins 44 px ; fenêtres qui montent en glissant, boutons qui s'enfoncent
   (coupé si le téléphone demande moins d'animations).
+- **Récompenses par-dessus le monde** (Corentin, 08/12/2026) : dans le monde, une récompense ou un booster (sachet à
+  déchirer, cartes, récapitulatif) s'affiche par-dessus le monde, qui reste visible derrière, assombri. Le personnage
+  est figé et rien d'autre ne répond tant que le joueur ne l'a pas ouverte ; il reprend ensuite la main au même
+  endroit. Un seul appui sur « Prendre mon cadeau du jour » fait apparaître le sachet. Le **Coffre du Vestiaire**
+  ouvre sur place, à la suite, toutes les récompenses qui attendent (`action: 'recompenses'`, proposé seulement s'il y
+  en a : `choixDisponibles`) ; chacune quitte la boîte dès son ouverture. Les récompenses gagnées ailleurs (fin de
+  combat, quêtes, club…) continuent d'arriver au Coffre, signalé par l'alerte. Quand une section est ouverte en
+  fenêtre, l'animation garde son fond habituel. Prévu : un point de récupération sur chaque île qui s'y prête.
 - **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
   - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
     collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des

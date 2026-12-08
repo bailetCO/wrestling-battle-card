@@ -9,6 +9,8 @@
 // - Un choix affiche la section actuelle du jeu dans #app, présenté en fenêtre par-dessus le monde (classe
 //   « monde-fenetre » sur la page), avec une barre (nom et croix). La croix, ou un bouton « Retour » de la section,
 //   ramène au monde, au même endroit, sans rien recharger.
+// - Une récompense (cadeau du jour, coffre) s'ouvre par-dessus le monde, qui reste visible derrière (Corentin,
+//   08/12/2026) : le personnage est figé tant que le joueur ne l'a pas ouverte, puis il reprend la main.
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
@@ -22,6 +24,7 @@ import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { S, app } from './commun';
 import { etatJoueur } from './coup-de-pouce';
+import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
@@ -124,6 +127,7 @@ function ouvrirSection(titre: string, ecran: string) {
 function agir(c: Choix, titre: string) {
   if (c.ecran) return ouvrirSection(titre, c.ecran);
   if (c.action === 'cadeau') { oterPetite(); reclamerQuotidien(); }
+  if (c.action === 'recompenses') { oterPetite(); ouvrirRecompensesALaSuite(() => majAffichageMonde()); }
 }
 
 function ouvrirPetite(f: Petite) {
@@ -205,10 +209,12 @@ function fenetreDe(b: Batiment) {
   const premier = tous[0];
   const fond = premier ? (premier.ecran ? fondDe(premier.ecran) : 'recompenses') : null;
   const cadeau = choix.some((c) => c.action === 'cadeau');
+  const n = choix.some((c) => c.action === 'recompenses') ? aFaire().aOuvrir : 0;
+  const coffre = tous.some((c) => c.action === 'recompenses');
   ouvrirPetite({
     nom: b.nom,
     image: fond ? `${IMG}ui/fonds/${fond}.webp` : null,
-    texte: b.dialogue?.texte ?? (cadeau ? 'Ton cadeau du jour est arrivé !' : choix.length ? '' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
+    texte: b.dialogue?.texte ?? (cadeau ? 'Ton cadeau du jour est arrivé !' : n ? `${n} récompense${n > 1 ? 's' : ''} à ouvrir.` : choix.length ? '' : coffre ? 'Le coffre est vide. Tes prochaines récompenses arriveront ici.' : tous.length ? 'Rien à prendre pour l’instant. Reviens demain !' : 'Rien à faire ici pour l’instant.'),
     choix,
   });
 }
@@ -315,8 +321,16 @@ function majEntete(visible: boolean) {
 // ou un combat en plein écran. Appelée à chaque changement d'adresse et à chaque écran redessiné.
 let surveille = false;
 let adresseVue = '';
+// Une récompense est en train de s'ouvrir par-dessus le monde.
+const recompenseOuverte = () => !!document.querySelector('body > .revelation');
 export function majAffichageMonde() {
-  if (!surveille) { surveille = true; new MutationObserver(() => majAffichageMonde()).observe(app, { childList: true }); }
+  if (!surveille) {
+    surveille = true;
+    new MutationObserver(() => majAffichageMonde()).observe(app, { childList: true });
+    // L'animation d'une récompense se pose dans la page, hors de #app : on la suit pour figer puis rendre la main.
+    let avant = false;
+    new MutationObserver(() => { const r = recompenseOuverte(); if (r !== avant) { avant = r; majAffichageMonde(); } }).observe(document.body, { childList: true });
+  }
   if (!actif()) return;
   const a = affichageMonde(location.hash, enCombat());
   if (a === 'plein') return arreterMonde();
@@ -330,6 +344,10 @@ export function majAffichageMonde() {
     clearTimeout(minuteur);
     enCours?.figer(true);
     if (adresseVue !== location.hash) app.scrollTop = 0; // nouvelle section : on la lit depuis le haut
+  } else if (recompenseOuverte()) { // le sachet à ouvrir : rien d'autre ne répond
+    oterPetite();
+    clearTimeout(minuteur);
+    enCours?.figer(true);
   } else {
     if (!petite || !petiteModale) enCours?.figer(false);
     if (adresseVue !== location.hash) relancerConseil();

@@ -55,7 +55,8 @@ describe('Monde ouvert : l\'objectif court en haut de l\'écran', () => {
   });
   it('puis les récompenses à ouvrir (Vestiaire), puis l\'histoire, la quête du jour, et la Carrière par défaut', () => {
     assert.ok(objectifMonde({ ...vide, aOuvrir: 2, histoire }).court.includes('2 récompenses'));
-    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).lien, '#recompenses');
+    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).lien, ''); // à pied, au Coffre du Vestiaire
+    assert.ok(objectifMonde({ ...vide, aOuvrir: 2 }).texte.includes('Coffre du Vestiaire'));
     assert.equal(objectifMonde({ ...vide, histoire }).court, 'Histoire : Ton style');
     assert.equal(objectifMonde({ ...vide, histoire }).lien, '#collection');
     assert.equal(objectifMonde({ ...vide, quete: { texte: 'Gagner', reste: 1 } }).lien, '#quetes');

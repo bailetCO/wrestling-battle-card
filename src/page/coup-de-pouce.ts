@@ -55,7 +55,7 @@ export function conseilDarius(e: EtatJoueur): Conseil {
 export interface ObjectifMonde { court: string; texte: string; lien: string; bouton: string }
 export function objectifMonde(e: EtatJoueur): ObjectifMonde {
   if (e.cadeau) return { court: 'Cadeau du jour : Boîte aux lettres', texte: 'Ton cadeau du jour t\'attend, Coach ! Il est dans la Boîte aux lettres, sur la place.', lien: '', bouton: '' };
-  if (e.aOuvrir > 0) return { court: `${pluriel(e.aOuvrir, 'récompense')} au Vestiaire`, texte: `Tu as ${pluriel(e.aOuvrir, 'récompense')} à ouvrir : passe au Coffre du Vestiaire, ou ouvre-les d'ici.`, lien: '#recompenses', bouton: 'Ouvrir' };
+  if (e.aOuvrir > 0) return { court: `${pluriel(e.aOuvrir, 'récompense')} au Vestiaire`, texte: `Tu as ${pluriel(e.aOuvrir, 'récompense')} à ouvrir, Coach ! Elles t'attendent au Coffre du Vestiaire.`, lien: '', bouton: '' };
   const c = conseilDarius({ ...e, ecran: '#monde' });
   const court =
     e.tournoiNoel ? 'Tournoi de Noël' :

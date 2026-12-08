@@ -79,8 +79,9 @@ export interface Batiment {
   choix?: Choix[]; // refonte, étape A : les choix de sa fenêtre (sinon un seul choix : son écran)
 }
 // Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
-// (`ecran`), soit une action faite sur place (`action` ; « cadeau » : prendre le cadeau du jour).
-export interface Choix { nom: string; ecran?: string; action?: 'cadeau' }
+// (`ecran`), soit une action faite sur place (`action`) : « cadeau », prendre le cadeau du jour ; « recompenses »,
+// ouvrir à la suite les récompenses qui attendent. Dans les deux cas le sachet s'ouvre par-dessus le monde.
+export interface Choix { nom: string; ecran?: string; action?: 'cadeau' | 'recompenses' }
 // Un intérieur est une salle rectangulaire (largeur l sur x, profondeur p sur z), centrée en (0, 0).
 export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
@@ -169,17 +170,17 @@ export function affichageMonde(adresse: string, combat: boolean): AffichageMonde
 // Ce que le joueur a à récupérer, vu par le monde (tiré de sa sauvegarde par la page).
 export interface AFaireMonde { cadeau: boolean; aOuvrir: number }
 
-// Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus.
+// Les choix proposés à cet instant : un cadeau du jour déjà pris ne se propose plus, ni un coffre vide.
 export function choixDisponibles(b: Batiment, e: AFaireMonde): Choix[] {
-  return choixDe(b).filter((c) => c.action !== 'cadeau' || e.cadeau);
+  return choixDe(b).filter((c) => (c.action !== 'cadeau' || e.cadeau) && (c.action !== 'recompenses' || e.aOuvrir > 0));
 }
 
 // Alertes (Corentin, 07/12/2026) : un signe animé sur les éléments où quelque chose attend le joueur. Le cadeau du
-// jour s'annonce sur l'élément qui le donne (la Boîte aux lettres), les récompenses à ouvrir sur ceux qui ouvrent
-// `#recompenses` (le Coffre du Vestiaire). Vue depuis un autre lieu, l'alerte se montre sur la porte du bâtiment qui
+// jour s'annonce sur l'élément qui le donne (la Boîte aux lettres), les récompenses à ouvrir sur ceux qui les
+// ouvrent (le Coffre du Vestiaire). Vue depuis un autre lieu, l'alerte se montre sur la porte du bâtiment qui
 // contient l'élément. Renvoie les identifiants des éléments du lieu `ici` à signaler.
 export function alertesMonde(e: AFaireMonde, lieux: Record<string, Lieu>, ici: string): string[] {
-  const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || (c.ecran === '#recompenses' && e.aOuvrir > 0));
+  const attend = (b: Batiment) => choixDe(b).some((c) => (c.action === 'cadeau' && e.cadeau) || ((c.action === 'recompenses' || c.ecran === '#recompenses') && e.aOuvrir > 0));
   const dedans = (id: string) => !!lieux[id]?.objets.some(attend);
   return (lieux[ici]?.objets ?? []).filter((b) => attend(b) || (!!b.interieur && dedans(b.interieur))).map((b) => b.id);
 }

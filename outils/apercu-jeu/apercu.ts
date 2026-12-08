@@ -5,7 +5,8 @@
 
 import './garde-reseau'; // en premier : aucun autre site joignable
 import { demarrerPaquets } from './paquets';
-import { nouvelleCollection } from '../../src/page/collection';
+import { nouvelleCollection, ouvrirBooster, type Collection } from '../../src/page/collection';
+import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { REGLES } from '../../src/moteur';
 import { LIEUX } from '../../src/monde/lieux';
@@ -26,6 +27,18 @@ if (!lire(CLE)) {
   c.dollars = 5000;
   c.medailles = 500;
   ecrire(CLE, JSON.stringify(c));
+}
+// Deux récompenses fictives au Coffre du Vestiaire, une seule fois, pour essayer leur ouverture par-dessus le monde.
+const CLE_COFFRE = 'apercu-coffre-v1';
+if (!lire(CLE_COFFRE)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    const h = creerHasard(8122026);
+    c.aOuvrir = [...(c.aOuvrir ?? []), { titre: 'Quête réussie', source: 'quetes', boosters: [ouvrirBooster(c, h, 'classique')] },
+      { titre: 'Palier du club', source: 'club', boosters: [ouvrirBooster(c, h, 'rare')] }];
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_COFFRE, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
 if (!location.hash) location.replace('#monde');
 // Pour les essais automatiques (essai.mjs) : la liste des lieux, de leurs éléments et de leurs choix.

@@ -130,16 +130,23 @@ async function essayerLieu(lieu) {
     for (let i = 0; i < boutons.length; i++) {
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
-      const cadeau = o.choix[i]?.action === 'cadeau';
+      const cadeau = !!o.choix[i]?.action; // fait sur place : cadeau du jour, récompenses du coffre
       await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(cadeau ? 1500 : 1800);
       if (cadeau) { // le cadeau du jour : l'animation de la récompense, puis plus de cadeau ni d'alerte
         verifier(await p.$('.revelation'), `${ou} : l'animation du cadeau ne s'ouvre pas`);
+        vus.recompenses = (vus.recompenses ?? 0) + 1;
+        // Par-dessus le monde : fond transparent, monde toujours dessiné derrière, personnage figé, rien d'autre à toucher.
+        verifier(await p.evaluate(() => /rgba/.test(getComputedStyle(document.querySelector('.revelation')).backgroundImage) && !!document.querySelector('.monde-toile') && !document.querySelector('.monde-carte')), `${ou} : la récompense ne s'ouvre pas par-dessus le monde`);
+        verifier(await p.evaluate(() => { const r = document.querySelector('.revelation').getBoundingClientRect(); const e = document.elementFromPoint(195, 30); return r.width >= innerWidth && r.height >= innerHeight && !!e?.closest('.revelation'); }), `${ou} : on peut toucher le monde pendant la récompense`);
+        const figeAvant = await etat();
         await photo(`${lieu.id}-${o.id}-cadeau`);
-        for (let k = 0; k < 25 && (await p.$('.revelation, .voile')); k++) {
+        for (let k = 0; k < 60 && (await p.$('.revelation, .voile')); k++) {
           await p.evaluate(() => { const r = document.querySelector('.revelation, .voile'); const b = [...r.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled).pop(); (b ?? r).click(); });
           await pause(700);
         }
         verifier(!(await p.$('.revelation')), `${ou} : l'animation du cadeau ne se ferme pas`);
+        const figeApres = await etat();
+        verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);
         await pause(800);
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
