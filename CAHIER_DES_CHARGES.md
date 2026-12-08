@@ -1525,7 +1525,8 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   (`public/ui/beach/badge-beach.webp`, logo WBC en attendant), sans neige. Images : `public/beach/<nom>/<rareté>.webp` ; en
   attendant, l'image la plus haute de la carte classique de la personne (Noël pour StickiFlo, Créateur pour Johnny et Marwan).
 - **Événement** : à partir du **1er janvier 2027** (jours de Paris), **sans date de fin fixe** : l'administrateur le termine (ou le
-  rouvre) depuis le tableau de bord (Firestore `reglages/beach = { fin }`). Avant le début, seul l'administrateur voit la série et
+  rouvre) depuis le tableau de bord (Firestore `reglages/beach = { fin }` ; règle : seul l'administrateur l'écrit, champ `fin` vide ou AAAA-MM-JJ, accord de Corentin
+  du 08/12/2026, active après la publication du soir). Avant le début, seul l'administrateur voit la série et
   les boosters Beach (aperçu). Les cartes gagnées restent ensuite. Le 1er janvier, il chevauche le dernier jour de Nemea (quêtes
   seulement) : pas de gêne.
 - **Obtention** (pendant l'événement) :

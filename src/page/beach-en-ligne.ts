@@ -1,8 +1,8 @@
 // Fin de l'événement Beach Wrestling Summer (Corentin, 07/12/2026) : pas de date de fin fixe, l'administrateur termine
 // l'événement depuis le tableau de bord. Firestore reglages/beach = { fin: 'AAAA-MM-JJ' } (jour où il s'arrête ; vide :
 // en cours), lu par tous (sans connexion). La dernière valeur lue est gardée sur l'appareil, pour le jeu hors ligne.
-// À FAIRE côté serveur (pas encore fait, choix de Corentin) : la règle Firestore qui autorise l'administrateur à
-// écrire reglages/beach (firebase/firestore.rules, bloc « match /reglages/{id} »). Sans elle, le bouton est refusé.
+// Règle Firestore (accord de Corentin, 08/12/2026) : seul l'administrateur écrit reglages/beach, et seulement le champ
+// `fin` (vide ou AAAA-MM-JJ) ; firebase/firestore.rules, bloc « match /reglages/{id} ». En ligne après la publication du soir.
 
 import { FIREBASE, connexion } from './firebase';
 import { definirFinBeach, finBeach } from './beach';
