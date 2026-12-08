@@ -412,5 +412,6 @@
   {"id": "yalouz-fonds", "niveau": "yanis-2", "fichier": "generations/yalouz-fonds/yanis-2.png", "date": "2026-12-07T19:33"},
   {"id": "refaire-createur-yanis-champion-v3", "niveau": "champion-v3", "fichier": "generations/createur-yanis/champion-v3.png", "date": "2026-12-07T20:47"},
   {"id": "refaire-marque-yalouz-yalouz-champion-v2", "niveau": "champion-v2", "fichier": "generations/marque-yalouz-yalouz/champion-v2.png", "date": "2026-12-07T20:55"},
-  {"id": "refaire-beach-yanis-legendaire-v2", "niveau": "legendaire-v2", "fichier": "generations/beach-yanis/legendaire-v2.png", "date": "2026-12-07T21:01"}
+  {"id": "refaire-beach-yanis-legendaire-v2", "niveau": "legendaire-v2", "fichier": "generations/beach-yanis/legendaire-v2.png", "date": "2026-12-07T21:01"},
+  {"id": "perso-marchand-pieces", "niveau": "marchand-pieces", "fichier": "generations/monde-personnages/marchand-pieces.png", "date": "2026-12-07T23:46"}
 ]
