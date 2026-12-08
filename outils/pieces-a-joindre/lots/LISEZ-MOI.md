@@ -54,3 +54,14 @@ Lots :
   Quentin, Tengiz, Pedro, David, Christophe, Mika, Cocoach), une fiche personnage chacun (4 vues en pied), à partir
   de leurs illustrations déjà dans le jeu (aucune photo), page https://claude.ai/artifact/XSgBdyvGfn27wqaJgFbJ6b.
   Sorties : `generations/monde-createurs/`. Manquent : Yalouz et Yanis (aucune illustration dans le jeu).
+
+## Circuit 3D (Corentin, 08/12/2026)
+
+Une session locale, sur le Mac de Corentin, génère sur Higgsfield. On lui envoie un lot par un artifact intitulé
+exactement « Prompts 3D — <nom du lot> », dont l'index.html contient sur une seule ligne `const FICHES=[…];`
+(fiches : `id` unique « 3d-<lot>-<nom> », `outil` « 3d-render », « 3d-figure », « 3d-scene » ou « auto », `prompt`,
+`pieces` sous `img/`, `sortie`, `attendu`). Elle livre dans un artifact « Modèles 3D — <nom du lot> »
+(`modeles/<sortie>`, `manifest.json` avec md5 et statut, à relire jusqu'à ce que toutes les fiches aient un statut).
+Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
+- Lot « Créateurs du monde » (08/12/2026) : 14 créateurs en GLB, sur le modèle du gardien du Vestiaire, page
+  https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
