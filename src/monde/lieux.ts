@@ -86,6 +86,19 @@ export const LIEUX: Record<string, Lieu> = {
     perso('vestiaire-gardien', 'Eric, le gardien', -5, 0, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
       { nom: 'Mon équipe', ecran: '#collection', partie: '.mon-equipe' }, { nom: 'Ma collection', ecran: '#collection' }]),
   ]),
+  // L'École des lutteurs (Corentin, 08/12/2026) : quatre professeurs ouvrent les règles et les tutoriels du jeu. Eric,
+  // Tony et Resul ont déjà un poste ailleurs dans le village : ici ils enseignent « incognito », avec un autre look
+  // (à venir avec leurs modèles) et un discours pour rire.
+  ecole: salle('ecole', 'École des lutteurs', 12, 10, [
+    perso('ecole-eric', 'Professeur E., les règles', -4.5, -3.8, 'sud', 'Chut ! Tu ne m’as pas vu ici, Coach. Le gardien du Vestiaire ? Connais pas. Moi, je suis le professeur E., incognito. Vite, les règles, avant qu’on me reconnaisse !', [
+      { nom: 'Lire les règles', ecran: '#regles' }]),
+    perso('ecole-tony', 'Professeur T., les bases', -1.5, -3.8, 'sud', 'Un forgeron ? Où ça ? Ces bras-là, c’est… la craie, Coach. Je suis le professeur T., strictement incognito. Dépêchons-nous : le combat de base, pas à pas !', [
+      { nom: 'Tutoriel de base', ecran: '#tutoriel' }]),
+    perso('ecole-david', 'David, les combos', 1.5, -3.8, 'sud', 'Moi, c’est David, et je ne me cache pas, moi ! Un combo, c’est deux actions qui s’enchaînent pour faire plus mal. Je te montre ?', [
+      { nom: 'Apprendre les combos', action: 'tuto', tuto: 'combos' }]),
+    perso('ecole-resul', 'Professeur R., niveau avancé', 4.5, -3.8, 'sud', 'Le facteur ? Jamais entendu parler. La sacoche, c’est pour mes copies, Coach. Professeur R., incognito total. Vite, un cours avant ma tournée… euh, ma récré !', [
+      { nom: 'Format Enchaînement', action: 'tuto', tuto: 'enchainement' }, { nom: 'Durée infinie', action: 'tuto', tuto: 'infini' }]),
+  ]),
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),
     perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),

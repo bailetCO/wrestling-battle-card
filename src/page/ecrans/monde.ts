@@ -34,6 +34,8 @@ import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerGardien, lancerMalik } from './combat';
+import { ouvrirTuto } from './tutos-courts';
+import type { IdTuto } from '../tutos';
 import { fenetreFusionObjets } from './fusion-objets';
 import { fenetreNotifications } from './notifications';
 import { fenetreInvitation } from './parrainage';
@@ -53,6 +55,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
+  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
@@ -257,6 +260,7 @@ function agir(c: Choix, titre: string) {
     case 'compte': return versionApercu ? ouvrirPetite({ nom: 'Mon compte', texte: 'Dans l’aperçu d’essai, le compte et la sauvegarde en ligne sont coupés : ta partie fictive reste sur ce téléphone.', choix: [], modale: true }) : void fenetreCompte();
     case 'notifications': return void fenetreNotifications();
     case 'nouveautes': return void fenetreNouveautes(NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
+    case 'tuto': return c.tuto ? ouvrirTuto(c.tuto as IdTuto) : undefined; // École des lutteurs : un tutoriel court
     // Félicitations et quêtes mystère (Corentin, 08/12/2026).
     case 'felicitation': {
       const b = devantMoi && recevoirFelicitation(S.collection, Math.random, devantMoi.id);

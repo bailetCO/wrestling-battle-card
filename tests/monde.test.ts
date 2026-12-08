@@ -117,7 +117,7 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
 });
 
 test('lieux : chaque élément mène quelque part (écran existant, intérieur existant, sortie ou dialogue)', () => {
-  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support'];
+  const ECRANS = ['#club', '#profil', '#quetes', '#recompenses', '#boutique', '#collection', '#fusion', '#pass', '#personnage', '#histoire', '#photo', '#legal', '#support', '#regles', '#tutoriel'];
   const tous = Object.values(LIEUX).flatMap((l) => l.objets);
   for (const c of tous.flatMap((b) => b.choix ?? [])) {
     assert.ok(c.nom.length > 0 && (c.ecran || c.action), `choix « ${c.nom} » : ni écran ni action`);
@@ -310,4 +310,18 @@ test('flèche d\'aide : vers l\'alerte la plus proche, pas quand on est déjà d
   assert.equal(cibleAlerte({ x: lettres.porte.x - 6, z: lettres.porte.z }, BATIMENTS, ['lettres', 'defi'])?.id, 'lettres');
   assert.equal(cibleAlerte({ x: defi.porte.x + 5, z: defi.porte.z }, BATIMENTS, ['lettres', 'defi'])?.id, 'defi');
   assert.equal(cibleAlerte(lettres.porte, BATIMENTS, ['lettres']), null);
+});
+
+test('École des lutteurs : quatre professeurs, chacun ouvre des règles ou un tutoriel qui existe', () => {
+  const ecole = LIEUX.ecole;
+  assert.equal(LIEUX.ile.objets.find((b) => b.interieur === 'ecole')?.nom, 'École des lutteurs');
+  const profs = ecole.objets.filter((b) => b.dialogue);
+  assert.equal(profs.length, 4);
+  const TUTOS_COURTS = ['combos', 'enchainement', 'infini', 'arene', 'individuel', 'equipe', 'amis'];
+  for (const p of profs) {
+    assert.ok(p.choix && p.choix.length >= 1 && p.choix.length <= R.choixMax, p.id);
+    for (const c of p.choix!) assert.ok(c.ecran === '#regles' || c.ecran === '#tutoriel' || (c.action === 'tuto' && TUTOS_COURTS.includes(c.tuto ?? '')), `${p.id} : ${c.nom}`);
+  }
+  // les règles, le tutoriel de base, les combos, et deux tutoriels avancés
+  assert.deepEqual(profs.flatMap((p) => p.choix!.map((c) => c.ecran ?? c.tuto)).sort(), ['#regles', '#tutoriel', 'combos', 'enchainement', 'infini']);
 });

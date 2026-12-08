@@ -186,7 +186,7 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
-      if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
+      if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
         verifier(!(await carte()), `${ou} → ${boutons[i]} : la petite fenêtre reste sous la fenêtre du jeu`);
