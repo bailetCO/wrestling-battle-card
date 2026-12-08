@@ -149,3 +149,7 @@ validation).
   regarder avec lui : le prix d'un objet III par ce chemin (3 objets II à 80 pièces en boutique + 75 = 315 pièces).
 - Corentin (8 décembre, suite) : prix d'un objet III par fusion validé (315 pièces au total) ; lecture confirmée, aucun
   objet Nemea ou Noël ne fusionne ; même règle pour les objets des futurs événements (stand Yalouz compris).
+- Corentin (8 décembre, commentaire sur le diaporama de l'archipel) : la répartition des îles, de leurs bâtiments et de
+  leurs lieux est validée. Chaque île est reliée par un passage à pied (mot dicté : « canton », forme à lui faire
+  préciser), accessible seulement quand l'histoire en donne l'accès. L'Île d'événement se rejoint par un petit
+  bateau qui n'apparaît que pendant les événements.
