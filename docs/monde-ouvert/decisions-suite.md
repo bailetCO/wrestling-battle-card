@@ -84,3 +84,6 @@ validation).
   soins quand un lutteur est blessé, à voir avec la refonte des combats) ; les autres : à proposer par Claude.
 - Premier modèle 3D reçu (3D Jutsu, le gardien) : 111 Ko, 2 848 triangles, sans texture, pièces nommées (tête,
   bras, jambes). Assez léger pour le téléphone ; essai d'intégration à faire dans l'aperçu.
+- Déplacements et interactions du monde : validés par Corentin après essai. La petite fenêtre d'action (devant un
+  personnage ou un objet) se pose en haut de l'écran, très légèrement transparente : le jeu se joue à deux pouces,
+  en portrait, surtout dans les deux tiers bas ; un choix dans cette fenêtre est un appui occasionnel.

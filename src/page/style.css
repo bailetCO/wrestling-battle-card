@@ -4246,6 +4246,15 @@ body.dans-monde:has(#app > main.menu) .barre-ressources { background: linear-gra
    bloque ni le doigt ni la vue autour d'elle. */
 .monde-voile.libre { background: none; pointer-events: none; }
 .monde-voile.libre .monde-carte { pointer-events: auto; }
+/* Elle se pose en haut de l'écran, un peu transparente (Corentin, 08/12/2026) : le jeu se joue à deux pouces, dans
+   les deux tiers bas, qui restent libres pour se déplacer. Un choix dans cette fenêtre est un appui occasionnel.
+   L'objectif lui laisse la place, le compteur de pièces remonte à la place du nom du lieu ; elle reste sous « Menus ». */
+.monde-voile.libre { align-items: flex-start; padding-top: calc(62px + env(safe-area-inset-top)); }
+.monde-voile.libre .monde-carte { max-height: 46dvh; padding: 12px; background: rgba(14, 42, 90, .88); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); animation-name: monde-descend; }
+.monde-voile.libre .monde-carte .mc-choix button.mc-banniere { min-height: 56px; }
+@keyframes monde-descend { from { transform: translateY(-18px); opacity: 0; } }
+.monde:has(> .monde-voile.libre) > :is(.monde-objectif, .monde-titre) { visibility: hidden; }
+.monde:has(> .monde-voile.libre) > .monde-gain { top: calc(18px + env(safe-area-inset-top)); }
 /* Réponse immédiate : la fenêtre monte en glissant, les boutons s'enfoncent sous le doigt. */
 @keyframes monde-monte { from { transform: translateY(18px); opacity: 0; } }
 .monde-carte { animation: monde-monte .16s ease-out; }
