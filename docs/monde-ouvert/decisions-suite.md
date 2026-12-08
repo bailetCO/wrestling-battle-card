@@ -241,3 +241,11 @@ validation).
   transparent, 128 px) : `public/ui/icones/objet-yalouz-….webp`, branchées par `YALOUZ_ILLUSTRE` (src/page/objets.ts).
 - Cadre des objets Yalouz : fond clair, bleu marine à liseré blanc (les objets sont bleu marine), à la place du noir et or.
 - Rappel : Yalouz doit valider les visuels avant la publication aux joueurs.
+
+## Tenues incognito validées (8 décembre)
+
+- Corentin valide les 3 tenues incognito des professeurs de l'École, sans retouche : Eric (béret, petites lunettes),
+  Sensei Tony (blouse blanche trop petite, casquette), Resul (toge de diplômé, lunettes noires). Page de validation :
+  https://claude.ai/artifact/FyRDZjSSukHEaFAd1NqmVR. Images : `generations/monde-createurs/<nom>-incognito.png`
+  (branche generations-chrome). Transmis à la session locale (fil GitHub n° 244) pour les modèles 3D.
+- Corentin valide aussi les 30 images des objets Yalouz (la validation de la marque Yalouz reste à obtenir).
