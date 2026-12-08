@@ -322,6 +322,16 @@ if (await p.$('.monde-darius:not([hidden])')) {
   // Avec le rond : le bouton JARVIS (assez grand, dans l'écran) et la flèche vers ce qui attend le joueur.
   verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || getComputedStyle(b).visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom <= innerHeight; }), 'Bouton JARVIS : pas visible (ou hors écran) autour du rond de Darius');
   console.log('flèche :', await p.evaluate(() => { const f = document.querySelector('.monde-fleche'); return f ? { cachee: f.hidden, alertes: [...document.querySelectorAll('.monde-etiquette.alerte')].length } : null; }));
+  // Toucher le bouton JARVIS ouvre sa fenêtre : le bouton, le rond et la flèche doivent alors disparaître (bug du 08/12/2026).
+  await p.evaluate(() => document.querySelector('.bouton-bug')?.click()); await pause(1500);
+  verifier(await p.$('body > .voile'), 'Bouton JARVIS : sa fenêtre ne s\'ouvre pas');
+  verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); const r = document.querySelector('.monde-darius'); return !document.body.classList.contains('monde-conseil') && (!r || r.hidden) && (!b || getComputedStyle(b).visibility === 'hidden'); }), 'Bouton JARVIS : il tourne encore par-dessus sa propre fenêtre');
+  await pause(6000); // même après le délai d'inactivité, rien ne revient tant que sa fenêtre est ouverte
+  verifier(await p.evaluate(() => !document.body.classList.contains('monde-conseil') && (document.querySelector('.monde-darius')?.hidden ?? true)), 'Bouton JARVIS : le rond de Darius revient par-dessus la fenêtre de JARVIS');
+  await photo('jarvis-fenetre');
+  await p.evaluate(() => (document.querySelector('body > .voile [data-fermer]') ?? document.querySelector('body > .voile .fermer, body > .voile .croix'))?.click()); await pause(600);
+  verifier(!(await p.$('body > .voile')), 'Bouton JARVIS : sa fenêtre ne se ferme pas');
+  await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('Darius : son rond ne revient pas après la fenêtre de JARVIS'));
   await p.tap('.monde-darius'); await pause(500);
   verifier(await p.$('.monde-carte .mc-portrait'), 'Darius : pas de portrait dans sa fenêtre');
   await controle('Darius'); await photo('darius-conseil');

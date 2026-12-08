@@ -379,7 +379,7 @@ function brancherCoupDePouce(zone: HTMLElement) {
   relancerConseil = () => {
     clearTimeout(minuteur);
     aide(false);
-    minuteur = window.setTimeout(() => { if (!petite && location.hash === '#monde') aide(true); }, REGLES.coupDePouce.inactiviteMs);
+    minuteur = window.setTimeout(() => { if (!petite && !fenetreDuJeu() && location.hash === '#monde') aide(true); }, REGLES.coupDePouce.inactiviteMs);
   };
   zone.addEventListener('pointerdown', relancerConseil);
   zone.addEventListener('touchstart', relancerConseil, { passive: true });
@@ -467,6 +467,9 @@ export function majAffichageMonde() {
       const r = recompenseOuverte(), j = fenetreDuJeu();
       if (r === avant && j === avantJeu) return;
       const finie = avant && !r;
+      // Une fenêtre du jeu s'ouvre (celle de JARVIS, par exemple) ou se ferme : le rond de Darius, le bouton JARVIS
+      // et la flèche s'effacent, et le délai d'inactivité repart.
+      if (j !== avantJeu) relancerConseil?.();
       avant = r; avantJeu = j;
       if (finie) finRecompense(); // le coffre se referme, les pièces gagnées volent vers le compteur
       majAffichageMonde();
