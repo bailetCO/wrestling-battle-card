@@ -225,3 +225,11 @@ validation).
     gagné) ; à chaque nation battue, 20 pièces et une astuce de jeu. Codé : chemin `pont-nations` à l'est du village,
     essai `NATIONS=1 node outils/apercu-jeu/essai.mjs`. Les 12 astuces sont dans `REGLES.routeNations.astuces` :
     à faire relire par Corentin.
+
+## Idées en attente
+
+- **Dialogues avec les deux avatars** (Corentin, 8 décembre) — **à faire une fois les modèles 3D générés**.
+  Quand un dialogue se lance : afficher à l'écran l'avatar du joueur et celui du personnage à qui il parle, avec
+  leur échange et les choix possibles. Une petite croix permet, une fois la discussion terminée, soit de revenir au
+  monde, soit de faire l'un des choix proposés. À préciser avec Corentin avant de coder (plan court d'abord) :
+  avatars en 3D ou en image, combats impossibles à refuser (pas de croix aujourd'hui), dialogue en plusieurs bulles.
