@@ -91,4 +91,10 @@ validation).
   haute ; « 3 étoiles » = au moins 3 étoiles au total ; cadeau de première rencontre = booster rare ; carte mystère
   = la carte du créateur qui incarne le personnage ; quête du forain reproposée quand l'événement de la marque
   revient ; « Plus tard » gardé. Rôles de tous les créateurs : tableau dans CARTE.md.
+- Plan « créateurs en personnages » validé (8 décembre) : Jo au comptoir des objets et bonus ; deux forains côte à
+  côte ; Quentin s'ajoute (Darius reste le guide) ; Malik donne des pièces chaque jour, jusqu'à 5 affrontements, et
+  monte en puissance à chaque nouvelle série d'affrontements (détails à préciser avant de coder).
+- Nemea (Marwan, Johnny) et Yalouz (Yalouz, Yanis) : chacun son stand « édition limitée » chez les marchands, avec
+  des produits en rupture et les produits de leur dernier événement, prix doublé (détails à préciser avant de coder).
+- Circuit 3D : lot « Prompts 3D — Créateurs du monde » (16 fiches), https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
 

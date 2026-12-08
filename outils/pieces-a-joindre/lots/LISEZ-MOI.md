@@ -63,7 +63,7 @@ exactement « Prompts 3D — <nom du lot> », dont l'index.html contient sur une
 `pieces` sous `img/`, `sortie`, `attendu`). Elle livre dans un artifact « Modèles 3D — <nom du lot> »
 (`modeles/<sortie>`, `manifest.json` avec md5 et statut, à relire jusqu'à ce que toutes les fiches aient un statut).
 Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
-- Lot « Créateurs du monde » (08/12/2026) : 14 créateurs en GLB, sur le modèle du gardien du Vestiaire, page
+- Lot « Créateurs du monde » (08/12/2026) : 16 créateurs en GLB (Yalouz et Yanis compris ; Resul, Tony, Eric en -v2 avec leur fiche 4 vues), sur le modèle du gardien du Vestiaire, page
   https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
 - `yalouz.json` (07/12/2026) : Yalouz père et Yanis, sponsors (marque Yalouz, accord donné pour leur image et leurs produits).
   D'abord les 2 cartes Créateur (référence du visage pour tout le reste), puis par personne : Classique (3 niveaux), Noël (stand
