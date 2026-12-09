@@ -544,3 +544,11 @@ Beach, lutteur et lutteuse), portrait de J.M., portrait et expressions de l'arbi
 Icônes manquantes : lot `monde-icones.json` (16 icônes), page https://claude.ai/artifact/ESPnEqG2JhJXGCNd6pAWp6.
 RESTE : découper la planche d'icônes à son arrivée et la brancher (`REGLES.monde.fenetres.icones`) ; expressions de
 J.M. et des tenues ; buste du joueur qui change d'expression.
+
+Corentin (9 décembre, personnages qui se déplacent, QCM) : tout le monde bouge ; zone selon le type (gardien : toute
+la largeur du pont ; Île des Lutteurs : 4 m ; Malik : son tapis ; autres : 2 m dehors, 1 m dedans) ; le personnage
+s'arrête et regarde le joueur qui approche. CODÉ, étape 1 (src/moteur/pnj.ts, tests/pnj.test.ts, branché dans
+src/monde/scene.ts ; la barrière d'un gardien ne bouge pas, seul son corps marche). RESTE (plans à valider) : le
+rival qui apparaît là où il y a du nouveau ; le personnage d'événement qui court d'île en île.
+À SAVOIR : le robot complet (`node outils/apercu-jeu/essai.mjs` sans SCENES=1) s'arrête dès le départ sur la fenêtre
+« Qui es-tu, Coach ? » (déjà le cas avant la promenade) ; l'essai par scènes (SCENES=1 LUTTEURS=1) passe sans défaut.

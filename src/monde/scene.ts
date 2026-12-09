@@ -10,7 +10,9 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { avancerPnj, departPnj, zonePnj, type EtatPnj, type ZonePnj } from '../moteur/pnj';
+import { avancerSurIle, batimentProche, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { creerHasard } from '../moteur/hasard';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -90,7 +92,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Les gardiens des ponts et les lutteurs de l'Île des Lutteurs sont des personnages comme les autres (Corentin,
   // 09/12/2026 : « fantôme » était une façon de parler) : jamais transparents.
   // Chaque personnage a un nez : il regarde vers sa « porte », et se tourne vers le joueur quand il approche.
-  let tetes: { x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D }[] = [];
+  // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
+  // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
+  let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; porte?: { x: number; z: number }; nom?: THREE.Vector3; yCorps?: number }[] = [];
+  // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
+  const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
+  // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
+  const hasardPnj = creerHasard(Date.now());
   // E : les bonshommes provisoires sont dessinés pour 1,9 de haut, puis mis à la taille des personnages.
   const E = R.personnage.hauteur / 1.9;
   // La hauteur libre sous le linteau d'une entrée de pont : au-dessus de la tête des personnages.
@@ -100,7 +109,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const y = SOL + (holo ? 2 : 1.85) * E;
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
     if (aUnModele(id)) {
-      const tete = { x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined as THREE.Object3D | undefined };
+      const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined };
       tetes.push(tete);
       const ici = decor;
       chargerModele(id).then((g) => {
@@ -108,14 +117,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
         g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
         g.traverse((o) => { o.castShadow = true; });
-        ici.add(g); tete.corps = g;
+        g.position.x = tete.x; g.position.z = tete.z;
+        ici.add(g); tete.corps = g; tete.yCorps = g.position.y;
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
       return;
     }
-    const grand = (m: THREE.Mesh, h: number, ombres = true) => { const o = poser(m, x, SOL + h * E, z, ombres); o.scale.setScalar(E); return o; };
+    // Le corps : un groupe posé à sa place, pour pouvoir le faire marcher.
+    const groupe = new THREE.Group();
+    groupe.position.set(x, SOL, z);
+    decor.add(groupe);
+    const grand = (m: THREE.Mesh, h: number, ombres = true) => { m.position.set(0, h * E, 0); m.castShadow = ombres; m.receiveShadow = true; m.scale.setScalar(E); groupe.add(m); return m; };
     const nez = poser(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(holo ? 0xe8fbff : C.blanc, 0.6, holo ? 1 : 0)), x, y, z, false);
     nez.scale.setScalar(E);
-    tetes.push({ x, z, y, nez, face, angle: face });
+    tetes.push({ id, x, z, y, nez, face, angle: face, groupe });
     if (holo) {
       const m = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 1.1, transparent: true, opacity: 0.6, roughness: 0.3 });
       grand(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), mat(0x26344f, 0.5)), 0.08);
@@ -363,6 +377,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    // Les personnages qui se sont promenés reviennent à leur point d'apparition.
+    for (const b of lieu.objets) {
+      const a = apparitions.get(b);
+      if (a) { b.x = a.x; b.z = a.z; b.porte = { x: a.px, z: a.pz }; }
+      else if (zonePnj(b, lieu)) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
+    }
     presents = visibles();
     obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
@@ -386,6 +406,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       conteneur.append(e);
       return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 * E : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
     });
+    // La promenade des personnages : chacun sa zone autour de son point d'apparition.
+    for (const t of tetes) {
+      const b = lieu.objets.find((o) => o.id === t.id), zone = b ? zonePnj(b, lieu) : null;
+      if (!b || !zone) continue;
+      t.b = b; t.zone = zone; t.etat = departPnj(b, t.face, hasardPnj);
+      t.porte = { x: b.porte.x - b.x, z: b.porte.z - b.z };
+      t.nom = etiquettes.find((q) => q.b === b)?.pos;
+    }
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
     marquer();
@@ -526,6 +554,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les personnages se tournent vers le joueur quand il approche, puis reprennent leur place.
     for (const t of tetes) {
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
+      // La promenade : il marche dans sa zone, et s'arrête quand le joueur est près de lui ou lui parle.
+      if (t.b && t.zone && t.etat) {
+        const b = t.b, gardien = !!b.gardien;
+        const e = avancerPnj(t.etat, t.zone, Math.min(dt, 0.1), pres || fige || devant === b, hasardPnj,
+          gardien ? undefined : (p) => collisionner(p, presents.filter((o) => o !== b), lieu.limite, obstacles));
+        t.etat = e;
+        if (e.x !== t.x || e.z !== t.z) {
+          t.x = e.x; t.z = e.z; t.face = e.angle;
+          // Un gardien barre toujours tout son pont : seul son corps se déplace, pas sa barrière ni son point de défi.
+          if (!gardien && t.porte) { b.x = e.x; b.z = e.z; b.porte = { x: e.x + t.porte.x, z: e.z + t.porte.z }; }
+          if (t.nom) { t.nom.x = e.x; t.nom.z = e.z; }
+        }
+        const saut = e.marche ? Math.abs(Math.sin(maintenant / 1000 * 7)) * 0.07 : 0;
+        if (t.groupe) t.groupe.position.set(t.x, SOL + saut, t.z);
+        if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + saut, t.z);
+      }
       const vers = pres ? Math.atan2(perso.x - t.x, perso.z - t.z) : t.face;
       t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
       t.nez.position.set(t.x + Math.sin(t.angle) * 0.3 * E, t.y, t.z + Math.cos(t.angle) * 0.3 * E);

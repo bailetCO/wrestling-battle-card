@@ -1169,6 +1169,12 @@ export const REGLES = {
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
+    // Les personnages se promènent (Corentin, 09/12/2026 ; règles : src/moteur/pnj.ts). Distances en mètres, vitesse
+    // en mètres par seconde, `pause` : secondes d'arrêt entre deux marches (au moins, au plus). Zones : `dehors` et
+    // `dedans` (disque autour du point d'apparition), `ile` (rivaux de l'Île des Lutteurs), `tapis` (par personnage),
+    // pont : toute la largeur moins `margePont` de chaque côté, `profondeurPont` d'avant en arrière.
+    // `fixes` : ceux qui ne bougent pas (JARVIS, sur son socle).
+    pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'] },
     // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
     // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
     // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu
