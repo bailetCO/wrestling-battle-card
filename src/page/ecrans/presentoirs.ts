@@ -33,6 +33,10 @@ import { vignette } from './commun';
 import { NOM_RARETE } from '../carte';
 import { JETON } from './marche-noel';
 import { iconeObjet } from './objets';
+import { CARTES_AMIS } from '../cartes-joueurs';
+import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, niveauCarte } from '../../moteur';
+import { NOM_EMPLACEMENT, poserObjet } from '../objets';
+import { defJouee, objetsDe } from '../collection';
 import { S } from './commun';
 import { niveauDe } from './accueil';
 import { miniCarteLutteur, notesChances } from './club';
@@ -57,6 +61,8 @@ export interface Presentoir {
   ruban?: boolean; retour?: string; sansSolde?: boolean; filtres?: FiltrePresentoir[]; filtrer?: (groupe: string, val: string) => void;
   /** `classeur` : un petit bouton montre les mêmes éléments en pages de classeur (monde.ts, fenetreClasseur). */
   classeur?: boolean;
+  /** `voirEnGrand` : le présentoir s'ouvre en classeur, et toucher une case montre la carte en grand (le mur des amis). */
+  voirEnGrand?: boolean;
 }
 
 const R = REGLES;
@@ -348,6 +354,84 @@ function collection(): Presentoir {
   };
 }
 
+// ---------- Le Râtelier des objets, dans la Forge (Corentin, 10/12/2026) ----------
+// Un objet en grand (combien j'en ai, son effet, les cartes qui en portent) ; « Poser sur une carte » ouvre le choix de
+// la carte (« ratelier-carte »), puis, pour un maillot, le choix de la case (« ratelier-case ») ; la fiche de la carte
+// s'ouvre ensuite, avec l'objet posé. Mêmes règles qu'avant (poserObjet).
+let objetChoisi: string | null = null, carteChoisie: string | null = null;
+const porteurs = (id: string) => Object.entries(S.collection.objetsCartes).filter(([c, ob]) => (S.collection.exemplaires[c] ?? 0) > 0 && Object.values(ob ?? {}).includes(id)).map(([c]) => c);
+function ratelier(): Presentoir {
+  const ids = TOUS_LES_OBJETS.filter((x) => nbObjets(S.collection, x) > 0 || porteurs(x).length);
+  return {
+    titre: 'Mes objets', ruban: true, sansSolde: true,
+    vide: 'Aucun objet pour l’instant : ils s’achètent à la Boutique (rayon Objets) et se gagnent pendant les événements.',
+    articles: ids.map((x) => {
+      const n = nbObjets(S.collection, x), sur = porteurs(x);
+      return {
+        id: x, nom: nomObjet(x), prix: 0, libre: true, pris: !n, etiquette: n ? 'Poser sur une carte' : 'Tous posés',
+        sous: `${effetObjet(x)} · ${NOM_EMPLACEMENT[EMPLACEMENT_DE[lireObjet(x)!.sorte]]} · ${n ? `×${n} dans le râtelier` : 'aucun libre'}${sur.length ? ` · porté par ${sur.map((c) => trouverLutteur(c).nom).join(', ')}` : ''}`,
+        mini: iconeObjet(x, 'obj-ico mini'), visuel: visuelObjet(x),
+        acheter: (): Achat => { objetChoisi = x; return { suite: 'ratelier-carte' }; },
+      };
+    }),
+    pastilles: pastille('Objets', String(ids.reduce((t, x) => t + nbObjets(S.collection, x), 0))),
+    aide: '<h3>Mes objets</h3><p class="note">Un objet par emplacement et par carte : un maillot, un casque ou des écouteurs, un outil d’entraînement… Il compte partout, en ligne aussi, et se retire quand tu veux depuis la fiche de la carte. Trois objets identiques : Tony, le forgeron, en fait un meilleur.</p>',
+  };
+}
+function ratelierCarte(): Presentoir {
+  const x = objetChoisi ?? '', e = lireObjet(x) ? EMPLACEMENT_DE[lireObjet(x)!.sorte] : EMPLACEMENTS[0];
+  const miennes = cartes().filter((l) => possede(S.collection, l.id)).sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
+  return {
+    titre: lireObjet(x) ? nomObjet(x) : 'Mes objets', ruban: true, sansSolde: true, retour: 'ratelier',
+    vide: 'Aucune carte à équiper pour l’instant.',
+    articles: miennes.map((l) => {
+      const deja = objetsDe(S.collection, l.id)?.[e];
+      return {
+        id: l.id, nom: l.nom, prix: 0, libre: true, pris: deja === x, etiquette: deja === x ? 'Déjà posé' : deja ? 'Remplacer' : 'Poser ici',
+        sous: `${NOM_EMPLACEMENT[e]} : ${deja ? nomObjet(deja) : 'libre'}`, mini: miniDe(l), visuel: miniCarteLutteur(l, '', '', niveauDe(l.id)),
+        acheter: (): Achat => {
+          if (demandeCase(lireObjet(x)!)) { carteChoisie = l.id; return { suite: 'ratelier-case' }; }
+          const pb = poserObjet(S.collection, l.id, x);
+          if (pb) return pb;
+          sauver(S.collection);
+          return { fiche: l.id };
+        },
+      };
+    }),
+    pastilles: pastille('Objet', nomObjet(x)),
+    aide: '<h3>Poser un objet</h3><p class="note">Choisis la carte qui portera l’objet. L’objet déjà posé à cet emplacement revient dans ton râtelier.</p>',
+  };
+}
+function ratelierCase(): Presentoir {
+  const x = objetChoisi ?? '', id = carteChoisie ?? '', def = trouverLutteur(id), jouee = defJouee(S.collection, id);
+  return {
+    titre: nomObjet(x), sansSolde: true, retour: 'ratelier-carte',
+    articles: jouee.actions.slice(0, 4).map((a, k) => ({
+      id: String(k), nom: `Case ${k + 1}`, prix: 0, libre: true, etiquette: 'Choisir cette case',
+      sous: `${nomLocal(def.nation, a)} · coût ${coutAction(jouee, a)}`,
+      visuel: `<span class="mp-objet mp-case"><b class="mp-case-n">${k + 1}</b><small>${nomLocal(def.nation, a)}</small></span>`,
+      acheter: (): Achat => { const pb = poserObjet(S.collection, id, x, k); if (pb) return pb; sauver(S.collection); return { fiche: id }; },
+    })),
+    pastilles: pastille('Carte', def.nom),
+    aide: `<h3>${nomObjet(x)}</h3><p class="note">${effetObjet(x)}. Si tu changes les actions de la carte, l’objet reste sur la case : il améliore l’action qui s’y trouve.</p>`,
+  };
+}
+
+// ---------- Le mur des cartes des amis, sur l'Île Sociale (Corentin, 10/12/2026) : à regarder seulement ----------
+function cartesAmis(): Presentoir {
+  return {
+    titre: 'Cartes de mes amis', ruban: true, classeur: true, sansSolde: true, voirEnGrand: true,
+    vide: 'Quand un ami rend sa carte Personnage collectionnable, elle apparaît ici, toujours à jour.',
+    articles: CARTES_AMIS.map((c) => {
+      const def = trouverLutteur(c.id), niv = niveauCarte(def, c.grade);
+      return { id: c.id, nom: c.pseudo, prix: 0, libre: true, pris: true, etiquette: 'Carte de ton ami', sous: `${NOM_RARETE[niv]} · se met à jour à chacun de ses progrès`,
+        mini: `<span class="vignette">${vignette(def, niv)}</span>`, visuel: miniCarteLutteur(def, '', '', niv), acheter: (): Achat => 'C’est la carte de ton ami : tu peux la regarder.' };
+    }),
+    pastilles: pastille('Amis', String(CARTES_AMIS.length)),
+    aide: '<h3>Le mur des amis</h3><p class="note">Les cartes Personnage de tes amis, quand ils les rendent collectionnables. Elles se mettent à jour toutes seules. Touche une carte pour la voir en grand.</p>',
+  };
+}
+
 // ---------- Le choix d'un lutteur pour le club (une place libre, ou à la place d'un autre) ----------
 let pourClub: string | null = null; // le lutteur qu'on remplace ; null : une place libre
 /** À appeler avant d'ouvrir le présentoir « club-choix » : le lutteur à remplacer, ou null pour une place libre. */
@@ -545,6 +629,6 @@ function fragments(): Presentoir {
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier, ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

@@ -70,6 +70,13 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 - `club-monde.ts` (dessin), `fenetreClub` (monde.ts), présentoir `club-choix`. Bureau et Tableau du club branchés (action `club`).
 - Non repris : le bloc du clan (lecture en ligne) qui s'affichait en haut de l'ancienne page Club.
 
+## Outils de l'ancienne Collection (fait le 10/12)
+
+- Râtelier des objets (Forge, présentoirs `ratelier`, `ratelier-carte`, `ratelier-case`), Mur des amis (Île Sociale, présentoir
+  `cartes-amis`, en classeur), fenêtre du code créateur (`fenetreCodeMonde`, action `codeCreateur`), Casier des îles (Vestiaire,
+  caché quand l'Île Sociale est ouverte).
+- Reste : le personnage devant la Scène des Créateurs, qui ouvrira la fenêtre du code (QCM : lequel ?).
+
 ## Pass Lutteur (fait le 10/12)
 
 - `pass-monde.ts` (dessin du chemin et des quêtes du pass), `fenetrePass` (monde.ts), présentoir `pass-palier` (presentoirs.ts),

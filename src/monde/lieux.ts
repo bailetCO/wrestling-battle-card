@@ -162,6 +162,8 @@ export const LIEUX: Record<string, Lieu> = {
     { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('sociale-lettres', 'Boîte aux lettres', null, -6, 17, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     maison('sociale-amis', 'Tapis des amis', '#amis', -12, 1, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
+    // Le mur des cartes des amis (Corentin, 10/12/2026) : leurs cartes Personnage, à regarder, à côté du Tapis.
+    maison('sociale-mur-amis', 'Mur des amis', null, -12, 7, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
     maison('sociale-chat', 'Café des lutteurs', '#social', 12, 1, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
     maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -11, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
     panneau('sociale-palabres-panneau', 'L’arbre à palabres', -18, -9, 'L’arbre à palabres. Après l’entraînement, les lutteurs s’y retrouvent pour refaire le match… et chacun l’a gagné, bien sûr.'),
@@ -254,6 +256,9 @@ export const LIEUX: Record<string, Lieu> = {
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', null, 0, -4.5, 8, 0.8, 2.2, 'sud', { choix: [{ nom: 'Ouvrir ma collection', action: 'presentoir', arg: 'collection' }] }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
+    // Le Casier des îles (Corentin, 10/12/2026) : les outils rangés sur une île pas encore ouverte (l'Île Sociale : code
+    // créateur, cartes des amis), en attendant. Il disparaît quand l'île est ouverte (monde.ts, aCacher).
+    maison('vestiaire-casier-iles', 'Casier des îles', null, -5, 3.4, 1.2, 1.2, 2, 'est', { choix: [{ nom: 'Entrer un code créateur', action: 'codeCreateur' }, { nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
     maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Le casier du joueur : ses tenues (règles : src/moteur/tenues.ts).
     maison('vestiaire-tenues', 'Mes tenues', null, 5, 3, 1.2, 1.2, 2, 'ouest', { choix: [{ nom: 'Changer de tenue', action: 'tenues' }] }),
@@ -282,6 +287,8 @@ export const LIEUX: Record<string, Lieu> = {
   ]), dehors: { lieu: 'ile', objet: 'bunker' } },
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', null, -1.5, -3.2, 1.6, 1, 1, 'sud', { choix: [{ nom: 'Fusionner mes cartes', action: 'presentoir', arg: 'fusion' }, { nom: 'Fragments de légende', action: 'presentoir', arg: 'fragments' }] }),
+    // Le Râtelier des objets (Corentin, 10/12/2026) : l'inventaire des objets de lutteur, à poser sur une carte.
+    maison('forge-ratelier', 'Râtelier des objets', null, -4.6, -3.9, 1.8, 0.6, 2, 'sud', { choix: [{ nom: 'Mes objets', action: 'presentoir', arg: 'ratelier' }] }),
     perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),
   ]),
 };

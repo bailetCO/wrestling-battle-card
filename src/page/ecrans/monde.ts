@@ -33,6 +33,8 @@ import { revelerPaquet } from './fin';
 import { dessinChemin, dessinClub } from './club-monde';
 import { dessinQuetes } from './quetes-monde';
 import { dessinPass, pagesDuChemin, type OngletPass } from './pass-monde';
+import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
+import { chargerCartesAmis } from '../cartes-joueurs';
 import { acheterPassPieces, aPrendre, reclamer } from '../pass';
 import { paiementsFermes } from './achat';
 import { changerQuete, destinationQuete, quetesNouvelles, quetesVues } from '../quetes';
@@ -161,7 +163,7 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -461,6 +463,7 @@ function agir(c: Choix, titre: string) {
     case 'club': return c.arg === 'paliers' ? fenetreClub('paliers') : fenetreClub();
     case 'quetes': return fenetreQuetes();
     case 'pass': return c.arg === 'acheter' ? acheterPass() : fenetrePass();
+    case 'codeCreateur': return fenetreCodeMonde();
     case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
@@ -734,6 +737,7 @@ function fenetreTenues() {
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
 // Le monde s'assombrit, un seul élément est montré en grand, on glisse pour passer au suivant (règles :
 // src/moteur/presentoir.ts). Les explications longues sont derrière le « ? ».
+let rechargeAmis = false;
 type PresentoirOuvert = Presentoir & { cle: string; rang: number; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void };
 const dernierRang: Record<string, number> = {}; // un présentoir à ruban se rouvre où on l'a laissé (retour d'une fiche)
 const enClasseur: Record<string, boolean> = {}; // … et dans l'affichage qu'on avait choisi (ruban ou classeur)
@@ -836,7 +840,11 @@ function fenetreClasseur(o: PresentoirOuvert) {
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
   boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
   boite.querySelector('[data-mp-ruban-mode]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = false; fenetrePresentoir({ ...o, rang: dernierRang[o.cle], aideOuverte: false }); });
-  boite.querySelectorAll<HTMLElement>('[data-mp-case]').forEach((b) => b.addEventListener('click', () => { const r = Number(b.dataset.mpCase); dernierRang[o.cle] = r; o.acheter(o.articles[r], r); }));
+  boite.querySelectorAll<HTMLElement>('[data-mp-case]').forEach((b) => b.addEventListener('click', () => {
+    const r = Number(b.dataset.mpCase); dernierRang[o.cle] = r;
+    if (o.voirEnGrand) { jouer('pop'); enClasseur[o.cle] = false; return fenetrePresentoir({ ...o, rang: r, aideOuverte: false }); } // le mur des amis : la carte en grand
+    o.acheter(o.articles[r], r);
+  }));
   // Glisser le doigt sur la page : on la tourne.
   const pages = boite.querySelector<HTMLElement>('[data-mp-pages]');
   let x0: number | null = null;
@@ -964,6 +972,30 @@ function fenetreQuetes(choisie: number | null = null, aideOuverte = false, messa
   petite = voile;
 }
 
+// ---------- Le code créateur sur le monde (Corentin, 10/12/2026 : chaque outil de l'ancienne Collection à sa place) ----------
+// Le champ du code et les créateurs déjà débloqués. Mêmes règles qu'avant (createurs.ts : brancherCodeCreateur).
+function fenetreCodeMonde() {
+  if (!couche) return;
+  oterPetite();
+  signature = 'code-createur';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir cc-code';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', 'Code créateur');
+  const crs = S.collection.createurs;
+  boite.innerHTML = `<div class="mp-haut"><h2>Code créateur</h2><button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
+    ${blocCodeCreateur()}
+    ${crs.length ? `<p class="note cc-debloques">Créateurs débloqués : <b>${crs.map((cr) => echap(cr.nom)).join(', ')}</b>. Leurs défis se relèvent à la Scène des Créateurs, sur l’Île Sociale.</p>` : ''}`;
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => fermerPetite());
+  brancherCodeCreateur(boite, () => { majAffichageMonde(); fenetreCodeMonde(); });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
 // ---------- Le Pass Lutteur sur le monde (étape C, QCM du 10/12/2026 : le chemin, et le palier en grand) ----------
 // Le dessin est dans pass-monde.ts. Un palier touché s'ouvre en présentoir (« pass-palier ») ; sa croix ramène ici.
 let pagePass: number | null = null; // la page du chemin montrée (null : celle du prochain palier)
@@ -1071,7 +1103,9 @@ function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
     oterPetite();
     revelerPaquet({ titre: achat.titre, boosters: achat.boosters, ouvert: false }, () => { majAffichageMonde(); ouvrirPresentoir(cle, r); });
   };
-  (P.classeur && enClasseur[cle] ? fenetreClasseur : fenetrePresentoir)({
+  // Le mur des amis : ses cartes au départ en classeur ; et leur liste se recharge (au plus une fois par minute).
+  if (cle === 'cartes-amis' && !rechargeAmis) { rechargeAmis = true; void chargerCartesAmis(Object.keys(S.collection.amis)).then((change) => { rechargeAmis = false; if (change && signature.includes('cartes-amis')) ouvrirPresentoir(cle); }).catch(() => { rechargeAmis = false; }); }
+  (P.classeur && (enClasseur[cle] ?? !!P.voirEnGrand) ? fenetreClasseur : fenetrePresentoir)({
     ...P, cle,
     rang: rang ?? (P.ruban && dernierRang[cle] !== undefined ? dernierRang[cle] : rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), P.monnaie?.solde ?? S.collection.dollars)),
     acheter: (a, r) => suite(a.acheter(), r),

@@ -32,7 +32,7 @@ export const COULEURS: Record<string, number> = {
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
-  'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a,
+  'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a, 'vestiaire-casier-iles': 0x2f6fb5, 'forge-ratelier': 0x6b4a2e, 'sociale-mur-amis': 0xb7895a,
   'fantome-tengiz': 0x9fe8ff, 'route-cocoach': 0xc8102e, 'evenement-lettres': 0xe8b64c, 'competition-lettres': 0xe8b64c, 'sociale-lettres': 0xe8b64c, 'sable-panneau': 0x7a4f2e,
   'competition-tournois': 0xc8102e, 'competition-championnat': 0x17396f, 'competition-classement': 0xe8b64c, 'competition-saison': 0x3fae6b,
   'sociale-amis': 0x5fb0ff, 'sociale-chat': 0xf2a33a, 'sociale-createurs': 0x7a5cc9, 'sable-christophe': 0xf2a33a, 'montagne-yalouz': 0x14264f, 'montagne-yanis': 0x3f8fd6, 'evenement-tournoi-panneau': 0x7a4f2e,

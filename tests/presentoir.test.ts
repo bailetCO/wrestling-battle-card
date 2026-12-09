@@ -183,3 +183,17 @@ test('Pass Lutteur : le Kiosque ouvre le chemin des paliers sur le monde, un pal
   // Débloquer avec des pièces ; jamais de paiement en euros dans l'aperçu d'essai.
   assert.ok(monde.includes('acheterPassPieces(S.collection') && monde.includes('!versionApercu && !paiementsFermes()'));
 });
+
+test('Outils de l’ancienne Collection : chacun à sa place, et le Casier des îles en attendant', () => {
+  const choixIds = (lieu: string, id: string) => choixDe(LIEUX[lieu].objets.find((b) => b.id === id)!).map((c) => [c.action, c.arg]);
+  assert.deepEqual(choixIds('forge', 'forge-ratelier'), [['presentoir', 'ratelier']]);
+  assert.deepEqual(choixIds('sociale', 'sociale-mur-amis'), [['presentoir', 'cartes-amis']]);
+  assert.deepEqual(choixIds('vestiaire', 'vestiaire-casier-iles'), [['codeCreateur', undefined], ['presentoir', 'cartes-amis']]);
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  // Le Casier des îles disparaît quand l'Île Sociale est ouverte.
+  assert.ok(monde.includes("pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []"));
+  assert.ok(monde.includes("case 'codeCreateur': return fenetreCodeMonde();") && monde.includes('brancherCodeCreateur(boite'));
+  // Le râtelier pose l'objet par les règles du jeu ; le maillot demande sa case.
+  assert.ok(contenu.includes("ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis"));
+  assert.ok(contenu.includes('if (demandeCase(lireObjet(x)!))') && contenu.includes('poserObjet(S.collection, id, x, k)'));
+});
