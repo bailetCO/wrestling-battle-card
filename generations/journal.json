@@ -511,5 +511,6 @@
   {"id": "expressions-2-yalouz", "niveau": "yalouz-expressions-2", "fichier": "generations/monde-expressions/yalouz-expressions-2.png", "date": "2026-12-08T23:51"},
   {"id": "expressions-2-yanis", "niveau": "yanis-expressions-2", "fichier": "generations/monde-expressions/yanis-expressions-2.png", "date": "2026-12-08T23:53"},
   {"id": "expressions-aventurier", "niveau": "aventurier-expressions", "fichier": "generations/monde-expressions/aventurier-expressions.png", "date": "2026-12-08T23:53"},
-  {"id": "expressions-aventuriere", "niveau": "aventuriere-expressions", "fichier": "generations/monde-expressions/aventuriere-expressions.png", "date": "2026-12-08T23:56"}
+  {"id": "expressions-aventuriere", "niveau": "aventuriere-expressions", "fichier": "generations/monde-expressions/aventuriere-expressions.png", "date": "2026-12-08T23:56"},
+  {"id": "expressions-2-aventurier", "niveau": "aventurier-expressions-2", "fichier": "generations/monde-expressions/aventurier-expressions-2.png", "date": "2026-12-08T23:59"}
 ]
