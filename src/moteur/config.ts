@@ -1230,7 +1230,7 @@ export const REGLES = {
       facteur: 'Ah, c’est toi le nouveau coach ! Moi, c’est Resul. J’ai un colis de bienvenue à ton nom depuis des jours. Signe ici… voilà.',
       'forge-forgeron': 'Un nouveau visage à la Forge. Moi, c’est Tony. Tiens, prends ça : on ne repart jamais d’ici les mains vides.',
       'vestiaire-gardien': 'Bienvenue au Vestiaire, Coach. Moi, c’est Eric : j’ai dirigé une grande académie, la Blackout Academy, et aujourd’hui je veille sur cette salle. Tiens, ce casier était pour toi.',
-      'boutique-evenement': 'Approche, approche ! Ici Marwan. Pour fêter l’événement, le premier tour est offert par la maison.',
+      'boutique-evenement': 'Approche, approche ! Ici Marwan et Johnny. Pour fêter l’événement, le premier tour est offert par la maison.',
     } as Record<string, string>,
     quetes: [
       { id: 'premier-adversaire', perso: 'club-darius', easterEgg: true, titre: 'Le premier adversaire', but: 3, compte: 'histoireEpique',
@@ -1416,6 +1416,9 @@ export const REGLES = {
     // savoir si deux noms se chevauchent à l'écran. `fleche` : à quelle distance du personnage (px) se pose la flèche
     // qui montre où aller. `distanceRegard` : un personnage se tourne vers le joueur quand il est plus près que ça (m).
     choixMax: 2,
+    // Les personnages qui parlent à deux (Corentin, 10/12/2026) : une seule fenêtre à leurs deux noms, le premier
+    // a son buste à gauche de la bulle, le second à droite.
+    duos: [{ ids: ['boutique-evenement', 'boutique-evenement-2'], nom: 'Marwan et Johnny' }] as { ids: [string, string]; nom: string }[],
     // La sauvegarde de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). Le jeu note où est le
     // joueur à chaque changement de lieu, quand il quitte le monde ou le jeu, et toutes les `toutesLes` secondes s'il
     // s'est éloigné d'au moins `distanceMin` mètres. `indiceMs` : durée du petit signal « Position sauvegardée ».

@@ -71,7 +71,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
-import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
+import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, duoDe, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe, bordDe } from '../src/moteur/monde';
 import { dansSommet, distanceRivage, surTerre } from '../src/moteur/relief';
@@ -288,6 +288,18 @@ test('Stand d\'événement : deux forains côte à côte, qui proposent la même
   assert.deepEqual(choixDe(forains[0]), choixDe(forains[1]));
   assert.ok(forains.every((b) => b.dialogue), 'ce sont des personnages');
   assert.ok(Math.hypot(forains[0].x - forains[1].x, forains[0].z - forains[1].z) < 2.5, 'ils se tiennent côte à côte');
+});
+
+test('Stand d\'événement : les deux forains parlent d\'une seule voix (une fenêtre « Marwan et Johnny », un buste de chaque côté)', () => {
+  const forains = LIEUX.boutique.objets.filter((b) => b.id.startsWith('boutique-evenement'));
+  const duo = duoDe(forains[0].id);
+  assert.ok(duo);
+  assert.equal(duo, duoDe(forains[1].id), 'le même duo pour les deux');
+  assert.equal(duo!.nom, 'Marwan et Johnny');
+  assert.deepEqual(duo!.ids, forains.map((b) => b.id), 'Marwan à gauche, Johnny à droite');
+  assert.equal(forains[0].dialogue!.texte, forains[1].dialogue!.texte, 'la même phrase quand le stand est fermé');
+  assert.equal(duoDe('boutique-boosters'), null, 'un marchand seul garde sa fenêtre');
+  for (const d of REGLES.monde.duos) for (const id of d.ids) assert.ok(Object.values(LIEUX).some((l) => l.objets.some((b) => b.id === id)), `duo : ${id} n'existe pas`);
 });
 
 test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entière est aux Casiers', () => {

@@ -248,8 +248,8 @@ export const LIEUX: Record<string, Lieu> = {
       { nom: 'Voir le Mercato', action: 'presentoir', arg: 'mercato' }]),
     // Le stand d'événement est tenu par deux forains, côte à côte : Marwan et Johnny (Noël, Nemea). Yalouz et Yanis les
     // remplaceront pendant l'événement Yalouz. La quête mystère du stand est confiée par le premier.
-    perso('boutique-evenement', 'Marwan, le forain', -5, 1.5, 'est', 'Ici Marwan. Avec Johnny, on n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
-    perso('boutique-evenement-2', 'Johnny, le forain', -5, 3.2, 'est', 'Johnny, enchanté ! Le stand, c’est Marwan et moi, et seulement pendant les événements.', STAND_EVENEMENT),
+    perso('boutique-evenement', 'Marwan, le forain', -5, 1.5, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
+    perso('boutique-evenement-2', 'Johnny, le forain', -5, 3.2, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),

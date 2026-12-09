@@ -181,7 +181,7 @@ async function essayerLieu(lieu) {
     await ecarterMystere(ou);
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
-    verifier((await p.textContent('.monde-carte h2')) === o.nom, `${ou} : mauvais nom`);
+    verifier((await p.textContent('.monde-carte h2')) === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom), `${ou} : mauvais nom`); // les forains parlent à deux
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
     // La croix l'écarte ; elle revient quand on s'éloigne puis revient.

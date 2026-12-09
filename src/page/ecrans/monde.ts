@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -216,7 +216,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
+interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -509,7 +509,10 @@ function agir(c: Choix, titre: string) {
 function ouvrirPetite(f0: Petite) {
   if (!couche) return;
   // Le personnage devant le joueur garde son visage dans toutes ses fenêtres (leçons, avis, partage…).
-  const f: Petite = !f0.visage && !f0.image && devantMoi && f0.nom === devantMoi.nom && visageDe(devantMoi.id) ? { ...f0, visage: visageDe(devantMoi.id) } : f0;
+  const f1: Petite = !f0.visage && !f0.image && devantMoi && f0.nom === devantMoi.nom && visageDe(devantMoi.id) ? { ...f0, visage: visageDe(devantMoi.id) } : f0;
+  // Deux personnages qui parlent ensemble (les forains) : une seule fenêtre à leurs deux noms, un buste de chaque côté.
+  const duo = devantMoi && f0.nom === devantMoi.nom ? duoDe(devantMoi.id) : null;
+  const f: Petite = duo ? { ...f1, nom: duo.nom, visage: visageDe(duo.ids[0]), visage2: visageDe(duo.ids[1]) } : f1;
   const sig = JSON.stringify(f);
   if (petite && sig === signature) return;
   oterPetite();
@@ -569,6 +572,13 @@ function ouvrirPetite(f0: Petite) {
     v.className = expression ? 'mc-portrait mc-expression' : 'mc-portrait'; v.src = expression ?? visage; v.alt = '';
     v.addEventListener('error', () => { if (v.classList.contains('mc-expression')) { v.classList.remove('mc-expression'); v.src = visage; } else v.remove(); });
     corps.append(v);
+  }
+  // Le second personnage d'un duo, à droite de la bulle (dans toutes ses fenêtres : dialogue, cadeau, quête).
+  if (f.visage2 && bulles) {
+    const w = document.createElement('img'), e2 = expressionDe(f.visage2, f.humeur ?? humeurDuTexte(f.texte)), visage2 = f.visage2;
+    w.className = e2 ? 'mc-portrait mc-portrait-2 mc-expression' : 'mc-portrait mc-portrait-2'; w.src = e2 ?? visage2; w.alt = '';
+    w.addEventListener('error', () => { if (w.classList.contains('mc-expression')) { w.classList.remove('mc-expression'); w.src = visage2; } else w.remove(); });
+    corps.append(w);
   }
   const nom = document.createElement('h2');
   // En bulle : le rôle du personnage est présenté à la première rencontre, sur un onglet au-dessus de la bulle ;

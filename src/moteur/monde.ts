@@ -289,6 +289,8 @@ export const EXPRESSIONS_MONDE: readonly string[] = ['almaz', 'arbitre-club', 'a
 export const EXPRESSIONS_SUITE: readonly string[] = ['almaz', 'arbitre-club', 'aventurier', 'aventuriere', 'bakary', 'christophe', 'coachdavilutte', 'cocoach', 'darius', 'eric', 'jasur', 'jo', 'johnny', 'kian', 'levan', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'rival', 'tengiz', 'tony', 'yalouz', 'yanis'];
 // Le nom et le rôle d'un personnage (Corentin, 09/12/2026) : « Resul, le facteur » → « Resul » et « Le facteur ».
 // Le rôle n'est présenté qu'à la première rencontre, au-dessus de la bulle ; ensuite, seul le nom reste.
+/** Le duo dont ce personnage fait partie (une seule fenêtre pour deux, deux bustes sur la bulle), sinon rien. */
+export const duoDe = (id: string, duos: { ids: [string, string]; nom: string }[] = REGLES.monde.duos) => duos.find((d) => d.ids.includes(id)) ?? null;
 export function nomEtRole(nom: string): { nom: string; role: string | null } {
   const i = nom.indexOf(', ');
   if (i < 1) return { nom, role: null };
