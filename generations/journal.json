@@ -547,5 +547,6 @@
   {"id": "combat3d-matraquage", "niveau": "technique-matraquage", "fichier": "generations/combat-3d/technique-matraquage.png", "date": "2026-12-09T01:47"},
   {"id": "combat3d-sprawl", "niveau": "technique-sprawl", "fichier": "generations/combat-3d/technique-sprawl.png", "date": "2026-12-09T01:47"},
   {"id": "monde-icones-planche", "niveau": "planche", "fichier": "generations/monde-icones/planche.png", "date": "2026-12-09T01:55"},
-  {"id": "combat3d-parade", "niveau": "technique-parade", "fichier": "generations/combat-3d/technique-parade.png", "date": "2026-12-09T01:59"}
+  {"id": "combat3d-parade", "niveau": "technique-parade", "fichier": "generations/combat-3d/technique-parade.png", "date": "2026-12-09T01:59"},
+  {"id": "monde-rival", "niveau": "rival", "fichier": "generations/monde-createurs/rival.png", "date": "2026-12-09T02:08"}
 ]
