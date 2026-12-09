@@ -38,6 +38,14 @@ const CHEMINS_SABLE: [number, number][][] = [
   [[24, -6.2], [31, -8], [38, -9.2]], // la pointe
   [[-15, 3.4], [-20, 7.5], [-24, 9.3]], // la navette
 ];
+// L'Île d'événement : du bateau au tapis du tournoi, puis un bout de chemin vers chaque stand.
+const CHEMINS_EVENEMENT: [number, number][][] = [
+  [[0, 13.5], [0, 5.2]], // du bateau au tapis du tournoi
+  [[-3.9, -0.2], [-8, -0.9]], // le Marché de Noël
+  [[0, -3.2], [0, -6.4]], // le Stand Nemea
+  [[3.4, 3.4], [9, 2], [9, -0.9]], // le Stand Yalouz
+  [[0, 8], [6, 7.9]], // le panneau du tournoi
+];
 const CHEMINS_LUTTEURS: [number, number][][] = [
   [[-2.5, 0.1], [-2, -2], [0.5, -3.2]], // de la navette au passage
   [[-2, -2], [5, -1.5], [12, -0.5], [20, -0.5], [25, -2.5], [23, -8.5], [15, -12.5], [10.5, -10], [7.5, -3], [5, -1.5]], // la boucle des cinq lutteurs
@@ -89,9 +97,9 @@ const CHOIX_STAND: Record<string, NonNullable<Batiment['choix']>> = {
   'evenement-stand-yalouz': STAND_EVENEMENT.filter((c) => c.evenement === 'yalouz'),
 };
 const PLACE_STAND: Record<string, { x: number; z: number; noms: string[] }> = {
-  'evenement-stand-noel': { x: -12, z: -9, noms: ['Jo, au Marché de Noël'] },
-  'evenement-stand-nemea': { x: 0, z: -14, noms: ['Marwan, le forain', 'Johnny, le forain'] },
-  'evenement-stand-yalouz': { x: 12, z: -9, noms: ['Yalouz', 'Yanis'] },
+  'evenement-stand-noel': { x: -8, z: -3, noms: ['Jo, au Marché de Noël'] },
+  'evenement-stand-nemea': { x: 0, z: -8.5, noms: ['Marwan, le forain', 'Johnny, le forain'] },
+  'evenement-stand-yalouz': { x: 9, z: -3, noms: ['Yalouz', 'Yanis'] },
 };
 const standsIle = (): Batiment[] => I.flatMap((s) => {
   const p = PLACE_STAND[s.id], forains = Object.entries(s.persos);
@@ -103,11 +111,11 @@ const standsIle = (): Batiment[] => I.flatMap((s) => {
 });
 
 export const LIEUX: Record<string, Lieu> = {
-  evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, depart: { x: 0, z: 20 }, objets: [
-    maison('evenement-bateau', 'Bateau du retour', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'ile', objet: 'port-bateau' }, verbe: 'Embarquer · Île principale' }),
-    maison('evenement-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+  evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, terrain: TERRAINS.evenement, chemins: CHEMINS_EVENEMENT, place: { x: 0, z: 1, rayon: 4.2, tapis: 2.8 }, depart: { x: 0, z: 10.5 }, objets: [
+    maison('evenement-bateau', 'Bateau du retour', null, 0, 15.2, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'ile', objet: 'port-bateau' }, verbe: 'Embarquer · Île principale' }),
+    maison('evenement-lettres', 'Boîte aux lettres', null, 6.5, 10, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Le tapis du centre : le Tournoi de Noël.
-    { ...maison('evenement-tournoi', 'Tapis du Tournoi de Noël', null, 5, 6, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Voir le Tournoi de Noël', ecran: '#tournoi-noel' }] }), id: 'evenement-tournoi-panneau', objet: true, dialogue: { qui: 'Tournoi de Noël', texte: 'Le Tournoi de Noël se dispute sur le grand tapis de l’île, pendant les fêtes. Inscriptions et tableau ici.' } },
+    { ...maison('evenement-tournoi', 'Tapis du Tournoi de Noël', null, 6, 6.5, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Voir le Tournoi de Noël', ecran: '#tournoi-noel' }] }), id: 'evenement-tournoi-panneau', objet: true, dialogue: { qui: 'Tournoi de Noël', texte: 'Le Tournoi de Noël se dispute sur le grand tapis de l’île, pendant les fêtes. Inscriptions et tableau ici.' } },
     ...standsIle(),
   ] },
   'pont-montagne': pont('pont-montagne', 'Pont de l’Île Montagne', { lieu: 'ile', objet: 'pont-montagne', nom: 'Île principale' }, { lieu: 'montagne', objet: 'pont-village', nom: 'Île Montagne' }, [0]),

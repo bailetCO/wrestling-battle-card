@@ -122,7 +122,7 @@ export interface Limite { l: number; p: number }
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
 // `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[] }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
@@ -189,6 +189,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if (rive < 2.6 || dansSommet(t, x, z, 2)) continue; // la place de passer entre l'arbre et l'eau, ou le pied d'un sommet
     const libre = F.libreArbres;
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
+    if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
     if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;

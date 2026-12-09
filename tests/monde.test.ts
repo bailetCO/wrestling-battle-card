@@ -375,8 +375,8 @@ test('Île d\'événement : un bateau y mène depuis le Port et en revient ; tro
   }
   // sur l'île : tout est sur la terre ferme, et aucune porte n'est dans un autre élément
   for (const b of fete.objets) {
-    assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
-    const porte = collisionner(b.porte, fete.objets);
+    assert.ok(surTerre(fete.terrain!, b.porte.x, b.porte.z) && distanceRivage(fete.terrain!, b.porte.x, b.porte.z) >= REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
+    const porte = collisionner(b.porte, fete.objets, bordDe(fete));
     assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
   }
 });
@@ -612,7 +612,7 @@ test('fenêtres d’interaction : chaque objet a sa matière, chaque bâtiment s
 
 test('Îles en relief, cocotiers de plage : tout autour de l’île, sur le sable hors de la terre, loin des ponts et des quais', () => {
   const P = REGLES.monde.relief.cocotiersPlage;
-  for (const id of ['ile', 'montagne', 'competition', 'sociale', 'sable', 'lutteurs']) {
+  for (const id of ['ile', 'montagne', 'competition', 'sociale', 'sable', 'lutteurs', 'evenement']) {
     const l = LIEUX[id], T = l.terrain!, plage = decorDuLieu(l).filter((o) => o.essence === 'cocotier' && !surTerre(T, o.x, o.z));
     assert.ok(plage.length >= 10, `${id} : ${plage.length} cocotiers de plage`);
     for (const o of plage) {
@@ -625,7 +625,7 @@ test('Îles en relief, cocotiers de plage : tout autour de l’île, sur le sabl
 });
 
 test('Îles en relief, chemins : chaque chemin reste sur la terre, hors des maisons et des sommets, et aucun arbre ne pousse dessus', () => {
-  for (const id of ['montagne', 'competition', 'sociale', 'sable', 'lutteurs']) {
+  for (const id of ['montagne', 'competition', 'sociale', 'sable', 'lutteurs', 'evenement']) {
     const l = LIEUX[id], murs = l.objets.filter((b) => !b.dialogue && !b.vers), decor = decorDuLieu(l);
     for (const c of l.chemins!) for (let i = 1; i < c.length; i++) {
       const [ax, az] = c[i - 1], [bx, bz] = c[i], n = Math.ceil(Math.hypot(bx - ax, bz - az));

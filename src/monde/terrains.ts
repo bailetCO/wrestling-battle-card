@@ -69,4 +69,13 @@ export const TERRAINS: Record<string, Terrain> = {
       { type: 'colline', nom: "Plateau de l'est", x: 17, z: -8, rx: 9, rz: 6 },
     ],
   },
+  // L'Île d'événement : un îlet de fête, comme l'îlet Pinel. La plage du bateau au sud, deux buttes au nord.
+  evenement: {
+    contour: [[0, -18], [9, -17], [16, -10], [18, 0], [14, 10], [6, 16], [-5, 17], [-13, 12], [-18, 3], [-17, -8], [-10, -16]],
+    reliefs: [
+      { type: 'sommet', nom: 'Le Rocher', x: -13, z: 3, rx: 3, rz: 3 },
+      { type: 'colline', nom: 'Butte ouest', x: -8, z: -11, rx: 5, rz: 4 },
+      { type: 'colline', nom: 'Butte est', x: 9, z: -10, rx: 5, rz: 4 },
+    ],
+  },
 };

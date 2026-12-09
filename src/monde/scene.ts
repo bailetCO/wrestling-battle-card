@@ -183,6 +183,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       aplat(new THREE.CircleGeometry(PLACE.rayon, 48), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
       tapisLutte(PLACE.x, PLACE.z, PLACE.tapis, SOL + 0.04);
       leve = 0;
+    } else if (T && lieu.place) { // une place pavée et son tapis (l'îlet d'événement)
+      leve = haut(lieu.place.x, lieu.place.z);
+      aplat(new THREE.CircleGeometry(lieu.place.rayon, 48), C.pave, SOL + 0.03, lieu.place.x, lieu.place.z);
+      tapisLutte(lieu.place.x, lieu.place.z, lieu.place.tapis, SOL + 0.04);
+      leve = 0;
     } else if (!roche && !T) {
       aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);

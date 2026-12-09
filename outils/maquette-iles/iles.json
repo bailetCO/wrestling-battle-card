@@ -37,6 +37,6 @@
    "texte": "Un petit îlet de fête : une plage au sud où accoste le bateau, deux buttes au nord, et les trois stands en arc de cercle autour du tapis du tournoi.",
    "contour": [[0,-18],[9,-17],[16,-10],[18,0],[14,10],[6,16],[-5,17],[-13,12],[-18,3],[-17,-8],[-10,-16]],
    "reliefs": [["sommet","Le Rocher",-13,3,3,3],["colline","Butte ouest",-8,-11,5,4],["colline","Butte est",9,-10,5,4]],
-   "elements": [["quai","Bateau du retour",0,15],["objet","Boîte aux lettres",7,10],["objet","Tapis du tournoi",1,1],["bat","Marché de Noël",-8,-3],["bat","Stand Nemea",1,-8],["bat","Stand Yalouz",10,-3]]}
+   "elements": [["quai","Bateau du retour",0,15.2],["objet","Boîte aux lettres",6.5,10],["objet","Tapis du tournoi",0,1],["bat","Marché de Noël",-8,-3],["bat","Stand Nemea",0,-8.5],["bat","Stand Yalouz",9,-3]]}
  ]
 }

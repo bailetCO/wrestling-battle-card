@@ -693,4 +693,15 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - **Lutteurs** (Guadeloupe) : la navette arrive au passage entre les deux ailes ; J.M. à l'entrée de l'aile est, les cinq lutteurs dispersés autour d'un chemin en boucle ; l'aile ouest est la montagne : le col, puis un chemin qui contourne le volcan jusqu'à la source chaude.
 - **Curiosités** (nouveau, premier jet des textes à faire relire par Corentin) : deux panneaux à lire par île, au bout d'un chemin — l'arbre à palabres et le point de vue (Sociale), le chantier de l'arène et la pointe (Sable), le point de vue du col et la source chaude (Lutteurs). Fonction `panneau()` de `src/monde/lieux.ts` ; un identifiant qui finit par `-panneau` est dessiné en panneau de bois.
 - **Cocotiers de plage** (toutes les îles en relief) : plantés sur le sable, à 1,3 m après le bord de la terre, un tous les 6,5 m (un sur quatre manque), aucun à moins de 4,5 m d'un élément. Le joueur ne peut pas les toucher (`REGLES.monde.relief.cocotiersPlage`).
-- Reste : l'îlet d'événement (Pinel).
+
+## Îlet d'événement en relief (09/12/2026)
+- `TERRAINS.evenement` (îlet Pinel) : le bateau accoste sur la plage du sud ; une place pavée avec le tapis du tournoi au centre (`Lieu.place`, nouveau) ; les trois stands en arc au nord (Noël à l'ouest, Nemea au fond entre les deux buttes, Yalouz à l'est) ; le Rocher à l'ouest se contourne.
+- Toutes les îles sont maintenant en relief.
+
+## Programme de la nuit du 9 au 10 décembre (QCM, réponses de Corentin)
+- Aperçu en ligne : mis à jour avec les îles Sociale, du Sable et des Lutteurs. Curiosités : « Bonne idée, garde-les ».
+- « Je vais dormir, lance tout ce que tu peux lancer » : **îlet d'événement puis toute la refonte du combat**, lot par lot, avec tests et équilibrage.
+- **Tricotage et Fuite stratégique : pour tous les lutteurs** (actions de base).
+- **Équilibrage : Claude ajuste les chiffres des cartes et montre l'avant/après.**
+- **Règle ambiguë : choix le plus logique, noté dans une liste « à confirmer »** (`docs/monde-ouvert/combat-a-confirmer.md`).
+- Cartes Secret de Cocoach : styles et chiffres **après** la refonte du combat.
