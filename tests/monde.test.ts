@@ -277,7 +277,7 @@ test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutiq
   const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement'));
   assert.equal(marchands.length, 4);
   // Un rayon : une partie de la page Boutique, ou (étape C) son présentoir posé sur le monde.
-  const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie ?? c.action));
+  const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie ?? c.arg ?? c.action));
   assert.ok(rayons.every((r) => !!r));
   assert.equal(new Set(rayons).size, rayons.length);
 });

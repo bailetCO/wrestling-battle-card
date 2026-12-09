@@ -194,6 +194,8 @@ async function essayerLieu(lieu) {
     const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
     verifier(boutons.length >= o.choix.filter((c) => c.ecran && !c.evenement).length, `${ou} : il manque des choix`); // un stand d'événement peut être fermé
     for (let i = 0; i < boutons.length; i++) {
+      // Une carte achetée juste avant peut être proposée à l'équipe ou au Club : « Plus tard », puis on revient devant l'élément.
+      if (await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
@@ -211,25 +213,25 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
-      if (action === 'boosters') { // le présentoir (étape C) : la section s'affiche sur le monde, plus dans l'ancienne page
+      if (action === 'presentoir') { // le présentoir (étape C) : la section s'affiche sur le monde, plus dans l'ancienne page
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : le présentoir ne s'ouvre pas`);
         verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
         verifier(await p.evaluate(() => !!document.querySelector('.monde-toile') && document.querySelector('.monde-toile').getBoundingClientRect().height > 0), `${ou} → ${boutons[i]} : le monde n'est plus derrière`);
         verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : le présentoir déborde de l'écran`);
-        verifier((await p.$$('.mp-points i')).length === 3, `${ou} → ${boutons[i]} : pas trois sachets`);
-        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-presentoir`);
+        verifier((await p.$$('.mp-points i')).length >= 2, `${ou} → ${boutons[i]} : moins de deux articles`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}`);
         const nomAvant = await p.textContent('.mp-bas h3');
         const fleche = (await p.$('.mp-f-avant')) ?? (await p.$('.mp-f-apres'));
         await fleche.tap(); await pause(500);
         verifier((await p.textContent('.mp-bas h3')) !== nomAvant, `${ou} → ${boutons[i]} : la flèche ne change pas de sachet`);
         await p.tap('.mp-aide-bouton'); await pause(400);
         verifier(await p.$('.mp-aide'), `${ou} → ${boutons[i]} : le « ? » n'ouvre pas les explications`);
-        await photo(`${lieu.id}-${o.id}-presentoir-aide`);
+        await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-aide`);
         await p.tap('.mp-aide .monde-croix'); await pause(300);
         verifier(!(await p.$('.mp-aide')), `${ou} → ${boutons[i]} : les explications ne se referment pas`);
         const piecesAvant = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars);
-        await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat`);
+        await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat${i + 1}`);
         verifier((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars)) < piecesAvant, `${ou} → ${boutons[i]} : l'achat ne coûte rien`);
         if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900); }
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : après l'achat, on ne revient pas au présentoir`);

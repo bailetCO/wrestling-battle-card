@@ -4225,13 +4225,13 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .monde-voile.mp-voile { align-items: stretch; padding: 0; background: radial-gradient(ellipse at 50% 42%, rgba(6, 17, 39, 0.6), rgba(6, 17, 39, 0.94)); }
 .monde-presentoir { position: relative; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); color: #eef2f8; overflow: hidden; touch-action: pan-y; }
 .mp-haut { display: flex; align-items: center; gap: 8px; }
-.mp-haut h2 { flex: 1; font-size: 26px; color: #f0c85a; text-shadow: 0 2px 4px #000; }
+.mp-haut h2 { flex: 1; min-width: 0; font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f0c85a; text-shadow: 0 2px 4px #000; }
 .mp-haut .monde-croix { position: static; flex: none; }
 .mp-pieces { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 20px; background: rgba(6, 17, 39, 0.85); border: 2px solid #e8b64c; font-size: 18px; }
 .mp-pieces .prix-ico, .mp-acheter .prix-ico { width: 22px; height: 22px; }
 .mp-aide-bouton { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e8b64c; background: #e8b64c; color: #1a2238; font: 800 20px var(--police); }
 .mp-consigne { margin: 10px 0 0; text-align: center; font-size: 15px; color: #cfd8ea; }
-.mp-scene { position: relative; flex: 1; min-height: 220px; display: grid; place-items: center; touch-action: pan-y; }
+.mp-scene { position: relative; flex: 1; min-height: 220px; margin: 0 -14px; overflow: hidden; display: grid; place-items: center; touch-action: pan-y; }
 .mp-scene .sachet { display: block; }
 .mp-centre { position: relative; z-index: 1; width: min(62%, 44dvh * 0.72); filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6)); animation: mp-arrive 0.28s ease-out; pointer-events: none; }
 .mp-centre .sachet, .mp-cote .sachet { width: 100%; }
@@ -4239,8 +4239,16 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .mp-cote { position: absolute; top: 50%; width: 40%; padding: 0; border: 0; background: none; opacity: 0.5; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
 .mp-cote.mp-avant { left: -17%; transform: translateY(-50%) rotate(-8deg); }
 .mp-cote.mp-apres { right: -17%; transform: translateY(-50%) rotate(8deg); }
+/* Un objet (buff) ou une carte au centre du présentoir. */
+.mp-objet { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(232, 182, 76, 0.35), transparent 68%); }
+.mp-objet .mp-ico { width: 72%; height: 72%; }
+.mp-centre:has(.mini-carte) { width: min(54%, 40dvh * 0.7); }
+.mp-cote:has(.mini-carte) { width: 34%; }
+.mp-centre .mini-carte, .mp-cote .mini-carte { display: grid; width: 100%; }
+.mp-centre .mini-carte .mc-bas, .mp-cote .mini-carte .mc-bas { display: none; }
+.mp-acheter s { opacity: 0.7; font-size: 0.75em; margin-right: 4px; }
 .mp-fleche { position: absolute; top: 50%; z-index: 2; width: 46px; height: 56px; margin-top: -28px; border: 0; background: none; color: #f0c85a; font-size: 40px; line-height: 1; text-shadow: 0 2px 4px #000; }
-.mp-f-avant { left: -6px; } .mp-f-apres { right: -6px; }
+.mp-f-avant { left: 6px; } .mp-f-apres { right: 6px; }
 .mp-bas { text-align: center; }
 .mp-bas h3 { font-size: 26px; }
 .mp-sous { margin: 2px 0 10px; color: #cfd8ea; font-size: 15px; }

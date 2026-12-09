@@ -238,11 +238,11 @@ export const LIEUX: Record<string, Lieu> = {
   // Étape B3 : quatre marchands, chacun son rayon de la Boutique, et le marchand d'événement.
   boutique: salle('boutique', 'Boutique', 12, 10, [
     perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
-      { nom: 'Boosters', action: 'boosters' }, { nom: 'Légendaires en Champion', ecran: '#boutique', partie: '.boutique-champions' }]),
+      { nom: 'Boosters', action: 'presentoir', arg: 'boosters' }, { nom: 'Légendaires en Champion', action: 'presentoir', arg: 'champions' }]),
     perso('boutique-objets', 'Jo · Objets et buffs', -1.5, -3.8, 'sud', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
-      { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
+      { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', action: 'presentoir', arg: 'buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
-      { nom: 'Offre du jour', ecran: '#boutique', partie: '.boutique-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
+      { nom: 'Offre du jour', action: 'presentoir', arg: 'offre-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
     // Le Mercato saisonnier (Corentin, 08/12/2026) : un double de Noël contre une carte Classique (src/moteur/mercato.ts).
     perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double de Noël qui traîne ? Je l’échange contre la carte Classique de ton choix.', [
       { nom: 'Voir le Mercato', ecran: '#boutique', partie: '.boutique-transferts' }]),

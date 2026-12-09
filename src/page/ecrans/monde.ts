@@ -29,10 +29,9 @@ import { ajouterEquipe, equipeDe } from '../mon-equipe';
 import { ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
-import { revelerPaquet, visuelPaquet } from './fin';
-import { notesChances } from './club';
+import { revelerPaquet } from './fin';
+import { PRESENTOIRS, type ArticlePresentoir } from './presentoirs';
 import { histoire } from './progression';
-import { acheterBooster, chancesRarete, pourcentChance } from '../collection';
 import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
 import { partager, type Moment } from '../partage';
@@ -445,7 +444,7 @@ function agir(c: Choix, titre: string) {
       return rafraichirApresGain();
     }
     case 'tenues': return fenetreTenues();
-    case 'boosters': return fenetrePresentoirBoosters();
+    case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
     case 'commentMoment': return void partagerMoment(titre, c.arg as MomentFort);
@@ -699,14 +698,13 @@ function fenetreTenues() {
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
 // Le monde s'assombrit, un seul élément est montré en grand, on glisse pour passer au suivant (règles :
 // src/moteur/presentoir.ts). Les explications longues sont derrière le « ? ».
-interface ArticlePresentoir { id: string; nom: string; sous: string; visuel: string; prix: number; acheter: () => void }
-function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePresentoir[]; rang: number; pastilles: string; aide: string; aideOuverte?: boolean }) {
+function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePresentoir[]; rang: number; pastilles: string; aide: string; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
   if (!couche) return;
   oterPetite();
-  signature = o.cle;
+  signature = `presentoir-${o.cle}`;
   petiteModale = true;
   clearTimeout(minuteur); enCours?.figer(true);
-  const v = vuePresentoir(o.rang, o.articles.length), a = o.articles[v.rang], pieces = S.collection.dollars, ok = pieces >= a.prix;
+  const v = vuePresentoir(o.rang, o.articles.length), a = o.articles[v.rang], pieces = S.collection.dollars, ok = !a.pris && pieces >= a.prix;
   const voile = document.createElement('div'), boite = document.createElement('div');
   voile.className = 'monde-voile mp-voile';
   boite.className = 'monde-presentoir';
@@ -723,8 +721,8 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
     <div class="mp-bas"><h3>${echap(a.nom)}</h3><p class="mp-sous">${echap(a.sous)}</p>
-      <button type="button" class="prix-bouton ${ok ? 'achat' : 'indispo'} mp-acheter" data-mp-acheter ${ok ? '' : 'disabled'} aria-label="Acheter ${echap(a.nom)} pour ${a.prix} pièces">${a.prix} ${icone('piece', 'prix-ico')}</button>
-      ${ok ? '' : `<small class="mp-manque">encore ${(a.prix - pieces).toLocaleString('fr-FR')} pièces</small>`}
+      <button type="button" class="prix-bouton ${ok ? 'achat' : 'indispo'} mp-acheter" data-mp-acheter ${ok ? '' : 'disabled'} aria-label="Acheter ${echap(a.nom)} pour ${a.prix} pièces">${a.etiquette ?? `${a.prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}`}</button>
+      ${ok || a.pris ? '' : `<small class="mp-manque">encore ${(a.prix - pieces).toLocaleString('fr-FR')} pièces</small>`}
       <div class="mp-points" aria-hidden="true">${o.articles.map((_, i) => `<i class="${i === v.rang ? 'on' : ''}"></i>`).join('')}</div></div>
     <div class="mp-pastilles">${o.pastilles}</div>
     ${o.aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mp-aide aria-label="Fermer les explications">✕</button>${o.aide}</div>` : ''}`;
@@ -732,7 +730,7 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   boite.querySelectorAll<HTMLElement>('[data-mp-aller]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); aller(Number(b.dataset.mpAller)); }));
   boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => aller(v.rang, !o.aideOuverte)));
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', fermerPetite);
-  boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => a.acheter());
+  boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
   // Glisser le doigt sur la scène : au suivant ou au précédent.
   const scene = boite.querySelector<HTMLElement>('[data-mp-scene]');
   let x0: number | null = null;
@@ -748,28 +746,22 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   petite = voile;
 }
 
-// La Boutique des boosters, en présentoir : les trois sachets, leur prix, les chances par carte.
-function fenetrePresentoirBoosters(rang?: number) {
-  const types = ['classique', 'rare', 'epique'] as const, noms = { classique: 'Booster classique', rare: 'Booster rare', epique: 'Booster épique' };
-  const E = REGLES.economie.prixBooster, B = REGLES.collection.boosters;
-  const C = chancesRarete(), nomRarete = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
-  const articles: ArticlePresentoir[] = types.map((t, i) => ({
-    id: t, nom: noms[t], sous: `${B[t].cartes} cartes`, prix: E[t],
-    visuel: visuelPaquet({ type: t, cartes: Array(B[t].cartes).fill(''), nouvelles: [] }),
-    acheter: () => {
-      const r = acheterBooster(S.collection, t, Math.random);
-      if (typeof r === 'string') return ouvrirPetite({ nom: 'Boosters', texte: r, choix: [], modale: true });
+// Ouvre un présentoir par son nom (src/page/ecrans/presentoirs.ts). L'achat : un refus s'affiche en petite fenêtre ;
+// sinon ce qu'on a acheté s'ouvre comme une récompense, puis on revient au présentoir, au même endroit.
+function ouvrirPresentoir(cle: string, rang?: number) {
+  const P = PRESENTOIRS[cle]?.();
+  if (!P || !P.articles.length) return;
+  fenetrePresentoir({
+    ...P, cle,
+    rang: rang ?? rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), S.collection.dollars),
+    acheter: (a, r) => {
+      const achat = a.acheter();
+      if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
       sauver(S.collection);
       histoire({ type: 'achat' });
       oterPetite();
-      revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => { majAffichageMonde(); fenetrePresentoirBoosters(i); });
+      revelerPaquet({ ...achat, ouvert: false }, () => { majAffichageMonde(); ouvrirPresentoir(cle, r); });
     },
-  }));
-  fenetrePresentoir({
-    titre: 'Boosters', cle: 'presentoir-boosters', articles,
-    rang: rang ?? rangDepartPresentoir(articles.map((a) => a.prix), S.collection.dollars),
-    pastilles: (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => (C[r] ?? 0) > 0).map((r) => `<span class="mp-pastille ch-${r}">${nomRarete[r]}<b>${pourcentChance(C[r] ?? 0)}</b></span>`).join(''),
-    aide: `<h3>Chances d'obtention (par carte)</h3>${notesChances()}`,
   });
 }
 

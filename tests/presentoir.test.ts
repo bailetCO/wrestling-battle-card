@@ -33,11 +33,16 @@ test('présentoir : on commence par le plus cher que le joueur peut s’offrir, 
   assert.equal(rangDepartPresentoir([15, 25, 63], 3), 0);
 });
 
-test('présentoir : à la Boutique, le choix « Boosters » ouvre le présentoir (plus l’ancienne page)', () => {
+test('présentoir : à la Boutique, les rayons Boosters, Champions, Buffs et Offre du jour ouvrent un présentoir (plus l’ancienne page)', () => {
   const tous = Object.values(LIEUX).flatMap((l) => l.objets.flatMap((b) => choixDe(b)));
-  const boosters = tous.filter((c) => c.nom === 'Boosters');
-  assert.ok(boosters.length >= 1);
-  for (const c of boosters) { assert.equal(c.action, 'boosters'); assert.equal(c.ecran, undefined); }
-  const page = readFileSync('src/page/ecrans/monde.ts', 'utf8');
-  assert.ok(page.includes("case 'boosters':"), 'le monde sait ouvrir le présentoir des boosters');
+  const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  for (const [nom, cle] of [['Boosters', 'boosters'], ['Légendaires en Champion', 'champions'], ['Buffs', 'buffs'], ['Offre du jour', 'offre-jour']]) {
+    const choix = tous.filter((c) => c.nom === nom);
+    assert.ok(choix.length >= 1, nom);
+    for (const c of choix) { assert.equal(c.action, 'presentoir', nom); assert.equal(c.arg, cle, nom); assert.equal(c.ecran, undefined, nom); }
+  }
+  // Tout présentoir demandé par un lieu existe.
+  const cles = /PRESENTOIRS: Record<string, \(\) => Presentoir> = \{([^}]*)\}/.exec(contenu)![1];
+  for (const c of tous.filter((x) => x.action === 'presentoir')) assert.ok(cles.includes(c.arg!.includes('-') ? `'${c.arg}'` : c.arg!), `présentoir inconnu : ${c.arg}`);
+  assert.ok(readFileSync('src/page/ecrans/monde.ts', 'utf8').includes("case 'presentoir':"), 'le monde sait ouvrir un présentoir');
 });
