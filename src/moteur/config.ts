@@ -1169,6 +1169,26 @@ export const REGLES = {
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
+    // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
+    // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
+    // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu
+    // (public/ui/icones) qui remplace l'image du haut ; rien : pas d'icône.
+    fenetres: {
+      enseigneDefaut: '#17407f',
+      enseignes: {
+        club: '#17396f', lutteur: '#a8683a', boutique: '#c8303f', vestiaire: '#2f7fd0', forge: '#3a3f4a', kiosque: '#d98a1e', port: '#7a5a3a', ecole: '#2f6b4a',
+        'competition-tournois': '#c8102e', 'competition-championnat': '#17396f', 'competition-classement': '#b9872a', 'competition-saison': '#2f8f58',
+        'sociale-amis': '#2f7fd0', 'sociale-chat': '#d98a1e', 'sociale-createurs': '#7a5cc9', 'forge-enclume': '#3a3f4a',
+      } as Record<string, string>,
+      icones: {
+        lettre: 'cadeau', coffre: 'malle-pieces', casier: 'collection',
+        club: 'club', boutique: 'boutique', forge: 'fusion', 'forge-enclume': 'fusion', vestiaire: 'collection', kiosque: 'pass', ecole: 'histoire', lutteur: 'personnage-rouge', quetes: 'quetes',
+        'competition-tournois': 'tournois', 'competition-championnat': 'podium-or', 'competition-classement': 'classement', 'competition-saison': 'saison',
+        'sociale-amis': 'combat-amis', 'sociale-chat': 'chat', 'sociale-createurs': 'createur', 'club-bureau': 'stats', 'club-tableau': 'equipe', 'club-tapis': 'equipe',
+        'moi-bureau': 'stats', 'moi-tiroir': 'reglages', 'moi-miroir': 'personnage-rouge', 'moi-journal': 'histoire', 'moi-carnet': 'carriere', 'moi-photo': 'cadre',
+        'vestiaire-tenues': 'personnage-rouge', 'casier-13': 'cadenas',
+      } as Record<string, string>,
+    },
     avatars: ['lutteur', 'lutteuse'],
     // Dialogues en bulles (Corentin, 09/12/2026) : la bulle prend la couleur du personnage qui parle. Deux styles :
     // « sombre » (par défaut : la couleur du personnage, foncée) et « vif » (dégradé), au choix dans le profil.

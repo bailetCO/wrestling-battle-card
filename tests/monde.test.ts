@@ -71,7 +71,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
-import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
+import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe } from '../src/moteur/monde';
 
@@ -576,4 +576,24 @@ test('Monde, bulles : le rôle du personnage n’est présenté qu’à la premi
   // Sauvegarde abîmée : on ne garde que des noms, sans doublon.
   assert.deepEqual(lireRencontres(['a', 'a', 3, '', 'b']), ['a', 'b']);
   assert.deepEqual(lireRencontres('rien'), []);
+});
+
+test('fenêtres d’interaction : chaque objet a sa matière, chaque bâtiment son enseigne, un personnage n’a pas de thème', () => {
+  const de = (lieu: string, id: string) => themeFenetre(LIEUX[lieu].objets.find((o) => o.id === id)!);
+  assert.equal(de('ile', 'lettres')?.matiere, 'lettre');
+  assert.equal(de('lutteurs', 'lutteurs-panneau')?.matiere, 'bois');
+  assert.equal(de('ile', 'port-navette')?.matiere, 'ticket');
+  assert.equal(de('vestiaire', 'vestiaire-coffre')?.matiere, 'coffre');
+  assert.equal(de('vestiaire', 'vestiaire-tenues')?.matiere, 'casier');
+  assert.deepEqual(de('ile', 'boutique'), { matiere: 'enseigne', couleur: REGLES.monde.fenetres.enseignes.boutique, icone: 'boutique' });
+  assert.equal(de('competition', 'competition-arbitre'), null);
+  assert.equal(de('lutteurs', 'lutteurs-fantome-1'), null);
+  // Tout élément qui n'est pas un personnage a un thème connu, et son icône existe dans le jeu.
+  for (const lieu of Object.values(LIEUX)) for (const o of lieu.objets) {
+    const t = themeFenetre(o);
+    if (!t) continue;
+    assert.ok(MATIERES_FENETRE.includes(t.matiere));
+    if (t.matiere === 'enseigne') assert.match(t.couleur ?? '', /^#[0-9a-f]{6}$/);
+    if (t.icone) assert.ok(existsSync(`public/ui/icones/${t.icone}.webp`), `${o.id} : icône ${t.icone} absente`);
+  }
 });

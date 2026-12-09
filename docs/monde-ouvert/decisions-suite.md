@@ -533,3 +533,8 @@ Corentin (9 décembre, QCM) : le commentateur s'appelle J.M. ; les gardiens du p
 Beach en attendant les combats sur l'île ; importer les nouvelles images de la session locale. Page « Système de
 combat » créée à sa demande (outils/systeme-combat, https://claude.ai/artifact/8QhKwYNKP5nMpCCTSTvZLP) : il y modifie
 actions, combos et effets, coche des propositions, et colle le résumé dans la discussion.
+
+Corentin (9 décembre, fenêtres d'interaction) : refonte au thème de l'élément. Choix sur maquettes : style B (matière
+de l'objet) pour les objets, enseigne à la couleur du bâtiment pour les bâtiments, image du haut retirée et remplacée
+par une icône (une ancienne si elle existe, sinon une nouvelle). CODÉ avec les icônes existantes. RESTE : icônes à
+créer pour les éléments sans icône (panneau, navette/bateau/pont, casier n° 13…), à demander par page de prompts.

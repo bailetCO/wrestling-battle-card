@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -204,7 +204,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
+interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -336,7 +336,7 @@ function ouvrirCarte() {
   const pont = fermees.filter((x) => x.etat === 'pont').map((x) => x.escale.nom), absent = fermees.some((x) => x.etat === 'absent');
   const derniere = fermees.filter((x) => x.etat === 'ponts').map((x) => x.escale.nom);
   const texte = `Tu es ici : ${nomLieu}. ${ou.length ? 'Où t’emmène la navette ?' : 'Aucune navette pour l’instant.'}${pont.length ? ` Pas encore de navette pour : ${pont.join(', ')}. Ouvre d’abord leur pont.` : ''}${derniere.length ? ` ${derniere.join(', ')} : quand tous les ponts seront ouverts.` : ''}${absent ? ' L’Île d’événement n’est desservie que pendant les événements.' : ''}`;
-  ouvrirPetite({ nom: 'Carte de l’archipel', texte, choix: ou.map((e) => ({ nom: e.nom, action: 'voyage' as const, arg: e.lieu })), modale: true });
+  ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Carte de l’archipel', texte, choix: ou.map((e) => ({ nom: e.nom, action: 'voyage' as const, arg: e.lieu })), modale: true });
 }
 
 // L'arbitre de l'entraînement : la liste des sujets (par pages), ou la leçon choisie.
@@ -427,7 +427,7 @@ function agir(c: Choix, titre: string) {
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
     case 'carte': return ouvrirCarte();
-    case 'calendrier': return ouvrirPetite({ nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
+    case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
       oterPetite(); enCours?.figer(false);
@@ -510,12 +510,20 @@ function ouvrirPetite(f: Petite) {
   // son buste détouré posé dessus à gauche ; les choix du joueur sont dans sa bulle de réponse, son buste à droite.
   const bulles = !bandeau && !!(f.visage || (f.image && f.portrait));
   carte.classList.toggle('mc-bulles', bulles);
+  // Hors dialogue : la fenêtre prend la matière de l'objet ou l'enseigne du bâtiment ; une icône remplace l'image du haut.
+  const theme = !bulles && !f.portrait ? f.theme ?? null : null;
+  if (theme) {
+    carte.classList.remove('mc-sans-image');
+    carte.classList.add('mc-theme', `mc-th-${theme.matiere}`);
+    if (theme.couleur) carte.style.setProperty('--th', theme.couleur);
+  }
   const corps = bulles ? document.createElement('div') : carte;
   const style = lireStyleBulles(S.collection.bulles);
   carte.classList.toggle('mc-vif', bulles && style === 'vif');
   if (bulles) { corps.className = 'mc-bulle'; teinter(corps, couleursBulle(quiParle(f.visage ?? f.image))); carte.append(corps); }
-  if (!bandeau) corps.append(croix);
-  if (f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
+  if (!bandeau || theme) corps.append(croix);
+  if (theme?.icone) { const ico = document.createElement('img'); ico.className = 'mc-icone'; ico.src = `${IMG}ui/icones/${theme.icone}.webp`; ico.alt = ''; ico.addEventListener('error', () => ico.remove()); corps.append(ico); }
+  if (!theme && f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
     const img = document.createElement('img');
     // Un portrait (cadeau, félicitations…) prend lui aussi l'expression qui va avec la phrase, s'il en a une.
     const expression = f.portrait ? expressionDe(f.image, f.humeur ?? humeurDuTexte(f.texte)) : null, image = f.image;
@@ -895,7 +903,7 @@ function textePanneauIle(): string {
 function fenetreDe(b: Batiment) {
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);
-  if (b.id === 'lutteurs-panneau') return ouvrirPetite({ nom: b.nom, texte: textePanneauIle(), choix: [] });
+  if (b.id === 'lutteurs-panneau') return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: textePanneauIle(), choix: [] });
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
     const g = gardienDe(b.id);
@@ -916,7 +924,7 @@ function fenetreDe(b: Batiment) {
   if (standIleDe(b.id)) {
     const ouverts = standsOuverts();
     const panneau = panneauStand(b.id, ouverts);
-    if (panneau) return ouvrirPetite({ nom: b.nom, texte: panneau, choix: [] });
+    if (panneau) return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: panneau, choix: [] });
     const texte = dialogueForain(b.id, ouverts);
     if (!texte) return oterPetite();
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choixDisponibles(b, aFaire()).slice(-REGLES.monde.choixMax) });
@@ -976,6 +984,7 @@ function fenetreDe(b: Batiment) {
   const n = choix.some((c) => c.action === 'recompenses') ? aFaire().aOuvrir : 0;
   const coffre = tous.some((c) => c.action === 'recompenses');
   ouvrirPetite({
+    theme: visageDe(b.id) ? null : themeFenetre(b),
     nom: b.nom,
     visage: visageDe(b.id),
     image: fond ? `${IMG}ui/fonds/${fond}.webp` : null,

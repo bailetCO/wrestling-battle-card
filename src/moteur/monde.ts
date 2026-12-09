@@ -231,6 +231,18 @@ export function nomEtRole(nom: string): { nom: string; role: string | null } {
   const role = nom.slice(i + 2).trim();
   return role ? { nom: nom.slice(0, i), role: role.charAt(0).toUpperCase() + role.slice(1) } : { nom, role: null };
 }
+// Le thème d'une fenêtre d'interaction (Corentin, 09/12/2026) : la matière de l'objet, ou l'enseigne du bâtiment.
+// Un personnage n'a pas de thème : il parle en bulle. `icone` : une icône du jeu à la place de l'image du haut.
+export const MATIERES_FENETRE = ['bois', 'lettre', 'ticket', 'coffre', 'casier', 'enseigne'] as const;
+export type MatiereFenetre = (typeof MATIERES_FENETRE)[number];
+export interface ThemeFenetre { matiere: MatiereFenetre; couleur: string | null; icone: string | null }
+export function themeFenetre(b: Pick<Batiment, 'id' | 'dialogue' | 'objet' | 'gardien' | 'fantome'>): ThemeFenetre | null {
+  if (b.gardien || b.fantome || (b.dialogue && !b.objet)) return null; // un personnage
+  const F = REGLES.monde.fenetres, id = b.id;
+  const matiere: MatiereFenetre = /(^|-)lettres$/.test(id) ? 'lettre' : /coffre$/.test(id) ? 'coffre' : /casier|tenues$/.test(id) ? 'casier'
+    : /navette$|bateau$|(^|-)pont(-|$)|^nations-entree$|^sortie$/.test(id) ? 'ticket' : /panneau$|tableau$|^quetes$/.test(id) || b.objet ? 'bois' : 'enseigne';
+  return { matiere, couleur: matiere === 'enseigne' ? F.enseignes[id] ?? F.enseigneDefaut : null, icone: F.icones[id] ?? F.icones[matiere] ?? null };
+}
 // Les personnages déjà rencontrés (leur nom complet, rôle compris), gardés dans la sauvegarde.
 export const lireRencontres = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((n): n is string => typeof n === 'string' && n.length > 0 && n.length <= 80))].slice(-200) : []);
 export const dejaRencontre = (rencontres: readonly string[] | undefined, nom: string): boolean => !!rencontres?.includes(nom);

@@ -4479,3 +4479,56 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .mc-tenues .mc-avatars button:disabled img { filter: grayscale(1) brightness(.6); }
 .monde-carte.mc-tenues .mc-choix.mc-avatars { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .monde-carte.mc-tenues .mc-choix.mc-avatars button { font-size: 14px; padding: 8px 4px 10px; }
+
+/* ---------- Monde : fenêtres d'interaction au thème de l'élément (Corentin, 09/12/2026) ----------
+   Objets : leur matière (bois, lettre par avion, ticket de bateau, coffre, casier). Bâtiments : une enseigne à leur couleur. */
+.monde-voile .monde-carte.mc-theme.mc-theme { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); overflow: hidden; }
+.monde-carte.mc-theme > .monde-croix { position: absolute; top: 8px; right: 8px; float: none; margin: 0; z-index: 2; }
+.monde-carte.mc-theme h2 { margin: 0 48px 4px 0; font-size: 21px; }
+.monde-carte.mc-theme .mc-icone { float: left; width: 40px; height: 40px; margin: -2px 10px 4px 0; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.monde-carte.mc-theme .mc-icone + h2 { min-height: 40px; display: flex; align-items: center; }
+.monde-carte.mc-theme p { clear: both; }
+/* Panneau en bois : planches, deux clous, texte crème. */
+.monde-voile .monde-carte.mc-th-bois.mc-th-bois { background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 9px), linear-gradient(#a8703c, #7c4c24); border: 3px solid #4d2c12; border-radius: 10px; color: #fff4dc; padding: 16px 16px 14px; }
+.monde-carte.mc-th-bois::before, .monde-carte.mc-th-bois::after { content: ""; position: absolute; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e9e2d2, #6b6458); }
+.monde-carte.mc-th-bois::before { left: 7px; }
+.monde-carte.mc-th-bois::after { left: 50%; margin-left: -4px; }
+.monde-carte.mc-th-bois h2 { color: #ffe2a6; text-shadow: 0 2px 0 #4d2c12; padding-left: 6px; }
+.monde-carte.mc-th-bois p { text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.monde-carte.mc-th-bois > .monde-croix { background: #4d2c12; border-color: #ffe2a6; color: #ffe2a6; }
+.monde-carte.mc-th-bois .mc-choix button:not(.mc-banniere) { background: #ffe2a6; color: #4d2c12; }
+/* Lettre par avion : papier crème, liseré rouge et bleu. */
+.monde-voile .monde-carte.mc-th-lettre.mc-th-lettre { background: #fbf5e6; border: 8px solid transparent; border-image: repeating-linear-gradient(-45deg, #d8352f 0 12px, #fbf5e6 12px 24px, #1f4fb0 24px 36px, #fbf5e6 36px 48px) 8; border-radius: 0; color: #14213d; }
+.monde-carte.mc-th-lettre h2 { color: #1f3f8f; }
+.monde-carte.mc-th-lettre .mc-choix button:not(.mc-banniere) { background: #d8352f; color: #fff; }
+.monde-carte.mc-th-lettre > .monde-croix { background: #1f3f8f; color: #fff; border-color: #fff; top: 4px; right: 4px; }
+/* Ticket de bateau : bandeau marine, papier crème, ligne à détacher. */
+.monde-voile .monde-carte.mc-th-ticket.mc-th-ticket { background: #f6ecd2; border: 0; border-radius: 12px; color: #14213d; padding: 0 0 14px; }
+.monde-carte.mc-th-ticket h2 { background: #123a7a; color: #fff; margin: 0; padding: 14px 60px 12px 18px; font-size: 19px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 3px solid #ffd24a; }
+.monde-carte.mc-th-ticket p { padding: 10px 18px 0; margin: 0; }
+.monde-carte.mc-th-ticket .mc-choix { margin: 12px 0 0; padding: 14px 18px 0; border-top: 2px dashed #b9a777; }
+.monde-carte.mc-th-ticket .mc-choix button:not(.mc-banniere) { background: #123a7a; color: #fff; }
+.monde-carte.mc-th-ticket > .monde-croix { background: #f6ecd2; color: #123a7a; border-color: #f6ecd2; }
+.monde-carte.mc-th-ticket .mc-icone { display: none; }
+/* Coffre : bois sombre, ferrures et serrure dorées. */
+.monde-voile .monde-carte.mc-th-coffre.mc-th-coffre { background: linear-gradient(#5a3418, #3a200d); border: 3px solid #e8b64c; border-radius: 16px 16px 10px 10px; color: #fff1d0; padding-top: 24px; }
+.monde-carte.mc-th-coffre::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(#ffe08a, #b9872a); }
+.monde-carte.mc-th-coffre::after { content: ""; position: absolute; left: 50%; top: 2px; width: 26px; height: 20px; margin-left: -13px; border-radius: 4px 4px 10px 10px; background: linear-gradient(#ffe08a, #b9872a); border: 2px solid #3a200d; }
+.monde-carte.mc-th-coffre h2 { color: #ffe08a; }
+.monde-carte.mc-th-coffre .mc-choix button:not(.mc-banniere) { background: linear-gradient(#ffe08a, #e8a93a); color: #3a200d; }
+.monde-carte.mc-th-coffre > .monde-croix { top: 16px; background: #3a200d; color: #ffe08a; border-color: #e8b64c; }
+/* Casier : porte en métal, fentes d'aération, plaque du nom. */
+.monde-voile .monde-carte.mc-th-casier.mc-th-casier { background: linear-gradient(90deg, #5d6b7e, #7c8a9c 45%, #5d6b7e); border: 3px solid #2e3743; border-radius: 8px; color: #f3f6fb; padding-top: 30px; }
+.monde-carte.mc-th-casier::before { content: ""; position: absolute; left: 50%; top: 9px; width: 70px; height: 12px; margin-left: -35px; background: repeating-linear-gradient(#2e3743 0 2px, transparent 2px 5px); }
+.monde-carte.mc-th-casier h2 { display: inline-flex; background: #e9edf3; color: #1d2733; padding: 3px 10px; border-radius: 4px; min-height: 0; margin-top: 4px; box-shadow: inset 0 0 0 1px #2e3743; }
+.monde-carte.mc-th-casier .mc-choix button:not(.mc-banniere) { background: #1d2733; color: #fff; border: 2px solid #e9edf3; }
+.monde-carte.mc-th-casier > .monde-croix { background: #2e3743; color: #fff; border-color: #e9edf3; top: 22px; }
+.monde-carte.mc-th-casier.mc-tenues h2 { color: #1d2733; }
+/* Enseigne du bâtiment : un bandeau à sa couleur, suspendu, liseré doré. */
+.monde-voile .monde-carte.mc-th-enseigne.mc-th-enseigne { background: #0e2a5a; border: 2px solid #e8b64c; border-radius: 16px; padding: 0 0 14px; }
+.monde-carte.mc-th-enseigne h2 { background: linear-gradient(rgba(255, 255, 255, .14), rgba(0, 0, 0, .18)), var(--th, #17407f); color: #fff; margin: 0 0 10px; padding: 12px 58px 12px 14px; min-height: 52px; display: flex; align-items: center; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); border-bottom: 3px solid #e8b64c; }
+.monde-carte.mc-th-enseigne .mc-icone { position: absolute; left: 10px; top: 6px; margin: 0; float: none; z-index: 1; }
+.monde-carte.mc-th-enseigne .mc-icone + h2 { padding-left: 60px; }
+.monde-carte.mc-th-enseigne p { padding: 0 14px; }
+.monde-carte.mc-th-enseigne .mc-choix { padding: 10px 14px 0; }
+.monde-carte.mc-th-enseigne > .monde-croix { top: 6px; background: rgba(6, 17, 39, .55); color: #fff; border-color: #fff; }
