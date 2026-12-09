@@ -515,5 +515,6 @@
   {"id": "expressions-2-aventurier", "niveau": "aventurier-expressions-2", "fichier": "generations/monde-expressions/aventurier-expressions-2.png", "date": "2026-12-08T23:59"},
   {"id": "expressions-2-aventuriere", "niveau": "aventuriere-expressions-2", "fichier": "generations/monde-expressions/aventuriere-expressions-2.png", "date": "2026-12-09T00:03"},
   {"id": "monde-arbitre-club", "niveau": "arbitre-club", "fichier": "generations/monde-createurs/arbitre-club.png", "date": "2026-12-09T00:05"},
-  {"id": "monde-commentateur", "niveau": "commentateur", "fichier": "generations/monde-createurs/commentateur.png", "date": "2026-12-09T00:07"}
+  {"id": "monde-commentateur", "niveau": "commentateur", "fichier": "generations/monde-createurs/commentateur.png", "date": "2026-12-09T00:07"},
+  {"id": "expressions-arbitre-club", "niveau": "arbitre-club-expressions", "fichier": "generations/monde-expressions/arbitre-club-expressions.png", "date": "2026-12-09T00:23"}
 ]
