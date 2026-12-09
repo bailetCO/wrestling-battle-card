@@ -530,5 +530,6 @@
   {"id": "combat3d-simple-jambe", "niveau": "technique-simple-jambe", "fichier": "generations/combat-3d/technique-simple-jambe.png", "date": "2026-12-09T00:54"},
   {"id": "expressions-commentateur", "niveau": "commentateur-expressions", "fichier": "generations/monde-expressions/commentateur-expressions.png", "date": "2026-12-09T00:54"},
   {"id": "combat3d-ceinture-arriere", "niveau": "technique-ceinture-arriere", "fichier": "generations/combat-3d/technique-ceinture-arriere.png", "date": "2026-12-09T01:02"},
-  {"id": "combat3d-grande-projection", "niveau": "technique-grande-projection", "fichier": "generations/combat-3d/technique-grande-projection.png", "date": "2026-12-09T01:02"}
+  {"id": "combat3d-grande-projection", "niveau": "technique-grande-projection", "fichier": "generations/combat-3d/technique-grande-projection.png", "date": "2026-12-09T01:02"},
+  {"id": "expressions-2-commentateur", "niveau": "commentateur-expressions-2", "fichier": "generations/monde-expressions/commentateur-expressions-2.png", "date": "2026-12-09T01:02"}
 ]
