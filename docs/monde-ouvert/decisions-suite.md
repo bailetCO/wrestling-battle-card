@@ -609,3 +609,9 @@ Corentin (9 décembre, QCM îles, reliefs, combat) :
   Tricotage réussi la Sortie de zone coûte 1 de moins, raté elle coûte 3, et le tricoteur perd 2, 5 puis 10
   d'endurance à chaque réussite).
 - ORDRE : les îles avant le combat ; le combat ensuite, par lots, avec mesure d'équilibre.
+
+Maquettes des îles (9 décembre) : page https://claude.ai/artifact/Aqnv5YJXx3wJExVYLXaMM9 (outil
+outils/maquette-iles : iles.json + construire.py). Corentin coche « Cette île me va » ou écrit ses remarques, puis
+colle le texte « Copier mes remarques ». RIEN N'EST CODÉ pour les formes ni le relief : attendre sa validation.
+Ensuite : 1) relief dans le moteur (hauteur du sol, collines, sommets à contourner, contour de l'île à la place du
+cercle), 2) scène 3D (sol en relief, personnage qui monte et descend), 3) bâtiments replacés, 4) modèles 3D.
