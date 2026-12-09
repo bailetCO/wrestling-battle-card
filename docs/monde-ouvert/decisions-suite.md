@@ -748,3 +748,20 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - **QCM du 10/12 (Club, outils, aperçu)** : Club = « un mélange des deux » (le mur des places en écran principal, le chemin du club derrière « Paliers »). Outils de l'ancienne page Collection (mes objets, code créateur, cartes des amis, habiller un style) : réponse de Corentin, mot pour mot : « Chacun a sa place et sur une île, on ne peut pas accéder, placer un casier pour y avoir accès ». Lecture de Claude (à confirmer avant de coder) : chaque outil va à l'endroit qui lui correspond ; si cet endroit est sur une île où le joueur ne peut pas aller, un casier y donne accès ailleurs. Aperçu en ligne : mis à jour (collection, fiche, Forge).
 - **QCM du 10/12 (Quêtes, Pass, outils)** : Quêtes = idée 1 « le tableau d'affiches » (fait). Pass = « un mélange des deux » : le chemin du pass en écran principal (Gratuit à gauche, Pass à droite), et toucher un palier l'ouvre en grand comme un présentoir (fait le 10/12 : chemin par pages de 6 paliers, onglet « Quêtes du pass », « Tout prendre », « Débloquer le pass » avec des pièces ; palier en grand avec « Récupérer » et le ruban des paliers). Outils de l'ancienne Collection : lecture confirmée par Corentin (« Oui, c'est ça ») : chaque outil à son endroit (objets à la Forge, code créateur à la Scène des Créateurs, cartes des amis au Tapis des amis) ; si cet endroit est sur une île que le joueur n'a pas encore ouverte, un casier du Vestiaire y donne accès en attendant.
 - **QCM du 10/12 (outils, suite)** : aperçu en ligne mis à jour (Club, Quêtes, Pass). Objets = « un râtelier à part » dans la Forge ; code créateur = « un personnage devant la Scène » (lequel : à demander) ; cartes des amis = « un mur de cartes » à côté du Tapis ; casier = « un seul casier » (le Casier des îles). Faits le 10/12, sauf le personnage. Suite demandée : « fais les deux » (outils, puis Profil, Classement, Café en maquettes avec les questions).
+- **QCM du 10/12 (Maman de Coco, objets à collectionner, partage, tests)** :
+  - La Maman de Coco (personnage de la semaine, humour : elle range le bazar de son fils) se tient près de la
+    **Maison de Corentin**. Chaque jour, une quête : retrouver un des 7 objets perdus de Coco (corde à sauter,
+    casque, écouteurs, chaussures de lutte, chapeau de paille, maillot de la salle d'entraînement, lunettes
+    connectées pour filmer ses séances). **4 cachettes en tout par objet** dans l'archipel (le maillot près d'une
+    zone d'entraînement, de combat ou de la plage…). On le ramasse (Sac), on le lui rapporte : **pièces + une copie
+    de l'objet en collection**.
+  - Objets à collectionner, sans effet : Sac de 5 objets au plus ; au-delà, ils vont tout seuls au **coffre-fort de
+    la Maison du lutteur**. Des petits objets cachés (easter eggs) ; un **nouveau brocanteur** échange la collection
+    complète contre **les 4 objets de niveau III** ; seul le **contenu du sac** repart à zéro (c'est lui qu'on échange).
+  - Partage : lien public de l'aperçu (Corentin le fait, bouton Partager) + fiche `POUR-LES-IA.md` (faite).
+  - Tests : aucun fichier retiré (l'autre discussion en a besoin) ; `npm run test:monde` sans les 2 tests de l'ancien
+    jeu (fait). Ordre : partage et tests d'abord (faits), puis Maman de Coco, easter eggs et brocanteur, nouveau
+    casier (autre modèle que le n° 13), page de personnages façon Pokémon.
+  - Maquettes : Profil = **mélange** (licence en haut, vitrine des trophées dessous) ; Classement = **mélange**
+    (étages de la Tour en écran principal, podium derrière « Classements de la semaine ») ; Café = **les tables du
+    café** ; personnage devant la Scène des Créateurs (code créateur) = **Cocoach**.
