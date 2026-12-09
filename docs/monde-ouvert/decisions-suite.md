@@ -773,3 +773,46 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
   au niveau des objets, c'est ça qu'on échange ».
 - Confirmé par Corentin (QCM du 10/12) : 40 pièces par objet rendu, booster Épique pour la semaine complète.
 - Brocanteur : **il se déplace**, un lieu différent chaque semaine (QCM du 10/12).
+
+## Trois nouveaux chantiers demandés par Corentin (09/12/2026) — à faire après l'en-cours
+Ordre choisi (QCM) : **finir d'abord l'en-cours** (Maman de Coco avec le visage de sa maman, brocanteur avec son frère
+Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
+
+### 1. Types de carte
+- Chaque lutteur a un **type** (Lutte libre, Gréco-romaine, Lutte féminine, Beach Wrestling) et un **sous-type**
+  (Explosif, Défensif, Stratégique, Technique, Contrôle). En combat, un type face à un autre donne un bonus ou un malus.
+- QCM : sous-types **en boucle, effet marqué (environ 20 %)** ; chaque sous-type en domine un et en craint un.
+- QCM : remplir les types par **les deux** moyens : une partie des 120 lutteurs passe en Gréco (répartition à proposer
+  à Corentin), et de nouvelles cartes pour le reste. Déjà là : deux féminines (Jo et Améline) ; les cartes Beach ont
+  été créées dans une autre discussion.
+- Proposition de Claude, à valider : les types servent aussi de **bonus d'équipe** (plusieurs lutteurs du même type),
+  pour pousser à collectionner.
+- Repères trouvés : Pokémon TCG Pocket (faiblesse = +20 fixe, boucle simple), Fire Emblem Heroes (triangle à ±20 %,
+  cartes neutres), EA FC Ultimate Team (bonus d'équipe sans malus). Mise en garde : un avantage trop fort rend le
+  combat joué d'avance ; à vérifier par simulation (skill /equilibrage).
+
+### 2. Île Casino
+- Un grand casino : un couloir, quatre salles. Jamais d'argent réel ; récompenses en pièces ou en objets.
+  1. **Blackjack** : on entre avec des jetons offerts ; récompense quand on multiplie sa mise par 5, 10, puis 20.
+  2. **Paires** : 20 cartes face cachée ; tout retourner = un palier ; 3 paliers = une récompense.
+  3. **Rouge ou noir** : le croupier tire une carte ; 3 victoires d'affilée = une récompense.
+  4. **QCM** sur le jeu, la lutte et la vie de Cocoach : 5 bonnes réponses = une série validée et un cadeau.
+- Les jetons s'échangent contre des pièces, **sauf la mise de départ offerte**. QCM : jetons **offerts chaque jour,
+  jamais achetables**.
+- Un croupier par salle (images à générer : prompts via une page « Pièces à joindre »).
+- Tout est construit, mais l'île reste **fermée** : seuls les profils vérifiés par Corentin (amis avec lui) y entrent.
+
+### 3. Papa de Coco
+- Toujours une caméra sur lui. Il apparaît après un grand accomplissement (fin de carrière, fin de saison, fin d'une
+  partie du mode histoire) et attend près du dernier lieu du joueur.
+- Son dialogue : une anecdote, puis il propose de le retrouver à la Maison de Coco. Anecdotes de Corentin :
+  « Je n'ai pas raté une compétition de mon fils depuis ses 5 ans jusqu'à ses 21 ans ! » ; « Je suis son premier fan,
+  mais ne lui dis pas, c'est un secret » ; « Le sport c'est bien, mais les études aussi : il faut trouver le bon
+  équilibre pour performer dans les deux » ; « Si tu te donnes à fond et que tu vis ton projet, alors tu es sur le bon
+  chemin » ; « Comment tu as connu Coco ? » (choix : réseaux / app WBC / dans la vraie vie).
+- À la Maison de Coco, après ce premier dialogue : il offre un **booster rare et un objet**.
+
+## Photos de famille pour les personnages (Corentin, 09/12/2026)
+- Corentin a envoyé des photos de sa maman (accord donné pour son image) : la Maman de Coco prend son visage.
+- Son frère Ludo (accord donné) : il devient le brocanteur.
+- Les photos ne vont jamais dans le dépôt : elles sont sur la page « Pièces à joindre » (pièces `@page/`).
