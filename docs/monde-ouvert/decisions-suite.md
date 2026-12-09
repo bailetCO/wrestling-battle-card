@@ -505,3 +505,13 @@ identifiants du code gardent `fantome`). L'arbitre de la photo a donné son acco
 Corentin joint lui-même dans ChatGPT (jamais dans le dépôt ni sur la page). Avis du commentateur : Corentin les reçoit
 en notification dans sa boîte aux lettres et les valide ; un signal part aussi vers l'app JARVIS (session locale, qui
 lit un dépôt GitHub). Demande le serveur : hors de cette branche.
+
+Corentin (9 décembre, QCM) :
+- Ordre : on code d'abord le commentateur, puis les tenues, puis le combat 3D.
+- Avis du commentateur : la carte mystère Légendaire est donnée pour TOUT avis validé par Corentin (pas seulement le
+  5 étoiles), une seule fois.
+- Tenues : « Île Summer » = l'Île de Sable. Tenue de sport : première victoire après le tutoriel, tout combat compte.
+  Tenue Beach : première victoire sur l'Île de Sable. Chaque tenue a ses expressions (2 planches par tenue). On change
+  de tenue au Vestiaire.
+- Photo de l'arbitre : cette session n'a pas accès au Drive. Corentin joint lui-même la photo dans ChatGPT avec la
+  fiche « L'arbitre des tournois », puis envoie l'image obtenue dans la discussion.
