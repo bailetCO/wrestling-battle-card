@@ -561,5 +561,6 @@
   {"id": "objets-coco", "niveau": "objets-coco", "fichier": "generations/monde-objets/objets-coco.png", "date": "2026-12-09T15:28"},
   {"id": "expressions-maman-coco", "niveau": "maman-coco-expressions", "fichier": "generations/monde-expressions/maman-coco-expressions.png", "date": "2026-12-09T15:31"},
   {"id": "carte-fond-hologramme", "niveau": "fond-hologramme", "fichier": "generations/monde-carte/fond-hologramme.png", "date": "2026-12-09T19:54"},
-  {"id": "carte-fond-maquette", "niveau": "fond-maquette", "fichier": "generations/monde-carte/fond-maquette.png", "date": "2026-12-09T19:54"}
+  {"id": "carte-fond-maquette", "niveau": "fond-maquette", "fichier": "generations/monde-carte/fond-maquette.png", "date": "2026-12-09T19:54"},
+  {"id": "carte-fond-parchemin", "niveau": "fond-parchemin", "fichier": "generations/monde-carte/fond-parchemin.png", "date": "2026-12-09T19:54"}
 ]
