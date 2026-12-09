@@ -536,5 +536,6 @@
   {"id": "combat3d-bras-tire", "niveau": "technique-bras-tire", "fichier": "generations/combat-3d/technique-bras-tire.png", "date": "2026-12-09T01:11"},
   {"id": "combat3d-sortie-zone", "niveau": "technique-sortie-zone", "fichier": "generations/combat-3d/technique-sortie-zone.png", "date": "2026-12-09T01:11"},
   {"id": "combat3d-german-suplex", "niveau": "technique-german-suplex", "fichier": "generations/combat-3d/technique-german-suplex.png", "date": "2026-12-09T01:11"},
-  {"id": "combat3d-defense", "niveau": "technique-defense", "fichier": "generations/combat-3d/technique-defense.png", "date": "2026-12-09T01:19"}
+  {"id": "combat3d-defense", "niveau": "technique-defense", "fichier": "generations/combat-3d/technique-defense.png", "date": "2026-12-09T01:19"},
+  {"id": "combat3d-esquive", "niveau": "technique-esquive", "fichier": "generations/combat-3d/technique-esquive.png", "date": "2026-12-09T01:19"}
 ]
