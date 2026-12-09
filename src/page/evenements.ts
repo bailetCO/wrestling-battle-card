@@ -40,6 +40,13 @@ const INSIGNES: Record<string, Omit<Insigne, 'id'>> = {
   'Contre-temps': { texte: 'Contre-temps', image: 'combo-contre-temps' },
   'Esquive et relance': { texte: 'Esquive et relance', image: 'combo-esquive-contre' },
   'Feinte et contre': { texte: 'Feinte et contre', image: 'combo-feinte-contre' },
+  // Combos du 09/12/2026 : pas encore d'illustration à eux, l'image générique des combos.
+  'Feinte puis Simple jambe': { texte: 'Feinte puis Simple jambe', image: 'combo' },
+  'Bras roulé puis 1 jambe 2 jambe': { texte: 'Bras roulé puis 1 jambe 2 jambe', image: 'combo' },
+  'Changement de niveau puis Double jambe': { texte: 'Changement de niveau puis Double jambe', image: 'combo' },
+  'Parade puis Tour de hanche': { texte: 'Parade puis Tour de hanche', image: 'combo' },
+  'Double sortie de zone': { texte: 'Double sortie de zone', image: 'combo' },
+  Tricotage: { texte: 'Tricotage', image: 'combo' },
 };
 const insigne = (id: string): Insigne => ({ id, ...(INSIGNES[id] ?? { texte: id, image: 'combo' }) });
 

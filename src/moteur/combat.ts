@@ -811,11 +811,11 @@ export function jouerTour(
         } else if (combo === 'Feinte puis Simple jambe') {
           log(e, `Combo « ${combo} » : ${l.def.nom} feinte puis plonge sur la jambe (+${C.feinteSimple.points}).`);
         } else if (combo === 'Double sortie de zone') {
-          log(e, `Combo « ${combo} » : ${adv.def.nom} est averti pour passivité (+${C.sortieSortie.points}).`);
+          log(e, `Combo « ${combo} » : ${l.def.nom} pousse encore son adversaire hors de la zone, averti pour passivité (+${C.sortieSortie.points}).`);
         }
         if (combo === 'Bras roulé puis 1 jambe 2 jambe') {
           // Le combo vaut 10 points en tout, et la période se termine.
-          log(e, `Combo « ${combo} » : ${l.def.nom} projette ${adv.def.nom}, ${C.brasRouleProjection.points} points et fin de la période !`);
+          log(e, `Combo « ${combo} » : ${l.def.nom} projette son adversaire, ${C.brasRouleProjection.points} points et fin de la période !`);
           marquer(e, j, C.brasRouleProjection.points, combo);
           finPeriodeCombo = true;
         } else {
@@ -850,11 +850,11 @@ export function jouerTour(
           const perte = C.niveauDouble.perte * 2 ** (l.combosNiveauDouble ?? 0);
           l.combosNiveauDouble = (l.combosNiveauDouble ?? 0) + 1;
           retirerEndurance(adv, perte);
-          log(e, `Combo « ${combo} » : ${adv.def.nom} s'épuise, −${perte} d'endurance.`);
+          log(e, `Combo « ${combo} » : ${l.def.nom} épuise son adversaire, −${perte} d'endurance.`);
         }
         if (combo === 'Parade puis Tour de hanche') {
           interdire(o, { seulement: [...C.paradeHanche.seulement] });
-          log(e, `Combo « ${combo} » : au prochain tour, ${adv.def.nom} ne pourra que défendre ou feinter.`);
+          log(e, `Combo « ${combo} » : ${l.def.nom} enchaîne ; au prochain tour, son adversaire ne pourra que défendre ou feinter.`);
         }
         if (c.speciale) tombe.add(j);
         break;
@@ -977,6 +977,7 @@ export function jouerTour(
           retirerEndurance(l, perte);
           log(e, `${l.def.nom} tricote : −${perte} d'endurance pour lui.`);
           if (comboDebut[j] === 'Tricotage') {
+            log(e, `Combo « Tricotage » : ${l.def.nom} tricote encore (+${T.points}).`);
             marquer(e, j, T.points, 'combo Tricotage');
             l.surcoutTricotage = (l.surcoutTricotage ?? 0) + T.surcout;
           }

@@ -158,6 +158,7 @@ describe('Feintes', () => {
     assert.equal(comboPossible(e, 0, 'tricotage'), 'Tricotage');
     e = tour(e, c('tricotage'), c('defense'));
     assert.equal(e.joueurs[0].score, R.tricotage.points);
+    assert.ok(e.journal.some((l) => l.startsWith('Combo « Tricotage » : A ')));
   });
 
   it('Tricotage : il use celui qui tricote (2, puis 5, puis 10) et coûte 1 de plus après chaque point, jusqu\'à la fin de la période', () => {
@@ -262,7 +263,8 @@ describe('Nouveaux combos', () => {
     let e = tour(combatTest(), c('sortie_zone'), c('feinte'));
     e = tour(e, c('sortie_zone'), c('feinte'));
     assert.equal(e.joueurs[0].score, 2 * ACTIONS.sortie_zone.points + R.combos.sortieSortie.points);
-    assert.ok(e.journal.some((l) => l.includes('Double sortie de zone')));
+    // La ligne du combo nomme son auteur juste après le nom du combo : l'écran et le bilan de fin s'en servent.
+    assert.ok(e.journal.some((l) => l.startsWith('Combo « Double sortie de zone » : A ')));
   });
 
   it('Bras roulé puis 1 jambe 2 jambe : 10 points en tout pour celui qui le réussit, et la période se termine', () => {
