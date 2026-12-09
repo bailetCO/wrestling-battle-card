@@ -1,16 +1,32 @@
 {
  "titre": "Pièces à joindre — La Maman de Coco",
- "soustitre": "Monde ouvert : la Maman de Coco (fiche personnage, puis ses 6 expressions) et les 2 objets de Coco qui n’ont pas encore d’image. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "soustitre": "Monde ouvert : la Maman de Coco, version 2 avec le vrai visage de la maman de Corentin (fiche personnage, puis ses 6 expressions), et les 2 objets de Coco (déjà générés). Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
  "cle": "wbc-pieces-monde-maman-coco-v1",
  "fiches": [
   {
-   "id": "monde-maman-coco",
-   "nom": "La Maman de Coco · fiche personnage",
+   "id": "monde-maman-coco-v2",
+   "nom": "La Maman de Coco · fiche personnage (version 2, vrai visage)",
    "groupe": "La Maman de Coco",
-   "quoi": "Nouveau personnage inventé : fiche 4 vues (face, trois quarts, profil, dos), à faire en premier",
-   "prompt": "Tu vas créer la FICHE PERSONNAGE de la MAMAN DE COCO, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle). La 1re image jointe montre le style du jeu (Darius, le mentor) : reprends ce STYLE, pas ce personnage. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- AUCUN logo sur cette tenue, aucune marque, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature. Le logo WBC joint ne sert qu'à reprendre ses couleurs (orange et or) pour les accents de la tenue.\n\nLE PERSONNAGE : la maman d'un lutteur, environ 55 ans, chaleureuse, énergique et un peu débordée : elle passe ses journées à ranger le bazar que son fils laisse partout. Cheveux châtains mi-longs relevés en chignon rapide, quelques mèches qui s'échappent, fines lunettes relevées sur la tête. Visage rieur, joues roses, yeux marron pétillants. Tenue de tous les jours, pratique : un gilet de laine ROUGE FRAMBOISE ouvert sur un chemisier crème, un TABLIER de cuisine bleu nuit noué à la taille avec une grande poche sur le devant (un torchon orange dépasse de la poche), pantalon en toile bleu jean, baskets blanches confortables. Un petit foulard orange noué au cou. Aucun objet tenu en main.\n\nCouleur dominante (elle doit se voir de loin) : rouge framboise, avec le tablier bleu nuit et le foulard orange bien visibles.",
-   "note": "Elle attend près de la Maison de Corentin et demande chaque jour de retrouver une affaire perdue par son fils. Personnage inventé : si elle ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "quoi": "Fiche 4 vues (face, trois quarts, profil, dos) avec le visage de la maman de Corentin, à faire en premier",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de la MAMAN DE COCO, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Ce personnage reprend les traits d'une personne RÉELLE, qui a donné son accord : la femme des 4 PHOTOS jointes en premier (images 1 à 4). Reprends fidèlement SON visage (forme du visage, sourire large, pommettes, taches de rousseur légères), ses yeux clairs, ses cheveux blond châtain mi-longs et ses LUNETTES RONDES à monture écaille et verte (photos 2 et 4) : on doit la reconnaître, en version dessinée. Ne reprends PAS les vêtements ni les décors des photos. Image 5 : le style du jeu (Darius, le mentor) : reprends ce STYLE, pas ce personnage. Image 6 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- AUCUN logo sur cette tenue, aucune marque, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature. Le logo WBC joint ne sert qu'à reprendre ses couleurs (orange et or) pour les accents de la tenue.\n\nLE PERSONNAGE : la maman d'un lutteur, la femme des photos, chaleureuse, énergique et un peu débordée : elle passe ses journées à ranger le bazar que son fils laisse partout. Son visage, son âge, ses cheveux blond châtain mi-longs (relevés en chignon rapide, quelques mèches qui s'échappent) et ses lunettes rondes à monture écaille et verte, comme sur les photos. Grand sourire. Tenue de tous les jours, pratique : un gilet de laine ROUGE FRAMBOISE ouvert sur un chemisier crème, un TABLIER de cuisine bleu nuit noué à la taille avec une grande poche sur le devant (un torchon orange dépasse de la poche), pantalon en toile bleu jean, baskets blanches confortables. Un petit foulard orange noué au cou. Aucun objet tenu en main.\n\nCouleur dominante (elle doit se voir de loin) : rouge framboise, avec le tablier bleu nuit et le foulard orange bien visibles.",
+   "note": "Version 2 (09/12) : elle remplace la Maman inventée. Sa maman a donné son accord pour son image. Joins les 4 photos EN PREMIER, puis Darius, puis le logo. Si on ne la reconnaît pas, redemande : « Même fiche, mais le visage doit ressembler davantage à la femme des photos. » Si une des 4 vues manque, redemande.",
    "pieces": [
+    [
+     "Photo 1 de la maman (visage, sans lunettes)",
+     "@page/photo-maman-1.jpg"
+    ],
+    [
+     "Photo 2 (ses lunettes rondes)",
+     "@page/photo-maman-2.jpg"
+    ],
+    [
+     "Photo 3 (sourire)",
+     "@page/photo-maman-3.jpg"
+    ],
+    [
+     "Photo 4 (lunettes, de près)",
+     "@page/photo-maman-4.jpg"
+    ],
     [
      "Style du jeu : Darius",
      "public/personnages/darius/visage.webp"
@@ -20,22 +36,30 @@
      "public/ui/logo.webp"
     ]
    ],
-   "sortie": "generations/monde-createurs/maman-coco.png"
+   "sortie": "generations/monde-createurs/maman-coco-v2.png"
   },
   {
-   "id": "expressions-maman-coco",
-   "nom": "La Maman de Coco · 6 expressions",
+   "id": "expressions-maman-coco-v2",
+   "nom": "La Maman de Coco · 6 expressions (version 2, vrai visage)",
    "groupe": "La Maman de Coco",
    "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
-   "prompt": "Tu vas créer une PLANCHE de la Maman de Coco, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « La Maman de Coco · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : La Maman de Coco en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : La Maman de Coco calme et accueillante, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, elle est heureuse de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionnée.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
-   "note": "À faire après la fiche personnage : joins EN PREMIER l'image que ChatGPT vient de générer (sa fiche personnage), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "prompt": "Tu vas créer une PLANCHE de la Maman de Coco, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Ce personnage reprend les traits d'une personne réelle, qui a donné son accord (la femme des photos jointes en fin de message : son visage doit rester reconnaissable). Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « La Maman de Coco · fiche personnage (version 2, vrai visage) » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : La Maman de Coco en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : La Maman de Coco calme et accueillante, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, elle est heureuse de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionnée.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "À faire après la fiche personnage version 2 : joins EN PREMIER l'image générée (generations/monde-createurs/maman-coco-v2.png), puis le portrait de dialogue, puis les 2 photos. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
    "pieces": [
     [
      "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
      "public/cocoach/expressions/neutre.webp"
+    ],
+    [
+     "Photo 1 de la maman (visage, sans lunettes)",
+     "@page/photo-maman-1.jpg"
+    ],
+    [
+     "Photo 2 (ses lunettes rondes)",
+     "@page/photo-maman-2.jpg"
     ]
    ],
-   "sortie": "generations/monde-expressions/maman-coco-expressions.png"
+   "sortie": "generations/monde-expressions/maman-coco-v2-expressions.png"
   },
   {
    "id": "objets-coco",

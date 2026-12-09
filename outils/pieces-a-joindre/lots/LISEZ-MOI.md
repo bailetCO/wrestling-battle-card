@@ -142,4 +142,8 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Sorties : `generations/secret-cocoach/`.
 - `monde-maman-coco.json` : la Maman de Coco du monde ouvert (10/12/2026) : fiche personnage, 6 expressions, et les
   2 objets de Coco sans image (chapeau de paille, lunettes connectées), page https://claude.ai/artifact/S62S5ZhnofghyYrhrpoNgc
-  (aucune photo). Page à part : le lot `monde-expressions.json` a besoin d'images absentes de la branche monde-ouvert.
+  Page à part : le lot `monde-expressions.json` a besoin d'images absentes de la branche monde-ouvert.
+  **Version 2 (09/12/2026)** : fiches `monde-maman-coco-v2` et `expressions-maman-coco-v2`, avec le vrai visage de la
+  maman de Corentin (accord donné). Photos `@page/photo-maman-1.jpg` à `-4.jpg` : sur la page, jamais dans le dépôt.
+  Les images de la version 1 (maman inventée) sont abandonnées. Sorties : `generations/monde-createurs/maman-coco-v2.png`,
+  `generations/monde-expressions/maman-coco-v2-expressions.png`.
