@@ -402,3 +402,9 @@ Carte mystère (Corentin, 8 décembre, nuit) : « une carte au hasard parmi la c
 hasard, sans priorité aux cartes manquantes, dans l'onglet Classique (cartes Classique, Épiques et Légendaires de la
 série de base). Comparatif de taille du personnage envoyé à Corentin (1,1 / 1,5 / 2 / 2,5 cm) : choix en attente.
 
+Taille du personnage (Corentin, 9 décembre) : « je bloque 1,8 cm ». Codé : caméra rapprochée (`REGLES.monde.camera`,
+recul 7,6 et hauteur 9,9 au lieu de 13 et 17), même angle de vue. Les noms des éléments proches du bord restent entiers
+à l'écran. Le rapprochement devant un personnage n'est pas décidé. Carte mystère : l'onglet Classique complet, confirmé.
+Planches de Resul (expressions et poses) reçues sur `generations-chrome` : conformes, la grille se découpe en 6 cases
+512 × 512. Les autres personnages peuvent être générés avec les mêmes prompts.
+

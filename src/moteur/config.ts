@@ -1125,6 +1125,8 @@ export const REGLES = {
   },
   // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.
   // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
+  //   `recul` et `hauteur` règlent la taille du personnage à l'écran : environ 1,8 cm sur un téléphone (Corentin, 08/12/2026 ;
+  //   avant : 13 et 17, environ 1,1 cm). Garder le même rapport entre les deux pour ne pas changer l'angle de vue.
   // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.
   monde: {
     vitesseMarche: 3,
@@ -1133,7 +1135,7 @@ export const REGLES = {
     glisserCourse: 55,
     rayonIle: 30,
     margeBord: 1,
-    camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55 },
+    camera: { recul: 7.6, hauteur: 9.9, suivi: 6, champ: 55 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

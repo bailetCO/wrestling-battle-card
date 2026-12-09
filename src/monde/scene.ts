@@ -503,9 +503,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.1 && Math.abs(ecran.y) < 1.1;
       t.e.hidden = !visible;
       if (!visible) continue;
-      t.x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, 70), largeur - 70);
+      // Le nom reste entier à l'écran : il glisse le long du bord quand son élément en est proche.
+      const w = largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)), bord = Math.min(w / 2 + 6, largeur / 2);
+      t.x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, bord), largeur - bord);
       t.y = Math.max(((1 - ecran.y) / 2) * hauteur, 90);
-      if (etiquetteSousBoutons({ x: t.x, y: t.y, w: largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)) }, zoneBoutons)) { t.e.hidden = true; continue; }
+      if (etiquetteSousBoutons({ x: t.x, y: t.y, w }, zoneBoutons)) { t.e.hidden = true; continue; }
       t.e.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`;
     }
     // Deux noms qui se chevauchent : une icône d'interaction à la place de chacun (Corentin, 08/12/2026).
