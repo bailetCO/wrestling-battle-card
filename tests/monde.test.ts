@@ -306,7 +306,8 @@ test('Stand d\'événement : les deux forains parlent d\'une seule voix (une fen
 
 test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entière est aux Casiers', () => {
   const tapis = LIEUX.club.objets.find((b) => b.id === 'club-tapis')!;
-  assert.deepEqual(choixDe(tapis).map((c) => [c.ecran, c.partie]), [['#collection', '.mon-equipe']]);
+  // Étape C : « Mon équipe » s'ouvre sur le monde (le tapis de l'équipe), plus dans l'ancienne page.
+  assert.deepEqual(choixDe(tapis).map((c) => [c.action, c.ecran]), [['equipe', undefined]]);
   const casiers = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-casiers')!;
   assert.deepEqual(choixDe(casiers).map((c) => [c.ecran, c.partie]), [['#collection', undefined]]);
 });

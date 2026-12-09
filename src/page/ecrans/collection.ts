@@ -868,7 +868,11 @@ function blocBuffs(def: DefLutteur): string {
   </section>`;
 }
 
-export function fenetreCarteCollection(def: DefLutteur) {
+/** `monde` : la fiche est ouverte depuis le monde ouvert (le tapis de l'équipe, le présentoir de la collection) ; ce
+ * qui change sur la carte redessine alors le monde, pas l'ancienne page Collection. */
+export interface FicheMonde { rafraichir: () => void; changer: (id: string) => void; utiliser: (id: string) => void }
+export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
+  const refaire = () => { if (monde) return monde.rafraichir(); const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); };
   const f = prochaineFusion(S.collection, def.id);
   const n = nbExemplaires(S.collection, def.id);
   const f2 = ouvrirFenetre(`
@@ -890,13 +894,13 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherObjets(f2, def, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange, commencerUtilisation);
+  brancherObjets(f2, def, () => { refaire(); fenetreCarteCollection(def, monde); });
+  brancherEquipeCarte(f2, () => { refaire(); fenetreCarteCollection(def, monde); }, monde?.changer ?? commencerEchange, monde?.utiliser ?? commencerUtilisation);
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);
-    ecranCollection();
-    fenetreCarteCollection(def);
+    refaire();
+    fenetreCarteCollection(def, monde);
   }));
   const equiper = f2.querySelector<HTMLButtonElement>('[data-equiper-noel]');
   equiper?.addEventListener('click', () => {
@@ -904,8 +908,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
     const pb = poserStyle(S.collection.stylesSerie, 'noel', def.id, possede(S.collection, def.id));
     if (pb) { equiper.textContent = pb; return; }
     sauver(S.collection);
-    ecranCollection();
-    fenetreCarteCollection(def);
+    refaire();
+    fenetreCarteCollection(def, monde);
   });
   // Buffs : le premier appui prévient (c'est définitif), le second pose le buff.
   f2.querySelectorAll<HTMLButtonElement>('button[data-buff]').forEach((b) =>
@@ -919,8 +923,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
       const erreur = poserBuff(S.collection, def.id, t);
       if (erreur) { b.textContent = erreur; return; }
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      fenetreCarteCollection(def, monde);
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-cadre]').forEach((b) =>
@@ -928,15 +932,15 @@ export function fenetreCarteCollection(def: DefLutteur) {
       const cd = b.dataset.cadre ?? '';
       if (cd) S.collection.classement.cadreCartes[def.id] = cd; else delete S.collection.classement.cadreCartes[def.id];
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      fenetreCarteCollection(def, monde);
     }));
   f2.querySelectorAll<HTMLButtonElement>('button[data-illustration]').forEach((b) =>
     b.addEventListener('click', () => {
       if (!choisirIllustration(S.collection, def.id, b.dataset.illustration as NiveauCarte)) return;
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      fenetreCarteCollection(def, monde);
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-style]').forEach((b) =>
@@ -944,8 +948,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
       S.collection.styles[def.id] = Number(b.dataset.style);
       afficherStylePose(S.collection.stylesSerie, def.id, false); // un style de Champion choisi : le style d'événement est rangé
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      fenetreCarteCollection(def, monde);
     }),
   );
 }

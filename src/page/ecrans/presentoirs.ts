@@ -17,6 +17,13 @@ import { passActif } from '../pass';
 import { STAND_YALOUZ, acheterObjetYalouz, objetsYalouz, prixObjetYalouz } from '../stand-yalouz';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { modeNemea } from './boutique-objets';
+import { NIVEAUX, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { possede, sauver } from '../collection';
+import { ajouterEquipe, choisirCoach, coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
+import { serieDe, type IdSerie } from '../series';
+import { cartes } from './collection';
+import { puissanceDe } from './filtres';
+import { vignette } from './commun';
 import { NOM_RARETE } from '../carte';
 import { JETON } from './marche-noel';
 import { iconeObjet } from './objets';
@@ -31,10 +38,18 @@ import { icone } from './icones';
  * `dehors` : on quitte le présentoir pour autre chose (le paiement en euros). */
 export type Achat = string | { titre: string; boosters: Booster[]; echange?: boolean } | { suite: string } | { confirmer: string; bouton: string; oui: () => Achat } | { dehors: () => void };
 /** Un article : `etiquette` remplace le prix sur le bouton (prix barré, « Achetée », « Choisir »…) ; `pris` : bouton
- * fermé (déjà acheté aujourd'hui, en rupture…) ; `libre` : pas de prix en monnaie du jeu (le bouton porte l'étiquette). */
-export interface ArticlePresentoir { id: string; nom: string; sous: string; visuel: string; prix: number; etiquette?: string; pris?: boolean; libre?: boolean; acheter: () => Achat }
+ * fermé (déjà acheté aujourd'hui, en rupture…) ; `libre` : pas de prix en monnaie du jeu (le bouton porte l'étiquette) ;
+ * `mini` : sa petite image dans le ruban. */
+export interface ArticlePresentoir { id: string; nom: string; sous: string; visuel: string; prix: number; etiquette?: string; pris?: boolean; libre?: boolean; mini?: string; acheter: () => Achat }
 /** `monnaie` : ce qui paie ici quand ce ne sont pas les pièces (les jetons de Noël). `vide` : rien à montrer, la phrase à dire. */
-export interface Presentoir { titre: string; articles: ArticlePresentoir[]; pastilles: string; aide: string; monnaie?: { solde: number; ico: string; nom: string }; vide?: string }
+/** Un filtre du présentoir : une rangée de pastilles à toucher (une seule allumée). */
+export interface FiltrePresentoir { groupe: string; nom: string; choix: { val: string; nom: string; on: boolean }[] }
+export interface Presentoir {
+  titre: string; articles: ArticlePresentoir[]; pastilles: string; aide: string; monnaie?: { solde: number; ico: string; nom: string }; vide?: string;
+  /** `ruban` : un ruban de petites images en bas, pour aller vite quand il y a beaucoup d'éléments. `retour` : où ramène la
+   * croix (un autre présentoir, ou « equipe » : le tapis), au lieu du monde. `sansSolde` : on n'achète rien ici. */
+  ruban?: boolean; retour?: string; sansSolde?: boolean; filtres?: FiltrePresentoir[]; filtrer?: (groupe: string, val: string) => void;
+}
 
 const R = REGLES;
 const piece = () => icone('piece', 'prix-ico');
@@ -220,7 +235,7 @@ function mercatoChoix(): Presentoir {
   if (!donne || echangesRestants(S.collection.mercato, jour) <= 0) return mercato();
   const EFFET = { nouvelle: 'Nouvelle carte', monte: 'Elle monte', exemplaire: '+1 exemplaire' };
   return {
-    titre: 'Carte reçue', aide: AIDE_MERCATO,
+    titre: 'Carte reçue', aide: AIDE_MERCATO, retour: 'mercato', sansSolde: true,
     pastilles: pastille('Tu donnes', `un double de ${donne.nom}`) + pastille('Niveau reçu', NOM_RARETE[donne.rarete], `ch-${donne.rarete}`),
     articles: CARTES_MERCATO_CHOIX.map((l) => {
       const a = apercuMercato(S.collection, donne, l);
@@ -237,9 +252,55 @@ function mercatoChoix(): Presentoir {
   };
 }
 
+// ---------- Le choix d'un lutteur pour l'équipe (une place vide, le coach, ou à la place d'un autre) ----------
+export type PourEquipe = 'equipe' | 'coach' | { remplacer: string };
+let pourEquipe: PourEquipe = 'equipe';
+const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
+/** À appeler avant d'ouvrir le présentoir « equipe-choix » : pour quoi on choisit. */
+export const preparerChoixEquipe = (pour: PourEquipe) => { pourEquipe = pour; };
+const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'grandchampion'];
+export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', grandchampion: 'Grand Champion' };
+/** Toutes les cartes du jeu, toutes collections confondues, une fois chacune. */
+export const toutesLesCartes = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
+const miniDe = (l: DefLutteur) => `<span class="vignette">${vignette(l, niveauDe(l.id))}</span>`;
+function equipeChoix(): Presentoir {
+  const pour = pourEquipe, eq = equipeDe(S.collection), coach = coachDe(S.collection);
+  const libres = toutesLesCartes().filter((l) => possede(S.collection, l.id) && !eq.includes(l.id) && l.id !== coach)
+    .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
+  const liste = pour === 'coach' ? [...libres, ...eq.map((id) => trouverLutteur(id))] : libres;
+  const titre = pour === 'coach' ? 'Mon coach' : pour === 'equipe' ? 'Ajouter' : `Remplacer ${trouverLutteur(pour.remplacer).nom}`;
+  const bouton = pour === 'coach' ? 'Choisir comme coach' : pour === 'equipe' ? 'Ajouter à mon équipe' : 'Le mettre à sa place';
+  const series = SERIES_ORDRE.filter((x) => liste.some((l) => serieDe(l.id) === x)), raretes = NIVEAUX.filter((n) => liste.some((l) => niveauDe(l.id) === n));
+  if (FILTRE_EQ.serie !== 'toutes' && !series.includes(FILTRE_EQ.serie)) FILTRE_EQ.serie = 'toutes';
+  if (FILTRE_EQ.rarete !== 'toutes' && !raretes.includes(FILTRE_EQ.rarete)) FILTRE_EQ.rarete = 'toutes';
+  let vues = liste.filter((l) => (FILTRE_EQ.serie === 'toutes' || serieDe(l.id) === FILTRE_EQ.serie) && (FILTRE_EQ.rarete === 'toutes' || niveauDe(l.id) === FILTRE_EQ.rarete));
+  if (!vues.length && liste.length) { FILTRE_EQ.rarete = 'toutes'; vues = liste.filter((l) => FILTRE_EQ.serie === 'toutes' || serieDe(l.id) === FILTRE_EQ.serie); }
+  return {
+    titre, retour: 'equipe', ruban: true, sansSolde: true,
+    vide: 'Toutes tes cartes sont déjà prises. Ouvre des boosters pour en avoir d’autres.',
+    filtres: liste.length ? [
+      { groupe: 'serie', nom: 'Collection', choix: [{ val: 'toutes', nom: 'Toutes', on: FILTRE_EQ.serie === 'toutes' }, ...series.map((x) => ({ val: x, nom: NOM_SERIE_FILTRE[x], on: FILTRE_EQ.serie === x }))] },
+      { groupe: 'rarete', nom: 'Rareté', choix: [{ val: 'toutes', nom: 'Toutes', on: FILTRE_EQ.rarete === 'toutes' }, ...raretes.map((n) => ({ val: n, nom: NOM_RARETE[n], on: FILTRE_EQ.rarete === n }))] }] : [],
+    filtrer: (groupe, val) => { if (groupe === 'serie') FILTRE_EQ.serie = val as IdSerie | 'toutes'; else FILTRE_EQ.rarete = val as NiveauCarte | 'toutes'; },
+    articles: vues.map((l) => ({
+      id: l.id, nom: l.nom, sous: `${l.origine} · ${NOM_RARETE[niveauDe(l.id)]}`, prix: 0, libre: true, etiquette: bouton, mini: miniDe(l),
+      visuel: miniCarteLutteur(l, '', '', niveauDe(l.id)),
+      acheter: () => {
+        const erreur = pour === 'coach' ? choisirCoach(S.collection, l.id) : pour === 'equipe' ? ajouterEquipe(S.collection, l.id) : remplacerEquipe(S.collection, pour.remplacer, l.id);
+        if (erreur) return erreur;
+        sauver(S.collection);
+        return { suite: 'equipe' };
+      },
+    })),
+    pastilles: pour === 'coach' ? pastille('Le coach', 'joue tes combats solo') : '',
+    aide: pour === 'coach' ? '<h3>Mon coach</h3><p class="note">Il jouera tous tes combats solo. Une carte de l’équipe choisie comme coach quitte l’équipe.</p>'
+      : '<h3>Mon équipe</h3><p class="note">Glisse, ou touche une petite carte du ruban, pour voir tes lutteurs un par un. Les filtres du haut gardent une collection ou une rareté.</p>',
+  };
+}
+
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

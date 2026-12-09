@@ -65,3 +65,25 @@ test('présentoir : les pièces en euros restent fermées tant que les paiements
   const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
   assert.match(contenu, /pris: ferme/, 'le bouton des pièces est fermé quand les paiements le sont');
 });
+
+test('tapis de l’équipe : « Mon équipe » s’ouvre sur le monde (Club et Vestiaire), plus dans l’ancienne page', () => {
+  const tous = Object.values(LIEUX).flatMap((l) => l.objets.flatMap((b) => choixDe(b)));
+  const equipe = tous.filter((c) => /^(voir )?mon équipe$/i.test(c.nom));
+  assert.ok(equipe.length >= 2, 'le Tapis de l’équipe et le Vestiaire');
+  for (const c of equipe) { assert.equal(c.action, 'equipe', c.nom); assert.equal(c.ecran, undefined, c.nom); }
+  assert.equal(tous.filter((c) => c.partie === '.mon-equipe').length, 0);
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), tapis = readFileSync('src/page/ecrans/tapis-equipe.ts', 'utf8');
+  assert.ok(monde.includes("case 'equipe':"), 'le monde sait ouvrir le tapis');
+  // Autour du tapis : autant de places que dans l'équipe, chacune a sa position dessinée.
+  const css = readFileSync('src/page/style.css', 'utf8');
+  for (let i = 1; i <= REGLES.equipe.places; i++) assert.ok(css.includes(`.me-p${i} {`), `place ${i} sans position`);
+  assert.ok(tapis.includes('data-me-fiche') && tapis.includes('data-me-changer'), 'un lutteur touché propose sa fiche et son remplacement');
+});
+
+test('présentoir à ruban : le choix d’un lutteur pour l’équipe a son ruban, ses filtres, et sa croix ramène au tapis', () => {
+  const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  const choix = contenu.slice(contenu.indexOf('function equipeChoix'), contenu.indexOf('/** Tous les présentoirs'));
+  assert.ok(/retour: 'equipe'/.test(choix) && /ruban: true/.test(choix));
+  assert.ok(/groupe: 'serie'/.test(choix) && /groupe: 'rarete'/.test(choix), 'filtres Collection et Rareté');
+  assert.ok(contenu.includes("'equipe-choix': equipeChoix"));
+});

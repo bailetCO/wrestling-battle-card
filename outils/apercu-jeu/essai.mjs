@@ -181,7 +181,8 @@ async function essayerLieu(lieu) {
     await ecarterMystere(ou);
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
-    verifier((await p.textContent('.monde-carte h2')) === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom), `${ou} : mauvais nom`); // les forains parlent à deux
+    { const h2 = (await p.textContent('.monde-carte h2')) ?? ''; // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
+      verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `), `${ou} : mauvais nom`); }
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
     // La croix l'écarte ; elle revient quand on s'éloigne puis revient.
@@ -262,6 +263,33 @@ async function essayerLieu(lieu) {
         verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.presentoir = (vus.presentoir ?? 0) + 1;
+        continue;
+      }
+      if (action === 'equipe') { // le tapis de l'équipe (étape C) : « Mon équipe » sur le monde
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        verifier(await p.$('.me-tapis'), `${ou} → ${boutons[i]} : le tapis de l'équipe ne s'ouvre pas`);
+        verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
+        const tient = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+        verifier(await tient(), `${ou} → ${boutons[i]} : le tapis déborde de l'écran`);
+        verifier((await p.$$('.me-scene .me-place')).length === 5, `${ou} → ${boutons[i]} : il n'y a pas 5 places autour du tapis`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-tapis`);
+        await p.tap('.me-scene [data-me-carte]'); await pause(400);
+        verifier(await p.$('[data-me-fiche]') && await p.$('[data-me-changer]'), `${ou} → ${boutons[i]} : toucher un lutteur ne montre pas « Fiche » et « Changer »`);
+        await controle(`${ou} → ${boutons[i]} (lutteur touché)`);
+        const equipeAvant = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1')).equipe ?? null));
+        await p.tap('[data-me-changer]'); await pause(900);
+        verifier(await p.$('.monde-presentoir .mp-ruban') && !(await p.$('.me-tapis')), `${ou} → ${boutons[i]} : « Changer » n'ouvre pas le choix à ruban`);
+        verifier(await tient(), `${ou} → ${boutons[i]} : le choix d'un lutteur déborde de l'écran`);
+        await controle(`${ou} → ${boutons[i]} (choix)`); await photo(`${lieu.id}-${o.id}-tapis-choix`);
+        await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);
+        verifier(await p.$('.me-tapis'), `${ou} → ${boutons[i]} : la croix du choix ne ramène pas au tapis`);
+        verifier((await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1')).equipe ?? null))) === equipeAvant, `${ou} → ${boutons[i]} : l'équipe a changé sans choix`);
+        await p.tap('.me-tapis [data-mp-fermer]'); await pause(500);
+        const apresE = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresE && avant && apresE.lieu === avant.lieu && Math.abs(apresE.x - avant.x) < 0.01 && Math.abs(apresE.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.tapis = (vus.tapis ?? 0) + 1;
         continue;
       }
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1

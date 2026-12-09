@@ -30,7 +30,12 @@ import { ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
-import { PRESENTOIRS, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
+import { PRESENTOIRS, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
+import { dessinTapis } from './tapis-equipe';
+import { fenetreCarteCollection } from './collection';
+import { changerEquipeActive, coachDe } from '../mon-equipe';
+import { lireChampionnat } from '../championnat-en-ligne';
+import { fermerFenetre } from './combat';
 import { histoire } from './progression';
 import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
@@ -444,6 +449,7 @@ function agir(c: Choix, titre: string) {
       return rafraichirApresGain();
     }
     case 'tenues': return fenetreTenues();
+    case 'equipe': return fenetreEquipe();
     case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
@@ -717,7 +723,7 @@ function fenetreTenues() {
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
 // Le monde s'assombrit, un seul élément est montré en grand, on glisse pour passer au suivant (règles :
 // src/moteur/presentoir.ts). Les explications longues sont derrière le « ? ».
-function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePresentoir[]; rang: number; pastilles: string; aide: string; monnaie?: Presentoir['monnaie']; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
+function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
   if (!couche) return;
   oterPetite();
   signature = `presentoir-${o.cle}`;
@@ -733,23 +739,26 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   const cote = (i: number | null, c: string) => (i === null ? '' : `<button type="button" class="mp-cote ${c}" data-mp-aller="${i}" aria-label="${echap(o.articles[i].nom)}">${o.articles[i].visuel}</button>`);
   boite.innerHTML = `
     <div class="mp-haut"><h2>${echap(o.titre)}</h2>
-      <span class="mp-pieces">${ico}<b>${pieces.toLocaleString('fr-FR')}</b></span>
+      ${o.sansSolde ? '' : `<span class="mp-pieces">${ico}<b>${pieces.toLocaleString('fr-FR')}</b></span>`}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${o.articles.length > 1 ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
+    ${(o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('')}
+    ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
     <div class="mp-bas"><h3>${echap(a.nom)}</h3><p class="mp-sous">${echap(a.sous)}</p>
       <button type="button" class="prix-bouton ${ok ? 'achat' : 'indispo'} mp-acheter" data-mp-acheter ${a.libre ? 'data-mp-libre' : ''} ${ok ? '' : 'disabled'} aria-label="${a.libre ? `${echap(a.nom)} : ${echap(a.etiquette ?? '')}` : `Acheter ${echap(a.nom)} pour ${a.prix} ${monnaie}`}">${a.etiquette ?? `${a.prix.toLocaleString('fr-FR')} ${ico}`}</button>
       ${ok || a.pris ? '' : `<small class="mp-manque">encore ${(a.prix - pieces).toLocaleString('fr-FR')} ${monnaie}</small>`}
-      ${o.articles.length > REGLES.monde.presentoir.pointsMax ? `<p class="mp-points mp-compte">${v.rang + 1} / ${o.articles.length}</p>` : `<div class="mp-points" aria-hidden="true">${o.articles.map((_, i) => `<i class="${i === v.rang ? 'on' : ''}"></i>`).join('')}</div>`}</div>
+      ${o.ruban ? `<div class="mp-ruban" data-mp-ruban>${o.articles.map((x, i) => `<button type="button" class="${i === v.rang ? 'on' : ''}" data-mp-aller="${i}" aria-label="${echap(x.nom)}">${x.mini ?? ''}</button>`).join('')}</div><p class="mp-points mp-compte">${v.rang + 1} / ${o.articles.length}</p>`
+        : o.articles.length > REGLES.monde.presentoir.pointsMax ? `<p class="mp-points mp-compte">${v.rang + 1} / ${o.articles.length}</p>` : `<div class="mp-points" aria-hidden="true">${o.articles.map((_, i) => `<i class="${i === v.rang ? 'on' : ''}"></i>`).join('')}</div>`}</div>
     <div class="mp-pastilles">${o.pastilles}</div>
     ${o.aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mp-aide aria-label="Fermer les explications">✕</button>${o.aide}</div>` : ''}`;
   const aller = (rang: number, aide = false) => fenetrePresentoir({ ...o, rang, aideOuverte: aide });
   boite.querySelectorAll<HTMLElement>('[data-mp-aller]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); aller(Number(b.dataset.mpAller)); }));
   boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => aller(v.rang, !o.aideOuverte)));
-  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', fermerPetite);
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
+  boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
   boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
   // Glisser le doigt sur la scène : au suivant ou au précédent.
   const scene = boite.querySelector<HTMLElement>('[data-mp-scene]');
@@ -764,6 +773,51 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   voile.append(boite);
   couche.append(voile);
   petite = voile;
+  // Le ruban reste centré sur l'élément montré.
+  const ruban = boite.querySelector<HTMLElement>('[data-mp-ruban]'), ici = ruban?.querySelector<HTMLElement>('.on');
+  if (ruban && ici) ruban.scrollLeft = ici.offsetLeft - (ruban.clientWidth - ici.offsetWidth) / 2;
+}
+
+// ---------- Le tapis de l'équipe (étape C, Corentin 10/12/2026) : « Mon équipe » sur le monde ----------
+// Le dessin est dans tapis-equipe.ts. Toucher un lutteur montre « Fiche » et « Changer » ; « Changer », une place vide
+// ou le coach vide ouvrent le présentoir du choix (presentoirs.ts, « equipe-choix »), dont la croix ramène ici.
+function fenetreEquipe(choisi: string | null = null, aideOuverte = false) {
+  if (!couche) return;
+  oterPetite();
+  signature = 'equipe';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir me-tapis';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', 'Mon équipe');
+  boite.innerHTML = dessinTapis(choisi, aideOuverte);
+  const choisir = (pour: Parameters<typeof preparerChoixEquipe>[0]) => { preparerChoixEquipe(pour); ouvrirPresentoir('equipe-choix', 0); };
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', fermerPetite);
+  boite.querySelectorAll<HTMLElement>('[data-me-aide]').forEach((b) => b.addEventListener('click', () => fenetreEquipe(choisi, !aideOuverte)));
+  boite.querySelectorAll<HTMLElement>('[data-me-onglet]').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.meOnglet), err = changerEquipeActive(S.collection, i);
+    if (err) return ouvrirPetite({ nom: `Équipe ${i + 1}`, texte: `${err} Ton niveau de compte monte avec les médailles gagnées en combat.`, choix: [{ nom: 'Retour', action: 'equipe' }], modale: true });
+    sauver(S.collection); jouer('pop'); fenetreEquipe();
+  }));
+  boite.querySelectorAll<HTMLElement>('[data-me-carte]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); fenetreEquipe(b.dataset.meCarte === choisi ? null : b.dataset.meCarte!); }));
+  boite.querySelector('[data-me-ajouter]')?.addEventListener('click', () => choisir('equipe'));
+  boite.querySelector('[data-me-coach-vide]')?.addEventListener('click', () => choisir('coach'));
+  boite.querySelector<HTMLElement>('[data-me-changer]')?.addEventListener('click', (ev) => { const id = (ev.currentTarget as HTMLElement).dataset.meChanger!; choisir(id === coachDe(S.collection) ? 'coach' : { remplacer: id }); });
+  boite.querySelector<HTMLElement>('[data-me-fiche]')?.addEventListener('click', (ev) => {
+    const id = (ev.currentTarget as HTMLElement).dataset.meFiche!;
+    fenetreCarteCollection(trouverLutteur(id), {
+      rafraichir: () => { if (signature === 'equipe') fenetreEquipe(equipeDe(S.collection).includes(id) || coachDe(S.collection) === id ? id : null); },
+      changer: (x) => { fermerFenetre(); choisir({ remplacer: x }); },
+      utiliser: () => undefined,
+    });
+  });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+  // Équipe engagée dans le championnat : le verrou se lit en ligne ; s'il change, on redessine.
+  if (!aideOuverte && !choisi) void lireChampionnat().then((change) => { if (change && signature === 'equipe' && voile.isConnected) fenetreEquipe(); }).catch(() => undefined);
 }
 
 // Ouvre un présentoir par son nom (src/page/ecrans/presentoirs.ts). L'appui sur le bouton d'un article : un refus
@@ -773,13 +827,14 @@ let ouiPresentoir: (() => void) | null = null; // ce que fait le « oui » de la
 function ouvrirPresentoir(cle: string, rang?: number) {
   if (cle === '@oui') { const f = ouiPresentoir; ouiPresentoir = null; return f?.(); }
   ouiPresentoir = null;
+  if (cle === 'equipe') return fenetreEquipe(); // le tapis de l'équipe : après le choix d'un lutteur, ou par sa croix
   const P0 = PRESENTOIRS[cle]?.();
   if (!P0) return;
   if (P0 instanceof Promise) return void P0.then((P) => { if (couche) montrerPresentoir(cle, P, rang); });
   montrerPresentoir(cle, P0, rang);
 }
 function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
-  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: [], modale: true });
+  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
   const suite = (achat: Achat, r: number): void => {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
     if ('suite' in achat) return ouvrirPresentoir(achat.suite);
