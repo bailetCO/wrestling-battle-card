@@ -621,3 +621,16 @@ par outils/importer_icones_monde.py en 16 icônes `public/ui/icones/monde-<nom>.
 `REGLES.monde.fenetres.icones` (panneau, lettres, navette et bateaux, ponts, carte au Port, casier, tenue, enclume,
 école, miroir, photo, carnet, journal). Le ticket de bateau montre maintenant son icône. Pas encore utilisées :
 calendrier, micro (J.M.), sifflet (arbitre).
+
+Corentin (9 décembre, « Maquettes des îles — mes remarques ») : LES SEPT ÎLES SONT VALIDÉES (formes, reliefs, places).
+Ajouts demandés :
+- Île principale, vers Grand Fond : une petite maison, celle de Corentin (c'est là qu'il habite), clin d'œil aux
+  joueurs. On y retrouve Corentin, le créateur du jeu, qui raconte quelques anecdotes sur sa carrière. Première
+  anecdote donnée : « Wrestling Around The World », en 2014 : un tour du monde pour découvrir les luttes
+  traditionnelles, avec une équipe de 15 jeunes lutteurs français, David le coach et François le vice-président.
+- Île principale : un bunker caché sous un rocher-cocotier, qui tombe au sol quand le joueur a fini le mode histoire.
+  Pour l'instant on entre dans le bunker, où Coco annonce « C'est en cours de construction ! Bravo et félicitations
+  pour ton parcours, merci de faire partie de la team », et donne des récompenses : 2 boosters épiques et la carte
+  créateur Cocoach.
+- Les arbres de chaque île doivent être des Caraïbes : palmiers, cocotiers, cactus, tamariniers.
+Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expressions).
