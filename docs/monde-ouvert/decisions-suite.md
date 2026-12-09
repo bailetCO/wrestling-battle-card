@@ -841,3 +841,17 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   trouvées : une lecture qui attendait 30 s à chaque élément (la plus grosse), l'image du monde trop lourde sans carte
   graphique (3 → 60 images/s avec l'image légère du robot, `window.__robot`), les combats joués en entier. Les
   personnages se promènent : le robot lit leur place en direct (`window.__porte`). Réglages en tête de `essai.mjs`.
+
+## La Carte en grand (Corentin, 09/12/2026)
+
+- Demande : toucher la carte ouvre l'île entière, avec un recul maximum pour voir tout l'archipel et ses liens.
+- Trois planches proposées ; choix : **le style C (Maquette) par défaut**, avec un petit bouton pour passer à A
+  (Parchemin) ou B (Hologramme), réglable aussi dans le Profil. Le choix est gardé (`carteStyle` de la sauvegarde).
+- Sous le plan de l'île : la liste « À faire », la plus urgente d'abord, avec un bouton **« Y aller »** qui guide le
+  joueur (flèche vers l'endroit). Une maison se montre « (à l'intérieur) » : la flèche mène à sa porte.
+- Vue Archipel : île ouverte = on y va en la touchant ; île fermée = cadenas et raison. Un quai ouvre cette vue.
+- Code : règles dans `src/moteur/carte-monde.ts` (tests `tests/carte-monde.test.ts`), affichage dans
+  `src/page/ecrans/carte-monde.ts`, chiffres dans `REGLES.monde.carteGrande`.
+- Robot : `VOYAGE=1` contrôle la carte (île, archipel, île fermée, bouton de style, voyages). Son contrôle du retour
+  au port lit maintenant la vraie place du port (l'ancienne place codée en dur était fausse).
+- À venir : décors de la carte à générer (cadre, papier, illustrations d'îles), par une page « Pièces à joindre ».

@@ -15,7 +15,13 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
   // Le sol : une salle (rectangle), sinon l'île (disque).
   const centre = { x: T / 2 - joueur.x * k, y: T / 2 - joueur.z * k };
   if (lieu.limite) { g.fillStyle = nuit ? '#5b4a36' : '#b08a5a'; g.fillRect(centre.x - lieu.limite.l / 2 * k, centre.y - lieu.limite.p / 2 * k, lieu.limite.l * k, lieu.limite.p * k); }
-  else { g.fillStyle = nuit ? '#27543a' : '#4f8a5b'; g.beginPath(); g.arc(centre.x, centre.y, REGLES.monde.rayonIle * k, 0, Math.PI * 2); g.fill(); }
+  else {
+    // L'île : sa vraie côte (une plage, puis l'herbe) ; sans relief connu, un disque.
+    const cote = lieu.terrain?.contour, tracer = () => { g.beginPath(); cote!.forEach(([x, z], i) => { const X = centre.x + x * k, Y = centre.y + z * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath(); };
+    g.fillStyle = nuit ? '#27543a' : '#4f8a5b';
+    if (cote?.length) { tracer(); g.strokeStyle = nuit ? '#8d8268' : '#e8d39b'; g.lineWidth = 2.5 * k; g.lineJoin = 'round'; g.stroke(); g.fill(); }
+    else { g.beginPath(); g.arc(centre.x, centre.y, REGLES.monde.rayonIle * k, 0, Math.PI * 2); g.fill(); }
+  }
   g.strokeStyle = nuit ? '#8d8268' : '#cdb991'; g.lineWidth = Math.max(2, 1.6 * k); g.lineCap = 'round'; g.lineJoin = 'round';
   for (const chemin of lieu.chemins ?? []) {
     g.beginPath();

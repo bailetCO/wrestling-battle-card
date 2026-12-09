@@ -1367,6 +1367,26 @@ export const REGLES = {
     // La mini-carte ronde, en haut à droite : ce qu'elle montre autour du joueur (rayon, en mètres du monde), sa taille
     // à l'écran (pixels) et le temps entre deux dessins (millisecondes).
     miniCarte: { rayon: 18, taille: 104, periodeMs: 250 },
+    // La Carte en grand (Corentin, 09/12/2026) : on touche la mini-carte, l'île entière s'ouvre ; un bouton recule
+    // jusqu'à l'archipel. `styles` : les trois habillages (le premier par défaut), changeables d'un petit bouton sur la
+    // Carte et dans le profil. `icones` : l'icône d'une maison (par son lieu). `archipel` : la place de chaque île sur
+    // la vue d'ensemble (x, y entre -1 et 1 ; `taille` : sa largeur, en part de l'écran) et sa liaison avec l'île
+    // principale. `aFaire` : le nombre de lignes de la liste « À faire ».
+    carteGrande: {
+      styles: ['maquette', 'parchemin', 'hologramme'], defaut: 'maquette',
+      nomsStyles: { maquette: 'Maquette', parchemin: 'Parchemin', hologramme: 'Hologramme' },
+      icones: { club: 'club', lutteur: 'personnage-bleu', boutique: 'boutique', vestiaire: 'monde-casier', forge: 'monde-enclume', ecole: 'monde-ecole', corentin: 'createur', bunker: 'cadenas' } as Record<string, string>,
+      aFaire: 4,
+      archipel: [
+        { lieu: 'ile', x: 0, y: 0, taille: 0.4, lien: null },
+        { lieu: 'montagne', x: -0.66, y: -0.46, taille: 0.25, lien: 'pont' },
+        { lieu: 'competition', x: 0.08, y: -0.8, taille: 0.21, lien: 'pont' },
+        { lieu: 'sociale', x: 0.7, y: -0.42, taille: 0.25, lien: 'pont' },
+        { lieu: 'sable', x: -0.22, y: 0.66, taille: 0.3, lien: 'pont' },
+        { lieu: 'evenement', x: -0.7, y: 0.3, taille: 0.22, lien: 'bateau' },
+        { lieu: 'lutteurs', x: 0.6, y: 0.72, taille: 0.3, lien: 'navette' },
+      ] as { lieu: string; x: number; y: number; taille: number; lien: 'pont' | 'bateau' | 'navette' | null }[],
+    },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.

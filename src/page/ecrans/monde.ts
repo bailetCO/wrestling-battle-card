@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -66,6 +66,8 @@ import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app, echap } from './commun';
 import { passerCombatGagne } from './combat-passe';
 import { dessinerMiniCarte } from './mini-carte';
+import { carteGrande } from './carte-monde';
+import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
@@ -87,7 +89,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[] }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -397,13 +399,26 @@ function proposerAuClub() {
 // Voyage rapide : le bateau des événements est-il là (toujours dans l'aperçu d'essai) ?
 const bateauLa = () => bateauPresent(standsOuverts()) || versionApercu;
 // La Carte de l'archipel : un bouton par île que la navette dessert ; les autres sont annoncées dans le texte.
-function ouvrirCarte() {
-  const ou = destinations(idLieu, S.collection.ponts, bateauLa());
-  const fermees = escales(S.collection.ponts, bateauLa()).filter((x) => x.etat !== 'ouverte');
-  const pont = fermees.filter((x) => x.etat === 'pont').map((x) => x.escale.nom), absent = fermees.some((x) => x.etat === 'absent');
-  const derniere = fermees.filter((x) => x.etat === 'ponts').map((x) => x.escale.nom);
-  const texte = `Tu es ici : ${nomLieu}. ${ou.length ? 'Où t’emmène la navette ?' : 'Aucune navette pour l’instant.'}${pont.length ? ` Pas encore de navette pour : ${pont.join(', ')}. Ouvre d’abord leur pont.` : ''}${derniere.length ? ` ${derniere.join(', ')} : quand tous les ponts seront ouverts.` : ''}${absent ? ' L’Île d’événement n’est desservie que pendant les événements.' : ''}`;
-  ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Carte de l’archipel', texte, choix: ou.map((e) => ({ nom: e.nom, action: 'voyage' as const, arg: e.lieu })), modale: true });
+function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
+  if (!couche) return;
+  const ou = enCours?.etat() ?? { lieu: idLieu, x: 0, z: 0 }, ici = lieuDeCarte(LIEUX, ou);
+  oterPetite();
+  signature = 'carte';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = carteGrande({
+    lieux: LIEUX, ile: ici.lieu, joueur: ici.joueur,
+    // La liste « À faire » et le guidage ne valent que pour le lieu où le joueur marche.
+    aFaire: ici.lieu === ou.lieu ? aFaireCarte(aFaire(), LIEUX, ici.lieu, miniCaches) : [], caches: miniCaches, guide: enCours?.guide() ?? null,
+    iles: ilesArchipel(escales(S.collection.ponts, bateauLa()), ici.lieu),
+    style: lireStyleCarte(S.collection.carteStyle), vue,
+    surStyle: () => { S.collection.carteStyle = styleCarteSuivant(S.collection.carteStyle); sauver(S.collection); return S.collection.carteStyle; },
+    surAller: (id) => { enCours?.guider(id); jouer('pop'); },
+    surVoyage: (lieu) => { const e = peutVoyager(idLieu, lieu, S.collection.ponts, bateauLa()); if (!e) return; fermerPetite(); enCours?.figer(false); jouer('pop'); enCours?.voyager(e.lieu, e.quai); },
+    surFermer: fermerPetite,
+  });
+  couche.append(voile);
+  petite = voile;
 }
 
 // L'arbitre de l'entraînement : la liste des sujets (par pages), ou la leçon choisie.
@@ -546,7 +561,7 @@ function agir(c: Choix, titre: string) {
     case 'arbitreSujets': vueArbitre = { page: Number(c.arg) || 0 }; return fenetreLecons(titre);
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
-    case 'carte': return ouvrirCarte();
+    case 'carte': return ouvrirCarte('archipel');
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
@@ -1722,7 +1737,7 @@ function assurerMonde() {
   document.body.append(c);
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
-  c.querySelector('[data-plan]')!.addEventListener('click', ouvrirCarte);
+  c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
   // La mini-carte : redessinée de temps en temps autour du joueur, tant que ce monde est à l'écran.

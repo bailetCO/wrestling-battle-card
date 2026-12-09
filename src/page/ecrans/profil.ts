@@ -14,6 +14,8 @@ import { fenetreNotifications } from './notifications';
 import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
 import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
+import { REGLES } from '../../moteur/config';
+import { lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { blocBadges, blocStats, brancherBadges } from './badges';
 import { badgesGagnes, noterDivision, prochainBadge, statsPubliques } from '../stats-joueur';
 import { VERSION } from '../nouveautes';
@@ -114,6 +116,7 @@ export function ecranProfil() {
         ${bascule('data-pf-conseils', '<img class="pf-ico" src="personnages/darius/visage.webp" alt="" width="22" height="22"> Conseils de Darius', coupDePouceEnMarche())}
         <button type="button" class="pf-interrupteur" data-pf-avatar><span><img class="pf-ico" src="ui/joueur-${c.avatar === 'lutteuse' ? 'lutteuse' : 'lutteur'}.webp" alt="" width="22" height="22"> Mon personnage</span><b data-pf-avatar-nom>${c.avatar === 'lutteuse' ? 'Lutteuse' : c.avatar === 'lutteur' ? 'Lutteur' : 'À choisir'}</b></button>
         ${bascule('data-pf-bulles', 'Bulles de dialogue en couleurs vives', c.bulles === 'vif')}
+        <button type="button" class="pf-interrupteur" data-pf-carte><span>${icone('monde-carte', 'pf-ico')} Style de la carte</span><i>${REGLES.monde.carteGrande.nomsStyles[lireStyleCarte(c.carteStyle)]} ›</i></button>
         <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
         <div class="pf-interrupteur fixe"><span>Langue</span><span class="pf-langues"><b>Français</b><small>English · bientôt</small></span></div>
         <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
@@ -159,6 +162,7 @@ export function ecranProfil() {
     b.querySelector('[data-pf-avatar-nom]')!.textContent = c.avatar === 'lutteuse' ? 'Lutteuse' : 'Lutteur';
     b.querySelector('img')!.src = `ui/joueur-${c.avatar}.webp`;
   });
+  app.querySelector<HTMLButtonElement>('[data-pf-carte]')?.addEventListener('click', (ev) => { c.carteStyle = styleCarteSuivant(c.carteStyle); sauver(c); (ev.currentTarget as HTMLElement).querySelector('i')!.textContent = `${REGLES.monde.carteGrande.nomsStyles[c.carteStyle]} ›`; });
   basculer('[data-pf-bulles]', () => { c.bulles = c.bulles === 'vif' ? 'sombre' : 'vif'; sauver(c); return c.bulles === 'vif'; });
   basculer('[data-pf-son]', () => changerReglages({ son: !reglages().son }).son);
   basculer('[data-pf-vib]', () => changerReglages({ vibrations: !reglages().vibrations }).vibrations);

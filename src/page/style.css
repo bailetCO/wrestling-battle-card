@@ -4886,3 +4886,96 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .sac-trouvailles .obj-ico { width: 36px; height: 36px; flex: none; } .sac-trouvailles b { display: block; } .sac-trouvailles small { color: #cfd8ea; }
 .sac-note { margin: -4px 0 8px; font-size: 0.85rem; }
 .sac-trouvailles.utilisables li > :first-child { width: 36px; height: 36px; flex: none; }
+
+/* ---------- La Carte en grand du monde (Corentin, 09/12/2026) : l'île entière, puis l'archipel. Trois habillages. ---------- */
+.monde-voile.cg-voile { align-items: stretch; padding: 0; background: #061127; z-index: 7; }
+.cg { --cg-texte: #fff; --cg-doux: #cfe0ff; --cg-terre: #5fa866; --cg-plage: #f0dba0; --cg-chemin: #e6cf9c; --cg-accent: #e8b64c; --cg-carte: #0b1730; --cg-bouton: #f2a33a; --cg-sur-bouton: #061127; --cg-lien: #c79a5e;
+  position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); color: var(--cg-texte); font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(#35b6d6, #1b86b8); }
+.cg-haut { display: flex; align-items: center; gap: 8px; }
+.cg-haut h2 { flex: 1; margin: 0; font-size: 21px; font-weight: 800; line-height: 1.1; text-shadow: 0 2px 5px rgba(0, 0, 0, .35); }
+.cg-style { min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1.5px solid var(--cg-accent); background: var(--cg-carte); color: var(--cg-texte); font: 700 12px/1.1 system-ui, -apple-system, sans-serif; cursor: pointer; }
+.cg-corps { flex: 1; min-height: 0; overflow-y: auto; }
+.cg-vue { display: flex; flex-direction: column; gap: 12px; }
+.cg-plan { position: relative; width: 100%; max-height: 46dvh; margin: 0 auto; }
+.cg-dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cg-plage { fill: var(--cg-plage); stroke: var(--cg-plage); stroke-width: 2.2; stroke-linejoin: round; }
+.cg-terre { fill: var(--cg-terre); stroke: none; }
+.cg-chemin { fill: none; stroke: var(--cg-chemin); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.cg-punaise { position: absolute; transform: translate(-50%, -50%); }
+.cg-maison { width: 26px; height: 26px; border-radius: 50%; background: var(--cg-carte); border: 2px solid var(--cg-accent); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); display: grid; place-items: center; }
+.cg-maison img { width: 17px; height: 17px; display: block; }
+.cg-maison span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 1px; font-size: 9.5px; font-weight: 800; white-space: nowrap; color: var(--cg-texte); text-shadow: 0 0 3px var(--cg-carte), 0 0 3px var(--cg-carte), 0 1px 2px var(--cg-carte); }
+.cg-maison.cg-a-faire { border-color: #f2a33a; box-shadow: 0 0 0 3px rgba(242, 163, 58, .55); }
+.cg-passage { width: 12px; height: 12px; border-radius: 3px; background: var(--cg-lien); border: 1.5px solid var(--cg-carte); }
+.cg-perso { width: 6px; height: 6px; border-radius: 50%; background: var(--cg-texte); opacity: .85; }
+.cg-point.cg-a-faire { width: 13px; height: 13px; border-radius: 50%; background: #f2a33a; border: 2px solid #fff; }
+.cg-guide { width: 30px; height: 30px; border-radius: 50%; border: 2.5px dashed #f2a33a; animation: cg-tourne 6s linear infinite; }
+.cg-moi { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2px solid #061127; box-shadow: 0 0 0 4px rgba(255, 255, 255, .35); z-index: 2; }
+@keyframes cg-tourne { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cg-guide { animation: none; } }
+.cg-liste { display: grid; gap: 7px; }
+.cg-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 14px; background: var(--cg-carte); border: 1.5px solid var(--cg-accent); }
+.cg-ligne.cg-urgente { border-color: #f2a33a; box-shadow: 0 0 0 2px rgba(242, 163, 58, .35); }
+.cg-quoi { min-width: 0; display: grid; gap: 2px; }
+.cg-quoi b { font-size: 14.5px; }
+.cg-quoi small { font-size: 12px; color: var(--cg-doux); }
+.cg-urgente .cg-quoi small { color: #ffc878; font-weight: 700; }
+.cg-aller { flex: none; min-width: 78px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--cg-bouton); color: var(--cg-sur-bouton); font: 800 13.5px/1 system-ui, -apple-system, sans-serif; cursor: pointer; }
+.cg-rien { padding: 12px; border-radius: 14px; background: var(--cg-carte); border: 1.5px solid var(--cg-accent); font-size: 14px; text-align: center; }
+.cg-mer { position: relative; width: 100%; aspect-ratio: 0.74; max-height: 66dvh; margin: 0 auto; }
+.cg-liens { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cg-lien { fill: none; stroke: var(--cg-lien); stroke-width: 5; stroke-linecap: round; }
+.cg-lien-bateau, .cg-lien-navette { stroke: #fff; stroke-width: 2; stroke-dasharray: 3 7; }
+.cg-lien.cg-ferme { opacity: .4; }
+.cg-ile { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; color: var(--cg-texte); cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 44px; min-height: 44px; }
+.cg-ile svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cg-ile .cg-plage { stroke-width: 5; }
+.cg-ile span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 800 11px/1.1 system-ui, -apple-system, sans-serif; white-space: nowrap; text-shadow: 0 0 3px var(--cg-carte), 0 0 3px var(--cg-carte), 0 1px 2px var(--cg-carte); }
+.cg-ile.cg-fermee svg { filter: grayscale(.7) brightness(.85); opacity: .75; }
+.cg-decor-montagne .cg-terre { fill: #9aa5b0; }
+.cg-decor-sable .cg-terre { fill: #ecd08f; }
+.cg-ile .cg-moi { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cg-cadenas { position: absolute; left: 50%; top: 50%; width: 18px; height: 14px; margin: -5px 0 0 -9px; border-radius: 3px; background: var(--cg-carte); border: 1.5px solid var(--cg-accent); }
+.cg-cadenas::before { content: ''; position: absolute; left: 3px; top: -9px; width: 9px; height: 9px; border: 2px solid var(--cg-accent); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.cg-ile.cg-ouverte:active { scale: .94; }
+.cg-mot { min-height: 18px; font-size: 13px; font-weight: 700; text-align: center; }
+.cg-legende { display: flex; justify-content: center; gap: 14px; font-size: 12px; font-weight: 700; }
+.cg-legende i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.cg-l-moi { background: #fff; border: 1.5px solid #061127; }
+.cg-l-faire { background: #f2a33a; }
+.cg-l-cadenas { background: var(--cg-carte); border: 1.5px solid var(--cg-accent); border-radius: 2px !important; }
+.cg-bascule { display: flex; min-height: 50px; border-radius: 23px; overflow: hidden; border: 2px solid var(--cg-accent); background: var(--cg-carte); }
+.cg-bascule button { flex: 1; border: 0; background: none; color: var(--cg-doux); font: 800 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; }
+.cg-bascule button[aria-pressed="true"] { background: var(--cg-bouton); color: var(--cg-sur-bouton); }
+/* Style « parchemin » : une carte au trésor sur vieux papier, dans un cadre en bois. */
+.cg-parchemin { --cg-texte: #4a2c12; --cg-doux: #6b4423; --cg-terre: #d9b77a; --cg-plage: #6b4423; --cg-chemin: #8a5a2b; --cg-accent: #6b4423; --cg-carte: #f3e2b8; --cg-bouton: #7a2a1c; --cg-sur-bouton: #f6e7c3; --cg-lien: #7a2a1c;
+  background: radial-gradient(ellipse at 30% 18%, #f6e7c3, #e6cf9c 60%, #cfae72); box-shadow: inset 0 0 0 8px #5b3a22, inset 0 0 46px 10px rgba(91, 58, 34, .55); font-family: Georgia, 'Times New Roman', serif; }
+.cg-parchemin .cg-haut h2 { text-shadow: none; font-style: italic; }
+.cg-parchemin .cg-plage { stroke-width: 1; }
+.cg-parchemin .cg-ile .cg-plage { stroke-width: 2.5; }
+.cg-parchemin .cg-chemin { stroke-width: .6; stroke-dasharray: 1.4 1.4; }
+.cg-parchemin .cg-maison { border-radius: 4px; box-shadow: none; }
+.cg-parchemin .cg-maison span, .cg-parchemin .cg-ile span { text-shadow: 0 0 3px #f3e2b8, 0 0 3px #f3e2b8; font-style: italic; font-family: Georgia, serif; }
+.cg-parchemin .cg-perso { background: #6b4423; }
+.cg-parchemin .cg-moi { background: #7a2a1c; border-color: #f6e7c3; box-shadow: 0 0 0 3px rgba(122, 42, 28, .35); }
+.cg-parchemin .cg-l-moi { background: #7a2a1c; border-color: #f6e7c3; }
+.cg-parchemin .cg-lien { stroke-width: 2.5; stroke-dasharray: 8 5; }
+.cg-parchemin .cg-lien-bateau, .cg-parchemin .cg-lien-navette { stroke: #3d5a80; stroke-width: 2; stroke-dasharray: 3 7; }
+.cg-parchemin .cg-ligne, .cg-parchemin .cg-rien { border-style: dashed; }
+.cg-parchemin .cg-urgente .cg-quoi small { color: #7a2a1c; }
+.cg-parchemin .cg-decor-montagne .cg-terre { fill: #c9b79a; }
+.cg-parchemin .cg-decor-sable .cg-terre { fill: #ead9a8; }
+.cg-parchemin .cg-ile.cg-fermee svg { filter: none; opacity: .55; }
+/* Style « hologramme » : la carte projetée par JARVIS, en traits lumineux sur fond nuit. */
+.cg-hologramme { --cg-texte: #d8f7ff; --cg-doux: #8fdcf3; --cg-terre: rgba(63, 216, 255, .14); --cg-plage: #3fd8ff; --cg-chemin: rgba(63, 216, 255, .6); --cg-accent: #3fd8ff; --cg-carte: #07182e; --cg-bouton: #3fd8ff; --cg-sur-bouton: #04121f; --cg-lien: #3fd8ff;
+  background: linear-gradient(rgba(63, 216, 255, .08) 1px, transparent 1px) 0 0 / 100% 26px, linear-gradient(90deg, rgba(63, 216, 255, .08) 1px, transparent 1px) 0 0 / 26px 100%, radial-gradient(ellipse at 50% 35%, #0d2a4d, #050b18 75%); }
+.cg-hologramme .cg-haut h2 { text-transform: uppercase; letter-spacing: .06em; font-size: 17px; text-shadow: 0 0 10px rgba(63, 216, 255, .7); }
+.cg-hologramme .cg-plage { fill: none; stroke-width: .8; filter: drop-shadow(0 0 1.5px #3fd8ff); }
+.cg-hologramme .cg-ile .cg-plage { stroke-width: 2; }
+.cg-hologramme .cg-chemin { stroke-width: .5; }
+.cg-hologramme .cg-maison { box-shadow: 0 0 8px rgba(63, 216, 255, .6); }
+.cg-hologramme .cg-lien { stroke-width: 2; filter: drop-shadow(0 0 3px #3fd8ff); }
+.cg-hologramme .cg-lien-bateau, .cg-hologramme .cg-lien-navette { stroke: #ffd75a; filter: none; }
+.cg-hologramme .cg-decor-montagne .cg-terre, .cg-hologramme .cg-decor-sable .cg-terre { fill: rgba(63, 216, 255, .14); }
+.cg-hologramme .cg-ile.cg-fermee svg { filter: none; opacity: .4; }
+.cg-hologramme .cg-urgente .cg-quoi small { color: #ffd75a; }

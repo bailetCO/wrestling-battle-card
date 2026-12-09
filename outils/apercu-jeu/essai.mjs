@@ -1414,6 +1414,11 @@ if (process.env.VOYAGE) {
   const boutons = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent));
   const choisir = async (nom) => { const l = await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'); for (const b of l) if ((await b.textContent()) === nom) { await b.tap(); await pause(1500); return true; } return false; };
   const fermer = async () => { await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300); };
+  // La Carte en grand : la vue « Archipel », ses îles ouvertes (dans l'ordre de la carte), et le voyage vers l'une d'elles.
+  const archipel = async () => { await p.waitForSelector('.cg', { timeout: 5000 }).catch(() => note('Voyage : la Carte en grand ne s\'ouvre pas')); if (!(await p.$('.cg-vue-archipel'))) { await p.tap('.cg [data-vue="archipel"]'); await pause(300); } };
+  const iles = (etat = 'ouverte') => p.$$eval(`.cg-ile.cg-${etat} span`, (l) => l.map((x) => x.textContent));
+  const allerIle = async (nom) => { for (const b of await p.$$('.cg-ile.cg-ouverte')) if ((await b.$eval('span', (x) => x.textContent)) === nom) { await b.tap(); await pause(1500); return true; } return false; };
+  const sauveCarte = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).carteStyle ?? null);
   const regler = async (ponts) => {
     await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = v; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; }, ponts);
     await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
@@ -1422,19 +1427,29 @@ if (process.env.VOYAGE) {
   await regler({});
   verifier(await p.$('.monde-plan'), 'Voyage : pas de bouton « Carte »');
   await p.tap('.monde-plan'); await pause(500);
-  let b = await boutons();
+  verifier(await p.$('.cg-vue-ile .cg-moi'), 'Voyage : la Carte ne s\'ouvre pas sur l\'île, avec « tu es ici »');
+  await controle('Voyage, carte de l\'île'); await photo('voyage-carte-ile');
+  await archipel();
+  let b = await iles();
   verifier(b.join() === 'Île d’événement', `Voyage : sans pont ouvert, destinations inattendues (${b.join(' | ')})`);
-  verifier(/Pas encore de navette pour : Île Montagne, Île Compétition, Île Sociale, Île du Sable/.test(await texteCarte()), `Voyage : les îles fermées ne sont pas annoncées (${await texteCarte()})`);
+  verifier((await iles('fermee')).join(' | ') === 'Île Montagne | Île Compétition | Île Sociale | Île du Sable | Île des Lutteurs', `Voyage : les îles fermées ne sont pas celles attendues (${(await iles('fermee')).join(' | ')})`);
+  await p.tap('.cg-ile.cg-fermee'); await pause(200);
+  verifier(/Ouvre d’abord son pont/.test((await p.textContent('.cg-mot', { timeout: 1500 }).catch(() => '')) ?? ''), 'Voyage : une île fermée ne dit pas pourquoi');
+  // Le petit bouton change le style de la carte, et il est gardé.
+  await p.tap('.cg-style'); await pause(200);
+  verifier(await p.$('.cg.cg-parchemin') && (await sauveCarte()) === 'parchemin', 'Voyage : le bouton de style ne passe pas au parchemin');
+  await p.tap('.cg-style'); await p.tap('.cg-style'); await pause(200);
+  verifier(await p.$('.cg.cg-maquette'), 'Voyage : le bouton de style ne revient pas à la maquette');
   await controle('Voyage, carte sans pont'); await photo('voyage-carte-fermee'); await fermer();
   // Deux ponts ouverts.
   await regler({ 'pont-montagne': 1, 'pont-competition': 1 });
   await photo('voyage-bouton');
-  await p.tap('.monde-plan'); await pause(500);
-  b = await boutons();
+  await p.tap('.monde-plan'); await pause(500); await archipel();
+  b = await iles();
   verifier(b.join(' | ') === 'Île Montagne | Île Compétition | Île d’événement', `Voyage : destinations inattendues (${b.join(' | ')})`);
-  console.log('  carte :', await texteCarte(), '→', b.join(' | '));
+  console.log('  carte :', b.join(' | '));
   await controle('Voyage, carte'); await photo('voyage-carte');
-  verifier(await choisir('Île Compétition'), 'Voyage : pas de bouton Île Compétition');
+  verifier(await allerIle('Île Compétition'), 'Voyage : l\'Île Compétition ne se touche pas');
   verifier((await etat()).lieu === 'competition', `Voyage : pas arrivé sur l'Île Compétition (${(await etat()).lieu})`);
   verifier(!(await p.$('.monde-voile:not(.libre)')), 'Voyage : la carte reste ouverte après le voyage');
   await pause(500); await photo('voyage-arrivee');
@@ -1445,13 +1460,16 @@ if (process.env.VOYAGE) {
   verifier((await boutons()).join() === 'Carte de l’archipel', `Voyage : le quai ne propose pas la carte (${(await boutons()).join(' | ')})`);
   await controle('Voyage, quai'); await photo('voyage-quai');
   await choisir('Carte de l’archipel');
-  b = await boutons();
+  verifier(await p.$('.cg-vue-archipel'), 'Voyage : le quai n\'ouvre pas la carte sur l\'archipel');
+  b = await iles();
   verifier(b.join(' | ') === 'Île principale | Île Montagne | Île d’événement', `Voyage : depuis l'Île Compétition, destinations inattendues (${b.join(' | ')})`);
-  await choisir('Île Montagne');
+  await allerIle('Île Montagne');
   verifier((await etat()).lieu === 'montagne', `Voyage : pas arrivé sur l'Île Montagne (${(await etat()).lieu})`);
-  await p.tap('.monde-plan'); await pause(500); await choisir('Île principale');
+  await p.tap('.monde-plan'); await pause(500); await archipel(); await allerIle('Île principale');
   const e = await etat();
-  verifier(e.lieu === 'ile' && e.z > 20, `Voyage : le retour n'arrive pas au port (${JSON.stringify(e)})`);
+  // Le port : on lit sa place dans le jeu (elle a déjà bougé), on ne la devine pas.
+  const lePort = await p.evaluate(() => window.__porte('port-navette'));
+  verifier(e.lieu === 'ile' && lePort && Math.hypot(e.x - lePort.x, e.z - lePort.z) < 4, `Voyage : le retour n'arrive pas au port (${JSON.stringify(e)}, port ${JSON.stringify(lePort)})`);
   await pause(500); await photo('voyage-port');
   // Le Port : carte et calendrier.
   const port = ile.objets.find((x) => x.id === 'port');

@@ -18,6 +18,7 @@ export * from './pnj';
 export * from './rival';
 export * from './coureur';
 export * from './objets-collection';
+export * from './carte-monde';
 export * from './maman-coco';
 export * from './brocanteur';
 export * from './corentin';

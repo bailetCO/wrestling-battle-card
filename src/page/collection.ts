@@ -1,5 +1,6 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
 import { lireAvatar, lireRencontres, lireStyleBulles, type Avatar, type StyleBulles } from '../moteur/monde';
+import { lireStyleCarte, type StyleCarte } from '../moteur/carte-monde';
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { lireMarques, marquesVide, type EtatMarques } from './marques';
@@ -96,6 +97,7 @@ export interface Collection {
   rencontres?: string[]; // les personnages du monde déjà rencontrés (leur rôle n'est présenté qu'à la première bulle)
   avatar?: Avatar; // le personnage du joueur dans le monde : « lutteur » ou « lutteuse » (rien : pas encore choisi)
   bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
+  carteStyle?: StyleCarte; // l'habillage de la Carte en grand (rien : la maquette)
   ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
   malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
   mystere?: EtatMystere; // félicitations de Darius et quête mystère (monde ouvert, src/moteur/quete-mystere.ts)
@@ -948,6 +950,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (Array.isArray(b.rencontres)) c.rencontres = lireRencontres(b.rencontres);
   if (lireAvatar(b.avatar)) c.avatar = lireAvatar(b.avatar);
   if (b.bulles !== undefined && lireStyleBulles(b.bulles) === b.bulles) c.bulles = lireStyleBulles(b.bulles);
+  if (b.carteStyle !== undefined && lireStyleCarte(b.carteStyle) === b.carteStyle) c.carteStyle = lireStyleCarte(b.carteStyle);
   if (b.arbitre) c.arbitre = lireArbitre(b.arbitre);
   if (b.commentateur) c.commentateur = lireCommentateur(b.commentateur);
   if (b.rivalMonde) c.rivalMonde = lireRival(b.rivalMonde);

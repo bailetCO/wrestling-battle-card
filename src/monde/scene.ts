@@ -25,7 +25,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -653,6 +653,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   fleche.setAttribute('aria-hidden', 'true');
   conteneur.append(fleche);
   let flecheVisible = false;
+  // « Y aller » de la Carte en grand : la flèche mène à cet élément jusqu'à ce que le joueur soit devant (ou change de lieu).
+  let guide: string | null = null;
   let devant: Batiment | null = null;
   let fige = false;
   let zoom = 1; // le zoom de la scène (1 = normal), voir zoomVoulu
@@ -924,7 +926,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (t.corps) t.corps.rotation.y = t.angle;
     }
     // La flèche d'aide : posée autour du personnage, tournée vers l'élément en alerte le plus proche.
-    const cible = flecheVisible ? cibleAlerte(perso, lieu.objets, [...alertes]) : null;
+    let guidee = guide ? lieu.objets.find((o) => o.id === guide) ?? null : null;
+    if (guide && (!guidee || Math.hypot(guidee.porte.x - perso.x, guidee.porte.z - perso.z) <= REGLES.monde.distancePorte)) { guide = null; guidee = null; }
+    const cible = guidee ?? (flecheVisible ? cibleAlerte(perso, lieu.objets, [...alertes]) : null);
     fleche.hidden = !cible;
     if (cible) {
       ecran.set(perso.x, SOL + 1 + solJoueur, perso.z).project(camera);
@@ -958,6 +962,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     nommer(id: string, nom: string) { noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id); if (t) t.e.textContent = nom; },
     feter() { fete = performance.now() + 150 * Math.PI * 3; },
     fleche(oui: boolean) { flecheVisible = oui; if (!oui) fleche.hidden = true; },
+    guider(id: string | null) { guide = id; },
+    guide: () => guide,
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
