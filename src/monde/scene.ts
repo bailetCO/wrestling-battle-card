@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -89,8 +89,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Un personnage (provisoire). `holo` : un hologramme (JARVIS), lumineux et à moitié transparent, sur son socle.
   // Chaque personnage a un nez : il regarde vers sa « porte », et se tourne vers le joueur quand il approche.
   let tetes: { x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D }[] = [];
+  // E : les bonshommes provisoires sont dessinés pour 1,9 de haut, puis mis à la taille des personnages.
+  const E = R.personnage.hauteur / 1.9;
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
-    const y = SOL + (holo ? 2 : 1.85);
+    const y = SOL + (holo ? 2 : 1.85) * E;
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
     if (aUnModele(id)) {
       const tete = { x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined as THREE.Object3D | undefined };
@@ -105,17 +107,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
       return;
     }
+    const grand = (m: THREE.Mesh, h: number, ombres = true) => { const o = poser(m, x, SOL + h * E, z, ombres); o.scale.setScalar(E); return o; };
     const nez = poser(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(holo ? 0xe8fbff : C.blanc, 0.6, holo ? 1 : 0)), x, y, z, false);
+    nez.scale.setScalar(E);
     tetes.push({ x, z, y, nez, face, angle: face });
     if (holo) {
       const m = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 1.1, transparent: true, opacity: 0.6, roughness: 0.3 });
-      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), mat(0x26344f, 0.5)), x, SOL + 0.08, z);
-      poser(new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.85, 6, 12), m), x, SOL + 1.05, z, false);
-      poser(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), m), x, SOL + 2, z, false);
+      grand(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), mat(0x26344f, 0.5)), 0.08);
+      grand(new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.85, 6, 12), m), 1.05, false);
+      grand(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), m), 2, false);
       return;
     }
-    poser(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.9, 6, 12), mat(couleur, 0.6)), x, SOL + 0.85, z);
-    poser(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat(C.peau, 0.7)), x, SOL + 1.85, z);
+    grand(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.9, 6, 12), mat(couleur, 0.6)), 0.85);
+    grand(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat(C.peau, 0.7)), 1.85);
   };
 
   // ---------- L'Île principale ----------
@@ -283,6 +287,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const nez = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.18, 0.3), new THREE.MeshStandardMaterial({ color: C.blanc }));
   nez.position.set(0, 1.35, 0.36);
   corps.add(capsule, nez);
+  corps.scale.setScalar(E);
   corps.position.y = SOL;
   scene.add(corps);
   let perso: Personnage = nouveauPersonnage();
@@ -304,6 +309,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let flecheVisible = false;
   let devant: Batiment | null = null;
   let fige = false;
+  let zoom = 1; // le zoom de la scène (1 = normal), voir zoomVoulu
   let alertes = new Set<string>();
   const noms = new Map<string, string>(); // un nom qui change (le personnage du Défi du jour)
   let fete = 0; // le personnage saute de joie jusqu'à cet instant
@@ -351,7 +357,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
-    const c = placeCamera(perso);
+    zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
+    const c = placeCamera(perso, zoom);
     camera.position.set(c.x, c.y, c.z);
     vise.set(x, SOL, z);
   }
@@ -377,7 +384,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (b.dialogue && !b.objet) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
-      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
+      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 * E : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
     });
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
@@ -489,9 +496,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     corps.rotation.y = perso.angle;
     capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
-    const c = placeCamera(perso);
-    camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y, rapprocher(camera.position.z, c.z, dt));
-    vise.set(rapprocher(vise.x, perso.x, dt), SOL, rapprocher(vise.z, perso.z, dt));
+    // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
+    zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
+    const c = placeCamera(perso, zoom), nord = decalageVue(zoom);
+    camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y, rapprocher(camera.position.z, c.z - nord, dt));
+    vise.set(rapprocher(vise.x, perso.x, dt), SOL, rapprocher(vise.z, perso.z - nord, dt));
     camera.lookAt(vise);
     soleil.position.set(perso.x - 20, 35, perso.z + 15);
     soleil.target.position.set(perso.x, 0, perso.z);
@@ -519,7 +528,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
       const vers = pres ? Math.atan2(perso.x - t.x, perso.z - t.z) : t.face;
       t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
-      t.nez.position.set(t.x + Math.sin(t.angle) * 0.3, t.y, t.z + Math.cos(t.angle) * 0.3);
+      t.nez.position.set(t.x + Math.sin(t.angle) * 0.3 * E, t.y, t.z + Math.cos(t.angle) * 0.3 * E);
       t.nez.rotation.y = t.angle;
       if (t.corps) t.corps.rotation.y = t.angle;
     }

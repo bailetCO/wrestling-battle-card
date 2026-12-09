@@ -1125,8 +1125,14 @@ export const REGLES = {
   },
   // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.
   // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
-  //   `recul` et `hauteur` règlent la taille du personnage à l'écran : environ 1,8 cm sur un téléphone (Corentin, 08/12/2026 ;
-  //   avant : 13 et 17, environ 1,1 cm). Garder le même rapport entre les deux pour ne pas changer l'angle de vue.
+  //   Zoom de la scène selon ce que fait le joueur (Corentin, 09/12/2026) : normal (1) près d'un élément du décor (à
+  //   moins de `distanceBatiment`), `zoomLoin` quand il s'en éloigne (on voit plus large), `zoomDialogue` devant une
+  //   fenêtre d'interaction ou de dialogue. Le zoom change en douceur (`vitesseZoom` par seconde). Dans une salle : normal.
+  //   `decalageDialogue` : en dialogue, la vue remonte d'autant vers le nord, pour que le joueur et celui à qui il parle
+  //   restent visibles sous la fenêtre.
+  // - personnage.hauteur : la taille des personnages dans le monde (le joueur, les habitants, les fantômes), réglée
+  //   pour environ 1,8 cm à l'écran d'un téléphone au zoom normal (Corentin, 09/12/2026 ; avant : 1,9, environ 1,1 cm).
+  //   Ce sont les personnages qui sont grands, pas la caméra qui est proche.
   // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.
   monde: {
     vitesseMarche: 3,
@@ -1135,7 +1141,8 @@ export const REGLES = {
     glisserCourse: 55,
     rayonIle: 30,
     margeBord: 1,
-    camera: { recul: 7.6, hauteur: 9.9, suivi: 6, champ: 55 },
+    camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
+    personnage: { hauteur: 3.2 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

@@ -1,12 +1,13 @@
 // Les modèles 3D des personnages du monde (fichiers GLB). Ils sont rangés dans le jeu lui-même : rien n'est
 // téléchargé. Un personnage sans modèle garde le bonhomme provisoire (voir scene.ts).
 import type * as THREE from 'three';
+import { REGLES } from '../moteur/config';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import gardien from './modeles/gardien.glb?inline';
 
 // Identifiant du personnage → son modèle (texte en base 64). Hauteur visée : un peu plus que le bonhomme provisoire (2,15), pour rester lisible sur téléphone.
 const MODELES: Record<string, string> = { 'vestiaire-gardien': gardien };
-export const HAUTEUR_PERSONNAGE = 2.4;
+export const HAUTEUR_PERSONNAGE = REGLES.monde.personnage.hauteur;
 
 export const aUnModele = (id: string) => id in MODELES;
 

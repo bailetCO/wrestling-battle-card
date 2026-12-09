@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from '../src/moteur/config';
-import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, resterSurIle } from '../src/moteur/monde';
+import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, rapprocherZoom, resterSurIle, zoomVoulu, decalageVue } from '../src/moteur/monde';
 
 const R = REGLES.monde;
 const proche = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
@@ -409,5 +409,30 @@ test('Monde : un nom ne passe pas sous les boutons du haut de l’écran (Menus,
   assert.equal(etiquetteSousBoutons({ x: 100, y: Z.bas + libre, w }), false);
   // La zone mesurée à l'écran remplace les chiffres par défaut.
   assert.equal(etiquetteSousBoutons({ x: 100, y: 300, w }, { haut: 100, bas: 400, droite: 250 }), true);
+});
+
+test('Monde, zoom de la scène : normal près d’un élément, plus large loin de tout, rapproché en dialogue', () => {
+  const C = R.camera, maison = [{ x: 0, z: 0, l: 4, p: 4 }];
+  assert.deepEqual([C.zoomLoin, C.zoomDialogue], [0.8, 1.4]);
+  assert.equal(zoomVoulu({ x: 0, z: 2 + C.distanceBatiment - 0.1 }, maison, false), 1);
+  assert.equal(zoomVoulu({ x: 0, z: 2 + C.distanceBatiment + 0.1 }, maison, false), C.zoomLoin);
+  assert.equal(zoomVoulu({ x: 50, z: 50 }, maison, true), C.zoomDialogue);
+  assert.equal(zoomVoulu({ x: 0, z: 3 }, maison, true), C.zoomDialogue);
+  assert.equal(zoomVoulu({ x: 50, z: 50 }, [], false, true), 1, 'dans une salle : normal');
+  // Même angle de vue à tous les zooms : la caméra avance ou recule sur la même ligne.
+  const n = placeCamera({ x: 2, z: 3 }), d = placeCamera({ x: 2, z: 3 }, C.zoomDialogue);
+  assert.ok(Math.abs(d.y / (d.z - 3) - n.y / (n.z - 3)) < 1e-9);
+  assert.ok(Math.abs(d.y - n.y / C.zoomDialogue) < 1e-9);
+  // En dialogue, la vue remonte vers le nord ; pas au zoom normal ni au zoom large.
+  assert.deepEqual([decalageVue(1), decalageVue(C.zoomLoin), decalageVue(C.zoomDialogue)], [0, 0, C.decalageDialogue]);
+  // Le zoom change en douceur, sans dépasser sa cible.
+  const z = rapprocherZoom(1, C.zoomDialogue, 0.016);
+  assert.ok(z > 1 && z < C.zoomDialogue);
+  assert.equal(rapprocherZoom(1, 1, 0.5), 1);
+});
+
+test('Monde : les personnages sont grands (environ 1,8 cm à l’écran), la caméra n’est pas rapprochée', () => {
+  assert.deepEqual([R.camera.recul, R.camera.hauteur], [13, 17]);
+  assert.equal(R.personnage.hauteur, 3.2);
 });
 

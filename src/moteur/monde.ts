@@ -54,9 +54,29 @@ export function avancer(p: Personnage, dx: number, dy: number, dt: number): Pers
 }
 
 // La caméra rejoint en douceur sa place derrière le personnage (au sud de lui, en hauteur).
-export function placeCamera(p: Position): { x: number; y: number; z: number } {
+// `zoom` : 1 = vue normale ; plus grand = plus près (la caméra garde le même angle).
+export function placeCamera(p: Position, zoom = 1): { x: number; y: number; z: number } {
   const C = REGLES.monde.camera;
-  return { x: p.x, y: C.hauteur, z: p.z + C.recul };
+  return { x: p.x, y: C.hauteur / zoom, z: p.z + C.recul / zoom };
+}
+// Le zoom voulu (Corentin, 09/12/2026) : rapproché pendant une interaction ou un dialogue ; normal près d'un élément du
+// décor (ou dans une salle) ; plus large quand le joueur s'éloigne de tout.
+export function zoomVoulu(p: Position, objets: readonly { x: number; z: number; l: number; p: number }[], interaction: boolean, salle = false): number {
+  const C = REGLES.monde.camera;
+  if (interaction) return C.zoomDialogue;
+  if (salle) return 1;
+  const pres = objets.some((b) => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.l / 2, 0), Math.max(Math.abs(p.z - b.z) - b.p / 2, 0)) <= C.distanceBatiment);
+  return pres ? 1 : C.zoomLoin;
+}
+// En dialogue, la vue remonte vers le nord (le joueur descend à l'écran, sous la fenêtre) : de combien, selon le zoom.
+export function decalageVue(zoom: number): number {
+  const C = REGLES.monde.camera;
+  return C.decalageDialogue * Math.min(1, Math.max(0, (zoom - 1) / (C.zoomDialogue - 1)));
+}
+// Le zoom rejoint en douceur le zoom voulu.
+export function rapprocherZoom(de: number, vers: number, dt: number): number {
+  const k = 1 - Math.exp(-REGLES.monde.camera.vitesseZoom * Math.min(Math.max(dt, 0), REGLES.monde.pasMax));
+  return de + (vers - de) * k;
 }
 export function rapprocher(de: number, vers: number, dt: number): number {
   const k = 1 - Math.exp(-REGLES.monde.camera.suivi * Math.min(Math.max(dt, 0), REGLES.monde.pasMax));
