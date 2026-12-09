@@ -663,3 +663,12 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - Carte de Coco : Corentin veut **une carte exclusive au bunker**. En attendant son illustration, la carte Classique de Cocoach reste en place (provisoire). À faire : page de prompts, puis la carte (nom, rareté, chiffres : QCM).
 - Suite choisie : **peaufiner l'Île principale** avant les autres îles.
 - Fait : `CHEMINS` (src/monde/ile-principale.ts, `Lieu.chemins`) vers le port, les ponts et les maisons ; arbres plus nombreux, écartés des chemins ; palmes d'un arbre fondues en un seul volume ; Boutique en (-16.5, 7.5) pour laisser passer le chemin de l'ouest ; Port en (-28, 1.4), Navette (-25.1, 4), bateau des événements (-30.4, 6.4), ponton et grand bateau dans l'axe ; tour de l'île tracé dans `REGLES.monde.pnj.tour.circuits.ile` (il contourne le Port par le nord).
+
+## Les 3 cartes « Secret » de Cocoach (Corentin, 09/12/2026)
+- Corentin veut les **3 thèmes** proposés : « Coco dans le bunker », « Coco bâtisseur », « Coco tour du monde ».
+- **Nouvelle rareté, la plus rare : « Secret »** (en anglais), avec **un cadre différent pour chacune des 3 cartes**, le plus beau du jeu, en lien avec la carte.
+- **Une par secret** : bunker → « Coco dans le bunker » ; maison de Corentin, toutes les anecdotes écoutées → « Coco tour du monde » ; « Coco bâtisseur » plus tard (quand le bunker aura du contenu).
+- **Un peu plus fortes que Champion du Monde**, **un style de combat par carte** : à proposer à Corentin (plan + QCM) puis équilibrage, avant de coder.
+- Prompts : lot `outils/pieces-a-joindre/lots/secret-cocoach.json`, page https://claude.ai/artifact/CD1W6DiD7uygKghSyg4fLz (3 illustrations, 3 cadres).
+- En attendant : le bunker donne toujours la carte Classique de Cocoach (provisoire).
+- Aperçu en ligne : version 1796801364-db28 (chemins, port, indice du bunker).

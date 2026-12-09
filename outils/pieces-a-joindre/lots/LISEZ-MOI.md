@@ -136,3 +136,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - `monde-rival.json` (09/12/2026, branche `monde-ouvert`) : Enzo Varga, le Rival du monde ouvert (personnage inventé, nom et
   look choisis par Corentin) : fiche personnage 4 vues, puis deux planches de 6 expressions. Sorties attendues :
   `generations/monde-createurs/rival.png`, `generations/monde-expressions/rival-expressions.png` et `rival-expressions-2.png`.
+- `secret-cocoach.json` (09/12/2026, branche `monde-ouvert`) : les 3 cartes exclusives de Cocoach, rareté **Secret** (la plus rare) :
+  « Coco dans le bunker », « Coco bâtisseur », « Coco tour du monde » ; une illustration pleine carte et un cadre peint
+  (centre vert #00FF00) par carte, page https://claude.ai/artifact/CD1W6DiD7uygKghSyg4fLz (aucune photo).
+  Sorties : `generations/secret-cocoach/`.
