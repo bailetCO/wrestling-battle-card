@@ -22,7 +22,7 @@ export const estPersonnage = (b: Pick<Batiment, 'dialogue' | 'objet'>): boolean 
 
 /** La zone d'un personnage, autour de son point d'apparition ; null : il ne bouge pas. */
 export function zonePnj(b: Batiment, lieu: Pick<Lieu, 'limite'>): ZonePnj | null {
-  if (!estPersonnage(b) || (P.fixes as readonly string[]).includes(b.id)) return null;
+  if (!estPersonnage(b) || b.coureur || (P.fixes as readonly string[]).includes(b.id)) return null; // le coureur a son tour de l'île (plus bas)
   if (b.gardien) return { x: 0, z: b.z, rx: Math.max(0, (lieu.limite?.l ?? b.l) / 2 - P.margePont), rz: P.profondeurPont, rond: false };
   const r = b.fantome ? P.ile : (P.tapis as Record<string, number>)[b.id] ?? (lieu.limite ? P.dedans : P.dehors);
   return { x: b.x, z: b.z, rx: r, rz: r, rond: true };
@@ -73,4 +73,51 @@ export function avancerPnj(e: EtatPnj, zone: ZonePnj, dt: number, arrete: boolea
   // Bloqué par un mur ou un élément : il s'arrête là et choisira un autre endroit après sa pause.
   if (Math.hypot(p.x - e.x, p.z - e.z) < pas * 0.5) return { ...e, attente: pause(), marche: false };
   return { ...e, x: p.x, z: p.z, angle: Math.atan2(dx, dz), marche: true };
+}
+
+// ---------- Le personnage d'événement : il court en faisant le tour de l'île ----------
+// Il suit un circuit fermé (un cercle, ou un tracé à la main), dans un sens ou dans l'autre. De temps en temps il se
+// repose, ou fait demi-tour. Un obstacle sur sa route : il le contourne ; vraiment coincé, il fait demi-tour.
+// Comme les autres, il s'arrête quand le joueur est près de lui : c'est là qu'on peut le défier.
+const T = P.tour;
+
+/** `vers` : le numéro de l'étape du circuit qu'il vise ; `sens` : +1 ou -1 ; `repos` : secondes de repos restantes. */
+export interface EtatTour { x: number; z: number; vers: number; sens: 1 | -1; repos: number; marche: boolean; angle: number }
+
+/** Le circuit d'une île : son tracé à la main s'il existe, sinon un cercle. */
+export function circuitDe(lieu: string): Position[] {
+  const trace = T.circuits[lieu];
+  if (trace) return trace.map(([x, z]) => ({ x, z }));
+  return Array.from({ length: T.points }, (_, i) => { const a = (i / T.points) * Math.PI * 2; return { x: Math.sin(a) * T.rayon, z: Math.cos(a) * T.rayon }; });
+}
+
+/** Au départ : sur l'étape du circuit la plus proche de son point d'apparition, dans un sens tiré au hasard. */
+export function departTour(b: Pick<Batiment, 'x' | 'z'>, circuit: readonly Position[], hasard: Hasard): EtatTour {
+  let i = 0;
+  circuit.forEach((p, k) => { if (Math.hypot(p.x - b.x, p.z - b.z) < Math.hypot(circuit[i].x - b.x, circuit[i].z - b.z)) i = k; });
+  const sens = hasard() < 0.5 ? 1 : -1, n = circuit.length;
+  return { x: circuit[i].x, z: circuit[i].z, vers: (i + sens + n) % n, sens, repos: 0, marche: false, angle: 0 };
+}
+
+/** Une image de plus. `arrete` : le joueur est près de lui. `corriger` : les murs et les éléments du lieu. */
+export function avancerTour(e: EtatTour, circuit: readonly Position[], dt: number, arrete: boolean, hasard: Hasard, corriger: (p: Position) => Position = (p) => p): EtatTour {
+  if (arrete) return e.marche ? { ...e, marche: false } : e;
+  if (e.repos > 0) return { ...e, repos: Math.max(0, e.repos - dt), marche: false };
+  const n = circuit.length, h = hasard();
+  if (h < dt / T.reposTous) return { ...e, repos: T.repos[0] + hasard() * (T.repos[1] - T.repos[0]), marche: false };
+  const demiTour = (): EtatTour => ({ ...e, sens: (e.sens === 1 ? -1 : 1), vers: (e.vers - e.sens + n) % n });
+  if (h > 1 - dt / T.demiTourTous) return demiTour();
+  const c = circuit[e.vers], dx = c.x - e.x, dz = c.z - e.z, d = Math.hypot(dx, dz), pas = T.vitesse * dt;
+  if (d <= Math.max(pas, 0.6)) return { ...e, vers: (e.vers + e.sens + n) % n }; // étape atteinte (ou presque : un obstacle peut être posé dessus)
+  // Tout droit vers l'étape ; si un obstacle gêne, il essaie de biais, puis de côté, et garde ce qui le rapproche le plus.
+  const cap = Math.atan2(dx, dz);
+  let mieux: Position | null = null, gain = pas * 0.35;
+  for (const ecart of [0, 0.8, -0.8, 1.5, -1.5]) {
+    const p = corriger({ x: e.x + Math.sin(cap + ecart) * pas, z: e.z + Math.cos(cap + ecart) * pas });
+    const g = ecart === 0 ? d - Math.hypot(c.x - p.x, c.z - p.z) : Math.hypot(p.x - e.x, p.z - e.z) * 0.6;
+    if (g > gain) { gain = g; mieux = p; }
+    if (ecart === 0 && mieux) break; // la voie est libre
+  }
+  if (!mieux) return demiTour(); // coincé
+  return { ...e, x: mieux.x, z: mieux.z, marche: true, angle: Math.atan2(mieux.x - e.x, mieux.z - e.z) };
 }

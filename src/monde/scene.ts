@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
-import { avancerPnj, departPnj, zonePnj, type EtatPnj, type ZonePnj } from '../moteur/pnj';
+import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { avancerSurIle, batimentProche, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { COULEURS } from './ile-principale';
@@ -95,7 +95,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; porte?: { x: number; z: number }; nom?: THREE.Vector3; yCorps?: number }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; yCorps?: number }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -381,7 +381,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
       if (a) { b.x = a.x; b.z = a.z; b.porte = { x: a.px, z: a.pz }; }
-      else if (zonePnj(b, lieu)) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
+      else if (zonePnj(b, lieu) || b.coureur) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
     }
     presents = visibles();
     obstacles = decorDuLieu(lieu);
@@ -409,8 +409,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // La promenade des personnages : chacun sa zone autour de son point d'apparition.
     for (const t of tetes) {
       const b = lieu.objets.find((o) => o.id === t.id), zone = b ? zonePnj(b, lieu) : null;
-      if (!b || !zone) continue;
-      t.b = b; t.zone = zone; t.etat = departPnj(b, t.face, hasardPnj);
+      if (!b || (!zone && !b.coureur)) continue;
+      t.b = b;
+      // Le personnage d'événement fait le tour de l'île ; les autres se promènent dans leur zone.
+      if (zone) { t.zone = zone; t.etat = departPnj(b, t.face, hasardPnj); }
+      else { t.circuit = circuitDe(lieu.id); t.tour = departTour(b, t.circuit, hasardPnj); }
       t.porte = { x: b.porte.x - b.x, z: b.porte.z - b.z };
       t.nom = etiquettes.find((q) => q.b === b)?.pos;
     }
@@ -555,18 +558,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const t of tetes) {
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
       // La promenade : il marche dans sa zone, et s'arrête quand le joueur est près de lui ou lui parle.
-      if (t.b && t.zone && t.etat) {
-        const b = t.b, gardien = !!b.gardien;
-        const e = avancerPnj(t.etat, t.zone, Math.min(dt, 0.1), pres || fige || devant === b, hasardPnj,
-          gardien ? undefined : (p) => collisionner(p, presents.filter((o) => o !== b), lieu.limite, obstacles));
-        t.etat = e;
+      if (t.b && ((t.zone && t.etat) || (t.tour && t.circuit))) {
+        const b = t.b, gardien = !!b.gardien, arrete = pres || fige || devant === b, pasDeTemps = Math.min(dt, 0.1);
+        const corriger = (p: { x: number; z: number }) => collisionner(p, presents.filter((o) => o !== b), lieu.limite, obstacles);
+        let e: { x: number; z: number; angle: number; marche: boolean };
+        if (t.tour && t.circuit) e = t.tour = avancerTour(t.tour, t.circuit, pasDeTemps, arrete, hasardPnj, corriger);
+        else e = t.etat = avancerPnj(t.etat!, t.zone!, pasDeTemps, arrete, hasardPnj, gardien ? undefined : corriger);
         if (e.x !== t.x || e.z !== t.z) {
           t.x = e.x; t.z = e.z; t.face = e.angle;
           // Un gardien barre toujours tout son pont : seul son corps se déplace, pas sa barrière ni son point de défi.
           if (!gardien && t.porte) { b.x = e.x; b.z = e.z; b.porte = { x: e.x + t.porte.x, z: e.z + t.porte.z }; }
           if (t.nom) { t.nom.x = e.x; t.nom.z = e.z; }
         }
-        const saut = e.marche ? Math.abs(Math.sin(maintenant / 1000 * 7)) * 0.07 : 0;
+        const saut = e.marche ? Math.abs(Math.sin(maintenant / 1000 * (t.tour ? 11 : 7))) * (t.tour ? 0.12 : 0.07) : 0;
         if (t.groupe) t.groupe.position.set(t.x, SOL + saut, t.z);
         if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + saut, t.z);
       }

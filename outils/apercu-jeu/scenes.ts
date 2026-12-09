@@ -74,6 +74,13 @@ export const SCENES: Scene[] = [
     regler: (c) => { c.ponts = {}; ouvrir(c, 'pont-montagne'); c.rivalMonde = { vues: ['noel', 'nemea', 'yalouz'].map((e) => `evenement-${e}`), ou: null, battu: false, victoires: 0 }; } }, // les événements en cours sont déjà connus
   { id: 'rival-evenement', nom: 'Devant le Rival · un événement démarre', detail: 'Déjà battu une fois : il revient près du bateau des événements, un peu plus fort.', lieu: 'ile', objet: 'rival-evenement',
     regler: (c) => { c.ponts = {}; c.rivalMonde = { vues: ['evenement-essai'], ou: 'evenement-essai', battu: false, victoires: 1 }; } },
+  // Événement FICTIF d'essai (« Entraînement extrême ») : le Coureur fait le tour de l'île ; battu, il file sur la suivante.
+  { id: 'coureur', nom: 'Événement d’essai · le Coureur', detail: 'Il court autour de l’Île principale : rattrape-le (il s’arrête quand tu es près de lui). Battu, il file sur l’Île Montagne.', lieu: 'ile',
+    regler: (c) => { ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))); c.coureur = { evenement: 'essai-extreme', battus: 0 }; } },
+  { id: 'coureur-defi', nom: 'Événement d’essai · le Coureur rattrapé', detail: 'Devant lui : son défi s’affiche.', lieu: 'ile', objet: 'coureur-ile',
+    regler: (c) => { ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))); c.coureur = { evenement: 'essai-extreme', battus: 0 }; } },
+  { id: 'coureur-dernier', nom: 'Événement d’essai · la dernière île', detail: 'Battu sur quatre îles : il court sur l’Île du Sable. Une victoire de plus et la quête cachée est gagnée.', lieu: 'sable',
+    regler: (c) => { ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))); c.coureur = { evenement: 'essai-extreme', battus: 4 }; } },
   { id: 'tous-les-ponts', nom: 'Tous les ponts ouverts', detail: 'La navette dessert toutes les îles : essayer la Carte.', lieu: 'ile', objet: 'port-navette',
     regler: (c) => ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))) },
   { id: 'aucun-pont', nom: 'Aucun pont ouvert', detail: 'Tous les fantômes sont de retour sur leurs ponts.', lieu: 'ile', regler: (c) => { c.ponts = {}; } },

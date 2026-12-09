@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { creerHasard } from '../src/moteur/hasard';
-import { avancerPnj, dansZone, departPnj, pointDansZone, zonePnj, type EtatPnj } from '../src/moteur/pnj';
+import { avancerPnj, avancerTour, circuitDe, dansZone, departPnj, departTour, pointDansZone, zonePnj, type EtatPnj, type EtatTour } from '../src/moteur/pnj';
+import { collisionner, decorDuLieu } from '../src/moteur/monde';
+import { toutesIlesCoureur } from '../src/moteur/coureur';
 import { LIEUX } from '../src/monde/lieux';
 
 const P = REGLES.monde.pnj;
@@ -15,7 +17,7 @@ const disque = { x: 0, z: 0, rx: 5, rz: 5, rond: true };
 test('pnj : seuls les personnages se promènent — ni les bâtiments, ni les objets, ni JARVIS sur son socle', () => {
   for (const { lieu, b } of tous) {
     const personnage = !!b.dialogue && !b.objet;
-    assert.equal(zonePnj(b, lieu) !== null, personnage && b.id !== 'jarvis', b.id);
+    assert.equal(zonePnj(b, lieu) !== null, personnage && b.id !== 'jarvis' && !b.coureur, b.id); // le coureur a son tour de l'île
   }
   assert.ok((P.fixes as readonly string[]).includes('jarvis'));
 });
@@ -103,4 +105,66 @@ test('pnj : le point tiré au hasard est toujours dans la zone, et le même hasa
   for (let i = 0; i < 300; i++) { assert.ok(dansZone(pointDansZone(rond, h), rond)); assert.ok(dansZone(pointDansZone(rect, h), rect)); }
   const marche = (graine: number) => { const hz = creerHasard(graine); let e = departPnj({ x: 2, z: -1 }, 0, hz); for (let i = 0; i < 500; i++) e = avancerPnj(e, rond, 0.05, false, hz); return e; };
   assert.deepEqual(marche(5), marche(5));
+});
+
+// ---------- Le personnage d'événement : son tour de l'île ----------
+const T = P.tour;
+const jamais = () => 0.5; // ni repos, ni demi-tour
+
+test('tour : sur chaque île de sa course, il boucle son tour complet dans les deux sens, malgré bâtiments, arbres et rochers', () => {
+  for (const id of toutesIlesCoureur()) {
+    const lieu = LIEUX[id], decor = decorDuLieu(lieu), circuit = circuitDe(id), n = circuit.length;
+    const autres = lieu.objets.filter((o) => !o.coureur);
+    assert.ok(n >= 8, id);
+    for (const sens of [1, -1] as const) {
+      let e: EtatTour = { x: circuit[0].x, z: circuit[0].z, vers: (sens + n) % n, sens, repos: 0, marche: false, angle: 0 };
+      let etapes = 0, t = 0;
+      while (t < 90 && etapes < n) {
+        const s = avancerTour(e, circuit, 1 / 30, false, jamais, (p) => collisionner(p, autres, lieu.limite, decor));
+        assert.equal(s.sens, sens, `${id} : demi-tour forcé (coincé) en ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`);
+        assert.ok(Math.hypot(s.x - e.x, s.z - e.z) <= (T.vitesse / 30) * 3, 'pas de bond (un obstacle peut le repousser un peu)');
+        if (s.vers !== e.vers) etapes++;
+        e = s; t += 1 / 30;
+      }
+      assert.equal(etapes, n, `${id} (sens ${sens}) : tour pas bouclé en 90 s`);
+    }
+  }
+});
+
+test('tour : il part de l’étape la plus proche de son point d’apparition, dans un sens tiré au hasard', () => {
+  const circuit = circuitDe('competition');
+  const a = departTour({ x: 22, z: 0 }, circuit, () => 0.1), b = departTour({ x: 22, z: 0 }, circuit, () => 0.9);
+  assert.deepEqual([a.x, a.z].map((v) => Math.round(v)), [22, 0]);
+  assert.equal(a.sens, 1);
+  assert.equal(b.sens, -1);
+  assert.notEqual(a.vers, b.vers);
+});
+
+test('tour : de temps en temps il se repose 2 à 5 secondes, ou fait demi-tour', () => {
+  const circuit = circuitDe('competition'), depart = departTour({ x: 22, z: 0 }, circuit, () => 0.1);
+  const repos = avancerTour(depart, circuit, 0.1, false, () => 0); // tirage tout en bas : repos
+  assert.equal(repos.marche, false);
+  assert.ok(repos.repos >= T.repos[0] && repos.repos <= T.repos[1]);
+  assert.equal(avancerTour(repos, circuit, 0.5, false, jamais).x, repos.x); // il ne bouge pas pendant son repos
+  const demi = avancerTour(depart, circuit, 0.1, false, () => 0.9999); // tirage tout en haut : demi-tour
+  assert.equal(demi.sens, -1);
+  // Sur une longue course au hasard : les deux arrivent, et il court la plupart du temps.
+  const h = creerHasard(21);
+  let e = depart, pauses = 0, demis = 0, courses = 0;
+  for (let i = 0; i < 30 * 600; i++) { const s = avancerTour(e, circuit, 1 / 30, false, h); if (s.sens !== e.sens) demis++; if (s.repos > 0 && e.repos === 0) pauses++; if (s.marche) courses++; e = s; }
+  assert.ok(pauses > 10 && demis > 5, `${pauses} repos, ${demis} demi-tours en 10 minutes`);
+  assert.ok(courses > 30 * 600 * 0.6);
+});
+
+test('tour : il s’arrête quand le joueur est près de lui, et repart ensuite', () => {
+  const circuit = circuitDe('competition');
+  const e = avancerTour(departTour({ x: 22, z: 0 }, circuit, () => 0.1), circuit, 0.1, false, jamais);
+  assert.equal(e.marche, true);
+  const arrete = avancerTour(e, circuit, 0.1, true, jamais);
+  assert.deepEqual(arrete, { ...e, marche: false });
+  assert.equal(avancerTour(arrete, circuit, 0.1, false, jamais).marche, true);
+});
+
+test('tour : plus rapide que la marche du joueur, plus lent que sa course (on peut le rattraper)', () => {
+  assert.ok(T.vitesse > REGLES.monde.vitesseMarche && T.vitesse < REGLES.monde.vitesseCourse);
 });

@@ -26,6 +26,7 @@ export const COULEURS: Record<string, number> = {
   club: 0x17396f, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
+  'coureur-ile': 0x1fa37a, 'coureur-montagne': 0x1fa37a, 'coureur-competition': 0x1fa37a, 'coureur-sociale': 0x1fa37a, 'coureur-sable': 0x1fa37a,
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
@@ -67,7 +68,9 @@ export const BATIMENTS: Batiment[] = [
   // (src/moteur/ile-evenement.ts ; la page le cache le reste du temps).
   maison('port-bateau', 'Bateau des événements', null, 4.6, 26.6, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),
   // Le Rival (src/moteur/rival.ts), près du bateau quand un événement démarre.
-  perso('rival-evenement', 'Le Rival', 8, 23.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+  perso('rival-evenement', 'Le Rival', 9.5, 24.6, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+  // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
+  { ...perso('coureur-ile', 'Le Coureur', 23, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
   perso('defi', 'Défi du jour', 4, 7, 'sud', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),

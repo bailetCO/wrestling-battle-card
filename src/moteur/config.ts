@@ -1002,6 +1002,23 @@ export const REGLES = {
     evenement: { id: 'evenement', perso: 'rival-evenement', texte: 'Un nouvel événement, et devine qui est arrivé avant toi ? Avant de monter sur ce bateau, montre-moi que tu le mérites, Coach !' },
     conseil: { gagne: 'Pff… Tu as eu de la chance. On se reverra, Coach, et plus vite que tu ne le crois.', perdu: 'Trop facile ! Je reste ici : reviens quand tu seras au niveau.' },
   },
+  // Le personnage d'événement qui court d'île en île (Corentin, 09/12/2026 ; règles dans src/moteur/coureur.ts, sa
+  // course dans src/moteur/pnj.ts). `evenements` : pour chaque événement, les îles de sa course dans l'ordre, sa carte
+  // et son niveau. `pieces` : par île où il est battu ; `quete.pieces` : en plus, quand il est battu partout (la
+  // quête cachée). Pour l'instant un seul événement, FICTIF, pour les essais de l'aperçu (rien dans le calendrier) :
+  // nom, carte, récompenses et textes sont provisoires.
+  coureur: {
+    nom: 'Le Coureur', pieces: 30, quete: { pieces: 200 },
+    evenements: {
+      'essai-extreme': { nom: 'Entraînement extrême', iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'], carte: 'classique-micka', niveau: 'normal', grade: 1 },
+    },
+    textes: {
+      defi: 'Ouf… tu m’as rattrapé, Coach ! Tu cours bien. Mais est-ce que tu luttes aussi bien que tu cours ? Viens, on règle ça sur le tapis !',
+      gagne: 'Bien joué ! Mais je ne m’arrête jamais : rattrape-moi sur la prochaine île !',
+      perdu: 'Trop lent, Coach ! Je continue mon tour : rattrape-moi quand tu veux.',
+      fini: 'Tu m’as battu sur toutes les îles… Respect, Coach. La quête cachée est à toi !',
+    },
+  },
   // Les tenues du personnage du joueur (Corentin, 09/12/2026 ; règles dans src/moteur/tenues.ts). `liste` : dans
   // l'ordre du casier. `beach.lieux` : les lieux du monde où une victoire débloque la tenue Beach Wrestling.
   tenues: {
@@ -1194,7 +1211,16 @@ export const REGLES = {
     // `dedans` (disque autour du point d'apparition), `ile` (rivaux de l'Île des Lutteurs), `tapis` (par personnage),
     // pont : toute la largeur moins `margePont` de chaque côté, `profondeurPont` d'avant en arrière.
     // `fixes` : ceux qui ne bougent pas (JARVIS, sur son socle).
-    pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'] },
+    // `tour` : le personnage d'événement, qui court en faisant le tour de l'île. `rayon` : son cercle (en `points`
+    // étapes) ; `circuits` : un tracé à la main pour une île trop construite (x, z). `reposTous` / `demiTourTous` :
+    // en moyenne, toutes les combien de secondes il se repose (`repos` secondes) ou change de sens.
+    pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
+      tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
+        circuits: { ile: [[0, 21.3], [4.5, 21.3], [8.8, 21.3], [12.8, 19.1], [16.3, 16.3], [19.1, 12.8], [21.2, 8.8], [22.6, 4.5], [23, 0], [22.6, -4.5], [26.2, -10.9], [23.6, -15.8], [20.1, -20.1], [15.8, -23.6],
+          [8.8, -21.2], [4.5, -22.6], [0, -23], [-4.5, -22.6], [-8.8, -21.2], [-12.8, -19.1], [-16.3, -16.3], [-19.1, -12.8], [-21.2, -8.8], [-22.6, -4.5], [-23, 0], [-22.6, 4.5], [-21.2, 8.8], [-19.1, 12.8],
+          [-16.3, 16.3], [-12.8, 19.1], [-8.8, 21.3], [-4.5, 21.3]],
+          // L'Île Montagne : au large de la couronne de rochers, et devant le pont à l'arrivée.
+          montagne: [[0, 22.5], [5.3, 22.5], [10.3, 22.5], [15, 22.4], [19.1, 19.1], [22.4, 15], [24.9, 10.3], [26.5, 5.3], [27, 0], [26.5, -5.3], [24.9, -10.3], [22.4, -15], [19.1, -19.1], [15, -22.4], [10.3, -24.9], [5.3, -26.5], [0, -27], [-5.3, -26.5], [-10.3, -24.9], [-15, -22.4], [-19.1, -19.1], [-22.4, -15], [-24.9, -10.3], [-26.5, -5.3], [-27, 0], [-26.5, 5.3], [-24.9, 10.3], [-22.4, 15], [-19.1, 19.1], [-15, 22.4], [-10.3, 22.5], [-5.3, 22.5]] } as Record<string, number[][]> } },
     // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
     // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
     // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu

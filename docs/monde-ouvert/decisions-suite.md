@@ -566,3 +566,11 @@ récompense = pièces + un objet ; ordre = Rival puis personnage d'événement. 
 tests/rival.test.ts, scènes d'essai `rival` et `rival-evenement`). RESTE : son nom, son portrait et ses expressions
 (fiche de prompt à préparer), sa carte (il emprunte `classique-axel` sous le nom « Le Rival ») ; le mot « rival »
 désigne aussi les cinq adversaires de la semaine de l'Île des Lutteurs : à clarifier avec Corentin.
+
+PERSONNAGE D'ÉVÉNEMENT CODÉ (9 décembre) : src/moteur/coureur.ts (la quête), src/moteur/pnj.ts (le tour de l'île),
+tests/coureur.test.ts et tests/pnj.test.ts, scènes d'essai `coureur`, `coureur-defi`, `coureur-dernier`. Événement
+FICTIF « Entraînement extrême » : rien ne le lance dans le vrai jeu (aucun code ne crée `collection.coureur` hors des
+scènes de l'aperçu). RESTE, à décider avec Corentin avant un vrai événement : son nom, son portrait, sa carte et ses
+actions (nouvelles ou recyclées), la vraie récompense de la quête cachée, les dates, et ce qui se passe si une île
+de sa course n'est pas encore ouverte au joueur. Dans l'aperçu, une fois une scène du Coureur ouverte, il reste dans
+la partie fictive jusqu'à la scène « Repartir d'une partie fictive neuve ».

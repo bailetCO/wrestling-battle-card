@@ -101,7 +101,8 @@ export interface Batiment {
   // Ponts (08/12/2026). `vers` : un passage vers un autre lieu ; on arrive devant l'élément `objet` de ce lieu.
   // `gardien` : un fantôme qui barre un pont (src/moteur/ponts.ts) ; battu, il n'est plus là.
   // `vivant` : un gardien en chair et en os (Cocoach), pas un fantôme.
-  vers?: { lieu: string; objet: string }; gardien?: boolean; vivant?: boolean; fantome?: boolean; // fantome : un fantôme de l'Île des Lutteurs (hologramme)
+  vers?: { lieu: string; objet: string }; gardien?: boolean; vivant?: boolean; fantome?: boolean; coureur?: boolean; // coureur : le personnage d'événement, qui fait le tour de l'île (src/moteur/pnj.ts)
+  // fantome : un fantôme de l'Île des Lutteurs (hologramme)
 }
 // Un choix de la fenêtre d'interaction : son nom, et soit l'adresse de la section du jeu qu'il ouvre dans la fenêtre
 // (`ecran`), soit une action faite sur place (`action`) : « cadeau », prendre le cadeau du jour ; « recompenses »,
@@ -109,7 +110,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }

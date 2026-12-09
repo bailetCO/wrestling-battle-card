@@ -44,7 +44,8 @@ import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerFantomeIle, lancerGardien, lancerMalik, lancerRivalMonde } from './combat';
+import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
+import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
 import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
 import { ouvrirTuto } from './tutos-courts';
 import { fenetreChoixLutteur } from './choix-lutteur';
@@ -141,7 +142,7 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -389,6 +390,8 @@ function agir(c: Choix, titre: string) {
       return rafraichirMonde();
     }
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
+    case 'coureur': oterPetite(); return lancerCoureur();
+    case 'coureurEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.coureur.nom} ? Touche une carte de ton équipe.`, (l) => lancerCoureur(l || undefined));
     case 'rivalMonde': oterPetite(); return lancerRivalMonde();
     case 'rivalMondeEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.rivalMonde.nom} ? Touche une carte de ton équipe.`, (l) => lancerRivalMonde(l || undefined));
     case 'gardien': {
@@ -827,7 +830,7 @@ const aFaire = () => {
     malik: restantsMalik(S.collection.malik, jour), arbitre: !arbitreRepondu(S.collection.arbitre, jour),
     persos: [...persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()),
       ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : []),
-      ...[rivalPresent(S.collection.rivalMonde)].filter((x): x is string => !!x)] }; // le Rival attend : un signe sur lui
+      ...[rivalPresent(S.collection.rivalMonde), coureurPresent(S.collection.coureur)].filter((x): x is string => !!x)] }; // le Rival attend : un signe sur lui
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -914,6 +917,14 @@ function fenetreDe(b: Batiment) {
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);
   if (b.id === 'lutteurs-panneau') return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: textePanneauIle(), choix: [] });
+  // Le personnage d'événement : rattrapé, il accepte le combat ; battu, il file sur l'île suivante.
+  if (estCoureur(b.id)) {
+    const d = defiCoureur(S.collection.coureur), e = S.collection.coureur;
+    if (!d || !e || coureurPresent(e) !== b.id) return oterPetite();
+    const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'coureurEquipe' }] : [];
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${REGLES.coureur.textes.defi} (Île ${e.battus + 1} sur ${ilesCoureur(e).length}. À gagner : ${d.pieces} pièces.)`,
+      choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'coureur' }, ...equipe] });
+  }
   // Le Rival : il défie devant la dernière nouveauté, sans barrer le passage (on peut refuser en s'éloignant).
   if (estRival(b.id)) {
     if (rivalPresent(S.collection.rivalMonde) !== b.id) return oterPetite();

@@ -48,6 +48,7 @@ export const S = {
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
   malik: (false) as boolean, // affrontement d'entraînement contre Malik en cours (monde ouvert)
   lieuMonde: (null) as string | null, // le lieu du monde ouvert où le joueur se trouve (là où un combat du monde est lancé)
+  coureur: false, // combat contre le personnage d'événement en cours (src/moteur/coureur.ts)
   rivalMonde: false, // combat contre le Rival du monde ouvert en cours (src/moteur/rival.ts)
   fantomeIle: (null) as number | null, // combat contre un fantôme de l'Île des Lutteurs en cours (son rang, de 0 à 4)
   gardien: (null) as string | null, // combat contre un fantôme de pont en cours (son identifiant ; monde ouvert)

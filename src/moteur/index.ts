@@ -16,6 +16,7 @@ export * from './commentateur';
 export * from './tenues';
 export * from './pnj';
 export * from './rival';
+export * from './coureur';
 export * from './voyage';
 export * from './position';
 export * from './reglement-lutte';
