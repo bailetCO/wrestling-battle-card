@@ -147,3 +147,6 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   maman de Corentin (accord donné). Photos `@page/photo-maman-1.jpg` à `-4.jpg` : sur la page, jamais dans le dépôt.
   Les images de la version 1 (maman inventée) sont abandonnées. Sorties : `generations/monde-createurs/maman-coco-v2.png`,
   `generations/monde-expressions/maman-coco-v2-expressions.png`.
+  **Brocanteur (09/12/2026)** : fiches `monde-brocanteur` et `expressions-brocanteur`, avec le visage de Ludo, le frère de
+  Corentin (accord donné). Photos `@page/photo-ludo-1.jpg` à `-4.jpg` : sur la même page. Sorties :
+  `generations/monde-createurs/brocanteur.png`, `generations/monde-expressions/brocanteur-expressions.png`.
