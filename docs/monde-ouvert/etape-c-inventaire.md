@@ -48,7 +48,7 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 ## Avancement (10/12/2026)
 
 - Boutique : **faite en entier** (Boosters, Champions, Buffs, Offres du jour, Objets, stands d'événement, Pièces, Mercato).
-- À suivre : Collection et équipe, Forge et Club, Quêtes et Pass ; puis les sections à préciser avec Corentin (Profil, Classement, Café des lutteurs).
+- Faits : Collection et équipe, Forge et Club, Quêtes et Pass. À suivre : les sections à préciser avec Corentin (Profil, Classement, Café des lutteurs).
 
 ## Fiche d'une carte (fait le 10/12)
 
@@ -69,6 +69,12 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 
 - `club-monde.ts` (dessin), `fenetreClub` (monde.ts), présentoir `club-choix`. Bureau et Tableau du club branchés (action `club`).
 - Non repris : le bloc du clan (lecture en ligne) qui s'affichait en haut de l'ancienne page Club.
+
+## Pass Lutteur (fait le 10/12)
+
+- `pass-monde.ts` (dessin du chemin et des quêtes du pass), `fenetrePass` (monde.ts), présentoir `pass-palier` (presentoirs.ts),
+  action `pass` sur le Kiosque du Pass (île principale).
+- Le paiement en euros reste dans l'ancien écran (`#pass`), proposé seulement hors aperçu d'essai et quand les paiements sont ouverts.
 
 ## Quêtes du jour (fait le 10/12)
 

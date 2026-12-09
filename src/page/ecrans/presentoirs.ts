@@ -19,6 +19,8 @@ import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { modeNemea } from './boutique-objets';
 import { NIVEAUX, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { libererPlace, recruter } from '../collection';
+import { palierDe, passDuMois, reclamer, recompenseGratuite, recompensePremium, texteRecompensePass } from '../pass';
+import { etatRecompense, visuelPass } from './pass-monde';
 import { possede, sauver, debloquerLegendaire, defPossede, enFragment, etoilesDe, fusionPrete, fusionner, legendaireDe, nbEtoiles, prixFusion } from '../collection';
 import { ACTIONS, LUTTEURS, NATIONS, coutAction, nomLocal, type IdAction } from '../../moteur';
 import { ICONE } from '../textes';
@@ -374,6 +376,43 @@ function clubChoix(): Presentoir {
   };
 }
 
+// ---------- Un palier du Pass en grand (QCM du 10/12 : le chemin, et le palier touché comme un présentoir) ----------
+// Ses deux récompenses côte à côte, « Récupérer » (les deux à la fois quand elles sont prêtes), le ruban des paliers.
+// La récompense s'ouvre comme un sachet (les cartes sont déjà dans la collection, comme avant), puis on revient ici.
+function passPalier(): Presentoir {
+  const c = S.collection, jour = jourDe(), atteint = palierDe(passDuMois(c, jour).points);
+  const ETAT = { prise: 'Prise ✓', prete: 'À récupérer', fermee: 'Pass à débloquer', attente: 'Palier pas atteint', vide: '' };
+  const paliers = Array.from({ length: R.pass.paliers }, (_, i) => i + 1);
+  return {
+    titre: R.pass.nom, retour: 'pass', ruban: true, sansSolde: true, aide: '<h3>Un palier</h3><p class="note">À gauche, la récompense gratuite ; à droite, celle du pass. « Récupérer » prend celles qui sont prêtes. Glisse, ou touche un numéro du ruban, pour passer d’un palier à l’autre.</p>',
+    pastilles: pastille('Ton palier', String(atteint)),
+    articles: paliers.map((n) => {
+      const lots = (['gratuit', 'premium'] as const).map((rangee) => {
+        const r = rangee === 'gratuit' ? recompenseGratuite(n) : recompensePremium(n), e = etatRecompense(n, rangee);
+        return `<span class="pa-grand-lot pa-${rangee} pa-${e}"><small>${rangee === 'gratuit' ? 'Gratuit' : 'Pass'}</small>${r ? `${visuelPass(r, 'pa-grand-img')}<b>${texteRecompensePass(r)}</b>` : '<b>—</b>'}<em>${ETAT[e]}</em></span>`;
+      }).join('');
+      const pretes = (['gratuit', 'premium'] as const).filter((x) => etatRecompense(n, x) === 'prete');
+      const toutPris = (['gratuit', 'premium'] as const).every((x) => ['prise', 'vide'].includes(etatRecompense(n, x)));
+      return {
+        id: String(n), nom: `Palier ${n}`, prix: 0, libre: true, pris: !pretes.length,
+        sous: n > atteint ? `encore ${n - atteint} palier${n - atteint > 1 ? 's' : ''}` : toutPris ? 'tout est pris' : etatRecompense(n, 'premium') === 'fermee' ? 'la récompense du pass attend le pass' : 'atteint',
+        etiquette: pretes.length ? 'Récupérer' : toutPris ? 'Déjà pris' : n > atteint ? 'Pas encore atteint' : 'Pass à débloquer',
+        mini: `<span class="pa-mini${n <= atteint ? ' pa-atteint' : ''}">${n}</span>`,
+        visuel: `<span class="pa-grand"><span class="pa-grand-n">${n}</span><span class="pa-grand-lots">${lots}</span></span>`,
+        acheter: (): Achat => {
+          const boosters: Booster[] = [];
+          for (const rangee of pretes) {
+            const r = reclamer(c, rangee, n, jour, Math.random);
+            if (typeof r === 'string') return r;
+            boosters.push(...r.boosters);
+          }
+          return { titre: `${R.pass.nom} : palier ${n}`, echange: true, boosters };
+        },
+      };
+    }),
+  };
+}
+
 // ---------- La Forge (Corentin, 10/12/2026) : la fusion des cartes sur le monde ----------
 // Une carte au centre, ce qu'il lui faut pour monter (doubles et pièces), son bouton. Les cartes prêtes sont en tête.
 // « Tout fusionner » : seulement les montées de rareté que les pièces peuvent payer (comme sur l'ancienne page).
@@ -506,6 +545,6 @@ function fragments(): Presentoir {
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

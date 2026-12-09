@@ -170,3 +170,16 @@ test('Quêtes du jour : le Tableau des quêtes ouvre le tableau d’affiches sur
   assert.ok(dessin.includes("!q.faite && d.difficulte !== 'unique' && !c.quetes.change"));
   assert.ok(dessin.includes('REGLES.quetes.prixChangement') && monde.includes('changerQuete(S.collection, jourDe()'));
 });
+
+test('Pass Lutteur : le Kiosque ouvre le chemin des paliers sur le monde, un palier s’ouvre en grand', () => {
+  const kiosque = LIEUX.ile.objets.find((b) => b.id === 'kiosque')!;
+  assert.deepEqual(choixDe(kiosque).map((c) => [c.action, c.ecran]), [['pass', undefined]]);
+  assert.equal(Object.values(LIEUX).flatMap((l) => l.objets).filter((b) => b.ecran === '#pass').length, 0, 'plus aucun élément n’ouvre l’ancienne page Pass');
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), dessin = readFileSync('src/page/ecrans/pass-monde.ts', 'utf8'), contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  assert.ok(monde.includes("case 'pass':") && monde.includes('function fenetrePass('), 'le monde sait ouvrir le Pass');
+  for (const geste of ['data-pa-palier', 'data-pa-page', 'data-pa-onglet', 'data-pa-tout', 'data-pa-debloquer']) assert.ok(dessin.includes(geste) && monde.includes(geste), geste);
+  // Le chemin va par pages de REGLES.glissant.paliersPass ; le palier en grand passe par les règles du jeu (reclamer).
+  assert.ok(dessin.includes('REGLES.glissant.paliersPass') && contenu.includes("'pass-palier': passPalier") && contenu.includes('reclamer(c, rangee, n, jour'));
+  // Débloquer avec des pièces ; jamais de paiement en euros dans l'aperçu d'essai.
+  assert.ok(monde.includes('acheterPassPieces(S.collection') && monde.includes('!versionApercu && !paiementsFermes()'));
+});

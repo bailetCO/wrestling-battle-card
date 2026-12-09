@@ -32,6 +32,9 @@ import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { dessinChemin, dessinClub } from './club-monde';
 import { dessinQuetes } from './quetes-monde';
+import { dessinPass, pagesDuChemin, type OngletPass } from './pass-monde';
+import { acheterPassPieces, aPrendre, reclamer } from '../pass';
+import { paiementsFermes } from './achat';
 import { changerQuete, destinationQuete, quetesNouvelles, quetesVues } from '../quetes';
 import { quete as noterEtatQuetes } from './progression';
 import { libererPlace, niveauClub } from '../collection';
@@ -457,6 +460,7 @@ function agir(c: Choix, titre: string) {
     case 'equipe': return fenetreEquipe();
     case 'club': return c.arg === 'paliers' ? fenetreClub('paliers') : fenetreClub();
     case 'quetes': return fenetreQuetes();
+    case 'pass': return c.arg === 'acheter' ? acheterPass() : fenetrePass();
     case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
@@ -960,6 +964,55 @@ function fenetreQuetes(choisie: number | null = null, aideOuverte = false, messa
   petite = voile;
 }
 
+// ---------- Le Pass Lutteur sur le monde (étape C, QCM du 10/12/2026 : le chemin, et le palier en grand) ----------
+// Le dessin est dans pass-monde.ts. Un palier touché s'ouvre en présentoir (« pass-palier ») ; sa croix ramène ici.
+let pagePass: number | null = null; // la page du chemin montrée (null : celle du prochain palier)
+let ongletPass: OngletPass = 'chemin';
+function fenetrePass(aideOuverte = false, message = '') {
+  if (!couche) return;
+  oterPetite();
+  signature = 'pass';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = `monde-presentoir pa-pass pa-vue-${ongletPass}`;
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', REGLES.pass.nom);
+  boite.innerHTML = dessinPass(ongletPass, pagePass, aideOuverte, message);
+  const sur = (sel: string, f: (b: HTMLElement) => void) => boite.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
+  sur('[data-pa-aide]', () => fenetrePass(!aideOuverte));
+  sur('[data-mp-fermer]', () => { pagePass = null; fermerPetite(); });
+  sur('[data-pa-onglet]', (b) => { jouer('pop'); ongletPass = b.dataset.paOnglet as OngletPass; fenetrePass(); });
+  sur('[data-pa-page]', (b) => { if ((b as HTMLButtonElement).disabled) return; jouer('pop'); pagePass = Math.max(0, Math.min(pagesDuChemin() - 1, Number(b.dataset.paPage))); fenetrePass(); });
+  sur('[data-pa-palier]', (b) => { jouer('pop'); ouvrirPresentoir('pass-palier', Number(b.dataset.paPalier) - 1); });
+  sur('[data-pa-tout]', () => {
+    const d = aPrendre(S.collection, jourDe()), boosters: Booster[] = [];
+    for (const [rangee, liste] of [['gratuit', d.gratuit], ['premium', d.premium]] as const)
+      for (const n of liste) { const r = reclamer(S.collection, rangee, n, jourDe(), Math.random); if (typeof r !== 'string') boosters.push(...r.boosters); }
+    sauver(S.collection);
+    oterPetite();
+    revelerPaquet({ titre: `${REGLES.pass.nom} : tes récompenses`, boosters, ouvert: false }, () => { majAffichageMonde(); fenetrePass(); });
+  });
+  // Débloquer : avec des pièces (le paiement en euros reste dans l'ancien écran, jamais dans l'aperçu d'essai).
+  sur('[data-pa-debloquer]', () => {
+    const prix = REGLES.pass.prixPieces;
+    ouvrirPetite({ nom: `Débloquer le ${REGLES.pass.nom}`, modale: true,
+      texte: `Pour toute la saison du mois : une récompense de plus à chaque palier (même ceux déjà atteints), et des quêtes du pass qui font monter les paliers plus vite. ${prix.toLocaleString('fr-FR')} pièces (tu en as ${S.collection.dollars.toLocaleString('fr-FR')}). Valable jusqu’à la fin de la saison en cours.`,
+      choix: [{ nom: `Échanger ${prix.toLocaleString('fr-FR')} pièces`, action: 'pass', arg: 'acheter' }, ...(!versionApercu && !paiementsFermes() ? [{ nom: 'Payer en euros', ecran: '#pass' }] : []), { nom: 'Plus tard', action: 'pass' }] });
+  });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+function acheterPass() {
+  const erreur = acheterPassPieces(S.collection, jourDe());
+  if (erreur) return fenetrePass(false, erreur);
+  sauver(S.collection);
+  oterPetite();
+  revelerPaquet({ titre: `${REGLES.pass.nom} débloqué`, boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [{ icone: 'pass', titre: `${REGLES.pass.nom} débloqué !`, texte: 'Prends tes récompenses et fais les quêtes du pass' }] }], ouvert: false, sansRecap: true }, () => { majAffichageMonde(); fenetrePass(); });
+}
+
 // ---------- La fiche d'une carte : « la carte équipée » (étape C, Corentin 10/12/2026) ----------
 // Le dessin et les boutons sont dans fiche-monde.ts. `retour` : où ramène la croix (le tapis de l'équipe, ou un
 // présentoir : celui de la collection). Un volet (objets, buffs, style, fiche détaillée…) se pose par-dessus.
@@ -995,6 +1048,7 @@ function ouvrirPresentoir(cle: string, rang?: number) {
   ouiPresentoir = null;
   if (cle === 'equipe') return fenetreEquipe(); // le tapis de l'équipe : après le choix d'un lutteur, ou par sa croix
   if (cle === 'club') return fenetreClub(); // le mur des places : après un recrutement, ou par la croix d'une fiche
+  if (cle === 'pass') return fenetrePass(); // le chemin du pass : par la croix d'un palier ouvert en grand
   const P0 = PRESENTOIRS[cle]?.();
   if (!P0) return;
   if (P0 instanceof Promise) return void P0.then((P) => { if (couche) montrerPresentoir(cle, P, rang); });

@@ -329,6 +329,30 @@ async function essayerLieu(lieu) {
         vus.choix++; vus.quetes = (vus.quetes ?? 0) + 1;
         continue;
       }
+      if (action === 'pass') { // le Pass Lutteur sur le monde (étape C) : le chemin des paliers, un palier en grand
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        const tientP = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+        verifier(await p.$('.pa-pass') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : le Pass ne s'ouvre pas sur le monde`);
+        verifier((await p.$$('.pa-chemin .pa-ligne')).length > 0 && await tientP(), `${ou} → ${boutons[i]} : le chemin du pass est vide, ou déborde`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-pass`);
+        await p.tap('[data-pa-page]:not([disabled])'); await pause(400);
+        verifier(await tientP(), `${ou} → ${boutons[i]} : la page suivante du chemin déborde`);
+        await (await p.$$('.pa-ligne'))[0].tap(); await pause(900);
+        verifier(await p.$('.pa-grand') && await tientP(), `${ou} → ${boutons[i]} : le palier touché ne s'ouvre pas en grand, ou déborde`);
+        await controle(`${ou} → ${boutons[i]} (palier)`);
+        await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(700);
+        verifier(await p.$('.pa-pass'), `${ou} → ${boutons[i]} : la croix du palier ne ramène pas au chemin`);
+        await p.tap('[data-pa-onglet="quetes"]'); await pause(400);
+        verifier(await p.$('.pa-quetes') && await tientP(), `${ou} → ${boutons[i]} : les quêtes du pass ne s'affichent pas, ou débordent`);
+        await p.tap('[data-pa-onglet="chemin"]'); await pause(300);
+        await p.tap('.pa-pass [data-mp-fermer]'); await pause(500);
+        const apresP = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.pass = (vus.pass ?? 0) + 1;
+        continue;
+      }
       if (action === 'club') { // Mon Club sur le monde (étape C) : le mur des places, ou le chemin des paliers
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         const tientC = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
@@ -414,6 +438,7 @@ async function essayerLieu(lieu) {
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
+      if (['rivalMonde', 'rivalMondeEquipe'].includes(action)) continue; // le Rival lance un vrai combat (règles testées dans tests/rival)
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);

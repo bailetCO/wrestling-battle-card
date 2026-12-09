@@ -52,7 +52,7 @@ export const BATIMENTS: Batiment[] = [
   // Easter egg (Corentin, 08/12/2026) : un casier cadenassé caché derrière le Vestiaire. Il ne s'ouvre que pour la
   // récompense de la quête mystère du gardien (src/moteur/quete-mystere.ts, `remise`).
   { ...maison('casier-13', 'Casier n° 13', null, -15.6, 0, 0.9, 0.9, 1.9, 'ouest', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
-  maison('kiosque', 'Kiosque du Pass', '#pass', -8.5, 8.6, 3.6, 3.6, 3, 'est', { rond: true, verbe: 'Voir' }),
+  maison('kiosque', 'Kiosque du Pass', null, -8.5, 8.6, 3.6, 3.6, 3, 'est', { rond: true, choix: [{ nom: 'Voir le Pass Lutteur', action: 'pass' }] }),
   // Le Port : la Carte de l'archipel (voyage rapide) et le Calendrier des bateaux (src/moteur/voyage.ts). Il est au
   // fond de la rade de l'ouest : la Navette à sa gauche, le bateau des événements à sa droite, le ponton entre les deux.
   maison('port', 'Port', null, -28, 1.4, 4, 3, 2.2, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }, { nom: 'Calendrier des bateaux', action: 'calendrier' }] }),
