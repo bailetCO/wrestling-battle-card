@@ -549,5 +549,6 @@
   {"id": "monde-icones-planche", "niveau": "planche", "fichier": "generations/monde-icones/planche.png", "date": "2026-12-09T01:55"},
   {"id": "combat3d-parade", "niveau": "technique-parade", "fichier": "generations/combat-3d/technique-parade.png", "date": "2026-12-09T01:59"},
   {"id": "monde-rival", "niveau": "rival", "fichier": "generations/monde-createurs/rival.png", "date": "2026-12-09T02:08"},
-  {"id": "expressions-2-rival", "niveau": "rival-expressions-2", "fichier": "generations/monde-expressions/rival-expressions-2.png", "date": "2026-12-09T02:15"}
+  {"id": "expressions-2-rival", "niveau": "rival-expressions-2", "fichier": "generations/monde-expressions/rival-expressions-2.png", "date": "2026-12-09T02:15"},
+  {"id": "expressions-rival", "niveau": "rival-expressions", "fichier": "generations/monde-expressions/rival-expressions.png", "date": "2026-12-09T02:17"}
 ]
