@@ -140,3 +140,6 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   « Coco dans le bunker », « Coco bâtisseur », « Coco tour du monde » ; une illustration pleine carte et un cadre peint
   (centre vert #00FF00) par carte, page https://claude.ai/artifact/CD1W6DiD7uygKghSyg4fLz (aucune photo).
   Sorties : `generations/secret-cocoach/`.
+- `monde-maman-coco.json` : la Maman de Coco du monde ouvert (10/12/2026) : fiche personnage, 6 expressions, et les
+  2 objets de Coco sans image (chapeau de paille, lunettes connectées), page https://claude.ai/artifact/S62S5ZhnofghyYrhrpoNgc
+  (aucune photo). Page à part : le lot `monde-expressions.json` a besoin d'images absentes de la branche monde-ouvert.

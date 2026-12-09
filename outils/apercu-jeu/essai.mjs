@@ -330,6 +330,31 @@ async function essayerLieu(lieu) {
         vus.choix++; vus.quetes = (vus.quetes ?? 0) + 1;
         continue;
       }
+      if (action === 'ramasser') { // une affaire de Coco : on la ramasse, un mot confirme, l'objet disparaît de la carte
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        verifier(/Trouvé/.test(await p.evaluate(() => document.querySelector('.monde-carte')?.innerText ?? '')), `${ou} → ${boutons[i]} : rien ne confirme le ramassage`);
+        verifier((await p.evaluate(() => window.__caches())).includes(o.id), `${ou} → ${boutons[i]} : l'objet ramassé reste sur la carte`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-ramasse`);
+        await p.tap('.monde-carte .monde-croix'); await pause(600);
+        vus.choix++;
+        continue;
+      }
+      if (action === 'mamanRendre') { // la Maman de Coco : la récompense s'ouvre sur place (sachet), comme un cadeau
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap();
+        await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note(`${ou} → ${boutons[i]} : la récompense ne s'ouvre pas`));
+        await ouvrirSachet(`${lieu.id}-${o.id}-rendu`, true);
+        vus.choix++;
+        continue;
+      }
+      if (action === 'codeCreateur') { // le code créateur sur le monde : une petite fenêtre, sans quitter le lieu
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        verifier(await p.$('.cc-code') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : la fenêtre du code créateur ne s'ouvre pas sur le monde`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-code`);
+        await p.tap('.cc-code [data-mp-fermer]'); await pause(700);
+        verifier(!(await p.$('.cc-code')), `${ou} → ${boutons[i]} : la croix ne ferme pas la fenêtre du code`);
+        vus.choix++;
+        continue;
+      }
       if (action === 'pass') { // le Pass Lutteur sur le monde (étape C) : le chemin des paliers, un palier en grand
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
         const tientP = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
