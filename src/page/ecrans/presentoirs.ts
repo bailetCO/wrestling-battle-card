@@ -18,7 +18,10 @@ import { STAND_YALOUZ, acheterObjetYalouz, objetsYalouz, prixObjetYalouz } from 
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { modeNemea } from './boutique-objets';
 import { NIVEAUX, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
-import { possede, sauver } from '../collection';
+import { possede, sauver, debloquerLegendaire, defPossede, enFragment, etoilesDe, fusionPrete, fusionner, legendaireDe, nbEtoiles, prixFusion } from '../collection';
+import { ACTIONS, LUTTEURS, NATIONS, coutAction, nomLocal, type IdAction } from '../../moteur';
+import { ICONE } from '../textes';
+import { histoire, quete } from './progression';
 import { ajouterEquipe, choisirCoach, coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
 import { serieDe, type IdSerie } from '../series';
 import { cartes } from './collection';
@@ -342,9 +345,138 @@ function collection(): Presentoir {
   };
 }
 
+// ---------- La Forge (Corentin, 10/12/2026) : la fusion des cartes sur le monde ----------
+// Une carte au centre, ce qu'il lui faut pour monter (doubles et pièces), son bouton. Les cartes prêtes sont en tête.
+// « Tout fusionner » : seulement les montées de rareté que les pièces peuvent payer (comme sur l'ancienne page).
+// Une étoile (carte Champion du Monde) se pose en deux temps : on choisit l'action, puis on confirme.
+const cartesFusion = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH].map((l) => [l.id, l])).values()].filter((l) => nbExemplaires(S.collection, l.id) > 0);
+const doublesPrets = (id: string) => { const f = prochaineFusion(S.collection, id); return !!f && f.doublesDispo >= f.doublesNecessaires; };
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const recu = (titre: string, ids: string[], nouvelles: string[] = []): Achat => ({ titre, echange: true, boosters: [{ type: 'recompense', cartes: ids, nouvelles }] });
+let etoilePour: string | null = null; // la carte dont on choisit l'action à étoiler
+function aideFusion(): string {
+  const E = R.fusion.exemplairesParNiveau, P = R.fusion.prixPieces;
+  return `<h3>La fusion</h3><p class="note">Chaque fusion fait monter la carte d’une rareté, jusqu’à Champion du Monde. Il faut des doubles et des pièces :</p>
+    <p class="note">Rare : ${E.commune} cartes, ${P.rare} pièces. Épique : ${E.rare} cartes, ${P.epique} pièces. Légendaire : ${E.epique} cartes, ${P.legendaire} pièces. Champion du Monde : ${E.legendaire} cartes, ${P.champion} pièces.</p>
+    <p class="note">Une carte Champion du Monde gagne ensuite des étoiles : ${R.fusion.doublesParEtoile} doubles et ${P.etoile} pièces pour baisser de 1 le coût d’une action (3 étoiles au plus par action).</p>`;
+}
+function fusion(): Presentoir {
+  const c = S.collection, nb = (l: DefLutteur) => nbExemplaires(c, l.id);
+  const miens = cartesFusion().sort((a, b) => Number(fusionPrete(c, b.id)) - Number(fusionPrete(c, a.id)) || Number(doublesPrets(b.id)) - Number(doublesPrets(a.id)) || nb(b) - nb(a));
+  const pretesGrade = () => cartesFusion().filter((l) => prochaineFusion(c, l.id)?.type === 'grade' && doublesPrets(l.id));
+  let reste = c.dollars;
+  const lot = pretesGrade().filter((l) => { const p = prixFusion(prochaineFusion(c, l.id)); if (p > reste) return false; reste -= p; return true; });
+  const prixLot = c.dollars - reste;
+  const articles: ArticlePresentoir[] = miens.map((l) => {
+    const f = prochaineFusion(c, l.id), niv = niveauDe(l.id), assez = doublesPrets(l.id);
+    const but = !f ? '' : f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(c, l.id)})`;
+    return {
+      id: l.id, nom: l.nom, prix: prixFusion(f), pris: !assez, mini: miniDe(l), visuel: miniCarteLutteur(l, '', '', niv),
+      libre: f?.type === 'etoile', // une étoile : on choisit d'abord l'action (une étape, pas encore un achat)
+      sous: f ? `${but} · ${Math.min(f.doublesDispo, f.doublesNecessaires)}/${pluriel(f.doublesNecessaires, 'double')}` : `${NOM_RARETE[niv]} · au maximum`,
+      etiquette: !f ? 'Au maximum' : !assez ? `Encore ${pluriel(f.doublesNecessaires - f.doublesDispo, 'double')}` : `${f.type === 'etoile' ? 'Étoile' : 'Fusionner'} · ${prixFusion(f)} ${piece()}`,
+      acheter: () => {
+        if (f?.type === 'etoile') { etoilePour = l.id; return { suite: 'fusion-etoile' }; }
+        const erreur = fusionner(c, l.id);
+        if (erreur) return erreur;
+        sauver(c); quete({ type: 'fusion', etoile: false }); histoire({ type: 'fusion', id: l.id });
+        return recu(`${l.nom} : ${NOM_RARETE[niveauDe(l.id)]} !`, [l.id]);
+      },
+    };
+  });
+  if (lot.length > 1) articles.unshift({
+    id: '@tout', nom: 'Tout fusionner', sous: `${pluriel(lot.length, 'carte')} prêtes à monter d’une rareté`, prix: prixLot,
+    mini: `<span class="mp-tout-mini">×${lot.length}</span>`,
+    visuel: `<span class="mp-pile">${lot.slice(0, 3).map((l) => miniCarteLutteur(l, '', '', niveauDe(l.id))).join('')}</span>`,
+    acheter: () => ({
+      bouton: 'Tout fusionner', confirmer: `Fusionner ${pluriel(lot.length, 'carte')} pour ${prixLot} pièces ? Les étoiles se choisissent une par une.`,
+      oui: () => {
+        const faites: string[] = [];
+        for (let tour = 0; tour < 10; tour++) {
+          const prets = pretesGrade();
+          if (!prets.length) break;
+          for (const l of prets) { if (fusionner(c, l.id)) continue; faites.push(l.id); quete({ type: 'fusion', etoile: false }); histoire({ type: 'fusion', id: l.id }); }
+        }
+        if (!faites.length) return 'Aucune fusion possible pour l’instant.';
+        sauver(c);
+        return recu(`${pluriel(faites.length, 'fusion')} !`, [...new Set(faites)]);
+      },
+    }),
+  });
+  return {
+    titre: 'Fusion', ruban: true, articles, aide: aideFusion(),
+    vide: 'Tu n’as encore aucune carte. Ouvre des boosters à la Boutique, puis reviens à la Forge.',
+    pastilles: pastille('Prêtes', String(miens.filter((l) => fusionPrete(c, l.id)).length)) + pastille('Mes cartes', String(miens.length)),
+  };
+}
+function fusionEtoile(): Presentoir {
+  const c = S.collection, id = etoilePour, f = id ? prochaineFusion(c, id) : null;
+  if (!id || !f || f.type !== 'etoile' || f.doublesDispo < f.doublesNecessaires) return fusion();
+  const def = defPossede(c, id), et = etoilesDe(c, id), M = R.fusion.etoilesMaxParAction, prix = prixFusion(f);
+  return {
+    titre: `Étoile : ${def.nom}`, retour: 'fusion', aide: aideFusion(),
+    pastilles: pastille('Doubles', `${f.doublesDispo} / ${f.doublesNecessaires}`) + pastille('Étoiles', `★${nbEtoiles(c, id)}`),
+    articles: f.actions.map((a: IdAction) => {
+      const fam = ACTIONS[a].famille, cout = coutAction(def, a), apres = Math.max(R.fusion.coutMinimum, cout - 1), nom = nomLocal(def.nation, a);
+      return {
+        id: a, nom, prix, etiquette: `Poser l’étoile · ${prix} ${piece()}`, sous: `Coût ${cout} → ${apres} · ${'★'.repeat(et[a] ?? 0)}${'☆'.repeat(M - (et[a] ?? 0))}`,
+        visuel: `<span class="mp-action"><span class="ico f-${fam}">${ICONE[fam]}</span><b>${cout} → ${apres}</b></span>`,
+        acheter: () => ({
+          bouton: 'Poser l’étoile', confirmer: `Une étoile sur ${nom} : son coût passe de ${cout} à ${apres}. ${f.doublesNecessaires} doubles et ${prix} pièces.`,
+          oui: () => {
+            const erreur = fusionner(c, id, a);
+            if (erreur) return erreur;
+            sauver(c); quete({ type: 'fusion', etoile: true }); histoire({ type: 'fusion', id });
+            return recu(`Étoile sur ${nom} !`, [id]);
+          },
+        }),
+      };
+    }),
+  };
+}
+
+// Fragments de légende : un double d'une nation devient 1 fragment de sa légendaire ; assez de fragments la débloquent.
+function fragments(): Presentoir {
+  const c = S.collection, N = R.collection.fragmentsPourLegendaire;
+  const articles: ArticlePresentoir[] = NATIONS.flatMap((n) => {
+    const leg = legendaireDe(n.id);
+    if (!leg) return [];
+    const frag = c.fragments[n.id] ?? 0;
+    // Le double proposé : celui de la nation qu'on a en plus grand nombre (jamais le dernier exemplaire).
+    const double = LUTTEURS.filter((l) => l.nation === n.id && nbExemplaires(c, l.id) >= 2).sort((a, b) => nbExemplaires(c, b.id) - nbExemplaires(c, a.id))[0];
+    if (!frag && !double) return [];
+    const pret = frag >= N;
+    return [{
+      id: n.id, nom: `${n.nom} · ${leg.nom}`, prix: 0, libre: true, pris: !pret && !double,
+      sous: `${Math.min(frag, N)}/${N} fragments${possede(c, leg.id) ? ' · déjà dans ta collection' : ''}`,
+      etiquette: pret ? 'Débloquer la légende' : double ? `+1 fragment (un double de ${double.nom.split(' ')[0]})` : 'Pas de double',
+      mini: `<span class="vignette">${vignette(leg, 'legendaire')}</span>`, visuel: miniCarteLutteur(leg, '', '', 'legendaire'),
+      acheter: (): Achat => {
+        if (pret) {
+          const nouvelle = !possede(c, leg.id), erreur = debloquerLegendaire(c, n.id);
+          if (erreur) return erreur;
+          sauver(c); quete({ type: 'fragments' });
+          return recu('Légende !', [leg.id], nouvelle ? [leg.id] : []);
+        }
+        const erreur = enFragment(c, double.id);
+        if (erreur) return erreur;
+        sauver(c); histoire({ type: 'fragment' });
+        const n2 = c.fragments[n.id] ?? 0;
+        return { titre: 'Double transformé', echange: true, boosters: [{ type: 'recompense', cartes: [], nouvelles: [], objets: [{ icone: 'fragment', titre: 'Fragment de légende', texte: `${Math.min(n2, N)}/${N} pour ${leg.nom}` }] }] };
+      },
+    }];
+  });
+  return {
+    titre: 'Fragments de légende', articles, sansSolde: true, ruban: articles.length > 4,
+    vide: 'Il te faut des doubles pour gagner des fragments de légende.',
+    pastilles: pastille('Pour une légende', `${N} fragments`),
+    aide: `<h3>Fragments de légende</h3><p class="note">Transforme un double d’une nation en 1 fragment de sa carte Légendaire. ${N} fragments la débloquent. Ton dernier exemplaire d’une carte n’est jamais transformé.</p>`,
+  };
+}
+
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

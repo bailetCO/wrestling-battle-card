@@ -4724,3 +4724,15 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .mp-tourner button:disabled { opacity: 0.3; }
 .mp-tourner .mp-compte { margin: 0; min-width: 96px; text-align: center; }
 .mp-en-classeur .mp-pastilles { margin-top: 8px; min-height: 0; }
+
+/* La Forge en présentoir : la pile de « Tout fusionner », et l'action à étoiler. */
+.mp-pile { position: relative; display: block; aspect-ratio: 5 / 7; }
+.mp-pile .mini-carte { position: absolute; inset: 0; width: 100%; }
+.mp-pile .mini-carte:nth-child(1) { transform: rotate(-9deg) translate(-12%, 2%); }
+.mp-pile .mini-carte:nth-child(2) { transform: rotate(8deg) translate(12%, 2%); }
+.mp-pile .mini-carte:last-child { transform: none; }
+.mp-tout-mini { display: grid; place-items: center; width: 100%; height: 100%; background: #e8b64c; color: #061127; font: 800 15px var(--police); }
+.mp-action { display: grid; justify-items: center; gap: 12px; padding: 26px 0; }
+.mp-action .ico { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font-size: 60px; border: 3px solid #e8b64c; background: rgba(6, 17, 39, 0.8); }
+.mp-action .ico svg { width: 64px; height: 64px; }
+.mp-action b { font: 800 30px var(--police); color: #f0c85a; text-shadow: 0 2px 6px #000; }

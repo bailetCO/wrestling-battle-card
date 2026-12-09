@@ -281,7 +281,7 @@ export const LIEUX: Record<string, Lieu> = {
     perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
   ]), dehors: { lieu: 'ile', objet: 'bunker' } },
   forge: salle('forge', 'Forge', 12, 10, [
-    maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),
+    maison('forge-enclume', 'Enclume', null, -1.5, -3.2, 1.6, 1, 1, 'sud', { choix: [{ nom: 'Fusionner mes cartes', action: 'presentoir', arg: 'fusion' }, { nom: 'Fragments de légende', action: 'presentoir', arg: 'fragments' }] }),
     perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),
   ]),
 };

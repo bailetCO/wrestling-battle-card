@@ -238,12 +238,13 @@ async function essayerLieu(lieu) {
         verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
         verifier(await p.evaluate(() => !!document.querySelector('.monde-toile') && document.querySelector('.monde-toile').getBoundingClientRect().height > 0), `${ou} → ${boutons[i]} : le monde n'est plus derrière`);
         verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : le présentoir déborde de l'écran`);
-        verifier((await p.$$('.mp-points i')).length >= 2 || await p.$('.mp-compte'), `${ou} → ${boutons[i]} : moins de deux articles`);
+        const seul = !(await p.$('.mp-f-avant')) && !(await p.$('.mp-f-apres')); // un seul élément (une seule légende en vue) : rien à faire glisser
+        if (seul) vus.presentoirSeul = (vus.presentoirSeul ?? 0) + 1;
         await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}`);
         const nomAvant = await p.textContent('.mp-bas h3');
         const fleche = (await p.$('.mp-f-avant')) ?? (await p.$('.mp-f-apres'));
-        await fleche.tap(); await pause(500);
-        verifier((await p.textContent('.mp-bas h3')) !== nomAvant, `${ou} → ${boutons[i]} : la flèche ne change pas de sachet`);
+        if (fleche) { await fleche.tap(); await pause(500); }
+        verifier(seul || (await p.textContent('.mp-bas h3')) !== nomAvant, `${ou} → ${boutons[i]} : la flèche ne change pas de sachet`);
         await p.tap('.mp-aide-bouton[data-mp-aide]'); await pause(400);
         verifier(await p.$('.mp-aide'), `${ou} → ${boutons[i]} : le « ? » n'ouvre pas les explications`);
         await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-aide`);
@@ -256,6 +257,7 @@ async function essayerLieu(lieu) {
         if (await p.$('[data-mp-acheter][disabled]')) { vus.presentoirFerme = (vus.presentoirFerme ?? 0) + 1; verifier(!(await p.$('body > .voile')), `${ou} → ${boutons[i]} : une fenêtre de l'ancien jeu s'ouvre`); }
         else if (await p.$('[data-mp-acheter][data-mp-libre]')) { // une étape (le Mercato : le double qu'on donne), pas un achat
           await p.tap('[data-mp-acheter]'); await pause(700);
+          if (await p.$('body > .revelation')) { await ouvrirSachet(`${lieu.id}-${o.id}-libre${i + 1}`); await pause(500); vus.presentoirLibre = (vus.presentoirLibre ?? 0) + 1; } // un geste sans prix (un fragment de légende) : sa récompense s'ouvre
           verifier(await p.$('.monde-presentoir') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'étape suivante ne s'ouvre pas`);
           verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : l'étape suivante déborde de l'écran`);
           await controle(`${ou} → ${boutons[i]} (étape 2)`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-etape2`);
@@ -288,6 +290,7 @@ async function essayerLieu(lieu) {
         if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900); }
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : après l'achat, on ne revient pas au présentoir`);
         await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);
+        if (await p.$('.monde-presentoir [data-mp-fermer]')) { await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500); } // la croix d'une étape ramène d'abord au présentoir d'avant
         const apresP = await etat();
         verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
         verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);

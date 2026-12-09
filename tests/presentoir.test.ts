@@ -128,3 +128,16 @@ test('Ma collection : les Casiers et le Vestiaire l’ouvrent en présentoir à 
   assert.ok(monde.includes('data-mp-classeur') && monde.includes('function fenetreClasseur('), 'le monde sait montrer le classeur');
   assert.ok(monde.includes("if ('fiche' in achat) { dernierRang[cle] = r; return fenetreFiche(achat.fiche, cle); }"), 'la fiche ramène à la collection, au même endroit');
 });
+
+test('Forge : l’Enclume ouvre la fusion et les fragments en présentoir, sans ancienne page', () => {
+  const enclume = LIEUX.forge.objets.find((b) => b.id === 'forge-enclume')!;
+  assert.deepEqual(choixDe(enclume).map((c) => [c.action, c.arg, c.ecran]), [['presentoir', 'fusion', undefined], ['presentoir', 'fragments', undefined]]);
+  assert.equal(Object.values(LIEUX).flatMap((l) => l.objets).filter((b) => b.ecran === '#fusion').length, 0, 'plus aucun élément n’ouvre l’ancienne page Fusion');
+  const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  for (const cle of ['fusion', "'fusion-etoile': fusionEtoile", 'fragments']) assert.ok(contenu.slice(contenu.indexOf('export const PRESENTOIRS')).includes(cle), `présentoir ${cle} absent`);
+  // Les règles restent celles du jeu : le présentoir appelle la même fusion, et une étoile se confirme avant d'être posée.
+  assert.ok(contenu.includes('fusionner(c, l.id)') && contenu.includes('fusionner(c, id, a)') && contenu.includes('enFragment(c, double.id)') && contenu.includes('debloquerLegendaire(c, n.id)'));
+  const etoile = contenu.slice(contenu.indexOf('function fusionEtoile'), contenu.indexOf('// Fragments de légende'));
+  assert.ok(etoile.includes("confirmer: `Une étoile sur"), 'l’étoile se confirme (jamais posée sur une action touchée trop vite)');
+  assert.ok(contenu.includes("if (f?.type === 'etoile') { etoilePour = l.id; return { suite: 'fusion-etoile' }; }"), 'une étoile passe par le choix de l’action');
+});

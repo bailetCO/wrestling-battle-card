@@ -58,3 +58,9 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 
 - Présentoir à ruban `collection` (presentoirs.ts) + classeur (`fenetreClasseur`, monde.ts). Casiers et « Ma collection » branchés.
 - **Pas encore replacé depuis l'ancienne page Collection** (à décider avec Corentin) : code créateur, cartes des amis, inventaire des objets, amélioration d'une carte (quête de Noël), habiller un style de série, fusion des doubles.
+
+## Forge (fait le 10/12)
+
+- Présentoirs `fusion`, `fusion-etoile`, `fragments` (presentoirs.ts). L'Enclume ne renvoie plus vers `#fusion`.
+- Non repris de l'ancienne page : l'animation de fusion (doubles qui glissent, éclair). La carte montée s'ouvre en sachet de récompense.
+- Tony (fusion des objets) : inchangé, c'est déjà une fenêtre.
