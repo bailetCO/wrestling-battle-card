@@ -220,7 +220,7 @@ export const HUMEURS_MONDE = [...HUMEURS_BASE, ...HUMEURS_SUITE] as const;
 export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // Les personnages dont les six expressions de base sont dans le jeu (public/createurs/<nom>/expressions/, posées par
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
-export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
+export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
 export const EXPRESSIONS_SUITE: readonly string[] = [];
 // L'expression qui va avec une phrase, d'après ses mots (REGLES.monde.humeurs). Aucun mot reconnu : neutre.
