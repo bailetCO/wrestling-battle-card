@@ -72,6 +72,7 @@ const VISAGES: Record<string, string> = {
   'evenement-jo': 'jo/noel/visage', 'sable-christophe': 'christophe/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
   // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
+  'club-arbitre': 'arbitre-club/visage', 'competition-commentateur': 'commentateur/visage', 'lutteurs-commentateur': 'commentateur/visage',
   'montagne-yalouz': 'yalouz/expressions/neutre', 'montagne-yanis': 'yanis/expressions/neutre',
 };
 // Les lutteurs du jeu qui gardent un pont : leur visage est celui de leur carte ; `qui` : le nom de leurs planches.
@@ -481,8 +482,10 @@ function agir(c: Choix, titre: string) {
   }
 }
 
-function ouvrirPetite(f: Petite) {
+function ouvrirPetite(f0: Petite) {
   if (!couche) return;
+  // Le personnage devant le joueur garde son visage dans toutes ses fenêtres (leçons, avis, partage…).
+  const f: Petite = !f0.visage && !f0.image && devantMoi && f0.nom === devantMoi.nom && visageDe(devantMoi.id) ? { ...f0, visage: visageDe(devantMoi.id) } : f0;
   const sig = JSON.stringify(f);
   if (petite && sig === signature) return;
   oterPetite();
