@@ -552,3 +552,11 @@ src/monde/scene.ts ; la barrière d'un gardien ne bouge pas, seul son corps marc
 rival qui apparaît là où il y a du nouveau ; le personnage d'événement qui court d'île en île.
 À SAVOIR : le robot complet (`node outils/apercu-jeu/essai.mjs` sans SCENES=1) s'arrête dès le départ sur la fenêtre
 « Qui es-tu, Coach ? » (déjà le cas avant la promenade) ; l'essai par scènes (SCENES=1 LUTTEURS=1) passe sans défaut.
+
+Corentin (9 décembre, QCM rival et personnage d'événement) : aperçu en ligne mis à jour avec la promenade.
+- Rival : un seul personnage, nouveau (nom et portrait à créer, fiche de prompt à préparer). Il apparaît devant une
+  nouveauté, défie le joueur, et reste là si le joueur perd ; à la nouveauté suivante, il se déplace devant elle.
+- Personnage d'événement : battu sur une île, il file sur la suivante ; en attendant, il court sur l'île en faisant
+  son tour complet (il peut changer de sens ou se reposer de temps en temps).
+- Essai : un événement fictif dans une scène de l'aperçu (rien dans le vrai calendrier).
+NON CODÉ : plan présenté à Corentin, accord attendu.
