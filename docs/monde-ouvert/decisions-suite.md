@@ -430,3 +430,8 @@ suffisamment d'expressions) ; si besoin créer de nouvelles images ». Codé : l
 « 6 expressions de plus » ajoutées au lot `monde-expressions.json` (même page). Les 4 planches 1 manquantes (Pedro,
 Cocoach, Marwan, Johnny) : la session locale s'en charge. Idée en attente de ses réponses : dialogues en bulle de
 discussion, personnage détouré posé sur la bulle (plan proposé, 3 questions posées).
+
+Corentin (9 décembre), dialogues en bulles : personnage qui parle à gauche (oui), « mon personnage s'affiche à droite
+dans une bulle de réponse avec les choix ». Maquette codée (portraits détourés, deux bulles), aperçu en ligne pas encore
+mis à jour. Sans réponse pour l'instant : couleurs (gardé bleu nuit et doré), personnages sans planche (visage rond sur
+la bulle), bâtiments sans personnage (ancienne fenêtre), avatar du joueur (aventurier par défaut, non validé).

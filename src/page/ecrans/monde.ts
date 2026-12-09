@@ -482,7 +482,13 @@ function ouvrirPetite(f: Petite) {
   // Un personnage qui a un visage le montre à la place de l'image du haut : la fenêtre reste basse.
   const bandeau = !!f.image && !f.portrait && !bannieres && !f.visage;
   carte.classList.toggle('mc-sans-image', !bandeau);
-  if (!bandeau) carte.append(croix);
+  // Dialogue en bulles (Corentin, 09/12/2026) : quand un personnage parle, sa phrase est dans une bulle de discussion,
+  // son buste détouré posé dessus à gauche ; les choix du joueur sont dans sa bulle de réponse, son buste à droite.
+  const bulles = !bandeau && !!(f.visage || (f.image && f.portrait));
+  carte.classList.toggle('mc-bulles', bulles);
+  const corps = bulles ? document.createElement('div') : carte;
+  if (bulles) { corps.className = 'mc-bulle'; carte.append(corps); }
+  if (!bandeau) corps.append(croix);
   if (f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
     const img = document.createElement('img');
     // Un portrait (cadeau, félicitations…) prend lui aussi l'expression qui va avec la phrase, s'il en a une.
@@ -492,7 +498,7 @@ function ouvrirPetite(f: Petite) {
     img.alt = '';
     // Image absente : le petit visage rond à la place de l'expression, sinon la fenêtre reste lisible sans elle.
     img.addEventListener('error', () => { if (img.classList.contains('mc-expression')) { img.classList.remove('mc-expression'); img.src = image; } else img.remove(); });
-    carte.append(img);
+    corps.append(img);
   }
   // Le visage du créateur qui incarne le personnage, en plus de l'image de sa fenêtre.
   if (f.visage && !f.portrait) {
@@ -501,12 +507,12 @@ function ouvrirPetite(f: Petite) {
     const expression = expressionDe(f.visage, f.humeur ?? humeurDuTexte(f.texte)), visage = f.visage;
     v.className = expression ? 'mc-portrait mc-expression' : 'mc-portrait'; v.src = expression ?? visage; v.alt = '';
     v.addEventListener('error', () => { if (v.classList.contains('mc-expression')) { v.classList.remove('mc-expression'); v.src = visage; } else v.remove(); });
-    carte.append(v);
+    corps.append(v);
   }
   const nom = document.createElement('h2');
   nom.textContent = f.nom;
-  carte.append(nom);
-  if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; carte.append(t); }
+  corps.append(nom);
+  if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
   if (f.choix.length) {
     const liste = document.createElement('div');
     liste.className = 'mc-choix';
@@ -520,7 +526,14 @@ function ouvrirPetite(f: Petite) {
       b.addEventListener('click', () => agir(c, f.nom));
       liste.append(b);
     }
-    carte.append(liste);
+    if (bulles) {
+      const reponse = document.createElement('div'), moi = document.createElement('img');
+      reponse.className = 'mc-reponse';
+      moi.className = 'mc-joueur'; moi.src = `${IMG}ui/joueur-buste.webp`; moi.alt = '';
+      moi.addEventListener('error', () => { moi.remove(); reponse.classList.add('mc-sans-joueur'); });
+      reponse.append(moi, liste);
+      carte.append(reponse);
+    } else carte.append(liste);
   }
   if (bandeau) carte.append(croix);
   voile.append(carte);

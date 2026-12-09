@@ -4253,6 +4253,24 @@ body.monde-fenetre .monde-plan { display: none; }
 .monde-carte .mc-choix button { min-height: 50px; padding: 10px 14px; border: 0; border-radius: 14px; background: #f2a33a; color: #061127; font: 800 17px/1.2 system-ui, -apple-system, sans-serif; }
 .monde-croix { width: 44px; height: 44px; padding: 0; border: 2px solid #e8b64c; border-radius: 50%; background: #061127; color: #eef2f8; font: 800 18px/1 system-ui, -apple-system, sans-serif; cursor: pointer; }
 .monde-carte > .monde-croix { position: absolute; top: 8px; right: 8px; }
+/* Dialogue en bulles (Corentin, 09/12/2026) : la bulle du personnage (buste détouré posé dessus, à gauche), puis la
+   bulle de réponse du joueur (ses choix, son buste à droite). */
+.monde-voile .monde-carte.mc-bulles.mc-bulles { display: grid; gap: 30px; padding: 58px 0 12px; max-height: none; overflow: visible; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0; box-shadow: none; border-radius: 0; }
+.mc-bulle, .mc-reponse { position: relative; box-sizing: border-box; border-radius: 22px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+.mc-bulle { margin-right: 26px; padding: 12px 14px 14px; min-height: 76px; background: #0e2a5a; border: 2px solid #e8b64c; }
+.mc-bulle::after, .mc-reponse::after { content: ''; position: absolute; bottom: -11px; width: 18px; height: 18px; background: inherit; border: inherit; border-top-color: transparent; border-left-color: transparent; transform: rotate(45deg); border-radius: 0 0 4px 0; }
+.mc-bulle::after { left: 38px; }
+.mc-reponse::after { right: 38px; }
+.monde-carte.mc-bulles .mc-bulle > .monde-croix { position: absolute; top: 8px; right: 8px; float: none; margin: 0; }
+.monde-carte.mc-bulles .mc-bulle h2 { margin-right: 46px; }
+.monde-carte .mc-bulle .mc-portrait { margin: -26px 12px 4px -4px; }
+.monde-carte .mc-bulle .mc-portrait.mc-expression { width: 118px; height: 118px; margin: -60px 10px 2px -8px; border: 0; border-radius: 0; background: none; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+.mc-bulle::before { content: ''; display: block; }
+.mc-reponse { margin-left: 26px; padding: 12px 104px 12px 12px; min-height: 74px; background: #1a4690; border: 2px solid #9cc2ff; }
+.mc-reponse.mc-sans-joueur { padding-right: 12px; }
+.monde-carte .mc-reponse .mc-choix { padding-top: 0; }
+.mc-joueur { position: absolute; right: 4px; top: -36px; width: 104px; height: 104px; object-fit: contain; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); pointer-events: none; }
+
 /* Sans illustration en bandeau : le texte contourne la croix au lieu de passer dessous. */
 .monde-carte.mc-sans-image > .monde-croix { position: static; float: right; margin: -6px -6px 4px 10px; }
 .monde-carte.mc-sans-image h2 { margin-right: 0; }
