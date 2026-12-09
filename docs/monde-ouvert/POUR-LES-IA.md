@@ -1,0 +1,90 @@
+# Wrestling Battle Card : le monde ouvert, fiche à lire (personnes et IA)
+
+Fiche d'entrée pour toute personne ou toute IA qui veut donner son avis sur le **monde ouvert** de Wrestling Battle Card
+(code, design, stratégie du jeu). Écrite le 10/12/2026 à la demande de Corentin, l'auteur du jeu. Tenue à jour à
+chaque étape du chantier.
+
+## 1. En deux phrases
+
+Wrestling Battle Card (WBC) est un jeu de cartes de **lutte olympique** jouable dans le navigateur, sur téléphone
+d'abord. Le **monde ouvert** est sa nouvelle version : au lieu d'un accueil à boutons, le joueur promène son coach
+dans un archipel des Caraïbes en 3D (vue de dessus), parle aux personnages et entre dans les bâtiments ; chaque
+section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre **sur le monde**, sans changer de page.
+
+## 2. Où le voir
+
+- **Aperçu jouable** (une partie d'essai : coach « Testeur », tout débloqué, 5 000 pièces, coupé de tout serveur) :
+  https://claude.ai/artifact/TFeZA9tQ2LkHK3kqMrkJQY (lien public quand Corentin l'a partagé).
+- **Le code** : dépôt public https://github.com/bailetco/wrestling-battle-card, **branche `monde-ouvert`**
+  (la branche `main` est le jeu actuellement en ligne ; le monde ouvert n'y est pas encore).
+- **Photos** (téléphone, 390 × 844) : le dossier [`photos/`](photos/) à côté de cette fiche.
+
+| Photo | Ce qu'on voit |
+|---|---|
+| 01 à 09 | Les îles : principale (village, place, port), Montagne, Compétition, Sociale, Sable, Lutteurs, Événement ; la carte de l'archipel (navette) |
+| 10 à 13 | Les intérieurs : Maison du club, Forge, Vestiaire, École des lutteurs |
+| 21 à 27 | Les sections sur le monde : fiche d'une carte, fusion à la Forge, râtelier des objets, mur du club, tableau des quêtes, chemin du Pass, un palier du Pass |
+
+## 3. Le jeu en bref (pour comprendre ce qu'on regarde)
+
+- Le joueur est un **coach** : il collectionne des cartes de lutteurs (120 lutteurs, plusieurs nations, raretés
+  commune → rare → épique → légendaire → Champion du Monde), forme une **équipe de 5** + un coach, et combat.
+- Un **combat** : des actions de lutte (attaque, défense, feinte, contre…) qui coûtent de l'endurance ; on marque
+  des points, on peut gagner par **tombé**. Règles complètes : [`CAHIER_DES_CHARGES.md`](../../CAHIER_DES_CHARGES.md).
+- Autour : boosters, fusion des doubles, objets de lutteur (maillot, casque, outil, chaussures), club, clan, pôles,
+  quêtes du jour, pass mensuel, tournois, saisons classées, événements (Noël, Nemea…), combats entre amis.
+
+## 4. Le monde ouvert : ce qui est fait
+
+- **Archipel** : une île principale (forme de Saint-Barthélemy, village sur un plateau, port, chemins pavés) et des
+  îles reliées par des ponts gardés (on bat un « fantôme » pour passer) ou par une navette. Relief doux, arbres
+  des Caraïbes, mer animée, jour et nuit.
+- **Personnages** : Darius (le conseiller : objectif du moment en haut de l'écran), Quentin (le facteur), Malik,
+  Eric (Vestiaire), Tony (Forge), J.M. (commentateur), Enzo Varga (le rival, qui attend devant la dernière
+  nouveauté), le Coureur (événement), les forains Marwan et Johnny, l'arbitre, les professeurs de l'École…
+- **Sections sur le monde (étape C)** : le « **présentoir** » (un élément en grand au centre, on glisse pour passer
+  au suivant, un ruban de vignettes pour aller vite, l'aide derrière « ? ») sert à la Boutique, la Collection
+  (avec un mode classeur 3 × 3), la Forge, le Râtelier des objets. Quand il ne s'y prête pas, un écran dessiné
+  pour la section, choisi par Corentin sur maquette : le **tapis** de l'équipe, le **mur des places** et le
+  **chemin des paliers** du Club, le **tableau d'affiches** des quêtes, le **chemin du Pass**.
+- **À venir** : Profil, Classement, Café des lutteurs (maquettes en cours de choix), la Maman de Coco
+  (personnage de la semaine et ses objets perdus), les objets à collectionner (sac + coffre-fort), un brocanteur,
+  d'autres personnages façon jeu d'aventure.
+
+## 5. Le code : où regarder
+
+| Sujet | Fichiers |
+|---|---|
+| Règles du monde, sans affichage (testées) | `src/moteur/monde.ts`, `presentoir.ts`, `relief.ts`, `ponts.ts`, `rival.ts`, `coureur.ts`, `voyage.ts`, `tenues.ts`, `quete-mystere.ts`… |
+| Tous les chiffres (un seul fichier) | `src/moteur/config.ts` (objet `REGLES`, partie `monde`) |
+| Lieux en données (bâtiments, personnages, choix) | `src/monde/ile-principale.ts`, `src/monde/lieux.ts`, `src/monde/terrains.ts` |
+| La scène 3D (Three.js) | `src/monde/scene.ts`, `src/monde/modeles.ts` |
+| L'écran du monde (fenêtres, gestes, sections) | `src/page/ecrans/monde.ts` |
+| Les présentoirs (contenu de chaque section) | `src/page/ecrans/presentoirs.ts` |
+| Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
+| Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
+| Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
+| Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |
+
+Technique : TypeScript + Vite, sans framework ; Three.js pour la 3D ; le hasard passe par une seule fonction (un
+combat se rejoue à l'identique). Lancer : `npm install`, puis `npm run test:monde`, `npx tsc --noEmit -p .`,
+`node outils/apercu-jeu/construire.mjs` (l'aperçu se construit dans `outils/apercu-jeu/dist/index.html`).
+
+## 6. Les décisions déjà prises (à respecter dans les avis)
+
+- [`decisions.md`](decisions.md) et [`decisions-suite.md`](decisions-suite.md) : tout ce que Corentin a choisi,
+  daté. [`CARTE.md`](CARTE.md) : chaque section → sa place dans le monde. [`etape-c-inventaire.md`](etape-c-inventaire.md) :
+  l'avancement des sections. [`PASSATION.md`](PASSATION.md) : l'histoire technique du chantier.
+- Téléphone d'abord (390 × 844 et 390 × 667) ; zones à toucher d'au moins 44 px ; rien ne doit déborder de l'écran.
+- Les explications longues vont derrière un « ? » ; le monde reste visible derrière les fenêtres.
+- Aucun logo de tiers, pas de photo de vraie personne ; pas de mention de la fédération sans son accord.
+
+## 7. Ce qui nous intéresse dans un avis
+
+1. **Design** : lisibilité sur téléphone, cohérence entre les sections, idées venues des bons jeux mobiles
+   (jeux de cartes, jeux d'aventure à la Pokémon) qui resteraient dans le style de WBC.
+2. **Stratégie du jeu** : ce qui donne envie de revenir chaque jour, l'équilibre des récompenses, les personnages
+   et les quêtes qui rendraient la carte plus vivante.
+3. **Code** : simplifications, risques (performances de la 3D sur téléphone, sauvegarde), tests manquants.
+
+Merci d'indiquer pour chaque idée : ce qu'on voit aujourd'hui, ce que vous proposez, pourquoi, et l'effort estimé.

@@ -9,6 +9,7 @@
     "build": "vite build",
     "apercu": "vite preview",
     "test": "tsx --test tests/*.test.ts",
+    "test:monde": "node scripts/tests-monde.mjs",
     "simuler": "tsx scripts/simuler.ts",
     "puissance": "tsx scripts/puissance.ts",
     "equilibrer-objets": "tsx scripts/equilibrer-objets.ts",
