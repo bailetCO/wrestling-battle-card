@@ -172,6 +172,7 @@ async function essayerLieu(lieu) {
   const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
+    if ((await p.evaluate(() => window.__caches?.() ?? [])).includes(o.id)) { console.log(`${ou} : caché en ce moment, sauté`); continue; }
     await passerCartes();
     await va(o.porte); await pause(300);
     // La proposition « Nouvelle carte » peut arriver ici : « Plus tard », puis on revient devant l'élément.

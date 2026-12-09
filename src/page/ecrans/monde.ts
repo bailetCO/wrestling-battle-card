@@ -1594,6 +1594,8 @@ function assurerMonde() {
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
+      // Aperçu seulement : les éléments cachés en ce moment (le robot ne les cherche pas).
+      if (versionApercu) (window as unknown as { __caches?: () => string[] }).__caches = aCacher;
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
