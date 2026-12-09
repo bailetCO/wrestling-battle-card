@@ -541,5 +541,6 @@
   {"id": "combat3d-contre", "niveau": "technique-contre", "fichier": "generations/combat-3d/technique-contre.png", "date": "2026-12-09T01:37"},
   {"id": "combat3d-cravate", "niveau": "technique-cravate", "fichier": "generations/combat-3d/technique-cravate.png", "date": "2026-12-09T01:37"},
   {"id": "combat3d-relance", "niveau": "technique-relance", "fichier": "generations/combat-3d/technique-relance.png", "date": "2026-12-09T01:34"},
-  {"id": "combat3d-tour-hanche", "niveau": "technique-tour-hanche", "fichier": "generations/combat-3d/technique-tour-hanche.png", "date": "2026-12-09T01:29"}
+  {"id": "combat3d-tour-hanche", "niveau": "technique-tour-hanche", "fichier": "generations/combat-3d/technique-tour-hanche.png", "date": "2026-12-09T01:29"},
+  {"id": "combat3d-changement-niveau", "niveau": "technique-changement-niveau", "fichier": "generations/combat-3d/technique-changement-niveau.png", "date": "2026-12-09T01:47"}
 ]
