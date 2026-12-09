@@ -285,7 +285,7 @@ export const HUMEURS_MONDE = [...HUMEURS_BASE, ...HUMEURS_SUITE] as const;
 export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // Les personnages dont les six expressions de base sont dans le jeu (public/createurs/<nom>/expressions/, posées par
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
-export const EXPRESSIONS_MONDE: readonly string[] = ['almaz', 'arbitre-club', 'aventurier', 'aventuriere', 'bakary', 'christophe', 'coachdavilutte', 'cocoach', 'darius', 'eric', 'jasur', 'jo', 'johnny', 'kian', 'levan', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'rival', 'tengiz', 'tony', 'yalouz', 'yanis'];
+export const EXPRESSIONS_MONDE: readonly string[] = ['almaz', 'arbitre-club', 'aventurier', 'aventuriere', 'bakary', 'christophe', 'coachdavilutte', 'cocoach', 'darius', 'eric', 'jasur', 'jo', 'johnny', 'kian', 'levan', 'malik', 'maman-coco', 'marwan', 'pedro', 'quentin', 'resul', 'rival', 'tengiz', 'tony', 'yalouz', 'yanis'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
 export const EXPRESSIONS_SUITE: readonly string[] = ['almaz', 'arbitre-club', 'aventurier', 'aventuriere', 'bakary', 'christophe', 'coachdavilutte', 'cocoach', 'darius', 'eric', 'jasur', 'jo', 'johnny', 'kian', 'levan', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'rival', 'tengiz', 'tony', 'yalouz', 'yanis'];
 // Le nom et le rôle d'un personnage (Corentin, 09/12/2026) : « Resul, le facteur » → « Resul » et « Le facteur ».

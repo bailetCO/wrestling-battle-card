@@ -855,3 +855,14 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Robot : `VOYAGE=1` contrôle la carte (île, archipel, île fermée, bouton de style, voyages). Son contrôle du retour
   au port lit maintenant la vraie place du port (l'ancienne place codée en dur était fausse).
 - À venir : décors de la carte à générer (cadre, papier, illustrations d'îles), par une page « Pièces à joindre ».
+
+## Les images de la Maman de Coco branchées (Corentin, 09/12/2026)
+
+- Son visage et ses 6 expressions (planche arrivée sur `generations-chrome`, découpée par
+  `outils/importer_expressions.py maman-coco`) : `public/createurs/maman-coco/expressions/`. Elle a sa couleur de
+  bulle (bordeaux) et son portrait dans sa fenêtre.
+- Les 2 objets de Coco sans image ont leur icône : chapeau de paille (`objet-chapeau-coco`) et lunettes connectées
+  (`objet-lunettes-coco`).
+- **À remplacer** : ces images sont celles de la version 1 (maman inventée). La version 2, avec le vrai visage de la
+  maman de Corentin (fiches `monde-maman-coco-v2`, `expressions-maman-coco-v2`), n'est pas encore générée ; elle
+  prendra la place des mêmes fichiers. La fiche 4 vues (`generations/monde-createurs/maman-coco.png`) sert au modèle 3D.

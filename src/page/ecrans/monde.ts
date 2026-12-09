@@ -102,7 +102,7 @@ const VISAGES: Record<string, string> = {
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
   // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
   'club-arbitre': 'arbitre-club/visage', 'competition-commentateur': 'commentateur/visage', 'lutteurs-commentateur': 'commentateur/visage',
-  'montagne-yalouz': 'yalouz/expressions/neutre', 'montagne-yanis': 'yanis/expressions/neutre',
+  'montagne-yalouz': 'yalouz/expressions/neutre', 'montagne-yanis': 'yanis/expressions/neutre', 'maman-coco': 'maman-coco/expressions/neutre',
   // Enzo Varga, le Rival : un seul personnage, cinq emplacements.
   'rival-montagne': 'rival/visage', 'rival-competition': 'rival/visage', 'rival-sociale': 'rival/visage', 'rival-sable': 'rival/visage', 'rival-evenement': 'rival/visage',
 };
