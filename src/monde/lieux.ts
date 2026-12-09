@@ -88,7 +88,7 @@ export const LIEUX: Record<string, Lieu> = {
     maison('competition-tournois', 'Salle des tournois', '#tournois', -13, -6, 6, 5, 4, 'est', { verbe: 'Voir les tournois' }),
     // L'arbitre des tournois : une question par jour sur le vrai règlement (règles : src/moteur/arbitre.ts).
     // Le commentateur : une astuce de combat par jour, l'avis sur le jeu, les moments forts à partager (règles : src/moteur/commentateur.ts).
-    perso('competition-commentateur', 'Le commentateur', -6, -1.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    perso('competition-commentateur', 'J.M., le commentateur', -6, -1.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
     perso('competition-arbitre', 'L’arbitre des tournois', -8.5, -1.5, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
     maison('competition-championnat', 'Stade du Championnat', '#championnat', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Voir le Championnat' }),
     maison('competition-classement', 'Tour du Classement', '#classement', 0, -16, 5, 5, 5.5, 'sud', { verbe: 'Voir le Classement' }),
@@ -118,7 +118,7 @@ export const LIEUX: Record<string, Lieu> = {
     maison('lutteurs-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     maison('lutteurs-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq rivaux s’installent ici pour la semaine.' } },
-    perso('lutteurs-commentateur', 'Le commentateur', 0, 14, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    perso('lutteurs-commentateur', 'J.M., le commentateur', 0, 14, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
     ...([[-8, 9], [-4, 6], [0, 5], [4, 6], [8, 9]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Rival', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,

@@ -23,11 +23,12 @@ test('tenues : la tenue de sport se gagne à la première victoire après le tut
   assert.deepEqual(debloquerTenues(r.etat, victoire('club')).nouvelles, [], 'une seule fois');
 });
 
-test('tenues : la tenue Beach se gagne à la première victoire sur l’Île du Sable', () => {
-  assert.deepEqual([...T.beach.lieux], ['sable']);
+test('tenues : la tenue Beach se gagne à la première victoire sur l’Île du Sable ou sur son pont', () => {
+  assert.deepEqual([...T.beach.lieux], ['sable', 'pont-sable']);
   assert.ok(LIEUX.sable, 'l’Île du Sable existe');
   const sport = debloquerTenues(undefined, victoire('lutteurs')).etat;
-  assert.deepEqual(debloquerTenues(sport, victoire('pont-sable')).nouvelles, [], 'le pont n’est pas l’île');
+  assert.deepEqual(debloquerTenues(sport, victoire('pont-sable')).nouvelles, ['beach'], 'les gardiens du pont du Sable comptent');
+  assert.deepEqual(debloquerTenues(sport, victoire('pont-montagne')).nouvelles, [], 'pas les autres ponts');
   assert.deepEqual(debloquerTenues(sport, { gagne: false, tutoriel: false, lieu: 'sable' }).nouvelles, []);
   const r = debloquerTenues(sport, victoire('sable'));
   assert.deepEqual(r.nouvelles, ['beach']);

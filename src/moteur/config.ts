@@ -986,9 +986,9 @@ export const REGLES = {
   // l'ordre du casier. `beach.lieux` : les lieux du monde où une victoire débloque la tenue Beach Wrestling.
   tenues: {
     liste: ['aventure', 'sport', 'beach'], defaut: 'aventure', casier: 'vestiaire-tenues',
-    beach: { lieux: ['sable'] },
+    beach: { lieux: ['sable', 'pont-sable'] }, // le pont du Sable compte en attendant les combats sur l'île (Corentin, 09/12/2026)
     noms: { aventure: 'Tenue d’aventure', sport: 'Tenue de sport', beach: 'Tenue Beach Wrestling' },
-    conditions: { aventure: '', sport: 'Gagne un combat après le tutoriel.', beach: 'Gagne un combat sur l’Île du Sable.' },
+    conditions: { aventure: '', sport: 'Gagne un combat après le tutoriel.', beach: 'Bats un gardien du pont du Sable, ou gagne un combat sur l’Île du Sable.' },
   },
   // Le commentateur du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/commentateur.ts). `persos` : ses
   // deux places (près de l'arbitre des tournois, à l'entrée de l'Île des Lutteurs). `delaiAvisJours` : l'avis n'est
@@ -1181,6 +1181,7 @@ export const REGLES = {
         coachdavilutte: ['#2a3a7a', '#6a7fd0', '#ff9c8a'], christophe: ['#b8571a', '#f08a3c', '#ffe0a0'], tengiz: ['#1f6f9c', '#4fb4e0', '#e8f4ff'],
         pedro: ['#4a7a1f', '#9ccf4a', '#fff3b0'], cocoach: ['#7a2230', '#d0506a', '#ffd98a'], marwan: ['#1f6b4a', '#4fbf8a', '#ffe9a8'],
         johnny: ['#9a2a2a', '#e06a5a', '#ffe9a8'], darius: ['#3a3f6a', '#7a84c8', '#e8b64c'], bakary: ['#1f7a52', '#4fc98a', '#ffd23f'], jasur: ['#1a6aa8', '#4fb0e8', '#e8f6ff'], almaz: ['#a32a2a', '#e8604a', '#ffd23f'],
+        yalouz: ['#1d3f8f', '#4f86e0', '#ffd24a'], yanis: ['#14506b', '#3fa3c9', '#ffd24a'], aventurier: ['#b3262b', '#ef5a4c', '#ffe08a'], aventuriere: ['#c2611a', '#f59a3c', '#ffe6a8'],
         kian: ['#2a7a3a', '#5fc070', '#ffffff'], levan: ['#8a1f2a', '#d8505a', '#ffffff'],
       },
       defaut3: ['#0e2a5a', '#2f62c0', '#e8b64c'],

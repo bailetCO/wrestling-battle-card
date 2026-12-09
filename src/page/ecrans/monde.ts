@@ -71,6 +71,8 @@ const VISAGES: Record<string, string> = {
   'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage',
   'evenement-jo': 'jo/noel/visage', 'sable-christophe': 'christophe/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
+  // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
+  'montagne-yalouz': 'yalouz/expressions/neutre', 'montagne-yanis': 'yanis/expressions/neutre',
 };
 // Les lutteurs du jeu qui gardent un pont : leur visage est celui de leur carte ; `qui` : le nom de leurs planches.
 const VISAGES_LUTTEURS: Record<string, { visage: string; qui: string }> = {
@@ -695,7 +697,7 @@ function fenetreCommentateur(nom: string) {
     ouvrirPetite({ nom, texte: 'Incroyable, Coach ! Ton avis a été lu, et il nous aide beaucoup. Pour te remercier : une carte mystère Légendaire t’attend à la boîte aux lettres !', choix: partageChoix(), modale: true });
     return rafraichirApresGain();
   }
-  if (premiere) return ouvrirPetite({ nom, texte: `Mesdames et messieurs, voici le Coach ! Quel plaisir ! Moi, je commente tous les combats de l’archipel, et je ne m’en lasse jamais. ${astuce} Repasse me voir bientôt, j’aurai quelque chose à te demander.`, choix: [] });
+  if (premiere) return ouvrirPetite({ nom, texte: `Mesdames et messieurs, voici le Coach ! Quel plaisir ! Moi, c’est J.M., et je commente tous les combats de l’archipel, et je ne m’en lasse jamais. ${astuce} Repasse me voir bientôt, j’aurai quelque chose à te demander.`, choix: [] });
   if (avisProposable(r.etat, jour)) return ouvrirPetite({ nom, texte: `Te revoilà, Coach, formidable ! Dis-moi : que penses-tu du jeu ? Ton avis compte énormément pour nous. ${astuce}`, choix: [{ nom: 'Laisser un avis', action: 'commentAvis' }] });
   const partage = partageRecompense(r.etat, jour) ? ` Et si tu partageais un moment fort avec tes amis ? Aujourd’hui : un booster rare et ${REGLES.commentateur.partage.pieces} pièces !` : partagePropose(r.etat) ? ' Tu as déjà eu ta récompense de partage aujourd’hui, mais tu peux encore partager, bien sûr !' : '';
   ouvrirPetite({ nom, texte: `Quelle ambiance aujourd’hui, Coach ! ${astuce}${partage}`, choix: partageChoix() });

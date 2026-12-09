@@ -528,3 +528,8 @@ RESTE : les 4 images des tenues (fiches `tenue-sport-*` et `tenue-beach-*` de la
 `public/ui/joueur-<lutteur|lutteuse>-<sport|beach>.webp`, et leurs planches d'expressions. À TRANCHER : aucun combat
 n'existe encore sur l'Île du Sable, donc la tenue Beach ne peut pas encore se gagner (question posée à Corentin).
 Nom du commentateur : trois prénoms proposés à Corentin.
+
+Corentin (9 décembre, QCM) : le commentateur s'appelle J.M. ; les gardiens du pont du Sable comptent pour la tenue
+Beach en attendant les combats sur l'île ; importer les nouvelles images de la session locale. Page « Système de
+combat » créée à sa demande (outils/systeme-combat, https://claude.ai/artifact/8QhKwYNKP5nMpCCTSTvZLP) : il y modifie
+actions, combos et effets, coche des propositions, et colle le résumé dans la discussion.
