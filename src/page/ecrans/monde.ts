@@ -76,6 +76,8 @@ const VISAGES: Record<string, string> = {
   // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
   'club-arbitre': 'arbitre-club/visage', 'competition-commentateur': 'commentateur/visage', 'lutteurs-commentateur': 'commentateur/visage',
   'montagne-yalouz': 'yalouz/expressions/neutre', 'montagne-yanis': 'yanis/expressions/neutre',
+  // Enzo Varga, le Rival : un seul personnage, cinq emplacements.
+  'rival-montagne': 'rival/visage', 'rival-competition': 'rival/visage', 'rival-sociale': 'rival/visage', 'rival-sable': 'rival/visage', 'rival-evenement': 'rival/visage',
 };
 // Les lutteurs du jeu qui gardent un pont : leur visage est celui de leur carte ; `qui` : le nom de leurs planches.
 const VISAGES_LUTTEURS: Record<string, { visage: string; qui: string }> = {

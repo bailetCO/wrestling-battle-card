@@ -29,6 +29,7 @@ BUSTES = {
     'lutteuse-sport': ('generations/monde-avatars/aventuriere-sport.png', 'public/ui/joueur-lutteuse-sport.webp'),
     'lutteuse-beach': ('generations/monde-avatars/aventuriere-beach.png', 'public/ui/joueur-lutteuse-beach.webp'),
     'commentateur': ('generations/monde-createurs/commentateur.png', 'public/createurs/commentateur/visage.webp'),
+    'rival': ('generations/monde-createurs/rival.png', 'public/createurs/rival/visage.webp'),
     'arbitre-club': ('generations/monde-createurs/arbitre-club.png', 'public/createurs/arbitre-club/visage.webp'),
 }
 MARQUE = (255, 0, 255)
