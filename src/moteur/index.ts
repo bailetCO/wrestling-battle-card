@@ -19,6 +19,7 @@ export * from './rival';
 export * from './coureur';
 export * from './objets-collection';
 export * from './maman-coco';
+export * from './brocanteur';
 export * from './corentin';
 export * from './voyage';
 export * from './position';

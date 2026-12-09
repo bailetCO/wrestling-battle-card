@@ -2075,13 +2075,21 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   principale et ses maisons, îles dont le pont est libre). Seule la cachette du jour est visible.
 - On ramasse l'objet (il va dans le Sac), puis on le rapporte à la Maman : **40 pièces + l'objet en souvenir** (objet de
   collection). Les 7 affaires rendues dans la même semaine : un booster Épique en plus.
-- **Objets à collectionner** : aucun effet en combat. Le Sac en porte **5 au plus** ; un de plus, et le plus ancien part
+- **Objets à collectionner** : aucun effet en combat. Le Sac en porte **10 au plus** (5 jusqu'au 09/12) ; un de plus, et le plus ancien part
   tout seul au **coffre-fort de la Maison du lutteur**. L'objet de quête du jour ne part jamais au coffre.
 - Le coffre-fort s'ouvre en présentoir : chaque sorte trouvée, combien au coffre, combien dans le Sac, et « Vider mon Sac ».
 - Chiffres et textes : `REGLES.mamanCoco` et `REGLES.collectionObjets` (config.ts). Règles : `src/moteur/maman-coco.ts`,
   `src/moteur/objets-collection.ts`. Tests : `tests/maman-coco.test.ts`.
-- À venir : petits objets cachés sur la carte, et un brocanteur (collection complète rendue contre les quatre objets
-  de niveau III ; seuls les objets du sac repartent à zéro).
+- L'objet de quête ne prend pas de place dans le Sac. Au coffre-fort, toucher un objet le reprend dans le Sac.
+- **Petits objets cachés** (09/12/2026) : 10 objets posés à des endroits discrets des îles (2 sur l'île principale),
+  à ramasser **une seule fois chacun** ; ils rejoignent la collection. Liste et positions : `REGLES.collectionObjets.caches`.
+- **Le brocanteur** (09/12/2026) : Ludo, le frère de Coco. Il **change de lieu chaque semaine** (6 étals : île
+  principale, Montagne, Compétition, Sociale, Sable, Lutteurs ; toujours dans un lieu ouvert au joueur).
+  Quand le **Sac est plein** (10 objets de collection), il les échange tous contre **quatre objets de lutteur de
+  niveau III**, un par emplacement (maillot, tête, outil, chaussures), tirés au hasard parmi les objets classiques.
+  **Seuls les objets de collection du Sac repartent à zéro** : le coffre-fort ne bouge pas, et les objets cachés
+  déjà ramassés ne reviennent pas. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
+  tests : `tests/brocanteur.test.ts`.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée

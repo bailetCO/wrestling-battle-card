@@ -29,6 +29,8 @@ import { ajouterEquipe, equipeDe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
+import { cachesACacher, echanger, estEtal, estObjetCache, etalDeLaSemaine, etalsACacher, idEtal, manqueAuSac, ramasserCache, texteBrocanteur } from '../../moteur';
+import { objetGagneObjet } from '../objets';
 import { cachettesACacher, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, queteMaman, ramasser, rendre, texteMaman, toutesLesCachettes } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { dessinChemin, dessinClub } from './club-monde';
@@ -160,13 +162,17 @@ function retourSurPont(ou: Ou | null): Ou | null {
 
 // La Maman de Coco (règles : src/moteur/maman-coco.ts) : sa quête du jour, tirée une fois par jour parmi les cachettes
 // des lieux ouverts au joueur (l'île principale et ses maisons, les îles dont le pont est libre).
-function mamanDuJour() {
+// Un lieu ouvert au joueur : l'île principale et ses maisons, les îles dont le pont est libre.
+function lieuOuvert(): (lieu: string) => boolean {
   const ouvertes = new Set(escales(S.collection.ponts, bateauPresent(standsOuverts()) || versionApercu).filter((x) => x.etat === 'ouverte').map((x) => x.escale.lieu));
-  const ouvert = (lieu: string) => lieu === 'ile' || LIEUX[lieu]?.dehors?.lieu === 'ile' || ouvertes.has(lieu);
-  const m = queteMaman(S.collection.mamanCoco, jourDe(), ouvert);
+  return (lieu: string) => lieu === 'ile' || LIEUX[lieu]?.dehors?.lieu === 'ile' || ouvertes.has(lieu);
+}
+function mamanDuJour() {
+  const m = queteMaman(S.collection.mamanCoco, jourDe(), lieuOuvert());
   if (m !== S.collection.mamanCoco) { S.collection.mamanCoco = m; sauver(S.collection); }
   return m;
 }
+const sacCollection = () => S.collection.objetsCollection ?? nouveauxObjetsCollection();
 const CACHETTES = new Set(toutesLesCachettes().map((x) => x.id));
 
 // Les éléments du monde à ne pas montrer : fantômes battus, forains absents, bateau des événements reparti.
@@ -175,7 +181,7 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -428,12 +434,29 @@ function agir(c: Choix, titre: string) {
     // La maison de Corentin : une autre anecdote. Le bunker : les récompenses de Coco, une seule fois.
     // Une affaire de Coco : on la ramasse (elle va dans le Sac), puis on la rend à sa maman (pièces + souvenir).
     case 'ramasser': {
+      if (devantMoi && estObjetCache(devantMoi.id)) { // un petit objet caché : il rejoint la collection, une seule fois
+        const idCache = devantMoi.id, r = ramasserCache(sacCollection(), idCache);
+        if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
+        S.collection.objetsCollection = r.etat;
+        sauver(S.collection); jouer('pop'); majAffichageMonde();
+        const reste = manqueAuSac(r.etat);
+        return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nomObjetCollection(idCache)} » dans ton Sac.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''} ${reste ? `Encore ${reste} pour un Sac plein : le brocanteur l’échange contre quatre objets de niveau III.` : 'Ton Sac est plein : va voir le brocanteur !'}`, choix: [], modale: true });
+      }
       const r = devantMoi ? ramasser(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection(), devantMoi.id) : 'Il n’y a rien à ramasser ici.';
       if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
       S.collection.mamanCoco = r.maman; S.collection.objetsCollection = r.sac;
       sauver(S.collection); jouer('pop'); majAffichageMonde();
       const nom = nomObjetCollection(`coco-${r.maman.objet}`);
       return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nom} » dans ton Sac. Sa maman attend, près de la Maison de Corentin.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''}`, choix: [], modale: true });
+    }
+    // Le brocanteur : le Sac plein d'objets de collection contre quatre objets de niveau III (un par emplacement).
+    case 'brocanteurEchanger': {
+      const r = echanger(sacCollection(), Math.random);
+      if (typeof r === 'string') return ouvrirPetite({ nom: REGLES.brocanteur.nom, texte: r, choix: [], modale: true });
+      S.collection.objetsCollection = r.etat;
+      for (const id of r.objets) gagnerObjet(S.collection, id);
+      sauver(S.collection);
+      return void recompenseSurPlace('paquet', { titre: REGLES.brocanteur.textes.merci, boosters: joindreObjets([], r.objets.map(objetGagneObjet)) });
     }
     case 'mamanRendre': {
       const r = rendre(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection());
@@ -1293,7 +1316,8 @@ const aFaire = () => {
     persos: [...persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()),
       ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : []),
       ...[rivalPresent(S.collection.rivalMonde), coureurPresent(S.collection.coureur)].filter((x): x is string => !!x),
-      ...(mamanDuJour().etat !== 'rendu' ? [REGLES.mamanCoco.perso] : [])] }; // la Maman de Coco attend son objet du jour // le Rival attend : un signe sur lui
+      ...(mamanDuJour().etat !== 'rendu' ? [REGLES.mamanCoco.perso] : []),
+      ...(manqueAuSac(sacCollection()) ? [] : [idEtal(etalDeLaSemaine(jourDe(), lieuOuvert()))])] }; // le brocanteur attend un Sac plein ; // la Maman de Coco attend son objet du jour // le Rival attend : un signe sur lui
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -1408,6 +1432,11 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${texteMaman(m)}${m.rendus.length ? ` (Cette semaine : ${m.rendus.length} / ${REGLES.mamanCoco.ordre.length} affaires retrouvées.)` : ''}`,
       choix: m.etat === 'trouve' ? [{ nom: `Lui rendre ${REGLES.mamanCoco.objets[m.objet].nom}`, action: 'mamanRendre' }] : [] });
   }
+  if (estEtal(b.id)) {
+    const e = sacCollection();
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [] : choixDe(b) });
+  }
+  if (estObjetCache(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, un petit trésor oublié… Personne ne le réclame : il est pour ta collection.', choix: choixDe(b) });
   if (CACHETTES.has(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, tiens… Ça traîne par terre. Sa maman doit chercher ça partout !', choix: choixDe(b) });
   // Le Rival : il défie devant la dernière nouveauté, sans barrer le passage (on peut refuser en s'éloignant).
   if (estRival(b.id)) {

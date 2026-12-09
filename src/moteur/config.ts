@@ -1077,17 +1077,49 @@ export const REGLES = {
   // ils se collectionnent. Le Sac en garde `sac` au plus ; au-delà, le plus ancien part tout seul au coffre-fort de la
   // Maison du lutteur (un objet de quête, lui, reste dans le Sac). `noms` : le nom de chaque objet.
   collectionObjets: {
-    sac: 5,
+    sac: 10,
     noms: {
       'coco-corde': 'Corde à sauter de Coco', 'coco-casque': 'Casque de Coco', 'coco-ecouteurs': 'Écouteurs de Coco',
       'coco-chaussures': 'Chaussures de lutte de Coco', 'coco-chapeau': 'Chapeau de paille de Coco',
       'coco-maillot': 'Maillot de la salle de Coco', 'coco-lunettes': 'Lunettes connectées de Coco',
+      'cache-sifflet': 'Vieux sifflet d’arbitre', 'cache-medaille': 'Médaille en chocolat', 'cache-photo': 'Photo dédicacée d’un champion',
+      'cache-carnet': 'Carnet d’entraînement oublié', 'cache-lettre': 'Lettre d’un supporter', 'cache-micro': 'Micro du speaker',
+      'cache-bourse': 'Porte-monnaie porte-bonheur', 'cache-ceinture': 'Mini ceinture de champion', 'cache-gourde': 'Gourde cabossée',
+      'cache-strap': 'Rouleau de strap',
     } as Record<string, string>,
     // Icône de chaque objet (public/ui/icones). Chapeau et lunettes : provisoires, en attendant leurs illustrations.
     icones: {
       'coco-corde': 'objet-corde', 'coco-casque': 'objet-casque', 'coco-ecouteurs': 'objet-ecouteurs', 'coco-chaussures': 'objet-chaussures',
       'coco-chapeau': 'cadeau', 'coco-maillot': 'objet-maillot-attaque', 'coco-lunettes': 'cadeau',
+      'cache-sifflet': 'monde-sifflet', 'cache-medaille': 'medaille', 'cache-photo': 'monde-photo', 'cache-carnet': 'monde-carnet',
+      'cache-lettre': 'monde-lettres', 'cache-micro': 'monde-micro', 'cache-bourse': 'bourse', 'cache-ceinture': 'ceinture',
     } as Record<string, string>,
+    // Les petits objets cachés sur la carte (Corentin, 09/12/2026) : un par endroit, à ramasser une seule fois chacun.
+    // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
+    caches: [
+      { id: 'cache-sifflet', lieu: 'ile', x: -26, z: -12 }, { id: 'cache-medaille', lieu: 'ile', x: 34, z: 8 },
+      { id: 'cache-photo', lieu: 'montagne', x: -23, z: 3 }, { id: 'cache-gourde', lieu: 'montagne', x: 21, z: 13 },
+      { id: 'cache-ceinture', lieu: 'competition', x: 10, z: 19 }, { id: 'cache-micro', lieu: 'competition', x: 5, z: -11 },
+      { id: 'cache-lettre', lieu: 'sociale', x: -16, z: 17 }, { id: 'cache-bourse', lieu: 'sociale', x: 9, z: 13 },
+      { id: 'cache-strap', lieu: 'sable', x: -12, z: -2 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -10, z: 12 },
+    ],
+  },
+  // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
+  // `etals`, dans un lieu ouvert au joueur). Sac plein d'objets de collection : il les échange tous contre quatre
+  // objets de lutteur de niveau `niveau`, un par emplacement. Le coffre-fort ne bouge pas.
+  brocanteur: {
+    nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
+    etals: [
+      { lieu: 'ile', x: 12, z: -6 }, { lieu: 'montagne', x: -3, z: 12 }, { lieu: 'competition', x: -10, z: -10 },
+      { lieu: 'sociale', x: -5, z: -6 }, { lieu: 'sable', x: -1, z: -4 }, { lieu: 'lutteurs', x: -2, z: -4 },
+    ],
+    textes: {
+      bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres. Chaque semaine, je pose mon sac sur une île différente.',
+      manque: 'Reviens avec un Sac plein d’objets de collection : il t’en manque {n}. Je te les échange contre quatre objets de niveau III.',
+      manqueUn: 'Ton Sac est presque plein : il te manque un seul objet de collection. Après, on fait affaire : quatre objets de niveau III.',
+      pret: 'Oh, un Sac bien rempli ! Je prends tout, et je te donne quatre objets de niveau III : un maillot, un pour la tête, un outil et des chaussures. Marché conclu ?',
+      merci: 'Affaire conclue ! Ton Sac est vide : il ne te reste plus qu’à le remplir.',
+    },
   },
   // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de
   // Corentin, toute la semaine, chaque semaine. Chaque jour, elle cherche un des 7 objets perdus de son fils (un objet

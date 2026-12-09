@@ -47,12 +47,14 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   (avec un mode classeur 3 × 3), la Forge, le Râtelier des objets. Quand il ne s'y prête pas, un écran dessiné
   pour la section, choisi par Corentin sur maquette : le **tapis** de l'équipe, le **mur des places** et le
   **chemin des paliers** du Club, le **tableau d'affiches** des quêtes, le **chemin du Pass**.
-- **À venir** : Profil, Classement, Café des lutteurs (maquettes choisies), des petits objets cachés sur la carte,
-  un brocanteur, d'autres personnages façon jeu d'aventure.
+- **À venir** : Profil, Classement, Café des lutteurs (maquettes choisies), d'autres personnages façon jeu d'aventure,
+  le Papa de Coco, les types de carte, une Île Casino.
 
 - **Maman de Coco** (près de la Maison de Corentin) : chaque jour, un objet perdu par son fils à retrouver sur la carte
   (7 objets, 4 cachettes chacun), à ramasser puis à lui rendre contre 40 pièces et l'objet en souvenir.
-- **Objets à collectionner** : sans effet en combat ; Sac de 5 au plus, le surplus va au coffre-fort de la Maison du lutteur.
+- **Objets à collectionner** : sans effet en combat ; Sac de 10 au plus, le surplus va au coffre-fort de la Maison du lutteur.
+  Dix petits objets sont cachés sur les îles. **Ludo le brocanteur** change d'île chaque semaine : il échange un Sac plein
+  contre quatre objets de lutteur de niveau III.
 
 ## 5. Le code : où regarder
 

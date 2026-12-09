@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   REGLES, ajouterAuSac, cachetteDuJour, cachetteVisible, cachettesACacher, cachettesDe, estObjetQuete, idCachette, lireMaman,
-  lireObjetsCollection, nomObjetCollection, nouveauxObjetsCollection, objetDuJour, queteMaman, ramasser, rendre, retirerDuSac, semaineDe,
+  lireObjetsCollection, nomObjetCollection, nouveauxObjetsCollection, objetDuJour, queteMaman, ramasser, rendre, retirerDuSac, reprendreDuCoffre, sacPlein, semaineDe,
   texteMaman, toutDeposer, toutesLesCachettes, totalCollection, type ObjetCoco,
 } from '../src/moteur';
 import { dansSommet, surTerre } from '../src/moteur/relief';
@@ -13,29 +13,39 @@ import { LIEUX } from '../src/monde/lieux';
 const M = REGLES.mamanCoco, partout = () => true;
 const SEMAINE = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']; // lundi → dimanche
 
-test('Sac : 5 objets au plus ; un de plus envoie le plus ancien au coffre-fort', () => {
+test('Sac : 10 objets au plus ; un de plus envoie le plus ancien au coffre-fort', () => {
+  const MAX = REGLES.collectionObjets.sac, ids = Array.from({ length: MAX }, (_, i) => `o${i}`);
+  assert.equal(MAX, 10);
   let e = nouveauxObjetsCollection();
-  for (const id of ['a', 'b', 'c', 'd', 'e']) e = ajouterAuSac(e, id).etat;
-  assert.deepEqual(e.sac, ['a', 'b', 'c', 'd', 'e']);
-  const r = ajouterAuSac(e, 'f');
-  assert.deepEqual(r.etat.sac, ['b', 'c', 'd', 'e', 'f']);
-  assert.deepEqual(r.versCoffre, ['a']);
-  assert.deepEqual(r.etat.coffre, { a: 1 });
-  assert.equal(totalCollection(r.etat), 6);
-  assert.equal(REGLES.collectionObjets.sac, 5);
+  for (const id of ids) e = ajouterAuSac(e, id).etat;
+  assert.deepEqual(e.sac, ids);
+  assert.ok(sacPlein(e));
+  const r = ajouterAuSac(e, 'neuf');
+  assert.deepEqual(r.etat.sac, [...ids.slice(1), 'neuf']);
+  assert.deepEqual(r.versCoffre, ['o0']);
+  assert.deepEqual(r.etat.coffre, { o0: 1 });
+  assert.equal(totalCollection(r.etat), MAX + 1);
 });
 
-test('Sac : un objet de quête ne part jamais au coffre', () => {
+test('Sac : un objet de quête ne prend pas de place et ne part jamais au coffre ; on reprend un objet du coffre', () => {
   let e = nouveauxObjetsCollection();
-  for (const id of ['perdu:corde', 'a', 'b', 'c', 'd']) e = ajouterAuSac(e, id).etat;
-  const r = ajouterAuSac(e, 'e');
+  for (const id of ['perdu:corde', 'a', 'b', 'c', 'd']) e = ajouterAuSac(e, id, 4).etat;
+  assert.deepEqual(e.sac, ['perdu:corde', 'a', 'b', 'c', 'd'], 'l’objet de quête ne compte pas dans les 4 places');
+  const r = ajouterAuSac(e, 'e', 4);
   assert.deepEqual(r.etat.sac, ['perdu:corde', 'b', 'c', 'd', 'e'], 'le plus ancien objet de collection part, pas l’objet de quête');
   assert.ok(estObjetQuete('perdu:corde') && !estObjetQuete('coco-corde'));
+  assert.deepEqual(ajouterAuSac(r.etat, 'perdu:casque', 4).versCoffre, [], 'un objet de quête entre même dans un Sac plein');
   // Tout déposer : les objets de collection au coffre, l'objet de quête reste.
   const d = toutDeposer(r.etat);
   assert.deepEqual(d.sac, ['perdu:corde']);
   assert.deepEqual(d.coffre, { a: 1, b: 1, c: 1, d: 1, e: 1 });
   assert.equal(retirerDuSac(d, 'absent'), null);
+  // Reprendre au coffre : l'objet revient dans le Sac, s'il y a de la place.
+  const p = reprendreDuCoffre(d, 'a', 4)!;
+  assert.deepEqual(p.sac, ['perdu:corde', 'a']);
+  assert.equal(p.coffre.a, undefined);
+  assert.equal(reprendreDuCoffre(d, 'absent', 4), null);
+  assert.equal(reprendreDuCoffre(r.etat, 'a', 4), null, 'Sac plein : rien ne sort du coffre');
 });
 
 test('Sac : la sauvegarde est relue proprement', () => {
@@ -126,8 +136,8 @@ test('Maman de Coco : les 7 objets de la semaine donnent le booster, une seule f
   }
   assert.equal(boosters, 1);
   assert.equal(new Set(rendus).size, 7);
-  assert.equal(sac.sac.length, 5, 'le Sac garde 5 souvenirs');
-  assert.equal(totalCollection(sac), 7, 'les 2 autres sont au coffre-fort');
+  assert.equal(sac.sac.length, 7, 'les 7 souvenirs tiennent dans le Sac');
+  assert.equal(totalCollection(sac), 7);
   const suivante = queteMaman(m, '2026-12-14', partout);
   assert.deepEqual(suivante.rendus, []);
   assert.equal(suivante.bonus, undefined);

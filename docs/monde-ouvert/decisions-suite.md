@@ -816,3 +816,10 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Corentin a envoyé des photos de sa maman (accord donné pour son image) : la Maman de Coco prend son visage.
 - Son frère Ludo (accord donné) : il devient le brocanteur.
 - Les photos ne vont jamais dans le dépôt : elles sont sur la page « Pièces à joindre » (pièces `@page/`).
+
+## Brocanteur : règle précisée par Corentin (09/12/2026)
+- « Contre la collection complète d'objets possédés dans le sac du joueur (le sac doit être rempli, max 10 objets), il
+  donne les quatre objets de niveau III ; seuls les objets de collection dans le sac du joueur repartent à zéro. »
+- Choix de Claude, à confirmer : les quatre objets sont un par emplacement, tirés au hasard parmi les objets classiques ;
+  les objets cachés ne se ramassent qu'une fois (après eux, le Sac se remplit avec les souvenirs de la Maman de Coco et
+  les objets repris au coffre-fort) ; l'objet de quête ne prend pas de place dans le Sac.

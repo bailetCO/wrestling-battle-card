@@ -5,7 +5,7 @@
 
 import { arrondir, circuitTerrain } from '../moteur/relief';
 import { TERRAINS } from './terrains';
-import { nomObjetCollection, toutesLesCachettes } from '../moteur';
+import { nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals } from '../moteur';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
@@ -301,4 +301,12 @@ export const LIEUX: Record<string, Lieu> = {
 for (const { id, objet, c } of toutesLesCachettes()) {
   const nom = nomObjetCollection(`coco-${objet}`);
   LIEUX[c.lieu].objets.push({ ...maison(id, nom, null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
+}
+// Les petits objets cachés (Corentin, 09/12/2026 ; règles : src/moteur/objets-collection.ts) : à ramasser une fois chacun.
+for (const c of objetsCaches()) {
+  LIEUX[c.lieu].objets.push({ ...maison(c.id, nomObjetCollection(c.id), null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
+}
+// Les étals du brocanteur (règles : src/moteur/brocanteur.ts) : un seul est montré, celui de la semaine.
+for (const { id, e } of tousLesEtals()) {
+  LIEUX[e.lieu].objets.push({ ...maison(id, REGLES.brocanteur.nom, null, e.x, e.z, 0.9, 0.9, 1.8, 'sud', { rond: true, choix: [{ nom: 'Échanger mon Sac', action: 'brocanteurEchanger' }] }), trouvaille: true });
 }

@@ -6,7 +6,8 @@ import { REGLES } from './config';
 
 const R = REGLES.collectionObjets;
 /** `sac` : les objets portés, du plus ancien au plus récent ; `coffre` : combien de chaque objet au coffre-fort. */
-export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number> }
+/** `trouves` : les petits objets cachés déjà ramassés sur la carte (une fois chacun). */
+export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number>; trouves?: string[] }
 
 export const nouveauxObjetsCollection = (): EtatObjetsCollection => ({ sac: [], coffre: {} });
 export const estObjetQuete = (id: string): boolean => id.startsWith('perdu:');
@@ -20,41 +21,62 @@ export function lireObjetsCollection(x: unknown): EtatObjetsCollection {
   if (o.coffre && typeof o.coffre === 'object') {
     for (const [k, v] of Object.entries(o.coffre as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v) && v >= 1) e.coffre[k] = Math.floor(v);
   }
+  if (Array.isArray(o.trouves)) { const t = [...new Set(o.trouves.filter((v): v is string => typeof v === 'string' && R.caches.some((c) => c.id === v)))]; if (t.length) e.trouves = t; }
   return e;
 }
 
+/** Les objets de collection portés dans le Sac (l'objet de quête à part : il ne prend pas de place). */
+export const collectionDuSac = (e: EtatObjetsCollection): string[] => e.sac.filter((id) => !estObjetQuete(id));
+
 /** Combien d'objets de collection en tout (Sac + coffre), objets de quête à part. */
 export const totalCollection = (e: EtatObjetsCollection): number => e.sac.filter((id) => !estObjetQuete(id)).length + Object.values(e.coffre).reduce((t, n) => t + n, 0);
-export const sacPlein = (e: EtatObjetsCollection, max: number = R.sac): boolean => e.sac.length >= max;
+export const sacPlein = (e: EtatObjetsCollection, max: number = R.sac): boolean => collectionDuSac(e).length >= max;
 
 /**
- * Met un objet dans le Sac. Plein : le plus ancien objet de collection part au coffre (`versCoffre`). Si le Sac
- * n'est plein que d'objets de quête, c'est le nouvel objet qui va au coffre (un objet de quête ne s'y range pas).
+ * Met un objet dans le Sac. Plein (`max` objets de collection) : le plus ancien part au coffre (`versCoffre`). Un
+ * objet de quête ne prend pas de place et ne va jamais au coffre.
  */
 export function ajouterAuSac(e: EtatObjetsCollection, id: string, max: number = R.sac): { etat: EtatObjetsCollection; versCoffre: string[] } {
   const sac = [...e.sac], coffre = { ...e.coffre }, versCoffre: string[] = [];
-  const auCoffre = (x: string) => { coffre[x] = (coffre[x] ?? 0) + 1; versCoffre.push(x); };
-  while (sac.length >= max) {
-    const k = sac.findIndex((x) => !estObjetQuete(x));
-    if (k < 0) break;
-    auCoffre(sac.splice(k, 1)[0]);
+  if (!estObjetQuete(id)) while (sac.filter((x) => !estObjetQuete(x)).length >= max) {
+    const x = sac.splice(sac.findIndex((y) => !estObjetQuete(y)), 1)[0];
+    coffre[x] = (coffre[x] ?? 0) + 1; versCoffre.push(x);
   }
-  if (sac.length < max || estObjetQuete(id)) sac.push(id);
-  else auCoffre(id);
-  return { etat: { sac, coffre }, versCoffre };
+  sac.push(id);
+  return { etat: { ...e, sac, coffre }, versCoffre };
 }
 
 /** Retire un objet du Sac (le premier trouvé) ; rien s'il n'y est pas. */
 export function retirerDuSac(e: EtatObjetsCollection, id: string): EtatObjetsCollection | null {
   const k = e.sac.indexOf(id);
-  return k < 0 ? null : { sac: e.sac.filter((_, i) => i !== k), coffre: { ...e.coffre } };
+  return k < 0 ? null : { ...e, sac: e.sac.filter((_, i) => i !== k), coffre: { ...e.coffre } };
 }
 
 /** Dépose au coffre tous les objets de collection du Sac (les objets de quête restent dans le Sac). */
 export function toutDeposer(e: EtatObjetsCollection): EtatObjetsCollection {
   const coffre = { ...e.coffre };
   for (const x of e.sac) if (!estObjetQuete(x)) coffre[x] = (coffre[x] ?? 0) + 1;
-  return { sac: e.sac.filter(estObjetQuete), coffre };
+  return { ...e, sac: e.sac.filter(estObjetQuete), coffre };
+}
+
+/** Reprend un objet du coffre-fort dans le Sac ; rien si le Sac est plein ou si l'objet n'y est pas. */
+export function reprendreDuCoffre(e: EtatObjetsCollection, id: string, max: number = R.sac): EtatObjetsCollection | null {
+  if (!(e.coffre[id] > 0) || sacPlein(e, max)) return null;
+  const coffre = { ...e.coffre };
+  if (--coffre[id] <= 0) delete coffre[id];
+  return { ...e, sac: [...e.sac, id], coffre };
+}
+
+// Les petits objets cachés sur la carte (REGLES.collectionObjets.caches) : à ramasser une seule fois chacun.
+export const objetsCaches = (): readonly { id: string; lieu: string; x: number; z: number }[] => R.caches;
+export const estObjetCache = (id: string): boolean => R.caches.some((c) => c.id === id);
+/** Ceux à ne plus montrer : déjà ramassés. */
+export const cachesACacher = (e: EtatObjetsCollection | undefined): string[] => (e?.trouves ?? []).filter(estObjetCache);
+/** Ramasser un objet caché : il rejoint le Sac (ou pousse le plus ancien au coffre), une seule fois. */
+export function ramasserCache(e: EtatObjetsCollection, id: string): { etat: EtatObjetsCollection; versCoffre: string[] } | string {
+  if (!estObjetCache(id) || e.trouves?.includes(id)) return 'Il n’y a rien à ramasser ici.';
+  const r = ajouterAuSac(e, id);
+  return { etat: { ...r.etat, trouves: [...(e.trouves ?? []), id] }, versCoffre: r.versCoffre };
 }
 
 /** Le nom d'un objet de collection (ou d'un objet de quête : « perdu:corde » → le nom de l'objet de Coco). */

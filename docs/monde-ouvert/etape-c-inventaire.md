@@ -93,3 +93,9 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 - Récompense : 40 pièces + l'objet en souvenir ; la semaine complète donne un booster Épique.
 - Sac : section « Mes trouvailles n / 5 ». Coffre-fort dans la Maison du lutteur (présentoir).
 - Reste : images de la Maman, du chapeau de paille et des lunettes (icônes provisoires) ; objets cachés ; brocanteur.
+
+## Objets cachés et brocanteur (fait le 09/12)
+- 10 petits objets cachés sur les îles, à ramasser une fois chacun. Sac porté à 10 objets.
+- Ludo le brocanteur change d'étal chaque semaine ; Sac plein = quatre objets de niveau III (un par emplacement).
+- Coffre-fort : toucher un objet le reprend dans le Sac.
+- Reste : images du brocanteur (fiches prêtes), icônes des objets cachés (provisoires), gourde et strap sans icône.

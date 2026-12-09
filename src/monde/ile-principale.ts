@@ -7,6 +7,7 @@
 
 import type { Batiment, Choix, Position } from '../moteur/monde';
 import { toutesLesCachettes } from '../moteur/maman-coco';
+import { REGLES as R0 } from '../moteur/config';
 
 type Cote = 'nord' | 'sud' | 'est' | 'ouest';
 const ECART_PORTE = 1.1; // la porte est un peu devant le mur
@@ -27,6 +28,8 @@ export const perso = (id: string, nom: string, x: number, z: number, cote: Cote,
 // Couleur de chaque maison (affichage seulement, palette WBC).
 export const COULEURS: Record<string, number> = {
   ...Object.fromEntries(toutesLesCachettes().map((x) => [x.id, 0xf0c85a])), // les objets perdus de Coco : dorés
+  ...Object.fromEntries(R0.collectionObjets.caches.map((x) => [x.id, 0x9ad0ff])), // les petits objets cachés : bleu clair
+  ...Object.fromEntries(R0.brocanteur.etals.map((_, k) => [`${R0.brocanteur.perso}-${k}`, 0x2f6b4a])), // le brocanteur : vert bouteille
   club: 0x17396f, corentin: 0xf4e3c1, 'corentin-createur': 0xc8102e, 'bunker-coco': 0xc8102e, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
