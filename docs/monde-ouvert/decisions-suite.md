@@ -435,3 +435,11 @@ Corentin (9 décembre), dialogues en bulles : personnage qui parle à gauche (ou
 dans une bulle de réponse avec les choix ». Maquette codée (portraits détourés, deux bulles), aperçu en ligne pas encore
 mis à jour. Sans réponse pour l'instant : couleurs (gardé bleu nuit et doré), personnages sans planche (visage rond sur
 la bulle), bâtiments sans personnage (ancienne fenêtre), avatar du joueur (aventurier par défaut, non validé).
+
+Corentin (9 décembre) : la maquette des bulles « me plaît beaucoup » ; il demande des variantes où la couleur de la
+bulle suit le personnage (4 variantes photographiées, choix en attente). Les 13 premières planches sont toutes
+importées ; deuxième planche de Resul importée. 20 fiches ajoutées au lot pour les 10 personnages sans planche
+(Darius, Bakary, Jasur, Almaz, Kian, Levan, Yalouz, Yanis, aventurier, aventurière) : à l'import, prévoir leur dossier
+(ils ne sont pas dans public/createurs). Restent sans image du tout : les deux arbitres. Décision : le personnage du
+joueur est fixé par un choix au début de l'aventure (le sexe : aventurier ou aventurière), puis d'autres tenues à
+débloquer plus tard (plan à valider avant de coder).
