@@ -606,3 +606,21 @@ test('fenêtres d’interaction : chaque objet a sa matière, chaque bâtiment s
     if (t.icone) assert.ok(existsSync(`public/ui/icones/${t.icone}.webp`), `${o.id} : icône ${t.icone} absente`);
   }
 });
+
+test('Île principale, chemins : chaque chemin reste sur la terre, hors des maisons et des sommets, et aucun arbre ne pousse dessus', () => {
+  const ile = LIEUX.ile, T = ile.terrain!, murs = ile.objets.filter((b) => !b.dialogue && !b.vers), decor = decorDuLieu(ile);
+  assert.ok((ile.chemins ?? []).length >= 8);
+  for (const c of ile.chemins!) for (let i = 1; i < c.length; i++) {
+    const [ax, az] = c[i - 1], [bx, bz] = c[i], n = Math.ceil(Math.hypot(bx - ax, bz - az));
+    for (let k = 0; k <= n; k++) {
+      const p = { x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n };
+      const q = collisionner(p, murs, T);
+      assert.ok(Math.hypot(q.x - p.x, q.z - p.z) < 0.5, `chemin bouché en (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+      for (const o of decor) assert.ok(Math.hypot(o.x - p.x, o.z - p.z) > o.r + 0.9, `un arbre sur le chemin en (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+    }
+  }
+  // Chaque pont, le port et chaque maison où l'on entre a son chemin.
+  for (const b of ile.objets.filter((o) => (o.vers || o.interieur || o.id === 'port') && !o.id.startsWith('bunker') && o.id !== 'port-bateau')) {
+    assert.ok(ile.chemins!.some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
+  }
+});

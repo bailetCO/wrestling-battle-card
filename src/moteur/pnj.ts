@@ -87,13 +87,13 @@ export interface EtatTour { x: number; z: number; vers: number; sens: 1 | -1; re
 
 /** Le circuit d'une île : son tracé à la main s'il existe, sinon un cercle. */
 export function circuitDe(lieu: string, ile?: Pick<Lieu, 'terrain' | 'objets'>): Position[] {
-  // Une île en relief : le tour longe sa côte ; une étape qui tomberait dans une maison est poussée dehors.
+  const trace = T.circuits[lieu];
+  if (trace) return trace.map(([x, z]) => ({ x, z }));
+  // Une île en relief sans tracé : le tour longe sa côte ; une étape qui tomberait dans une maison est poussée dehors.
   if (ile?.terrain) {
     const t = ile.terrain, murs = ile.objets.filter((b) => !estPersonnage(b));
     return circuitTerrain(t, REGLES.monde.relief.pointsCircuit, REGLES.monde.relief.retraitCircuit).map((p) => collisionner(p, murs, t));
   }
-  const trace = T.circuits[lieu];
-  if (trace) return trace.map(([x, z]) => ({ x, z }));
   return Array.from({ length: T.points }, (_, i) => { const a = (i / T.points) * Math.PI * 2; return { x: Math.sin(a) * T.rayon, z: Math.cos(a) * T.rayon }; });
 }
 

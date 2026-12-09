@@ -121,7 +121,8 @@ export interface Limite { l: number; p: number }
 // `decor` : l'allure du lieu quand ce n'est ni le village ni une salle (« pont » : des planches au-dessus de la mer ;
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain }
+// `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[] }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
@@ -165,6 +166,13 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
   return out;
 }
 
+// La distance d'un point à un segment [a, b].
+export function distanceSegment(x: number, z: number, a: readonly [number, number], b: readonly [number, number]): number {
+  const ux = b[0] - a[0], uz = b[1] - a[1], l2 = ux * ux + uz * uz;
+  const k = l2 === 0 ? 0 : Math.min(1, Math.max(0, ((x - a[0]) * ux + (z - a[1]) * uz) / l2));
+  return Math.hypot(x - a[0] - ux * k, z - a[1] - uz * k);
+}
+
 // Les arbres d'une île en relief : un semis régulier, un peu décalé (toujours le même, sans hasard), qui laisse
 // libres les maisons, les portes, le départ et le tour de l'île. Cocotiers au bord de l'eau, cactus sur les pentes
 // des sommets, palmiers et tamariniers ailleurs.
@@ -183,6 +191,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
     if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+    if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
     const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
     const essence: Essence = pente ? 'cactus' : rive < 4.5 ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
     out.push({ type: 'arbre', essence, x, z, r: essence === 'cactus' ? 0.6 : D.rayonArbre, taille: essence === 'tamarin' ? 2.2 : 1.6, haut: essence === 'cocotier' ? 4.6 : essence === 'cactus' ? 2 : 3.4 });

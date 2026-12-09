@@ -45,7 +45,7 @@ import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
-import { anecdote, anecdoteSuivante, bunkerACacher, recompenseBunkerDue } from '../../moteur/corentin';
+import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
 import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
 import { ouvrirTuto } from './tutos-courts';
@@ -941,6 +941,9 @@ function fenetreDe(b: Batiment) {
     const e = S.collection.corentin, a = anecdote(e);
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: e?.anecdotes ? a.texte : REGLES.corentin.accueil, choix: [{ nom: e?.anecdotes ? 'Une autre anecdote' : 'Raconte-moi une anecdote', action: 'anecdote' }] });
   }
+  // Le mot de fin d'histoire : Quentin glisse l'indice du bunker tant que les récompenses attendent.
+  const indice = indiceBunker(S.collection.corentin, S.collection.histoire.etape, b.id);
+  if (indice) return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: indice, choix: [] });
   // Le rocher du bunker : un indice, rien de plus. Coco, dans le bunker : ses félicitations et, une fois, ses cadeaux.
   if (b.id === REGLES.corentin.bunker.rocher) return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: REGLES.corentin.bunker.indice, choix: [] });
   if (b.id === REGLES.corentin.bunker.coco) {

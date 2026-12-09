@@ -656,3 +656,10 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - Choix pris sans question, à confirmer par Corentin : carte = `classique-cocoach` ; si déjà possédée, une légendaire à la place ; pas de signe d'alerte sur le bunker (il reste caché).
 - Corrigé au passage : sur une île, un élément caché (Rival parti, Coureur absent, bateau des événements absent) était quand même dessiné.
 - Scènes d'essai : `corentin`, `bunker-rocher`, `bunker`, `bunker-coco`.
+
+## Réponses de Corentin et finitions de l'Île principale (09/12/2026)
+- Aperçu en ligne mis à jour (version 1796800725-7f9f) avec l'île en relief.
+- Bunker : **un mot de fin d'histoire** (pas de signe d'alerte) : `REGLES.corentin.bunker.motFin` sous le titre du Mode histoire terminé, et Quentin le répète (`indiceBunker`).
+- Carte de Coco : Corentin veut **une carte exclusive au bunker**. En attendant son illustration, la carte Classique de Cocoach reste en place (provisoire). À faire : page de prompts, puis la carte (nom, rareté, chiffres : QCM).
+- Suite choisie : **peaufiner l'Île principale** avant les autres îles.
+- Fait : `CHEMINS` (src/monde/ile-principale.ts, `Lieu.chemins`) vers le port, les ponts et les maisons ; arbres plus nombreux, écartés des chemins ; palmes d'un arbre fondues en un seul volume ; Boutique en (-16.5, 7.5) pour laisser passer le chemin de l'ouest ; Port en (-28, 1.4), Navette (-25.1, 4), bateau des événements (-30.4, 6.4), ponton et grand bateau dans l'axe ; tour de l'île tracé dans `REGLES.monde.pnj.tour.circuits.ile` (il contourne le Port par le nord).

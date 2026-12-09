@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SERIE_CLASSIQUE, REGLES } from '../src/moteur/config';
-import { anecdote, anecdoteSuivante, bunkerACacher, bunkerOuvert, lireCorentin, recevoirBunker, recompenseBunkerDue } from '../src/moteur/corentin';
+import { anecdote, anecdoteSuivante, bunkerACacher, bunkerOuvert, indiceBunker, lireCorentin, recevoirBunker, recompenseBunkerDue } from '../src/moteur/corentin';
 import { bordDe, collisionner, decorDuLieu } from '../src/moteur/monde';
 import { dansSommet, distanceRivage } from '../src/moteur/relief';
 import { LIEUX } from '../src/monde/lieux';
@@ -69,4 +69,14 @@ test('monde : la maison, le rocher et l’entrée sont sur l’île, atteignable
   assert.ok(LIEUX.corentin.objets.some((o) => o.id === C.perso));
   assert.ok(LIEUX.bunker.objets.some((o) => o.id === C.bunker.coco));
   assert.deepEqual(LIEUX.bunker.dehors, { lieu: 'ile', objet: C.bunker.entree });
+});
+
+test('bunker : le mot de fin d’histoire, glissé par le messager de la place tant que les récompenses attendent', () => {
+  const M = C.bunker.messager;
+  assert.ok(LIEUX.ile.objets.some((o) => o.id === M && o.dialogue), 'le messager est un personnage de l’Île principale');
+  assert.equal(indiceBunker(undefined, FIN - 1, M), null, 'pas avant la fin de l’histoire');
+  assert.equal(indiceBunker(undefined, FIN, M), C.bunker.texteMessager);
+  assert.equal(indiceBunker(undefined, FIN, 'jarvis'), null, 'lui seul');
+  assert.equal(indiceBunker({ anecdotes: 0, bunker: true }, FIN, M), null, 'plus après les récompenses');
+  assert.ok(C.bunker.motFin.includes('cocotier') && C.bunker.texteMessager.includes('Morne de l’est'));
 });

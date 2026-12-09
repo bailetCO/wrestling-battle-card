@@ -7,7 +7,7 @@ import { TERRAINS } from './terrains';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
-import { BATIMENTS, DEPART, maison, perso } from './ile-principale';
+import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]): Lieu {
@@ -150,7 +150,7 @@ export const LIEUX: Record<string, Lieu> = {
     perso('montagne-yanis', 'Yanis', 6, 8, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
     { ...maison('montagne-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
-  ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, objets: BATIMENTS, depart: DEPART },
+  ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: CHEMINS, objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
     maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).

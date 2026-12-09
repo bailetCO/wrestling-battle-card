@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { decalerContour, hauteurSol, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
@@ -182,7 +183,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       aplat(new THREE.CircleGeometry(PLACE.rayon, 48), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
       tapisLutte(PLACE.x, PLACE.z, PLACE.tapis, SOL + 0.04);
       leve = 0;
-      for (const b of lieu.objets) if ((b.interieur || b.ecran) && Math.hypot(b.porte.x - PLACE.x, b.porte.z - PLACE.z) < 24) ruban(PLACE.x, PLACE.z, b.porte.x, b.porte.z, 1.8);
+      for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7);
     } else if (!roche) {
       aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
@@ -245,12 +246,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(0.6, 1.6, 0.6, 0x2a2a2a, b.x - 1.4, SOL + b.h + 1.2, b.z - 1.2);
       }
       if (b.id === 'club') for (const fx of [-3.2, 3.2]) bloc(2.2, 1.6, 0.1, C.bleuCoin, b.x + fx, SOL + 2.6, b.z + b.p / 2 + 0.05, false);
-      if (b.id === 'port') { // le ponton et le grand bateau, dans la rade
-        const dx = T ? -6.5 : 0;
+      if (b.id === 'port') { // le ponton et le grand bateau
         leve = 0;
-        bloc(3, 0.3, 9, C.bois, b.x + 4 + dx + (T ? 4 : 0), SOL - 0.2, b.z + 4.5);
-        bloc(4, 1.6, 10, C.blanc, b.x + 9 + dx, 0.6, b.z + 9);
-        bloc(3.2, 1.4, 4, C.tapis, b.x + 9 + dx, 2.1, b.z + 8);
+        if (T) { // dans la rade : le ponton part du rivage entre les deux petits bateaux, le grand bateau est au bout
+          bloc(1.6, 0.3, 7, C.bois, b.x, SOL - 0.2, b.z + 7.6);
+          bloc(4, 1.6, 10, C.blanc, b.x, 0.6, b.z + 16.2);
+          bloc(3.2, 1.4, 4, C.tapis, b.x, 2.1, b.z + 15.2);
+        } else {
+          bloc(3, 0.3, 9, C.bois, b.x + 4, SOL - 0.2, b.z + 4.5);
+          bloc(4, 1.6, 10, C.blanc, b.x + 9, 0.6, b.z + 9);
+          bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8);
+        }
       }
     }
     leve = 0;
@@ -325,16 +331,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // les pentes sèches, tamarinier à la large ramure. `leve` est déjà à la hauteur du sol sous l'arbre.
   function arbreCaraibe(o: Decor) {
     const penche = (((Math.round(o.x * 7 + o.z * 13) % 9) + 9) % 9) / 9 - 0.5; // toujours le même pour un même arbre
+    // Toutes les palmes d'une couronne en un seul volume (un arbre = peu d'objets à dessiner).
     const palmes = (x: number, y: number, z: number, n: number, long: number, chute: number, couleur: number) => {
+      const lames: THREE.BufferGeometry[] = [];
       for (let i = 0; i < n; i++) {
-        const pivot = new THREE.Group(), geo = new THREE.BoxGeometry(0.5, 0.05, long);
+        const geo = new THREE.BoxGeometry(0.5, 0.05, long);
         geo.translate(0, 0, long / 2);
-        const m = new THREE.Mesh(geo, mat(couleur));
-        m.rotation.x = chute + (i % 2) * 0.22; m.castShadow = true;
-        pivot.add(m);
-        pivot.position.set(x, y + leve, z); pivot.rotation.y = (i / n) * Math.PI * 2 + penche;
-        decor.add(pivot);
+        geo.rotateX(chute + (i % 2) * 0.22);
+        geo.rotateY((i / n) * Math.PI * 2 + penche);
+        lames.push(geo);
       }
+      const couronne = mergeGeometries(lames);
+      lames.forEach((g) => g.dispose());
+      poser(new THREE.Mesh(couronne, mat(couleur)), x, y, z);
     };
     if (o.essence === 'cocotier') {
       const dx = penche * 1.6, tronc = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, o.haut, 7), mat(0x9b7a55)), o.x + dx / 2, SOL + o.haut / 2, o.z);

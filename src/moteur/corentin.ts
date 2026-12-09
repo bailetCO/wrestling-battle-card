@@ -47,3 +47,8 @@ export function recevoirBunker(e: EtatCorentin | undefined, etapeHistoire: numbe
   if (!recompenseBunkerDue(e, etapeHistoire)) return null;
   return { ...lireCorentin(e), bunker: true };
 }
+
+// Le mot de fin d'histoire : le messager de la place glisse l'indice tant que les récompenses attendent.
+export function indiceBunker(e: EtatCorentin | undefined, etapeHistoire: number, perso: string): string | null {
+  return perso === REGLES.corentin.bunker.messager && recompenseBunkerDue(e, etapeHistoire) ? REGLES.corentin.bunker.texteMessager : null;
+}
