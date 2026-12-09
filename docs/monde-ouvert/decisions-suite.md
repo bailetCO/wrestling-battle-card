@@ -870,3 +870,16 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Prompts de la maman réécrits d'après ses photos (blonde, cheveux mi-longs ondulés lâchés, peau hâlée, yeux clairs,
   lunettes rondes écaille et vert portées sur le nez ; plus de chignon) : fiches `monde-maman-coco-v2` et
   `expressions-maman-coco-v2` du lot `monde-maman-coco.json`, page mise à jour. Génération à relancer.
+
+## On marche partout sur une île (Corentin, 09/12/2026)
+
+- « Sur les îles le joueur doit pouvoir se déplacer partout, pas de zone bloquée à cause d'un événement (bunker) : il
+  faut générer deux versions de l'élément (fermé / ouvert). Le joueur peut donc explorer toute l'île mais comprend
+  qu'il y a quelque chose qui devrait changer dans le temps. »
+- État du jeu : c'est déjà le cas pour le bunker (rocher au cocotier, puis entrée, au même endroit ; rien n'est fermé
+  autour). Règle écrite dans le cahier des charges pour tous les futurs éléments.
+- Images : fiches `bunker-ferme` et `bunker-ouvert` ajoutées au lot `monde-carte.json` (groupe « Éléments qui
+  changent »), sorties `generations/monde-carte/bunker-ferme.png` et `bunker-ouvert.png`.
+- À faire pour chaque nouvel élément lié au temps (bateau des événements, Île Casino, Papa de Coco…) : prévoir ses deux
+  versions dès sa création.
+

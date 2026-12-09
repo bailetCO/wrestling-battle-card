@@ -1,6 +1,6 @@
 {
  "titre": "Pièces à joindre — Décors de la Carte et boutons du monde",
- "soustitre": "L'habillage de ce qu'on vient de construire dans le monde ouvert (hors modèles 3D) : la Carte en grand (3 styles) et les boutons du monde. 9 images à générer.",
+ "soustitre": "L'habillage de ce qu'on vient de construire dans le monde ouvert : la Carte en grand (3 styles), les boutons du monde, et le bunker en deux versions (fermé / ouvert). 11 images à générer.",
  "cle": "wbc-pieces-monde-carte-v1",
  "fiches": [
   {
@@ -162,6 +162,39 @@
     [
      "Les boutons du monde (aujourd'hui)",
      "docs/monde-ouvert/photos/34-boutons-du-monde.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "bunker-ferme",
+   "nom": "Le bunker · version FERMÉE (rocher au cocotier)",
+   "groupe": "Éléments qui changent",
+   "quoi": "Fiche décor 1536 × 1024, 2 vues : le rocher qui cache le bunker, avant la fin du mode histoire",
+   "sortie": "generations/monde-carte/bunker-ferme.png",
+   "prompt": "Tu vas créer la FICHE DÉCOR d'un élément mystérieux, en version FERMÉE, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles tropicales. Cette fiche servira à fabriquer l'élément dans le jeu : il faut le voir en entier, sous deux angles, toujours identique.\n- Style du jeu : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Formes simples et très lisibles, peu de petits détails : l'élément est vu de loin, sur un téléphone.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor autour, sans ombre portée au sol, sans texte.\n- Sur la même image, le MÊME élément deux fois, à la même taille, bien séparés : à gauche vu de FACE, à droite vu de TROIS QUARTS et un peu de dessus (comme dans le jeu). Il repose sur un petit disque de sable et d'herbe.\n- Aucun personnage, aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n\nL'ÉLÉMENT : un GROS ROCHER rond et gris, haut comme une personne, avec un COCOTIER planté bien droit dessus. Le joueur peut en faire le tour : il doit comprendre qu'il cache quelque chose et que ça changera un jour, sans savoir quoi. Indices discrets : au pied du rocher, le contour d'une TRAPPE ronde en métal bleu nuit à moitié recouverte de sable et de lianes, fermée par un gros verrou doré ; une fine fente d'où sort une faible lueur orange ; quelques noix de coco au sol. Rien d'ouvert, aucune porte visible en grand.",
+   "note": "À faire en premier : la version ouverte joint cette image pour garder le même rocher.",
+   "pieces": [
+    [
+     "L'île principale dans le jeu (ambiance)",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "bunker-ouvert",
+   "nom": "Le bunker · version OUVERTE (cocotier tombé)",
+   "groupe": "Éléments qui changent",
+   "quoi": "Fiche décor 1536 × 1024, 2 vues : le même endroit, une fois le mode histoire terminé",
+   "sortie": "generations/monde-carte/bunker-ouvert.png",
+   "joindreAussi": [
+    "generations/monde-carte/bunker-ferme.png"
+   ],
+   "prompt": "Tu vas créer la FICHE DÉCOR du même élément que l'image jointe en premier (le rocher au cocotier), mais en version OUVERTE, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles tropicales. Cette fiche servira à fabriquer l'élément dans le jeu : il faut le voir en entier, sous deux angles, toujours identique.\n- Style du jeu : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Formes simples et très lisibles, peu de petits détails : l'élément est vu de loin, sur un téléphone.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor autour, sans ombre portée au sol, sans texte.\n- Sur la même image, le MÊME élément deux fois, à la même taille, bien séparés : à gauche vu de FACE, à droite vu de TROIS QUARTS et un peu de dessus (comme dans le jeu). Il repose sur un petit disque de sable et d'herbe.\n- Aucun personnage, aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n\nL'ÉLÉMENT : le MÊME rocher, au même endroit, mêmes couleurs, même taille. Ce qui a changé : le COCOTIER est TOMBÉ, couché sur le côté ; le rocher a pivoté et laisse voir l'ENTRÉE d'un BUNKER : la trappe ronde en métal bleu nuit est grande OUVERTE, verrou doré défait, un escalier descend, une chaude lumière orange et or sort de l'ouverture. Le sable et les lianes ont été balayés. On comprend tout de suite qu'on peut entrer.",
+   "note": "Joins EN PREMIER l'image de la version fermée que tu viens de générer, puis l'image de l'île.",
+   "pieces": [
+    [
+     "L'île principale dans le jeu (ambiance)",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
     ]
    ]
   }
