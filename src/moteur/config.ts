@@ -1143,6 +1143,10 @@ export const REGLES = {
     margeBord: 1,
     camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
     personnage: { hauteur: 3.2 },
+    // Le décor qui arrête le joueur (Corentin, 09/12/2026) : arbres, rochers, sommet. `rayon*` : le rond infranchissable
+    // autour de chacun (le tronc et le bas du feuillage, pas toute la ramure). `passage` : la hauteur libre sous le
+    // linteau d'une entrée de pont, au-dessus de la tête des personnages.
+    decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

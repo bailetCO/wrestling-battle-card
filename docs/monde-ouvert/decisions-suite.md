@@ -414,3 +414,7 @@ scène sera interactive : proche de bâtiment, zoom normal ; lorsqu'il s'éloign
 interagit ou en dialogue, zoom x 1,4 ». Codé ainsi (caméra remise à 13 / 17, `REGLES.monde.personnage.hauteur` 3,2).
 Lecture retenue : tous les personnages grandissent, pas seulement le joueur ; « proche » = à moins de 6 d'un élément.
 
+Corentin (9 décembre) valide les deux choix (tous les personnages grandissent ; « proche » = à moins de 6) et demande :
+que la tête du joueur ne traverse pas la barre des entrées de pont (codé : entrées rehaussées), et des collisions avec
+les arbres et les éléments de décor, présents et à venir (codé : liste unique `decorDuLieu`, dessin et collisions).
+

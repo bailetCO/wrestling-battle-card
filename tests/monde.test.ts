@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from '../src/moteur/config';
-import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, rapprocherZoom, resterSurIle, zoomVoulu, decalageVue } from '../src/moteur/monde';
+import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, rapprocherZoom, resterSurIle, zoomVoulu, decalageVue, decorDuLieu, collisionner as heurter, avancerSurIle as marcher } from '../src/moteur/monde';
 
 const R = REGLES.monde;
 const proche = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
@@ -434,5 +434,32 @@ test('Monde, zoom de la scène : normal près d’un élément, plus large loin 
 test('Monde : les personnages sont grands (environ 1,8 cm à l’écran), la caméra n’est pas rapprochée', () => {
   assert.deepEqual([R.camera.recul, R.camera.hauteur], [13, 17]);
   assert.equal(R.personnage.hauteur, 3.2);
+});
+
+test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le sommet', () => {
+  const r = R.rayonPerso;
+  for (const id of ['ile', 'lutteurs', 'montagne']) {
+    const lieu = LIEUX[id], decor = decorDuLieu(lieu);
+    assert.ok(decor.length > 5, `${id} : pas de décor`);
+    for (const o of decor) {
+      const p = heurter({ x: o.x + 0.1, z: o.z }, lieu.objets, lieu.limite, decor);
+      assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= o.r + r - 1e-6, `${id} : on entre dans un ${o.type}`);
+    }
+    // Le décor ne bouche ni le départ, ni aucune porte.
+    assert.deepEqual(heurter(lieu.depart, lieu.objets, lieu.limite, decor), heurter(lieu.depart, lieu.objets, lieu.limite));
+    for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, lieu.limite, decor), heurter(b.porte, lieu.objets, lieu.limite), `${id} : le décor bouche ${b.id}`);
+  }
+  assert.equal(decorDuLieu(LIEUX.montagne)[0].type, 'sommet');
+  assert.deepEqual(decorDuLieu(LIEUX.sable), []);
+  assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
+  // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
+  const arbre = decorDuLieu(LIEUX.ile)[0];
+  let p = { x: arbre.x, z: arbre.z + 4, angle: 0, vitesse: 0 };
+  for (let i = 0; i < 80; i++) p = marcher(p, 0, -100, 0.05, [], null, [arbre]);
+  assert.ok(Math.hypot(p.x - arbre.x, p.z - arbre.z) >= arbre.r + r - 1e-6);
+});
+
+test('Monde, entrées de pont : le linteau passe au-dessus de la tête des personnages', () => {
+  assert.ok(R.decor.passage >= 1);
 });
 

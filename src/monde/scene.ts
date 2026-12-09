@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
-import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { avancerSurIle, batimentProche, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -91,6 +91,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let tetes: { x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D }[] = [];
   // E : les bonshommes provisoires sont dessinés pour 1,9 de haut, puis mis à la taille des personnages.
   const E = R.personnage.hauteur / 1.9;
+  // La hauteur libre sous le linteau d'une entrée de pont : au-dessus de la tête des personnages.
+  const PASSAGE = R.personnage.hauteur + R.decor.passage;
+  let obstacles: Decor[] = [];
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
     const y = SOL + (holo ? 2 : 1.85) * E;
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
@@ -131,16 +134,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
     poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
-    if (roche) { // une île de roche : un grand sommet au nord, des rochers en couronne
-      poser(new THREE.Mesh(new THREE.ConeGeometry(11, 20, 7), mat(0x6b7280)), 0, SOL + 10, -12);
-      poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), 0, SOL + 18.4, -12, false);
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2 + 0.3, r = 20 + (i % 3) * 2;
-        const x = Math.sin(a) * r, z = Math.cos(a) * r;
-        if (z > 16 && Math.abs(x) < 8) continue;
-        poser(new THREE.Mesh(new THREE.ConeGeometry(1.4 + (i % 2), 2.4 + (i % 3), 6), mat(0x6b7280)), x, SOL + 1.2, z);
+    // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
+    for (const o of decorDuLieu(lieu)) {
+      if (o.type === 'sommet') {
+        poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
+        poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
+      } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
+      else {
+        poser(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8), mat(C.tronc)), o.x, SOL + 1.1, o.z);
+        poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 10), mat(C.feuillage)), o.x, SOL + 3.4, o.z);
       }
-    } else {
+    }
+    if (!roche) {
       aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
@@ -201,14 +206,6 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8);
       }
     }
-    for (let i = 0; i < (roche || plage ? 0 : 26); i++) { // arbres en couronne autour du village
-      const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2;
-      const x = Math.sin(a) * r, z = Math.cos(a) * r;
-      if (z > 18 && Math.abs(x) < 9) continue;
-      if (lieu.objets.some((b) => Math.abs(x - b.x) < b.l / 2 + 2.5 && Math.abs(z - b.z) < b.p / 2 + 2.5)) continue;
-      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8), mat(C.tronc)), x, SOL + 1.1, z);
-      poser(new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 10), mat(C.feuillage)), x, SOL + 3.4, z);
-    }
   }
 
   // Un petit bateau au bord de l'île (l'Île d'événement) : une passerelle, une coque, un mât et sa voile.
@@ -225,8 +222,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function arche(b: Batiment) {
     const versX = Math.sign(Math.round(b.x - b.porte.x)), versZ = Math.sign(Math.round(b.z - b.porte.z)); // vers le large
     const large = Math.max(b.l, b.p);
-    for (const k of [-1, 1]) bloc(0.4, 3, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + 1.5, b.z + (versZ ? 0 : k * large / 2));
-    bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + 3.1, b.z, false);
+    for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
+    bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
     bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
   }
 
@@ -246,8 +243,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       courant = b.id;
       if (b.vers || (b.plat && !b.dialogue)) { // les deux bouts : un paillasson doré et un portique
         aplat(new THREE.PlaneGeometry(b.l, 1), C.or, SOL + 0.01, b.x, b.z);
-        for (const k of [-1, 1]) bloc(0.3, 3, 0.3, C.tronc, k * (l / 2 + 0.25), SOL + 1.5, b.z);
-        bloc(l + 0.8, 0.35, 0.4, C.or, 0, SOL + 3.1, b.z, false);
+        for (const k of [-1, 1]) bloc(0.3, PASSAGE, 0.3, C.tronc, k * (l / 2 + 0.25), SOL + PASSAGE / 2, b.z);
+        bloc(l + 0.8, 0.35, 0.4, C.or, 0, SOL + PASSAGE + 0.1, b.z, false);
       } else if (b.dialogue) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.blanc, !!b.gardien && !b.vivant, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
     }
   }
@@ -365,6 +362,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
     presents = visibles();
+    obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     tetes.forEach((t) => t.corps?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
     decor.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
@@ -491,7 +489,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
     const libre = doigt.actif && !fige;
-    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, lieu.limite);
+    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, lieu.limite, obstacles);
     corps.position.set(perso.x, SOL, perso.z);
     corps.rotation.y = perso.angle;
     capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)

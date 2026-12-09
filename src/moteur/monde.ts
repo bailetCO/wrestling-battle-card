@@ -130,11 +130,43 @@ export function verbeDe(b: Batiment): string {
   return b.nom;
 }
 
+// Le décor d'un lieu (Corentin, 09/12/2026) : les arbres, les rochers, le sommet. C'est la même liste qui sert à les
+// dessiner (scene.ts) et à arrêter le joueur : tout élément de décor ajouté ici est infranchissable d'office.
+// `r` : le rond infranchissable ; `taille` et `haut` : pour le dessin.
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet'; x: number; z: number; r: number; taille: number; haut: number }
+export function decorDuLieu(lieu: Lieu): Decor[] {
+  if (lieu.limite) return []; // une salle, un pont : pas de décor planté
+  const D = REGLES.monde.decor, out: Decor[] = [];
+  if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
+    out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.3, r = 20 + (i % 3) * 2, x = Math.sin(a) * r, z = Math.cos(a) * r;
+      if (z > 16 && Math.abs(x) < 8) continue; // l'arrivée reste dégagée
+      out.push({ type: 'rocher', x, z, r: (1.4 + (i % 2)) * 0.8, taille: 1.4 + (i % 2), haut: 2.4 + (i % 3) });
+    }
+    return out;
+  }
+  if (lieu.decor === 'sable') return out;
+  for (let i = 0; i < 26; i++) { // arbres en couronne autour du village
+    const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (z > 18 && Math.abs(x) < 9) continue;
+    if (lieu.objets.some((b) => Math.abs(x - b.x) < b.l / 2 + 2.5 && Math.abs(z - b.z) < b.p / 2 + 2.5)) continue;
+    out.push({ type: 'arbre', x, z, r: D.rayonArbre, taille: 1.6, haut: 3.2 });
+  }
+  return out;
+}
+
 // Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
-// de les traverser. Puis il reste sur l'île.
-export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Limite | null = null): Position {
+// de les traverser. Puis il reste sur l'île. `decor` : les arbres et rochers du lieu, qu'il contourne aussi.
+export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Limite | null = null, decor: readonly { x: number; z: number; r: number }[] = []): Position {
   const r = REGLES.monde.rayonPerso;
   let { x, z } = pos;
+  for (const o of decor) {
+    const min = o.r + r, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
+    if (d >= min) continue;
+    if (d === 0) { z = o.z + min; continue; }
+    x = o.x + (dx / d) * min; z = o.z + (dz / d) * min;
+  }
   for (const b of batiments) {
     if (b.plat) continue;
     if (b.rond) {
@@ -171,9 +203,9 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 }
 
 // Avancer en tenant compte des maisons.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Limite | null = null): Personnage {
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Limite | null = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
   const q = avancer(p, dx, dy, dt);
-  const pos = collisionner(q, batiments, limite);
+  const pos = collisionner(q, batiments, limite, decor);
   return { ...q, x: pos.x, z: pos.z };
 }
 
