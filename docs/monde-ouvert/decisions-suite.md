@@ -792,6 +792,7 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   combat joué d'avance ; à vérifier par simulation (skill /equilibrage).
 
 ### 2. Île Casino
+- **Mise de côté (Corentin, 09/12/2026)** : à développer seulement quand le jeu sera jouable en 3D avec ses personnages et ses décors.
 - Un grand casino : un couloir, quatre salles. Jamais d'argent réel ; récompenses en pièces ou en objets.
   1. **Blackjack** : on entre avec des jetons offerts ; récompense quand on multiplie sa mise par 5, 10, puis 20.
   2. **Paires** : 20 cartes face cachée ; tout retourner = un palier ; 3 paliers = une récompense.
