@@ -4,7 +4,7 @@
 // Tous les chiffres viennent de REGLES.monde (config.ts).
 
 import { REGLES } from './config';
-import { circuitTerrain, dansSommet, distanceRivage, rayonTerrain, tenirSurTerrain, type Terrain } from './relief';
+import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
 export interface Personnage { x: number; z: number; angle: number; vitesse: number }
@@ -194,8 +194,24 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
     if (out.some((o) => Math.hypot(x - o.x, z - o.z) < F.entreArbres)) continue; // deux arbres laissent toujours passer le joueur
     const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
-    const essence: Essence = pente ? 'cactus' : rive < 5 ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
+    // Sur une île de sable : que des cocotiers (et les cactus du rocher).
+    const essence: Essence = pente ? 'cactus' : rive < 5 || lieu.decor === 'sable' ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
     out.push({ type: 'arbre', essence, x, z, r: essence === 'cactus' ? 0.6 : D.rayonArbre, taille: essence === 'tamarin' ? 2.2 : 1.6, haut: essence === 'cocotier' ? 4.6 : essence === 'cactus' ? 2 : 3.4 });
+  }
+  // Les cocotiers de la plage : plantés sur le sable, juste après le bord de la terre, tout autour de l'île. Le joueur
+  // s'arrête avant le rivage : il ne peut pas les toucher. Aucun près d'un pont, d'un quai ou d'un autre élément.
+  const P = F.cocotiersPlage, bord = decalerContour(t.contour, P.dehors);
+  let reste = P.pas / 2, rang = 0;
+  for (let i = 0; i < bord.length; i++) {
+    const [ax, az] = bord[i], [bx, bz] = bord[(i + 1) % bord.length], l = Math.hypot(bx - ax, bz - az);
+    for (; reste <= l; reste += P.pas) {
+      rang++;
+      const x = ax + ((bx - ax) * reste) / l, z = az + ((bz - az) * reste) / l;
+      if (rang % P.trou === 0 || surTerre(t, x, z) || -distanceRivage(t, x, z) < P.dehors * 0.7) continue;
+      if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < P.libre + Math.max(b.l, b.p) / 2)) continue;
+      out.push({ type: 'arbre', essence: 'cocotier', x, z, r: D.rayonArbre, taille: 1.6, haut: 4.6 });
+    }
+    reste -= l;
   }
   return out;
 }

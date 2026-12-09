@@ -135,7 +135,7 @@ test('tour : sur chaque île de sa course, il boucle son tour complet dans les d
 });
 
 test('tour : il part de l’étape la plus proche de son point d’apparition, dans un sens tiré au hasard', () => {
-  const circuit = circuitDe('sociale');
+  const circuit = circuitDe('ile-sans-trace');
   const a = departTour({ x: 22, z: 0 }, circuit, () => 0.1), b = departTour({ x: 22, z: 0 }, circuit, () => 0.9);
   assert.deepEqual([a.x, a.z].map((v) => Math.round(v)), [22, 0]);
   assert.equal(a.sens, 1);

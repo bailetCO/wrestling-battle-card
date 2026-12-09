@@ -685,4 +685,12 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - Chemins (`CHEMINS_COMPETITION`) : un chemin remonte l'île du pont au Stade, avec un bout vers la navette, la Saison et la Tour.
 - Tour du Coureur : tracé à la main (`circuits.competition`) à partir du tour calculé : il ne s'engage pas sur la presqu'île (trop étroite, il y faisait des allers-retours) et passe entre le Village de la Saison et la côte.
 - Tests : le temps laissé au Coureur pour boucler suit la longueur du tour ; « tout est sur la terre ferme » regarde la vraie forme des îles en relief.
-- Reste : Sociale (Marie-Galante), Sable (Anguilla), Lutteurs (Guadeloupe), événement (Pinel).
+
+## Îles Sociale, du Sable et des Lutteurs en relief (09/12/2026)
+Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour donner vie aux îles et un intérêt à les explorer. »
+- **Sociale** (Marie-Galante) : pont au sud, le Tapis des amis et le Café se font face au centre, la Scène des Créateurs sur le plateau du nord ; la falaise ferme la côte nord (le Coureur passe derrière, tracé `circuits.sociale`).
+- **Sable** (Anguilla) : pont au milieu de la côte sud, navette à l'ouest, panneau et Christophe au centre, à l'est du Rocher ; le chemin file vers l'est jusqu'au chantier de l'arène puis la pointe. Que des cocotiers (et des cactus au pied du Rocher).
+- **Lutteurs** (Guadeloupe) : la navette arrive au passage entre les deux ailes ; J.M. à l'entrée de l'aile est, les cinq lutteurs dispersés autour d'un chemin en boucle ; l'aile ouest est la montagne : le col, puis un chemin qui contourne le volcan jusqu'à la source chaude.
+- **Curiosités** (nouveau, premier jet des textes à faire relire par Corentin) : deux panneaux à lire par île, au bout d'un chemin — l'arbre à palabres et le point de vue (Sociale), le chantier de l'arène et la pointe (Sable), le point de vue du col et la source chaude (Lutteurs). Fonction `panneau()` de `src/monde/lieux.ts` ; un identifiant qui finit par `-panneau` est dessiné en panneau de bois.
+- **Cocotiers de plage** (toutes les îles en relief) : plantés sur le sable, à 1,3 m après le bord de la terre, un tous les 6,5 m (un sur quatre manque), aucun à moins de 4,5 m d'un élément. Le joueur ne peut pas les toucher (`REGLES.monde.relief.cocotiersPlage`).
+- Reste : l'îlet d'événement (Pinel).

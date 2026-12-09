@@ -40,4 +40,33 @@ export const TERRAINS: Record<string, Terrain> = {
       { type: 'colline', nom: 'Colline du sud', x: -5, z: 22, rx: 4, rz: 3 },
     ],
   },
+  // L'Île Sociale : la forme de Marie-Galante, la « grande galette », ronde et douce. Une falaise ferme la côte nord ;
+  // la Scène des Créateurs est sur le plateau.
+  sociale: {
+    contour: [[0, -27], [11, -25], [21, -17], [26, -6], [26, 6], [21, 17], [11, 24], [0, 26], [-11, 24], [-21, 17], [-26, 6], [-26, -6], [-21, -17], [-11, -25]],
+    reliefs: [
+      { type: 'sommet', nom: 'Falaise du nord', x: 0, z: -23, rx: 13, rz: 3 },
+      { type: 'colline', nom: 'Le Plateau', x: 0, z: -11, rx: 16, rz: 7 },
+      { type: 'colline', nom: "Butte de l'est", x: 17, z: 9, rx: 5, rz: 4 },
+    ],
+  },
+  // L'Île du Sable : la forme d'Anguilla, longue, fine et plate. Des dunes basses, un seul rocher à contourner.
+  sable: {
+    contour: [[-44, 8], [-36, 2], [-24, -2], [-10, -6], [4, -10], [18, -12], [32, -14], [44, -12], [40, -6], [28, -2], [16, 2], [6, 4], [-4, 8], [-14, 8], [-22, 12], [-34, 14], [-42, 13]],
+    reliefs: [
+      { type: 'sommet', nom: 'Le Rocher', x: -6, z: -1, rx: 4, rz: 3 },
+      { type: 'colline', nom: "Dunes de l'ouest", x: -30, z: 7, rx: 7, rz: 3 },
+      { type: 'colline', nom: "Dunes de l'est", x: 26, z: -8, rx: 8, rz: 3 },
+    ],
+  },
+  // L'Île des Lutteurs : la forme de la Guadeloupe, le papillon. L'aile ouest est montagneuse (un volcan, comme la
+  // Soufrière) ; l'aile est est plate : les cinq lutteurs de la semaine s'y installent.
+  lutteurs: {
+    contour: [[-24, -22], [-12, -20], [-6, -10], [-2, -6], [4, -12], [10, -24], [16, -27], [22, -16], [30, -6], [41, 2], [30, 6], [18, 8], [8, 6], [0, 2], [-6, 6], [-8, 16], [-12, 26], [-20, 31], [-28, 26], [-34, 12], [-36, -2], [-32, -14]],
+    reliefs: [
+      { type: 'sommet', nom: 'Le Volcan', x: -22, z: 15, rx: 6, rz: 7 },
+      { type: 'colline', nom: 'Les Mamelles', x: -22, z: -6, rx: 6, rz: 6 },
+      { type: 'colline', nom: "Plateau de l'est", x: 17, z: -8, rx: 9, rz: 6 },
+    ],
+  },
 };

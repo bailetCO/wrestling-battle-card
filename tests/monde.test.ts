@@ -451,7 +451,7 @@ test('Monde : les personnages sont grands, et la caméra a reculé de 15 % en ga
 
 test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le sommet', () => {
   const r = R.rayonPerso;
-  for (const id of ['ile', 'lutteurs', 'montagne', 'competition']) {
+  for (const id of ['ile', 'lutteurs', 'montagne', 'competition', 'sociale', 'sable']) {
     const lieu = LIEUX[id], decor = decorDuLieu(lieu);
     assert.ok(decor.length > 5, `${id} : pas de décor`);
     for (const o of decor) {
@@ -463,7 +463,8 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, bordDe(lieu), decor), heurter(b.porte, lieu.objets, bordDe(lieu)), `${id} : le décor bouche ${b.id}`);
   }
   assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
-  assert.deepEqual(decorDuLieu(LIEUX.sable), []);
+  // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre.
+  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.essence === 'cocotier' || o.essence === 'cactus'));
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
   const arbre = decorDuLieu(LIEUX.ile)[0];
@@ -609,8 +610,22 @@ test('fenêtres d’interaction : chaque objet a sa matière, chaque bâtiment s
   }
 });
 
+test('Îles en relief, cocotiers de plage : tout autour de l’île, sur le sable hors de la terre, loin des ponts et des quais', () => {
+  const P = REGLES.monde.relief.cocotiersPlage;
+  for (const id of ['ile', 'montagne', 'competition', 'sociale', 'sable', 'lutteurs']) {
+    const l = LIEUX[id], T = l.terrain!, plage = decorDuLieu(l).filter((o) => o.essence === 'cocotier' && !surTerre(T, o.x, o.z));
+    assert.ok(plage.length >= 10, `${id} : ${plage.length} cocotiers de plage`);
+    for (const o of plage) {
+      assert.ok(-distanceRivage(T, o.x, o.z) >= P.dehors * 0.7, `${id} : un cocotier trop près du bord de la terre`);
+      // le joueur, tenu à 1 m du rivage, ne peut pas le toucher
+      assert.ok(-distanceRivage(T, o.x, o.z) + REGLES.monde.margeBord > o.r + R.rayonPerso, `${id} : un cocotier de plage gêne le joueur`);
+      for (const b of l.objets) assert.ok(Math.hypot(o.x - b.x, o.z - b.z) >= P.libre, `${id} : un cocotier contre ${b.id}`);
+    }
+  }
+});
+
 test('Îles en relief, chemins : chaque chemin reste sur la terre, hors des maisons et des sommets, et aucun arbre ne pousse dessus', () => {
-  for (const id of ['montagne', 'competition']) {
+  for (const id of ['montagne', 'competition', 'sociale', 'sable', 'lutteurs']) {
     const l = LIEUX[id], murs = l.objets.filter((b) => !b.dialogue && !b.vers), decor = decorDuLieu(l);
     for (const c of l.chemins!) for (let i = 1; i < c.length; i++) {
       const [ax, az] = c[i - 1], [bx, bz] = c[i], n = Math.ceil(Math.hypot(bx - ax, bz - az));
@@ -622,7 +637,7 @@ test('Îles en relief, chemins : chaque chemin reste sur la terre, hors des mais
       }
     }
     // Chaque lieu où l'on entre, le pont et la navette ont leur chemin.
-    if (id === 'competition') for (const b of l.objets.filter((o) => o.vers || o.ecran || o.id.endsWith('-navette'))) {
+    if (id !== 'montagne') for (const b of l.objets.filter((o) => o.vers || o.ecran || o.id.endsWith('-navette') || (o.objet && o.dialogue))) {
       assert.ok(l.chemins!.some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
     }
   }

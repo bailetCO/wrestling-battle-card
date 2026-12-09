@@ -24,6 +24,32 @@ const CHEMINS_COMPETITION: [number, number][][] = [
   [[7, -19.4], [12, -19.6], [16.4, -22]], // la Tour du Classement, sur la presqu'île
 ];
 
+// Les autres îles : un chemin part de l'arrivée et mène à chaque lieu et à chaque curiosité.
+const CHEMINS_SOCIALE: [number, number][][] = [
+  [[0, 22.9], [0, 12], [0, 1], [0, -7.4]], // du pont à la Scène des Créateurs
+  [[-7.9, 1], [7.9, 1]], // du Tapis des amis au Café
+  [[0, 20], [10, 19.9]], // la navette
+  [[-4, 1], [-8, -5.5], [-18, -7.7]], // l'arbre à palabres
+  [[4, 1], [7, 7], [13, 11], [17, 10.3]], // le point de vue
+];
+const CHEMINS_SABLE: [number, number][][] = [
+  [[-15, 5.7], [-15, 3.4], [-8, 5], [-1, 3.6], [2, 1.4]], // du pont au panneau, en passant au sud du Rocher
+  [[2, 1.4], [9, 0.8], [16, -3.5], [24, -6.2]], // le chantier de l'arène
+  [[24, -6.2], [31, -8], [38, -9.2]], // la pointe
+  [[-15, 3.4], [-20, 7.5], [-24, 9.3]], // la navette
+];
+const CHEMINS_LUTTEURS: [number, number][][] = [
+  [[-2.5, 0.1], [-2, -2], [0.5, -3.2]], // de la navette au passage
+  [[-2, -2], [5, -1.5], [12, -0.5], [20, -0.5], [25, -2.5], [23, -8.5], [15, -12.5], [10.5, -10], [7.5, -3], [5, -1.5]], // la boucle des cinq lutteurs
+  [[-2, -2], [-7, -2.6], [-10.5, -1.6], [-14, -1.5], [-19, -3.6], [-22, -4.7]], // le col, par le panneau et la boîte aux lettres
+  [[-14, -1.5], [-13, 6], [-12.5, 14], [-14.5, 22], [-16.5, 26.5], [-20, 26.9]], // la source chaude, derrière le volcan
+];
+
+// Un panneau à lire, planté au bord d'un chemin (une curiosité de l'île).
+function panneau(id: string, nom: string, x: number, z: number, texte: string): Batiment {
+  return { ...maison(id, nom, null, x, z, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: nom, texte } };
+}
+
 function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]): Lieu {
   return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: 1 }, dehors: { lieu: 'ile', objet: id } };
 }
@@ -113,40 +139,51 @@ export const LIEUX: Record<string, Lieu> = {
     maison('competition-classement', 'Tour du Classement', '#classement', 19.5, -22, 4, 4, 5.5, 'ouest', { verbe: 'Voir le Classement' }),
     maison('competition-saison', 'Village de la Saison sportive', '#saison', -4.5, -5, 5, 4, 3.5, 'est', { verbe: 'Voir la Saison' }),
   ] },
-  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, depart: { x: 0, z: 20 }, objets: [
-    maison('sociale-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  // L'Île Sociale (Marie-Galante) : on arrive par le sud ; le Tapis des amis et le Café se font face au centre, la
+  // Scène des Créateurs est sur le plateau du nord. Deux curiosités à trouver : l'arbre à palabres et le point de vue.
+  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, terrain: TERRAINS.sociale, chemins: CHEMINS_SOCIALE, depart: { x: 0, z: 20 }, objets: [
+    maison('sociale-pont', 'Pont du village', null, 0, 24.6, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('sociale-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('sociale-navette', 'Navette', null, 10, 21.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-sociale', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-sociale', 'Enzo Varga, le rival', -3.5, 17.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    maison('sociale-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    maison('sociale-amis', 'Tapis des amis', '#amis', -13, -6, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
-    maison('sociale-chat', 'Café des lutteurs', '#social', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
-    maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -16, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
+    maison('sociale-lettres', 'Boîte aux lettres', null, -6, 17, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('sociale-amis', 'Tapis des amis', '#amis', -12, 1, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
+    maison('sociale-chat', 'Café des lutteurs', '#social', 12, 1, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
+    maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -11, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
+    panneau('sociale-palabres-panneau', 'L’arbre à palabres', -18, -9, 'L’arbre à palabres. Après l’entraînement, les lutteurs s’y retrouvent pour refaire le match… et chacun l’a gagné, bien sûr.'),
+    panneau('sociale-vue-panneau', 'Point de vue', 17, 9, 'D’ici, on voit toute l’île : le Tapis des amis à l’ouest, le Café juste en bas, et la Scène des Créateurs là-haut, sur le plateau.'),
   ] },
-  // L'Île du Sable : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce.
-  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, depart: { x: 0, z: 20 }, objets: [
-    maison('sable-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  // L'Île du Sable (Anguilla) : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce. Une île longue et fine :
+  // on arrive au milieu de la côte sud, le chantier de l'arène est à l'est, la pointe tout au bout.
+  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, terrain: TERRAINS.sable, chemins: CHEMINS_SABLE, depart: { x: -15, z: 3.4 }, objets: [
+    maison('sable-pont', 'Pont du village', null, -15, 7.4, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('sable-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('sable-navette', 'Navette', null, -24, 11, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-sable', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-sable', 'Enzo Varga, le rival', -19, 2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-sable', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    { ...maison('sable-panneau', 'Lutte sur sable', null, 0, 10, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
-    perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    { ...perso('coureur-sable', 'Le Coureur', 12, -7, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    { ...maison('sable-panneau', 'Lutte sur sable', null, 2, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
+    perso('sable-christophe', 'Christophe, le guide', 6, -1.5, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    panneau('sable-chantier-panneau', 'Chantier de l’arène', 24, -7.5, 'Chantier de l’arène. Ici, face à la mer, on montera bientôt l’arène de lutte sur sable.'),
+    panneau('sable-pointe-panneau', 'La pointe de l’île', 38, -10.5, 'La pointe de l’île. On raconte qu’au lever du soleil, les anciens venaient s’y entraîner, pieds nus dans le sable.'),
   ] },
   // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : on y vient par la navette, une fois les quatre ponts
   // ouverts. Chaque lundi, cinq fantômes de lutteurs s'y installent pour la semaine (règles : src/moteur/ile-lutteurs.ts).
   // Leurs noms (les pseudos de la semaine) et leurs paroles sont écrits par l'écran du monde, comme le texte du panneau.
-  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, depart: { x: 0, z: 20 }, objets: [
-    maison('lutteurs-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
-    maison('lutteurs-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq lutteurs s’installent ici pour la semaine.' } },
-    perso('lutteurs-commentateur', 'J.M., le commentateur', 0, 14, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
-    ...([[-8, 9], [-4, 6], [0, 5], [4, 6], [8, 9]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Lutteur', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
+  // La forme de la Guadeloupe : la navette arrive au passage entre les deux ailes ; les cinq lutteurs sont dispersés sur
+  // l'aile est, autour d'un chemin en boucle ; l'aile ouest est la montagne (le col, la source chaude derrière le volcan).
+  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, terrain: TERRAINS.lutteurs, chemins: CHEMINS_LUTTEURS, depart: { x: 0.5, z: -3.2 }, objets: [
+    maison('lutteurs-navette', 'Navette', null, -2.5, 1.8, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('lutteurs-lettres', 'Boîte aux lettres', null, -10.5, -3.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, -7, -4, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq lutteurs s’installent ici pour la semaine.' } },
+    perso('lutteurs-commentateur', 'J.M., le commentateur', 3, -5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    ...([[10, -15], [20, -12], [27, -2], [15, 1.5], [11.5, -5.5]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Lutteur', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
+    panneau('lutteurs-col-panneau', 'Point de vue du col', -22, -6, 'Du col, on voit les deux ailes de l’île : à l’ouest la montagne, à l’est la plaine où s’installent les cinq lutteurs de la semaine.'),
+    panneau('lutteurs-source-panneau', 'La source chaude', -20, 25.5, 'Au pied du volcan, l’eau sort chaude de la roche. Les lutteurs viennent y délasser leurs épaules après le combat du jour.'),
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
