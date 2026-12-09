@@ -74,7 +74,7 @@ import { LIEUX } from '../src/monde/lieux';
 import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe, bordDe } from '../src/moteur/monde';
-import { dansSommet, distanceRivage } from '../src/moteur/relief';
+import { dansSommet, distanceRivage, surTerre } from '../src/moteur/relief';
 
 const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
 const rond: Batiment = { id: 'r', nom: 'Rond', ecran: '#y', x: 10, z: 0, l: 4, p: 4, h: 3, rond: true, porte: { x: 10, z: 3 } };
@@ -401,8 +401,10 @@ test('Îles reliées : Compétition et Sociale ouvrent leurs écrans ; le Sable 
   for (const id of ['montagne-yalouz', 'montagne-yanis']) assert.ok((LIEUX.montagne.objets.find((o) => o.id === id)?.dialogue?.texte.length ?? 0) > 40, id);
   // sur chaque île : tout est sur la terre ferme, et aucune porte n'est dans un autre élément
   for (const id of ['competition', 'sociale', 'sable', 'montagne']) for (const b of LIEUX[id].objets) {
-    assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
-    const porte = collisionner(b.porte, LIEUX[id].objets);
+    const T = LIEUX[id].terrain; // une île en relief : sa vraie forme ; sinon l'ancien disque
+    if (T) assert.ok(surTerre(T, b.porte.x, b.porte.z) && distanceRivage(T, b.porte.x, b.porte.z) >= REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
+    else assert.ok(Math.hypot(b.porte.x, b.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${b.id} : porte hors de l'île`);
+    const porte = collisionner(b.porte, LIEUX[id].objets, bordDe(LIEUX[id]));
     assert.ok(Math.hypot(porte.x - b.porte.x, porte.z - b.porte.z) < 1e-6, `${b.id} : sa porte est dans un autre élément`);
   }
 });
@@ -449,7 +451,7 @@ test('Monde : les personnages sont grands, et la caméra a reculé de 15 % en ga
 
 test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le sommet', () => {
   const r = R.rayonPerso;
-  for (const id of ['ile', 'lutteurs', 'montagne']) {
+  for (const id of ['ile', 'lutteurs', 'montagne', 'competition']) {
     const lieu = LIEUX[id], decor = decorDuLieu(lieu);
     assert.ok(decor.length > 5, `${id} : pas de décor`);
     for (const o of decor) {
@@ -604,6 +606,25 @@ test('fenêtres d’interaction : chaque objet a sa matière, chaque bâtiment s
     assert.ok(MATIERES_FENETRE.includes(t.matiere));
     if (t.matiere === 'enseigne') assert.match(t.couleur ?? '', /^#[0-9a-f]{6}$/);
     if (t.icone) assert.ok(existsSync(`public/ui/icones/${t.icone}.webp`), `${o.id} : icône ${t.icone} absente`);
+  }
+});
+
+test('Îles en relief, chemins : chaque chemin reste sur la terre, hors des maisons et des sommets, et aucun arbre ne pousse dessus', () => {
+  for (const id of ['montagne', 'competition']) {
+    const l = LIEUX[id], murs = l.objets.filter((b) => !b.dialogue && !b.vers), decor = decorDuLieu(l);
+    for (const c of l.chemins!) for (let i = 1; i < c.length; i++) {
+      const [ax, az] = c[i - 1], [bx, bz] = c[i], n = Math.ceil(Math.hypot(bx - ax, bz - az));
+      for (let k = 0; k <= n; k++) {
+        const p = { x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n };
+        const q = collisionner(p, murs, l.terrain!);
+        assert.ok(Math.hypot(q.x - p.x, q.z - p.z) < 0.5, `${id} : chemin bouché en (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+        for (const o of decor) assert.ok(Math.hypot(o.x - p.x, o.z - p.z) > o.r + 0.9, `${id} : un arbre sur le chemin en (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+      }
+    }
+    // Chaque lieu où l'on entre, le pont et la navette ont leur chemin.
+    if (id === 'competition') for (const b of l.objets.filter((o) => o.vers || o.ecran || o.id.endsWith('-navette'))) {
+      assert.ok(l.chemins!.some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
+    }
   }
 });
 

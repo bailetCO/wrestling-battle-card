@@ -16,6 +16,14 @@ const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 
 const anneau = circuitTerrain(TERRAINS.montagne, 44, 5).map((p): [number, number] => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]);
 const CHEMINS_MONTAGNE: [number, number][][] = [[...anneau, anneau[0]], [[2, 24.3], [2, 22]]];
 
+// L'Île Compétition : un chemin remonte toute l'île depuis le pont, avec un bout vers chaque lieu.
+const CHEMINS_COMPETITION: [number, number][][] = [
+  [[8, 35.8], [8, 31], [8.5, 24], [8.5, 14], [5, 9], [4.8, 3], [5.9, 0], [4.6, -5], [4.5, -14], [7, -19.4]], // du pont au Stade, par la Salle des tournois
+  [[8, 31], [2.5, 29.8]], // la navette
+  [[4.6, -5], [-0.9, -5]], // le Village de la Saison
+  [[7, -19.4], [12, -19.6], [16.4, -22]], // la Tour du Classement, sur la presqu'île
+];
+
 function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]): Lieu {
   return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: 1 }, dehors: { lieu: 'ile', objet: id } };
 }
@@ -87,23 +95,23 @@ export const LIEUX: Record<string, Lieu> = {
   'pont-competition': pont('pont-competition', 'Pont de l’Île Compétition', { lieu: 'ile', objet: 'pont-competition', nom: 'Île principale' }, { lieu: 'competition', objet: 'competition-pont', nom: 'Île Compétition' }, [0]),
   'pont-sociale': pont('pont-sociale', 'Pont de l’Île Sociale', { lieu: 'ile', objet: 'pont-sociale', nom: 'Île principale' }, { lieu: 'sociale', objet: 'sociale-pont', nom: 'Île Sociale' }, [5, -6]),
   'pont-sable': pont('pont-sable', 'Pont de l’Île du Sable', { lieu: 'ile', objet: 'pont-sable', nom: 'Île principale' }, { lieu: 'sable', objet: 'sable-pont', nom: 'Île du Sable' }, [8, 0, -8]),
-  competition: { id: 'competition', nom: 'Île Compétition', limite: null, depart: { x: 0, z: 20 }, objets: [
-    maison('competition-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  competition: { id: 'competition', nom: 'Île Compétition', limite: null, terrain: TERRAINS.competition, chemins: CHEMINS_COMPETITION, depart: { x: 8, z: 32 }, objets: [
+    maison('competition-pont', 'Pont du village', null, 8, 37.5, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('competition-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('competition-navette', 'Navette', null, 2.5, 31.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-competition', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-competition', 'Enzo Varga, le rival', 5, 27, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-competition', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    maison('competition-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    maison('competition-tournois', 'Salle des tournois', '#tournois', -13, -6, 6, 5, 4, 'est', { verbe: 'Voir les tournois' }),
+    { ...perso('coureur-competition', 'Le Coureur', 16, 12, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    maison('competition-lettres', 'Boîte aux lettres', null, 11, 29, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('competition-tournois', 'Salle des tournois', '#tournois', 10, 0, 6, 5, 4, 'ouest', { verbe: 'Voir les tournois' }),
     // L'arbitre des tournois : une question par jour sur le vrai règlement (règles : src/moteur/arbitre.ts).
     // Le commentateur : une astuce de combat par jour, l'avis sur le jeu, les moments forts à partager (règles : src/moteur/commentateur.ts).
-    perso('competition-commentateur', 'J.M., le commentateur', -6, -1.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
-    perso('competition-arbitre', 'L’arbitre des tournois', -8.5, -1.5, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
-    maison('competition-championnat', 'Stade du Championnat', '#championnat', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Voir le Championnat' }),
-    maison('competition-classement', 'Tour du Classement', '#classement', 0, -16, 5, 5, 5.5, 'sud', { verbe: 'Voir le Classement' }),
-    maison('competition-saison', 'Village de la Saison sportive', '#saison', 14, 9, 5, 4, 3.5, 'ouest', { verbe: 'Voir la Saison' }),
+    perso('competition-commentateur', 'J.M., le commentateur', 2.4, 5.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    perso('competition-arbitre', 'L’arbitre des tournois', 7.6, 6.4, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
+    maison('competition-championnat', 'Stade du Championnat', '#championnat', 7, -23, 6, 5, 4, 'sud', { verbe: 'Voir le Championnat' }),
+    maison('competition-classement', 'Tour du Classement', '#classement', 19.5, -22, 4, 4, 5.5, 'ouest', { verbe: 'Voir le Classement' }),
+    maison('competition-saison', 'Village de la Saison sportive', '#saison', -4.5, -5, 5, 4, 3.5, 'est', { verbe: 'Voir la Saison' }),
   ] },
   sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, depart: { x: 0, z: 20 }, objets: [
     maison('sociale-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),

@@ -116,23 +116,26 @@ test('tour : sur chaque île de sa course, il boucle son tour complet dans les d
     const lieu = LIEUX[id], decor = decorDuLieu(lieu), circuit = circuitDe(id, lieu), n = circuit.length;
     const autres = lieu.objets.filter((o) => !o.coureur);
     assert.ok(n >= 8, id);
+    // Le temps laissé suit la longueur du tour (une île longue demande plus de 90 s), avec de la marge pour les obstacles.
+    const longueur = circuit.reduce((s, p, i) => s + Math.hypot(p.x - circuit[(i + 1) % n].x, p.z - circuit[(i + 1) % n].z), 0);
+    const limite = Math.max(90, (longueur / T.vitesse) * 1.5);
     for (const sens of [1, -1] as const) {
       let e: EtatTour = { x: circuit[0].x, z: circuit[0].z, vers: (sens + n) % n, sens, repos: 0, marche: false, angle: 0 };
       let etapes = 0, t = 0;
-      while (t < 90 && etapes < n) {
+      while (t < limite && etapes < n) {
         const s = avancerTour(e, circuit, 1 / 30, false, jamais, (p) => collisionner(p, autres, bordDe(lieu), decor));
         assert.equal(s.sens, sens, `${id} : demi-tour forcé (coincé) en ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`);
         assert.ok(Math.hypot(s.x - e.x, s.z - e.z) <= (T.vitesse / 30) * 3, 'pas de bond (un obstacle peut le repousser un peu)');
         if (s.vers !== e.vers) etapes++;
         e = s; t += 1 / 30;
       }
-      assert.equal(etapes, n, `${id} (sens ${sens}) : tour pas bouclé en 90 s`);
+      assert.equal(etapes, n, `${id} (sens ${sens}) : tour pas bouclé en ${Math.round(limite)} s`);
     }
   }
 });
 
 test('tour : il part de l’étape la plus proche de son point d’apparition, dans un sens tiré au hasard', () => {
-  const circuit = circuitDe('competition');
+  const circuit = circuitDe('sociale');
   const a = departTour({ x: 22, z: 0 }, circuit, () => 0.1), b = departTour({ x: 22, z: 0 }, circuit, () => 0.9);
   assert.deepEqual([a.x, a.z].map((v) => Math.round(v)), [22, 0]);
   assert.equal(a.sens, 1);

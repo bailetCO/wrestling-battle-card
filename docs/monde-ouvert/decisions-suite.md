@@ -678,4 +678,11 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - Chemin en anneau (`CHEMINS_MONTAGNE`, calculé à 5 m du rivage) et bout de chemin depuis le pont ; les chemins sont dessinés pour toute île en relief.
 - Éléments replacés d'après la maquette : pont (2, 26), navette (10.5, 24), boîte aux lettres (-4.5, 17), panneau (6.5, 18.5), Yalouz (-10, 13), Yanis (8, 14), Rival (-3.5, 20.5), Coureur (24, 0).
 - Arbres : écart minimal de 3,2 m entre deux arbres, rien à moins de 2,6 m du rivage ni à moins de 2 m du cœur d'un sommet (sinon le joueur pouvait se retrouver poussé dans un arbre).
-- Reste : Compétition (Martinique), Sociale (Marie-Galante), Sable (Anguilla), Lutteurs (Guadeloupe), événement (Pinel).
+
+## Île Compétition en relief (09/12/2026)
+- `TERRAINS.competition` (Martinique) : île en longueur, le Volcan et les Pitons au nord (on passe entre les deux), la presqu'île à l'est.
+- Lieux replacés d'après la maquette : pont (8, 37.5) à la pointe sud, navette (2.5, 31.5), boîte aux lettres (11, 29), Salle des tournois (10, 0) avec J.M. et l'arbitre devant, Village de la Saison (-4.5, -5), Stade du Championnat (7, -23), Tour du Classement (19.5, -22, réduite à 4 × 4 pour tenir sur la presqu'île). Rival (5, 27), Coureur (16, 12).
+- Chemins (`CHEMINS_COMPETITION`) : un chemin remonte l'île du pont au Stade, avec un bout vers la navette, la Saison et la Tour.
+- Tour du Coureur : tracé à la main (`circuits.competition`) à partir du tour calculé : il ne s'engage pas sur la presqu'île (trop étroite, il y faisait des allers-retours) et passe entre le Village de la Saison et la côte.
+- Tests : le temps laissé au Coureur pour boucler suit la longueur du tour ; « tout est sur la terre ferme » regarde la vraie forme des îles en relief.
+- Reste : Sociale (Marie-Galante), Sable (Anguilla), Lutteurs (Guadeloupe), événement (Pinel).

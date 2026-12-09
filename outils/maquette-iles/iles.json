@@ -17,7 +17,7 @@
    "texte": "Une île en longueur. Au nord, le grand volcan (comme la Pelée) et un massif plus bas (comme les Pitons) : on passe entre les deux. À l'est, une presqu'île (comme la Caravelle) porte la Tour du Classement. La grande baie de l'ouest abrite le Village de la Saison. On arrive par le sud.",
    "contour": [[-8,-42],[4,-44],[12,-38],[14,-28],[24,-23],[17,-16],[18,-6],[22,6],[20,18],[14,30],[8,40],[2,34],[-4,28],[-12,24],[-10,14],[-2,10],[0,2],[-8,0],[-14,-8],[-18,-20],[-16,-32]],
    "reliefs": [["sommet","Le Volcan",-3,-33,7,6],["sommet","Les Pitons",-7,-15,5,5],["colline","Morne du sud-est",13,12,6,6],["colline","Colline du sud",-5,22,4,3]],
-   "elements": [["pont","Pont du village",8,38],["quai","Navette",1,32],["objet","Boîte aux lettres",10,29],["bat","Salle des tournois",10,0],["perso","Arbitre + J.M.",5,5],["bat","Stade du Championnat",7,-23],["bat","Tour du Classement",21,-22],["bat","Village de la Saison",-6,-5]]},
+   "elements": [["pont","Pont du village",8,37.5],["quai","Navette",2.5,31.5],["objet","Boîte aux lettres",11,29],["bat","Salle des tournois",10,0],["perso","Arbitre + J.M.",5,5],["bat","Stade du Championnat",7,-23],["bat","Tour du Classement",19.5,-22],["bat","Village de la Saison",-4.5,-5]]},
   {"id": "sociale", "nom": "Île Sociale", "modele": "Marie-Galante",
    "texte": "La « grande galette » : ronde et douce, facile à parcourir. Au nord, un plateau un peu plus haut porte la Scène des Créateurs ; une falaise ferme la côte nord. Le Tapis des amis et le Café se font face au centre.",
    "contour": [[0,-27],[11,-25],[21,-17],[26,-6],[26,6],[21,17],[11,24],[0,26],[-11,24],[-21,17],[-26,6],[-26,-6],[-21,-17],[-11,-25]],

@@ -29,4 +29,15 @@ export const TERRAINS: Record<string, Terrain> = {
       { type: 'colline', nom: 'Creux du village', x: -10, z: 14, rx: 6, rz: 4 },
     ],
   },
+  // L'Île Compétition : la forme de la Martinique, tout en longueur. Au nord, le volcan (comme la Pelée) et un massif
+  // plus bas (comme les Pitons) : on passe entre les deux. À l'est, la presqu'île (comme la Caravelle).
+  competition: {
+    contour: [[-8, -42], [4, -44], [12, -38], [14, -28], [24, -23], [17, -16], [18, -6], [22, 6], [20, 18], [14, 30], [8, 40], [2, 34], [-4, 28], [-12, 24], [-10, 14], [-2, 10], [0, 2], [-8, 0], [-14, -8], [-18, -20], [-16, -32]],
+    reliefs: [
+      { type: 'sommet', nom: 'Le Volcan', x: -3, z: -33, rx: 7, rz: 6 },
+      { type: 'sommet', nom: 'Les Pitons', x: -7, z: -15, rx: 5, rz: 5 },
+      { type: 'colline', nom: 'Morne du sud-est', x: 13, z: 12, rx: 6, rz: 6 },
+      { type: 'colline', nom: 'Colline du sud', x: -5, z: 22, rx: 4, rz: 3 },
+    ],
+  },
 };
