@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { EXPRESSIONS_MONDE, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -69,6 +69,11 @@ const VISAGES: Record<string, string> = {
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
 const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
+// Le portrait de dialogue d'un visage : son illustration avec l'expression voulue, si ses planches sont dans le jeu.
+function expressionDe(visage: string, humeur: HumeurMonde): string | null {
+  const qui = /createurs\/([a-z-]+)\//.exec(visage)?.[1];
+  return qui && EXPRESSIONS_MONDE.includes(qui) ? `${IMG}createurs/${qui}/expressions/${humeur}.webp` : null;
+}
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
 let enCours: Lance | null = null;
 let minuteur = 0;
@@ -179,7 +184,8 @@ function chargerModule(): Promise<ModuleMonde> {
 // `modale` : ouverte par un appui (conseil de Darius, objectif) : elle fige le personnage et se ferme par la croix ou
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
-interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
+// `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
+interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
 function oterPetite() {
@@ -478,17 +484,22 @@ function ouvrirPetite(f: Petite) {
   if (!bandeau) carte.append(croix);
   if (f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
     const img = document.createElement('img');
-    img.className = f.portrait ? 'mc-portrait' : 'mc-image';
-    img.src = f.image;
+    // Un portrait (cadeau, félicitations…) prend lui aussi l'expression qui va avec la phrase, s'il en a une.
+    const expression = f.portrait ? expressionDe(f.image, f.humeur ?? humeurDuTexte(f.texte)) : null, image = f.image;
+    img.className = expression ? 'mc-portrait mc-expression' : f.portrait ? 'mc-portrait' : 'mc-image';
+    img.src = expression ?? image;
     img.alt = '';
-    img.addEventListener('error', () => img.remove()); // image absente : la fenêtre reste lisible sans elle
+    // Image absente : le petit visage rond à la place de l'expression, sinon la fenêtre reste lisible sans elle.
+    img.addEventListener('error', () => { if (img.classList.contains('mc-expression')) { img.classList.remove('mc-expression'); img.src = image; } else img.remove(); });
     carte.append(img);
   }
   // Le visage du créateur qui incarne le personnage, en plus de l'image de sa fenêtre.
   if (f.visage && !f.portrait) {
     const v = document.createElement('img');
-    v.className = 'mc-portrait'; v.src = f.visage; v.alt = '';
-    v.addEventListener('error', () => v.remove());
+    // Son portrait avec l'expression qui va avec la phrase ; sans planche (ou image absente) : son petit visage rond.
+    const expression = expressionDe(f.visage, f.humeur ?? humeurDuTexte(f.texte)), visage = f.visage;
+    v.className = expression ? 'mc-portrait mc-expression' : 'mc-portrait'; v.src = expression ?? visage; v.alt = '';
+    v.addEventListener('error', () => { if (v.classList.contains('mc-expression')) { v.classList.remove('mc-expression'); v.src = visage; } else v.remove(); });
     carte.append(v);
   }
   const nom = document.createElement('h2');
@@ -622,7 +633,7 @@ function fenetreDe(b: Batiment) {
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
     const equipe: Choix[] = !g.gardien.equipe && equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
   if (b.id === REGLES.routeNations.perso) {

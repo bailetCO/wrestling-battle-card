@@ -120,5 +120,6 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   déçu, rire ; fond #041E4E) et planche de 3 poses en pied (bras croisés, salut, garde de lutte ; fond #EDEFF3). La
   première pièce de chaque fiche est la fiche personnage déjà générée (`generations/monde-createurs/<nom>-v2.png`, branche
   `generations-chrome`) : même tenue. Page https://claude.ai/artifact/2XfVSrKMn8LktGwgTiNPuJ. Sorties :
-  `generations/monde-expressions/<nom>-expressions.png` et `<nom>-poses.png`. La session du jeu découpe les planches.
+  `generations/monde-expressions/<nom>-expressions.png` et `<nom>-poses.png`. La session du jeu découpe les planches
+  d’expressions avec `python3 outils/importer_expressions.py` (puis complète `EXPRESSIONS_MONDE` dans `src/moteur/monde.ts`).
 

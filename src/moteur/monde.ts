@@ -211,6 +211,26 @@ export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number,
 
 // ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------
 
+// Portraits de dialogue (Corentin, 09/12/2026) : dans sa fenêtre, un personnage montre son illustration, avec une
+// expression qui suit ce qu'il dit. Six expressions par personnage (planches du lot monde-expressions).
+export const HUMEURS_MONDE = ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire'] as const;
+export type HumeurMonde = typeof HUMEURS_MONDE[number];
+// Les personnages dont les six expressions sont dans le jeu (public/createurs/<nom>/expressions/, posées par
+// outils/importer_expressions.py). Les autres gardent leur petit visage rond.
+export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
+// L'expression qui va avec une phrase, d'après ses mots. La première règle qui correspond gagne ; sinon : neutre.
+const REGLES_HUMEUR: [HumeurMonde, RegExp][] = [
+  ['rire', /\b(ha ha|haha|ah ah|pour rire|incognito|chut)\b/i],
+  ['decu', /(a gagné cette fois|tu t’es trompé|tu t'es trompé|dommage|désolé|est fermé|rincé|pas aujourd’hui|pas aujourd'hui|plus rien|déjà joués?)/i],
+  ['defi', /(halte|personne ne traverse|montre-moi|bats-moi|me battre|affrontement|monte sur le tapis|je suis (tranquille|sérieux|à fond)|qui combats)/i],
+  ['content', /(bravo|bien joué|bonne réponse|félicit|merci|cadeau|j’ai quelque chose pour toi|j'ai quelque chose pour toi|est ouvert|profites-en|bien vu)/i],
+  ['surpris', /(te (re)?voilà|oh !|quoi \?|incroyable|déjà \?)/i],
+];
+export function humeurDuTexte(texte: string | undefined): HumeurMonde {
+  for (const [h, r] of REGLES_HUMEUR) if (texte && r.test(texte)) return h;
+  return 'neutre';
+}
+
 // La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive
 // devant un élément, sans figer le personnage, et propose ses choix ; un seul appui ouvre la section. Une porte
 // (Entrer) et un paillasson (Sortir) gardent la bulle, qui agit tout de suite.

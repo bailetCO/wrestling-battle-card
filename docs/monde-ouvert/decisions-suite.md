@@ -418,3 +418,8 @@ Corentin (9 décembre) valide les deux choix (tous les personnages grandissent ;
 que la tête du joueur ne traverse pas la barre des entrées de pont (codé : entrées rehaussées), et des collisions avec
 les arbres et les éléments de décor, présents et à venir (codé : liste unique `decorDuLieu`, dessin et collisions).
 
+
+Corentin (9 décembre) : « Ok lance les portraits dans les dialogues ». Codé : portrait d'expression dans les fenêtres
+de dialogue pour les 9 personnages dont la planche est arrivée ; expression choisie d'après la phrase. Restent à
+importer quand leurs planches arrivent : Pedro, Cocoach, Marwan, Johnny (relancer `outils/importer_expressions.py`
+et compléter `EXPRESSIONS_MONDE`). Les planches de poses en pied ne servent pas encore.

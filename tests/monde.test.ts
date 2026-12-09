@@ -71,6 +71,8 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
+import { EXPRESSIONS_MONDE, HUMEURS_MONDE, humeurDuTexte } from '../src/moteur/monde';
+import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe } from '../src/moteur/monde';
 
 const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
@@ -461,5 +463,27 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
 
 test('Monde, entrées de pont : le linteau passe au-dessus de la tête des personnages', () => {
   assert.ok(R.decor.passage >= 1);
+});
+
+test('Monde, portraits de dialogue : six expressions par personnage, toutes dans le jeu', () => {
+  assert.deepEqual([...HUMEURS_MONDE], ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire']);
+  for (const qui of EXPRESSIONS_MONDE) for (const h of HUMEURS_MONDE) assert.ok(existsSync(`public/createurs/${qui}/expressions/${h}.webp`), `${qui} : ${h} manque`);
+  // Toute planche importée est déclarée (sinon le jeu ne la montrerait pas).
+  const importes = readdirSync('public/createurs').filter((d) => existsSync(`public/createurs/${d}/expressions/neutre.webp`)).sort();
+  assert.deepEqual([...EXPRESSIONS_MONDE].sort(), importes);
+});
+
+test('Monde, portraits de dialogue : l’expression suit la phrase', () => {
+  assert.equal(humeurDuTexte(undefined), 'neutre');
+  assert.equal(humeurDuTexte('Ici Eric. Cette salle, je la tiens propre et belle.'), 'neutre');
+  assert.equal(humeurDuTexte('Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui.'), 'decu');
+  assert.equal(humeurDuTexte('Bonne réponse, tout à l’heure.'), 'content');
+  assert.equal(humeurDuTexte('Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu.'), 'defi');
+  assert.equal(humeurDuTexte('Moi, c’est Malik. Affrontement 1 sur 5 : je suis tranquille.'), 'defi');
+  assert.equal(humeurDuTexte('Te voilà, Coach ! Moi, c’est Quentin.'), 'surpris');
+  assert.equal(humeurDuTexte('Chut ! Tu ne m’as pas vu ici, Coach.'), 'rire');
+  assert.equal(humeurDuTexte('Tengiz a gagné cette fois.'), 'decu');
+  // Chaque personnage du monde qui parle a une phrase d'accueil : elle donne toujours une des six expressions.
+  for (const l of Object.values(LIEUX)) for (const b of l.objets) if (b.dialogue) assert.ok(HUMEURS_MONDE.includes(humeurDuTexte(b.dialogue.texte)));
 });
 
