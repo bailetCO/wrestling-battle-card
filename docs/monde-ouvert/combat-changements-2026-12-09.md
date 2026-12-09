@@ -161,3 +161,7 @@ changement doit être relu, les points ambigus tranchés par QCM, puis codé rè
 10. **Lutte 4 tours d'affilée** : l'adversaire peut faire tomber avec les mêmes chances qu'un combo.
 11. **Parade** : 1 point dès qu'elle réussit, même face à une feinte ou un contre.
 12. **Défense contre attaque** : rien à changer (c'était un rappel).
+
+Complément (QCM suivant) — **Tricotage : « les deux ensemble »**. En plus de la nouvelle action : après un Tricotage
+réussi, la Sortie de zone coûte 1 de moins (jusqu'à 0) ; raté, la chaîne casse et elle coûte 3 ; celui qui tricote
+perd 2, puis 5, puis 10 d'endurance à chaque réussite. **Ordre de travail : les îles d'abord, le combat ensuite, par lots.**

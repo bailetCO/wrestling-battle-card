@@ -595,3 +595,17 @@ Corentin (9 décembre, message « Système de combat — mes changements ») :
 - Reliefs sur les îles, et formes inspirées des Caraïbes (Île principale = Saint-Barthélemy) : NON CODÉ, plan à
   valider. La planche des 16 icônes est arrivée sur generations-chrome (generations/monde-icones/planche.png) : à
   découper et brancher.
+
+Corentin (9 décembre, QCM îles, reliefs, combat) :
+- Aperçu en ligne mis à jour (zoom arrière, Enzo Varga), version 1796796652-179d.
+- Formes des îles : maquette vue du dessus à valider avant de coder, en s'inspirant aussi du relief des vraies îles.
+  Modèles : Île principale = Saint-Barthélemy ; Montagne = Saba ; Compétition = Martinique ; Sociale = Marie-Galante ;
+  Sable = Anguilla ; Lutteurs = Guadeloupe ; Événement = un îlet type Pinel. Bâtiments et personnages : replacés sur
+  la maquette (à valider).
+- Reliefs : d'abord le code (hauteur du sol, pentes, personnage qui monte et descend), les modèles 3D ensuite.
+  Style retenu : collines + sommets (des sommets et falaises où on ne marche pas, qui dessinent des passages).
+- Combat : les 12 réponses sont dans combat-changements-2026-12-09.md. Tricotage : « les deux ensemble » (nouvelle
+  action feinte coût 2, deux réussites d'affilée = 1 point puis coût +1, remis à 2 à chaque période ; ET après un
+  Tricotage réussi la Sortie de zone coûte 1 de moins, raté elle coûte 3, et le tricoteur perd 2, 5 puis 10
+  d'endurance à chaque réussite).
+- ORDRE : les îles avant le combat ; le combat ensuite, par lots, avec mesure d'équilibre.
