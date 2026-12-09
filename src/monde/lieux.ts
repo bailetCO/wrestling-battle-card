@@ -85,7 +85,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('competition-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-competition', 'Le Rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-competition', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-competition', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('competition-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
@@ -103,7 +103,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sociale-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-sociale', 'Le Rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-sociale', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('sociale-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
@@ -117,7 +117,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sable-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-sable', 'Le Rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-sable', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     { ...maison('sable-panneau', 'Lutte sur sable', null, 0, 10, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
@@ -140,7 +140,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('montagne-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('rival-montagne', 'Le Rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('rival-montagne', 'Enzo Varga, le rival', -3, 18, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-montagne', 'Le Coureur', 27, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('montagne-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),

@@ -578,3 +578,10 @@ la partie fictive jusqu'à la scène « Repartir d'une partie fictive neuve ».
 Corentin (9 décembre, QCM) : aperçu à mettre à jour ; 3 noms et 3 looks à lui proposer pour le Rival ; les cinq
 adversaires de l'Île des Lutteurs ne s'appellent plus « rivaux » mais « lutteurs » (fait : textes de l'île, du
 panneau et de fin de combat). « Rival » est réservé au nouveau personnage.
+
+Corentin (9 décembre, QCM) : le Rival s'appelle Enzo Varga, le prodige (jeune surdoué arrogant, cheveux noirs plaqués
+en arrière, veste de survêtement violette et or, sourire en coin). Nom mis dans le jeu (`REGLES.rivalMonde.nom`).
+Page de prompts : lot `monde-rival.json` (fiche 4 vues + 2 planches d'expressions),
+https://claude.ai/artifact/9CJwZ9xSxFbNjy45VPurj8. Aperçu en ligne à jour avec le Rival et le Coureur (version
+1796795827-6a6d, avant le nom d'Enzo). RESTE : importer ses images à leur arrivée (visage, expressions,
+`EXPRESSIONS_MONDE`, VISAGES des cinq `rival-*`), sa propre carte de combat.

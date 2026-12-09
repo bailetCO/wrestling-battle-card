@@ -68,7 +68,7 @@ export const BATIMENTS: Batiment[] = [
   // (src/moteur/ile-evenement.ts ; la page le cache le reste du temps).
   maison('port-bateau', 'Bateau des événements', null, 4.6, 26.6, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),
   // Le Rival (src/moteur/rival.ts), près du bateau quand un événement démarre.
-  perso('rival-evenement', 'Le Rival', 9.5, 24.6, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+  perso('rival-evenement', 'Enzo Varga, le rival', 9.5, 24.6, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
   // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
   { ...perso('coureur-ile', 'Le Coureur', 23, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
   // Étape B2 : les personnages de la place.

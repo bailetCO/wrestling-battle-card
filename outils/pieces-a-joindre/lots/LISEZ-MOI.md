@@ -132,3 +132,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   https://claude.ai/artifact/8zboxyvYv5eSknbyVunfEk. Sorties : `generations/combat-3d/`.
 - `monde-icones.json` : une planche de 16 icônes pour les fenêtres d'interaction du monde ouvert (09/12/2026), grille
   4 × 4 sur fond bleu nuit, page https://claude.ai/artifact/ESPnEqG2JhJXGCNd6pAWp6. Ordre des cases dans la note de la fiche.
+
+- `monde-rival.json` (09/12/2026, branche `monde-ouvert`) : Enzo Varga, le Rival du monde ouvert (personnage inventé, nom et
+  look choisis par Corentin) : fiche personnage 4 vues, puis deux planches de 6 expressions. Sorties attendues :
+  `generations/monde-createurs/rival.png`, `generations/monde-expressions/rival-expressions.png` et `rival-expressions-2.png`.

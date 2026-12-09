@@ -988,7 +988,7 @@ export const REGLES = {
   // `objetNiveau`. `paliers` : sa carte et son niveau selon le nombre de fois où il a déjà été battu (le dernier
   // palier sert ensuite). En attendant son portrait et sa carte, il emprunte la carte d'un lutteur Classique.
   rivalMonde: {
-    nom: 'Le Rival', pieces: 40, objetNiveau: 1,
+    nom: 'Enzo Varga', pieces: 40, objetNiveau: 1, // Enzo Varga, le prodige (nom choisi par Corentin, 09/12/2026)
     paliers: [
       { carte: 'classique-axel', niveau: 'facile', grade: 1 }, { carte: 'classique-axel', niveau: 'normal', grade: 1 },
       { carte: 'classique-axel', niveau: 'normal', grade: 2 }, { carte: 'classique-axel', niveau: 'fort', grade: 2 },
