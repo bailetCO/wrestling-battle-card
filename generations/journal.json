@@ -460,5 +460,6 @@
   {"id": "expressions-tony", "niveau": "tony-expressions", "fichier": "generations/monde-expressions/tony-expressions.png", "date": "2026-12-08T19:50"},
   {"id": "poses-tony", "niveau": "tony-poses", "fichier": "generations/monde-expressions/tony-poses.png", "date": "2026-12-08T19:58"},
   {"id": "expressions-eric", "niveau": "eric-expressions", "fichier": "generations/monde-expressions/eric-expressions.png", "date": "2026-12-08T20:04"},
-  {"id": "poses-eric", "niveau": "eric-poses", "fichier": "generations/monde-expressions/eric-poses.png", "date": "2026-12-08T20:04"}
+  {"id": "poses-eric", "niveau": "eric-poses", "fichier": "generations/monde-expressions/eric-poses.png", "date": "2026-12-08T20:04"},
+  {"id": "expressions-jo", "niveau": "jo-expressions", "fichier": "generations/monde-expressions/jo-expressions.png", "date": "2026-12-08T20:08"}
 ]
