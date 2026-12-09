@@ -5,6 +5,10 @@ pendant la nuit du 9 au 10 décembre. Quand une règle pouvait se lire de deux f
 été pris (consigne de Corentin) et noté ici. **Rien n'est figé** : chaque ligne se change en un chiffre ou
 quelques lignes, avec son test (`tests/refonte-combat.test.ts`).
 
+**Relu avec Corentin le 10 décembre (QCM)** — confirmés tels quels : lignes 2, 3, 9, 12, 25, 28. Changés par lui :
+ligne 15 (2e fuite : le fuyard perd 1 point, jamais sous 0), ligne 20 (le combo vaut 8 points, toujours fin de
+période), ligne 22 (la perte double jusqu'à 8 : 2, 4, 8, 8…). Les autres lignes restent à relire.
+
 ## Actions
 
 1. **Ceinture arrière (5 points pour 7)** : elle n'est pas une « grosse attaque ». Les grosses attaques restent
@@ -36,8 +40,8 @@ quelques lignes, avec son test (`tests/refonte-combat.test.ts`).
     Tricotage raté : elle revient à son coût normal (3).
 14. **Fuite stratégique** : elle n'a pas de famille (elle ne gagne ni ne perd contre rien), elle évite tout, même
     une action spéciale. Elle compte comme un tour sans attaque pour la passivité.
-15. **Fuite, « perd 1 point »** à la 2e de la période : c'est l'adversaire qui marque 1 point (les scores ne
-    descendent jamais dans le jeu).
+15. **Fuite, « perd 1 point »** à la 2e de la période : ~~l'adversaire marque 1 point~~ → **le fuyard perd
+    1 point** (son score ne descend pas sous 0). Choix de Corentin, 10/12.
 16. **Fuite, 4e de la période** : en combat à une seule période (combat rapide, durée infinie), la période
     perdue est le combat perdu.
 17. **L'ordinateur ne fuit jamais** (ni en combat, ni en automatique). Il tricote.
@@ -49,11 +53,11 @@ quelques lignes, avec son test (`tests/refonte-combat.test.ts`).
 19. **Noms des nouveaux combos** : « Feinte puis Simple jambe », « Bras roulé puis 1 jambe 2 jambe »,
     « Changement de niveau puis Double jambe », « Parade puis Tour de hanche », « Double sortie de zone »,
     « Tricotage ». À renommer si tu as mieux.
-20. **Bras roulé puis 1 jambe 2 jambe** : le combo vaut 10 points en tout (pas 10 en plus des 4 de l'attaque),
+20. **Bras roulé puis 1 jambe 2 jambe** : **8 points** (Corentin, 10/12 ; 10 dans sa liste). Le combo vaut ses points en tout (pas 10 en plus des 4 de l'attaque),
     et la période se termine tout de suite. En durée infinie (pas de période) : seulement les 10 points.
 21. **Esquive et relance** : le rabais (attaque à −1) vaut pour le tour suivant seulement.
 22. **Changement de niveau puis Double jambe** : la perte double à chaque fois dans le même combat
-    (2, 4, 8, 16…), sans limite.
+    (2, 4, 8), **plafonnée à 8** (Corentin, 10/12).
 23. **Parade puis Tour de hanche** : l'adversaire garde aussi le Tricotage (une feinte) et la Fuite.
 24. **Feinte puis Simple jambe** : seulement après l'action « Feinte » (pas après un Matraquage ou un
     Changement de niveau).

@@ -87,7 +87,7 @@ export function reglesHTML(): string {
         <li><b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours. Il bat le Tricotage.</li>
         <li><b>Changement de niveau</b> (feinte) : pas de bonus de points, mais il donne la Vision de jeu et ton attaque du tour suivant ne peut pas être contrée.</li>
         <li><b>Tricotage</b> (feinte, coût ${ACTIONS.tricotage.cout}, pour tous) : deux réussites d'affilée marquent ${R.tricotage.points} point. Chaque réussite t'use (${R.tricotage.pertes.join(', puis ')} d'endurance) et, après un point, il coûte ${R.tricotage.surcout} de plus jusqu'à la fin de la période.</li>
-        <li><b>Fuite stratégique</b> (gratuite, pour tous) : tu évites tout, sans marquer. Dans une même période : à la ${R.fuite.point}e, l'adversaire marque ${R.fuite.pointsAdverse} point ; à la ${R.fuite.avertissement}e, avertissement ; à la ${R.fuite.periodePerdue}e, période perdue. À la ${R.fuite.matchPerdu}e du combat : combat perdu.</li>
+        <li><b>Fuite stratégique</b> (gratuite, pour tous) : tu évites tout, sans marquer. Dans une même période : à la ${R.fuite.point}e, tu perds ${R.fuite.pointsPerdus} point ; à la ${R.fuite.avertissement}e, avertissement ; à la ${R.fuite.periodePerdue}e, période perdue. À la ${R.fuite.matchPerdu}e du combat : combat perdu.</li>
       </ul>
     </section>
     <section class="regle">
@@ -101,7 +101,7 @@ export function reglesHTML(): string {
         <li><b>Feinte et contre</b> : une feinte réussie (Feinte, Matraquage…) puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li>
         <li><b>Feinte puis Simple jambe</b> : +${R.combos.feinteSimple.points} point.</li>
         <li><b>Bras roulé puis 1 jambe 2 jambe</b> : ${R.combos.brasRouleProjection.points} points en tout, et la période se termine.</li>
-        <li><b>Changement de niveau puis Double jambe</b> : l'adversaire perd ${R.combos.niveauDouble.perte} d'endurance, puis le double à chaque fois que tu le refais.</li>
+        <li><b>Changement de niveau puis Double jambe</b> : l'adversaire perd ${R.combos.niveauDouble.perte} d'endurance, puis le double à chaque fois que tu le refais (jusqu'à ${R.combos.niveauDouble.perteMax}).</li>
         <li><b>Parade puis Tour de hanche</b> : au tour suivant, l'adversaire ne peut jouer qu'une défense ou une feinte.</li>
         <li><b>Double sortie de zone</b> : deux Sorties de zone réussies d'affilée, l'adversaire est averti passif, +${R.combos.sortieSortie.points} point.</li>
         <li><b>Tricotage</b> : deux Tricotages réussis d'affilée, +${R.tricotage.points} point.</li>

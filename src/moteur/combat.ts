@@ -779,8 +779,13 @@ export function jouerTour(
         periodePerdue = j;
       } else if (l.fuitesPeriode === F.avertissement) {
         log(e, `Avertissement de l'arbitre : à la prochaine fuite, ${l.def.nom} perd la période.`);
-      } else if (l.fuitesPeriode === F.point && options.rateTout !== o) {
-        marquer(e, o, F.pointsAdverse, `${l.def.nom} fuit le combat`);
+      } else if (l.fuitesPeriode === F.point) {
+        // 2e fuite de la période : le fuyard perd 1 point (jamais sous 0).
+        const perdu = Math.min(l.score, F.pointsPerdus);
+        l.score -= perdu;
+        log(e, perdu > 0
+          ? `${l.def.nom} fuit encore : l'arbitre lui retire ${perdu} point.`
+          : `${l.def.nom} fuit encore : l'arbitre le rappelle à l'ordre (il n'a pas de point à perdre).`);
       }
       continue;
     }
@@ -846,8 +851,8 @@ export function jouerTour(
         }
         if (a.id === 'german_suplex') tombeFixe[j] = REGLES.germanSuplex.chanceTombe;
         if (combo === 'Changement de niveau puis Double jambe') {
-          // Fatigue l'adversaire : 2 d'endurance, puis le double à chaque nouveau combo du combat.
-          const perte = C.niveauDouble.perte * 2 ** (l.combosNiveauDouble ?? 0);
+          // Fatigue l'adversaire : 2 d'endurance, puis le double à chaque nouveau combo du combat (2, 4, 8, puis 8).
+          const perte = Math.min(C.niveauDouble.perteMax, C.niveauDouble.perte * 2 ** (l.combosNiveauDouble ?? 0));
           l.combosNiveauDouble = (l.combosNiveauDouble ?? 0) + 1;
           retirerEndurance(adv, perte);
           log(e, `Combo « ${combo} » : ${l.def.nom} épuise son adversaire, −${perte} d'endurance.`);

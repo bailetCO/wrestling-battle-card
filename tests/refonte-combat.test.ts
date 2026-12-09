@@ -211,12 +211,17 @@ describe('Fuite stratégique', () => {
     assert.equal(comboPossible(e, 0, 'fuite'), null);
   });
 
-  it('dans une période : 2e fuite, l\'adversaire marque 1 point ; 3e, avertissement ; 4e, période perdue', () => {
+  it('dans une période : 2e fuite, le fuyard perd 1 point (jamais sous 0) ; 3e, avertissement ; 4e, période perdue', () => {
+    // Sans point à perdre : son score reste à 0, et l'adversaire ne marque rien.
+    let z = tour(combatTest(), c('fuite'), c('defense'));
+    z = tour(z, c('fuite'), c('defense'));
+    assert.deepEqual([z.joueurs[0].score, z.joueurs[1].score], [0, 0]);
     let e = combatTest({ recuperation: 0 }, { recuperation: 0 });
     e = tour(e, c('fuite'), c('defense'));
-    assert.equal(e.joueurs[1].score, 0);
+    e.joueurs[0].score = 3;
     e = tour(e, c('fuite'), c('defense'));
-    assert.equal(e.joueurs[1].score, R.fuite.pointsAdverse);
+    assert.equal(e.joueurs[0].score, 3 - R.fuite.pointsPerdus);
+    assert.equal(e.joueurs[1].score, 0);
     e = tour(e, c('fuite'), c('attaque_base'));
     assert.ok(e.journal.some((l) => l.startsWith('Avertissement de l\'arbitre')));
     assert.equal(e.periode, 1);
@@ -267,7 +272,7 @@ describe('Nouveaux combos', () => {
     assert.ok(e.journal.some((l) => l.startsWith('Combo « Double sortie de zone » : A ')));
   });
 
-  it('Bras roulé puis 1 jambe 2 jambe : 10 points en tout pour celui qui le réussit, et la période se termine', () => {
+  it('Bras roulé puis 1 jambe 2 jambe : 8 points en tout (10 avant le 10/12/2026) pour celui qui le réussit, et la période se termine', () => {
     let e = tour(combatTest(), c('bras_roule'), c('feinte'));
     assert.equal(e.joueurs[0].score, ACTIONS.bras_roule.points);
     assert.equal(comboPossible(e, 0, 'grande_projection'), 'Bras roulé puis 1 jambe 2 jambe');
@@ -280,17 +285,17 @@ describe('Nouveaux combos', () => {
     assert.ok(f.journal.some((l) => l.includes(`${R.combos.brasRouleProjection.points} points`)));
   });
 
-  it('Changement de niveau puis Double jambe : l\'adversaire perd 2 d\'endurance, puis le double à chaque fois', () => {
+  it('Changement de niveau puis Double jambe : l\'adversaire perd 2 d\'endurance, puis le double à chaque fois, jusqu\'à 8', () => {
     let e = combatTest({ recuperation: 0 }, { recuperation: 0, enduranceMax: 200 });
     const pertes: number[] = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       e = tour(e, c('changement_niveau'), c('contre'));
       const avant = e.joueurs[1].endurance;
       e.joueurs[0].score = 0; // (pas de supériorité technique pendant l'essai)
       e = tour(e, c('double_jambe'), c('feinte'));
       pertes.push(avant - e.joueurs[1].endurance - ACTIONS.feinte.cout);
     }
-    assert.deepEqual(pertes, [2, 4, 8]);
+    assert.deepEqual(pertes, [2, 4, 8, 8]); // plafonné à 8
   });
 
   it('Parade puis Tour de hanche : au tour suivant, l\'adversaire ne peut choisir qu\'une défense ou une feinte', () => {
