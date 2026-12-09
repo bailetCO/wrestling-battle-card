@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/*TITRE*/</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #061127; color: #eef2fb; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 18px 14px 110px; }
+h1 { font-size: 24px; margin: 6px 0 4px; color: #E8B64C; text-wrap: balance; }
+.sous { margin: 0 0 14px; color: #c3cde3; }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 12px; background: #0E2A5A; border-radius: 12px; font-size: 14px; margin-bottom: 16px; }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.ile { background: #0b1d40; border: 1px solid #23427c; border-radius: 16px; padding: 14px; margin-bottom: 18px; }
+.ile h2 { margin: 0; font-size: 20px; color: #fff; }
+.modele { margin: 0 0 10px; color: #F2A33A; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+svg text { font-family: system-ui, sans-serif; text-anchor: middle; }
+.t-n { font-size: 2.9px; font-weight: 800; fill: #061127; }
+.t-s { font-size: 3.6px; fill: #3a3028; }
+.t-b { font-size: 3px; fill: #fff; font-weight: 700; }
+.reliefs { color: #c3cde3; font-size: 14px; }
+ol { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 15px; }
+ol b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 6px; color: #061127; font-size: 13px; margin-right: 6px; }
+ol i { color: #8fa0c4; font-size: 13px; }
+.ok { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.ok input { width: 24px; height: 24px; accent-color: #E8B64C; }
+textarea { width: 100%; background: #061127; color: #eef2fb; border: 1px solid #23427c; border-radius: 10px; padding: 10px; font: inherit; }
+.barre { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(6, 17, 39, .94); border-top: 1px solid #23427c; }
+.barre button { width: 100%; max-width: 720px; display: block; margin: 0 auto; min-height: 50px; border: 0; border-radius: 14px; background: #F2A33A; color: #061127; font: 700 17px system-ui, sans-serif; }
+#copie { width: 100%; max-width: 720px; margin: 8px auto 0; display: none; }
+</style></head><body><main>
+<h1>/*TITRE*/</h1><p class="sous">/*SOUSTITRE*/</p>
+<div class="legende"><span><i style="background:#4f9a57"></i>Sol (on marche)</span><span><i style="background:#377a41"></i>Colline (on y monte)</span><span><i style="background:#93826e"></i>Sommet (on contourne)</span><span><i style="background:#e9d29a"></i>Plage</span>
+<span><i style="background:#E5394A"></i>Bâtiment</span><span><i style="background:#F2A33A;border-radius:50%"></i>Personnage</span><span><i style="background:#8a5a2b"></i>Pont</span><span><i style="background:#5fb0ff"></i>Quai</span><span><i style="background:#9aa3b5"></i>À venir</span></div>
+<!--ILES-->
+</main>
+<div class="barre"><button id="copier">Copier mes remarques</button><textarea id="copie" rows="6" readonly></textarea></div>
+<script>
+const CLE = '/*CLE*/';
+let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) {}
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
+document.querySelectorAll('.ile').forEach((s) => {
+  const id = s.dataset.id, ok = s.querySelector('[data-ok]'), note = s.querySelector('[data-note]');
+  etat[id] = etat[id] || { ok: false, note: '' };
+  ok.checked = etat[id].ok; note.value = etat[id].note;
+  ok.addEventListener('change', () => { etat[id].ok = ok.checked; garder(); });
+  note.addEventListener('input', () => { etat[id].note = note.value; garder(); });
+});
+document.getElementById('copier').addEventListener('click', async (e) => {
+  const lignes = ['MAQUETTES DES ÎLES — mes remarques'];
+  document.querySelectorAll('.ile').forEach((s) => { const x = etat[s.dataset.id]; lignes.push(`- ${s.querySelector('h2').textContent} : ${x.ok ? 'OK' : 'à revoir'}${x.note.trim() ? ' — ' + x.note.trim() : ''}`); });
+  const texte = lignes.join('\n');
+  try { await navigator.clipboard.writeText(texte); e.target.textContent = 'Copié ! Colle-le dans la discussion'; }
+  catch (err) { const z = document.getElementById('copie'); z.style.display = 'block'; z.value = texte; z.select(); e.target.textContent = 'Sélectionne et copie le texte ci-dessous'; }
+  setTimeout(() => { e.target.textContent = 'Copier mes remarques'; }, 4000);
+});
+</script></body></html>
