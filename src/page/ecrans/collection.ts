@@ -239,7 +239,7 @@ function ongletsSeries(): string {
   const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
     // Édition Grand Champion (07/12/2026) : pour l'instant, seulement pour l'administrateur.
     ...(estAdmin() ? [{ id: 'grandchampion' as IdSerie, nom: 'Grand Champion', ico: 'createur', info: 'admin' }] : []),
-    ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach', info: `${illustrationsObtenues(CARTES_BEACH)}/${String(TOTAL_BEACH).padStart(3, '0')}` }] : []),
+    ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach', ico: 'beach', info: `${illustrationsObtenues(CARTES_BEACH)}/${String(TOTAL_BEACH).padStart(3, '0')}` }] : []),
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
       { id: cl.id, nom: 'Classique', ico: 'serie-classique', info: `${cl.n}/${String(cl.total).padStart(3, '0')}` },

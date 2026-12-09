@@ -22,7 +22,7 @@ export interface AnnonceChat {
 // Publications Instagram programmées au tableau de bord, dans l'ordre du Kit communication.
 export const ANNONCES_BOUTON: AnnonceChat[] = [
   { id: 'classique', titre: 'Collection classique', image: 'classique-post', lien: '#collection', bouton: 'Voir la collection',
-    texte: '🏟 Nouveau, coach : la collection classique ! 12 cartes des créateurs et lutteurs de la communauté dans l\'arène WBC, avec leurs propres actions. Toute l\'année, un booster peut en cacher une. Onglet « Classique » de ta Collection.' },
+    texte: '🏟 Nouveau, coach : la collection classique ! 17 cartes des créateurs et lutteurs de la communauté dans l\'arène WBC, toutes en Épique. Toute l\'année, un booster peut en cacher une : 25 % (classique), 50 % (rare), 75 % (épique). Onglet « Classique ».' },
   { id: 'tournoi-noel', titre: 'Tournoi de Noël', image: 'tournoi-noel-post', lien: '#tournoi-noel', bouton: 'Voir le tournoi',
     texte: '🏆 Le Tournoi de Noël est ouvert ! Inscris ta carte Personnage : tu affronteras les cartes des autres inscrits, jouées par l\'ordinateur, dans le même tableau pour tous. Le premier quart du classement gagne des cartes et des styles Noël 🎁' },
   { id: 'post7-classes', titre: 'Publication 7 · Combats classés et cartes Personnage', image: 'post7-classes-1', lien: '#combat', bouton: 'Combattre',

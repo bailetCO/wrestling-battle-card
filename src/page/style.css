@@ -4245,3 +4245,8 @@ body.chrono-urgent .combat .choisis-vite {
 .tb-beach-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .tb-evt { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
 .tb-evt h3 { margin: 4px 0; }
+/* Sachets peints des boosters Beach (08/12/2026) : sachet centré (bandes symétriques), nom sur une seule ligne dans la
+   bande du bas pour ne pas cacher le badge. */
+[class*="s-beach-"] .sachet-logo, [class*="s-beach-"] .sachet-type, [class*="s-beach-"] .sachet-nb { left: 7% !important; right: 7% !important; }
+[class*="s-beach-"] .sachet-logo { top: 13.6%; }
+[class*="s-beach-"] .sachet-type { white-space: nowrap; font-size: 9.6cqw; letter-spacing: .2cqw; bottom: 11.5%; }
