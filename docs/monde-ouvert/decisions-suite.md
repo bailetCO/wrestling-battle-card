@@ -821,5 +821,7 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - « Contre la collection complète d'objets possédés dans le sac du joueur (le sac doit être rempli, max 10 objets), il
   donne les quatre objets de niveau III ; seuls les objets de collection dans le sac du joueur repartent à zéro. »
 - Choix de Claude, à confirmer : les quatre objets sont un par emplacement, tirés au hasard parmi les objets classiques ;
-  les objets cachés ne se ramassent qu'une fois (après eux, le Sac se remplit avec les souvenirs de la Maman de Coco et
-  les objets repris au coffre-fort) ; l'objet de quête ne prend pas de place dans le Sac.
+  l'objet de quête ne prend pas de place dans le Sac.
+- QCM du 09/12 : les objets cachés **reviennent chaque semaine**. Consigne de Corentin : dans le Sac, différencier
+  « objet utilisable » (les objets à 3 niveaux, posés sur un lutteur) et « objet rare » (échange avec le brocanteur,
+  souvenirs de la Maman…). Fait : deux listes séparées dans le Sac, et le mot « objet rare » dans tous les textes.

@@ -1094,7 +1094,7 @@ export const REGLES = {
       'cache-sifflet': 'monde-sifflet', 'cache-medaille': 'medaille', 'cache-photo': 'monde-photo', 'cache-carnet': 'monde-carnet',
       'cache-lettre': 'monde-lettres', 'cache-micro': 'monde-micro', 'cache-bourse': 'bourse', 'cache-ceinture': 'ceinture',
     } as Record<string, string>,
-    // Les petits objets cachés sur la carte (Corentin, 09/12/2026) : un par endroit, à ramasser une seule fois chacun.
+    // Les petits objets cachés sur la carte (Corentin, 09/12/2026) : un par endroit ; ils reviennent tous chaque lundi.
     // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
     caches: [
       { id: 'cache-sifflet', lieu: 'ile', x: -26, z: -12 }, { id: 'cache-medaille', lieu: 'ile', x: 34, z: 8 },
@@ -1115,8 +1115,8 @@ export const REGLES = {
     ],
     textes: {
       bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres. Chaque semaine, je pose mon sac sur une île différente.',
-      manque: 'Reviens avec un Sac plein d’objets de collection : il t’en manque {n}. Je te les échange contre quatre objets de niveau III.',
-      manqueUn: 'Ton Sac est presque plein : il te manque un seul objet de collection. Après, on fait affaire : quatre objets de niveau III.',
+      manque: 'Reviens avec un Sac plein d’objets rares : il t’en manque {n}. Je te les échange contre quatre objets utilisables de niveau III.',
+      manqueUn: 'Ton Sac est presque plein : il te manque un seul objet rare. Après, on fait affaire : quatre objets de niveau III.',
       pret: 'Oh, un Sac bien rempli ! Je prends tout, et je te donne quatre objets de niveau III : un maillot, un pour la tête, un outil et des chaussures. Marché conclu ?',
       merci: 'Affaire conclue ! Ton Sac est vide : il ne te reste plus qu’à le remplir.',
     },

@@ -374,7 +374,7 @@ function coffreFort(): Presentoir {
       }] : []),
       ...sortes.map((x) => {
         const auCoffre = e.coffre[x] ?? 0, auSac = aDeposer.filter((y) => y === x).length;
-        return { id: x, nom: nomObjetCollection(x), prix: 0, libre: true, pris: true, etiquette: auCoffre ? 'Reprendre dans mon Sac' : 'Objet de collection',
+        return { id: x, nom: nomObjetCollection(x), prix: 0, libre: true, pris: true, etiquette: auCoffre ? 'Reprendre dans mon Sac' : 'Objet rare',
           sous: [auCoffre ? `×${auCoffre} au coffre` : '', auSac ? `×${auSac} dans ton Sac` : ''].filter(Boolean).join(' · '),
           mini: icone(iconeObjetCollection(x), 'obj-ico mini'), visuel: visuelCollection(x), acheter: (): Achat => {
             const r = auCoffre ? reprendreDuCoffre(e, x) : null;
@@ -384,7 +384,7 @@ function coffreFort(): Presentoir {
       }),
     ],
     pastilles: pastille('Sortes trouvées', `${sortes.length} / ${total}`) + pastille('Objets', String(totalCollection(e))),
-    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets à collectionner n’ont aucun effet en combat : on les garde. Ton Sac en porte ${REGLES.collectionObjets.sac} au plus ; un de plus, et le plus ancien vient ici tout seul. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. Sac plein : le brocanteur (il change d’île chaque semaine) l’échange contre quatre objets de niveau III.</p>`,
+    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets rares n’ont aucun effet en combat : on les garde. Ton Sac en porte ${REGLES.collectionObjets.sac} au plus ; un de plus, et le plus ancien vient ici tout seul. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. Sac plein : le brocanteur (il change d’île chaque semaine) l’échange contre quatre objets de niveau III.</p>`,
   };
 }
 

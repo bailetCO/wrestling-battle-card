@@ -95,7 +95,8 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 - Reste : images de la Maman, du chapeau de paille et des lunettes (icônes provisoires) ; objets cachés ; brocanteur.
 
 ## Objets cachés et brocanteur (fait le 09/12)
-- 10 petits objets cachés sur les îles, à ramasser une fois chacun. Sac porté à 10 objets.
+- 10 petits objets cachés sur les îles, qui reviennent chaque lundi. Sac porté à 10 objets.
+- Le Sac sépare « objets rares » (à échanger chez le brocanteur) et « objets utilisables » (à poser sur un lutteur).
 - Ludo le brocanteur change d'étal chaque semaine ; Sac plein = quatre objets de niveau III (un par emplacement).
 - Coffre-fort : toucher un objet le reprend dans le Sac.
 - Reste : images du brocanteur (fiches prêtes), icônes des objets cachés (provisoires), gourde et strap sans icône.

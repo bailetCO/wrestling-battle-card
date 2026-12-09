@@ -2082,13 +2082,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   `src/moteur/objets-collection.ts`. Tests : `tests/maman-coco.test.ts`.
 - L'objet de quête ne prend pas de place dans le Sac. Au coffre-fort, toucher un objet le reprend dans le Sac.
 - **Petits objets cachés** (09/12/2026) : 10 objets posés à des endroits discrets des îles (2 sur l'île principale),
-  à ramasser **une seule fois chacun** ; ils rejoignent la collection. Liste et positions : `REGLES.collectionObjets.caches`.
+  à ramasser **une fois par semaine chacun** (ils reviennent tous le lundi) ; ils rejoignent la collection. Liste et positions : `REGLES.collectionObjets.caches`.
 - **Le brocanteur** (09/12/2026) : Ludo, le frère de Coco. Il **change de lieu chaque semaine** (6 étals : île
   principale, Montagne, Compétition, Sociale, Sable, Lutteurs ; toujours dans un lieu ouvert au joueur).
   Quand le **Sac est plein** (10 objets de collection), il les échange tous contre **quatre objets de lutteur de
   niveau III**, un par emplacement (maillot, tête, outil, chaussures), tirés au hasard parmi les objets classiques.
-  **Seuls les objets de collection du Sac repartent à zéro** : le coffre-fort ne bouge pas, et les objets cachés
-  déjà ramassés ne reviennent pas. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
+  **Seuls les objets de collection du Sac repartent à zéro** : le coffre-fort ne bouge pas.
+  À l'écran, deux mots distincts : **objets rares** (objets de collection : objets cachés, souvenirs de la Maman de
+  Coco ; ils s'échangent chez le brocanteur) et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une
+  carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
   tests : `tests/brocanteur.test.ts`.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)

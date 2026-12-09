@@ -41,7 +41,7 @@ test('Brocanteur : l’échange donne quatre objets de niveau III, un par emplac
   assert.ok(r.objets.every((id) => lireObjet(id)!.niveau === 3 && !lireObjet(id)!.marque), 'des objets classiques de niveau III');
   assert.deepEqual(r.etat.sac, ['perdu:corde'], 'le Sac ne garde que l’objet de quête');
   assert.deepEqual(r.etat.coffre, { 'coco-casque': 3 }, 'le coffre-fort ne bouge pas');
-  assert.deepEqual(r.etat.trouves, ['cache-sifflet'], 'les objets cachés déjà trouvés ne reviennent pas');
+  assert.deepEqual(r.etat.trouves, ['cache-sifflet'], 'les objets cachés déjà ramassés cette semaine ne reviennent pas avant lundi');
   assert.equal(typeof echanger(r.etat, creerHasard(7)), 'string', 'pas deux fois avec le même Sac');
   assert.deepEqual(echanger(e, creerHasard(7)), r, 'même hasard, même échange');
 });
@@ -60,26 +60,32 @@ test('Brocanteur : un étal par semaine, dans un lieu ouvert ; les autres étals
   assert.ok(B.etals.some((e) => e.lieu === 'ile'), 'un étal sur l’île principale, toujours ouverte');
 });
 
-test('Objets cachés : 10, à ramasser une seule fois chacun ; ils vont dans le Sac', () => {
+test('Objets cachés : 10, à ramasser une fois par semaine chacun ; ils vont dans le Sac et reviennent le lundi', () => {
+  const S1 = '2026-12-07', S2 = '2026-12-14';
   const caches = objetsCaches();
   assert.equal(caches.length, 10);
   assert.equal(new Set(caches.map((c) => c.id)).size, 10);
   for (const c of caches) assert.ok(REGLES.collectionObjets.noms[c.id], `nom de ${c.id}`);
   let e = nouveauxObjetsCollection();
-  const r = ramasserCache(e, caches[0].id);
+  const r = ramasserCache(e, caches[0].id, S1);
   assert.ok(typeof r !== 'string');
   if (typeof r === 'string') return;
   e = r.etat;
   assert.deepEqual(e.sac, [caches[0].id]);
-  assert.deepEqual(cachesACacher(e), [caches[0].id], 'ramassé : il disparaît de la carte');
-  assert.equal(typeof ramasserCache(e, caches[0].id), 'string', 'pas deux fois');
-  assert.equal(typeof ramasserCache(e, 'coco-corde-0'), 'string');
+  assert.deepEqual(cachesACacher(e, S1), [caches[0].id], 'ramassé : il disparaît de la carte');
+  assert.equal(typeof ramasserCache(e, caches[0].id, S1), 'string', 'pas deux fois la même semaine');
+  assert.equal(typeof ramasserCache(e, 'coco-corde-0', S1), 'string');
+  // Le lundi suivant : tous reviennent, et se ramassent de nouveau.
+  assert.deepEqual(cachesACacher(e, S2), []);
+  const r2 = ramasserCache(e, caches[0].id, S2);
+  assert.ok(typeof r2 !== 'string');
+  if (typeof r2 !== 'string') { assert.deepEqual(r2.etat.sac, [caches[0].id, caches[0].id]); assert.deepEqual(r2.etat.trouves, [caches[0].id]); assert.equal(r2.etat.semaine, S2); }
   assert.ok(estObjetCache(caches[0].id) && !estObjetCache('coco-corde'));
   assert.deepEqual(lireObjetsCollection(JSON.parse(JSON.stringify(e))), e, 'la sauvegarde garde les objets trouvés');
-  assert.deepEqual(lireObjetsCollection({ sac: [], coffre: {}, trouves: ['inconnu', caches[1].id, caches[1].id] }).trouves, [caches[1].id]);
+  assert.deepEqual(lireObjetsCollection({ sac: [], coffre: {}, semaine: S1, trouves: ['inconnu', caches[1].id, caches[1].id] }), { sac: [], coffre: {}, semaine: S1, trouves: [caches[1].id] });
   // Les 10 remplissent le Sac : le brocanteur peut échanger.
   let tout = nouveauxObjetsCollection();
-  for (const c of caches) { const x = ramasserCache(tout, c.id); if (typeof x !== 'string') tout = x.etat; }
+  for (const c of caches) { const x = ramasserCache(tout, c.id, S1); if (typeof x !== 'string') tout = x.etat; }
   assert.equal(manqueAuSac(tout), 0);
 });
 

@@ -6,8 +6,8 @@ import { REGLES } from './config';
 
 const R = REGLES.collectionObjets;
 /** `sac` : les objets portés, du plus ancien au plus récent ; `coffre` : combien de chaque objet au coffre-fort. */
-/** `trouves` : les petits objets cachés déjà ramassés sur la carte (une fois chacun). */
-export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number>; trouves?: string[] }
+/** `trouves` : les petits objets cachés déjà ramassés pendant la semaine `semaine` (son lundi) ; ils reviennent le lundi suivant. */
+export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number>; trouves?: string[]; semaine?: string }
 
 export const nouveauxObjetsCollection = (): EtatObjetsCollection => ({ sac: [], coffre: {} });
 export const estObjetQuete = (id: string): boolean => id.startsWith('perdu:');
@@ -21,7 +21,7 @@ export function lireObjetsCollection(x: unknown): EtatObjetsCollection {
   if (o.coffre && typeof o.coffre === 'object') {
     for (const [k, v] of Object.entries(o.coffre as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v) && v >= 1) e.coffre[k] = Math.floor(v);
   }
-  if (Array.isArray(o.trouves)) { const t = [...new Set(o.trouves.filter((v): v is string => typeof v === 'string' && R.caches.some((c) => c.id === v)))]; if (t.length) e.trouves = t; }
+  if (Array.isArray(o.trouves)) { const t = [...new Set(o.trouves.filter((v): v is string => typeof v === 'string' && R.caches.some((c) => c.id === v)))]; if (t.length) { e.trouves = t; if (typeof o.semaine === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.semaine)) e.semaine = o.semaine; } }
   return e;
 }
 
@@ -67,16 +67,19 @@ export function reprendreDuCoffre(e: EtatObjetsCollection, id: string, max: numb
   return { ...e, sac: [...e.sac, id], coffre };
 }
 
-// Les petits objets cachés sur la carte (REGLES.collectionObjets.caches) : à ramasser une seule fois chacun.
+// Les petits objets cachés sur la carte (REGLES.collectionObjets.caches) : à ramasser une fois par semaine chacun
+// (ils reviennent tous le lundi). `semaine` : le lundi de la semaine en cours (semaineDe, src/moteur/maman-coco.ts).
 export const objetsCaches = (): readonly { id: string; lieu: string; x: number; z: number }[] => R.caches;
 export const estObjetCache = (id: string): boolean => R.caches.some((c) => c.id === id);
-/** Ceux à ne plus montrer : déjà ramassés. */
-export const cachesACacher = (e: EtatObjetsCollection | undefined): string[] => (e?.trouves ?? []).filter(estObjetCache);
-/** Ramasser un objet caché : il rejoint le Sac (ou pousse le plus ancien au coffre), une seule fois. */
-export function ramasserCache(e: EtatObjetsCollection, id: string): { etat: EtatObjetsCollection; versCoffre: string[] } | string {
-  if (!estObjetCache(id) || e.trouves?.includes(id)) return 'Il n’y a rien à ramasser ici.';
+const trouvesCetteSemaine = (e: EtatObjetsCollection | undefined, semaine: string): string[] => (e && e.semaine === semaine ? (e.trouves ?? []).filter(estObjetCache) : []);
+/** Ceux à ne plus montrer : déjà ramassés cette semaine. */
+export const cachesACacher = (e: EtatObjetsCollection | undefined, semaine: string): string[] => trouvesCetteSemaine(e, semaine);
+/** Ramasser un objet caché : il rejoint le Sac (ou pousse le plus ancien au coffre), une fois par semaine. */
+export function ramasserCache(e: EtatObjetsCollection, id: string, semaine: string): { etat: EtatObjetsCollection; versCoffre: string[] } | string {
+  const deja = trouvesCetteSemaine(e, semaine);
+  if (!estObjetCache(id) || deja.includes(id)) return 'Il n’y a rien à ramasser ici.';
   const r = ajouterAuSac(e, id);
-  return { etat: { ...r.etat, trouves: [...(e.trouves ?? []), id] }, versCoffre: r.versCoffre };
+  return { etat: { ...r.etat, trouves: [...deja, id], semaine }, versCoffre: r.versCoffre };
 }
 
 /** Le nom d'un objet de collection (ou d'un objet de quête : « perdu:corde » → le nom de l'objet de Coco). */

@@ -29,6 +29,7 @@ import { ajouterEquipe, equipeDe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
+import { semaineDe } from '../../moteur';
 import { cachesACacher, echanger, estEtal, estObjetCache, etalDeLaSemaine, etalsACacher, idEtal, manqueAuSac, ramasserCache, texteBrocanteur } from '../../moteur';
 import { objetGagneObjet } from '../objets';
 import { cachettesACacher, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, queteMaman, ramasser, rendre, texteMaman, toutesLesCachettes } from '../../moteur';
@@ -181,7 +182,7 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -435,7 +436,7 @@ function agir(c: Choix, titre: string) {
     // Une affaire de Coco : on la ramasse (elle va dans le Sac), puis on la rend à sa maman (pièces + souvenir).
     case 'ramasser': {
       if (devantMoi && estObjetCache(devantMoi.id)) { // un petit objet caché : il rejoint la collection, une seule fois
-        const idCache = devantMoi.id, r = ramasserCache(sacCollection(), idCache);
+        const idCache = devantMoi.id, r = ramasserCache(sacCollection(), idCache, semaineDe(jourDe()));
         if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
         S.collection.objetsCollection = r.etat;
         sauver(S.collection); jouer('pop'); majAffichageMonde();
@@ -465,7 +466,7 @@ function agir(c: Choix, titre: string) {
       const boosters = r.booster ? [ouvrirBooster(S.collection, Math.random, r.booster)] : [];
       sauver(S.collection);
       const T = REGLES.mamanCoco.textes;
-      return void recompenseSurPlace('paquet', { titre: r.booster ? T.semaine : T.merci, boosters: joindreObjets(boosters, [{ icone: iconeObjetCollection(r.souvenir), titre: nomObjetCollection(r.souvenir), texte: r.versCoffre.length ? 'Objet de collection (ton Sac est plein : un objet est parti au coffre-fort)' : 'Objet de collection, dans ton Sac' }], r.pieces, 'Merci de la Maman de Coco') });
+      return void recompenseSurPlace('paquet', { titre: r.booster ? T.semaine : T.merci, boosters: joindreObjets(boosters, [{ icone: iconeObjetCollection(r.souvenir), titre: nomObjetCollection(r.souvenir), texte: r.versCoffre.length ? 'Objet rare (ton Sac est plein : un objet est parti au coffre-fort)' : 'Objet rare, dans ton Sac' }], r.pieces, 'Merci de la Maman de Coco') });
     }
     case 'anecdote': S.collection.corentin = anecdoteSuivante(S.collection.corentin); sauver(S.collection); return devantMoi ? fenetreDe(devantMoi) : undefined;
     case 'bunkerRecompense': {
@@ -1436,7 +1437,7 @@ function fenetreDe(b: Batiment) {
     const e = sacCollection();
     return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [] : choixDe(b) });
   }
-  if (estObjetCache(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, un petit trésor oublié… Personne ne le réclame : il est pour ta collection.', choix: choixDe(b) });
+  if (estObjetCache(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, un petit trésor oublié… Personne ne le réclame : c’est un objet rare, pour ton Sac. Il y en a d’autres, et ils reviennent chaque lundi.', choix: choixDe(b) });
   if (CACHETTES.has(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, tiens… Ça traîne par terre. Sa maman doit chercher ça partout !', choix: choixDe(b) });
   // Le Rival : il défie devant la dernière nouveauté, sans barrer le passage (on peut refuser en s'éloignant).
   if (estRival(b.id)) {

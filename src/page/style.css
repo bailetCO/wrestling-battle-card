@@ -4867,3 +4867,5 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .sac-trouvailles li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid #3a4a72; background: rgba(6, 17, 39, 0.6); }
 .sac-trouvailles li.quete { border-color: #e8b64c; }
 .sac-trouvailles .obj-ico { width: 36px; height: 36px; flex: none; } .sac-trouvailles b { display: block; } .sac-trouvailles small { color: #cfd8ea; }
+.sac-note { margin: -4px 0 8px; font-size: 0.85rem; }
+.sac-trouvailles.utilisables li > :first-child { width: 36px; height: 36px; flex: none; }
