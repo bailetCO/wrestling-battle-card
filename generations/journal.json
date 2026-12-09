@@ -553,5 +553,6 @@
   {"id": "expressions-rival", "niveau": "rival-expressions", "fichier": "generations/monde-expressions/rival-expressions.png", "date": "2026-12-09T02:17"},
   {"id": "secret-cocoach-bunker", "niveau": "bunker", "fichier": "generations/secret-cocoach/bunker.png", "date": "2026-12-09T03:38"},
   {"id": "secret-cocoach-batisseur", "niveau": "batisseur", "fichier": "generations/secret-cocoach/batisseur.png", "date": "2026-12-09T03:44"},
-  {"id": "secret-cocoach-monde", "niveau": "monde", "fichier": "generations/secret-cocoach/monde.png", "date": "2026-12-09T03:49"}
+  {"id": "secret-cocoach-monde", "niveau": "monde", "fichier": "generations/secret-cocoach/monde.png", "date": "2026-12-09T03:49"},
+  {"id": "secret-cadre-bunker", "niveau": "cadre-bunker", "fichier": "generations/secret-cocoach/cadre-bunker.png", "date": "2026-12-09T03:55"}
 ]
