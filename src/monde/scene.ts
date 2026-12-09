@@ -826,7 +826,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const page = conteneur.parentElement, o = conteneur.getBoundingClientRect();
     const bas = (sel: string) => Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>(sel) ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().bottom - o.top));
     const droite = Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>('.monde-plan, .monde-gain') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().right - o.left));
-    const haut = bas('.monde-objectif, .monde-menus, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
+    const haut = bas('.monde-objectif, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
     zoneBoutons = haut || boutons ? { haut: haut || R.etiquette.bandeau.haut, bas: Math.max(boutons, haut), droite: droite || R.etiquette.bandeau.droite } : R.etiquette.bandeau;
   };
   const ajuster = () => {

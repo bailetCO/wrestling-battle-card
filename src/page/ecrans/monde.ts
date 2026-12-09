@@ -65,6 +65,7 @@ import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app, echap } from './commun';
 import { passerCombatGagne } from './combat-passe';
+import { dessinerMiniCarte } from './mini-carte';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
@@ -132,6 +133,8 @@ let memo: Ou | null = null;
 let nomLieu = 'Monde ouvert';
 let idLieu = 'ile';
 let defiIle: number | null = null; // le fantôme de l'Île des Lutteurs dont le défi est affiché (son rang)
+// Ce que montre la mini-carte : les endroits « à faire » du lieu, et les éléments cachés (mis à jour avec le monde).
+let miniAFaire: ReadonlySet<string> = new Set(), miniCaches: ReadonlySet<string> = new Set();
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
@@ -1589,12 +1592,19 @@ function rafraichirApresGain() {
 function rafraichirMonde() {
   if (!couche) return;
   if (majMystere(S.collection, evenementsActifs())) sauver(S.collection);
-  enCours?.alertes(alertesMonde(aFaire(), LIEUX, idLieu));
+  const alertes = alertesMonde(aFaire(), LIEUX, idLieu);
+  enCours?.alertes(alertes);
+  miniAFaire = new Set(alertes);
   proposerAuClub();
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.
-  enCours?.cacher(aCacher());
+  const caches = aCacher();
+  enCours?.cacher(caches);
+  miniCaches = new Set(caches);
+  // La pastille du Sac : les objets rares qu'il porte, sur sa capacité.
+  const pastille = couche.querySelector<HTMLElement>('.monde-sac .md-pastille'), rares = sacCollection().sac.length;
+  if (pastille) { pastille.hidden = !rares; pastille.textContent = `${rares}/${REGLES.collectionObjets.sac}`; }
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');
@@ -1697,9 +1707,12 @@ function assurerMonde() {
   const c = document.createElement('div');
   c.className = 'monde';
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
-    <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu">☰ Menus</button>
-    <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide">Carte</button>
-    <button type="button" class="monde-plan monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe">Sac</button>
+    <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide"><canvas width="${REGLES.monde.miniCarte.taille * 2}" height="${REGLES.monde.miniCarte.taille * 2}"></canvas><span>Carte</span></button>
+    <nav class="monde-dock" aria-label="Boutons du monde">
+      <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menus</button>
+      <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2"/><rect x="4.5" y="8" width="15" height="13" rx="3.5"/><path d="M9 14h6v3H9z"/></svg>Sac<i class="md-pastille" hidden></i></button>
+      <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes">${icone('quetes', 'md-ico')}Quêtes</button>
+    </nav>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
@@ -1711,6 +1724,14 @@ function assurerMonde() {
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
   c.querySelector('[data-plan]')!.addEventListener('click', ouvrirCarte);
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
+  c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
+  // La mini-carte : redessinée de temps en temps autour du joueur, tant que ce monde est à l'écran.
+  const toile = c.querySelector<HTMLCanvasElement>('[data-plan] canvas')!;
+  const horloge = setInterval(() => {
+    if (couche !== c) return clearInterval(horloge);
+    const ou = enCours?.etat(), lieu = ou && LIEUX[ou.lieu];
+    if (ou && lieu && !document.body.classList.contains('monde-fenetre')) dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit');
+  }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);
   c.querySelector('.monde-objectif')!.addEventListener('click', ouvrirConseil);
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;

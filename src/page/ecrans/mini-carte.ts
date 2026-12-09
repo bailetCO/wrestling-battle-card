@@ -1,0 +1,43 @@
+// La mini-carte ronde du monde (Corentin, 09/12/2026) : un dessin simple du lieu autour du joueur. La mer, le sol,
+// les chemins, les bâtiments, et en orange les endroits « à faire ». Règle du placement : pointMiniCarte (moteur).
+import { REGLES } from '../../moteur/config';
+import { pointMiniCarte, type Lieu, type Position } from '../../moteur/monde';
+
+export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: Position, aFaire: ReadonlySet<string>, caches: ReadonlySet<string>, nuit: boolean) {
+  const g = toile.getContext('2d');
+  if (!g) return;
+  const M = REGLES.monde.miniCarte, T = toile.width, k = T / 2 / M.rayon;
+  const pt = (p: Position) => pointMiniCarte(joueur, p, M.rayon, T);
+  g.clearRect(0, 0, T, T);
+  g.save();
+  g.beginPath(); g.arc(T / 2, T / 2, T / 2, 0, Math.PI * 2); g.clip();
+  g.fillStyle = nuit ? '#0b2a52' : '#1f7fa6'; g.fillRect(0, 0, T, T); // la mer
+  // Le sol : une salle (rectangle), sinon l'île (disque).
+  const centre = { x: T / 2 - joueur.x * k, y: T / 2 - joueur.z * k };
+  if (lieu.limite) { g.fillStyle = nuit ? '#5b4a36' : '#b08a5a'; g.fillRect(centre.x - lieu.limite.l / 2 * k, centre.y - lieu.limite.p / 2 * k, lieu.limite.l * k, lieu.limite.p * k); }
+  else { g.fillStyle = nuit ? '#27543a' : '#4f8a5b'; g.beginPath(); g.arc(centre.x, centre.y, REGLES.monde.rayonIle * k, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = nuit ? '#8d8268' : '#cdb991'; g.lineWidth = Math.max(2, 1.6 * k); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const chemin of lieu.chemins ?? []) {
+    g.beginPath();
+    chemin.forEach(([x, z], i) => { const X = centre.x + x * k, Y = centre.y + z * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); });
+    g.stroke();
+  }
+  const visibles = lieu.objets.filter((o) => !o.trouvaille && !caches.has(o.id));
+  for (const o of visibles) {
+    if (aFaire.has(o.id)) continue;
+    const X = centre.x + o.x * k, Y = centre.y + o.z * k;
+    if (o.dialogue && !o.objet) { g.fillStyle = '#eef2f8'; g.beginPath(); g.arc(X, Y, T * 0.016, 0, Math.PI * 2); g.fill(); } // un personnage
+    else { const l = Math.max(o.l * k, T * 0.035), p = Math.max(o.p * k, T * 0.035); g.fillStyle = o.interieur || o.sortie ? '#e8b64c' : '#7a5a3e'; g.fillRect(X - l / 2, Y - p / 2, l, p); }
+  }
+  g.restore();
+  // Les endroits « à faire » : en orange, ramenés sur le bord quand ils sont loin.
+  for (const o of visibles) {
+    if (!aFaire.has(o.id)) continue;
+    const q = pt(o.porte), r = T * 0.045, m = r + 2, d = Math.hypot(q.x - T / 2, q.y - T / 2), f = d > T / 2 - m ? (T / 2 - m) / d : 1;
+    g.fillStyle = '#f2a33a'; g.strokeStyle = '#fff'; g.lineWidth = T * 0.012;
+    g.beginPath(); g.arc(T / 2 + (q.x - T / 2) * f, T / 2 + (q.y - T / 2) * f, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  // Le joueur, au centre.
+  g.fillStyle = '#fff'; g.strokeStyle = '#061127'; g.lineWidth = T * 0.015;
+  g.beginPath(); g.arc(T / 2, T / 2, T * 0.05, 0, Math.PI * 2); g.fill(); g.stroke();
+}

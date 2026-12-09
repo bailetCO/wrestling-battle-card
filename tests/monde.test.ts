@@ -694,3 +694,14 @@ test('fenêtre de combat : celle dont un choix lance un combat ; le Défi du jou
   assert.equal(combatPassable(combatPropose([{ action: 'defi' }])), false);
   assert.equal(combatPassable(null), false);
 });
+
+// --- Mini-carte ronde : le joueur au centre, un point lointain ramené sur le bord ---
+import { pointMiniCarte } from '../src/moteur/monde';
+test('mini-carte : le joueur est au centre, un point proche est à l’échelle, un point lointain reste sur le bord', () => {
+  const j = { x: 5, z: -3 };
+  assert.deepEqual(pointMiniCarte(j, j, 18, 100), { x: 50, y: 50, bord: false });
+  const pres = pointMiniCarte(j, { x: 14, z: -3 }, 18, 100); // 9 m à l'est : à mi-rayon, à droite
+  assert.equal(pres.x, 75); assert.equal(pres.y, 50); assert.equal(pres.bord, false);
+  const loin = pointMiniCarte(j, { x: 5, z: 97 }, 18, 100); // 100 m au sud : sur le bord, en bas
+  assert.equal(loin.bord, true); assert.equal(Math.round(loin.x), 50); assert.equal(Math.round(loin.y), 100);
+});

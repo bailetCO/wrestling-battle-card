@@ -444,3 +444,12 @@ export function combatDuChoix(action?: string | null): CombatMonde | null {
 // récompense dépend de ce qui s'est passé pendant le combat).
 export const combatPropose = (choix: readonly { action?: string }[]): CombatMonde | null => choix.map((c) => combatDuChoix(c.action)).find((c) => c !== null) ?? null;
 export const combatPassable = (c: CombatMonde | null): boolean => c !== null && c !== 'defi';
+
+// La mini-carte ronde du monde (Corentin, 09/12/2026) : le joueur est au centre, le nord en haut. Un point du monde
+// devient un point de la mini-carte ; hors du cercle, il est ramené sur le bord (`bord: true`) : un endroit « à faire »
+// trop loin reste montré dans sa direction.
+export function pointMiniCarte(joueur: Position, cible: Position, rayonMonde: number, taille: number): { x: number; y: number; bord: boolean } {
+  const k = taille / 2 / rayonMonde, dx = (cible.x - joueur.x) * k, dy = (cible.z - joueur.z) * k, d = Math.hypot(dx, dy), max = taille / 2;
+  const bord = d > max, f = bord ? max / d : 1;
+  return { x: taille / 2 + dx * f, y: taille / 2 + dy * f, bord };
+}

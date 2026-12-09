@@ -1364,6 +1364,9 @@ export const REGLES = {
     glisserMin: 8,
     glisserCourse: 55,
     rayonIle: 30,
+    // La mini-carte ronde, en haut à droite : ce qu'elle montre autour du joueur (rayon, en mètres du monde), sa taille
+    // à l'écran (pixels) et le temps entre deux dessins (millisecondes).
+    miniCarte: { rayon: 18, taille: 104, periodeMs: 250 },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.

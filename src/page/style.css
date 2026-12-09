@@ -4219,8 +4219,8 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .monde-scene { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .monde-toile { display: block; width: 100%; height: 100%; touch-action: none; }
 .monde-retour { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 2; padding: 10px 14px; min-height: 44px; border-radius: 22px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-weight: 700; text-decoration: none; }
-.monde-titre { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; color: #eef2f8; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; white-space: nowrap; }
-.monde-ips { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 14px; z-index: 2; color: #eef2f8; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.monde-titre { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 14px; max-width: calc(100% - 176px); margin: 0; z-index: 2; color: #eef2f8; font-weight: 800; font-size: 17px; line-height: 1.15; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75); pointer-events: none; }
+.monde-ips { position: absolute; top: calc(134px + env(safe-area-inset-top)); right: 14px; z-index: 2; color: #eef2f8; font-size: 12px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
 /* Le présentoir (étape C de la refonte) : une section affichée dans le monde. Le monde s'assombrit, un élément en grand au centre, ses voisins sur les côtés. */
 .monde-voile.mp-voile { align-items: stretch; padding: 0; background: radial-gradient(ellipse at 50% 42%, rgba(6, 17, 39, 0.6), rgba(6, 17, 39, 0.94)); }
 .monde-presentoir { position: relative; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); color: #eef2f8; overflow: hidden; touch-action: pan-y; }
@@ -4347,7 +4347,7 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .mp-sous { margin: 2px 0 10px; color: #cfd8ea; font-size: 15px; }
 .mp-acheter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 150px; height: auto; min-height: 46px; padding: 10px 26px; font-size: 24px; }
 /* Tant que le présentoir est ouvert, on ne voit plus les boutons ni les noms du monde derrière lui. */
-body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
+body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain, .monde-dock) { visibility: hidden; }
 .mp-manque { display: block; margin-top: 4px; color: #ffb4a8; }
 .mp-points { display: flex; gap: 8px; justify-content: center; margin: 14px 0 12px; }
 .mp-points i { width: 10px; height: 10px; border-radius: 50%; background: #5a6788; }
@@ -4363,7 +4363,7 @@ body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .
 @keyframes mp-arrive { from { transform: scale(0.86); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mp-centre { animation: none; } }
 /* Le moment de la journée (matin, jour, soir, nuit) : une pastille à droite, sur la ligne de la Carte et du Sac ; elle s'anime et annonce le changement de créneau. */
-.monde-ciel { position: absolute; top: calc(152px + env(safe-area-inset-top)); right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.monde-ciel { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 98px; z-index: 4; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 .monde-ciel .mc-signe { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; line-height: 1; background: rgba(6, 17, 39, 0.72); border: 2px solid #e8b64c; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .monde-ciel[data-creneau="nuit"] .mc-signe { border-color: #9db4ff; }
 .monde-ciel .mc-annonce { opacity: 0; padding: 5px 10px; border-radius: 14px; background: rgba(6, 17, 39, 0.82); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -4372,25 +4372,37 @@ body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .
 @keyframes ciel-tourne { 0% { transform: rotate(-180deg) scale(0.3); opacity: 0; } 60% { transform: rotate(10deg) scale(1.25); opacity: 1; } 100% { transform: none; } }
 @keyframes ciel-annonce { 0% { opacity: 0; transform: translateY(-8px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .monde-ciel.change .mc-signe { animation: none; } .monde-ciel.change .mc-annonce { animation: ciel-annonce 4s linear; } }
-.monde-aide, .monde-charge { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
+.monde-aide, .monde-charge { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
 .monde-charge { bottom: 50%; }
 .monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238, 242, 248, 0.8); box-shadow: 0 0 0 6px rgba(6, 17, 39, 0.25); pointer-events: none; }
 body.dans-monde .coup-de-pouce { display: none; }
 .monde-etiquette { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
 .monde-bulle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 26px; background: #f2a33a; color: #061127; font: 800 17px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
-.monde-menus { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font: 700 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
+/* Boutons du monde (Corentin, 09/12/2026, mélange des planches B et C) : en haut à gauche les informations (lieu,
+   pièces, objectif) ; en haut à droite la mini-carte ronde, qui ouvre la Carte, avec le jour / la nuit posé dessus ;
+   en bas, sous le pouce, la barre des boutons (Menus, Sac, Quêtes). */
+.monde-dock { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 66px; display: flex; justify-content: space-around; align-items: center; padding: 0 6px; border-radius: 24px; background: rgba(6, 17, 39, .86); border: 1.5px solid #e8b64c; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+.monde-dock button { position: relative; flex: 1; max-width: 110px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 0; border: 0; border-radius: 16px; background: none; color: #dfe8fb; font: 700 12px/1 system-ui, -apple-system, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
+.monde-dock button:active { filter: brightness(.82); scale: .94; }
+.monde-dock svg, .monde-dock .md-ico { width: 28px; height: 28px; display: block; }
+.monde-dock svg { fill: none; stroke: #f4c860; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.monde-dock .md-pastille { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 20px; padding: 3px 5px; border-radius: 10px; background: #e5394a; border: 1.5px solid #061127; color: #fff; font: 800 11px/1 system-ui, -apple-system, sans-serif; }
+.monde-dock .md-pastille[hidden] { display: none; }
+body.monde-fenetre .monde-dock { display: none; }
 /* Le bouton « Carte » (voyage rapide), sous « Menus ». */
-.monde-plan { position: absolute; top: calc(108px + env(safe-area-inset-top)); left: 12px; z-index: 3; padding: 8px 14px; min-height: 44px; border: 1px solid #e8b64c; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #ffe08a; font: 700 14px system-ui, -apple-system, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-plan { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 3; width: 104px; height: 104px; padding: 0; border: 3px solid #e8b64c; border-radius: 50%; background: #12305a; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-plan canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.monde-plan span { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 3px 10px; border-radius: 9px; background: #e8b64c; color: #061127; font: 900 10.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .monde-plan:active { filter: brightness(.82); scale: .96; }
 body.monde-fenetre .monde-plan { display: none; }
 /* Le signal de la sauvegarde automatique de la position : discret, en bas à gauche, il s'efface tout seul. */
-.monde-sauve { position: absolute; z-index: 6; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 6px 12px 6px 26px; border-radius: 14px; background: rgba(6, 17, 39, .78); border: 1px solid rgba(76, 211, 138, .7); color: #c9f5dc; font: 700 12px/1.2 system-ui, -apple-system, sans-serif; pointer-events: none; animation: monde-sauve .25s ease-out; }
+.monde-sauve { position: absolute; z-index: 6; left: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); padding: 6px 12px 6px 26px; border-radius: 14px; background: rgba(6, 17, 39, .78); border: 1px solid rgba(76, 211, 138, .7); color: #c9f5dc; font: 700 12px/1.2 system-ui, -apple-system, sans-serif; pointer-events: none; animation: monde-sauve .25s ease-out; }
 .monde-sauve::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #4cd38a; }
 .monde-sauve[hidden] { display: none; }
 @keyframes monde-sauve { from { transform: translateY(6px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .monde-sauve { animation: none; } }
 /* Le bouton « Sac » (sac à dos), à côté de « Carte ». */
-.monde-sac { left: 84px; }
+
 .sac-titre { margin: 10px 0 4px; font-size: 14px; }
 .monde-darius { position: absolute; right: 50px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 4; width: 58px; height: 58px; padding: 0; border: 3px solid #e8b64c; border-radius: 50%; background: #0e2a5a; overflow: hidden; box-shadow: 0 0 0 6px rgba(232, 182, 76, 0.25); animation: monde-clignote 1.2s ease-in-out infinite alternate; cursor: pointer; }
 .monde-darius img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -4500,16 +4512,16 @@ body.dans-monde:has(#app > main.menu) .barre-ressources { background: linear-gra
 /* Une fenêtre haute (illustration, ou trois choix et plus) cache davantage le décor : elle est plus transparente. */
 .monde-voile.libre .monde-carte:is(:has(.mc-image), :has(.mc-choix button:nth-child(3))) { background: rgba(14, 42, 90, .74); }
 @keyframes monde-descend { from { transform: translateY(-18px); opacity: 0; } }
-.monde:has(> .monde-voile.libre) > :is(.monde-objectif, .monde-titre) { visibility: hidden; }
-.monde:has(> .monde-voile.libre) > .monde-gain { top: calc(18px + env(safe-area-inset-top)); }
+.monde:has(> .monde-voile.libre) > :is(.monde-objectif, .monde-titre, .monde-plan, .monde-ciel, .monde-ips) { visibility: hidden; }
+.monde:has(> .monde-voile.libre) > .monde-gain { top: calc(16px + env(safe-area-inset-top)); }
 /* Réponse immédiate : la fenêtre monte en glissant, les boutons s'enfoncent sous le doigt. */
 @keyframes monde-monte { from { transform: translateY(18px); opacity: 0; } }
 .monde-carte { animation: monde-monte .16s ease-out; }
 body.monde-fenetre #app, .monde-entete { animation: monde-monte .18s ease-out; }
-.monde-carte .mc-choix button, .monde-croix, .monde-menus, .monde-objectif, .monde-bulle { transition: filter .08s, scale .08s; -webkit-tap-highlight-color: transparent; }
-.monde-carte .mc-choix button:active, .monde-croix:active, .monde-menus:active, .monde-objectif:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
+.monde-carte .mc-choix button, .monde-croix, .monde-objectif, .monde-bulle { transition: filter .08s, scale .08s; -webkit-tap-highlight-color: transparent; }
+.monde-carte .mc-choix button:active, .monde-croix:active, .monde-objectif:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
 /* Objectif court, en haut du monde (un appui : le conseil de Darius). Caché quand une section est ouverte. */
-.monde-objectif { position: absolute; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3; min-height: 44px; max-width: calc(100% - 132px); padding: 0; border: 0; background: none; cursor: pointer; }
+.monde-objectif { position: absolute; top: calc(76px + env(safe-area-inset-top)); left: 12px; z-index: 3; min-height: 44px; max-width: calc(100% - 140px); padding: 0; border: 0; background: none; cursor: pointer; }
 .monde-objectif span { display: block; padding: 7px 14px 7px 30px; border-radius: 16px; border: 1px solid #e8b64c; background: rgba(6, 17, 39, .82) radial-gradient(circle at 15px 50%, #f2a33a 0 5px, transparent 6px); color: #eef2f8; font: 700 13px/1.25 system-ui, -apple-system, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .monde-objectif span:empty { display: none; }
 body.monde-fenetre .monde-objectif { display: none; }
@@ -4531,15 +4543,15 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @keyframes monde-recompense { from { opacity: 0; } }
 body.dans-monde:not(.monde-fenetre) .revelation { background: linear-gradient(rgba(6, 17, 39, .9), rgba(6, 17, 39, 0) 26%), radial-gradient(circle at 50% 46%, rgba(29, 74, 150, .42), rgba(6, 17, 39, .8) 72%); animation: monde-recompense .22s ease-out; }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-recap { padding: 14px; border-radius: 18px; background: rgba(6, 17, 39, .86); border: 2px solid #e8b64c; box-sizing: border-box; }
-body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
+body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain, .monde-dock) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { body.dans-monde .revelation { animation: none; } }
 
 /* Étape B1 : le sachet jaillit du coffre ou de la boîte aux lettres (--rev-x, --rev-y : leur place à l'écran, comptée
    depuis le centre), et les pièces gagnées volent vers un compteur qui apparaît en haut. */
 @keyframes monde-jaillit { 0% { transform: translate(var(--rev-x, 0px), var(--rev-y, 0px)) scale(.08) rotate(-18deg); opacity: 0; } 25% { opacity: 1; } 70% { transform: translate(0, -14px) scale(1.08) rotate(3deg); } 100% { transform: none; } }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-paquet { animation: monde-jaillit .55s cubic-bezier(.2, .8, .3, 1) both; }
-.monde-gain { position: absolute; z-index: 3; left: 50%; top: calc(108px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 16px; background: rgba(6, 17, 39, .82); border: 1px solid #e8b64c; color: #ffe08a; font: 800 15px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
-.monde-gain.gagne { transform: translateX(-50%) scale(1.35); box-shadow: 0 0 18px rgba(255, 215, 106, .8); z-index: 6; }
+.monde-gain { position: absolute; z-index: 3; left: 12px; top: calc(40px + env(safe-area-inset-top)); transform-origin: left center; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 16px; background: rgba(6, 17, 39, .82); border: 1px solid #e8b64c; color: #ffe08a; font: 800 15px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
+.monde-gain.gagne { transform: scale(1.35); box-shadow: 0 0 18px rgba(255, 215, 106, .8); z-index: 6; }
 .monde-gain .mg-ico { width: 20px; height: 20px; display: block; }
 .monde-piece .mg-ico { width: 26px; height: 26px; display: block; }
 .monde-piece { position: absolute; z-index: 7; left: 50%; top: 50%; pointer-events: none; will-change: transform; }
