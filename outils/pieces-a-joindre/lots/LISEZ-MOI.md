@@ -150,3 +150,6 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   **Brocanteur (09/12/2026)** : fiches `monde-brocanteur` et `expressions-brocanteur`, avec le visage de Ludo, le frère de
   Corentin (accord donné). Photos `@page/photo-ludo-1.jpg` à `-4.jpg` : sur la même page. Sorties :
   `generations/monde-createurs/brocanteur.png`, `generations/monde-expressions/brocanteur-expressions.png`.
+- `monde-carte.json` : les décors de la Carte en grand du monde ouvert (09/12/2026) : 3 fonds (Maquette, Parchemin,
+  Hologramme), 2 planches des 7 îles (maquette, encre) et 1 planche de 16 ornements, page
+  https://claude.ai/artifact/71jRGw2VGjcT1b1oA8SDUZ (aucune photo). Sorties : `generations/monde-carte/`.

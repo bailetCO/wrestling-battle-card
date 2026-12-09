@@ -1,0 +1,111 @@
+{
+ "titre": "Pièces à joindre — Décors de la Carte",
+ "soustitre": "Les fonds, les îles et les ornements de la Carte en grand du monde ouvert (3 styles). 6 images à générer.",
+ "cle": "wbc-pieces-monde-carte-v1",
+ "fiches": [
+  {
+   "id": "carte-fond-maquette",
+   "nom": "Fond « Maquette »",
+   "groupe": "Fonds de carte",
+   "quoi": "Portrait 1024 × 1536 : une mer en relief sur un plateau, bord en bois",
+   "sortie": "generations/monde-carte/fond-maquette.png",
+   "prompt": "Tu vas créer le FOND d'une carte pour Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nLes 2 images jointes montrent la carte telle qu'elle est aujourd'hui dans le jeu (plan de l'île, puis archipel) : le jeu dessinera lui-même le plan, les noms et les boutons PAR-DESSUS ton image. Ton image est seulement le décor de fond.\n- Format PORTRAIT 1024 × 1536 (téléphone tenu debout).\n- Style « MAQUETTE » : une table de maquette vue de dessus. Une mer bleu turquoise en résine brillante, avec de légères vagues peintes, posée dans un PLATEAU au bord de bois verni (bord fin, 4 % de la largeur), coins renforcés de petites équerres dorées. Rendu en volume façon jeu mobile, lumière douce venue du haut.\n- Dans les coins seulement : une petite rose des vents dorée, quelques nuages en coton, une mouette.\n- Le CENTRE de l'image (environ 80 % de la largeur et 80 % de la hauteur) reste CALME et presque uni : c'est là que le jeu dessine la carte. Les ornements restent sur les bords et dans les coins.\n- Le bas de l'image (les 12 % du bas) reste lui aussi calme : des boutons y seront posés.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'île (aujourd'hui)",
+     "docs/monde-ouvert/photos/28-carte-ile-maquette.jpg"
+    ],
+    [
+     "Carte de l'archipel (aujourd'hui)",
+     "docs/monde-ouvert/photos/29-carte-archipel-maquette.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "carte-fond-parchemin",
+   "nom": "Fond « Parchemin »",
+   "groupe": "Fonds de carte",
+   "quoi": "Portrait 1024 × 1536 : un vieux parchemin de carte au trésor",
+   "sortie": "generations/monde-carte/fond-parchemin.png",
+   "prompt": "Tu vas créer le FOND d'une carte pour Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nLes 2 images jointes montrent la carte telle qu'elle est aujourd'hui dans le jeu (plan de l'île, puis archipel) : le jeu dessinera lui-même le plan, les noms et les boutons PAR-DESSUS ton image. Ton image est seulement le décor de fond.\n- Format PORTRAIT 1024 × 1536 (téléphone tenu debout).\n- Style « PARCHEMIN » : un vieux parchemin de carte au trésor, papier beige doré vieilli, bords un peu brûlés et déchirés, plis légers, posé sur une table de bois sombre que l'on devine tout autour (bord fin).\n- Dans les coins seulement, dessinés à l'encre brune : une rose des vents, des vagues stylisées, un petit monstre marin, une corde enroulée.\n- Le CENTRE de l'image (environ 80 % de la largeur et 80 % de la hauteur) reste CALME et presque uni : c'est là que le jeu dessine la carte. Les ornements restent sur les bords et dans les coins.\n- Le bas de l'image (les 12 % du bas) reste lui aussi calme : des boutons y seront posés.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'île (aujourd'hui)",
+     "docs/monde-ouvert/photos/30-carte-ile-parchemin.jpg"
+    ],
+    [
+     "Carte de l'archipel (aujourd'hui)",
+     "docs/monde-ouvert/photos/31-carte-archipel-parchemin.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "carte-fond-hologramme",
+   "nom": "Fond « Hologramme »",
+   "groupe": "Fonds de carte",
+   "quoi": "Portrait 1024 × 1536 : une table holographique bleu nuit",
+   "sortie": "generations/monde-carte/fond-hologramme.png",
+   "prompt": "Tu vas créer le FOND d'une carte pour Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nLes 2 images jointes montrent la carte telle qu'elle est aujourd'hui dans le jeu (plan de l'île, puis archipel) : le jeu dessinera lui-même le plan, les noms et les boutons PAR-DESSUS ton image. Ton image est seulement le décor de fond.\n- Format PORTRAIT 1024 × 1536 (téléphone tenu debout).\n- Style « HOLOGRAMME » : une table de projection holographique vue de dessus, fond bleu nuit très sombre, fine grille lumineuse cyan, halo doux au centre, bord en métal sombre avec de petites lumières cyan (bord fin).\n- Dans les coins seulement : des cercles de visée, de petits repères techniques, des particules de lumière.\n- Le CENTRE de l'image (environ 80 % de la largeur et 80 % de la hauteur) reste CALME et presque uni : c'est là que le jeu dessine la carte. Les ornements restent sur les bords et dans les coins.\n- Le bas de l'image (les 12 % du bas) reste lui aussi calme : des boutons y seront posés.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'île (aujourd'hui)",
+     "docs/monde-ouvert/photos/32-carte-ile-hologramme.jpg"
+    ],
+    [
+     "Carte de l'archipel (aujourd'hui)",
+     "docs/monde-ouvert/photos/33-carte-archipel-hologramme.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "carte-iles-maquette",
+   "nom": "Les 7 îles en maquette",
+   "groupe": "Îles",
+   "quoi": "8 cases en grille 4 × 2 : les 7 îles et la navette",
+   "sortie": "generations/monde-carte/iles-maquette.png",
+   "prompt": "Tu vas créer une PLANCHE de 8 illustrations pour la carte de l'archipel de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nL'image jointe montre la carte de l'archipel telle qu'elle est aujourd'hui : reprends la FORME GÉNÉRALE de chaque île (allongée, ronde, fine…).\n- Format PAYSAGE 1536 × 1024, grille régulière de 4 colonnes × 2 lignes : 8 cases de 384 × 512, sans trait de séparation.\n- Fond UNI bleu turquoise #1FA3D6 sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre) : je détourerai chaque île.\n- Une seule île par case, VUE DE DESSUS (comme sur une carte, légèrement penchée), bien centrée, qui occupe environ 80 % de la case sans toucher les cases voisines.\n- Style « MAQUETTE » : chaque île est une petite maquette en volume (herbe floquée, plage de sable clair tout autour, rochers, maisons miniatures), rendu brillant façon jeu mobile, épais contour sombre arrondi.\n- Les 8 cases, dans cet ordre :\n  Case 1 (ligne 1, colonne 1) : l'ÎLE PRINCIPALE, verte, allongée, un village de petites maisons, une place, un port avec un ponton.\n  Case 2 (ligne 1, colonne 2) : l'ÎLE MONTAGNE, ronde, un sommet rocheux enneigé, des sapins.\n  Case 3 (ligne 1, colonne 3) : l'ÎLE COMPÉTITION, étroite et haute, une grande salle de sport au toit bleu, des gradins.\n  Case 4 (ligne 1, colonne 4) : l'ÎLE SOCIALE, ronde, une place de marché, des tables, un café.\n  Case 5 (ligne 2, colonne 1) : l'ÎLE DU SABLE, une langue de sable blond très fine, des palmiers, un cercle de lutte tracé dans le sable.\n  Case 6 (ligne 2, colonne 2) : l'ÎLE DES LUTTEURS, une petite ville serrée avec des toits de toutes les couleurs.\n  Case 7 (ligne 2, colonne 3) : l'ÎLE D'ÉVÉNEMENT, ronde, une fête foraine avec des stands en toile rayée et des guirlandes.\n  Case 8 (ligne 2, colonne 4) : un petit BATEAU-NAVETTE vu de dessus, coque bleue et liseré doré, avec son sillage.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'archipel (aujourd'hui)",
+     "docs/monde-ouvert/photos/29-carte-archipel-maquette.jpg"
+    ],
+    [
+     "L'île principale dans le jeu",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "carte-iles-parchemin",
+   "nom": "Les 7 îles à l’encre",
+   "groupe": "Îles",
+   "quoi": "8 cases en grille 4 × 2 : les 7 îles et la navette",
+   "sortie": "generations/monde-carte/iles-parchemin.png",
+   "prompt": "Tu vas créer une PLANCHE de 8 illustrations pour la carte de l'archipel de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nL'image jointe montre la carte de l'archipel telle qu'elle est aujourd'hui : reprends la FORME GÉNÉRALE de chaque île (allongée, ronde, fine…).\n- Format PAYSAGE 1536 × 1024, grille régulière de 4 colonnes × 2 lignes : 8 cases de 384 × 512, sans trait de séparation.\n- Fond UNI beige parchemin #E9D3A1 sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre) : je détourerai chaque île.\n- Une seule île par case, VUE DE DESSUS (comme sur une carte, légèrement penchée), bien centrée, qui occupe environ 80 % de la case sans toucher les cases voisines.\n- Style « PARCHEMIN » : chaque île est dessinée à la plume, encre brune, avec des hachures pour le relief et un léger lavis d'aquarelle sépia, comme sur une vieille carte au trésor.\n- Les 8 cases, dans cet ordre :\n  Case 1 (ligne 1, colonne 1) : l'ÎLE PRINCIPALE, verte, allongée, un village de petites maisons, une place, un port avec un ponton.\n  Case 2 (ligne 1, colonne 2) : l'ÎLE MONTAGNE, ronde, un sommet rocheux enneigé, des sapins.\n  Case 3 (ligne 1, colonne 3) : l'ÎLE COMPÉTITION, étroite et haute, une grande salle de sport au toit bleu, des gradins.\n  Case 4 (ligne 1, colonne 4) : l'ÎLE SOCIALE, ronde, une place de marché, des tables, un café.\n  Case 5 (ligne 2, colonne 1) : l'ÎLE DU SABLE, une langue de sable blond très fine, des palmiers, un cercle de lutte tracé dans le sable.\n  Case 6 (ligne 2, colonne 2) : l'ÎLE DES LUTTEURS, une petite ville serrée avec des toits de toutes les couleurs.\n  Case 7 (ligne 2, colonne 3) : l'ÎLE D'ÉVÉNEMENT, ronde, une fête foraine avec des stands en toile rayée et des guirlandes.\n  Case 8 (ligne 2, colonne 4) : un petit BATEAU-NAVETTE vu de dessus, coque bleue et liseré doré, avec son sillage.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'archipel (aujourd'hui)",
+     "docs/monde-ouvert/photos/31-carte-archipel-parchemin.jpg"
+    ],
+    [
+     "L'île principale dans le jeu",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "carte-ornements",
+   "nom": "Planche des 16 ornements de carte",
+   "groupe": "Ornements",
+   "quoi": "16 petits décors en grille 4 × 4, fond bleu nuit uni",
+   "sortie": "generations/monde-carte/ornements.png",
+   "prompt": "Tu vas créer une PLANCHE de 16 petits ORNEMENTS pour la carte de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nL'image jointe montre la carte d'aujourd'hui : ces ornements viendront la décorer.\n- Format CARRÉ 1024 × 1024, grille régulière de 4 colonnes × 4 lignes : 16 cases de 256 × 256, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Un seul objet par case, bien centré, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Style : objet seul en volume, rendu brillant façon jeu mobile, épais contour sombre arrondi, reflets doux, léger éclairage par le haut.\n- Les 16 cases, dans cet ordre :\n  Case 1 : une ROSE DES VENTS dorée.\n  Case 2 : une PUNAISE de carte blanche et or (« tu es ici »).\n  Case 3 : une PUNAISE de carte orange qui brille (« à faire »).\n  Case 4 : un CADENAS doré fermé.\n  Case 5 : un PONT en bois en arc, vu de dessus.\n  Case 6 : un BATEAU-NAVETTE bleu au liseré doré, vu de dessus.\n  Case 7 : un grand BATEAU de fête aux voiles rayées rouge et or, vu de dessus.\n  Case 8 : une ANCRE dorée.\n  Case 9 : une VAGUE stylisée blanche et turquoise.\n  Case 10 : un NUAGE blanc tout rond.\n  Case 11 : une MOUETTE en vol, vue de dessus.\n  Case 12 : un petit MONSTRE MARIN rigolo qui sort la tête de l'eau.\n  Case 13 : une LONGUE-VUE en laiton.\n  Case 14 : une BOUSSOLE ouverte, aiguille rouge.\n  Case 15 : un COFFRE au trésor fermé, bleu et or.\n  Case 16 : une FLÈCHE de guidage orange, épaisse, pointée vers le haut.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Carte de l'île (aujourd'hui)",
+     "docs/monde-ouvert/photos/28-carte-ile-maquette.jpg"
+    ]
+   ]
+  }
+ ]
+}
