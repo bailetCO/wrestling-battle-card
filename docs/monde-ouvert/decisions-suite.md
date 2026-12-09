@@ -538,3 +538,9 @@ Corentin (9 décembre, fenêtres d'interaction) : refonte au thème de l'éléme
 de l'objet) pour les objets, enseigne à la couleur du bâtiment pour les bâtiments, image du haut retirée et remplacée
 par une icône (une ancienne si elle existe, sinon une nouvelle). CODÉ avec les icônes existantes. RESTE : icônes à
 créer pour les éléments sans icône (panneau, navette/bateau/pont, casier n° 13…), à demander par page de prompts.
+
+9 décembre (suite) : aperçu en ligne mis à jour avec les fenêtres au thème. Importés : bustes des 4 tenues (sport et
+Beach, lutteur et lutteuse), portrait de J.M., portrait et expressions de l'arbitre du club (outils/importer_bustes.py).
+Icônes manquantes : lot `monde-icones.json` (16 icônes), page https://claude.ai/artifact/ESPnEqG2JhJXGCNd6pAWp6.
+RESTE : découper la planche d'icônes à son arrivée et la brancher (`REGLES.monde.fenetres.icones`) ; expressions de
+J.M. et des tenues ; buste du joueur qui change d'expression.

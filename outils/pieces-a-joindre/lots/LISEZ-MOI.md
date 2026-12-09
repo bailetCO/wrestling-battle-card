@@ -130,3 +130,5 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   deux lutteurs d'essai (maillot rouge, maillot bleu, fiches 4 vues), puis une planche technique en 3 étapes pour chacune
   des 20 actions (à faire après les deux lutteurs : leurs fiches sont à joindre en premier). Page
   https://claude.ai/artifact/8zboxyvYv5eSknbyVunfEk. Sorties : `generations/combat-3d/`.
+- `monde-icones.json` : une planche de 16 icônes pour les fenêtres d'interaction du monde ouvert (09/12/2026), grille
+  4 × 4 sur fond bleu nuit, page https://claude.ai/artifact/ESPnEqG2JhJXGCNd6pAWp6. Ordre des cases dans la note de la fiche.
