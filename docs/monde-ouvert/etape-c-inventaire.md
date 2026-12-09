@@ -69,3 +69,8 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 
 - `club-monde.ts` (dessin), `fenetreClub` (monde.ts), présentoir `club-choix`. Bureau et Tableau du club branchés (action `club`).
 - Non repris : le bloc du clan (lecture en ligne) qui s'affichait en haut de l'ancienne page Club.
+
+## Quêtes du jour (fait le 10/12)
+
+- `quetes-monde.ts` (dessin), `fenetreQuetes` (monde.ts), action `quetes` sur le Tableau des quêtes (île principale).
+- « Y aller » ouvre encore l'écran de la quête dans la fenêtre « section » (Entraînement, Tournois…) : ces écrans ne sont pas refaits.

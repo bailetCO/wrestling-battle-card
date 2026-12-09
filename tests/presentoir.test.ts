@@ -158,3 +158,15 @@ test('Mon Club : le Bureau ouvre le mur des places, le Tableau le chemin des pal
   // Recruter et remplacer passent par les règles du jeu ; un remplacement refusé rend sa place à l'ancien lutteur.
   assert.ok(contenu.includes("if (erreur) { if (sortant) recruter(c, sortant); return erreur; }"));
 });
+
+test('Quêtes du jour : le Tableau des quêtes ouvre le tableau d’affiches sur le monde, sans ancienne page', () => {
+  const tableau = LIEUX.ile.objets.find((b) => b.id === 'quetes')!;
+  assert.deepEqual(choixDe(tableau).map((c) => [c.action, c.ecran]), [['quetes', undefined]]);
+  assert.equal(Object.values(LIEUX).flatMap((l) => l.objets).filter((b) => b.ecran === '#quetes').length, 0, 'plus aucun élément n’ouvre l’ancienne page Quêtes');
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), dessin = readFileSync('src/page/ecrans/quetes-monde.ts', 'utf8');
+  assert.ok(monde.includes("case 'quetes': return fenetreQuetes();"), 'le monde sait ouvrir les Quêtes');
+  for (const geste of ['data-qm-affiche', 'data-qm-aller', 'data-qm-changer']) assert.ok(dessin.includes(geste) && monde.includes(geste), geste);
+  // Mêmes règles qu'avant : une quête réussie ou unique ne se change pas, une seule quête changée par jour, au prix du jeu.
+  assert.ok(dessin.includes("!q.faite && d.difficulte !== 'unique' && !c.quetes.change"));
+  assert.ok(dessin.includes('REGLES.quetes.prixChangement') && monde.includes('changerQuete(S.collection, jourDe()'));
+});

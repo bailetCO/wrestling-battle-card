@@ -43,7 +43,7 @@ export const COULEURS: Record<string, number> = {
 export const BATIMENTS: Batiment[] = [
   maison('club', 'Maison du club', null, 1, 0, 10, 6, 5.5, 'sud', { interieur: 'club' }),
   maison('lutteur', 'Maison du lutteur', null, 5, -7, 5, 5, 4, 'est', { interieur: 'lutteur' }),
-  maison('quetes', 'Tableau des quêtes', '#quetes', -8, 3.5, 3.2, 0.5, 2.4, 'sud', { verbe: 'Lire' }),
+  maison('quetes', 'Tableau des quêtes', null, -8, 3.5, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Lire mes quêtes', action: 'quetes' }] }),
   // Le cadeau du jour (Corentin, 07/12/2026) ; les récompenses à ouvrir sont au Coffre du Vestiaire.
   maison('lettres', 'Boîte aux lettres', null, -5.6, 3.8, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Prendre mon cadeau du jour', action: 'cadeau' }] }),
   maison('boutique', 'Boutique', null, -16.5, 7.5, 6, 5, 4, 'est', { interieur: 'boutique' }),

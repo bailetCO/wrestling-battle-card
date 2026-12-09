@@ -31,6 +31,9 @@ import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { dessinChemin, dessinClub } from './club-monde';
+import { dessinQuetes } from './quetes-monde';
+import { changerQuete, destinationQuete, quetesNouvelles, quetesVues } from '../quetes';
+import { quete as noterEtatQuetes } from './progression';
 import { libererPlace, niveauClub } from '../collection';
 import { recompenseClub } from './progression';
 import { PRESENTOIRS, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
@@ -453,6 +456,7 @@ function agir(c: Choix, titre: string) {
     case 'tenues': return fenetreTenues();
     case 'equipe': return fenetreEquipe();
     case 'club': return c.arg === 'paliers' ? fenetreClub('paliers') : fenetreClub();
+    case 'quetes': return fenetreQuetes();
     case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
@@ -911,6 +915,46 @@ function fenetreClub(vue: 'mur' | 'paliers' = 'mur', choisi: string | null = nul
   sur('[data-cm-fiche]', (b) => fenetreFiche(b.dataset.cmFiche!, 'club'));
   sur('[data-cm-liberer]', (b) => { libererPlace(S.collection, b.dataset.cmLiberer!); sauver(S.collection); jouer('pop'); fenetreClub(); });
   sur('[data-cm-recompenses]', () => { fermerPetite(); void recompenseSurPlace('recompenses'); });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
+// ---------- Les Quêtes du jour sur le monde (étape C, QCM du 10/12/2026 : le tableau d'affiches) ----------
+// Le dessin est dans quetes-monde.ts. Toucher une affiche montre « y aller » et « Changer » ; « y aller » ouvre
+// l'écran où faire la quête, avec le bon réglage déjà choisi (comme sur l'ancienne page).
+function fenetreQuetes(choisie: number | null = null, aideOuverte = false, message = '') {
+  if (!couche) return;
+  oterPetite();
+  noterEtatQuetes({ type: 'etat' });
+  if (quetesNouvelles(S.collection)) { quetesVues(S.collection); sauver(S.collection); }
+  signature = 'quetes';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir qm-quetes';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', 'Quêtes du jour');
+  boite.innerHTML = dessinQuetes(choisie, aideOuverte, message);
+  const sur = (sel: string, f: (b: HTMLElement) => void) => boite.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
+  sur('[data-qm-aide]', () => fenetreQuetes(choisie, !aideOuverte));
+  sur('[data-mp-fermer]', () => fermerPetite());
+  sur('[data-qm-affiche]', (b) => { jouer('pop'); const i = Number(b.dataset.qmAffiche); fenetreQuetes(i === choisie ? null : i); });
+  sur('[data-qm-changer]', (b) => {
+    const erreur = changerQuete(S.collection, jourDe(), Number(b.dataset.qmChanger));
+    sauver(S.collection); jouer('pop');
+    fenetreQuetes(erreur ? choisie : null, false, erreur ?? '');
+  });
+  sur('[data-qm-aller]', (b) => {
+    const d = destinationQuete(b.dataset.qmAller!);
+    if (!d) return;
+    if (d.reglage === 'fort') { S.collection.niveau = 'fort'; S.infiniChoisi = false; S.enchainementChoisi = false; sauver(S.collection); }
+    if (d.reglage === 'enchainement') { S.enchainementChoisi = true; S.infiniChoisi = false; }
+    if (d.reglage === 'infini') { S.infiniChoisi = true; S.enchainementChoisi = false; }
+    fermerPetite();
+    ouvrirSection(d.bouton, d.lien);
+  });
   voile.append(boite);
   couche.append(voile);
   petite = voile;

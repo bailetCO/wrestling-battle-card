@@ -213,7 +213,7 @@ async function essayerLieu(lieu) {
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
-      if (['felicitation', 'mystere', 'mystereRecompense', 'oeuf', 'cadeauPerso'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
+      if (['felicitation', 'mystere', 'mystereRecompense', 'mysterePlusTard', 'oeuf', 'cadeauPerso', 'clubPlusTard', 'clubMettre', 'equipeMettre'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
@@ -307,6 +307,26 @@ async function essayerLieu(lieu) {
         verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.presentoir = (vus.presentoir ?? 0) + 1;
+        continue;
+      }
+      if (action === 'quetes') { // les Quêtes du jour sur le monde (étape C) : le tableau d'affiches
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        const tientQ = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+        verifier(await p.$('.qm-quetes') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les Quêtes ne s'ouvrent pas sur le monde`);
+        verifier((await p.$$('.qm-liege .qm-affiche')).length === 3 && (await p.$$('.qm-semaine span')).length === 7, `${ou} → ${boutons[i]} : le tableau n'a pas ses 3 affiches et sa semaine`);
+        verifier(await tientQ(), `${ou} → ${boutons[i]} : le tableau des quêtes déborde de l'écran`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-quetes`);
+        for (let k = 0; k < 3; k++) {
+          await (await p.$$('.qm-liege .qm-affiche'))[k].tap(); await pause(400);
+          verifier(await p.$('.qm-choisie') && await tientQ(), `${ou} → ${boutons[i]} : l'affiche ${k + 1} touchée ne montre rien, ou déborde`);
+        }
+        await controle(`${ou} → ${boutons[i]} (affiche touchée)`);
+        await p.tap('.qm-quetes [data-mp-fermer]'); await pause(500);
+        const apresQ = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresQ && avant && apresQ.lieu === avant.lieu && Math.abs(apresQ.x - avant.x) < 0.01 && Math.abs(apresQ.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.quetes = (vus.quetes ?? 0) + 1;
         continue;
       }
       if (action === 'club') { // Mon Club sur le monde (étape C) : le mur des places, ou le chemin des paliers
