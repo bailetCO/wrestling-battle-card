@@ -220,9 +220,20 @@ export const HUMEURS_MONDE = [...HUMEURS_BASE, ...HUMEURS_SUITE] as const;
 export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // Les personnages dont les six expressions de base sont dans le jeu (public/createurs/<nom>/expressions/, posées par
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
-export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
+export const EXPRESSIONS_MONDE: readonly string[] = ['bakary', 'christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
-export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
+export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
+// Le nom et le rôle d'un personnage (Corentin, 09/12/2026) : « Resul, le facteur » → « Resul » et « Le facteur ».
+// Le rôle n'est présenté qu'à la première rencontre, au-dessus de la bulle ; ensuite, seul le nom reste.
+export function nomEtRole(nom: string): { nom: string; role: string | null } {
+  const i = nom.indexOf(', ');
+  if (i < 1) return { nom, role: null };
+  const role = nom.slice(i + 2).trim();
+  return role ? { nom: nom.slice(0, i), role: role.charAt(0).toUpperCase() + role.slice(1) } : { nom, role: null };
+}
+// Les personnages déjà rencontrés (leur nom complet, rôle compris), gardés dans la sauvegarde.
+export const lireRencontres = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((n): n is string => typeof n === 'string' && n.length > 0 && n.length <= 80))].slice(-200) : []);
+export const dejaRencontre = (rencontres: readonly string[] | undefined, nom: string): boolean => !!rencontres?.includes(nom);
 // Le personnage du joueur : « lutteur » ou « lutteuse », choisi au début de l'aventure (rien : pas encore choisi).
 export type Avatar = 'lutteur' | 'lutteuse';
 export const lireAvatar = (x: unknown): Avatar | undefined => ((REGLES.monde.avatars as readonly unknown[]).includes(x) ? (x as Avatar) : undefined);

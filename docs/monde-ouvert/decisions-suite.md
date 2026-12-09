@@ -458,3 +458,22 @@ tard) ; deux tenues Beach Wrestling, accessibles après la première victoire su
 garçon en maillot de bain, couronne de fleurs portée en bandoulière ; fille en brassière, collier de fleurs. 4 fiches
 ajoutées au lot (sorties `generations/monde-avatars/<aventurier|aventuriere>-<sport|beach>.png`). Rien n'est codé :
 plan à proposer (où l'on change de tenue, règles de déblocage). À confirmer : « île Summer » = l'Île de Sable ?
+
+Corentin (9 décembre, soir) :
+- Bulles : le rôle n'est affiché qu'à la première bulle, « comme une section au-dessus » ; ensuite le nom seul. Codé
+  (onglet au-dessus de la bulle, première rencontre gardée dans la sauvegarde).
+- Arbitre : il enverra des photos (tenue, et traits physiques) : PAS REÇUES dans la discussion. À redemander ; jamais de
+  photo de personne réelle dans le dépôt, et accord de la personne si ses traits sont repris.
+- Commentateur : personnage afro-américain, stylisé pour le jeu (fiche mise à jour). Lieux : près de l'arbitre des
+  tournois et à l'entrée de l'Île des Lutteurs. Toujours content et enthousiaste d'assister aux combats. Il propose de
+  laisser un avis sur l'app ; easter egg : si le jeu est noté 5 étoiles, une carte mystère Légendaire (une seule fois).
+  Les autres fois : partager un moment fort sur ses réseaux → un booster rare et 20 pièces, une fois par jour.
+  NON CODÉ : questions posées (récompenser seulement le 5 étoiles ; comment savoir que le partage est fait).
+- Nouveau style de combat (gros chantier, NON CODÉ, plan à valider) : combats en 3D. Le joueur se déplace vraiment sur
+  un tapis de lutte ; des touches pour les 4 actions et l'action spéciale, chacune avec un temps de rechargement lié à
+  son coût en endurance. Quand une technique est lancée, les autres touches se verrouillent un court instant pour
+  laisser l'adversaire choisir sa réponse (pas de réponse : la technique réussit). Les règles d'actions restent celles
+  du modèle actuel, puis seront ajustées pour la 3D. Chaque couple (action du joueur 1 + action du joueur 2) a sa
+  cinématique, puis retour au déplacement libre. Sortie du cercle (seul, ou poussé par une technique) : la règle du
+  1 point de sortie s'applique, et ça se voit. But : un vrai appui pour les jeunes lutteurs et les abonnés, pour
+  apprendre les règles et le style de la lutte.

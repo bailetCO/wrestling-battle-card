@@ -4268,6 +4268,11 @@ body.monde-fenetre .monde-plan { display: none; }
 .monde-carte .mc-bulle .mc-portrait { margin: -26px 12px 4px -4px; }
 .monde-carte .mc-bulle .mc-portrait.mc-expression { width: 118px; height: 118px; margin: -60px 10px 2px -8px; border: 0; border-radius: 0; background: none; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
 .mc-bulle::before { content: ''; display: block; }
+/* Le rôle du personnage, à la première rencontre : un onglet posé sur le haut de la bulle, à sa couleur. */
+.mc-role { position: absolute; right: 22px; bottom: 100%; max-width: calc(100% - 150px); padding: 5px 14px 4px; border-radius: 12px 12px 0 0; background: var(--b-accent); color: #061127; font: 800 13px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: mc-role-monte .28s ease-out .1s both; }
+.mc-vif .mc-role { background: #fff; color: #0c2a4a; }
+@keyframes mc-role-monte { from { transform: translateY(100%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mc-role { animation: none; } }
 .mc-reponse { margin-left: 26px; padding: 12px 104px 12px 12px; min-height: 74px; background: var(--b-fonce); background: color-mix(in srgb, var(--b-fonce) 58%, #061127); border: 2px solid var(--b-accent); }
 /* Style « vif » (au choix dans le profil) : dégradé de la couleur du personnage, liseré blanc. */
 .mc-vif .mc-bulle, .mc-vif .mc-reponse { background: linear-gradient(135deg, var(--b-clair), var(--b-fonce)); border-color: #fff; }

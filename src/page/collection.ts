@@ -1,5 +1,5 @@
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
-import { lireAvatar, lireStyleBulles, type Avatar, type StyleBulles } from '../moteur/monde';
+import { lireAvatar, lireRencontres, lireStyleBulles, type Avatar, type StyleBulles } from '../moteur/monde';
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { lireMarques, marquesVide, type EtatMarques } from './marques';
@@ -85,6 +85,7 @@ export interface Collection {
   ponts?: EtatPonts; // gardiens battus sur chaque pont du monde ouvert (src/moteur/ponts.ts)
   position?: EtatPosition; // où est le joueur dans le monde ouvert (src/moteur/position.ts), pour l'y remettre à son retour
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
+  rencontres?: string[]; // les personnages du monde déjà rencontrés (leur rôle n'est présenté qu'à la première bulle)
   avatar?: Avatar; // le personnage du joueur dans le monde : « lutteur » ou « lutteuse » (rien : pas encore choisi)
   bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
   ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
@@ -926,6 +927,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.mystere) c.mystere = lireMystere(b.mystere);
   if (b.malik) c.malik = lireMalik(b.malik);
   if (b.ileLutteurs) c.ileLutteurs = lireIleLutteurs(b.ileLutteurs);
+  if (Array.isArray(b.rencontres)) c.rencontres = lireRencontres(b.rencontres);
   if (lireAvatar(b.avatar)) c.avatar = lireAvatar(b.avatar);
   if (b.bulles !== undefined && lireStyleBulles(b.bulles) === b.bulles) c.bulles = lireStyleBulles(b.bulles);
   if (b.arbitre) c.arbitre = lireArbitre(b.arbitre);

@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -68,15 +68,24 @@ const VISAGES: Record<string, string> = {
   'evenement-jo': 'jo/noel/visage', 'sable-christophe': 'christophe/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
 };
-const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : null);
+// Les lutteurs du jeu qui gardent un pont : leur visage est celui de leur carte ; `qui` : le nom de leurs planches.
+const VISAGES_LUTTEURS: Record<string, { visage: string; qui: string }> = {
+  'fantome-afrique': { visage: 'lutteurs/afrique/afrique-4/visage', qui: 'bakary' }, 'fantome-ouzbekistan': { visage: 'lutteurs/ouzbekistan/ouzbekistan-3/visage', qui: 'jasur' },
+  'fantome-kirghizistan': { visage: 'lutteurs/kirghizistan/kirghizistan-1/visage', qui: 'almaz' }, 'fantome-iran': { visage: 'lutteurs/iran/iran-2/visage', qui: 'kian' },
+  'fantome-georgie': { visage: 'lutteurs/georgie/georgie-2/visage', qui: 'levan' },
+};
+const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.webp` : VISAGES_LUTTEURS[id] ? `${IMG}${VISAGES_LUTTEURS[id].visage}.webp` : null);
 // Le portrait de dialogue d'un visage : son illustration avec l'expression voulue, si ses planches sont dans le jeu.
 function expressionDe(visage: string, humeur: HumeurMonde): string | null {
-  const qui = /createurs\/([a-z-]+)\//.exec(visage)?.[1];
+  const qui = quiParle(visage);
   const h = qui ? humeurMontree(qui, humeur) : null;
   return h ? `${IMG}createurs/${qui}/expressions/${h}.webp` : null;
 }
 // Qui parle, d'après son image (un créateur ou un personnage du jeu) : pour la couleur de sa bulle.
-const quiParle = (image: string | null | undefined): string | null => /(?:createurs|personnages)\/([a-z-]+)\//.exec(image ?? '')?.[1] ?? null;
+function quiParle(image: string | null | undefined): string | null {
+  const lutteur = Object.values(VISAGES_LUTTEURS).find((v) => image?.includes(`${v.visage}.webp`));
+  return lutteur?.qui ?? /(?:createurs|personnages)\/([a-z-]+)\//.exec(image ?? '')?.[1] ?? null;
+}
 const teinter = (e: HTMLElement, [fonce, clair, accent]: readonly [string, string, string]) => { e.style.setProperty('--b-fonce', fonce); e.style.setProperty('--b-clair', clair); e.style.setProperty('--b-accent', accent); };
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
 let enCours: Lance | null = null;
@@ -192,6 +201,8 @@ function chargerModule(): Promise<ModuleMonde> {
 interface Petite { nom: string; image?: string | null; portrait?: boolean; visage?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
+// Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
+let rolePresente: string | null = null;
 function oterPetite() {
   petite?.remove();
   petite = null;
@@ -515,7 +526,20 @@ function ouvrirPetite(f: Petite) {
     corps.append(v);
   }
   const nom = document.createElement('h2');
-  nom.textContent = f.nom;
+  // En bulle : le rôle du personnage est présenté à la première rencontre, sur un onglet au-dessus de la bulle ;
+  // ensuite, seul son nom reste.
+  const qr = bulles ? nomEtRole(f.nom) : { nom: f.nom, role: null };
+  nom.textContent = qr.nom;
+  if (bulles && rolePresente !== f.nom) rolePresente = null;
+  if (qr.role && (rolePresente === f.nom || !dejaRencontre(S.collection.rencontres, f.nom))) {
+    const role = document.createElement('div');
+    role.className = 'mc-role';
+    role.textContent = qr.role;
+    corps.append(role);
+    // Noté tout de suite dans la sauvegarde : la prochaine fois, seul le nom restera.
+    rolePresente = f.nom;
+    if (!dejaRencontre(S.collection.rencontres, f.nom)) { S.collection.rencontres = [...(S.collection.rencontres ?? []), f.nom]; sauver(S.collection); }
+  }
   corps.append(nom);
   if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
   if (f.choix.length) {

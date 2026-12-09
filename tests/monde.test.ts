@@ -71,7 +71,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
-import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar } from '../src/moteur/monde';
+import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe } from '../src/moteur/monde';
 
@@ -562,4 +562,18 @@ test('Monde, sauvegarde : le personnage et le style de bulle sont gardés, une v
   assert.equal(d.avatar, 'robot');
   assert.equal(lireAvatar(d.avatar), undefined);
   assert.equal(lireStyleBulles(d.bulles), 'sombre');
+});
+
+test('Monde, bulles : le rôle du personnage n’est présenté qu’à la première rencontre', () => {
+  assert.deepEqual(nomEtRole('Resul, le facteur'), { nom: 'Resul', role: 'Le facteur' });
+  assert.deepEqual(nomEtRole('Malik, l’entraînement'), { nom: 'Malik', role: 'L’entraînement' });
+  assert.deepEqual(nomEtRole('Cocoach'), { nom: 'Cocoach', role: null });
+  assert.deepEqual(nomEtRole('Darius, '), { nom: 'Darius, ', role: null });
+  assert.equal(dejaRencontre(undefined, 'Resul, le facteur'), false);
+  assert.equal(dejaRencontre(['Resul, le facteur'], 'Resul, le facteur'), true);
+  // Resul le facteur et Resul le professeur : deux rôles, chacun présenté une fois.
+  assert.equal(dejaRencontre(['Resul, le facteur'], 'Resul, le professeur'), false);
+  // Sauvegarde abîmée : on ne garde que des noms, sans doublon.
+  assert.deepEqual(lireRencontres(['a', 'a', 3, '', 'b']), ['a', 'b']);
+  assert.deepEqual(lireRencontres('rien'), []);
 });
