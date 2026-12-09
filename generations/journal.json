@@ -521,5 +521,6 @@
   {"id": "combat3d-tapis", "niveau": "tapis", "fichier": "generations/combat-3d/tapis.png", "date": "2026-12-09T00:34"},
   {"id": "expressions-2-arbitre-club", "niveau": "arbitre-club-expressions-2", "fichier": "generations/monde-expressions/arbitre-club-expressions-2.png", "date": "2026-12-09T00:33"},
   {"id": "tenue-sport-lutteuse", "niveau": "aventuriere-sport", "fichier": "generations/monde-avatars/aventuriere-sport.png", "date": "2026-12-09T00:33"},
-  {"id": "combat3d-lutteur-bleu", "niveau": "lutteur-bleu", "fichier": "generations/combat-3d/lutteur-bleu.png", "date": "2026-12-09T00:38"}
+  {"id": "combat3d-lutteur-bleu", "niveau": "lutteur-bleu", "fichier": "generations/combat-3d/lutteur-bleu.png", "date": "2026-12-09T00:38"},
+  {"id": "combat3d-lutteur-rouge", "niveau": "lutteur-rouge", "fichier": "generations/combat-3d/lutteur-rouge.png", "date": "2026-12-09T00:38"}
 ]
