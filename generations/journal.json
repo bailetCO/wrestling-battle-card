@@ -517,5 +517,6 @@
   {"id": "monde-arbitre-club", "niveau": "arbitre-club", "fichier": "generations/monde-createurs/arbitre-club.png", "date": "2026-12-09T00:05"},
   {"id": "monde-commentateur", "niveau": "commentateur", "fichier": "generations/monde-createurs/commentateur.png", "date": "2026-12-09T00:07"},
   {"id": "expressions-arbitre-club", "niveau": "arbitre-club-expressions", "fichier": "generations/monde-expressions/arbitre-club-expressions.png", "date": "2026-12-09T00:23"},
-  {"id": "tenue-sport-lutteur", "niveau": "aventurier-sport", "fichier": "generations/monde-avatars/aventurier-sport.png", "date": "2026-12-09T00:26"}
+  {"id": "tenue-sport-lutteur", "niveau": "aventurier-sport", "fichier": "generations/monde-avatars/aventurier-sport.png", "date": "2026-12-09T00:26"},
+  {"id": "combat3d-tapis", "niveau": "tapis", "fichier": "generations/combat-3d/tapis.png", "date": "2026-12-09T00:34"}
 ]
