@@ -1395,6 +1395,9 @@ export const REGLES = {
     // la part du temps où elle monte).
     mer: { bancs: 12, poissons: 5, rayonBanc: 1.5, vitesse: 1.1, largeBancs: [5, 9], saut: { toutes: 9, duree: 0.9, hauteur: 0.8 },
       bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
+    // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
+    // passer à l'élément voisin.
+    presentoir: { seuilGlisse: 36 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

@@ -211,6 +211,36 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
+      if (action === 'boosters') { // le présentoir (étape C) : la section s'affiche sur le monde, plus dans l'ancienne page
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : le présentoir ne s'ouvre pas`);
+        verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
+        verifier(await p.evaluate(() => !!document.querySelector('.monde-toile') && document.querySelector('.monde-toile').getBoundingClientRect().height > 0), `${ou} → ${boutons[i]} : le monde n'est plus derrière`);
+        verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : le présentoir déborde de l'écran`);
+        verifier((await p.$$('.mp-points i')).length === 3, `${ou} → ${boutons[i]} : pas trois sachets`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-presentoir`);
+        const nomAvant = await p.textContent('.mp-bas h3');
+        const fleche = (await p.$('.mp-f-avant')) ?? (await p.$('.mp-f-apres'));
+        await fleche.tap(); await pause(500);
+        verifier((await p.textContent('.mp-bas h3')) !== nomAvant, `${ou} → ${boutons[i]} : la flèche ne change pas de sachet`);
+        await p.tap('.mp-aide-bouton'); await pause(400);
+        verifier(await p.$('.mp-aide'), `${ou} → ${boutons[i]} : le « ? » n'ouvre pas les explications`);
+        await photo(`${lieu.id}-${o.id}-presentoir-aide`);
+        await p.tap('.mp-aide .monde-croix'); await pause(300);
+        verifier(!(await p.$('.mp-aide')), `${ou} → ${boutons[i]} : les explications ne se referment pas`);
+        const piecesAvant = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars);
+        await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat`);
+        verifier((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars)) < piecesAvant, `${ou} → ${boutons[i]} : l'achat ne coûte rien`);
+        if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900); }
+        verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : après l'achat, on ne revient pas au présentoir`);
+        await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);
+        const apresP = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.presentoir = (vus.presentoir ?? 0) + 1;
+        continue;
+      }
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
@@ -1466,6 +1496,8 @@ if (process.env.MALIK) {
   await bilan();
 }
 if (SEUL) { // un seul lieu
+  // La sauvegarde d'essai commence avant le choix du personnage : on le fait, sinon sa fenêtre cache les bulles.
+  if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await pause(700); }
   if (SEUL === 'ile') await essayerLieu(ile);
   else {
     const b = ile.objets.find((x) => x.interieur === SEUL);

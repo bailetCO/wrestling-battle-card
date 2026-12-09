@@ -238,7 +238,7 @@ export const LIEUX: Record<string, Lieu> = {
   // Étape B3 : quatre marchands, chacun son rayon de la Boutique, et le marchand d'événement.
   boutique: salle('boutique', 'Boutique', 12, 10, [
     perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
-      { nom: 'Boosters', ecran: '#boutique', partie: 'section.bloc.boutique' }, { nom: 'Légendaires en Champion', ecran: '#boutique', partie: '.boutique-champions' }]),
+      { nom: 'Boosters', action: 'boosters' }, { nom: 'Légendaires en Champion', ecran: '#boutique', partie: '.boutique-champions' }]),
     perso('boutique-objets', 'Jo · Objets et buffs', -1.5, -3.8, 'sud', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
       { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', ecran: '#boutique', partie: '.boutique-buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [

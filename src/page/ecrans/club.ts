@@ -203,7 +203,13 @@ function tableauChances(): string {
   const raretes = (['commune', 'rare', 'epique', 'legendaire'] as const).filter((r) => (C[r] ?? 0) > 0);
   const nom = { commune: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
   return `<div class="chances"><h3>Chances d'obtention (par carte)</h3><ul>${raretes.map((r) => `<li class="ch-${r}"><span>${nom[r]}</span><b>${pourcentChance(C[r] ?? 0)}</b></li>`).join('')}</ul>
-    <p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}${beachEnBoosters()}${objetsEnBoosters()}<p class="note">Toute l'année, chaque booster peut contenir une carte de la collection classique : classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %.</p></div>`;
+    ${notesChances()}</div>`;
+}
+
+// Les explications des chances (garanties, séries d'événement, objets) : sous le tableau de la boutique, et derrière le
+// « ? » du présentoir des boosters du monde ouvert.
+export function notesChances(): string {
+  return `<p class="note">Le Champion du Monde ne sort jamais d'un booster. Booster épique : ${R_.collection.boosters.epique.garanties?.epique ?? 0} épique et ${R_.collection.boosters.epique.garanties?.rare ?? 0} rares garanties.</p>${noelEnBoosters()}${beachEnBoosters()}${objetsEnBoosters()}<p class="note">Toute l'année, chaque booster peut contenir une carte de la collection classique : classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %.</p>`;
 }
 
 // Chances d'un objet de lutteur par booster (06/12/2026), depuis REGLES.collection.objetsEnBooster.

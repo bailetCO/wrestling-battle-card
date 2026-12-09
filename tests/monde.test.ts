@@ -276,7 +276,8 @@ test('marchand d\'événement : son stand n\'est proposé que pendant l\'événe
 test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutique', () => {
   const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement'));
   assert.equal(marchands.length, 4);
-  const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie));
+  // Un rayon : une partie de la page Boutique, ou (étape C) son présentoir posé sur le monde.
+  const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie ?? c.action));
   assert.ok(rayons.every((r) => !!r));
   assert.equal(new Set(rayons).size, rayons.length);
 });
