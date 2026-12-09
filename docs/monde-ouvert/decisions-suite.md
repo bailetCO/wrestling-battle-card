@@ -408,3 +408,9 @@ recul 7,6 et hauteur 9,9 au lieu de 13 et 17), même angle de vue. Les noms des 
 Planches de Resul (expressions et poses) reçues sur `generations-chrome` : conformes, la grille se découpe en 6 cases
 512 × 512. Les autres personnages peuvent être générés avec les mêmes prompts.
 
+Taille et zoom, correction (Corentin, 9 décembre) : il ne voulait pas d'une caméra rapprochée (« tu as zoomé l'écran »),
+mais des personnages plus grands dans la même vue. Puis : « on fixe la taille à 1,8 pour le personnage et l'écran de la
+scène sera interactive : proche de bâtiment, zoom normal ; lorsqu'il s'éloigne des bâtiments, dézoom x 0,8 ; lorsqu'il
+interagit ou en dialogue, zoom x 1,4 ». Codé ainsi (caméra remise à 13 / 17, `REGLES.monde.personnage.hauteur` 3,2).
+Lecture retenue : tous les personnages grandissent, pas seulement le joueur ; « proche » = à moins de 6 d'un élément.
+
