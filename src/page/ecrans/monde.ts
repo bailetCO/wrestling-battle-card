@@ -31,6 +31,10 @@ import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { versionApercu } from '../canal';
+import { partager, type Moment } from '../partage';
+import { NOM_RARETE } from '../carte';
+import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
+import { LUTTEURS, NIVEAUX, niveauCarte, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
@@ -413,6 +417,9 @@ function agir(c: Choix, titre: string) {
       ouvrirPetite({ nom: titre, texte, choix: [], modale: true });
       return rafraichirApresGain();
     }
+    case 'commentAvis': return fenetreAvisCommentateur(titre);
+    case 'commentPartage': return fenetreMoments(titre);
+    case 'commentMoment': return void partagerMoment(titre, c.arg as MomentFort);
     case 'arbitreSujets': vueArbitre = { page: Number(c.arg) || 0 }; return fenetreLecons(titre);
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
@@ -605,6 +612,133 @@ function choisirAvatar() {
   petite = voile;
 }
 
+// ---------- Le commentateur (Corentin, 09/12/2026 ; règles : src/moteur/commentateur.ts) ----------
+// Une astuce de combat par jour. Après la première discussion et un petit délai : l'avis sur le jeu (une seule fois).
+// Ensuite : un moment fort à partager, récompensé une fois par jour.
+let commentPresente = '';
+function fenetreCommentateur(nom: string) {
+  // La présentation reste affichée toute la première discussion (la fenêtre est redessinée tant qu'on est devant lui).
+  const jour = jourDe();
+  if (!S.collection.commentateur?.premier) commentPresente = jour;
+  const premiere = commentPresente === jour && (S.collection.commentateur?.premier ?? jour) === jour;
+  let e = noterDiscussion(S.collection.commentateur, jour);
+  // Aperçu d'essai : pas de serveur, l'avis en attente est validé tout seul à la visite suivante.
+  if (versionApercu) e = validerAvis(e);
+  const r = remettreCarteAvis(e, Math.random);
+  if (r.carte) {
+    const nouvelle = nbExemplaires(S.collection, r.carte) === 0;
+    S.collection.exemplaires[r.carte] = nbExemplaires(S.collection, r.carte) + 1;
+    S.collection.aOuvrir.push({ titre: 'Le commentateur : merci pour ton avis', source: 'quetes', boosters: [{ type: 'recompense', cartes: [r.carte], nouvelles: nouvelle ? [r.carte] : [] }] });
+  }
+  S.collection.commentateur = r.etat;
+  sauver(S.collection);
+  const astuce = `L’astuce du jour : ${astuceCommentateur(jour)}`;
+  if (r.carte) {
+    jouer('pop'); vibrer('marque'); enCours?.feter();
+    ouvrirPetite({ nom, texte: 'Incroyable, Coach ! Ton avis a été lu, et il nous aide beaucoup. Pour te remercier : une carte mystère Légendaire t’attend à la boîte aux lettres !', choix: partageChoix(), modale: true });
+    return rafraichirApresGain();
+  }
+  if (premiere) return ouvrirPetite({ nom, texte: `Mesdames et messieurs, voici le Coach ! Quel plaisir ! Moi, je commente tous les combats de l’archipel, et je ne m’en lasse jamais. ${astuce} Repasse me voir bientôt, j’aurai quelque chose à te demander.`, choix: [] });
+  if (avisProposable(r.etat, jour)) return ouvrirPetite({ nom, texte: `Te revoilà, Coach, formidable ! Dis-moi : que penses-tu du jeu ? Ton avis compte énormément pour nous. ${astuce}`, choix: [{ nom: 'Laisser un avis', action: 'commentAvis' }] });
+  const partage = partageRecompense(r.etat, jour) ? ` Et si tu partageais un moment fort avec tes amis ? Aujourd’hui : un booster rare et ${REGLES.commentateur.partage.pieces} pièces !` : partagePropose(r.etat) ? ' Tu as déjà eu ta récompense de partage aujourd’hui, mais tu peux encore partager, bien sûr !' : '';
+  ouvrirPetite({ nom, texte: `Quelle ambiance aujourd’hui, Coach ! ${astuce}${partage}`, choix: partageChoix() });
+}
+const partageChoix = (): Choix[] => (partagePropose(S.collection.commentateur) ? [{ nom: 'Partager un moment fort', action: 'commentPartage' }] : []);
+
+// L'avis : une note de 1 à 5 étoiles et un message. Un message vide n'est pas envoyé.
+function fenetreAvisCommentateur(titre: string) {
+  if (!couche) return;
+  oterPetite();
+  signature = 'avis-commentateur';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  let note = 0;
+  const voile = document.createElement('div'), carte = document.createElement('div'), croix = document.createElement('button');
+  voile.className = 'monde-voile';
+  carte.className = 'monde-carte mc-sans-image mc-avis';
+  carte.setAttribute('role', 'dialog');
+  carte.setAttribute('aria-label', 'Ton avis sur le jeu');
+  croix.type = 'button'; croix.className = 'monde-croix'; croix.setAttribute('aria-label', 'Fermer'); croix.textContent = '✕';
+  croix.addEventListener('click', fermerPetite);
+  const nom = document.createElement('h2'), texte = document.createElement('p'), etoiles = document.createElement('div');
+  const message = document.createElement('textarea'), erreur = document.createElement('p'), envoyer = document.createElement('button');
+  nom.textContent = 'Ton avis sur le jeu';
+  texte.textContent = 'Une note, et quelques mots : ce qui te plaît, ce qui te manque.';
+  etoiles.className = 'mc-etoiles'; etoiles.setAttribute('role', 'group'); etoiles.setAttribute('aria-label', 'Ta note');
+  for (let n = 1; n <= 5; n++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = '★'; b.dataset.note = String(n); b.setAttribute('aria-label', `${n} étoile${n > 1 ? 's' : ''}`);
+    b.addEventListener('click', () => { note = n; erreur.textContent = ''; etoiles.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i < n)); });
+    etoiles.append(b);
+  }
+  message.addEventListener('input', () => { erreur.textContent = ''; });
+  message.maxLength = REGLES.commentateur.messageMax; message.rows = 4; message.placeholder = 'Ton message…'; message.setAttribute('aria-label', 'Ton message');
+  erreur.className = 'mc-erreur'; erreur.setAttribute('role', 'alert');
+  envoyer.type = 'button'; envoyer.className = 'principal'; envoyer.textContent = 'Envoyer mon avis';
+  envoyer.addEventListener('click', () => {
+    const jour = jourDe(), refus = refusAvis(S.collection.commentateur, jour, note, message.value);
+    if (refus) { erreur.textContent = refus; return; }
+    S.collection.commentateur = deposerAvis(S.collection.commentateur, jour, note, message.value).etat;
+    sauver(S.collection);
+    jouer('pop');
+    ouvrirPetite({ nom: titre, texte: 'Merci, Coach, c’est noté ! Ton avis part chez l’équipe du jeu. Repasse me voir : il paraît qu’un avis qui nous aide est toujours bien récompensé…', choix: partageChoix(), modale: true });
+    rafraichirApresGain();
+  });
+  carte.append(croix, nom, texte, etoiles, message, erreur, envoyer);
+  voile.append(carte);
+  couche.append(voile);
+  petite = voile;
+}
+
+// La meilleure carte du joueur : la plus haute rareté actuelle (à égalité, la première de la liste).
+function meilleureCarte() {
+  let mieux: { def: (typeof LUTTEURS)[number]; rang: number } | null = null;
+  for (const def of LUTTEURS) {
+    if (!nbExemplaires(S.collection, def.id)) continue;
+    const rang = NIVEAUX.indexOf(niveauCarte(def, gradeDe(S.collection, def.id)));
+    if (!mieux || rang > mieux.rang) mieux = { def, rang };
+  }
+  return mieux;
+}
+
+// Les moments forts possibles aujourd'hui (trois au plus : exception voulue à `monde.choixMax`, comme le quiz).
+function momentFort(quoi: MomentFort): Moment | null {
+  const coach = S.collection.coach ?? 'Coach', carte = meilleureCarte();
+  if (quoi === 'victoire') {
+    const v = S.collection.derniereVictoire, def = v ? LUTTEURS.find((l) => l.id === v.lutteur) ?? carte?.def : null;
+    if (!v || !def) return null;
+    const fin = v.tombe ? 'par tombé' : `${v.moi} à ${v.lui}`;
+    return { titre: v.tombe ? 'TOMBÉ !' : 'VICTOIRE !', sousTitre: `${def.nom} bat ${v.adversaire} ${fin}`, def, coach, texte: `Victoire ${fin} contre ${v.adversaire} sur Wrestling Battle Card ! Tu fais mieux ?` };
+  }
+  if (!carte) return null;
+  const niveau = NIVEAUX[carte.rang];
+  if (quoi === 'carte') return { titre: `${NOM_RARETE[niveau].toUpperCase()} !`, sousTitre: `${carte.def.nom}, ma meilleure carte`, def: carte.def, niveau, coach, texte: `Ma meilleure carte sur Wrestling Battle Card : ${carte.def.nom} (${NOM_RARETE[niveau]}). Et la tienne ?` };
+  const n = niveauCompte(S.collection);
+  return { titre: `NIVEAU ${n} !`, sousTitre: `Coach ${coach}, niveau ${n}`, def: carte.def, niveau, coach, texte: `Je suis coach niveau ${n} sur Wrestling Battle Card. Viens m’affronter !` };
+}
+
+function fenetreMoments(titre: string) {
+  const noms: Record<MomentFort, string> = { victoire: 'Ma dernière victoire', carte: 'Ma meilleure carte', niveau: 'Mon niveau de coach' };
+  const choix = (['victoire', 'carte', 'niveau'] as const).filter((m) => momentFort(m)).map((m) => ({ nom: noms[m], action: 'commentMoment' as const, arg: m }));
+  if (!choix.length) return ouvrirPetite({ nom: titre, texte: 'Gagne un premier combat, Coach, et reviens me voir : on aura un beau moment à partager !', choix: [], modale: true });
+  ouvrirPetite({ nom: titre, texte: 'Quel moment veux-tu partager, Coach ? Je prépare l’affiche !', choix, modale: true });
+}
+
+// Le joueur ouvre le partage : la récompense du jour est donnée à ce moment-là (une fois par jour), puis l'affiche part.
+async function partagerMoment(titre: string, quoi: MomentFort) {
+  const m = momentFort(quoi);
+  if (!m) return;
+  const r = noterPartage(S.collection.commentateur, jourDe());
+  S.collection.commentateur = r.etat;
+  if (r.pieces) S.collection.dollars += r.pieces;
+  if (r.booster) S.collection.aOuvrir.push({ titre: 'Le commentateur : moment fort partagé', source: 'quetes', boosters: [ouvrirBooster(S.collection, Math.random, REGLES.commentateur.partage.booster)] });
+  sauver(S.collection);
+  if (r.pieces) { jouer('pop'); vibrer('marque'); enCours?.feter(); }
+  ouvrirPetite({ nom: titre, texte: r.pieces ? `Et c’est parti ! +${r.pieces} pièces, et un booster rare t’attend à la boîte aux lettres. Merci de faire connaître la lutte, Coach !` : 'Et c’est parti ! Merci de faire connaître la lutte, Coach !', choix: [], modale: true });
+  rafraichirApresGain();
+  try { await partager(m); } catch { /* l'affiche n'a pas pu être dessinée : la récompense reste acquise */ }
+}
+
 // Ce que le joueur a à récupérer (cadeau du jour, récompenses fermées).
 // Les événements en cours (le stand Nemea, pas son édition limitée d'après l'événement) : ils ouvrent les cadeaux et
 // les quêtes mystère des forains.
@@ -615,7 +749,8 @@ const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),
     malik: restantsMalik(S.collection.malik, jour), arbitre: !arbitreRepondu(S.collection.arbitre, jour),
-    persos: persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()) };
+    persos: [...persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()),
+      ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : [])] };
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -752,6 +887,7 @@ function fenetreDe(b: Batiment) {
         : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.') + yalouz;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
   }
+  if (estCommentateur(b.id)) return fenetreCommentateur(b.nom);
   if (b.id === REGLES.arbitre.persoLecon) return fenetreLecons(b.nom);
   if (b.id === REGLES.arbitre.perso) { // l'arbitre des tournois : la question du jour, puis l'explication de la règle
     const jour = jourDe(), e = S.collection.arbitre, q = questionDuJour(jour);

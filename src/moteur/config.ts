@@ -982,6 +982,22 @@ export const REGLES = {
   // classique de niveau I, puis de niveau II à partir de `objetNiveauIIDes` jours. `sujetsParPage` : sujets proposés
   // à la fois par l'arbitre de l'entraînement (exception voulue à `monde.choixMax`, comme les 3 réponses du quiz).
   arbitre: { perso: 'competition-arbitre', persoLecon: 'club-arbitre', pieces: 20, piecesParJour: 10, piecesMax: 80, objetTous: 7, objetNiveauIIDes: 28, sujetsParPage: 3 },
+  // Le commentateur du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/commentateur.ts). `persos` : ses
+  // deux places (près de l'arbitre des tournois, à l'entrée de l'Île des Lutteurs). `delaiAvisJours` : l'avis n'est
+  // proposé que ce nombre de jours après la première discussion. `messageMin` / `messageMax` : longueur du message.
+  // `partage` : la récompense d'un moment fort partagé, une fois par jour (booster rare). `astuces` : une par jour.
+  commentateur: {
+    persos: ['competition-commentateur', 'lutteurs-commentateur'], delaiAvisJours: 1, messageMin: 10, messageMax: 500,
+    partage: { pieces: 20, booster: 'rare' },
+    astuces: [
+      'regarde ta jauge d’endurance avant d’attaquer. Dans le vert, ton action réussit toujours. Dans le rouge, elle rate souvent !',
+      'souffler n’est pas reculer ! Un lutteur qui récupère au bon moment repart plus fort que celui qui s’épuise.',
+      'un combo, c’est deux actions qui s’enchaînent pour faire plus mal. Va voir David à l’École des lutteurs, il te montrera.',
+      'un objet bien choisi change un combat. Deux objets de la même marque sur une carte, et c’est le bonus de série !',
+      'le tombé met fin au combat tout de suite, quel que soit le score. Tant que tu es debout, rien n’est perdu !',
+      'connais ton adversaire ! Regarde son style et ses actions avant de monter sur le tapis.',
+    ],
+  },
   // Stands d'événement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/stands.ts). Un stand vend les
   // objets de sa marque en pièces, du `debut` à la `fin` inclus (le dernier jour compte). Plusieurs stands peuvent
   // être ouverts en même temps. Yalouz : mêmes objets et mêmes prix que le stand Nemea (I et II ; pas de III).

@@ -23,7 +23,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -85,6 +85,8 @@ export interface Collection {
   ponts?: EtatPonts; // gardiens battus sur chaque pont du monde ouvert (src/moteur/ponts.ts)
   position?: EtatPosition; // où est le joueur dans le monde ouvert (src/moteur/position.ts), pour l'y remettre à son retour
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
+  commentateur?: EtatCommentateur; // le commentateur du monde ouvert (src/moteur/commentateur.ts) : première discussion, avis, partage du jour
+  derniereVictoire?: DerniereVictoire; // la dernière victoire contre l'ordinateur (moment fort à partager chez le commentateur)
   rencontres?: string[]; // les personnages du monde déjà rencontrés (leur rôle n'est présenté qu'à la première bulle)
   avatar?: Avatar; // le personnage du joueur dans le monde : « lutteur » ou « lutteuse » (rien : pas encore choisi)
   bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
@@ -156,6 +158,14 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
+/** La dernière victoire du joueur : son lutteur, l'adversaire, le score, et si elle a fini par tombé. */
+export interface DerniereVictoire { lutteur: string; adversaire: string; moi: number; lui: number; tombe: boolean }
+export function lireDerniereVictoire(x: unknown): DerniereVictoire | null {
+  const b = (x ?? {}) as Partial<DerniereVictoire>;
+  if (typeof b.lutteur !== 'string' || typeof b.adversaire !== 'string' || !b.lutteur || !b.adversaire) return null;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+  return { lutteur: b.lutteur, adversaire: b.adversaire.slice(0, 40), moi: n(b.moi), lui: n(b.lui), tombe: b.tombe === true };
+}
 export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement';
 // evenement / cadeau (0.62.1) : récompense d'un événement cadeau (identifiant de l'événement, cadeau : sa bannière).
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[]; evenement?: string; cadeau?: string }
@@ -931,6 +941,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (lireAvatar(b.avatar)) c.avatar = lireAvatar(b.avatar);
   if (b.bulles !== undefined && lireStyleBulles(b.bulles) === b.bulles) c.bulles = lireStyleBulles(b.bulles);
   if (b.arbitre) c.arbitre = lireArbitre(b.arbitre);
+  if (b.commentateur) c.commentateur = lireCommentateur(b.commentateur);
+  if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
   if (b.ponts) c.ponts = lirePonts(b.ponts);
   if (b.position) c.position = lirePosition(b.position);
   if (b.routeNations) c.routeNations = lireRouteNations(b.routeNations);

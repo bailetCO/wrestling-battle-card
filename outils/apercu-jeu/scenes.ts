@@ -4,7 +4,7 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { REGLES, commentateurVide, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
 import { jourDe } from '../../src/page/club';
 import { LIEUX } from '../../src/monde/lieux';
 import { possede, type Collection } from '../../src/page/collection';
@@ -40,6 +40,12 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  { id: 'commentateur', nom: 'Devant le commentateur · première fois', detail: 'Il se présente et donne l’astuce du jour.', lieu: 'competition', objet: 'competition-commentateur',
+    regler: (c) => { ouvrir(c, 'pont-competition'); delete c.commentateur; } },
+  { id: 'commentateur-avis', nom: 'Devant le commentateur · l’avis', detail: 'Déjà rencontré hier : il demande ton avis (étoiles et message).', lieu: 'competition', objet: 'competition-commentateur',
+    regler: (c) => { ouvrir(c, 'pont-competition'); c.commentateur = { ...commentateurVide(), premier: '2026-01-01' }; } },
+  { id: 'commentateur-partage', nom: 'Devant le commentateur · carte et partage', detail: 'Avis déposé : il remet la carte Légendaire, puis propose de partager un moment fort.', lieu: 'competition', objet: 'competition-commentateur',
+    regler: (c) => { ouvrir(c, 'pont-competition'); c.commentateur = { ...commentateurVide(), premier: '2026-01-01', avis: 'attente', note: 5, message: 'Super jeu !' }; } },
   ile('montagne', 'Île Montagne', 'pont-montagne'),
   ile('competition', 'Île Compétition', 'pont-competition'),
   ile('sociale', 'Île Sociale', 'pont-sociale'),

@@ -515,3 +515,10 @@ Corentin (9 décembre, QCM) :
   de tenue au Vestiaire.
 - Photo de l'arbitre : cette session n'a pas accès au Drive. Corentin joint lui-même la photo dans ChatGPT avec la
   fiche « L'arbitre des tournois », puis envoie l'image obtenue dans la discussion.
+
+Corentin (9 décembre, QCM du commentateur) : plan validé. La demande d'avis ne vient qu'après la fin de la première
+discussion et un petit délai, pour que le joueur revienne plus tard (codé : le lendemain, `delaiAvisJours`). Avis :
+étoiles + message. Validation simulée dans l'aperçu (validé tout seul à la visite suivante). Moment fort au choix du
+joueur : dernière victoire, meilleure carte, niveau de coach. CODÉ (src/moteur/commentateur.ts). RESTE : brancher
+l'envoi et la validation de l'avis sur le serveur (hors de cette branche) ; son portrait et ses expressions (fiches
+prêtes dans la page des prompts) ; son nom, s'il doit en avoir un.

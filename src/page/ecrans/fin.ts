@@ -428,6 +428,8 @@ export function ecranFin() {
   const h = e.joueurs[S.HUMAIN];
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
+  // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
+  if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   const { idHumain, idOrdi } = S.partie;
@@ -478,9 +480,9 @@ export function ecranFin() {
         S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq rivaux battus', source: 'quetes', boosters: [{ type: 'recompense', cartes: [carte], nouvelles: nouvelle ? [carte] : [] }, ...(evenement ? [evenement] : [])] });
       }
       const n = r.etat.battus.length, reste = rattrapagesRestants(r.etat, jour);
-      const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre fantôme t’attendra. Le week-end, trois combats de rattrapage.';
+      const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre rival t’attendra. Le week-end, trois combats de rattrapage.';
       S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
-        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq rivaux de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux fantômes lundi.`
+        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq rivaux de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux rivaux lundi.`
         : `${nom} est battu : +${r.pieces} pièces ! ${n} riva${n > 1 ? 'ux' : 'l'} sur 5 cette semaine. ${suite}`;
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.

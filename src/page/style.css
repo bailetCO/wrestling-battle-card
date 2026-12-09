@@ -4462,3 +4462,11 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .tb-beach-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .tb-evt { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
 .tb-evt h3 { margin: 4px 0; }
+
+/* ---------- Monde : l'avis demandé par le commentateur (étoiles + message) ---------- */
+.monde-carte.mc-avis { display: flex; flex-direction: column; gap: 10px; }
+.mc-etoiles { display: flex; justify-content: center; gap: 6px; }
+.mc-etoiles button { background: none; border: 0; padding: 4px 6px; font-size: 34px; line-height: 1; color: rgba(255, 255, 255, .28); min-width: 44px; min-height: 44px; }
+.mc-etoiles button.on { color: #ffcf3f; text-shadow: 0 0 10px rgba(255, 207, 63, .6); }
+.mc-avis textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; padding: 10px; font: inherit; font-size: 16px; resize: none; }
+.mc-avis .mc-erreur { color: #ffb4a8; margin: 0; min-height: 1.2em; font-size: 14px; }

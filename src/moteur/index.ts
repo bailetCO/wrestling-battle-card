@@ -12,6 +12,7 @@ export * from './quete-mystere';
 export * from './malik';
 export * from './ile-lutteurs';
 export * from './arbitre';
+export * from './commentateur';
 export * from './voyage';
 export * from './position';
 export * from './reglement-lutte';
