@@ -1255,9 +1255,7 @@ export const REGLES = {
           ile: [[-40.2, -14.2], [-38.4, -13.5], [-29.6, -9.9], [-28.0, -10.9], [-25.5, -11.8], [-22.3, -10.3], [-20.0, -8.8], [-17.5, -5.5], [-9.1, -1.0], [-7.0, -1.6], [-4.5, -2.5], [-2.3, -3.5], [0.6, -5.7], [3.6, -9.9],
             [6.7, -10.8], [10.4, -13.1], [13.9, -14.7], [18.0, -16.3], [22.1, -17.9], [26.2, -19.5], [28.4, -19.3], [31.7, -16.9], [34.6, -14.1], [37.0, -10.8], [39.0, -7.3], [39.8, -3.3], [39.7, 0.4], [37.5, 4.0],
             [35.4, 7.3], [31.8, 8.7], [27.8, 10.3], [23.9, 11.9], [20.1, 13.4], [17.8, 13.5], [14.7, 11.1], [8.5, 8.9], [6.2, 10.5], [3.3, 12.7], [0.7, 13.4], [-2.8, 11.7], [-6.0, 10.5], [-8.6, 12.4],
-            [-13.8, 17.9], [-16.3, 16.9], [-17.5, 12.7], [-19.9, 9.6], [-20.0, 5.9], [-20.6, 3.2], [-24.5, -1.6], [-28, -2.6], [-31.6, -1.6], [-34.4, -4.8], [-37.1, -8.0], [-38.9, -11.6]],
-          // L'Île Montagne : au large de la couronne de rochers, et devant le pont à l'arrivée.
-          montagne: [[0, 22.5], [5.3, 22.5], [10.3, 22.5], [15, 22.4], [19.1, 19.1], [22.4, 15], [24.9, 10.3], [26.5, 5.3], [27, 0], [26.5, -5.3], [24.9, -10.3], [22.4, -15], [19.1, -19.1], [15, -22.4], [10.3, -24.9], [5.3, -26.5], [0, -27], [-5.3, -26.5], [-10.3, -24.9], [-15, -22.4], [-19.1, -19.1], [-22.4, -15], [-24.9, -10.3], [-26.5, -5.3], [-27, 0], [-26.5, 5.3], [-24.9, 10.3], [-22.4, 15], [-19.1, 19.1], [-15, 22.4], [-10.3, 22.5], [-5.3, 22.5]] } as Record<string, number[][]> } },
+            [-13.8, 17.9], [-16.3, 16.9], [-17.5, 12.7], [-19.9, 9.6], [-20.0, 5.9], [-20.6, 3.2], [-24.5, -1.6], [-28, -2.6], [-31.6, -1.6], [-34.4, -4.8], [-37.1, -8.0], [-38.9, -11.6]], } as Record<string, number[][]> } },
     // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
     // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
     // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu
@@ -1331,7 +1329,7 @@ export const REGLES = {
       // Les arbres des Caraïbes (decorDuLieu) : un essai tous les `pasArbres` mètres ; cocotiers au bord de l'eau,
       // cactus sur les pentes des sommets, palmiers et tamariniers ailleurs. Rien à moins de `libreArbres` d'une
       // maison, d'une porte ou du tour de l'île, ni à moins de `libreChemin` d'un chemin pavé.
-      pasArbres: 3.4, libreArbres: 2.3, libreChemin: 2 },
+      pasArbres: 3.4, libreArbres: 2.3, libreChemin: 2, entreArbres: 3.2 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

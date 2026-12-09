@@ -159,7 +159,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.CircleGeometry(260, 48), C.mer, 0);
     aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
-    if (T) solEnRelief(T, roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe);
+    if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
     else {
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
@@ -183,11 +183,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       aplat(new THREE.CircleGeometry(PLACE.rayon, 48), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
       tapisLutte(PLACE.x, PLACE.z, PLACE.tapis, SOL + 0.04);
       leve = 0;
-      for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7);
-    } else if (!roche) {
+    } else if (!roche && !T) {
       aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
+    for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
     for (const b of roche || T ? [] : lieu.objets) { // chemins pavés : de la place à chaque porte
       const long = Math.hypot(b.porte.x, b.porte.z) - 7;
       if (long <= 0) continue;

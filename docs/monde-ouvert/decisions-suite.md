@@ -672,3 +672,10 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - Prompts : lot `outils/pieces-a-joindre/lots/secret-cocoach.json`, page https://claude.ai/artifact/CD1W6DiD7uygKghSyg4fLz (3 illustrations, 3 cadres).
 - En attendant : le bunker donne toujours la carte Classique de Cocoach (provisoire).
 - Aperçu en ligne : version 1796801364-db28 (chemins, port, indice du bunker).
+
+## Île Montagne en relief (09/12/2026)
+- `TERRAINS.montagne` (Saba) ; `Bosse.haut` : une hauteur propre (le volcan : 16 m). Plus de tracé à la main pour son tour de l'île : il est calculé le long de la côte.
+- Chemin en anneau (`CHEMINS_MONTAGNE`, calculé à 5 m du rivage) et bout de chemin depuis le pont ; les chemins sont dessinés pour toute île en relief.
+- Éléments replacés d'après la maquette : pont (2, 26), navette (10.5, 24), boîte aux lettres (-4.5, 17), panneau (6.5, 18.5), Yalouz (-10, 13), Yanis (8, 14), Rival (-3.5, 20.5), Coureur (24, 0).
+- Arbres : écart minimal de 3,2 m entre deux arbres, rien à moins de 2,6 m du rivage ni à moins de 2 m du cœur d'un sommet (sinon le joueur pouvait se retrouver poussé dans un arbre).
+- Reste : Compétition (Martinique), Sociale (Marie-Galante), Sable (Anguilla), Lutteurs (Guadeloupe), événement (Pinel).

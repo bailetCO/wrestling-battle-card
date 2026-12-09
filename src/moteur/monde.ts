@@ -186,14 +186,15 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     // Décalage fixe, différent à chaque case (deux nombres entre -1 et 1 tirés du rang de la case).
     const x = gx + (((k * 37) % 17) / 8 - 1) * 2, z = gz + (((k * 53) % 19) / 9 - 1) * 2;
     const rive = distanceRivage(t, x, z);
-    if (rive < 1.6 || dansSommet(t, x, z, 1)) continue;
+    if (rive < 2.6 || dansSommet(t, x, z, 2)) continue; // la place de passer entre l'arbre et l'eau, ou le pied d'un sommet
     const libre = F.libreArbres;
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
     if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
+    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < F.entreArbres)) continue; // deux arbres laissent toujours passer le joueur
     const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
-    const essence: Essence = pente ? 'cactus' : rive < 4.5 ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
+    const essence: Essence = pente ? 'cactus' : rive < 5 ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
     out.push({ type: 'arbre', essence, x, z, r: essence === 'cactus' ? 0.6 : D.rayonArbre, taille: essence === 'tamarin' ? 2.2 : 1.6, haut: essence === 'cocotier' ? 4.6 : essence === 'cactus' ? 2 : 3.4 });
   }
   return out;

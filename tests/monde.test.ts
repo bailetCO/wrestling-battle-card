@@ -460,7 +460,7 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     assert.deepEqual(heurter(lieu.depart, lieu.objets, bordDe(lieu), decor), heurter(lieu.depart, lieu.objets, bordDe(lieu)));
     for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, bordDe(lieu), decor), heurter(b.porte, lieu.objets, bordDe(lieu)), `${id} : le décor bouche ${b.id}`);
   }
-  assert.equal(decorDuLieu(LIEUX.montagne)[0].type, 'sommet');
+  assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
   assert.deepEqual(decorDuLieu(LIEUX.sable), []);
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.

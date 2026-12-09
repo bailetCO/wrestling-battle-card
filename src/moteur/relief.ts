@@ -6,7 +6,8 @@ import type { Position } from './monde';
 
 // Une bosse : une ellipse centrée en (x, z), de demi-largeurs rx (est-ouest) et rz (nord-sud).
 // `plat` : la part du dessus qui est plate (un plateau où poser des maisons) ; sinon celle des collines (REGLES).
-export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: number; rx: number; rz: number; plat?: number }
+// `haut` : une hauteur propre à cette bosse (un volcan plus haut que les autres sommets).
+export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: number; rx: number; rz: number; plat?: number; haut?: number }
 // Le terrain d'une île : son contour (une suite de points, x vers l'est, z vers le sud) et ses bosses.
 export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[] }
 
@@ -29,7 +30,7 @@ export function hauteurSol(t: Terrain | null | undefined, x: number, z: number):
     const u = d <= plat ? 0 : (d - plat) / (1 - plat);
     const pente = (1 - u * u) ** 2; // 1 en haut, 0 au bord, sans cassure
     // Un petit sommet est moins haut qu'un grand (sinon ce serait une aiguille).
-    const cime = b.type === 'sommet' ? R.sommet * Math.min(1, Math.min(b.rx, b.rz) / R.sommetLarge) : R.colline;
+    const cime = b.haut ?? (b.type === 'sommet' ? R.sommet * Math.min(1, Math.min(b.rx, b.rz) / R.sommetLarge) : R.colline);
     h = Math.max(h, cime * pente);
   }
   return h;
