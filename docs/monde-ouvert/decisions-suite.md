@@ -443,3 +443,11 @@ importées ; deuxième planche de Resul importée. 20 fiches ajoutées au lot po
 (ils ne sont pas dans public/createurs). Restent sans image du tout : les deux arbitres. Décision : le personnage du
 joueur est fixé par un choix au début de l'aventure (le sexe : aventurier ou aventurière), puis d'autres tenues à
 débloquer plus tard (plan à valider avant de coder).
+
+Corentin (9 décembre) : style de bulle B (sombre, couleur du personnage) par défaut, C (vif) au choix dans les paramètres
+du profil ; choix du personnage « Lutteur » / « Lutteuse » avec les deux portraits côte à côte, modifiable, posé aussi
+aux joueurs déjà lancés, « il » / « elle » permis. Codé. Il veut aussi une fiche pour les arbitres et un nouveau PNJ :
+le commentateur (il commentera les actions du « nouveau style de matchs » du monde ouvert, et sera devant certains lieux
+de combat pour donner une astuce). 9 fiches ajoutées (fiche personnage + 2 planches pour l'arbitre des tournois,
+l'arbitre du club, le commentateur). Le commentateur n'est pas encore placé dans le monde : plan à proposer (quels
+lieux, quelles astuces), et « nouveau style de matchs » à préciser avec Corentin. 8 deuxièmes planches importées.

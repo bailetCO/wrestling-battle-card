@@ -65,6 +65,7 @@ export const SCENES: Scene[] = [
   { id: 'tous-les-ponts', nom: 'Tous les ponts ouverts', detail: 'La navette dessert toutes les îles : essayer la Carte.', lieu: 'ile', objet: 'port-navette',
     regler: (c) => ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))) },
   { id: 'aucun-pont', nom: 'Aucun pont ouvert', detail: 'Tous les fantômes sont de retour sur leurs ponts.', lieu: 'ile', regler: (c) => { c.ponts = {}; } },
+  { id: 'avatar', nom: 'Le choix du personnage', detail: 'Lutteur ou Lutteuse : la question du début de l’aventure.', regler: (c) => { delete c.avatar; } },
   { id: 'neuf', nom: 'Repartir d’une partie fictive neuve', detail: 'Efface la partie d’essai de l’aperçu (jamais le vrai jeu).', neuf: true },
 ];
 
@@ -72,6 +73,7 @@ export const sceneDe = (id: string | undefined): Scene | null => SCENES.find((s)
 
 /** Règle la partie fictive pour la scène, et note la position d'arrivée. */
 export function appliquerScene(s: Scene, c: Collection): void {
+  if (!s.neuf) c.avatar ??= 'lutteur'; // les scènes arrivent après le choix du personnage (sauf la scène « avatar »)
   s.regler?.(c);
   const lieu = s.lieu ? LIEUX[s.lieu] : null;
   if (!lieu) { delete c.position; return; }

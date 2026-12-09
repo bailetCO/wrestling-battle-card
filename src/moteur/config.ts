@@ -1143,6 +1143,25 @@ export const REGLES = {
     margeBord: 1,
     camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
     personnage: { hauteur: 3.2 },
+    // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
+    // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
+    avatars: ['lutteur', 'lutteuse'],
+    // Dialogues en bulles (Corentin, 09/12/2026) : la bulle prend la couleur du personnage qui parle. Deux styles :
+    // « sombre » (par défaut : la couleur du personnage, foncée) et « vif » (dégradé), au choix dans le profil.
+    // Pour chaque personnage : [couleur principale, couleur claire, couleur du liseré et du nom].
+    bulles: {
+      styles: ['sombre', 'vif'], defaut: 'sombre',
+      couleurs: {
+        resul: ['#1f4fb0', '#4f8df0', '#ffd23f'], tony: ['#8a4a1c', '#e08a2e', '#ffd08a'], eric: ['#1c6a70', '#3fb3b0', '#f3ead2'],
+        jo: ['#a12a3a', '#e8607a', '#ffe1a8'], quentin: ['#24408f', '#5b7fe0', '#ffd23f'], malik: ['#a3232b', '#e0504a', '#ffd9a0'],
+        coachdavilutte: ['#2a3a7a', '#6a7fd0', '#ff9c8a'], christophe: ['#b8571a', '#f08a3c', '#ffe0a0'], tengiz: ['#1f6f9c', '#4fb4e0', '#e8f4ff'],
+        pedro: ['#4a7a1f', '#9ccf4a', '#fff3b0'], cocoach: ['#7a2230', '#d0506a', '#ffd98a'], marwan: ['#1f6b4a', '#4fbf8a', '#ffe9a8'],
+        johnny: ['#9a2a2a', '#e06a5a', '#ffe9a8'], darius: ['#3a3f6a', '#7a84c8', '#e8b64c'],
+      },
+      defaut3: ['#0e2a5a', '#2f62c0', '#e8b64c'],
+      joueur: { lutteur: ['#b3262b', '#ef5a4c', '#ffe08a'], lutteuse: ['#c2611a', '#f59a3c', '#ffe6a8'] },
+      joueurVif: ['#1f9d57', '#58d67a', '#ffffff'],
+    },
     // Portraits de dialogue (Corentin, 09/12/2026) : l'expression d'un personnage suit les mots de sa phrase. On lit
     // la liste de haut en bas : la première expression dont un mot est dans la phrase gagne ; aucun mot : « neutre ».
     // Les mots s'écrivent en minuscules, avec l'apostrophe droite ('). `repli` : l'expression montrée à la place tant

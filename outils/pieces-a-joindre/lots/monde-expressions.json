@@ -1,6 +1,6 @@
 {
  "titre": "Pièces à joindre — Expressions et poses des personnages du monde",
- "soustitre": "23 personnages du monde ouvert. Les 13 premiers : 6 expressions, 3 poses en pied, puis 6 expressions de plus. Nouveau (09/12) : 10 personnages qui n’avaient pas de planche (Darius, les 5 fantômes des ponts, Yalouz, Yanis, l’aventurier et l’aventurière), deux planches d’expressions chacun. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "soustitre": "26 personnages du monde ouvert. Les 13 premiers : 6 expressions, 3 poses en pied, puis 6 expressions de plus. Nouveau (09/12) : 10 personnages qui n’avaient pas de planche (Darius, les 5 fantômes des ponts, Yalouz, Yanis, l’aventurier et l’aventurière), deux planches d’expressions chacun. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt. Nouveau aussi : 3 personnages inventés (l’arbitre des tournois, l’arbitre du club, le commentateur) : fiche personnage d’abord, puis leurs deux planches.",
  "cle": "wbc-pieces-monde-expressions-v1",
  "fiches": [
   {
@@ -1395,6 +1395,165 @@
     ]
    ],
    "sortie": "generations/monde-expressions/aventuriere-expressions-2.png"
+  },
+  {
+   "id": "monde-arbitre-tournois",
+   "nom": "L’arbitre des tournois · fiche personnage",
+   "groupe": "L’arbitre des tournois",
+   "quoi": "Nouveau personnage inventé : fiche 4 vues (face, trois quarts, profil, dos), à faire en premier",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de l’ARBITRE DES TOURNOIS, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis la fiche d'un autre personnage : reprends sa mise en page et son rendu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un arbitre de lutte expérimenté, environ 50 ans, droit et calme, sévère mais juste, regard attentif et léger sourire. Cheveux poivre et sel coupés court, moustache soignée. Tenue officielle d'arbitre : polo bleu nuit #061127 boutonné jusqu'au col, à liserés or, le logo WBC joint côté cœur ; pantalon de ville gris anthracite ; chaussures de lutte noires. Un sifflet argenté au bout d'un cordon autour du cou. Comme tous les arbitres de lutte : un large bracelet ROUGE au poignet gauche et un large bracelet BLEU au poignet droit.\n\nCouleur dominante (elle doit se voir de loin) : bleu nuit #061127 et gris anthracite, avec le bracelet rouge et le bracelet bleu bien visibles.",
+   "note": "Il pose chaque jour une question sur le règlement, sur l’Île Compétition. Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Mise en page : fiche de l’aventurier",
+     "generations/monde-avatars/aventurier.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/arbitre-tournois.png"
+  },
+  {
+   "id": "expressions-arbitre-tournois",
+   "nom": "L’arbitre des tournois · 6 expressions",
+   "groupe": "L’arbitre des tournois",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de l’arbitre des tournois, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « L’arbitre des tournois · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : L’arbitre des tournois en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : L’arbitre des tournois calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/arbitre-tournois.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/arbitre-tournois-expressions.png"
+  },
+  {
+   "id": "expressions-2-arbitre-tournois",
+   "nom": "L’arbitre des tournois · 6 expressions de plus",
+   "groupe": "L’arbitre des tournois",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de l’arbitre des tournois, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « L’arbitre des tournois · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : L’arbitre des tournois en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : L’arbitre des tournois explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/arbitre-tournois.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/arbitre-tournois-expressions-2.png"
+  },
+  {
+   "id": "monde-arbitre-club",
+   "nom": "L’arbitre du club · fiche personnage",
+   "groupe": "L’arbitre du club",
+   "quoi": "Nouveau personnage inventé : fiche 4 vues (face, trois quarts, profil, dos), à faire en premier",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de l’ARBITRE DU CLUB, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis la fiche d'un autre personnage : reprends sa mise en page et son rendu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une arbitre de lutte d'environ 30 ans, pédagogue et souriante, qui aime expliquer les règles. Cheveux noirs attachés en chignon net. Veste de survêtement gris clair à liserés or, ouverte sur un polo blanc, le logo WBC joint côté cœur ; pantalon de survêtement bleu tapis #17396F ; chaussures de lutte blanches. Un sifflet argenté au bout d'un cordon autour du cou, un petit carnet de règlement glissé à la ceinture. Comme tous les arbitres de lutte : un large bracelet ROUGE au poignet gauche et un large bracelet BLEU au poignet droit.\n\nCouleur dominante (elle doit se voir de loin) : gris clair et blanc, avec le bracelet rouge et le bracelet bleu bien visibles.",
+   "note": "Elle apprend le règlement de la lutte au joueur, dans la Maison du club. Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Mise en page : fiche de l’aventurier",
+     "generations/monde-avatars/aventurier.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/arbitre-club.png"
+  },
+  {
+   "id": "expressions-arbitre-club",
+   "nom": "L’arbitre du club · 6 expressions",
+   "groupe": "L’arbitre du club",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de l’arbitre du club, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « L’arbitre du club · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : L’arbitre du club en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : L’arbitre du club calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/arbitre-club.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/arbitre-club-expressions.png"
+  },
+  {
+   "id": "expressions-2-arbitre-club",
+   "nom": "L’arbitre du club · 6 expressions de plus",
+   "groupe": "L’arbitre du club",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de l’arbitre du club, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « L’arbitre du club · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : L’arbitre du club en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : L’arbitre du club explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/arbitre-club.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/arbitre-club-expressions-2.png"
+  },
+  {
+   "id": "monde-commentateur",
+   "nom": "Le commentateur · fiche personnage",
+   "groupe": "Le commentateur",
+   "quoi": "Nouveau personnage inventé : fiche 4 vues (face, trois quarts, profil, dos), à faire en premier",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le COMMENTATEUR, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis la fiche d'un autre personnage : reprends sa mise en page et son rendu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un commentateur sportif d'environ 35 ans, plein d'énergie, très expressif, grand sourire, toujours prêt à s'enflammer pour une belle action. Cheveux châtain clair coiffés en arrière, barbe de trois jours. Un MICRO-CASQUE de commentateur sur la tête (casque audio noir avec un micro sur tige devant la bouche). Blazer rouge #E5394A aux manches retroussées, à liserés or, ouvert sur un tee-shirt bleu nuit avec le logo WBC joint au centre ; pantalon bleu tapis #17396F ; baskets blanches à détails or. Des fiches cartonnées dépassent de la poche de poitrine du blazer.\n\nCouleur dominante (elle doit se voir de loin) : rouge #E5394A et bleu nuit, le micro-casque bien visible.",
+   "note": "Il commentera les matchs du monde ouvert et donnera des astuces de combat devant les lieux de combat. Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Mise en page : fiche de l’aventurier",
+     "generations/monde-avatars/aventurier.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/commentateur.png"
+  },
+  {
+   "id": "expressions-commentateur",
+   "nom": "Le commentateur · 6 expressions",
+   "groupe": "Le commentateur",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE du commentateur, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « Le commentateur · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Le commentateur en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Le commentateur calme et accueillant, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, impressionné.\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie avant un combat.\nCASE 5 — DÉÇU : battu mais bon joueur, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/commentateur.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/commentateur-expressions.png"
+  },
+  {
+   "id": "expressions-2-commentateur",
+   "nom": "Le commentateur · 6 expressions de plus",
+   "groupe": "Le commentateur",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions du commentateur, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est un personnage inventé du jeu. Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « Le commentateur · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Le commentateur en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Le commentateur explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "À faire après la fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/commentateur.png), puis l'image ci-dessous. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/commentateur-expressions-2.png"
   }
  ]
 }

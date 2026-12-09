@@ -222,7 +222,20 @@ export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
 export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
-export const EXPRESSIONS_SUITE: readonly string[] = ['resul'];
+export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tony'];
+// Le personnage du joueur : « lutteur » ou « lutteuse », choisi au début de l'aventure (rien : pas encore choisi).
+export type Avatar = 'lutteur' | 'lutteuse';
+export const lireAvatar = (x: unknown): Avatar | undefined => ((REGLES.monde.avatars as readonly unknown[]).includes(x) ? (x as Avatar) : undefined);
+// Une phrase qui s'accorde avec le personnage du joueur : « il » ou « elle », « prêt » ou « prête »…
+export const selonAvatar = (avatar: Avatar | undefined, masculin: string, feminin: string): string => (avatar === 'lutteuse' ? feminin : masculin);
+// Le style des bulles de dialogue choisi dans le profil (rien d'écrit : le style par défaut).
+export type StyleBulles = 'sombre' | 'vif';
+export const lireStyleBulles = (x: unknown): StyleBulles => ((REGLES.monde.bulles.styles as readonly unknown[]).includes(x) ? (x as StyleBulles) : (REGLES.monde.bulles.defaut as StyleBulles));
+type Trio = readonly [string, string, string];
+// Les couleurs de la bulle d'un personnage (principale, claire, liseré) ; personnage inconnu : le bleu nuit et le doré du jeu.
+export const couleursBulle = (qui: string | null | undefined): Trio => ((REGLES.monde.bulles.couleurs as Record<string, Trio>)[qui ?? ''] ?? (REGLES.monde.bulles.defaut3 as Trio));
+// Celles de la bulle de réponse du joueur.
+export const couleursJoueur = (avatar: Avatar | undefined, style: StyleBulles): Trio => (style === 'vif' ? REGLES.monde.bulles.joueurVif : REGLES.monde.bulles.joueur[avatar ?? 'lutteur']) as Trio;
 // L'expression qui va avec une phrase, d'après ses mots (REGLES.monde.humeurs). Aucun mot reconnu : neutre.
 const propre = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/\u00a0|\u202f/g, ' ');
 export function humeurDuTexte(texte: string | undefined): HumeurMonde {

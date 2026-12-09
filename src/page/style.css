@@ -4257,7 +4257,9 @@ body.monde-fenetre .monde-plan { display: none; }
    bulle de réponse du joueur (ses choix, son buste à droite). */
 .monde-voile .monde-carte.mc-bulles.mc-bulles { display: grid; gap: 30px; padding: 58px 0 12px; max-height: none; overflow: visible; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0; box-shadow: none; border-radius: 0; }
 .mc-bulle, .mc-reponse { position: relative; box-sizing: border-box; border-radius: 22px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
-.mc-bulle { margin-right: 26px; padding: 12px 14px 14px; min-height: 76px; background: #0e2a5a; border: 2px solid #e8b64c; }
+.mc-bulle, .mc-reponse { --b-fonce: #0e2a5a; --b-clair: #2f62c0; --b-accent: #e8b64c; }
+.mc-bulle { margin-right: 26px; padding: 12px 14px 14px; min-height: 76px; background: var(--b-fonce); background: color-mix(in srgb, var(--b-fonce) 62%, #061127); border: 2px solid var(--b-accent); }
+.monde-carte .mc-bulle h2 { color: var(--b-accent); }
 .mc-bulle::after, .mc-reponse::after { content: ''; position: absolute; bottom: -11px; width: 18px; height: 18px; background: inherit; border: inherit; border-top-color: transparent; border-left-color: transparent; transform: rotate(45deg); border-radius: 0 0 4px 0; }
 .mc-bulle::after { left: 38px; }
 .mc-reponse::after { right: 38px; }
@@ -4266,7 +4268,17 @@ body.monde-fenetre .monde-plan { display: none; }
 .monde-carte .mc-bulle .mc-portrait { margin: -26px 12px 4px -4px; }
 .monde-carte .mc-bulle .mc-portrait.mc-expression { width: 118px; height: 118px; margin: -60px 10px 2px -8px; border: 0; border-radius: 0; background: none; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
 .mc-bulle::before { content: ''; display: block; }
-.mc-reponse { margin-left: 26px; padding: 12px 104px 12px 12px; min-height: 74px; background: #1a4690; border: 2px solid #9cc2ff; }
+.mc-reponse { margin-left: 26px; padding: 12px 104px 12px 12px; min-height: 74px; background: var(--b-fonce); background: color-mix(in srgb, var(--b-fonce) 58%, #061127); border: 2px solid var(--b-accent); }
+/* Style « vif » (au choix dans le profil) : dégradé de la couleur du personnage, liseré blanc. */
+.mc-vif .mc-bulle, .mc-vif .mc-reponse { background: linear-gradient(135deg, var(--b-clair), var(--b-fonce)); border-color: #fff; }
+.mc-vif .mc-bulle::after, .mc-vif .mc-reponse::after { background: var(--b-fonce); }
+.monde-carte.mc-vif .mc-bulle h2 { color: #fff; text-shadow: 0 2px 0 rgba(6, 17, 39, .45); }
+.mc-vif .mc-bulle p { text-shadow: 0 1px 0 rgba(6, 17, 39, .35); }
+.monde-carte.mc-vif .mc-reponse .mc-choix button:not(.mc-banniere) { background: #fff; color: #0c3b22; }
+/* Le choix du personnage : Lutteur et Lutteuse côte à côte, chacun avec son portrait. */
+.monde-carte .mc-choix.mc-avatars { grid-template-columns: 1fr 1fr; gap: 12px; }
+.monde-carte .mc-choix.mc-avatars button { display: grid; justify-items: center; gap: 6px; padding: 10px 8px 12px; background: #17407f; color: #fff; border: 2px solid #e8b64c; font-size: 19px; }
+.monde-carte .mc-choix.mc-avatars img { width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: contain; }
 .mc-reponse.mc-sans-joueur { padding-right: 12px; }
 .monde-carte .mc-reponse .mc-choix { padding-top: 0; }
 .mc-joueur { position: absolute; right: 4px; top: -36px; width: 104px; height: 104px; object-fit: contain; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); pointer-events: none; }

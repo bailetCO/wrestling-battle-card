@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -75,6 +75,9 @@ function expressionDe(visage: string, humeur: HumeurMonde): string | null {
   const h = qui ? humeurMontree(qui, humeur) : null;
   return h ? `${IMG}createurs/${qui}/expressions/${h}.webp` : null;
 }
+// Qui parle, d'après son image (un créateur ou un personnage du jeu) : pour la couleur de sa bulle.
+const quiParle = (image: string | null | undefined): string | null => /(?:createurs|personnages)\/([a-z-]+)\//.exec(image ?? '')?.[1] ?? null;
+const teinter = (e: HTMLElement, [fonce, clair, accent]: readonly [string, string, string]) => { e.style.setProperty('--b-fonce', fonce); e.style.setProperty('--b-clair', clair); e.style.setProperty('--b-accent', accent); };
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
 let enCours: Lance | null = null;
 let minuteur = 0;
@@ -487,7 +490,9 @@ function ouvrirPetite(f: Petite) {
   const bulles = !bandeau && !!(f.visage || (f.image && f.portrait));
   carte.classList.toggle('mc-bulles', bulles);
   const corps = bulles ? document.createElement('div') : carte;
-  if (bulles) { corps.className = 'mc-bulle'; carte.append(corps); }
+  const style = lireStyleBulles(S.collection.bulles);
+  carte.classList.toggle('mc-vif', bulles && style === 'vif');
+  if (bulles) { corps.className = 'mc-bulle'; teinter(corps, couleursBulle(quiParle(f.visage ?? f.image))); carte.append(corps); }
   if (!bandeau) corps.append(croix);
   if (f.image && (f.portrait || !bannieres) && (f.portrait || !f.visage)) {
     const img = document.createElement('img');
@@ -529,7 +534,8 @@ function ouvrirPetite(f: Petite) {
     if (bulles) {
       const reponse = document.createElement('div'), moi = document.createElement('img');
       reponse.className = 'mc-reponse';
-      moi.className = 'mc-joueur'; moi.src = `${IMG}ui/joueur-buste.webp`; moi.alt = '';
+      teinter(reponse, couleursJoueur(lireAvatar(S.collection.avatar), style));
+      moi.className = 'mc-joueur'; moi.src = `${IMG}ui/joueur-${lireAvatar(S.collection.avatar) ?? 'lutteur'}.webp`; moi.alt = '';
       moi.addEventListener('error', () => { moi.remove(); reponse.classList.add('mc-sans-joueur'); });
       reponse.append(moi, liste);
       carte.append(reponse);
@@ -538,6 +544,39 @@ function ouvrirPetite(f: Petite) {
   if (bandeau) carte.append(croix);
   voile.append(carte);
   if (f.modale && !f.forcee) voile.addEventListener('click', (ev) => { if (ev.target === voile) fermerPetite(); });
+  couche.append(voile);
+  petite = voile;
+}
+
+// Le choix du personnage (Corentin, 09/12/2026) : au début de l'aventure, « Lutteur » ou « Lutteuse », chacun de son
+// côté avec son portrait. Tant qu'il n'a pas choisi, la fenêtre revient à chaque entrée dans le monde.
+function choisirAvatar() {
+  if (!couche || lireAvatar(S.collection.avatar)) return;
+  oterPetite();
+  signature = 'avatar';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div');
+  voile.className = 'monde-voile';
+  const carte = document.createElement('div');
+  carte.className = 'monde-carte mc-sans-image';
+  carte.setAttribute('role', 'dialog');
+  carte.setAttribute('aria-label', 'Qui es-tu ?');
+  const nom = document.createElement('h2'), texte = document.createElement('p'), liste = document.createElement('div');
+  nom.textContent = 'Qui es-tu, Coach ?';
+  texte.textContent = 'Choisis ton personnage pour l’aventure. Tu pourras en changer dans ton profil.';
+  liste.className = 'mc-choix mc-avatars';
+  for (const a of REGLES.monde.avatars) {
+    const b = document.createElement('button'), img = document.createElement('img'), t = document.createElement('span');
+    b.type = 'button'; b.dataset.avatar = a;
+    img.src = `${IMG}ui/joueur-${a}.webp`; img.alt = '';
+    t.textContent = a === 'lutteuse' ? 'Lutteuse' : 'Lutteur';
+    b.append(img, t);
+    b.addEventListener('click', () => { S.collection.avatar = a; sauver(S.collection); fermerPetite(); rafraichirMonde(); });
+    liste.append(b);
+  }
+  carte.append(nom, texte, liste);
+  voile.append(carte);
   couche.append(voile);
   petite = voile;
 }
@@ -895,6 +934,7 @@ function assurerMonde() {
       scene.addEventListener('touchstart', oterAide, { once: true, passive: true });
       brancherCoupDePouce(scene);
       majAffichageMonde();
+      choisirAvatar();
     })
     .catch(() => {
       const t = c.querySelector('#monde-charge');

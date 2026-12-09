@@ -71,7 +71,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
-import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree } from '../src/moteur/monde';
+import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe } from '../src/moteur/monde';
 
@@ -524,3 +524,42 @@ test('Monde, portraits de dialogue : l’expression suit la phrase', () => {
   for (const l of Object.values(LIEUX)) for (const b of l.objets) if (b.dialogue) assert.ok(HUMEURS_MONDE.includes(humeurDuTexte(b.dialogue.texte)));
 });
 
+
+test('Monde, personnage du joueur : Lutteur ou Lutteuse, et les phrases s’accordent', () => {
+  assert.deepEqual([...REGLES.monde.avatars], ['lutteur', 'lutteuse']);
+  assert.equal(lireAvatar('lutteuse'), 'lutteuse');
+  assert.equal(lireAvatar('autre'), undefined); // sauvegarde abîmée : pas encore choisi, la question est reposée
+  assert.equal(lireAvatar(undefined), undefined);
+  assert.equal(selonAvatar('lutteur', 'prêt', 'prête'), 'prêt');
+  assert.equal(selonAvatar('lutteuse', 'prêt', 'prête'), 'prête');
+  assert.equal(selonAvatar(undefined, 'il', 'elle'), 'il');
+  for (const a of REGLES.monde.avatars) assert.ok(existsSync(`public/ui/joueur-${a}.webp`), `portrait de ${a} absent`);
+});
+
+test('Monde, bulles de dialogue : style sombre par défaut, vif au choix, une couleur par personnage', () => {
+  assert.equal(lireStyleBulles(undefined), 'sombre');
+  assert.equal(lireStyleBulles('vif'), 'vif');
+  assert.equal(lireStyleBulles('rose'), 'sombre');
+  const hex = /^#[0-9a-f]{6}$/;
+  // Chaque personnage qui a ses portraits a sa couleur de bulle.
+  for (const qui of EXPRESSIONS_MONDE) { assert.ok(qui in REGLES.monde.bulles.couleurs, `${qui} : pas de couleur de bulle`); for (const c of couleursBulle(qui)) assert.match(c, hex); }
+  assert.deepEqual([...couleursBulle('inconnu')], [...REGLES.monde.bulles.defaut3]);
+  assert.deepEqual([...couleursBulle(null)], [...REGLES.monde.bulles.defaut3]);
+  // La bulle de réponse : la couleur du personnage du joueur ; verte en style vif.
+  assert.notDeepEqual([...couleursJoueur('lutteur', 'sombre')], [...couleursJoueur('lutteuse', 'sombre')]);
+  assert.deepEqual([...couleursJoueur(undefined, 'sombre')], [...couleursJoueur('lutteur', 'sombre')]);
+  assert.deepEqual([...couleursJoueur('lutteuse', 'vif')], [...REGLES.monde.bulles.joueurVif]);
+});
+
+test('Monde, sauvegarde : le personnage et le style de bulle sont gardés, une valeur inconnue est ignorée', async () => {
+  const { depuisSauvegarde } = await import('../src/page/collection');
+  const base = JSON.parse(JSON.stringify(depuisSauvegarde({})));
+  const c = depuisSauvegarde({ ...base, avatar: 'lutteuse', bulles: 'vif' });
+  assert.equal(c.avatar, 'lutteuse');
+  assert.equal(c.bulles, 'vif');
+  const d = depuisSauvegarde({ ...base, avatar: 'robot', bulles: 'rose' });
+  // Une valeur inconnue (version plus récente du jeu) n'est jamais effacée de la sauvegarde, mais le jeu ne s'en sert pas.
+  assert.equal(d.avatar, 'robot');
+  assert.equal(lireAvatar(d.avatar), undefined);
+  assert.equal(lireStyleBulles(d.bulles), 'sombre');
+});
