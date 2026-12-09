@@ -457,5 +457,6 @@
   {"id": "monde-avatar-garcon", "niveau": "aventurier", "fichier": "generations/monde-avatars/aventurier.png", "date": "2026-12-08T14:38"},
   {"id": "expressions-resul", "niveau": "resul-expressions", "fichier": "generations/monde-expressions/resul-expressions.png", "date": "2026-12-08T19:41"},
   {"id": "poses-resul", "niveau": "resul-poses", "fichier": "generations/monde-expressions/resul-poses.png", "date": "2026-12-08T19:41"},
-  {"id": "expressions-tony", "niveau": "tony-expressions", "fichier": "generations/monde-expressions/tony-expressions.png", "date": "2026-12-08T19:50"}
+  {"id": "expressions-tony", "niveau": "tony-expressions", "fichier": "generations/monde-expressions/tony-expressions.png", "date": "2026-12-08T19:50"},
+  {"id": "poses-tony", "niveau": "tony-poses", "fichier": "generations/monde-expressions/tony-poses.png", "date": "2026-12-08T19:58"}
 ]
