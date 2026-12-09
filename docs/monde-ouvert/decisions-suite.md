@@ -714,3 +714,10 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - Écran de combat : boutons Tricotage et Fuite sous les 4 actions, pastille « 🚫 Bloquée », compte des fuites.
 - Ordinateur fort réglé (habitudes 0,5 ; feinte 3). Endurances des 120 lutteurs et des Champions recalées par simulation ; défis du jour recalés.
 - **À la publication** : le combat en ligne oppose deux téléphones qui rejouent le même combat ; les deux doivent avoir les nouvelles règles (elles arrivent ensemble à la publication du soir). Rien à changer côté serveur (il ne joue pas le combat).
+
+## Rendu du monde : consignes de Corentin (10/12/2026) — à faire, plan en attente de son accord
+- **Éléments 3D à générer** : bâtiments et objets avec de jolis détails, si possible **plus détaillés que les personnages** générés ; pour le décor (arbres, rochers…), trouver l'équilibre pour un rendu à la hauteur du jeu.
+- **Contours** : arrondir les angles des îles, du sable et des autres zones encore faites de lignes droites (sauf si la génération 3D Higgsfield le fait).
+- **Marcher sur le sable** : le joueur n'est plus arrêté au bord de l'herbe ; la limite est au bord de l'eau, il peut y mettre les pieds.
+- **Mer vivante** : poissons, bulles et vagues animés, visibles par le joueur.
+- **Lumière et ombres** : le soleil suit l'heure du téléphone ; 3 ambiances (jour, nuit, matin / fin de journée).
