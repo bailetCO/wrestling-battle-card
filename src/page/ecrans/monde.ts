@@ -34,7 +34,7 @@ import { versionApercu } from '../canal';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
-import { LUTTEURS, NIVEAUX, niveauCarte, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
+import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
@@ -417,6 +417,7 @@ function agir(c: Choix, titre: string) {
       ouvrirPetite({ nom: titre, texte, choix: [], modale: true });
       return rafraichirApresGain();
     }
+    case 'tenues': return fenetreTenues();
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
     case 'commentMoment': return void partagerMoment(titre, c.arg as MomentFort);
@@ -566,7 +567,7 @@ function ouvrirPetite(f: Petite) {
       const reponse = document.createElement('div'), moi = document.createElement('img');
       reponse.className = 'mc-reponse';
       teinter(reponse, couleursJoueur(lireAvatar(S.collection.avatar), style));
-      moi.className = 'mc-joueur'; moi.src = `${IMG}ui/joueur-${lireAvatar(S.collection.avatar) ?? 'lutteur'}.webp`; moi.alt = '';
+      moi.className = 'mc-joueur'; busteJoueur(moi);
       moi.addEventListener('error', () => { moi.remove(); reponse.classList.add('mc-sans-joueur'); });
       reponse.append(moi, liste);
       carte.append(reponse);
@@ -610,6 +611,62 @@ function choisirAvatar() {
   voile.append(carte);
   couche.append(voile);
   petite = voile;
+}
+
+// ---------- Les tenues du joueur (Corentin, 09/12/2026 ; règles : src/moteur/tenues.ts) ----------
+// Le buste du joueur dans sa tenue ; image de la tenue absente (pas encore dessinée) : son buste de départ.
+function busteJoueur(img: HTMLImageElement, tenue = tenuePortee(S.collection.tenues)) {
+  const avatar = lireAvatar(S.collection.avatar) ?? 'lutteur', base = `${IMG}${imageJoueur(avatar, REGLES.tenues.defaut)}`;
+  img.alt = '';
+  img.addEventListener('error', () => { if (!img.src.endsWith(base)) img.src = base; }, { once: true });
+  img.src = `${IMG}${imageJoueur(avatar, tenue)}`;
+}
+
+// Le casier « Mes tenues » du Vestiaire : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner.
+function fenetreTenues() {
+  if (!couche) return;
+  oterPetite();
+  signature = 'tenues';
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const e = lireTenues(S.collection.tenues), T = REGLES.tenues;
+  const voile = document.createElement('div'), carte = document.createElement('div'), croix = document.createElement('button');
+  voile.className = 'monde-voile';
+  carte.className = 'monde-carte mc-sans-image mc-tenues';
+  carte.setAttribute('role', 'dialog');
+  carte.setAttribute('aria-label', 'Mes tenues');
+  croix.type = 'button'; croix.className = 'monde-croix'; croix.setAttribute('aria-label', 'Fermer'); croix.textContent = '✕';
+  croix.addEventListener('click', fermerPetite);
+  const nom = document.createElement('h2'), liste = document.createElement('div');
+  nom.textContent = 'Mes tenues';
+  liste.className = 'mc-choix mc-avatars';
+  for (const t of T.liste) {
+    const b = document.createElement('button'), img = document.createElement('img'), titre = document.createElement('span'), detail = document.createElement('small');
+    const gagnee = e.debloquees.includes(t);
+    b.type = 'button'; b.dataset.tenue = t; b.disabled = !gagnee;
+    b.classList.toggle('on', e.portee === t);
+    busteJoueur(img, t);
+    titre.textContent = T.noms[t];
+    detail.textContent = e.portee === t ? 'Portée' : gagnee ? 'Mettre' : `🔒 ${T.conditions[t]}`;
+    b.append(img, titre, detail);
+    b.addEventListener('click', () => { S.collection.tenues = porterTenue(S.collection.tenues, t).etat; sauver(S.collection); jouer('pop'); fenetreTenues(); });
+    liste.append(b);
+  }
+  carte.append(croix, nom, liste);
+  voile.append(carte);
+  couche.append(voile);
+  petite = voile;
+}
+
+// Une tenue vient d'être gagnée : le joueur l'apprend en revenant dans le monde.
+function annoncerTenues() {
+  const e = lireTenues(S.collection.tenues);
+  if (!couche || petite || !e.aAnnoncer.length) return;
+  const noms = e.aAnnoncer.map((t) => REGLES.tenues.noms[t]).join(' et ');
+  S.collection.tenues = tenuesAnnoncees(e);
+  sauver(S.collection);
+  jouer('pop');
+  ouvrirPetite({ nom: e.aAnnoncer.length > 1 ? 'Nouvelles tenues !' : 'Nouvelle tenue !', texte: `Tu as gagné : ${noms}. Va au Vestiaire, au casier « Mes tenues », pour l’essayer.`, choix: [], modale: true });
 }
 
 // ---------- Le commentateur (Corentin, 09/12/2026 ; règles : src/moteur/commentateur.ts) ----------
@@ -1077,7 +1134,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
-        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
+        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
         devant: surDevant,
         caches: aCacher(),
       });
@@ -1095,6 +1152,7 @@ function assurerMonde() {
       brancherCoupDePouce(scene);
       majAffichageMonde();
       choisirAvatar();
+      annoncerTenues();
     })
     .catch(() => {
       const t = c.querySelector('#monde-charge');

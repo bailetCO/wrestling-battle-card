@@ -4470,3 +4470,12 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .mc-etoiles button.on { color: #ffcf3f; text-shadow: 0 0 10px rgba(255, 207, 63, .6); }
 .mc-avis textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; padding: 10px; font: inherit; font-size: 16px; resize: none; }
 .mc-avis .mc-erreur { color: #ffb4a8; margin: 0; min-height: 1.2em; font-size: 14px; }
+
+/* ---------- Monde : le casier « Mes tenues » du Vestiaire ---------- */
+.mc-tenues .mc-avatars button { position: relative; }
+.mc-tenues .mc-avatars button small { display: block; font-size: 12px; opacity: .85; font-weight: 500; }
+.mc-tenues .mc-avatars button.on { outline: 3px solid #ffcf3f; }
+.mc-tenues .mc-avatars button:disabled { opacity: .55; }
+.mc-tenues .mc-avatars button:disabled img { filter: grayscale(1) brightness(.6); }
+.monde-carte.mc-tenues .mc-choix.mc-avatars { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.monde-carte.mc-tenues .mc-choix.mc-avatars button { font-size: 14px; padding: 8px 4px 10px; }

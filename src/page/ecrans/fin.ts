@@ -44,7 +44,7 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { gagnerObjet, nomObjet } from '../objets';
-import { CARTES_SPECIALES, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
+import { CARTES_SPECIALES, debloquerTenues, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
 import { boosterNoel } from '../noel';
 import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
@@ -428,6 +428,8 @@ export function ecranFin() {
   const h = e.joueurs[S.HUMAIN];
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
+  // Les tenues du personnage (monde ouvert) : sport à la première victoire hors tutoriel, Beach sur l'Île du Sable.
+  S.collection.tenues = debloquerTenues(S.collection.tenues, { gagne, tutoriel: !!S.tuto || !!S.essaiSolo, lieu: S.malik || S.gardien || S.fantomeIle !== null ? S.lieuMonde : null }).etat;
   // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
   if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');

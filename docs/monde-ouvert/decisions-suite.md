@@ -522,3 +522,9 @@ discussion et un petit délai, pour que le joueur revienne plus tard (codé : le
 joueur : dernière victoire, meilleure carte, niveau de coach. CODÉ (src/moteur/commentateur.ts). RESTE : brancher
 l'envoi et la validation de l'avis sur le serveur (hors de cette branche) ; son portrait et ses expressions (fiches
 prêtes dans la page des prompts) ; son nom, s'il doit en avoir un.
+
+Tenues (9 décembre) : CODÉ (src/moteur/tenues.ts, casier « Mes tenues » au Vestiaire, scène d'essai `tenues`).
+RESTE : les 4 images des tenues (fiches `tenue-sport-*` et `tenue-beach-*` de la page des prompts) à détourer en
+`public/ui/joueur-<lutteur|lutteuse>-<sport|beach>.webp`, et leurs planches d'expressions. À TRANCHER : aucun combat
+n'existe encore sur l'Île du Sable, donc la tenue Beach ne peut pas encore se gagner (question posée à Corentin).
+Nom du commentateur : trois prénoms proposés à Corentin.

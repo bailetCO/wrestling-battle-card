@@ -982,6 +982,14 @@ export const REGLES = {
   // classique de niveau I, puis de niveau II à partir de `objetNiveauIIDes` jours. `sujetsParPage` : sujets proposés
   // à la fois par l'arbitre de l'entraînement (exception voulue à `monde.choixMax`, comme les 3 réponses du quiz).
   arbitre: { perso: 'competition-arbitre', persoLecon: 'club-arbitre', pieces: 20, piecesParJour: 10, piecesMax: 80, objetTous: 7, objetNiveauIIDes: 28, sujetsParPage: 3 },
+  // Les tenues du personnage du joueur (Corentin, 09/12/2026 ; règles dans src/moteur/tenues.ts). `liste` : dans
+  // l'ordre du casier. `beach.lieux` : les lieux du monde où une victoire débloque la tenue Beach Wrestling.
+  tenues: {
+    liste: ['aventure', 'sport', 'beach'], defaut: 'aventure', casier: 'vestiaire-tenues',
+    beach: { lieux: ['sable'] },
+    noms: { aventure: 'Tenue d’aventure', sport: 'Tenue de sport', beach: 'Tenue Beach Wrestling' },
+    conditions: { aventure: '', sport: 'Gagne un combat après le tutoriel.', beach: 'Gagne un combat sur l’Île du Sable.' },
+  },
   // Le commentateur du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/commentateur.ts). `persos` : ses
   // deux places (près de l'arbitre des tournois, à l'entrée de l'Île des Lutteurs). `delaiAvisJours` : l'avis n'est
   // proposé que ce nombre de jours après la première discussion. `messageMin` / `messageMax` : longueur du message.

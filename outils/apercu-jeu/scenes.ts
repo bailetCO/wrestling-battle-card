@@ -40,6 +40,8 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
+    regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
   { id: 'commentateur', nom: 'Devant le commentateur · première fois', detail: 'Il se présente et donne l’astuce du jour.', lieu: 'competition', objet: 'competition-commentateur',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.commentateur; } },
   { id: 'commentateur-avis', nom: 'Devant le commentateur · l’avis', detail: 'Déjà rencontré hier : il demande ton avis (étoiles et message).', lieu: 'competition', objet: 'competition-commentateur',

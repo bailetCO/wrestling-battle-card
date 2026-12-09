@@ -13,6 +13,7 @@ export * from './malik';
 export * from './ile-lutteurs';
 export * from './arbitre';
 export * from './commentateur';
+export * from './tenues';
 export * from './voyage';
 export * from './position';
 export * from './reglement-lutte';

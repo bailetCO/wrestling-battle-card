@@ -176,6 +176,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    // Le casier du joueur : ses tenues (règles : src/moteur/tenues.ts).
+    maison('vestiaire-tenues', 'Mes tenues', null, 5, 3, 1.2, 1.2, 2, 'ouest', { choix: [{ nom: 'Changer de tenue', action: 'tenues' }] }),
     perso('vestiaire-gardien', 'Eric, le gardien', -5, 0, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
       { nom: 'Mon équipe', ecran: '#collection', partie: '.mon-equipe' }, { nom: 'Ma collection', ecran: '#collection' }]),
   ]),
