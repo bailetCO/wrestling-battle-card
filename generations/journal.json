@@ -471,5 +471,6 @@
   {"id": "poses-malik", "niveau": "malik-poses", "fichier": "generations/monde-expressions/malik-poses.png", "date": "2026-12-08T20:26"},
   {"id": "expressions-christophe", "niveau": "christophe-expressions", "fichier": "generations/monde-expressions/christophe-expressions.png", "date": "2026-12-08T20:33"},
   {"id": "expressions-tengiz", "niveau": "tengiz-expressions", "fichier": "generations/monde-expressions/tengiz-expressions.png", "date": "2026-12-08T20:40"},
-  {"id": "poses-christophe", "niveau": "christophe-poses", "fichier": "generations/monde-expressions/christophe-poses.png", "date": "2026-12-08T20:40"}
+  {"id": "poses-christophe", "niveau": "christophe-poses", "fichier": "generations/monde-expressions/christophe-poses.png", "date": "2026-12-08T20:40"},
+  {"id": "poses-tengiz", "niveau": "tengiz-poses", "fichier": "generations/monde-expressions/tengiz-poses.png", "date": "2026-12-08T20:40"}
 ]
