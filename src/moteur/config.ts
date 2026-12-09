@@ -1380,6 +1380,21 @@ export const REGLES = {
       // Les angles arrondis (Corentin, 10/12/2026) : les côtes et les chemins sont des courbes. `passes` : le nombre
       // de fois où l'on coupe les coins ; `part` : la part de chaque côté qu'on coupe à chaque bout.
       arrondi: { passes: 3, part: 0.25 } },
+    // Le ciel (Corentin, 10/12/2026), src/moteur/ciel.ts. `dureeJourHeures` : une journée du jeu dure 4 h réelles.
+    // `latitude` : celle des Caraïbes (Saint-Barthélemy), pour le vrai trajet du soleil selon la date.
+    // `creneaux` (heures du jeu) : le matin commence `aube` avant le lever et dure `matin` après ; le soir commence
+    // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
+    // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
+    // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3 },
+    // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
+    // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
+    // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
+    // `ecart` : deux bancs (ou deux sources) ne sont pas plus proches que ça. `vague` : elle revient toutes les
+    // `periode` secondes, part de `large` mètres après le sable et monte de `surSable` mètres sur lui (`montee` :
+    // la part du temps où elle monte).
+    mer: { bancs: 12, poissons: 5, rayonBanc: 1.5, vitesse: 1.1, largeBancs: [5, 9], saut: { toutes: 9, duree: 0.9, hauteur: 0.8 },
+      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

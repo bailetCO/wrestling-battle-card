@@ -4221,6 +4221,16 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .monde-retour { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 2; padding: 10px 14px; min-height: 44px; border-radius: 22px; background: rgba(6, 17, 39, 0.72); color: #eef2f8; font-weight: 700; text-decoration: none; }
 .monde-titre { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; color: #eef2f8; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; white-space: nowrap; }
 .monde-ips { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 14px; z-index: 2; color: #eef2f8; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
+/* Le moment de la journée (matin, jour, soir, nuit) : une pastille à droite, sur la ligne de la Carte et du Sac ; elle s'anime et annonce le changement de créneau. */
+.monde-ciel { position: absolute; top: calc(152px + env(safe-area-inset-top)); right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.monde-ciel .mc-signe { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; line-height: 1; background: rgba(6, 17, 39, 0.72); border: 2px solid #e8b64c; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.monde-ciel[data-creneau="nuit"] .mc-signe { border-color: #9db4ff; }
+.monde-ciel .mc-annonce { opacity: 0; padding: 5px 10px; border-radius: 14px; background: rgba(6, 17, 39, 0.82); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.monde-ciel.change .mc-signe { animation: ciel-tourne 1.2s ease-out; }
+.monde-ciel.change .mc-annonce { animation: ciel-annonce 4s ease-out; }
+@keyframes ciel-tourne { 0% { transform: rotate(-180deg) scale(0.3); opacity: 0; } 60% { transform: rotate(10deg) scale(1.25); opacity: 1; } 100% { transform: none; } }
+@keyframes ciel-annonce { 0% { opacity: 0; transform: translateY(-8px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .monde-ciel.change .mc-signe { animation: none; } .monde-ciel.change .mc-annonce { animation: ciel-annonce 4s linear; } }
 .monde-aide, .monde-charge { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; z-index: 2; padding: 12px 18px; border-radius: 22px; background: rgba(6, 17, 39, 0.78); color: #eef2f8; font-weight: 600; text-align: center; width: max-content; max-width: 86vw; pointer-events: none; }
 .monde-charge { bottom: 50%; }
 .monde-repere { position: fixed; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(238, 242, 248, 0.8); box-shadow: 0 0 0 6px rgba(6, 17, 39, 0.25); pointer-events: none; }
@@ -4366,7 +4376,7 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @keyframes monde-recompense { from { opacity: 0; } }
 body.dans-monde:not(.monde-fenetre) .revelation { background: linear-gradient(rgba(6, 17, 39, .9), rgba(6, 17, 39, 0) 26%), radial-gradient(circle at 50% 46%, rgba(29, 74, 150, .42), rgba(6, 17, 39, .8) 72%); animation: monde-recompense .22s ease-out; }
 body.dans-monde:not(.monde-fenetre) .revelation .rev-recap { padding: 14px; border-radius: 18px; background: rgba(6, 17, 39, .86); border: 2px solid #e8b64c; box-sizing: border-box; }
-body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
+body.dans-monde:has(.revelation) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { body.dans-monde .revelation { animation: none; } }
 
 /* Étape B1 : le sachet jaillit du coffre ou de la boîte aux lettres (--rev-x, --rev-y : leur place à l'écran, comptée

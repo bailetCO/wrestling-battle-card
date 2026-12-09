@@ -12,6 +12,8 @@ import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
+import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
@@ -23,7 +25,7 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -49,13 +51,127 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(R.camera.champ, 1, 0.1, 400);
-  scene.add(new THREE.HemisphereLight(0xdff3ff, 0x3a5a3a, 1.1));
+  const dome = new THREE.HemisphereLight(0xdff3ff, 0x3a5a3a, 1.1);
+  scene.add(dome);
   const soleil = new THREE.DirectionalLight(0xffe2b0, 2.2);
   soleil.castShadow = true;
   soleil.shadow.mapSize.set(1024, 1024);
   const ombre = soleil.shadow.camera;
   ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
+
+  // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
+  // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
+  let dehors = true, heureForcee: Date | null = null, cielVu = 0, creneauVu: Creneau | null = null;
+  const versAstre = new THREE.Vector3(-20, 35, 15).normalize();
+  const TEINTES = {
+    jour: { ciel: new THREE.Color(C.ciel), astre: new THREE.Color(0xffe2b0), haut: new THREE.Color(0xdff3ff), bas: new THREE.Color(0x3a5a3a) },
+    dore: { ciel: new THREE.Color(0xf2b48a), astre: new THREE.Color(0xff9650), haut: new THREE.Color(0xffd2ae), bas: new THREE.Color(0x5a4a3a) },
+    nuit: { ciel: new THREE.Color(0x0b1a3c), astre: new THREE.Color(0x9db4ff), haut: new THREE.Color(0x6f88d6), bas: new THREE.Color(0x101c36) },
+  };
+  const signeCiel = document.createElement('div');
+  signeCiel.className = 'monde-ciel';
+  signeCiel.setAttribute('role', 'img');
+  conteneur.append(signeCiel);
+  function reglerCiel() {
+    const c = cielDe(heureForcee ?? new Date());
+    if (c.creneau !== creneauVu) { // l'icône du moment de la journée ; une petite animation quand le créneau change
+      const N = NOMS_CRENEAUX[c.creneau], change = creneauVu !== null;
+      creneauVu = c.creneau;
+      signeCiel.dataset.creneau = c.creneau;
+      signeCiel.setAttribute('aria-label', N.nom);
+      signeCiel.innerHTML = `<span class="mc-signe">${N.signe}</span><span class="mc-annonce">${N.annonce}</span>`;
+      signeCiel.classList.remove('change');
+      if (change) { void signeCiel.offsetWidth; signeCiel.classList.add('change'); }
+    }
+    if (!dehors) { // une salle : ses lampes, toujours les mêmes
+      dome.color.copy(TEINTES.jour.haut); dome.groundColor.copy(TEINTES.jour.bas); dome.intensity = 1.1;
+      soleil.color.copy(TEINTES.jour.astre); soleil.intensity = 2.2; versAstre.set(-20, 35, 15).normalize();
+      return;
+    }
+    const J = TEINTES.jour, D = TEINTES.dore, N = TEINTES.nuit, k = c.lumiere, d = c.dore;
+    const ciel = N.ciel.clone().lerp(J.ciel, k).lerp(D.ciel, d * 0.85);
+    (scene.background as THREE.Color).copy(ciel);
+    if (scene.fog) scene.fog.color.copy(ciel);
+    dome.color.copy(N.haut).lerp(J.haut, k).lerp(D.haut, d * 0.7);
+    dome.groundColor.copy(N.bas).lerp(J.bas, k).lerp(D.bas, d * 0.7);
+    dome.intensity = 0.62 + 0.48 * k - 0.15 * d;
+    soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
+    soleil.intensity = c.astre === 'lune' ? 2.2 * c.force : 2.2 * c.force * (1 - 0.25 * d);
+    versAstre.set(c.vers.x, c.vers.y, c.vers.z);
+    clarteMer = 0.35 + 0.65 * k; // l'écume et les bulles ne brillent pas dans la nuit
+  }
+
+  // ---------- La mer vivante (Corentin, 10/12/2026) : poissons, bulles et vague du rivage (règles : src/moteur/mer.ts) ----------
+  // Tout est posé dans « decor » (vidé à chaque changement de lieu) et animé à chaque image (animerMer).
+  interface MerVive { bancs: { b: Banc; corps: THREE.Mesh[] }[]; bulles: { m: THREE.Mesh; rang: number }[]; ecume: THREE.BufferGeometry; pres: [number, number][]; loin: [number, number][]; ecart: number }
+  let mer: MerVive | null = null, clarteMer = 1;
+  const matOmbrePoisson = new THREE.MeshBasicMaterial({ color: 0x0c4358, transparent: true, opacity: 0.7, depthWrite: false });
+  const matSauteur = new THREE.MeshStandardMaterial({ color: 0xcfe3ee, roughness: 0.35, metalness: 0.3 });
+  const matBulle = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false });
+  const matEcume = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  function construireMer(t: Terrain) {
+    const M = REGLES.monde.mer, P = REGLES.monde.relief.plage;
+    // Un poisson : un fuseau, le nez vers l'avant. Vu du dessus, on voit son ombre sous la surface ; le sauteur est argenté.
+    const fuseau = new THREE.ConeGeometry(0.2, 0.85, 6);
+    fuseau.rotateX(Math.PI / 2); fuseau.scale(1, 0.4, 1);
+    const bancs = bancsDePoissons(t).map((b) => ({ b, corps: Array.from({ length: b.poissons }, (_, r) => {
+      const m = new THREE.Mesh(fuseau, r === 0 ? matSauteur.clone() : matOmbrePoisson);
+      decor.add(m);
+      return m;
+    }) }));
+    const rond = new THREE.RingGeometry(0.1, 0.16, 14);
+    rond.rotateX(-Math.PI / 2);
+    const bulles = sourcesDeBulles(t).flatMap((p, k) => [0, 1, 2].map((j) => {
+      const m = new THREE.Mesh(rond, matBulle.clone());
+      m.position.set(p.x + Math.sin(k * 3 + j * 2.1) * 0.5, 0.03, p.z + Math.cos(k * 5 + j * 1.7) * 0.5);
+      decor.add(m);
+      return { m, rang: k * 3 + j };
+    }));
+    // L'écume : un ruban blanc qui suit la côte et se déplace entre deux tracés (près du bord, au large).
+    const pres = decalerContour(t.contour, 1), loin = decalerContour(t.contour, P.largeur + M.vague.large + 1), n = pres.length, idx: number[] = [];
+    for (let i = 0; i < n; i++) { const a = i * 2, b = ((i + 1) % n) * 2; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    const ecume = new THREE.BufferGeometry();
+    ecume.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 6), 3));
+    ecume.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 8), 4));
+    ecume.setIndex(idx);
+    const ruban = new THREE.Mesh(ecume, matEcume);
+    ruban.frustumCulled = false;
+    decor.add(ruban);
+    mer = { bancs, bulles, ecume, pres, loin, ecart: P.largeur + M.vague.large };
+  }
+  function animerMer(s: number, jx: number, jz: number) {
+    if (!mer) return;
+    const M = REGLES.monde.mer, P = REGLES.monde.relief.plage;
+    for (const { b, corps } of mer.bancs) {
+      const vu = Math.hypot(b.x - jx, b.z - jz) < 45; // un banc trop loin du joueur n'est pas animé
+      corps.forEach((m, r) => {
+        m.visible = vu;
+        if (!vu) return;
+        const p = poissonDuBanc(b, r, s);
+        m.position.set(p.x, 0.04 + p.saut * M.saut.hauteur, p.z);
+        m.rotation.set(p.saut ? -0.5 : 0, p.angle, 0);
+        if (r === 0) (m.material as THREE.MeshStandardMaterial).color.setHex(p.saut ? 0xcfe3ee : 0x0c4358);
+      });
+    }
+    for (const { m, rang } of mer.bulles) {
+      const u = bulleDeMer(rang, s);
+      m.scale.setScalar(0.5 + u.taille * 2.2);
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.75 * u.visible * clarteMer;
+    }
+    // L'écume : le bord avant de la vague et sa traîne ; elle pâlit quand la vague se retire.
+    const pos = mer.ecume.getAttribute('position') as THREE.BufferAttribute, coul = mer.ecume.getAttribute('color') as THREE.BufferAttribute, n = mer.pres.length;
+    const pente = (P.descente + P.fond) / (P.largeur + P.eau);
+    for (let i = 0; i < n; i++) {
+      const v = vague(s, 0.5 + 0.5 * Math.sin((i / n) * Math.PI * 2 * 5)), [ax, az] = mer.pres[i], [bx, bz] = mer.loin[i];
+      for (let k = 0; k < 2; k++) {
+        const d = v.distance + k * 0.55, f = (d - 1) / mer.ecart;
+        pos.setXYZ(i * 2 + k, ax + (bx - ax) * f, Math.max(0, SOL - 0.02 - pente * d) + 0.03, az + (bz - az) * f);
+        coul.setXYZW(i * 2 + k, clarteMer, clarteMer, clarteMer, k ? 0 : 0.85 * v.force);
+      }
+    }
+    pos.needsUpdate = true; coul.needsUpdate = true;
+  }
 
   // ---------- Outils de construction (tout va dans « decor », vidé à chaque changement de lieu) ----------
   let decor = new THREE.Group();
@@ -155,6 +271,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- L'Île principale ----------
   function construireIle(lieu: Lieu) {
+    dehors = true;
     scene.background = new THREE.Color(C.ciel);
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
     const T = lieu.terrain;
@@ -163,6 +280,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
     if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
+    if (T) construireMer(T);
     else {
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
@@ -454,6 +572,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // ---------- Un pont : des planches au-dessus de la mer, deux rambardes, ses gardiens fantômes ----------
   function construirePont(lieu: Lieu) {
     const { l, p } = lieu.limite!;
+    dehors = true;
     scene.background = new THREE.Color(C.ciel);
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
     aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
@@ -476,6 +595,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // ---------- L'intérieur d'un bâtiment : parquet, trois murs (le quatrième est ouvert vers la caméra), éléments ----------
   function construireSalle(lieu: Lieu) {
     const { l, p } = lieu.limite!;
+    dehors = false;
     scene.background = new THREE.Color(C.nuit);
     scene.fog = null;
     aplat(new THREE.PlaneGeometry(l, p), C.parquet, SOL).receiveShadow = true;
@@ -605,6 +725,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     refermer();
     volumes.clear();
     tetes = [];
+    mer = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
@@ -748,7 +869,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
     vise.set(rapprocher(vise.x, perso.x, dt), SOL + solVu, rapprocher(vise.z, perso.z - nord, dt));
     camera.lookAt(vise);
-    soleil.position.set(perso.x - 20, 35, perso.z + 15);
+    if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
+    animerMer(maintenant / 1000, perso.x, perso.z);
+    soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
     if (performance.now() - zoneVue > 1000) { zoneVue = performance.now(); mesurerZone(); }
@@ -833,6 +956,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     fleche(oui: boolean) { flecheVisible = oui; if (!oui) fleche.hidden = true; },
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
+    // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
+    heure(date: Date | null) { heureForcee = date; reglerCiel(); },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
       if (avant === apres) return;
@@ -864,7 +989,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
       mats.forEach((m) => m.dispose());
       rendu.dispose();
-      toile.remove(); repere.remove(); ips.remove(); bulle.remove(); fleche.remove();
+      toile.remove(); repere.remove(); ips.remove(); signeCiel.remove(); bulle.remove(); fleche.remove();
       etiquettes.forEach((t) => t.e.remove());
     },
   };
