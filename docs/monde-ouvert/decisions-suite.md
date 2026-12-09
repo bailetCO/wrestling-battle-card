@@ -826,3 +826,14 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - QCM du 09/12 : les objets cachés **reviennent chaque semaine**. Consigne de Corentin : dans le Sac, différencier
   « objet utilisable » (les objets à 3 niveaux, posés sur un lutteur) et « objet rare » (échange avec le brocanteur,
   souvenirs de la Maman…). Fait : deux listes séparées dans le Sac, et le mot « objet rare » dans tous les textes.
+
+## Refuser ou passer un combat ; boutons du monde ; robot (Corentin, 09/12/2026)
+- **Refuser** : petite croix en haut à droite de la bulle des choix de toute fenêtre qui propose un combat. Combat non
+  lancé, le joueur n'avance pas (début du pont devant un fantôme). Remplace « impossible à refuser, sans croix ».
+- **Passer (victoire)** : bouton provisoire, aperçu d'essai seulement (`combat-passe.ts`), mêmes récompenses qu'une
+  victoire. Tant que le mode combat n'a pas son nouveau modèle, on ne lance pas les combats.
+- **Boutons du monde** : choix de Corentin parmi trois planches = mélange B + C. En haut à droite, la mini-carte ronde
+  (elle ouvre la Carte) avec le jour / la nuit dessus ; en haut à gauche, les informations (lieu, pièces, objectif) ;
+  en bas, la barre de boutons sous le pouce (Menus, Sac, Quêtes…).
+- **Robot de test** : à accélérer (image légère, attentes sur condition au lieu de pauses fixes, combats passés, photos
+  seulement en cas de défaut). Pas de contrôle général avant que le jeu soit plus abouti (modèles 3D intégrés).

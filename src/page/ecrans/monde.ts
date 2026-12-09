@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -64,6 +64,7 @@ import { jouer, vibrer } from '../son';
 import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app, echap } from './commun';
+import { passerCombatGagne } from './combat-passe';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
@@ -268,6 +269,23 @@ function fermerPetite() {
   if (!modale && devantMoi) ecartee = devantMoi.id;
   oterPetite();
   if (modale && location.hash === '#monde') { enCours?.figer(false); relancerConseil(); }
+}
+
+// La petite croix d'une fenêtre qui propose un combat (Corentin, 09/12/2026) : le combat n'est pas lancé. Devant un
+// fantôme de pont, le joueur repart du début du pont : il n'avance pas tant qu'il ne s'est pas battu.
+function refuserCombat() {
+  const ou = enCours?.etat() ?? null, retour = retourSurPont(ou);
+  fermerPetite();
+  if (ou && retour && (retour.x !== ou.x || retour.z !== ou.z)) enCours?.placer(retour.x, retour.z);
+}
+// Aperçu d'essai seulement : le combat est passé comme s'il était gagné (mêmes récompenses), sans le jouer.
+function passerCombat(combat: Parameters<typeof passerCombatGagne>[0]) {
+  if (!versionApercu) return;
+  const texte = passerCombatGagne(combat, { gardien: defiGardien, ile: defiIle });
+  fermerPetite();
+  if (!texte) return;
+  rafraichirMonde();
+  ouvrirPetite({ nom: 'Combat passé', texte, choix: [], modale: true });
 }
 
 // Un choix : sa section s'ouvre dans la fenêtre, sous le nom du lieu.
@@ -605,7 +623,9 @@ function ouvrirPetite(f0: Petite) {
   croix.setAttribute('aria-label', 'Fermer');
   croix.textContent = '✕';
   croix.addEventListener('click', fermerPetite);
-  croix.hidden = !!f.forcee;
+  // Une fenêtre qui propose un combat : sa croix est la petite croix « Refuser », en haut à droite des choix.
+  const combat = combatPropose(f.choix);
+  croix.hidden = !!f.forcee || !!combat;
   const bannieres = f.choix.length >= 2; // deux choix : chacun montre sa bannière, à la place de l'image du haut
   // Un personnage qui a un visage le montre à la place de l'image du haut : la fenêtre reste basse.
   const bandeau = !!f.image && !f.portrait && !bannieres && !f.visage;
@@ -693,6 +713,19 @@ function ouvrirPetite(f0: Petite) {
       b.addEventListener('click', () => agir(c, f.nom));
       liste.append(b);
     }
+    if (combat && combatPassable(combat) && versionApercu) {
+      const passer = document.createElement('button');
+      passer.type = 'button'; passer.className = 'mc-passer'; passer.dataset.passer = combat;
+      passer.textContent = 'Passer (victoire)';
+      passer.addEventListener('click', () => passerCombat(combat));
+      liste.append(passer);
+    }
+    const refuser = combat ? document.createElement('button') : null;
+    if (refuser) {
+      refuser.type = 'button'; refuser.className = 'mc-refuser'; refuser.textContent = '✕';
+      refuser.setAttribute('aria-label', 'Refuser le combat');
+      refuser.addEventListener('click', refuserCombat);
+    }
     if (bulles) {
       const reponse = document.createElement('div'), moi = document.createElement('img');
       reponse.className = 'mc-reponse';
@@ -700,8 +733,9 @@ function ouvrirPetite(f0: Petite) {
       moi.className = 'mc-joueur'; busteJoueur(moi);
       moi.addEventListener('error', () => { moi.remove(); reponse.classList.add('mc-sans-joueur'); });
       reponse.append(moi, liste);
+      if (refuser) reponse.append(refuser);
       carte.append(reponse);
-    } else carte.append(liste);
+    } else { carte.append(liste); if (refuser) carte.append(refuser); }
   }
   if (bandeau) carte.append(croix);
   voile.append(carte);

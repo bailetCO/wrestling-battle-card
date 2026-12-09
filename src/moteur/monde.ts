@@ -430,3 +430,17 @@ export function cibleAlerte(p: Position, objets: Batiment[], ids: string[]): Bat
   }
   return mieux && d > REGLES.monde.distancePorte ? mieux : null;
 }
+
+// Les combats proposés dans un dialogue du monde (Corentin, 09/12/2026) : la fenêtre qui les propose porte une petite
+// croix « Refuser » (le combat n'est pas lancé : le joueur n'avance pas) et, dans l'aperçu d'essai seulement, un bouton
+// provisoire « Passer (victoire) ». Rend le combat d'un choix (« gardienEquipe » → « gardien »), ou null.
+export type CombatMonde = 'defi' | 'malik' | 'ileLutteurs' | 'gardien' | 'coureur' | 'rivalMonde';
+const COMBATS_MONDE: readonly CombatMonde[] = ['defi', 'malik', 'ileLutteurs', 'gardien', 'coureur', 'rivalMonde'];
+export function combatDuChoix(action?: string | null): CombatMonde | null {
+  const base = (action ?? '').replace(/Equipe$/, '');
+  return (COMBATS_MONDE as readonly string[]).includes(base) ? (base as CombatMonde) : null;
+}
+// Le combat proposé par une fenêtre : celui de son premier choix de combat. Le Défi du jour ne se « passe » pas (sa
+// récompense dépend de ce qui s'est passé pendant le combat).
+export const combatPropose = (choix: readonly { action?: string }[]): CombatMonde | null => choix.map((c) => combatDuChoix(c.action)).find((c) => c !== null) ?? null;
+export const combatPassable = (c: CombatMonde | null): boolean => c !== null && c !== 'defi';

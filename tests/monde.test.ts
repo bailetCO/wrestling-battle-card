@@ -676,3 +676,21 @@ test('Île principale, chemins : chaque chemin reste sur la terre, hors des mais
     assert.ok(ile.chemins!.some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
   }
 });
+
+// --- Combats proposés dans un dialogue : croix « Refuser » et bouton provisoire « Passer (victoire) » ---
+import { combatDuChoix, combatPassable, combatPropose } from '../src/moteur/monde';
+test('combat d’un choix : reconnu avec le coach comme avec l’équipe, rien pour un choix ordinaire', () => {
+  assert.equal(combatDuChoix('gardien'), 'gardien');
+  assert.equal(combatDuChoix('gardienEquipe'), 'gardien');
+  assert.equal(combatDuChoix('ileLutteursEquipe'), 'ileLutteurs');
+  assert.equal(combatDuChoix('quetes'), null);
+  assert.equal(combatDuChoix('equipe'), null);
+  assert.equal(combatDuChoix(undefined), null);
+});
+test('fenêtre de combat : celle dont un choix lance un combat ; le Défi du jour se refuse mais ne se passe pas', () => {
+  assert.equal(combatPropose([{ action: 'rivalMonde' }, { action: 'rivalMondeEquipe' }]), 'rivalMonde');
+  assert.equal(combatPropose([{ action: 'quetes' }, {}]), null);
+  assert.equal(combatPassable(combatPropose([{ action: 'malik' }])), true);
+  assert.equal(combatPassable(combatPropose([{ action: 'defi' }])), false);
+  assert.equal(combatPassable(null), false);
+});
