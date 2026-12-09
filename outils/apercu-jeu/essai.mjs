@@ -36,6 +36,13 @@
 //   MYSTERE=1 node outils/apercu-jeu/essai.mjs   félicitations de Darius, quête mystère, œuf et JARVIS : 2 min
 //   REPRISE=1 node outils/apercu-jeu/essai.mjs       tout, en repartant du dernier point de sauvegarde validé (voir « Points de sauvegarde »)
 //   node outils/apercu-jeu/essai.mjs                 tout (15 min) : quand du code partagé a changé (navigation, scène, style)
+// Robot rapide (09/12/2026) : les durées ci-dessus datent d'avant. Mesuré depuis : île 66 s, une maison 25 à 65 s,
+// pont 12 s, Malik 9 s, Route des Nations 10 s, Île des Lutteurs 17 s. Réglages (voir plus bas) :
+//   TOUTES_PHOTOS=1  une photo à chaque étape (par défaut : seulement quand un défaut est noté)
+//   RYTHME=1         les pauses d'origine (par défaut : moitié moins longues)
+//   COMBATS=1        les combats sont joués (par défaut : passés par « Passer (victoire) », récompense vérifiée)
+//   PROFIL=1         où passe le temps, geste par geste
+// Ne jamais lire un texte avec p.textContent(sélecteur) quand l'élément peut être absent : Playwright l'attend 30 s.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -69,13 +76,42 @@ p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) 
 // Fichiers demandés à l'aperçu mais absents (souvent une image oubliée par images.py) : listés à part.
 const manquants = new Set();
 p.on('response', (rep) => { if (rep.status() === 404) manquants.add(rep.url().replace(ADRESSE, '')); });
+// PROFIL=1 : où passe le temps du robot (par geste), affiché avec le bilan.
+const profil = {};
+if (process.env.PROFIL) for (const m of ['tap', 'click', 'waitForSelector', 'waitForFunction', 'waitForTimeout', 'evaluate', 'reload', 'goto', 'screenshot', '$', '$$', 'textContent', '$eval', '$$eval']) {
+  const origine = p[m].bind(p);
+  p[m] = async (...a) => { const t = Date.now(); try { return await origine(...a); } finally { const d = Date.now() - t; (profil[m] ??= { n: 0, ms: 0, longs: [] }); profil[m].n++; profil[m].ms += d; if (d > 3000 && m !== 'waitForTimeout') profil[m].longs.push(`${d} ms ${String(a[0]).slice(0, 70)}`); } };
+}
 await p.goto(ADRESSE);
 await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 });
 await p.waitForTimeout(1500);
+// Première entrée dans le monde : la fenêtre « Qui es-tu, Coach ? » bloque tout tant qu'on n'a pas choisi.
+if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await p.waitForTimeout(500); }
 
+// Robot rapide (Corentin, 09/12/2026). Par défaut :
+// - une photo seulement quand un défaut est noté (TOUTES_PHOTOS=1 : une photo à chaque étape, comme avant) ;
+// - les pauses sont raccourcies (RYTHME=1 : les pauses d'origine ; le monde est dessiné en image légère pour le robot,
+//   il réagit donc bien plus vite) ;
+// - les combats du monde sont passés par le bouton « Passer (victoire) » de l'aperçu (COMBATS=1 : ils sont joués).
+const TOUTES_PHOTOS = !!process.env.TOUTES_PHOTOS, JOUER_COMBATS = !!process.env.COMBATS;
+const RYTHME = Number(process.env.RYTHME ?? 0.5);
 let n = 0;
-const photo = (nom) => p.screenshot({ path: `${PHOTOS}/${String(++n).padStart(2, '0')}-${nom}.png` });
-const pause = (ms) => p.waitForTimeout(ms);
+const cliche = (nom) => p.screenshot({ path: `${PHOTOS}/${String(++n).padStart(2, '0')}-${nom}.png` }).catch(() => {});
+const photo = (nom) => (TOUTES_PHOTOS ? cliche(nom) : Promise.resolve());
+const DEBUT = Date.now(); let tempsPauses = 0, nbPauses = 0;
+const pause = (ms) => { const d = Math.max(120, Math.round(ms * RYTHME)); tempsPauses += d; nbPauses++; return p.waitForTimeout(d); };
+// Passe le combat proposé par la fenêtre ouverte : rend « gagne », ou null quand il faut le jouer (COMBATS=1).
+const passerCombat = async (ou) => {
+  if (JOUER_COMBATS) return null;
+  const b = await p.$('.monde-carte .mc-passer');
+  if (!b) { note(`${ou} : pas de bouton « Passer (victoire) »`); return null; }
+  await b.tap();
+  await p.waitForFunction(() => /Combat passé/.test(document.querySelector('.monde-carte')?.getAttribute('aria-label') ?? ''), null, { timeout: 8000 }).catch(() => note(`${ou} : le combat passé n'est pas annoncé`));
+  await fermerCarte().catch(() => {}); await pause(600);
+  return 'gagne';
+};
+// Fermer la petite fenêtre : sa croix, ou la petite croix « Refuser » quand elle propose un combat.
+const fermerCarte = async () => p.tap((await p.$('.monde-carte .mc-refuser')) ? '.monde-carte .mc-refuser' : '.monde-carte .monde-croix', { timeout: 5000 });
 const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden ? e.textContent : null; });
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
@@ -83,7 +119,7 @@ const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-
 const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 60000 }); await pause(1500); };
 const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
-const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); };
+const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); if (!TOUTES_PHOTOS) cliche('defaut'); };
 const verifier = (ok, quoi) => { if (!ok) note(quoi); };
 
 // Images cassées et éléments qui débordent de l'écran, dans ce qui est affiché.
@@ -94,10 +130,10 @@ const controle = async (ou) => {
     const hors = vus.map((e) => ({ e: e.className || e.id, r: e.getBoundingClientRect() })).filter((x) => x.r.width && (x.r.left < -1 || x.r.right > l + 1 || x.r.top < -1 || x.r.bottom > h + 1)).map((x) => x.e);
     const app = document.getElementById('app');
     const large = document.body.classList.contains('monde-fenetre') && app.scrollWidth > app.clientWidth + 2;
-    const petits = [...document.querySelectorAll('.monde button, .monde-entete button')].filter((b) => b.offsetParent !== null && !b.hidden)
+    const petits = [...document.querySelectorAll('.monde button, .monde-entete button')].filter((b) => b.offsetParent !== null && !b.hidden && !b.matches('.mc-refuser'))
       .map((b) => ({ b: b.className || b.textContent, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
     // Un nom du monde ne passe jamais sous les boutons du haut (Menus, objectif, Carte, Sac, pièces).
-    const boutons = [...document.querySelectorAll('.monde-menus, .monde-objectif, .monde-plan, .monde-gain')].filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+    const boutons = [...document.querySelectorAll('.monde-objectif, .monde-plan, .monde-gain')].filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
     const dessous = document.body.classList.contains('monde-fenetre') ? [] : [...document.querySelectorAll('.monde-etiquette')].filter((e) => !e.hidden && e.offsetParent !== null)
       .filter((e) => { const r = e.getBoundingClientRect(); return boutons.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top); }).map((e) => e.textContent);
     return { casse, hors, large, petits, dessous };
@@ -155,9 +191,9 @@ const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'
 // (Le parcours complet des quêtes mystère est essayé à part : MYSTERE=1.)
 const ecarterMystere = async (ou) => {
   for (let k = 0; k < 3; k++) {
-    const actions = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.dataset.action ?? ''));
+    const actions = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b) => b.map((x) => x.dataset.action ?? ''));
     if (actions[0] === 'cadeauPerso' || actions[0] === 'felicitation') {
-      await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet(ou.replace(/[^a-z0-9-]+/gi, '-'));
+      await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await ouvrirSachet(ou.replace(/[^a-z0-9-]+/gi, '-'));
       vus.cadeaux = (vus.cadeaux ?? 0) + 1;
     } else if (actions.includes('mysterePlusTard')) {
       await photo(`mystere-proposee-${ou.replace(/[^a-z0-9-]+/gi, '-')}`);
@@ -192,56 +228,57 @@ async function essayerLieu(lieu) {
     await ecarterNouvelles(); // un cadeau vient d'être pris : ses nouvelles cartes sont proposées l'une après l'autre
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
-    { const h2 = (await p.textContent('.monde-carte h2')) ?? ''; // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
+    { const h2 = await p.evaluate(() => document.querySelector('.monde-carte h2')?.textContent ?? ''); // lu tout de suite : pas d'attente de 30 s quand la fenêtre n'a pas de titre
+      // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
       verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `), `${ou} : mauvais nom (« ${h2} »)`); }
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
     // La croix l'écarte ; elle revient quand on s'éloigne puis revient.
-    await p.tap('.monde-carte .monde-croix'); await pause(300);
+    await fermerCarte(); await pause(300);
     verifier(!(await carte()), `${ou} : la croix ne ferme pas la petite fenêtre`);
     await va(loin);
-    { const resteC = await p.textContent(".monde-carte h2").catch(() => null), resteB = await bulle(); // on dit ce qui reste, pour trouver d'où ça vient
+    { const resteC = await p.evaluate(() => document.querySelector('.monde-carte h2')?.textContent ?? null), resteB = await bulle(); // on dit ce qui reste, pour trouver d'où ça vient
       verifier(!resteC && !resteB, `${ou} : il reste une fenêtre ou une bulle loin de tout (${resteC ? `fenêtre « ${resteC} »` : `bulle « ${String(resteB).slice(0, 60)} »`})`); }
     await va(o.porte); await pause(300);
     await ecarterNouvelles(); // une carte proposée entre-temps : on lit les choix de la vraie fenêtre
     verifier(await carte(), `${ou} : la petite fenêtre ne revient pas`);
-    const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
+    const boutons = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b) => b.map((x) => x.textContent));
     verifier(boutons.length >= o.choix.filter((c) => c.ecran && !c.evenement).length, `${ou} : il manque des choix`); // un stand d'événement peut être fermé
     for (let i = 0; i < boutons.length; i++) {
       // Une carte achetée juste avant peut être proposée à l'équipe ou au Club : « Plus tard », puis on revient devant l'élément.
       if (await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
-      const action = await p.$$eval('.monde-carte .mc-choix button', (b, k) => b[k]?.dataset.action ?? '', i);
+      const action = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
       if (['felicitation', 'mystere', 'mystereRecompense', 'mysterePlusTard', 'oeuf', 'cadeauPerso', 'clubPlusTard', 'clubMettre', 'equipeMettre'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
         verifier(await p.$('.monde-carte .mc-avatars [data-tenue]') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les tenues ne s'affichent pas sur le monde`);
         await photo(`${lieu.id}-${o.id}-tenues`);
-        await p.tap('.monde-carte .monde-croix'); await pause(400);
+        await fermerCarte(); await pause(400);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.tenues = (vus.tenues ?? 0) + 1;
         continue;
       }
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
         verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);
         await photo(`${lieu.id}-${o.id}-compte`);
-        await p.tap('.monde-carte .monde-croix'); await pause(400);
+        await fermerCarte(); await pause(400);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++;
         continue;
       }
       if (action === 'presentoir') { // le présentoir (étape C) : la section s'affiche sur le monde, plus dans l'ancienne page
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         if (!(await p.$('.monde-presentoir')) && await p.$('.monde-voile:not(.libre) .monde-carte')) { // rien à montrer (stand fermé, pas de double…) : une phrase
           verifier(((await p.textContent('.monde-carte')) ?? '').length > 20 && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : présentoir vide sans explication`);
           await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-vide`);
-          await p.tap('.monde-carte .monde-croix'); await pause(400);
+          await fermerCarte(); await pause(400);
           await va(loin); await va(o.porte); await pause(300);
           vus.choix++; vus.presentoirVide = (vus.presentoirVide ?? 0) + 1;
           continue;
@@ -299,7 +336,7 @@ async function essayerLieu(lieu) {
           await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat${i + 1}`);
           verifier((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars)) < piecesAvant, `${ou} → ${boutons[i]} : l'achat ne coûte rien`);
         }
-        if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900); }
+        if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900); }
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : après l'achat, on ne revient pas au présentoir`);
         await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);
         if (await p.$('.monde-presentoir [data-mp-fermer]')) { await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500); } // la croix d'une étape ramène d'abord au présentoir d'avant
@@ -311,7 +348,7 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (action === 'quetes') { // les Quêtes du jour sur le monde (étape C) : le tableau d'affiches
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         const tientQ = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
         verifier(await p.$('.qm-quetes') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les Quêtes ne s'ouvrent pas sur le monde`);
         verifier((await p.$$('.qm-liege .qm-affiche')).length === 3 && (await p.$$('.qm-semaine span')).length === 7, `${ou} → ${boutons[i]} : le tableau n'a pas ses 3 affiches et sa semaine`);
@@ -331,23 +368,23 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (action === 'ramasser') { // une affaire de Coco : on la ramasse, un mot confirme, l'objet disparaît de la carte
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(/Trouvé/.test(await p.evaluate(() => document.querySelector('.monde-carte')?.innerText ?? '')), `${ou} → ${boutons[i]} : rien ne confirme le ramassage`);
         verifier((await p.evaluate(() => window.__caches())).includes(o.id), `${ou} → ${boutons[i]} : l'objet ramassé reste sur la carte`);
         await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-ramasse`);
-        await p.tap('.monde-carte .monde-croix'); await pause(600);
+        await fermerCarte(); await pause(600);
         vus.choix++;
         continue;
       }
       if (action === 'mamanRendre') { // la Maman de Coco : la récompense s'ouvre sur place (sachet), comme un cadeau
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap();
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap();
         await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note(`${ou} → ${boutons[i]} : la récompense ne s'ouvre pas`));
         await ouvrirSachet(`${lieu.id}-${o.id}-rendu`, true);
         vus.choix++;
         continue;
       }
       if (action === 'codeCreateur') { // le code créateur sur le monde : une petite fenêtre, sans quitter le lieu
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(await p.$('.cc-code') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : la fenêtre du code créateur ne s'ouvre pas sur le monde`);
         await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-code`);
         await p.tap('.cc-code [data-mp-fermer]'); await pause(700);
@@ -356,7 +393,7 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (action === 'pass') { // le Pass Lutteur sur le monde (étape C) : le chemin des paliers, un palier en grand
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         const tientP = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
         verifier(await p.$('.pa-pass') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : le Pass ne s'ouvre pas sur le monde`);
         verifier((await p.$$('.pa-chemin .pa-ligne')).length > 0 && await tientP(), `${ou} → ${boutons[i]} : le chemin du pass est vide, ou déborde`);
@@ -380,7 +417,7 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (action === 'club') { // Mon Club sur le monde (étape C) : le mur des places, ou le chemin des paliers
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         const tientC = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
         verifier(await p.$('.cm-club') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : Mon Club ne s'ouvre pas sur le monde`);
         verifier(await tientC(), `${ou} → ${boutons[i]} : Mon Club déborde de l'écran`);
@@ -422,7 +459,7 @@ async function essayerLieu(lieu) {
         continue;
       }
       if (action === 'equipe') { // le tapis de l'équipe (étape C) : « Mon équipe » sur le monde
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(await p.$('.me-tapis'), `${ou} → ${boutons[i]} : le tapis de l'équipe ne s'ouvre pas`);
         verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
         const tient = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
@@ -467,7 +504,7 @@ async function essayerLieu(lieu) {
       if (['rivalMonde', 'rivalMondeEquipe'].includes(action)) continue; // le Rival lance un vrai combat (règles testées dans tests/rival)
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
-        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
         verifier(!(await carte()), `${ou} → ${boutons[i]} : la petite fenêtre reste sous la fenêtre du jeu`);
         await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-${action}`);
@@ -488,7 +525,7 @@ async function essayerLieu(lieu) {
         await pause(700); await photo(`${lieu.id}-${o.id}-ouverture`);
         await p.evaluate(() => window.__monde.refermer());
       }
-      await (await p.$$('.monde-carte .mc-choix button'))[i].tap();
+      await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap();
       await pause(cadeau ? 1600 : 1800);
       if (cadeau) { // le cadeau du jour : l'animation de la récompense, puis plus de cadeau ni d'alerte
         verifier(await p.$('.revelation'), `${ou} : l'animation du cadeau ne s'ouvre pas`);
@@ -509,7 +546,7 @@ async function essayerLieu(lieu) {
           console.log('compteur de pièces :', JSON.stringify(gain));
           verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 8 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
           await photo(`${lieu.id}-${o.id}-pieces`);
-          await pause(3600); verifier(!(await p.$('.monde-piece, .monde-gain.gagne')), `${ou} : le compteur de pièces ne se pose pas`);
+          verifier(await p.waitForFunction(() => !document.querySelector('.monde-piece, .monde-gain.gagne'), null, { timeout: 8000 }).then(() => true, () => false), `${ou} : le compteur de pièces ne se pose pas`);
         }
         const figeApres = await etat();
         verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);
@@ -519,7 +556,7 @@ async function essayerLieu(lieu) {
         if (carteGagnee) { await passerCartes(); await pause(500); }
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
-        verifier((await p.$$('.monde-carte .mc-choix button')).length === 0, `${ou} : le cadeau est encore proposé`);
+        verifier((await p.$$('.monde-carte .mc-choix button:not(.mc-passer)')).length === 0, `${ou} : le cadeau est encore proposé`);
         verifier(!(await alertes()).some((t) => t.includes(o.nom)), `${ou} : l'alerte reste après le cadeau`);
         await photo(`${lieu.id}-${o.id}-apres-cadeau`);
         vus.choix++;
@@ -557,6 +594,8 @@ async function entrerEtEssayer(b) {
 }
 const bilan = async () => {
   console.log(JSON.stringify({ vus, annonces: [...annonces], defauts, sorties, erreurs }, null, 1));
+  if (process.env.PROFIL) console.log('Profil :', JSON.stringify(profil, null, 1));
+  console.log(`Durée : ${Math.round((Date.now() - DEBUT) / 1000)} s, dont ${Math.round(tempsPauses / 1000)} s de pauses (${nbPauses} pauses).`);
   if (sorties.length) console.error('ALERTE : des appels sont sortis vers l\'extérieur (bloqués). À corriger avant tout.');
   await navigateur.close();
   process.exit(sorties.length || erreurs.length || defauts.length ? 1 : 0);
@@ -608,7 +647,7 @@ if (process.env.MYSTERE) {
   const loin = [-4, -2, 0, 2, 4].flatMap((x) => [-2, 0, 2, 4].map((z) => ({ x, z })))
     .map((c) => ({ ...c, d: Math.min(...salle.objets.map((o) => Math.hypot(o.porte.x - c.x, o.porte.z - c.z))) })).sort((a, b) => b.d - a.d)[0];
   const alerte = (id) => p.evaluate((i) => [...document.querySelectorAll('.monde-etiquette.alerte')].some((e) => e.dataset.id === i || e.textContent.includes(i)), id);
-  const choixCarte = () => p.$$eval('.monde-carte .mc-choix button', (bs) => bs.map((b) => b.dataset.action ?? b.textContent.trim()));
+  const choixCarte = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (bs) => bs.map((b) => b.dataset.action ?? b.textContent.trim()));
   const mystere = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere ?? null);
 
   console.log('alertes île :', await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent.trim())));
@@ -620,16 +659,16 @@ if (process.env.MYSTERE) {
   await va(darius.porte); await pause(400);
   verifier((await choixCarte()).join() === 'felicitation', 'Darius : ne propose pas (seulement) ses félicitations : ' + (await choixCarte()).join());
   await controle('Darius félicite'); await photo('mystere-felicitations');
-  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('felicitations');
+  await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await ouvrirSachet('felicitations');
   verifier((await mystere())?.felicitees > 0, 'Félicitations : pas enregistrées');
   // 2. Lui reparler : la quête mystère.
   await va(loin); await va(darius.porte); await pause(400);
   verifier((await choixCarte()).join() === 'mystere,mysterePlusTard', 'Darius : ne propose pas sa quête mystère (avec « Plus tard ») : ' + (await choixCarte()).join());
   await controle('Darius propose'); await photo('mystere-proposition');
-  await p.tap('.monde-carte .mc-choix button'); await pause(600);
+  await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await pause(600);
   verifier((await mystere())?.enCours?.progres === 0, 'Quête mystère : pas lancée');
   await controle('Quête acceptée'); await photo('mystere-acceptee');
-  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  await fermerCarte(); await pause(400);
   verifier(!(await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent))).some((t) => t.includes('Darius')), 'Darius : encore en alerte pendant la quête');
   // 3. Tableau des quêtes : la quête y est.
   await p.evaluate(() => { location.hash = '#quetes'; }); await pause(1500); await fermerAnnonces('Quêtes');
@@ -665,7 +704,7 @@ if (process.env.MYSTERE) {
   await p.tap('.monde-carte .mc-choix button[data-action="oeuf"]'); await pause(500);
   verifier(/0\/3/.test((await p.textContent('.monde-carte')) ?? ''), 'JARVIS : l\'œuf ne montre pas l\'avancée');
   await photo('mystere-jarvis-oeuf');
-  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  await fermerCarte(); await pause(400);
   // 7. Quête réussie : Darius en alerte, il remet la récompense.
   await p.evaluate(() => window.__mystere(3)); await pause(500);
   verifier((await p.$$eval('.monde-etiquette.alerte', (e) => e.map((x) => x.textContent))).some((t) => t.includes('club')), 'Maison du club : pas d\'alerte quand la quête est réussie');
@@ -673,7 +712,7 @@ if (process.env.MYSTERE) {
   await va(darius.porte); await pause(400);
   verifier((await choixCarte()).join() === 'mystereRecompense', 'Darius : ne remet pas la récompense : ' + (await choixCarte()).join());
   await photo('mystere-reussie');
-  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('recompense');
+  await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await ouvrirSachet('recompense');
   const fin = await mystere();
   verifier(fin?.enCours === null && fin?.faites?.length === 1, 'Quête mystère : pas rangée dans les quêtes faites');
   await va(loin); await va(darius.porte); await pause(400);
@@ -686,7 +725,7 @@ if (process.env.MYSTERE) {
   await va(facteur.porte); await pause(400);
   verifier((await choixCarte()).join() === 'cadeauPerso', 'Facteur : ne propose pas (seulement) son cadeau : ' + (await choixCarte()).join());
   await controle('Facteur, cadeau'); await photo('mystere-facteur-cadeau');
-  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('facteur');
+  await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await ouvrirSachet('facteur');
   verifier((await choixCarte()).join() === 'mystere,mysterePlusTard', 'Facteur : ne propose pas sa quête juste après son cadeau : ' + (await choixCarte()).join());
   await controle('Facteur, quête'); await photo('mystere-facteur-quete');
   // « Plus tard » : il retrouve sa fenêtre habituelle.
@@ -707,7 +746,7 @@ if (process.env.MYSTERE) {
   await va(forge.porte); await p.tap('.monde-bulle'); await pause(900);
   await va(forgeron.porte); await pause(400);
   verifier((await choixCarte()).join() === 'cadeauPerso', 'Forgeron : ne propose pas (seulement) son cadeau : ' + (await choixCarte()).join());
-  await p.tap('.monde-carte .mc-choix button'); await ouvrirSachet('forgeron');
+  await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await ouvrirSachet('forgeron');
   verifier(!(await choixCarte()).includes('mystere'), 'Forgeron : propose sa quête alors que le joueur est encore devant lui');
   verifier((await mystere())?.aQuitter?.includes('forge-forgeron'), 'Forgeron : pas noté comme « à quitter »');
   await va(atelier.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(2500);
@@ -719,7 +758,7 @@ if (process.env.MYSTERE) {
   await p.tap('.monde-carte .mc-choix button[data-action="mystere"]'); await pause(600);
   verifier((await mystere())?.enCours?.id === 'marteau-champion', 'Forgeron : quête pas lancée');
   await photo('mystere-forgeron-acceptee');
-  await p.tap('.monde-carte .monde-croix'); await pause(400);
+  await fermerCarte(); await pause(400);
   // Une seule quête à la fois : le facteur ne propose plus la sienne tant que celle du forgeron est en cours.
   await va(atelier.objets.find((x) => x.sortie).porte); await p.tap('.monde-bulle'); await pause(900);
   await va(facteur.porte); await pause(400);
@@ -785,7 +824,7 @@ if (process.env.YALOUZ) {
   const forain = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-evenement-2');
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   await allerScene('boutique'); await va(forain.porte); await pause(500);
-  const boutons = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent.trim()));
+  const boutons = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent.trim()));
   const choix = await p.$('.monde-carte .mc-choix button:has-text("Stand Yalouz")');
   console.log('forain :', JSON.stringify(boutons), (await p.textContent('.monde-carte'))?.replace(/\s+/g, ' ').slice(0, 330));
   verifier(choix, 'Stand Yalouz : le forain ne le propose pas');
@@ -946,7 +985,7 @@ if (process.env.PONT) {
   await p.tap('.monde-bulle'); await pause(1200);
   verifier((await etat()).lieu === 'pont-montagne', 'Pont : on n\'arrive pas sur le pont');
   await photo('pont-debut');
-  // Tengiz : sa fenêtre s'impose, sans croix, et ne se ferme pas en touchant à côté.
+  // Tengiz : sa fenêtre s'impose (pas de grande croix, seulement la petite croix « Refuser ») et ne se ferme pas en touchant à côté.
   const tengiz = obj(pont, 'fantome-tengiz');
   await va(tengiz.porte); await pause(600);
   const bouton = () => p.$('.monde-carte .mc-choix button[data-action="gardien"]');
@@ -957,10 +996,12 @@ if (process.env.PONT) {
   verifier(/40 pièces et un objet/.test((await p.textContent('.monde-carte')) ?? ''), 'Pont : Tengiz n\'annonce pas ses 40 pièces et son objet');
   await controle('Pont, Tengiz'); await photo('pont-tengiz');
   const avant = await etat(), piecesAvant = (await sauve()).dollars;
-  await (await bouton()).tap(); await pause(2500);
-  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Pont : le combat ne démarre pas'));
-  await photo('pont-combat');
-  let fin = null;
+  let fin = await passerCombat('Pont');
+  if (!fin) {
+    await (await bouton()).tap(); await pause(2500);
+    await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Pont : le combat ne démarre pas'));
+    await photo('pont-combat');
+  }
   for (let i = 0; i < 400 && !fin; i++) {
     fin = await p.evaluate(() => {
       const texte = document.querySelector('#app')?.textContent ?? '';
@@ -1056,17 +1097,19 @@ if (process.env.NATIONS) {
   verifier(/40 pièces si tu gagnes/.test((await p.textContent('.monde-carte')) ?? ''), 'Route : Cocoach n\'annonce pas ses 40 pièces');
   await controle('Route, Cocoach'); await photo('route-cocoach');
   const piecesAvant = (await sauve()).dollars;
-  await (await bouton()).tap(); await pause(800);
-  const cartes = await p.$$('[data-choix-lutteur]');
-  console.log('Route, lutteurs au choix :', cartes.length);
-  verifier(cartes.length >= 2, `Route : pas de choix du lutteur (${cartes.length} carte)`);
-  await controle('Route, choix du lutteur'); await photo('route-choix');
-  const choisi = cartes.length ? await cartes[cartes.length - 1].getAttribute('data-choix-lutteur') : null;
-  if (cartes.length) await cartes[cartes.length - 1].tap();
-  await pause(2500);
-  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Route : le combat ne démarre pas'));
-  await photo('route-combat');
-  let fin = null;
+  let fin = await passerCombat('Route'), choisi = null;
+  if (!fin) {
+    await (await bouton()).tap(); await pause(800);
+    const cartes = await p.$$('[data-choix-lutteur]');
+    console.log('Route, lutteurs au choix :', cartes.length);
+    verifier(cartes.length >= 2, `Route : pas de choix du lutteur (${cartes.length} carte)`);
+    await controle('Route, choix du lutteur'); await photo('route-choix');
+    choisi = cartes.length ? await cartes[cartes.length - 1].getAttribute('data-choix-lutteur') : null;
+    if (cartes.length) await cartes[cartes.length - 1].tap();
+    await pause(2500);
+    await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Route : le combat ne démarre pas'));
+    await photo('route-combat');
+  }
   for (let i = 0; i < 400 && !fin; i++) {
     fin = await p.evaluate(() => {
       const texte = document.querySelector('#app')?.textContent ?? '';
@@ -1105,12 +1148,12 @@ if (process.env.NATIONS) {
   const ami = obj('nations-cocoach');
   await va(ami.porte); await pause(600);
   const feliciter = () => p.$('.monde-carte .mc-choix button[data-action="nations"]');
-  verifier(await feliciter(), `Route : Cocoach ne propose pas ses félicitations (${await p.textContent('.monde-carte').catch(() => 'pas de fenêtre')})`);
+  verifier(await feliciter(), `Route : Cocoach ne propose pas ses félicitations (${await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => 'pas de fenêtre')})`);
   await controle('Route, Cocoach félicite'); await photo('route-felicite-avant');
   const p0 = (await sauve()).dollars;
   if (await feliciter()) await (await feliciter()).tap();
   await pause(700);
-  const s1 = await sauve(), texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+  const s1 = await sauve(), texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
   console.log('Route, félicitations :', p0, '→', s1.dollars, '|', texte.slice(0, 220));
   verifier(s1.dollars === p0 + 40 && s1.routeNations === 2, `Route : deux nations = 40 pièces et la sauvegarde (${p0} → ${s1.dollars}, ${s1.routeNations})`);
   verifier(/astuce/i.test(texte), 'Route : pas d\'astuce dans les félicitations');
@@ -1123,7 +1166,7 @@ if (process.env.NATIONS) {
   // L'entrée, au bout du chemin : elle ouvre la Carrière dans la fenêtre du monde.
   await va(obj('nations-entree').porte); await pause(600);
   await photo('route-bout');
-  const ouvrir = await p.$('.monde-carte .mc-choix button') ?? await p.$('.monde-bulle');
+  const ouvrir = await p.$('.monde-carte .mc-choix button:not(.mc-passer)') ?? await p.$('.monde-bulle');
   verifier(ouvrir, 'Route : rien à toucher à l\'entrée de la Route');
   if (ouvrir) await ouvrir.tap();
   await pause(1500);
@@ -1160,7 +1203,7 @@ if (process.env.ILE_EVENEMENT) {
   let ouverts = 0;
   for (const s of stands) {
     await va(s.porte); await pause(500);
-    const panneau = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const panneau = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
     const ouvert = /ouvert !/.test(panneau);
     verifier(/ouvert !|fermé/.test(panneau), `Île d'événement : le comptoir ${s.id} n'a pas de panneau (${panneau.slice(0, 80)})`);
     await photo(s.id); await fermer();
@@ -1172,8 +1215,8 @@ if (process.env.ILE_EVENEMENT) {
     for (const f of forains) {
       await va({ x: 0, z: 2 }); await pause(200);
       await va(f.porte); await pause(600);
-      const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
-      const choix = await p.$$('.monde-carte .mc-choix button');
+      const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
+      const choix = await p.$$('.monde-carte .mc-choix button:not(.mc-passer)');
       console.log(`  ${s.id} ${ouvert ? 'ouvert' : 'fermé'} · ${f.id} :`, texte.slice(0, 260).replace(/\s+/g, ' '), `[${choix.length} choix]`);
       if (ouvert) {
         verifier(texte.length > 30 && choix.length >= 1 && choix.length <= 2, `Île d'événement : ${f.id} devrait parler et proposer son stand (${choix.length} choix)`);
@@ -1187,7 +1230,7 @@ if (process.env.ILE_EVENEMENT) {
   const premier = fete.objets.find((x) => /evenement-(jo|marwan|yalouz)$/.test(x.id) && presents.includes(x.nom));
   if (premier) {
     await va({ x: 0, z: 2 }); await va(premier.porte); await pause(600);
-    const b = await p.$('.monde-carte .mc-choix button');
+    const b = await p.$('.monde-carte .mc-choix button:not(.mc-passer)');
     if (b) { await b.tap(); await pause(1500); verifier(await p.$('[data-boutique-objets]'), `Île d'événement : ${premier.id} n'ouvre pas le rayon des objets`); await controle(`Île d'événement, rayon de ${premier.id}`); await photo('evenement-rayon'); }
     await p.evaluate(() => (document.querySelector('.monde-section .monde-croix') ?? document.querySelector('[data-fermer-section]') ?? document.querySelector('.monde-croix'))?.click()); await pause(800);
   }
@@ -1316,7 +1359,7 @@ if (process.env.SAC) {
   const apres = await lire();
   verifier(apres.equipe.lutteurs.includes(club0[0]) && !apres.equipe.lutteurs.includes(sortie), `Sac : l'équipe n'a pas changé (${apres.equipe.lutteurs.join(' | ')})`);
   verifier(apres.club.includes(sortie) && !apres.club.includes(club0[0]), `Sac : la carte sortie n'est pas retournée au Club (${apres.club.join(' | ')})`);
-  verifier(/Échange fait/.test((await p.textContent('.note').catch(() => '')) ?? ''), 'Sac : pas de message après l\'échange');
+  verifier(/Échange fait/.test((await p.textContent('.note', { timeout: 1500 }).catch(() => '')) ?? ''), 'Sac : pas de message après l\'échange');
   await controle('Sac, après échange'); await photo('sac-apres');
   await p.tap('[data-sac-fermer]'); await pause(400);
   verifier(!(await p.$('[data-sac]')), 'Sac : la fenêtre ne se ferme pas');
@@ -1324,7 +1367,7 @@ if (process.env.SAC) {
   await allerScene('fantome-pedro');
   const fantome = lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id.startsWith('fantome-'));
   await va(fantome.porte); await pause(700);
-  const choix = await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
+  const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent));
   verifier(choix.join(' | ') === 'Commencer avec mon coach | Faire intervenir mon équipe', `Sac : choix du fantôme inattendus (${choix.join(' | ')})`);
   await controle('Sac, défi du fantôme'); await photo('sac-fantome');
   await p.tap('.monde-carte .mc-choix button[data-action="gardienEquipe"]'); await pause(700);
@@ -1351,7 +1394,7 @@ if (process.env.SAC) {
     const avant = await lire();
     await bouton.tap(); await pause(600);
     // Un paquet peut donner plusieurs cartes nouvelles : la suivante est alors proposée à son tour, jamais la même.
-    const suite = (await p.textContent('.monde-carte p').catch(() => '')) ?? '';
+    const suite = (await p.textContent('.monde-carte p', { timeout: 1500 }).catch(() => '')) ?? '';
     verifier(suite !== texte, `${quoi} : la même carte est proposée deux fois`);
     if (suite) console.log(`  ${quoi}, ensuite :`, suite);
     return { avant, apres: await lire() };
@@ -1367,9 +1410,9 @@ if (process.env.SAC) {
 // VOYAGE=1 : le voyage rapide. Le bouton « Carte », la navette d'une île à l'autre, le retour par le quai, et le
 // Calendrier des bateaux au Port.
 if (process.env.VOYAGE) {
-  const texteCarte = async () => ((await p.textContent('.monde-carte p').catch(() => '')) ?? '');
-  const boutons = () => p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
-  const choisir = async (nom) => { const l = await p.$$('.monde-carte .mc-choix button'); for (const b of l) if ((await b.textContent()) === nom) { await b.tap(); await pause(1500); return true; } return false; };
+  const texteCarte = async () => ((await p.textContent('.monde-carte p', { timeout: 1500 }).catch(() => '')) ?? '');
+  const boutons = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent));
+  const choisir = async (nom) => { const l = await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'); for (const b of l) if ((await b.textContent()) === nom) { await b.tap(); await pause(1500); return true; } return false; };
   const fermer = async () => { await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(300); };
   const regler = async (ponts) => {
     await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.ponts = v; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; }, ponts);
@@ -1427,9 +1470,9 @@ if (process.env.VOYAGE) {
 // ARBITRE=1 : les deux arbitres. Au dojo, l'arbitre du club : ses sujets, une leçon, la suite, le retour aux sujets.
 // Sur l'Île Compétition, l'arbitre des tournois : la question du jour, une réponse, puis l'explication quand on lui reparle.
 if (process.env.ARBITRE) {
-  const texteCarte = async () => ((await p.textContent('.monde-carte p').catch(() => '')) ?? '');
-  const boutons = () => p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent));
-  const toucher = async (i) => { await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(500); };
+  const texteCarte = async () => ((await p.textContent('.monde-carte p', { timeout: 1500 }).catch(() => '')) ?? '');
+  const boutons = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent));
+  const toucher = async (i) => { await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(500); };
   // Le dojo.
   await allerScene('club');
   verifier((await etat()).lieu === 'club', `Arbitre : pas entré au dojo (${(await etat()).lieu})`);
@@ -1510,7 +1553,7 @@ if (process.env.ILES) {
     verifier(gardiens.length === nb, `Îles : ${idPont} a ${gardiens.length} fantômes au lieu de ${nb}`);
     const premier = [...gardiens].sort((a, b) => b.z - a.z)[0];
     await va(premier.porte); await pause(600);
-    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
     verifier(await p.$('.monde-carte .mc-choix button[data-action="gardien"]'), `Îles : ${premier.id} ne lance pas son défi`);
     verifier(gain.test(texte), `Îles : ${premier.id} n'annonce pas sa récompense (${texte.slice(-80)})`);
     console.log(`  ${idPont} · ${premier.id} :`, texte.slice(0, 200).replace(/\s+/g, ' '));
@@ -1530,7 +1573,7 @@ if (process.env.ILES) {
       await va({ x: 0, z: 6 }); await va(b.porte); await pause(600);
       const fenetre = await p.$('.monde-carte');
       verifier(fenetre, `Îles : ${b.id} n'ouvre pas sa fenêtre`);
-      const choix = await p.$('.monde-carte .mc-choix button');
+      const choix = await p.$('.monde-carte .mc-choix button:not(.mc-passer)');
       if (b.ecran && choix) {
         await choix.tap(); await pause(1600);
         verifier(await p.evaluate((h) => location.hash.startsWith(h), b.ecran), `Îles : ${b.id} n'ouvre pas ${b.ecran} (${await p.evaluate(() => location.hash)})`);
@@ -1557,7 +1600,7 @@ if (process.env.ILES) {
     await allerScene('montagne');
     for (const id of ['montagne-yalouz', 'montagne-yanis']) {
       await va({ x: 0, z: 14 }); await va(montagne.objets.find((x) => x.id === id).porte); await pause(600);
-      const t = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+      const t = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
       verifier(/conseil/i.test(t), `Île Montagne : ${id} ne donne pas de conseil (${t.slice(0, 60)})`);
       await controle(`Île Montagne, ${id}`); await photo(id); await fermer();
     }
@@ -1575,42 +1618,46 @@ if (process.env.LUTTEURS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const weekend = [0, 6].includes(new Date().getDay());
   const bouton = () => p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]');
-  const devant = async (f) => { await va({ x: 0, z: 14 }); await va(f.porte); await pause(500); };
+    const devant = async (f) => { await va({ x: 0, z: 14 }); await p.waitForFunction(() => !document.querySelector('.monde-carte'), null, { timeout: 3000 }).catch(() => {}); // Les fantômes se promènent : le robot va là où le fantôme est en ce moment, et réessaie s'il a bougé entre-temps.
+    for (let k = 0; k < 4; k++) { await va((await p.evaluate((id) => window.__porte?.(id) ?? null, f.id)) ?? f.porte); if (await p.waitForSelector('.monde-carte', { timeout: 1500 }).then(() => true, () => false)) break; }
+    await pause(300); };
   verifier(fantomes.length === 5, `Île des Lutteurs : ${fantomes.length} fantômes au lieu de 5`);
   await allerScene('lutteurs'); await pause(1200);
   await controle('Île des Lutteurs'); await photo('lutteurs-ile');
   let prets = 0; const noms = new Set();
   for (const f of fantomes) {
     await devant(f);
-    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
     verifier(texte.length > 20, `Île des Lutteurs : ${f.id} ne dit rien`);
     noms.add(await p.evaluate(() => document.querySelector('.monde-carte b, .monde-carte h2, .monde-carte .mc-nom')?.textContent ?? ''));
     const pret = !!(await bouton());
     console.log(f.id, pret ? 'ACCEPTE' : 'refuse', ':', texte.slice(0, 130));
     verifier(pret || /Pas aujourd/.test(texte), `Île des Lutteurs : ${f.id} refuse sans dire « pas aujourd'hui »`);
     if (pret) { prets++; await controle(`Île des Lutteurs, ${f.id}`); await photo('lutteurs-fantome-du-jour'); } else if (f === fantomes[0] || prets === 0) await photo(`lutteurs-refus-${f.id}`);
-    await p.tap('.monde-carte .monde-croix').catch(() => {}); await pause(300);
+    await fermerCarte().catch(() => {}); await pause(300);
   }
   verifier(prets === (weekend ? 5 : 1), `Île des Lutteurs : ${prets} fantôme(s) acceptent le combat (attendu : ${weekend ? 5 : 1})`);
   verifier(noms.size === 5, `Île des Lutteurs : les cinq fantômes n'ont pas cinq pseudos différents (${[...noms].join(', ')})`);
   const panneau = lieuIle.objets.find((x) => x.id === 'lutteurs-panneau');
   await va({ x: 0, z: 18 }); await va(panneau.porte); await pause(500);
-  const affiche = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+  const affiche = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
   console.log('Panneau :', affiche.slice(0, 400));
   verifier(/Cette semaine : 0 sur 5/.test(affiche), 'Île des Lutteurs : le panneau ne donne pas le compte de la semaine');
   await controle('Île des Lutteurs, panneau'); await photo('lutteurs-panneau');
   // Le dernier fantôme de la semaine (scène d'essai : quatre déjà battus).
   await allerScene('lutteurs-cadeau'); await pause(1200);
   let dernier = null;
-  for (const f of fantomes) { await devant(f); if (await bouton()) { dernier = f; break; } await p.tap('.monde-carte .monde-croix').catch(() => {}); await pause(200); }
+  for (const f of fantomes) { await devant(f); if (await bouton()) { dernier = f; break; } await fermerCarte().catch(() => {}); await pause(200); }
   verifier(dernier, 'Île des Lutteurs (dernier fantôme) : aucun fantôme n\'accepte le combat');
   if (dernier) {
     const avant = await sauve();
     await photo('lutteurs-dernier');
-    await (await bouton()).tap(); await pause(2500);
-    await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Île des Lutteurs : le combat ne démarre pas'));
-    await photo('lutteurs-combat');
-    let fin = null;
+    let fin = await passerCombat('Île des Lutteurs');
+    if (!fin) {
+      await (await bouton()).tap(); await pause(2500);
+      await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Île des Lutteurs : le combat ne démarre pas'));
+      await photo('lutteurs-combat');
+    }
     for (let i = 0; i < 900 && !fin; i++) {
       fin = await p.evaluate(() => {
         const texte = document.querySelector('#app')?.textContent ?? '';
@@ -1646,7 +1693,7 @@ if (process.env.LUTTEURS) {
     const ou = await etat();
     verifier(ou && ou.lieu === 'lutteurs', `Île des Lutteurs : pas revenu sur l'île après le combat (${JSON.stringify(ou)})`);
     await devant(dernier);
-    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
     console.log('Après le combat :', texte.slice(0, 160));
     if (fin === 'gagne' || !weekend) verifier(!(await bouton()), 'Île des Lutteurs : le fantôme propose encore un combat après celui du jour');
     await controle('Île des Lutteurs, après le combat'); await photo('lutteurs-apres');
@@ -1666,11 +1713,12 @@ if (process.env.MALIK) {
   verifier((await p.textContent('.monde-carte'))?.includes('Affrontement 1 sur 5'), 'Malik : il n\'annonce pas l\'affrontement 1 sur 5');
   await controle('Malik'); await photo('malik-fenetre');
   const avant = await etat(), piecesAvant = (await sauve()).dollars;
-  await (await bouton()).tap(); await pause(2500);
-  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Malik : le combat ne démarre pas'));
-  await photo('malik-combat');
-  // Jouer le combat : on remplit la séquence avec la première action possible, on valide, jusqu'à l'écran de fin.
-  let fin = null;
+  let fin = await passerCombat('Malik');
+  if (!fin) {
+    await (await bouton()).tap(); await pause(2500);
+    await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Malik : le combat ne démarre pas'));
+    await photo('malik-combat');
+  }
   for (let i = 0; i < 400 && !fin; i++) {
     fin = await p.evaluate(() => {
       const texte = document.querySelector('#app')?.textContent ?? '';
@@ -1694,7 +1742,7 @@ if (process.env.MALIK) {
     verifier(!(apresFin.malik?.victoires), 'Malik : une défaite a été comptée');
     verifier(apresFin.dollars === piecesAvant, 'Malik : des pièces données après une défaite');
   }
-  verifier(await p.$('[data-revanche]'), 'Malik : pas de bouton pour l\'affronter à nouveau');
+  if (JOUER_COMBATS) verifier(await p.$('[data-revanche]'), 'Malik : pas de bouton pour l\'affronter à nouveau');
   // Retour au monde : au même endroit, dans la Maison du club.
   for (let i = 0; i < 8 && (await p.evaluate(() => location.hash !== '#monde' || !window.__monde || !document.querySelector('.monde-toile'))); i++) {
     await p.evaluate(() => { const vis = [...document.querySelectorAll('button, a')].filter((x) => x.offsetParent !== null && !x.disabled && !x.matches('[data-revanche]')); const b = vis.find((x) => /retour|continuer|monde|quitter|accueil|fermer|ok/i.test(x.textContent)); if (b) b.click(); });
@@ -1708,7 +1756,7 @@ if (process.env.MALIK) {
     await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const j = (() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; })(); c.malik = { jour: j, victoires: v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, victoires);
     await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
     if ((await etat()).lieu !== 'club') await entrer(); else { await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500); }
-    const texte = (await p.textContent('.monde-carte').catch(() => '')) ?? '';
+    const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
     console.log(nom, ':', texte.slice(0, 200));
     verifier(texte.includes(attendu), `Malik (${victoires} victoires) : « ${attendu} » absent de sa fenêtre`);
     verifier(!!(await bouton()) === (victoires < 5), `Malik (${victoires} victoires) : son bouton n'est pas dans le bon état`);
@@ -1821,12 +1869,12 @@ if (await p.$('.monde-darius:not([hidden])')) {
   await p.tap('.monde-darius'); await pause(500);
   verifier(await p.$('.monde-carte .mc-portrait'), 'Darius : pas de portrait dans sa fenêtre');
   await controle('Darius'); await photo('darius-conseil');
-  if (await p.$('.monde-carte .mc-choix button')) { // son conseil mène à une section
-    await p.tap('.monde-carte .mc-choix button'); await pause(1800);
+  if (await p.$('.monde-carte .mc-choix button:not(.mc-passer)')) { // son conseil mène à une section
+    await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await pause(1800);
     verifier(await fenetreOuverte(), 'Darius : son choix n\'ouvre pas la fenêtre');
     await photo('darius-choix');
     await croixSection('Darius');
-  } else { await p.tap('.monde-carte .monde-croix'); await pause(300); }
+  } else { await fermerCarte(); await pause(300); }
 }
 });
 
@@ -1834,7 +1882,7 @@ if (await p.$('.monde-darius:not([hidden])')) {
 
 // Un combat : plein écran (le monde s'arrête), puis retour au monde, au même endroit.
 // DEFI=1 : le combat est lancé par le personnage du Défi du jour, sur la place (sinon : un combat rapide).
-await etape(process.env.DEFI ? 'combat du Défi du jour' : 'combat', async () => {
+if (JOUER_COMBATS || process.env.COMBAT_SEUL) await etape(process.env.DEFI ? 'combat du Défi du jour' : 'combat', async () => {
 const defiPerso = process.env.DEFI ? ile.objets.find((x) => x.id === 'defi') : null;
 if (defiPerso) { await va(defiPerso.porte); await pause(400); }
 const avantCombat = await etat();

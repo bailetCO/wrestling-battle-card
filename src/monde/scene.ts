@@ -42,9 +42,13 @@ const SOL = 0.88; // hauteur du sol où marche le personnage
 export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}): MondeLance {
   const R = REGLES.monde;
   // ---------- Rendu ----------
-  const rendu = new THREE.WebGLRenderer({ antialias: true });
-  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  rendu.shadowMap.enabled = true;
+  // Image légère pour le robot de test (Corentin, 09/12/2026) : il dessine le monde sans carte graphique. Pour lui
+  // seulement (window.__robot, posé par outils/apercu-jeu/essai.mjs) : image deux fois plus petite, sans lissage ni
+  // ombres. Les joueurs gardent l'image complète.
+  const leger = !!(window as unknown as { __robot?: boolean }).__robot;
+  const rendu = new THREE.WebGLRenderer({ antialias: !leger });
+  rendu.setPixelRatio(leger ? 0.5 : Math.min(window.devicePixelRatio || 1, 2));
+  rendu.shadowMap.enabled = !leger;
   rendu.shadowMap.type = THREE.PCFSoftShadowMap;
   rendu.domElement.className = 'monde-toile';
   conteneur.append(rendu.domElement);

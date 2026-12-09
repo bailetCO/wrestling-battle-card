@@ -837,3 +837,7 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   en bas, la barre de boutons sous le pouce (Menus, Sac, Quêtes…).
 - **Robot de test** : à accélérer (image légère, attentes sur condition au lieu de pauses fixes, combats passés, photos
   seulement en cas de défaut). Pas de contrôle général avant que le jeu soit plus abouti (modèles 3D intégrés).
+- **Robot accéléré, fait (09/12/2026)** : île 20 min → 66 s, maisons 25 à 65 s, essais avec combat 9 à 17 s. Causes
+  trouvées : une lecture qui attendait 30 s à chaque élément (la plus grosse), l'image du monde trop lourde sans carte
+  graphique (3 → 60 images/s avec l'image légère du robot, `window.__robot`), les combats joués en entier. Les
+  personnages se promènent : le robot lit leur place en direct (`window.__porte`). Réglages en tête de `essai.mjs`.

@@ -101,6 +101,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#scenes') o
   id: l.id, objets: l.objets.map((b) => ({ id: b.id, nom: b.nom, porte: b.porte, interieur: b.interieur ?? null, sortie: !!b.sortie, fenetre: ouvreFenetre(b), choix: choixDe(b) })),
 }));
 
+// Les personnages se promènent : la place d'un élément en ce moment (la liste ci-dessus garde celle du départ).
+(window as unknown as { __porte?: unknown }).__porte = (id: string) => { for (const l of Object.values(LIEUX)) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.porte.x, z: b.porte.z }; } return null; };
+
 (window as unknown as { __scenes?: unknown }).__scenes = SCENES.map((s) => ({ id: s.id, lieu: s.lieu ?? null, objet: s.objet ?? null, apres: s.apres ?? null }));
 
 void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
