@@ -498,5 +498,6 @@
   {"id": "expressions-darius", "niveau": "darius-expressions", "fichier": "generations/monde-expressions/darius-expressions.png", "date": "2026-12-08T22:50"},
   {"id": "expressions-jasur", "niveau": "jasur-expressions", "fichier": "generations/monde-expressions/jasur-expressions.png", "date": "2026-12-08T22:50"},
   {"id": "expressions-2-bakary", "niveau": "bakary-expressions-2", "fichier": "generations/monde-expressions/bakary-expressions-2.png", "date": "2026-12-08T23:03"},
-  {"id": "expressions-2-darius", "niveau": "darius-expressions-2", "fichier": "generations/monde-expressions/darius-expressions-2.png", "date": "2026-12-08T23:03"}
+  {"id": "expressions-2-darius", "niveau": "darius-expressions-2", "fichier": "generations/monde-expressions/darius-expressions-2.png", "date": "2026-12-08T23:03"},
+  {"id": "expressions-almaz", "niveau": "almaz-expressions", "fichier": "generations/monde-expressions/almaz-expressions.png", "date": "2026-12-08T22:56"}
 ]
