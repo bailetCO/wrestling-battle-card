@@ -1552,10 +1552,10 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     parfois +2 % ou +5 %) ou un objet de lutteur classique (niveau II : 25 % dans le rare, 50 % dans l'épique). Chances par
     carte affichées dans la Boutique ; Champion du Monde : **5 %** par carte dans le Beach rare, **8 %** dans le Beach épique
     (Corentin, 08/12/2026), jamais dans le Beach classique. Prix validés : 80, 200 et 400 pièces. Chiffres : `EVENEMENT_BEACH` (config).
-    **Un sachet peint par booster Beach** (`public/ui/boosters/beach-<type>.webp`, listé dans `SACHETS_BEACH_PEINTS`, à générer
-    dans ChatGPT : fiches `beach-sachet-*` du lot Beach) ; en attendant, le sachet ordinaire du même type avec « BEACH ».
+    **Un sachet peint par booster Beach** (`public/ui/boosters/beach-<type>.webp`, listé dans `SACHETS_BEACH_PEINTS`, générés le
+    08/12/2026 : sable doré, turquoise et argent, coucher de soleil violet et or). Icône de l'onglet Beach : `ui/icones/beach.webp`.
 - **Annonce** : Darius présente l'événement une fois (dès le début), avec les chances en booster, les boosters Beach et chaque
-  quête ; Cocoach le taquine. Fond : la scène du coucher de soleil (`histoire.webp`), en attendant un fond de plage.
+  quête ; Cocoach le taquine. Fond : l'arène de plage au coucher du soleil (`ui/fonds/evenement-beach.webp`, 08/12/2026).
 
 ## Objets de lutteur (0.103.0, plan validé par Corentin le 05/12/2026)
 - **Trois emplacements par carte Lutteur, un objet chacun** : un **maillot**, des **écouteurs ou un casque**, et un

@@ -2,16 +2,24 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.124.0';
+export const VERSION = '0.124.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
   {
+    version: '0.124.1',
+    date: '2026-12-09',
+    lignes: [
+      'Correction : les vraies chances de trouver une carte de la Collection classique sont de 25 % dans un booster classique, 50 % dans un rare et 75 % dans un épique.',
+      'La Collection classique compte 17 cartes, et elles sortent toutes en Épique.',
+    ],
+  },
+  {
     version: '0.124.0',
     date: '2026-12-08',
     lignes: [
-      'Boosters : plus de chances de trouver une carte de la Collection classique (20 % dans le classique, 40 % dans le rare, 55 % dans l\'épique).',
+      'Boosters : plus de chances de trouver une carte de la Collection classique (25 % dans le classique, 50 % dans le rare, 75 % dans l\'épique).',
       'Une nouvelle série se prépare pour le mois de janvier… Rendez-vous le 1er janvier !',
     ],
   },

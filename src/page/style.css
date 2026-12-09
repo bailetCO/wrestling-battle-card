@@ -4532,3 +4532,9 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .monde-carte.mc-th-enseigne p { padding: 0 14px; }
 .monde-carte.mc-th-enseigne .mc-choix { padding: 10px 14px 0; }
 .monde-carte.mc-th-enseigne > .monde-croix { top: 6px; background: rgba(6, 17, 39, .55); color: #fff; border-color: #fff; }
+
+/* Sachets peints des boosters Beach (08/12/2026) : sachet centré (bandes symétriques), nom sur une seule ligne dans la
+   bande du bas pour ne pas cacher le badge. */
+[class*="s-beach-"] .sachet-logo, [class*="s-beach-"] .sachet-type, [class*="s-beach-"] .sachet-nb { left: 7% !important; right: 7% !important; }
+[class*="s-beach-"] .sachet-logo { top: 13.6%; }
+[class*="s-beach-"] .sachet-type { white-space: nowrap; font-size: 9.6cqw; letter-spacing: .2cqw; bottom: 11.5%; }
