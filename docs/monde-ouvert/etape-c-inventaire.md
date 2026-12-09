@@ -49,3 +49,7 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 
 - Boutique : **faite en entier** (Boosters, Champions, Buffs, Offres du jour, Objets, stands d'événement, Pièces, Mercato).
 - À suivre : Collection et équipe, Forge et Club, Quêtes et Pass ; puis les sections à préciser avec Corentin (Profil, Classement, Café des lutteurs).
+
+## Fiche d'une carte (fait le 10/12)
+
+- Fiche « carte équipée » sur l'écran du monde (`fiche-monde.ts`, `fenetreFiche` dans `monde.ts`) : ouverte depuis le tapis de l'équipe. Reste à l'ouvrir aussi depuis « Ma collection » quand celle-ci sera en présentoir à ruban + bouton classeur.

@@ -758,7 +758,7 @@ export function miniCarteCollection(l: DefLutteur): string {
 
 // Style de série (Noël) dans la fiche de la carte (Corentin, 02/12/2026) : « Équiper le style Noël » quand
 // le joueur en a un à poser (deux appuis, c'est pour toujours), ou « ✓ habillée » si c'est déjà fait.
-function blocStyleSerie(def: DefLutteur): string {
+export function blocStyleSerie(def: DefLutteur): string {
   if (!possede(S.collection, def.id)) return '';
   const st = S.collection.stylesSerie;
   if (stylePose(st, def.id) === 'noel' && serieDe(def.id) !== 'noel') {
@@ -793,7 +793,7 @@ export function blocStyles(def: DefLutteur): string {
 
 // Illustration de la carte (29/11/2026) : une par rareté atteinte par fusion ; le joueur choisit
 // celle qui s'affiche partout (collection, deck, combat, et chez l'adversaire en combat entre amis).
-function blocIllustrations(def: DefLutteur): string {
+export function blocIllustrations(def: DefLutteur): string {
   const images = apparenceDe(def).images ?? {};
   const dispo = illustrationsDebloquees(S.collection, def.id).filter((n) => images[n]);
   if (dispo.length < 2) return '';
@@ -804,7 +804,7 @@ function blocIllustrations(def: DefLutteur): string {
 }
 
 // Cadres de saison (28/11/2026) : gagnés en fin de saison, posés sur une carte au choix.
-function blocCadres(def: DefLutteur): string {
+export function blocCadres(def: DefLutteur): string {
   const k = S.collection.classement;
   if (nbExemplaires(S.collection, def.id) === 0 || !k.cadres.length) return '';
   const actuel = k.cadreCartes[def.id] ?? '';
@@ -855,7 +855,7 @@ export function fenetreCarteVerrouillee(def: DefLutteur) {
 }
 
 // Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
-function blocBuffs(def: DefLutteur): string {
+export function blocBuffs(def: DefLutteur): string {
   if (!(S.collection.exemplaires[def.id] > 0)) return '';
   const pose = buffDe(S.collection, def.id);
   const posables = buffsPosables(S.collection, def.id);
@@ -896,11 +896,17 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
   brancherObjets(f2, def, () => { refaire(); fenetreCarteCollection(def, monde); });
   brancherEquipeCarte(f2, () => { refaire(); fenetreCarteCollection(def, monde); }, monde?.changer ?? commencerEchange, monde?.utiliser ?? commencerUtilisation);
+  brancherReglagesCarte(f2, def, refaire, () => fenetreCarteCollection(def, monde));
+}
+
+/** Les réglages d'une carte (style de série, buffs, cadre, illustration, style de Champion) : leurs boutons.
+ * `refaire` redessine ce qu'il y a derrière, `rouvrir` réaffiche la fiche. Sert à l'ancienne fiche et à la fiche du monde. */
+export function brancherReglagesCarte(f2: HTMLElement, def: DefLutteur, refaire: () => void, rouvrir: () => void) {
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);
     refaire();
-    fenetreCarteCollection(def, monde);
+    rouvrir();
   }));
   const equiper = f2.querySelector<HTMLButtonElement>('[data-equiper-noel]');
   equiper?.addEventListener('click', () => {
@@ -909,7 +915,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
     if (pb) { equiper.textContent = pb; return; }
     sauver(S.collection);
     refaire();
-    fenetreCarteCollection(def, monde);
+    rouvrir();
   });
   // Buffs : le premier appui prévient (c'est définitif), le second pose le buff.
   f2.querySelectorAll<HTMLButtonElement>('button[data-buff]').forEach((b) =>
@@ -924,7 +930,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
       if (erreur) { b.textContent = erreur; return; }
       sauver(S.collection);
       refaire();
-      fenetreCarteCollection(def, monde);
+      rouvrir();
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-cadre]').forEach((b) =>
@@ -933,14 +939,14 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
       if (cd) S.collection.classement.cadreCartes[def.id] = cd; else delete S.collection.classement.cadreCartes[def.id];
       sauver(S.collection);
       refaire();
-      fenetreCarteCollection(def, monde);
+      rouvrir();
     }));
   f2.querySelectorAll<HTMLButtonElement>('button[data-illustration]').forEach((b) =>
     b.addEventListener('click', () => {
       if (!choisirIllustration(S.collection, def.id, b.dataset.illustration as NiveauCarte)) return;
       sauver(S.collection);
       refaire();
-      fenetreCarteCollection(def, monde);
+      rouvrir();
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-style]').forEach((b) =>
@@ -949,7 +955,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
       afficherStylePose(S.collection.stylesSerie, def.id, false); // un style de Champion choisi : le style d'événement est rangé
       sauver(S.collection);
       refaire();
-      fenetreCarteCollection(def, monde);
+      rouvrir();
     }),
   );
 }

@@ -182,14 +182,15 @@ async function essayerLieu(lieu) {
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     { const h2 = (await p.textContent('.monde-carte h2')) ?? ''; // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
-      verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `), `${ou} : mauvais nom`); }
+      verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `), `${ou} : mauvais nom (« ${h2} »)`); }
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
     // La croix l'écarte ; elle revient quand on s'éloigne puis revient.
     await p.tap('.monde-carte .monde-croix'); await pause(300);
     verifier(!(await carte()), `${ou} : la croix ne ferme pas la petite fenêtre`);
     await va(loin);
-    verifier(!(await carte()) && !(await bulle()), `${ou} : il reste une fenêtre ou une bulle loin de tout`);
+    { const resteC = await p.textContent(".monde-carte h2").catch(() => null), resteB = await bulle(); // on dit ce qui reste, pour trouver d'où ça vient
+      verifier(!resteC && !resteB, `${ou} : il reste une fenêtre ou une bulle loin de tout (${resteC ? `fenêtre « ${resteC} »` : `bulle « ${String(resteB).slice(0, 60)} »`})`); }
     await va(o.porte); await pause(300);
     verifier(await carte(), `${ou} : la petite fenêtre ne revient pas`);
     const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
@@ -276,6 +277,19 @@ async function essayerLieu(lieu) {
         await p.tap('.me-scene [data-me-carte]'); await pause(400);
         verifier(await p.$('[data-me-fiche]') && await p.$('[data-me-changer]'), `${ou} → ${boutons[i]} : toucher un lutteur ne montre pas « Fiche » et « Changer »`);
         await controle(`${ou} → ${boutons[i]} (lutteur touché)`);
+        // La fiche « carte équipée » : la carte au centre, ses 4 emplacements autour, sans ancienne page.
+        await p.tap('[data-me-fiche]'); await pause(900);
+        verifier(await p.$('.fi-fiche') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : « Fiche » n'ouvre pas la fiche sur le monde`);
+        verifier(await tient(), `${ou} → ${boutons[i]} : la fiche déborde de l'écran`);
+        verifier((await p.$$('.fi-scene .fi-emp')).length === 4, `${ou} → ${boutons[i]} : la fiche n'a pas ses 4 emplacements d'objets`);
+        verifier(await p.evaluate(() => { const c = document.querySelector('.fi-carte .cf-face')?.getBoundingClientRect(); return !!c && c.height > 150 && [...document.querySelectorAll('.fi-emp')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= c.left + 2 || r.left >= c.right - 2; }); }), `${ou} → ${boutons[i]} : la carte de la fiche est absente ou recouvre ses emplacements`);
+        await controle(`${ou} → ${boutons[i]} (fiche)`); await photo(`${lieu.id}-${o.id}-fiche`);
+        await p.tap('.fi-carte'); await pause(500);
+        verifier(await p.$('.fi-volet'), `${ou} → ${boutons[i]} : toucher la carte n'ouvre pas sa fiche détaillée`);
+        await p.tap('.fi-volet .monde-croix'); await pause(400);
+        await p.tap('.fi-fiche [data-mp-fermer]'); await pause(600);
+        verifier(await p.$('.me-tapis'), `${ou} → ${boutons[i]} : la croix de la fiche ne ramène pas au tapis`);
+        await p.tap('.me-scene [data-me-carte]'); await pause(400);
         const equipeAvant = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1')).equipe ?? null));
         await p.tap('[data-me-changer]'); await pause(900);
         verifier(await p.$('.monde-presentoir .mp-ruban') && !(await p.$('.me-tapis')), `${ou} → ${boutons[i]} : « Changer » n'ouvre pas le choix à ruban`);

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
+import { EMPLACEMENTS } from '../src/moteur';
 import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../src/moteur/presentoir';
 import { LIEUX } from '../src/monde/lieux';
 import { choixDe } from '../src/moteur/monde';
@@ -86,4 +87,15 @@ test('présentoir à ruban : le choix d’un lutteur pour l’équipe a son ruba
   assert.ok(/retour: 'equipe'/.test(choix) && /ruban: true/.test(choix));
   assert.ok(/groupe: 'serie'/.test(choix) && /groupe: 'rarete'/.test(choix), 'filtres Collection et Rareté');
   assert.ok(contenu.includes("'equipe-choix': equipeChoix"));
+});
+
+test('fiche « carte équipée » : la carte au centre, un emplacement par type d’objet, ouverte depuis le tapis sans ancienne page', () => {
+  const fiche = readFileSync('src/page/ecrans/fiche-monde.ts', 'utf8'), monde = readFileSync('src/page/ecrans/monde.ts', 'utf8');
+  const css = readFileSync('src/page/style.css', 'utf8');
+  for (let i = 1; i <= EMPLACEMENTS.length; i++) assert.ok(css.includes(`.fi-e${i} {`), `emplacement ${i} sans position`);
+  assert.ok(fiche.includes('EMPLACEMENTS.map'), 'un rond par emplacement d’objet');
+  // La carte contient déjà un bouton : son cadre ne doit pas être un bouton (sinon la carte sort du cadre).
+  assert.ok(fiche.includes('<div class="fi-carte" role="button"'), 'le cadre de la carte n’est pas un <button>');
+  assert.ok(monde.includes('fenetreFiche('), 'le monde sait ouvrir la fiche');
+  assert.ok(!/data-me-fiche[^]*?fenetreCarteCollection\(/.test(monde.slice(monde.indexOf('function fenetreEquipe'), monde.indexOf('function fenetreEquipe') + 4000)), 'le tapis n’ouvre plus l’ancienne fiche');
 });

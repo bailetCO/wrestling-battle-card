@@ -32,10 +32,9 @@ import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { PRESENTOIRS, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
 import { dessinTapis } from './tapis-equipe';
-import { fenetreCarteCollection } from './collection';
+import { brancherFiche, dessinFiche, type VoletFiche } from './fiche-monde';
 import { changerEquipeActive, coachDe } from '../mon-equipe';
 import { lireChampionnat } from '../championnat-en-ligne';
-import { fermerFenetre } from './combat';
 import { histoire } from './progression';
 import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
@@ -807,17 +806,39 @@ function fenetreEquipe(choisi: string | null = null, aideOuverte = false) {
   boite.querySelector<HTMLElement>('[data-me-changer]')?.addEventListener('click', (ev) => { const id = (ev.currentTarget as HTMLElement).dataset.meChanger!; choisir(id === coachDe(S.collection) ? 'coach' : { remplacer: id }); });
   boite.querySelector<HTMLElement>('[data-me-fiche]')?.addEventListener('click', (ev) => {
     const id = (ev.currentTarget as HTMLElement).dataset.meFiche!;
-    fenetreCarteCollection(trouverLutteur(id), {
-      rafraichir: () => { if (signature === 'equipe') fenetreEquipe(equipeDe(S.collection).includes(id) || coachDe(S.collection) === id ? id : null); },
-      changer: (x) => { fermerFenetre(); choisir({ remplacer: x }); },
-      utiliser: () => undefined,
-    });
+    fenetreFiche(id, 'equipe');
   });
   voile.append(boite);
   couche.append(voile);
   petite = voile;
   // Équipe engagée dans le championnat : le verrou se lit en ligne ; s'il change, on redessine.
   if (!aideOuverte && !choisi) void lireChampionnat().then((change) => { if (change && signature === 'equipe' && voile.isConnected) fenetreEquipe(); }).catch(() => undefined);
+}
+
+// ---------- La fiche d'une carte : « la carte équipée » (étape C, Corentin 10/12/2026) ----------
+// Le dessin et les boutons sont dans fiche-monde.ts. `retour` : où ramène la croix (le tapis de l'équipe, ou un
+// présentoir : celui de la collection). Un volet (objets, buffs, style, fiche détaillée…) se pose par-dessus.
+function fenetreFiche(id: string, retour: string, volet: VoletFiche = null, message = '') {
+  if (!couche) return;
+  oterPetite();
+  signature = `fiche-${id}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const def = trouverLutteur(id);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir fi-fiche';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', def.nom);
+  boite.innerHTML = dessinFiche(def, volet, message);
+  brancherFiche(boite, def, volet, {
+    aller: (v, m) => fenetreFiche(id, retour, v, m),
+    fermer: () => ouvrirPresentoir(retour),
+    changer: (x) => { preparerChoixEquipe(x === coachDe(S.collection) ? 'coach' : { remplacer: x }); ouvrirPresentoir('equipe-choix', 0); },
+  });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
 }
 
 // Ouvre un présentoir par son nom (src/page/ecrans/presentoirs.ts). L'appui sur le bouton d'un article : un refus
