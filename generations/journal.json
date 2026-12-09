@@ -555,5 +555,6 @@
   {"id": "secret-cocoach-batisseur", "niveau": "batisseur", "fichier": "generations/secret-cocoach/batisseur.png", "date": "2026-12-09T03:44"},
   {"id": "secret-cocoach-monde", "niveau": "monde", "fichier": "generations/secret-cocoach/monde.png", "date": "2026-12-09T03:49"},
   {"id": "secret-cadre-bunker", "niveau": "cadre-bunker", "fichier": "generations/secret-cocoach/cadre-bunker.png", "date": "2026-12-09T03:55"},
-  {"id": "secret-cadre-batisseur", "niveau": "cadre-batisseur", "fichier": "generations/secret-cocoach/cadre-batisseur.png", "date": "2026-12-09T04:00"}
+  {"id": "secret-cadre-batisseur", "niveau": "cadre-batisseur", "fichier": "generations/secret-cocoach/cadre-batisseur.png", "date": "2026-12-09T04:00"},
+  {"id": "secret-cadre-monde", "niveau": "cadre-monde", "fichier": "generations/secret-cocoach/cadre-monde.png", "date": "2026-12-09T04:03"}
 ]
