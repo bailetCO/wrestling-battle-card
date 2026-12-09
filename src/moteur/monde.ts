@@ -178,7 +178,9 @@ export function distanceSegment(x: number, z: number, a: readonly [number, numbe
 // des sommets, palmiers et tamariniers ailleurs.
 function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
   const D = REGLES.monde.decor, F = REGLES.monde.relief, out: Decor[] = [];
-  const circuit = circuitTerrain(t, F.pointsCircuit, F.retraitCircuit);
+  // Le tour de l'île à laisser libre : celui qui longe la côte, et le tracé à la main de l'île quand elle en a un.
+  const trace: Position[] = ((REGLES.monde.pnj.tour.circuits as Record<string, number[][]>)[lieu.id] ?? []).map(([x, z]) => ({ x, z }));
+  const circuit = [...circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), ...trace];
   const R = Math.ceil(rayonTerrain(t));
   let k = 0;
   for (let gx = -R; gx <= R; gx += F.pasArbres) for (let gz = -R; gz <= R; gz += F.pasArbres) {

@@ -9,7 +9,27 @@ import type { Position } from './monde';
 // `haut` : une hauteur propre à cette bosse (un volcan plus haut que les autres sommets).
 export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: number; rx: number; rz: number; plat?: number; haut?: number }
 // Le terrain d'une île : son contour (une suite de points, x vers l'est, z vers le sud) et ses bosses.
-export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[] }
+// `trace` : les points de la maquette, avant que les angles du contour soient arrondis (arrondirContour).
+export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[] }
+
+// Arrondit les angles d'un tracé (Corentin, 10/12/2026) : à chaque passe, chaque coin est coupé — on garde deux
+// points sur chaque côté, à `part` de ses bouts. La côte devient une courbe douce qui reste tout près du tracé.
+// `ferme` : un contour (il se referme) ; sinon un chemin, dont les deux bouts ne bougent pas.
+export function arrondir(pts: readonly (readonly [number, number])[], ferme = true, passes: number = REGLES.monde.relief.arrondi.passes, part: number = REGLES.monde.relief.arrondi.part): [number, number][] {
+  let c = pts.map(([x, z]) => [x, z] as [number, number]);
+  for (let k = 0; k < passes && c.length > 2; k++) {
+    const n = c.length, out: [number, number][] = [];
+    if (!ferme) out.push(c[0]);
+    for (let i = 0; i < (ferme ? n : n - 1); i++) {
+      const [ax, az] = c[i], [bx, bz] = c[(i + 1) % n];
+      if (ferme || i > 0) out.push([ax + (bx - ax) * part, az + (bz - az) * part]);
+      if (ferme || i < n - 2) out.push([ax + (bx - ax) * (1 - part), az + (bz - az) * (1 - part)]);
+    }
+    if (!ferme) out.push(c[n - 1]);
+    c = out;
+  }
+  return c;
+}
 
 // Écart d'un point au centre d'une bosse : 0 au centre, 1 sur son bord, plus de 1 dehors.
 function ecart(b: Bosse, x: number, z: number): number {

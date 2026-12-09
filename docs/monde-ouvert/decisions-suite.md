@@ -723,3 +723,9 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - **Lumière et ombres** : le soleil suit l'heure du téléphone ; 3 ambiances (jour, nuit, matin / fin de journée).
 - **Réponses de Corentin (QCM, 10/12)** : ordre = sable et eau, contours arrondis, lumière selon l'heure, mer vivante ; dans l'eau **jusqu'aux chevilles** ; contours **arrondis maintenant** ; heures **fixes** : matin 6 h–9 h, jour 9 h–18 h, fin de journée 18 h–21 h, nuit 21 h–6 h, passage en douceur.
 - **Étape 1 faite (sable et eau)** : `pentePlage`, `hauteurMarche`, `limitePlage` (`src/moteur/relief.ts`), chiffres `REGLES.monde.relief.plage` ; le ruban de sable en pente est dessiné dans `solEnRelief` (`src/monde/scene.ts`). Restent les étapes 2, 3 et 4.
+- **Étape 2 faite (contours arrondis)** : `arrondir` (`src/moteur/relief.ts`), appliqué aux contours (`TERRAINS`, le tracé de la maquette reste dans `trace`) et aux chemins pavés (`courbes`, `src/monde/lieux.ts`). Les arbres laissent aussi libre le tracé à la main du tour d'île.
+
+## Nouvelles demandes de Corentin (10/12/2026, après l'étape 1) — plan à valider
+- **Sections au design du monde ouvert** (c'est l'étape C de la refonte) : après un choix, plus de renvoi vers les pages « basiques » de l'ancien jeu. Les anciennes sections, onglets et pages à liste sont adaptés ou remplacés pour s'intégrer à l'écran du monde, comme l'ouverture d'un booster (écran verrouillé tant qu'on est dans la fenêtre). Chaque élément garde son fonctionnement. Si une section est floue : demander à Corentin et décomposer.
+- **Icône du moment de la journée** (matin, jour, soir, nuit), avec une petite animation à chaque changement de créneau.
+- **Ombres** : proposer une carte générale avec la position des îles ; sur chaque île, l'ombre et son orientation dépendent du créneau, ajustées selon la montée ou la descente du soleil. Repères : nord, sud, est, ouest de chaque île, date et heure du téléphone.

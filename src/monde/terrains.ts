@@ -1,9 +1,10 @@
 // La forme et le relief des îles (Corentin, 09/12/2026), d'après les maquettes validées
 // (outils/maquette-iles/iles.json : un test vérifie que les deux disent la même chose). Repères : x vers l'est,
 // z vers le sud. Les règles sont dans src/moteur/relief.ts.
-import type { Terrain } from '../moteur/relief';
+import { arrondir, type Terrain } from '../moteur/relief';
 
-export const TERRAINS: Record<string, Terrain> = {
+// Les tracés des maquettes, à angles vifs.
+const TRACES: Record<string, Terrain> = {
   // L'Île principale : la forme de Saint-Barthélemy. Le port est dans la rade de l'ouest (comme Gustavia), le
   // village sur le plateau du centre ; deux mornes à contourner (l'est, comme le Vitet ; le sud, comme Lurin).
   ile: {
@@ -79,3 +80,9 @@ export const TERRAINS: Record<string, Terrain> = {
     ],
   },
 };
+
+// Les terrains du jeu : les mêmes, aux angles arrondis (la côte est une courbe douce). `trace` garde les points de
+// la maquette.
+export const TERRAINS: Record<string, Terrain> = Object.fromEntries(
+  Object.entries(TRACES).map(([id, t]) => [id, { ...t, trace: t.contour, contour: arrondir(t.contour) }]),
+);

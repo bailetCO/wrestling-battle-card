@@ -1376,7 +1376,10 @@ export const REGLES = {
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).
-      plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 } },
+      plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 },
+      // Les angles arrondis (Corentin, 10/12/2026) : les côtes et les chemins sont des courbes. `passes` : le nombre
+      // de fois où l'on coupe les coins ; `part` : la part de chaque côté qu'on coupe à chaque bout.
+      arrondi: { passes: 3, part: 0.25 } },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { TERRAINS } from '../src/monde/terrains';
-import { contournerSommets, dansSommet, distanceRivage, hauteurMarche, hauteurSol, limitePlage, pentePlage, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
+import { arrondir, contournerSommets, dansSommet, distanceRivage, hauteurMarche, hauteurSol, limitePlage, pentePlage, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
 
 const R = REGLES.monde.relief;
 // Une île carrée toute simple : 40 de côté, une colline à l'ouest, un sommet à l'est.
@@ -130,7 +130,33 @@ test('jeu et maquette : une île branchée dans le jeu a la forme et le relief d
   for (const [id, t] of Object.entries(TERRAINS)) {
     const m = maquettes.find((q) => q.id === id);
     assert.ok(m, `${id} : pas de maquette`);
-    assert.deepEqual(t.contour, m.contour, `${id} : contour`);
+    assert.deepEqual(t.trace, m.contour, `${id} : contour`);
     assert.deepEqual(t.reliefs.map((b) => [b.type, b.nom, b.x, b.z, b.rx, b.rz]), m.reliefs, `${id} : reliefs`);
+  }
+});
+
+test('angles arrondis (Corentin, 10/12/2026) : un contour devient une courbe douce, tout près de son tracé', () => {
+  const rond = arrondir(carre.contour), n = rond.length;
+  assert.equal(n, 4 * 2 ** REGLES.monde.relief.arrondi.passes);
+  for (let i = 0; i < n; i++) {
+    const [ax, az] = rond[(i + n - 1) % n], [bx, bz] = rond[i], [cx, cz] = rond[(i + 1) % n];
+    const tourne = Math.abs(Math.atan2((bx - ax) * (cz - bz) - (bz - az) * (cx - bx), (bx - ax) * (cx - bx) + (bz - az) * (cz - bz)));
+    assert.ok(tourne < Math.PI / 4, 'plus aucun angle vif (le carré tournait de 90° à chaque coin)');
+    assert.ok(Math.abs(bx) <= 20 && Math.abs(bz) <= 20, 'la courbe reste dans le tracé');
+  }
+  assert.ok(rond.some(([x, z]) => Math.abs(x) === 20 && Math.abs(z) < 5), 'le milieu des côtés ne bouge pas');
+});
+
+test('angles arrondis : un chemin garde ses deux bouts', () => {
+  const c = arrondir([[0, 0], [10, 0], [10, 10]], false);
+  assert.deepEqual(c[0], [0, 0]);
+  assert.deepEqual(c[c.length - 1], [10, 10]);
+  assert.ok(c.length > 3 && !c.some(([x, z]) => x === 10 && z === 0), 'le coin est coupé');
+});
+
+test('angles arrondis : les îles du jeu ont une côte en courbe, et tous leurs éléments restent sur la terre', () => {
+  for (const [id, t] of Object.entries(TERRAINS)) {
+    assert.ok(t.contour.length >= t.trace!.length * 4, id);
+    for (const [x, z] of t.contour) assert.ok(Math.abs(distanceRivage({ ...t, contour: t.trace! }, x, z)) < 2.5, `${id} : la courbe s’éloigne trop de la maquette`);
   }
 });

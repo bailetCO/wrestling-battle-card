@@ -3,7 +3,7 @@
 // du jeu ou un dialogue ; le paillasson fait ressortir devant la porte. Repères d'une salle : centre (0, 0), le fond
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
-import { circuitTerrain } from '../moteur/relief';
+import { arrondir, circuitTerrain } from '../moteur/relief';
 import { TERRAINS } from './terrains';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
@@ -110,8 +110,11 @@ const standsIle = (): Batiment[] => I.flatMap((s) => {
   ];
 });
 
+// Les chemins pavés tournent en courbe douce (angles arrondis, Corentin 10/12/2026) ; leurs bouts ne bougent pas.
+const courbes = (chemins: readonly (readonly (readonly number[])[])[]) => chemins.map((c) => arrondir(c as readonly [number, number][], false));
+
 export const LIEUX: Record<string, Lieu> = {
-  evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, terrain: TERRAINS.evenement, chemins: CHEMINS_EVENEMENT, place: { x: 0, z: 1, rayon: 4.2, tapis: 2.8 }, depart: { x: 0, z: 10.5 }, objets: [
+  evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, terrain: TERRAINS.evenement, chemins: courbes(CHEMINS_EVENEMENT), place: { x: 0, z: 1, rayon: 4.2, tapis: 2.8 }, depart: { x: 0, z: 10.5 }, objets: [
     maison('evenement-bateau', 'Bateau du retour', null, 0, 15.2, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'ile', objet: 'port-bateau' }, verbe: 'Embarquer · Île principale' }),
     maison('evenement-lettres', 'Boîte aux lettres', null, 6.5, 10, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Le tapis du centre : le Tournoi de Noël.
@@ -129,7 +132,7 @@ export const LIEUX: Record<string, Lieu> = {
   'pont-competition': pont('pont-competition', 'Pont de l’Île Compétition', { lieu: 'ile', objet: 'pont-competition', nom: 'Île principale' }, { lieu: 'competition', objet: 'competition-pont', nom: 'Île Compétition' }, [0]),
   'pont-sociale': pont('pont-sociale', 'Pont de l’Île Sociale', { lieu: 'ile', objet: 'pont-sociale', nom: 'Île principale' }, { lieu: 'sociale', objet: 'sociale-pont', nom: 'Île Sociale' }, [5, -6]),
   'pont-sable': pont('pont-sable', 'Pont de l’Île du Sable', { lieu: 'ile', objet: 'pont-sable', nom: 'Île principale' }, { lieu: 'sable', objet: 'sable-pont', nom: 'Île du Sable' }, [8, 0, -8]),
-  competition: { id: 'competition', nom: 'Île Compétition', limite: null, terrain: TERRAINS.competition, chemins: CHEMINS_COMPETITION, depart: { x: 8, z: 32 }, objets: [
+  competition: { id: 'competition', nom: 'Île Compétition', limite: null, terrain: TERRAINS.competition, chemins: courbes(CHEMINS_COMPETITION), depart: { x: 8, z: 32 }, objets: [
     maison('competition-pont', 'Pont du village', null, 8, 37.5, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('competition-navette', 'Navette', null, 2.5, 31.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
@@ -149,7 +152,7 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île Sociale (Marie-Galante) : on arrive par le sud ; le Tapis des amis et le Café se font face au centre, la
   // Scène des Créateurs est sur le plateau du nord. Deux curiosités à trouver : l'arbre à palabres et le point de vue.
-  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, terrain: TERRAINS.sociale, chemins: CHEMINS_SOCIALE, depart: { x: 0, z: 20 }, objets: [
+  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, terrain: TERRAINS.sociale, chemins: courbes(CHEMINS_SOCIALE), depart: { x: 0, z: 20 }, objets: [
     maison('sociale-pont', 'Pont du village', null, 0, 24.6, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sociale-navette', 'Navette', null, 10, 21.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
@@ -166,7 +169,7 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île du Sable (Anguilla) : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce. Une île longue et fine :
   // on arrive au milieu de la côte sud, le chantier de l'arène est à l'est, la pointe tout au bout.
-  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, terrain: TERRAINS.sable, chemins: CHEMINS_SABLE, depart: { x: -15, z: 3.4 }, objets: [
+  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, terrain: TERRAINS.sable, chemins: courbes(CHEMINS_SABLE), depart: { x: -15, z: 3.4 }, objets: [
     maison('sable-pont', 'Pont du village', null, -15, 7.4, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sable-navette', 'Navette', null, -24, 11, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
@@ -184,7 +187,7 @@ export const LIEUX: Record<string, Lieu> = {
   // Leurs noms (les pseudos de la semaine) et leurs paroles sont écrits par l'écran du monde, comme le texte du panneau.
   // La forme de la Guadeloupe : la navette arrive au passage entre les deux ailes ; les cinq lutteurs sont dispersés sur
   // l'aile est, autour d'un chemin en boucle ; l'aile ouest est la montagne (le col, la source chaude derrière le volcan).
-  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, terrain: TERRAINS.lutteurs, chemins: CHEMINS_LUTTEURS, depart: { x: 0.5, z: -3.2 }, objets: [
+  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, terrain: TERRAINS.lutteurs, chemins: courbes(CHEMINS_LUTTEURS), depart: { x: 0.5, z: -3.2 }, objets: [
     maison('lutteurs-navette', 'Navette', null, -2.5, 1.8, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     maison('lutteurs-lettres', 'Boîte aux lettres', null, -10.5, -3.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     { ...maison('lutteurs-panneau', 'Panneau de l’île', null, -7, -4, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq lutteurs s’installent ici pour la semaine.' } },
@@ -195,7 +198,7 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
-  montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, terrain: TERRAINS.montagne, chemins: CHEMINS_MONTAGNE, depart: { x: 2, z: 22 }, objets: [
+  montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, terrain: TERRAINS.montagne, chemins: courbes(CHEMINS_MONTAGNE), depart: { x: 2, z: 22 }, objets: [
     maison('pont-village', 'Pont du village', null, 2, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('montagne-navette', 'Navette', null, 10.5, 24, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
@@ -209,7 +212,7 @@ export const LIEUX: Record<string, Lieu> = {
     perso('montagne-yanis', 'Yanis', 8, 14, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
     { ...maison('montagne-panneau', 'Panneau de l’île', null, 6.5, 18.5, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
-  ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: CHEMINS, objets: BATIMENTS, depart: DEPART },
+  ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: courbes(CHEMINS), objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
     maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
