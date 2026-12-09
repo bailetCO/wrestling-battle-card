@@ -220,9 +220,9 @@ export const HUMEURS_MONDE = [...HUMEURS_BASE, ...HUMEURS_SUITE] as const;
 export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // Les personnages dont les six expressions de base sont dans le jeu (public/createurs/<nom>/expressions/, posées par
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
-export const EXPRESSIONS_MONDE: readonly string[] = ['bakary', 'christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
+export const EXPRESSIONS_MONDE: readonly string[] = ['almaz', 'bakary', 'christophe', 'coachdavilutte', 'cocoach', 'darius', 'eric', 'jasur', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
-export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
+export const EXPRESSIONS_SUITE: readonly string[] = ['bakary', 'darius', 'jasur', 'christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
 // Le nom et le rôle d'un personnage (Corentin, 09/12/2026) : « Resul, le facteur » → « Resul » et « Le facteur ».
 // Le rôle n'est présenté qu'à la première rencontre, au-dessus de la bulle ; ensuite, seul le nom reste.
 export function nomEtRole(nom: string): { nom: string; role: string | null } {

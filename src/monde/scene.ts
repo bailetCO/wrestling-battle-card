@@ -87,6 +87,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     aplat(new THREE.RingGeometry(r * 0.09, r * 0.12, 32), C.blanc, y + 0.01, x, z);
   };
   // Un personnage (provisoire). `holo` : un hologramme (JARVIS), lumineux et à moitié transparent, sur son socle.
+  // Les gardiens des ponts et les lutteurs de l'Île des Lutteurs sont des personnages comme les autres (Corentin,
+  // 09/12/2026 : « fantôme » était une façon de parler) : jamais transparents.
   // Chaque personnage a un nez : il regarde vers sa « porte », et se tourne vers le joueur quand il approche.
   let tetes: { x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D }[] = [];
   // E : les bonshommes provisoires sont dessinés pour 1,9 de haut, puis mis à la taille des personnages.
@@ -159,7 +161,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const b of lieu.objets) {
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
-      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis' || !!b.gardien || !!b.fantome, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs

@@ -477,3 +477,24 @@ Corentin (9 décembre, soir) :
   cinématique, puis retour au déplacement libre. Sortie du cercle (seul, ou poussé par une technique) : la règle du
   1 point de sortie s'applique, et ça se voit. But : un vrai appui pour les jeunes lutteurs et les abonnés, pour
   apprendre les règles et le style de la lutte.
+
+Corentin (9 décembre, nuit) :
+- « Fantôme » était une façon de parler : ce ne sont pas des fantômes, et ils ne doivent pas être transparents (codé :
+  seul JARVIS reste un hologramme). Ce sont des PNJ à interaction, de quatre sortes : lutteur, combattant, rival,
+  événement. Ils peuvent se déplacer librement dans une zone autour de leur point d'apparition (ceux d'un pont ne
+  quittent pas le pont). Chaque PNJ est attaché à une île, sauf le rival (il apparaît là où il y a du nouveau : lieu
+  débloqué, certaines quêtes ou missions) et les PNJ d'événement (déplacement lié à l'événement ; exemple : événement
+  « entraînement sportif extrême », un PNJ court d'île en île, le joueur doit l'affronter sur chaque île pour gagner la
+  quête easter egg de l'événement ; un PNJ de ce style à chaque événement, avec de nouvelles actions ou d'anciennes
+  recyclées). NON CODÉ (sauf la transparence) : plan à valider, et mot à choisir pour remplacer « fantôme » dans les textes.
+- Arbitre : photos reçues dans la discussion (jamais mises dans le dépôt). Tenue sobre toute noire (polo, écusson
+  orange, pantalon noir, ceinture brune, « ARBITRE » dans le dos), avec quelques touches WBC, pas forcément le logo.
+  Fiches mises à jour, traits décrits en mots (personnage inventé). Accord de la personne à confirmer avant toute
+  ressemblance voulue.
+- Commentateur : avis INTERNE au jeu (stats et retours). Récompense seulement si le message est bienveillant et
+  constructif ; insulte, message vide ou hors sujet : pas de récompense, et on ne lui dit rien. Partage : ok pour la
+  récompense à l'ouverture de la fenêtre de partage, une fois par jour. NON CODÉ (qui juge le message : à trancher).
+- Combat 3D : au début le joueur a le choix (3D par défaut), puis 3D seul. Premier adversaire d'essai : Malik. On
+  commence avec les bonshommes simples. Prompts ChatGPT prêts (lot `combat-3d.json`, 23 fiches : tapis, 2 lutteurs
+  d'essai, 20 planches techniques), page https://claude.ai/artifact/8zboxyvYv5eSknbyVunfEk. Les prompts Higgsfield
+  (modèles 3D et animations) viendront quand les deux fiches des lutteurs d'essai seront générées (elles sont à joindre).

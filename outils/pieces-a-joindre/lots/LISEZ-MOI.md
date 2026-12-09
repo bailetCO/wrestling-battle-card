@@ -125,3 +125,8 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Yalouz, Yanis, aventurier, aventurière), deux planches d'expressions chacun (20 fiches). La session du jeu découpe les planches
   d’expressions avec `python3 outils/importer_expressions.py` (puis complète `EXPRESSIONS_MONDE` dans `src/moteur/monde.ts`).
 
+
+- `combat-3d.json` (09/12/2026, branche `monde-ouvert`) : dessins de référence du combat en 3D. Le tapis vu de dessus,
+  deux lutteurs d'essai (maillot rouge, maillot bleu, fiches 4 vues), puis une planche technique en 3 étapes pour chacune
+  des 20 actions (à faire après les deux lutteurs : leurs fiches sont à joindre en premier). Page
+  https://claude.ai/artifact/8zboxyvYv5eSknbyVunfEk. Sorties : `generations/combat-3d/`.

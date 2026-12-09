@@ -77,12 +77,16 @@ def importer(nom, fin='-expressions.png', humeurs=HUMEURS):
 if __name__ == '__main__':
     dispo = planches()
     voulus = sys.argv[1:] or dispo
+    # Sans nom donné : seulement les planches pas encore dans le jeu (retraiter tout est long). Avec des noms : celles-là.
+    deja = lambda nom, humeur: os.path.isfile(f'{RACINE}/public/createurs/{nom}/expressions/{humeur}.webp')
     for nom in voulus:
         assert nom in dispo, f'pas de planche pour {nom} sur {BRANCHE}'
-        importer(nom)
+        if sys.argv[1:] or not deja(nom, HUMEURS[-1]):
+            importer(nom)
     print('importés :', ', '.join(voulus))
     # Les deuxièmes planches arrivées, pour les mêmes personnages : à déclarer dans EXPRESSIONS_SUITE.
     suite = [n for n in planches('-expressions-2.png') if n in voulus]
     for nom in suite:
-        importer(nom, '-expressions-2.png', HUMEURS_2)
+        if sys.argv[1:] or not deja(nom, HUMEURS_2[-1]):
+            importer(nom, '-expressions-2.png', HUMEURS_2)
     print('deuxième planche (EXPRESSIONS_SUITE) :', ', '.join(suite) or 'aucune pour l\'instant')
