@@ -1417,8 +1417,8 @@ export const REGLES = {
     // qui montre où aller. `distanceRegard` : un personnage se tourne vers le joueur quand il est plus près que ça (m).
     choixMax: 2,
     // Les personnages qui parlent à deux (Corentin, 10/12/2026) : une seule fenêtre à leurs deux noms, le premier
-    // a son buste à gauche de la bulle, le second à droite.
-    duos: [{ ids: ['boutique-evenement', 'boutique-evenement-2'], nom: 'Marwan et Johnny' }] as { ids: [string, string]; nom: string }[],
+    // a son buste à gauche de la bulle, le second à droite ; `noms` : le nom écrit sous chaque buste.
+    duos: [{ ids: ['boutique-evenement', 'boutique-evenement-2'], nom: 'Marwan et Johnny', noms: ['Marwan', 'Johnny'] }] as { ids: [string, string]; nom: string; noms: [string, string] }[],
     // La sauvegarde de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). Le jeu note où est le
     // joueur à chaque changement de lieu, quand il quitte le monde ou le jeu, et toutes les `toutesLes` secondes s'il
     // s'est éloigné d'au moins `distanceMin` mètres. `indiceMs` : durée du petit signal « Position sauvegardée ».

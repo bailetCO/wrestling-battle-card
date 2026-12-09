@@ -216,7 +216,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
+interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -512,7 +512,7 @@ function ouvrirPetite(f0: Petite) {
   const f1: Petite = !f0.visage && !f0.image && devantMoi && f0.nom === devantMoi.nom && visageDe(devantMoi.id) ? { ...f0, visage: visageDe(devantMoi.id) } : f0;
   // Deux personnages qui parlent ensemble (les forains) : une seule fenêtre à leurs deux noms, un buste de chaque côté.
   const duo = devantMoi && f0.nom === devantMoi.nom ? duoDe(devantMoi.id) : null;
-  const f: Petite = duo ? { ...f1, nom: duo.nom, visage: visageDe(duo.ids[0]), visage2: visageDe(duo.ids[1]) } : f1;
+  const f: Petite = duo ? { ...f1, nom: duo.nom, visage: visageDe(duo.ids[0]), visage2: visageDe(duo.ids[1]), noms: duo.noms } : f1;
   const sig = JSON.stringify(f);
   if (petite && sig === signature) return;
   oterPetite();
@@ -579,12 +579,21 @@ function ouvrirPetite(f0: Petite) {
     w.className = e2 ? 'mc-portrait mc-portrait-2 mc-expression' : 'mc-portrait mc-portrait-2'; w.src = e2 ?? visage2; w.alt = '';
     w.addEventListener('error', () => { if (w.classList.contains('mc-expression')) { w.classList.remove('mc-expression'); w.src = visage2; } else w.remove(); });
     corps.append(w);
+    // Plusieurs personnages dans la même bulle : chacun a son nom sous son illustration (Corentin, 10/12/2026).
+    const bustes = [...corps.querySelectorAll<HTMLImageElement>(':scope > .mc-portrait')];
+    if (f.noms && bustes.length === 2) {
+      const rang = document.createElement('div');
+      rang.className = 'mc-duo';
+      bustes.forEach((img, i) => { const fig = document.createElement('figure'), leg = document.createElement('figcaption'); leg.textContent = f.noms![i]; fig.append(img, leg); rang.append(fig); });
+      corps.append(rang);
+    }
   }
   const nom = document.createElement('h2');
   // En bulle : le rôle du personnage est présenté à la première rencontre, sur un onglet au-dessus de la bulle ;
   // ensuite, seul son nom reste.
   const qr = bulles ? nomEtRole(f.nom) : { nom: f.nom, role: null };
   nom.textContent = qr.nom;
+  if (corps.querySelector('.mc-duo')) nom.classList.add('mc-nom-lu'); // les noms sont sous les bustes : le titre reste pour la lecture d'écran
   if (bulles && rolePresente !== f.nom) rolePresente = null;
   if (qr.role && (rolePresente === f.nom || !dejaRencontre(S.collection.rencontres, f.nom))) {
     const role = document.createElement('div');

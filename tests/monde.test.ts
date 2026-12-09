@@ -296,6 +296,8 @@ test('Stand d\'événement : les deux forains parlent d\'une seule voix (une fen
   assert.ok(duo);
   assert.equal(duo, duoDe(forains[1].id), 'le même duo pour les deux');
   assert.equal(duo!.nom, 'Marwan et Johnny');
+  assert.deepEqual(duo!.noms, ['Marwan', 'Johnny'], 'chaque nom s’écrit sous son illustration');
+  for (const d of REGLES.monde.duos) for (const n of d.noms) assert.ok(d.nom.includes(n), `${n} dans le nom commun`);
   assert.deepEqual(duo!.ids, forains.map((b) => b.id), 'Marwan à gauche, Johnny à droite');
   assert.equal(forains[0].dialogue!.texte, forains[1].dialogue!.texte, 'la même phrase quand le stand est fermé');
   assert.equal(duoDe('boutique-boosters'), null, 'un marchand seul garde sa fenêtre');
