@@ -1371,8 +1371,12 @@ export const REGLES = {
       // maison, d'une porte ou du tour de l'île, ni à moins de `libreChemin` d'un chemin pavé.
       pasArbres: 3.4, libreArbres: 2.3, libreChemin: 2, entreArbres: 3.2,
       // Les cocotiers de la plage : à `dehors` mètres après le bord de la terre, un tous les `pas` mètres (un sur
-      // `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai…).
-      cocotiersPlage: { dehors: 1.3, pas: 6.5, trou: 4, libre: 4.5 } },
+      // `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai…). Le joueur passe entre eux.
+      cocotiersPlage: { dehors: 1.3, pas: 6.5, trou: 4, libre: 4.5 },
+      // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
+      // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
+      // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).
+      plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 } },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

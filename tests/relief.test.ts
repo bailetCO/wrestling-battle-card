@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { TERRAINS } from '../src/monde/terrains';
-import { contournerSommets, dansSommet, distanceRivage, hauteurSol, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
+import { contournerSommets, dansSommet, distanceRivage, hauteurMarche, hauteurSol, limitePlage, pentePlage, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
 
 const R = REGLES.monde.relief;
 // Une île carrée toute simple : 40 de côté, une colline à l'ouest, un sommet à l'est.
@@ -68,21 +68,48 @@ test('colline : on la traverse', () => {
   assert.deepEqual(tenirSurTerrain(carre, { x: -10, z: 0 }), { x: -10, z: 0 });
 });
 
-test('maquettes : sur chaque île, tout point du large est ramené sur la terre ferme, hors des sommets', () => {
+test('maquettes : sur chaque île, tout point du large est ramené au bord de l’eau (pieds dans l’eau, pas plus), hors des sommets', () => {
   for (const m of maquettes) {
-    const t = terrainDe(m), marge = REGLES.monde.margeBord;
+    const t = terrainDe(m);
     for (let x = -60; x <= 60; x += 3) for (let z = -45; z <= 45; z += 3) {
       const p = tenirSurTerrain(t, { x, z });
-      assert.ok(distanceRivage(t, p.x, p.z) >= marge - 0.05, `${m.nom} : (${x}, ${z}) → (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) trop près de l’eau`);
+      assert.ok(distanceRivage(t, p.x, p.z) >= limitePlage() - 0.05, `${m.nom} : (${x}, ${z}) → (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) trop loin dans l’eau`);
     }
   }
+});
+
+test('plage (Corentin, 10/12/2026) : on marche sur tout le sable, la limite est dans l’eau', () => {
+  const P = REGLES.monde.relief.plage;
+  // sur le sable, à 2 m du bord de la terre : on n'est pas repoussé
+  assert.deepEqual(tenirSurTerrain(carre, { x: 22, z: 3 }), { x: 22, z: 3 });
+  // au large : ramené à `largeur + eau` du bord de la terre
+  const p = tenirSurTerrain(carre, { x: 40, z: 3 });
+  assert.ok(Math.abs(p.x - (20 + P.largeur + P.eau)) < 1e-6 && Math.abs(p.z - 3) < 1e-6);
+  assert.equal(limitePlage(), -(P.largeur + P.eau));
+});
+
+test('plage : le sable descend en pente douce, l’eau arrive aux chevilles au bout', () => {
+  const P = REGLES.monde.relief.plage;
+  assert.equal(pentePlage(carre, 15, 3), 0); // sur la terre : pas de pente
+  assert.equal(hauteurMarche(carre, -10, 0), hauteurSol(carre, -10, 0)); // sur la terre : le relief
+  let avant = 0;
+  for (let d = 0.2; d <= P.largeur + P.eau; d += 0.2) { // toujours plus bas, sans marche
+    const h = pentePlage(carre, 20 + d, 3);
+    assert.ok(h < avant && avant - h < 0.1, `à ${d.toFixed(1)} m`);
+    avant = h;
+  }
+  // au bout du sable : le niveau de la mer ; à la limite : `fond` sous l'eau, et pas plus bas ensuite
+  assert.ok(Math.abs(pentePlage(carre, 20 + P.largeur, 3) + P.descente) < 0.05);
+  assert.ok(Math.abs(pentePlage(carre, 20 + P.largeur + P.eau, 3) + P.descente + P.fond) < 1e-9);
+  assert.ok(Math.abs(pentePlage(carre, 30, 3) + P.descente + P.fond) < 1e-9);
+  assert.ok(P.fond > 0 && P.fond <= 0.2, 'jusqu’aux chevilles');
 });
 
 test('maquettes : un point déjà bien placé ne bouge pas', () => {
   for (const m of maquettes) {
     const t = terrainDe(m);
     for (let x = -50; x <= 50; x += 2.5) for (let z = -40; z <= 40; z += 2.5) {
-      if (distanceRivage(t, x, z) < REGLES.monde.margeBord + 0.01 || dansSommet(t, x, z, REGLES.monde.rayonPerso)) continue;
+      if (distanceRivage(t, x, z) < limitePlage() + 0.01 || dansSommet(t, x, z, REGLES.monde.rayonPerso)) continue;
       assert.deepEqual(tenirSurTerrain(t, { x, z }), { x, z }, m.nom);
     }
   }

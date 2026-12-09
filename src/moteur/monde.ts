@@ -200,7 +200,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     out.push({ type: 'arbre', essence, x, z, r: essence === 'cactus' ? 0.6 : D.rayonArbre, taille: essence === 'tamarin' ? 2.2 : 1.6, haut: essence === 'cocotier' ? 4.6 : essence === 'cactus' ? 2 : 3.4 });
   }
   // Les cocotiers de la plage : plantés sur le sable, juste après le bord de la terre, tout autour de l'île. Le joueur
-  // s'arrête avant le rivage : il ne peut pas les toucher. Aucun près d'un pont, d'un quai ou d'un autre élément.
+  // marche sur le sable : il les contourne et passe entre eux. Aucun près d'un pont, d'un quai ou d'un autre élément.
   const P = F.cocotiersPlage, bord = decalerContour(t.contour, P.dehors);
   let reste = P.pas / 2, rang = 0;
   for (let i = 0; i < bord.length; i++) {

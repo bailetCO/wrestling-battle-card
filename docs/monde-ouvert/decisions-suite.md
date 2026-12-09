@@ -721,3 +721,5 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - **Marcher sur le sable** : le joueur n'est plus arrêté au bord de l'herbe ; la limite est au bord de l'eau, il peut y mettre les pieds.
 - **Mer vivante** : poissons, bulles et vagues animés, visibles par le joueur.
 - **Lumière et ombres** : le soleil suit l'heure du téléphone ; 3 ambiances (jour, nuit, matin / fin de journée).
+- **Réponses de Corentin (QCM, 10/12)** : ordre = sable et eau, contours arrondis, lumière selon l'heure, mer vivante ; dans l'eau **jusqu'aux chevilles** ; contours **arrondis maintenant** ; heures **fixes** : matin 6 h–9 h, jour 9 h–18 h, fin de journée 18 h–21 h, nuit 21 h–6 h, passage en douceur.
+- **Étape 1 faite (sable et eau)** : `pentePlage`, `hauteurMarche`, `limitePlage` (`src/moteur/relief.ts`), chiffres `REGLES.monde.relief.plage` ; le ruban de sable en pente est dessiné dans `solEnRelief` (`src/monde/scene.ts`). Restent les étapes 2, 3 et 4.

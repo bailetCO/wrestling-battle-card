@@ -12,7 +12,7 @@ import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { decalerContour, hauteurSol, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
+import { decalerContour, hauteurMarche, hauteurSol, limitePlage, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
@@ -77,6 +77,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // monte d'autant. `haut` : la hauteur du sol du lieu en un point (0 sur une île plate, un pont, une salle).
   let leve = 0;
   const haut = (x: number, z: number) => hauteurSol(lieu.terrain, x, z);
+  // Là où l'on marche : le relief, et la pente de la plage jusqu'au bord de l'eau (le joueur, les cocotiers du sable).
+  // Sur un pont ou un quai qui avance sur la mer, on reste à sa hauteur : on ne descend pas à travers ses planches.
+  const marche = (x: number, z: number) => (lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
   const poser = (m: THREE.Mesh, x: number, y: number, z: number, ombres = true) => {
     m.position.set(x, y + leve, z); m.castShadow = ombres; m.receiveShadow = true;
     decor.add(m);
@@ -166,7 +169,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
     for (const o of decorDuLieu(lieu)) {
-      leve = haut(o.x, o.z);
+      leve = marche(o.x, o.z);
       if (o.essence) arbreCaraibe(o);
       else if (o.type === 'sommet') {
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
@@ -283,8 +286,34 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       m.rotation.x = -Math.PI / 2;
       poser(m, 0, bas, 0, false);
     };
-    couche(decalerContour(t.contour, 2.6), C.sable, 0, 0.6);
+    couche(t.contour, C.sable, 0, SOL - 0.02);
     couche(decalerContour(t.contour, -0.5), herbe, 0.6, SOL - 0.01);
+    // La plage : un ruban de sable qui descend du bord de la terre jusque sous l'eau (on y marche, pieds dans l'eau).
+    // Le sable fonce en approchant de l'eau (sable mouillé).
+    {
+      const rangs = 6, large = -limitePlage() + 0.6, n = t.contour.length, pos: number[] = [], coul: number[] = [], idx: number[] = [];
+      const sec = new THREE.Color(C.sable), mouille = new THREE.Color(0xc9ad72), c = new THREE.Color();
+      for (let i = 0; i <= rangs; i++) for (const [x, z] of decalerContour(t.contour, (i / rangs) * large)) {
+        const h = hauteurMarche(t, x, z);
+        pos.push(x, SOL - 0.02 + (i === 0 ? 0 : h), z);
+        c.copy(sec).lerp(mouille, Math.min(1, Math.max(0, (-h - REGLES.monde.relief.plage.descente * 0.55) / (REGLES.monde.relief.plage.descente * 0.4))));
+        coul.push(c.r, c.g, c.b);
+      }
+      for (let i = 0; i < rangs; i++) for (let j = 0; j < n; j++) {
+        const a = i * n + j, a2 = i * n + ((j + 1) % n), b = a + n, b2 = a2 + n;
+        idx.push(a, b, a2, a2, b, b2);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(coul, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      // Le sens du contour change d'une île à l'autre : si le sable regarde vers le bas, on le retourne.
+      if (g.getAttribute('normal').getY(0) < 0) { g.setIndex(idx.reverse()); g.computeVertexNormals(); }
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+      m.receiveShadow = true;
+      decor.add(m);
+    }
     const teinte = new THREE.Color();
     for (const b of t.reliefs) {
       const anneaux = 12, tours = 44, pos: number[] = [], coul: number[] = [], idx: number[] = [];
@@ -553,7 +582,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
     const c = placeCamera(perso, zoom);
     camera.position.set(c.x, c.y, c.z);
-    solVu = haut(x, z);
+    solVu = marche(x, z);
     camera.position.y += solVu;
     vise.set(x, SOL + solVu, z);
   }
@@ -707,7 +736,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     avant = maintenant;
     const libre = doigt.actif && !fige;
     perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, bordDe(lieu), obstacles);
-    const solJoueur = haut(perso.x, perso.z);
+    const solJoueur = marche(perso.x, perso.z);
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;

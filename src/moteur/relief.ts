@@ -36,6 +36,30 @@ export function hauteurSol(t: Terrain | null | undefined, x: number, z: number):
   return h;
 }
 
+// La plage (Corentin, 10/12/2026) : passé le bord de la terre, le sol descend en pente douce jusqu'à la mer, puis
+// un peu sous l'eau (on y met les pieds). 0 sur la terre ; `descente` au bord de l'eau ; `descente + fond` au bout.
+export function pentePlage(t: Terrain, x: number, z: number): number {
+  const d = distanceRivage(t, x, z);
+  if (d >= 0) return 0;
+  const P = REGLES.monde.relief.plage;
+  return -(P.descente + P.fond) * Math.min(1, -d / (P.largeur + P.eau));
+}
+
+// La hauteur où l'on marche : le relief sur la terre, la pente de la plage au-delà.
+export function hauteurMarche(t: Terrain | null | undefined, x: number, z: number): number {
+  if (!t) return 0;
+  const p = pentePlage(t, x, z);
+  if (p === 0) return hauteurSol(t, x, z);
+  const P = REGLES.monde.relief.plage, k = Math.min(1, -p / (P.descente + P.fond));
+  return hauteurSol(t, x, z) * (1 - k) + p; // une bosse qui touche la côte s'efface dans le sable, sans marche
+}
+
+// Jusqu'où le joueur avance vers le large, depuis le bord de la terre : tout le sable, puis les pieds dans l'eau.
+export function limitePlage(): number {
+  const P = REGLES.monde.relief.plage;
+  return -(P.largeur + P.eau);
+}
+
 // Le point est-il sur la terre (à l'intérieur du contour) ?
 export function surTerre(t: Terrain, x: number, z: number): boolean {
   const c = t.contour;
@@ -75,12 +99,13 @@ export function centreTerrain(t: Terrain): Position {
 }
 
 // Garde un point sur la terre, à `marge` du rivage au moins : trop près du bord ou dans l'eau, il est ramené
-// vers l'intérieur (on glisse le long de la côte).
+// vers l'intérieur (on glisse le long de la côte). Une marge négative laisse avancer d'autant vers le large
+// (la plage et le bord de l'eau).
 export function resterSurTerrain(t: Terrain, p: Position, marge: number = REGLES.monde.margeBord): Position {
   let { x, z } = p;
   for (let tour = 0; tour < 4; tour++) {
     const r = rivageProche(t, x, z), dedans = surTerre(t, x, z);
-    if (dedans && r.d >= marge - 1e-6) return { x, z };
+    if ((dedans ? r.d : -r.d) >= marge - 1e-6) return { x, z };
     // La direction « vers l'intérieur » : du rivage vers le point si on est sur terre, l'inverse dans l'eau.
     let nx = x - r.x, nz = z - r.z, n = Math.hypot(nx, nz);
     if (n < 1e-9) { const c = centreTerrain(t); nx = c.x - r.x; nz = c.z - r.z; n = Math.hypot(nx, nz) || 1; }
@@ -119,9 +144,10 @@ export function dansSommet(t: Terrain, x: number, z: number, marge = 0): boolean
   return t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * k + marge), (z - b.z) / (b.rz * k + marge)) < 1);
 }
 
-// Tout ensemble : le personnage contourne les sommets, puis reste sur la terre.
+// Tout ensemble : le personnage contourne les sommets, puis reste sur l'île : la terre, le sable de la plage et le
+// bord de l'eau (il y met les pieds, pas plus).
 export function tenirSurTerrain(t: Terrain, p: Position): Position {
-  return resterSurTerrain(t, contournerSommets(t, p));
+  return resterSurTerrain(t, contournerSommets(t, p), limitePlage());
 }
 
 // Le contour décalé de `d` (vers le large si d > 0, vers l'intérieur si d < 0) : pour dessiner la plage et l'herbe.

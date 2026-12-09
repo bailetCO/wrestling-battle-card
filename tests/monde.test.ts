@@ -617,8 +617,8 @@ test('Îles en relief, cocotiers de plage : tout autour de l’île, sur le sabl
     assert.ok(plage.length >= 10, `${id} : ${plage.length} cocotiers de plage`);
     for (const o of plage) {
       assert.ok(-distanceRivage(T, o.x, o.z) >= P.dehors * 0.7, `${id} : un cocotier trop près du bord de la terre`);
-      // le joueur, tenu à 1 m du rivage, ne peut pas le toucher
-      assert.ok(-distanceRivage(T, o.x, o.z) + REGLES.monde.margeBord > o.r + R.rayonPerso, `${id} : un cocotier de plage gêne le joueur`);
+      // le joueur marche sur le sable : il passe entre deux cocotiers de plage
+      for (const a of plage) if (a !== o) assert.ok(Math.hypot(a.x - o.x, a.z - o.z) > o.r + a.r + 2 * R.rayonPerso, `${id} : deux cocotiers de plage ferment le passage`);
       for (const b of l.objets) assert.ok(Math.hypot(o.x - b.x, o.z - b.z) >= P.libre, `${id} : un cocotier contre ${b.id}`);
     }
   }
