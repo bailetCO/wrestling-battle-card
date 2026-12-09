@@ -539,5 +539,6 @@
   {"id": "combat3d-defense", "niveau": "technique-defense", "fichier": "generations/combat-3d/technique-defense.png", "date": "2026-12-09T01:19"},
   {"id": "combat3d-esquive", "niveau": "technique-esquive", "fichier": "generations/combat-3d/technique-esquive.png", "date": "2026-12-09T01:19"},
   {"id": "combat3d-contre", "niveau": "technique-contre", "fichier": "generations/combat-3d/technique-contre.png", "date": "2026-12-09T01:37"},
-  {"id": "combat3d-cravate", "niveau": "technique-cravate", "fichier": "generations/combat-3d/technique-cravate.png", "date": "2026-12-09T01:37"}
+  {"id": "combat3d-cravate", "niveau": "technique-cravate", "fichier": "generations/combat-3d/technique-cravate.png", "date": "2026-12-09T01:37"},
+  {"id": "combat3d-relance", "niveau": "technique-relance", "fichier": "generations/combat-3d/technique-relance.png", "date": "2026-12-09T01:34"}
 ]
