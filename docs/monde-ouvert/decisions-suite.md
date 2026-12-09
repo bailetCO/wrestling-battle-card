@@ -771,4 +771,5 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - Sac de 5 objets, surplus au coffre-fort de la Maison du lutteur. Marchand : **un nouveau brocanteur**.
 - Brocanteur (à coder) : « La collection complète donne les quatre objets de niveau trois, seul le sac à dos repart à zéro
   au niveau des objets, c'est ça qu'on échange ».
-- Choix de Claude, à confirmer : 40 pièces par objet rendu, booster Épique pour la semaine complète, un objet par jour de la semaine.
+- Confirmé par Corentin (QCM du 10/12) : 40 pièces par objet rendu, booster Épique pour la semaine complète.
+- Brocanteur : **il se déplace**, un lieu différent chaque semaine (QCM du 10/12).
