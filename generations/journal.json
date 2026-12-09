@@ -543,5 +543,6 @@
   {"id": "combat3d-relance", "niveau": "technique-relance", "fichier": "generations/combat-3d/technique-relance.png", "date": "2026-12-09T01:34"},
   {"id": "combat3d-tour-hanche", "niveau": "technique-tour-hanche", "fichier": "generations/combat-3d/technique-tour-hanche.png", "date": "2026-12-09T01:29"},
   {"id": "combat3d-changement-niveau", "niveau": "technique-changement-niveau", "fichier": "generations/combat-3d/technique-changement-niveau.png", "date": "2026-12-09T01:47"},
-  {"id": "combat3d-feinte", "niveau": "technique-feinte", "fichier": "generations/combat-3d/technique-feinte.png", "date": "2026-12-09T01:48"}
+  {"id": "combat3d-feinte", "niveau": "technique-feinte", "fichier": "generations/combat-3d/technique-feinte.png", "date": "2026-12-09T01:48"},
+  {"id": "combat3d-matraquage", "niveau": "technique-matraquage", "fichier": "generations/combat-3d/technique-matraquage.png", "date": "2026-12-09T01:47"}
 ]
