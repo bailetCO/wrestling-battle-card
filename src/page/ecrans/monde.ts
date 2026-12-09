@@ -30,7 +30,7 @@ import { ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
-import { PRESENTOIRS, type ArticlePresentoir } from './presentoirs';
+import { PRESENTOIRS, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
 import { histoire } from './progression';
 import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
@@ -698,13 +698,14 @@ function fenetreTenues() {
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
 // Le monde s'assombrit, un seul élément est montré en grand, on glisse pour passer au suivant (règles :
 // src/moteur/presentoir.ts). Les explications longues sont derrière le « ? ».
-function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePresentoir[]; rang: number; pastilles: string; aide: string; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
+function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePresentoir[]; rang: number; pastilles: string; aide: string; monnaie?: Presentoir['monnaie']; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
   if (!couche) return;
   oterPetite();
   signature = `presentoir-${o.cle}`;
   petiteModale = true;
   clearTimeout(minuteur); enCours?.figer(true);
-  const v = vuePresentoir(o.rang, o.articles.length), a = o.articles[v.rang], pieces = S.collection.dollars, ok = !a.pris && pieces >= a.prix;
+  const v = vuePresentoir(o.rang, o.articles.length), a = o.articles[v.rang], pieces = o.monnaie?.solde ?? S.collection.dollars, ok = !a.pris && (a.libre || pieces >= a.prix);
+  const ico = o.monnaie?.ico ?? icone('piece', 'prix-ico'), monnaie = o.monnaie?.nom ?? 'pièces';
   const voile = document.createElement('div'), boite = document.createElement('div');
   voile.className = 'monde-voile mp-voile';
   boite.className = 'monde-presentoir';
@@ -713,7 +714,7 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   const cote = (i: number | null, c: string) => (i === null ? '' : `<button type="button" class="mp-cote ${c}" data-mp-aller="${i}" aria-label="${echap(o.articles[i].nom)}">${o.articles[i].visuel}</button>`);
   boite.innerHTML = `
     <div class="mp-haut"><h2>${echap(o.titre)}</h2>
-      <span class="mp-pieces">${icone('piece', 'prix-ico')}<b>${pieces.toLocaleString('fr-FR')}</b></span>
+      <span class="mp-pieces">${ico}<b>${pieces.toLocaleString('fr-FR')}</b></span>
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
     ${o.articles.length > 1 ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
@@ -721,9 +722,9 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
     <div class="mp-bas"><h3>${echap(a.nom)}</h3><p class="mp-sous">${echap(a.sous)}</p>
-      <button type="button" class="prix-bouton ${ok ? 'achat' : 'indispo'} mp-acheter" data-mp-acheter ${ok ? '' : 'disabled'} aria-label="Acheter ${echap(a.nom)} pour ${a.prix} pièces">${a.etiquette ?? `${a.prix.toLocaleString('fr-FR')} ${icone('piece', 'prix-ico')}`}</button>
-      ${ok || a.pris ? '' : `<small class="mp-manque">encore ${(a.prix - pieces).toLocaleString('fr-FR')} pièces</small>`}
-      <div class="mp-points" aria-hidden="true">${o.articles.map((_, i) => `<i class="${i === v.rang ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button type="button" class="prix-bouton ${ok ? 'achat' : 'indispo'} mp-acheter" data-mp-acheter ${a.libre ? 'data-mp-libre' : ''} ${ok ? '' : 'disabled'} aria-label="${a.libre ? `${echap(a.nom)} : ${echap(a.etiquette ?? '')}` : `Acheter ${echap(a.nom)} pour ${a.prix} ${monnaie}`}">${a.etiquette ?? `${a.prix.toLocaleString('fr-FR')} ${ico}`}</button>
+      ${ok || a.pris ? '' : `<small class="mp-manque">encore ${(a.prix - pieces).toLocaleString('fr-FR')} ${monnaie}</small>`}
+      ${o.articles.length > REGLES.monde.presentoir.pointsMax ? `<p class="mp-points mp-compte">${v.rang + 1} / ${o.articles.length}</p>` : `<div class="mp-points" aria-hidden="true">${o.articles.map((_, i) => `<i class="${i === v.rang ? 'on' : ''}"></i>`).join('')}</div>`}</div>
     <div class="mp-pastilles">${o.pastilles}</div>
     ${o.aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mp-aide aria-label="Fermer les explications">✕</button>${o.aide}</div>` : ''}`;
   const aller = (rang: number, aide = false) => fenetrePresentoir({ ...o, rang, aideOuverte: aide });
@@ -746,22 +747,38 @@ function fenetrePresentoir(o: { titre: string; cle: string; articles: ArticlePre
   petite = voile;
 }
 
-// Ouvre un présentoir par son nom (src/page/ecrans/presentoirs.ts). L'achat : un refus s'affiche en petite fenêtre ;
-// sinon ce qu'on a acheté s'ouvre comme une récompense, puis on revient au présentoir, au même endroit.
+// Ouvre un présentoir par son nom (src/page/ecrans/presentoirs.ts). L'appui sur le bouton d'un article : un refus
+// s'affiche en petite fenêtre ; une question attend le « oui » ; une étape mène au présentoir suivant ; sinon ce qu'on
+// a acheté s'ouvre comme une récompense, puis on revient au présentoir, au même endroit.
+let ouiPresentoir: (() => void) | null = null; // ce que fait le « oui » de la question posée
 function ouvrirPresentoir(cle: string, rang?: number) {
-  const P = PRESENTOIRS[cle]?.();
-  if (!P || !P.articles.length) return;
+  if (cle === '@oui') { const f = ouiPresentoir; ouiPresentoir = null; return f?.(); }
+  ouiPresentoir = null;
+  const P0 = PRESENTOIRS[cle]?.();
+  if (!P0) return;
+  if (P0 instanceof Promise) return void P0.then((P) => { if (couche) montrerPresentoir(cle, P, rang); });
+  montrerPresentoir(cle, P0, rang);
+}
+function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
+  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: [], modale: true });
+  const suite = (achat: Achat, r: number): void => {
+    if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
+    if ('suite' in achat) return ouvrirPresentoir(achat.suite);
+    if ('dehors' in achat) { fermerPetite(); return achat.dehors(); }
+    if ('confirmer' in achat) {
+      ouvrirPetite({ nom: P.titre, texte: achat.confirmer, choix: [{ nom: achat.bouton, action: 'presentoir', arg: '@oui' }, { nom: 'Annuler', action: 'presentoir', arg: cle }], modale: true });
+      ouiPresentoir = () => suite(achat.oui(), r);
+      return;
+    }
+    sauver(S.collection);
+    if (!achat.echange) histoire({ type: 'achat' });
+    oterPetite();
+    revelerPaquet({ titre: achat.titre, boosters: achat.boosters, ouvert: false }, () => { majAffichageMonde(); ouvrirPresentoir(cle, r); });
+  };
   fenetrePresentoir({
     ...P, cle,
-    rang: rang ?? rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), S.collection.dollars),
-    acheter: (a, r) => {
-      const achat = a.acheter();
-      if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
-      sauver(S.collection);
-      histoire({ type: 'achat' });
-      oterPetite();
-      revelerPaquet({ ...achat, ouvert: false }, () => { majAffichageMonde(); ouvrirPresentoir(cle, r); });
-    },
+    rang: rang ?? rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), P.monnaie?.solde ?? S.collection.dollars),
+    acheter: (a, r) => suite(a.acheter(), r),
   });
 }
 

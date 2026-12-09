@@ -42,7 +42,26 @@ test('présentoir : à la Boutique, les rayons Boosters, Champions, Buffs et Off
     for (const c of choix) { assert.equal(c.action, 'presentoir', nom); assert.equal(c.arg, cle, nom); assert.equal(c.ecran, undefined, nom); }
   }
   // Tout présentoir demandé par un lieu existe.
-  const cles = /PRESENTOIRS: Record<string, \(\) => Presentoir> = \{([^}]*)\}/.exec(contenu)![1];
+  const cles = /export const PRESENTOIRS[^=]*=[^=]*= \{([^}]*)\}/.exec(contenu)![1];
   for (const c of tous.filter((x) => x.action === 'presentoir')) assert.ok(cles.includes(c.arg!.includes('-') ? `'${c.arg}'` : c.arg!), `présentoir inconnu : ${c.arg}`);
   assert.ok(readFileSync('src/page/ecrans/monde.ts', 'utf8').includes("case 'presentoir':"), 'le monde sait ouvrir un présentoir');
+});
+
+test('présentoir : toute la Boutique est en présentoirs (Objets, Pièces, Mercato, stands d’événement), plus aucun choix vers l’ancienne page', () => {
+  const tous = Object.values(LIEUX).flatMap((l) => l.objets.flatMap((b) => choixDe(b)));
+  assert.equal(tous.filter((c) => c.ecran === '#boutique').length, 0, 'un choix ouvre encore l’ancienne Boutique');
+  for (const [nom, cle] of [['Objets', 'objets'], ['Pièces', 'pieces'], ['Voir le Mercato', 'mercato'], ['Marché de Noël', 'stand-noel'], ['Stand Nemea', 'stand-nemea'], ['Édition limitée Nemea', 'stand-nemea-edition'], ['Stand Yalouz', 'stand-yalouz']]) {
+    const choix = tous.filter((c) => c.nom === nom && c.action === 'presentoir');
+    assert.ok(choix.length >= 1, nom);
+    for (const c of choix) assert.equal(c.arg, cle, nom);
+  }
+  // Les stands restent réservés à leur événement.
+  for (const c of tous.filter((x) => x.arg?.startsWith('stand-'))) assert.equal(`stand-${c.evenement}`, c.arg);
+  assert.ok(REGLES.monde.presentoir.pointsMax >= 3);
+});
+
+test('présentoir : les pièces en euros restent fermées tant que les paiements ne sont pas ouverts', () => {
+  assert.equal(REGLES.paiementsOuverts, false);
+  const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  assert.match(contenu, /pris: ferme/, 'le bouton des pièces est fermé quand les paiements le sont');
 });

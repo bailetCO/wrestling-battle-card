@@ -215,11 +215,19 @@ async function essayerLieu(lieu) {
       }
       if (action === 'presentoir') { // le présentoir (étape C) : la section s'affiche sur le monde, plus dans l'ancienne page
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        if (!(await p.$('.monde-presentoir')) && await p.$('.monde-voile:not(.libre) .monde-carte')) { // rien à montrer (stand fermé, pas de double…) : une phrase
+          verifier(((await p.textContent('.monde-carte')) ?? '').length > 20 && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : présentoir vide sans explication`);
+          await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-vide`);
+          await p.tap('.monde-carte .monde-croix'); await pause(400);
+          await va(loin); await va(o.porte); await pause(300);
+          vus.choix++; vus.presentoirVide = (vus.presentoirVide ?? 0) + 1;
+          continue;
+        }
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : le présentoir ne s'ouvre pas`);
         verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
         verifier(await p.evaluate(() => !!document.querySelector('.monde-toile') && document.querySelector('.monde-toile').getBoundingClientRect().height > 0), `${ou} → ${boutons[i]} : le monde n'est plus derrière`);
         verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : le présentoir déborde de l'écran`);
-        verifier((await p.$$('.mp-points i')).length >= 2, `${ou} → ${boutons[i]} : moins de deux articles`);
+        verifier((await p.$$('.mp-points i')).length >= 2 || await p.$('.mp-compte'), `${ou} → ${boutons[i]} : moins de deux articles`);
         await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}`);
         const nomAvant = await p.textContent('.mp-bas h3');
         const fleche = (await p.$('.mp-f-avant')) ?? (await p.$('.mp-f-apres'));
@@ -231,8 +239,21 @@ async function essayerLieu(lieu) {
         await p.tap('.mp-aide .monde-croix'); await pause(300);
         verifier(!(await p.$('.mp-aide')), `${ou} → ${boutons[i]} : les explications ne se referment pas`);
         const piecesAvant = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars);
-        await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat${i + 1}`);
-        verifier((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars)) < piecesAvant, `${ou} → ${boutons[i]} : l'achat ne coûte rien`);
+        // On cherche un article qu'on peut acheter (les pièces en euros sont fermées dans l'aperçu : aucun).
+        for (let k = 0; k < 20 && await p.$('[data-mp-acheter][disabled]') && await p.$('.mp-f-apres'); k++) { await p.tap('.mp-f-apres'); await pause(300); }
+        for (let k = 0; k < 20 && await p.$('[data-mp-acheter][disabled]') && await p.$('.mp-f-avant'); k++) { await p.tap('.mp-f-avant'); await pause(300); }
+        if (await p.$('[data-mp-acheter][disabled]')) { vus.presentoirFerme = (vus.presentoirFerme ?? 0) + 1; verifier(!(await p.$('body > .voile')), `${ou} → ${boutons[i]} : une fenêtre de l'ancien jeu s'ouvre`); }
+        else if (await p.$('[data-mp-acheter][data-mp-libre]')) { // une étape (le Mercato : le double qu'on donne), pas un achat
+          await p.tap('[data-mp-acheter]'); await pause(700);
+          verifier(await p.$('.monde-presentoir') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'étape suivante ne s'ouvre pas`);
+          verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : l'étape suivante déborde de l'écran`);
+          await controle(`${ou} → ${boutons[i]} (étape 2)`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-etape2`);
+          vus.presentoirEtape = (vus.presentoirEtape ?? 0) + 1;
+        }
+        else {
+          await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat${i + 1}`);
+          verifier((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars)) < piecesAvant, `${ou} → ${boutons[i]} : l'achat ne coûte rien`);
+        }
         if (!(await p.$('.monde-presentoir'))) { await va(loin); await va(o.porte); await pause(300); await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900); }
         verifier(await p.$('.monde-presentoir'), `${ou} → ${boutons[i]} : après l'achat, on ne revient pas au présentoir`);
         await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);

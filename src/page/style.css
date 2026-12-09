@@ -4242,6 +4242,12 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 /* Un objet (buff) ou une carte au centre du présentoir. */
 .mp-objet { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(232, 182, 76, 0.35), transparent 68%); }
 .mp-objet .mp-ico { width: 72%; height: 72%; }
+.mp-objet .mp-obj { position: relative; display: grid; place-items: center; width: 72%; height: 72%; }
+.mp-objet .mp-obj .obj-img { width: 100%; height: 100%; object-fit: contain; }
+.mp-objet .mp-obj b { position: absolute; right: 4%; bottom: 4%; min-width: 1.9em; padding: 2px 8px; border-radius: 12px; background: #061127; border: 2px solid #e8b64c; color: #f0c85a; font-size: 20px; text-align: center; }
+.mp-cote .mp-obj b { display: none; }
+.mp-pieces .jeton-noel, .mp-acheter .jeton-noel { width: 22px; height: 22px; }
+.mp-points.mp-compte { color: #cfd8ea; font-size: 15px; }
 .mp-centre:has(.mini-carte) { width: min(54%, 40dvh * 0.7); }
 .mp-cote:has(.mini-carte) { width: 34%; }
 .mp-centre .mini-carte, .mp-cote .mini-carte { display: grid; width: 100%; }
@@ -4252,7 +4258,7 @@ body.dans-monde { overflow: hidden; overscroll-behavior: none; }
 .mp-bas { text-align: center; }
 .mp-bas h3 { font-size: 26px; }
 .mp-sous { margin: 2px 0 10px; color: #cfd8ea; font-size: 15px; }
-.mp-acheter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 150px; padding: 10px 26px; font-size: 24px; }
+.mp-acheter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 150px; height: auto; min-height: 46px; padding: 10px 26px; font-size: 24px; }
 /* Tant que le présentoir est ouvert, on ne voit plus les boutons ni les noms du monde derrière lui. */
 body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .monde-darius, .monde-titre, .monde-ips, .monde-ciel, .monde-etiquette, .monde-aide, .monde-gain) { visibility: hidden; }
 .mp-manque { display: block; margin-top: 4px; color: #ffb4a8; }

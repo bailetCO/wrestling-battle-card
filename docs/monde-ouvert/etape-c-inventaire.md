@@ -44,3 +44,8 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 3. **Puis une section à la fois**, dans cet ordre : Boutique (une rubrique par choix), Collection / équipe, Club,
    Forge, Quêtes, Pass, Tournois, Saison, Tapis des amis, Route des Nations, Carnet de route, Règles, Mentions légales.
 4. **Les floues, avec un QCM avant** : Profil, Classement, Café des lutteurs.
+
+## Avancement (10/12/2026)
+
+- Boutique : **faite en entier** (Boosters, Champions, Buffs, Offres du jour, Objets, stands d'événement, Pièces, Mercato).
+- À suivre : Collection et équipe, Forge et Club, Quêtes et Pass ; puis les sections à préciser avec Corentin (Profil, Classement, Café des lutteurs).

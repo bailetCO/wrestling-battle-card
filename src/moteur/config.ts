@@ -1397,7 +1397,7 @@ export const REGLES = {
       bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
     // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
     // passer à l'élément voisin.
-    presentoir: { seuilGlisse: 36 },
+    presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

@@ -64,12 +64,12 @@ function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]
 
 // Ce que propose le stand d'événement (ses deux forains proposent la même chose).
 const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
-  { nom: 'Marché de Noël', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'noel' },
-  { nom: 'Stand Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea' },
+  { nom: 'Marché de Noël', action: 'presentoir', arg: 'stand-noel', evenement: 'noel' },
+  { nom: 'Stand Nemea', action: 'presentoir', arg: 'stand-nemea', evenement: 'nemea' },
   // Hors événement : les restes du dernier événement Nemea, prix doublé, certains en rupture (src/moteur/edition-limitee.ts).
-  { nom: 'Édition limitée Nemea', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'nemea-edition' },
+  { nom: 'Édition limitée Nemea', action: 'presentoir', arg: 'stand-nemea-edition', evenement: 'nemea-edition' },
   // Stand Yalouz (1er au 15 janvier 2027) : il peut être ouvert en même temps qu'un autre stand (src/moteur/stands.ts).
-  { nom: 'Stand Yalouz', ecran: '#boutique', partie: '[data-boutique-objets]', evenement: 'yalouz' }];
+  { nom: 'Stand Yalouz', action: 'presentoir', arg: 'stand-yalouz', evenement: 'yalouz' }];
 
 const PONT = { l: 5, p: 40 };
 // Un pont : une longue passerelle nord-sud (on avance vers le haut de l'écran). Au sud, le retour vers l'île de départ ;
@@ -240,12 +240,12 @@ export const LIEUX: Record<string, Lieu> = {
     perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
       { nom: 'Boosters', action: 'presentoir', arg: 'boosters' }, { nom: 'Légendaires en Champion', action: 'presentoir', arg: 'champions' }]),
     perso('boutique-objets', 'Jo · Objets et buffs', -1.5, -3.8, 'sud', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
-      { nom: 'Objets', ecran: '#boutique', partie: '[data-boutique-objets]' }, { nom: 'Buffs', action: 'presentoir', arg: 'buffs' }]),
+      { nom: 'Objets', action: 'presentoir', arg: 'objets' }, { nom: 'Buffs', action: 'presentoir', arg: 'buffs' }]),
     perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
-      { nom: 'Offre du jour', action: 'presentoir', arg: 'offre-jour' }, { nom: 'Pièces', ecran: '#boutique', partie: '.boutique-pieces' }]),
+      { nom: 'Offre du jour', action: 'presentoir', arg: 'offre-jour' }, { nom: 'Pièces', action: 'presentoir', arg: 'pieces' }]),
     // Le Mercato saisonnier (Corentin, 08/12/2026) : un double de Noël contre une carte Classique (src/moteur/mercato.ts).
     perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double de Noël qui traîne ? Je l’échange contre la carte Classique de ton choix.', [
-      { nom: 'Voir le Mercato', ecran: '#boutique', partie: '.boutique-transferts' }]),
+      { nom: 'Voir le Mercato', action: 'presentoir', arg: 'mercato' }]),
     // Le stand d'événement est tenu par deux forains, côte à côte : Marwan et Johnny (Noël, Nemea). Yalouz et Yanis les
     // remplaceront pendant l'événement Yalouz. La quête mystère du stand est confiée par le premier.
     perso('boutique-evenement', 'Marwan, le forain', -5, 1.5, 'est', 'Ici Marwan. Avec Johnny, on n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
