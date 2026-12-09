@@ -1202,7 +1202,9 @@ export const REGLES = {
     glisserCourse: 55,
     rayonIle: 30,
     margeBord: 1,
-    camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
+    // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
+    // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
+    camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.

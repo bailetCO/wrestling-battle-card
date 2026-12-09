@@ -433,8 +433,9 @@ test('Monde, zoom de la scène : normal près d’un élément, plus large loin 
   assert.equal(rapprocherZoom(1, 1, 0.5), 1);
 });
 
-test('Monde : les personnages sont grands (environ 1,8 cm à l’écran), la caméra n’est pas rapprochée', () => {
-  assert.deepEqual([R.camera.recul, R.camera.hauteur], [13, 17]);
+test('Monde : les personnages sont grands, et la caméra a reculé de 15 % en gardant son angle (Corentin, 09/12/2026)', () => {
+  assert.deepEqual([R.camera.recul, R.camera.hauteur], [15, 19.6]);
+  assert.ok(Math.abs(R.camera.recul / R.camera.hauteur - 13 / 17) < 0.002); // même angle de vue qu'avant
   assert.equal(R.personnage.hauteur, 3.2);
 });
 

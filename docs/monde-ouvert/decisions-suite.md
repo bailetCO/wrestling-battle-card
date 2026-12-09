@@ -585,3 +585,13 @@ Page de prompts : lot `monde-rival.json` (fiche 4 vues + 2 planches d'expression
 https://claude.ai/artifact/9CJwZ9xSxFbNjy45VPurj8. Aperçu en ligne à jour avec le Rival et le Coureur (version
 1796795827-6a6d, avant le nom d'Enzo). RESTE : importer ses images à leur arrivée (visage, expressions,
 `EXPRESSIONS_MONDE`, VISAGES des cinq `rival-*`), sa propre carte de combat.
+
+Corentin (9 décembre, message « Système de combat — mes changements ») :
+- Sa liste de changements de combat est rangée telle quelle dans docs/monde-ouvert/combat-changements-2026-12-09.md,
+  avec 12 points à trancher. RIEN N'EST CODÉ : QCM d'abord, puis règle par règle avec tests et équilibrage.
+- Zoom : « légèrement trop zoomé dans l'ensemble », la taille du personnage par rapport au décor lui plaît. FAIT :
+  caméra reculée de 15 % (recul 15, hauteur 19,6, même angle), ce qui vaut pour tous les zooms (près d'un élément,
+  loin de tout, salle, dialogue).
+- Reliefs sur les îles, et formes inspirées des Caraïbes (Île principale = Saint-Barthélemy) : NON CODÉ, plan à
+  valider. La planche des 16 icônes est arrivée sur generations-chrome (generations/monde-icones/planche.png) : à
+  découper et brancher.
