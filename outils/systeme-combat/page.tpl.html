@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBC — Système de combat</title>
+<meta name="claude:search" content="Le système de combat de Wrestling Battle Card sur une page : chaque action avec ses effets, chaque combo, les règles spéciales et les effets passifs. On peut ajouter, modifier ou supprimer une action, un combo ou un effet, cocher des propositions, puis copier le résumé des changements. Fiches sombres bleu et or, pensées pour le téléphone.">
+<style>
+:root{--fond:#0b1730;--carte:#13264d;--bord:#27406f;--or:#e8b64c;--texte:#eef2fb;--doux:#a9b8d6;--rouge:#e5584a;--vert:#3fbf7f;--attaque:#e5584a;--defense:#4c8fe8;--contre:#b06be0;--feinte:#e8b64c;--autre:#7f8ba3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+header{padding:18px 16px 8px;max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--or);text-wrap:balance}
+header p{margin:0;color:var(--doux);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,23,48,.96);border-bottom:1px solid var(--bord)}
+nav div{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;max-width:760px;margin:0 auto}
+nav button{flex:none;background:var(--carte);color:var(--texte);border:1px solid var(--bord);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600}
+nav button.on{background:var(--or);color:#1a1405;border-color:var(--or)}
+main{max-width:760px;margin:0 auto;padding:12px}
+.intro{color:var(--doux);font-size:14px;margin:4px 4px 12px}
+.fiche{background:var(--carte);border:1px solid var(--bord);border-left:5px solid var(--autre);border-radius:14px;padding:12px;margin-bottom:12px}
+.fiche.f-attaque{border-left-color:var(--attaque)}.fiche.f-defense{border-left-color:var(--defense)}.fiche.f-contre{border-left-color:var(--contre)}.fiche.f-feinte{border-left-color:var(--feinte)}
+.fiche.modifie{box-shadow:0 0 0 2px var(--or)}
+.fiche.neuf{box-shadow:0 0 0 2px var(--vert)}
+.fiche.supprime{opacity:.55;box-shadow:0 0 0 2px var(--rouge)}
+.fiche.supprime .corps{display:none}
+.tete{display:flex;gap:8px;align-items:center}
+.etat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;flex:none}
+.modifie .etat{background:var(--or);color:#1a1405}.neuf .etat{background:var(--vert);color:#04210f}.supprime .etat{background:var(--rouge);color:#fff}
+input,textarea,select{font:inherit;color:var(--texte);background:#0c1c3b;border:1px solid var(--bord);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:44px;display:block}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--or);outline-offset:1px}
+.nom{font-weight:700;font-size:17px;flex:1}
+.champs{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:8px}
+.champs.deux{grid-template-columns:1fr 1fr}
+label{display:block;font-size:12px;color:var(--doux);min-width:0}
+label input,label select{margin-top:3px}
+.note{font-size:13px;color:var(--or);margin:8px 0 0}
+.effets{margin-top:10px;display:grid;gap:8px}
+.effet{display:flex;gap:6px;align-items:flex-start}
+.vide{font-size:14px;color:var(--doux);font-style:italic;margin:0}
+.b{background:#1b3566;color:var(--texte);border:1px solid var(--bord);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;min-height:40px}
+.b.petit{flex:none;width:40px;padding:0;color:#ffb4a8}
+.b.danger{color:#ffb4a8}.b.plus{border-style:dashed;color:var(--or)}
+.pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ajout{width:100%;margin-bottom:12px;min-height:48px}
+.prop{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.prop input[type=checkbox]{width:26px;height:26px;margin-top:2px;accent-color:var(--or)}
+.prop h3{margin:0 0 4px;font-size:16px}
+.prop p{margin:0 0 8px;color:var(--doux);font-size:14px}
+.barre{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(11,23,48,.97);border-top:1px solid var(--bord);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.barre div{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.barre span{flex:1;font-size:14px;color:var(--doux)}
+.barre .b.or{background:var(--or);color:#1a1405;border-color:var(--or)}
+#resume{margin-top:12px;min-height:240px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Système de combat</h1>
+  <p>Relevé du 9 décembre 2026. Modifie, ajoute, supprime ; puis « Copier mes changements » et colle le texte dans la discussion.</p>
+</header>
+<nav><div id="onglets"></div></nav>
+<main id="vue"></main>
+<div class="barre"><div><span id="compte"></span><button class="b" id="voir">Voir</button><button class="b or" id="copier">Copier mes changements</button></div></div>
+<script>
+/*DONNEES*/
+const ONGLETS=[['actions','Actions','Chaque action : sa famille, son coût en endurance, ses points et ses effets.'],['combos','Combos','Deux actions réussies à la suite. Les enchaînements sans effet attendent le tien.'],['duels','Duels','Qui bat qui, famille contre famille.'],['speciales','Action spéciale','Les règles de l’action spéciale de chaque carte.'],['passifs','Effets passifs','Tout ce qui ne dépend pas d’une action choisie par un joueur.'],['propositions','Mes propositions','Ce que je te propose de travailler. Coche ce que tu veux, écris ta remarque.'],['resume','Mes changements','Le texte à me renvoyer.']];
+const FAMILLES=['attaque','defense','contre','feinte','autre'];
+const CLE='wbc-systeme-combat-v1';
+const copie=x=>JSON.parse(JSON.stringify(x));
+const ORIGINE={};for(const s of ['actions','combos','duels','speciales','passifs'])for(const f of DONNEES[s])ORIGINE[f.id]=copie(f);
+let E={fiches:{},ajouts:{},supprimes:{},props:{},onglet:'actions'};
+try{const l=JSON.parse(localStorage.getItem(CLE)||'null');if(l&&typeof l==='object')E=Object.assign(E,l)}catch(_){}
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(_){}compter()};
+const fiche=id=>E.fiches[id]||ORIGINE[id];
+const listeDe=s=>[...DONNEES[s].map(f=>f.id),...Object.keys(E.ajouts).filter(id=>E.ajouts[id]===s)];
+const pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const etatDe=id=>E.supprimes[id]?'supprime':!ORIGINE[id]?'neuf':E.fiches[id]&&!pareil(E.fiches[id],ORIGINE[id])?'modifie':'';
+const MOT={supprime:'Supprimé',neuf:'Nouveau',modifie:'Modifié'};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[c,v]of Object.entries(a)){if(c==='class')e.className=v;else if(c.startsWith('on'))e.addEventListener(c.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(c,v)}e.append(...k.filter(x=>x!=null));return e};
+function changer(id,fn){const f=copie(fiche(id));fn(f);E.fiches[id]=f;garder();const c=document.querySelector('[data-id="'+id+'"]');if(c){const s=etatDe(id);c.className=c.className.replace(/ (modifie|neuf|supprime)/g,'')+(s?' '+s:'');c.querySelector('.etat').textContent=MOT[s]||''}}
+function champ(nom,valeur,surSaisie,type){const i=el('input',{value:valeur,type:type||'text',inputmode:type==='number'?'decimal':null});i.addEventListener('input',()=>surSaisie(i.value));return el('label',{},nom,i)}
+function carte(id,section){
+  const f=fiche(id),s=etatDe(id),c=el('section',{class:'fiche f-'+(f.famille||'autre')+(s?' '+s:''),'data-id':id});
+  const nom=el('input',{class:'nom',value:f.nom,'aria-label':'Nom'});nom.addEventListener('input',()=>changer(id,x=>x.nom=nom.value));
+  c.append(el('div',{class:'tete'},nom,el('span',{class:'etat'},MOT[s]||'')));
+  const corps=el('div',{class:'corps'});
+  if(f.type==='action'){
+    const sel=el('select',{},...FAMILLES.map(x=>el('option',{value:x,selected:x===f.famille?'':null},x.charAt(0).toUpperCase()+x.slice(1))));
+    sel.addEventListener('change',()=>{changer(id,x=>x.famille=sel.value);c.className=c.className.replace(/f-\w+/,'f-'+sel.value)});
+    corps.append(el('div',{class:'champs'},el('label',{},'Famille',sel),champ('Coût',f.cout,v=>changer(id,x=>x.cout=v),'number'),champ('Points',f.points,v=>changer(id,x=>x.points=v))));
+  }
+  if(f.type==='combo')corps.append(el('div',{class:'champs deux'},champ('D’abord',f.avant,v=>changer(id,x=>x.avant=v)),champ('Puis',f.apres,v=>changer(id,x=>x.apres=v))));
+  if(f.note)corps.append(el('p',{class:'note'},f.note));
+  const effets=el('div',{class:'effets'});
+  const dessiner=()=>{effets.textContent='';const liste=fiche(id).effets;if(!liste.length)effets.append(el('p',{class:'vide'},'Aucun effet pour l’instant.'));
+    liste.forEach((t,i)=>{const z=el('textarea',{rows:2,'aria-label':'Effet '+(i+1)},t);z.addEventListener('input',()=>changer(id,x=>x.effets[i]=z.value));
+      effets.append(el('div',{class:'effet'},z,el('button',{class:'b petit',type:'button','aria-label':'Supprimer cet effet',onclick:()=>{changer(id,x=>x.effets.splice(i,1));dessiner()}},'✕')))})};
+  dessiner();corps.append(effets);
+  c.append(corps,el('div',{class:'pied'},
+    el('button',{class:'b plus',type:'button',onclick:()=>{if(E.supprimes[id])return;changer(id,x=>x.effets.push(''));dessiner();effets.querySelector('.effet:last-child textarea')?.focus()}},'+ Ajouter un effet'),
+    el('button',{class:'b danger',type:'button',onclick:()=>{if(!ORIGINE[id]){delete E.ajouts[id];delete E.fiches[id];garder();return afficher()}if(E.supprimes[id])delete E.supprimes[id];else E.supprimes[id]=true;garder();afficher()}},E.supprimes[id]?'Rétablir':'Supprimer'),
+    s==='modifie'?el('button',{class:'b',type:'button',onclick:()=>{delete E.fiches[id];garder();afficher()}},'Annuler mes changements'):null));
+  return c}
+function ajouter(section){const id='neuf-'+Date.now(),type=section==='actions'?'action':section==='combos'?'combo':'regle';
+  E.ajouts[id]=section;E.fiches[id]=Object.assign({id,type,nom:'',effets:['']},type==='action'?{famille:'attaque',cout:'',points:''}:type==='combo'?{avant:'',apres:''}:{});garder();afficher();
+  const c=document.querySelector('[data-id="'+id+'"]');c?.scrollIntoView({block:'center'});c?.querySelector('.nom')?.focus()}
+const NOMS_AJOUT={actions:'+ Ajouter une action',combos:'+ Ajouter un combo',duels:'+ Ajouter une règle de duel',speciales:'+ Ajouter une règle spéciale',passifs:'+ Ajouter un effet passif'};
+function lignes(f){const l=[];if(f.type==='action')l.push('  Famille : '+f.famille+' · coût '+f.cout+' · points '+f.points);if(f.type==='combo')l.push('  D’abord : '+f.avant+' · puis : '+f.apres);if(!f.effets.filter(x=>x.trim()).length)l.push('  (aucun effet)');f.effets.filter(x=>x.trim()).forEach(x=>l.push('  - '+x.trim()));return l}
+function resume(){const t=[];const titres={actions:'ACTIONS',combos:'COMBOS',duels:'DUELS',speciales:'ACTION SPÉCIALE',passifs:'EFFETS PASSIFS'};
+  for(const s of Object.keys(titres)){const b=[];for(const id of listeDe(s)){const e=etatDe(id);if(!e)continue;const f=fiche(id);
+      if(e==='supprime'){b.push('✕ SUPPRIMER : '+ORIGINE[id].nom);continue}
+      if(e==='neuf'){if(!f.nom.trim()&&!f.effets.some(x=>x.trim()))continue;b.push('+ AJOUTER : '+(f.nom.trim()||'(sans nom)'),...lignes(f));continue}
+      const o=ORIGINE[id];b.push('~ MODIFIER : '+o.nom+(f.nom!==o.nom?' → '+f.nom:''));
+      if(f.type==='action'&&(f.famille!==o.famille||String(f.cout)!==String(o.cout)||String(f.points)!==String(o.points)))b.push('  Famille : '+f.famille+' · coût '+f.cout+' · points '+f.points+'   (avant : '+o.famille+' · '+o.cout+' · '+o.points+')');
+      if(f.type==='combo'&&(f.avant!==o.avant||f.apres!==o.apres))b.push('  D’abord : '+f.avant+' · puis : '+f.apres);
+      if(!pareil(f.effets,o.effets)){b.push('  Effets voulus :');const n=f.effets.filter(x=>x.trim());if(!n.length)b.push('  (aucun effet)');n.forEach(x=>b.push('  - '+x.trim()+(o.effets.includes(x)?'':'   ← nouveau ou changé')));o.effets.filter(x=>!f.effets.includes(x)).forEach(x=>b.push('  (retiré ou changé : '+x+')'))}}
+    if(b.length)t.push('== '+titres[s]+' ==',...b,'')}
+  const p=DONNEES.propositions.filter(x=>E.props[x.id]&&(E.props[x.id].oui||(E.props[x.id].note||'').trim()));
+  if(p.length){t.push('== PROPOSITIONS ==');p.forEach(x=>{const e=E.props[x.id];t.push((e.oui?'☑ OUI : ':'☐ (remarque) : ')+x.titre);if((e.note||'').trim())t.push('  → '+e.note.trim())});t.push('')}
+  return t.length?'SYSTÈME DE COMBAT — mes changements\n\n'+t.join('\n').trim():''}
+function compter(){let n=0;for(const s of ['actions','combos','duels','speciales','passifs'])for(const id of listeDe(s))if(etatDe(id))n++;
+  n+=DONNEES.propositions.filter(x=>E.props[x.id]&&(E.props[x.id].oui||(E.props[x.id].note||'').trim())).length;
+  document.getElementById('compte').textContent=n?n+' changement'+(n>1?'s':''):'Aucun changement';}
+function afficher(){const v=document.getElementById('vue'),o=ONGLETS.find(x=>x[0]===E.onglet)||ONGLETS[0];v.textContent='';
+  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on',b.dataset.o===o[0]));
+  v.append(el('p',{class:'intro'},o[2]));
+  if(o[0]==='resume'){const r=resume(),z=el('textarea',{id:'resume',readonly:''},r||'Aucun changement pour l’instant.');v.append(z,
+      el('div',{class:'pied'},el('button',{class:'b danger',type:'button',onclick:e=>{const b=e.currentTarget;if(b.dataset.sur){E.fiches={};E.ajouts={};E.supprimes={};E.props={};garder();afficher()}else{b.dataset.sur='1';b.textContent='Appuie encore pour tout effacer'}}},'Tout remettre comme au départ')));return}
+  if(o[0]==='propositions'){for(const p of DONNEES.propositions){const e=E.props[p.id]||{},c=el('input',{type:'checkbox',id:p.id,checked:e.oui?'':null}),z=el('textarea',{rows:2,placeholder:'Ta remarque (facultatif)','aria-label':'Remarque'},e.note||'');
+      c.addEventListener('change',()=>{E.props[p.id]=Object.assign({},E.props[p.id],{oui:c.checked});garder()});z.addEventListener('input',()=>{E.props[p.id]=Object.assign({},E.props[p.id],{note:z.value});garder()});
+      v.append(el('section',{class:'fiche prop'},c,el('div',{},el('h3',{},el('label',{for:p.id,style:'font-size:16px;color:inherit'},p.titre)),el('p',{},p.texte),z)))}return}
+  v.append(el('button',{class:'b plus ajout',type:'button',onclick:()=>ajouter(o[0])},NOMS_AJOUT[o[0]]));
+  for(const id of listeDe(o[0]))v.append(carte(id,o[0]))}
+const og=document.getElementById('onglets');for(const o of ONGLETS)og.append(el('button',{type:'button','data-o':o[0],onclick:()=>{E.onglet=o[0];garder();afficher();window.scrollTo(0,0)}},o[1]));
+document.getElementById('voir').addEventListener('click',()=>{E.onglet='resume';garder();afficher();window.scrollTo(0,0)});
+document.getElementById('copier').addEventListener('click',async e=>{const b=e.currentTarget,r=resume();if(!r){b.textContent='Rien à copier';setTimeout(()=>b.textContent='Copier mes changements',1800);return}
+  try{await navigator.clipboard.writeText(r);b.textContent='Copié ✓'}catch(_){E.onglet='resume';afficher();document.getElementById('resume')?.select();b.textContent='Sélectionne le texte'}
+  setTimeout(()=>b.textContent='Copier mes changements',2200)});
+afficher();compter();
+</script>
+</body>
+</html>
