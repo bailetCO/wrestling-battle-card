@@ -84,6 +84,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('competition-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('competition-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('rival-competition', 'Le Rival', -3.5, 21, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     maison('competition-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     maison('competition-tournois', 'Salle des tournois', '#tournois', -13, -6, 6, 5, 4, 'est', { verbe: 'Voir les tournois' }),
     // L'arbitre des tournois : une question par jour sur le vrai règlement (règles : src/moteur/arbitre.ts).
@@ -98,6 +100,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('sociale-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sociale-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('rival-sociale', 'Le Rival', -3.5, 21, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     maison('sociale-lettres', 'Boîte aux lettres', null, -5, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     maison('sociale-amis', 'Tapis des amis', '#amis', -13, -6, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
     maison('sociale-chat', 'Café des lutteurs', '#social', 13, -6, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
@@ -108,6 +112,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('sable-pont', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sable-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('rival-sable', 'Le Rival', -3.5, 21, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     { ...maison('sable-panneau', 'Lutte sur sable', null, 0, 10, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
     perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
   ] },
@@ -127,6 +133,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('pont-village', 'Pont du village', null, 0, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('montagne-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('rival-montagne', 'Le Rival', -3.5, 21, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     maison('montagne-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Yalouz et Yanis, les équipementiers, donnent des conseils au joueur (Corentin, 08/12/2026).
     perso('montagne-yalouz', 'Yalouz', -6, 8, 'est', 'Un conseil d’équipementier, Coach : regarde ce que tu poses sur tes cartes. Un objet au bon endroit vaut mieux que trois objets au hasard. Et deux objets de la même marque sur une carte, ça donne un bonus de série.'),

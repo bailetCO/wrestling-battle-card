@@ -44,7 +44,8 @@ import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerFantomeIle, lancerGardien, lancerMalik } from './combat';
+import { lancerFantomeIle, lancerGardien, lancerMalik, lancerRivalMonde } from './combat';
+import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
 import { ouvrirTuto } from './tutos-courts';
 import { fenetreChoixLutteur } from './choix-lutteur';
 import { nationsBattues } from '../histoire';
@@ -137,7 +138,10 @@ function retourSurPont(ou: Ou | null): Ou | null {
 // Les éléments du monde à ne pas montrer : fantômes battus, forains absents, bateau des événements reparti.
 function aCacher(): string[] {
   const ouverts = standsOuverts();
-  return [...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
+  const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
+  if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
+  return [...rivalACacher(S.collection.rivalMonde), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -385,6 +389,8 @@ function agir(c: Choix, titre: string) {
       return rafraichirMonde();
     }
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
+    case 'rivalMonde': oterPetite(); return lancerRivalMonde();
+    case 'rivalMondeEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.rivalMonde.nom} ? Touche une carte de ton équipe.`, (l) => lancerRivalMonde(l || undefined));
     case 'gardien': {
       const id = defiGardien, g = id ? gardienDe(id) : null;
       oterPetite();
@@ -820,7 +826,8 @@ const aFaire = () => {
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),
     malik: restantsMalik(S.collection.malik, jour), arbitre: !arbitreRepondu(S.collection.arbitre, jour),
     persos: [...persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()),
-      ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : [])] };
+      ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : []),
+      ...[rivalPresent(S.collection.rivalMonde)].filter((x): x is string => !!x)] }; // le Rival attend : un signe sur lui
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -907,6 +914,14 @@ function fenetreDe(b: Batiment) {
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);
   if (b.id === 'lutteurs-panneau') return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: textePanneauIle(), choix: [] });
+  // Le Rival : il défie devant la dernière nouveauté, sans barrer le passage (on peut refuser en s'éloignant).
+  if (estRival(b.id)) {
+    if (rivalPresent(S.collection.rivalMonde) !== b.id) return oterPetite();
+    const d = defiRival(S.collection.rivalMonde);
+    const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
+      choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
+  }
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
     const g = gardienDe(b.id);

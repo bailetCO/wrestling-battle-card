@@ -70,6 +70,10 @@ export const SCENES: Scene[] = [
     regler: (c) => { c.equipe = { coach: c.equipe?.coach ?? null, lutteurs: (c.equipe?.lutteurs ?? []).slice(0, 2) }; } },
   { id: 'carte-club', nom: 'Carte gagnée · équipe complète', detail: 'Un booster s’ouvre : une carte nouvelle se propose au Club.', lieu: 'ile', apres: 'booster',
     regler: (c) => { const l = cartes(c), n = placesEquipe(c); c.equipe = { coach: c.equipe?.coach ?? null, lutteurs: l.slice(0, n) }; c.medailles = Math.max(c.medailles ?? 0, 30); c.club = l.slice(n, n + 1); } },
+  { id: 'rival', nom: 'Devant le Rival · Île Montagne', detail: 'Le pont de l’Île Montagne vient de s’ouvrir : le Rival attend à l’arrivée et défie.', lieu: 'montagne', objet: 'rival-montagne',
+    regler: (c) => { c.ponts = {}; ouvrir(c, 'pont-montagne'); c.rivalMonde = { vues: ['noel', 'nemea', 'yalouz'].map((e) => `evenement-${e}`), ou: null, battu: false, victoires: 0 }; } }, // les événements en cours sont déjà connus
+  { id: 'rival-evenement', nom: 'Devant le Rival · un événement démarre', detail: 'Déjà battu une fois : il revient près du bateau des événements, un peu plus fort.', lieu: 'ile', objet: 'rival-evenement',
+    regler: (c) => { c.ponts = {}; c.rivalMonde = { vues: ['evenement-essai'], ou: 'evenement-essai', battu: false, victoires: 1 }; } },
   { id: 'tous-les-ponts', nom: 'Tous les ponts ouverts', detail: 'La navette dessert toutes les îles : essayer la Carte.', lieu: 'ile', objet: 'port-navette',
     regler: (c) => ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))) },
   { id: 'aucun-pont', nom: 'Aucun pont ouvert', detail: 'Tous les fantômes sont de retour sur leurs ponts.', lieu: 'ile', regler: (c) => { c.ponts = {}; } },

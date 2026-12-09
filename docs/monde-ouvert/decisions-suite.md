@@ -560,3 +560,9 @@ Corentin (9 décembre, QCM rival et personnage d'événement) : aperçu en ligne
   son tour complet (il peut changer de sens ou se reposer de temps en temps).
 - Essai : un événement fictif dans une scène de l'aperçu (rien dans le vrai calendrier).
 NON CODÉ : plan présenté à Corentin, accord attendu.
+
+Corentin (9 décembre, QCM suite) : nouveautés du Rival pour commencer = une île débloquée, un événement qui démarre ;
+récompense = pièces + un objet ; ordre = Rival puis personnage d'événement. RIVAL CODÉ (src/moteur/rival.ts,
+tests/rival.test.ts, scènes d'essai `rival` et `rival-evenement`). RESTE : son nom, son portrait et ses expressions
+(fiche de prompt à préparer), sa carte (il emprunte `classique-axel` sous le nom « Le Rival ») ; le mot « rival »
+désigne aussi les cinq adversaires de la semaine de l'Île des Lutteurs : à clarifier avec Corentin.

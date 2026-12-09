@@ -22,7 +22,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -1361,6 +1361,17 @@ export function lancerGardien(perso: string, lutteur?: string) {
   S.gardien = perso;
   S.bonusCeCombat = false;
 }
+// Le Rival du monde ouvert (règles dans src/moteur/rival.ts) : le coach du joueur (ou une carte de son équipe) contre
+// la carte du palier du Rival, à son nom.
+export function lancerRivalMonde(lutteur?: string) {
+  const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  if (!moi || !rivalPresent(S.collection.rivalMonde)) return;
+  const d = defiRival(S.collection.rivalMonde);
+  ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.rivalMonde = true;
+  S.bonusCeCombat = false;
+}
 export const ID_PERSO_ORDI = 'personnage-ordi';
 export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
@@ -1404,6 +1415,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.defiJour = null;
   S.malik = false;
   S.gardien = null;
+  S.rivalMonde = false;
   S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;

@@ -982,6 +982,26 @@ export const REGLES = {
   // classique de niveau I, puis de niveau II à partir de `objetNiveauIIDes` jours. `sujetsParPage` : sujets proposés
   // à la fois par l'arbitre de l'entraînement (exception voulue à `monde.choixMax`, comme les 3 réponses du quiz).
   arbitre: { perso: 'competition-arbitre', persoLecon: 'club-arbitre', pieces: 20, piecesParJour: 10, piecesMax: 80, objetTous: 7, objetNiveauIIDes: 28, sujetsParPage: 3 },
+  // Le Rival du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/rival.ts). Un seul personnage, qui
+  // apparaît devant la dernière nouveauté : une île dont le pont vient de s'ouvrir (`iles`), un événement qui démarre
+  // (`evenement`, près du bateau des événements de l'Île principale). Battu : `pieces` et un objet classique de niveau
+  // `objetNiveau`. `paliers` : sa carte et son niveau selon le nombre de fois où il a déjà été battu (le dernier
+  // palier sert ensuite). En attendant son portrait et sa carte, il emprunte la carte d'un lutteur Classique.
+  rivalMonde: {
+    nom: 'Le Rival', pieces: 40, objetNiveau: 1,
+    paliers: [
+      { carte: 'classique-axel', niveau: 'facile', grade: 1 }, { carte: 'classique-axel', niveau: 'normal', grade: 1 },
+      { carte: 'classique-axel', niveau: 'normal', grade: 2 }, { carte: 'classique-axel', niveau: 'fort', grade: 2 },
+    ],
+    iles: [
+      { id: 'ile-montagne', pont: 'pont-montagne', perso: 'rival-montagne', texte: 'Tiens, tiens… Tu as passé le pont, toi aussi ? Ne crois pas que la montagne t’appartienne, Coach. Ici, le meilleur, c’est moi. Viens me le prouver sur le tapis !' },
+      { id: 'ile-competition', pont: 'pont-competition', perso: 'rival-competition', texte: 'Encore toi ! Tu arrives à peine sur l’Île Compétition et tu te vois déjà sur le podium ? Il faudra d’abord me passer dessus. En garde !' },
+      { id: 'ile-sociale', pont: 'pont-sociale', perso: 'rival-sociale', texte: 'Tu viens te faire des amis, Coach ? Moi, je suis venu te battre devant tout le monde. On règle ça maintenant !' },
+      { id: 'ile-sable', pont: 'pont-sable', perso: 'rival-sable', texte: 'Le sable, c’est mon terrain. Tu as battu trois gardiens pour arriver ici ? Voyons si tu tiens encore debout face à moi !' },
+    ],
+    evenement: { id: 'evenement', perso: 'rival-evenement', texte: 'Un nouvel événement, et devine qui est arrivé avant toi ? Avant de monter sur ce bateau, montre-moi que tu le mérites, Coach !' },
+    conseil: { gagne: 'Pff… Tu as eu de la chance. On se reverra, Coach, et plus vite que tu ne le crois.', perdu: 'Trop facile ! Je reste ici : reviens quand tu seras au niveau.' },
+  },
   // Les tenues du personnage du joueur (Corentin, 09/12/2026 ; règles dans src/moteur/tenues.ts). `liste` : dans
   // l'ordre du casier. `beach.lieux` : les lieux du monde où une victoire débloque la tenue Beach Wrestling.
   tenues: {
