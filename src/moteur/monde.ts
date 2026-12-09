@@ -222,7 +222,7 @@ export type HumeurMonde = typeof HUMEURS_MONDE[number];
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
 export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'johnny', 'malik', 'marwan', 'pedro', 'quentin', 'resul', 'tengiz', 'tony'];
 // Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
-export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tony'];
+export const EXPRESSIONS_SUITE: readonly string[] = ['christophe', 'coachdavilutte', 'cocoach', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
 // Le personnage du joueur : « lutteur » ou « lutteuse », choisi au début de l'aventure (rien : pas encore choisi).
 export type Avatar = 'lutteur' | 'lutteuse';
 export const lireAvatar = (x: unknown): Avatar | undefined => ((REGLES.monde.avatars as readonly unknown[]).includes(x) ? (x as Avatar) : undefined);

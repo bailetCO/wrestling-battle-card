@@ -451,3 +451,10 @@ le commentateur (il commentera les actions du « nouveau style de matchs » du m
 de combat pour donner une astuce). 9 fiches ajoutées (fiche personnage + 2 planches pour l'arbitre des tournois,
 l'arbitre du club, le commentateur). Le commentateur n'est pas encore placé dans le monde : plan à proposer (quels
 lieux, quelles astuces), et « nouveau style de matchs » à préciser avec Corentin. 8 deuxièmes planches importées.
+
+Corentin (9 décembre), tenues du joueur : le personnage change de tenue. Quatre tenues à générer : deux tenues de sport
+(Lutteur, Lutteuse), accessibles après la première victoire qui suit le tutoriel (personnalisables Yalouz ou Nemea plus
+tard) ; deux tenues Beach Wrestling, accessibles après la première victoire sur l'île « Summer » (lutte sur sable) :
+garçon en maillot de bain, couronne de fleurs portée en bandoulière ; fille en brassière, collier de fleurs. 4 fiches
+ajoutées au lot (sorties `generations/monde-avatars/<aventurier|aventuriere>-<sport|beach>.png`). Rien n'est codé :
+plan à proposer (où l'on change de tenue, règles de déblocage). À confirmer : « île Summer » = l'Île de Sable ?

@@ -1,6 +1,6 @@
 {
  "titre": "Pièces à joindre — Expressions et poses des personnages du monde",
- "soustitre": "26 personnages du monde ouvert. Les 13 premiers : 6 expressions, 3 poses en pied, puis 6 expressions de plus. Nouveau (09/12) : 10 personnages qui n’avaient pas de planche (Darius, les 5 fantômes des ponts, Yalouz, Yanis, l’aventurier et l’aventurière), deux planches d’expressions chacun. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt. Nouveau aussi : 3 personnages inventés (l’arbitre des tournois, l’arbitre du club, le commentateur) : fiche personnage d’abord, puis leurs deux planches.",
+ "soustitre": "26 personnages du monde ouvert. Les 13 premiers : 6 expressions, 3 poses en pied, puis 6 expressions de plus. Nouveau (09/12) : 10 personnages qui n’avaient pas de planche (Darius, les 5 fantômes des ponts, Yalouz, Yanis, l’aventurier et l’aventurière), deux planches d’expressions chacun. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt. Nouveau aussi : 3 personnages inventés (l’arbitre des tournois, l’arbitre du club, le commentateur) : fiche personnage d’abord, puis leurs deux planches. Nouveau : 4 tenues à débloquer pour le personnage du joueur (sport, Beach Wrestling).",
  "cle": "wbc-pieces-monde-expressions-v1",
  "fiches": [
   {
@@ -1554,6 +1554,82 @@
     ]
    ],
    "sortie": "generations/monde-expressions/commentateur-expressions-2.png"
+  },
+  {
+   "id": "tenue-sport-lutteur",
+   "nom": "Le Lutteur · tenue de sport",
+   "groupe": "Tenues du joueur",
+   "quoi": "Nouvelle tenue à débloquer : fiche 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'une NOUVELLE TENUE de l'AVENTURIER (le Lutteur, personnage du joueur), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Image 1 : sa fiche personnage actuelle, déjà validée : c'est EXACTEMENT le même personnage (MÊME visage, même âge, mêmes cheveux, même coiffure, même carrure, même couleur de peau, même rendu, même mise en page), seule la tenue change. Image 2 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle).\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLA NOUVELLE TENUE : TENUE DE SPORT, celle de l'entraînement : tee-shirt technique près du corps bleu tapis #17396F à empiècements orange et liserés or, le logo WBC joint côté cœur ; short de sport bleu nuit à bande rouge sur le côté ; chaussettes blanches ; chaussures de lutte montantes rouges à lacets or (les mêmes que sur sa fiche). Il garde son bandeau rouge dans les cheveux et ses protège-poignets or. Une serviette blanche autour du cou. PAS de sac à dos, pas de ceinture à pochettes, pas de foulard.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et orange #F2A33A, touches de rouge et d'or.",
+   "note": "À débloquer après sa première victoire qui suit le tutoriel. Tenue neutre : le joueur pourra plus tard la personnaliser aux couleurs d'un équipementier. Si le visage ou la coiffure change par rapport à l'image 1, redemande : « Refais la fiche : le même personnage exactement que sur l'image 1, seule la tenue change. »",
+   "pieces": [
+    [
+     "L’aventurier (fiche actuelle : le même personnage)",
+     "generations/monde-avatars/aventurier.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-avatars/aventurier-sport.png"
+  },
+  {
+   "id": "tenue-sport-lutteuse",
+   "nom": "La Lutteuse · tenue de sport",
+   "groupe": "Tenues du joueur",
+   "quoi": "Nouvelle tenue à débloquer : fiche 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'une NOUVELLE TENUE de l'AVENTURIÈRE (la Lutteuse, personnage du joueur), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Image 1 : sa fiche personnage actuelle, déjà validée : c'est EXACTEMENT le même personnage (MÊME visage, même âge, mêmes cheveux, même coiffure, même carrure, même couleur de peau, même rendu, même mise en page), seule la tenue change. Image 2 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle).\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLA NOUVELLE TENUE : TENUE DE SPORT, celle de l'entraînement : débardeur technique bleu tapis #17396F à empiècements orange et liserés or, le logo WBC joint côté cœur ; short de sport bleu nuit à bande rouge sur le côté, porté sur un cycliste bleu nuit ; chaussettes blanches ; chaussures de lutte montantes rouges à lacets or (les mêmes que sur sa fiche). Elle garde sa queue-de-cheval haute, son bandeau orange dans les cheveux et ses protège-poignets or. Une serviette blanche autour du cou. PAS de sac à dos, pas de ceinture à pochettes, pas de foulard.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et orange #F2A33A, touches de rouge et d'or.",
+   "note": "À débloquer après sa première victoire qui suit le tutoriel. Tenue neutre : la joueuse pourra plus tard la personnaliser aux couleurs d'un équipementier. Si le visage ou la coiffure change par rapport à l'image 1, redemande : « Refais la fiche : le même personnage exactement que sur l'image 1, seule la tenue change. »",
+   "pieces": [
+    [
+     "L’aventurière (fiche actuelle : le même personnage)",
+     "generations/monde-avatars/aventuriere.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-avatars/aventuriere-sport.png"
+  },
+  {
+   "id": "tenue-beach-lutteur",
+   "nom": "Le Lutteur · tenue Beach Wrestling",
+   "groupe": "Tenues du joueur",
+   "quoi": "Nouvelle tenue à débloquer : fiche 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'une NOUVELLE TENUE de l'AVENTURIER (le Lutteur, personnage du joueur), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Image 1 : sa fiche personnage actuelle, déjà validée : c'est EXACTEMENT le même personnage (MÊME visage, même âge, mêmes cheveux, même coiffure, même carrure, même couleur de peau, même rendu, même mise en page), seule la tenue change. Image 2 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle).\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLA NOUVELLE TENUE : TENUE DE LUTTE SUR SABLE (collection Beach Wrestling) : torse nu, short de bain de sport mi-cuisse bleu tapis #17396F à bande orange et liserés or, le logo WBC joint en bas de la jambe gauche ; PIEDS NUS. Une COURONNE DE FLEURS tropicales (hibiscus rouges et orange, fleurs blanches) portée EN BANDOULIÈRE, comme une sacoche : elle passe sur une épaule et descend en travers du torse jusqu'à la hanche opposée. Il garde son bandeau rouge dans les cheveux et ses protège-poignets or. Peau légèrement dorée par le soleil. PAS de sac à dos, pas de veste, pas de chaussures.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et orange #F2A33A, les fleurs rouges et blanches bien visibles.",
+   "note": "À débloquer après sa première victoire sur l'île de la lutte sur sable (collection Beach Wrestling). Si le visage ou la coiffure change par rapport à l'image 1, redemande : « Refais la fiche : le même personnage exactement que sur l'image 1, seule la tenue change. »",
+   "pieces": [
+    [
+     "L’aventurier (fiche actuelle : le même personnage)",
+     "generations/monde-avatars/aventurier.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-avatars/aventurier-beach.png"
+  },
+  {
+   "id": "tenue-beach-lutteuse",
+   "nom": "La Lutteuse · tenue Beach Wrestling",
+   "groupe": "Tenues du joueur",
+   "quoi": "Nouvelle tenue à débloquer : fiche 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'une NOUVELLE TENUE de l'AVENTURIÈRE (la Lutteuse, personnage du joueur), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Image 1 : sa fiche personnage actuelle, déjà validée : c'est EXACTEMENT le même personnage (MÊME visage, même âge, mêmes cheveux, même coiffure, même carrure, même couleur de peau, même rendu, même mise en page), seule la tenue change. Image 2 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique. C'est un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle).\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLA NOUVELLE TENUE : TENUE DE LUTTE SUR SABLE (collection Beach Wrestling) : BRASSIÈRE de sport couvrante bleu tapis #17396F à liserés or, le logo WBC joint côté cœur ; short de bain de sport bleu nuit à bande orange ; PIEDS NUS. Un COLLIER DE FLEURS tropicales (hibiscus rouges et orange, fleurs blanches) autour du cou, qui retombe sur le haut de la poitrine. Elle garde sa queue-de-cheval haute, son bandeau orange dans les cheveux et ses protège-poignets or. Peau légèrement dorée par le soleil. Tenue sportive et sobre, comme une athlète de beach-volley. PAS de sac à dos, pas de veste, pas de chaussures.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et orange #F2A33A, les fleurs rouges et blanches bien visibles.",
+   "note": "À débloquer après sa première victoire sur l'île de la lutte sur sable (collection Beach Wrestling). Si le visage ou la coiffure change par rapport à l'image 1, redemande : « Refais la fiche : le même personnage exactement que sur l'image 1, seule la tenue change. »",
+   "pieces": [
+    [
+     "L’aventurière (fiche actuelle : le même personnage)",
+     "generations/monde-avatars/aventuriere.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-avatars/aventuriere-beach.png"
   }
  ]
 }
