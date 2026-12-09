@@ -523,5 +523,6 @@
   {"id": "tenue-sport-lutteuse", "niveau": "aventuriere-sport", "fichier": "generations/monde-avatars/aventuriere-sport.png", "date": "2026-12-09T00:33"},
   {"id": "combat3d-lutteur-bleu", "niveau": "lutteur-bleu", "fichier": "generations/combat-3d/lutteur-bleu.png", "date": "2026-12-09T00:38"},
   {"id": "combat3d-lutteur-rouge", "niveau": "lutteur-rouge", "fichier": "generations/combat-3d/lutteur-rouge.png", "date": "2026-12-09T00:38"},
-  {"id": "tenue-beach-lutteuse", "niveau": "aventuriere-beach", "fichier": "generations/monde-avatars/aventuriere-beach.png", "date": "2026-12-09T00:40"}
+  {"id": "tenue-beach-lutteuse", "niveau": "aventuriere-beach", "fichier": "generations/monde-avatars/aventuriere-beach.png", "date": "2026-12-09T00:40"},
+  {"id": "tenue-beach-lutteur", "niveau": "aventurier-beach", "fichier": "generations/monde-avatars/aventurier-beach.png", "date": "2026-12-09T00:41"}
 ]
