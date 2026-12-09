@@ -464,5 +464,6 @@
   {"id": "expressions-jo", "niveau": "jo-expressions", "fichier": "generations/monde-expressions/jo-expressions.png", "date": "2026-12-08T20:08"},
   {"id": "poses-jo", "niveau": "jo-poses", "fichier": "generations/monde-expressions/jo-poses.png", "date": "2026-12-08T20:08"},
   {"id": "expressions-quentin", "niveau": "quentin-expressions", "fichier": "generations/monde-expressions/quentin-expressions.png", "date": "2026-12-08T20:13"},
-  {"id": "poses-quentin", "niveau": "quentin-poses", "fichier": "generations/monde-expressions/quentin-poses.png", "date": "2026-12-08T20:16"}
+  {"id": "poses-quentin", "niveau": "quentin-poses", "fichier": "generations/monde-expressions/quentin-poses.png", "date": "2026-12-08T20:16"},
+  {"id": "expressions-coachdavilutte", "niveau": "coachdavilutte-expressions", "fichier": "generations/monde-expressions/coachdavilutte-expressions.png", "date": "2026-12-08T20:24"}
 ]
