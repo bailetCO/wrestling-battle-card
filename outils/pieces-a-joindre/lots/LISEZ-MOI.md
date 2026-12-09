@@ -153,3 +153,5 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - `monde-carte.json` : les décors de la Carte en grand du monde ouvert (09/12/2026) : 3 fonds (Maquette, Parchemin,
   Hologramme), 2 planches des 7 îles (maquette, encre) et 1 planche de 16 ornements, page
   https://claude.ai/artifact/71jRGw2VGjcT1b1oA8SDUZ (aucune photo). Sorties : `generations/monde-carte/`.
+  Complété le même jour par le groupe « Boutons du monde » : 16 icônes (dont la gourde et le strap), le cadre de la
+  mini-carte, l'habillage des barres et cartouches. 9 images en tout.

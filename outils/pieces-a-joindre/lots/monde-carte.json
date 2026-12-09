@@ -1,6 +1,6 @@
 {
- "titre": "Pièces à joindre — Décors de la Carte",
- "soustitre": "Les fonds, les îles et les ornements de la Carte en grand du monde ouvert (3 styles). 6 images à générer.",
+ "titre": "Pièces à joindre — Décors de la Carte et boutons du monde",
+ "soustitre": "L'habillage de ce qu'on vient de construire dans le monde ouvert (hors modèles 3D) : la Carte en grand (3 styles) et les boutons du monde. 9 images à générer.",
  "cle": "wbc-pieces-monde-carte-v1",
  "fiches": [
   {
@@ -104,6 +104,64 @@
     [
      "Carte de l'île (aujourd'hui)",
      "docs/monde-ouvert/photos/28-carte-ile-maquette.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "monde-boutons-icones",
+   "nom": "Planche des 16 icônes des boutons du monde",
+   "groupe": "Boutons du monde",
+   "quoi": "16 icônes en grille 4 × 4, fond bleu nuit uni (dont la gourde et le strap, qui n'ont pas d'image)",
+   "sortie": "generations/monde-carte/boutons-icones.png",
+   "prompt": "Tu vas créer une PLANCHE de 16 ICÔNES pour les boutons de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nLes 3 premières images jointes sont des icônes déjà dans le jeu : reprends EXACTEMENT leur style (objet seul en volume, rendu brillant façon jeu mobile, épais contour sombre arrondi, reflets doux, léger éclairage par le haut). La 4e image montre l'écran où ces boutons sont posés.\n- Format CARRÉ 1024 × 1024, grille régulière de 4 colonnes × 4 lignes : 16 cases de 256 × 256, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Une seule icône par case, bien centrée, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Les 16 icônes, dans cet ordre :\n  Case 1 : un bouton MENUS : trois barres dorées épaisses et arrondies, l'une sous l'autre.\n  Case 2 : un SAC À DOS de sport bleu et or, fermé.\n  Case 3 : un TABLEAU DE QUÊTES en liège avec trois affiches punaisées.\n  Case 4 : une CARTE de l'archipel dépliée, avec une punaise orange.\n  Case 5 : une CROIX rouge arrondie dans un rond bleu nuit (refuser).\n  Case 6 : une COUPE dorée avec une double flèche vers la droite (passer le combat, victoire).\n  Case 7 : une FLÈCHE orange épaisse qui tourne vers la droite, avec un petit pas de chaussure (y aller).\n  Case 8 : un SOLEIL doré souriant sans visage détaillé (le jour).\n  Case 9 : un CROISSANT DE LUNE doré avec deux étoiles (la nuit).\n  Case 10 : une PILE DE PIÈCES bleu et or.\n  Case 11 : un COFFRE-FORT bleu acier à molette dorée, fermé.\n  Case 12 : un ÉTAL DE BROCANTEUR miniature (petite table, toile rayée orange et crème, bibelots).\n  Case 13 : une GOURDE de sport en métal, cabossée, bouchon orange.\n  Case 14 : un ROULEAU DE STRAP blanc (bande de sport), un bout déroulé.\n  Case 15 : une BULLE DE DIALOGUE orange avec trois points.\n  Case 16 : un POINT D'EXCLAMATION blanc dans un rond rouge (à faire).\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Icône du jeu : carte",
+     "public/ui/icones/monde-carte.webp"
+    ],
+    [
+     "Icône du jeu : casier",
+     "public/ui/icones/monde-casier.webp"
+    ],
+    [
+     "Icône du jeu : quêtes",
+     "public/ui/icones/quetes.webp"
+    ],
+    [
+     "Les boutons du monde (aujourd'hui)",
+     "docs/monde-ouvert/photos/34-boutons-du-monde.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "monde-cadre-mini-carte",
+   "nom": "Cadre de la mini-carte ronde",
+   "groupe": "Boutons du monde",
+   "quoi": "Carré 1024 × 1024 : un anneau de boussole, centre vert à détourer",
+   "sortie": "generations/monde-carte/cadre-mini-carte.png",
+   "prompt": "Tu vas créer le CADRE ROND de la mini-carte de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nL'image jointe montre l'écran : la mini-carte est le rond en haut à droite. Le jeu dessine la carte DANS le rond ; ton image est seulement l'anneau qui l'entoure.\n- Format CARRÉ 1024 × 1024.\n- Un ANNEAU parfaitement rond et centré, façon boussole de marine : métal doré (#E8B64C) en volume, liseré bleu nuit, quatre petits repères (haut, bas, gauche, droite), de fins crans tout autour. Épaisseur de l'anneau : 9 % du diamètre. Diamètre extérieur : 92 % de l'image.\n- En bas de l'anneau, un petit CARTOUCHE doré vide, arrondi (le jeu y écrit « Carte »).\n- L'INTÉRIEUR de l'anneau est rempli d'un VERT UNI #00FF00 (je le retirerai). L'EXTÉRIEUR de l'anneau est rempli d'un MAGENTA UNI #FF00FF (je le retirerai aussi). Aucun dégradé dans ces deux zones, aucune ombre portée dessus.\n- Rendu brillant façon jeu mobile, épais contour sombre arrondi, léger éclairage par le haut.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Les boutons du monde (aujourd'hui)",
+     "docs/monde-ouvert/photos/34-boutons-du-monde.jpg"
+    ],
+    [
+     "Icône du jeu : carte",
+     "public/ui/icones/monde-carte.webp"
+    ]
+   ]
+  },
+  {
+   "id": "monde-habillage-barres",
+   "nom": "Habillage des barres et des cartouches",
+   "groupe": "Boutons du monde",
+   "quoi": "Planche 1536 × 1024 : 4 bandeaux vides empilés (barre du bas, cartouche, bouton, bulle)",
+   "sortie": "generations/monde-carte/habillage-barres.png",
+   "prompt": "Tu vas créer une PLANCHE de 4 BANDEAUX VIDES pour habiller les boutons de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles.\nL'image jointe montre l'écran d'aujourd'hui : la barre du bas (Menus, Sac, Quêtes), les cartouches en haut à gauche (pièces, objectif). Le jeu écrit lui-même les mots et pose les icônes PAR-DESSUS : chaque bandeau doit rester VIDE et calme au milieu.\n- Format PAYSAGE 1536 × 1024. Fond UNI magenta #FF00FF sur toute l'image (je le retirerai) : aucun dégradé, aucune ombre portée sur le fond.\n- 4 bandeaux l'un sous l'autre, centrés, bien séparés (au moins 40 px de magenta entre deux bandeaux) :\n  Bandeau 1 (en haut) : la BARRE DU BAS du jeu, 1400 × 240, coins très arrondis : bois sombre verni et métal bleu nuit, liseré doré, deux fines séparations verticales qui la coupent en trois parts égales.\n  Bandeau 2 : un CARTOUCHE d'information, 1000 × 150, en forme de pilule : bleu nuit satiné, liseré doré fin.\n  Bandeau 3 : un BOUTON d'action, 700 × 170, coins arrondis : orange #F2A33A en volume, reflet doux en haut, bord sombre (pour « Y aller »).\n  Bandeau 4 (en bas) : une BULLE DE DIALOGUE, 1300 × 260, coins arrondis, petite pointe en bas à gauche : bleu nuit, liseré doré.\n- Rendu brillant façon jeu mobile, épais contour sombre arrondi, léger éclairage par le haut. Le milieu de chaque bandeau est presque uni.\n- Couleurs du jeu : bleu nuit #061127, bleu tapis #0E2A5A à #17396F, or #E8B64C, orange #F2A33A, rouge #E5394A.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun personnage.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Les boutons du monde (aujourd'hui)",
+     "docs/monde-ouvert/photos/34-boutons-du-monde.jpg"
     ]
    ]
   }
