@@ -490,7 +490,7 @@ export function ecranFin() {
     } else if (S.fantomeIle !== null) {
       // Un fantôme de l'Île des Lutteurs : le combat du jour (ou un rattrapage du week-end) est joué, gagné ou perdu.
       const jour = jourDe(), r = finIle(S.collection.ileLutteurs, jour, S.fantomeIle, gagne);
-      const nom = fantomesDeLaSemaine(lundiDe(jour))[S.fantomeIle]?.pseudo ?? 'Le rival';
+      const nom = fantomesDeLaSemaine(lundiDe(jour))[S.fantomeIle]?.pseudo ?? 'Le lutteur';
       S.collection.ileLutteurs = r.etat;
       S.collection.dollars += r.pieces;
       // Les cinq battus dans la semaine : une carte mystère (au hasard dans la collection Classique) et un booster de
@@ -499,12 +499,12 @@ export function ecranFin() {
         const carte = carteMystereIle(Math.random), nouvelle = nbExemplaires(S.collection, carte) === 0;
         S.collection.exemplaires[carte] = nbExemplaires(S.collection, carte) + 1;
         const evenement = boosterNoel(S.collection, Math.random);
-        S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq rivaux battus', source: 'quetes', boosters: [{ type: 'recompense', cartes: [carte], nouvelles: nouvelle ? [carte] : [] }, ...(evenement ? [evenement] : [])] });
+        S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq lutteurs battus', source: 'quetes', boosters: [{ type: 'recompense', cartes: [carte], nouvelles: nouvelle ? [carte] : [] }, ...(evenement ? [evenement] : [])] });
       }
       const n = r.etat.battus.length, reste = rattrapagesRestants(r.etat, jour);
-      const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre rival t’attendra. Le week-end, trois combats de rattrapage.';
+      const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre lutteur t’attendra. Le week-end, trois combats de rattrapage.';
       S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
-        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq rivaux de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux rivaux lundi.`
+        : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq lutteurs de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux lutteurs lundi.`
         : `${nom} est battu : +${r.pieces} pièces ! ${n} riva${n > 1 ? 'ux' : 'l'} sur 5 cette semaine. ${suite}`;
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.

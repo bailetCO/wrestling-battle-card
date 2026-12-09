@@ -907,10 +907,10 @@ function fenetreFantomeIle(i: number) {
 }
 function textePanneauIle(): string {
   const I = REGLES.ileLutteurs, jour = jourDe(), s = semaineIle(S.collection.ileLutteurs, jour), n = s.battus.length, reste = rattrapagesRestants(s, jour);
-  const ou = n >= I.persos.length ? 'Les cinq sont battus, bravo ! Nouveaux rivaux lundi.'
-    : estWeekend(jour) ? `C’est le week-end : ${reste ? `il te reste ${reste} combat${reste > 1 ? 's' : ''} de rattrapage, contre les rivaux de ton choix.` : 'tes combats de rattrapage sont joués. Nouveaux rivaux lundi.'}`
+  const ou = n >= I.persos.length ? 'Les cinq sont battus, bravo ! Nouveaux lutteurs lundi.'
+    : estWeekend(jour) ? `C’est le week-end : ${reste ? `il te reste ${reste} combat${reste > 1 ? 's' : ''} de rattrapage, contre les lutteurs de ton choix.` : 'tes combats de rattrapage sont joués. Nouveaux lutteurs lundi.'}`
     : 'Fais le tour pour trouver celui du jour.';
-  return `Bienvenue sur l’Île des Lutteurs ! Cinq rivaux sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque rival battu : ${I.pieces} pièces. Les cinq dans la semaine : une carte mystère et un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
+  return `Bienvenue sur l’Île des Lutteurs ! Cinq lutteurs sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque lutteur battu : ${I.pieces} pièces. Les cinq dans la semaine : une carte mystère et un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
 }
 
 function fenetreDe(b: Batiment) {

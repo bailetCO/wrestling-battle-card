@@ -574,3 +574,7 @@ scènes de l'aperçu). RESTE, à décider avec Corentin avant un vrai événemen
 actions (nouvelles ou recyclées), la vraie récompense de la quête cachée, les dates, et ce qui se passe si une île
 de sa course n'est pas encore ouverte au joueur. Dans l'aperçu, une fois une scène du Coureur ouverte, il reste dans
 la partie fictive jusqu'à la scène « Repartir d'une partie fictive neuve ».
+
+Corentin (9 décembre, QCM) : aperçu à mettre à jour ; 3 noms et 3 looks à lui proposer pour le Rival ; les cinq
+adversaires de l'Île des Lutteurs ne s'appellent plus « rivaux » mais « lutteurs » (fait : textes de l'île, du
+panneau et de fin de combat). « Rival » est réservé au nouveau personnage.

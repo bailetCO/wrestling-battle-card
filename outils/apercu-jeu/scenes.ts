@@ -54,7 +54,7 @@ export const SCENES: Scene[] = [
   ile('sable', 'Île du Sable', 'pont-sable'),
   { id: 'lutteurs', nom: 'L’Île des Lutteurs', detail: 'La ville vivante : les quatre ponts sont ouverts, la navette y va.', lieu: 'lutteurs',
     regler: (c) => ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable') },
-  { id: 'lutteurs-cadeau', nom: 'Île des Lutteurs : le dernier rival', detail: 'Quatre rivaux battus cette semaine : il en reste un, et le cadeau.', lieu: 'lutteurs',
+  { id: 'lutteurs-cadeau', nom: 'Île des Lutteurs : le dernier lutteur', detail: 'Quatre lutteurs battus cette semaine : il en reste un, et le cadeau.', lieu: 'lutteurs',
     regler: (c) => {
       const jour = jourDe(), du = fantomeDuJour(jour) ?? 4;
       ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable');
