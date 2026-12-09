@@ -140,3 +140,24 @@ changement doit être relu, les points ambigus tranchés par QCM, puis codé rè
 11. **Parade à 1 point** : elle marque 1 point à chaque parade réussie ?
 12. Les renommages (Tirade de bras, Raffut, Passage arrière amenée au sol, Esquive et relance, 1 jambe 2 jambe)
     touchent les 120 cartes, les tutoriels et les textes : à faire en une fois, avec la consigne des grosses mises à jour.
+
+## Réponses de Corentin aux 12 points (QCM du 9 décembre 2026)
+
+1. **Tricotage** : NOUVELLE ACTION. Famille feinte, coût 2. Réussie deux fois d'affilée : marque 1 point (c'est un
+   combo). Quand ce combo a réussi, le coût de l'action augmente de 1 ; il revient à 2 à chaque période.
+   (À rapprocher de ce qu'il a écrit sous Sortie de zone et Matraquage : « Matraquage l'emporte face au tricotage » ;
+   le texte sous Sortie de zone « si le tricotage a réussi au tour d'avant son coût diminue de 1… si le tricotage
+   échoue… coût passe à 3… -2/-5/-10 » reste à relire avec lui : il ne colle pas tout à fait avec cette réponse.)
+2. **Fuite stratégique** : évite tout, coût 0, ne marque pas.
+3. **Compteurs de la Fuite** : 2 fois (1 point perdu) et 4 fois (période perdue, avertissement à la 3e) se comptent
+   par période ; 8 fois (match perdu) sur tout le combat.
+4. **Combo Bras roulé → Grande projection** : c'est celui qui réussit le combo qui marque 10 points, et la période
+   se termine.
+5. **1 jambe 2 jambe (ex-Grande projection)**, 4 points : garde les règles de grosse attaque.
+6. **German suplex** : si le défenseur a moins d'endurance que l'attaquant, la défense ne bloque pas, l'attaque passe.
+7. **Même famille, « plus frais »** : il faut au moins 10 % d'endurance de plus ; sinon personne ne marque.
+8. **Action spéciale réussie** : la prochaine action coûte la moitié.
+9. **Nouveaux noms** : partout (cartes, tutoriels, Darius, aides, cahier). Les identifiants internes ne changent pas.
+10. **Lutte 4 tours d'affilée** : l'adversaire peut faire tomber avec les mêmes chances qu'un combo.
+11. **Parade** : 1 point dès qu'elle réussit, même face à une feinte ou un contre.
+12. **Défense contre attaque** : rien à changer (c'était un rappel).
