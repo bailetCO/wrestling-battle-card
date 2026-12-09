@@ -498,3 +498,10 @@ Corentin (9 décembre, nuit) :
   commence avec les bonshommes simples. Prompts ChatGPT prêts (lot `combat-3d.json`, 23 fiches : tapis, 2 lutteurs
   d'essai, 20 planches techniques), page https://claude.ai/artifact/8zboxyvYv5eSknbyVunfEk. Les prompts Higgsfield
   (modèles 3D et animations) viendront quand les deux fiches des lutteurs d'essai seront générées (elles sont à joindre).
+
+Corentin (9 décembre, nuit, suite) : questions en QCM désormais ; marche à suivre (et lien) quand il doit déposer une
+image. « Fantôme » remplacé dans les textes : « gardien » sur les ponts, « rival » sur l'Île des Lutteurs (les
+identifiants du code gardent `fantome`). L'arbitre de la photo a donné son accord : sa fiche demande sa photo, que
+Corentin joint lui-même dans ChatGPT (jamais dans le dépôt ni sur la page). Avis du commentateur : Corentin les reçoit
+en notification dans sa boîte aux lettres et les valide ; un signal part aussi vers l'app JARVIS (session locale, qui
+lit un dépôt GitHub). Demande le serveur : hors de cette branche.

@@ -15,6 +15,9 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 - Je ne suis pas développeur : explique en français simple ce que tu fais.
 - Une étape à la fois. Propose d'abord un plan court, attends mon accord.
 - Si une règle du cahier des charges est ambiguë, pose-moi la question au lieu de deviner.
+- Pose-moi tes questions sous forme de QCM (choix à cocher) : j'y réponds plus vite (Corentin, 09/12/2026).
+- Quand tu as besoin que je dépose une image (dans le dépôt ou sur une page), donne-moi la marche à suivre pas à pas,
+  avec le lien s'il y en a un (Corentin, 09/12/2026).
 - À la fin de chaque étape : lance les tests, explique comment tester dans le
   navigateur, et fais un commit avec un message clair en français.
 

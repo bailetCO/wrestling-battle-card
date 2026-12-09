@@ -107,7 +107,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sable-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     { ...maison('sable-panneau', 'Lutte sur sable', null, 0, 10, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
-    perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois fantômes du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    perso('sable-christophe', 'Christophe, le guide', 4.5, 12, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
   ] },
   // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : on y vient par la navette, une fois les quatre ponts
   // ouverts. Chaque lundi, cinq fantômes de lutteurs s'y installent pour la semaine (règles : src/moteur/ile-lutteurs.ts).
@@ -115,8 +115,8 @@ export const LIEUX: Record<string, Lieu> = {
   lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, depart: { x: 0, z: 20 }, objets: [
     maison('lutteurs-navette', 'Navette', null, 9, 25.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     maison('lutteurs-lettres', 'Boîte aux lettres', null, -4, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq fantômes de lutteurs s’installent ici pour la semaine.' } },
-    ...([[-8, 9], [-4, 6], [0, 5], [4, 6], [8, 9]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Fantôme', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
+    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq rivaux s’installent ici pour la semaine.' } },
+    ...([[-8, 9], [-4, 6], [0, 5], [4, 6], [8, 9]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Rival', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.

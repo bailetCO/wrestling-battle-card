@@ -71,7 +71,7 @@ export const BATIMENTS: Batiment[] = [
   perso('jarvis', 'JARVIS', 9, 1, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
     { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
   // Le champion de la place : le premier personnage devant le joueur à son arrivée ; il annonce l'Île Compétition.
-  perso('quentin', 'Quentin, le champion', 3.2, 11.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, tout au sud ? La navette relie les îles dont tu as ouvert le pont : bats leurs fantômes une fois, et tu voyageras d’un toucher. Prépare ton équipe !'),
+  perso('quentin', 'Quentin, le champion', 3.2, 11.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, tout au sud ? La navette relie les îles dont tu as ouvert le pont : bats leurs gardiens une fois, et tu voyageras d’un toucher. Prépare ton équipe !'),
   perso('facteur', 'Resul, le facteur', -8.5, 10.5, 'est', 'Salut Coach, c’est Resul ! Lutteur le matin, facteur toute la journée, et toujours en maillot. Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 

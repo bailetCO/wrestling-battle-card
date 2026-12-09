@@ -62,7 +62,7 @@ export function texteCalendrier(jour: string, ponts: EtatPonts | undefined, E: r
   const c = calendrierBateau(jour, passages);
   const lignes = [
     dispo.length ? `Navettes disponibles : ${liste(dispo)}.` : 'Aucune navette pour l’instant.',
-    bientot.length ? `Bientôt disponibles : ${liste(bientot)}. Ouvre d’abord leur pont : bats ses fantômes.` : 'Toutes les navettes sont ouvertes, bravo !',
+    bientot.length ? `Bientôt disponibles : ${liste(bientot)}. Ouvre d’abord leur pont : bats ses gardiens.` : 'Toutes les navettes sont ouvertes, bravo !',
     ...(derniere.length ? [`${liste(derniere)} : la navette y va quand tous les ponts sont ouverts.`] : []),
     c.aQuai.length ? `Bateau des événements : à quai pour ${liste(c.aQuai.map((p) => `${p.nom} (jusqu’au ${dateFr(p.fin)} inclus)`))}.` : 'Bateau des événements : pas à quai aujourd’hui.',
     ...(c.aVenir.length ? [`Prochains passages : ${liste(c.aVenir.map((p) => `${p.nom}, du ${dateFr(p.debut)} au ${dateFr(p.fin)}`))}.`] : []),

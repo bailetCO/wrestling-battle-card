@@ -25,7 +25,7 @@ const ouvrir = (c: Collection, ...ponts: string[]) => { c.ponts = { ...(c.ponts 
 const fermer = (c: Collection, pont: string) => { c.ponts = { ...(c.ponts ?? {}), [pont]: 0 }; };
 const cartes = (c: Collection) => Object.keys(c.exemplaires).filter((id) => possede(c, id) && !id.startsWith('personnage') && id !== c.equipe?.coach);
 const ile = (id: string, nom: string, pont: string): Scene => ({ id, nom, detail: 'Le pont est ouvert, on arrive à l’entrée de l’île.', lieu: id, regler: (c) => ouvrir(c, pont) });
-const fantome = (pont: string, perso: string, nom: string): Scene => ({ id: perso, nom: `Devant ${nom}`, detail: 'Le fantôme n’est pas encore battu : son défi s’affiche.', lieu: pont, objet: perso, regler: (c) => fermer(c, pont) });
+const fantome = (pont: string, perso: string, nom: string): Scene => ({ id: perso, nom: `Devant ${nom}`, detail: 'Le gardien n’est pas encore battu : son défi s’affiche.', lieu: pont, objet: perso, regler: (c) => fermer(c, pont) });
 
 export const SCENES: Scene[] = [
   { id: 'depart', nom: 'Île principale · le départ', detail: 'Le point de départ habituel.' },
@@ -46,7 +46,7 @@ export const SCENES: Scene[] = [
   ile('sable', 'Île du Sable', 'pont-sable'),
   { id: 'lutteurs', nom: 'L’Île des Lutteurs', detail: 'La ville vivante : les quatre ponts sont ouverts, la navette y va.', lieu: 'lutteurs',
     regler: (c) => ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable') },
-  { id: 'lutteurs-cadeau', nom: 'Île des Lutteurs : le dernier fantôme', detail: 'Quatre fantômes battus cette semaine : il en reste un, et le cadeau.', lieu: 'lutteurs',
+  { id: 'lutteurs-cadeau', nom: 'Île des Lutteurs : le dernier rival', detail: 'Quatre rivaux battus cette semaine : il en reste un, et le cadeau.', lieu: 'lutteurs',
     regler: (c) => {
       const jour = jourDe(), du = fantomeDuJour(jour) ?? 4;
       ouvrir(c, 'pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable');
@@ -54,10 +54,10 @@ export const SCENES: Scene[] = [
     } },
   { id: 'evenement', nom: 'Île d’événement', detail: 'Le bateau des événements est toujours là dans l’aperçu.', lieu: 'evenement' },
   { id: 'nations', nom: 'Route des Nations', detail: 'À l’entrée de la route, devant Cocoach.', lieu: 'pont-nations' },
-  fantome('pont-montagne', 'fantome-tengiz', 'Tengiz, le fantôme'),
-  fantome('pont-competition', 'fantome-pedro', 'Pedro, le fantôme'),
-  fantome('pont-sociale', 'fantome-afrique', 'Bakary, le fantôme'),
-  fantome('pont-sable', 'fantome-kirghizistan', 'le premier fantôme du Sable'),
+  fantome('pont-montagne', 'fantome-tengiz', 'Tengiz, le gardien'),
+  fantome('pont-competition', 'fantome-pedro', 'Pedro, le gardien'),
+  fantome('pont-sociale', 'fantome-afrique', 'Bakary, le gardien'),
+  fantome('pont-sable', 'fantome-kirghizistan', 'le premier gardien du Sable'),
   { id: 'carte-equipe', nom: 'Carte gagnée · une place dans l’équipe', detail: 'Un booster s’ouvre : une carte nouvelle se propose à l’équipe.', lieu: 'ile', apres: 'booster',
     regler: (c) => { c.equipe = { coach: c.equipe?.coach ?? null, lutteurs: (c.equipe?.lutteurs ?? []).slice(0, 2) }; } },
   { id: 'carte-club', nom: 'Carte gagnée · équipe complète', detail: 'Un booster s’ouvre : une carte nouvelle se propose au Club.', lieu: 'ile', apres: 'booster',

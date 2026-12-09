@@ -999,27 +999,27 @@ export const REGLES = {
     'pont-montagne': { gardiens: [
       // Un seul fantôme, facile : ce pont s'ouvre dès le premier jour (Corentin, 08/12/2026). Pedro et les autres
       // fantômes garderont les ponts suivants.
-      { perso: 'fantome-tengiz', nom: 'Tengiz, le fantôme', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, objetNiveau: 1,
+      { perso: 'fantome-tengiz', nom: 'Tengiz, le gardien', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, objetNiveau: 1,
         texte: 'Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu sur le tapis. En garde !' },
     ] },
     // Les ponts suivants (Corentin, 08/12/2026) : de plus en plus durs. Pedro, puis les champions des premières
     // nations de la Carrière (leur dernier adversaire), en fantômes.
     'pont-competition': { gardiens: [
-      { perso: 'fantome-pedro', nom: 'Pedro, le fantôme', carte: 'classique-pedro', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
+      { perso: 'fantome-pedro', nom: 'Pedro, le gardien', carte: 'classique-pedro', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
         texte: 'Olá, Coach. Pedro. Au bout de ce pont, il n’y a que des compétiteurs. Montre-moi que tu en es un : au sol, tout de suite !' },
     ] },
     'pont-sociale': { gardiens: [
-      { perso: 'fantome-afrique', nom: 'Bakary, le fantôme', carte: 'afrique-4', niveau: 'normal', grade: 1, pieces: 60,
+      { perso: 'fantome-afrique', nom: 'Bakary, le gardien', carte: 'afrique-4', niveau: 'normal', grade: 1, pieces: 60,
         texte: 'Bakary N’Dale, champion d’Afrique. De l’autre côté, on se fait des amis. Mais d’abord, on se respecte sur le tapis.' },
-      { perso: 'fantome-ouzbekistan', nom: 'Jasur, le fantôme', carte: 'ouzbekistan-3', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
+      { perso: 'fantome-ouzbekistan', nom: 'Jasur, le gardien', carte: 'ouzbekistan-3', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
         texte: 'Tu as passé Bakary ? Bien. Moi, c’est Jasur Rakhimel. Dernier combat avant l’Île Sociale : ne me déçois pas.' },
     ] },
     'pont-sable': { gardiens: [
-      { perso: 'fantome-kirghizistan', nom: 'Almaz, le fantôme', carte: 'kirghizistan-1', niveau: 'normal', grade: 1, pieces: 80,
+      { perso: 'fantome-kirghizistan', nom: 'Almaz, le gardien', carte: 'kirghizistan-1', niveau: 'normal', grade: 1, pieces: 80,
         texte: 'Almaz Terekov. Le sable se mérite, Coach. Nous sommes trois sur ce pont, et je suis le plus gentil.' },
-      { perso: 'fantome-iran', nom: 'Kian, le fantôme', carte: 'iran-2', niveau: 'normal', grade: 1, pieces: 80,
+      { perso: 'fantome-iran', nom: 'Kian, le gardien', carte: 'iran-2', niveau: 'normal', grade: 1, pieces: 80,
         texte: 'Kian Rostavari. Tu avances bien. Mais ici, le vent tourne : en garde !' },
-      { perso: 'fantome-georgie', nom: 'Levan, le fantôme', carte: 'georgie-2', niveau: 'fort', grade: 1, pieces: 80, objetNiveau: 2,
+      { perso: 'fantome-georgie', nom: 'Levan, le gardien', carte: 'georgie-2', niveau: 'fort', grade: 1, pieces: 80, objetNiveau: 2,
         texte: 'Levan Kvaratskhelia. Personne n’a encore posé le pied sur le sable derrière moi. Tu veux être le premier ? Prouve-le.' },
     ] },
     // La Route des Nations (Corentin, 08/12/2026) : Cocoach barre le passage une seule fois. Le joueur choisit son
