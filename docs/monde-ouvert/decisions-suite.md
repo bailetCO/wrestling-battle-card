@@ -863,6 +863,10 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   bulle (bordeaux) et son portrait dans sa fenêtre.
 - Les 2 objets de Coco sans image ont leur icône : chapeau de paille (`objet-chapeau-coco`) et lunettes connectées
   (`objet-lunettes-coco`).
-- **À remplacer** : ces images sont celles de la version 1 (maman inventée). La version 2, avec le vrai visage de la
-  maman de Corentin (fiches `monde-maman-coco-v2`, `expressions-maman-coco-v2`), n'est pas encore générée ; elle
-  prendra la place des mêmes fichiers. La fiche 4 vues (`generations/monde-createurs/maman-coco.png`) sert au modèle 3D.
+- **Corrigé le soir même (Corentin)** : ce visage ne ressemble pas à sa maman. Le personnage est gardé pour un futur
+  PNJ : ses 6 expressions sont rangées dans `public/createurs/voisine/expressions/` (nom de travail « voisine », bulle
+  bordeaux), sans personnage posé dans le monde pour l'instant. La Maman de Coco retrouve son petit visage rond en
+  attendant sa vraie image.
+- Prompts de la maman réécrits d'après ses photos (blonde, cheveux mi-longs ondulés lâchés, peau hâlée, yeux clairs,
+  lunettes rondes écaille et vert portées sur le nez ; plus de chignon) : fiches `monde-maman-coco-v2` et
+  `expressions-maman-coco-v2` du lot `monde-maman-coco.json`, page mise à jour. Génération à relancer.

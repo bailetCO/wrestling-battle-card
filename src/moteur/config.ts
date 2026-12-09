@@ -1453,7 +1453,7 @@ export const REGLES = {
         pedro: ['#4a7a1f', '#9ccf4a', '#fff3b0'], cocoach: ['#7a2230', '#d0506a', '#ffd98a'], marwan: ['#1f6b4a', '#4fbf8a', '#ffe9a8'],
         johnny: ['#9a2a2a', '#e06a5a', '#ffe9a8'], darius: ['#3a3f6a', '#7a84c8', '#e8b64c'], bakary: ['#1f7a52', '#4fc98a', '#ffd23f'], jasur: ['#1a6aa8', '#4fb0e8', '#e8f6ff'], almaz: ['#a32a2a', '#e8604a', '#ffd23f'],
         'arbitre-club': ['#20242c', '#565e6e', '#f2a33a'], rival: ['#3b1a5e', '#7a45b5', '#e8b64c'], commentateur: ['#8f1f2a', '#d8454f', '#ffd24a'],
-        yalouz: ['#1d3f8f', '#4f86e0', '#ffd24a'], yanis: ['#14506b', '#3fa3c9', '#ffd24a'], aventurier: ['#b3262b', '#ef5a4c', '#ffe08a'], aventuriere: ['#c2611a', '#f59a3c', '#ffe6a8'], 'maman-coco': ['#8c1f3f', '#d0486f', '#ffd9a0'],
+        yalouz: ['#1d3f8f', '#4f86e0', '#ffd24a'], yanis: ['#14506b', '#3fa3c9', '#ffd24a'], aventurier: ['#b3262b', '#ef5a4c', '#ffe08a'], aventuriere: ['#c2611a', '#f59a3c', '#ffe6a8'], voisine: ['#8c1f3f', '#d0486f', '#ffd9a0'],
         kian: ['#2a7a3a', '#5fc070', '#ffffff'], levan: ['#8a1f2a', '#d8505a', '#ffffff'],
       },
       defaut3: ['#0e2a5a', '#2f62c0', '#e8b64c'],
