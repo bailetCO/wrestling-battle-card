@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, destinations, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { EXPRESSIONS_MONDE, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
@@ -72,7 +72,8 @@ const visageDe = (id: string) => (VISAGES[id] ? `${IMG}createurs/${VISAGES[id]}.
 // Le portrait de dialogue d'un visage : son illustration avec l'expression voulue, si ses planches sont dans le jeu.
 function expressionDe(visage: string, humeur: HumeurMonde): string | null {
   const qui = /createurs\/([a-z-]+)\//.exec(visage)?.[1];
-  return qui && EXPRESSIONS_MONDE.includes(qui) ? `${IMG}createurs/${qui}/expressions/${humeur}.webp` : null;
+  const h = qui ? humeurMontree(qui, humeur) : null;
+  return h ? `${IMG}createurs/${qui}/expressions/${h}.webp` : null;
 }
 let couche: HTMLElement | null = null; // la couche du monde, hors de #app
 let enCours: Lance | null = null;

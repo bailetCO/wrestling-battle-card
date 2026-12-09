@@ -1143,6 +1143,23 @@ export const REGLES = {
     margeBord: 1,
     camera: { recul: 13, hauteur: 17, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
     personnage: { hauteur: 3.2 },
+    // Portraits de dialogue (Corentin, 09/12/2026) : l'expression d'un personnage suit les mots de sa phrase. On lit
+    // la liste de haut en bas : la première expression dont un mot est dans la phrase gagne ; aucun mot : « neutre ».
+    // Les mots s'écrivent en minuscules, avec l'apostrophe droite ('). `repli` : l'expression montrée à la place tant
+    // que la deuxième planche du personnage (les six expressions ajoutées) n'est pas dans le jeu.
+    humeurs: [
+      { humeur: 'rire', repli: null, mots: ['ha ha', 'haha', 'hé hé', 'je plaisante', 'pour rire', 'trop drôle'] },
+      { humeur: 'fatigue', repli: 'decu', mots: ['rincé', 'épuisé', 'fatigué', 'à bout de souffle', 'je n\'en peux plus'] },
+      { humeur: 'encourage', repli: 'neutre', mots: ['ce n\'est pas ça', 'ça arrive', 'repart de zéro', 'fais d\'abord', 'il te reste', 'courage', 'ne lâche', 'tu y es presque', 'la prochaine fois'] },
+      { humeur: 'defi', repli: null, mots: ['halte', 'stop, coach', 'personne ne traverse', 'personne n\'a encore', 'montre-moi', 'prouve-le', 'en garde', 'ne me déçois pas', 'me battre', 'c\'est moi qui combats', 'affrontement', 'se mérite', 'on se respecte sur le tapis', 'avant de te laisser passer', 'monte sur le tapis'] },
+      { humeur: 'fier', repli: 'content', mots: ['bravo', 'bien joué', 'bien vu', 'tu l\'as fait', 'tu l\'as mérité', 'réussi', 'exact', 'bonne réponse', 'félicit', 'tu avances', 'chapeau'] },
+      { humeur: 'malicieux', repli: 'rire', mots: ['chut !', 'incognito', 'connais pas', 'secret', 'mystère', 'œuf', 'cadenas', 'devine', 'à toi de trouver', 'entre nous', 'le plus gentil'] },
+      { humeur: 'decu', repli: null, mots: ['a gagné cette fois', 'dommage', 'désolé', 'est fermé', 'est vide', 'rien à prendre', 'plus rien', 'pas aujourd\'hui', 'aucune navette', 'pas encore de navette', 'sont joués', 'tu as eu ton combat'] },
+      { humeur: 'surpris', repli: null, mots: ['te voilà', 'te revoilà', 'c\'est toi le nouveau', 'un nouveau visage', 'tu as passé', 'oh !', 'quoi ?', 'déjà ?', 'incroyable', 'ça alors'] },
+      { humeur: 'content', repli: null, mots: ['bienvenue', 'cadeau', 'colis', 'tiens,', 'tiens :', 'tiens !', 'j\'ai quelque chose pour toi', 'voici', 'merci', 'est ouvert', 'profites-en', 'booster', 'ravi', 'content de te voir', 'arrive bientôt'] },
+      { humeur: 'pensif', repli: 'neutre', mots: ['quel point', 'veux-tu', 'où t\'emmène', 'qui affrontera', 'tout de suite ?', 'voyons', 'hmm', 'laisse-moi réfléchir'] },
+      { humeur: 'explique', repli: 'neutre', mots: ['la règle', 'règlement', 'astuce', 'conseil', 'tu es ici', 'la navette relie', 'du lundi au vendredi', 'chaque lundi', 'chaque jour', 'chaque victoire', 'inscriptions', 'édition limitée', 'aujourd\'hui :', 'se dispute', 'ça marche comme ça', 'retiens'] },
+    ],
     // Le décor qui arrête le joueur (Corentin, 09/12/2026) : arbres, rochers, sommet. `rayon*` : le rond infranchissable
     // autour de chacun (le tronc et le bas du feuillage, pas toute la ramure). `passage` : la hauteur libre sous le
     // linteau d'une entrée de pont, au-dessus de la tête des personnages.

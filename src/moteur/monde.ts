@@ -212,23 +212,31 @@ export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number,
 // ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------
 
 // Portraits de dialogue (Corentin, 09/12/2026) : dans sa fenêtre, un personnage montre son illustration, avec une
-// expression qui suit ce qu'il dit. Six expressions par personnage (planches du lot monde-expressions).
-export const HUMEURS_MONDE = ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire'] as const;
+// expression qui suit ce qu'il dit. Six expressions de base par personnage (planche 1 du lot monde-expressions),
+// et six de plus (planche 2) pour mieux répartir les phrases.
+export const HUMEURS_BASE = ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire'] as const;
+export const HUMEURS_SUITE = ['explique', 'malicieux', 'fier', 'encourage', 'fatigue', 'pensif'] as const;
+export const HUMEURS_MONDE = [...HUMEURS_BASE, ...HUMEURS_SUITE] as const;
 export type HumeurMonde = typeof HUMEURS_MONDE[number];
-// Les personnages dont les six expressions sont dans le jeu (public/createurs/<nom>/expressions/, posées par
+// Les personnages dont les six expressions de base sont dans le jeu (public/createurs/<nom>/expressions/, posées par
 // outils/importer_expressions.py). Les autres gardent leur petit visage rond.
 export const EXPRESSIONS_MONDE: readonly string[] = ['christophe', 'coachdavilutte', 'eric', 'jo', 'malik', 'quentin', 'resul', 'tengiz', 'tony'];
-// L'expression qui va avec une phrase, d'après ses mots. La première règle qui correspond gagne ; sinon : neutre.
-const REGLES_HUMEUR: [HumeurMonde, RegExp][] = [
-  ['rire', /\b(ha ha|haha|ah ah|pour rire|incognito|chut)\b/i],
-  ['decu', /(a gagné cette fois|tu t’es trompé|tu t'es trompé|dommage|désolé|est fermé|rincé|pas aujourd’hui|pas aujourd'hui|plus rien|déjà joués?)/i],
-  ['defi', /(halte|personne ne traverse|montre-moi|bats-moi|me battre|affrontement|monte sur le tapis|je suis (tranquille|sérieux|à fond)|qui combats)/i],
-  ['content', /(bravo|bien joué|bonne réponse|félicit|merci|cadeau|j’ai quelque chose pour toi|j'ai quelque chose pour toi|est ouvert|profites-en|bien vu)/i],
-  ['surpris', /(te (re)?voilà|oh !|quoi \?|incroyable|déjà \?)/i],
-];
+// Ceux dont la deuxième planche (les six expressions ajoutées) est aussi dans le jeu.
+export const EXPRESSIONS_SUITE: readonly string[] = [];
+// L'expression qui va avec une phrase, d'après ses mots (REGLES.monde.humeurs). Aucun mot reconnu : neutre.
+const propre = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/\u00a0|\u202f/g, ' ');
 export function humeurDuTexte(texte: string | undefined): HumeurMonde {
-  for (const [h, r] of REGLES_HUMEUR) if (texte && r.test(texte)) return h;
+  if (!texte) return 'neutre';
+  const t = propre(texte);
+  for (const r of REGLES.monde.humeurs) if (r.mots.some((m) => t.includes(m))) return r.humeur;
   return 'neutre';
+}
+// L'expression qu'un personnage peut vraiment montrer : celle voulue s'il a l'image, sinon son repli ; `null` s'il
+// n'a aucune planche.
+export function humeurMontree(qui: string, humeur: HumeurMonde): HumeurMonde | null {
+  if (!EXPRESSIONS_MONDE.includes(qui)) return null;
+  if ((HUMEURS_BASE as readonly string[]).includes(humeur) || EXPRESSIONS_SUITE.includes(qui)) return humeur;
+  return REGLES.monde.humeurs.find((r) => r.humeur === humeur)?.repli ?? 'neutre';
 }
 
 // La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive

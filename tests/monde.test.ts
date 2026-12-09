@@ -71,7 +71,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
-import { EXPRESSIONS_MONDE, HUMEURS_MONDE, humeurDuTexte } from '../src/moteur/monde';
+import { EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe } from '../src/moteur/monde';
 
@@ -466,23 +466,60 @@ test('Monde, entrées de pont : le linteau passe au-dessus de la tête des perso
 });
 
 test('Monde, portraits de dialogue : six expressions par personnage, toutes dans le jeu', () => {
-  assert.deepEqual([...HUMEURS_MONDE], ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire']);
-  for (const qui of EXPRESSIONS_MONDE) for (const h of HUMEURS_MONDE) assert.ok(existsSync(`public/createurs/${qui}/expressions/${h}.webp`), `${qui} : ${h} manque`);
+  assert.deepEqual([...HUMEURS_BASE], ['neutre', 'content', 'surpris', 'defi', 'decu', 'rire']);
+  assert.deepEqual([...HUMEURS_SUITE], ['explique', 'malicieux', 'fier', 'encourage', 'fatigue', 'pensif']);
+  for (const qui of EXPRESSIONS_SUITE) { assert.ok(EXPRESSIONS_MONDE.includes(qui)); for (const h of HUMEURS_SUITE) assert.ok(existsSync(`public/createurs/${qui}/expressions/${h}.webp`), `${qui} : ${h} manque`); }
+  for (const qui of EXPRESSIONS_MONDE) for (const h of HUMEURS_BASE) assert.ok(existsSync(`public/createurs/${qui}/expressions/${h}.webp`), `${qui} : ${h} manque`);
   // Toute planche importée est déclarée (sinon le jeu ne la montrerait pas).
   const importes = readdirSync('public/createurs').filter((d) => existsSync(`public/createurs/${d}/expressions/neutre.webp`)).sort();
   assert.deepEqual([...EXPRESSIONS_MONDE].sort(), importes);
 });
 
+test('Monde, portraits de dialogue : la liste des mots-clés est bien formée, et le repli tant que la planche 2 manque', () => {
+  const H = REGLES.monde.humeurs;
+  // Chaque expression (sauf neutre) a sa liste de mots, une seule fois.
+  assert.deepEqual(H.map((r) => r.humeur).sort(), HUMEURS_MONDE.filter((h) => h !== 'neutre').sort());
+  const vus = new Set<string>();
+  for (const r of H) {
+    assert.ok(r.mots.length >= 5, `${r.humeur} : trop peu de mots`);
+    for (const m of r.mots) { assert.equal(m, m.toLowerCase()); assert.ok(!/[’‘]/.test(m), m); assert.ok(!vus.has(m), `${m} en double`); vus.add(m); }
+    // Une expression de base n'a pas de repli ; une expression ajoutée se replie sur une expression de base.
+    const base = (HUMEURS_BASE as readonly string[]).includes(r.humeur);
+    assert.equal(r.repli === null, base, r.humeur);
+    if (r.repli) assert.ok((HUMEURS_BASE as readonly string[]).includes(r.repli));
+  }
+  assert.equal(humeurMontree('inconnu', 'content'), null);
+  assert.equal(humeurMontree('tony', 'content'), 'content');
+  for (const h of HUMEURS_SUITE) {
+    const voulu = EXPRESSIONS_SUITE.includes('tony') ? h : H.find((r) => r.humeur === h)!.repli;
+    assert.equal(humeurMontree('tony', h), voulu);
+  }
+});
+
 test('Monde, portraits de dialogue : l’expression suit la phrase', () => {
   assert.equal(humeurDuTexte(undefined), 'neutre');
   assert.equal(humeurDuTexte('Ici Eric. Cette salle, je la tiens propre et belle.'), 'neutre');
-  assert.equal(humeurDuTexte('Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui.'), 'decu');
-  assert.equal(humeurDuTexte('Bonne réponse, tout à l’heure.'), 'content');
+  assert.equal(humeurDuTexte('Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui.'), 'fatigue');
+  assert.equal(humeurDuTexte('Bonne réponse, tout à l’heure.'), 'fier');
   assert.equal(humeurDuTexte('Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu.'), 'defi');
   assert.equal(humeurDuTexte('Moi, c’est Malik. Affrontement 1 sur 5 : je suis tranquille.'), 'defi');
   assert.equal(humeurDuTexte('Te voilà, Coach ! Moi, c’est Quentin.'), 'surpris');
-  assert.equal(humeurDuTexte('Chut ! Tu ne m’as pas vu ici, Coach.'), 'rire');
+  assert.equal(humeurDuTexte('Chut ! Tu ne m’as pas vu ici, Coach.'), 'malicieux');
   assert.equal(humeurDuTexte('Tengiz a gagné cette fois.'), 'decu');
+  // Les six expressions ajoutées.
+  assert.equal(humeurDuTexte('Ce n’est pas ça, Coach. La règle : deux points. Ta série repart de zéro.'), 'encourage');
+  assert.equal(humeurDuTexte('Tu t’es trompé tout à l’heure, ça arrive.'), 'encourage');
+  assert.equal(humeurDuTexte('Bien joué, Coach : tu m’as battu cette semaine.'), 'fier');
+  assert.equal(humeurDuTexte('Tu l’as fait, Coach ! « Série » : quête mystère réussie.'), 'fier');
+  assert.equal(humeurDuTexte('Pas aujourd’hui, Coach. Un seul d’entre nous combat chaque jour : à toi de trouver lequel.'), 'malicieux');
+  assert.equal(humeurDuTexte('Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'), 'pensif');
+  assert.equal(humeurDuTexte('La Route des Nations est devant toi, Coach. J’aurai quelques pièces et un conseil pour la suite.'), 'explique');
+  assert.equal(humeurDuTexte('Bien vu, Coach : aujourd’hui, c’est moi qui combats ! Me battre : 40 pièces.'), 'defi');
+  assert.equal(humeurDuTexte('Le stand est ouvert, Coach ! Profites-en.'), 'content');
+  assert.equal(humeurDuTexte('Notre stand est fermé, Coach.'), 'decu');
+  assert.equal(humeurDuTexte('Un nouveau visage à la Forge. Moi, c’est Tony. Tiens, prends ça.'), 'surpris');
+  // Les sept gardiens de pont ont tous l'air de défi.
+  for (const g of Object.values(REGLES.ponts).flatMap((x) => (x as { gardiens?: readonly { texte?: string }[] }).gardiens ?? [])) if (g.texte && !/devant toi/.test(g.texte)) assert.equal(humeurDuTexte(g.texte), 'defi', g.texte);
   // Chaque personnage du monde qui parle a une phrase d'accueil : elle donne toujours une des six expressions.
   for (const l of Object.values(LIEUX)) for (const b of l.objets) if (b.dialogue) assert.ok(HUMEURS_MONDE.includes(humeurDuTexte(b.dialogue.texte)));
 });

@@ -1,6 +1,6 @@
 {
  "titre": "Pièces à joindre — Expressions et poses des personnages du monde",
- "soustitre": "13 personnages qui parlent déjà dans le monde ouvert. Deux fiches chacun : 6 expressions pour les dialogues, puis 3 poses en pied. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "soustitre": "13 personnages qui parlent déjà dans le monde ouvert. Trois fiches chacun : 6 expressions pour les dialogues, 3 poses en pied, puis 6 expressions de plus (nouveau, 09/12). Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
  "cle": "wbc-pieces-monde-expressions-v1",
  "fiches": [
   {
@@ -54,6 +54,29 @@
    "sortie": "generations/monde-expressions/resul-poses.png"
   },
   {
+   "id": "expressions-2-resul",
+   "nom": "Resul · 6 expressions de plus",
+   "groupe": "Resul",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Resul, le facteur de l’île, lutteur toujours en maillot, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Resul est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Resul parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Resul en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Resul explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Resul (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/resul-expressions.png"
+    ],
+    [
+     "Resul (fiche personnage : sa tenue)",
+     "generations/monde-createurs/resul-v2.png"
+    ],
+    [
+     "Resul (visage)",
+     "public/createurs/resul/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/resul-expressions-2.png"
+  },
+  {
    "id": "expressions-tony",
    "nom": "Tony · 6 expressions",
    "groupe": "Tony",
@@ -102,6 +125,29 @@
     ]
    ],
    "sortie": "generations/monde-expressions/tony-poses.png"
+  },
+  {
+   "id": "expressions-2-tony",
+   "nom": "Tony · 6 expressions de plus",
+   "groupe": "Tony",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Tony, le forgeron de l’île, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tony est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Tony parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Tony en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Tony explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Tony (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/tony-expressions.png"
+    ],
+    [
+     "Tony (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tony-v2.png"
+    ],
+    [
+     "Tony (visage)",
+     "public/createurs/tony/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tony-expressions-2.png"
   },
   {
    "id": "expressions-eric",
@@ -154,6 +200,29 @@
    "sortie": "generations/monde-expressions/eric-poses.png"
   },
   {
+   "id": "expressions-2-eric",
+   "nom": "Eric · 6 expressions de plus",
+   "groupe": "Eric",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Eric, le gardien du Vestiaire, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Eric parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Eric en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Eric explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Eric (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/eric-expressions.png"
+    ],
+    [
+     "Eric (fiche personnage : sa tenue)",
+     "generations/monde-createurs/eric-v2.png"
+    ],
+    [
+     "Eric (visage)",
+     "public/createurs/eric/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/eric-expressions-2.png"
+  },
+  {
    "id": "expressions-jo",
    "nom": "Jo · 6 expressions",
    "groupe": "Jo",
@@ -202,6 +271,29 @@
     ]
    ],
    "sortie": "generations/monde-expressions/jo-poses.png"
+  },
+  {
+   "id": "expressions-2-jo",
+   "nom": "Jo · 6 expressions de plus",
+   "groupe": "Jo",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Jo, la vendeuse de soins de la Boutique, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Jo est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Jo parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Jo en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Jo explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Jo (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/jo-expressions.png"
+    ],
+    [
+     "Jo (fiche personnage : sa tenue)",
+     "generations/monde-createurs/jo-v2.png"
+    ],
+    [
+     "Jo (visage)",
+     "public/createurs/jo/classique/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/jo-expressions-2.png"
   },
   {
    "id": "expressions-quentin",
@@ -254,6 +346,29 @@
    "sortie": "generations/monde-expressions/quentin-poses.png"
   },
   {
+   "id": "expressions-2-quentin",
+   "nom": "Quentin · 6 expressions de plus",
+   "groupe": "Quentin",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Quentin, le champion de la place, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Quentin est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Quentin parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Quentin en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Quentin explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Quentin (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/quentin-expressions.png"
+    ],
+    [
+     "Quentin (fiche personnage : sa tenue)",
+     "generations/monde-createurs/quentin-v2.png"
+    ],
+    [
+     "Quentin (visage)",
+     "public/createurs/quentin/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/quentin-expressions-2.png"
+  },
+  {
    "id": "expressions-malik",
    "nom": "Malik · 6 expressions",
    "groupe": "Malik",
@@ -302,6 +417,29 @@
     ]
    ],
    "sortie": "generations/monde-expressions/malik-poses.png"
+  },
+  {
+   "id": "expressions-2-malik",
+   "nom": "Malik · 6 expressions de plus",
+   "groupe": "Malik",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Malik, l’adversaire d’entraînement de la Maison du club, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Malik est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Malik parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Malik en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Malik explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Malik (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/malik-expressions.png"
+    ],
+    [
+     "Malik (fiche personnage : sa tenue)",
+     "generations/monde-createurs/malik-v2.png"
+    ],
+    [
+     "Malik (visage)",
+     "public/createurs/malik/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/malik-expressions-2.png"
   },
   {
    "id": "expressions-coachdavilutte",
@@ -354,6 +492,29 @@
    "sortie": "generations/monde-expressions/coachdavilutte-poses.png"
   },
   {
+   "id": "expressions-2-coachdavilutte",
+   "nom": "David · 6 expressions de plus",
+   "groupe": "David",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de David, le coach, professeur de l’École des lutteurs, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. David est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde David parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : David en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : David explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "David (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/coachdavilutte-expressions.png"
+    ],
+    [
+     "David (fiche personnage : sa tenue)",
+     "generations/monde-createurs/coachdavilutte-v2.png"
+    ],
+    [
+     "David (visage)",
+     "public/createurs/coachdavilutte/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/coachdavilutte-expressions-2.png"
+  },
+  {
    "id": "expressions-christophe",
    "nom": "Christophe · 6 expressions",
    "groupe": "Christophe",
@@ -402,6 +563,29 @@
     ]
    ],
    "sortie": "generations/monde-expressions/christophe-poses.png"
+  },
+  {
+   "id": "expressions-2-christophe",
+   "nom": "Christophe · 6 expressions de plus",
+   "groupe": "Christophe",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Christophe, le guide de l’Île du Sable, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Christophe est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Christophe parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Christophe en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Christophe explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Christophe (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/christophe-expressions.png"
+    ],
+    [
+     "Christophe (fiche personnage : sa tenue)",
+     "generations/monde-createurs/christophe-v2.png"
+    ],
+    [
+     "Christophe (visage)",
+     "public/createurs/christophe/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/christophe-expressions-2.png"
   },
   {
    "id": "expressions-tengiz",
@@ -454,6 +638,29 @@
    "sortie": "generations/monde-expressions/tengiz-poses.png"
   },
   {
+   "id": "expressions-2-tengiz",
+   "nom": "Tengiz · 6 expressions de plus",
+   "groupe": "Tengiz",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Tengiz, le fantôme gardien du premier pont, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tengiz est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa PREMIÈRE PLANCHE d'expressions, déjà validée : la nouvelle planche doit pouvoir se mélanger avec elle sans qu'on voie la différence (MÊME personnage, même tenue, même cadrage, même taille de tête, même fond, même trait). Image 2 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 3 : son visage.\n- Garde Tengiz parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 2), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa première planche, image 1) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Tengiz en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, exactement comme sur sa première planche (image 1). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Tengiz explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Tengiz (première planche : même personnage, même cadrage)",
+     "generations/monde-expressions/tengiz-expressions.png"
+    ],
+    [
+     "Tengiz (fiche personnage : sa tenue)",
+     "generations/monde-createurs/tengiz-v2.png"
+    ],
+    [
+     "Tengiz (visage)",
+     "public/createurs/tengiz/visage.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/tengiz-expressions-2.png"
+  },
+  {
    "id": "expressions-pedro",
    "nom": "Pedro · 6 expressions",
    "groupe": "Pedro",
@@ -502,6 +709,33 @@
     ]
    ],
    "sortie": "generations/monde-expressions/pedro-poses.png"
+  },
+  {
+   "id": "expressions-2-pedro",
+   "nom": "Pedro · 6 expressions de plus",
+   "groupe": "Pedro",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Pedro, le fantôme gardien du pont de la Compétition, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Pedro est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Pedro parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Pedro en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Pedro explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Pedro (fiche personnage : sa tenue)",
+     "generations/monde-createurs/pedro-v2.png"
+    ],
+    [
+     "Pedro (visage)",
+     "public/createurs/pedro/visage.webp"
+    ],
+    [
+     "Pedro (carte : le rendu)",
+     "public/createurs/pedro/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/pedro-expressions-2.png"
   },
   {
    "id": "expressions-cocoach",
@@ -554,6 +788,33 @@
    "sortie": "generations/monde-expressions/cocoach-poses.png"
   },
   {
+   "id": "expressions-2-cocoach",
+   "nom": "Cocoach · 6 expressions de plus",
+   "groupe": "Cocoach",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Cocoach, le coach qui attend à l’entrée de la Route des Nations, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cocoach est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Cocoach parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Cocoach en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Cocoach explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Cocoach (fiche personnage : sa tenue)",
+     "generations/monde-createurs/cocoach-v2.png"
+    ],
+    [
+     "Cocoach (visage)",
+     "public/createurs/cocoach/visage.webp"
+    ],
+    [
+     "Cocoach (carte : le rendu)",
+     "public/createurs/cocoach/classique/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/cocoach-expressions-2.png"
+  },
+  {
    "id": "expressions-marwan",
    "nom": "Marwan · 6 expressions",
    "groupe": "Marwan",
@@ -604,6 +865,33 @@
    "sortie": "generations/monde-expressions/marwan-poses.png"
   },
   {
+   "id": "expressions-2-marwan",
+   "nom": "Marwan · 6 expressions de plus",
+   "groupe": "Marwan",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Marwan, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Marwan est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Marwan parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Marwan en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Marwan explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Marwan (fiche personnage : sa tenue)",
+     "generations/monde-createurs/marwan-v2.png"
+    ],
+    [
+     "Marwan (visage)",
+     "public/createurs/marwan/visage.webp"
+    ],
+    [
+     "Marwan (carte : le rendu)",
+     "public/createurs/marwan/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/marwan-expressions-2.png"
+  },
+  {
    "id": "expressions-johnny",
    "nom": "Johnny · 6 expressions",
    "groupe": "Johnny",
@@ -652,6 +940,33 @@
     ]
    ],
    "sortie": "generations/monde-expressions/johnny-poses.png"
+  },
+  {
+   "id": "expressions-2-johnny",
+   "nom": "Johnny · 6 expressions de plus",
+   "groupe": "Johnny",
+   "quoi": "Deuxième planche de dialogue : explique, malicieux, fier, encourage, fatigué, pensif (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer la DEUXIÈME PLANCHE d'expressions de Johnny, le forain du stand d’événement, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Johnny est un créateur partenaire du jeu (il a donné son accord pour son image) : les images jointes sont ses illustrations déjà validées. Image 1 : sa FICHE PERSONNAGE (sa tenue dans le monde du jeu, sous 4 angles). Image 2 : son visage. Image 3 : une de ses cartes (le rendu à garder).\n- Garde Johnny parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau que sur les images jointes, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sa carte jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Johnny en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 4 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — EXPLIQUE : Johnny explique une règle, comme un entraîneur pédagogue : index levé à hauteur d'épaule, bouche entrouverte comme s'il parlait, sourcils un peu levés, regard vers nous.\nCASE 2 — MALICIEUX : clin d'œil, sourire en coin, index posé devant les lèvres comme pour dire « chut », il garde un secret.\nCASE 3 — FIER : il est fier de nous et nous félicite : pouce levé à hauteur d'épaule, grand sourire, menton haut.\nLigne du bas, de gauche à droite :\nCASE 4 — ENCOURAGE : bienveillant après une erreur : sourire doux, sourcils compatissants, poing serré d'encouragement à hauteur d'épaule (« tu vas y arriver »).\nCASE 5 — FATIGUÉ : essoufflé après l'effort : joues gonflées qui soufflent, une goutte de sueur sur la tempe, yeux mi-clos, épaules un peu tombantes, mais de bonne humeur.\nCASE 6 — PENSIF : il réfléchit : une main au menton, regard levé vers le côté, un sourcil levé.\nDans chaque case : une seule main visible au maximum, 5 doigts, près du visage, sans cacher le visage.",
+   "note": "Si les 6 têtes n’ont pas la même taille que sur la première planche, ou si la grille a des marges, redemande : « Refais la planche : 6 cases carrées collées, même cadrage que la première planche. »",
+   "pieces": [
+    [
+     "Johnny (fiche personnage : sa tenue)",
+     "generations/monde-createurs/johnny-v2.png"
+    ],
+    [
+     "Johnny (visage)",
+     "public/createurs/johnny/visage.webp"
+    ],
+    [
+     "Johnny (carte : le rendu)",
+     "public/createurs/johnny/champion.webp"
+    ],
+    [
+     "Portrait de dialogue (cadrage et fond)",
+     "public/cocoach/expressions/neutre.webp"
+    ]
+   ],
+   "sortie": "generations/monde-expressions/johnny-expressions-2.png"
   }
  ]
 }

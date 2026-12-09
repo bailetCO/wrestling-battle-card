@@ -423,3 +423,10 @@ Corentin (9 décembre) : « Ok lance les portraits dans les dialogues ». Codé 
 de dialogue pour les 9 personnages dont la planche est arrivée ; expression choisie d'après la phrase. Restent à
 importer quand leurs planches arrivent : Pedro, Cocoach, Marwan, Johnny (relancer `outils/importer_expressions.py`
 et compléter `EXPRESSIONS_MONDE`). Les planches de poses en pied ne servent pas encore.
+
+Corentin (9 décembre) : « faire une liste des mots clés des dialogues et les répartir par expression (si besoin ajouter
+suffisamment d'expressions) ; si besoin créer de nouvelles images ». Codé : liste `REGLES.monde.humeurs`, 12 expressions
+(6 ajoutées : explique, malicieux, fier, encourage, fatigué, pensif), repli tant que la planche 2 manque. 13 fiches
+« 6 expressions de plus » ajoutées au lot `monde-expressions.json` (même page). Les 4 planches 1 manquantes (Pedro,
+Cocoach, Marwan, Johnny) : la session locale s'en charge. Idée en attente de ses réponses : dialogues en bulle de
+discussion, personnage détouré posé sur la bulle (plan proposé, 3 questions posées).
