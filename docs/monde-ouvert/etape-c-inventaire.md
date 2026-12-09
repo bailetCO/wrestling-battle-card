@@ -64,3 +64,8 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 - Présentoirs `fusion`, `fusion-etoile`, `fragments` (presentoirs.ts). L'Enclume ne renvoie plus vers `#fusion`.
 - Non repris de l'ancienne page : l'animation de fusion (doubles qui glissent, éclair). La carte montée s'ouvre en sachet de récompense.
 - Tony (fusion des objets) : inchangé, c'est déjà une fenêtre.
+
+## Mon Club (fait le 10/12)
+
+- `club-monde.ts` (dessin), `fenetreClub` (monde.ts), présentoir `club-choix`. Bureau et Tableau du club branchés (action `club`).
+- Non repris : le bloc du clan (lecture en ligne) qui s'affichait en haut de l'ancienne page Club.

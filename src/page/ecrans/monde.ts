@@ -30,7 +30,10 @@ import { ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { revelerPaquet } from './fin';
-import { PRESENTOIRS, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
+import { dessinChemin, dessinClub } from './club-monde';
+import { libererPlace, niveauClub } from '../collection';
+import { recompenseClub } from './progression';
+import { PRESENTOIRS, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
 import { dessinTapis } from './tapis-equipe';
 import { brancherFiche, dessinFiche, type VoletFiche } from './fiche-monde';
 import { changerEquipeActive, coachDe } from '../mon-equipe';
@@ -449,6 +452,7 @@ function agir(c: Choix, titre: string) {
     }
     case 'tenues': return fenetreTenues();
     case 'equipe': return fenetreEquipe();
+    case 'club': return c.arg === 'paliers' ? fenetreClub('paliers') : fenetreClub();
     case 'presentoir': return c.arg ? ouvrirPresentoir(c.arg) : undefined;
     case 'commentAvis': return fenetreAvisCommentateur(titre);
     case 'commentPartage': return fenetreMoments(titre);
@@ -878,6 +882,40 @@ function fenetreEquipe(choisi: string | null = null, aideOuverte = false) {
   if (!aideOuverte && !choisi) void lireChampionnat().then((change) => { if (change && signature === 'equipe' && voile.isConnected) fenetreEquipe(); }).catch(() => undefined);
 }
 
+// ---------- Mon Club sur le monde (étape C, QCM du 10/12/2026 : le mur des places + le chemin des paliers) ----------
+// Le dessin est dans club-monde.ts. Une place libre ouvre le présentoir du choix (« club-choix »), un lutteur touché
+// montre « Fiche », « Changer » et « Libérer ». « Paliers du club » montre le chemin ; sa croix ramène au mur.
+function fenetreClub(vue: 'mur' | 'paliers' = 'mur', choisi: string | null = null, aideOuverte = false) {
+  if (!couche) return;
+  recompenseClub(); // un niveau gagné depuis la dernière visite : son booster va dans les récompenses à ouvrir
+  const niv = niveauClub(S.collection);
+  if (!niv) return ouvrirPetite({ nom: 'Mon Club', texte: `Mon Club s’ouvre à ${REGLES.club.medaillesOuverture} médailles (tu en as ${S.collection.medailles}). Gagne des combats : +1 médaille contre l’ordinateur, +2 en ligne.`, choix: [], modale: true });
+  oterPetite();
+  signature = `club-${vue}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = `monde-presentoir cm-club cm-vue-${vue}`;
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', vue === 'mur' ? 'Mon Club' : 'Paliers du club');
+  boite.innerHTML = vue === 'mur' ? dessinClub(choisi, aideOuverte) : dessinChemin(aideOuverte);
+  const sur = (sel: string, f: (b: HTMLElement) => void) => boite.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
+  sur('[data-cm-aide]', () => fenetreClub(vue, choisi, !aideOuverte));
+  sur('[data-mp-fermer]', () => (vue === 'paliers' ? fenetreClub() : fermerPetite()));
+  sur('[data-cm-mur]', () => { jouer('pop'); fenetreClub(); });
+  sur('[data-cm-paliers]', () => { jouer('pop'); fenetreClub('paliers'); });
+  sur('[data-cm-lutteur]', (b) => { jouer('pop'); fenetreClub('mur', b.dataset.cmLutteur === choisi ? null : b.dataset.cmLutteur!); });
+  sur('[data-cm-recruter]', () => { preparerChoixClub(null); ouvrirPresentoir('club-choix', 0); });
+  sur('[data-cm-changer]', (b) => { preparerChoixClub(b.dataset.cmChanger!); ouvrirPresentoir('club-choix', 0); });
+  sur('[data-cm-fiche]', (b) => fenetreFiche(b.dataset.cmFiche!, 'club'));
+  sur('[data-cm-liberer]', (b) => { libererPlace(S.collection, b.dataset.cmLiberer!); sauver(S.collection); jouer('pop'); fenetreClub(); });
+  sur('[data-cm-recompenses]', () => { fermerPetite(); void recompenseSurPlace('recompenses'); });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
 // ---------- La fiche d'une carte : « la carte équipée » (étape C, Corentin 10/12/2026) ----------
 // Le dessin et les boutons sont dans fiche-monde.ts. `retour` : où ramène la croix (le tapis de l'équipe, ou un
 // présentoir : celui de la collection). Un volet (objets, buffs, style, fiche détaillée…) se pose par-dessus.
@@ -912,6 +950,7 @@ function ouvrirPresentoir(cle: string, rang?: number) {
   if (cle === '@oui') { const f = ouiPresentoir; ouiPresentoir = null; return f?.(); }
   ouiPresentoir = null;
   if (cle === 'equipe') return fenetreEquipe(); // le tapis de l'équipe : après le choix d'un lutteur, ou par sa croix
+  if (cle === 'club') return fenetreClub(); // le mur des places : après un recrutement, ou par la croix d'une fiche
   const P0 = PRESENTOIRS[cle]?.();
   if (!P0) return;
   if (P0 instanceof Promise) return void P0.then((P) => { if (couche) montrerPresentoir(cle, P, rang); });

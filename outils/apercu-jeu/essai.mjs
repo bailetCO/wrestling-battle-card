@@ -129,7 +129,7 @@ const ile = lieux.find((l) => l.id === 'ile');
 const vus = { fenetres: 0, choix: 0, batiments: 0 };
 
 const carte = () => p.$('.monde-carte');
-const LOIN = { ile: { x: 0, z: 14 } }; // un endroit sans rien autour (dans une salle : son point de départ)
+const LOIN = { ile: { x: 0, z: 14 }, club: { x: 7, z: 5 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
 const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
@@ -175,10 +175,20 @@ async function essayerLieu(lieu) {
     await passerCartes();
     await va(o.porte); await pause(300);
     // La proposition « Nouvelle carte » peut arriver ici : « Plus tard », puis on revient devant l'élément.
-    if (((await p.textContent('.monde-carte h2').catch(() => '')) ?? '') === 'Nouvelle carte') { await passerCartes(); await va(loin); await passerCartes(); await va(o.porte); await pause(300); }
+    // (Plusieurs cartes peuvent être proposées l'une après l'autre : on répond « Plus tard » à chacune.)
+    // La proposition arrive avec un petit délai : on l'attend avant de regarder quelle fenêtre est là.
+    const ecarterNouvelles = async () => {
+      for (let k = 0; k < 8; k++) {
+        await pause(600);
+        if (!(await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'))) break;
+        await passerCartes(); await va(loin); await passerCartes(); await va(o.porte); await pause(300);
+      }
+    };
+    await ecarterNouvelles();
     verifier(await carte(), `${ou} : la petite fenêtre n'apparaît pas toute seule`);
     if (!(await carte())) continue;
     await ecarterMystere(ou);
+    await ecarterNouvelles(); // un cadeau vient d'être pris : ses nouvelles cartes sont proposées l'une après l'autre
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     { const h2 = (await p.textContent('.monde-carte h2')) ?? ''; // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
@@ -192,6 +202,7 @@ async function essayerLieu(lieu) {
     { const resteC = await p.textContent(".monde-carte h2").catch(() => null), resteB = await bulle(); // on dit ce qui reste, pour trouver d'où ça vient
       verifier(!resteC && !resteB, `${ou} : il reste une fenêtre ou une bulle loin de tout (${resteC ? `fenêtre « ${resteC} »` : `bulle « ${String(resteB).slice(0, 60)} »`})`); }
     await va(o.porte); await pause(300);
+    await ecarterNouvelles(); // une carte proposée entre-temps : on lit les choix de la vraie fenêtre
     verifier(await carte(), `${ou} : la petite fenêtre ne revient pas`);
     const boutons = await p.$$eval('.monde-carte .mc-choix button', (b) => b.map((x) => x.textContent));
     verifier(boutons.length >= o.choix.filter((c) => c.ecran && !c.evenement).length, `${ou} : il manque des choix`); // un stand d'événement peut être fermé
@@ -296,6 +307,48 @@ async function essayerLieu(lieu) {
         verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.presentoir = (vus.presentoir ?? 0) + 1;
+        continue;
+      }
+      if (action === 'club') { // Mon Club sur le monde (étape C) : le mur des places, ou le chemin des paliers
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(900);
+        const tientC = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+        verifier(await p.$('.cm-club') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : Mon Club ne s'ouvre pas sur le monde`);
+        verifier(await tientC(), `${ou} → ${boutons[i]} : Mon Club déborde de l'écran`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-club`);
+        if (await p.$('.cm-vue-paliers')) { // le Tableau ouvre le chemin ; sa croix ramène au mur
+          verifier((await p.$$('.cm-chemin .cm-etape')).length >= 5 && (await p.$$('.cm-chemin .cm-ici')).length === 1, `${ou} → ${boutons[i]} : le chemin n'a pas ses paliers et la place du club`);
+          await p.tap('.cm-club [data-mp-fermer]'); await pause(500);
+          verifier(await p.$('.cm-vue-mur'), `${ou} → ${boutons[i]} : la croix des paliers ne ramène pas au mur`);
+        } else {
+          verifier((await p.$$('.cm-mur .cm-place')).length >= 25, `${ou} → ${boutons[i]} : le mur n'a pas ses 25 places`);
+          const clubAvant = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1')).club ?? []));
+          if (await p.$('[data-cm-recruter]')) { // une place libre : le choix à ruban, puis le lutteur est sur le mur
+            await p.tap('[data-cm-recruter]'); await pause(800);
+            verifier(await p.$('.monde-presentoir .mp-ruban') && await tientC(), `${ou} → ${boutons[i]} : une place libre n'ouvre pas le choix à ruban`);
+            await controle(`${ou} → ${boutons[i]} (recruter)`); await photo(`${lieu.id}-${o.id}-club-choix`);
+            const recrue = await p.textContent('.mp-bas h3');
+            await p.tap('[data-mp-acheter]'); await pause(800);
+            verifier(await p.$('.cm-vue-mur') && (await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1')).club ?? []))) !== clubAvant, `${ou} → ${boutons[i]} : ${recrue} n'est pas recruté`);
+            await p.tap('.cm-mur [data-cm-lutteur]'); await pause(400);
+            verifier(await p.$('[data-cm-fiche]') && await p.$('[data-cm-changer]') && await p.$('[data-cm-liberer]'), `${ou} → ${boutons[i]} : toucher un lutteur ne montre pas Fiche, Changer et Libérer`);
+            verifier(await tientC(), `${ou} → ${boutons[i]} : le mur déborde avec un lutteur choisi`);
+            await p.tap('[data-cm-fiche]'); await pause(800);
+            verifier(await p.$('.fi-fiche'), `${ou} → ${boutons[i]} : « Fiche » n'ouvre pas la fiche`);
+            await p.tap('.fi-fiche [data-mp-fermer]'); await pause(600);
+            verifier(await p.$('.cm-vue-mur'), `${ou} → ${boutons[i]} : la croix de la fiche ne ramène pas au club`);
+            vus.clubRecrue = (vus.clubRecrue ?? 0) + 1;
+          }
+          await p.tap('[data-cm-paliers]'); await pause(600);
+          verifier(await p.$('.cm-vue-paliers') && await tientC(), `${ou} → ${boutons[i]} : « Paliers du club » n'ouvre pas le chemin`);
+          await photo(`${lieu.id}-${o.id}-club-paliers`);
+          await p.tap('[data-cm-mur]'); await pause(500);
+        }
+        await p.tap('.cm-club [data-mp-fermer]'); await pause(500);
+        const apresC = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresC && avant && apresC.lieu === avant.lieu && Math.abs(apresC.x - avant.x) < 0.01 && Math.abs(apresC.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.club = (vus.club ?? 0) + 1;
         continue;
       }
       if (action === 'equipe') { // le tapis de l'équipe (étape C) : « Mon équipe » sur le monde

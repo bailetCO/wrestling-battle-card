@@ -214,10 +214,10 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: courbes(CHEMINS), objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
-    maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),
+    maison('club-bureau', 'Bureau du club', null, -5, -4.6, 3, 1.2, 1.1, 'sud', { choix: [{ nom: 'Gérer mon club', action: 'club' }] }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
     maison('club-tapis', 'Tapis de l’équipe', null, 4.5, -2.5, 4.4, 4.4, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', action: 'equipe' }] }),
-    maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', ecran: '#club', partie: '.paliers-club' }] }),
+    maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', action: 'club', arg: 'paliers' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
     perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
     // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).

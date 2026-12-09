@@ -18,6 +18,7 @@ import { STAND_YALOUZ, acheterObjetYalouz, objetsYalouz, prixObjetYalouz } from 
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { modeNemea } from './boutique-objets';
 import { NIVEAUX, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { libererPlace, recruter } from '../collection';
 import { possede, sauver, debloquerLegendaire, defPossede, enFragment, etoilesDe, fusionPrete, fusionner, legendaireDe, nbEtoiles, prixFusion } from '../collection';
 import { ACTIONS, LUTTEURS, NATIONS, coutAction, nomLocal, type IdAction } from '../../moteur';
 import { ICONE } from '../textes';
@@ -345,6 +346,34 @@ function collection(): Presentoir {
   };
 }
 
+// ---------- Le choix d'un lutteur pour le club (une place libre, ou à la place d'un autre) ----------
+let pourClub: string | null = null; // le lutteur qu'on remplace ; null : une place libre
+/** À appeler avant d'ouvrir le présentoir « club-choix » : le lutteur à remplacer, ou null pour une place libre. */
+export const preparerChoixClub = (remplacer: string | null) => { pourClub = remplacer; };
+function clubChoix(): Presentoir {
+  const c = S.collection, sortant = pourClub && c.club.includes(pourClub) ? pourClub : null;
+  const libres = cartes().filter((l) => possede(c, l.id) && !c.club.includes(l.id))
+    .sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0));
+  return {
+    titre: sortant ? `Remplacer ${trouverLutteur(sortant).nom}` : 'Recruter', retour: 'club', ruban: true, sansSolde: true,
+    vide: 'Tous tes lutteurs sont déjà dans ton club. Ouvre des boosters pour en avoir d’autres.',
+    articles: libres.map((l) => ({
+      id: l.id, nom: l.nom, sous: `${l.origine} · ${NOM_RARETE[niveauDe(l.id)]}`, prix: 0, libre: true, etiquette: sortant ? 'Le mettre à sa place' : 'Recruter', mini: miniDe(l),
+      visuel: miniCarteLutteur(l, '', '', niveauDe(l.id)),
+      acheter: () => {
+        // Remplacer : la place est libérée, puis prise ; si le recrutement est refusé, l'ancien lutteur la reprend.
+        if (sortant) libererPlace(c, sortant);
+        const erreur = recruter(c, l.id);
+        if (erreur) { if (sortant) recruter(c, sortant); return erreur; }
+        sauver(c); histoire({ type: 'recrutement' });
+        return { suite: 'club' };
+      },
+    })),
+    pastilles: pastille('Le club', 'une place par lutteur'),
+    aide: '<h3>Recruter</h3><p class="note">Glisse, ou touche une petite carte du ruban, pour voir tes lutteurs un par un. Un lutteur recruté reste utilisable partout : c’est seulement sa place dans le club.</p>',
+  };
+}
+
 // ---------- La Forge (Corentin, 10/12/2026) : la fusion des cartes sur le monde ----------
 // Une carte au centre, ce qu'il lui faut pour monter (doubles et pièces), son bouton. Les cartes prêtes sont en tête.
 // « Tout fusionner » : seulement les montées de rareté que les pièces peuvent payer (comme sur l'ancienne page).
@@ -477,6 +506,6 @@ function fragments(): Presentoir {
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

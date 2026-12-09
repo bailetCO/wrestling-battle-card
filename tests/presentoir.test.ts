@@ -141,3 +141,20 @@ test('Forge : l’Enclume ouvre la fusion et les fragments en présentoir, sans 
   assert.ok(etoile.includes("confirmer: `Une étoile sur"), 'l’étoile se confirme (jamais posée sur une action touchée trop vite)');
   assert.ok(contenu.includes("if (f?.type === 'etoile') { etoilePour = l.id; return { suite: 'fusion-etoile' }; }"), 'une étoile passe par le choix de l’action');
 });
+
+test('Mon Club : le Bureau ouvre le mur des places, le Tableau le chemin des paliers, sans ancienne page', () => {
+  const club = LIEUX.club.objets;
+  assert.deepEqual(choixDe(club.find((b) => b.id === 'club-bureau')!).map((c) => [c.action, c.arg, c.ecran]), [['club', undefined, undefined]]);
+  assert.deepEqual(choixDe(club.find((b) => b.id === 'club-tableau')!).map((c) => [c.action, c.arg, c.ecran]), [['club', 'paliers', undefined]]);
+  assert.equal(Object.values(LIEUX).flatMap((l) => l.objets).filter((b) => b.ecran === '#club' || choixDe(b).some((c) => c.ecran === '#club')).length, 0, 'plus aucun élément n’ouvre l’ancienne page Club');
+  // Les paliers viennent des chiffres du jeu, dans l'ordre des niveaux.
+  const K = REGLES.club, niveaux = [K.niveauTournoiEquipe, K.niveauBooster, K.niveauSaison, K.placesEnPlus.depuis, K.niveauPlafond];
+  assert.ok(niveaux.every((n, i) => i === 0 || n >= niveaux[i - 1]), 'les paliers montent');
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), dessin = readFileSync('src/page/ecrans/club-monde.ts', 'utf8'), contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8');
+  assert.ok(monde.includes("case 'club':") && monde.includes('function fenetreClub('), 'le monde sait ouvrir Mon Club');
+  for (const cle of ['de: K.niveauTournoiEquipe', 'de: K.niveauBooster', 'de: K.niveauSaison', 'de: K.placesEnPlus.depuis', 'de: K.niveauPlafond']) assert.ok(dessin.includes(cle), `palier ${cle} absent du chemin`);
+  for (const geste of ['data-cm-recruter', 'data-cm-fiche', 'data-cm-changer', 'data-cm-liberer', 'data-cm-paliers']) assert.ok(dessin.includes(geste) && monde.includes(geste), geste);
+  assert.ok(dessin.includes('Math.max(K.placesMax, c.club.length)'), 'toutes les places du club sont sur le mur, même fermées');
+  // Recruter et remplacer passent par les règles du jeu ; un remplacement refusé rend sa place à l'ancien lutteur.
+  assert.ok(contenu.includes("if (erreur) { if (sortant) recruter(c, sortant); return erreur; }"));
+});
