@@ -91,7 +91,7 @@ export function circuitDe(lieu: string, ile?: Pick<Lieu, 'terrain' | 'objets'>):
   if (trace) return trace.map(([x, z]) => ({ x, z }));
   // Une île en relief sans tracé : le tour longe sa côte ; une étape qui tomberait dans une maison est poussée dehors.
   if (ile?.terrain) {
-    const t = ile.terrain, murs = ile.objets.filter((b) => !estPersonnage(b));
+    const t = ile.terrain, murs = ile.objets.filter((b) => !estPersonnage(b) && !b.trouvaille);
     return circuitTerrain(t, REGLES.monde.relief.pointsCircuit, REGLES.monde.relief.retraitCircuit).map((p) => collisionner(p, murs, t));
   }
   return Array.from({ length: T.points }, (_, i) => { const a = (i / T.points) * Math.PI * 2; return { x: Math.sin(a) * T.rayon, z: Math.cos(a) * T.rayon }; });

@@ -114,7 +114,7 @@ const jamais = () => 0.5; // ni repos, ni demi-tour
 test('tour : sur chaque île de sa course, il boucle son tour complet dans les deux sens, malgré bâtiments, arbres et rochers', () => {
   for (const id of toutesIlesCoureur()) {
     const lieu = LIEUX[id], decor = decorDuLieu(lieu), circuit = circuitDe(id, lieu), n = circuit.length;
-    const autres = lieu.objets.filter((o) => !o.coureur);
+    const autres = lieu.objets.filter((o) => !o.coureur && !o.trouvaille); // les trouvailles sont cachées, sauf celle du jour
     assert.ok(n >= 8, id);
     // Le temps laissé suit la longueur du tour (une île longue demande plus de 90 s), avec de la marge pour les obstacles.
     const longueur = circuit.reduce((s, p, i) => s + Math.hypot(p.x - circuit[(i + 1) % n].x, p.z - circuit[(i + 1) % n].z), 0);

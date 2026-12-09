@@ -1,6 +1,7 @@
 // La fenêtre du sac à dos (monde ouvert, Corentin, 08/12/2026 ; règles : src/page/sac.ts). Le coach et l'équipe du
 // joueur ; un appui sur une carte (ou une place vide) montre l'effectif du Club, un appui sur un lutteur fait l'échange.
-import { trouverLutteur } from '../../moteur';
+import { REGLES, estObjetQuete, iconeObjetCollection, nomObjetCollection, trouverLutteur } from '../../moteur';
+import { icone } from './icones';
 import { NOM_RARETE } from '../carte';
 import { niveauClub, sauver } from '../collection';
 import { contenuSac, echangerSac, reserveSac } from '../sac';
@@ -13,7 +14,7 @@ import { S, echap } from './commun';
 const mini = (id: string) => { const l = trouverLutteur(id); return miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(id)]}`, '', niveauDe(id)); };
 
 export function fenetreSac(message = ''): void {
-  const sac = contenuSac(S.collection), club = niveauClub(S.collection) > 0;
+  const sac = contenuSac(S.collection), club = niveauClub(S.collection) > 0, trouvailles = S.collection.objetsCollection?.sac ?? [];
   const f = ouvrirFenetre(`
     <h2>Mon sac à dos</h2>
     <p class="note">${message ? `<b>${echap(message)}</b> ` : ''}${club ? 'Touche une carte pour l’échanger contre un lutteur de ton Club.' : 'Ton Club n’est pas encore ouvert : choisis librement dans ta Collection.'}</p>
@@ -22,6 +23,8 @@ export function fenetreSac(message = ''): void {
     <h3 class="sac-titre">Mon équipe</h3>
     <div class="liste-recrues choix-lutteur">${sac.equipe.map((id) => `<button data-sac="${id}" aria-label="Échanger ${echap(trouverLutteur(id).nom)}">${mini(id)}</button>`).join('')}${
       Array.from({ length: sac.vides }, () => '<button class="place-vide" data-sac="">+ Ajouter</button>').join('')}</div>
+    <h3 class="sac-titre">Mes trouvailles ${trouvailles.length} / ${REGLES.collectionObjets.sac}</h3>
+    ${trouvailles.length ? `<ul class="sac-trouvailles">${trouvailles.map((x) => `<li${estObjetQuete(x) ? ' class="quete"' : ''}>${icone(iconeObjetCollection(x), 'obj-ico')}<span><b>${echap(nomObjetCollection(x))}</b><small>${estObjetQuete(x) ? 'À rapporter à la Maman de Coco' : 'Objet de collection'}</small></span></li>`).join('')}</ul>` : '<p class="note">Rien pour l’instant. Les objets que tu ramasses sur la carte viennent ici ; au-delà de ' + REGLES.collectionObjets.sac + ', ils vont au coffre-fort de ta maison.</p>'}
     <button class="lien" data-sac-fermer>Fermer</button>`, true);
   f.dataset.fenetreSac = '';
   f.querySelector('[data-sac-fermer]')!.addEventListener('click', fermerFenetre);

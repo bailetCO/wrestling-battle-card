@@ -4861,3 +4861,9 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .cc-code .code-createur h2 { display: none; } .cc-code .form-code-createur { display: flex; gap: 8px; margin-top: 10px; }
 .cc-code .form-code-createur input { flex: 1; min-width: 0; min-height: 48px; font-size: 18px; } .cc-code .form-code-createur button { min-height: 48px; }
 .cc-debloques { margin-top: 12px; }
+
+/* Le Sac : les trouvailles (objets à collectionner, objet de quête à rapporter). */
+.sac-trouvailles { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.sac-trouvailles li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid #3a4a72; background: rgba(6, 17, 39, 0.6); }
+.sac-trouvailles li.quete { border-color: #e8b64c; }
+.sac-trouvailles .obj-ico { width: 36px; height: 36px; flex: none; } .sac-trouvailles b { display: block; } .sac-trouvailles small { color: #cfd8ea; }

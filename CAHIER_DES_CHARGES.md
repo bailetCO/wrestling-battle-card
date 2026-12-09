@@ -2067,6 +2067,22 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     herbes ; boosters du monde limités aux lutteurs de la série de base déjà battus.
   - Guidage façon Pokémon (objectif, signes au-dessus des personnages, flèche, carte) et easter eggs cachés dans les
     dialogues (objets, cartes, duels spéciaux).
+### Maman de Coco et objets à collectionner (monde ouvert, Corentin, 10/12/2026)
+- **La Maman de Coco** se tient près de la Maison de Corentin, sur l'île principale. Chaque jour, elle demande de
+  retrouver une affaire que son fils a perdue. Il y en a 7, une par jour de la semaine : corde à sauter, casque,
+  écouteurs, chaussures de lutte, chapeau de paille, maillot de la salle d'entraînement, lunettes pour filmer ses séances.
+- Chaque affaire a **4 cachettes en tout**. Celle du jour est tirée parmi les lieux déjà ouverts au joueur (île
+  principale et ses maisons, îles dont le pont est libre). Seule la cachette du jour est visible.
+- On ramasse l'objet (il va dans le Sac), puis on le rapporte à la Maman : **40 pièces + l'objet en souvenir** (objet de
+  collection). Les 7 affaires rendues dans la même semaine : un booster Épique en plus.
+- **Objets à collectionner** : aucun effet en combat. Le Sac en porte **5 au plus** ; un de plus, et le plus ancien part
+  tout seul au **coffre-fort de la Maison du lutteur**. L'objet de quête du jour ne part jamais au coffre.
+- Le coffre-fort s'ouvre en présentoir : chaque sorte trouvée, combien au coffre, combien dans le Sac, et « Vider mon Sac ».
+- Chiffres et textes : `REGLES.mamanCoco` et `REGLES.collectionObjets` (config.ts). Règles : `src/moteur/maman-coco.ts`,
+  `src/moteur/objets-collection.ts`. Tests : `tests/maman-coco.test.ts`.
+- À venir : petits objets cachés sur la carte, et un brocanteur (collection complète rendue contre les quatre objets
+  de niveau III ; seuls les objets du sac repartent à zéro).
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un

@@ -87,3 +87,9 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 
 - `quetes-monde.ts` (dessin), `fenetreQuetes` (monde.ts), action `quetes` sur le Tableau des quêtes (île principale).
 - « Y aller » ouvre encore l'écran de la quête dans la fenêtre « section » (Entraînement, Tournois…) : ces écrans ne sont pas refaits.
+
+## Maman de Coco, Sac de 5 et coffre-fort (fait le 10/12)
+- Maman de Coco près de la Maison de Corentin : un objet perdu par jour (7 objets, 4 cachettes chacun), à ramasser et à lui rendre.
+- Récompense : 40 pièces + l'objet en souvenir ; la semaine complète donne un booster Épique.
+- Sac : section « Mes trouvailles n / 5 ». Coffre-fort dans la Maison du lutteur (présentoir).
+- Reste : images de la Maman, du chapeau de paille et des lunettes (icônes provisoires) ; objets cachés ; brocanteur.

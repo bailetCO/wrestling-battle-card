@@ -765,3 +765,10 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
   - Maquettes : Profil = **mélange** (licence en haut, vitrine des trophées dessous) ; Classement = **mélange**
     (étages de la Tour en écran principal, podium derrière « Classements de la semaine ») ; Café = **les tables du
     café** ; personnage devant la Scène des Créateurs (code créateur) = **Cocoach**.
+
+## Maman de Coco et objets à collectionner (QCM du 10/12/2026, réponses de Corentin)
+- Lieu : près de la **Maison de Corentin**. Cachettes : **4 en tout par objet**. Récompense : **pièces + l'objet en collection**.
+- Sac de 5 objets, surplus au coffre-fort de la Maison du lutteur. Marchand : **un nouveau brocanteur**.
+- Brocanteur (à coder) : « La collection complète donne les quatre objets de niveau trois, seul le sac à dos repart à zéro
+  au niveau des objets, c'est ça qu'on échange ».
+- Choix de Claude, à confirmer : 40 pièces par objet rendu, booster Épique pour la semaine complète, un objet par jour de la semaine.

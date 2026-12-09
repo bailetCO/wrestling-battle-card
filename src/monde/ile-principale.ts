@@ -6,6 +6,7 @@
 // lutte devant la Maison du club ; le port est dans la rade de l'ouest ; chaque pont part d'une pointe.
 
 import type { Batiment, Choix, Position } from '../moteur/monde';
+import { toutesLesCachettes } from '../moteur/maman-coco';
 
 type Cote = 'nord' | 'sud' | 'est' | 'ouest';
 const ECART_PORTE = 1.1; // la porte est un peu devant le mur
@@ -25,6 +26,7 @@ export const perso = (id: string, nom: string, x: number, z: number, cote: Cote,
 
 // Couleur de chaque maison (affichage seulement, palette WBC).
 export const COULEURS: Record<string, number> = {
+  ...Object.fromEntries(toutesLesCachettes().map((x) => [x.id, 0xf0c85a])), // les objets perdus de Coco : dorés
   club: 0x17396f, corentin: 0xf4e3c1, 'corentin-createur': 0xc8102e, 'bunker-coco': 0xc8102e, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
@@ -32,7 +34,7 @@ export const COULEURS: Record<string, number> = {
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,
   'boutique-boosters': 0xe5394a, 'boutique-objets': 0x3fae6b, 'boutique-pieces': 0xe8b64c, 'boutique-transferts': 0x7a5cc9, 'boutique-evenement': 0xc0392b, 'boutique-evenement-2': 0x1f7a4d,
-  'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a, 'vestiaire-casier-iles': 0x2f6fb5, 'forge-ratelier': 0x6b4a2e, 'sociale-mur-amis': 0xb7895a,
+  'vestiaire-gardien': 0x5fb0ff, 'casier-13': 0x6b7280, 'forge-forgeron': 0x3a3f4a, 'vestiaire-casier-iles': 0x2f6fb5, 'maman-coco': 0xd9548a, 'moi-coffre': 0x4a5568, 'forge-ratelier': 0x6b4a2e, 'sociale-mur-amis': 0xb7895a,
   'fantome-tengiz': 0x9fe8ff, 'route-cocoach': 0xc8102e, 'evenement-lettres': 0xe8b64c, 'competition-lettres': 0xe8b64c, 'sociale-lettres': 0xe8b64c, 'sable-panneau': 0x7a4f2e,
   'competition-tournois': 0xc8102e, 'competition-championnat': 0x17396f, 'competition-classement': 0xe8b64c, 'competition-saison': 0x3fae6b,
   'sociale-amis': 0x5fb0ff, 'sociale-chat': 0xf2a33a, 'sociale-createurs': 0x7a5cc9, 'sable-christophe': 0xf2a33a, 'montagne-yalouz': 0x14264f, 'montagne-yanis': 0x3f8fd6, 'evenement-tournoi-panneau': 0x7a4f2e,
@@ -75,6 +77,9 @@ export const BATIMENTS: Batiment[] = [
   // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
   { ...perso('coureur-ile', 'Le Coureur', 40, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
   // La maison de Corentin, à Grand Fond (Corentin, 09/12/2026 ; src/moteur/corentin.ts) : un clin d'œil aux joueurs.
+  // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts) : devant la maison de son fils, elle
+  // cherche chaque jour une de ses affaires perdues.
+  perso('maman-coco', 'Maman de Coco', 18.4, 11, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
   maison('corentin', 'Maison de Corentin', null, 22, 7.6, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
   // Le bunker caché, derrière le Morne de l'est : un rocher à cocotier, puis son entrée une fois l'histoire finie
   // (la page cache l'un ou l'autre).

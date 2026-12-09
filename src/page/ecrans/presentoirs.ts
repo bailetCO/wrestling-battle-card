@@ -34,7 +34,7 @@ import { NOM_RARETE } from '../carte';
 import { JETON } from './marche-noel';
 import { iconeObjet } from './objets';
 import { CARTES_AMIS } from '../cartes-joueurs';
-import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, niveauCarte } from '../../moteur';
+import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, niveauCarte, estObjetQuete, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, toutDeposer, totalCollection } from '../../moteur';
 import { NOM_EMPLACEMENT, poserObjet } from '../objets';
 import { defJouee, objetsDe } from '../collection';
 import { S } from './commun';
@@ -354,6 +354,36 @@ function collection(): Presentoir {
   };
 }
 
+// ---------- Le coffre-fort de la Maison du lutteur (Corentin, 10/12/2026) : les objets à collectionner ----------
+// Chaque sorte d'objet trouvée, en grand : combien au coffre, combien dans le Sac. Le premier élément vide le Sac dans
+// le coffre. Ces objets n'ont aucun effet : ils se collectionnent (règles : src/moteur/objets-collection.ts).
+export const visuelCollection = (id: string) => `<span class="mp-objet">${icone(iconeObjetCollection(id), 'mp-ico')}</span>`;
+function coffreFort(): Presentoir {
+  const e = S.collection.objetsCollection ?? nouveauxObjetsCollection(), aDeposer = e.sac.filter((x) => !estObjetQuete(x));
+  const sortes = [...new Set([...Object.keys(e.coffre), ...aDeposer])];
+  const total = Object.keys(REGLES.collectionObjets.noms).length;
+  return {
+    titre: 'Mon coffre-fort', ruban: true, sansSolde: true,
+    vide: 'Ton coffre-fort est vide. Les objets que tu trouves vont dans ton Sac (5 au plus), puis ici. La Maman de Coco, près de la Maison de Corentin, en cherche un chaque jour.',
+    articles: [
+      ...(aDeposer.length ? [{
+        id: '@deposer', nom: 'Vider mon Sac', prix: 0, libre: true, etiquette: `Déposer ${aDeposer.length} objet${aDeposer.length > 1 ? 's' : ''}`,
+        sous: `Ton Sac porte ${aDeposer.length} objet${aDeposer.length > 1 ? 's' : ''} de collection (${REGLES.collectionObjets.sac} au plus)`,
+        mini: icone('sac-pieces', 'obj-ico mini'), visuel: `<span class="mp-objet">${icone('sac-pieces', 'mp-ico')}</span>`,
+        acheter: (): Achat => { S.collection.objetsCollection = toutDeposer(e); sauver(S.collection); return { suite: 'coffre-fort' }; },
+      }] : []),
+      ...sortes.map((x) => {
+        const auCoffre = e.coffre[x] ?? 0, auSac = aDeposer.filter((y) => y === x).length;
+        return { id: x, nom: nomObjetCollection(x), prix: 0, libre: true, pris: true, etiquette: 'Objet de collection',
+          sous: [auCoffre ? `×${auCoffre} au coffre` : '', auSac ? `×${auSac} dans ton Sac` : ''].filter(Boolean).join(' · '),
+          mini: icone(iconeObjetCollection(x), 'obj-ico mini'), visuel: visuelCollection(x), acheter: (): Achat => 'Cet objet se collectionne : il n’a pas d’autre usage pour l’instant.' };
+      }),
+    ],
+    pastilles: pastille('Sortes trouvées', `${sortes.length} / ${total}`) + pastille('Objets', String(totalCollection(e))),
+    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets à collectionner n’ont aucun effet en combat : on les garde. Ton Sac en porte ${REGLES.collectionObjets.sac} au plus ; un de plus, et le plus ancien vient ici tout seul. Tu peux aussi vider ton Sac d’un coup, ici.</p>`,
+  };
+}
+
 // ---------- Le Râtelier des objets, dans la Forge (Corentin, 10/12/2026) ----------
 // Un objet en grand (combien j'en ai, son effet, les cartes qui en portent) ; « Poser sur une carte » ouvre le choix de
 // la carte (« ratelier-carte »), puis, pour un maillot, le choix de la case (« ratelier-case ») ; la fiche de la carte
@@ -629,6 +659,6 @@ function fragments(): Presentoir {
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier, ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier, ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis, 'coffre-fort': coffreFort,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

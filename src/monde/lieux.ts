@@ -5,6 +5,7 @@
 
 import { arrondir, circuitTerrain } from '../moteur/relief';
 import { TERRAINS } from './terrains';
+import { nomObjetCollection, toutesLesCachettes } from '../moteur';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
@@ -236,6 +237,8 @@ export const LIEUX: Record<string, Lieu> = {
     maison('moi-carnet', 'Carnet de route', '#histoire', 5.5, 0, 0.6, 2.4, 1.6, 'ouest', { verbe: 'Lire' }),
     maison('moi-photo', 'Appareil photo', '#photo', -5.5, 0, 0.6, 0.6, 1.4, 'est', { verbe: 'Prendre ma photo' }),
     maison('moi-journal', 'Journal', null, 4.6, 3, 0.8, 0.8, 0.8, 'ouest', { choix: [{ nom: 'Lire les nouveautés', action: 'nouveautes' }, { nom: 'Mentions légales', ecran: '#legal' }] }),
+    // Le coffre-fort (Corentin, 10/12/2026) : les objets à collectionner ; le Sac s'y vide (src/moteur/objets-collection.ts).
+    maison('moi-coffre', 'Coffre-fort', null, -4.6, 3, 1.2, 1.2, 1.1, 'est', { choix: [{ nom: 'Ouvrir mon coffre-fort', action: 'presentoir', arg: 'coffre-fort' }] }),
   ]),
   // Étape B3 : quatre marchands, chacun son rayon de la Boutique, et le marchand d'événement.
   boutique: salle('boutique', 'Boutique', 12, 10, [
@@ -292,3 +295,10 @@ export const LIEUX: Record<string, Lieu> = {
     perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),
   ]),
 };
+
+// Les cachettes des objets perdus de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts) : un petit objet à
+// ramasser par cachette, sur les îles et dans les maisons. Une seule est montrée à la fois : celle du jour.
+for (const { id, objet, c } of toutesLesCachettes()) {
+  const nom = nomObjetCollection(`coco-${objet}`);
+  LIEUX[c.lieu].objets.push({ ...maison(id, nom, null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
+}

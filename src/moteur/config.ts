@@ -1073,6 +1073,71 @@ export const REGLES = {
   // et son niveau. `pieces` : par île où il est battu ; `quete.pieces` : en plus, quand il est battu partout (la
   // quête cachée). Pour l'instant un seul événement, FICTIF, pour les essais de l'aperçu (rien dans le calendrier) :
   // nom, carte, récompenses et textes sont provisoires.
+  // Les objets à collectionner (Corentin, 10/12/2026 ; règles : src/moteur/objets-collection.ts). Sans effet en jeu :
+  // ils se collectionnent. Le Sac en garde `sac` au plus ; au-delà, le plus ancien part tout seul au coffre-fort de la
+  // Maison du lutteur (un objet de quête, lui, reste dans le Sac). `noms` : le nom de chaque objet.
+  collectionObjets: {
+    sac: 5,
+    noms: {
+      'coco-corde': 'Corde à sauter de Coco', 'coco-casque': 'Casque de Coco', 'coco-ecouteurs': 'Écouteurs de Coco',
+      'coco-chaussures': 'Chaussures de lutte de Coco', 'coco-chapeau': 'Chapeau de paille de Coco',
+      'coco-maillot': 'Maillot de la salle de Coco', 'coco-lunettes': 'Lunettes connectées de Coco',
+    } as Record<string, string>,
+    // Icône de chaque objet (public/ui/icones). Chapeau et lunettes : provisoires, en attendant leurs illustrations.
+    icones: {
+      'coco-corde': 'objet-corde', 'coco-casque': 'objet-casque', 'coco-ecouteurs': 'objet-ecouteurs', 'coco-chaussures': 'objet-chaussures',
+      'coco-chapeau': 'cadeau', 'coco-maillot': 'objet-maillot-attaque', 'coco-lunettes': 'cadeau',
+    } as Record<string, string>,
+  },
+  // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de
+  // Corentin, toute la semaine, chaque semaine. Chaque jour, elle cherche un des 7 objets perdus de son fils (un objet
+  // différent chaque jour de la semaine) ; il est caché dans une de ses 4 cachettes (tirée au hasard du jour parmi
+  // celles d'une île ouverte). Le joueur le ramasse (Sac), le lui rapporte : `pieces`, et une copie de l'objet
+  // rejoint sa collection. Les 7 objets de la semaine rendus : `semaine` (un booster épique).
+  // Cachettes : `lieu` (île ou intérieur), position ; chaque objet en garde au moins une sur l'île principale ou
+  // dans un de ses intérieurs (test). Textes : l'humour d'une maman qui range le bazar de son fils.
+  mamanCoco: {
+    nom: 'Maman de Coco', perso: 'maman-coco', pieces: 40, semaine: { booster: 'epique' as 'classique' | 'rare' | 'epique' },
+    ordre: ['corde', 'casque', 'ecouteurs', 'chaussures', 'chapeau', 'maillot', 'lunettes'] as const,
+    objets: {
+      corde: {
+        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 1.6, z: 16.4 }, { lieu: 'competition', x: 14.5, z: 4 }],
+        demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
+      },
+      casque: {
+        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -13, z: 3.8 }, { lieu: 'sociale', x: -8, z: 5 }, { lieu: 'competition', x: 11.8, z: -19 }],
+        demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
+      },
+      ecouteurs: {
+        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 8, z: 5.2 }, { lieu: 'ile', x: -23.5, z: -0.5 }, { lieu: 'sable', x: -6, z: 3 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
+        demande: 'Ses écouteurs… Il écoute sa musique « de motivation » à fond, et après il ne m’entend plus l’appeler pour manger. Cherche là où l’on se pose : un café, le port, un coin tranquille.',
+      },
+      chaussures: {
+        nom: 'ses chaussures de lutte', cachettes: [{ lieu: 'ile', x: -1.6, z: 6.4 }, { lieu: 'vestiaire', x: -2.6, z: -2.8 }, { lieu: 'club', x: 6.8, z: 2 }, { lieu: 'lutteurs', x: 8, z: -8.5 }],
+        demande: 'Ses chaussures de lutte ! Une seule paire, et il les sème à chaque entraînement. Regarde près des tapis : il les enlève toujours au bord.',
+      },
+      chapeau: {
+        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -5.5, z: 13.9 }, { lieu: 'sable', x: -8, z: 5.6 }, { lieu: 'sociale', x: -7, z: 20.5 }, { lieu: 'evenement', x: 5, z: 12.5 }],
+        demande: 'Son chapeau de paille ! Il l’a acheté « pour l’image », et il le pose sur le sable dès qu’il voit la mer. Fais le tour des plages, Coach.',
+      },
+      maillot: {
+        nom: 'son maillot de la salle', cachettes: [{ lieu: 'club', x: -2, z: 3.8 }, { lieu: 'ile', x: 2.2, z: 6.2 }, { lieu: 'evenement', x: -3.6, z: 4.4 }, { lieu: 'ile', x: 3.2, z: 15.1 }],
+        demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
+      },
+      lunettes: {
+        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 14, z: 6.6 }, { lieu: 'montagne', x: 4.4, z: 16.6 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -19.5, z: -4.2 }],
+        demande: 'Ses lunettes connectées, celles qui filment ses séances ! Il les a sûrement posées là où la vue est belle, pour « faire un plan ». Ou chez lui, sous un coussin.',
+      },
+    },
+    textes: {
+      bonjour: 'Bonjour, Coach ! Moi, c’est la maman de Coco. Mon fils est un champion… sauf pour ranger ses affaires.',
+      trouve: 'Tu l’as trouvé ? Oh, merci ! Donne-le-moi avant qu’il le reperde.',
+      merci: 'Merci, Coach ! Je le range… enfin, je le range jusqu’à demain. Tiens, pour ta peine. Et garde ce petit souvenir.',
+      fait: 'C’est tout pour aujourd’hui, Coach. Reviens demain : il aura sûrement perdu autre chose.',
+      semaine: 'Les sept affaires de la semaine, toutes retrouvées ! Tu mérites une médaille. À défaut, prends ce booster.',
+      cherche: 'Toujours pas trouvé ? Il ne doit pas être bien loin. Avec Coco, ce n’est jamais bien loin… mais jamais rangé.',
+    },
+  },
   coureur: {
     nom: 'Le Coureur', pieces: 30, quete: { pieces: 200 },
     evenements: {
