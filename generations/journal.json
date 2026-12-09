@@ -527,5 +527,6 @@
   {"id": "tenue-beach-lutteur", "niveau": "aventurier-beach", "fichier": "generations/monde-avatars/aventurier-beach.png", "date": "2026-12-09T00:41"},
   {"id": "combat3d-attaque-base", "niveau": "technique-attaque-base", "fichier": "generations/combat-3d/technique-attaque-base.png", "date": "2026-12-09T00:54"},
   {"id": "combat3d-double-jambe", "niveau": "technique-double-jambe", "fichier": "generations/combat-3d/technique-double-jambe.png", "date": "2026-12-09T00:54"},
-  {"id": "combat3d-simple-jambe", "niveau": "technique-simple-jambe", "fichier": "generations/combat-3d/technique-simple-jambe.png", "date": "2026-12-09T00:54"}
+  {"id": "combat3d-simple-jambe", "niveau": "technique-simple-jambe", "fichier": "generations/combat-3d/technique-simple-jambe.png", "date": "2026-12-09T00:54"},
+  {"id": "expressions-commentateur", "niveau": "commentateur-expressions", "fichier": "generations/monde-expressions/commentateur-expressions.png", "date": "2026-12-09T00:54"}
 ]
