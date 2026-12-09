@@ -4509,7 +4509,8 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .monde-carte.mc-th-ticket .mc-choix { margin: 12px 0 0; padding: 14px 18px 0; border-top: 2px dashed #b9a777; }
 .monde-carte.mc-th-ticket .mc-choix button:not(.mc-banniere) { background: #123a7a; color: #fff; }
 .monde-carte.mc-th-ticket > .monde-croix { background: #f6ecd2; color: #123a7a; border-color: #f6ecd2; }
-.monde-carte.mc-th-ticket .mc-icone { display: none; }
+.monde-carte.mc-th-ticket .mc-icone { position: absolute; left: 10px; top: 5px; margin: 0; float: none; z-index: 1; }
+.monde-carte.mc-th-ticket .mc-icone + h2 { padding-left: 60px; }
 /* Coffre : bois sombre, ferrures et serrure dorées. */
 .monde-voile .monde-carte.mc-th-coffre.mc-th-coffre { background: linear-gradient(#5a3418, #3a200d); border: 3px solid #e8b64c; border-radius: 16px 16px 10px 10px; color: #fff1d0; padding-top: 24px; }
 .monde-carte.mc-th-coffre::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(#ffe08a, #b9872a); }

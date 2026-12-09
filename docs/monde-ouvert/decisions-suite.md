@@ -615,3 +615,9 @@ outils/maquette-iles : iles.json + construire.py). Corentin coche « Cette île 
 colle le texte « Copier mes remarques ». RIEN N'EST CODÉ pour les formes ni le relief : attendre sa validation.
 Ensuite : 1) relief dans le moteur (hauteur du sol, collines, sommets à contourner, contour de l'île à la place du
 cercle), 2) scène 3D (sol en relief, personnage qui monte et descend), 3) bâtiments replacés, 4) modèles 3D.
+
+Icônes du monde (9 décembre) : planche reçue (generations-chrome, generations/monde-icones/planche.png), découpée
+par outils/importer_icones_monde.py en 16 icônes `public/ui/icones/monde-<nom>.webp`, branchées dans
+`REGLES.monde.fenetres.icones` (panneau, lettres, navette et bateaux, ponts, carte au Port, casier, tenue, enclume,
+école, miroir, photo, carnet, journal). Le ticket de bateau montre maintenant son icône. Pas encore utilisées :
+calendrier, micro (J.M.), sifflet (arbitre).
