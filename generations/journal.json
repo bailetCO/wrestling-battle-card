@@ -504,5 +504,6 @@
   {"id": "expressions-2-almaz", "niveau": "almaz-expressions-2", "fichier": "generations/monde-expressions/almaz-expressions-2.png", "date": "2026-12-08T23:12"},
   {"id": "expressions-kian", "niveau": "kian-expressions", "fichier": "generations/monde-expressions/kian-expressions.png", "date": "2026-12-08T23:14"},
   {"id": "expressions-levan", "niveau": "levan-expressions", "fichier": "generations/monde-expressions/levan-expressions.png", "date": "2026-12-08T23:14"},
-  {"id": "expressions-yalouz", "niveau": "yalouz-expressions", "fichier": "generations/monde-expressions/yalouz-expressions.png", "date": "2026-12-08T23:41"}
+  {"id": "expressions-yalouz", "niveau": "yalouz-expressions", "fichier": "generations/monde-expressions/yalouz-expressions.png", "date": "2026-12-08T23:41"},
+  {"id": "expressions-yanis", "niveau": "yanis-expressions", "fichier": "generations/monde-expressions/yanis-expressions.png", "date": "2026-12-08T23:41"}
 ]
