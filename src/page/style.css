@@ -1330,6 +1330,15 @@ b.moi { color: #ff8a95; }
 .action:has(.a-chance) .a-cout { align-self: start; }
 .a-cout.moins-cher { color: #9be3a6; }
 .action.souffle { grid-column: 1 / -1; min-height: 52px; border-style: dashed; border-color: #8fb8ff; }
+/* Refonte du combat (09/12/2026) : Tricotage et Fuite stratégique, les deux actions de tous les lutteurs,
+   en boutons plus bas sous les 4 actions de la carte ; action bloquée par l'adversaire au tour d'avant. */
+.action.pour-tous { min-height: 46px; padding-top: 6px; padding-bottom: 6px; border-style: dashed; }
+.action.pour-tous .a-nom { font-size: .86rem; }
+.action.fam-fuite { border-color: #9aa3b5; }
+.action.fam-fuite .ico { color: #9aa3b5; }
+.action .a-cout.a-fuites { font-size: .8rem; color: #ffb38a; }
+.action.bloquee { opacity: .45; }
+.badge-bloquee { position: absolute; top: -8px; left: 8px; background: #7a2f2f; color: #fff; font-size: .62rem; font-weight: 700; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
 .action.souffle .ico { color: #8fb8ff; }
 .endu-barre.moyenne { border-color: #b86a12; }
 .endu-barre.faible { border-color: #b3202f; }

@@ -22,7 +22,9 @@ export type IdAction =
   | 'sortie_zone'
   | 'cravate'
   | 'tour_hanche'
-  | 'changement_niveau';
+  | 'changement_niveau'
+  | 'tricotage'
+  | 'fuite';
 
 export interface DefAction {
   id: IdAction;
@@ -104,7 +106,20 @@ export interface EtatLutteur {
   derniereReussie: IdAction | null; // action réussie au tour précédent (combos, Bras tiré)
   attaqueIncontrable: boolean; // Changement de niveau réussi : l'attaque de ce tour ne peut pas être contrée
   souffleUtilise: boolean; // le second souffle a déjà servi dans ce combat
+  // Refonte du combat (09/12/2026). Tous facultatifs : un combat commencé avant la mise à jour reste lisible.
+  interdit?: Interdit; // ce que le lutteur ne peut pas jouer à ce tour (posé par l'action adverse du tour d'avant)
+  attaqueRatee?: boolean; // Raffut adverse : sa prochaine attaque échoue
+  rabaisAttaque?: number; // combo Esquive et relance : l'attaque de ce tour coûte ça de moins
+  luttesDAffilee?: number; // tours de Lutte d'affilée (au 4e, l'adversaire peut tenter le tombé)
+  fuitesPeriode?: number; // Fuites stratégiques dans la période
+  fuitesCombat?: number; // Fuites stratégiques dans tout le combat
+  tricotages?: number; // Tricotages réussis d'affilée (baisse le coût de la Sortie de zone)
+  surcoutTricotage?: number; // coût en plus du Tricotage après son combo (jusqu'à la fin de la période)
+  combosNiveauDouble?: number; // combos « Changement de niveau puis Double jambe » déjà réussis dans le combat
 }
+
+// Ce qu'un lutteur ne peut pas jouer à un tour : des actions, des familles entières, ou tout sauf certaines familles.
+export interface Interdit { actions?: IdAction[]; familles?: Famille[]; seulement?: Famille[] }
 
 export interface EtatCombat {
   joueurs: [EtatLutteur, EtatLutteur];

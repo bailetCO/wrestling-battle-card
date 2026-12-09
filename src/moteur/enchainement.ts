@@ -17,7 +17,7 @@
 //   pour la séquence suivante. Si les deux lutteurs l'ont gagnée, elles s'annulent.
 
 import { ACTIONS, REGLES, coutAction } from './config';
-import { actionsJouables, coutSpeciale, jouerTour, peutJouerSpeciale, souffleDispo, surcoutFatigue } from './combat';
+import { actionsDe, actionsJouables, coutSpeciale, estInterdite, jouerTour, peutJouerSpeciale, souffleDispo, surcoutFatigue } from './combat';
 import { reussit, type Hasard } from './hasard';
 import { choixOrdinateur, reactionOrdinateur, type Niveau } from './ia';
 import type { Choix, EtatCombat, IdAction, Joueur, OptionsTour } from './types';
@@ -30,8 +30,10 @@ export const TAILLE_SEQUENCE = REGLES.enchainement.actions;
 // Coût prévu d'une action de la séquence (coût de base, sans les réductions de combo qui
 // dépendent de la réussite des actions précédentes).
 export function coutPrevu(etat: EtatCombat, j: Joueur, c: Choix): number {
-  if (c.action === 'lutte' || c.action === 'souffle') return 0;
-  return c.speciale ? coutSpeciale(etat, j, c.action) : coutAction(etat.joueurs[j].def, c.action) + surcoutFatigue(etat);
+  if (c.action === 'lutte' || c.action === 'souffle' || c.action === 'fuite') return 0; // la Fuite stratégique est gratuite
+  const l = etat.joueurs[j];
+  const tricot = c.action === 'tricotage' ? l.surcoutTricotage ?? 0 : 0; // le Tricotage coûte 1 de plus après chaque point
+  return c.speciale ? coutSpeciale(etat, j, c.action) : coutAction(l.def, c.action) + tricot + surcoutFatigue(etat);
 }
 
 // Endurance qui resterait après avoir payé ces actions (le souffle rend de l'endurance).
@@ -49,7 +51,9 @@ export function actionsAjoutables(etat: EtatCombat, j: Joueur, debut: Sequence):
   const p = projeter(etat, j, debut);
   const reste = p.joueurs[j].endurance;
   if (reste <= 0) return [];
-  return etat.joueurs[j].def.actions.filter((a) => coutPrevu(p, j, { action: a }) <= reste);
+  // Les 4 actions de la carte, plus celles de tous les lutteurs (Tricotage, Fuite stratégique). Une action
+  // interdite par l'action adverse du tour d'avant ne l'est qu'à la 1re place de la séquence.
+  return actionsDe(etat.joueurs[j]).filter((a) => coutPrevu(p, j, { action: a }) <= reste && !(debut.length === 0 && estInterdite(etat.joueurs[j], a)));
 }
 
 // L'action spéciale est-elle possible à cette place de la séquence ? Mêmes règles qu'un combat
@@ -71,14 +75,14 @@ export function validerSequence(etat: EtatCombat, j: Joueur, seq: Sequence): str
     const debut = seq.slice(0, k);
     const c = seq[k];
     if (c.action === 'lutte') {
-      if (actionsAjoutables(etat, j, debut).length) return 'Lutte seulement quand il ne reste plus de quoi payer une action.';
+      if (actionsAjoutables(etat, j, debut).some((a) => a !== 'fuite')) return 'Lutte seulement quand il ne reste plus de quoi payer une action.';
       continue;
     }
     if (c.action === 'souffle') {
       if (!souffleAjoutable(etat, j, debut)) return 'Le second souffle n\'est pas possible ici.';
       continue;
     }
-    if (!etat.joueurs[j].def.actions.includes(c.action)) return 'Action inconnue pour ce lutteur.';
+    if (!actionsDe(etat.joueurs[j]).includes(c.action)) return 'Action inconnue pour ce lutteur.';
     if (c.speciale && !speciaux(etat, j, debut, c.action)) return 'Action spéciale pas disponible à cette place.';
     if (!c.speciale && !actionsAjoutables(etat, j, debut).includes(c.action)) return 'Pas assez d\'endurance pour toute la séquence.';
   }
@@ -164,6 +168,7 @@ function projeter(etat: EtatCombat, j: Joueur, debut: Sequence): EtatCombat {
   const p = structuredClone({ ...etat, journal: [] });
   const l = p.joueurs[j];
   for (const c of debut) {
+    l.interdit = undefined; // l'interdit du tour d'avant ne vaut que pour la 1re action
     l.endurance = Math.max(0, l.endurance - coutPrevu(p, j, c));
     if (c.action === 'souffle') {
       l.endurance = Math.min(l.def.enduranceMax, l.endurance + REGLES.souffle.gain);

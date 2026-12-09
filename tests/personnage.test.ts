@@ -101,7 +101,7 @@ test('sauvegarde : le personnage se relit, une sauvegarde abîmée est ignorée,
   assert.equal(trouverLutteur(ID_PERSONNAGE).origine, 'Géorgie');
   // Personnage à 3 actions (avant le 06/12/2026) : complété d'office, il entre dans la collection.
   const a3 = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: TROIS }, exemplaires: {}, tutorielFini: false });
-  assert.deepEqual(a3.personnage!.actions, [...TROIS, 'contre']);
+  assert.deepEqual(a3.personnage!.actions, [...TROIS, 'relance']); // la moins chère de la famille qui manque (Relance à 5 depuis le 09/12/2026)
   assert.equal(nbExemplaires(a3, ID_PERSONNAGE), 1);
   // Données abîmées ou trichées : pas de personnage.
   for (const p of [{ source: 'usa', nation: 'japon', actions: [...TROIS, 'contre'] }, { source: SOURCE, nation: 'japon', actions: ['defense', 'parade', 'feinte', 'contre'] }, { source: SOURCE, nation: 'japon', actions: [...TROIS, 'contre', 'parade'] }, 'n\'importe quoi']) {

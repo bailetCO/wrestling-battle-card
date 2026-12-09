@@ -51,46 +51,60 @@ export function reglesHTML(): string {
     </section>
     <section class="regle">
       <h2>Un tour</h2>
-      <p>Chacun choisit en secret une de ses 4 actions, puis on les révèle en même temps. Chaque action coûte de l'endurance.</p>
+      <p>Chacun choisit en secret une de ses 4 actions (ou le <b>Tricotage</b> et la <b>Fuite stratégique</b>, que tous les lutteurs connaissent), puis on les révèle en même temps. Chaque action coûte de l'endurance.</p>
     </section>
     <section class="regle">
       <h2>Qui bat qui</h2>
       ${schemaFamilles()}
       <ul class="liste-regles">
-        <li><b>Attaque</b> : marque des points (1 à 5 selon la prise). Plus elle rapporte, plus elle coûte : ${ACTIONS.sortie_zone.cout} pour 1 point, ${ACTIONS.simple_jambe.cout} pour 2, ${ACTIONS.double_jambe.cout} pour 4, ${ACTIONS.grande_projection.cout} pour 5.</li>
+        <li><b>Attaque</b> : marque des points (1 à 5 selon la prise). Plus elle rapporte, plus elle coûte : ${ACTIONS.sortie_zone.cout} pour 1 point, ${ACTIONS.simple_jambe.cout} pour 2, ${ACTIONS.double_jambe.cout} pour 4, ${ACTIONS.ceinture_arriere.cout} pour 5.</li>
         <li><b>Défense</b> (coût ${ACTIONS.defense.cout}) : bloque l'attaque et fait récupérer de l'endurance.</li>
-        <li><b>Feinte</b> (coût ${ACTIONS.feinte.cout}) : bat la défense et le contre. Contre une défense, l'adversaire perd ${pct(R.feinteSurDefense.perteEndurance)} d'endurance, et tu peux gagner la <b>Vision de jeu</b>. Ta prochaine attaque ou ton prochain contre réussi vaut +${R.bonusFeinte}, pendant ${R.toursBonusFeinte} tours.</li>
+        <li><b>Feinte</b> (coût ${ACTIONS.feinte.cout}) : bat la défense et le contre. Face à une attaque ratée, elle est validée. Contre une défense, l'adversaire perd ${pct(R.feinteSurDefense.perteEndurance)} d'endurance, et tu peux gagner la <b>Vision de jeu</b>. Ta prochaine attaque ou ton prochain contre réussi vaut +${R.bonusFeinte}, pendant ${R.toursBonusFeinte} tours.</li>
         <li><b>Contre</b> (coût ${ACTIONS.contre.cout}) : bat la défense. Face à une attaque, il la prend et renvoie ses points : seule la précision compte (un contre raté laisse passer l'attaque).</li>
-        <li>Deux actions de la même famille s'annulent, sauf si l'un est <b>💨 plus frais</b> (2 fois plus d'endurance que l'autre) : son action passe. Deux défenses : rien ne se passe.</li>
+        <li>Deux actions de la même famille s'annulent, sauf si l'un est <b>💨 plus frais</b> (au moins ${pct(R.memeFamille.ecartFrais)} d'endurance de plus que l'autre) : son action passe. Deux défenses : rien ne se passe, l'arbitre fait signe de lutter.</li>
         <li>Exception : l'action qui termine un combo, ou une attaque spéciale, n'est pas bloquée par la même famille (elle peut quand même rater). Si les deux en ont une, la meilleure chance de réussite l'emporte, puis le plus fort.</li>
       </ul>
     </section>
     <section class="regle">
       <h2>Chaque action a son caractère</h2>
       <ul class="liste-regles">
-        <li><b>Simple jambe</b> (2 pts) : pas chère, et le Matraquage ne baisse pas sa précision.</li>
-        <li><b>Grosses attaques</b> (5 pts) : bloquées par une défense, elles coûtent ${R.grosseAttaqueBloquee.perte} d'endurance de plus.</li>
-        <li><b>Parade</b> : bloque l'attaque et fait perdre ${R.parade.perteAttaquant} d'endurance à l'attaquant.</li>
-        <li><b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne la Vision de jeu 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}.</li>
-        <li><b>Sprawl</b> (coût ${ACTIONS.sprawl.cout}) : bloque et marque ${ACTIONS.sprawl.points} points, ${ACTIONS.sprawl.points + R.sprawlSurDoubleJambe} sur une Double jambe.</li>
-        <li><b>Relance</b> : face à une défense, marque ${R.relance.pointsSurDefense} points ; face à une attaque, ne renvoie que la moitié des points.</li>
-        <li><b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours.</li>
-        <li><b>Bras tiré</b> (2 pts) : l'attaque du tour suivant coûte ${R.brasTire.reductionCout} de moins.</li>
-        <li><b>Sortie de zone</b> (1 pt) : un contre ne la prend qu'une fois sur ${Math.round(1 / R.sortieZone.chanceContre)}.</li>
-        <li><b>Tour de hanche</b> (4 pts) : ne rate jamais si tu es plus fort que l'adversaire.</li>
-        <li><b>Cravate</b> (contre) : sur une attaque aux jambes, l'attaquant perd ${R.cravate.perteEndurance} d'endurance de plus.</li>
-        <li><b>Changement de niveau</b> (feinte) : pas de bonus de points, mais ton attaque du tour suivant ne peut pas être contrée.</li>
+        <li><b>Attaque</b> (2 pts) : réussie, l'adversaire perd ${R.attaqueBase.perteEnduranceAdverse} d'endurance.</li>
+        <li><b>Simple jambe</b> (2 pts) : réussie, l'adversaire ne peut pas jouer le Matraquage au tour suivant.</li>
+        <li><b>Ceinture arrière</b> (${ACTIONS.ceinture_arriere.points} pts) : l'adversaire ne peut pas contrer au tour suivant, et tentative de tombé 1 fois sur ${Math.round(1 / R.ceintureArriere.chanceTombe)}.</li>
+        <li><b>Bras roulé</b> (${ACTIONS.bras_roule.points} pts) : si l'adversaire est dans le rouge, +${R.brasRoule.points} points 2 fois sur 3.</li>
+        <li><b>Grosses attaques</b> (1 jambe 2 jambe, German suplex) : bloquées par une défense, elles coûtent ${R.grosseAttaqueBloquee.perte} d'endurance de plus ; contrées, ${pct(R.grosseAttaqueContree)} d'endurance en moins.</li>
+        <li><b>1 jambe 2 jambe</b> (${ACTIONS.grande_projection.points} pts) : +${R.unDeuxJambes.pointsSurFeinte} points si l'adversaire feinte.</li>
+        <li><b>German suplex</b> (${ACTIONS.german_suplex.points} pts) : une défense ne le bloque que si le défenseur a plus d'endurance que toi. Tentative de tombé ${Math.round(R.germanSuplex.chanceTombe * 10)} fois sur 10.</li>
+        <li><b>Tirade de bras</b> (2 pts) : l'attaque du tour suivant coûte ${R.brasTire.reductionCout} de moins.</li>
+        <li><b>Sortie de zone</b> (1 pt) : un contre ne la prend qu'une fois sur ${Math.round(1 / R.sortieZone.chanceContre)}. Après un Tricotage réussi, elle coûte 1 de moins.</li>
+        <li><b>Tour de hanche</b> (4 pts) : ne rate jamais si tu es plus fort que l'adversaire, et l'étourdit (${R.tourHanche.perteEnduranceAdverse} d'endurance en moins).</li>
+        <li><b>Parade</b> : ${ACTIONS.parade.points} point dès qu'elle réussit ; face à une attaque, elle la bloque et l'attaquant perd ${R.parade.perteAttaquant} d'endurance.</li>
+        <li><b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne la Vision de jeu 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}, et l'adversaire ne peut jouer ni Défense ni Parade au tour suivant.</li>
+        <li><b>Sprawl</b> (coût ${ACTIONS.sprawl.cout}) : bloque et marque ${ACTIONS.sprawl.points} points ; ${ACTIONS.sprawl.points + R.sprawlSurDoubleJambe} sur une Double jambe ou sur l'attaque d'un combo, mais il te coûte alors ${R.sprawlPerteEndurance} d'endurance de plus.</li>
+        <li><b>Contre</b> : réussi, l'adversaire ne peut jouer ni contre ni Relance au tour suivant.</li>
+        <li><b>Relance</b> (coût ${ACTIONS.relance.cout}) : face à une défense, marque ${R.relance.pointsSurDefense} points ; face à une attaque, ne renvoie que la moitié des points.</li>
+        <li><b>Raffut</b> (contre) : sur une attaque aux jambes, l'attaquant perd ${R.cravate.perteEndurance} d'endurance de plus. ${Math.round(R.cravate.chanceDos * 10)} fois sur 10, tu passes dans le dos (+${R.cravate.pointsDos} points) ; 1 fois sur ${Math.round(1 / R.cravate.chanceAttaqueRatee)}, sa prochaine attaque échoue.</li>
+        <li><b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours. Il bat le Tricotage.</li>
+        <li><b>Changement de niveau</b> (feinte) : pas de bonus de points, mais il donne la Vision de jeu et ton attaque du tour suivant ne peut pas être contrée.</li>
+        <li><b>Tricotage</b> (feinte, coût ${ACTIONS.tricotage.cout}, pour tous) : deux réussites d'affilée marquent ${R.tricotage.points} point. Chaque réussite t'use (${R.tricotage.pertes.join(', puis ')} d'endurance) et, après un point, il coûte ${R.tricotage.surcout} de plus jusqu'à la fin de la période.</li>
+        <li><b>Fuite stratégique</b> (gratuite, pour tous) : tu évites tout, sans marquer. Dans une même période : à la ${R.fuite.point}e, l'adversaire marque ${R.fuite.pointsAdverse} point ; à la ${R.fuite.avertissement}e, avertissement ; à la ${R.fuite.periodePerdue}e, période perdue. À la ${R.fuite.matchPerdu}e du combat : combat perdu.</li>
       </ul>
     </section>
     <section class="regle">
       <h2>Combos</h2>
       <p>Deux actions réussies à la suite. Le bouton de l'action qui déclenche un combo s'allume en combat.</p>
       <ul class="liste-regles">
-        <li><b>Passage dans le dos</b> : Matraquage puis Ceinture arrière, +${R.combos.passageDansLeDos.points} points.</li>
+        <li><b>Passage arrière amenée au sol</b> : Matraquage puis Ceinture arrière, +${R.combos.passageDansLeDos.points} points.</li>
         <li><b>Contre-temps</b> : Sprawl puis n'importe quelle attaque, qui ne peut pas rater.</li>
         <li><b>Enchaînement aux jambes</b> : Simple jambe puis Double jambe, +${R.combos.enchainementJambes.points} point et ${R.combos.enchainementJambes.reductionCout} d'endurance en moins.</li>
-        <li><b>Esquive et contre</b> : Esquive puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li>
+        <li><b>Esquive et relance</b> : Esquive puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points, et ton attaque suivante coûte ${R.combos.esquiveContre.rabaisAttaque} de moins.</li>
         <li><b>Feinte et contre</b> : une feinte réussie (Feinte, Matraquage…) puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li>
+        <li><b>Feinte puis Simple jambe</b> : +${R.combos.feinteSimple.points} point.</li>
+        <li><b>Bras roulé puis 1 jambe 2 jambe</b> : ${R.combos.brasRouleProjection.points} points en tout, et la période se termine.</li>
+        <li><b>Changement de niveau puis Double jambe</b> : l'adversaire perd ${R.combos.niveauDouble.perte} d'endurance, puis le double à chaque fois que tu le refais.</li>
+        <li><b>Parade puis Tour de hanche</b> : au tour suivant, l'adversaire ne peut jouer qu'une défense ou une feinte.</li>
+        <li><b>Double sortie de zone</b> : deux Sorties de zone réussies d'affilée, l'adversaire est averti passif, +${R.combos.sortieSortie.points} point.</li>
+        <li><b>Tricotage</b> : deux Tricotages réussis d'affilée, +${R.tricotage.points} point.</li>
       </ul>
     </section>
     <section class="regle">
@@ -101,7 +115,7 @@ export function reglesHTML(): string {
         <li><b>Zone orange</b> (entre 1/3 et 2/3) : ${pct(R.precision.chanceOrange)} de réussite.</li>
         <li><b>Zone rouge</b> (moins d'1/3) : ${pct(R.precision.chanceRouge)} de réussite. La chance s'affiche sur chaque action.</li>
         <li><b>Second souffle</b> : une fois par combat, sous ${R.souffle.seuil} d'endurance, « Souffler » rend ${R.souffle.gain} d'endurance. Si l'adversaire attaque pendant ce temps, il marque son attaque et ${R.souffle.penalite} point de plus.</li>
-        <li>Sans assez d'endurance pour une action, il ne reste que <b>Lutte</b> (1 chance sur 10 de marquer). ${R.toursSansEnduranceAvantTombe} tours à 0, c'est le tombé.</li>
+        <li>Sans assez d'endurance pour une action, il ne reste que <b>Lutte</b> (${Math.round(R.lutte.chance * 10)} chances sur 10 de marquer 1 ou 2 points). ${R.lutte.toursAvantTombe} Luttes d'affilée, et l'adversaire peut tenter le tombé.</li>
       </ul>
       <p>Tous les ${R.recuperationReguliere.tousLesTours} tours, chaque lutteur récupère un peu d'endurance selon sa statistique de récupération (si sa précision le permet), et il récupère davantage entre deux périodes.</p>
     </section>
@@ -109,9 +123,10 @@ export function reglesHTML(): string {
       <h2>Action spéciale</h2>
       <p>Une fois disponible (dès le tour ${R.speciale.premierTour}, puis après ${R.speciale.toursRecharge} tours de repos), l'action de ta famille spéciale brille en orange avec une ★ : touche-la, et le jeu te demande si tu l'actives en version spéciale, renforcée et plus chère :</p>
       <ul class="liste-regles">
-        <li><b>Attaque spéciale</b> : tentative de tombé. Plus fort que l'adversaire, elle peut percer sa défense.</li>
+        <li><b>Attaque spéciale</b> : tentative de tombé. Plus fort que l'adversaire, elle peut percer sa défense ou son contre (chance = ta précision).</li>
         <li><b>Défense spéciale</b> : renversement, ${R.speciale.pointsDefense} points.</li>
-        <li><b>Contre spécial</b> : bat toujours une attaque ou une feinte, et tente le tombé.</li>
+        <li><b>Contre spécial</b> : bat toujours une attaque ou une feinte, et tente le tombé. Face à une défense : ${R.speciale.pointsContreSurDefense} points.</li>
+        <li>Une action spéciale réussie : ton action du tour suivant coûte la moitié.</li>
         <li><b>Feinte spéciale</b> : ${R.speciale.pointsFeinte} points tout de suite, puis +${R.speciale.bonusEnchainementFeinte} si ton action suivante réussit.</li>
       </ul>
     </section>

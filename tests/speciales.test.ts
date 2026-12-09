@@ -67,10 +67,11 @@ describe('Feinte spéciale : enchaînement', () => {
 });
 
 describe('Attaque spéciale : percée en force', () => {
-  it('plus forte : perce la défense adverse (chance = 1 − 150 / 250 = 40 %)', () => {
+  it('plus forte : perce la défense adverse (chance = sa précision, (100 + endurance) ÷ 200 ; 09/12/2026)', () => {
     let e = auTour2(combatTest({ force: 250 }, { force: 150 }));
+    e.joueurs[0].endurance = 80; // précision 90 %
     e = tour(e, c('attaque_base', true), c('defense'), toujours(0), { choisirFace: () => 'face' });
-    assert.ok(e.journal.some((l) => l.includes('perce la défense de B (40 % de chances)')));
+    assert.ok(e.journal.some((l) => l.includes('perce la défense de B (90 % de chances)')));
     assert.ok(e.journal.some((l) => l.startsWith('A marque 2 points')));
   });
 
@@ -82,10 +83,11 @@ describe('Attaque spéciale : percée en force', () => {
 
   it('tirage raté : la défense tient', () => {
     let e = auTour2(combatTest({ force: 250 }, { force: 150 }));
-    const tirages = [0, 0, 0.5]; // précisions réussies, percée ratée (0,5 > 0,4)
+    e.joueurs[0].endurance = 80; // précision 90 %
+    const tirages = [0, 0, 0.95]; // précisions réussies, percée ratée (0,95 > 0,9)
     let i = 0;
     e = tour(e, c('attaque_base', true), c('defense'), () => tirages[i++] ?? 0);
-    assert.ok(e.journal.some((l) => l.includes('sans succès (40 % de chances)')));
+    assert.ok(e.journal.some((l) => l.includes('sans succès (90 % de chances)')));
     assert.equal(e.joueurs[0].score, 0);
   });
 
@@ -99,14 +101,14 @@ describe('Attaque spéciale : percée en force', () => {
   });
 });
 
-describe('Feinte dissipée et combo', () => {
-  it('une feinte dissipée par une attaque compte comme ratée (elle casse le combo)', () => {
+describe('Feinte face à une attaque ratée et combo', () => {
+  it('une feinte face à une attaque qui rate est validée : elle compte pour le combo (09/12/2026)', () => {
     let e = combatTest({}, { enduranceMax: 100 });
     e.joueurs[1].endurance = 10; // l'attaque adverse peut rater
     const tirages = [0, 0.99];
     let i = 0;
     e = tour(e, c('feinte'), c('double_jambe'), () => tirages[i++] ?? 0.5);
     const h = e.joueurs[0].historique;
-    assert.equal(h[h.length - 1].reussie, false);
+    assert.equal(h[h.length - 1].reussie, true);
   });
 });

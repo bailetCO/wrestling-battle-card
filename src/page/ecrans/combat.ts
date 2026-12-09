@@ -22,7 +22,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -115,7 +115,7 @@ export function badges(e: EtatCombat, j: Joueur): string {
   if (l.malusPrecisionTours > 0) b.push(['−5%', `Matraqué : −5 % de précision sur les attaques (${l.malusPrecisionTours} tour${l.malusPrecisionTours > 1 ? 's' : ''})`]);
   if (l.attaqueIncontrable) b.push(['⚡', 'Attaque incontrable : la prochaine attaque ne peut pas être contrée']);
 
-  if (l.derniereReussie === 'bras_tire') b.push([`−${REGLES.brasTire.reductionCout}`, `Bras tiré : la prochaine attaque coûte ${REGLES.brasTire.reductionCout} d'endurance de moins`]);
+  if (l.derniereReussie === 'bras_tire') b.push([`−${REGLES.brasTire.reductionCout}`, `Tirade de bras : la prochaine attaque coûte ${REGLES.brasTire.reductionCout} d'endurance de moins`]);
   let serie = 0;
   for (let i = l.historique.length - 1; i >= 0 && l.historique[i].reussie; i--) serie++;
   const attaques = l.historique.slice(l.historique.length - serie).filter((h) => h.attaque).length;
@@ -153,8 +153,8 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
         <div class="endu-repere" style="${cote}:${(seuil / max) * 100}%" title="Sous ${fmt(seuil)} : zone orange, ${pct(P.chanceOrange)} de réussite"></div>
         <div class="endu-repere rouge" style="${cote}:${(rouge / max) * 100}%" title="Sous ${fmt(rouge)} : zone rouge, ${pct(P.chanceRouge)} de réussite"></div>
       </div>
-      <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= 2 * adverse
-        ? '<span class="endu-frais" title="2 fois plus d\'endurance que l\'adversaire : dans un duel de même famille, son action passe, et ses attaques valent +2">💨 Plus frais</span>' : ''}</span>
+      <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= (1 + R_.memeFamille.ecartFrais) * adverse
+        ? `<span class="endu-frais" title="Au moins ${pct(R_.memeFamille.ecartFrais)} d'endurance de plus que l'adversaire : dans un duel de même famille, son action passe. Avec le double d'endurance, ses attaques valent +2">💨 Plus frais</span>` : ''}</span>
     </div>`;
 }
 
@@ -164,7 +164,8 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   const attaque = ACTIONS[a].famille === 'attaque';
   if (attaque && l.derniereReussie === R_.combos.contreTemps.avant) return 1;
   if (a === 'tour_hanche' && l.def.force > e.joueurs[S.ORDI].def.force) return 1;
-  const malus = attaque && l.malusPrecisionTours > 0 && a !== 'simple_jambe' ? R_.matraquage.malusPrecision : 0;
+  if (attaque && l.attaqueRatee && a !== 'fuite') return 0; // sonné par un Raffut : sa prochaine attaque échoue
+  const malus = attaque && l.malusPrecisionTours > 0 ? R_.matraquage.malusPrecision : 0;
   return chanceDuTour(l.endurance, l.def, ACTIONS[a].famille, malus);
 }
 
@@ -179,14 +180,15 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
         <span class="a-fr"><b class="a-effet">+${REGLES.souffle.gain} d'endurance · 1 fois par combat</b> · si l'adversaire attaque, +${REGLES.souffle.penalite} pour lui</span>
         <span class="a-cout">0</span>
       </button>` : '';
-  if (jouables.length === 0) {
-    return `<div class="grille">
+  // Plus rien à jouer que la Fuite stratégique (gratuite) : la Lutte s'ouvre, la Fuite reste possible.
+  if (jouables.every((a) => a === 'fuite')) {
+    return `<div class="grille details">
       <button class="action lutte" data-action="lutte" data-mode="${mode}">
         <span class="ico">${ICONE.lutte}</span>
         <span class="a-nom">Lutte</span>
-        <span class="a-fr">Plus d'endurance : 1 chance sur 10 de marquer 1 ou 2 points</span>
+        <span class="a-fr">${TEXTE_LUTTE}</span>
         <span class="a-cout">0</span>
-      </button>${souffle}</div>`;
+      </button>${boutonsPourTous(e, mode, jouables)}${souffle}</div>`;
   }
   // Action spéciale : pas de bouton à part ; l'action qui peut être jouée en spéciale brille, et le
   // jeu demande au moment du choix si on active la spéciale (voir demanderSpeciale).
@@ -198,9 +200,11 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
     const chance = chanceAction(e, a);
     const cout = coutDuTour(e, S.HUMAIN, a);
     const moinsCher = cout < coutAction(l.def, a);
+    const bloquee = estInterdite(l, a);
     return `
-      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
+      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''} ${bloquee ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
         ${spe ? '<span class="badge-spe" aria-label="Action spéciale possible">★</span>' : ''}
+        ${bloquee ? '<span class="badge-bloquee" title="Bloquée ce tour-ci par l\'action adverse du tour d\'avant">🚫 Bloquée</span>' : ''}
         ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
         ${chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
         <span class="ico f-${f}">${ICONE[f]}</span>
@@ -210,9 +214,41 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
       </button>`;
   }).join('');
   // Fenêtre d'initiative : détails toujours visibles (pas d'appui long dans une fenêtre).
-  if (mode === 'initiative') return `<div class="grille details">${normales}${souffle}</div>`;
-  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${souffle}</div>`;
+  const tous = boutonsPourTous(e, mode, jouables);
+  if (mode === 'initiative') return `<div class="grille details">${normales}${tous}${souffle}</div>`;
+  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`;
 }
+
+const TEXTE_LUTTE = `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer 1 ou 2 points. ${R_.lutte.toursAvantTombe} Luttes d'affilée : l'adversaire peut tenter le tombé.`;
+
+// Les deux actions que tous les lutteurs connaissent (09/12/2026) : le Tricotage et la Fuite stratégique,
+// en boutons plus bas sous les 4 actions de la carte. `ok` : celles qu'on peut jouer à ce tour (ou à cette
+// place de la séquence) ; `cout` : pour le format Enchaînement, le coût à la place en cours.
+export function boutonsPourTous(e: EtatCombat, mode: 'tour' | 'initiative' | 'sequence', ok: IdAction[], cout?: (a: IdAction) => number): string {
+  const l = e.joueurs[S.HUMAIN];
+  return ACTIONS_POUR_TOUS.filter((a) => !l.def.actions.includes(a)).map((a) => {
+    const f = ACTIONS[a].famille;
+    const combo = mode !== 'sequence' && ok.includes(a) ? comboPossible(e, S.HUMAIN, a) : null;
+    const prix = cout ? cout(a) : coutDuTour(e, S.HUMAIN, a);
+    const chance = a === 'fuite' ? 1 : chanceAction(e, a);
+    const F = R_.fuite;
+    // La Fuite ne coûte rien : à la place du coût, le compte des fuites de la période (à la 4e, elle est perdue).
+    const fuites = a === 'fuite' && (l.fuitesPeriode ?? 0) > 0 ? `${l.fuitesPeriode}/${F.periodePerdue}` : '';
+    const detail = a === 'fuite'
+      ? `${effetAction(a)} (${l.fuitesPeriode ?? 0}/${F.periodePerdue} dans la période, ${l.fuitesCombat ?? 0}/${F.matchPerdu} dans le combat)`
+      : effetAction(a, { feinte: l.bonusFeinte > 0, enchainement: l.bonusEnchainement });
+    return `
+      <button class="action pour-tous fam-${a === 'fuite' ? 'fuite' : f} ${combo ? 'combo' : ''} ${estInterdite(l, a) && mode !== 'sequence' ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${ok.includes(a) ? '' : 'disabled'}>
+        ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
+        ${a !== 'fuite' && chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
+        <span class="ico f-${f}">${a === 'fuite' ? ICONE_FUITE : ICONE[f]}</span>
+        <span class="a-nom">${echap(ACTIONS[a].nom)}</span>
+        <span class="a-fr"><b class="a-effet">${detail}</b></span>${combo ? `<span class="a-combo">${echap(combo)}</span>` : ''}
+        <span class="a-cout ${fuites ? 'a-fuites' : ''}"${fuites ? ` title="Fuites dans cette période (à la ${F.periodePerdue}e, elle est perdue)"` : ''}>${fuites || (prix > 0 ? `−${fmt(prix)}` : '0')}</span>
+      </button>`;
+  }).join('');
+}
+const ICONE_FUITE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M12 6l-6 6 6 6M21 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 
 // ---------- Boutons d'action allégés : nom et coût ; le détail en appui long ----------
@@ -346,7 +382,7 @@ export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', del
     <div class="mini ${coin} ${c.speciale ? 'speciale' : ''} ${resultat ? `r-${resultat}` : ''}" style="--delai:${delai}ms">
       <span class="mini-ico f-${f}">${ICONE[f]}</span>
       <b>${c.speciale ? '★ ' : ''}${echap(lib.local)}</b>
-      <small>${c.action === 'lutte' ? 'À bout de forces : 1 chance sur 10 de marquer' : `${echap(lib.fr)}${legendeFamille(f)}`}</small>
+      <small>${c.action === 'lutte' ? `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer` : c.action === 'fuite' ? 'Évite tout, sans marquer' : `${echap(lib.fr)}${legendeFamille(f)}`}</small>
       ${resultat && ETIQUETTE_RESULTAT[resultat] ? `<span class="mini-resultat">${ETIQUETTE_RESULTAT[resultat]}</span>` : ''}
     </div>`;
 }
@@ -508,10 +544,11 @@ export function paveSequence(e: EtatCombat): string {
   if (!plein) {
     const ok = actionsAjoutables(e, S.HUMAIN, seq);
     const souffle = souffleAjoutable(e, S.HUMAIN, seq);
-    if (!ok.length && !souffle) {
+    const coutPlace = (a: IdAction) => coutALaPlace(e, S.HUMAIN, seq, { action: a });
+    if (ok.every((a) => a === 'fuite') && !souffle) {
       boutons = `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}"><button class="action lutte" data-action="lutte" data-mode="sequence">
         <span class="ico">${ICONE.lutte}</span><span class="a-nom">Lutte</span>
-        <span class="a-fr">Plus de quoi payer une action : 1 chance sur 10 de marquer</span><span class="a-cout">0</span></button></div>`;
+        <span class="a-fr">Plus de quoi payer une action. ${TEXTE_LUTTE}</span><span class="a-cout">0</span></button>${boutonsPourTous(e, 'sequence', ok, coutPlace)}</div>`;
     } else {
       boutons = `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${l.def.actions.map((a) => {
         const f = ACTIONS[a].famille;
@@ -522,7 +559,7 @@ export function paveSequence(e: EtatCombat): string {
           <span class="a-nom">${echap(nomLocal(l.def.nation, a))}</span>
           <span class="a-fr"><b class="a-effet">${effetAction(a)}</b></span>
           <span class="a-cout">−${fmt(coutALaPlace(e, S.HUMAIN, seq, { action: a }))}</span></button>`;
-      }).join('')}${souffle ? `<button class="action souffle" data-action="souffle" data-mode="sequence">
+      }).join('')}${boutonsPourTous(e, 'sequence', ok, coutPlace)}${souffle ? `<button class="action souffle" data-action="souffle" data-mode="sequence">
           <span class="ico">${ICONE.souffle}</span><span class="a-nom">Souffler</span>
           <span class="a-fr"><b class="a-effet">+${R_.souffle.gain} d'endurance · 1 fois par combat</b></span><span class="a-cout">0</span></button>` : ''}</div>`;
     }

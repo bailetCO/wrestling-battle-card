@@ -26,8 +26,9 @@ test('attaque réussie puis tombé raté : deux événements, dans l\'ordre, ave
 test('illustration selon les points de base de l\'attaque, couleur de celui qui la réussit', () => {
   const un = (action: string, pts: number) => evenementsDuTour([tete, `${B} marque ${pts} points (${action}).`], R, B, c('defense'), c('feinte'))[0];
   assert.equal(un('Simple jambe', 2).image, '01-bleu');
-  assert.equal(un('Grande projection', 5).image, '03-bleu');
-  assert.equal(un('Grande projection', 5).texte, 'PROJECTION !');
+  assert.equal(un('German suplex', 5).image, '03-bleu');
+  assert.equal(un('German suplex', 5).texte, 'PROJECTION !');
+  assert.equal(un('Ceinture arrière', 5).texte, 'AMENÉE !', 'la Ceinture arrière amène au sol, même à 5 points');
   assert.equal(un('Sortie de zone', 1).image, '05-bleu');
 });
 
@@ -53,9 +54,9 @@ test('esquive avec Vision de jeu, combo annoncé avant l\'attaque, tombé et ép
   const esq = evenementsDuTour([tete, `La défense de ${B} l'emporte sur l'attaque de ${R}.`, `${B} esquive et gagne la Vision de jeu pour le prochain tour.`], R, B, c('double_jambe'), c('esquive'));
   assert.equal(esq[0].image, '09-bleu');
   assert.deepEqual(esq[0].insignes.map((i) => i.id), ['vision']);
-  const combo = evenementsDuTour([tete, `Combo « Passage dans le dos » : ${R} enchaîne matraquage et ceinture arrière (+2).`, `${R} marque 6 points (Ceinture arrière).`], R, B, c('ceinture_arriere'), c('defense'));
+  const combo = evenementsDuTour([tete, `Combo « Passage arrière amenée au sol » : ${R} enchaîne matraquage et ceinture arrière (+2).`, `${R} marque 6 points (Ceinture arrière).`], R, B, c('ceinture_arriere'), c('defense'));
   assert.equal(combo.length, 1);
-  assert.deepEqual(combo[0].insignes.map((i) => [i.id, i.image]), [['Passage dans le dos', 'combo-passage-dos']]);
+  assert.deepEqual(combo[0].insignes.map((i) => [i.id, i.image]), [['Passage arrière amenée au sol', 'combo-passage-dos']]);
   const tombe = evenementsDuTour([tete, `${R} marque 4 points (Double jambe).`, `${R} tente un tombé ! ${B} annonce face, la pièce tombe sur pile : TOMBÉ.`], R, B, c('double_jambe'), c('defense'));
   assert.deepEqual(tombe.map((x) => x.image), ['02-rouge', '14-rouge']);
   const epuise = evenementsDuTour([tete, `${B} est épuisé depuis 3 tours et se fait tomber.`], R, B, c('defense'), c('lutte'));

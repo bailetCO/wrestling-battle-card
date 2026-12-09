@@ -6,8 +6,8 @@
 // - Fort : joue contre tes habitudes ; avec l'initiative, contre ton action 3 fois sur 4.
 
 import { ACTIONS, REGLES } from './config';
-import { seuilPrecision, seuilRouge, chanceDuTour,
-  actionsJouables, comparerFamilles, coutDuTour, coutSpeciale, peutJouerSpeciale, pointsCombo, souffleDispo,
+import { seuilPrecision, seuilRouge, chanceDuTour, chancePercee,
+  actionsHorsFuite as actionsJouables, comparerFamilles, coutDuTour, coutSpeciale, peutJouerSpeciale, pointsCombo, souffleDispo,
 } from './combat';
 import { choisirParmi, reussit, type Hasard } from './hasard';
 import type { Choix, EtatCombat, IdAction, Joueur } from './types';
@@ -62,15 +62,29 @@ function gain(etat: EtatCombat, qui: Joueur, c: Candidat, autre: Candidat | null
     case 'attaque': {
       let pts = a.points + pointsCombo(l, a.id) + (l.bonusFeinte ? REGLES.bonusFeinte : 0) + (l.bonusEnchainement ? S.bonusEnchainementFeinte : 0);
       if (c.speciale) pts += tombe;
+      // Les effets propres à chaque attaque (refonte du 09/12/2026).
+      const C = REGLES.combos;
+      const adv = etat.joueurs[qui === 0 ? 1 : 0];
+      const poidsEnd = F.endurance.poidsMoyen;
+      if (a.id === 'attaque_base') pts += REGLES.attaqueBase.perteEnduranceAdverse * poidsEnd;
+      if (a.id === 'tour_hanche') pts += REGLES.tourHanche.perteEnduranceAdverse * poidsEnd;
+      if (a.id === 'ceinture_arriere' && !c.speciale) pts += F.valeurTombe * REGLES.ceintureArriere.chanceTombe * 0.5 + 0.3;
+      if (a.id === 'german_suplex' && !c.speciale) pts += F.valeurTombe * REGLES.germanSuplex.chanceTombe * 0.5;
+      if (a.id === 'bras_roule' && adv.endurance < seuilRouge(adv.def.enduranceMax)) pts += REGLES.brasRoule.points * REGLES.brasRoule.chance;
+      if (a.id === 'grande_projection' && famAutre === 'feinte') pts += REGLES.unDeuxJambes.pointsSurFeinte;
+      if (l.derniereReussie === C.brasRouleProjection.avant && a.id === C.brasRouleProjection.apres) pts = Math.max(pts, C.brasRouleProjection.points);
+      if (l.derniereReussie === C.niveauDouble.avant && a.id === C.niveauDouble.apres) pts += C.niveauDouble.perte * poidsEnd;
+      if (l.derniereReussie === C.paradeHanche.avant && a.id === C.paradeHanche.apres) pts += 0.5;
       return pts;
     }
     case 'defense': {
       let pts = a.id === 'esquive' ? 0 : F.valeurRecuperation;
       if (c.speciale) pts += S.pointsDefense;
-      else if (a.points > 0 && famAutre === 'attaque') pts += a.points + (a.id === 'sprawl' && autre?.action === 'double_jambe' ? REGLES.sprawlSurDoubleJambe : 0);
+      else if (a.id === 'parade') pts += a.points; // la Parade marque dès qu'elle réussit
+      else if (a.points > 0 && famAutre === 'attaque') pts += a.points + (a.id === 'sprawl' && autre?.action === 'double_jambe' ? REGLES.sprawlSurDoubleJambe - REGLES.sprawlPerteEndurance * F.endurance.poidsMoyen : 0);
       if (famAutre === 'attaque' && a.id === 'parade') pts += 0.5;
       if (famAutre === 'attaque' && a.id === 'esquive') pts += 0.5;
-      if (famAutre === 'attaque' && autre && ACTIONS[autre.action].points >= REGLES.grosseAttaqueBloquee.pointsMin) pts += 0.5;
+      if (famAutre === 'attaque' && autre && REGLES.grossesAttaques.includes(autre.action)) pts += 0.5;
       return pts;
     }
     case 'contre': {
@@ -83,6 +97,8 @@ function gain(etat: EtatCombat, qui: Joueur, c: Candidat, autre: Candidat | null
         if (a.id === 'cravate' && REGLES.attaquesAuxJambes.includes(autre.action)) pts += 0.5;
       }
       if (a.id === 'relance' && famAutre === 'defense') pts += REGLES.relance.pointsSurDefense;
+      if (c.speciale && famAutre === 'defense') pts += S.pointsContreSurDefense;
+      if (a.id === 'cravate' && famAutre === 'attaque') pts += REGLES.cravate.chanceDos * REGLES.cravate.pointsDos;
       if (c.speciale && (famAutre === 'attaque' || famAutre === 'feinte')) pts += tombe;
       return pts;
     }
@@ -90,7 +106,11 @@ function gain(etat: EtatCombat, qui: Joueur, c: Candidat, autre: Candidat | null
       let pts = c.speciale ? S.pointsFeinte + 2 : F.valeurFeinte;
       if (famAutre === 'defense') pts += 1;
       if (a.id === 'matraquage') pts += 0.5;
-      if (a.id === 'changement_niveau') pts += 0.5;
+      if (a.id === 'changement_niveau') pts += 1; // attaque suivante incontrable et Vision de jeu
+      if (a.id === 'tricotage') {
+        // Deux Tricotages d'affilée marquent 1 point (son usure est comptée dans le coût, voir coutDe).
+        if (l.derniereReussie === 'tricotage') pts += REGLES.tricotage.points;
+      }
       return pts;
     }
   }
@@ -101,12 +121,15 @@ function precision(etat: EtatCombat, j: Joueur, c: Candidat): number {
   const attaque = ACTIONS[c.action].famille === 'attaque';
   if (attaque && l.derniereReussie === REGLES.combos.contreTemps.avant) return 1;
   if (c.action === 'tour_hanche' && l.def.force > etat.joueurs[j === 0 ? 1 : 0].def.force) return 1;
-  const malus = attaque && l.malusPrecisionTours > 0 && c.action !== 'simple_jambe' ? REGLES.matraquage.malusPrecision : 0;
+  const malus = attaque && l.malusPrecisionTours > 0 ? REGLES.matraquage.malusPrecision : 0;
   return chanceDuTour(l.endurance, l.def, ACTIONS[c.action].famille, malus);
 }
 
 function coutDe(etat: EtatCombat, j: Joueur, c: Candidat): number {
-  return c.speciale ? coutSpeciale(etat, j, c.action) : coutDuTour(etat, j, c.action);
+  const cout = c.speciale ? coutSpeciale(etat, j, c.action) : coutDuTour(etat, j, c.action);
+  // Le Tricotage use celui qui tricote à chaque réussite (2, puis 5, puis 10).
+  const T = REGLES.tricotage;
+  return cout + (c.action === 'tricotage' ? T.pertes[Math.min(etat.joueurs[j].tricotages ?? 0, T.pertes.length - 1)] : 0);
 }
 
 // Valeur moyenne d'une action face à une liste d'actions adverses possibles.
@@ -124,19 +147,28 @@ export function valeurAction(etat: EtatCombat, j: Joueur, c: Candidat, adverses:
     let duelVal: number;
     const issue = comparerFamilles(etat, j === 0 ? [fj, fo] : [fo, fj], j === 0 ? [lj.endurance, lo.endurance] : [lo.endurance, lj.endurance],
       j === 0 ? [c.speciale, d.speciale] : [d.speciale, c.speciale]);
-    const issueJ = j === 0 ? issue : issue === 'gagne' ? 'perd' : issue === 'perd' ? 'gagne' : 'neutre';
+    let issueJ = j === 0 ? issue : issue === 'gagne' ? 'perd' : issue === 'perd' ? 'gagne' : 'neutre';
+    // Le Matraquage l'emporte sur le Tricotage (hors spéciales).
+    if (!c.speciale && !d.speciale) {
+      if (c.action === 'matraquage' && d.action === 'tricotage') issueJ = 'gagne';
+      else if (c.action === 'tricotage' && d.action === 'matraquage') issueJ = 'perd';
+    }
     const valIssue = (r: string) => (r === 'gagne' ? gain(etat, j, c, d) : r === 'perd' ? -gain(etat, o, d, c) : 0);
     duelVal = valIssue(issueJ);
     const percee = (att: Joueur, ca: Candidat, cd: Candidat) =>
       ca.speciale && ACTIONS[ca.action].famille === 'attaque' && !cd.speciale &&
       ['defense', 'contre'].includes(ACTIONS[cd.action].famille) &&
       etat.joueurs[att].def.force > etat.joueurs[att === 0 ? 1 : 0].def.force
-        ? 1 - etat.joueurs[att === 0 ? 1 : 0].def.force / etat.joueurs[att].def.force : 0;
+        ? chancePercee(etat.joueurs[att].endurance) : 0;
     const pj = percee(j, c, d);
     const po = percee(o, d, c);
     if (pj > 0) duelVal = pj * gain(etat, j, c, d) + (1 - pj) * duelVal;
     if (po > 0) duelVal = -po * gain(etat, o, d, c) + (1 - po) * duelVal;
     total += p * q * duelVal + p * (1 - q) * gain(etat, j, c, null) - (1 - p) * q * gain(etat, o, d, null);
+    // La Parade marque dès qu'elle passe, même battue par une feinte ou un contre (pas face à une défense).
+    const parade = (x: Candidat, y: Candidat, issueX: string) => x.action === 'parade' && !x.speciale && issueX === 'perd' && ACTIONS[y.action].famille !== 'defense';
+    if (parade(c, d, issueJ)) total += p * q * ACTIONS.parade.points;
+    if (parade(d, c, issueJ === 'gagne' ? 'perd' : issueJ === 'perd' ? 'gagne' : 'neutre')) total -= p * q * ACTIONS.parade.points;
   }
   let v = total / Math.max(1, adverses.length);
   // Coût en endurance : plus cher quand l'endurance baisse, et changer de zone (verte → orange → rouge) fait rater des actions.

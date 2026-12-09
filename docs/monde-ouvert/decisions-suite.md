@@ -705,3 +705,12 @@ Corentin : « Les 3, applique-toi et fais en sorte de placer les bâtiments pour
 - **Équilibrage : Claude ajuste les chiffres des cartes et montre l'avant/après.**
 - **Règle ambiguë : choix le plus logique, noté dans une liste « à confirmer »** (`docs/monde-ouvert/combat-a-confirmer.md`).
 - Cartes Secret de Cocoach : styles et chiffres **après** la refonte du combat.
+
+## Refonte du combat codée (nuit du 9 au 10 décembre 2026)
+- Toute la liste de Corentin (`combat-changements-2026-12-09.md`) est dans le moteur (`src/moteur/combat.ts`, chiffres dans `REGLES` de `config.ts`), avec un test par règle (`tests/refonte-combat.test.ts`). Résumé des règles : cahier des charges, « Refonte du combat (09/12/2026) ».
+- Choix pris sur les règles ambiguës : `combat-a-confirmer.md` (35 lignes, à relire avec Corentin).
+- Deux actions pour tous (`ACTIONS_POUR_TOUS`) : Tricotage et Fuite stratégique ; `actionsJouables` les ajoute aux 4 de la carte, `actionsHorsFuite` sert à l'ordinateur (il ne fuit jamais).
+- Actions bloquées au tour suivant : champ `interdit` du lutteur (actions, familles, ou « seulement ces familles »), posé par l'action adverse, valable un tour.
+- Écran de combat : boutons Tricotage et Fuite sous les 4 actions, pastille « 🚫 Bloquée », compte des fuites.
+- Ordinateur fort réglé (habitudes 0,5 ; feinte 3). Endurances des 120 lutteurs et des Champions recalées par simulation ; défis du jour recalés.
+- **À la publication** : le combat en ligne oppose deux téléphones qui rejouent le même combat ; les deux doivent avoir les nouvelles règles (elles arrivent ensemble à la publication du soir). Rien à changer côté serveur (il ne joue pas le combat).

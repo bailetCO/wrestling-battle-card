@@ -122,6 +122,11 @@ Fait sur `monde-ouvert` (étapes 1 à 3 du plan, validées par Corentin sur son 
 - Aperçu : `outils/apercu-jeu/` (`construire.mjs`, `apercu.ts`, `garde-reseau.ts`, `paquets.ts`,
   `images.py` qui range les images en paquets `p-*.txt`). L'ancien `outils/apercu-monde/` ne sert plus.
 
+### Refonte du combat (nuit du 9 au 10 décembre 2026)
+- Codée en entier sur `monde-ouvert` d'après la liste de Corentin (`combat-changements-2026-12-09.md`) : moteur, écran de combat, aide, tutoriels, ordinateur fort, équilibrage, défis du jour. Un test par règle : `tests/refonte-combat.test.ts`.
+- **À relire avec Corentin** : `combat-a-confirmer.md` (les choix pris quand une règle était ambiguë).
+- Reste : cartes Secret de Cocoach (styles et chiffres), textes de Darius à relire, slides du Kit communication (à la publication).
+
 ## 3. La mission : la refonte « tout dans le monde »
 
 L'ancien jeu (menus, onglets) ne sert plus que de référence : quels menus existent, quelles actions sont

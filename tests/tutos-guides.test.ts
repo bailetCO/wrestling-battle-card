@@ -51,7 +51,7 @@ for (const id of ['combos', 'infini', 'arene'] as IdTuto[]) {
       if (id === 'combos') {
         const j = e.journal.join(' ');
         assert.match(j, /Contre-temps/);
-        assert.match(j, /Passage dans le dos/);
+        assert.match(j, /Passage arrière amenée au sol/);
       }
     }
   });
@@ -75,7 +75,7 @@ test('tutoriel « Le format Enchaînement » : le combo passe, puis le contre br
     }
     const ctx = `${adv}, graine ${graine}`;
     assert.ok(!/rate son action/.test(lignes.flat().join(' ')), `action ratée : ${ctx}`);
-    assert.match(lignes[0].join(' '), /Passage dans le dos/, ctx);
+    assert.match(lignes[0].join(' '), /Feinte puis Simple jambe/, ctx);
     assert.match(lignes[1].join(' '), new RegExp(`Chaîne brisée : le contre de ${NOM}`), ctx);
     assert.ok(!e.termine, `le combat continue (${ctx})`);
   }

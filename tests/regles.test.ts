@@ -4,11 +4,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { c, combatTest, tour, toujours } from './outils';
 import {
-  actionsJouables, apercuInitiative, chanceReussite, zoneEndurance, gagnantPeriode, jouerTour,
+  actionsJouables, apercuInitiative, chanceReussite, coutDuTour, zoneEndurance, gagnantPeriode, jouerTour,
   multiplicateurSpeciale, peutJouerSpeciale, precisionDe,
 } from '../src/moteur/combat';
 import { choixAleatoire } from '../src/moteur/ia';
-import { ACTIONS } from '../src/moteur/config';
+import { ACTIONS, REGLES } from '../src/moteur/config';
 import { creerCombat } from '../src/moteur/combat';
 import { creerHasard } from '../src/moteur/hasard';
 
@@ -96,9 +96,15 @@ describe('Points', () => {
     assert.equal(e.joueurs[0].bonusFeinte, 1);
   });
 
-  it('grande projection : 5 points', () => {
+  it('1 jambe 2 jambe (ex-Grande projection) : 4 points, +2 si l\'adversaire feinte (enchaînement au sol)', () => {
+    assert.equal(ACTIONS.grande_projection.nom, '1 jambe 2 jambe');
     const e = tour(combatTest(), c('grande_projection'), c('feinte'));
-    assert.equal(e.joueurs[0].score, 5);
+    assert.equal(e.joueurs[0].score, 4 + 2);
+    assert.ok(e.journal.some((l) => l.includes('enchaînement au sol')));
+    // face à une attaque adverse qui rate : ses 4 points, sans plus
+    const tirages = [0, 0.99]; let i = 0;
+    const depart = combatTest(); depart.joueurs[1].endurance = 60; // zone orange : elle peut rater
+    assert.equal(tour(depart, c('grande_projection'), c('contre'), () => tirages[i++] ?? 0).joueurs[0].score, 4);
   });
 });
 
@@ -174,7 +180,7 @@ describe('Avantages', () => {
 });
 
 describe('Endurance et action Lutte', () => {
-  it('à 0 d\'endurance, seule la Lutte est possible (1 chance sur 10 de marquer)', () => {
+  it('à 0 d\'endurance, seule la Lutte est possible (3 chances sur 10 de marquer ; 1 point 7 fois sur 10, sinon 2)', () => {
     const depart = combatTest();
     depart.joueurs[0].endurance = 0;
     assert.deepEqual(actionsJouables(depart, 0), []);
@@ -182,26 +188,45 @@ describe('Endurance et action Lutte', () => {
     assert.equal(marque.joueurs[0].score, 1);
     const rate = tour(depart, c('attaque_base'), c('defense'), toujours(0.5));
     assert.equal(rate.joueurs[0].score, 0);
+    assert.deepEqual([REGLES.lutte.chance, REGLES.lutte.chanceUnPoint], [0.3, 0.7]);
+    assert.equal(tour(depart, c('lutte'), c('defense'), toujours(0.29)).joueurs[0].score, 1);
+    const tirages = [0, 0.1, 0.8]; let i = 0; // défense adverse, Lutte réussie, puis 2 points (0,8 > 0,7)
+    assert.equal(tour(depart, c('lutte'), c('defense'), () => tirages[i++] ?? 0.99).joueurs[0].score, 2);
   });
 
-  it("avec un peu d'endurance mais aucune action payable, la Lutte s'active", () => {
+  it("avec un peu d'endurance mais aucune action payable, la Lutte s'active ; il reste la Fuite stratégique (coût 0)", () => {
     const depart = combatTest();
-    depart.joueurs[0].endurance = 2;
+    depart.joueurs[0].endurance = 1; // même le Tricotage (2) est trop cher
+    assert.deepEqual(actionsJouables(depart, 0), ['fuite']);
     const e = tour(depart, c('attaque_base'), c('defense'), toujours(0.5));
     assert.ok(e.journal.some((l) => l.includes('A (Lutte)')));
+    assert.ok(tour(depart, c('lutte'), c('defense'), toujours(0.5)).journal.some((l) => l.includes('A (Lutte)')));
+    assert.ok(tour(depart, c('fuite'), c('defense'), toujours(0.5)).journal.some((l) => l.includes('A (Fuite stratégique)')));
   });
 
   it("Lutte refusée tant qu'il reste des actions jouables", () => {
     assert.throws(() => tour(combatTest(), c('lutte'), c('defense')));
   });
 
-  it('3 tours à 0 d\'endurance : tombé', () => {
+  it('Lutte 4 tours d\'affilée : l\'adversaire peut le faire tomber, avec les chances d\'un combo (09/12/2026 ; avant : tombé d\'office après 3 tours à 0)', () => {
     let e = combatTest();
     e.joueurs[0].endurance = 0;
-    for (let i = 0; i < 3; i++) e = tour(e, c('lutte'), c('defense'), toujours(0.99));
-    assert.equal(e.termine, true);
-    assert.equal(e.vainqueur, 1);
-    assert.equal(e.finPar, 'tombe');
+    const face = { choisirFace: () => 'face' as const }; // la pièce tombe sur pile avec ce hasard : le tombé est validé
+    for (let i = 0; i < 3; i++) e = tour(e, c('lutte'), c('feinte'), toujours(0), face);
+    assert.equal(e.termine, false, 'pas de tombé avant le 4e tour de Lutte');
+    assert.equal(e.joueurs[0].luttesDAffilee, 3);
+    const rate = tour(e, c('lutte'), c('feinte'), toujours(0.99), face);
+    assert.equal(rate.termine, false, 'la tentative peut échouer');
+    assert.ok(rate.journal.some((l) => l.includes('B tente un tombé, sans succès')));
+    e = tour(e, c('lutte'), c('feinte'), toujours(0), face);
+    assert.deepEqual([e.termine, e.vainqueur, e.finPar], [true, 1, 'tombe']);
+    // Une autre action remet le compteur à zéro.
+    let f = combatTest();
+    f.joueurs[0].endurance = 0;
+    f = tour(f, c('lutte'), c('feinte'), toujours(0.99));
+    f.joueurs[0].endurance = 30;
+    f = tour(f, c('defense'), c('feinte'), toujours(0.99));
+    assert.equal(f.joueurs[0].luttesDAffilee, 0);
   });
 });
 
@@ -255,19 +280,19 @@ describe('Action spéciale', () => {
     assert.equal(peutJouerSpeciale(e, 0, 'attaque_base'), true);
   });
 
-  it('réussie : la suivante coûte 0,5x de moins, une seule fois', () => {
+  it('réussie : l\'action du tour suivant coûte la moitié, une seule fois (09/12/2026 ; avant : la spéciale suivante à −0,5x)', () => {
     let e = tour(combatTest(), c('defense'), c('defense'));
     e = tour(e, c('attaque_base', true), c('feinte'), toujours(0), { choisirFace: () => 'pile' });
     assert.equal(e.joueurs[0].reductionSpeciale, true);
-    e.tour = 2; // reste dans la zone x1,5
-    assert.equal(multiplicateurSpeciale(e, 0), 1);
-    for (let i = 0; i < 3; i++) e = tour(e, c('defense'), c('defense'));
-    // Tour 5 (impair) : pas de récupération régulière qui fausserait le calcul.
+    assert.equal(coutDuTour(e, 0, 'double_jambe'), ACTIONS.double_jambe.cout / 2);
+    assert.equal(coutDuTour(e, 0, 'defense'), ACTIONS.defense.cout / 2);
+    e.tour = 3; // reste dans la zone x1,5 (tour impair : pas de récupération)
+    assert.equal(multiplicateurSpeciale(e, 0), 1.5, 'le multiplicateur de la spéciale ne change plus');
     const avant = e.joueurs[0].endurance;
-    // Ratée : bloquée par une défense (depuis le 26/11/2026, une autre attaque ne la bloque plus).
-    e = tour(e, c('attaque_base', true), c('defense'), toujours(0.99));
-    assert.equal(avant - e.joueurs[0].endurance, ACTIONS.attaque_base.cout * (2 - 0.5));
+    e = tour(e, c('double_jambe'), c('feinte'));
+    assert.equal(avant - e.joueurs[0].endurance, ACTIONS.double_jambe.cout / 2);
     assert.equal(e.joueurs[0].reductionSpeciale, false);
+    assert.equal(coutDuTour(e, 0, 'double_jambe'), ACTIONS.double_jambe.cout, 'une seule fois');
   });
 
   it('défense spéciale réussie : 4 points', () => {
@@ -305,7 +330,7 @@ describe('Périodes et fin du match', () => {
     assert.equal(e.periode, 2);
     assert.equal(e.tour, 1);
     assert.equal(e.joueurs[0].score, 0);
-    assert.equal(e.joueurs[1].endurance, 50 - 3 + 40); // récupération 40 %
+    assert.equal(e.joueurs[1].endurance, 50 - 3 - 1 + 40); // feinte (3), fatigue de l'Attaque adverse (1), récupération 40 %
   });
 
   it('fin des 10 tours : le score décide', () => {

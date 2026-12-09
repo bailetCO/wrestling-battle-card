@@ -51,12 +51,13 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
     id: 'combos', titre: 'Les combos',
     ecrans: [
       { titre: 'Deux actions qui s\'enchaînent', html: `<p>Un <b>combo</b>, ce sont deux actions réussies à la suite. Quand une action peut déclencher un combo, son bouton s'allume en <b>vert</b> avec « Combo ! ».</p>` },
-      { titre: 'Les 5 combos', html: `<ul class="liste-regles">
-        <li><b>Passage dans le dos</b> : ${nomA('matraquage')} puis ${nomA('ceinture_arriere')}, +${R.combos.passageDansLeDos.points} points.</li>
+      { titre: 'Les combos à connaître', html: `<ul class="liste-regles">
+        <li><b>Passage arrière amenée au sol</b> : ${nomA('matraquage')} puis ${nomA('ceinture_arriere')}, +${R.combos.passageDansLeDos.points} points.</li>
         <li><b>Contre-temps</b> : ${nomA('sprawl')} puis n'importe quelle attaque, qui ne peut pas rater.</li>
         <li><b>Enchaînement aux jambes</b> : ${nomA('simple_jambe')} puis ${nomA('double_jambe')}, +${R.combos.enchainementJambes.points} point et ${R.combos.enchainementJambes.reductionCout} d'endurance en moins.</li>
-        <li><b>Esquive et contre</b> : ${nomA('esquive')} puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li>
-        <li><b>Feinte et contre</b> : une feinte réussie puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li></ul>` },
+        <li><b>Esquive et relance</b> : ${nomA('esquive')} puis un contre qui prend l'attaque, +${R.combos.esquiveContre.points} points.</li>
+        <li><b>Feinte et contre</b> : une feinte réussie puis un contre qui prend l'attaque, +${R.combos.feinteContre.points} points.</li>
+        <li>Et d'autres encore (${nomA('feinte')} puis ${nomA('simple_jambe')}, deux ${nomA('tricotage')}s d'affilée…) : la liste complète est dans les Règles.</li></ul>` },
       { titre: 'Stratégie', html: `<p>Le Matraquage use l'adversaire et prépare la Ceinture arrière. Le Contre-temps est précieux quand ton endurance baisse : ton attaque ne peut plus rater. Et 3 actions réussies d'affilée, dont 2 attaques, donnent une tentative de <b>tombé</b>.</p>
         <p>Partie d'essai : entraînement avec ${nomA('matraquage')}, ${nomA('ceinture_arriere')}, ${nomA('sprawl')} et ${nomA('simple_jambe')}. Le coach te guide sur les premiers tours, puis tu joues seul. Un booster si tu gagnes (une fois).</p>` },
     ],
@@ -65,8 +66,8 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
       { joueur: 'sprawl', ordi: 'attaque_base', texte: 'Premier combo : le <b>Contre-temps</b>. Commence par un <b>Sprawl</b> : s\'il bloque une attaque, ton attaque suivante ne pourra pas rater.' },
       { joueur: 'simple_jambe', ordi: 'feinte', texte: 'Ton Sprawl a bloqué : la <b>Simple jambe</b> s\'allume en vert. Joue-la : c\'est le Contre-temps, elle ne peut pas rater.' },
       { joueur: 'sprawl', ordi: 'defense', pause: true, texte: 'Contre-temps réussi ! Un tour pour souffler avant le deuxième combo : joue encore un <b>Sprawl</b>.' },
-      { joueur: 'matraquage', ordi: 'defense', texte: 'Deuxième combo : le <b>Passage dans le dos</b>. Il commence par un <b>Matraquage</b>.' },
-      { joueur: 'ceinture_arriere', ordi: 'feinte', texte: 'Matraquage réussi : la <b>Ceinture arrière</b> est en vert. Joue-la pour le Passage dans le dos, +2 points !' },
+      { joueur: 'matraquage', ordi: 'defense', texte: 'Deuxième combo : le <b>Passage arrière amenée au sol</b>. Il commence par un <b>Matraquage</b>.' },
+      { joueur: 'ceinture_arriere', ordi: 'feinte', texte: 'Matraquage réussi : la <b>Ceinture arrière</b> est en vert. Joue-la pour le Passage arrière amenée au sol, +2 points !' },
     ],
     deckAdversaire: ['attaque_base', 'defense', 'feinte', 'double_jambe'],
     conseils: [
@@ -83,17 +84,17 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
         <li>Un <b>contre réussi en 1re action</b> arrête les deux séquences ; l'adversaire paie quand même ses actions annulées.</li>
         <li>Un <b>Matraquage réussi en 2e action</b> annule la dernière action adverse (2 fois sur 3).</li>
         <li>Avec la <b>Vision de jeu</b>, tu vois la dernière action adverse et tu peux changer la tienne.</li></ul>` },
-      { titre: 'Stratégie', html: `<p>Contre un adversaire qui attaque d'entrée, ouvre par un contre. Glisse un combo dans ta séquence (Matraquage puis Ceinture arrière). Garde de l'endurance : une séquence doit pouvoir être payée en entier.</p>
+      { titre: 'Stratégie', html: `<p>Contre un adversaire qui attaque d'entrée, ouvre par un contre. Glisse un combo dans ta séquence (Feinte puis Simple jambe). Garde de l'endurance : une séquence doit pouvoir être payée en entier.</p>
         <p>Partie d'essai : entraînement en format Enchaînement. Le coach te guide sur les 2 premières séquences, puis tu joues seul. Un booster si tu gagnes (une fois).</p>` },
     ],
-    essai: { type: 'rapide', enchainement: true, infini: false, deck: ['matraquage', 'ceinture_arriere', 'contre', 'parade'] },
+    essai: { type: 'rapide', enchainement: true, infini: false, deck: ['feinte', 'simple_jambe', 'contre', 'parade'] },
     guideSeq: [
-      { joueur: ['matraquage', 'ceinture_arriere', 'parade'], ordi: ['defense', 'feinte', 'attaque_base'], texte: 'Compose ta première séquence, dans l\'ordre : <b>Matraquage</b>, <b>Ceinture arrière</b> (un combo !), puis <b>Parade</b>. Valide-la.' },
-      { joueur: ['contre', 'parade', 'matraquage'], ordi: ['defense', 'feinte', 'attaque_base'], texte: 'Maintenant, ouvre par un <b>Contre</b> : réussi en 1re action, il <b>brise toute la séquence adverse</b>. Puis Parade et Matraquage.' },
+      { joueur: ['feinte', 'simple_jambe', 'parade'], ordi: ['defense', 'feinte', 'attaque_base'], texte: 'Compose ta première séquence, dans l\'ordre : <b>Feinte</b>, <b>Simple jambe</b> (un combo !), puis <b>Parade</b>. Valide-la.' },
+      { joueur: ['contre', 'parade', 'feinte'], ordi: ['defense', 'feinte', 'attaque_base'], texte: 'Maintenant, ouvre par un <b>Contre</b> : réussi en 1re action, il <b>brise toute la séquence adverse</b>. Puis Parade et Feinte.' },
     ],
     deckAdversaire: ['attaque_base', 'defense', 'feinte', 'simple_jambe'],
     conseils: [
-      'À toi de composer tes séquences. Le Matraquage en 2e action peut annuler la 3e action adverse.',
+      'À toi de composer tes séquences. La Feinte puis la Simple jambe : un combo qui rapporte 1 point de plus.',
       'Garde de l\'endurance : une séquence doit pouvoir être payée en entier.',
     ],
     verrou: () => null,

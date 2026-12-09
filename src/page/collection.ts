@@ -897,7 +897,9 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.carrieres = entier(b.carrieres);
   if (!c.carrieres && c.arene >= NATIONS.length * REGLES.arene.niveaux.length) c.carrieres = 1; // carrière finie avant le 28/11/2026
   c.ordreCarriere = Array.isArray(b.ordreCarriere) ? b.ordreCarriere.filter((x): x is string => typeof x === 'string').slice(0, 30) : [];
-  if (Array.isArray(b.combosVus)) c.combosVus = [...new Set(b.combosVus.filter((x): x is string => typeof x === 'string'))].slice(0, 10);
+  // Combos renommés le 09/12/2026 : les anciens noms déjà vus sont convertis (ils ne comptent pas deux fois).
+  const renomme: Record<string, string> = { 'Passage dans le dos': 'Passage arrière amenée au sol', 'Esquive et contre': 'Esquive et relance' };
+  if (Array.isArray(b.combosVus)) c.combosVus = [...new Set(b.combosVus.filter((x): x is string => typeof x === 'string').map((x) => renomme[x] ?? x))].slice(0, 20);
   // 26/11/2026 : la scène d'ouverture de la saison s'appelait h12 ; h12 est maintenant l'étape 13.
   if (!c.scenesVues.includes('histoire15')) {
     c.scenesVues = [...c.scenesVues.map((k) => (k === 'h12' ? 'hfin' : k)), 'histoire15'];

@@ -17,21 +17,28 @@ export function effetAction(id: IdAction, bonus: { feinte?: boolean; enchainemen
     + (a.famille === 'attaque' ? bonus.combo ?? 0 : 0);
   const plus = extra ? ` (+${extra})` : '';
   switch (id) {
-    case 'simple_jambe': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · ignore le matraquage`;
+    case 'attaque_base': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · fatigue (−${REGLES.attaqueBase.perteEnduranceAdverse})`;
+    case 'simple_jambe': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · bloque le matraquage adverse`;
+    case 'ceinture_arriere': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · bloque le contre · tombé ${Math.round(REGLES.ceintureArriere.chanceTombe * 10)}/10`;
+    case 'german_suplex': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · épuise si bloquée · tombé ${Math.round(REGLES.germanSuplex.chanceTombe * 10)}/10`;
+    case 'bras_roule': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · +${REGLES.brasRoule.points} si l'adversaire est dans le rouge`;
+    case 'tricotage': return `+${REGLES.bonusFeinte} · 2 d'affilée : ${REGLES.tricotage.points} pt · t'use un peu`;
+    case 'fuite': return 'Évite tout · ne marque pas · pénalités si répétée';
     case 'bras_tire': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · attaque suivante −${REGLES.brasTire.reductionCout}`;
     case 'sortie_zone': return `${a.points + extra} pt${a.points + extra > 1 ? 's' : ''}${plus ? ' avec bonus' : ''} · dure à contrer`;
-    case 'tour_hanche': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · sûr si plus fort`;
-    case 'parade': return `Bloque · fatigue l'attaquant (−${REGLES.parade.perteAttaquant})`;
-    case 'esquive': return 'Bloque · peut donner la Vision de jeu';
-    case 'sprawl': return `Bloque · ${a.points} pts (${a.points + REGLES.sprawlSurDoubleJambe} sur double jambe)`;
+    case 'tour_hanche': return `${a.points + extra} pts${plus ? ' avec bonus' : ''} · sûr si plus fort · étourdit (−${REGLES.tourHanche.perteEnduranceAdverse})`;
+    case 'parade': return `${a.points} pt · bloque · fatigue l'attaquant (−${REGLES.parade.perteAttaquant})`;
+    case 'esquive': return 'Bloque · peut donner la Vision de jeu · empêche de défendre';
+    case 'sprawl': return `Bloque · ${a.points} pts (${a.points + REGLES.sprawlSurDoubleJambe} sur double jambe ou combo)`;
     case 'relance': return `Moitié des pts · ${REGLES.relance.pointsSurDefense} pts sur défense${plus}`;
-    case 'cravate': return `Renvoie les pts${plus} · use les jambes`;
+    case 'contre': return `Renvoie les pts${plus} · bloque le contre adverse`;
+    case 'cravate': return `Renvoie les pts${plus} · use les jambes · peut passer dans le dos`;
     case 'matraquage': return `+${REGLES.bonusFeinte} · −${pc(REGLES.matraquage.malusPrecision)} précision`;
-    case 'changement_niveau': return 'Attaque suivante incontrable';
+    case 'changement_niveau': return 'Attaque suivante incontrable · Vision de jeu';
     default: break;
   }
   switch (a.famille) {
-    case 'attaque': return `${a.points + extra} pts${plus ? ' avec bonus' : ''}${a.points >= REGLES.grosseAttaqueBloquee.pointsMin ? ' · épuise si bloquée' : ''}`;
+    case 'attaque': return `${a.points + extra} pts${plus ? ' avec bonus' : ''}${REGLES.grossesAttaques.includes(id) ? ' · épuise si bloquée' : ''}`;
     case 'defense': return 'Bloque · récupère';
     case 'contre': return `Renvoie les pts${plus}`;
     case 'feinte': return `+${REGLES.bonusFeinte} · Vision de jeu`;
@@ -39,8 +46,8 @@ export function effetAction(id: IdAction, bonus: { feinte?: boolean; enchainemen
 }
 
 export const EFFET_SPECIALE: Record<Famille, string> = {
-  attaque: 'Si elle passe : tentative de tombé. Plus fort que l\'adversaire : peut percer sa défense ou son contre.',
-  contre: 'Face à une attaque ou une feinte : gagne toujours, renvoie tous les points et tente le tombé.',
+  attaque: 'Si elle passe : tentative de tombé. Plus fort que l\'adversaire : peut percer sa défense ou son contre (chance = ta précision).',
+  contre: 'Face à une attaque ou une feinte : gagne toujours, renvoie tous les points et tente le tombé. Face à une défense : 2 points d\'amenée au sol.',
   defense: 'Si elle passe : renversement, 4 points.',
   feinte: 'Si elle passe : 2 points, puis +4 si ton attaque ou ton contre suivant réussit.',
 };
