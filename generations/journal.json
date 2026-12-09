@@ -557,5 +557,6 @@
   {"id": "secret-cadre-bunker", "niveau": "cadre-bunker", "fichier": "generations/secret-cocoach/cadre-bunker.png", "date": "2026-12-09T03:55"},
   {"id": "secret-cadre-batisseur", "niveau": "cadre-batisseur", "fichier": "generations/secret-cocoach/cadre-batisseur.png", "date": "2026-12-09T04:00"},
   {"id": "secret-cadre-monde", "niveau": "cadre-monde", "fichier": "generations/secret-cocoach/cadre-monde.png", "date": "2026-12-09T04:03"},
-  {"id": "monde-maman-coco", "niveau": "maman-coco", "fichier": "generations/monde-createurs/maman-coco.png", "date": "2026-12-09T15:28"}
+  {"id": "monde-maman-coco", "niveau": "maman-coco", "fichier": "generations/monde-createurs/maman-coco.png", "date": "2026-12-09T15:28"},
+  {"id": "objets-coco", "niveau": "objets-coco", "fichier": "generations/monde-objets/objets-coco.png", "date": "2026-12-09T15:28"}
 ]
