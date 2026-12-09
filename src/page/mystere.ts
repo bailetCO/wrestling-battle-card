@@ -1,5 +1,6 @@
 // Cadeaux des personnages et quêtes mystère (Corentin, 08/12/2026) : le lien entre les règles
 // (src/moteur/quete-mystere.ts) et la sauvegarde du joueur. Sans affichage.
+import { recevoirBunker } from '../moteur/corentin';
 import {
   ID_DARIUS, NIVEAUX, REGLES, accepterQuete, donnerCadeau, feliciter, fixerMystere, mystereVide, niveauCarte, noterMystere, noterMystereJour,
   queteEnCours, terminerQuete, trouverLutteur, verifierEvenement, type EtatMystere, type Hasard, type QueteMystere,
@@ -90,4 +91,17 @@ export function recevoirRecompenseMystere(c: Collection, hasard: Hasard, element
   const q = terminerQuete(mystereDe(c), element);
   if (!q) return null;
   return { quete: q, boosters: [ouvrirBooster(c, hasard, REGLES.mystere.boosterQuete), carteMystere(c, q, hasard)] };
+}
+
+// Le bunker caché (src/moteur/corentin.ts) : Coco remet ses récompenses, une seule fois. La carte créateur si le
+// joueur ne l'a pas encore, sinon une carte légendaire (comme pour une carte mystère).
+export function recevoirRecompenseBunker(c: Collection, hasard: Hasard): Booster[] | null {
+  const e = recevoirBunker(c.corentin, c.histoire.etape);
+  if (!e) return null;
+  c.corentin = e;
+  const B = REGLES.corentin.bunker, boosters: Booster[] = [];
+  for (let i = 0; i < B.boosters; i++) boosters.push(ouvrirBooster(c, hasard, B.typeBooster));
+  if (nbExemplaires(c, B.carte) === 0) { c.exemplaires[B.carte] = 1; boosters.push({ type: 'recompense', cartes: [B.carte], nouvelles: [B.carte] }); }
+  else boosters.push(legendaireOfferte(c, hasard));
+  return boosters;
 }

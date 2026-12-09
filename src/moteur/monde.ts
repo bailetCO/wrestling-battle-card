@@ -4,6 +4,7 @@
 // Tous les chiffres viennent de REGLES.monde (config.ts).
 
 import { REGLES } from './config';
+import { circuitTerrain, dansSommet, distanceRivage, rayonTerrain, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
 export interface Personnage { x: number; z: number; angle: number; vitesse: number }
@@ -110,7 +111,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
+export type ActionMonde = 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -119,7 +120,11 @@ export interface Limite { l: number; p: number }
 // Un lieu du monde : une île (limite null : le disque de l'île) ou un intérieur. `dehors` : par où on en sort.
 // `decor` : l'allure du lieu quand ce n'est ni le village ni une salle (« pont » : des planches au-dessus de la mer ;
 // « montagne » : une île de roche).
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' }
+// `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain }
+// Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
+export type Bord = Limite | Terrain | null;
+export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
 
 // Le mot de la bulle d'interaction d'un élément.
 export function verbeDe(b: Batiment): string {
@@ -134,10 +139,13 @@ export function verbeDe(b: Batiment): string {
 // Le décor d'un lieu (Corentin, 09/12/2026) : les arbres, les rochers, le sommet. C'est la même liste qui sert à les
 // dessiner (scene.ts) et à arrêter le joueur : tout élément de décor ajouté ici est infranchissable d'office.
 // `r` : le rond infranchissable ; `taille` et `haut` : pour le dessin.
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet'; x: number; z: number; r: number; taille: number; haut: number }
+// `essence` : l'arbre des Caraïbes à dessiner (Corentin, 09/12/2026 : palmier, cocotier, cactus, tamarinier).
+export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin';
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence }
 export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
+  if (lieu.terrain) return arbresDuTerrain(lieu, lieu.terrain);
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
     for (let i = 0; i < 14; i++) {
@@ -157,9 +165,34 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
   return out;
 }
 
+// Les arbres d'une île en relief : un semis régulier, un peu décalé (toujours le même, sans hasard), qui laisse
+// libres les maisons, les portes, le départ et le tour de l'île. Cocotiers au bord de l'eau, cactus sur les pentes
+// des sommets, palmiers et tamariniers ailleurs.
+function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
+  const D = REGLES.monde.decor, F = REGLES.monde.relief, out: Decor[] = [];
+  const circuit = circuitTerrain(t, F.pointsCircuit, F.retraitCircuit);
+  const R = Math.ceil(rayonTerrain(t));
+  let k = 0;
+  for (let gx = -R; gx <= R; gx += F.pasArbres) for (let gz = -R; gz <= R; gz += F.pasArbres) {
+    k++;
+    // Décalage fixe, différent à chaque case (deux nombres entre -1 et 1 tirés du rang de la case).
+    const x = gx + (((k * 37) % 17) / 8 - 1) * 2, z = gz + (((k * 53) % 19) / 9 - 1) * 2;
+    const rive = distanceRivage(t, x, z);
+    if (rive < 1.6 || dansSommet(t, x, z, 1)) continue;
+    const libre = F.libreArbres;
+    if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
+    if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
+    if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+    const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
+    const essence: Essence = pente ? 'cactus' : rive < 4.5 ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
+    out.push({ type: 'arbre', essence, x, z, r: essence === 'cactus' ? 0.6 : D.rayonArbre, taille: essence === 'tamarin' ? 2.2 : 1.6, haut: essence === 'cocotier' ? 4.6 : essence === 'cactus' ? 2 : 3.4 });
+  }
+  return out;
+}
+
 // Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
 // de les traverser. Puis il reste sur l'île. `decor` : les arbres et rochers du lieu, qu'il contourne aussi.
-export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Limite | null = null, decor: readonly { x: number; z: number; r: number }[] = []): Position {
+export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Position {
   const r = REGLES.monde.rayonPerso;
   let { x, z } = pos;
   for (const o of decor) {
@@ -186,6 +219,7 @@ export function collisionner(pos: Position, batiments: readonly Batiment[], limi
     if (sortieX < sortieZ) x = b.x + Math.sign(dx || 1) * demiL;
     else z = b.z + Math.sign(dz || 1) * demiP;
   }
+  if (limite && 'contour' in limite) return tenirSurTerrain(limite, { x, z }); // une île en relief : sa côte, ses sommets
   if (limite) { // intérieur : on reste entre les murs
     const mx = limite.l / 2 - r, mz = limite.p / 2 - r;
     return { x: Math.min(Math.max(x, -mx), mx), z: Math.min(Math.max(z, -mz), mz) };
@@ -204,7 +238,7 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 }
 
 // Avancer en tenant compte des maisons.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Limite | null = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
   const q = avancer(p, dx, dy, dt);
   const pos = collisionner(q, batiments, limite, decor);
   return { ...q, x: pos.x, z: pos.z };

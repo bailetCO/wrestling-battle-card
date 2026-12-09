@@ -3,13 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
+import { TERRAINS } from '../src/monde/terrains';
 import { contournerSommets, dansSommet, distanceRivage, hauteurSol, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
 
 const R = REGLES.monde.relief;
 // Une île carrée toute simple : 40 de côté, une colline à l'ouest, un sommet à l'est.
 const carre: Terrain = {
   contour: [[-20, -20], [20, -20], [20, 20], [-20, 20]],
-  reliefs: [{ type: 'colline', nom: 'Colline', x: -10, z: 0, rx: 6, rz: 4 }, { type: 'sommet', nom: 'Sommet', x: 10, z: 0, rx: 6, rz: 5 }],
+  reliefs: [{ type: 'colline', nom: 'Colline', x: -10, z: 0, rx: 6, rz: 4 }, { type: 'sommet', nom: 'Sommet', x: 10, z: 0, rx: 7, rz: 6 }, { type: 'sommet', nom: 'Petit sommet', x: 0, z: 14, rx: 3, rz: 3 }],
 };
 
 // Les maquettes validées par Corentin (outils/maquette-iles/iles.json).
@@ -18,7 +19,7 @@ const maquettes = (JSON.parse(readFileSync('outils/maquette-iles/iles.json', 'ut
 const terrainDe = (m: Maquette): Terrain => ({ contour: m.contour, reliefs: m.reliefs.map(([type, nom, x, z, rx, rz]) => ({ type, nom, x, z, rx, rz })) });
 
 test('sol : plat hors des bosses, et sans terrain', () => {
-  assert.equal(hauteurSol(carre, 0, 15), 0);
+  assert.equal(hauteurSol(carre, 0, -15), 0);
   assert.equal(hauteurSol(null, 3, 3), 0);
 });
 
@@ -26,6 +27,7 @@ test('sol : une colline monte jusqu’à sa hauteur au centre, un sommet bien pl
   assert.equal(hauteurSol(carre, -10, 0), R.colline);
   assert.equal(hauteurSol(carre, 10, 0), R.sommet);
   assert.ok(R.sommet > R.colline * 2);
+  assert.equal(hauteurSol(carre, 0, 14), R.sommet / 2, 'un petit sommet est moins haut');
 });
 
 test('sol : la pente est douce (pas de marche), et le bord d’une bosse rejoint le plat', () => {
@@ -58,7 +60,7 @@ test('sommet : on le contourne (cœur infranchissable), mais on marche sur le ba
   const p = contournerSommets(carre, { x: 10.5, z: 0.2 });
   assert.equal(dansSommet(carre, p.x, p.z), false);
   assert.ok(hauteurSol(carre, p.x, p.z) > 0, 'on est sur la pente');
-  const bas = { x: 10 + 6 * 0.8, z: 0 }; // sur la pente, hors du cœur
+  const bas = { x: 10 + 7 * 0.9, z: 0 }; // sur la pente, hors du cœur
   assert.deepEqual(contournerSommets(carre, bas), bas);
 });
 
@@ -94,5 +96,14 @@ test('maquettes : les bâtiments, objets et personnages sont sur la terre et hor
       assert.ok(surTerre(t, x, z), `${m.nom} : ${nom} est dans l’eau`);
       assert.equal(dansSommet(t, x, z), false, `${m.nom} : ${nom} est dans un sommet`);
     }
+  }
+});
+
+test('jeu et maquette : une île branchée dans le jeu a la forme et le relief de sa maquette', () => {
+  for (const [id, t] of Object.entries(TERRAINS)) {
+    const m = maquettes.find((q) => q.id === id);
+    assert.ok(m, `${id} : pas de maquette`);
+    assert.deepEqual(t.contour, m.contour, `${id} : contour`);
+    assert.deepEqual(t.reliefs.map((b) => [b.type, b.nom, b.x, b.z, b.rx, b.rz]), m.reliefs, `${id} : reliefs`);
   }
 });

@@ -11,7 +11,9 @@ import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
-import { avancerSurIle, batimentProche, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { decalerContour, hauteurSol, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
+import { PLACE } from './ile-principale';
+import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
@@ -70,8 +72,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Les volumes de chaque élément du lieu, pour pouvoir l'animer (un coffre qui s'ouvre).
   const volumes = new Map<string, THREE.Mesh[]>();
   let courant: string | null = null;
+  // `leve` : la hauteur du sol sous l'élément qu'on est en train de dessiner (île en relief) ; tout ce qui est posé
+  // monte d'autant. `haut` : la hauteur du sol du lieu en un point (0 sur une île plate, un pont, une salle).
+  let leve = 0;
+  const haut = (x: number, z: number) => hauteurSol(lieu.terrain, x, z);
   const poser = (m: THREE.Mesh, x: number, y: number, z: number, ombres = true) => {
-    m.position.set(x, y, z); m.castShadow = ombres; m.receiveShadow = true;
+    m.position.set(x, y + leve, z); m.castShadow = ombres; m.receiveShadow = true;
     decor.add(m);
     if (courant) volumes.set(courant, [...(volumes.get(courant) ?? []), m]);
     return m;
@@ -95,7 +101,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; yCorps?: number }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -106,7 +112,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const PASSAGE = R.personnage.hauteur + R.decor.passage;
   let obstacles: Decor[] = [];
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
-    const y = SOL + (holo ? 2 : 1.85) * E;
+    const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
+    leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
     if (aUnModele(id)) {
       const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined };
@@ -116,15 +123,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         const boite = new THREE.Box3().setFromObject(g);
         g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
         g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
+        tete.yCorps = g.position.y; g.position.y += haut(tete.x, tete.z);
         g.traverse((o) => { o.castShadow = true; });
         g.position.x = tete.x; g.position.z = tete.z;
-        ici.add(g); tete.corps = g; tete.yCorps = g.position.y;
+        ici.add(g); tete.corps = g;
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
       return;
     }
     // Le corps : un groupe posé à sa place, pour pouvoir le faire marcher.
     const groupe = new THREE.Group();
-    groupe.position.set(x, SOL, z);
+    groupe.position.set(x, SOL + sol, z);
     decor.add(groupe);
     const grand = (m: THREE.Mesh, h: number, ombres = true) => { m.position.set(0, h * E, 0); m.castShadow = ombres; m.receiveShadow = true; m.scale.setScalar(E); groupe.add(m); return m; };
     const nez = poser(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(holo ? 0xe8fbff : C.blanc, 0.6, holo ? 1 : 0)), x, y, z, false);
@@ -145,14 +153,21 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function construireIle(lieu: Lieu) {
     scene.background = new THREE.Color(C.ciel);
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
-    aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
-    aplat(new THREE.RingGeometry(R.rayonIle + 14, 220, 48), C.merProfonde, 0.01);
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
+    const T = lieu.terrain;
+    leve = 0;
+    aplat(new THREE.CircleGeometry(260, 48), C.mer, 0);
+    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
+    if (T) solEnRelief(T, roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe);
+    else {
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
+    }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
     for (const o of decorDuLieu(lieu)) {
-      if (o.type === 'sommet') {
+      leve = haut(o.x, o.z);
+      if (o.essence) arbreCaraibe(o);
+      else if (o.type === 'sommet') {
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
       } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
@@ -161,22 +176,36 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 10), mat(C.feuillage)), o.x, SOL + 3.4, o.z);
       }
     }
-    if (!roche) {
+    leve = 0;
+    if (T && lieu.id === 'ile') { // la place du village, sur le plateau ; ses chemins suivent le relief
+      leve = haut(PLACE.x, PLACE.z);
+      aplat(new THREE.CircleGeometry(PLACE.rayon, 48), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
+      tapisLutte(PLACE.x, PLACE.z, PLACE.tapis, SOL + 0.04);
+      leve = 0;
+      for (const b of lieu.objets) if ((b.interieur || b.ecran) && Math.hypot(b.porte.x - PLACE.x, b.porte.z - PLACE.z) < 24) ruban(PLACE.x, PLACE.z, b.porte.x, b.porte.z, 1.8);
+    } else if (!roche) {
       aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
-    for (const b of roche ? [] : lieu.objets) { // chemins pavés : de la place à chaque porte
+    for (const b of roche || T ? [] : lieu.objets) { // chemins pavés : de la place à chaque porte
       const long = Math.hypot(b.porte.x, b.porte.z) - 7;
       if (long <= 0) continue;
       const ang = Math.atan2(b.porte.x, b.porte.z), milieu = 7 + long / 2;
       const chemin = aplat(new THREE.PlaneGeometry(2.2, long + 1), C.pave, SOL + 0.005, Math.sin(ang) * milieu, Math.cos(ang) * milieu);
       chemin.rotation.z = ang;
     }
-    for (const b of lieu.objets) {
+    for (const b of visibles()) { // un élément caché (rival parti, bateau absent…) n'est pas dessiné
       courant = b.id;
       const couleur = COULEURS[b.id] ?? C.bois;
+      leve = niveau(b);
+      if (T && leve > 0.05 && !b.vers && Math.max(b.l, b.p) > 1.5) { // sur une pente : un soubassement de pierre
+        const bas = leve; leve = 0; courant = null;
+        bloc(b.l + 0.3, bas + 0.3, b.p + 0.3, 0x9a9488, b.x, SOL + (bas - 0.3) / 2 - 0.01, b.z);
+        leve = bas; courant = b.id;
+      }
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
+      if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { rocherBunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
@@ -216,12 +245,148 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(0.6, 1.6, 0.6, 0x2a2a2a, b.x - 1.4, SOL + b.h + 1.2, b.z - 1.2);
       }
       if (b.id === 'club') for (const fx of [-3.2, 3.2]) bloc(2.2, 1.6, 0.1, C.bleuCoin, b.x + fx, SOL + 2.6, b.z + b.p / 2 + 0.05, false);
-      if (b.id === 'port') {
-        bloc(3, 0.3, 9, C.bois, b.x + 4, SOL - 0.2, b.z + 4.5);
-        bloc(4, 1.6, 10, C.blanc, b.x + 9, 0.6, b.z + 9);
-        bloc(3.2, 1.4, 4, C.tapis, b.x + 9, 2.1, b.z + 8);
+      if (b.id === 'port') { // le ponton et le grand bateau, dans la rade
+        const dx = T ? -6.5 : 0;
+        leve = 0;
+        bloc(3, 0.3, 9, C.bois, b.x + 4 + dx + (T ? 4 : 0), SOL - 0.2, b.z + 4.5);
+        bloc(4, 1.6, 10, C.blanc, b.x + 9 + dx, 0.6, b.z + 9);
+        bloc(3.2, 1.4, 4, C.tapis, b.x + 9 + dx, 2.1, b.z + 8);
       }
     }
+    leve = 0;
+  }
+
+  // La hauteur où poser un élément : le point le plus haut du sol sous lui (une maison ne s'enfonce pas dans la pente).
+  function niveau(b: Batiment): number {
+    if (!lieu.terrain) return 0;
+    if (b.vers || Math.max(b.l, b.p) <= 1.5) return haut(b.x, b.z);
+    return Math.max(haut(b.x, b.z), ...[-1, 1].flatMap((kx) => [-1, 1].map((kz) => haut(b.x + kx * b.l / 2, b.z + kz * b.p / 2))));
+  }
+
+  // Le sol d'une île en relief : la plage (le contour un peu élargi), l'herbe (le contour), puis chaque colline et
+  // chaque sommet, modelés d'après la hauteur du sol des règles (src/moteur/relief.ts) : on marche sur ce qu'on voit.
+  function solEnRelief(t: Terrain, herbe: number) {
+    const forme = (pts: readonly (readonly [number, number])[]) => { const f = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? f.lineTo(x, -z) : f.moveTo(x, -z))); return f; };
+    const couche = (pts: readonly (readonly [number, number])[], couleur: number, bas: number, dessus: number) => {
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(forme(pts), { depth: dessus - bas, bevelEnabled: false }), mat(couleur));
+      m.rotation.x = -Math.PI / 2;
+      poser(m, 0, bas, 0, false);
+    };
+    couche(decalerContour(t.contour, 2.6), C.sable, 0, 0.6);
+    couche(decalerContour(t.contour, -0.5), herbe, 0.6, SOL - 0.01);
+    const teinte = new THREE.Color();
+    for (const b of t.reliefs) {
+      const anneaux = 12, tours = 44, pos: number[] = [], coul: number[] = [], idx: number[] = [];
+      const point = (d: number, a: number) => {
+        // Un point qui déborderait dans l'eau est ramené sur la côte.
+        const p = resterSurTerrain(t, { x: b.x + Math.cos(a) * b.rx * d, z: b.z + Math.sin(a) * b.rz * d }, 0.5), h = hauteurSol(t, p.x, p.z);
+        pos.push(p.x, SOL + 0.02 + h, p.z);
+        if (b.type === 'sommet') teinte.set(h < 1.6 ? herbe : h < 5.5 ? 0x7d9550 : 0x9a8468).lerp(new THREE.Color(h < 1.6 ? 0x7d9550 : h < 5.5 ? 0x9a8468 : 0xb7a488), h < 1.6 ? h / 1.6 : h < 5.5 ? (h - 1.6) / 3.9 : Math.min(1, (h - 5.5) / 3.5));
+        else teinte.set(herbe).lerp(new THREE.Color(0x8fcf6a), Math.min(1, h / REGLES.monde.relief.colline) * 0.5);
+        coul.push(teinte.r, teinte.g, teinte.b);
+      };
+      point(0, 0);
+      for (let i = 1; i <= anneaux; i++) for (let j = 0; j < tours; j++) point(i / anneaux, (j / tours) * Math.PI * 2);
+      for (let j = 0; j < tours; j++) idx.push(0, 1 + ((j + 1) % tours), 1 + j);
+      for (let i = 1; i < anneaux; i++) for (let j = 0; j < tours; j++) {
+        const a = 1 + (i - 1) * tours + j, a2 = 1 + (i - 1) * tours + ((j + 1) % tours), c = a + tours, c2 = a2 + tours;
+        idx.push(a, a2, c, a2, c2, c);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(coul, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+      m.receiveShadow = true; // pas d'ombre portée : un relief qui s'ombre lui-même scintille
+      decor.add(m);
+    }
+  }
+
+  // Un chemin pavé qui suit le relief, d'un point à un autre.
+  function ruban(x1: number, z1: number, x2: number, z2: number, large: number) {
+    const long = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(long / 0.7));
+    const nx = (-(z2 - z1) / (long || 1)) * large / 2, nz = ((x2 - x1) / (long || 1)) * large / 2, pos: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const x = x1 + ((x2 - x1) * i) / n, z = z1 + ((z2 - z1) * i) / n;
+      pos.push(x - nx, SOL + 0.045 + haut(x - nx, z - nz), z - nz, x + nx, SOL + 0.045 + haut(x + nx, z + nz), z + nz);
+      if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.pave, roughness: 0.8, side: THREE.DoubleSide }));
+    m.receiveShadow = true;
+    decor.add(m);
+  }
+
+  // Les arbres des Caraïbes (Corentin, 09/12/2026) : cocotier penché au bord de l'eau, palmier, cactus cierge sur
+  // les pentes sèches, tamarinier à la large ramure. `leve` est déjà à la hauteur du sol sous l'arbre.
+  function arbreCaraibe(o: Decor) {
+    const penche = (((Math.round(o.x * 7 + o.z * 13) % 9) + 9) % 9) / 9 - 0.5; // toujours le même pour un même arbre
+    const palmes = (x: number, y: number, z: number, n: number, long: number, chute: number, couleur: number) => {
+      for (let i = 0; i < n; i++) {
+        const pivot = new THREE.Group(), geo = new THREE.BoxGeometry(0.5, 0.05, long);
+        geo.translate(0, 0, long / 2);
+        const m = new THREE.Mesh(geo, mat(couleur));
+        m.rotation.x = chute + (i % 2) * 0.22; m.castShadow = true;
+        pivot.add(m);
+        pivot.position.set(x, y + leve, z); pivot.rotation.y = (i / n) * Math.PI * 2 + penche;
+        decor.add(pivot);
+      }
+    };
+    if (o.essence === 'cocotier') {
+      const dx = penche * 1.6, tronc = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, o.haut, 7), mat(0x9b7a55)), o.x + dx / 2, SOL + o.haut / 2, o.z);
+      tronc.rotation.z = -Math.atan2(dx, o.haut);
+      palmes(o.x + dx, SOL + o.haut, o.z, 7, 2.5, 0.45, 0x3f9a4f);
+      for (const k of [-1, 1]) poser(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), mat(0x6b4a2b)), o.x + dx + k * 0.22, SOL + o.haut - 0.25, o.z + 0.1, false);
+    } else if (o.essence === 'palmier') {
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 2.4, 8), mat(0x8a6a4a)), o.x, SOL + 1.2, o.z);
+      palmes(o.x, SOL + 2.4, o.z, 8, 1.9, 0.1, 0x4faa55);
+      palmes(o.x, SOL + 2.5, o.z, 5, 1.4, -0.5, 0x5fbb60);
+    } else if (o.essence === 'cactus') {
+      const vert = 0x4f8f55;
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, o.haut, 8), mat(vert)), o.x, SOL + o.haut / 2, o.z);
+      poser(new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), mat(vert)), o.x, SOL + o.haut, o.z, false);
+      for (const k of [-1, 1]) {
+        bloc(0.5, 0.22, 0.22, vert, o.x + k * 0.5, SOL + o.haut * (k > 0 ? 0.5 : 0.62), o.z, false);
+        poser(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.8, 7), mat(vert)), o.x + k * 0.72, SOL + o.haut * (k > 0 ? 0.5 : 0.62) + 0.4, o.z);
+      }
+    } else { // tamarinier : tronc court et noueux, grande ramure aplatie
+      poser(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2.2, 8), mat(C.tronc)), o.x, SOL + 1.1, o.z);
+      const ramure = poser(new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat(0x3d7f45)), o.x, SOL + 3, o.z);
+      ramure.scale.set(o.taille * 1.15, 1.15, o.taille * 1.15);
+      const haute = poser(new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat(0x4c9550)), o.x + 0.5, SOL + 3.7, o.z - 0.3);
+      haute.scale.set(o.taille * 0.7, 0.8, o.taille * 0.7);
+    }
+  }
+
+  // Le bunker caché (src/moteur/corentin.ts). Avant la fin de l'histoire : un gros rocher, un cocotier planté
+  // dessus. Après (`tombe`) : le rocher a roulé, le cocotier est couché au sol, et la trappe du bunker est ouverte.
+  function rocherBunker(b: Batiment, tombe: boolean) {
+    const sol = leve, gris = 0x7d838c;
+    const rocher = poser(new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), mat(gris)), b.x + (tombe ? 2.3 : 0), SOL + 0.75, b.z - (tombe ? 0.9 : 0));
+    rocher.scale.set(1, 0.78, 1); rocher.rotation.set(tombe ? 0.5 : 0.1, 0.6, tombe ? 0.9 : 0);
+    if (!tombe) {
+      leve = sol + 1.45;
+      arbreCaraibe({ type: 'arbre', essence: 'cocotier', x: b.x, z: b.z, r: 0, taille: 1.6, haut: 4.2 });
+      leve = sol;
+      return;
+    }
+    // Le cocotier couché : son tronc au sol, ses palmes en éventail au bout.
+    const tronc = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 4.2, 7), mat(0x9b7a55)), b.x - 2.6, SOL + 0.24, b.z - 1.5);
+    tronc.rotation.z = Math.PI / 2; tronc.rotation.y = 0.35;
+    for (let i = 0; i < 6; i++) {
+      const palme = bloc(0.5, 0.05, 2.2, 0x3f9a4f, b.x - 5.1, SOL + 0.12 + (i % 2) * 0.06, b.z - 2.3, false);
+      palme.rotation.y = -1.2 + i * 0.45;
+    }
+    // La trappe : un socle de métal, un liseré doré, le couvercle relevé.
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.3, 24), mat(0x2a2f38, 0.5)), b.x, SOL + 0.15, b.z);
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.32, 24), mat(0x0c0e12, 0.6)), b.x, SOL + 0.16, b.z, false);
+    poser(new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.07, 8, 28), mat(C.or, 0.4)), b.x, SOL + 0.31, b.z, false).rotation.x = Math.PI / 2;
+    const couvercle = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.14, 24), mat(0x3a4150, 0.5)), b.x, SOL + 0.95, b.z - 1.05);
+    couvercle.rotation.x = -1.15;
   }
 
   // Un petit bateau au bord de l'île (l'Île d'événement) : une passerelle, une coque, un mât et sa voile.
@@ -305,10 +470,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   scene.add(corps);
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
+  let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
-  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3; x: number; y: number }[] = [];
+  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3; x: number; y: number; y0: number }[] = [];
   const bulle = document.createElement('button');
   bulle.type = 'button';
   bulle.className = 'monde-bulle';
@@ -373,7 +539,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
     const c = placeCamera(perso, zoom);
     camera.position.set(c.x, c.y, c.z);
-    vise.set(x, SOL, z);
+    solVu = haut(x, z);
+    camera.position.y += solVu;
+    vise.set(x, SOL + solVu, z);
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
@@ -404,7 +572,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (b.dialogue && !b.objet) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
-      return { b, e, pos: new THREE.Vector3(b.x, SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 * E : 0.6) + (lieu.limite ? 0.7 : 1.1), b.z), x: 0, y: 0 };
+      const y0 = SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 * E : 0.6) + (lieu.limite ? 0.7 : 1.1);
+      return { b, e, pos: new THREE.Vector3(b.x, y0 + niveau(b), b.z), x: 0, y: 0, y0 };
     });
     // La promenade des personnages : chacun sa zone autour de son point d'apparition.
     for (const t of tetes) {
@@ -413,9 +582,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       t.b = b;
       // Le personnage d'événement fait le tour de l'île ; les autres se promènent dans leur zone.
       if (zone) { t.zone = zone; t.etat = departPnj(b, t.face, hasardPnj); }
-      else { t.circuit = circuitDe(lieu.id); t.tour = departTour(b, t.circuit, hasardPnj); }
+      else { t.circuit = circuitDe(lieu.id, lieu); t.tour = departTour(b, t.circuit, hasardPnj); }
       t.porte = { x: b.porte.x - b.x, z: b.porte.z - b.z };
-      t.nom = etiquettes.find((q) => q.b === b)?.pos;
+      const et = etiquettes.find((q) => q.b === b);
+      t.nom = et?.pos; t.nomY = et?.y0;
     }
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
@@ -522,16 +692,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
     const libre = doigt.actif && !fige;
-    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, lieu.limite, obstacles);
-    corps.position.set(perso.x, SOL, perso.z);
+    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, bordDe(lieu), obstacles);
+    const solJoueur = haut(perso.x, perso.z);
+    solVu = rapprocher(solVu, solJoueur, dt);
+    corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;
     capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
     const c = placeCamera(perso, zoom), nord = decalageVue(zoom);
-    camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y, rapprocher(camera.position.z, c.z - nord, dt));
-    vise.set(rapprocher(vise.x, perso.x, dt), SOL, rapprocher(vise.z, perso.z - nord, dt));
+    camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
+    vise.set(rapprocher(vise.x, perso.x, dt), SOL + solVu, rapprocher(vise.z, perso.z - nord, dt));
     camera.lookAt(vise);
     soleil.position.set(perso.x - 20, 35, perso.z + 15);
     soleil.target.position.set(perso.x, 0, perso.z);
@@ -560,7 +732,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       // La promenade : il marche dans sa zone, et s'arrête quand le joueur est près de lui ou lui parle.
       if (t.b && ((t.zone && t.etat) || (t.tour && t.circuit))) {
         const b = t.b, gardien = !!b.gardien, arrete = pres || fige || devant === b, pasDeTemps = Math.min(dt, 0.1);
-        const corriger = (p: { x: number; z: number }) => collisionner(p, presents.filter((o) => o !== b), lieu.limite, obstacles);
+        const corriger = (p: { x: number; z: number }) => collisionner(p, presents.filter((o) => o !== b), bordDe(lieu), obstacles);
         let e: { x: number; z: number; angle: number; marche: boolean };
         if (t.tour && t.circuit) e = t.tour = avancerTour(t.tour, t.circuit, pasDeTemps, arrete, hasardPnj, corriger);
         else e = t.etat = avancerPnj(t.etat!, t.zone!, pasDeTemps, arrete, hasardPnj, gardien ? undefined : corriger);
@@ -568,15 +740,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           t.x = e.x; t.z = e.z; t.face = e.angle;
           // Un gardien barre toujours tout son pont : seul son corps se déplace, pas sa barrière ni son point de défi.
           if (!gardien && t.porte) { b.x = e.x; b.z = e.z; b.porte = { x: e.x + t.porte.x, z: e.z + t.porte.z }; }
-          if (t.nom) { t.nom.x = e.x; t.nom.z = e.z; }
+          if (t.nom) { t.nom.x = e.x; t.nom.z = e.z; if (t.nomY !== undefined) t.nom.y = t.nomY + haut(e.x, e.z); }
         }
         const saut = e.marche ? Math.abs(Math.sin(maintenant / 1000 * (t.tour ? 11 : 7))) * (t.tour ? 0.12 : 0.07) : 0;
-        if (t.groupe) t.groupe.position.set(t.x, SOL + saut, t.z);
-        if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + saut, t.z);
+        const ici = haut(t.x, t.z);
+        if (t.groupe) t.groupe.position.set(t.x, SOL + ici + saut, t.z);
+        if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + ici + saut, t.z);
       }
       const vers = pres ? Math.atan2(perso.x - t.x, perso.z - t.z) : t.face;
       t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
-      t.nez.position.set(t.x + Math.sin(t.angle) * 0.3 * E, t.y, t.z + Math.cos(t.angle) * 0.3 * E);
+      t.nez.position.set(t.x + Math.sin(t.angle) * 0.3 * E, t.y + haut(t.x, t.z), t.z + Math.cos(t.angle) * 0.3 * E);
       t.nez.rotation.y = t.angle;
       if (t.corps) t.corps.rotation.y = t.angle;
     }
@@ -584,7 +757,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const cible = flecheVisible ? cibleAlerte(perso, lieu.objets, [...alertes]) : null;
     fleche.hidden = !cible;
     if (cible) {
-      ecran.set(perso.x, SOL + 1, perso.z).project(camera);
+      ecran.set(perso.x, SOL + 1 + solJoueur, perso.z).project(camera);
       const px = ((ecran.x + 1) / 2) * largeur, py = ((1 - ecran.y) / 2) * hauteur;
       ecran.set(cible.porte.x, SOL + 1, cible.porte.z).project(camera);
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);

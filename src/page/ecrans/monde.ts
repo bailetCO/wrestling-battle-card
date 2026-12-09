@@ -20,7 +20,7 @@ import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
-import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseMystere } from '../mystere';
+import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseBunker, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
 import { aProposer, cartesConnues } from '../sac';
@@ -45,6 +45,7 @@ import { S, app } from './commun';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde } from './combat';
+import { anecdote, anecdoteSuivante, bunkerACacher, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
 import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
 import { ouvrirTuto } from './tutos-courts';
@@ -70,7 +71,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
-  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage',
+  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage', 'corentin-createur': 'cocoach/visage', 'bunker-coco': 'cocoach/visage',
   'evenement-jo': 'jo/noel/visage', 'sable-christophe': 'christophe/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
   // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
@@ -144,7 +145,7 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -394,6 +395,14 @@ function agir(c: Choix, titre: string) {
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
     case 'coureur': oterPetite(); return lancerCoureur();
     case 'coureurEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.coureur.nom} ? Touche une carte de ton équipe.`, (l) => lancerCoureur(l || undefined));
+    // La maison de Corentin : une autre anecdote. Le bunker : les récompenses de Coco, une seule fois.
+    case 'anecdote': S.collection.corentin = anecdoteSuivante(S.collection.corentin); sauver(S.collection); return devantMoi ? fenetreDe(devantMoi) : undefined;
+    case 'bunkerRecompense': {
+      const b = recevoirRecompenseBunker(S.collection, Math.random);
+      if (!b) return;
+      sauver(S.collection);
+      return void recompenseSurPlace('paquet', { titre: 'Le cadeau de Coco', boosters: b });
+    }
     case 'rivalMonde': oterPetite(); return lancerRivalMonde();
     case 'rivalMondeEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.rivalMonde.nom} ? Touche une carte de ton équipe.`, (l) => lancerRivalMonde(l || undefined));
     case 'gardien': {
@@ -926,6 +935,17 @@ function fenetreDe(b: Batiment) {
     const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'coureurEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${REGLES.coureur.textes.defi} (Île ${e.battus + 1} sur ${ilesCoureur(e).length}. À gagner : ${d.pieces} pièces.)`,
       choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'coureur' }, ...equipe] });
+  }
+  // Corentin, chez lui : l'accueil à la première visite, puis ses anecdotes, une par demande.
+  if (b.id === REGLES.corentin.perso) {
+    const e = S.collection.corentin, a = anecdote(e);
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: e?.anecdotes ? a.texte : REGLES.corentin.accueil, choix: [{ nom: e?.anecdotes ? 'Une autre anecdote' : 'Raconte-moi une anecdote', action: 'anecdote' }] });
+  }
+  // Le rocher du bunker : un indice, rien de plus. Coco, dans le bunker : ses félicitations et, une fois, ses cadeaux.
+  if (b.id === REGLES.corentin.bunker.rocher) return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: REGLES.corentin.bunker.indice, choix: [] });
+  if (b.id === REGLES.corentin.bunker.coco) {
+    const du = recompenseBunkerDue(S.collection.corentin, S.collection.histoire.etape), B = REGLES.corentin.bunker;
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: du ? `${B.texte} ${B.texteDon}` : B.texteApres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
   }
   // Le Rival : il défie devant la dernière nouveauté, sans barrer le passage (on peut refuser en s'éloignant).
   if (estRival(b.id)) {

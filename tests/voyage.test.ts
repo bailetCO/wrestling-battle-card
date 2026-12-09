@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, calendrierBateau, destinations, escales, gardiensDuPont, peutVoyager, texteCalendrier, PASSAGES } from '../src/moteur';
-import { choixDe, collisionner } from '../src/moteur/monde';
+import { bordDe, choixDe, collisionner } from '../src/moteur/monde';
 import { LIEUX } from '../src/monde/lieux';
 
 const V = REGLES.voyage.escales;
@@ -15,9 +15,8 @@ test('Voyage, réglages : chaque escale est un lieu du monde, son quai existe et
     const quai = LIEUX[e.lieu]?.objets.find((o) => o.id === e.quai);
     assert.ok(quai, `${e.lieu} : quai ${e.quai}`);
     assert.equal(LIEUX[e.lieu].nom, e.nom);
-    assert.ok(Math.hypot(quai!.porte.x, quai!.porte.z) <= REGLES.monde.rayonIle - REGLES.monde.margeBord, `${e.quai} : hors de l'île`);
-    const p = collisionner(quai!.porte, LIEUX[e.lieu].objets);
-    assert.ok(Math.hypot(p.x - quai!.porte.x, p.z - quai!.porte.z) < 1e-6, `${e.quai} : sa porte est dans un autre élément`);
+    const p = collisionner(quai!.porte, LIEUX[e.lieu].objets, bordDe(LIEUX[e.lieu])); // ni dans l'eau, ni dans un autre élément
+    assert.ok(Math.hypot(p.x - quai!.porte.x, p.z - quai!.porte.z) < 1e-6, `${e.quai} : sa porte est dans l'eau ou dans un autre élément`);
     if (e.pont) assert.ok(gardiensDuPont(e.pont).length > 0, `${e.pont} : un pont gardé`);
     if (!e.bateau) assert.deepEqual(choixDe(quai!).map((c) => c.action), ['carte'], `${e.quai} ouvre la Carte`);
   }

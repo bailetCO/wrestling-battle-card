@@ -23,7 +23,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lireCoureur, type EtatCoureur, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lireCoureur, type EtatCoureur, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -87,6 +87,7 @@ export interface Collection {
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
   tenues?: EtatTenues; // les tenues du personnage du joueur dans le monde (src/moteur/tenues.ts) : débloquées, portée
   coureur?: EtatCoureur; // le personnage d'événement qui court d'île en île (src/moteur/coureur.ts) : son événement, les îles où il est battu
+  corentin?: EtatCorentin; // la maison de Corentin et le bunker caché (src/moteur/corentin.ts) : anecdotes entendues, récompenses du bunker reçues
   rivalMonde?: EtatRival; // le Rival du monde ouvert (src/moteur/rival.ts) : nouveautés connues, où il attend, battu ou non
   commentateur?: EtatCommentateur; // le commentateur du monde ouvert (src/moteur/commentateur.ts) : première discussion, avis, partage du jour
   derniereVictoire?: DerniereVictoire; // la dernière victoire contre l'ordinateur (moment fort à partager chez le commentateur)
@@ -947,6 +948,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.commentateur) c.commentateur = lireCommentateur(b.commentateur);
   if (b.rivalMonde) c.rivalMonde = lireRival(b.rivalMonde);
   if (b.coureur) c.coureur = lireCoureur(b.coureur);
+  if (b.corentin) c.corentin = lireCorentin(b.corentin);
   if (b.tenues) c.tenues = lireTenues(b.tenues);
   if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
   if (b.ponts) c.ponts = lirePonts(b.ponts);

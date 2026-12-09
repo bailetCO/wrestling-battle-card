@@ -640,3 +640,19 @@ Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expres
 - `tests/relief.test.ts` (10) : vérifie aussi les 7 maquettes (`outils/maquette-iles/iles.json`) : tout est sur la terre et hors des sommets.
 - Pas encore branché dans le jeu : étape 2 = Île principale (sol en relief, bâtiments replacés, ponts, circuit du Coureur).
 - Enzo Varga : buste et 12 expressions importés (`public/createurs/rival/`), bulle violet et or.
+
+## Relief des îles — étape 2 : l'Île principale branchée (09/12/2026)
+- Réponses de Corentin (QCM) : île en grand (environ 90 de long), **Corentin de la maison = Cocoach** (rien à dessiner), récompense du bunker **une seule fois**, anecdotes : je rédige, il corrige.
+- `src/monde/terrains.ts` (forme de Saint-Barthélemy), `Lieu.terrain`, `bordDe(lieu)` pour les déplacements, `circuitDe(id, lieu)` (tour qui longe la côte, étapes poussées hors des maisons), arbres des Caraïbes (`decorDuLieu`, `Decor.essence`).
+- Écarts avec la maquette d'origine, reportés dans `iles.json` (un test compare jeu et maquette) : plateau du club agrandi (0, 6, 13 × 10, dessus plat à 70 %) pour porter le club et la place ; Forge en (14, 4) (la baie du sud passait trop près) ; Vestiaire en (-12, 0) ; Boutique en (-16.5, 6) ; Kiosque en (-8.5, 8.6) ; Port en (-27.5, 3) sur la côte sud de la rade ; ponts reculés jusqu'à avoir leur entrée sur la terre.
+- Un petit sommet est moins haut (hauteur × demi-largeur / 6) : le Morne du sud ne fait plus l'aiguille.
+- Scène : sol = plage (contour + 2,6) et herbe (contour − 0,5) extrudées, une bosse modelée par relief, chemins pavés en rubans qui suivent le sol (village seulement), soubassement de pierre sous les maisons en pente.
+- Reste : les six autres îles (même méthode, une par une) ; maison de Corentin à Grand Fond ; bunker caché ; chemins vers le port et les ponts ; page des maquettes à republier (plateau et positions à jour).
+
+## Maison de Corentin et bunker caché (09/12/2026)
+- `src/moteur/corentin.ts`, `REGLES.corentin`, sauvegarde `corentin`, `tests/corentin.test.ts` (7).
+- Maison en (22, 7.6) à Grand Fond, salle `corentin`, personnage `corentin-createur` (visage de Cocoach).
+- Bunker en (37, -12.5), derrière le Morne de l'est : `bunker-rocher` avant la fin de l'histoire, `bunker` après (la page cache l'un ou l'autre, `bunkerACacher`) ; salle `bunker`, personnage `bunker-coco`.
+- Choix pris sans question, à confirmer par Corentin : carte = `classique-cocoach` ; si déjà possédée, une légendaire à la place ; pas de signe d'alerte sur le bunker (il reste caché).
+- Corrigé au passage : sur une île, un élément caché (Rival parti, Coureur absent, bateau des événements absent) était quand même dessiné.
+- Scènes d'essai : `corentin`, `bunker-rocher`, `bunker`, `bunker-coco`.

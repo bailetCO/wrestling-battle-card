@@ -3,6 +3,7 @@
 // du jeu ou un dialogue ; le paillasson fait ressortir devant la porte. Repères d'une salle : centre (0, 0), le fond
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
+import { TERRAINS } from './terrains';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
@@ -149,7 +150,7 @@ export const LIEUX: Record<string, Lieu> = {
     perso('montagne-yanis', 'Yanis', 6, 8, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
     { ...maison('montagne-panneau', 'Panneau de l’île', null, 4, 15, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
-  ile: { id: 'ile', nom: 'Île principale', limite: null, objets: BATIMENTS, depart: DEPART },
+  ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [
     maison('club-bureau', 'Bureau du club', '#club', -5, -4.6, 3, 1.2, 1.1, 'sud', { verbe: 'Gérer' }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
@@ -210,6 +211,13 @@ export const LIEUX: Record<string, Lieu> = {
     perso('ecole-resul', 'Professeur R., niveau avancé', 4.5, -3.8, 'sud', 'Le facteur ? Jamais entendu parler. La sacoche, c’est pour mes copies, Coach. Professeur R., incognito total. Vite, un cours avant ma tournée… euh, ma récré !', [
       { nom: 'Format Enchaînement', action: 'tuto', tuto: 'enchainement' }, { nom: 'Durée infinie', action: 'tuto', tuto: 'infini' }]),
   ]),
+  // La maison de Corentin et le bunker caché (src/moteur/corentin.ts). Leurs textes sont choisis par la page.
+  corentin: salle('corentin', 'Maison de Corentin', 9, 10, [
+    perso('corentin-createur', 'Corentin, le créateur', 2.2, -2.2, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
+  ]),
+  bunker: { ...salle('bunker', 'Bunker', 10, 10, [
+    perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
+  ]), dehors: { lieu: 'ile', objet: 'bunker' } },
   forge: salle('forge', 'Forge', 12, 10, [
     maison('forge-enclume', 'Enclume', '#fusion', -1.5, -3.2, 1.6, 1, 1, 'sud', { verbe: 'Fusionner' }),
     perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),

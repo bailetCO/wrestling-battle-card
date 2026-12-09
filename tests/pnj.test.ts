@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { creerHasard } from '../src/moteur/hasard';
 import { avancerPnj, avancerTour, circuitDe, dansZone, departPnj, departTour, pointDansZone, zonePnj, type EtatPnj, type EtatTour } from '../src/moteur/pnj';
-import { collisionner, decorDuLieu } from '../src/moteur/monde';
+import { bordDe, collisionner, decorDuLieu } from '../src/moteur/monde';
 import { toutesIlesCoureur } from '../src/moteur/coureur';
 import { LIEUX } from '../src/monde/lieux';
 
@@ -113,14 +113,14 @@ const jamais = () => 0.5; // ni repos, ni demi-tour
 
 test('tour : sur chaque île de sa course, il boucle son tour complet dans les deux sens, malgré bâtiments, arbres et rochers', () => {
   for (const id of toutesIlesCoureur()) {
-    const lieu = LIEUX[id], decor = decorDuLieu(lieu), circuit = circuitDe(id), n = circuit.length;
+    const lieu = LIEUX[id], decor = decorDuLieu(lieu), circuit = circuitDe(id, lieu), n = circuit.length;
     const autres = lieu.objets.filter((o) => !o.coureur);
     assert.ok(n >= 8, id);
     for (const sens of [1, -1] as const) {
       let e: EtatTour = { x: circuit[0].x, z: circuit[0].z, vers: (sens + n) % n, sens, repos: 0, marche: false, angle: 0 };
       let etapes = 0, t = 0;
       while (t < 90 && etapes < n) {
-        const s = avancerTour(e, circuit, 1 / 30, false, jamais, (p) => collisionner(p, autres, lieu.limite, decor));
+        const s = avancerTour(e, circuit, 1 / 30, false, jamais, (p) => collisionner(p, autres, bordDe(lieu), decor));
         assert.equal(s.sens, sens, `${id} : demi-tour forcé (coincé) en ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`);
         assert.ok(Math.hypot(s.x - e.x, s.z - e.z) <= (T.vitesse / 30) * 3, 'pas de bond (un obstacle peut le repousser un peu)');
         if (s.vers !== e.vers) etapes++;

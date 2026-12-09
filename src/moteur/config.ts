@@ -734,6 +734,32 @@ export const REGLES = {
     parJourParDuo: 5,
   },
 
+  // Les clins d'œil de l'Île principale (Corentin, 09/12/2026 ; règles : src/moteur/corentin.ts).
+  // - `perso` : Corentin, le créateur du jeu, dans sa maison de Grand Fond (sous les traits de Cocoach). Il raconte
+  //   ses `anecdotes` dans l'ordre, une à chaque demande. Premier jet rédigé d'après ce que Corentin a raconté
+  //   (Wrestling Around The World, 2014) : à corriger et compléter par lui.
+  // - `bunker` : caché sous un rocher à cocotier. `rocher` : l'élément visible avant la fin du mode histoire ;
+  //   `entree` : celui qui le remplace ensuite ; `coco` : Coco, à l'intérieur. Récompenses, une seule fois :
+  //   `boosters` boosters `typeBooster` et la carte créateur `carte`.
+  corentin: {
+    perso: 'corentin-createur',
+    accueil: 'Bienvenue chez moi, Coach ! Moi, c’est Corentin, le créateur du jeu. Ici, à Grand Fond, je te raconte quelques souvenirs de ma carrière.',
+    anecdotes: [
+      'En 2014, j’ai fait le tour du monde avec Wrestling Around The World : un grand voyage pour découvrir les luttes traditionnelles.',
+      'Pour ce tour du monde, je n’étais pas seul : on était une équipe de 15 jeunes lutteurs français.',
+      'Avec nous, il y avait David, le coach, et François, le vice-président. Une sacrée équipe !',
+      'D’autres souvenirs arrivent bientôt, Coach. Reviens me voir !',
+    ],
+    bunker: {
+      rocher: 'bunker-rocher', entree: 'bunker', coco: 'bunker-coco',
+      indice: 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l’instant.',
+      texte: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team.',
+      texteDon: 'Tiens, c’est pour toi : tu l’as bien mérité.',
+      texteApres: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team. Reviens me voir : ça avance.',
+      boosters: 2, typeBooster: 'epique' as 'classique' | 'rare' | 'epique', carte: 'classique-cocoach',
+    },
+  },
+
   // Mode histoire (28/11/2026) : 33 quêtes dans l'ordre de progression d'un nouveau joueur (simulation de
   // 4 profils : occasionnel, social, collectionneur, passionné). Les 5 premières sont faciles, puis on
   // alterne quêtes secondaires (découvrir une fonction) et principales (avancer dans le jeu).
@@ -1290,8 +1316,13 @@ export const REGLES = {
     decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
     // Relief des îles (Corentin, 09/12/2026 ; règles : src/moteur/relief.ts). `colline` : la hauteur d'une colline,
     // où l'on marche ; `sommet` : celle d'un sommet, qu'on contourne ; `coeurSommet` : la part du sommet où l'on ne
-    // passe pas (0,6 = on peut monter sur le bas de ses pentes).
-    relief: { colline: 2.2, sommet: 9, coeurSommet: 0.6 },
+    // passe pas (0,75 = on peut monter sur le bas de ses pentes). `platColline` : la part plate du dessus d'une
+    // colline. `sommetLarge` : la demi-largeur à partir de laquelle un sommet atteint toute sa hauteur. `retraitCircuit`, `pointsCircuit` : le tour de l'île du personnage d'événement.
+    relief: { colline: 1.8, sommet: 9, sommetLarge: 6, coeurSommet: 0.75, platColline: 0.35, retraitCircuit: 3.5, pointsCircuit: 56,
+      // Les arbres des Caraïbes (decorDuLieu) : un essai tous les `pasArbres` mètres ; cocotiers au bord de l'eau,
+      // cactus sur les pentes des sommets, palmiers et tamariniers ailleurs. Rien à moins de `libreArbres` d'une
+      // maison, d'une porte ou du tour de l'île.
+      pasArbres: 4.4, libreArbres: 2.5 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

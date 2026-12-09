@@ -73,7 +73,8 @@ import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
 import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
-import { verbeDe } from '../src/moteur/monde';
+import { verbeDe, bordDe } from '../src/moteur/monde';
+import { dansSommet, distanceRivage } from '../src/moteur/relief';
 
 const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
 const rond: Batiment = { id: 'r', nom: 'Rond', ecran: '#y', x: 10, z: 0, l: 4, p: 4, h: 3, rond: true, porte: { x: 10, z: 3 } };
@@ -110,11 +111,18 @@ test('Île principale : chaque maison est sur l\'île, a un nom, et sa porte est
   for (const b of BATIMENTS) {
     assert.ok(!ids.has(b.id), `id en double : ${b.id}`); ids.add(b.id);
     assert.ok(b.nom.length > 0);
-    assert.ok(Math.hypot(b.x, b.z) + Math.max(b.l, b.p) / 2 < R.rayonIle, `${b.id} déborde de l'île`);
-    const porte = collisionner(b.porte, BATIMENTS);
+    // Sur la terre : chaque coin d'une maison ; un pont, un quai ou un bateau touchent la côte.
+    const T = LIEUX.ile.terrain!, quai = !!b.vers || b.id.startsWith('port');
+    if (quai) assert.ok(distanceRivage(T, b.x, b.z) > -1, `${b.id} est au large`);
+    else for (const kx of [-1, 1]) for (const kz of [-1, 1]) assert.ok(distanceRivage(T, b.x + kx * b.l / 2, b.z + kz * b.p / 2) > 0.5, `${b.id} déborde de l'île`);
+    assert.equal(dansSommet(T, b.x, b.z, 1), false, `${b.id} est dans un sommet`);
+    const porte = collisionner(b.porte, BATIMENTS, T);
     proche(porte.x, b.porte.x, 1e-9); // la porte n'est dans aucune maison
     proche(porte.z, b.porte.z, 1e-9);
-    assert.equal(batimentProche(b.porte, BATIMENTS)?.id, b.id, `la porte de ${b.id} ouvre ${b.id}`);
+    // Le rocher du bunker et son entrée sont au même endroit : l'un remplace l'autre (src/moteur/corentin.ts).
+    const paire: string[] = [REGLES.corentin.bunker.rocher, REGLES.corentin.bunker.entree];
+    const presents = BATIMENTS.filter((o) => o.id === b.id || !paire.includes(o.id) || !paire.includes(b.id));
+    assert.equal(batimentProche(b.porte, presents)?.id, b.id, `la porte de ${b.id} ouvre ${b.id}`);
   }
 });
 
@@ -163,7 +171,7 @@ test('intérieur : on ne traverse pas les murs, et on marche sur un tapis', () =
 });
 
 test('Île principale : le départ est libre et ne touche aucune porte', () => {
-  assert.deepEqual(collisionner(DEPART, BATIMENTS), DEPART);
+  assert.deepEqual(collisionner(DEPART, BATIMENTS, LIEUX.ile.terrain), DEPART);
   assert.equal(batimentProche(DEPART, BATIMENTS), null);
 });
 
@@ -445,12 +453,12 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     const lieu = LIEUX[id], decor = decorDuLieu(lieu);
     assert.ok(decor.length > 5, `${id} : pas de décor`);
     for (const o of decor) {
-      const p = heurter({ x: o.x + 0.1, z: o.z }, lieu.objets, lieu.limite, decor);
+      const p = heurter({ x: o.x + 0.1, z: o.z }, lieu.objets, bordDe(lieu), decor);
       assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= o.r + r - 1e-6, `${id} : on entre dans un ${o.type}`);
     }
     // Le décor ne bouche ni le départ, ni aucune porte.
-    assert.deepEqual(heurter(lieu.depart, lieu.objets, lieu.limite, decor), heurter(lieu.depart, lieu.objets, lieu.limite));
-    for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, lieu.limite, decor), heurter(b.porte, lieu.objets, lieu.limite), `${id} : le décor bouche ${b.id}`);
+    assert.deepEqual(heurter(lieu.depart, lieu.objets, bordDe(lieu), decor), heurter(lieu.depart, lieu.objets, bordDe(lieu)));
+    for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, bordDe(lieu), decor), heurter(b.porte, lieu.objets, bordDe(lieu)), `${id} : le décor bouche ${b.id}`);
   }
   assert.equal(decorDuLieu(LIEUX.montagne)[0].type, 'sommet');
   assert.deepEqual(decorDuLieu(LIEUX.sable), []);
