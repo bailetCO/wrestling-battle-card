@@ -478,5 +478,6 @@
   {"id": "expressions-marwan", "niveau": "marwan-expressions", "fichier": "generations/monde-expressions/marwan-expressions.png", "date": "2026-12-08T21:37"},
   {"id": "expressions-pedro", "niveau": "pedro-expressions", "fichier": "generations/monde-expressions/pedro-expressions.png", "date": "2026-12-08T21:37"},
   {"id": "poses-marwan", "niveau": "marwan-poses", "fichier": "generations/monde-expressions/marwan-poses.png", "date": "2026-12-08T21:37"},
-  {"id": "poses-pedro", "niveau": "pedro-poses", "fichier": "generations/monde-expressions/pedro-poses.png", "date": "2026-12-08T21:36"}
+  {"id": "poses-pedro", "niveau": "pedro-poses", "fichier": "generations/monde-expressions/pedro-poses.png", "date": "2026-12-08T21:36"},
+  {"id": "expressions-johnny", "niveau": "johnny-expressions", "fichier": "generations/monde-expressions/johnny-expressions.png", "date": "2026-12-08T21:44"}
 ]
