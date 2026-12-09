@@ -36,7 +36,7 @@ import { brancherFiche, dessinFiche, type VoletFiche } from './fiche-monde';
 import { changerEquipeActive, coachDe } from '../mon-equipe';
 import { lireChampionnat } from '../championnat-en-ligne';
 import { histoire } from './progression';
-import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../../moteur/presentoir';
+import { cartesParPage, glisserPresentoir, pageClasseur, pageDuRang, rangDepartPresentoir, tournerClasseur, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
@@ -722,7 +722,14 @@ function fenetreTenues() {
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
 // Le monde s'assombrit, un seul élément est montré en grand, on glisse pour passer au suivant (règles :
 // src/moteur/presentoir.ts). Les explications longues sont derrière le « ? ».
-function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void }) {
+type PresentoirOuvert = Presentoir & { cle: string; rang: number; aideOuverte?: boolean; acheter: (a: ArticlePresentoir, rang: number) => void };
+const dernierRang: Record<string, number> = {}; // un présentoir à ruban se rouvre où on l'a laissé (retour d'une fiche)
+const enClasseur: Record<string, boolean> = {}; // … et dans l'affichage qu'on avait choisi (ruban ou classeur)
+const ICONE_CLASSEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></g></svg>';
+const ICONE_RUBAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="7.5" y="3" width="9" height="13" rx="1.5"/><rect x="2" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="18.5" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="4" y="19" width="16" height="2" rx="1"/></g></svg>';
+const filtresPresentoir = (o: Presentoir) => (o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('');
+
+function fenetrePresentoir(o: PresentoirOuvert) {
   if (!couche) return;
   oterPetite();
   signature = `presentoir-${o.cle}`;
@@ -730,6 +737,7 @@ function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuve
   clearTimeout(minuteur); enCours?.figer(true);
   const v = vuePresentoir(o.rang, o.articles.length), a = o.articles[v.rang], pieces = o.monnaie?.solde ?? S.collection.dollars, ok = !a.pris && (a.libre || pieces >= a.prix);
   const ico = o.monnaie?.ico ?? icone('piece', 'prix-ico'), monnaie = o.monnaie?.nom ?? 'pièces';
+  if (o.ruban) dernierRang[o.cle] = v.rang;
   const voile = document.createElement('div'), boite = document.createElement('div');
   voile.className = 'monde-voile mp-voile';
   boite.className = 'monde-presentoir';
@@ -739,9 +747,10 @@ function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuve
   boite.innerHTML = `
     <div class="mp-haut"><h2>${echap(o.titre)}</h2>
       ${o.sansSolde ? '' : `<span class="mp-pieces">${ico}<b>${pieces.toLocaleString('fr-FR')}</b></span>`}
+      ${o.classeur ? `<button type="button" class="mp-aide-bouton mp-mode" data-mp-classeur aria-label="Voir en classeur">${ICONE_CLASSEUR}</button>` : ''}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${(o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('')}
+    ${filtresPresentoir(o)}
     ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
@@ -759,6 +768,7 @@ function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuve
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
   boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
   boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
+  boite.querySelector('[data-mp-classeur]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = true; fenetreClasseur({ ...o, rang: v.rang, aideOuverte: false }); });
   // Glisser le doigt sur la scène : au suivant ou au précédent.
   const scene = boite.querySelector<HTMLElement>('[data-mp-scene]');
   let x0: number | null = null;
@@ -775,6 +785,59 @@ function fenetrePresentoir(o: Presentoir & { cle: string; rang: number; aideOuve
   // Le ruban reste centré sur l'élément montré.
   const ruban = boite.querySelector<HTMLElement>('[data-mp-ruban]'), ici = ruban?.querySelector<HTMLElement>('.on');
   if (ruban && ici) ruban.scrollLeft = ici.offsetLeft - (ruban.clientWidth - ici.offsetWidth) / 2;
+}
+
+// ---------- Le classeur (Corentin, 10/12/2026) : les éléments d'un présentoir rangés par pages qu'on tourne ----------
+// Même contenu que le présentoir (mêmes filtres, même « ? », même croix) : seul l'affichage change. Toucher une carte
+// fait ce que fait son bouton dans le présentoir (pour la collection : ouvrir sa fiche). Règles : src/moteur/presentoir.ts.
+function fenetreClasseur(o: PresentoirOuvert) {
+  if (!couche) return;
+  oterPetite();
+  signature = `classeur-${o.cle}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const n = o.articles.length, pg = pageClasseur(pageDuRang(o.rang, n), n);
+  dernierRang[o.cle] = Math.min(Math.max(o.rang, pg.debut), pg.fin - 1);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir mp-en-classeur';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', `${o.titre} : classeur`);
+  const cases = o.articles.slice(pg.debut, pg.fin).map((x, i) => `<button type="button" data-mp-case="${pg.debut + i}" aria-label="${echap(x.nom)} : ${echap(x.etiquette ?? 'voir')}">${x.visuel}</button>`).join('');
+  const vides = '<i aria-hidden="true"></i>'.repeat(cartesParPage() - (pg.fin - pg.debut));
+  boite.innerHTML = `
+    <div class="mp-haut"><h2>${echap(o.titre)}</h2>
+      <button type="button" class="mp-aide-bouton mp-mode" data-mp-ruban-mode aria-label="Voir une carte à la fois">${ICONE_RUBAN}</button>
+      <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
+      <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
+    ${filtresPresentoir(o)}
+    <div class="mp-classeur" data-mp-pages style="--colonnes:${REGLES.monde.classeur.colonnes}">${cases}${vides}</div>
+    <div class="mp-tourner">
+      <button type="button" data-mp-page="${pg.avant ?? ''}" ${pg.avant === null ? 'disabled' : ''} aria-label="Page précédente">‹</button>
+      <p class="mp-compte">Page ${pg.page + 1} / ${pg.pages}</p>
+      <button type="button" data-mp-page="${pg.apres ?? ''}" ${pg.apres === null ? 'disabled' : ''} aria-label="Page suivante">›</button></div>
+    <div class="mp-pastilles">${o.pastilles}</div>
+    ${o.aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mp-aide aria-label="Fermer les explications">✕</button>${o.aide}</div>` : ''}`;
+  const page = (p: number, aide = false) => fenetreClasseur({ ...o, rang: p * cartesParPage(), aideOuverte: aide });
+  boite.querySelectorAll<HTMLButtonElement>('[data-mp-page]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { jouer('pop'); page(Number(b.dataset.mpPage)); } }));
+  boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => page(pg.page, !o.aideOuverte)));
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
+  boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  boite.querySelector('[data-mp-ruban-mode]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = false; fenetrePresentoir({ ...o, rang: dernierRang[o.cle], aideOuverte: false }); });
+  boite.querySelectorAll<HTMLElement>('[data-mp-case]').forEach((b) => b.addEventListener('click', () => { const r = Number(b.dataset.mpCase); dernierRang[o.cle] = r; o.acheter(o.articles[r], r); }));
+  // Glisser le doigt sur la page : on la tourne.
+  const pages = boite.querySelector<HTMLElement>('[data-mp-pages]');
+  let x0: number | null = null;
+  pages?.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  pages?.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const suivante = tournerClasseur(pg.page, e.clientX - x0, n);
+    x0 = null;
+    if (suivante !== pg.page) { jouer('pop'); page(suivante); }
+  });
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
 }
 
 // ---------- Le tapis de l'équipe (étape C, Corentin 10/12/2026) : « Mon équipe » sur le monde ----------
@@ -860,6 +923,7 @@ function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
     if ('suite' in achat) return ouvrirPresentoir(achat.suite);
     if ('dehors' in achat) { fermerPetite(); return achat.dehors(); }
+    if ('fiche' in achat) { dernierRang[cle] = r; return fenetreFiche(achat.fiche, cle); } // la croix de la fiche ramène ici, au même endroit
     if ('confirmer' in achat) {
       ouvrirPetite({ nom: P.titre, texte: achat.confirmer, choix: [{ nom: achat.bouton, action: 'presentoir', arg: '@oui' }, { nom: 'Annuler', action: 'presentoir', arg: cle }], modale: true });
       ouiPresentoir = () => suite(achat.oui(), r);
@@ -870,9 +934,9 @@ function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
     oterPetite();
     revelerPaquet({ titre: achat.titre, boosters: achat.boosters, ouvert: false }, () => { majAffichageMonde(); ouvrirPresentoir(cle, r); });
   };
-  fenetrePresentoir({
+  (P.classeur && enClasseur[cle] ? fenetreClasseur : fenetrePresentoir)({
     ...P, cle,
-    rang: rang ?? rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), P.monnaie?.solde ?? S.collection.dollars),
+    rang: rang ?? (P.ruban && dernierRang[cle] !== undefined ? dernierRang[cle] : rangDepartPresentoir(P.articles.map((a) => (a.pris ? Infinity : a.prix)), P.monnaie?.solde ?? S.collection.dollars)),
     acheter: (a, r) => suite(a.acheter(), r),
   });
 }

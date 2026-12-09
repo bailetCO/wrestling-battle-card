@@ -309,7 +309,7 @@ test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entièr
   // Étape C : « Mon équipe » s'ouvre sur le monde (le tapis de l'équipe), plus dans l'ancienne page.
   assert.deepEqual(choixDe(tapis).map((c) => [c.action, c.ecran]), [['equipe', undefined]]);
   const casiers = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-casiers')!;
-  assert.deepEqual(choixDe(casiers).map((c) => [c.ecran, c.partie]), [['#collection', undefined]]);
+  assert.deepEqual(choixDe(casiers).map((c) => [c.action, c.arg, c.ecran]), [['presentoir', 'collection', undefined]]); // la collection s'affiche sur le monde (étape C)
 });
 
 // ---------- Finitions de l'étape B ----------

@@ -1398,6 +1398,8 @@ export const REGLES = {
     // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
     // passer à l'élément voisin.
     presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position
+    // Le classeur de la collection (Corentin, 10/12/2026) : des pages de cartes qu'on tourne, comme un vrai classeur.
+    classeur: { colonnes: 3, lignes: 3 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

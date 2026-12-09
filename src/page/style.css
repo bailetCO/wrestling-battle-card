@@ -4709,3 +4709,18 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 [class*="s-beach-"] .sachet-logo { top: 13.6%; }
 [class*="s-beach-"] .sachet-type { white-space: nowrap; font-size: 9.6cqw; letter-spacing: .2cqw; bottom: 11.5%; }
 .fi-carte .pastille { display: none; }
+
+/* Ma collection : le bouton « classeur » du présentoir, et le classeur (pages de cartes qu'on tourne). */
+.mp-mode { display: grid; place-items: center; background: #0e2a5a; color: #f0c85a; border: 2px solid #e8b64c; }
+.mp-mode svg { width: 22px; height: 22px; }
+.mp-classeur { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--colonnes, 3), 1fr); gap: 8px; align-content: center; width: min(100%, (100dvh - 350px) * 0.69); margin: 10px auto 0; touch-action: pan-y; }
+.mp-classeur button { min-width: 0; padding: 0; border: 0; background: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
+.mp-classeur button > * { pointer-events: none; }
+.mp-classeur .mini-carte { display: block; width: 100%; }
+.mp-classeur i { display: block; aspect-ratio: 5 / 7; border-radius: 8px; border: 2px dashed rgba(111, 128, 173, 0.45); }
+.mini-carte[data-manquante], .mp-manquante { filter: grayscale(0.9) brightness(0.55); }
+.mp-tourner { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px; }
+.mp-tourner button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #e8b64c; background: #0e2a5a; color: #fff; font-size: 26px; line-height: 1; }
+.mp-tourner button:disabled { opacity: 0.3; }
+.mp-tourner .mp-compte { margin: 0; min-width: 96px; text-align: center; }
+.mp-en-classeur .mp-pastilles { margin-top: 8px; min-height: 0; }

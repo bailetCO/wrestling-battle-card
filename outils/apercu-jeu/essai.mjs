@@ -206,6 +206,15 @@ async function essayerLieu(lieu) {
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
+      if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
+        await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
+        verifier(await p.$('.monde-carte .mc-avatars [data-tenue]') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les tenues ne s'affichent pas sur le monde`);
+        await photo(`${lieu.id}-${o.id}-tenues`);
+        await p.tap('.monde-carte .monde-croix'); await pause(400);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.tenues = (vus.tenues ?? 0) + 1;
+        continue;
+      }
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button'))[i].tap(); await pause(700);
         verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);
@@ -235,7 +244,7 @@ async function essayerLieu(lieu) {
         const fleche = (await p.$('.mp-f-avant')) ?? (await p.$('.mp-f-apres'));
         await fleche.tap(); await pause(500);
         verifier((await p.textContent('.mp-bas h3')) !== nomAvant, `${ou} → ${boutons[i]} : la flèche ne change pas de sachet`);
-        await p.tap('.mp-aide-bouton'); await pause(400);
+        await p.tap('.mp-aide-bouton[data-mp-aide]'); await pause(400);
         verifier(await p.$('.mp-aide'), `${ou} → ${boutons[i]} : le « ? » n'ouvre pas les explications`);
         await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-aide`);
         await p.tap('.mp-aide .monde-croix'); await pause(300);
@@ -251,6 +260,26 @@ async function essayerLieu(lieu) {
           verifier(await p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; }), `${ou} → ${boutons[i]} : l'étape suivante déborde de l'écran`);
           await controle(`${ou} → ${boutons[i]} (étape 2)`); await photo(`${lieu.id}-${o.id}-presentoir${i + 1}-etape2`);
           vus.presentoirEtape = (vus.presentoirEtape ?? 0) + 1;
+          if (await p.$('.fi-fiche')) { // Ma collection : le bouton ouvre la fiche de la carte ; sa croix ramène au présentoir, puis on essaie le classeur
+            const tientP = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+            await p.tap('.fi-fiche [data-mp-fermer]'); await pause(600);
+            verifier(await p.$('.monde-presentoir .mp-ruban') && !(await p.$('.fi-fiche')), `${ou} → ${boutons[i]} : la croix de la fiche ne ramène pas à la collection`);
+            verifier(await p.$('[data-mp-classeur]'), `${ou} → ${boutons[i]} : pas de bouton « classeur »`);
+            await p.tap('[data-mp-classeur]'); await pause(600);
+            verifier(await p.$('.mp-en-classeur') && (await p.$$('.mp-classeur [data-mp-case]')).length === 9, `${ou} → ${boutons[i]} : le classeur ne montre pas 9 cartes`);
+            verifier(await tientP() && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : le classeur déborde de l'écran`);
+            await controle(`${ou} → ${boutons[i]} (classeur)`); await photo(`${lieu.id}-${o.id}-classeur`);
+            const pageAvant = await p.textContent('.mp-tourner .mp-compte');
+            await p.tap('.mp-tourner [aria-label="Page suivante"]'); await pause(500);
+            verifier((await p.textContent('.mp-tourner .mp-compte')) !== pageAvant, `${ou} → ${boutons[i]} : la page du classeur ne tourne pas`);
+            await p.tap('.mp-classeur [data-mp-case]'); await pause(800);
+            verifier(await p.$('.fi-fiche') && await tientP(), `${ou} → ${boutons[i]} : toucher une carte du classeur n'ouvre pas sa fiche`);
+            await p.tap('.fi-fiche [data-mp-fermer]'); await pause(600);
+            verifier(await p.$('.mp-en-classeur') && (await p.textContent('.mp-tourner .mp-compte')) !== pageAvant, `${ou} → ${boutons[i]} : la fiche ne ramène pas à la même page du classeur`);
+            await p.tap('[data-mp-ruban-mode]'); await pause(600);
+            verifier(await p.$('.monde-presentoir .mp-ruban') && !(await p.$('.mp-en-classeur')), `${ou} → ${boutons[i]} : on ne revient pas du classeur au ruban`);
+            vus.classeur = (vus.classeur ?? 0) + 1;
+          }
         }
         else {
           await p.tap('[data-mp-acheter]'); await ouvrirSachet(`${lieu.id}-${o.id}-achat${i + 1}`);

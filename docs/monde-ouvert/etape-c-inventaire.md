@@ -53,3 +53,8 @@ fusion d'objets, parrainage, son, notifications, nouveautés.
 ## Fiche d'une carte (fait le 10/12)
 
 - Fiche « carte équipée » sur l'écran du monde (`fiche-monde.ts`, `fenetreFiche` dans `monde.ts`) : ouverte depuis le tapis de l'équipe. Reste à l'ouvrir aussi depuis « Ma collection » quand celle-ci sera en présentoir à ruban + bouton classeur.
+
+## Ma collection (fait le 10/12)
+
+- Présentoir à ruban `collection` (presentoirs.ts) + classeur (`fenetreClasseur`, monde.ts). Casiers et « Ma collection » branchés.
+- **Pas encore replacé depuis l'ancienne page Collection** (à décider avec Corentin) : code créateur, cartes des amis, inventaire des objets, amélioration d'une carte (quête de Noël), habiller un style de série, fusion des doubles.

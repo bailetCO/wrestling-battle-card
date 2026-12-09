@@ -252,13 +252,13 @@ export const LIEUX: Record<string, Lieu> = {
     perso('boutique-evenement-2', 'Johnny, le forain', -5, 3.2, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
-    maison('vestiaire-casiers', 'Casiers', '#collection', 0, -4.5, 8, 0.8, 2.2, 'sud', { verbe: 'Ouvrir ma collection' }),
+    maison('vestiaire-casiers', 'Casiers', null, 0, -4.5, 8, 0.8, 2.2, 'sud', { choix: [{ nom: 'Ouvrir ma collection', action: 'presentoir', arg: 'collection' }] }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Le casier du joueur : ses tenues (règles : src/moteur/tenues.ts).
     maison('vestiaire-tenues', 'Mes tenues', null, 5, 3, 1.2, 1.2, 2, 'ouest', { choix: [{ nom: 'Changer de tenue', action: 'tenues' }] }),
     perso('vestiaire-gardien', 'Eric, le gardien', -5, 0, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
-      { nom: 'Mon équipe', action: 'equipe' }, { nom: 'Ma collection', ecran: '#collection' }]),
+      { nom: 'Mon équipe', action: 'equipe' }, { nom: 'Ma collection', action: 'presentoir', arg: 'collection' }]),
   ]),
   // L'École des lutteurs (Corentin, 08/12/2026) : quatre professeurs ouvrent les règles et les tutoriels du jeu. Eric,
   // Tony et Resul ont déjà un poste ailleurs dans le village : ici ils enseignent « incognito », avec un autre look

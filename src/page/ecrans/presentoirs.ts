@@ -36,7 +36,7 @@ import { icone } from './icones';
 /** Ce que donne l'appui sur le bouton d'un article : un refus (une phrase) ; ce qui s'ouvre comme une récompense ;
  * `suite` : un autre présentoir (étape suivante) ; `confirmer` : une question avant de faire (`oui`) ;
  * `dehors` : on quitte le présentoir pour autre chose (le paiement en euros). */
-export type Achat = string | { titre: string; boosters: Booster[]; echange?: boolean } | { suite: string } | { confirmer: string; bouton: string; oui: () => Achat } | { dehors: () => void };
+export type Achat = string | { titre: string; boosters: Booster[]; echange?: boolean } | { suite: string } | { confirmer: string; bouton: string; oui: () => Achat } | { dehors: () => void } | { fiche: string };
 /** Un article : `etiquette` remplace le prix sur le bouton (prix barré, « Achetée », « Choisir »…) ; `pris` : bouton
  * fermé (déjà acheté aujourd'hui, en rupture…) ; `libre` : pas de prix en monnaie du jeu (le bouton porte l'étiquette) ;
  * `mini` : sa petite image dans le ruban. */
@@ -49,6 +49,8 @@ export interface Presentoir {
   /** `ruban` : un ruban de petites images en bas, pour aller vite quand il y a beaucoup d'éléments. `retour` : où ramène la
    * croix (un autre présentoir, ou « equipe » : le tapis), au lieu du monde. `sansSolde` : on n'achète rien ici. */
   ruban?: boolean; retour?: string; sansSolde?: boolean; filtres?: FiltrePresentoir[]; filtrer?: (groupe: string, val: string) => void;
+  /** `classeur` : un petit bouton montre les mêmes éléments en pages de classeur (monde.ts, fenetreClasseur). */
+  classeur?: boolean;
 }
 
 const R = REGLES;
@@ -298,9 +300,51 @@ function equipeChoix(): Presentoir {
   };
 }
 
+// ---------- Ma collection (Corentin, 10/12/2026) : le présentoir à ruban, et son petit bouton « classeur » ----------
+// Toutes les cartes du jeu : celles du joueur d'abord (les plus fortes en tête), puis celles qui lui manquent (grisées).
+// Le bouton d'une carte ouvre sa fiche « carte équipée » (monde.ts, fenetreFiche), dont la croix ramène ici.
+type VoirCollection = 'toutes' | 'miennes' | 'manquantes';
+const FILTRE_COL: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes'; voir: VoirCollection } = { serie: 'toutes', rarete: 'toutes', voir: 'toutes' };
+function collection(): Presentoir {
+  const toutes = toutesLesCartes(), mien = (l: DefLutteur) => possede(S.collection, l.id);
+  const niveau = (l: DefLutteur) => (mien(l) ? niveauDe(l.id) : l.rarete);
+  const liste = [...toutes.filter(mien).sort((a, b) => (puissanceDe(b, niveauDe(b.id)) ?? 0) - (puissanceDe(a, niveauDe(a.id)) ?? 0)), ...toutes.filter((l) => !mien(l))];
+  const series = SERIES_ORDRE.filter((x) => liste.some((l) => serieDe(l.id) === x)), raretes = NIVEAUX.filter((n) => liste.some((l) => niveau(l) === n));
+  const F = FILTRE_COL;
+  if (F.serie !== 'toutes' && !series.includes(F.serie)) F.serie = 'toutes';
+  if (F.rarete !== 'toutes' && !raretes.includes(F.rarete)) F.rarete = 'toutes';
+  const garde = (l: DefLutteur) => (F.serie === 'toutes' || serieDe(l.id) === F.serie) && (F.rarete === 'toutes' || niveau(l) === F.rarete) && (F.voir === 'toutes' || mien(l) === (F.voir === 'miennes'));
+  let vues = liste.filter(garde);
+  // Des filtres qui ne laissent rien : on relâche la rareté, puis tout le reste, plutôt que de montrer un présentoir vide.
+  if (!vues.length) { F.rarete = 'toutes'; vues = liste.filter(garde); }
+  if (!vues.length) { F.voir = 'toutes'; vues = liste.filter(garde); }
+  const nb = toutes.filter(mien).length;
+  return {
+    titre: 'Ma collection', ruban: true, classeur: true, sansSolde: true,
+    vide: 'Aucune carte à montrer pour l’instant.',
+    filtres: [
+      { groupe: 'serie', nom: 'Collection', choix: [{ val: 'toutes', nom: 'Toutes', on: F.serie === 'toutes' }, ...series.map((x) => ({ val: x, nom: NOM_SERIE_FILTRE[x], on: F.serie === x }))] },
+      { groupe: 'rarete', nom: 'Rareté', choix: [{ val: 'toutes', nom: 'Toutes', on: F.rarete === 'toutes' }, ...raretes.map((n) => ({ val: n, nom: NOM_RARETE[n], on: F.rarete === n }))] },
+      { groupe: 'voir', nom: 'Cartes', choix: [{ val: 'toutes', nom: 'Toutes', on: F.voir === 'toutes' }, { val: 'miennes', nom: 'Mes cartes', on: F.voir === 'miennes' }, { val: 'manquantes', nom: 'Il me manque', on: F.voir === 'manquantes' }] }],
+    filtrer: (groupe, val) => { if (groupe === 'serie') F.serie = val as IdSerie | 'toutes'; else if (groupe === 'rarete') F.rarete = val as NiveauCarte | 'toutes'; else F.voir = val as VoirCollection; },
+    articles: vues.map((l) => {
+      const a = mien(l), n = niveau(l), ex = a ? nbExemplaires(S.collection, l.id) : 0;
+      return {
+        id: l.id, nom: l.nom, prix: 0, libre: true, etiquette: 'Voir la fiche',
+        sous: a ? `${l.origine} · ${NOM_RARETE[n]}${ex > 1 ? ` · ×${ex}` : ''}` : `${l.origine} · pas encore dans ta collection`,
+        mini: a ? miniDe(l) : `<span class="vignette mp-manquante">${vignette(l, n)}</span>`,
+        visuel: miniCarteLutteur(l, '', a ? '' : 'data-manquante', n),
+        acheter: () => ({ fiche: l.id }),
+      };
+    }),
+    pastilles: pastille('Mes cartes', `${nb} / ${toutes.length}`),
+    aide: '<h3>Ma collection</h3><p class="note">Glisse, ou touche une petite carte du ruban, pour voir tes cartes une par une. Le petit bouton à carreaux, en haut, les range en classeur : 9 cartes par page, on tourne les pages.</p><p class="note">Les cartes grisées te manquent encore. « Voir la fiche » ouvre la carte, ses objets et ses réglages.</p>',
+  };
+}
+
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
-  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix,
+  boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };

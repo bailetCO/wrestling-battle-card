@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { EMPLACEMENTS } from '../src/moteur';
-import { glisserPresentoir, rangDepartPresentoir, vuePresentoir } from '../src/moteur/presentoir';
+import { cartesParPage, glisserPresentoir, pageClasseur, pageDuRang, rangDepartPresentoir, tournerClasseur, vuePresentoir } from '../src/moteur/presentoir';
 import { LIEUX } from '../src/monde/lieux';
 import { choixDe } from '../src/moteur/monde';
 
@@ -98,4 +98,33 @@ test('fiche « carte équipée » : la carte au centre, un emplacement par type 
   assert.ok(fiche.includes('<div class="fi-carte" role="button"'), 'le cadre de la carte n’est pas un <button>');
   assert.ok(monde.includes('fenetreFiche('), 'le monde sait ouvrir la fiche');
   assert.ok(!/data-me-fiche[^]*?fenetreCarteCollection\(/.test(monde.slice(monde.indexOf('function fenetreEquipe'), monde.indexOf('function fenetreEquipe') + 4000)), 'le tapis n’ouvre plus l’ancienne fiche');
+});
+
+test('classeur : 9 cartes par page, on tourne les pages sans sortir du classeur', () => {
+  const C = REGLES.monde.classeur, S = REGLES.monde.presentoir.seuilGlisse;
+  assert.equal(cartesParPage(), C.colonnes * C.lignes);
+  assert.equal(cartesParPage(), 9);
+  assert.deepEqual(pageClasseur(0, 20), { page: 0, pages: 3, debut: 0, fin: 9, avant: null, apres: 1 });
+  assert.deepEqual(pageClasseur(2, 20), { page: 2, pages: 3, debut: 18, fin: 20, avant: 1, apres: null });
+  assert.deepEqual(pageClasseur(7, 20), { page: 2, pages: 3, debut: 18, fin: 20, avant: 1, apres: null });
+  assert.deepEqual(pageClasseur(-1, 9), { page: 0, pages: 1, debut: 0, fin: 9, avant: null, apres: null });
+  assert.deepEqual(pageClasseur(0, 0), { page: 0, pages: 1, debut: 0, fin: 0, avant: null, apres: null });
+  // Du ruban au classeur : on arrive sur la page de la carte qu'on regardait.
+  assert.equal(pageDuRang(0, 20), 0); assert.equal(pageDuRang(8, 20), 0); assert.equal(pageDuRang(9, 20), 1); assert.equal(pageDuRang(19, 20), 2); assert.equal(pageDuRang(99, 20), 2);
+  // Glisser vers la gauche : page suivante ; vers la droite : la précédente ; un petit geste : rien.
+  assert.equal(tournerClasseur(0, -S, 20), 1); assert.equal(tournerClasseur(1, S, 20), 0); assert.equal(tournerClasseur(1, S - 1, 20), 1);
+  assert.equal(tournerClasseur(2, -S, 20), 2); assert.equal(tournerClasseur(0, S, 20), 0);
+});
+
+test('Ma collection : les Casiers et le Vestiaire l’ouvrent en présentoir à ruban, avec son bouton classeur, sans ancienne page', () => {
+  const tous = Object.values(LIEUX).flatMap((l) => l.objets.flatMap((b) => choixDe(b)));
+  const col = tous.filter((c) => /ma collection/i.test(c.nom));
+  assert.ok(col.length >= 2, 'les Casiers et le coin « Ma collection »');
+  for (const c of col) { assert.equal(c.action, 'presentoir', c.nom); assert.equal(c.arg, 'collection', c.nom); assert.equal(c.ecran, undefined, c.nom); }
+  assert.equal(Object.values(LIEUX).flatMap((l) => l.objets).filter((b) => b.ecran === '#collection').length, 0, 'plus aucun élément n’ouvre l’ancienne page Collection');
+  const contenu = readFileSync('src/page/ecrans/presentoirs.ts', 'utf8'), monde = readFileSync('src/page/ecrans/monde.ts', 'utf8');
+  assert.ok(/titre: 'Ma collection', ruban: true, classeur: true/.test(contenu), 'ruban en affichage principal, classeur en bouton');
+  assert.ok(contenu.includes("acheter: () => ({ fiche: l.id })"), 'le bouton d’une carte ouvre sa fiche');
+  assert.ok(monde.includes('data-mp-classeur') && monde.includes('function fenetreClasseur('), 'le monde sait montrer le classeur');
+  assert.ok(monde.includes("if ('fiche' in achat) { dernierRang[cle] = r; return fenetreFiche(achat.fiche, cle); }"), 'la fiche ramène à la collection, au même endroit');
 });
