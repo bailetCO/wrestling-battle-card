@@ -1288,6 +1288,10 @@ export const REGLES = {
     // autour de chacun (le tronc et le bas du feuillage, pas toute la ramure). `passage` : la hauteur libre sous le
     // linteau d'une entrée de pont, au-dessus de la tête des personnages.
     decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
+    // Relief des îles (Corentin, 09/12/2026 ; règles : src/moteur/relief.ts). `colline` : la hauteur d'une colline,
+    // où l'on marche ; `sommet` : celle d'un sommet, qu'on contourne ; `coeurSommet` : la part du sommet où l'on ne
+    // passe pas (0,6 = on peut monter sur le bas de ses pentes).
+    relief: { colline: 2.2, sommet: 9, coeurSommet: 0.6 },
     rotationMax: 12,
     pasMax: 0.1,
     // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;

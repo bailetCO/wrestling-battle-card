@@ -634,3 +634,9 @@ Ajouts demandés :
   créateur Cocoach.
 - Les arbres de chaque île doivent être des Caraïbes : palmiers, cocotiers, cactus, tamariniers.
 Images d'Enzo Varga arrivées sur generations-chrome (fiche, 2 planches d'expressions).
+
+## Relief des îles — étape 1 : les règles (09/12/2026)
+- `src/moteur/relief.ts` : contour de l'île (à la place du cercle), hauteur du sol (collines 2,2 ; sommets 9, pente douce), sommets à contourner (cœur = 60 % de l'ellipse), personnage ramené sur la terre à la marge du rivage. Chiffres : `REGLES.monde.relief`.
+- `tests/relief.test.ts` (10) : vérifie aussi les 7 maquettes (`outils/maquette-iles/iles.json`) : tout est sur la terre et hors des sommets.
+- Pas encore branché dans le jeu : étape 2 = Île principale (sol en relief, bâtiments replacés, ponts, circuit du Coureur).
+- Enzo Varga : buste et 12 expressions importés (`public/createurs/rival/`), bulle violet et or.

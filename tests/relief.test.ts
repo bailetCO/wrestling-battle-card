@@ -1,0 +1,98 @@
+// Le relief des îles : forme, collines où l'on marche, sommets à contourner (src/moteur/relief.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { REGLES } from '../src/moteur/config';
+import { contournerSommets, dansSommet, distanceRivage, hauteurSol, resterSurTerrain, surTerre, tenirSurTerrain, type Bosse, type Terrain } from '../src/moteur/relief';
+
+const R = REGLES.monde.relief;
+// Une île carrée toute simple : 40 de côté, une colline à l'ouest, un sommet à l'est.
+const carre: Terrain = {
+  contour: [[-20, -20], [20, -20], [20, 20], [-20, 20]],
+  reliefs: [{ type: 'colline', nom: 'Colline', x: -10, z: 0, rx: 6, rz: 4 }, { type: 'sommet', nom: 'Sommet', x: 10, z: 0, rx: 6, rz: 5 }],
+};
+
+// Les maquettes validées par Corentin (outils/maquette-iles/iles.json).
+interface Maquette { id: string; nom: string; contour: [number, number][]; reliefs: [Bosse['type'], string, number, number, number, number][]; elements: [string, string, number, number][] }
+const maquettes = (JSON.parse(readFileSync('outils/maquette-iles/iles.json', 'utf8')) as { iles: Maquette[] }).iles;
+const terrainDe = (m: Maquette): Terrain => ({ contour: m.contour, reliefs: m.reliefs.map(([type, nom, x, z, rx, rz]) => ({ type, nom, x, z, rx, rz })) });
+
+test('sol : plat hors des bosses, et sans terrain', () => {
+  assert.equal(hauteurSol(carre, 0, 15), 0);
+  assert.equal(hauteurSol(null, 3, 3), 0);
+});
+
+test('sol : une colline monte jusqu’à sa hauteur au centre, un sommet bien plus haut', () => {
+  assert.equal(hauteurSol(carre, -10, 0), R.colline);
+  assert.equal(hauteurSol(carre, 10, 0), R.sommet);
+  assert.ok(R.sommet > R.colline * 2);
+});
+
+test('sol : la pente est douce (pas de marche), et le bord d’une bosse rejoint le plat', () => {
+  let avant = hauteurSol(carre, -10, 0);
+  for (let x = -10; x <= -3.9; x += 0.1) {
+    const h = hauteurSol(carre, x, 0);
+    assert.ok(h <= avant + 1e-9, 'la colline ne remonte pas en s’éloignant du centre');
+    assert.ok(avant - h < 0.12, `pas de marche à x=${x.toFixed(1)}`);
+    avant = h;
+  }
+  assert.ok(hauteurSol(carre, -4.05, 0) < 0.01);
+});
+
+test('terre : dedans, dehors, et distance au rivage', () => {
+  assert.equal(surTerre(carre, 0, 0), true);
+  assert.equal(surTerre(carre, 25, 0), false);
+  assert.ok(Math.abs(distanceRivage(carre, 15, 0) - 5) < 1e-9);
+  assert.ok(Math.abs(distanceRivage(carre, 23, 0) + 3) < 1e-9);
+});
+
+test('terre : le personnage ne va pas dans l’eau, il reste à la marge du rivage', () => {
+  const p = resterSurTerrain(carre, { x: 30, z: 3 }, 1);
+  assert.ok(Math.abs(p.x - 19) < 1e-6 && Math.abs(p.z - 3) < 1e-6);
+  const q = resterSurTerrain(carre, { x: 19.6, z: -4 }, 1); // sur terre, mais trop près du bord
+  assert.ok(Math.abs(q.x - 19) < 1e-6);
+  assert.deepEqual(resterSurTerrain(carre, { x: 2, z: 2 }, 1), { x: 2, z: 2 });
+});
+
+test('sommet : on le contourne (cœur infranchissable), mais on marche sur le bas de ses pentes', () => {
+  const p = contournerSommets(carre, { x: 10.5, z: 0.2 });
+  assert.equal(dansSommet(carre, p.x, p.z), false);
+  assert.ok(hauteurSol(carre, p.x, p.z) > 0, 'on est sur la pente');
+  const bas = { x: 10 + 6 * 0.8, z: 0 }; // sur la pente, hors du cœur
+  assert.deepEqual(contournerSommets(carre, bas), bas);
+});
+
+test('colline : on la traverse', () => {
+  assert.deepEqual(tenirSurTerrain(carre, { x: -10, z: 0 }), { x: -10, z: 0 });
+});
+
+test('maquettes : sur chaque île, tout point du large est ramené sur la terre ferme, hors des sommets', () => {
+  for (const m of maquettes) {
+    const t = terrainDe(m), marge = REGLES.monde.margeBord;
+    for (let x = -60; x <= 60; x += 3) for (let z = -45; z <= 45; z += 3) {
+      const p = tenirSurTerrain(t, { x, z });
+      assert.ok(distanceRivage(t, p.x, p.z) >= marge - 0.05, `${m.nom} : (${x}, ${z}) → (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) trop près de l’eau`);
+    }
+  }
+});
+
+test('maquettes : un point déjà bien placé ne bouge pas', () => {
+  for (const m of maquettes) {
+    const t = terrainDe(m);
+    for (let x = -50; x <= 50; x += 2.5) for (let z = -40; z <= 40; z += 2.5) {
+      if (distanceRivage(t, x, z) < REGLES.monde.margeBord + 0.01 || dansSommet(t, x, z, REGLES.monde.rayonPerso)) continue;
+      assert.deepEqual(tenirSurTerrain(t, { x, z }), { x, z }, m.nom);
+    }
+  }
+});
+
+test('maquettes : les bâtiments, objets et personnages sont sur la terre et hors du cœur des sommets', () => {
+  for (const m of maquettes) {
+    const t = terrainDe(m);
+    for (const [type, nom, x, z] of m.elements) {
+      if (type === 'pont' || type === 'quai') { assert.ok(distanceRivage(t, x, z) > -3, `${m.nom} : ${nom} est trop loin de la côte`); continue; }
+      assert.ok(surTerre(t, x, z), `${m.nom} : ${nom} est dans l’eau`);
+      assert.equal(dansSommet(t, x, z), false, `${m.nom} : ${nom} est dans un sommet`);
+    }
+  }
+});
