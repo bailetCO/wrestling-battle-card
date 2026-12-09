@@ -1635,7 +1635,7 @@ export const SERIE_CLASSIQUE: EntreeClassique[] = [
 ];
 // Cartes classiques dans les boosters ordinaires (Corentin, 03/12/2026) : toute l'année, une chance par booster qu'une
 // de ses cartes soit remplacée par une carte classique, en priorité une que le joueur n'a pas.
-// Chances montées le 07/12/2026 (Corentin) : classique 20 %, rare 40 %, épique 55 %.
+// Chances montées le 07/12/2026 (Corentin) : classique 25 %, rare 50 %, épique 75 % (avant 20/40/55).
 export const CHANCES_CLASSIQUE = { classique: 0.25, rare: 0.5, epique: 0.75 }; // 25/50/75 % (Corentin, 07/12/2026 ; avant 20/40/55)
 // Niveau de départ des cartes classiques avant le 07/12/2026 (migration de la sauvegarde : elles gardent leur niveau).
 export const ANCIEN_DEPART_CLASSIQUE: Record<string, 'champion' | 'legendaire'> = {
