@@ -23,6 +23,9 @@ après chaque modification.
   Parrainage (`parrainages/<filleul>`) : un nouveau joueur avec un vrai compte désigne son parrain,
   une seule fois. Amitiés (`amities/<joueur>_<ami>`) : un joueur existant qui ouvre le lien d'un ami
   le prévient. Lisibles par les joueurs connectés, jamais modifiées ni effacées.
+  Compteur de la bêta 2.0 (`betaTesteurs/<joueur>`, 10/12/2026) : une fiche par identifiant (heure du serveur, vrai
+  compte oui/non), créée une seule fois par son propriétaire, jamais modifiée ; la liste ne se lit pas. Le total est
+  compté par le serveur (`compterJoueurs`) dans `reglages/communaute` (`testeursBeta`). Rien à régler dans la console.
 
 ## Comptes joueurs : réglages à faire une fois dans la console Firebase
 
