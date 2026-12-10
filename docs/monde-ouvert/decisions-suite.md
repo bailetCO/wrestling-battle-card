@@ -2179,3 +2179,12 @@ Malik attaque aux jambes dans le monde). Les niveaux du cerveau s'en sont trouv�
   envoyé : `3d-eric-blackout.json` (il attend la fiche 4 vues).
 - Règle demandée : « Si le joueur possède la carte ainsi que l'avatar d'Eric, il pourra changer gratuitement le skin. »
   À préciser avec Corentin (quel skin, où il se change) avant de coder. Pas encore dans le jeu.
+- Réponses de Corentin (QCM, 10/12/2026) :
+  - Le skin Blackout sert **à la carte d'Eric** : le joueur ne peut l'utiliser que s'il a débloqué la carte. **La carte
+    suffit** (pas d'avatar à posséder en plus), et le changement est gratuit.
+  - Il se change **aux deux endroits** : au casier des tenues du Vestiaire et sur la fiche de la carte.
+  - Mots de Corentin : « pour le skin du gardien du vestiaire, il faudrait lui trouver une place utile dans une autre
+    île et l'intégrer avec un petit rôle, juste un message informatif pour l'instant ». Lecture de Claude (à confirmer) :
+    Eric en tenue Blackout apparaît aussi comme personnage sur une autre île, avec un simple message d'information ;
+    le gardien du Vestiaire garde sa tenue bleu nuit. Île et message à proposer quand le modèle sera livré.
+  - Rien n'est codé tant que le modèle 3D n'est pas livré.
