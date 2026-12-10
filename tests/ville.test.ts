@@ -138,6 +138,20 @@ test('bords fermés : ni dans l’eau, ni au nord de l’autoroute barrée, ni p
   assert.ok(NY.barriere.l >= Math.max(...NY.terrain.contour.map(([x]) => x)) - Math.min(...NY.terrain.contour.map(([x]) => x)), 'la barrière va d’un bord à l’autre');
 });
 
+test('Broadway : la seule avenue en diagonale, libre d’un bout à l’autre, par Madison Square, Times Square et Columbus Circle', () => {
+  const tr = V.broadway.trace;
+  assert.ok(tr.some(([x, z]) => Math.abs(x - V.parc.x1) < 1 && Math.abs(z - V.parc.z2) < 1), 'elle passe par Columbus Circle, le coin sud-ouest du parc');
+  assert.ok(tr[0][0] > tr[tr.length - 1][0] && tr[0][1] > tr[tr.length - 1][1], 'elle monte vers le nord-ouest');
+  for (let i = 1; i < tr.length; i++) for (let k = 0; k <= 60; k++) {
+    const x = tr[i - 1][0] + ((tr[i][0] - tr[i - 1][0]) * k) / 60, z = tr[i - 1][1] + ((tr[i][1] - tr[i - 1][1]) * k) / 60;
+    assert.equal(solVille(NY, x, z), 'chaussee', `Broadway en (${x.toFixed(0)}, ${z.toFixed(0)})`);
+    assert.ok(libre(x, z) && atteint(x, z), `Broadway coupée en (${x.toFixed(0)}, ${z.toFixed(0)})`);
+    for (const b of NY.immeubles) assert.ok(Math.abs(x - b.x) > b.l / 2 + 2 || Math.abs(z - b.z) > b.p / 2 + 2, 'aucun immeuble sur Broadway');
+  }
+  const flatiron = NY.immeubles.find((b) => b.nom === 'Flatiron Building')!;
+  assert.ok(Math.hypot(flatiron.x - (-6.5), flatiron.z - 63) < 12, 'le Flatiron est au bord de Broadway, à Madison Square');
+});
+
 test('un quai, pas une plage : le sol ne descend pas vers l’eau', () => {
   const [g] = largeurTerre(NY.terrain.contour, 0)!;
   assert.equal(hauteurMarche(NY.terrain, g - 1, 0), 0);

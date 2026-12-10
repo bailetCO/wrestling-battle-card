@@ -5,6 +5,7 @@
 
 import { REGLES } from './config';
 import { decorVille, type Ville } from './ville';
+import { vitesseTrottinette } from './trottinette';
 import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
@@ -14,12 +15,12 @@ export const nouveauPersonnage = (): Personnage => ({ x: 0, z: 0, angle: 0, vite
 
 // Doigt : écart en pixels écran (dx vers la droite, dy vers le bas). Renvoie la direction dans le monde (x vers
 // l'est, z vers le sud, comme Three.js) et la vitesse voulue, en mètres par seconde.
-export function intention(dx: number, dy: number): { dirX: number; dirZ: number; vitesse: number } {
+export function intention(dx: number, dy: number, trottinette = false): { dirX: number; dirZ: number; vitesse: number } {
   const R = REGLES.monde;
   const d = Math.hypot(dx, dy);
   if (d < R.glisserMin) return { dirX: 0, dirZ: 0, vitesse: 0 };
   const part = Math.min(1, (d - R.glisserMin) / (R.glisserCourse - R.glisserMin));
-  const vitesse = R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
+  const vitesse = trottinette ? vitesseTrottinette(part) : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
   return { dirX: dx / d, dirZ: dy / d, vitesse };
 }
 
@@ -44,10 +45,10 @@ export function ecartAngle(de: number, vers: number): number {
 // Il se tourne vers où il va, vite mais pas instantanément (rotationMax radians par seconde).
 // `disque` : le garder sur le disque de l'île sans relief (rayonIle). Un lieu qui a son propre bord (la côte d'une
 // île en relief, les murs d'une salle) s'en charge lui-même : une île en relief est bien plus grande que ce disque.
-export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true): Personnage {
+export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true, trottinette = false): Personnage {
   const R = REGLES.monde;
   const t = Math.min(Math.max(dt, 0), R.pasMax);
-  const v = intention(dx, dy);
+  const v = intention(dx, dy, trottinette);
   if (!v.vitesse) return { ...p, vitesse: 0 };
   const pas0 = { x: p.x + v.dirX * v.vitesse * t, z: p.z + v.dirZ * v.vitesse * t }, pos = disque ? resterSurIle(pas0) : pas0;
   const cible = Math.atan2(v.dirX, v.dirZ); // 0 = face au sud (vers la caméra), comme un modèle 3D posé par défaut
@@ -283,10 +284,17 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 }
 
 // Avancer en tenant compte des maisons.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
-  const q = avancer(p, dx, dy, dt, !limite); // le bord du lieu (côte, murs) est tenu par collisionner
-  const pos = collisionner(q, batiments, limite, decor);
-  return { ...q, x: pos.x, z: pos.z };
+// `trottinette` : le joueur roule (src/moteur/trottinette.ts) : il va plus vite, et s'arrête aux mêmes obstacles.
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = [], trottinette = false): Personnage {
+  // À grande vitesse, le déplacement d'une image est fait en plusieurs petits pas : on ne saute pas par-dessus un mur.
+  const pas = trottinette ? REGLES.monde.trottinette.pas : 1, t = Math.min(Math.max(dt, 0), REGLES.monde.pasMax) / pas;
+  let q = p;
+  for (let i = 0; i < pas; i++) {
+    q = avancer(q, dx, dy, t, !limite, trottinette); // le bord du lieu (côte, murs) est tenu par collisionner
+    const pos = collisionner(q, batiments, limite, decor);
+    q = { ...q, x: pos.x, z: pos.z };
+  }
+  return q;
 }
 
 // ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------

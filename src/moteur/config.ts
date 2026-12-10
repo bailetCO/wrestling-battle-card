@@ -1911,7 +1911,7 @@ export const REGLES = {
       },
       squares: [
         { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
-        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: -10, z: -9 },
+        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: -10, z: 9 },
       ],
       quartiers: [
         { nom: 'Harlem', jusqua: -180, min: 5, max: 9 },
@@ -1922,11 +1922,16 @@ export const REGLES = {
       ],
       gratteCiels: [
         { nom: 'Empire State Building', x: 10, z: 27, h: 44, fleche: 9 },
-        { nom: 'Chrysler Building', x: 31, z: -9, h: 36, fleche: 8 },
-        { nom: 'Rockefeller Center', x: -10, z: -27, h: 32, fleche: 0 },
+        { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },
+        { nom: 'Rockefeller Center', x: -8, z: -9, h: 32, fleche: 0 },
         { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
-        { nom: 'Flatiron Building', x: -10, z: 63, h: 20, fleche: 0 },
+        { nom: 'Flatiron Building', x: -14, z: 63, h: 20, fleche: 0 },
       ],
+      // Broadway (Corentin, 10/12/2026) : la seule avenue en diagonale. Au sud d'Union Square elle suit l'avenue du
+      // milieu ; puis elle coupe le quadrillage par Madison Square (le Flatiron), Times Square et Columbus Circle (le
+      // coin sud-ouest du parc), et rejoint une avenue de l'Upper West Side. `libre` : un immeuble à moins de
+      // `libre` mètres de son axe n'est pas construit (les petites places triangulaires de Broadway).
+      broadway: { nom: 'Broadway', trace: [[0, 99], [-21, -36], [-42, -126]] as [number, number][], libre: 3.3 },
       barriere: { z: -234, epaisseur: 1.5 },
       // La barrière de chantier d'un pont ou d'un tunnel, en travers de la rue : à `pont` mètres de la rive devant
       // un pont, à `tunnel` mètres devant un tunnel (la place de son entrée de béton). On ne passe pas derrière.
@@ -1935,6 +1940,10 @@ export const REGLES = {
       tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
       depart: { x: 0, z: 240 },
     },
+    // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
+    // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
+    // la marche), `rapide` au grand glissement (à la place de la course).
+    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette' },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.

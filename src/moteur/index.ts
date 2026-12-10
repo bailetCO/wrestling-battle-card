@@ -23,6 +23,7 @@ export * from './coureur';
 export * from './objets-collection';
 export * from './carte-monde';
 export * from './ville';
+export * from './trottinette';
 export * from './maman-coco';
 export * from './papa-coco';
 export * from './toto';

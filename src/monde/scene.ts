@@ -32,6 +32,7 @@ import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { solidesVille } from '../moteur/ville';
+import { peutRouler } from '../moteur/trottinette';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerPiste, estDeLaPiste } from './piste';
@@ -40,7 +41,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number 
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -810,6 +811,20 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const nez = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.18, 0.3), new THREE.MeshStandardMaterial({ color: C.blanc }));
   nez.position.set(0, 1.35, 0.36);
   corps.add(capsule, nez);
+  // La trottinette électrique du joueur (règles : src/moteur/trottinette.ts) : un plateau, deux roues, une colonne et
+  // son guidon. Provisoire, en formes simples. Cachée tant qu'il est à pied.
+  const trottinette = new THREE.Group();
+  {
+    const noir = new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.6 }), vif = new THREE.MeshStandardMaterial({ color: C.or, roughness: 0.5 });
+    const piece = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; trottinette.add(o); return o; };
+    piece(new THREE.BoxGeometry(0.34, 0.07, 1.25), vif, 0, 0.2, 0);
+    for (const z of [-0.68, 0.68]) piece(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 14), noir, 0, 0.17, z).rotation.z = Math.PI / 2;
+    piece(new THREE.CylinderGeometry(0.045, 0.045, 1.25, 8), noir, 0, 0.8, 0.6).rotation.x = -0.12;
+    piece(new THREE.BoxGeometry(0.8, 0.07, 0.07), noir, 0, 1.42, 0.53);
+  }
+  trottinette.visible = false;
+  corps.add(trottinette);
+  let roule = false; // le joueur est sur sa trottinette
   corps.scale.setScalar(E);
   corps.position.y = SOL;
   corps.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
@@ -973,6 +988,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    if (!peutRouler(lieu)) { roule = false; trottinette.visible = false; } // on range la trottinette en quittant la ville
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
@@ -1172,7 +1188,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
-    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles);
+    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles, roule);
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
@@ -1180,14 +1196,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;
-    const saut = (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
+    const saut = (perso.vitesse && !roule ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0) + (roule ? 0.24 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     capsule.position.y = 0.9 + saut;
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
     if (pantinJoueur && !tenu()) {
-      pasJoueur = perso.vitesse ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
-      poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse));
+      pasJoueur = perso.vitesse && !roule ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
+      poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse && !roule)); // sur la trottinette, il se tient droit
     }
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
@@ -1447,6 +1463,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
+    rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; return roule; },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
     holo(e: HTMLElement | null, pres: string | null = null) {
       if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();

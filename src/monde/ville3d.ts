@@ -55,7 +55,7 @@ export function dessinerVille(v: Ville, o: OutilsVille) {
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const a = coins[j * (nx + 1) + i], b = coins[j * (nx + 1) + i + 1], d = coins[(j + 1) * (nx + 1) + i], e = coins[(j + 1) * (nx + 1) + i + 1];
       if (!a.dedans && !b.dedans && !d.dedans && !e.dedans) continue;
-      const cx = x0 + (i + 0.5) * M, cz = z0 + (j + 0.5) * M, quoi = solVille(v, cx, cz);
+      const cx = x0 + (i + 0.5) * M, cz = z0 + (j + 0.5) * M, quoi = solVille(v, cx, cz, V, true); // Broadway est posé par-dessus, en ruban
       c.set(quoi === 'parc' ? COUL.parc : quoi === 'trottoir' ? COUL.trottoir : quoi === 'chaussee' ? COUL.chaussee : COUL.quai);
       if (quoi === 'parc') c.lerp(butte, Math.min(1, o.haut(cx, cz) / REGLES.monde.relief.colline) * 0.6);
       else if (quoi !== 'trottoir') c.offsetHSL(0, 0, ((i * 7 + j * 13) % 5) * 0.004); // un bitume pas tout à fait uni
@@ -71,14 +71,15 @@ export function dessinerVille(v: Ville, o: OutilsVille) {
   }
 
   // ---------- Les volumes en série : une liste de boîtes (centre, taille, couleur), dessinées d'un coup ----------
-  interface Boite { x: number; y: number; z: number; l: number; h: number; p: number; c: number }
+  interface Boite { x: number; y: number; z: number; l: number; h: number; p: number; c: number; a?: number } // a : tournée autour de la verticale
+  const HAUT = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
   const boites: Boite[] = [], plates: Boite[] = []; // `plates` : les marques au sol, sans ombre
-  const boite = (x: number, y: number, z: number, l: number, h: number, p: number, c: number, liste = boites) => { liste.push({ x, y, z, l, h, p, c }); };
+  const boite = (x: number, y: number, z: number, l: number, h: number, p: number, c: number, liste = boites, a = 0) => { liste.push({ x, y, z, l, h, p, c, a }); };
   const serie = (liste: Boite[], ombres: boolean, facade?: THREE.Texture) => {
     if (!liste.length) return;
     const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), matiere({ color: 0xffffff, ...(facade ? { map: facade, roughness: 0.8 } : {}) }), liste.length), mx = new THREE.Matrix4(), c = new THREE.Color();
     liste.forEach((b, i) => {
-      mx.makeScale(b.l, b.h, b.p).setPosition(b.x, o.sol + b.y + b.h / 2, b.z);
+      mx.compose(new THREE.Vector3(b.x, o.sol + b.y + b.h / 2, b.z), q.setFromAxisAngle(HAUT, b.a ?? 0), new THREE.Vector3(b.l, b.h, b.p));
       m.setMatrixAt(i, mx); m.setColorAt(i, c.set(b.c));
     });
     m.castShadow = ombres; m.receiveShadow = true;
@@ -119,7 +120,33 @@ export function dessinerVille(v: Ville, o: OutilsVille) {
   // Les marques au sol : une ligne jaune en pointillé au milieu de chaque avenue et de chaque rue, et un passage
   // piéton à chaque carrefour.
   const rues = ruesDe();
-  const chaussee = (x: number, z: number) => solVille(v, x, z) === 'chaussee';
+  const chaussee = (x: number, z: number) => solVille(v, x, z, V, true) === 'chaussee';
+  // Broadway : un ruban de bitume posé en diagonale par-dessus le quadrillage (en petits tronçons), sa ligne jaune.
+  {
+    const pos: number[] = [], idx: number[] = [];
+    let n0 = 0;
+    v.diagonale.slice(1).forEach(([bx, bz], i) => {
+      const [ax, az] = v.diagonale[i], long = Math.hypot(bx - ax, bz - az), n = Math.ceil(long / 1.5), ux = (bx - ax) / long, uz = (bz - az) / long;
+      for (let k = 0; k <= n; k++) {
+        const x = ax + ux * long * (k / n), z = az + uz * long * (k / n);
+        pos.push(x - uz * demi, o.sol + 0.012, z + ux * demi, x + uz * demi, o.sol + 0.012, z - ux * demi);
+        if (k < n) idx.push(n0 + k * 2, n0 + k * 2 + 2, n0 + k * 2 + 1, n0 + k * 2 + 1, n0 + k * 2 + 2, n0 + k * 2 + 3);
+      }
+      n0 += (n + 1) * 2;
+      for (let d = 2; d < long; d += 4.5) {
+        const x = ax + ux * d, z = az + uz * d;
+        if (!chaussee(x, z)) boite(x, 0.008, z, 0.18, 0.02, 2.2, COUL.marque, plates, Math.atan2(ux, uz));
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    if (g.getAttribute('normal').getY(0) < 0) { g.setIndex(idx.reverse()); g.computeVertexNormals(); }
+    const m = new THREE.Mesh(g, matiere({ color: COUL.chaussee, roughness: 0.95 }));
+    m.receiveShadow = true;
+    o.ajouter(m);
+  }
   for (const a of V.avenues) for (let z = z0 + 1.5; z < z1; z += 4.5) if (chaussee(a, z) && !rues.some((r) => Math.abs(r - z) < demi + 0.5)) boite(a, 0.005, z, 0.18, 0.02, 2.2, COUL.marque, plates);
   for (const r of rues) for (let x = x0 + 1.5; x < x1; x += 4.5) if (chaussee(x, r) && !V.avenues.some((a) => Math.abs(a - x) < demi + 0.5)) boite(x, 0.005, r, 2.2, 0.02, 0.18, COUL.marque, plates);
   for (const r of rues) for (const a of V.avenues) {
