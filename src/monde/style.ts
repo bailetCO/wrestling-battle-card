@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from './peint';
 import { REGLES } from '../moteur/config';
-import { decorRefait } from '../moteur/camera-suivi';
+import { carreVoulu, fluiditeSuivante, type Fluidite } from '../moteur/camera-suivi';
 import { decorDuLieu, type Lieu } from '../moteur/monde';
 
 const REGLAGES = REGLES.monde.style;
@@ -214,12 +214,101 @@ export function silhouetter(g: THREE.Object3D) {
   }
 }
 
+// ---------- La ville refaite autour du joueur ----------
+interface Carre { cx: number; cz: number; batis: { s: THREE.InstancedMesh; i: number; m: THREE.Matrix4; c: number }[]; arbres: { i: number; tronc: THREE.Matrix4; r1: THREE.Matrix4; r2: THREE.Matrix4 }[]; objets: THREE.Mesh[] | null; triangles?: number }
+let ville: { carres: Map<string, Carre>; troncs: THREE.InstancedMesh | null; ramures: THREE.InstancedMesh | null; decor: THREE.Group; sol: number; vu: number; premier: boolean } | null = null;
+const VIDE = new THREE.Matrix4().makeScale(0, 0, 0), VP = new THREE.Vector3(), VQ = new THREE.Quaternion(), VS = new THREE.Vector3();
+
+function construireCarre(c: Carre) {
+  if (!ville) return;
+  const L = new Lot();
+  for (const b of c.batis) {
+    b.m.decompose(VP, VQ, VS);
+    const y0 = VP.y - VS.y / 2;
+    immeuble(L.placer(VP.x, VP.z, -2 * Math.atan2(VQ.y, VQ.w) * 2 / Math.PI, y0), VS.x, VS.y, VS.z, b.c, y0 - ville.sol < 0.6, VP.x * 7 + VP.z * 13 + y0);
+    b.s.setMatrixAt(b.i, VIDE); b.s.instanceMatrix.needsUpdate = true;
+  }
+  for (const a of c.arbres) {
+    a.tronc.decompose(VP, VQ, VS);
+    const pied = VP.y - VS.y / 2, x = VP.x, z = VP.z, fut = VS.y;
+    a.r1.decompose(VP, VQ, VS);
+    feuillu(L.placer(x, z, hasard(x + z) * 4, pied), fut * 2, VS.x, x * 3.3 + z * 1.7);
+    ville.troncs!.setMatrixAt(a.i, VIDE); ville.ramures!.setMatrixAt(a.i * 2, VIDE); ville.ramures!.setMatrixAt(a.i * 2 + 1, VIDE);
+  }
+  if (c.arbres.length) ville.troncs!.instanceMatrix.needsUpdate = ville.ramures!.instanceMatrix.needsUpdate = true;
+  const { decor, lueur, triangles } = L.finir();
+  c.triangles = Math.round(triangles);
+  c.objets = [decor, lueur].filter((o): o is THREE.Mesh => !!o);
+  c.objets.forEach((o) => ville!.decor.add(o));
+}
+function libererCarre(c: Carre) {
+  if (!ville || !c.objets) return;
+  for (const b of c.batis) { b.s.setMatrixAt(b.i, b.m); b.s.instanceMatrix.needsUpdate = true; }
+  for (const a of c.arbres) { ville.troncs!.setMatrixAt(a.i, a.tronc); ville.ramures!.setMatrixAt(a.i * 2, a.r1); ville.ramures!.setMatrixAt(a.i * 2 + 1, a.r2); }
+  if (c.arbres.length) ville.troncs!.instanceMatrix.needsUpdate = ville.ramures!.instanceMatrix.needsUpdate = true;
+  for (const o of c.objets) { ville.decor.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
+  c.objets = null;
+}
+/** Autour du joueur : on construit les carrés proches (un par passage, tous à l'arrivée), on libère les lointains. */
+function majVille(s: number, x: number, z: number) {
+  if (!ville || (!ville.premier && s - ville.vu < REGLAGES.cadence)) return;
+  ville.vu = s;
+  const rayon = NIVEAUX[fluidite.niveau].rayon;
+  let construit = false, change = false;
+  for (const c of ville.carres.values()) {
+    const quoi = carreVoulu(Math.hypot(c.cx - x, c.cz - z), !!c.objets, rayon);
+    if (quoi === 'liberer') { libererCarre(c); change = true; }
+    else if (quoi === 'construire' && (ville.premier || !construit) && (c.batis.length || c.arbres.length)) { construireCarre(c); construit = true; }
+  }
+  ville.premier = false;
+  if (construit || change) (window as unknown as { __styleVille?: unknown }).__styleVille = { carres: [...ville.carres.values()].filter((c) => c.objets).length, triangles: [...ville.carres.values()].reduce((t, c) => t + (c.objets ? c.triangles ?? 0 : 0), 0) }; // pour les mesures
+}
+
+// ---------- La sécurité fluidité ----------
+const NIVEAUX = REGLAGES.fluidite.niveaux;
+let fluidite: Fluidite = { niveau: 0, lentes: 0 };
+let outils: { rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight } | null = null;
+const fenetre = { debut: -1, images: 0, avant: -1, repos: 0 };
+/** `window.__styleFixe` (photos, mesures) : le niveau ne bouge pas. */
+const fige = () => !!(window as unknown as { __styleFixe?: boolean }).__styleFixe;
+function appliquerNiveau() {
+  if (!outils) return;
+  const n = NIVEAUX[fluidite.niveau];
+  outils.soleil.castShadow = n.ombres > 0;
+  if (n.ombres > 0) ombres(outils.soleil, n.ombres, 3);
+  const pixels = Math.min(window.devicePixelRatio || 1, n.pixels);
+  if (outils.rendu.getPixelRatio() !== pixels) outils.rendu.setPixelRatio(pixels);
+  (window as unknown as { __styleNiveau?: number }).__styleNiveau = fluidite.niveau;
+}
+function mesurer(s: number) {
+  const F = REGLAGES.fluidite;
+  if (!outils || fige()) return;
+  if (fenetre.avant >= 0 && s - fenetre.avant > 0.5) fenetre.debut = -1; // une pause (onglet caché, chargement) : on recommence la fenêtre
+  fenetre.avant = s;
+  if (s < fenetre.repos) return;
+  if (fenetre.debut < 0) { fenetre.debut = s; fenetre.images = 0; return; }
+  fenetre.images++;
+  if (s - fenetre.debut < F.fenetre) return;
+  const suite = fluiditeSuivante(fluidite, fenetre.images / (s - fenetre.debut));
+  fenetre.debut = -1;
+  if (suite.niveau !== fluidite.niveau) { fluidite = suite; appliquerNiveau(); fenetre.repos = s + F.attente; } else fluidite = suite;
+}
+
 // ---------- Ce que le monde appelle ----------
 /** À chaque image : l'heure, pour les vagues. */
-export const animerStyle = (s: number) => { temps.value = s; };
+export function animerStyle(s: number, x: number, z: number) {
+  temps.value = s;
+  if (!outils) return; // style simple
+  mesurer(s);
+  majVille(s, x, z);
+}
 /** Le style simple : l'image d'avant (les sols peints s'éteignent, les ombres reprennent leur finesse). */
 export function oterStyle(rendu: THREE.WebGLRenderer, soleil: THREE.DirectionalLight) {
   force.value = 0; CACHE.visible = false;
+  ville = null; outils = null;
+  soleil.castShadow = true;
+  const pixels = Math.min(window.devicePixelRatio || 1, 2);
+  if (rendu.getPixelRatio() !== pixels) rendu.setPixelRatio(pixels);
   rendu.toneMapping = THREE.NoToneMapping; rendu.toneMappingExposure = 1;
   ombres(soleil, REGLAGES.ombresSimple, 1);
 }
@@ -232,7 +321,9 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
     // L'ambiance : couleurs chaudes et contrastées, ombres plus fines et plus douces.
     force.value = REGLAGES.peinture; CACHE.visible = !lieu.limite; // dans une salle (vue de haut), pas de silhouette
     rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = REGLAGES.exposition;
-    ombres(soleil, REGLAGES.ombres, 3);
+    ville = null; outils = { rendu, soleil };
+    appliquerNiveau();
+    fenetre.debut = -1; fenetre.repos = performance.now() / 1000 + REGLAGES.fluidite.attente; // le téléphone prépare le décor : on ne compte pas tout de suite
     if (lieu.limite) return; // une salle : l'ambiance seule
     TACHES ??= taches();
     decor.updateMatrixWorld(true);
@@ -255,35 +346,31 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
     // Le décor refait, rangé par carrés.
     const lots = new Map<string, Lot>(), M = REGLAGES.maille;
     const lot = (x: number, z: number) => { const k = `${Math.floor(x / M)}/${Math.floor(z / M)}`; let L = lots.get(k); if (!L) lots.set(k, L = new Lot()); return L; };
-    const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), MX = new THREE.Matrix4(), VIDE = new THREE.Matrix4().makeScale(0, 0, 0), teinte = new THREE.Color();
+    const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), MX = new THREE.Matrix4(), teinte = new THREE.Color();
 
     if (lieu.ville) {
-      const centres = [lieu.depart, ...REGLAGES.centresVille], dedans = (x: number, z: number) => decorRefait(x, z, centres);
+      // La ville : on note, carré par carré, les immeubles et les arbres du style simple ; ils sont refaits autour du
+      // joueur au fil de sa marche (majVille), et rendus aux volumes simples quand il s'éloigne.
+      const carres = new Map<string, Carre>();
+      const carre = (x: number, z: number) => { const i = Math.floor(x / M), k = Math.floor(z / M), cle = `${i}/${k}`; let c = carres.get(cle); if (!c) carres.set(cle, c = { cx: (i + 0.5) * M, cz: (k + 0.5) * M, batis: [], arbres: [], objets: null }); return c; };
       const series = pieces.filter((m): m is THREE.InstancedMesh => (m as THREE.InstancedMesh).isInstancedMesh);
       for (const s of series) { // les immeubles : les séries qui portent le carreau de fenêtres
         if (s.geometry.type !== 'BoxGeometry' || !(s.material as THREE.MeshStandardMaterial).map) continue;
         for (let i = 0; i < s.count; i++) {
           s.getMatrixAt(i, MX); MX.decompose(P, Q, S);
-          if (!dedans(P.x, P.z) || S.x < 2 || S.z < 2) continue;
+          if (S.x < 2 || S.z < 2) continue;
           s.getColorAt(i, teinte);
-          const y0 = P.y - S.y / 2;
-          immeuble(lot(P.x, P.z).placer(P.x, P.z, -2 * Math.atan2(Q.y, Q.w) * 2 / Math.PI, y0), S.x, S.y, S.z, teinte.getHex(), y0 - sol < 0.6, P.x * 7 + P.z * 13 + y0);
-          s.setMatrixAt(i, VIDE);
+          carre(P.x, P.z).batis.push({ s, i, m: MX.clone(), c: teinte.getHex() });
         }
-        s.instanceMatrix.needsUpdate = true;
       }
       const ramures = series.find((s) => s.geometry.type === 'IcosahedronGeometry'), troncs = series.find((s) => s.geometry.type === 'CylinderGeometry' && ramures && s.count * 2 === ramures.count);
-      if (ramures && troncs) {
-        for (let i = 0; i < troncs.count; i++) {
-          troncs.getMatrixAt(i, MX); MX.decompose(P, Q, S);
-          if (!dedans(P.x, P.z)) continue;
-          const pied = P.y - S.y / 2, x = P.x, z = P.z, fut = S.y;
-          ramures.getMatrixAt(i * 2, MX); MX.decompose(P, Q, S);
-          feuillu(lot(x, z).placer(x, z, hasard(x + z) * 4, pied), fut * 2, S.x, x * 3.3 + z * 1.7);
-          troncs.setMatrixAt(i, VIDE); ramures.setMatrixAt(i * 2, VIDE); ramures.setMatrixAt(i * 2 + 1, VIDE);
-        }
-        troncs.instanceMatrix.needsUpdate = ramures.instanceMatrix.needsUpdate = true;
+      if (ramures && troncs) for (let i = 0; i < troncs.count; i++) {
+        troncs.getMatrixAt(i, MX); const tronc = MX.clone();
+        ramures.getMatrixAt(i * 2, MX); const r1 = MX.clone();
+        ramures.getMatrixAt(i * 2 + 1, MX);
+        carre(tronc.elements[12], tronc.elements[14]).arbres.push({ i, tronc, r1, r2: MX.clone() });
       }
+      ville = { carres, troncs: troncs ?? null, ramures: ramures ?? null, decor, sol, vu: -1, premier: true };
     } else {
       // Les arbres des îles : on cache les pièces de l'arbre du jeu, on pose l'arbre modelé au même endroit.
       for (const o of decorDuLieu(lieu)) {

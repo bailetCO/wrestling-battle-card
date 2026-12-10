@@ -161,13 +161,29 @@ test('Caméra de suivi : partout sur les îles, dans toutes les directions, le r
   }
 });
 
-test('style du monde : le robot garde le style simple ; à New York, on refait près des points d\'arrivée', async () => {
-  const { styleDessine, decorRefait } = await import('../src/moteur/camera-suivi');
+test('style du monde : le robot garde le style simple ; en ville, un carré se construit près du joueur et se libère plus loin', async () => {
+  const { styleDessine, carreVoulu } = await import('../src/moteur/camera-suivi');
   assert.equal(styleDessine(reglagesMondeDefaut(), false), 'nouveau');
   assert.equal(styleDessine(reglagesMondeDefaut(), true), 'simple');
   assert.equal(styleDessine({ ...reglagesMondeDefaut(), style: 'simple' }, false), 'simple');
-  const centres = [{ x: 0, z: 0 }, { x: 200, z: 0 }];
-  assert.equal(decorRefait(10, 10, centres, 62), true);
-  assert.equal(decorRefait(100, 0, centres, 62), false);
-  assert.equal(decorRefait(190, 30, centres, 62), true);
+  assert.equal(carreVoulu(60, false, 100, 25), 'construire');
+  assert.equal(carreVoulu(110, false, 100, 25), null, 'trop loin : il reste en volumes simples');
+  assert.equal(carreVoulu(110, true, 100, 25), null, 'entre les deux : on ne touche à rien (pas de va-et-vient)');
+  assert.equal(carreVoulu(130, true, 100, 25), 'liberer');
+  assert.equal(carreVoulu(60, true, 100, 25), null);
+});
+
+test('sécurité fluidité : trois fenêtres lentes de suite font descendre d\'un niveau, jamais remonter', async () => {
+  const { fluiditeSuivante } = await import('../src/moteur/camera-suivi');
+  const F = REGLES.monde.style.fluidite;
+  let f = { niveau: 0, lentes: 0 };
+  f = fluiditeSuivante(f, F.seuil - 5); f = fluiditeSuivante(f, F.seuil - 5);
+  assert.deepEqual(f, { niveau: 0, lentes: 2 });
+  assert.deepEqual(fluiditeSuivante(f, 60), { niveau: 0, lentes: 0 }, 'une fenêtre fluide remet le compte à zéro');
+  f = fluiditeSuivante(f, 20);
+  assert.deepEqual(f, { niveau: 1, lentes: 0 });
+  assert.deepEqual(fluiditeSuivante(f, 60), { niveau: 1, lentes: 0 }, 'on ne remonte pas');
+  for (let i = 0; i < 40; i++) f = fluiditeSuivante(f, 5);
+  assert.equal(f.niveau, F.niveaux.length - 1, 'jamais au-delà du dernier niveau');
+  assert.ok(F.niveaux.every((n, i) => i === 0 || (n.rayon <= F.niveaux[i - 1].rayon && n.ombres <= F.niveaux[i - 1].ombres && n.pixels <= F.niveaux[i - 1].pixels)), 'chaque niveau est plus léger que le précédent');
 });

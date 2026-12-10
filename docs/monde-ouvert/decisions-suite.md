@@ -378,3 +378,12 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   Mesuré : Île principale ≈ 74 000 triangles de décor refait, Île des Lutteurs ≈ 105 000. Photo :
   `photos/style-essai/archipel-etape2.jpg`. Non refaits : stands de foire, panneaux, boîtes aux lettres, sommets,
   entrées de pont, personnages sans modèle.
+- **Étapes 3 et 4 faites (New York entier, sécurité fluidité)** : la ville est refaite autour du joueur, carré de 40 m par
+  carré (construit à moins de 100 m, rendu aux volumes simples au-delà de 125 m, un carré toutes les 0,12 s au plus) :
+  `majVille`, règle `carreVoulu`. Autour de la tour : 15 carrés, ≈ 225 000 triangles. Sécurité : `fluiditeSuivante`, quatre
+  niveaux (rayon 100/75/55/40 m, ombres 2048/1024/éteintes, finesse d'image 2/2/1,5/1) ; trois fenêtres de 2 s sous
+  40 images/s font descendre d'un niveau, jamais remonter. Mesuré ici (machine sans carte graphique) : de 3-4 à 20 images/s
+  en trois niveaux, 225 000 → 103 000 triangles. Pour les photos et mesures : `window.__styleFixe` fige le niveau ;
+  `__styleNiveau`, `__styleVille` donnent l'état. Les anciens `rayonVille` et `centresVille` sont retirés.
+- **Reste** : étape 5 (intérieurs et meubles), puis fin de lot ; ce qui n'est pas refait dehors (stands, panneaux, sommets,
+  entrées de pont, personnages sans modèle, bâtiments à part de New York comme la tour).

@@ -1531,7 +1531,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     animerOuverture(maintenant);
-    animerStyle(performance.now() / 1000);
+    animerStyle(performance.now() / 1000, perso.x, perso.z);
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }
