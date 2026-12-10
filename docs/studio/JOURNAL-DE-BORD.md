@@ -356,3 +356,4 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 | Date | Qui | Ce qui a été ajouté |
 |---|---|---|
 | 10/12/2026 | Claude (conversation « monde ouvert »), à la demande de Corentin | Création du journal : identité, équipe, routines, 21 compétences, 24 erreurs et réparations, points fragiles, propositions, idées. Sources : `CLAUDE.md`, `README.md`, `IDEES.md`, `A_FAIRE.md`, cahier des charges, `docs/monde-ouvert/`, `.claude/skills/`, historique git depuis le 05/12/2026, journal de la conversation du 07 au 10/12/2026. À vérifier par Corentin : le nom du studio, et les lignes marquées « à vérifier ». |
+| 10/12/2026 | Claude (conversation « monde ouvert ») | Diaporama tiré du journal (12 diapositives) : https://claude.ai/artifact/HweTrog2Ei3boK4rdyDKUj. Le journal est pour l'instant sur la branche `monde-ouvert` seulement ; sa mise sur `main` (avec une ligne dans `CLAUDE.md`) attend l'accord de Corentin. |
