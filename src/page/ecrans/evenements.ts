@@ -18,6 +18,8 @@ import { icone } from './icones';
 import { bandeauTournoiNoel, etatBandeauNoel, ligneDecompteNoel } from './tournoi-noel';
 import { bandeauChampionnat, etatBandeauChampionnat } from './championnat';
 import { trierBannieres, type EtatBanniere } from '../ordre-bannieres';
+import { adresseBeta } from '../canal';
+import { BETA_MONDE_OUVERT } from '../../moteur';
 const IMG = import.meta.env?.BASE_URL ?? './';
 let liste: Evenement[] = [];
 let derniereLecture = 0;
@@ -91,6 +93,7 @@ let bannierePrecedente = 0;
 export function bandeauEvenement(): string {
   // Ordre (Corentin, 05/12/2026) : à récupérer, pas encore inscrit, en cours, déjà récupéré (src/page/ordre-bannieres.ts).
   const bannieres = trierBannieres([
+    { html: banniereBeta(), etat: 'a-recuperer' }, // toujours en premier : la nouveauté à montrer (10/12/2026)
     { html: banniereCadeau(), etat: etatCadeau() },
     { html: bandeauTournoiNoel(), etat: etatBandeauNoel() },
     { html: bandeauChampionnat(), etat: etatBandeauChampionnat() },
@@ -142,6 +145,20 @@ function banniereCadeau(): string {
       </div>
       ${statut === 'chargement' && essais >= 3 ? `<button class="lbe-statut chargement" type="button" data-evt-reessayer>${icone('statut-chargement')} Chargement… Réessayer</button>` : STATUTS[statut]}
     </div>`;
+}
+
+// Bêta 2.0 du monde ouvert (Corentin, 10/12/2026) : une bannière bien visible sur l'accueil qui mène à la démo
+// (…/beta/, partie d'essai à part : la vraie partie n'est pas touchée). Se coupe dans config.ts (BETA_MONDE_OUVERT).
+function banniereBeta(): string {
+  if (!BETA_MONDE_OUVERT.banniereAccueil) return '';
+  return `
+    <a class="lb-evenement lb-beta" href="${adresseBeta()}" style="--img-evt:url(${IMG}ui/fonds/avenir.webp)" aria-label="Nouveau : tester la bêta 2.0, le monde ouvert">
+      <div class="lbe-texte">
+        <span class="lbe-tag">Nouveau · Bêta 2.0</span>
+        <b class="wbc-o">Le monde ouvert</b>
+      </div>
+      <span class="lbe-statut compte">Tester →</span>
+    </a>`;
 }
 
 // Bannière d'un cadeau d'événement dans « Récompenses à ouvrir ».
