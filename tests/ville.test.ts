@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { TERRAINS } from '../src/monde/terrains';
 import { LIEUX } from '../src/monde/lieux';
-import { VILLE_NEW_YORK as NY, NEW_YORK } from '../src/monde/new-york';
+import { VILLE_NEW_YORK as NY } from '../src/monde/new-york';
+const NEW_YORK = LIEUX.newyork;
 import { aireContour, construireVille, decorVille, largeurTerre, ruesDe, solVille, solidesVille } from '../src/moteur/ville';
 import { collisionner, decorDuLieu, bordDe } from '../src/moteur/monde';
 import { distanceRivage, hauteurMarche, surTerre } from '../src/moteur/relief';
 
 const V = REGLES.monde.newYork, r = REGLES.monde.rayonPerso;
-const solides = solidesVille(NY), decor = decorDuLieu(NEW_YORK);
+const solides = [...solidesVille(NY), ...NEW_YORK.objets], decor = decorDuLieu(NEW_YORK);
 // Le joueur peut-il se tenir là ? (aucune collision ne le déplace)
 const libre = (x: number, z: number) => { const p = collisionner({ x, z }, solides, bordDe(NEW_YORK), decor); return Math.hypot(p.x - x, p.z - z) < 1e-6; };
 
@@ -33,7 +34,7 @@ const atteints = (() => {
 const atteint = (x: number, z: number) => atteints.has(`${Math.round(x / PAS)},${Math.round(z / PAS)}`);
 
 test('New York est un lieu du monde : une ville, pas une île', () => {
-  assert.equal(LIEUX.newyork, NEW_YORK);
+  assert.equal(Object.keys(LIEUX).at(-1), 'newyork', 'ajoutée après l’archipel');
   assert.equal(NEW_YORK.decor, 'ville');
   assert.ok(NEW_YORK.ville && NEW_YORK.terrain);
   assert.equal(NEW_YORK.terrain!.quai, V.bordQuai, 'la côte est un quai');
@@ -117,7 +118,7 @@ test('on marche partout : l’arrivée est libre, toutes les rues se rejoignent,
   }
   assert.ok(atteint(-14, -90) && atteint(13, -90) && atteint(0, -48), 'on entre dans Central Park, par ses allées');
   for (const l of NY.lacs) assert.ok(!atteint(l.x, l.z), `${l.nom} : on en fait le tour`);
-  for (const s of V.squares) assert.ok(atteint(s.x, s.z) || atteint(s.x + 1, s.z + 1), `${s.nom} : on y entre`);
+  for (const s of V.squares) { const q = NY.pates.find((k) => s.x >= k.x1 && s.x <= k.x2 && s.z >= k.z1 && s.z <= k.z2)!; assert.ok(atteint(q.x1 + 1, q.z1 + 1) || atteint(q.x2 - 1, q.z2 - 1), `${s.nom} : on y entre`); }
 });
 
 test('bords fermés : ni dans l’eau, ni au nord de l’autoroute barrée, ni par un pont ou un tunnel', () => {
@@ -150,6 +151,35 @@ test('Broadway : la seule avenue en diagonale, libre d’un bout à l’autre, p
   }
   const flatiron = NY.immeubles.find((b) => b.nom === 'Flatiron Building')!;
   assert.ok(Math.hypot(flatiron.x - (-6.5), flatiron.z - 63) < 12, 'le Flatiron est au bord de Broadway, à Madison Square');
+});
+
+test('lieux utiles : les mêmes éléments que sur l’archipel, avec les mêmes interactions, à leur place dans New York', () => {
+  assert.ok(V.lieux.length >= 20);
+  for (const e of V.lieux) {
+    const source = LIEUX[e.de].objets.find((b) => b.id === e.id), ici = NEW_YORK.objets.find((b) => b.id === e.id);
+    assert.ok(source, `${e.id} existe dans ${e.de}`);
+    assert.ok(ici, `${e.id} est à New York`);
+    for (const cle of ['id', 'ecran', 'interieur', 'choix', 'dialogue', 'vers', 'l', 'p', 'h', 'rond', 'objet'] as const) assert.deepEqual(ici![cle], source![cle], `${e.id} : même ${cle}`);
+    assert.ok(Math.hypot(ici!.x - e.x, ici!.z - e.z) < 1e-9 && e.ou.length > 3);
+  }
+  // Tous les bâtiments de l'Île principale, de l'Île Compétition et de l'Île Sociale où l'on entre ou qui ouvrent une section.
+  const utiles = ['ile', 'competition', 'sociale'].flatMap((l) => LIEUX[l].objets.filter((b) => (b.interieur && !['corentin', 'bunker'].includes(b.id)) || (b.ecran && !b.vers)).map((b) => b.id));
+  for (const id of utiles) assert.ok(NEW_YORK.objets.some((b) => b.id === id), `${id} manque à New York`);
+  assert.ok(!NEW_YORK.objets.some((b) => b.gardien || b.id.endsWith('-navette') || b.id === 'port'), 'ni gardien de pont, ni navette, ni port');
+});
+
+test('lieux utiles : aucun n’est dans un immeuble, dans l’eau ou dans le parc, et on arrive à pied devant chaque porte', () => {
+  for (const b of NEW_YORK.objets) {
+    for (const m of NY.immeubles) assert.ok(Math.abs(b.x - m.x) >= (b.l + m.l) / 2 + 0.5 || Math.abs(b.z - m.z) >= (b.p + m.p) / 2 + 0.5, `${b.id} touche un immeuble`);
+    assert.ok(distanceRivage(NY.terrain, b.x, b.z) > 1 && solVille(NY, b.x, b.z) !== 'eau', `${b.id} est sur la terre`);
+    assert.ok(b.z > V.barriere.z + 5, `${b.id} est du bon côté de l’autoroute barrée`);
+    assert.ok(atteint(b.porte.x, b.porte.z), `${b.id} : on n’arrive pas devant (${b.porte.x.toFixed(1)}, ${b.porte.z.toFixed(1)})`);
+    for (const a of NEW_YORK.objets) if (a !== b && !a.plat && !b.plat) assert.ok(Math.abs(a.x - b.x) >= (a.l + b.l) / 2 + 0.3 || Math.abs(a.z - b.z) >= (a.p + b.p) / 2 + 0.3, `${a.id} et ${b.id} se touchent`);
+  }
+  // L'arrivée : à l'héliport, à la pointe sud, à deux pas de l'hélicoptère et de la borne du Hall.
+  const helico = NEW_YORK.objets.find((b) => b.id === V.heliport.helico.id)!, borne = NEW_YORK.objets.find((b) => b.id === V.heliport.borne.id)!;
+  assert.ok(Math.hypot(NY.depart.x - helico.x, NY.depart.z - helico.z) < 8 && NY.depart.z > 220);
+  for (const b of [helico, borne]) assert.deepEqual(b.choix, [{ nom: 'Retourner au Hall', action: 'hall' }]);
 });
 
 test('un quai, pas une plage : le sol ne descend pas vers l’eau', () => {

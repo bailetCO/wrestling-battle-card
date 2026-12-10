@@ -1,15 +1,38 @@
 // La carte « USA » du hall : New York (Corentin, 10/12/2026). Une grande carte, Manhattan entier en version stylisée.
 // Tout est calculé par les règles (src/moteur/ville.ts) d'après les chiffres de REGLES.monde.newYork : le
-// quadrillage des rues, les pâtés de maisons, Central Park, les bords fermés.
-// Étape 1 : le terrain seul. Les bâtiments utiles (les mêmes que sur l'archipel) et la tour viennent ensuite.
+// quadrillage des rues, les pâtés de maisons, Central Park, Broadway, les bords fermés.
+// Les lieux utiles sont ceux de l'archipel, repris tels quels (mêmes identifiants, mêmes fenêtres, mêmes
+// intérieurs) : seule leur place change. C'est la base commune des futures cartes.
+import { REGLES } from '../moteur/config';
 import { arrondir } from '../moteur/relief';
 import { construireVille } from '../moteur/ville';
-import type { Lieu } from '../moteur/monde';
+import type { Batiment, Lieu } from '../moteur/monde';
+import { maison } from './ile-principale';
 
+const V = REGLES.monde.newYork;
 export const VILLE_NEW_YORK = construireVille();
 
-export const NEW_YORK: Lieu = {
-  id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,
-  chemins: VILLE_NEW_YORK.allees.map((c) => arrondir(c, false)), // les allées de Central Park, en courbe douce
-  depart: VILLE_NEW_YORK.depart, objets: [],
-};
+/** Un élément de l'archipel repris à New York : le même, à une autre place, sa porte du côté voulu. */
+function repris(source: Batiment, e: (typeof V.lieux)[number]): Batiment {
+  const pose = maison(source.id, e.nom ?? source.nom, source.ecran, e.x, e.z, source.l, source.p, source.h, e.cote);
+  return { ...source, nom: pose.nom, x: e.x, z: e.z, porte: source.plat && source.rond ? { x: e.x, z: e.z } : pose.porte };
+}
+
+/** New York, avec les éléments repris des lieux de l'archipel (`sources` : ces lieux, déjà construits). */
+export function construireNewYork(sources: Record<string, Lieu>): Lieu {
+  const H = V.heliport;
+  const objets: Batiment[] = [
+    // L'héliport de la pointe sud : l'hélicoptère et la borne ramènent au Hall d'accueil.
+    maison(H.helico.id, H.helico.nom, null, H.helico.x, H.helico.z, H.helico.taille, H.helico.taille, 1.6, 'ouest', { rond: true, choix: [{ nom: 'Retourner au Hall', action: 'hall' }] }),
+    maison(H.borne.id, H.borne.nom, null, H.borne.x, H.borne.z, H.borne.l, H.borne.p, H.borne.h, 'nord', { choix: [{ nom: 'Retourner au Hall', action: 'hall' }] }),
+    ...V.lieux.flatMap((e) => {
+      const source = sources[e.de]?.objets.find((b) => b.id === e.id);
+      return source ? [repris(source, e)] : [];
+    }),
+  ];
+  return {
+    id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,
+    chemins: VILLE_NEW_YORK.allees.map((c) => arrondir(c, false)), // les allées de Central Park, en courbe douce
+    depart: VILLE_NEW_YORK.depart, objets,
+  };
+}

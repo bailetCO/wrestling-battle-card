@@ -12,7 +12,10 @@ import { equipeMonde } from '../../src/page/equipe-monde';
 import { donnerEquipeDepart } from '../../src/page/depart-beta';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
-import { CARTES_NOEL, REGLES } from '../../src/moteur';
+import { CARTES_NOEL, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
+
+// Aperçu d'essai : les guichets des aventures en construction (USA Adventure) y sont ouverts ; jamais dans le vrai jeu.
+ouvrirAventuresEssai(true);
 import { LIEUX } from '../../src/monde/lieux';
 import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
 import { SCENES, appliquerScene, ouvrirScenes, sceneDe } from './scenes';

@@ -36,7 +36,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
-import { arriveeAuLancement, hallAJour } from '../../moteur';
+import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
 import { fenetreChoixLudo } from './ludo-choix';
@@ -119,7 +119,7 @@ import { icone } from './icones';
 import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
-interface Ou { lieu: string; x: number; z: number }
+interface Ou { lieu: string; x: number; z: number; depuis?: string }
 interface Lance { rouler: (oui: boolean) => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
@@ -205,7 +205,7 @@ function retourSurPont(ou: Ou | null): Ou | null {
   if (!ou || !lieu || lieu.decor !== 'pont') return ou;
   const g = gardienSuivant(S.collection.ponts, lieu.id), b = g && lieu.objets.find((o) => o.id === g.perso);
   const pres = !!b && Math.hypot(ou.x - b.porte.x, ou.z - b.porte.z) <= REGLES.monde.distancePorte + 1;
-  return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z } : ou;
+  return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z, depuis: ou.depuis } : ou;
 }
 
 // La Maman de Coco (règles : src/moteur/maman-coco.ts) : sa quête du jour, tirée une fois par jour parmi les cachettes
@@ -356,9 +356,10 @@ function ouvrirSection(titre: string, ecran: string, partie: string | null = nul
 }
 // Le Hall d'accueil (Corentin, 10/12/2026 ; écran : hall.ts, règles : src/moteur/hall.ts).
 // Le joueur embarque au guichet : il apparaît sur l'Île principale, à côté de l'avion (la piste).
-export function arriverParLaPiste(): void {
-  const p = REGLES.hall.piste.arrivee;
-  memo = { lieu: 'ile', x: p.x, z: p.z };
+// `aventure` : celle du guichet (USA Adventure : l'héliport de New York) ; sans elle, la piste de l'Île principale.
+export function arriverParLaPiste(aventure?: string): void {
+  const p = (aventure && arriveeAventure(aventure)) || { lieu: 'ile', ...REGLES.hall.piste.arrivee };
+  memo = { lieu: p.lieu, x: p.x, z: p.z };
   dedans = true;
   location.hash = '#monde';
 }
@@ -2248,9 +2249,9 @@ function assurerMonde() {
       if (couche !== c) return; // le joueur est déjà reparti (combat)
       c.querySelector('#monde-charge')?.remove();
       // Retour d'un combat : là où il était (memo). Retour dans le jeu : la position sauvegardée, ou le point sûr.
-      const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
+      const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
-        depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
+        depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,

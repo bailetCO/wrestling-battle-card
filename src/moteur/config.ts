@@ -1911,7 +1911,7 @@ export const REGLES = {
       },
       squares: [
         { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
-        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: -10, z: 9 },
+        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: 10, z: 9 },
       ],
       quartiers: [
         { nom: 'Harlem', jusqua: -180, min: 5, max: 9 },
@@ -1921,7 +1921,7 @@ export const REGLES = {
         { nom: 'Financial District', jusqua: 999, min: 12, max: 24 },
       ],
       gratteCiels: [
-        { nom: 'Empire State Building', x: 10, z: 27, h: 44, fleche: 9 },
+        { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9 },
         { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },
         { nom: 'Rockefeller Center', x: -8, z: -9, h: 32, fleche: 0 },
         { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
@@ -1938,7 +1938,50 @@ export const REGLES = {
       barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
       ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
       tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
-      depart: { x: 0, z: 240 },
+      depart: { x: 21, z: 239.5 },
+      // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
+      // posés à des endroits réels de New York. `id` : l'élément repris ; `de` : son lieu d'origine dans l'archipel ;
+      // `x`, `z` : sa place ; `cote` : le côté de sa porte ; `libre` : la place qu'on lui garde (largeur, profondeur),
+      // sans immeuble ; `ou` : l'endroit réel (pour la carte et les documents). C'est la base commune des futures cartes.
+      lieux: [
+        // Central Park South : le club (un clin d'œil aux grands clubs de sport de la 59e rue), sa porte vers le parc.
+        { id: 'club', de: 'ile', x: -9.5, z: -27, cote: 'nord', libre: [13, 12], ou: 'Central Park South' },
+        { id: 'boutique', de: 'ile', x: 10.5, z: -9, cote: 'ouest', libre: [15, 12], ou: 'la 5e Avenue' },
+        { id: 'lutteur', de: 'ile', x: -31.5, z: 117, cote: 'est', libre: [15, 12], ou: 'Greenwich Village' },
+        { id: 'vestiaire', de: 'ile', x: -73, z: 63, cote: 'est', libre: [15, 12], ou: 'les quais de Chelsea' },
+        { id: 'forge', de: 'ile', x: -52.5, z: 99, cote: 'est', libre: [15, 12], ou: 'le Meatpacking District' },
+        { id: 'ecole', de: 'ile', x: -52.5, z: -207, cote: 'est', libre: [15, 12], ou: 'l’université, à Morningside Heights' },
+        // Times Square, de part et d'autre de Broadway : la place du village.
+        { id: 'quetes', de: 'ile', x: -6.5, z: 5, cote: 'sud', libre: [15, 12], ou: 'Times Square', centre: [-10.5, 9] },
+        { id: 'kiosque', de: 'ile', x: -6.3, z: 11.2, cote: 'ouest', ou: 'Times Square' },
+        { id: 'lettres', de: 'ile', x: -3.9, z: 7.6, cote: 'ouest', ou: 'Times Square' },
+        { id: 'defi', de: 'ile', x: -28, z: 6, cote: 'est', libre: [15, 12], ou: 'Times Square', centre: [-31.5, 9] },
+        { id: 'jarvis', de: 'ile', x: -28, z: 12, cote: 'est', ou: 'Times Square' },
+        { id: 'facteur', de: 'ile', x: -34, z: 9, cote: 'est', ou: 'Times Square' },
+        // La Route des Nations part du siège des Nations unies, au bord de l'East River.
+        { id: 'pont-nations', de: 'ile', x: 73.5, z: 9, cote: 'ouest', libre: [15, 12], ou: 'le siège des Nations unies' },
+        // La compétition : la grande salle ronde de Midtown, le centre de congrès de l'Hudson, l'Empire State, Union Square.
+        { id: 'competition-championnat', de: 'competition', x: -31.5, z: 27, cote: 'est', libre: [15, 12], ou: 'la grande salle de Midtown' },
+        { id: 'competition-commentateur', de: 'competition', x: -26, z: 31.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-arbitre', de: 'competition', x: -26, z: 22.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-tournois', de: 'competition', x: -73, z: 9, cote: 'est', libre: [15, 12], ou: 'le centre de congrès de l’Hudson' },
+        { id: 'competition-lettres', de: 'competition', x: -67.5, z: 13.2, cote: 'est', ou: 'le centre de congrès de l’Hudson' },
+        { id: 'competition-classement', de: 'competition', x: 7.5, z: 27, cote: 'ouest', libre: [6, 12], ou: 'le pied de l’Empire State Building' },
+        { id: 'competition-saison', de: 'competition', x: 10.5, z: 99, cote: 'sud', libre: [15, 12], ou: 'Union Square' },
+        // Le social : Washington Square, un café du Village, un théâtre de Broadway.
+        { id: 'sociale-amis', de: 'sociale', x: -10.5, z: 117, cote: 'sud', libre: [15, 12], ou: 'Washington Square' },
+        { id: 'sociale-mur-amis', de: 'sociale', x: -15.2, z: 121.6, cote: 'sud', ou: 'Washington Square' },
+        { id: 'sociale-chat', de: 'sociale', x: 10.5, z: 135, cote: 'ouest', libre: [15, 12], ou: 'un café du Village' },
+        { id: 'sociale-createurs', de: 'sociale', x: -31.5, z: -9, cote: 'est', libre: [15, 12], ou: 'le quartier des théâtres, sur Broadway' },
+        { id: 'sociale-lettres', de: 'sociale', x: -25.6, z: -13, cote: 'est', ou: 'le quartier des théâtres, sur Broadway' },
+      ] as { id: string; de: string; x: number; z: number; cote: 'nord' | 'sud' | 'est' | 'ouest'; libre?: [number, number]; centre?: [number, number]; ou: string; nom?: string }[],
+      // L'arrivée (Corentin, 10/12/2026) : l'héliport de la pointe sud, à côté de Battery Park (il existe vraiment).
+      // L'hélicoptère et la borne « Hall WBC » ramènent au Hall d'accueil, comme l'avion et la borne de la piste.
+      heliport: {
+        helico: { id: 'usa-helico', nom: 'Hélicoptère du Hall WBC', x: 24.3, z: 240.5, taille: 3 },
+        borne: { id: 'usa-hall', nom: 'Hall WBC', x: 20.6, z: 245.6, l: 2.4, p: 1.6, h: 2.6 },
+        libre: [14, 14] as [number, number],
+      },
     },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
@@ -2726,8 +2769,15 @@ export const REGLES = {
       { id: 'sen', nom: 'Sénégal Adventure', court: 'Sénégal', code: 'SEN', couleur: '#f59a45', fonce: '#7a3a10', picto: 'soleil', disciplines: 'Lutte gréco-romaine et beach wrestling', description: 'De la lutte gréco-romaine et du beach wrestling.', ouverte: false },
       { id: 'jap', nom: 'Japan Adventure', court: 'Japan', code: 'JPN', couleur: '#ff86a0', fonce: '#7a1c38', picto: 'portique', disciplines: 'Lutte féminine et sumo', description: 'De la lutte féminine et du sumo.', ouverte: false },
       { id: 'rus', nom: 'Russian Adventure', court: 'Russian', code: 'RUS', couleur: '#b9a2ff', fonce: '#3d2a86', picto: 'octogone', disciplines: 'MMA', description: 'Du MMA.', ouverte: false },
-      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'De la lutte libre et du folk wrestling.', ouverte: false },
-    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean }[],
+      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'New York : Manhattan, Central Park, et la Tour des Champions universitaires.', ouverte: false, essai: true },
+    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean; essai?: boolean }[],
+    // `essai` (Corentin, 10/12/2026) : une aventure en cours de construction. Son guichet reste fermé pour les joueurs ;
+    // il n'ouvre que dans l'aperçu d'essai (ouvrirAventuresEssai, src/moteur/hall.ts).
+    // Où l'on arrive, par aventure : le lieu du monde et l'endroit ; ce qui change sur sa carte d'embarquement.
+    arrivees: {
+      sbh: { lieu: 'ile', x: -37.2, z: -8.4 },
+      usa: { lieu: 'newyork', x: 21, z: 239.5, vol: { numero: 'WBC 002', porte: 'B2', nomArrivee: 'New York, l’héliport de Manhattan' } },
+    } as Record<string, { lieu: string; x: number; z: number; vol?: { numero?: string; porte?: string; siege?: string; nomArrivee?: string; mode?: string } }>,
     // La carte d'embarquement du guichet ouvert : le vol, la porte, le siège, d'où l'on part et où l'on arrive.
     vol: { numero: 'WBC 001', porte: 'A1', siege: '1A', depart: 'WBC', nomDepart: 'Hall d’accueil', nomArrivee: 'Île principale, la piste', mode: 'Monde ouvert' },
     // Ce que disent Darius (le conseil du bas de l'écran) et JARVIS (devant un guichet fermé ; {nom} : l'aventure,

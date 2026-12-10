@@ -24,6 +24,8 @@ export interface Ville {
   /** L'autoroute barrée du nord : un mur d'un bord à l'autre de la carte. */
   barriere: { x: number; z: number; l: number; p: number };
   ponts: Sortie[]; tunnels: Sortie[]; depart: Position;
+  /** Les places gardées libres pour les lieux utiles (pas d'immeuble, pas d'arbre) : REGLES.monde.newYork.lieux. */
+  reserves: Rect[];
   /** L'avenue en diagonale (Broadway) : son tracé, d'un carrefour à l'autre. */
   diagonale: readonly (readonly [number, number])[];
   /** Ce qui ferme chaque pont et chaque tunnel : un mur de la rive jusqu'à sa barrière de chantier (`face` : où elle est dessinée), en travers de la rue. */
@@ -84,6 +86,13 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
   const av = [...V.avenues].sort((a, b) => a - b), rues = ruesDe(V);
   const colonnes: [number, number][] = [[-Infinity, av[0] - demi], ...av.slice(1).map((a, i): [number, number] => [av[i] + demi, a - demi]), [av[av.length - 1] + demi, Infinity]];
   const pates: Pate[] = [], immeubles: Immeuble[] = [];
+  // Les places gardées pour les lieux utiles et pour l'héliport : aucun immeuble, aucun arbre.
+  const garde = (cx: number, cz: number, [l, p]: readonly [number, number]): Rect => ({ x1: cx - l / 2, x2: cx + l / 2, z1: cz - p / 2, z2: cz + p / 2 });
+  const reserves: Rect[] = [
+    ...V.lieux.filter((e) => e.libre).map((e) => garde(e.centre?.[0] ?? e.x, e.centre?.[1] ?? e.z, e.libre!)),
+    garde(V.heliport.helico.x, V.heliport.helico.z, V.heliport.libre),
+  ];
+  const reserve = (r: Rect) => reserves.some((g) => r.x1 < g.x2 - 0.2 && r.x2 > g.x1 + 0.2 && r.z1 < g.z2 - 0.2 && r.z2 > g.z1 + 0.2);
   rues.slice(1).forEach((rue, j) => {
     const z1 = rues[j] + demi, z2 = rue - demi;
     // La terre disponible le long de la rangée, à `quai` de l'eau.
@@ -104,7 +113,8 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
       for (let k = 0; k < n; k++) {
         const x = x1 + V.trottoir + (k + 0.5) * (l / n), z = (z1 + z2) / 2;
         // Broadway passe par ici : pas d'immeuble sur son tracé (il reste une petite place).
-        if (distanceTraceRect(V.broadway.trace, { x1: x - l / n / 2, x2: x + l / n / 2, z1: z - p / 2, z2: z + p / 2 }) < V.broadway.libre) continue;
+        const sol: Rect = { x1: x - l / n / 2, x2: x + l / n / 2, z1: z - p / 2, z2: z + p / 2 };
+        if (distanceTraceRect(V.broadway.trace, sol) < V.broadway.libre || reserve(sol)) continue;
         const tour = V.gratteCiels.find((g) => Math.abs(g.x - x) <= l / n / 2 && g.z >= z1 && g.z <= z2);
         immeubles.push({
           x, z, l: l / n, p, h: tour ? tour.h : Math.round((q.min + (q.max - q.min) * varie(i, j, k)) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6),
@@ -126,7 +136,7 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
   }
   for (const s of pates.filter((q) => q.square)) for (const kx of [0.25, 0.75]) for (const kz of [0.25, 0.75]) {
     const x = s.x1 + (s.x2 - s.x1) * kx, z = s.z1 + (s.z2 - s.z1) * kz;
-    if (distanceTrace(x, z, V.broadway.trace) > demi + 1.5) arbres.push({ x, z }); // pas d'arbre au milieu de Broadway
+    if (distanceTrace(x, z, V.broadway.trace) > demi + 1.5 && !reserve({ x1: x - 2, x2: x + 2, z1: z - 2, z2: z + 2 })) arbres.push({ x, z }); // pas d'arbre au milieu de Broadway, ni sur un lieu utile
   }
   const rive = (z: number, cote: 1 | -1) => { const t = largeurTerre(terrain.contour, z)!; return cote === 1 ? t[1] : t[0]; };
   const xs = terrain.contour.map(([x]) => x), milieu = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -134,7 +144,7 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
   return {
     nom: V.nom, terrain, pates, immeubles, parc, lacs: P.lacs.map((l) => ({ ...l })), arbres, allees: P.allees,
     barriere: { x: milieu, z: V.barriere.z, l: Math.max(...xs) - Math.min(...xs) + 20, p: V.barriere.epaisseur },
-    ponts, tunnels, diagonale: V.broadway.trace,
+    ponts, tunnels, reserves, diagonale: V.broadway.trace,
     barrages: [...ponts, ...tunnels].map((p) => {
       const recul = p.cote === 1 ? V.barrage.pont : V.barrage.tunnel, l = recul + V.barrage.epaisseur / 2;
       return { x: p.x - p.cote * l / 2, z: p.z, l, p: V.largeurRue + 2 * V.trottoir, face: p.x - p.cote * recul };

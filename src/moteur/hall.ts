@@ -10,7 +10,24 @@ import { REGLES } from './config';
 const H = REGLES.hall;
 export type Aventure = (typeof H.aventures)[number];
 /** Les six aventures, dans l'ordre des guichets (trois à gauche du hall, trois à droite). */
-export const AVENTURES: readonly Aventure[] = H.aventures;
+export const AVENTURES: readonly Aventure[] = H.aventures.map((a) => ({ ...a }));
+/**
+ * Les aventures en cours de construction (`essai`, comme USA Adventure) : leur guichet n'ouvre que dans l'aperçu
+ * d'essai. La page de l'aperçu appelle ceci une fois au lancement ; le vrai jeu ne l'appelle jamais.
+ */
+export function ouvrirAventuresEssai(oui: boolean): void {
+  AVENTURES.forEach((a, i) => { (a as { ouverte: boolean }).ouverte = H.aventures[i].ouverte || (oui && !!a.essai); });
+}
+/** Où l'on arrive en embarquant pour une aventure : le lieu du monde et l'endroit (null : aventure sans carte). */
+export const arriveeAventure = (id: string): { lieu: string; x: number; z: number } | null => { const a = H.arrivees[id]; return a ? { lieu: a.lieu, x: a.x, z: a.z } : null; };
+/**
+ * Ce lieu du monde est-il permis ? La carte d'une aventure dont le guichet est fermé ne l'est pas (une sauvegarde
+ * de l'aperçu d'essai ouverte dans le vrai jeu : le joueur réapparaît au point sûr). Les autres lieux le sont.
+ */
+export function lieuPermis(lieu: string): boolean {
+  const a = AVENTURES.find((x) => H.arrivees[x.id]?.lieu === lieu);
+  return !a || a.ouverte;
+}
 export const aventure = (id: string): Aventure | undefined => AVENTURES.find((a) => a.id === id);
 /** L'aventure où l'on peut partir aujourd'hui (la première ouverte). */
 export const aventureOuverte = (): Aventure => AVENTURES.find((a) => a.ouverte) ?? AVENTURES[0];
@@ -109,7 +126,7 @@ export const bienvenueHall = (): string => remplir(H.textes.bienvenue);
 
 /** La carte d'embarquement du guichet ouvert : tout ce que le jeu écrit dessus. */
 export function carteEmbarquement(a: Aventure, coach: string): { vol: string; depart: string; nomDepart: string; arrivee: string; nomArrivee: string; coach: string; porte: string; siege: string; mode: string; talon: string } {
-  const V = H.vol;
+  const V = { ...H.vol, ...(H.arrivees[a.id]?.vol ?? {}) };
   return { vol: V.numero, depart: V.depart, nomDepart: V.nomDepart, arrivee: a.code, nomArrivee: V.nomArrivee, coach: coach || 'Coach', porte: V.porte, siege: V.siege, mode: V.mode, talon: `${a.code} · ${V.numero.replace(/\D/g, '')}` };
 }
 

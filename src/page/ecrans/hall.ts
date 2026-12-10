@@ -376,7 +376,7 @@ function partir(a: Aventure, f: HTMLElement): void {
   window.setTimeout(() => {
     if (couche !== ici || location.hash !== '#hall') return; // le joueur est déjà reparti
     couche?.classList.add('depart');
-    window.setTimeout(() => { if (couche === ici && location.hash === '#hall') arriverParLaPiste(); }, H.embarquement.departMs);
+    window.setTimeout(() => { if (couche === ici && location.hash === '#hall') arriverParLaPiste(a.id); }, H.embarquement.departMs);
   }, r.pose ? H.embarquement.tamponMs : H.embarquement.departMs);
 }
 

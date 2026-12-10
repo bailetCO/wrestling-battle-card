@@ -33,11 +33,12 @@ import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { solidesVille } from '../moteur/ville';
 import { peutRouler } from '../moteur/trottinette';
+import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerPiste, estDeLaPiste } from './piste';
 
-export interface EtatMonde { lieu: string; x: number; z: number; angle?: number }
+export interface EtatMonde { lieu: string; x: number; z: number; angle?: number; depuis?: string }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
@@ -986,8 +987,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     vise.set(x, SOL + solVu, z);
     courbe.centre.value.set(x, z);
   }
+  let origine: string | null = null; // la grande carte d'où le joueur est entré (src/moteur/position.ts)
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    origine = origineApres(origine, lieu);
     if (!peutRouler(lieu)) { roule = false; trottinette.visible = false; } // on range la trottinette en quittant la ville
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
@@ -1049,7 +1052,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (!b) return;
     if (b.interieur && LIEUX[b.interieur]) charger(b.interieur);
     else if (b.sortie || b.vers) { // dehors, un pas devant la porte du bâtiment ; ou de l'autre côté d'un passage
-      const cible = b.vers ?? lieu.dehors, dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
+      // Entré depuis une grande carte (New York) : on ressort sur elle, devant le même bâtiment.
+      const prevue = b.vers ?? lieu.dehors, cible = prevue && sortieVers(prevue, origine, (l, o) => !!LIEUX[l]?.objets.some((x) => x.id === o));
+      const dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
       if (!cible || !dehors) return charger('ile');
       const dx = dehors.porte.x - dehors.x, dz = dehors.porte.z - dehors.z, d = Math.hypot(dx, dz) || 1;
       charger(cible.lieu, { x: dehors.porte.x + (dx / d) * 1.2, z: dehors.porte.z + (dz / d) * 1.2 });
@@ -1176,6 +1181,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // Départ : là où le joueur était, sinon sur l'île.
   const dep = options.depart && LIEUX[options.depart.lieu] ? options.depart : null;
+  origine = dep?.depuis && LIEUX[dep.depuis] ? dep.depuis : null;
   charger(dep?.lieu ?? 'ile', dep ? { x: dep.x, z: dep.z } : undefined);
 
   // ---------- Boucle ----------
@@ -1450,7 +1456,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   return {
     placer,
     habiller, modelesRanges: () => NOMS_MODELES,
-    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle }),
+    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle, ...(origine && origine !== lieu.id ? { depuis: origine } : {}) }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     ouvrir,
     refermer,
@@ -1516,6 +1522,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     voyager(id: string, objet: string) {
       const quai = LIEUX[id]?.objets.find((o) => o.id === objet);
       if (!quai) return;
+      origine = null;
       const dx = quai.porte.x - quai.x, dz = quai.porte.z - quai.z, d = Math.hypot(dx, dz) || 1, recul = REGLES.monde.distancePorte + 1;
       charger(id, { x: quai.porte.x + (dx / d) * recul, z: quai.porte.z + (dz / d) * recul });
     },
