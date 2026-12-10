@@ -2619,6 +2619,25 @@ if (process.env.MALIK) {
   await entrer();
   verifier(await bouton(), 'Malik : il ne propose pas de l\'affronter');
   verifier((await p.textContent('.monde-carte'))?.includes('Affrontement 1 sur 5'), 'Malik : il n\'annonce pas l\'affrontement 1 sur 5');
+  // Le style de lutte de l'adversaire, sur sa fiche avant le combat (Corentin, 10/12/2026) : un mot et une courte phrase,
+  // lisibles en entier dans la largeur du téléphone.
+  const styleMalik = await p.evaluate(() => {
+    const b = document.querySelector('.monde-carte .mc-style'); if (!b) return null;
+    const r = b.getBoundingClientRect(), mot = b.querySelector('b'), phrase = b.querySelector('.mc-style-phrase');
+    return { mot: mot?.textContent ?? '', phrase: phrase?.textContent ?? '', gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom, largeur: innerWidth, hauteur: innerHeight,
+      deborde: b.scrollWidth > b.clientWidth + 1, police: parseFloat(getComputedStyle(phrase ?? b).fontSize), touchable: !!b.closest('button, a') || b.matches('button, a, [role="button"]') };
+  });
+  console.log('Malik, style de lutte :', JSON.stringify(styleMalik));
+  verifier(styleMalik, 'Malik : sa fiche ne montre pas son style de lutte');
+  if (styleMalik) {
+    verifier(styleMalik.mot === 'Attaquant', `Malik : style « ${styleMalik.mot} » au lieu de « Attaquant »`);
+    verifier(styleMalik.phrase.length >= 15, 'Malik : pas de phrase d\'explication sous son style');
+    verifier(styleMalik.gauche >= 0 && styleMalik.droite <= styleMalik.largeur && !styleMalik.deborde, 'Malik : le style de lutte déborde de l\'écran');
+    verifier(styleMalik.haut >= 0 && styleMalik.bas <= styleMalik.hauteur, 'Malik : le style de lutte n\'est pas visible en entier à l\'ouverture de la fenêtre');
+    verifier(styleMalik.police >= 13, `Malik : phrase du style trop petite (${styleMalik.police} px)`);
+    verifier(!styleMalik.touchable, 'Malik : le style de lutte ne doit pas être un bouton');
+  }
+  await cliche('malik-style');
   await controle('Malik'); await photo('malik-fenetre');
   const avant = await etat(), piecesAvant = (await sauve()).dollars;
   let fin = await passerCombat('Malik');

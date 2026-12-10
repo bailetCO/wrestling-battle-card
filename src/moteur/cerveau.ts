@@ -10,14 +10,15 @@
 // Il ne triche pas : aucun bonus de chiffres, et il ne connaît jamais l'action du joueur. Avec la Vision de jeu il
 // reçoit, comme le joueur, 2 actions dont la vraie, sans savoir laquelle.
 //
-// Les niveaux : le fort sait tout ; le normal et le facile font des ERREURS DE DÉBUTANT (REGLES.cerveau.niveaux),
+// Les niveaux : l'expert (quelques boss du monde) est le cerveau à pleine puissance ; le fort sait tout mais hésite
+// parfois entre deux choix qui se valent presque ; le normal et le facile font des ERREURS DE DÉBUTANT (REGLES.cerveau.niveaux),
 // chacune tirée au hasard à sa fréquence : attaquer fatigué, oublier un combo, laisser filer une avance, mal lire
 // la Vision de jeu, gaspiller ou oublier l'action spéciale, s'entêter dans la même action. Le style (src/moteur/styles.ts) pèse sur les choix sans changer
 // ce que le cerveau sait.
 
 import { ACTIONS, REGLES } from './config';
 import {
-  actionsHorsFuite, actionsJouables, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
+  actionsHorsFuite, actionsJouables, chanceDosOrdi, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
   toursPeriode,
 } from './combat';
 import { creerHasard, reussit, type Hasard } from './hasard';
@@ -38,13 +39,22 @@ export interface Savoirs {
 }
 export const TOUT_SAVOIR: Savoirs = { endurance: true, contexte: true, combos: true };
 
-type ReglageNiveau = (typeof REGLES.cerveau.niveaux)[Niveau];
-const reglage = (niveau: Niveau): ReglageNiveau => REGLES.cerveau.niveaux[niveau];
+// Les niveaux du cerveau : les trois niveaux du jeu, plus l'expert (pleine puissance), qui n'existe que dans le monde ouvert.
+export type NiveauCerveau = Niveau | 'expert';
+export const NIVEAUX_CERVEAU: NiveauCerveau[] = ['facile', 'normal', 'fort', 'expert'];
+
+type ReglageNiveau = (typeof REGLES.cerveau.niveaux)[NiveauCerveau];
+const reglage = (niveau: NiveauCerveau): ReglageNiveau => REGLES.cerveau.niveaux[niveau];
+
+// Le niveau du cerveau pour un adversaire du monde ouvert. `qui` : comme pour son style (« toto », l'identifiant
+// d'un gardien…). Les personnages de REGLES.cerveau.niveauExpert luttent en expert, quel que soit le niveau annoncé.
+export const niveauCerveauMonde = (qui: string | null, niveau: NiveauCerveau): NiveauCerveau =>
+  (qui !== null && REGLES.cerveau.niveauExpert.personnages.includes(qui) ? 'expert' : niveau);
 
 // ---------- Noter une situation ----------
 
 // Ce que valent, en points, les avantages qu'un lutteur a en réserve pour le tour suivant.
-function reserve(e: EtatCombat, j: Joueur, s: Savoirs, niveau: Niveau): number {
+function reserve(e: EtatCombat, j: Joueur, s: Savoirs, niveau: NiveauCerveau): number {
   const R = REGLES.cerveau.reserve;
   const l = e.joueurs[j];
   let v = 0;
@@ -69,7 +79,7 @@ function reserve(e: EtatCombat, j: Joueur, s: Savoirs, niveau: Niveau): number {
     for (const a of l.def.actions) if (comboPossible(e, j, a)) { v += R.comboPret; break; }
   }
   // Monde ouvert : l'occasion de prendre le dos (le bouton éphémère), selon la chance de la saisir.
-  if (occasionDos(e) === j) v += REGLES.priseDeDos.points * (j === 1 ? REGLES.priseDeDos.chanceOrdi[niveau] : REGLES.cerveau.chanceDosJoueur);
+  if (occasionDos(e) === j) v += REGLES.priseDeDos.points * (j === 1 ? chanceDosOrdi(niveau) : REGLES.cerveau.chanceDosJoueur);
   return v;
 }
 
@@ -90,7 +100,7 @@ const enduranceApresPause = (l: EtatLutteur) => Math.min(l.def.enduranceMax, l.e
 
 // La note d'une situation pour le joueur `j` : sa chance estimée de gagner le combat, entre 0 et 1.
 // `poidsEndurance` : le style du lutteur (un endurant tient plus à sa barre).
-export function valeurEtat(e: EtatCombat, j: Joueur, s: Savoirs = TOUT_SAVOIR, niveau: Niveau = 'fort', poidsEndurance = 1): number {
+export function valeurEtat(e: EtatCombat, j: Joueur, s: Savoirs = TOUT_SAVOIR, niveau: NiveauCerveau = 'fort', poidsEndurance = 1): number {
   if (e.termine) return e.vainqueur === j ? 1 : 0;
   const C = REGLES.cerveau;
   const o = autre(j);
@@ -156,7 +166,7 @@ interface Tableau { miens: Choix[]; adverses: Choix[]; notes: number[][] }
 // Le tableau des notes : pour chaque choix du cerveau (ligne) et chaque choix adverse (colonne), la note moyenne
 // de la situation après le tour, joué `echantillons` fois avec le vrai moteur (les mêmes tirages pour toutes les cases).
 function tableau(
-  e: EtatCombat, j: Joueur, miens: Choix[], adverses: Choix[], graine: number, echantillons: number, s: Savoirs, niveau: Niveau, poidsEndurance: number, profondeur = 1,
+  e: EtatCombat, j: Joueur, miens: Choix[], adverses: Choix[], graine: number, echantillons: number, s: Savoirs, niveau: NiveauCerveau, poidsEndurance: number, profondeur = 1,
 ): Tableau {
   const base: EtatCombat = { ...e, journal: [] };
   const notes = miens.map((m) => adverses.map((a) => {
@@ -172,7 +182,7 @@ function tableau(
 
 // Lire un tour plus loin : la note d'une situation devient ce que vaut le tour SUIVANT quand les deux jouent bien
 // (chaque paire de choix jouée une fois à blanc, puis le meilleur mélange des deux côtés).
-function valeurSuite(e: EtatCombat, j: Joueur, graine: number, s: Savoirs, niveau: Niveau, poidsEndurance: number): number {
+function valeurSuite(e: EtatCombat, j: Joueur, graine: number, s: Savoirs, niveau: NiveauCerveau, poidsEndurance: number): number {
   const t = tableau(e, j, choixPossibles(e, j), choixPossibles(e, autre(j)), graine, 1, s, niveau, poidsEndurance);
   const eq = equilibre(t.notes, REGLES.cerveau.toursEquilibreSuite);
   let v = 0;
@@ -206,7 +216,7 @@ const estAttaque = (c: Choix) => familleDe(c) === 'attaque';
 
 // Tire les erreurs de cette décision, chacune à la fréquence de son niveau. Une erreur n'est tirée que dans la
 // situation où elle a un sens (être fatigué, avoir un combo prêt, mener, pouvoir jouer son action spéciale).
-export function tirerErreurs(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: Niveau): Erreurs {
+export function tirerErreurs(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: NiveauCerveau): Erreurs {
   const E = reglage(niveau).erreurs;
   const l = e.joueurs[j];
   const jouables = choixPossibles(e, j);
@@ -263,7 +273,7 @@ function biaisStyle(e: EtatCombat, j: Joueur, c: Choix, style: StyleLutte | null
 // Le choix secret du cerveau. `vues` : avec la Vision de jeu, les 2 actions montrées (dont la vraie, sans savoir
 // laquelle) ; il ne garde alors que les choix adverses qui correspondent.
 export function reflechir(
-  e: EtatCombat, j: Joueur, hasard: Hasard, niveau: Niveau, style: StyleLutte | null = null, vues: readonly Choix['action'][] | null = null, erreursImposees?: Erreurs,
+  e: EtatCombat, j: Joueur, hasard: Hasard, niveau: NiveauCerveau, style: StyleLutte | null = null, vues: readonly Choix['action'][] | null = null, erreursImposees?: Erreurs,
 ): Reflexion {
   const C = REGLES.cerveau;
   const N = reglage(niveau);
@@ -348,14 +358,14 @@ function valeursVu(e: EtatCombat, j: Joueur, t: Tableau, sansVision: number[]): 
 }
 
 // Le choix secret du lutteur dirigé par le jeu (monde ouvert).
-export function choixCerveau(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: Niveau, style: StyleLutte | null = null): Choix {
+export function choixCerveau(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: NiveauCerveau, style: StyleLutte | null = null): Choix {
   return reflechir(e, j, hasard, niveau, style).choix;
 }
 
 // Avec la Vision de jeu : il voit 2 actions de l'adversaire (dont la vraie) et peut changer la sienne.
 // Les erreurs de débutant : ne pas regarder (il garde son action), ou croire que la première montrée est la vraie.
 export function reactionCerveau(
-  e: EtatCombat, j: Joueur, choixActuel: Choix, vues: readonly Choix['action'][], hasard: Hasard, niveau: Niveau, style: StyleLutte | null = null,
+  e: EtatCombat, j: Joueur, choixActuel: Choix, vues: readonly Choix['action'][], hasard: Hasard, niveau: NiveauCerveau, style: StyleLutte | null = null,
 ): Choix {
   const V = reglage(niveau).vision;
   if (choixActuel.action === 'lutte' || vues.length === 0) return choixActuel;

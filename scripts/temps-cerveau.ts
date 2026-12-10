@@ -2,6 +2,7 @@
 // Lancer : npx tsx scripts/temps-cerveau.ts [combats]   (200 par défaut, graines fixes)
 // Mesuré sur l'ordinateur qui lance le script : un téléphone est plus lent (compter 3 à 5 fois plus).
 
+import { NIVEAUX_CERVEAU } from '../src/moteur/cerveau';
 import { combatMonde } from './outils-mesure';
 
 const n = Number(process.argv[2] ?? 200);
@@ -10,7 +11,7 @@ for (let i = 0; i < 20; i++) combatMonde(1 + i, 'experimente', { cerveau: true, 
 
 console.log(`\nTemps d'une décision du cerveau, en millisecondes (${n} combats par niveau)\n`);
 console.log('Niveau | Décisions | Moyenne | 99 sur 100 sous | Pire cas');
-for (const niveau of ['facile', 'normal', 'fort'] as const) {
+for (const niveau of NIVEAUX_CERVEAU) {
   const ms: number[] = [];
   for (let i = 0; i < n; i++) ms.push(...combatMonde(5000 + i, 'experimente', { cerveau: true, niveau }, undefined, true).msDecisions);
   ms.sort((a, b) => a - b);

@@ -2398,67 +2398,79 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   combien de millisecondes) ; le combat se rejoue à l'identique. Un combat hors du monde a exactement le même
   rapport et le même déroulé qu'avant.
 - Chiffres : `REGLES.priseDeDos` (`actif`, `points` 2, `dureeMs` 1500, `attaques`, `condition` « vision »,
-  `chanceOrdi` facile 0, normal 1/3, fort 2/3). Règle :
+  `chanceOrdi` facile 0, normal 1/3, fort 2/3 ; l'expert du monde ouvert : 2/3, `REGLES.cerveau.niveauExpert.chanceDos`). Règle :
   `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 
 - **Où** : seulement dans les combats du monde ouvert (option `monde` du combat ; pas le combat en enchaînement). Tous les autres modes gardent l'ancien ordinateur, exactement (test sur 600 combats à graines fixes : même déroulé qu'avant).
-- **Un seul cerveau** pour les 3 niveaux. Avant de choisir, il joue le tour « à blanc » avec les vraies règles du combat, pour chacune de ses actions face à chacune des actions possibles de l'adversaire, puis note la situation obtenue (sa chance de gagner le combat). Il connaît donc toutes les règles du combat sans les recopier : points, écart de 10 points, tombé, endurance et zones, précision, combos, actions spéciales, passivité, Luttes d'affilée, second souffle, sortie de zone, bras tiré, bonus de fin de période, prise de dos.
+- **Un seul cerveau** pour les 3 niveaux, et pour le niveau « expert » de quelques boss. Avant de choisir, il joue le tour « à blanc » avec les vraies règles du combat, pour chacune de ses actions face à chacune des actions possibles de l'adversaire, puis note la situation obtenue (sa chance de gagner le combat). Il connaît donc toutes les règles du combat sans les recopier : points, écart de 10 points, tombé, endurance et zones, précision, combos, actions spéciales, passivité, Luttes d'affilée, second souffle, sortie de zone, bras tiré, bonus de fin de période, prise de dos.
 - **Ce qu'il regarde dans une situation** : le score et les périodes gagnées ; le nombre de tours restants (une avance pèse plus en fin de période : en tête au dernier tour il défend, mené il tente sa grosse attaque) ; son endurance et celle de l'adversaire, avec ce que coûte chaque zone ; ce qu'il a « en réserve » (bonus de feinte, combo prêt, Vision de jeu, action bloquée, menace de passivité, Luttes d'affilée) ; l'occasion de prendre le dos.
 - **Ce qu'il devine de l'adversaire** : il ne voit jamais l'action du joueur. Il mélange les habitudes du joueur (ses 6 dernières familles d'actions) et ce qu'un bon joueur ferait à sa place. Avec la Vision de jeu, il ne reçoit que les 2 actions montrées, sans savoir laquelle est la vraie. Le fort sait aussi quand c'est le joueur qui a la Vision de jeu.
 - **Il ne triche pas** : mêmes cartes, mêmes chiffres, mêmes règles que le joueur, à tous les niveaux.
-- **La Fuite** : il ne fuit jamais (`REGLES.cerveau.fuite` éteint). Mesuré : s'il avait le droit de fuir, le joueur expérimenté ne gagnerait plus que 30 % des combats contre le fort (au lieu de 46 %) ; question posée à Corentin.
+- **La Fuite** : il ne fuit jamais, à aucun niveau (`REGLES.cerveau.fuite` éteint ; confirmé par Corentin le 10/12/2026). Le joueur, lui, garde sa Fuite stratégique.
 - **Les 3 niveaux** viennent du même cerveau :
-  - **Fort** : aucune erreur de débutant. Il lit bien, mais ne joue pas toujours son meilleur choix (plus deux choix se valent, plus il hésite entre les deux) : c'est ce réglage qui laisse 45 % de victoires au joueur expérimenté. À pleine puissance, le joueur expérimenté ne gagnerait que 28 % des combats.
+  - **Fort** : aucune erreur de débutant. Il lit bien, mais ne joue pas toujours son meilleur choix (plus deux choix se valent, plus il hésite entre les deux) : c'est ce réglage qui laisse 45 % de victoires au joueur expérimenté.
   - **Normal** : il lit moins bien (moins de tirages, lit peu les habitudes) et fait parfois les erreurs du facile.
   - **Facile** : des erreurs de débutant qui ont un sens, chacune seulement dans la situation où elle existe : s'entêter (refaire la même action qu'au tour d'avant), attaquer fatigué (dans l'orange ou le rouge), oublier de finir un combo, laisser filer une avance (attaquer encore en tête), gaspiller son action spéciale dès qu'il peut ou l'oublier, mal utiliser la Vision de jeu (ne pas regarder, ou croire que la 1re action montrée est la vraie). Entre deux erreurs, il joue correctement.
-- **Fréquence des erreurs** (`REGLES.cerveau.niveaux`), facile / normal : s'entêter 75 % / 38 % ; attaquer fatigué 70 % / 20 % ; oublier un combo 70 % / 25 % ; laisser filer une avance 70 % / 20 % ; oublier l'action spéciale 80 % / 30 % ; la gaspiller 20 % / 10 % ; ne pas regarder la Vision de jeu 40 % / 10 % ; croire la 1re action montrée 60 % / 25 %. Fort : 0 partout.
+- **Expert** (Corentin, 10/12/2026) : le cerveau à pleine puissance. Il sait tout ce que sait le fort, **sans retenue** (il joue toujours son meilleur choix : `hesitation` 0) et **sans aucune erreur** (ni erreur de débutant, ni erreur de Vision de jeu). Il ne triche toujours pas et ne fuit pas. **Réservé à Toto et au dernier gardien de pont** (Levan, le dernier des trois gardiens du pont de l'Île de Sable ; liste : `REGLES.cerveau.niveauExpert.personnages`). Il n'existe pas hors du monde ; pour tout le reste du jeu (récompenses, rapport du combat), ces deux combats restent des combats « fort ». Prendre le dos : comme le fort, 2 fois sur 3 (`REGLES.cerveau.niveauExpert.chanceDos` ; pas de réponse de Corentin sur ce point). Mesuré : le joueur expérimenté gagne **21,6 %** des combats contre l'expert (cartes au hasard), un débutant 13,5 %.
+- **Fréquence des erreurs** (`REGLES.cerveau.niveaux`), facile / normal : s'entêter 75 % / 37 % ; attaquer fatigué 70 % / 20 % ; oublier un combo 70 % / 25 % ; laisser filer une avance 70 % / 20 % ; oublier l'action spéciale 80 % / 30 % ; la gaspiller 20 % / 10 % ; ne pas regarder la Vision de jeu 40 % / 10 % ; croire la 1re action montrée 60 % / 25 %. Fort et expert : 0 partout. Hésitation (plus elle est grande, plus il s'écarte de son meilleur choix) : facile 0,38 ; normal 0,26 ; fort 0,28 ; expert 0.
 - **Mesures** (`npm run niveaux -- 2000`, 2 000 combats du monde par case, cartes au hasard, graines fixes ; avant = l'ancien ordinateur, après = le cerveau) : taux de victoire du joueur simulé.
 
 | Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Cible |
 |---|---|---|---|---|
-| Facile | 60,7 % → 54,1 % | 52,1 % → 52,7 % | 79,8 % → **80,3 %** | 80 % |
-| Normal | 49,7 % → 38,7 % | 44,3 % → 35,6 % | 68,8 % → **60,0 %** | 60 % |
-| Fort | 32,6 % → 28,4 % | 26,6 % → 22,4 % | 53,8 % → **46,0 %** | 45 % |
+| Facile | 60,7 % → 53,0 % | 52,1 % → 51,9 % | 80,6 % → **80,3 %** | 80 % |
+| Normal | 49,7 % → 36,1 % | 44,3 % → 33,7 % | 69,9 % → **60,4 %** | 60 % |
+| Fort | 32,6 % → 26,9 % | 26,6 % → 23,2 % | 54,4 % → **45,6 %** | 45 % |
+| Expert | — → 13,5 % | — → 13,2 % | — → **21,6 %** | aucune (pleine puissance) |
 
-  Le joueur « expérimenté » simulé calcule la meilleure réponse aux habitudes de l'adversaire, lit honnêtement la Vision de jeu (les 2 actions montrées), défend son avance au dernier tour, tente sa grosse attaque quand il est mené, et prend le dos 85 fois sur 100. Il ne fuit pas.
-- **Lire deux tours devant** : essayé (`profondeur: 2`), pas de gain mesuré sur 150 combats, et 15 à 30 fois plus lent. Laissé éteint ; le réglage existe.
-- **Temps de réflexion** (`npx tsx scripts/temps-cerveau.ts`, sur l'ordinateur de mesure) : fort 2,8 ms en moyenne, 99 décisions sur 100 sous 7,5 ms, pire cas 17 ms ; normal 1,2 ms ; facile 0,4 ms. Un téléphone est 3 à 5 fois plus lent : cela reste sous un dixième de seconde. Non mesuré sur un vrai iPhone.
-- **Un style de lutte par adversaire du monde** (`REGLES.cerveau.styles`, `REGLES.cerveau.stylesMonde`, règle : `src/moteur/styles.ts`). Le style donne un penchant, il ne rend ni plus fort ni plus bête (un attaquant défend quand même son avance au dernier tour). Le style n'est pas montré au joueur. Il est noté dans le rapport du combat, qui se rejoue à l'identique.
+  **Reréglage du 10/12/2026** (décision de Corentin : le joueur expérimenté simulé fuit au dernier tour d'une période quand il mène). Taux du joueur expérimenté contre le cerveau, 2 000 combats par case :
 
-| Style | Ce qu'il fait | Facile | Normal | Fort |
+| Adversaire | Anciens réglages, joueur sans fuite | Anciens réglages, joueur qui fuit | Nouveaux réglages, joueur qui fuit | Cible |
 |---|---|---|---|---|
-| Équilibré | aucun penchant | 77,8 % | 62,2 % | 47,5 % |
-| Attaquant | attaque plus, défend moins, tient moins à son endurance | 78,2 % | 62,7 % | 50,7 % |
-| Contreur | contre plus, défend un peu plus, attaque moins | 77,0 % | 59,7 % | 48,7 % |
-| Endurant | défend un peu plus, garde sa barre d'endurance | 77,2 % | 61,8 % | 46,3 % |
-| Rusé | feinte plus | 77,0 % | 61,2 % | 46,2 % |
-| Technicien | cherche ses combos, sort un peu plus son action spéciale | 78,2 % | 63,5 % | 47,0 % |
-| Finisseur | sort son action spéciale, attaque un peu plus | 78,5 % | 61,3 % | 47,3 % |
+| Facile | 80,3 % | 81,4 % | **80,3 %** | 80 % |
+| Normal | 60,0 % | 61,9 % | **60,4 %** | 60 % |
+| Fort | 46,0 % | 47,0 % | **45,6 %** | 45 % |
 
-  (taux de victoire du joueur expérimenté, `npm run styles -- 600`, 600 combats par case : tous les styles restent à moins de 4 points du style équilibré.)
+  Ce qui a bougé : l'hésitation du facile 0,5 → 0,38, du normal 0,3 → 0,26, du fort 0,33 → 0,28 ; s'entêter du normal 38 % → 37 %. L'entêtement du facile (75 %) n'a pas bougé (pas de réponse de Corentin). `npm run niveaux -- 2000 --sans-fuite` remesure avec l'ancien joueur simulé.
+
+  Le joueur « expérimenté » simulé calcule la meilleure réponse aux habitudes de l'adversaire, lit honnêtement la Vision de jeu (les 2 actions montrées), tente sa grosse attaque quand il est mené, et prend le dos 85 fois sur 100. **Au dernier tour d'une période, quand il mène, il prend la Fuite stratégique** si la règle de la Fuite le permet sans rien lui coûter : c'est sa première fuite de la période (la 2e retire 1 point), et, s'il est menacé de passivité (ce tour sans attaque donnerait 1 point à l'adversaire), il garde son avance malgré ce point ; sinon il défend (`fuitEnTete`, `scripts/outils-mesure.ts` ; tests : `tests/joueur-simule.test.ts`). Il fuit 0,3 fois par combat en moyenne. L'adversaire, lui, ne fuit jamais.
+- **Lire deux tours devant** : essayé (`profondeur: 2`), pas de gain mesuré sur 150 combats, et 15 à 30 fois plus lent. Laissé éteint ; le réglage existe.
+- **Temps de réflexion** (`npx tsx scripts/temps-cerveau.ts`, sur l'ordinateur de mesure) : fort 2,8 ms en moyenne, 99 décisions sur 100 sous 7,5 ms, pire cas 17 ms ; normal 1,2 ms ; facile 0,4 ms. L'expert réfléchit aussi vite que le fort (même nombre de tirages ; mesuré côte à côte sur 100 combats : 3,9 ms contre 4,0 ms). Un téléphone est 3 à 5 fois plus lent : cela reste sous un dixième de seconde. Non mesuré sur un vrai iPhone.
+- **Un style de lutte par adversaire du monde** (`REGLES.cerveau.styles`, `REGLES.cerveau.stylesMonde`, règle : `src/moteur/styles.ts`). Le style donne un penchant, il ne rend ni plus fort ni plus bête (un attaquant défend quand même son avance au dernier tour). **Le style est montré au joueur** (Corentin, 10/12/2026) sur la fiche de l'adversaire, c'est-à-dire la fenêtre qui propose le combat dans le monde (Malik, le Rival, Toto, le Coureur, les gardiens, l'Île des Lutteurs, l'avis de recherche) : sous sa phrase, un encart « Style de lutte », un mot et une courte phrase. Ce n'est pas un bouton. Le mot montré est toujours celui du style que le cerveau joue. Les six mots et leurs phrases (`REGLES.cerveau.styles`, `nom` et `phrase`) : **Attaquant** « Il attaque sans arrêt et défend peu. » ; **Contreur** « Il attend ton attaque pour la contrer. » ; **Endurant** « Il ménage son endurance et tient jusqu'au bout. » ; **Rusé** « Il feinte souvent pour te tromper. » ; **Technicien** « Il enchaîne ses actions pour placer ses combos. » ; **Finisseur** « Il cherche à placer son action spéciale. » (Le style « Équilibré » n'est porté par aucun adversaire ; s'il l'était : « Il fait un peu de tout, sans point faible marqué. ») Le style est noté dans le rapport du combat, qui se rejoue à l'identique.
+
+| Style | Ce qu'il fait | Facile | Normal | Fort | Expert |
+|---|---|---|---|---|---|
+| Équilibré | aucun penchant | 79,3 % | 62,8 % | 45,8 % | 22,2 % |
+| Attaquant | attaque plus, défend moins, tient moins à son endurance | 79,7 % | 65,3 % | 51,5 % | 38,8 % |
+| Contreur | contre plus, défend un peu plus, attaque moins | 78,3 % | 61,5 % | 45,5 % | 38,0 % |
+| Endurant | défend un peu plus, garde sa barre d'endurance | 79,7 % | 60,8 % | 46,8 % | 22,0 % |
+| Rusé | feinte plus | 79,7 % | 63,0 % | 48,5 % | 25,2 % |
+| Technicien | cherche ses combos, sort un peu plus son action spéciale | 79,0 % | 62,5 % | 46,7 % | 24,0 % |
+| Finisseur | sort son action spéciale, attaque un peu plus | 79,3 % | 60,0 % | 49,0 % | 28,2 % |
+
+  (taux de victoire du joueur expérimenté, qui fuit en tête au dernier tour, `npm run styles -- 600`, 600 combats par case, mesuré le 10/12/2026 après le reréglage : aux trois niveaux, tous les styles restent à moins de 6 points du style équilibré. **À savoir : en expert, le style pèse bien plus**, parce que l'expert n'hésite jamais et suit donc toujours son penchant : un expert attaquant ou contreur laisse 38 % de victoires au lieu de 22 %. Toto (contreur) et Levan (finisseur) gardent leur style ; question posée à Corentin.)
 - **Les personnages** : Malik attaquant ; Enzo Varga (le Rival) technicien ; Toto contreur ; le Coureur endurant ; les gardiens Tengiz attaquant, Pedro rusé, Bakary finisseur, Jasur rusé, Almaz contreur, Kian endurant, Levan finisseur ; Cocoach technicien. Les autres (Île des Lutteurs, avis de recherche) : style déduit de la carte, d'abord d'un mot de son style écrit (technicien, suplex, contre, feinte, endurance, pression), sinon de la famille de son action spéciale.
 
 | Adversaire | Style | Niveau | Avec son style | Sans style |
 |---|---|---|---|---|
-| Malik | Attaquant | facile / normal / fort | 69,2 % / 44,0 % / 29,2 % | 68,7 % / 44,2 % / 25,8 % |
-| Enzo Varga, le Rival (grade 1) | Technicien | facile / normal | 92,2 % / 72,8 % | 92,7 % / 74,5 % |
-| Enzo Varga, le Rival (grade 2) | Technicien | normal / fort | 72,8 % / 45,3 % | 70,7 % / 45,8 % |
-| Toto | Contreur | fort | 21,2 % | 19,8 % |
-| Le Coureur | Endurant | normal | 58,2 % | 56,8 % |
-| Tengiz (gardien) | Attaquant | facile | 79,7 % | 79,5 % |
-| Pedro (gardien) | Rusé | normal | 62,3 % | 63,0 % |
-| Bakary (gardien) | Finisseur | normal | 73,0 % | 75,2 % |
-| Jasur (gardien) | Rusé | normal | 58,0 % | 57,8 % |
-| Almaz (gardien) | Contreur | normal | 49,5 % | 53,8 % |
-| Kian (gardien) | Endurant | normal | 50,0 % | 48,0 % |
-| Levan (gardien) | Finisseur | fort | 24,7 % | 24,8 % |
-| Cocoach | Technicien | facile | 76,2 % | 76,5 % |
+| Malik | Attaquant | facile / normal / fort | 67,8 % / 44,0 % / 28,7 % | 68,8 % / 41,0 % / 25,8 % |
+| Enzo Varga, le Rival (grade 1) | Technicien | facile / normal | 93,2 % / 71,7 % | 93,7 % / 72,7 % |
+| Enzo Varga, le Rival (grade 2) | Technicien | normal / fort | 70,0 % / 39,0 % | 71,0 % / 43,5 % |
+| Toto | Contreur | **expert** | 17,5 % | 9,8 % |
+| Le Coureur | Endurant | normal | 57,5 % | 56,8 % |
+| Tengiz (gardien) | Attaquant | facile | 80,0 % | 79,0 % |
+| Pedro (gardien) | Rusé | normal | 68,2 % | 65,2 % |
+| Bakary (gardien) | Finisseur | normal | 72,8 % | 71,0 % |
+| Jasur (gardien) | Rusé | normal | 62,3 % | 60,3 % |
+| Almaz (gardien) | Contreur | normal | 56,0 % | 54,8 % |
+| Kian (gardien) | Endurant | normal | 48,3 % | 47,7 % |
+| Levan (gardien) | Finisseur | **expert** | 16,5 % | 11,3 % |
+| Cocoach | Technicien | facile | 76,7 % | 76,5 % |
 
-  (600 combats par ligne, le joueur expérimenté avec une carte au hasard contre la carte du personnage ; les écarts entre personnages viennent de leurs cartes et de leur niveau, pas du style.)
-- Code : `src/moteur/cerveau.ts` (le cerveau), `src/moteur/styles.ts`, `REGLES.cerveau` ; branchement `src/page/partie.ts` (`choixOrdi`, `reactionOrdi`) et `src/page/ecrans/combat.ts` (le style du personnage). Tests : `tests/cerveau.test.ts` (un test par savoir), `tests/styles-lutte.test.ts`, `tests/cerveau-hors-monde.test.ts` (rien ne change hors du monde ; combat du monde rejoué à l'identique).
+  (600 combats par ligne, mesuré le 10/12/2026 après le reréglage, le joueur expérimenté avec une carte au hasard contre la carte du personnage ; les écarts entre personnages viennent de leurs cartes et de leur niveau, peu du style, sauf en expert. Avant le niveau expert, au niveau fort et avec l'ancien joueur simulé : Toto 21,2 %, Levan 24,7 %.)
+- Code : `src/moteur/cerveau.ts` (le cerveau), `src/moteur/styles.ts`, `REGLES.cerveau` ; branchement `src/page/partie.ts` (`choixOrdi`, `reactionOrdi`) et `src/page/ecrans/combat.ts` (le style du personnage). Tests : `tests/cerveau.test.ts` (un test par savoir), `tests/cerveau-expert.test.ts` (le niveau expert, un test par règle), `tests/joueur-simule.test.ts` (la Fuite du joueur simulé), `tests/styles-lutte.test.ts` (dont le mot et la phrase montrés au joueur), `tests/cerveau-hors-monde.test.ts` (rien ne change hors du monde ; combat du monde rejoué à l'identique).
 
 ### Cartes à niveaux et équipe du monde (Corentin, 10/12/2026)
 Les 12 choix de Corentin sur la maquette. **Tout ceci vaut dans le monde ouvert seulement** : combats classés, entre
