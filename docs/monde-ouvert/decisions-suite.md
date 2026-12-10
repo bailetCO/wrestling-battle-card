@@ -228,3 +228,21 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
 - Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
 
+
+## Combat 3D : quatre réponses de Corentin (discussion « combat 3D », 10/12/2026, QCM)
+- **Animations** : on attend le retour de Higgsfield (essais `3d-combat-lutteur-squelette` et `3d-combat-essai-double-jambe`) ;
+  aucune animation de combat posée par le code d'ici là. Remplace « poses à la main » du 09/12.
+- **Apparence** : un modèle articulé (gabarit à 15 pièces) par personnage ; pas de mannequin rouge et bleu provisoire.
+- **Adversaires** : tous les combats du monde passent en 3D dès la première version, pas Malik seul.
+- **Sortie de zone en 3D** : les deux. L'action « Sortie de zone » reste, et sortir du cercle en marchant ou poussé donne
+  aussi 1 point, retour au centre. **Remplace, pour le tapis 3D,** « seulement en combat de cartes » du 10/12 (qui reste vrai
+  dans le monde hors tapis). Règle nouvelle : détails à préciser en QCM, simulation avant/après, l'ordinateur doit connaître le bord.
+- **Ordre choisi** : rien n'est codé tant que les modèles ne sont pas revenus.
+- État vérifié le 10/12 au soir : la page https://claude.ai/artifact/67GPJyFMqMfDpcFojS4hRk a été annoncée sur le fil n° 244
+  le 10/12 (4 h 36 UTC), puis le gabarit à 15 pièces (7 h 13 UTC : `gardien` et `cocoach` d'abord, puis les 14 créateurs dont
+  Malik). Aucune livraison « Modèles 3D » depuis le 08/12, aucune réponse sur le fil.
+- À vérifier au retour des modèles : quels adversaires du monde n'ont encore aucune demande au gabarit à 15 pièces (gardiens
+  de pont, Toto, Coureur, fantômes, avis de recherche).
+- Robot `ACTION=1` (10/12 au soir) : double jambe, relevé, départ direct du combat de Malik et journée finie marchent ;
+  « le bouton reste affiché pendant l'animation » vu deux fois (la photo ne montre pas le bouton : robot à vérifier) ;
+  « le joueur ne reste pas à un pas du gardien » (0,82 m) vu une fois sur deux.
