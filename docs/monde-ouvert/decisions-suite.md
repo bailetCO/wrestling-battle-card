@@ -327,3 +327,8 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   l'image que tout le reste. Décision à prendre par Corentin.
 - **Pour retirer l'essai** : supprimer `outils/essai-tokyo/`, `tests/essai-tokyo.test.ts`, le lot `3d-tokyo-essai.json` (et sa
   ligne dans `lots/LISEZ-MOI.md`), `docs/monde-ouvert/photos/essai-tokyo/`. Rien d'autre n'en dépend.
+- **Validé par Corentin (10/12/2026, après essai sur son iPhone)** : « Je valide le nouveau style ». Mesure réelle sur
+  l'iPhone : 59 à 60 images/s dans les deux styles, y compris devant le temple (160 495 triangles, ombres douces allumées).
+  Les ombres douces ne sont donc pas un frein sur son téléphone ; reste à mesurer sur un téléphone plus ancien.
+- **Défaut vu sur ses photos** : sur la rive, sous un cerisier, la caméra du jeu passe en vue droite du dessus et le joueur
+  devient minuscule (dans les deux styles). À corriger.
