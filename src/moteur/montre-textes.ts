@@ -78,7 +78,8 @@ export const MESSAGES_MONTRE: Record<string, readonly SceneMontre[]> = {
     d('Ton premier but : gagner un combat. Malik t’attend au tapis de la Maison du club, juste au village.', 'content'),
     d('Ouvre ta montre et touche « Y aller » : une flèche te montre le chemin. À toi de jouer !'),
   ]],
-  // Le joueur qui avait déjà avancé avant la montre : un accueil court, rien à rejouer.
+  // L'ancien accueil court du joueur qui avait déjà avancé. Il n'est plus envoyé (Corentin, 10/12/2026 : tout le monde
+  // voit la scène d'arrivée) ; le texte reste pour les montres qui l'ont déjà dans leur historique.
   retrouvailles: [[
     d('Te revoilà, Coach ! Du nouveau pour toi : une montre connectée. Garde-la au poignet.', 'content'),
     d('On t’y écrit, et elle garde ton but du moment. « Y aller » pose une flèche vers le bon endroit.'),

@@ -8,7 +8,9 @@
 //   - À quelles conditions : `refusCombat` reprend les conditions de chaque combat, telles que sa fenêtre les applique
 //     (journée de Malik finie, gardien déjà battu, pas le jour du fantôme…). Aucune récompense, aucun compteur n'est
 //     touché ici : le combat se lance ensuite par le chemin habituel (src/page/ecrans/combat.ts), qui les tient.
-//   - Ce qu'il fait et ce qu'il dit : `suiteAction`.
+//   - Ce qu'il fait et ce qu'il dit : `suiteAction`. Sa phrase est dite pendant qu'il se relève (src/moteur/releve.ts) ;
+//     le combat se lance une fois qu'il est debout (`attentePhrase`). Malik : tout de suite avec « Mon lutteur »,
+//     sans fenêtre de choix (`departDirect`).
 // Chiffres et textes : REGLES.monde.action (`suite`, `combats`, `semblant`). Les angles de la garde pour rire sont côté
 // affichage (src/monde/poses-semblant.ts) ; ici, seulement son déroulé (`instantSemblant`).
 import { REGLES } from './config';
@@ -113,6 +115,18 @@ export const combatLance = (distance: number): boolean => distance <= A.suite.po
  */
 export const choixDirect = (actions: readonly (string | null | undefined)[]): string | null =>
   actions.length === 1 && actions[0] && A.suite.choixDirects.includes(actions[0]) ? actions[0] : null;
+
+/**
+ * Le combat qui part tout de suite avec « Mon lutteur », sans la fenêtre de choix « mon lutteur / mon équipe »
+ * (Corentin, 10/12/2026 : la double jambe sur Malik). `actions` : les choix de sa fenêtre ; `monLutteur` : le joueur
+ * a créé son lutteur. Rend l'action à lancer ; null : la fenêtre reste (pas encore de lutteur à lui, ou le personnage
+ * a autre chose à dire d'abord : ce combat n'est pas dans ses choix).
+ */
+export const departDirect = (actions: readonly (string | null | undefined)[], monLutteur: boolean): string | null =>
+  (monLutteur ? actions.find((a) => !!a && A.suite.avecMonLutteur.includes(a)) : null) ?? null;
+
+/** Le temps qu'il reste à laisser sa phrase à l'écran avant de lancer son combat (ms) : elle a été dite il y a `depuis` ms. */
+export const attentePhrase = (depuis: number): number => Math.max(0, A.suite.phraseMs - Math.max(0, depuis));
 
 /** Où en est la garde pour rire à l'instant `t` (secondes). `force` : 0 (au repos) à 1 (en garde) ; `saut` : la hauteur
  *  du sautillement (tailles) ; `fente` : la jambe et le poing avancés, de -1 (droite) à 1 (gauche) ; `fini` : il a repris sa place. */

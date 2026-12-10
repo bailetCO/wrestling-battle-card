@@ -21,7 +21,7 @@
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   LUTTEURS=1 node outils/apercu-jeu/essai.mjs        l'Île des Lutteurs (les cinq fantômes, un combat joué) : 3 à 6 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
-//   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée) : 1 min
+//   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
@@ -920,6 +920,16 @@ if (process.env.MYSTERE) {
   await va(facteur.porte); await pause(400);
   verifier(!(await choixCarte()).includes('mystere'), 'Facteur : propose sa quête alors qu\'une autre est en cours');
   console.log('mystère (fin) :', JSON.stringify(await mystere()));
+  // Le rocher du bunker caché garde son mystère (Corentin, 10/12/2026) : avant la fin de l'histoire, JARVIS dit que
+  // « ça sonne creux », pas comment l'ouvrir (ni mode histoire, ni nombre de quêtes).
+  await allerScene('bunker-rocher');
+  await p.waitForSelector('.monde-holo .mh-bulle', { timeout: 8000 }).catch(() => note('Rocher du bunker : JARVIS n\'apparaît pas devant le rocher'));
+  const rocher = await p.evaluate(() => { const b = document.querySelector('.monde-holo .mh-bulle'); if (!b) return null; const r = b.getBoundingClientRect(); return { texte: b.textContent.replace(/\s+/g, ' ').trim(), dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
+  console.log('rocher du bunker :', JSON.stringify(rocher));
+  verifier(rocher && /sonne creux/.test(rocher.texte) && /Pour l’instant/.test(rocher.texte), `Rocher du bunker : JARVIS ne dit pas que « ça sonne creux » (${JSON.stringify(rocher)})`);
+  verifier(rocher && !/histoire|quête|\d/i.test(rocher.texte), `Rocher du bunker : JARVIS dit encore comment l'ouvrir (${JSON.stringify(rocher)})`);
+  verifier(rocher?.dedans, 'Rocher du bunker : la bulle de JARVIS sort de l\'écran');
+  await pause(400); await controle('rocher du bunker'); await cliche('rocher-bunker-mystere');
   await bilan();
 }
 // FUSION=1 : la fusion d'objets chez Tony, à la Forge. On met dans le sac fictif de quoi fusionner (3 casques I),
@@ -1602,12 +1612,14 @@ if (process.env.SAC) {
 // l'animation passe par ses moments, les commandes sont figées ; puis le relevé (Corentin, 10/12/2026) : le joueur,
 // appuyé sur le gardien, se relève le premier et reprend la main ; le gardien roule sur le côté, passe à plat ventre,
 // à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout.
+// Relevés raccourcis (Corentin, 10/12/2026) : le joueur a la main vers 3 s, tout est fini vers 4,6 s ; le joueur reste
+// là où il s'est relevé (il ne revient plus à son point de départ) ; le personnage dit sa phrase PENDANT qu'il se relève.
 // La suite (Corentin, 10/12/2026) : Eric n'a pas de combat : il fait semblant de vouloir lutter (une garde pour rire
 // et sa phrase), le joueur garde la main ; à force, « encore toi ? », puis il est lassé (plus de garde). Malik propose
-// un combat : il dit sa phrase, puis sa fenêtre de combat s'ouvre (coach ou équipe) ; journée finie : il fait semblant.
-// Tengiz, gardien de pont : sa phrase, puis son défi.
+// un combat : sans lutteur créé, sa phrase puis sa fenêtre de combat (coach ou équipe) ; avec « Mon lutteur », le combat
+// part tout de suite, sans fenêtre ; journée finie : il fait semblant. Tengiz, gardien de pont : sa phrase, puis son défi.
 if (process.env.ACTION) {
-  const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 5, TOUT_AU_PLUS = 8; // secondes : l'action, puis le joueur a la main, puis tout est fini
+  const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 3.3, TOUT_AU_PLUS = 5; // secondes : l'action, puis le joueur a la main, puis tout est fini
   const action = () => p.evaluate(() => window.__monde.etatAction());
   const bouton = () => p.evaluate(() => { const b = document.querySelector('.monde-action'); if (!b || b.hidden || b.offsetParent === null) return null; const r = b.getBoundingClientRect(); return { texte: b.textContent, label: b.getAttribute('aria-label'), x: r.left, y: r.top, l: r.width, h: r.height, bas: r.bottom, droite: r.right }; });
   const cdp = await ctx.newCDPSession(p);
@@ -1651,13 +1663,16 @@ if (process.env.ACTION) {
     // On suit l'action puis le relevé, image par image : les moments de l'action, les temps de chacun, l'instant où
     // le joueur reprend la main, et celui où tout est fini.
     const phases = new Set(), tempsJoueur = [], tempsGardien = [];
-    let mainA = null, finA = null, placeMain = null, geste = null;
+    let mainA = null, finA = null, placeMain = null, geste = null, phraseA = null, ditPendant = null;
+    const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
     for (let i = 0; i < 400; i++) {
       const a = await action(), t = (Date.now() - t0) / 1000;
       if (!a.enCours) { finA = t; break; }
       if (a.phase) phases.add(a.phase);
       if (a.releve.attaquant && tempsJoueur.at(-1) !== a.releve.attaquant) tempsJoueur.push(a.releve.attaquant);
       if (a.releve.defenseur && tempsGardien.at(-1) !== a.releve.defenseur) tempsGardien.push(a.releve.defenseur);
+      // Sa phrase : dite pendant qu'il se relève (la photo est prise à la deuxième double jambe, pour ne pas ralentir ce suivi).
+      if (phraseA === null && a.replique) { phraseA = { t, temps: a.releve.defenseur, debout: a.debout.pnj }; ditPendant = await lireReplique(); }
       if (mainA === null && a.main) {
         mainA = t; placeMain = await etat();
         verifier(a.debout.joueur, 'Relevé : le joueur a la main sans être debout');
@@ -1670,12 +1685,12 @@ if (process.env.ACTION) {
     await geste;
     // Eric n'a pas de combat : il fait semblant de vouloir lutter. La garde commence dès qu'il est debout, sa phrase
     // au-dessus de lui ; le joueur a la main pendant ce temps.
-    const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
     const garde = await action();
     verifier(garde.semblant === GARDIEN, `Semblant : Eric ne fait pas semblant de vouloir lutter (${JSON.stringify(garde.semblant)})`);
     verifier(garde.main, 'Semblant : le joueur n\'a pas la main pendant la garde d\'Eric');
     await p.waitForTimeout(700);
-    const dit = await lireReplique(), enGarde = await action();
+    const dit = ditPendant ?? await lireReplique(), enGarde = await action();
+    verifier((await lireReplique())?.texte === dit?.texte, 'Semblant : la phrase d\'Eric ne reste pas pendant sa garde');
     verifier(enGarde.semblant === GARDIEN && !enGarde.debout.pnj, `Semblant : Eric reste au repos (${JSON.stringify(enGarde.debout)})`);
     await cliche('action-semblant');
     await p.waitForFunction(() => !window.__monde.etatAction().semblant, null, { timeout: 8000 }).catch(() => note('Semblant : la garde d\'Eric ne se termine pas'));
@@ -1684,18 +1699,28 @@ if (process.env.ACTION) {
     if (placeMain) { const parti = await etat(); verifier(Math.hypot(parti.x - placeMain.x, parti.z - placeMain.z) > 0.05, `Relevé : le joueur a la main mais ne peut pas bouger (${JSON.stringify(parti)})`); }
     console.log('Action : moments vus', [...phases].join(' → '), '· joueur :', tempsJoueur.join(' → '), '· gardien :', tempsGardien.join(' → '));
     console.log(`Action : le joueur a la main à ${mainA?.toFixed(2)} s, tout est fini à ${finA?.toFixed(2)} s · état`, JSON.stringify(apres));
+    console.log(`Relevé : la phrase est dite à ${phraseA?.t.toFixed(2)} s, pendant le temps « ${phraseA?.temps} » du gardien (debout : ${phraseA?.debout})`);
+    verifier(phraseA && phraseA.temps && !phraseA.debout && finA !== null && phraseA.t < finA - 1, `Relevé : la phrase n'est pas dite pendant que le gardien se relève (${JSON.stringify(phraseA)}, fin à ${finA})`);
     verifier(finA !== null && !apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
-    verifier(phases.has('sol') && phases.size >= 2, `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`);
+    verifier(phases.has('sol'), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
     // Le relevé : chacun passe par ses temps, dans l'ordre (le robot peut manquer un temps court : au moins les principaux).
     const dansLOrdre = (vus, voulus) => { let k = -1; return voulus.every((v) => { const i = vus.indexOf(v, k + 1); if (i < 0) return false; k = i; return true; }); };
-    verifier(dansLOrdre(tempsJoueur, ['appui', 'debout']) && tempsJoueur.filter((x) => ['appui', 'redresse', 'debout', 'retour'].includes(x)).length >= 3, `Relevé : le joueur ne passe pas par appui → redresse → debout (${tempsJoueur.join(', ')})`);
-    verifier(dansLOrdre(tempsGardien, ['dos', 'ventre', 'genoux', 'debout']) && tempsGardien.filter((x) => ['cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'].includes(x)).length >= 5, `Relevé : le gardien ne passe pas par côté → ventre → quatre pattes → genoux → genou et pied → debout (${tempsGardien.join(', ')})`);
+    // Les temps sont courts (0,25 à 0,4 s) : le robot peut en manquer un ou deux ; l'ordre, lui, ne change pas.
+    const ORDRE_JOUEUR = ['sur-adversaire', 'appui', 'redresse', 'debout', 'retour'], ORDRE_GARDIEN = ['dos', 'cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout', 'retour'];
+    const croissant = (vus, ordre) => vus.every((v, k) => ordre.includes(v) && (!k || ordre.indexOf(v) > ordre.indexOf(vus[k - 1])));
+    verifier(croissant(tempsJoueur, ORDRE_JOUEUR) && tempsJoueur.includes('appui') && tempsJoueur.filter((x) => ['appui', 'redresse', 'debout', 'retour'].includes(x)).length >= 2, `Relevé : le joueur ne passe pas par appui → redresse → debout (${tempsJoueur.join(', ')})`);
+    verifier(croissant(tempsGardien, ORDRE_GARDIEN) && tempsGardien[0] === 'dos' && tempsGardien.filter((x) => ['cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'].includes(x)).length >= 4, `Relevé : le gardien ne passe pas par côté → ventre → quatre pattes → genoux → genou et pied → debout (${tempsGardien.join(', ')})`);
     verifier(mainA !== null, 'Relevé : le joueur ne reprend jamais la main avant la fin');
     if (mainA !== null && finA !== null) {
       verifier(mainA >= DUREE && mainA <= MAIN_AU_PLUS + 1, `Relevé : le joueur reprend la main à ${mainA.toFixed(2)} s (attendu : entre ${DUREE} et ${MAIN_AU_PLUS} s)`);
       verifier(mainA < finA, 'Relevé : le joueur attend le gardien pour reprendre la main');
-      verifier(finA <= TOUT_AU_PLUS + 2, `Relevé : tout dure ${finA.toFixed(2)} s (attendu : ${TOUT_AU_PLUS} s au plus)`);
-      verifier(Math.abs(placeMain.x - avant.x) < 0.01 && Math.abs(placeMain.z - avant.z) < 0.01, `Relevé : le joueur n'est pas revenu à sa place (${JSON.stringify(placeMain)})`);
+      verifier(finA <= TOUT_AU_PLUS + 1, `Relevé : tout dure ${finA.toFixed(2)} s (attendu : ${TOUT_AU_PLUS} s au plus)`);
+      // Il reste là où il s'est relevé : plus près du gardien qu'à son départ, à un pas de sa place (leurs deux rayons).
+      const eric = (await p.evaluate((id) => window.__place?.(id) ?? null, GARDIEN)) ?? lieux.find((l) => l.id === 'vestiaire').objets.find((o) => o.id === GARDIEN);
+      const dAvant = Math.hypot(avant.x - eric.x, avant.z - eric.z), dMain = Math.hypot(placeMain.x - eric.x, placeMain.z - eric.z), bouge = Math.hypot(placeMain.x - avant.x, placeMain.z - avant.z);
+      console.log(`Relevé : le joueur part à ${dAvant.toFixed(2)} m du gardien, reste debout à ${dMain.toFixed(2)} m de sa place (${bouge.toFixed(2)} m de son point de départ)`);
+      verifier(dMain < dAvant - 0.2 && bouge > 0.2, `Relevé : le joueur est revenu à son point de départ (${JSON.stringify(placeMain)})`);
+      verifier(dMain >= 0.85 && dMain <= 1.2, `Relevé : le joueur ne reste pas à un pas de la place du gardien (${dMain.toFixed(2)} m)`);
     }
     // Les deux sont debout, droits, à leur place ; le joueur a la main.
     verifier(apres.debout.joueur && apres.debout.pnj, `Relevé : à la fin, quelqu'un n'est pas debout à sa place (${JSON.stringify(apres.debout)})`);
@@ -1706,15 +1731,15 @@ if (process.env.ACTION) {
     console.log('Semblant : Eric dit «', dit?.texte, '»');
     // Le joueur repart : le doigt le déplace de nouveau.
     const fin = await etat();
-    await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
+    await glisser(300, 600, 195, 600); await p.waitForTimeout(400); // dans l'autre sens : le premier geste a pu le mener contre un meuble
     const reparti = await etat();
     verifier(Math.hypot(reparti.x - fin.x, reparti.z - fin.z) > 0.05, `Action : le joueur ne peut pas repartir (${JSON.stringify(reparti)})`);
     // Chaque temps du relevé, posé à son instant : personne ne reste couché, et à la fin les deux sont debout.
     await va(porte); await pause(400);
-    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.4, false, false], [3.4, true, false], [4.3, true, false], [30, true, true]]) {
+    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.2, false, false], [3.1, true, false], [4, true, false], [30, true, true]]) {
       await p.evaluate(([g, x]) => window.__monde.jouerAction('double-jambe', g, x), [GARDIEN, t]); await p.waitForTimeout(250);
       const e = await action();
-      verifier(e.debout.pnj === gardienDebout && ((t > 3 && t < 30) || e.debout.joueur === joueurDebout), `Relevé : à ${t} s, debout = ${JSON.stringify(e.debout)} (attendu : joueur ${joueurDebout}, gardien ${gardienDebout})`);
+      verifier(e.debout.pnj === gardienDebout && e.debout.joueur === joueurDebout, `Relevé : à ${t} s, debout = ${JSON.stringify(e.debout)} (attendu : joueur ${joueurDebout}, gardien ${gardienDebout})`);
       if (TOUTES_PHOTOS) await cliche(`action-releve-${t}`);
     }
     await p.evaluate(() => window.__monde.lacherAction()); await pause(300);
@@ -1723,6 +1748,12 @@ if (process.env.ACTION) {
     await va(porte); await pause(400);
     if (await bouton()) {
       await p.tap('.monde-action');
+      // La photo du relevé : Eric encore au sol, sa phrase au-dessus de lui ; le joueur, déjà debout, reste près de lui.
+      const parle = await p.waitForFunction(() => { const a = window.__monde.etatAction(); return !!a.replique && !!a.releve.defenseur; }, null, { timeout: 8000 }).then(() => true, () => false);
+      verifier(parle, 'Relevé : à la deuxième double jambe, Eric ne dit pas sa phrase pendant qu\'il se relève');
+      await p.waitForTimeout(350); await cliche('action-releve-phrase');
+      const pendantPhoto = await action();
+      verifier(pendantPhoto.enCours && !pendantPhoto.debout.pnj, `Relevé : la photo de la phrase n'est pas prise pendant le relevé (${JSON.stringify(pendantPhoto.releve)})`);
       await p.waitForFunction(() => window.__monde.etatAction().jouees === 2, null, { timeout: 15000 }).catch(() => note('Action : la deuxième double jambe ne se termine pas'));
       await pause(400);
       const dit2 = await p.evaluate(() => document.querySelector('.monde-replique:not([hidden])')?.textContent ?? null);
@@ -1752,8 +1783,9 @@ if (process.env.ACTION) {
     verifier(!(await bouton()), 'Action : le bouton reste affiché loin du gardien');
     vus.actions = (await action()).jouees;
   }
-  // ----- Un personnage qui propose un combat : Malik. La double jambe, sa phrase (environ 1,5 s), puis sa fenêtre de
-  // combat, la même que quand on lui parle (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté.
+  // ----- Un personnage qui propose un combat : Malik. D'abord SANS lutteur créé (le choix prudent) : la double jambe,
+  // sa phrase pendant qu'il se relève, puis sa fenêtre de combat dès qu'il est debout, la même que quand on lui parle
+  // (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté. Plus bas : AVEC « Mon lutteur », le combat part.
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const attaquer = async (qui, nom) => { // touche le bouton, attend la fin de l'action et du relevé ; rend l'état à ce moment-là
     await p.waitForFunction((id) => window.__monde.etatAction().cible === id, qui, { timeout: 15000 }).catch(() => note(`Action : ${nom} n'est pas à portée (son modèle 3D est-il chargé ?)`));
@@ -1773,16 +1805,16 @@ if (process.env.ACTION) {
   await p.waitForFunction(() => window.__monde.etatAction().modeleJoueur, null, { timeout: 15000 }).catch(() => {});
   await ecarterMystere('action, Malik'); await passerCartes();
   const avantMalik = await sauve();
+  verifier(!avantMalik.personnage, 'Combat : la partie d\'essai « malik » a déjà un lutteur créé (le cas « sans lutteur » n\'est pas essayé)');
   const m = await attaquer('club-malik', 'Malik');
   if (m) {
     verifier(m.replique && /tapis|à mon tour/i.test(m.replique) && !m.semblant, `Combat : Malik ne dit pas sa phrase d'avant combat (${JSON.stringify(m.replique)}, garde : ${m.semblant})`);
-    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la fenêtre de Malik s\'ouvre avant sa phrase');
     await cliche('action-malik-phrase');
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="malik"]', { timeout: 5000 }).catch(() => note('Combat : après la double jambe et sa phrase, la fenêtre de combat de Malik ne s\'ouvre pas'));
     const delai = Date.now() - m.t;
     const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)', (l) => l.map((b) => b.dataset.action));
-    console.log(`Combat : Malik dit « ${m.replique} », sa fenêtre s'ouvre ${(delai / 1000).toFixed(2)} s après · choix : ${choix.join(', ')}`);
-    verifier(delai >= 1200 && delai <= 4000, `Combat : la fenêtre de Malik s'ouvre ${delai} ms après sa phrase (attendu : environ 1,5 s)`);
+    console.log(`Combat, sans lutteur créé : Malik dit « ${m.replique} », sa fenêtre s'ouvre ${(delai / 1000).toFixed(2)} s après qu'il est debout · choix : ${choix.join(', ')}`);
+    verifier(delai <= 1500, `Combat : la fenêtre de Malik s'ouvre ${delai} ms après qu'il est debout (attendu : tout de suite, sa phrase est déjà dite)`);
     verifier(choix.includes('malik') && choix.includes('malikEquipe'), `Combat : la fenêtre de Malik ne garde pas le choix « coach ou équipe » (${choix.join(', ')})`);
     verifier(!(await p.$('[data-quitter]')), 'Combat : le combat de Malik est lancé sans laisser le choix au joueur');
     verifier((await action()).main, 'Combat : le joueur n\'a pas la main devant la fenêtre de Malik');
@@ -1796,6 +1828,28 @@ if (process.env.ACTION) {
     await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
     const la = await etat();
     verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, 'Combat : après la fenêtre de Malik, le joueur ne peut pas repartir');
+  }
+  // AVEC « Mon lutteur » (Corentin, 10/12/2026) : après son relevé et sa phrase, le combat part tout de suite, sans la
+  // fenêtre de choix « mon lutteur / mon équipe ». Rien n'est gagné ni compté tant que le combat n'est pas fini.
+  await allerScene('malik-lutteur');
+  await p.waitForFunction(() => window.__monde.etatAction().modeleJoueur, null, { timeout: 15000 }).catch(() => {});
+  await ecarterMystere('action, Malik et Mon lutteur'); await passerCartes();
+  const avantDirect = await sauve();
+  verifier(avantDirect.personnage?.actions?.length === 4 && avantDirect.exemplaires?.personnage > 0, 'Départ direct : la partie d\'essai « malik-lutteur » n\'a pas de lutteur créé');
+  const md = await attaquer('club-malik', 'Malik');
+  if (md) {
+    verifier(md.replique && /tapis|à mon tour/i.test(md.replique) && !md.semblant, `Départ direct : Malik ne dit pas sa phrase (${JSON.stringify(md.replique)})`);
+    const parti = await p.waitForSelector('[data-quitter]', { timeout: 6000 }).then(() => true, () => false);
+    const delai = Date.now() - md.t;
+    verifier(parti, 'Départ direct : avec Mon lutteur, le combat de Malik ne part pas après la double jambe');
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malikEquipe"]')), 'Départ direct : la fenêtre de choix « mon lutteur / mon équipe » est restée');
+    const combat = await p.evaluate(() => ({ hash: location.hash, texte: (document.querySelector('#app')?.textContent ?? '').replace(/\s+/g, ' ').slice(0, 400) }));
+    console.log(`Départ direct : Malik dit « ${md.replique} », le combat part ${(delai / 1000).toFixed(2)} s après qu'il est debout · ${combat.hash} · ${combat.texte.slice(0, 160)}`);
+    verifier(delai <= 2500, `Départ direct : le combat part ${delai} ms après le relevé (attendu : tout de suite)`);
+    await p.waitForFunction(() => !document.querySelector('.ch-barre'), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); // l'écran « Le combat va commencer… » est passé
+    await controle('départ direct, combat de Malik'); await cliche('action-malik-depart-direct');
+    const apresDirect = await sauve();
+    verifier(apresDirect.dollars === avantDirect.dollars && JSON.stringify(apresDirect.malik) === JSON.stringify(avantDirect.malik), 'Départ direct : le lancement du combat change les pièces ou le compteur de Malik');
   }
   // Sa journée est finie (cinq victoires) : plus de combat. Il fait semblant de vouloir lutter et dit pourquoi ; aucune fenêtre ne s'ouvre.
   await ecrireMalik(5);
@@ -2596,16 +2650,47 @@ if (process.env.MONTRE) {
   verifier(r && r.nonLus === 0 && (await sauve()).montre?.recue, `Scène passée : la montre n'est pas remise (${JSON.stringify(r)})`);
   verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.monde-objectif span')?.textContent ?? '')), 'Scène passée : le premier but n\'est pas affiché');
   await cliche('montre-scene-passee');
-  // 8. Un joueur qui avait déjà avancé : pas de scène, un accueil court sur la montre.
+  // 8. Un joueur qui avait déjà avancé (Corentin, 10/12/2026) : il voit la scène d'arrivée lui aussi, une fois ; ce
+  // qu'il a déjà fait n'est pas rejoué ensuite.
   await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.montre; c.victoires = 3; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
   await p.reload(); await attendreMonde(60000);
-  await p.waitForFunction(() => window.__montre?.recue(), null, { timeout: 15000 }).catch(() => note('Ancien joueur : la montre n\'est pas remise'));
+  await p.waitForSelector('body > .scene-montre', { timeout: 15000 }).catch(() => note('Joueur avancé : la scène d\'arrivée ne se joue pas'));
   await pause(500);
-  verifier(!(await scene()), 'Ancien joueur : une scène lui barre l\'écran');
+  s = await scene();
+  verifier(s?.bulles === 1 && s.qui[0] === 'Darius' && s.passer === 'Passer', `Joueur avancé : pas la scène d'arrivée de Darius (${JSON.stringify(s)})`);
+  await controleMontre('Joueur avancé, arrivée'); await cliche('montre-avance-arrivee-1');
+  tours = 0;
+  while ((s = await scene()) && s.suite === 'Suite' && tours++ < 12) { await p.tap('.scene-montre [data-suite]'); await pause(250); if (tours === 3) await cliche('montre-avance-arrivee-2'); }
+  s = await scene();
+  verifier(s && s.bulles >= 4 && s.qui.includes('Cocoach'), `Joueur avancé : la scène n'est pas celle de l'arrivée (${JSON.stringify(s)})`);
+  await cliche('montre-avance-arrivee-fin');
+  if (s) { await p.tap('.scene-montre [data-suite]'); await pause(600); }
+  verifier(!(await scene()), 'Joueur avancé : la scène ne se ferme pas');
   const anc = (await sauve()).montre;
-  console.log('ancien :', JSON.stringify({ messages: anc?.messages.map((m) => m.cle), partis: Object.keys(anc?.partis ?? {}) }));
-  verifier(anc?.messages[0]?.cle === 'retrouvailles' && !anc.messages[0].lu, `Ancien joueur : pas d'accueil court (${JSON.stringify(anc?.messages)})`);
-  await cliche('montre-ancien-joueur');
+  console.log('joueur avancé :', JSON.stringify({ messages: anc?.messages.map((m) => m.cle), partis: Object.keys(anc?.partis ?? {}) }));
+  verifier(anc?.messages[0]?.cle === 'accueil' && anc.messages[0].lu && anc.partis?.premiereVictoire, `Joueur avancé : la scène d'arrivée n'est pas notée, ou sa première victoire sera rejouée (${JSON.stringify(anc)})`);
+  verifier(await rond(), 'Joueur avancé : la montre n\'est pas remise');
+  await p.reload(); await attendreMonde(60000); await pause(2500);
+  verifier(!(await scene()), 'Joueur avancé : la scène d\'arrivée est rejouée au retour');
+  // 9. Celui qui avait reçu la montre avec l'ancien accueil court : la scène d'arrivée, une fois, à son retour ; rien de
+  // sa montre n'est effacé (ses messages, ses déclencheurs, dont un déclencheur que cette version ne connaît pas).
+  await p.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('wbc-collection-v1')), j = c.montre.recue;
+    c.montre = { recue: j, messages: [{ cle: 'retrouvailles', texte: 'retrouvailles', version: 0, de: 'darius', jour: j, lu: true }, { cle: 'premiereVictoire', texte: 'premiereVictoire', version: 0, de: 'darius', jour: j, lu: true }],
+      partis: { retrouvailles: j, premiereVictoire: j, 'histoire@h0': j, 'futur@essai': j } };
+    localStorage.setItem('wbc-collection-v1', JSON.stringify(c));
+  });
+  await p.reload(); await attendreMonde(60000);
+  await p.waitForSelector('body > .scene-montre', { timeout: 15000 }).catch(() => note('Ancien accueil court : la scène d\'arrivée ne se joue pas au retour'));
+  await pause(400);
+  s = await scene();
+  verifier(s?.bulles === 1 && s.qui[0] === 'Darius', `Ancien accueil court : pas la scène d'arrivée (${JSON.stringify(s)})`);
+  if (await p.$('body > .scene-montre [data-passer]')) { await p.tap('.scene-montre [data-passer]'); await pause(500); }
+  const rat = (await sauve()).montre;
+  console.log('ancien accueil court :', JSON.stringify({ messages: rat?.messages.map((m) => m.cle), partis: Object.keys(rat?.partis ?? {}) }));
+  verifier(rat?.messages.map((m) => m.cle).join() === 'retrouvailles,premiereVictoire,accueil' && rat.partis.accueil && rat.partis.retrouvailles && rat.partis['futur@essai'], `Ancien accueil court : la montre a perdu quelque chose (${JSON.stringify(rat)})`);
+  await p.reload(); await attendreMonde(60000); await pause(2500);
+  verifier(!(await scene()), 'Ancien accueil court : la scène d\'arrivée est rejouée une deuxième fois');
   await bilan();
 }
 

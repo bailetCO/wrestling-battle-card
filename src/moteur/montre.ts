@@ -2,8 +2,10 @@
 // montre-textes.ts (tous les textes y sont, aucun ici).
 //
 // - Darius remet la montre à la première arrivée sur la piste, avec Cocoach : c'est la première scène du monde.
-//   Un joueur qui avait déjà avancé avant la montre la reçoit avec un accueil court : rien de ce qu'il a déjà fait
-//   n'est rejoué (les déclencheurs déjà vrais sont notés « partis » sans message).
+//   TOUT LE MONDE voit cette scène d'arrivée, une fois (Corentin, 10/12/2026), même un joueur qui avait déjà avancé
+//   avant la montre ; pour lui, rien de ce qu'il a déjà fait n'est rejoué ensuite (les déclencheurs déjà vrais sont
+//   notés « partis » sans message). Celui qui avait reçu la montre avec l'ancien accueil court voit la scène à son
+//   retour (`rattraperAccueil`).
 // - La montre est une boîte de messages : chaque message vient d'un correspondant (Darius, Cocoach, JARVIS, Malik,
 //   le Rival, Toto, la Maman et le Papa de Coco, Corentin, le facteur, les gardiens des ponts). Il est reçu, puis lu ;
 //   l'historique est borné (REGLES.montre.historiqueMax).
@@ -55,6 +57,9 @@ export function lireMontre(x: unknown): EtatMontre | undefined {
   }
   if (b.partis && typeof b.partis === 'object') {
     for (const [k, v] of Object.entries(b.partis as Record<string, unknown>).slice(-M.partisMax)) if (CLE.test(k) && typeof v === 'string' && v.length <= 10) partis[k] = v;
+    // La marque de la scène d'arrivée est toujours gardée, même hors de la borne : la scène ne se voit qu'une fois.
+    const vue = (b.partis as Record<string, unknown>).accueil;
+    if (typeof vue === 'string' && vue.length <= 10) partis.accueil = vue;
   }
   const recue = typeof b.recue === 'string' && JOUR.test(b.recue) ? b.recue : '';
   if (!recue && !messages.length && !Object.keys(partis).length) return undefined;
@@ -180,7 +185,11 @@ export function messagesDus(etat: EtatMontre | undefined, f: FaitsMontre, D: rea
 }
 
 const borner = (messages: MessageMontre[]): MessageMontre[] => messages.slice(-M.historiqueMax);
-const bornerPartis = (partis: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(partis).slice(-M.partisMax));
+// La scène d'arrivée ne se voit qu'une fois : sa marque (« accueil ») n'est jamais effacée par la borne.
+const bornerPartis = (partis: Record<string, string>): Record<string, string> => {
+  const gardes = Object.entries(partis).slice(-M.partisMax);
+  return Object.fromEntries(partis.accueil !== undefined && !gardes.some(([k]) => k === 'accueil') ? [['accueil', partis.accueil], ...gardes] : gardes);
+};
 
 /** Un message arrive : il est rangé (non lu) et son déclencheur est noté parti. Déjà reçu : seul le déclencheur est noté. */
 export function recevoirMessage(etat: EtatMontre, a: ArriveeMontre): EtatMontre {
@@ -196,14 +205,15 @@ export function signalerMontre(etat: EtatMontre | undefined, id: string, jour: s
 }
 
 /**
- * La remise de la montre. `ancien` : le joueur avait déjà avancé dans le monde avant elle : accueil court, et tout
- * ce qui est déjà vrai pour lui est noté parti sans message (rien n'est rejoué) ; `scenesVues` : les scènes de
- * l'histoire qu'il a déjà vues dans l'ancienne version. Nouveau joueur : la scène d'accueil (elle contient le premier
- * but, donc la première scène de l'histoire n'arrive pas en plus). Déjà remise : rien ne change.
+ * La remise de la montre : la scène d'accueil, pour tout le monde (Corentin, 10/12/2026). `ancien` : le joueur avait
+ * déjà avancé dans le monde avant elle : il voit la même scène d'arrivée, mais tout ce qui est déjà vrai pour lui est
+ * noté parti sans message (rien n'est rejoué) ; `scenesVues` : les scènes de l'histoire qu'il a déjà vues dans
+ * l'ancienne version. Nouveau joueur : la scène contient le premier but, donc la première scène de l'histoire
+ * n'arrive pas en plus. Déjà remise : rien ne change.
  */
 export function remettreMontre(etat: EtatMontre | undefined, f: FaitsMontre, ancien: boolean, scenesVues: readonly string[] = []): EtatMontre {
   if (etat && montreRecue(etat)) return etat;
-  const id = ancien ? 'retrouvailles' : 'accueil';
+  const id = 'accueil';
   let e: EtatMontre = { recue: f.jour, messages: [], partis: { ...(etat?.partis ?? {}), [id]: f.jour } };
   if (ancien) {
     for (const a of messagesDus(e, f)) {
@@ -213,8 +223,18 @@ export function remettreMontre(etat: EtatMontre | undefined, f: FaitsMontre, anc
       e = { ...e, partis: { ...e.partis, [a.parti[0]]: a.parti[1] } };
     }
   } else e.partis['histoire@h0'] = f.jour;
-  e.messages = [{ cle: id, texte: id, version: 0, de: HORS_FAITS_MONTRE[id], jour: f.jour, lu: false, ...(ancien ? {} : { cible: C.accueil }) }];
+  e.messages = [{ cle: id, texte: id, version: 0, de: HORS_FAITS_MONTRE[id], jour: f.jour, lu: false, cible: C.accueil }];
   return { ...e, partis: bornerPartis(e.partis) };
+}
+
+/**
+ * Le joueur a déjà sa montre, mais n'a jamais eu la scène d'arrivée (il l'avait reçue avec l'ancien accueil court) :
+ * elle lui est due, une fois. Rend l'état avec la scène ajoutée à sa boîte (rien d'autre ne change : ses messages,
+ * ses déclencheurs et tout ce qu'une version plus récente y a mis sont gardés) ; null : rien à rattraper.
+ */
+export function rattraperAccueil(etat: EtatMontre | undefined, jour: string): EtatMontre | null {
+  if (!etat || !montreRecue(etat) || etat.partis.accueil !== undefined) return null;
+  return recevoirMessage(etat, { message: { cle: 'accueil', texte: 'accueil', version: 0, de: HORS_FAITS_MONTRE.accueil, jour, cible: C.accueil }, parti: ['accueil', jour] });
 }
 
 // ---------- Lire ----------

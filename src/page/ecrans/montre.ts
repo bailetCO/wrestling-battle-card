@@ -9,7 +9,7 @@
 // L'écran du monde (monde.ts) prête ce qu'il faut par `brancherMontre`.
 import {
   MOTS_MONTRE, REGLES, apercuMessage, conversationsMontre, correspondant, dernierNonLu, lireMessage, messagesDus, montreRecue, nonLusMontre, recevoirMessage,
-  remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
+  rattraperAccueil, remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
 } from '../../moteur';
 import { sauver } from '../collection';
 import { fondDe } from '../fonds';
@@ -144,20 +144,30 @@ let derniereArrivee = 0, entree = 0;
 export function entrerMontre(): void { entree = Date.now(); derniereArrivee = 0; }
 
 /**
- * Appelée régulièrement par l'écran du monde. Monde libre : la montre est remise si elle ne l'est pas (scène
- * d'accueil pour un nouveau joueur, accueil court sinon), puis les messages dus arrivent un par un, espacés.
+ * Appelée régulièrement par l'écran du monde. Monde libre : la montre est remise si elle ne l'est pas, avec la scène
+ * d'arrivée, pour tout le monde (Corentin, 10/12/2026 ; un joueur qui avait déjà avancé la voit aussi, une fois, et
+ * celui qui avait eu l'ancien accueil court la voit à son retour), puis les messages dus arrivent un par un, espacés.
  */
 export function veillerMontre(): void {
   if (!hote || !hote.libre()) return;
   const e = etat(), maintenant = Date.now();
   if (!montreRecue(e)) {
-    const ancien = hote.ancien();
-    garder(remettreMontre(e, hote.faits(), ancien, S.collection.scenesVues));
+    garder(remettreMontre(e, hote.faits(), hote.ancien(), S.collection.scenesVues));
     derniereArrivee = maintenant;
     const m = S.collection.montre!.messages[0];
     hote.rafraichir();
     majRondMontre();
-    if (ancien) prevenir(m); else jouerScene(m, null, true);
+    jouerScene(m, null, true);
+    return;
+  }
+  const rattrape = rattraperAccueil(e, hote.faits().jour);
+  if (rattrape) {
+    garder(rattrape);
+    derniereArrivee = maintenant;
+    const m = rattrape.messages.find((x) => x.cle === 'accueil');
+    hote.rafraichir();
+    majRondMontre();
+    if (m) jouerScene(m, null, true);
     return;
   }
   if (maintenant - entree < M.premierDelaiMs || maintenant - derniereArrivee < M.ecartMs) return;

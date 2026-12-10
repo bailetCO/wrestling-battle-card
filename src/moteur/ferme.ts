@@ -6,6 +6,7 @@
 // - `pont` : un pont gardé. Ses gardiens barrent toute la largeur tant qu'ils ne sont pas battus (src/moteur/ponts.ts).
 // - `route` : la Route des Nations, barrée une seule fois par Cocoach (gagné ou perdu, il s'écarte).
 // - `bunker` : le gros rocher au cocotier, fermé tant que le mode histoire n'est pas fini (src/moteur/corentin.ts).
+//   Lui garde son mystère (Corentin, 10/12/2026) : JARVIS dit seulement que « ça sonne creux », pas comment l'ouvrir.
 // - `ile` : une île qu'on voit sur la Carte ou au Calendrier du Port, pas encore reliée par la navette : son pont n'est pas ouvert.
 // - `ileLutteurs` : l'Île des Lutteurs, où la navette ne va qu'une fois les quatre ponts ouverts.
 // - `bateau` : l'Île d'événement, quand le bateau des événements n'est pas au port (aucun événement en cours).
@@ -48,8 +49,7 @@ export function fermePont(pont: string, ponts: EtatPonts | undefined, destinatio
 /** Le joueur est devant cet élément du monde : est-il fermé ? (le rocher du bunker). Null sinon. */
 export function fermeElement(b: Pick<Batiment, 'id'>, etapeHistoire: number): Ferme | null {
   if (b.id !== REGLES.corentin.bunker.rocher || bunkerOuvert(etapeHistoire)) return null;
-  const total = REGLES.histoire.nbEtapes;
-  return faire('bunker', { fait: Math.min(Math.max(0, etapeHistoire), total), total }, b.id);
+  return faire('bunker', {}, b.id); // il garde son mystère : JARVIS ne dit pas comment l'ouvrir
 }
 
 /** Une île de la Carte ou de la navette que le joueur ne peut pas encore rejoindre. Null quand elle est ouverte. */
