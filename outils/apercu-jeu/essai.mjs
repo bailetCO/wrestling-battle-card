@@ -103,6 +103,8 @@ const cliche = (nom) => p.screenshot({ path: `${PHOTOS}/${String(++n).padStart(2
 const photo = (nom) => (TOUTES_PHOTOS ? cliche(nom) : Promise.resolve());
 const DEBUT = Date.now(); let tempsPauses = 0, nbPauses = 0;
 const pause = (ms) => { const d = Math.max(120, Math.round(ms * RYTHME)); tempsPauses += d; nbPauses++; return p.waitForTimeout(d); };
+// Combats joués (COMBATS=1) : la fenêtre « Activer l'action spéciale ? » passe devant les actions. Le robot y répond
+// d'abord (« normale », sinon « spéciale ») ; sans cela il retouche la même action sans fin et le combat ne finit pas.
 // Passe le combat proposé par la fenêtre ouverte : rend « gagne », ou null quand il faut le jouer (COMBATS=1).
 const passerCombat = async (ou) => {
   if (JOUER_COMBATS) return null;
@@ -1114,7 +1116,7 @@ if (process.env.PONT) {
       const texte = document.querySelector('#app')?.textContent ?? '';
       if (/est battu : \+|a gagné cette fois/.test(texte)) return /est battu : \+/.test(texte) ? 'gagne' : 'perdu';
       const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
-      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+      const b = vis.find((x) => x.matches('.choix-spe-boite [data-non]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-oui]')) ?? vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
         ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
       if (b) b.click();
       return null;
@@ -1223,7 +1225,7 @@ if (process.env.NATIONS) {
       const texte = document.querySelector('#app')?.textContent ?? '';
       if (/Cocoach : «/.test(texte)) return /\+40 pièces/.test(texte) ? 'gagne' : 'perdu';
       const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
-      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+      const b = vis.find((x) => x.matches('.choix-spe-boite [data-non]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-oui]')) ?? vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
         ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
       if (b) b.click();
       return null;
@@ -1923,7 +1925,7 @@ if (process.env.LUTTEURS) {
         const texte = document.querySelector('#app')?.textContent ?? '';
         if (/est battu : \+|a gagné cette fois/.test(texte)) return /est battu : \+/.test(texte) ? 'gagne' : 'perdu';
         const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
-        const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+        const b = vis.find((x) => x.matches('.choix-spe-boite [data-non]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-oui]')) ?? vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
           ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
         if (b) b.click();
         return null;
@@ -1979,12 +1981,12 @@ if (process.env.MALIK) {
     await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Malik : le combat ne démarre pas'));
     await photo('malik-combat');
   }
-  for (let i = 0; i < 400 && !fin; i++) {
+  for (let i = 0; i < 800 && !fin; i++) { // 800 : un combat en trois périodes dépasse 400 gestes au rythme rapide
     fin = await p.evaluate(() => {
       const texte = document.querySelector('#app')?.textContent ?? '';
       if (/Victoire contre Malik|Malik a gagné cette fois/.test(texte)) return texte.includes('Victoire contre Malik') ? 'gagne' : 'perdu';
       const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
-      const b = vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+      const b = vis.find((x) => x.matches('.choix-spe-boite [data-non]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-oui]')) ?? vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
         ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
       if (b) b.click();
       return null;

@@ -68,7 +68,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 
 - **Mon lutteur** (10/12/2026) : dans le monde, la carte Personnage du joueur n'a pas de rareté mais un **niveau**
   (1 à 30). Expérience : combats du monde qu'il lutte lui-même, quêtes, îles finies. 2 points par niveau à placer en
-  Force, Récupération ou Endurance, sans pouvoir tout monter. Hors du monde, rien ne change. Carte « Le galon », bloc
+  Force, Récupération ou Endurance, sans pouvoir tout monter (points reprenables gratuitement) ; au niveau 30 il
+  dépasse une carte Légendaire. Hors du monde, rien ne change. Carte « Le galon », bloc
   en tête du sac à dos, pastille irisée et hologramme pour un lutteur qui porte un skin (`src/moteur/mon-lutteur.ts`).
 
 ## 5. Le code : où regarder
