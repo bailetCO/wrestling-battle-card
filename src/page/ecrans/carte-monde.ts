@@ -56,6 +56,8 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
   const k = { x: c0.x - m, z: c0.z - m, l: c0.l + 2 * m, p: c0.p + 2 * m };
   const plan = div('cg-plan');
   plan.style.aspectRatio = `${k.l} / ${k.p}`;
+  // Une ville est tout en hauteur : le plan prend la largeur qui va avec sa hauteur, pour que les punaises tombent juste.
+  if (lieu?.ville) plan.style.width = `min(100%, calc(46dvh * ${(k.l / k.p).toFixed(3)}))`;
   const s = el('svg', { viewBox: `${k.x} ${k.z} ${k.l} ${k.p}`, class: 'cg-dessin', 'aria-hidden': 'true' });
   if (cote.length) { el('polygon', { points: points(cote), class: 'cg-plage' }, s); el('polygon', { points: points(cote), class: 'cg-terre' }, s); }
   if (lieu?.ville) { // une ville (New York) : les pâtés de maisons sur l'asphalte, le grand parc, ses lacs, la diagonale
@@ -75,7 +77,7 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
       const p = punaise(plan, k, b, `cg-maison${urgents.has(b.id) ? ' cg-a-faire' : ''}`), ico = document.createElement('img'), nom = document.createElement('span');
       ico.src = `${IMG}ui/icones/${C.icones[b.interieur] ?? 'monde-panneau'}.webp`; ico.alt = '';
       ico.addEventListener('error', () => ico.remove());
-      nom.textContent = b.nom.replace(/^Maison (du|de) /, '').replace(/ des lutteurs$/, '').replace(/^./, (x) => x.toUpperCase());
+      nom.textContent = (b.id === REGLES.tour.batiment ? REGLES.tour.court : b.nom).replace(/^Maison (du|de) /, '').replace(/ des lutteurs$/, '').replace(/^./, (x) => x.toUpperCase());
       p.append(ico, nom);
     } else if (b.id === REGLES.hall.piste.borne.id) { // la piste : le petit terminal du Hall d'accueil
       const p = punaise(plan, k, b, 'cg-maison'), ico = document.createElement('img'), nom = document.createElement('span');
@@ -170,7 +172,7 @@ export function carteGrande(o: CarteGrande): HTMLElement {
   const dessiner = () => {
     carte.className = `cg cg-${style}`;
     changer.textContent = `Style : ${C.nomsStyles[style]}`;
-    bascule.hidden = !!o.lieux[o.ile]?.ville; // une ville n'est pas dans l'archipel : pas de vue d'ensemble
+    bascule.style.display = o.lieux[o.ile]?.ville ? 'none' : ''; // une ville n'est pas dans l'archipel : pas de vue d'ensemble
     titre.textContent = vue === 'ile' ? (o.lieux[o.ile]?.nom ?? 'Carte') : 'L’archipel';
     mot.textContent = '';
     corps.replaceChildren(vue === 'ile' ? vueIle(o, fermer) : vueArchipel(o, fermer, (t) => { mot.textContent = t; }));
