@@ -84,6 +84,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   5 Lutteurs. Le Coach ne lutte pas et donne de la Force à l'équipe. À chaque combat du monde, celui qui lutte reçoit
   toute l'expérience, les autres la moitié. Une personne, plusieurs skins : un seul niveau
   (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`).
+- **Le lutteur dirigé par le jeu** (10/12/2026) : dans les combats du monde, l'adversaire est dirigé par un « cerveau »
+  unique (`src/moteur/cerveau.ts`) qui joue chaque tour à blanc avec les vraies règles avant de choisir. Trois niveaux
+  tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent
+  (s'entêter, attaquer fatigué, oublier un combo, laisser filer une avance, gaspiller ou oublier l'action spéciale, mal
+  lire la Vision de jeu). Il ne triche pas et ne fuit jamais. Réglé par simulation pour qu'un joueur expérimenté gagne
+  80 % / 60 % / 45 % des combats. Chaque personnage du monde a un style de lutte (attaquant, contreur, endurant, rusé,
+  technicien, finisseur, équilibré), non montré au joueur. Hors du monde, l'ancien ordinateur reste en place.
 - **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
   Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
   d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
@@ -105,6 +112,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Cartes à niveaux, équipe du monde | `src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`, `src/page/ecrans/equipe-monde.ts`, `scripts/simuler-cartes-niveaux.ts` |
+| Le lutteur dirigé par le jeu (cerveau, styles de lutte) | `src/moteur/cerveau.ts`, `src/moteur/styles.ts`, `REGLES.cerveau`, `scripts/niveaux.ts`, `scripts/styles.ts`, `scripts/temps-cerveau.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |

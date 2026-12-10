@@ -1,4 +1,5 @@
 import { defiToto, totoDefie } from '../../moteur/toto';
+import { styleAdversaireMonde } from '../../moteur/styles';
 import { noterFin } from '../combats-classes';
 import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
@@ -1423,6 +1424,9 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
 // Toto, Coureur) lève ce drapeau juste avant `lancer`, qui le passe à la Partie puis le baisse. Tous les autres
 // combats restent sans : la règle « Prendre le dos » (REGLES.priseDeDos) n'existe que dans le monde.
 let combatMondePret = false;
+// Qui est l'adversaire de ce combat du monde, pour son style de lutte (REGLES.cerveau.stylesMonde) : « malik », « rival »,
+// « toto », « coureur » ou l'identifiant d'un gardien ; null : le style est déduit de sa carte (Île des Lutteurs, avis).
+let quiMondePret: string | null = null;
 // Un combat du monde (Corentin, 10/12/2026) : Mon lutteur y a les chiffres de son NIVEAU (src/page/mon-lutteur.ts), un
 // Lutteur de l'équipe du monde ceux de son niveau de carte (cartes à niveaux, src/page/equipe-monde.ts). `bonus` : le
 // bonus d'équipe du monde et celui du coach. Une carte hors de l'équipe du monde : rien ne change (undefined).
@@ -1444,7 +1448,7 @@ export function lancerMalik(lutteur?: string) {
   if (!p || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
   humainImpose = mondeAvec(moi);
-  combatMondePret = true;
+  combatMondePret = true; quiMondePret = 'malik';
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
@@ -1481,7 +1485,7 @@ export function lancerGardien(perso: string, lutteur?: string) {
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
-  combatMondePret = true;
+  combatMondePret = true; quiMondePret = perso;
   lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);
   S.gardien = perso;
   S.bonusCeCombat = false;
@@ -1494,7 +1498,7 @@ export function lancerRivalMonde(lutteur?: string) {
   const d = defiRival(S.collection.rivalMonde);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
   humainImpose = mondeAvec(moi);
-  combatMondePret = true;
+  combatMondePret = true; quiMondePret = 'rival';
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.rivalMonde = true;
   S.bonusCeCombat = false;
@@ -1507,7 +1511,7 @@ export function lancerToto() {
   const d = defiToto(e);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
   humainImpose = mondeAvec(moi, d.objet, false) ?? defJoueeAvec(S.collection, moi, d.objet);
-  combatMondePret = true;
+  combatMondePret = true; quiMondePret = 'toto';
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.toto = true;
   S.bonusCeCombat = false;
@@ -1518,7 +1522,7 @@ export function lancerCoureur(lutteur?: string) {
   if (!moi || !d) return;
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
   humainImpose = mondeAvec(moi);
-  combatMondePret = true;
+  combatMondePret = true; quiMondePret = 'coureur';
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.coureur = true;
   S.bonusCeCombat = false;
@@ -1592,8 +1596,9 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai);
-  combatMondePret = false;
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai,
+    combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null);
+  combatMondePret = false; quiMondePret = null;
   sansBuff = false;
   humainImpose = undefined;
   noterCombatGalon(galonPret); galonPret = false;

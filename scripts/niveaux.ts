@@ -1,21 +1,66 @@
 // Mesure le taux de victoire d'un joueur simulé contre les 3 niveaux de l'ordinateur.
-// Deux joueurs simulés : « au hasard » (débutant) et « à habitudes » (répète ses familles d'actions
-// préférées, comme beaucoup de joueurs). Les deux camps utilisent les mêmes cartes, tirées au hasard.
-// Usage : npm run niveaux -- [combats par case]
+// Usage : npm run niveaux -- [combats par case] [--hors-monde]
+//
+// 1. Combats du MONDE OUVERT (le cerveau, src/moteur/cerveau.ts) : trois joueurs simulés (au hasard, à habitudes,
+//    expérimenté : voir scripts/outils-mesure.ts) contre les trois niveaux, AVANT (l'ancien ordinateur dans le même
+//    combat) et APRÈS (le cerveau). Cibles de Corentin (10/12/2026) pour le joueur expérimenté : 80 % / 60 % / 45 %.
+// 2. Avec --hors-monde : le tableau d'origine (ancien ordinateur, combats hors du monde), qui n'a pas changé.
+// Les cartes sont tirées au hasard des deux côtés ; les graines sont fixes (1000, 1001…) : deux lancers donnent les
+// mêmes chiffres.
 
+import { spawn } from 'node:child_process';
+import { cpus } from 'node:os';
 import { LUTTEURS, REGLES, ACTIONS } from '../src/moteur/config';
 import { actionsJouables, apercuInitiative, creerCombat, jouerTour, souffleDispo } from '../src/moteur/combat';
 import { choixAleatoire, choixFort, choixOrdinateur, reactionOrdinateur, reagirInitiative, type Niveau } from '../src/moteur/ia';
 import { creerHasard, choisirParmi, type Hasard } from '../src/moteur/hasard';
 import type { Choix, EtatCombat, Famille, Joueur } from '../src/moteur/types';
+import { NOM_PROFIL, PROFILS, tauxVictoire, type Profil } from './outils-mesure';
 
-const n = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 2000);
+const args = process.argv.slice(2);
+const n = Number(args.find((x) => /^\d+$/.test(x)) ?? 2000);
+const NIVEAUX: Niveau[] = ['facile', 'normal', 'fort'];
+const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
 
-type Profil = 'hasard' | 'habitudes' | 'experimente';
+// ---------- Une case (lancée dans un processus à part, pour mesurer plusieurs cases en même temps) ----------
+if (args[0] === '--case') {
+  const [, profil, niveau, qui, combats] = args;
+  console.log(JSON.stringify({ profil, niveau, qui, taux: tauxVictoire(Number(combats), profil as Profil, { cerveau: qui === 'cerveau', niveau: niveau as Niveau }) }));
+  process.exit(0);
+}
 
-// Joueur à habitudes : chaque combat, il a une famille préférée qu'il joue 1 fois sur 2.
-// Comme l'ordinateur, le joueur simulé prend son second souffle quand il est presque à bout.
-function choixJoueur(e: EtatCombat, j: Joueur, h: Hasard, profil: Profil, prefere: Famille): Choix {
+interface Case { profil: Profil; niveau: Niveau; qui: 'ancien' | 'cerveau'; taux: number }
+function mesurerCase(profil: Profil, niveau: Niveau, qui: 'ancien' | 'cerveau'): Promise<Case> {
+  return new Promise((ok, ko) => {
+    const p = spawn(process.execPath, [...process.execArgv, process.argv[1], '--case', profil, niveau, qui, String(n)]);
+    let sortie = '';
+    p.stdout.on('data', (d) => (sortie += d));
+    p.stderr.on('data', (d) => process.stderr.write(d));
+    p.on('close', (code) => (code === 0 ? ok(JSON.parse(sortie)) : ko(new Error(`case ${profil}/${niveau}/${qui} : code ${code}`))));
+  });
+}
+
+async function tableauMonde() {
+  const aFaire: [Profil, Niveau, 'ancien' | 'cerveau'][] = [];
+  for (const qui of ['ancien', 'cerveau'] as const) for (const niveau of NIVEAUX) for (const profil of PROFILS) aFaire.push([profil, niveau, qui]);
+  const faites: Case[] = [];
+  let i = 0;
+  const ouvrier = async () => { while (i < aFaire.length) { const c = aFaire[i++]; faites.push(await mesurerCase(...c)); } };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(cpus().length, 8)) }, ouvrier));
+  const taux = (profil: Profil, niveau: Niveau, qui: string) => faites.find((c) => c.profil === profil && c.niveau === niveau && c.qui === qui)!.taux;
+  const cible: Record<Niveau, string> = { facile: '80 %', normal: '60 %', fort: '45 %' };
+  console.log(`\nCombats du monde ouvert : taux de victoire du JOUEUR simulé (${n} combats par case, cartes au hasard des deux côtés)`);
+  console.log('avant = l\'ancien ordinateur ; après = le cerveau ; cible = pour le joueur expérimenté\n');
+  console.log(`Niveau     | ${PROFILS.map((p) => `Joueur ${NOM_PROFIL[p]} (avant → après)`.padEnd(36)).join(' | ')} | Cible`);
+  for (const niveau of NIVEAUX) {
+    console.log(`${niveau.padEnd(10)} | ${PROFILS.map((p) => `${pct(taux(p, niveau, 'ancien'))} → ${pct(taux(p, niveau, 'cerveau'))}`.padEnd(36)).join(' | ')} | ${cible[niveau]}`);
+  }
+}
+
+// ---------- Le tableau d'origine : ancien ordinateur, hors du monde (inchangé) ----------
+
+type ProfilAncien = 'hasard' | 'habitudes' | 'experimente';
+function choixJoueurAncien(e: EtatCombat, j: Joueur, h: Hasard, profil: ProfilAncien, prefere: Famille): Choix {
   if (souffleDispo(e, j) && e.joueurs[j].endurance < REGLES.ia.seuilSouffle) return { action: 'souffle' };
   if (profil === 'hasard') return choixAleatoire(e, j, h);
   if (profil === 'experimente') return choixFort(e, j, h);
@@ -25,7 +70,7 @@ function choixJoueur(e: EtatCombat, j: Joueur, h: Hasard, profil: Profil, prefer
   return choixAleatoire(e, j, h);
 }
 
-function mesurer(profil: Profil, niveau: Niveau, rapide = false): number {
+function mesurerAncien(profil: ProfilAncien, niveau: Niveau, rapide = false): number {
   let gagnes = 0;
   const familles: Famille[] = ['attaque', 'defense', 'contre', 'feinte'];
   for (let i = 0; i < n; i++) {
@@ -34,9 +79,8 @@ function mesurer(profil: Profil, niveau: Niveau, rapide = false): number {
     const prefere = choisirParmi(h, familles);
     let e = creerCombat(a, b, { rapide });
     while (!e.termine) {
-      let moi = choixJoueur(e, 0, h, profil, prefere);
+      let moi = choixJoueurAncien(e, 0, h, profil, prefere);
       let ordi = choixOrdinateur(e, 1, h, niveau);
-      // Initiative du joueur : il voit 2 actions et change parfois (comme l'ordinateur normal).
       if (apercuInitiative(e, 0, ordi.action, h)) {
         moi = profil === 'experimente' ? reactionOrdinateur(e, 0, moi, ordi, h, 'fort') : reagirInitiative(e, 0, moi, h, 'normal');
       }
@@ -48,12 +92,15 @@ function mesurer(profil: Profil, niveau: Niveau, rapide = false): number {
   return gagnes / n;
 }
 
-const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
-console.log(`\nTaux de victoire du joueur simulé (${n} combats par case, cartes au hasard des deux côtés)\n`);
-console.log('Ordinateur | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Visé');
-const vise: Record<Niveau, string> = { facile: '≈ 70 % (débutant)', normal: '≈ 50 %', fort: '≈ 40 % (expérimenté)' };
-for (const niv of ['facile', 'normal', 'fort'] as Niveau[]) {
-  console.log(`${niv.padEnd(10)} | ${pct(mesurer('hasard', niv)).padEnd(16)} | ${pct(mesurer('habitudes', niv)).padEnd(18)} | ${pct(mesurer('experimente', niv)).padEnd(18)} | ${vise[niv]}`);
+function tableauHorsMonde() {
+  console.log(`\nHors du monde ouvert, ancien ordinateur (${n} combats par case, cartes au hasard des deux côtés)\n`);
+  console.log('Ordinateur | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Visé');
+  const vise: Record<Niveau, string> = { facile: '≈ 70 % (débutant)', normal: '≈ 50 %', fort: '≈ 40 % (expérimenté)' };
+  for (const niv of NIVEAUX) {
+    console.log(`${niv.padEnd(10)} | ${pct(mesurerAncien('hasard', niv)).padEnd(16)} | ${pct(mesurerAncien('habitudes', niv)).padEnd(18)} | ${pct(mesurerAncien('experimente', niv)).padEnd(18)} | ${vise[niv]}`);
+  }
+  console.log(`\nCombat rapide, ordinateur normal : joueur au hasard ${pct(mesurerAncien('hasard', 'normal', true))}`);
 }
-console.log(`\nCombat rapide, ordinateur normal : joueur au hasard ${pct(mesurer('hasard', 'normal', true))}`);
-void REGLES;
+
+if (args.includes('--hors-monde')) tableauHorsMonde();
+else await tableauMonde();

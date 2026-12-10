@@ -1617,3 +1617,63 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
   erreurs de débutant qui ont du sens ; cibles pour un joueur qui sait jouer : **80 % / 60 % / 45 %** de victoires
   contre facile / normal / fort ; un style de lutte pour chaque personnage du monde ; dans le monde ouvert d'abord.
 - **Ordre** : les deux chantiers en même temps.
+
+## Le lutteur dirigé par le jeu : ce qui est fait et mesuré (10/12/2026)
+
+Demande de Corentin (ci-dessus) : un seul cerveau, 3 niveaux, erreurs de débutant qui ont du sens, 80 % / 60 % / 45 %,
+un style par personnage, dans le monde ouvert d'abord. Détail des règles : cahier des charges, « Le lutteur dirigé
+par le jeu ».
+
+- **Fait** : `src/moteur/cerveau.ts` (le cerveau), `src/moteur/styles.ts`, chiffres dans `REGLES.cerveau`. Branché
+  seulement sur les combats lancés avec l'option `monde`. Hors du monde : 600 combats à graines fixes (classique,
+  rapide, enchaînement, infini, automatique × 3 niveaux) donnent exactement le même déroulé qu'avant.
+- **Taux de victoire du joueur simulé** (2 000 combats du monde par case, cartes au hasard, graines fixes ;
+  ancien ordinateur → cerveau) :
+
+| Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Cible |
+|---|---|---|---|---|
+| Facile | 60,7 % → 54,1 % | 52,1 % → 52,7 % | 79,8 % → **80,3 %** | 80 % |
+| Normal | 49,7 % → 38,7 % | 44,3 % → 35,6 % | 68,8 % → **60,0 %** | 60 % |
+| Fort | 32,6 % → 28,4 % | 26,6 % → 22,4 % | 53,8 % → **46,0 %** | 45 % |
+
+- **À savoir** : le joueur « au hasard » (un débutant complet) gagne un peu moins qu'avant contre le facile (54 % au
+  lieu de 61 %) : le nouveau facile se trompe comme un débutant, mais ne joue plus « l'action la moins bonne ».
+- **Le fort est retenu** : à pleine puissance, le joueur expérimenté ne gagne que 28 % des combats. Pour tenir la
+  cible de 45 %, le fort hésite entre deux choix qui se valent presque (`hesitation` 0,33).
+- **La Fuite** : laissée éteinte. Mesuré sur 600 combats : si le cerveau fort a le droit de fuir, le joueur
+  expérimenté tombe de 46 % à 30 % de victoires. La Fuite au bon moment est donc très forte ; à décider par Corentin.
+- **Lire deux tours devant** : pas de gain mesuré (150 combats), 15 à 30 fois plus lent. Laissé éteint.
+- **Temps d'une décision** (ordinateur de mesure) : fort 2,8 ms en moyenne, pire cas 17 ms ; normal 1,2 ms ; facile
+  0,4 ms. Non mesuré sur un vrai iPhone (compter 3 à 5 fois plus : toujours instantané).
+- **Force de chaque style** (joueur expérimenté, 600 combats par case) :
+
+| Style | Ce qu'il fait | Facile | Normal | Fort |
+|---|---|---|---|---|
+| Équilibré | aucun penchant | 77,8 % | 62,2 % | 47,5 % |
+| Attaquant | attaque plus, défend moins, tient moins à son endurance | 78,2 % | 62,7 % | 50,7 % |
+| Contreur | contre plus, défend un peu plus, attaque moins | 77,0 % | 59,7 % | 48,7 % |
+| Endurant | défend un peu plus, garde sa barre d'endurance | 77,2 % | 61,8 % | 46,3 % |
+| Rusé | feinte plus | 77,0 % | 61,2 % | 46,2 % |
+| Technicien | cherche ses combos, sort un peu plus son action spéciale | 78,2 % | 63,5 % | 47,0 % |
+| Finisseur | sort son action spéciale, attaque un peu plus | 78,5 % | 61,3 % | 47,3 % |
+
+- **Chaque personnage** (600 combats par ligne, sa carte contre une carte au hasard) :
+
+| Adversaire | Style | Niveau | Avec son style | Sans style |
+|---|---|---|---|---|
+| Malik | Attaquant | facile / normal / fort | 69,2 % / 44,0 % / 29,2 % | 68,7 % / 44,2 % / 25,8 % |
+| Enzo Varga, le Rival (grade 1) | Technicien | facile / normal | 92,2 % / 72,8 % | 92,7 % / 74,5 % |
+| Enzo Varga, le Rival (grade 2) | Technicien | normal / fort | 72,8 % / 45,3 % | 70,7 % / 45,8 % |
+| Toto | Contreur | fort | 21,2 % | 19,8 % |
+| Le Coureur | Endurant | normal | 58,2 % | 56,8 % |
+| Tengiz (gardien) | Attaquant | facile | 79,7 % | 79,5 % |
+| Pedro (gardien) | Rusé | normal | 62,3 % | 63,0 % |
+| Bakary (gardien) | Finisseur | normal | 73,0 % | 75,2 % |
+| Jasur (gardien) | Rusé | normal | 58,0 % | 57,8 % |
+| Almaz (gardien) | Contreur | normal | 49,5 % | 53,8 % |
+| Kian (gardien) | Endurant | normal | 50,0 % | 48,0 % |
+| Levan (gardien) | Finisseur | fort | 24,7 % | 24,8 % |
+| Cocoach | Technicien | facile | 76,2 % | 76,5 % |
+
+- **Questions ouvertes pour Corentin** : autoriser la Fuite au cerveau ; garder un facile qui s'entête (75 %) ; un
+  niveau « expert » à pleine puissance pour quelques boss ; montrer le style au joueur ; valider la liste des styles.
