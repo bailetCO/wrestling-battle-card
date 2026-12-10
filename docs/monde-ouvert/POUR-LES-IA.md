@@ -90,6 +90,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   peut retourner au hall). Le hall montre aussi les annonces officielles et les mises à jour, et remet un **passeport
   de coach** (un tampon par aventure, visible dans le Sac). Nouvelle partie : on commence au hall ; ensuite on reprend
   là où on était.
+- **Montre connectée** (10/12/2026) : le guide du joueur. À sa première entrée dans le monde, Darius et Cocoach
+  l'accueillent (scène en bulles, « Suite » / « Passer »), lui remettent une montre et son premier but (un combat
+  contre Malik). La montre est un rond sous la mini-carte (à la place du médaillon de Darius) : visage de celui qui
+  écrit, pastille de non-lus, petite secousse à l'arrivée d'un message. Son écran : le but du moment et « Y aller »
+  (une flèche mène au lieu, aucune fenêtre ne s'ouvre), les conversations par personnage (Darius, Cocoach, JARVIS,
+  Malik, le Rival, Toto, les parents de Coco, Corentin, le facteur, les gardiens des ponts) et leur historique. Les
+  scènes de l'histoire, réécrites pour le monde, arrivent sur la montre.
 
 ## 5. Le code : où regarder
 
@@ -106,6 +113,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Cartes à niveaux, équipe du monde | `src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`, `src/page/ecrans/equipe-monde.ts`, `scripts/simuler-cartes-niveaux.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
+| Montre connectée (règles, textes, écran) | `src/moteur/montre.ts`, `src/moteur/montre-textes.ts`, `src/page/ecrans/montre.ts`, `src/page/montre.css`, `tests/montre.test.ts` ; robot : `MONTRE=1` |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |

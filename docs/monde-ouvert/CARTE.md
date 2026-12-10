@@ -17,7 +17,8 @@ Légende : **Relié** = on y accède depuis un lieu du monde. **Menus** = seulem
 | Place | Kiosque du Pass | Pass Lutteur (`#pass`) | Relié |
 | Place | Personnage du Défi du jour | Défi du jour : il porte le nom de l'adversaire du jour, annonce le défi et le lance (combat en plein écran) | Relié (B2) ; alerte tant que le défi n'est pas tenté |
 | Place | JARVIS en hologramme | Signaler un problème ; Aide et support (`#support`) | Relié (B2) |
-| Partout | Bouton rond de JARVIS | N'apparaît qu'avec le rond de Darius (joueur inactif) et gravite autour de lui ; une flèche montre alors l'alerte la plus proche | Fait |
+| Partout | La montre connectée (rond sous la mini-carte) | Remise par Darius à l'arrivée ; messages des personnages, but du moment, « Y aller » (flèche vers le lieu) | Fait (10/12/2026) |
+| Partout | Bouton rond de JARVIS | N'apparaît que joueur inactif, à gauche du rond de la montre ; une flèche montre alors l'alerte la plus proche | Fait |
 | Place | Le facteur | Inviter un ami (parrainage) | Relié (B2) |
 | Place | Port | Bateaux vers les autres îles | Prévu (étape E) |
 | Place | École des lutteurs | Règles du jeu et tutoriels, avec les coachs Eric, Tony, David et Resul | Prévu (prochaine étape) |
@@ -148,7 +149,7 @@ quête, tâche, tournoi, combat en cours.
 - Darius (Maison du club) est en alerte toutes les 5 quêtes d'histoire réussies : il donne un **booster rare**.
 - Lui reparler ensuite lance sa **quête mystère**. Une seule quête mystère à la fois dans tout le jeu, donc un seul
   personnage à la fois. Elle est rappelée en haut du Tableau des quêtes.
-- Un **œuf scintillant** gravite autour du rond de Darius, à l'opposé du bouton JARVIS. Après 10 secondes sans
+- Un **œuf scintillant** gravite autour du rond de la montre. Après 10 secondes sans
   toucher l'écran, JARVIS le rattrape et le range : l'œuf devient un choix de JARVIS (à la place de « Aide et
   support »), et JARVIS prévient le joueur à sa reprise.
 - Quête réussie : alerte sur le personnage, qui remet un **booster épique et sa carte mystère** (Darius : sa carte ;

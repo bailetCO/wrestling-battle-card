@@ -1002,6 +1002,48 @@ export const REGLES = {
   // un petit rond de Darius clignote (une fois par écran) ; il ouvre un court conseil sur ce que le joueur a à faire.
   // Actif pour tous les joueurs pendant leurs `joursNouveau` premiers jours, puis à réactiver dans le Profil.
   coupDePouce: { inactiviteMs: 5000, joursNouveau: 10 },
+  // La montre connectée (Corentin, 10/12/2026 ; règles : montre.ts, textes : montre-textes.ts). Darius la remet à
+  // l'arrivée sur la piste ; elle reçoit les messages des personnages et garde le but du moment.
+  // - historiqueMax : messages gardés (les plus anciens s'effacent) ; partisMax : déclencheurs retenus.
+  // - bulleMax / repliquesMax : longueur d'une bulle (caractères) et d'une scène (bulles), vérifiées par les tests.
+  // - premierDelaiMs : attente avant le premier message après l'entrée dans le monde ; ecartMs : au moins ce temps
+  //   entre deux arrivées (jamais deux messages d'un coup) ; veilleMs : rythme de la vérification.
+  // - vibration : le motif de navigator.vibrate (ms) ; secousseMs : durée de la secousse du rond ; bandeauMs : durée
+  //   du petit bandeau « Nouveau message ».
+  // - seuils : victoires avant que les gardiens, Cocoach (la Route) et les proches n'écrivent ; pièces pour le
+  //   message de la Boutique ; cartes pour celui de l'équipe.
+  // - cibles : l'endroit du monde où mène « Y aller » pour chaque message et chaque but (identifiants de lieux.ts) ;
+  //   histoire : par quête de l'histoire (src/page/histoire.ts).
+  montre: {
+    historiqueMax: 60,
+    partisMax: 240,
+    bulleMax: 120,
+    repliquesMax: 7,
+    apercuMax: 58,
+    premierDelaiMs: 2500,
+    ecartMs: 15000,
+    veilleMs: 1000,
+    vibration: [70, 50, 70],
+    secousseMs: 900,
+    bandeauMs: 4500,
+    seuils: { pont: 1, route: 2, proches: 2, corentin: 3, piecesBoutique: 15, cartesEquipe: 2 },
+    cibles: {
+      accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
+      equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
+      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall',
+      quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
+    } as Record<string, string>,
+    histoire: {
+      carriere: 'nations-entree', deck: 'vestiaire-casiers', entrainement: 'club-malik', 'quete-jour': 'quetes', club: 'club-bureau',
+      'nations-1': 'nations-entree', recrutement: 'club-bureau', podium: 'competition-tournois', achat: 'boutique-boosters',
+      argent: 'competition-classement', invitation: 'facteur', fusion: 'forge-enclume', combos: 'ecole-david', 'nations-3': 'nations-entree',
+      auto: 'nations-entree', tournoi: 'competition-tournois', enchainement: 'ecole-resul', equipe: 'competition-tournois',
+      fragment: 'forge-enclume', rival: 'ecole-resul', fort: 'nations-entree', 'nations-6': 'nations-entree', epique: 'forge-enclume',
+      'club-10': 'club-tableau', 'en-ligne': 'sociale-amis', or: 'competition-classement', champion: 'forge-enclume',
+      'nations-9': 'nations-entree', invaincu: 'competition-tournois', 'nations-12': 'nations-entree', etoile: 'forge-enclume',
+      'rival-legendaire': 'ecole-resul', 'rival-champion': 'ecole-resul',
+    } as Record<string, string>,
+  },
   // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
   // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
   // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
