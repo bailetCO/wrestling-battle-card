@@ -1656,3 +1656,13 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
   `MALIK=1` passent, sans défaut, sans sortie réseau, sans erreur. La double jambe sur Eric (son nouveau modèle) se
   joue jusqu'au bout : main rendue à 4,26 s, tout fini à 6,46 s.
 - **Tests** : `tests/modeles-monde.test.ts` (13 tests). Photos : dossier de travail de l'agent (`agent-createurs/photos/`).
+
+## Créateurs 3D : réponses de Corentin (10/12/2026)
+
+- **Marwan, Johnny (emblème Nemea), Yalouz, Yanis (monogramme « YZ »)** : « les brancher tels quels ». Choix fait par
+  Corentin en connaissance de cause (l'option précisait « seulement si tu as l'accord de Nemea et de Yalouz/Yanis ») :
+  exception à la règle « pas de logo de tiers dans le dépôt », pour ces quatre écussons seulement.
+- **Double jambe sur un personnage qui propose un combat** (Malik, gardiens des ponts…) : l'action se joue, l'autre se
+  relève, dit une phrase, puis **son combat se lance**. Sur un personnage sans combat : il réagit de façon drôle et
+  **fait semblant de vouloir lutter**.
+- **Joueur et Cocoach jumeaux** : on laisse en attendant l'aventurier.
