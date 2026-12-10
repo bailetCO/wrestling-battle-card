@@ -567,5 +567,6 @@
   {"id": "carte-iles-parchemin", "niveau": "iles-parchemin", "fichier": "generations/monde-carte/iles-parchemin.png", "date": "2026-12-09T19:57"},
   {"id": "carte-ornements", "niveau": "ornements", "fichier": "generations/monde-carte/ornements.png", "date": "2026-12-09T20:02"},
   {"id": "bunker-ferme", "niveau": "bunker-ferme", "fichier": "generations/monde-carte/bunker-ferme.png", "date": "2026-12-09T20:12"},
-  {"id": "bunker-ouvert", "niveau": "bunker-ouvert", "fichier": "generations/monde-carte/bunker-ouvert.png", "date": "2026-12-09T20:15"}
+  {"id": "bunker-ouvert", "niveau": "bunker-ouvert", "fichier": "generations/monde-carte/bunker-ouvert.png", "date": "2026-12-09T20:15"},
+  {"id": "monde-boutons-icones", "niveau": "boutons-icones", "fichier": "generations/monde-carte/boutons-icones.png", "date": "2026-12-09T20:15"}
 ]
