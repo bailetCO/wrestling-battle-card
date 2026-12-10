@@ -75,6 +75,13 @@ export interface OptionsMonde {
 const C = { mer: 0x1f9fb4, merProfonde: 0x0b3b6b, sable: 0xe8d39b, herbe: 0x4f8a5b, tapis: 0x17396f, passivite: 0xf2a33a, blanc: 0xeef2f8, bleuCoin: 0x5fb0ff, rougeCoin: 0xe5394a, ciel: 0x9fd6f0, tronc: 0x7a4f2e, feuillage: 0x2f6b3d, pave: 0xcdb991, toit: 0x5a3b2a, bois: 0x8a6a4a, or: 0xe8b64c, porte: 0x2a1a12, parquet: 0xb08a5a, mur: 0x24365f, nuit: 0x061127, peau: 0xc98f62, vert: 0x4cd38a };
 const SOL = 0.88; // hauteur du sol où marche le personnage
 
+/** L'essai de style de l'aperçu (window.__styleEssai, posé par outils/apercu-jeu/apercu.ts) ; absent du vrai jeu. */
+export interface StyleEssai {
+  poser: (c: { scene: THREE.Scene; rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight; dome: THREE.HemisphereLight; decor: THREE.Group; lieu: Lieu; volumes: Map<string, THREE.Mesh[]>; courber: (m: THREE.Material) => void; sol: number; haut: (x: number, z: number) => number }) => void;
+  animer: (s: number) => void;
+}
+const styleEssai = () => (window as unknown as { __styleEssai?: StyleEssai }).__styleEssai;
+
 export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}): MondeLance {
   const R = REGLES.monde;
   // ---------- Rendu ----------
@@ -1070,6 +1077,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    // Essai de style (aperçu d'essai seulement, outils/apercu-jeu/style-essai.ts) : rien n'est posé dans le vrai jeu.
+    styleEssai()?.poser({ scene, rendu, soleil, dome, decor, lieu, volumes, courber, sol: SOL, haut });
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
@@ -1526,6 +1535,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     animerOuverture(maintenant);
+    styleEssai()?.animer(performance.now() / 1000);
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }

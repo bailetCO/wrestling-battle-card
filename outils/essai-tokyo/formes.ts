@@ -7,9 +7,9 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Genre, Pose } from './quartier';
 
-type Teinte = number | [number, number]; // une couleur, ou un dégradé du bas vers le haut
+export type Teinte = number | [number, number]; // une couleur, ou un dégradé du bas vers le haut
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), E = new THREE.Euler();
-const hasard = (g: number) => { const s = Math.sin(g * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+export const hasard = (g: number) => { const s = Math.sin(g * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /** Un lot de formes peintes, réunies à la fin en une seule pièce. `lueur` : ce qui brille (lanternes, fenêtres). */
 export class Lot {
@@ -52,12 +52,12 @@ export class Lot {
 }
 
 // ---------- Les formes de base ----------
-const boite = (l: number, h: number, p: number, r = 0.08) => new RoundedBoxGeometry(l, h, p, 2, Math.min(r, l / 2 - 0.001, h / 2 - 0.001, p / 2 - 0.001));
-const dur = (l: number, h: number, p: number) => new THREE.BoxGeometry(l, h, p);
-const cyl = (r1: number, r2: number, h: number, n = 10) => new THREE.CylinderGeometry(r1, r2, h, n);
+export const boite = (l: number, h: number, p: number, r = 0.08) => new RoundedBoxGeometry(l, h, p, 2, Math.min(r, l / 2 - 0.001, h / 2 - 0.001, p / 2 - 0.001));
+export const dur = (l: number, h: number, p: number) => new THREE.BoxGeometry(l, h, p);
+export const cyl = (r1: number, r2: number, h: number, n = 10) => new THREE.CylinderGeometry(r1, r2, h, n);
 /** Une boule aux reflets doux : chaque sommet regarde vers l'extérieur (pas de facettes). */
 const lisser = (g: THREE.BufferGeometry) => { const p = g.getAttribute('position'), n = g.getAttribute('normal'); for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).normalize(); n.setXYZ(i, V.x, V.y, V.z); } return g; };
-const boule = (r: number, d = 1) => lisser(new THREE.IcosahedronGeometry(r, d));
+export const boule = (r: number, d = 1) => lisser(new THREE.IcosahedronGeometry(r, d));
 
 /**
  * Un toit japonais : il part d'un large avant-toit (l × p, plus le débord), monte en se creusant jusqu'au faîte, et
@@ -111,7 +111,7 @@ function lanterne(L: Lot, x: number, y: number, z: number, r: number, h: number,
   L.mettre(dur(r * 0.5, h * 0.62, 0.04), x, y, z - r * 0.985, bande);
 }
 /** Une couronne d'arbre : des masses rondes un peu cabossées, plus sombres dessous, plus claires dessus. */
-function feuillage(L: Lot, x: number, y: number, z: number, r: number, graine: number, bas: number, haut: number, ecrase = 0.8) {
+export function feuillage(L: Lot, x: number, y: number, z: number, r: number, graine: number, bas: number, haut: number, ecrase = 0.8) {
   const g = new THREE.IcosahedronGeometry(r, 2), pos = g.getAttribute('position');
   for (let i = 0; i < pos.count; i++) { // bosses douces : chaque sommet bouge un peu, toujours de la même façon
     V.fromBufferAttribute(pos, i);
@@ -122,7 +122,7 @@ function feuillage(L: Lot, x: number, y: number, z: number, r: number, graine: n
   L.mettre(g, x, y, z, [bas, haut]);
 }
 /** Un tronc qui suit une courbe (liste de points), plus fin en haut. */
-function tronc(L: Lot, points: [number, number, number][], r: number, teinte: Teinte) {
+export function tronc(L: Lot, points: [number, number, number][], r: number, teinte: Teinte) {
   const courbe = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
   L.mettre(new THREE.TubeGeometry(courbe, 8, r, 7), 0, 0, 0, teinte);
 }

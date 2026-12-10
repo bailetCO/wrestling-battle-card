@@ -338,3 +338,20 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Fait** : bouton rond « VUE » (caméra basse / caméra du jeu). Défaut de la plongée sous les arbres corrigé : un arbre ne
   déplace plus la caméra (`BATIMENTS` seuls la font plonger, `ARBRES` à part) et le joueur caché par un décor reste visible en
   silhouette bleue. Un test de plus (8). Photo : `photos/essai-tokyo/silhouette-arbre.jpg`.
+
+## Aperçu du nouveau style sur l'archipel et New York (Corentin, 10/12/2026, branche `claude/monde-ouvert-usa-map-3xvjmq`)
+- **Demande** : « un aperçu du nouveau style sur les USA et sur l'archipel ». **Réponses (QCM)** : ambiance + un coin refait ;
+  les deux cartes ensemble.
+- **Fait, dans l'aperçu d'essai seulement** (bouton rond « STYLE » à gauche, qui recharge la page ; rien dans le vrai jeu) :
+  `outils/apercu-jeu/style-essai.ts`. Ambiance : couleurs chaudes et contrastées, ombres plus fines, mer à vaguelettes et
+  reflets, grands sols peints (taches douces). Décors refaits avec les outils de l'essai Tokyo : à New York, immeubles
+  (boutiques, auvents, vitres, corniche, réservoir d'eau) et arbres à moins de 62 m de l'héliport, de l'entrée sud du parc et
+  de la tour ; sur les îles, tous les arbres (palmiers, cocotiers, cactus, tamariniers) et les maisons où l'on entre.
+- **Dans le code du jeu** : un seul crochet, `styleEssai()` dans `src/monde/scene.ts` (deux appels, sans effet quand
+  `window.__styleEssai` est absent, donc sans effet pour les joueurs).
+- **Mesures** : décor refait ≈ 280 000 triangles à New York (1,4 million au premier essai : rayon réduit, formes simplifiées),
+  ≈ 77 000 sur l'Île principale. Images par seconde à mesurer sur l'iPhone (compteur « i/s » en haut à droite).
+- **Limites connues** : les maisons refaites perdent leur enseigne ; les bâtiments utiles de New York et les gratte-ciels
+  lointains restent en volumes simples ; le ciel est celui du jeu.
+- **Pour retirer** : supprimer `outils/apercu-jeu/style-essai.ts`, son bloc dans `apercu.ts`, le crochet `styleEssai` de
+  `scene.ts`. Photos : `docs/monde-ouvert/photos/style-essai/`.
