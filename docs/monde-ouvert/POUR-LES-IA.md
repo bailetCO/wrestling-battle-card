@@ -74,6 +74,12 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   Force, Récupération ou Endurance, sans pouvoir tout monter (points reprenables gratuitement) ; au niveau 30 il
   dépasse une carte Légendaire. Hors du monde, rien ne change. Carte « Le galon », bloc
   en tête du sac à dos, pastille irisée et hologramme pour un lutteur qui porte un skin (`src/moteur/mon-lutteur.ts`).
+- **Cartes à niveaux et équipe du monde** (10/12/2026) : dans le monde, chaque carte a un niveau (plafond selon la
+  rareté : 10 / 15 / 20 / 25 / 30), qui ajoute de la Force, puis de la Récupération et de l'Endurance. L'équipe du
+  monde est à part de « Mon équipe » : Mon lutteur + 1 Coach (six personnes seulement ; sinon Darius tient la place) +
+  5 Lutteurs. Le Coach ne lutte pas et donne de la Force à l'équipe. À chaque combat du monde, celui qui lutte reçoit
+  toute l'expérience, les autres la moitié. Une personne, plusieurs skins : un seul niveau
+  (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`).
 - **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
   Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
   d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
@@ -94,6 +100,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Les présentoirs (contenu de chaque section) | `src/page/ecrans/presentoirs.ts` |
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
+| Cartes à niveaux, équipe du monde | `src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`, `src/page/ecrans/equipe-monde.ts`, `scripts/simuler-cartes-niveaux.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
