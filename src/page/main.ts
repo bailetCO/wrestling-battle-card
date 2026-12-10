@@ -36,6 +36,7 @@ import { brancherStylesSerie } from './carte';
 import { styleDe } from './series';
 import { demarrerPresence, noterVisite } from './visites';
 import { surveillerRecalage } from './recaler';
+import { brancherCompteurBeta } from './ecrans/beta-testeurs';
 import { surveillerQuestionsJarvis } from './ecrans/questions-jarvis';
 import { surveillerInvitations } from './ecrans/invitations-classe';
 import { surveillerAppelsAmis } from './ecrans/amis-en-ligne';
@@ -56,6 +57,7 @@ demarrerAvis(); // avis en attente d'envoi, rapport si la page plante
 installerBoutonBug(); // bouton 🐞 sur chaque écran : signaler un problème avec une capture (02/12/2026)
 demarrerStats(); // statistiques anonymes en attente d'envoi
 void noterVisite(); demarrerPresence(() => S.mode === 'ligne' && !!S.duel, () => void signalerMaPresence(S.collection, !!S.partie || (S.mode === 'ligne' && !!S.duel))); // visite du jour et joueurs en ligne, anonyme (mesure d'audience pour l'administrateur, 02/12/2026)
+brancherCompteurBeta(); // bêta 2.0 : compteur des joueurs qui ont testé (un joueur = 1) et fenêtre avant d'entrer (10/12/2026)
 demarrerCompte(); // compte joueur : sauvegarde en ligne automatique
 void chargerHeureServeur(); // 0.70.2 (T8) : le jour des récompenses suit l'heure du serveur
 void demarrerClassement(); // classement : nouveau mois, récompenses de fin de mois

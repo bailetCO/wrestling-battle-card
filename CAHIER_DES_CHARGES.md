@@ -1855,3 +1855,32 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   l'illustration de la bêta (le fond « avenir ») au format d'une carte, avec la pastille « BÊTA 2.0 » et la légende « LE MONDE
   OUVERT », remplace la carte « Mon lutteur » / « Ta carte vedette ». La toucher ouvre la démo (…/beta/). Pour tous les joueurs.
 - Réglages (config.ts) : `BETA_MONDE_OUVERT.carteAccueil` (la carte, `true`) et `banniereAccueil` (la bannière, `false`).
+
+## Compteur « joueurs qui ont testé la bêta » et fenêtre avant d'entrer (Corentin, 10/12/2026)
+- **Qui compte** : toute personne qui entre dans la bêta depuis le jeu (l'illustration de l'accueil, ou tout autre lien
+  vers …/beta/), **une seule fois** (un joueur = 1, même s'il revient). **Aucune exception** : Corentin et les comptes
+  d'essai comptent comme les autres. Un joueur **sans compte** compte aussi, une fois par appareil (son identifiant
+  invisible) ; réglage `REGLES.betaTesteurs.sansCompte` (`false` : seulement les vrais comptes, Google ou e-mail).
+- **Comment** : le jeu dépose une fiche `betaTesteurs/<identifiant>` qui ne contient que l'heure du serveur et « vrai
+  compte : oui / non » (aucun nom, aucun e-mail). Les règles du serveur n'acceptent que la fiche de celui qui l'envoie,
+  une seule fois, jamais modifiée. Le **serveur** recompte les fiches toutes les 10 minutes (programme
+  `compterJoueurs`, celui de la Communauté) et range le total dans `reglages/communaute` (`testeursBeta`), que lui seul
+  peut écrire : un joueur ne peut ni gonfler le chiffre ni le remettre à zéro.
+- **Dans le jeu** : une petite pastille « 👥 128 » à côté de l'illustration de la bêta (pas dedans : la toucher n'ouvre
+  pas la bêta). Le chiffre **grimpe** de 0 à sa valeur (1,2 s, une fois par ouverture du jeu ; pas d'animation si le
+  téléphone demande moins de mouvements). Un appui ouvre une bulle « **Nombre de joueurs qui ont testé !** », refermée
+  par un autre appui ou seule après 3,5 s. **Rien n'est affiché tant qu'aucun chiffre n'est connu** (ni à zéro).
+- **Vers la démo** : le chiffre est glissé dans le lien (`…/beta/?testeurs=128`) ; la démo l'affiche dans son Hall sans
+  appeler aucun serveur. Le joueur qui vient d'être compté s'ajoute tout de suite au chiffre qu'il voit.
+- **Jamais d'attente** : l'entrée dans la bêta n'attend pas le serveur. Sans réseau (ou serveur pas encore à jour), la
+  démo s'ouvre avec le dernier chiffre connu, et la fiche du joueur repart à la prochaine ouverture du jeu.
+- **Fenêtre avant d'entrer** : au **premier** appui sur l'entrée de la bêta, une fenêtre « Avant d'entrer dans la bêta
+  2.0 » : « Tes données de joueur (ta collection et ton niveau) sont sauvegardées. Elles te seront réattribuées en
+  cadeau le 25 décembre, après le lancement de la version officielle. » Boutons « Entrer dans la bêta » et « Rester
+  ici ». Les fois suivantes, on entre tout de suite ; le rappel discret « Ta collection et ton niveau sont
+  sauvegardés. » est dans la bulle du compteur. (Le mois, « décembre », est à confirmer : Corentin a écrit « le 25 ».)
+- Chiffres et textes : `REGLES.betaTesteurs` (config.ts). Règles : `src/moteur/beta-testeurs.ts` ; réseau et mémoire :
+  `src/page/beta-testeurs.ts` ; affichage : `src/page/ecrans/beta-testeurs.ts` ; serveur : `functions/src/communaute.ts`,
+  `firebase/firestore.rules` (`betaTesteurs`) ; tests : `tests/beta-testeurs.test.ts`.
+- **Mise en ligne** : la règle et le programme du serveur partent avec la publication du soir (ou « Publier
+  maintenant »). Avant, dans la version de test : pas de compteur, la fiche est refusée et attend.
