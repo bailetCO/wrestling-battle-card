@@ -788,7 +788,10 @@ export const REGLES = {
     ],
     bunker: {
       rocher: 'bunker-rocher', entree: 'bunker', coco: 'bunker-coco',
-      indice: 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l’instant.',
+      // Avant la fin du mode histoire (Corentin, 10/12/2026) : on voit le bunker, fermé, sous son rocher et son
+      // cocotier ; on peut se placer devant sa porte, sa fenêtre dit qu'il est fermé (un indice, rien de plus).
+      nomFerme: 'Bunker fermé',
+      indice: 'Un bunker, à moitié caché sous un gros rocher et son cocotier. La porte blindée est fermée, impossible de l’ouvrir. On dirait qu’elle attend quelque chose… Rien ne bouge. Pour l’instant.',
       texte: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team.',
       texteDon: 'Tiens, c’est pour toi : tu l’as bien mérité.',
       texteApres: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team. Reviens me voir : ça avance.',
@@ -1103,6 +1106,27 @@ export const REGLES = {
       { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
       { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -15, z: 18 },
     ],
+    // Les cachettes de montagne, réservées aux objets rares (Corentin, 10/12/2026) : des endroits stratégiques sur
+    // les sommets, à découvrir en grimpant. `endroit` : « sommet » (sur la plate-forme du haut, à côté du point de
+    // vue), « replat » (à mi-pente, sur le deuxième sentier d'un grand sommet), « derriere » (au pied du sommet, du
+    // côté opposé aux sentiers). Pour l'instant ce ne sont que des emplacements (aucun objet n'y est posé) : un test
+    // vérifie que chacun est libre et qu'on y arrive à pied. Les objets rares et leur tirage restent à brancher.
+    // (`lieu`, `x`, `z` d'abord : outils/agrandir-ile.py sait ainsi les déplacer avec leur île.)
+    cachettesRares: [
+      { lieu: 'ile', x: 43, z: -11.1, sommet: 'Morne de l\'est', endroit: 'sommet' }, { lieu: 'ile', x: 51.1, z: -8.7, sommet: 'Morne de l\'est', endroit: 'replat' },
+      { lieu: 'ile', x: 37.2, z: 1.2, sommet: 'Morne de l\'est', endroit: 'derriere' },
+      { lieu: 'ile', x: -19.5, z: 17.2, sommet: 'Morne du sud', endroit: 'sommet' }, { lieu: 'ile', x: -26.8, z: 19, sommet: 'Morne du sud', endroit: 'derriere' },
+      { lieu: 'montagne', x: 1.5, z: -8.1, sommet: 'Le Sommet', endroit: 'sommet' }, { lieu: 'montagne', x: 13.4, z: -2.1, sommet: 'Le Sommet', endroit: 'replat' },
+      { lieu: 'montagne', x: -19.1, z: -6, sommet: 'Le Sommet', endroit: 'derriere' },
+      { lieu: 'competition', x: -2.5, z: -49.6, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'competition', x: 2.2, z: -43.4, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'competition', x: 2.5, z: -56.8, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'competition', x: -8.5, z: -26.1, sommet: 'Les Pitons', endroit: 'sommet' }, { lieu: 'competition', x: -2.8, z: -30.8, sommet: 'Les Pitons', endroit: 'derriere' },
+      { lieu: 'sociale', x: 0, z: -35.4, sommet: 'Falaise du nord', endroit: 'sommet' }, { lieu: 'sociale', x: 18, z: -32, sommet: 'Falaise du nord', endroit: 'derriere' },
+      { lieu: 'sable', x: -9, z: -2.3, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'sable', x: -14.2, z: -4.8, sommet: 'Le Rocher', endroit: 'derriere' },
+      { lieu: 'lutteurs', x: -32, z: 19.9, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'lutteurs', x: -36.3, z: 26.9, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'lutteurs', x: -30.1, z: 9.9, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'evenement', x: -18.5, z: 3.2, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'evenement', x: -19, z: -0.9, sommet: 'Le Rocher', endroit: 'derriere' },
+    ] as { lieu: string; sommet: string; endroit: 'sommet' | 'replat' | 'derriere'; x: number; z: number }[],
   },
   // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
   // `etals`, dans un lieu ouvert au joueur). Sac plein d'objets de collection : il les échange tous contre quatre
@@ -1462,7 +1486,11 @@ export const REGLES = {
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
+    // `altitude` (Corentin, 10/12/2026 : les points de vue des sommets) : plus le joueur est haut, plus on voit loin.
+    // Au-dessus de `des` mètres (plus haut qu'une colline), la boule s'aplatit : son rayon grandit d'une fois sa
+    // taille tous les `par` mètres. Sans cela, du haut d'un sommet, toute l'île passerait sous l'horizon.
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
+      altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
@@ -1555,10 +1583,20 @@ export const REGLES = {
     // linteau d'une entrée de pont, au-dessus de la tête des personnages.
     decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
     // Relief des îles (Corentin, 09/12/2026 ; règles : src/moteur/relief.ts). `colline` : la hauteur d'une colline,
-    // où l'on marche ; `sommet` : celle d'un sommet, qu'on contourne ; `coeurSommet` : la part du sommet où l'on ne
-    // passe pas (0,75 = on peut monter sur le bas de ses pentes). `platColline` : la part plate du dessus d'une
+    // où l'on marche ; `sommet` : celle d'un sommet (sauf hauteur propre, `haut`, src/monde/terrains.ts) ;
+    // `coeurSommet` : la part du sommet où l'on ne passe pas hors de son sentier (0,75 = on peut monter sur le bas
+    // de ses pentes). `platColline` : la part plate du dessus d'une
     // colline. `sommetLarge` : la demi-largeur à partir de laquelle un sommet atteint toute sa hauteur. `retraitCircuit`, `pointsCircuit` : le tour de l'île du personnage d'événement.
     relief: { colline: 1.8, sommet: 9, sommetLarge: 6, coeurSommet: 0.75, platColline: 0.35, retraitCircuit: 3.5, pointsCircuit: 56,
+      // Les sentiers des sommets (Corentin, 10/12/2026 ; règles : src/moteur/relief.ts). Chaque sommet se gravit par
+      // un sentier (deux quand sa plus petite demi-largeur atteint `deuxDes` mètres) ; hors du sentier, son cœur
+      // reste infranchissable. `largeur` : le couloir où l'on marche, autour du sentier (m) ; `plateforme` : le rayon
+      // du replat du haut, où l'on tient debout (m), sans dépasser `partPlateforme` de la plus petite demi-largeur
+      // du sommet (un petit rocher garde une pente) ; `pied` : où commence le sentier (1 = le bord du sommet) ;
+      // `virage` : de combien il tourne autour du sommet en montant (degrés) ; `pas` : l'écart entre deux points du
+      // tracé (m) ; `ruban` : la largeur du sentier dessiné (m) ; `balise` : le poteau planté au pied, à cet écart
+      // du sentier (m), et son rond infranchissable (`rayonBalise`).
+      sentier: { deuxDes: 10, largeur: 2.6, plateforme: 2.6, partPlateforme: 0.32, pied: 1.1, virage: 110, pas: 1, ruban: 1.5, balise: 1.9, rayonBalise: 0.2 },
       // Les arbres des Caraïbes (decorDuLieu) : un essai tous les `pasArbres` mètres ; cocotiers au bord de l'eau,
       // cactus sur les pentes des sommets, palmiers et tamariniers ailleurs. Rien à moins de `libreArbres` d'une
       // maison, d'une porte ou du tour de l'île, ni à moins de `libreChemin` d'un chemin pavé.

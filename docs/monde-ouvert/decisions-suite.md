@@ -973,6 +973,7 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - La bêta se met à jour quand le site est republié (fusion sur main, ou publication du soir), avec le dernier état de `monde-ouvert`.
 - Le reste de la règle d'or ne change pas : pas d'autre modification de main, pas de /publier, rien sur le serveur.
 
+<<<<<<< HEAD
 ## Toto, nouveau scénario : l'affaire perdue (Corentin, 10/12/2026)
 - Demande de Corentin : Toto a emprunté les chaussures de Coco et les a perdues ; le joueur les cherche sur l'île (posées et visibles
   seulement pendant l'événement), les ramasse, retrouve Toto qui cherche ailleurs, puis le rejoint pour un duel où il joue son
@@ -993,3 +994,34 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
   lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
   recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
+=======
+
+## Sentiers des sommets, points de vue et bunker fermé (Corentin, 10/12/2026)
+- Demande de Corentin : monter sur les montagnes pour voir de plus haut, par un petit chemin ; agrandir les montagnes et
+  leurs sommets ; des objets rares pourront y apparaître ; le bunker se voit fermé avant la fin de l'histoire (on se
+  place devant, il reste fermé), ouvert après.
+- **Sentiers** : un par petit sommet, deux par grand (seuil : 10 m de demi-largeur). Chaque sentier est une spirale :
+  il part d'une balise au pied, tourne de 110° autour du sommet en montant, et arrive sur la plate-forme. On choisit
+  seulement la direction du pied (`sentiers` dans `src/monde/terrains.ts`, en degrés : 0 nord, 90 est, 180 sud,
+  270 ouest) ; le tracé se calcule tout seul. Hors du couloir (2,6 m), le cœur du sommet reste fermé.
+- **Sommets agrandis** : les neuf sommets (tailles avant → après dans le cahier des charges). Aucun bâtiment, chemin,
+  pont, quai, circuit du Coureur ni cachette n'a été déplacé : ce sont les centres des sommets qui ont été décalés de
+  1 à 3 m quand il fallait garder un passage. La maquette (`iles.json`) suit.
+- **Points de vue** : un par sommet (`VUES_SOMMETS`, `src/monde/lieux.ts`), posé à plat sur la plate-forme ; la fenêtre
+  s'ouvre en arrivant en haut. Textes à relire par Corentin.
+- **Cachettes rares** : 22 emplacements dans `REGLES.collectionObjets.cachettesRares`, rien de branché (voir le cahier).
+- **Bunker** : l'ancien « Rocher au cocotier » devient le « Bunker fermé » (même identifiant `bunker-rocher`, même
+  place, même mécanisme : on cache l'un ou l'autre selon l'histoire). Deux dessins simples dans `scene.ts`.
+- **Défaut corrigé au passage** : sur les îles en relief, le joueur était retenu dans un rond de 29 m autour du centre
+  (la limite des anciennes îles rondes), alors que les îles agrandies vont jusqu'à 66 m : le port, les ponts et le
+  bunker n'étaient pas atteignables à pied. La côte seule arrête maintenant le joueur (`avancerSurIle`, test dans
+  `tests/monde.test.ts`).
+- **Tests changés** (`tests/monde.test.ts`) : le décor de l'Île du Sable accepte la balise de sentier (nouveau décor) ;
+  le « chemin » qui mène à un point de vue de sommet peut être son sentier.
+- **Modèles 3D à prévoir** (en attendant : formes simples) : belvédère, balise de sentier, bunker fermé, bunker ouvert.
+- **Pas fait** : le robot de l'aperçu (`outils/apercu-jeu`) n'a pas été relancé ni mis à jour (il décrit encore
+  `bunker-rocher` comme un rocher) ; les cachettes de Toto n'ont pas bougé (`toto-ile-2` est maintenant à 5 m d'un
+  sentier du Morne de l'est, toujours libre et atteignable).
+- **À regarder à l'écran** : les sommets des îles Compétition, Sociale, Lutteurs et événement ; les fenêtres du point
+  de vue et du bunker fermé dans le vrai jeu ; la fluidité sur téléphone.
+>>>>>>> worktree-agent-ae0d064631bd362a9

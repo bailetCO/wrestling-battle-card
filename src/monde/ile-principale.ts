@@ -93,10 +93,11 @@ export const BATIMENTS: Batiment[] = [
   perso('toto-ile-2', 'Toto', 54.5, -4, 'sud', 'Chuuut !'),
   perso('maman-coco', 'Maman de Coco', 27.6, 16.5, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
   maison('corentin', 'Maison de Corentin', null, 33, 11.4, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
-  // Le bunker caché, derrière le Morne de l'est : un rocher à cocotier, puis son entrée une fois l'histoire finie
-  // (la page cache l'un ou l'autre).
-  { ...maison('bunker-rocher', 'Rocher au cocotier', null, 55.5, -18.8, 2.4, 2.4, 2, 'sud', { rond: true }), objet: true, dialogue: { qui: 'Rocher au cocotier', texte: 'Un gros rocher, un cocotier planté dessus.' } },
-  maison('bunker', 'Bunker', null, 55.5, -18.8, 2.4, 2.4, 0.6, 'sud', { rond: true, interieur: 'bunker' }),
+  // Le bunker, derrière le Morne de l'est (Corentin, 10/12/2026). Tant que le mode histoire n'est pas fini : le
+  // bunker FERMÉ (sous son rocher et son cocotier) ; on se place devant, sa fenêtre dit qu'il est fermé. Histoire
+  // finie : le bunker OUVERT, on entre. Deux éléments au même endroit : la page cache l'un ou l'autre.
+  { ...maison(R0.corentin.bunker.rocher, R0.corentin.bunker.nomFerme, null, 55.5, -18.8, 2.4, 2.4, 2.2, 'sud', { rond: true }), objet: true, dialogue: { qui: R0.corentin.bunker.nomFerme, texte: R0.corentin.bunker.indice } },
+  maison(R0.corentin.bunker.entree, 'Bunker', null, 55.5, -18.8, 2.4, 2.4, 2.2, 'sud', { rond: true, interieur: 'bunker' }),
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
   perso('defi', 'Défi du jour', 7.2, 9.9, 'ouest', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),

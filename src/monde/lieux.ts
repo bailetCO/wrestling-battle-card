@@ -4,7 +4,7 @@
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
 import { idObjetToto, idToto } from '../moteur/toto';
-import { arrondir, circuitTerrain } from '../moteur/relief';
+import { arrondir, circuitTerrain, plateforme } from '../moteur/relief';
 import { TERRAINS } from './terrains';
 import { nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals } from '../moteur';
 import type { Batiment, Lieu } from '../moteur/monde';
@@ -343,4 +343,34 @@ for (const c of objetsCaches()) {
 // Les étals du brocanteur (règles : src/moteur/brocanteur.ts) : un seul est montré, celui de la semaine.
 for (const { id, e } of tousLesEtals()) {
   LIEUX[e.lieu].objets.push({ ...maison(id, REGLES.brocanteur.nom, null, e.x, e.z, 0.9, 0.9, 1.8, 'sud', { rond: true, choix: [{ nom: 'Échanger mon Sac', action: 'brocanteurEchanger' }] }), trouvaille: true });
+}
+
+// Les points de vue des sommets (Corentin, 10/12/2026 ; règles : src/moteur/relief.ts). En haut de chaque sommet,
+// au bout de son sentier, une rose des vents gravée au sol de la plate-forme (on marche dessus) : sa fenêtre nomme
+// le sommet et dit ce qu'on voit d'ici. Un texte par sommet (un test vérifie qu'aucun n'est oublié).
+export const VUES_SOMMETS: Record<string, Record<string, string>> = {
+  ile: {
+    "Morne de l'est": 'Le Morne de l’est, le plus haut point de l’île. D’ici, on voit le village sur son plateau, la rade du port tout à l’ouest… et, juste en bas, côté mer, un drôle de rocher à cocotier.',
+    'Morne du sud': 'Le Morne du sud. À tes pieds, la Boutique et le Kiosque du Pass ; plus loin, le pont de l’Île du Sable qui file sur la mer.',
+  },
+  montagne: { 'Le Sommet': 'Le Sommet, le toit de l’archipel. Par temps clair, on devine toutes les îles autour. Respire, Coach : tu l’as gravi.' },
+  competition: {
+    'Le Volcan': 'Le Volcan de l’Île Compétition. En bas, le Stade du Championnat et la Tour du Classement : les champions montent ici regarder le chemin parcouru.',
+    'Les Pitons': 'Les Pitons. D’ici, on surveille le Village de la Saison sportive et toute la baie de l’ouest.',
+  },
+  sociale: { 'Falaise du nord': 'La Falaise du nord. Devant, rien que la mer et le vent du large. Derrière toi, le plateau et la Scène des Créateurs.' },
+  sable: { 'Le Rocher': 'Le Rocher, le seul relief de l’Île du Sable. On voit les deux plages d’un seul coup d’œil, d’une pointe à l’autre.' },
+  lutteurs: { 'Le Volcan': 'Le Volcan de l’Île des Lutteurs. À l’est, la plaine des cinq lutteurs de la semaine ; au sud, la vapeur de la source chaude.' },
+  evenement: { 'Le Rocher': 'Le Rocher de l’îlet. Toute la fête est à tes pieds : le tapis du tournoi, les stands et le bateau du retour.' },
+};
+for (const [id, t] of Object.entries(TERRAINS)) {
+  let rang = 0;
+  for (const b of t.reliefs) {
+    const pf = plateforme(b);
+    if (!pf) continue;
+    const nom = `Point de vue · ${b.nom.replace(/'/g, '’')}`;
+    // Posé à plat : il ne prend pas de place sur la plate-forme, et sa fenêtre s'ouvre dès qu'on arrive en haut.
+    LIEUX[id].objets.push({ ...maison(`${id}-belvedere-${rang++}`, nom, null, pf.x, pf.z, 1.8, 1.8, 0.6, 'sud', { rond: true, plat: true }), porte: { x: pf.x, z: pf.z },
+      objet: true, dialogue: { qui: nom, texte: VUES_SOMMETS[id]?.[b.nom] ?? `${b.nom}. D’ici, on voit toute l’île.` } });
+  }
 }
