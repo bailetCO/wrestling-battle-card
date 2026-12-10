@@ -26,7 +26,7 @@ C'est un concept inédit : il existe très peu de jeux de lutte en ligne.
 - Endurance : de 0 à 100, avec une vitesse de récupération entre les périodes.
 - Force : de 10 à 250.
 - Précision : calculée à partir de l'endurance, précision = (100 + endurance) / 200, soit de 0,5 à 1. **Depuis le 06/12/2026 (0.105.0, choix de Corentin) : 3 zones de couleur sur la barre d'endurance.** Zone **verte** (au moins 2/3 de l'endurance max) : action toujours réussie ; zone **orange** (de 1/3 à 2/3) : 85 % ; zone **rouge** (moins d'1/3) : 60 % (`REGLES.precision`). Deux repères sur la barre séparent les zones ; le fond de la barre est teinté (rouge, orange, vert) et le remplissage garde la couleur du coin ; zone orange : rayures, zone rouge : rayures qui clignotent ; petite alerte sonore à chaque changement de zone vers le bas. Le matraquage retire 5 points à la chance du tour. (Avant le 06/12/2026 : 100 % jusqu'à la moitié de l'endurance max, puis baisse régulière jusqu'à 40 % à 0 ; du 25 au 28/11/2026 : seuil de 50 d'endurance pour tous ; avant : paliers de 2/3, 1/2 et 1/3.)
-- 4 actions.
+- 4 actions de base, **une de chaque famille** : une attaque, une défense, un contre, une feinte (Corentin, 10/12/2026 ; voir « Quatre familles » dans « Les 120 lutteurs »).
 - 1 action spéciale, active (attaque, contre, défense) ou passive (feinte).
 
 ### Les 5 personnages d'origine (styles de base)
@@ -36,7 +36,7 @@ C'est un concept inédit : il existe très peu de jeux de lutte en ligne.
 | USA | Lutteur de pression, très physique | Attaques aux jambes | Grande barre | Double jambe, sprawl, matraquage, relance |
 | Russie | Technicien précis | Contres et relances | Moyenne | Ceinture arrière, parade, contre, feinte |
 | Japon | Rapide et explosif | Feintes et attaques surprises | Petite barre | Simple jambe, feinte, esquive, contre |
-| Afrique | Puissant et athlétique | Grandes projections | Récupération rapide | 1 jambe 2 jambe, sprawl, bras roulé, relance |
+| Afrique | Puissant et athlétique | Grandes projections | Récupération rapide | 1 jambe 2 jambe, sprawl, feinte, relance |
 | Europe | Équilibré et polyvalent, idéal pour débuter | Défense | Moyenne | Attaque, défense, feinte, contre |
 
 Une même action peut porter un nom différent selon l'origine du lutteur (par exemple Double Leg Takedown chez l'Américain, Proxod chez le Russe). La mécanique reste identique, seuls le nom et l'animation changent ; une icône sur la carte indique la famille de l'action. Noms locaux à valider par Corentin.
@@ -75,6 +75,13 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
   Ces changements déplacent les autres cartes (elles les affrontent) : quatre tours de petites retouches d'endurance (cartes à plus de 2,5 points de leur fourchette seulement ; Darius inchangé, à la demande de Corentin ; les petits écarts restent, pour garder des cartes plus fortes ou plus faibles à découvrir). Résultat (mesure finale, 100 500 combats) : 88 dans leur fourchette, 15 à 1 point près, 13 trop forts, 4 trop faibles, **0 carte qui dépend trop du niveau** ; 2 cartes seulement à plus de 2,5 points de leur fourchette (8 avant), aucune à plus de 5 (3 avant) ; moyennes par rareté : commune 44,8 %, rare 50,5 %, épique 55,7 %, légendaire 61,2 % ; Champions du Monde entre 63 et 70 % (11 sur 14 à 1 point près de leur fourchette ; à cette précision, la mesure elle-même varie d'environ 2 points). Conséquence : le niveau de jeu compte un peu moins (en combat automatique, un compte niveau 10 gagne 46 % contre l'ordinateur fort, contre 34 % au niveau 3).
 - Rééquilibrage du 28/11/2026 (2e), après la nouvelle règle de précision (seuil à la moitié de l'endurance max au lieu de 50 pour tous) : elle avantageait les petites endurances (+5 points en moyenne sous 52) et pénalisait les grosses (−7 points à 60 et plus) ; seulement 38 cartes restaient dans leur fourchette. Sept tours de retouches d'endurance (Darius inchangé), et un 5e style au deck changé, « Contre-attaquant insaisissable » (2 cartes du Japon : Relance → Feinte, la Relance devient un déblocage, endurance −3 puis retouchée). Résultat (100 500 combats) : 83 dans leur fourchette, 25 à 1 point près, aucune à plus de 2,5 points (3 entre 1,5 et 2,5) ; moyennes par rareté : commune 45,6 %, rare 50,2 %, épique 55,9 %, légendaire 60,4 % ; Champions du Monde entre 61,1 et 68,8 % (Darius 65,6 %). 3 cartes dépendent encore un peu trop du niveau (Cem Toprakel, Koffi Banzaré, Mathis Valcourt : 26 à 28 points d'écart) et Cocoach (carte secrète « exigeante », qui récompense les bons joueurs) : laissées telles quelles, à la demande de Corentin.
 - Rééquilibrage du 10/12/2026, après la refonte du combat (branche `monde-ouvert`). Mesure juste après les nouvelles règles (100 500 combats) : 22 cartes dans leur fourchette, 40 trop fortes, 46 trop faibles ; 4 Champions du Monde sur 14 dans la leur. Retouches d'endurance seulement (108 cartes touchées, 5 points d'écart en moyenne ; Darius inchangé), refaites après le passage du combo Bras roulé puis 1 jambe 2 jambe à 8 points. Résultat : **89 dans leur fourchette, 9 à 1 point près, 9 trop fortes, 13 trop faibles, aucune ne dépend trop du niveau de jeu** ; 12 Champions sur 14 ; moyennes par rareté 45 / 50 / 55 / 60 % (dernier bilan avant la refonte : 83 dans la fourchette, 25 à 1 point près). Les plus gros mouvements : le style « Puissant et athlétique » (Bras roulé + 1 jambe 2 jambe) perd 15 à 19 d'endurance, que le combo vaille 10 ou 8 points ; les styles aux petites endurances (explosifs, techniciens) en gagnent 8 à 10.
+- **Quatre familles (Corentin, 10/12/2026, branche `monde-ouvert`)** : les 4 actions de base de chaque carte sont de 4 familles différentes (attaque, défense, contre, feinte). Les deux actions pour tous (Tricotage, Fuite stratégique) ne comptent pas. 34 des 120 lutteurs avaient deux attaques et il leur manquait une famille ; ils gardent une attaque, et **l'attaque sortie n'est pas perdue : elle passe dans les actions à débloquer par la fusion**, à la place de l'action qui entre (les 8 actions de la carte restent les mêmes, les étoiles déjà posées aussi) :
+  - « Explosif, enchaîne les attaques aux jambes » (10 cartes : USA, Azerbaïdjan, Kazakhstan) : Attaque → **Relance** (ils gardent la Simple jambe) ;
+  - « Technicien, feintes et ceintures » (6 : Turquie, Europe) : Attaque → **Contre** ;
+  - « Explosif, feintes et bras roulés » (6 : Ouzbékistan, Afrique) : Bras roulé → **Relance** (choix de Corentin : l'Explosif garde la Simple jambe ; le Bras roulé devient un déblocage) ;
+  - « Puissant et athlétique » (12 : Géorgie, Ouzbékistan, Afrique) : Bras roulé → **Feinte** (ils gardent le 1 jambe 2 jambe ; le combo Bras roulé puis 1 jambe 2 jambe demande maintenant de débloquer le Bras roulé).
+  Les séries qui recopient ces lutteurs suivent (Champions du Monde d'Azerbaïdjan, d'Ouzbékistan, d'Afrique et d'Europe, Classique, Grand Champion, Marques, Beach, Noël). Trois cartes à part, corrigées de la même façon : **Cocoach** (carte secrète, rival de la durée infinie, lutteur de test : Simple jambe → Contre, la Simple jambe devient son 1er déblocage), **Cocoach WBC Game** (Noël : Simple jambe → Relance) et **TEAM NEMEA** (Noël : Bras roulé → Relance). Un test vérifie toutes les cartes jouables, à chacun de leurs niveaux (`tests/quatre-familles.test.ts`). Le joueur reste libre de composer son deck (règle des Decks inchangée).
+  Équilibre (mesures de 301 500 combats : 1 800 au hasard et 450 contre l'ordinateur fort par carte). Avant : 66 des 120 dans leur fourchette, 22 à 1 point près, 17 trop forts, 15 trop faibles ; 11 Champions sur 14. Juste après le changement d'actions, sans autre réglage : 48 dans leur fourchette ; le style « Puissant et athlétique » perdait 10 points de victoire en moyenne (sans son Bras roulé), « Explosif, feintes et bras roulés » en gagnait 14 (la Relance le rend bien plus solide contre un bon joueur). Réglage par l'**endurance seulement** (force, récupération et raretés inchangées), chaque carte ramenée vers son taux d'avant, dans la fourchette de sa rareté : Puissant et athlétique +3 à +6 d'endurance ; Explosif, feintes et bras roulés −7 à −10 ; Explosif aux jambes −2 à 0 ; Technicien, feintes et ceintures −2 à +2 ; Champions d'Azerbaïdjan 59 → 56, d'Ouzbékistan 83 → 64, d'Afrique 58 → 60, d'Europe 63 → 61. Résultat : **75 des 120 dans leur fourchette, 12 à 1 point près, 17 trop forts, 16 trop faibles, aucune ne dépend trop du niveau de jeu** ; les 34 cartes corrigées : 32 dans leur fourchette, 2 à 1 point près ; Champions 9 sur 14 (les 4 corrigés sont dans la leur) ; moyennes par rareté 44,9 / 49,6 / 56,1 / 60,1 %. Restent à refaire : les notes de puissance affichées (`npm run puissance`, déjà en retard depuis la refonte du combat) et la vérification des défis du jour.
 - Cartes de base contre cartes montées par fusion (outil `npm run fusion`, 26/11/2026) : chaque carte de base d'un niveau affronte des cartes plus faibles montées à ce même niveau ; les deux camps ont leurs actions débloquées et un deck optimisé (l'ordinateur essaie toutes les compositions de 4 actions et garde la meilleure), ordinateur fort des deux côtés. Résultat après rééquilibrage : les cartes montées gagnent un peu plus souvent (58,7 % au niveau légendaire, 55,8 % en épique, 51,4 % en rare), grâce au bonus de fusion (+5 à +15 % de statistiques) et à leurs actions débloquées moins chères. Quelques cartes de base restent nettement au-dessus des cartes montées (Garrett Kessler 71 %, Luka Meskari et Amadou Kassaré 68 %).
   - Mesure du 28/11/2026 (après la Carrière renforcée et la priorité du combo), % de victoires des cartes montées en Rare / Épique / Légendaire : 54 / 55 / 59 % avec l'ancien bonus ; 49 / 46 / 56,5 % avec +3 % par niveau ; 44 / 40 / 42 % sans bonus. Corentin choisit le bonus réduit (+3 % par niveau, +6 % pour le 4e).
 - Débloqués dès le départ : les 4 communes et la rare la moins forte de chaque nation (60 cartes). Un nouveau joueur en reçoit 20, tirées au hasard ; une ancienne sauvegarde est complétée jusqu'à 20 cartes différentes.
@@ -90,16 +97,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bakary N’Dale (Sénégal) | Légendaire | Puissant et athlétique | 55 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance |  |
-| Amadou Kassaré (Afrique) | Épique | Puissant et athlétique | 52 | 240 | 53 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance |  |
-| Sékou Damaré (Afrique) | Épique | Explosif, feintes et bras roulés | 66 | 180 | 51 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 62 | 175 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
+| Bakary N’Dale (Sénégal) | Légendaire | Puissant et athlétique | 58 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Amadou Kassaré (Afrique) | Épique | Puissant et athlétique | 56 | 240 | 53 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Sékou Damaré (Afrique) | Épique | Explosif, feintes et bras roulés | 56 | 180 | 51 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 54 | 175 | 52 % | Simple jambe, Feinte, Esquive, Relance |  |
 | Issa Dambaré (Afrique) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 37 % | Bras roulé, Sprawl, Contre, Feinte |  |
 | Ousmane Tiraré (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 61 | 185 | 53 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 48 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
+| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 53 | 185 | 53 % | Simple jambe, Feinte, Esquive, Relance | oui |
+| Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 53 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 | Lamine N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 51 | 240 | 49 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
+| Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 54 | 240 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 
 #### Ouzbékistan (arène : 2e)
 
@@ -107,14 +114,14 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 67 | 180 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 63 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 54 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance |  |
-| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 50 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance |  |
+| Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 59 | 180 | 49 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 56 | 185 | 52 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 59 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 55 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
 | Timur Zarvani (Ouzbékistan) | Rare | Technicien précis | 57 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte |  |
-| Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 51 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
-| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 62 | 175 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 48 | 230 | 49 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
+| Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 55 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 54 | 175 | 49 % | Simple jambe, Feinte, Esquive, Relance | oui |
+| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 54 | 230 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 | Otabek Mirzanel (Ouzbékistan) | Commune | Technicien précis | 54 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 | Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 54 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
@@ -160,14 +167,14 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Levan Kvaratskhelia (Géorgie) | Légendaire | Poids lourd, suplex dévastateur | 59 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
 | Davit Kordaneli (Géorgie) | Épique | Poids lourd, suplex dévastateur | 56 | 235 | 46 % | German suplex, Défense, Matraquage, Contre |  |
-| Luka Meskari (Géorgie) | Épique | Puissant et athlétique | 55 | 215 | 49 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance |  |
+| Luka Meskari (Géorgie) | Épique | Puissant et athlétique | 58 | 215 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
 | Davit Karsheli (Géorgie) | Rare | Poids lourd, suplex dévastateur | 55 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
 | Levan Tseradeli (Géorgie) | Rare | Technicien, ceinture et relances | 43 | 155 | 55 % | Ceinture arrière, Feinte, Parade, Relance |  |
 | Giorgi Vardaneli (Géorgie) | Rare | Technicien, ceinture et relances | 45 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
 | Giorgi Kvaratskheli (Géorgie) | Commune | Technicien, ceinture et relances | 42 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Luka Makhareli (Géorgie) | Commune | Puissant et athlétique | 50 | 235 | 48 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
-| Nika Darsveli (Géorgie) | Commune | Puissant et athlétique | 49 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
-| Lasha Bakurveli (Géorgie) | Commune | Puissant et athlétique | 50 | 230 | 51 % | 1 jambe 2 jambe, Sprawl, Bras roulé, Relance | oui |
+| Luka Makhareli (Géorgie) | Commune | Puissant et athlétique | 54 | 235 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Nika Darsveli (Géorgie) | Commune | Puissant et athlétique | 53 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Lasha Bakurveli (Géorgie) | Commune | Puissant et athlétique | 54 | 230 | 51 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 
 #### Turquie (arène : 6e)
 
@@ -176,13 +183,13 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ozan Karaberen (Turquie) | Légendaire | Lutteur de pression, très physique | 65 | 160 | 34 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 58 | 165 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
+| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 57 | 165 | 43 % | Simple jambe, Contre, Parade, Feinte |  |
 | Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 66 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 62 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 54 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 53 | 165 | 44 % | Simple jambe, Contre, Parade, Feinte | oui |
 | Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 63 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
-| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 53 | 155 | 46 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 51 | 155 | 46 % | Simple jambe, Contre, Parade, Feinte | oui |
 | Emir Karatay (Turquie) | Commune | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 | Selim Karaveren (Turquie) | Commune | Défenseur, immense réserve d'énergie | 61 | 160 | 38 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 
@@ -192,13 +199,13 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 59 | 160 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
+| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 57 | 160 | 43 % | Simple jambe, Contre, Parade, Feinte |  |
 | Viktor Eisenvar (Europe) | Épique | Poids lourd, suplex dévastateur | 58 | 240 | 43 % | German suplex, Défense, Matraquage, Contre |  |
 | Adrian Valdoren (France) | Épique | Équilibré, solide partout | 55 | 160 | 43 % | Attaque, Défense, Feinte, Contre |  |
 | Lukas Müller (Europe) | Rare | Équilibré, solide partout | 55 | 165 | 42 % | Attaque, Défense, Feinte, Contre |  |
 | Armand Valtoren (Italie) | Rare | Poids lourd, suplex dévastateur | 57 | 230 | 43 % | German suplex, Défense, Matraquage, Contre |  |
-| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 52 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 50 | 160 | 42 % | Simple jambe, Attaque, Parade, Feinte | oui |
+| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 53 | 165 | 44 % | Simple jambe, Contre, Parade, Feinte | oui |
+| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 52 | 160 | 42 % | Simple jambe, Contre, Parade, Feinte | oui |
 | Erik Nordvahl (France) | Commune | Poids lourd, suplex dévastateur | 54 | 230 | 43 % | German suplex, Défense, Matraquage, Contre | oui |
 | Viktor Arden (Belgique) | Commune | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre | oui |
 | Lukas Reinhardt (France) | Commune | Équilibré, solide partout | 52 | 170 | 40 % | Attaque, Défense, Feinte, Contre | oui |
@@ -213,11 +220,11 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 | Tucker Holloway (USA) | Épique | Lutteur de pression, très physique | 62 | 165 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Mason Blackridge (USA) | Épique | Défenseur, un mur qui use l'adversaire | 57 | 145 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
 | Jaylen Brooks (USA) | Rare | Défenseur, un mur qui use l'adversaire | 58 | 145 | 36 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Caleb Ashford (USA) | Rare | Explosif, enchaîne les attaques aux jambes | 53 | 200 | 42 % | Simple jambe, Attaque, Feinte, Sprawl |  |
+| Caleb Ashford (USA) | Rare | Explosif, enchaîne les attaques aux jambes | 52 | 200 | 42 % | Simple jambe, Relance, Feinte, Sprawl |  |
 | Cameron Ashfield (USA) | Rare | Lutteur de pression, très physique | 64 | 160 | 29 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 | Tyler Monroe (USA) | Commune | Défenseur, un mur qui use l'adversaire | 57 | 140 | 39 % | Attaque, Sprawl, Contre, Matraquage | oui |
-| Logan Steelvern (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Logan Steelvern (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 195 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
 | Darren Westford (USA) | Commune | Lutteur de pression, très physique | 63 | 160 | 30 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 
 #### Russie (arène : 9e)
@@ -243,14 +250,14 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Elvin Narzade (Azerbaïdjan) | Légendaire | Explosif, enchaîne les attaques aux jambes | 55 | 195 | 43 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 56 | 190 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 57 | 195 | 39 % | Simple jambe, Attaque, Feinte, Sprawl |  |
+| Elvin Narzade (Azerbaïdjan) | Légendaire | Explosif, enchaîne les attaques aux jambes | 53 | 195 | 43 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 190 | 41 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 55 | 195 | 39 % | Simple jambe, Relance, Feinte, Sprawl |  |
 | Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 54 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
 | Azad Kerimzal (Azerbaïdjan) | Rare | Équilibré, solide partout | 54 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
 | Nijat Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 55 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
 | Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 52 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
-| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 52 | 200 | 39 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 39 % | Simple jambe, Relance, Feinte, Sprawl | oui |
 | Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
 | Farid Zeyran (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 49 % | Attaque, Esquive, Contre, Feinte | oui |
 
@@ -261,13 +268,13 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Arlan Sarybek (Kazakhstan) | Légendaire | Défenseur, un mur qui use l'adversaire | 61 | 140 | 40 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Arsen Zhetarov (Kazakhstan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
+| Arsen Zhetarov (Kazakhstan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 195 | 41 % | Simple jambe, Relance, Feinte, Sprawl |  |
 | Nurlan Bekzaren (Kazakhstan) | Épique | Défenseur, un mur qui use l'adversaire | 58 | 150 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
 | Askar Nurzhanek (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 58 | 230 | 41 % | German suplex, Défense, Matraquage, Contre |  |
 | Aldar Bektemir (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 54 | 230 | 46 % | German suplex, Défense, Matraquage, Contre |  |
-| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
 | Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 53 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
-| Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
+| Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 41 % | Simple jambe, Relance, Feinte, Sprawl | oui |
 | Damir Altayven (Kazakhstan) | Commune | Défenseur, un mur qui use l'adversaire | 56 | 145 | 38 % | Attaque, Sprawl, Contre, Matraquage | oui |
 | Bauran Sarybek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 52 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 
@@ -663,7 +670,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Carte secrète de Cocoach (27/11/2026)
 
-- Easter egg : la carte **Cocoach**, Champion du Monde de naissance (style du rival : technicien des feintes et des ceintures, Europe ; endurance 59 (60 avant les rééquilibrages du 28/11/2026), force 175, récupération 44 % ; action de Champion : Changement de niveau). Différente du rival de la durée infinie et du lutteur de test.
+- Easter egg : la carte **Cocoach**, Champion du Monde de naissance (style du rival : technicien des feintes et des ceintures, Europe ; endurance 59 (60 avant les rééquilibrages du 28/11/2026), force 175, récupération 44 % ; action de Champion : Changement de niveau). Actions de base depuis les quatre familles (10/12/2026) : Contre, Ceinture arrière, Parade, Feinte (la Simple jambe est devenue son 1er déblocage). Différente du rival de la durée infinie et du lutteur de test.
 - **Première médaille d'or aux JO** : la carte, avec **4 étoiles** posées au hasard sur 4 actions différentes (−1 au coût de chacune), tirées une fois pour toutes.
 - **Chaque médaille d'or aux JO suivants** : un exemplaire de plus, qui sert de double pour la fusion (étoiles et styles de carte, règles habituelles : 2 doubles par étoile, 3 étoiles au plus par action).
 - Jamais dans les boosters, l'arène, la boutique, les fins de saison ni les quêtes. Jouable partout ; visible dans la collection (groupe Champions du Monde) une fois gagnée.
@@ -2113,6 +2120,9 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   jour** ; seule une victoire compte (une défaite ne retire rien, on peut retenter). Il est plus fort à chaque
   victoire du jour : ordinateur facile, normal, fort, fort + carte Légendaire, fort + carte Champion du Monde ; remis
   à zéro le lendemain. Chiffres dans `REGLES.malik`, règles dans `src/moteur/malik.ts`, tests `tests/malik.test.ts`.
+  **Attaque aux jambes** (Corentin, 10/12/2026) : dans le monde seulement, Malik a toujours une attaque aux jambes.
+  Aux trois premiers affrontements (carte Épique), sa German suplex devient une **Double jambe** (coût habituel) ; aux
+  deux derniers il l'a déjà. Sa carte de collection ne change pas (`REGLES.malik.attaqueJambes`, `defMalik`).
   Ces combats ne comptent pas pour la Carrière ni pour les jetons (quêtes : comme un combat rapide). Malik et la
   Maison du club sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois

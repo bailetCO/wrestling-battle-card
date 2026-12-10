@@ -1912,3 +1912,35 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 8. Avis de recherche : niveaux du monde et expérience, comme les autres combats du monde.
 9. Le tapis « Mon équipe » du monde ouvre l'équipe du monde.
 10. Rocher du bunker : on garde le mystère (« ça sonne creux »), JARVIS ne dit plus comment l'ouvrir.
+
+### Quatre familles d'actions sur toutes les cartes (10/12/2026, branche locale `travail-familles`)
+Décision n° 5 des réponses ci-dessus, mise en place. Détail et chiffres : `CAHIER_DES_CHARGES.md`, « Les 120 lutteurs »,
+puce « Quatre familles ».
+
+- **Règle** : les 4 actions de base d'une carte sont de 4 familles différentes (attaque, défense, contre, feinte) ;
+  Tricotage et Fuite ne comptent pas (réponse « pas de Tricotage »). Test : `tests/quatre-familles.test.ts`
+  (toutes les cartes jouables, à chaque niveau).
+- **« L'attaque retirée : fusion »** : compris comme le choix A de la question 4 de l'inventaire (« elle passe dans
+  les actions à débloquer par la fusion »). L'attaque sortie prend, dans les déblocages, la place de l'action qui
+  entre : chaque carte garde ses 8 actions (aucune étoile perdue), aucun chiffre d'action n'est inventé.
+- **Les 34 lutteurs** : Explosif aux jambes (10) Attaque → Relance ; Technicien, feintes et ceintures (6) Attaque →
+  Contre ; Explosif, feintes et bras roulés (6) Bras roulé → Relance (« l'Explosif garde la simple jambe ») ; Puissant
+  et athlétique (12) Bras roulé → Feinte. Les séries qui les recopient suivent.
+- **Trois cartes hors des 120** avaient le même manque (pas de contre) et ont été corrigées de la même façon, par
+  prudence dans leurs propres 8 actions : Cocoach (carte secrète, rival, lutteur de test : Simple jambe → Contre),
+  Cocoach WBC Game (Simple jambe → Relance), TEAM NEMEA (Bras roulé → Relance). À confirmer par Corentin.
+- **Équilibre** (301 500 combats, avant → après) : 66 → 75 cartes sur 120 dans leur fourchette ; les 34 corrigées :
+  32 dans leur fourchette, 2 à 1 point près. Réglage par l'endurance seulement (Puissant +3 à +6, Explosif bras
+  roulés −7 à −10, Explosif jambes −2 à 0, Technicien −2 à +2 ; quatre Champions du Monde retouchés). Raretés,
+  forces, récupérations, identifiants : inchangés.
+- **Malik** : dans le monde seulement, une attaque aux jambes à chaque affrontement (German suplex → Double jambe aux
+  trois premiers) ; sa carte de collection ne change pas (`REGLES.malik.attaqueJambes`, `defMalik`).
+- **À savoir** :
+  - le lutteur dirigé par le jeu (`npm run niveaux -- 600`, joueur expérimenté) : facile 77,8 → 73,3 %, normal
+    62,2 → 55,2 %, fort 47,5 → 48,8 %. Le cerveau n'a pas été touché : il est à rerégler sur ses cibles (80 / 60 / 45) ;
+  - défis du jour (`npx tsx scripts/defis-du-jour.ts 400`) : c25 (46 → 73 %) et c26 (45 → 66 %) deviennent trop
+    faciles, c21 revient dans la fourchette ; liste à revoir ;
+  - notes de puissance affichées (`src/page/puissances.ts`) : pas recalculées (elles datent d'avant la refonte du combat) ;
+  - le style « Explosif, feintes et bras roulés » n'a plus le Bras roulé dans ses actions de base (il se débloque) :
+    nom du style à garder ou à changer, au choix de Corentin ;
+  - rien n'est publié : branche locale, à fusionner dans `monde-ouvert` après relecture.
