@@ -1,7 +1,7 @@
 // La grande montée (250 étages) et les lutteurs de la tour dans les maisons (src/moteur/tour.ts ; chiffres : REGLES.tour).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LUTTEURS, REGLES, HABITANTS_TOUR, absenceMontee, defiHabitantTour, defiTour, duelTourDisponible, etageClassement, finDuelTour, finMontee, finTour, forceMontee, habitantsTourACacher, lireTour, maitreADefier, maitreEtage, monteeNeuve, piecesMontee, resumeTour, texteHabitantTour, tourNeuve, trouverLutteur, type EtatMontee, type EtatTourChampions } from '../src/moteur';
+import { LUTTEURS, REGLES, HABITANTS_TOUR, carnetChambre, chambreACacher, chambreOuverte, absenceMontee, defiHabitantTour, defiTour, duelTourDisponible, etageClassement, finDuelTour, finMontee, finTour, forceMontee, habitantsTourACacher, lireTour, maitreADefier, maitreEtage, monteeNeuve, piecesMontee, resumeTour, texteHabitantTour, tourNeuve, trouverLutteur, type EtatMontee, type EtatTourChampions } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
 
 const T = REGLES.tour, M = T.montee, H = T.habitants, JOUR = '2026-12-10';
@@ -223,4 +223,33 @@ test('Lutteurs de la tour : sa force est celle de son étage dans la grande mont
 test('Lutteurs de la tour : cachés tant que la carte USA est fermée', () => {
   assert.deepEqual(habitantsTourACacher(false), HABITANTS_TOUR.map((h) => h.id));
   assert.deepEqual(habitantsTourACacher(true), []);
+});
+
+test('Chambre de l’étage 100 : fermée sans la clé, ouverte avec ; le hall ne montre que l’un des deux ascenseurs', () => {
+  const C = T.chambre;
+  assert.equal(chambreOuverte(undefined), false);
+  assert.equal(chambreOuverte(avec({ etage: 90 })), false);
+  assert.deepEqual(chambreACacher(avec({ etage: 90 })), [C.porte.id]);
+  const cle = fin(avec({ etage: 90 }), true).etat;
+  assert.equal(chambreOuverte(cle), true);
+  assert.deepEqual(chambreACacher(cle), [C.porte.ferme]);
+  // Redescendu sous l'étage 100, on garde sa clé.
+  assert.equal(chambreOuverte(fin(fin(cle, false).etat, false).etat), true);
+});
+
+test('Chambre de l’étage 100 : une pièce à visiter (lit, fenêtre, carnet), d’où l’on ressort dans le hall de la tour', () => {
+  const C = T.chambre, hall = LIEUX[T.lieu], piece = LIEUX[C.lieu];
+  assert.equal(hall.objets.find((b) => b.id === C.porte.id)!.interieur, C.lieu);
+  assert.equal(hall.objets.find((b) => b.id === C.porte.ferme)!.dialogue!.texte, C.textes.fermee);
+  assert.equal(hall.objets.find((b) => b.id === C.porte.ferme)!.interieur, undefined);
+  assert.deepEqual(piece.dehors, { lieu: T.lieu, objet: C.porte.id });
+  for (const id of [C.lit.id, C.vue.id, C.carnet.id]) assert.ok(piece.objets.find((b) => b.id === id)?.dialogue, id);
+  assert.ok(piece.objets.some((b) => b.sortie));
+});
+
+test('Chambre de l’étage 100 : le carnet dit où en est le joueur dans les épreuves', () => {
+  const t = carnetChambre({ ...avec({ etage: 120, chambre: true, n: 14 }), titres: 2, record: 6 });
+  assert.ok(t.includes('120') && t.includes('14') && t.includes('2 titre') && t.includes('6'));
+  assert.ok(!/\{[a-z]+\}/.test(t));
+  assert.ok(carnetChambre(undefined).includes(T.chambre.textes.recordNon));
 });

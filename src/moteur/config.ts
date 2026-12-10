@@ -1611,6 +1611,22 @@ export const REGLES = {
         gagne: '{nom} : « Bien lutté. On se revoit dans la tour. » +{pieces} pièces.', perdu: '{nom} : « Reviens la semaine prochaine, plus fort. »', objet: ' Objet gagné : {objet} !',
       },
     },
+    // La chambre de l'étage 100 (grande montée) : une pièce à visiter, en plus de la prime. On y monte par l'ascenseur
+    // des chambres du hall, fermé tant qu'on n'a pas la clé. `l`, `p` : la taille de la pièce.
+    chambre: {
+      lieu: 'tour-chambre', nom: 'Ma chambre · étage 100', l: 14, p: 12,
+      porte: { id: 'tour-chambre-porte', ferme: 'tour-chambre-fermee', nom: 'L’ascenseur des chambres', x: 10.4, z: 3.4, l: 1.6, p: 1.6 },
+      lit: { id: 'tour-chambre-lit', nom: 'Mon lit', x: -4.6, z: -3.6 },
+      vue: { id: 'tour-chambre-vue', nom: 'La fenêtre', x: 0, z: -4.4 },
+      carnet: { id: 'tour-chambre-carnet', nom: 'Mon carnet de la tour', x: 4.4, z: -4.6 },
+      textes: {
+        fermee: 'L’ascenseur des chambres. Il faut une clé : la tour en remet une aux lutteurs qui atteignent l’étage 100 de la grande montée.',
+        lit: 'Ton lit, à l’étage 100. Les draps sont tirés au carré. Ici, personne ne te plaque : repose-toi, la montée continue demain.',
+        vue: 'Par la fenêtre, tout New York. Central Park fait une tache verte, les taxis sont des points jaunes. Tout en haut, au-dessus des nuages : l’étage des maîtres.',
+        carnet: 'Ton carnet de la tour. Grande montée : {montee} Combats livrés dans la montée : {n}. Tableau : {titres}. Sans filet : {record}.',
+        tableau: '{n} titre(s)', recordOui: 'record à l’étage {n}', recordNon: 'pas encore de record',
+      },
+    },
     pieces: { etage: 10, boss: 60, sommet: 300 },
     // Le tableau : ses 5 tours, la force de chacun (comme l'étage donné de la tour), ses pièces.
     tableau: { tours: ['Premier tour', 'Deuxième tour', 'Quart de finale', 'Demi-finale', 'Finale'], etages: [2, 7, 12, 17, 22], pieces: { combat: 15, titre: 150 } },
@@ -2061,6 +2077,28 @@ export const REGLES = {
       barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
       ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
       tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
+      // Les panneaux « route barrée » (Corentin, 10/12/2026) : un devant chaque pont, chaque tunnel, et trois devant
+      // l'autoroute du nord (`autoroute` : leurs avenues). `recul` : la distance entre le panneau et la barrière (`reculAutoroute` : devant l'autoroute).
+      panneaux: {
+        recul: 3, reculAutoroute: 5.5, cote: 2.2, autoroute: [-42, 0, 42], l: 0.9, p: 0.3, h: 1.5,
+        nom: 'Panneau · {nom}', nomAutoroute: 'Panneau · autoroute du nord',
+        pont: '{nom} : route barrée. Le pont est en travaux, personne ne traverse. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        tunnel: '{nom} : route barrée. Le tunnel est fermé pour travaux. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        autoroute_texte: 'Autoroute du nord : route barrée. Au-delà, ce n’est plus la carte. Demi-tour, Coach : la ville est derrière toi.',
+      },
+      // Les habitants de New York (Corentin, 10/12/2026) : ils parlent de leur quartier et donnent un repère au joueur.
+      habitants: [
+        { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
+        { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
+        { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
+        { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
+        { id: 'ny-ouvreuse', nom: 'Une ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
+        { id: 'ny-vendeur', nom: 'Un vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
+        { id: 'ny-taxi', nom: 'Un chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
+        { id: 'ny-joggeuse', nom: 'Une joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
+        { id: 'ny-musicien', nom: 'Un musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
+      ],
       depart: { x: 18.5, z: 238.5 },
       // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
       // posés à des endroits réels de New York. `id` : l'élément repris ; `de` : son lieu d'origine dans l'archipel ;

@@ -179,6 +179,13 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
     M.est('affiche', -4, { teinte: T.rouge }), M.ouest('affiche', -4.6, { teinte: T.or }), ...entree(p),
   ] }; },
   // La maison du lutteur : la chambre au fond à droite, le salon au centre, le coin sport près de l'entrée.
+  // La chambre de l'étage 100 de la tour : le lit à gauche, la grande fenêtre au fond, le carnet à droite, un coin salon.
+  'tour-chambre': (l, p) => { const M = murs(l, p); return { mur: 0xe8e2f0, bas: 0x4b3a78, sol: 0x9c7a55, poses: [
+    M.nord('fenetre', 0), M.nord('fenetre', -2.6), M.nord('fenetre', 2.6), M.nord('lampe-murale', -5.6), M.nord('cadre', 5.9, { teinte: T.or }),
+    pose('tapis-sol', 0, -1.2, 'sud', { teinte: T.violet }), pose('canape', 3.6, 1.4, 'ouest', { teinte: T.bleu }), pose('table-basse', 1.6, 1.4, 'est'),
+    pose('lampadaire', -6, -5), M.ouest('commode', 1.5), M.est('etagere-murale', -1.5, { alt: 1.9 }), M.ouest('cadre', -2, { teinte: T.rouge }),
+    pose('plante', 6, 4.8), pose('plante', -6, 4.8), ...entree(p),
+  ] }; },
   lutteur: (l, p) => { const M = murs(l, p); return { mur: 0xf1dcc0, bas: 0xc98f62, sol: 0xa9794d, poses: [
     pose('chaise', 4.2, -7.4), pose('lit', 8.9, -6.2), pose('tapis-sol', 6.3, -3.4, 'sud', { e: 0.6, teinte: T.rouge }),
     pose('tapis-sol', -1.6, 0.4, 'sud', { teinte: T.bleu }), pose('canape', -3.6, 0.4, 'est', { teinte: T.rouge }), pose('table-basse', -1.3, 0.4, 'est'),
@@ -232,5 +239,5 @@ export const MEUBLE_DE: Record<string, { m: IdMeuble; teinte?: number }> = {
   'forge-enclume': { m: 'enclume' }, 'forge-ratelier': { m: 'ratelier' },
   'corentin-camera': { m: 'trepied-photo', teinte: 0xc8102e },
   // Le hall de la Tour des Champions universitaires : une épreuve par meuble.
-  'tour-tableau': { m: 'tableau-affichage' }, 'tour-etages': { m: 'vitrine-trophees', teinte: 0xf2a93b }, 'tour-filet': { m: 'podium', teinte: 0x8c1d2b }, 'tour-montee': { m: 'lutrin' },
+  'tour-tableau': { m: 'tableau-affichage' }, 'tour-etages': { m: 'vitrine-trophees', teinte: 0xf2a93b }, 'tour-filet': { m: 'podium', teinte: 0x8c1d2b }, 'tour-montee': { m: 'lutrin' }, 'tour-chambre-lit': { m: 'lit', teinte: 0x4b3a78 }, 'tour-chambre-carnet': { m: 'lutrin' },
 };

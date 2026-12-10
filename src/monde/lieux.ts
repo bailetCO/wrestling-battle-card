@@ -11,7 +11,7 @@ import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
-import { construireHallTour, construireNewYork } from './new-york';
+import { construireChambreTour, construireHallTour, construireNewYork } from './new-york';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 // L'Île Montagne : un chemin en anneau fait le tour du volcan, à mi-chemin de la côte, et un bout de chemin y mène
@@ -393,6 +393,7 @@ export const VUES_SOMMETS: Record<string, Record<string, string>> = {
 // dernier : un élément repris garde son identifiant, et l'archipel reste le premier trouvé.
 LIEUX.newyork = construireNewYork(LIEUX);
 LIEUX.tour = construireHallTour();
+LIEUX[REGLES.tour.chambre.lieu] = construireChambreTour();
 for (const [id, t] of Object.entries(TERRAINS)) {
   let rang = 0;
   for (const b of t.reliefs) {

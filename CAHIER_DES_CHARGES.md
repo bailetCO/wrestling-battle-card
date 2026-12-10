@@ -2573,7 +2573,10 @@ Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : 
     Perdu, il est à refaire.
   - **Étages 10 à 190** : une victoire fait monter de 10 étages, une défaite en fait descendre 10 (jamais sous l'étage 10).
     Une victoire rapporte 1 pièce par étage (étage 150 : 150 pièces).
-  - **Étage 100** : la clé d'une chambre, 200 pièces, une seule fois.
+  - **Étage 100** : la clé d'une chambre, 200 pièces, une seule fois. La chambre est une **pièce à visiter** : dans le hall,
+    « L'ascenseur des chambres » est fermé sans la clé (il dit comment l'obtenir) et y monte avec. On y trouve le lit, la
+    fenêtre sur New York et le carnet de la tour (où en est le joueur dans les quatre épreuves). La clé est gardée même si
+    l'on redescend sous l'étage 100.
   - **Étage 200** : plus de pièces, on lutte pour la gloire. **10 victoires avant 4 défaites** donnent le droit de défier un
     maître d'étage ; à la 4e défaite, retour à l'étage 190, compteurs remis à zéro. Plus de **90 jours** sans lutter : retour à
     l'étage 190 aussi. Chaque victoire a 1 chance sur 4 de donner un objet classique de niveau 1.
@@ -2586,6 +2589,15 @@ Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : 
   Vestiaire, Forge, École). Chacun dit à quel étage on le trouve et raconte une anecdote. **Une fois par semaine chacun**
   (du lundi au dimanche, gagné ou perdu), on peut l'affronter, à la force de son étage : 80 pièces pour une victoire, et
   1 chance sur 4 d'un objet classique de niveau 1. Ils ne sont visibles que si la carte USA est ouverte au joueur.
+
+### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
+
+- **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de
+  l'héliport, un courtier, un ouvrier du chantier, une étudiante, un supporter de la tour, une ouvreuse de théâtre, un
+  vendeur de bretzels à Times Square, un chauffeur de taxi, une joggeuse de Central Park, un musicien de Harlem).
+  Ils ne proposent ni combat ni quête. Aucune marque ni personne réelle.
+- **Neuf panneaux « route barrée »** (`REGLES.monde.newYork.panneaux`) : un devant chacun des trois ponts et des deux
+  tunnels, trois devant l'autoroute du nord. Ils disent pourquoi on ne passe pas.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée

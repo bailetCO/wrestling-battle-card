@@ -485,6 +485,15 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(b.l * 0.56, 0.5, 1.6, or, x, SOL + 3.4, z + b.p / 2 + 0.6, false); // sa marquise dorée
         continue;
       }
+      if (b.id.startsWith('ny-panneau-')) { // un panneau « route barrée » : un poteau, une planche rayée orange et blanc
+        const enX = b.l >= b.p, large = Math.max(b.l, b.p), fin = 0.08;
+        bloc(0.12, b.h, 0.12, 0x5b6470, b.x, SOL + b.h / 2, b.z);
+        for (let k = 0; k < 4; k++) {
+          const d = (k - 1.5) * large / 4;
+          bloc(enX ? large / 4 : fin, 0.55, enX ? fin : large / 4, k % 2 ? C.blanc : 0xf2793b, b.x + (enX ? d : 0), SOL + b.h - 0.3, b.z + (enX ? 0 : d), false);
+        }
+        continue;
+      }
       if (b.id === REGLES.monde.newYork.heliport.borne.id) { // la borne du Hall WBC : un guichet bleu à bandeau doré
         bloc(b.l, b.h, b.p, 0x1d3f7a, b.x, SOL + b.h / 2, b.z);
         bloc(b.l + 0.2, 0.35, b.p + 0.2, 0xf2a93b, b.x, SOL + b.h + 0.17, b.z);

@@ -20,16 +20,48 @@ function repris(source: Batiment, e: (typeof V.lieux)[number]): Batiment {
 
 /** Le hall de la Tour des Champions universitaires : l'hôtesse et les quatre épreuves. On en ressort à New York. */
 export function construireHallTour(): Lieu {
-  const H = TOUR.hall, X = TOUR.textes;
+  const H = TOUR.hall, X = TOUR.textes, K = TOUR.chambre;
   const choix = (mode: string) => [{ nom: X.combattre, action: 'tourCombat' as const, arg: mode }, { nom: X.equipe, action: 'tourEquipe' as const, arg: mode }];
   return {
     id: TOUR.lieu, nom: TOUR.court, limite: { l: H.l, p: H.p }, depart: { x: 0, z: H.p / 2 - 4 }, dehors: { lieu: 'newyork', objet: TOUR.batiment },
     objets: [
       perso(H.accueil.id, H.accueil.nom, H.accueil.x, H.accueil.z, 'sud', X.accueil),
       ...H.epreuves.map((e) => maison(e.id, e.nom, null, e.x, e.z, e.l, e.p, e.h, 'sud', { dialogue: { qui: e.nom, texte: X[e.mode as 'tableau' | 'etages' | 'sansFilet'] }, objet: true, choix: choix(e.mode) })),
+      // L'ascenseur des chambres : fermé sans la clé de l'étage 100 (l'écran du monde ne montre que l'un des deux).
+      { ...maison(K.porte.ferme, K.porte.nom, null, K.porte.x, K.porte.z, K.porte.l, K.porte.p, 0.05, 'ouest', { plat: true, dialogue: { qui: K.porte.nom, texte: K.textes.fermee }, objet: true }), porte: { x: K.porte.x, z: K.porte.z } },
+      { ...maison(K.porte.id, K.porte.nom, null, K.porte.x, K.porte.z, K.porte.l, K.porte.p, 0.05, 'ouest', { plat: true, interieur: K.lieu }), porte: { x: K.porte.x, z: K.porte.z } },
       maison('sortie', 'Sortie', null, 0, H.p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true }),
     ],
   };
+}
+
+/** La chambre de l'étage 100 (grande montée) : le lit, la fenêtre, le carnet. On en ressort dans le hall de la tour. */
+export function construireChambreTour(): Lieu {
+  const C = TOUR.chambre, X = C.textes;
+  return {
+    id: C.lieu, nom: C.nom, limite: { l: C.l, p: C.p }, depart: { x: 0, z: C.p / 2 - 4 }, dehors: { lieu: TOUR.lieu, objet: C.porte.id },
+    objets: [
+      maison(C.lit.id, C.lit.nom, null, C.lit.x, C.lit.z, 1.3, 2.2, 0.6, 'est', { dialogue: { qui: C.lit.nom, texte: X.lit }, objet: true }),
+      { ...maison(C.vue.id, C.vue.nom, null, C.vue.x, C.vue.z, 1.8, 1.8, 0.05, 'sud', { rond: true, plat: true, dialogue: { qui: C.vue.nom, texte: X.vue }, objet: true }), porte: { x: C.vue.x, z: C.vue.z } },
+      // Le carnet : son texte (où en est le joueur) est écrit par l'écran du monde.
+      maison(C.carnet.id, C.carnet.nom, null, C.carnet.x, C.carnet.z, 1.9, 0.55, 1.4, 'sud', { dialogue: { qui: C.carnet.nom, texte: '…' }, objet: true }),
+      maison('sortie', 'Sortie', null, 0, C.p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true }),
+    ],
+  };
+}
+
+/** Les panneaux « route barrée » : un devant chaque pont et chaque tunnel, trois devant l'autoroute du nord. */
+function panneaux(): Batiment[] {
+  const P = V.panneaux, v = VILLE_NEW_YORK, dire = (t: string, nom: string) => t.replace('{nom}', nom);
+  const un = (id: string, nom: string, x: number, z: number, l: number, p: number, cote: 'sud' | 'est' | 'ouest', texte: string): Batiment =>
+    maison(id, nom, null, x, z, l, p, P.h, cote, { dialogue: { qui: nom, texte }, objet: true });
+  return [
+    ...[...v.ponts, ...v.tunnels].map((q, i) => {
+      const pont = q.cote === 1, face = q.x - q.cote * (pont ? V.barrage.pont : V.barrage.tunnel);
+      return un(`ny-panneau-${i}`, dire(P.nom, q.nom), face - q.cote * P.recul, q.z + P.cote, P.p, P.l, pont ? 'ouest' : 'est', dire(pont ? P.pont : P.tunnel, q.nom));
+    }),
+    ...P.autoroute.map((x, i) => un(`ny-panneau-nord-${i}`, P.nomAutoroute, x + P.cote, V.barriere.z + V.barriere.epaisseur / 2 + P.reculAutoroute, P.l, P.p, 'sud', P.autoroute_texte)),
+  ];
 }
 
 /** New York, avec les éléments repris des lieux de l'archipel (`sources` : ces lieux, déjà construits). */
@@ -45,6 +77,9 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
       const source = sources[e.de]?.objets.find((b) => b.id === e.id);
       return source ? [repris(source, e)] : [];
     }),
+    ...panneaux(),
+    // Les habitants : ils parlent de leur quartier et donnent un repère.
+    ...V.habitants.map((h) => perso(h.id, h.nom, h.x, h.z, h.cote as 'sud', h.texte)),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

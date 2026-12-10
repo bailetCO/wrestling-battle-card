@@ -34,7 +34,7 @@ const atteints = (() => {
 const atteint = (x: number, z: number) => atteints.has(`${Math.round(x / PAS)},${Math.round(z / PAS)}`);
 
 test('New York est un lieu du monde : une ville, pas une île', () => {
-  assert.deepEqual(Object.keys(LIEUX).slice(-2), ['newyork', 'tour'], 'ajoutés après l’archipel');
+  assert.deepEqual(Object.keys(LIEUX).slice(-3), ['newyork', 'tour', 'tour-chambre'], 'ajoutés après l’archipel');
   assert.equal(NEW_YORK.decor, 'ville');
   assert.ok(NEW_YORK.ville && NEW_YORK.terrain);
   assert.equal(NEW_YORK.terrain!.quai, V.bordQuai, 'la côte est un quai');
@@ -230,4 +230,36 @@ test('caméra en ville : elle ne recule jamais dans un immeuble, et garde toujou
   const murs = solidesVille(NY), i = NY.immeubles[40], de = { x: i.x, z: i.z - i.p / 2 - 2 }, vers = { x: i.x, z: i.z }, k = vueDegagee(de, vers, murs);
   const cam = { x: de.x + (vers.x - de.x) * k, z: de.z + (vers.z - de.z) * k };
   assert.ok(k < 1 && !murs.some((m) => Math.abs(cam.x - m.x) < m.l / 2 && Math.abs(cam.z - m.z) < m.p / 2));
+});
+
+// Un point libre : sur la terre, hors de tout immeuble, de tout mur et de tout arbre ou lac.
+const murs_ = solidesVille(NY), decor_ = decorVille(NY);
+const pointLibre = (x: number, z: number, marge = 0.5): boolean =>
+  surTerre(NY.terrain, x, z) && !murs_.some((m) => Math.abs(x - m.x) < m.l / 2 + marge && Math.abs(z - m.z) < m.p / 2 + marge)
+  && !decor_.some((d) => Math.hypot(x - d.x, z - d.z) < (d.r ?? 0.5) + marge);
+
+test('New York : dix habitants, chacun à un endroit libre, avec quelque chose à dire, loin des autres éléments', () => {
+  const H = V.habitants;
+  assert.equal(H.length, 10);
+  assert.equal(new Set(H.map((h) => h.id)).size, H.length);
+  for (const h of H) {
+    const o = NEW_YORK.objets.find((b) => b.id === h.id)!;
+    assert.ok(o?.dialogue && o.dialogue.texte.length > 40, h.id);
+    assert.ok(pointLibre(o.x, o.z), `${h.id} : dans un mur, un arbre ou l’eau`);
+    assert.ok(pointLibre(o.porte.x, o.porte.z, 0.3), `${h.id} : on ne peut pas se mettre devant lui`);
+    for (const a of NEW_YORK.objets) if (a !== o) assert.ok(Math.abs(a.x - o.x) > (a.l + o.l) / 2 + 0.5 || Math.abs(a.z - o.z) > (a.p + o.p) / 2 + 0.5, `${h.id} trop près de ${a.id}`);
+  }
+});
+
+test('New York : un panneau « route barrée » devant chaque pont, chaque tunnel et l’autoroute du nord, côté ville', () => {
+  const P = NEW_YORK.objets.filter((b) => b.id.startsWith('ny-panneau-'));
+  assert.equal(P.length, V.ponts.length + V.tunnels.length + V.panneaux.autoroute.length);
+  for (const p of P) {
+    assert.ok(p.dialogue!.texte.includes('route barrée'), p.id);
+    assert.ok(!p.dialogue!.texte.includes('{'), p.id);
+    assert.ok(pointLibre(p.x, p.z, 0.2), `${p.id} : dans un mur ou dans l’eau`);
+    assert.ok(pointLibre(p.porte.x, p.porte.z, 0.3), `${p.id} : on ne peut pas le lire`);
+  }
+  for (const q of [...V.ponts, ...V.tunnels]) assert.ok(P.some((p) => p.nom.includes(q.nom) && Math.abs(p.z - q.z) < 4), q.nom);
+  for (const p of P.filter((x) => x.id.includes('nord'))) assert.ok(p.z > V.barriere.z + 5 && p.z < V.barriere.z + 9, p.id);
 });

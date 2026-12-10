@@ -37,7 +37,7 @@ import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, pr
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
-import { MODES_TOUR, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
+import { MODES_TOUR, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
 const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
@@ -241,7 +241,7 @@ function aCacher(): string[] {
   // L'avis de recherche : une nouvelle semaine ? Un autre lutteur se cache sur une île ouverte au joueur.
   const avis = majAvis(S.collection.avis, jourDe(), lieuOuvert(), REGLES.voyage.escales.filter((e) => 'pont' in e && !!e.pont && pontLibre(S.collection.ponts, e.pont)).length);
   if (avis !== S.collection.avis) { S.collection.avis = avis; sauver(S.collection); }
-  return [...habitantsTourACacher(lieuPermis('newyork')), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...habitantsTourACacher(lieuPermis('newyork')), ...chambreACacher(S.collection.tour), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -1947,6 +1947,7 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, texte: `Question du jour${s ? ` (${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} d’affilée)` : ''}. Bonne réponse : ${r.pieces} pièces${r.objetNiveau ? ' et un objet' : ''}. ${q.question}`,
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
   }
+  if (b.id === REGLES.tour.chambre.carnet.id) return ouvrirPetite({ nom: b.nom, texte: carnetChambre(S.collection.tour), choix: [] }); // le carnet de la chambre : où en est le joueur
   if (habitantTour(b.id)) { // un lutteur de la tour dans une maison : son étage, son anecdote, et un combat par semaine
     const X = REGLES.tour.habitants.textes, dispo = duelTourDisponible(S.collection.tour, b.id, jourDe());
     return ouvrirPetite({ nom: b.nom, texte: texteHabitantTour(S.collection.tour, b.id, jourDe()),

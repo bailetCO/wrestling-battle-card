@@ -297,3 +297,17 @@ export function finDuelTour(e: EtatTourChampions | undefined, id: string, jour: 
   const suite = { ...etat, duels: { ...(etat.duels ?? {}), [id]: semaineDe(jour) } };
   return gagne ? { etat: suite, pieces: H.pieces, objet: objetTire(tirage, H.objet) } : { etat: suite, pieces: 0, objet: null };
 }
+
+// ---------- La chambre de l'étage 100 ----------
+
+const C = T.chambre;
+/** Le joueur a-t-il la clé de sa chambre (remise à l'étage 100 de la grande montée) ? */
+export const chambreOuverte = (e: EtatTourChampions | undefined): boolean => !!e?.montee?.chambre;
+/** Dans le hall : sans la clé on ne voit que l'ascenseur fermé, avec la clé que l'ascenseur qui monte. */
+export const chambreACacher = (e: EtatTourChampions | undefined): string[] => [chambreOuverte(e) ? C.porte.ferme : C.porte.id];
+/** Le carnet de la chambre : où en est le joueur dans les quatre épreuves. */
+export function carnetChambre(e: EtatTourChampions | undefined): string {
+  const t = e ?? tourNeuve(), X = C.textes;
+  return dire(X.carnet, { montee: resumeMontee(t), n: monteeDe(t).n, titres: dire(X.tableau, { n: t.titres }), record: t.record ? dire(X.recordOui, { n: t.record }) : X.recordNon });
+}
+

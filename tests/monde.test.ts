@@ -155,7 +155,9 @@ test('intérieurs : une sortie qui ramène devant le bon bâtiment, des élémen
       assert.ok(Math.abs(b.x) + b.l / 2 <= lieu.limite.l / 2 + 1e-9 && Math.abs(b.z) + b.p / 2 <= lieu.limite.p / 2 + 1e-9, `${lieu.id}/${b.id} dépasse les murs`);
       const porte = collisionner(b.porte, lieu.objets, lieu.limite);
       proche(porte.x, b.porte.x, 1e-9); proche(porte.z, b.porte.z, 1e-9);
-      assert.equal(batimentProche(b.porte, lieu.objets)?.id, b.id, `${lieu.id} : la porte de ${b.id}`);
+      // L'ascenseur des chambres de la tour, fermé ou ouvert, est au même endroit : l'un remplace l'autre (src/moteur/tour.ts).
+      const paireTour: string[] = [REGLES.tour.chambre.porte.id, REGLES.tour.chambre.porte.ferme];
+      assert.equal(batimentProche(b.porte, lieu.objets.filter((o) => o.id === b.id || !paireTour.includes(o.id) || !paireTour.includes(b.id)))?.id, b.id, `${lieu.id} : la porte de ${b.id}`);
     }
     assert.deepEqual(collisionner(lieu.depart, lieu.objets, lieu.limite), lieu.depart);
     assert.equal(batimentProche(lieu.depart, lieu.objets), null, `${lieu.id} : départ loin de toute bulle`);

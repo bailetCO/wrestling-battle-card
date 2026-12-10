@@ -297,3 +297,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   de Darius coupé » est l'aperçu du message de la montre (`apercuMax`, 58 lettres, « … ») : c'est voulu aujourd'hui ;
   question posée à Corentin (phrase entière / message complet / laisser) : **« Laisser comme ça »**, rien de changé.
 - Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.
+
+### Chambre de l'étage 100, habitants et panneaux de New York (Corentin, 10/12/2026)
+
+- **Demande** : « La chambre de l'étage 100 doit être une pièce à visiter en plus d'une prime » (lu ainsi : la dictée a écrit
+  « clim ») ; bilan précédent validé : dialogues des habitants, panneaux, Kit communication à l'ouverture du guichet.
+- **Fait** : la chambre (lieu `tour-chambre`, 14 × 12 m : lit, fenêtre, carnet), par « L'ascenseur des chambres » du hall,
+  fermé sans la clé ; 10 habitants et 9 panneaux « route barrée » à New York (textes : `REGLES.monde.newYork`).
+- **Choix de Claude, à confirmer** : le contenu de la chambre, les dix habitants et leurs phrases.
+- **Reste** : le Kit communication WBC (à l'ouverture du guichet USA aux joueurs).
+
