@@ -13,3 +13,6 @@ export const versionTest = CANAL === 'test';
 // Adresses des deux versions, vues depuis la page ouverte.
 export const adresseNormale = () => (versionTest ? '../' : './');
 export const adresseTest = () => (versionTest ? './' : './test/');
+// Bêta 2.0 du monde ouvert (Corentin, 10/12/2026) : une version d'essai à part, publiée dans …/beta/ depuis la
+// branche monde-ouvert (.github/workflows/pages.yml). Coupée du serveur, avec sa propre partie d'essai.
+export const adresseBeta = () => (versionTest ? '../beta/' : './beta/');

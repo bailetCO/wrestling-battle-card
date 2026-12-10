@@ -21,6 +21,7 @@ import { badgesGagnes, noterDivision, prochainBadge, statsPubliques } from '../s
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
 import { adminConnu, ficheAdminManquante } from '../admin';
+import { adresseBeta } from '../canal';
 import { sessionActuelle } from '../firebase';
 import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille } from './portefeuille';
 import { blocAdminEvenement, brancherAdminEvenement } from './evenements';
@@ -41,6 +42,18 @@ export function allerAuBlocTournoi() { viserTournoi = true; location.hash = '#pr
 let viserPlus = false;
 export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil'; }
 
+// Onglet « Nouveauté » (Corentin, 10/12/2026) : la bêta 2.0 du monde ouvert. Pour l'instant visible par
+// l'administrateur seul ; il partage le lien à qui il veut (« un lien secret pour l'instant »).
+function blocNouveauteBeta(): string {
+  const lien = new URL(adresseBeta(), location.href).href;
+  return `<section class="bloc pf-nouveaute">
+        <h2>🆕 Nouveauté</h2>
+        <p>Tu peux tester le <b>monde ouvert</b> (bêta 2.0) : une partie d'essai à part. Ta vraie partie n'est pas touchée, et rien de ce que tu y gagnes ne revient ici.</p>
+        <a class="principal lien-bouton" href="${adresseBeta()}">Tester le monde ouvert</a>
+        <p class="note">Visible par toi seul pour l'instant. Lien à partager avec tes testeurs : <b>${echap(lien)}</b></p>
+      </section>`;
+}
+
 export function ecranProfil() {
   const c = S.collection;
   noterDivision(c);
@@ -57,6 +70,7 @@ export function ecranProfil() {
           <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
           ${indicateurCompte()}</div>
       </section>
+      ${adminConnu() ? blocNouveauteBeta() : ''}
       ${blocStats(statsPubliques(c))}
       ${blocBadges(badgesGagnes(c), 'Badges', prochainBadge(c))}
       ${blocMesReactions(c)}
