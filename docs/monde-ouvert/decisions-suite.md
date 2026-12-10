@@ -250,3 +250,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   coupés par « … » : l'objectif passe sur deux lignes. Contrôle : `node outils/apercu-jeu/essai-haut.mjs` (et `L=320`).
 - **À confirmer par Corentin** : sans la photo, ce sont les défauts mesurés ; s'il en voyait d'autres, la renvoyer.
 - **Vu au passage, non réparé** : l'étiquette d'alerte d'un personnage peut passer sous le bouton Montre.
+
+## Skins : corps du skin, tête du joueur ; photo iPhone reçue (discussion secondaire, 10/12/2026 soir)
+
+- **Décision de Corentin** : un skin ne change que le corps ; le joueur garde sa tête (`REGLES.skins.tete = 'joueur'`,
+  `grefferTete` dans `src/monde/modeles.ts`). Vu à l'écran avec Tony, Malik et Eric (modèles 6 pièces). À revoir sur un
+  vrai modèle 15 pièces à la livraison (le nom de la pièce « Head » est le même).
+- **Photo iPhone reçue après coup** : les « deux bulles superposées » étaient deux icônes d'interaction « … » de deux
+  personnages proches : elles s'écartent maintenant de côté (`ecarterIcones`, test dans `tests/monde.test.ts`). Le « texte
+  de Darius coupé » est l'aperçu du message de la montre (`apercuMax`, 58 lettres, « … ») : c'est voulu aujourd'hui ;
+  question posée à Corentin (phrase entière / message complet / laisser), **pas encore tranchée, rien de changé**.
+- Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.

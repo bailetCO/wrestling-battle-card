@@ -2356,6 +2356,8 @@ if (process.env.SKINS) {
   verifier((await puces()).join(' ') === 'malik:true aucun:', `Skins : sur la fiche, Malik devrait être porté (${(await puces()).join(' ')})`);
   verifier((await sauve()) === 'malik', 'Skins : le skin mis sur la fiche n\'est pas sauvegardé');
   await attendreJoueur('malik');
+  // Le skin ne change que le corps : la tête reste celle du joueur (Corentin, 10/12/2026).
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : avec le skin de Malik, la tête devrait rester celle du joueur');
   await controle('Skins, fiche de la carte'); await photo('skins-fiche');
   await p.tap('.fi-volet [data-skin-monde="aucun"]'); await pause(500);
   verifier((await sauve()) === null && (await puces()).join(' ') === 'malik:false', 'Skins : « Reprendre mon personnage » ne marche pas sur la fiche');
@@ -2376,7 +2378,7 @@ if (process.env.SKINS) {
   // Retour dans le jeu : le skin est toujours là, sans repasser par le modèle habituel.
   await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await attendreMonde(60000); await pause(1000);
   await attendreJoueur('tony');
-  verifier(!(await p.evaluate(() => window.__monde.etatAction().modeles.lus.includes('cocoach'))), 'Skins : le modèle habituel a été lu pour rien au retour');
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : au retour, la tête devrait rester celle du joueur'); // le modèle habituel est lu pour sa tête
   await ouvrirCasier();
   await p.tap('.mc-tenues .mc-skins button[data-skin="aucun"]'); await pause(500);
   verifier((await sauve()) === null, 'Skins : « Mon personnage » n\'enlève pas le skin');

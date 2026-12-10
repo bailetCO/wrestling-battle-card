@@ -1428,6 +1428,9 @@ export const REGLES = {
   // équipe (« TEAM NEMEA », comme Team Warrior), aucun skin. Carte → les personnes que son nom désigne.
   // Le buste des bulles de dialogue ne change pas : il reste celui du lutteur ou de la lutteuse.
   skins: {
+    // `tete` (Corentin, 10/12/2026) : 'joueur' = le skin ne change que le corps, le joueur garde sa propre tête ;
+    // 'skin' = le personnage entier de la personne.
+    tete: 'joueur' as 'joueur' | 'skin',
     liste: [
       { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
       { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
@@ -2307,7 +2310,9 @@ export const REGLES = {
     // `bandeau` : la place des boutons du haut de l'écran (px), où un nom ne s'affiche pas : toute la largeur jusqu'à
     // `haut` (Menus, titre, objectif), puis jusqu'à `bas` à gauche de `droite` (Carte, Sac, pièces). L'affichage mesure
     // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
+    // recouvrent plus (Corentin, iPhone, 10/12/2026).
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux
