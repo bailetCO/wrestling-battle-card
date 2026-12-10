@@ -1478,6 +1478,9 @@ export const REGLES = {
   cartesNiveaux: {
     plafonds: { commune: 10, rare: 15, epique: 20, legendaire: 25, champion: 30 },
     partage: { lutte: 1, equipe: 0.5, monLutteurAuBord: 0.5 },
+    // Les combats du monde : ceux où l'on lutte avec les niveaux du monde et qui donnent l'expérience (même gain pour
+    // tous : REGLES.monLutteur.experience). L'avis de recherche en fait partie (Corentin, 10/12/2026).
+    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis'],
     gains: { forceParNiveau: 1, recuperation: { tousLes: 10, gain: 0.01 }, endurance: { tousLes: 20, gain: 1 } },
     coach: { tousLes: 10, bonus: 1, max: 3 },
     coachs: ['coachdavilutte', 'tony', 'micka', 'eric', 'aldric', 'pedro'],
@@ -1487,6 +1490,8 @@ export const REGLES = {
     darius: { id: 'darius-coach', carte: 'darius', nom: 'Darius', plafond: 30 },
     textes: {
       titre: 'Mon équipe du monde',
+      tapis: 'L’équipe qui lutte dans le monde. Touche une carte ou une place pour la changer.',
+      tournois: 'Mon équipe des tournois',
       aide: 'Dans le monde, chaque carte a un niveau. Elle gagne de l’expérience à chaque combat du monde : tout pour celle qui lutte, la moitié pour les autres lutteurs de l’équipe, pour le coach et pour ton lutteur s’il regarde. Les cartes restées au Club ne gagnent rien. Chaque niveau donne de la Force, puis de la Récupération et de l’Endurance. La rareté fixe le niveau le plus haut : fusionner une carte le relève. Hors du monde (combats classés, tournois, championnat), rien ne change.',
       coach: 'Le coach reste au bord du tapis : il ne lutte pas, mais il compte pour le bonus d’équipe et donne de la Force à toute l’équipe quand il monte en niveau.',
       darius: 'Tu n’as pas encore de carte Coach : Darius tient la place.',

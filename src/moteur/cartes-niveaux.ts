@@ -173,6 +173,11 @@ export function texteRangement(e: EtatEquipeMonde, R: ReglesCartesNiveaux = N): 
 
 // ---------- Le partage de l'expérience ----------
 
+/** Les combats du monde : on y lutte avec les niveaux du monde et ils donnent l'expérience (REGLES.cartesNiveaux.combats). */
+export type CombatDuMonde = 'malik' | 'gardien' | 'rivalMonde' | 'coureur' | 'toto' | 'ileLutteurs' | 'avis';
+export const estCombatDuMonde = (combat: string | null | undefined, R: ReglesCartesNiveaux = N): combat is CombatDuMonde =>
+  !!combat && (R.combats as readonly string[]).includes(combat);
+
 export interface GainCarte { id: string; role: 'lutte' | 'equipe' | 'coach'; darius?: boolean; gain: number; avant: number; apres: number; max: boolean }
 /**
  * Fin d'un combat du monde. `lutte` : la carte qui a lutté (null : c'est Mon lutteur). `rarete` : la rareté du moment

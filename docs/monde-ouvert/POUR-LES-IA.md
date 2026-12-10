@@ -87,7 +87,9 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   monde est à part de « Mon équipe » : Mon lutteur + 1 Coach (six personnes seulement ; sinon Darius tient la place) +
   5 Lutteurs. Le Coach ne lutte pas et donne de la Force à l'équipe. À chaque combat du monde, celui qui lutte reçoit
   toute l'expérience, les autres la moitié. Une personne, plusieurs skins : un seul niveau
-  (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`).
+  (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`). L'avis de recherche est un combat du monde comme les
+  autres (niveaux et expérience ; liste : `REGLES.cartesNiveaux.combats`). Le tapis « Mon équipe » du monde ouvre
+  l'équipe du monde ; l'équipe des tournois s'ouvre par son bouton, en bas de cet écran.
 - **Le lutteur dirigé par le jeu** (10/12/2026) : dans les combats du monde, l'adversaire est dirigé par un « cerveau »
   unique (`src/moteur/cerveau.ts`) qui joue chaque tour à blanc avec les vraies règles avant de choisir. Trois niveaux
   tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent
@@ -130,7 +132,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
 | Montre connectée (règles, textes, écran) | `src/moteur/montre.ts`, `src/moteur/montre-textes.ts`, `src/page/ecrans/montre.ts`, `src/page/montre.css`, `tests/montre.test.ts` ; robot : `MONTRE=1` |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
-| Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
+| Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) ; `AVIS=1` : l'avis de recherche et le tapis « Mon équipe » |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |
 
 Technique : TypeScript + Vite, sans framework ; Three.js pour la 3D ; le hasard passe par une seule fonction (un

@@ -11,9 +11,9 @@ import { niveauClub, sauver } from '../collection';
 import { bonusMonde, contenuEquipeMonde, ficheCarteMonde, ficheCoachMonde, poserEquipeMonde, rareteMonde, reserveMonde, retirerEquipeMonde, type GainEquipeMonde } from '../equipe-monde';
 import { jouer } from '../son';
 import { miniCarteLutteur } from './club';
-import { ouvrirFenetre } from './combat';
+import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap, vignette } from './commun';
-import { pastilleSkin } from './mon-lutteur';
+import { blocMonLutteur, fenetreMonLutteur, fenetreSkin, pastilleSkin } from './mon-lutteur';
 
 const N = REGLES.cartesNiveaux;
 interface Progres { niveau: number; fait: number; aFaire: number; max: boolean; plafond: number }
@@ -52,16 +52,38 @@ export function htmlEquipeMonde(): string {
       <p>${echap(N.textes.aide)}</p><p>${echap(N.textes.coach)}</p>
       <p>Niveau le plus haut : ${(Object.keys(N.plafonds) as (keyof typeof N.plafonds)[]).map((r) => `${NOM_RARETE[r]} ${N.plafonds[r]}`).join(', ')}.</p>
       <p>Bonus de Force de l’équipe : +${b.equipe} % (bonus d’équipe, coach compris) et +${b.coach} % (niveau du coach).</p>
-      <p>Cette équipe ne sert que dans le monde. Ton équipe des tournois et des combats en ligne se règle à part, à la Maison du club.</p></details>`;
+      <p>Cette équipe ne sert que dans le monde. Ton équipe des tournois et des combats en ligne se règle à part : sur le tapis de la Maison du club, bouton « ${echap(N.textes.tournois)} ».</p></details>`;
 }
 
-/** Branche les places de l'équipe du monde dans le sac. `retour` : rouvre le sac (avec un message). */
-export function brancherEquipeMonde(f: HTMLElement, retour: (message?: string) => void): void {
-  f.querySelectorAll<HTMLButtonElement>('[data-em-place]').forEach((b) => b.addEventListener('click', () => fenetreChoixMonde(b.dataset.emPlace === 'coach' ? 'coach' : b.dataset.emPlace || null, retour)));
+/** Branche les places de l'équipe du monde dans le sac. `retour` : rouvre le sac (avec un message). `texteRetour` : le bouton du choix. */
+export function brancherEquipeMonde(f: HTMLElement, retour: (message?: string) => void, texteRetour = 'Retour au sac'): void {
+  f.querySelectorAll<HTMLButtonElement>('[data-em-place]').forEach((b) => b.addEventListener('click', () => fenetreChoixMonde(b.dataset.emPlace === 'coach' ? 'coach' : b.dataset.emPlace || null, retour, texteRetour)));
+}
+
+/**
+ * L'écran de l'équipe du monde, ouvert par le tapis « Mon équipe » du monde (Corentin, 10/12/2026 : le tapis ne règle
+ * plus l'équipe des tournois). Mon lutteur, le Coach (ou Darius) et les Lutteurs, comme dans le sac à dos.
+ * `tournois` : ouvre l'équipe des tournois (le tapis à cinq places), qui reste accessible d'ici.
+ */
+export function fenetreEquipeMondeTapis(tournois: () => void, message = ''): void {
+  const ici = (m?: string) => fenetreEquipeMondeTapis(tournois, m ?? '');
+  const f = ouvrirFenetre(`
+    <h2>${echap(N.textes.titre)}</h2>
+    <p class="note">${message ? `<b>${echap(message)}</b> ` : ''}${echap(N.textes.tapis)}</p>
+    ${blocMonLutteur()}
+    ${htmlEquipeMonde()}
+    <button class="secondaire" data-em-tournois>${echap(N.textes.tournois)}</button>
+    <button class="lien" data-em-fermer>Fermer</button>`, true);
+  f.dataset.ecranEquipeMonde = '';
+  f.querySelector('[data-em-fermer]')!.addEventListener('click', fermerFenetre);
+  f.querySelector('[data-em-tournois]')!.addEventListener('click', () => { fermerFenetre(); tournois(); });
+  f.querySelector('[data-ml-ouvrir]')?.addEventListener('click', () => fenetreMonLutteur(() => ici()));
+  f.querySelectorAll<HTMLButtonElement>('[data-skin]').forEach((b) => b.addEventListener('click', () => fenetreSkin(b.dataset.skin!, () => ici())));
+  brancherEquipeMonde(f, ici, 'Retour à l’équipe');
 }
 
 /** Le choix d'une carte pour une place de l'équipe du monde (`'coach'`, une carte de l'équipe, ou null : place libre). */
-function fenetreChoixMonde(place: 'coach' | string | null, retour: (message?: string) => void): void {
+function fenetreChoixMonde(place: 'coach' | string | null, retour: (message?: string) => void, texteRetour = 'Retour au sac'): void {
   const c = S.collection, ids = reserveMonde(c, place), k = contenuEquipeMonde(c), club = niveauClub(c) > 0;
   const occupee = place === 'coach' ? k.coach : place;
   const quoi = place === 'coach' ? (k.coach ? trouverLutteur(k.coach).nom : N.darius.nom) : place ? trouverLutteur(place).nom : 'la place libre';
@@ -72,7 +94,7 @@ function fenetreChoixMonde(place: 'coach' | string | null, retour: (message?: st
     <p class="note">${ids.length ? `Qui prend la place de ${echap(quoi)} ? ${place === 'coach' ? 'Seules les cartes Coach peuvent s’asseoir au bord du tapis.' : 'Les cartes Coach ne luttent pas. Une personne, une seule place.'}` : vide}</p>
     <div class="liste-recrues choix-lutteur em-liste">${ids.map((id) => `<button data-em-choix="${echap(id)}" aria-label="Prendre ${echap(trouverLutteur(id).nom)}">${miniNiveau(id)}</button>`).join('')}</div>
     ${occupee ? `<button class="secondaire" data-em-retirer>${place === 'coach' ? 'Laisser la place à Darius' : `Retirer ${echap(quoi)} de l’équipe`}</button>` : ''}
-    <button class="lien" data-em-retour>Retour au sac</button>`, true);
+    <button class="lien" data-em-retour>${echap(texteRetour)}</button>`, true);
   f.dataset.fenetreEquipeMonde = '';
   f.querySelector('[data-em-retour]')!.addEventListener('click', () => retour());
   f.querySelector('[data-em-retirer]')?.addEventListener('click', () => {

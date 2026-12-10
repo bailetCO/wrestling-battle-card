@@ -2314,6 +2314,10 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   ouverte au joueur (une semaine sur quatre : un **Légendaire**). Trois habitants des îles ouvertes ont chacun un
   indice (son île, sa nation, son style). Le trouver, puis le battre : **un combat par jour**, force « normal ».
   Victoire : **60 pièces et sa carte** (Légendaire : **10 fragments**). Il repart le dimanche soir.
+  **C'est un combat du monde comme les autres** (Corentin, 10/12/2026) : le joueur lutte avec les niveaux du monde
+  (Mon lutteur à son niveau, ou un Lutteur de l'équipe du monde à son niveau de carte, bonus d'équipe du monde et du
+  Coach compris), et le combat donne l'expérience de tout combat du monde (+20 victoire, +8 défaite, partagée dans
+  l'équipe du monde). Avant : ni niveaux ni expérience.
 - **Où les trouver.** Le Carnet et l'Album : au Vestiaire (élément « Carnet des lutteurs »), dans le Sac (bouton), et
   l'Album depuis la Carte de l'archipel. L'avis de recherche : l'affiche à côté du Tableau des quêtes, sur l'Île principale.
 - Chiffres et textes : `REGLES.carnet`, `REGLES.clubVivant`, `REGLES.album`, `REGLES.avisRecherche` (config.ts). Règles :
@@ -2487,7 +2491,8 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
 - **Sans carte Coach : Darius tient la place**, offert par défaut (aucune carte n'est donnée). Il monte en niveau
   comme un Coach (même expérience, même bonus de Force, jusqu'au niveau 30) ; il ne compte pas pour le bonus d'équipe.
   Son image « tenue de coach WBC » n'existe pas encore : l'illustration actuelle de Darius est utilisée.
-- **Partage de l'expérience** à chaque combat du monde (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto) :
+- **Partage de l'expérience** à chaque combat du monde (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto, et
+  l'avis de recherche depuis le 10/12/2026 ; la liste : `REGLES.cartesNiveaux.combats`) :
   la carte qui lutte **100 %** (+20 victoire, +8 défaite) ; les autres Lutteurs de l'équipe du monde, le Coach, et
   Mon lutteur s'il ne lutte pas : **50 %** (+10 / +4). Les cartes restées au Club : rien.
 - **Qui lutte** : devant un adversaire du monde, « Commencer avec mon lutteur » envoie Mon lutteur (sinon le premier
@@ -2499,6 +2504,11 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
 - **Rangement doux** : la première fois, l'équipe du monde est faite à partir de « Mon équipe » (carte Personnage à
   la place de Mon lutteur, première carte Coach à la place de Coach, les autres en Lutteurs, une carte par personne).
   Darius l'explique dans une fenêtre, **une seule fois** (« Voir mon équipe » / « Compris »). Rien n'est retiré.
+- **Le tapis « Mon équipe » du monde ouvre l'équipe du monde** (Corentin, 10/12/2026 ; avant : l'équipe des
+  tournois). « Voir mon équipe » (tapis de la Maison du club) et « Mon équipe » (Eric, au Vestiaire) montrent Mon
+  lutteur, le Coach (ou Darius) et les Lutteurs, avec leurs niveaux, comme dans le sac à dos ; toucher une carte ou
+  une place ouvre le choix. L'équipe des tournois (le tapis à cinq places, ses onglets 1 à 5) reste accessible par le
+  bouton « Mon équipe des tournois », en bas de cet écran.
 - **Écrans** : dans le sac à dos, le Coach (niveau, bonus de Force, prochain palier) et les Lutteurs, chacun avec une
   pastille « niv. » et une barre d'expérience (bleue au plafond), un « Comment ça marche ? » dépliable ; à la fin d'un
   combat du monde, le bloc « Expérience de l'équipe » (un nom, un rôle, un niveau, une barre et un gain par ligne).

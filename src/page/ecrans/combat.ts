@@ -1287,6 +1287,7 @@ export function choisir(choixHumain: Choix) {
     return;
   }
   if (!S.partie || S.enAttente) return;
+  if (S.partie.etat.termine) return; // un appui sur une action après la fin, pendant que la dernière action est rejouée : sans effet (comme `resoudre`)
   S.enAttente = true;
   verrouillerActions();
   const choixOrdi = S.partie.choixOrdi();
@@ -1473,6 +1474,7 @@ export function lancerAvis(lutteur?: string) {
   if (!a || !moi || refusAvisRecherche(a, jourDe())) return;
   const d = defiAvis(a);
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  humainImpose = mondeAvec(moi); // les niveaux du monde, comme les autres combats du monde (Corentin, 10/12/2026)
   combatMondePret = true;
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.avis = true;
