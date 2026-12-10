@@ -52,6 +52,7 @@ export const S = {
   coureur: false, // combat contre le personnage d'événement en cours (src/moteur/coureur.ts)
   rivalMonde: false, // combat contre le Rival du monde ouvert en cours (src/moteur/rival.ts)
   fantomeIle: (null) as number | null, // combat contre un fantôme de l'Île des Lutteurs en cours (son rang, de 0 à 4)
+  avis: (false) as boolean, // combat contre le lutteur de l'avis de recherche en cours (monde ouvert)
   gardien: (null) as string | null, // combat contre un fantôme de pont en cours (son identifiant ; monde ouvert)
   defiJour: (null) as DefiJour | null, // défi du jour en cours de combat (0.96.0)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur

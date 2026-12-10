@@ -145,6 +145,8 @@ export const LIEUX: Record<string, Lieu> = {
     perso('toto-competition-1', 'Toto', 0.8, 30, 'sud', 'Chuuut !'),
     perso('toto-competition-2', 'Toto', 9.8, -8.2, 'sud', 'Chuuut !'),
     perso('rival-competition', 'Enzo Varga, le rival', 7.5, 40.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    // Le lutteur de l'avis de recherche (src/moteur/avis-recherche.ts) : il n'est là que la semaine où il se cache sur cette île.
+    perso('avis-competition', '? ? ?', 15.8, -6.2, 'sud', '…', [{ nom: 'Combattre', action: 'avis' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-competition', 'Le Coureur', 24, 18, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('competition-lettres', 'Boîte aux lettres', null, 16.5, 43.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
@@ -170,6 +172,8 @@ export const LIEUX: Record<string, Lieu> = {
     perso('toto-sociale-1', 'Toto', -12.8, -19.5, 'sud', 'Chuuut !'),
     perso('toto-sociale-2', 'Toto', 25.5, -6, 'sud', 'Chuuut !'),
     perso('rival-sociale', 'Enzo Varga, le rival', -5.2, 26.2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    // Le lutteur de l'avis de recherche (src/moteur/avis-recherche.ts) : il n'est là que la semaine où il se cache sur cette île.
+    perso('avis-sociale', '? ? ?', -6.8, -17.5, 'sud', '…', [{ nom: 'Combattre', action: 'avis' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sociale', 'Le Coureur', 33, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('sociale-lettres', 'Boîte aux lettres', null, -9, 25.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
@@ -194,6 +198,8 @@ export const LIEUX: Record<string, Lieu> = {
     perso('toto-sable-1', 'Toto', 9.8, -8.2, 'sud', 'Chuuut !'),
     perso('toto-sable-2', 'Toto', 45.8, -14.2, 'sud', 'Chuuut !'),
     perso('rival-sable', 'Enzo Varga, le rival', -28.5, 3, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    // Le lutteur de l'avis de recherche (src/moteur/avis-recherche.ts) : il n'est là que la semaine où il se cache sur cette île.
+    perso('avis-sable', '? ? ?', 15.8, -6.2, 'sud', '…', [{ nom: 'Combattre', action: 'avis' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 18, -10.5, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     { ...maison('sable-panneau', 'Lutte sur sable', null, 3, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
@@ -228,6 +234,8 @@ export const LIEUX: Record<string, Lieu> = {
     perso('toto-montagne-1', 'Toto', 0.8, -24, 'sud', 'Chuuut !'),
     perso('toto-montagne-2', 'Toto', 16.5, 14.2, 'sud', 'Chuuut !'),
     perso('rival-montagne', 'Enzo Varga, le rival', -5.2, 30.8, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    // Le lutteur de l'avis de recherche (src/moteur/avis-recherche.ts) : il n'est là que la semaine où il se cache sur cette île.
+    perso('avis-montagne', '? ? ?', 6.8, -22, 'sud', '…', [{ nom: 'Combattre', action: 'avis' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-montagne', 'Le Coureur', 36, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     maison('montagne-lettres', 'Boîte aux lettres', null, -6.8, 25.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
@@ -249,6 +257,12 @@ export const LIEUX: Record<string, Lieu> = {
     // Toto (src/moteur/toto.ts) : il n'est là que pour son duel de la semaine, quand le joueur a retrouvé l'affaire de Coco.
     perso('toto-dojo', 'Toto', 3.8, 3.9, 'ouest', 'Te voilà !'),
     perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
+    // Les lutteurs du joueur (src/moteur/club-vivant.ts) : ceux dont il a la carte, dans son équipe ou l'effectif du Club.
+    perso('club-lutteur-0', 'Lutteur du club', 3.5, -3.5, 'sud', '…'),
+    perso('club-lutteur-1', 'Lutteur du club', 5.5, -1.5, 'sud', '…'),
+    perso('club-lutteur-2', 'Lutteur du club', -2.5, -1, 'sud', '…'),
+    perso('club-lutteur-3', 'Lutteur du club', 6, -4, 'sud', '…'),
+    perso('club-lutteur-4', 'Lutteur du club', 1, -2.5, 'ouest', '…'),
   ]),
   lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [
     maison('moi-miroir', 'Miroir', '#personnage', -4, -4.6, 2, 0.4, 2.2, 'sud', { verbe: 'Me regarder' }),
@@ -281,6 +295,8 @@ export const LIEUX: Record<string, Lieu> = {
   ]),
   vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
     maison('vestiaire-casiers', 'Casiers', null, 0, -4.5, 8, 0.8, 2.2, 'sud', { choix: [{ nom: 'Ouvrir ma collection', action: 'presentoir', arg: 'collection' }] }),
+    // Le Carnet des lutteurs et l'Album de l'archipel (Corentin, 10/12/2026 ; écrans : src/page/ecrans/collection-monde.ts).
+    maison('vestiaire-carnet', 'Carnet des lutteurs', null, -5, -3, 1.2, 1, 1.1, 'est', { choix: [{ nom: 'Ouvrir le Carnet', action: 'carnet' }, { nom: 'Album de l’archipel', action: 'album' }] }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     // Le Casier des îles (Corentin, 10/12/2026) : les outils rangés sur une île pas encore ouverte (l'Île Sociale : code
     // créateur, cartes des amis), en attendant. Il disparaît quand l'île est ouverte (monde.ts, aCacher).

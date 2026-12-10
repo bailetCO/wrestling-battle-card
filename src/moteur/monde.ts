@@ -114,7 +114,9 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'presentoir' | 'equipe' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
+export type ActionMonde = 'presentoir' | 'equipe' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment'
+  // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'Album, l'avis de recherche, les lutteurs du Club.
+  | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -445,8 +447,8 @@ export function cibleAlerte(p: Position, objets: Batiment[], ids: string[]): Bat
 // Les combats proposés dans un dialogue du monde (Corentin, 09/12/2026) : la fenêtre qui les propose porte une petite
 // croix « Refuser » (le combat n'est pas lancé : le joueur n'avance pas) et, dans l'aperçu d'essai seulement, un bouton
 // provisoire « Passer (victoire) ». Rend le combat d'un choix (« gardienEquipe » → « gardien »), ou null.
-export type CombatMonde = 'defi' | 'malik' | 'ileLutteurs' | 'gardien' | 'coureur' | 'rivalMonde' | 'toto';
-const COMBATS_MONDE: readonly CombatMonde[] = ['defi', 'malik', 'ileLutteurs', 'gardien', 'coureur', 'rivalMonde', 'toto'];
+export type CombatMonde = 'defi' | 'malik' | 'ileLutteurs' | 'gardien' | 'coureur' | 'rivalMonde' | 'toto' | 'avis';
+const COMBATS_MONDE: readonly CombatMonde[] = ['defi', 'malik', 'ileLutteurs', 'gardien', 'coureur', 'rivalMonde', 'toto', 'avis'];
 export function combatDuChoix(action?: string | null): CombatMonde | null {
   const base = (action ?? '').replace(/Equipe$/, '');
   return (COMBATS_MONDE as readonly string[]).includes(base) ? (base as CombatMonde) : null;

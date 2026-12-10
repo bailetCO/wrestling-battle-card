@@ -36,6 +36,9 @@ export const COULEURS: Record<string, number> = {
   'coureur-ile': 0x1fa37a, 'coureur-montagne': 0x1fa37a, 'coureur-competition': 0x1fa37a, 'coureur-sociale': 0x1fa37a, 'coureur-sable': 0x1fa37a,
   ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-${i}-${k}`, 0x4cd38a]))), 'toto-dojo': 0x4cd38a, // Toto : vert menthe
   ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-objet-${i}-${k}`, 0xf0c85a]))), // l'affaire de Coco qu'il a perdue : dorée
+  // Les lutteurs du joueur dans son Club : le bleu du club ; le lutteur de l'avis de recherche : gris nuit, comme une ombre.
+  ...Object.fromEntries([0, 1, 2, 3, 4].map((k) => [`club-lutteur-${k}`, 0x2a6fdb])), ...Object.fromEntries(R0.avisRecherche.iles.map((i) => [`avis-${i}`, 0x2b3350])),
+  'avis-affiche': 0x8a6a3a, 'vestiaire-carnet': 0x17396f,
   'papa-ile': 0x2f6f4f, 'papa-montagne': 0x2f6f4f, 'papa-competition': 0x2f6f4f, 'papa-sociale': 0x2f6f4f, 'papa-sable': 0x2f6f4f, 'papa-maison': 0x2f6f4f,
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,
@@ -52,6 +55,8 @@ export const BATIMENTS: Batiment[] = [
   maison('club', 'Maison du club', null, 1.5, 0, 10, 6, 5.5, 'sud', { interieur: 'club' }),
   maison('lutteur', 'Maison du lutteur', null, 7.5, -10.5, 5, 5, 4, 'est', { interieur: 'lutteur' }),
   maison('quetes', 'Tableau des quêtes', null, -12, 5.2, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Lire mes quêtes', action: 'quetes' }] }),
+  // L'avis de recherche de la semaine, affiché à côté des quêtes (règles : src/moteur/avis-recherche.ts).
+  maison('avis-affiche', 'Avis de recherche', null, -15.5, 5, 2.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Lire l’avis de recherche', action: 'avisVoir' }] }),
   // Le cadeau du jour (Corentin, 07/12/2026) ; les récompenses à ouvrir sont au Coffre du Vestiaire.
   maison('lettres', 'Boîte aux lettres', null, -8.4, 5.7, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Prendre mon cadeau du jour', action: 'cadeau' }] }),
   maison('boutique', 'Boutique', null, -24.8, 11.2, 6, 5, 4, 'est', { interieur: 'boutique' }),
@@ -91,6 +96,8 @@ export const BATIMENTS: Batiment[] = [
   perso('toto-ile-0', 'Toto', -44.5, -8.5, 'sud', 'Chuuut !'),
   perso('toto-ile-1', 'Toto', 9.5, 3.5, 'sud', 'Chuuut !'),
   perso('toto-ile-2', 'Toto', 54.5, -4, 'sud', 'Chuuut !'),
+  // Le lutteur de l'avis de recherche (src/moteur/avis-recherche.ts) : il n'est là que la semaine où il se cache ici.
+  perso('avis-ile', '? ? ?', 15.5, 5.5, 'sud', '…', [{ nom: 'Combattre', action: 'avis' }]),
   perso('maman-coco', 'Maman de Coco', 27.6, 16.5, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
   maison('corentin', 'Maison de Corentin', null, 33, 11.4, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
   // Le bunker, derrière le Morne de l'est (Corentin, 10/12/2026). Tant que le mode histoire n'est pas fini : le
