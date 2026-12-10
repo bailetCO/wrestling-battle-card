@@ -48,10 +48,10 @@ const CHEMINS_EVENEMENT: [number, number][][] = [
   [[0, 8], [6, 7.9]], // le panneau du tournoi
 ];
 const CHEMINS_LUTTEURS: [number, number][][] = [
-  [[-2.5, 0.1], [-2, -2], [0.5, -3.2]], // de la navette au passage
-  [[-2, -2], [5, -1.5], [12, -0.5], [20, -0.5], [25, -2.5], [23, -8.5], [15, -12.5], [10.5, -10], [7.5, -3], [5, -1.5]], // la boucle des cinq lutteurs
-  [[-2, -2], [-7, -2.6], [-10.5, -1.6], [-14, -1.5], [-19, -3.6], [-22, -4.7]], // le col, par le panneau et la boîte aux lettres
-  [[-14, -1.5], [-13, 6], [-12.5, 14], [-14.5, 22], [-16.5, 26.5], [-20, 26.9]], // la source chaude, derrière le volcan
+  [[-3.8, 1], [-3, -3], [0.8, -4.8]], // de la navette au passage
+  [[-3, -3], [7.5, -2.2], [18, -0.8], [30, -0.8], [37.5, -3.8], [34.5, -12.8], [22.5, -18.8], [15.8, -15], [11.2, -4.5], [7.5, -2.2]], // la boucle des cinq lutteurs
+  [[-3, -3], [-10.5, -4.7], [-15.8, -3.3], [-21, -2.2], [-28.5, -5.4], [-33, -7.7]], // le col, par le panneau et la boîte aux lettres
+  [[-21, -2.2], [-19.5, 9], [-18.8, 21], [-21.8, 33], [-24.8, 39.8], [-30, 39.6]], // la source chaude, derrière le volcan
 ];
 
 // Un panneau à lire, planté au bord d'un chemin (une curiosité de l'île).
@@ -205,14 +205,14 @@ export const LIEUX: Record<string, Lieu> = {
   // Leurs noms (les pseudos de la semaine) et leurs paroles sont écrits par l'écran du monde, comme le texte du panneau.
   // La forme de la Guadeloupe : la navette arrive au passage entre les deux ailes ; les cinq lutteurs sont dispersés sur
   // l'aile est, autour d'un chemin en boucle ; l'aile ouest est la montagne (le col, la source chaude derrière le volcan).
-  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, terrain: TERRAINS.lutteurs, chemins: courbes(CHEMINS_LUTTEURS), depart: { x: 0.5, z: -3.2 }, objets: [
-    maison('lutteurs-navette', 'Navette', null, -2.5, 1.8, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
-    maison('lutteurs-lettres', 'Boîte aux lettres', null, -10.5, -3.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, -7, -4, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq lutteurs s’installent ici pour la semaine.' } },
-    perso('lutteurs-commentateur', 'J.M., le commentateur', 3, -5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
-    ...([[10, -15], [20, -12], [27, -2], [15, 1.5], [11.5, -5.5]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Lutteur', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
-    panneau('lutteurs-col-panneau', 'Point de vue du col', -22, -6, 'Du col, on voit les deux ailes de l’île : à l’ouest la montagne, à l’est la plaine où s’installent les cinq lutteurs de la semaine.'),
-    panneau('lutteurs-source-panneau', 'La source chaude', -20, 25.5, 'Au pied du volcan, l’eau sort chaude de la roche. Les lutteurs viennent y délasser leurs épaules après le combat du jour.'),
+  lutteurs: { id: 'lutteurs', nom: 'L’Île des Lutteurs', limite: null, terrain: TERRAINS.lutteurs, chemins: courbes(CHEMINS_LUTTEURS), depart: { x: 0.8, z: -4.8 }, objets: [
+    maison('lutteurs-navette', 'Navette', null, -3.8, 2.7, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('lutteurs-lettres', 'Boîte aux lettres', null, -15.8, -5.2, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    { ...maison('lutteurs-panneau', 'Panneau de l’île', null, -10.5, -6, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île des Lutteurs ! Chaque lundi, cinq lutteurs s’installent ici pour la semaine.' } },
+    perso('lutteurs-commentateur', 'J.M., le commentateur', 4.5, -7.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    ...([[15, -22.5], [30, -18], [40.5, -3], [22.5, 2.2], [17.2, -8.2]] as const).map(([x, z], i) => ({ ...perso(`lutteurs-fantome-${i + 1}`, 'Lutteur', x, z, 'sud', 'Salut, Coach.'), fantome: true })),
+    panneau('lutteurs-col-panneau', 'Point de vue du col', -33, -9, 'Du col, on voit les deux ailes de l’île : à l’ouest la montagne, à l’est la plaine où s’installent les cinq lutteurs de la semaine.'),
+    panneau('lutteurs-source-panneau', 'La source chaude', -30, 38.2, 'Au pied du volcan, l’eau sort chaude de la roche. Les lutteurs viennent y délasser leurs épaules après le combat du jour.'),
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.

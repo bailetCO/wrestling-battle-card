@@ -1661,7 +1661,7 @@ if (process.env.LUTTEURS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const weekend = [0, 6].includes(new Date().getDay());
   const bouton = () => p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]');
-    const devant = async (f) => { await va({ x: 0, z: 14 }); await p.waitForFunction(() => !document.querySelector('.monde-carte'), null, { timeout: 3000 }).catch(() => {}); // Les fantômes se promènent : le robot va là où le fantôme est en ce moment, et réessaie s'il a bougé entre-temps.
+    const devant = async (f) => { await va({ x: 0, z: 21 }); await p.waitForFunction(() => !document.querySelector('.monde-carte'), null, { timeout: 3000 }).catch(() => {}); // Les fantômes se promènent : le robot va là où le fantôme est en ce moment, et réessaie s'il a bougé entre-temps.
     for (let k = 0; k < 4; k++) { await va((await p.evaluate((id) => window.__porte?.(id) ?? null, f.id)) ?? f.porte); if (await p.waitForSelector('.monde-carte', { timeout: 1500 }).then(() => true, () => false)) break; }
     await pause(300); };
   verifier(fantomes.length === 5, `Île des Lutteurs : ${fantomes.length} fantômes au lieu de 5`);
@@ -1682,7 +1682,7 @@ if (process.env.LUTTEURS) {
   verifier(prets === (weekend ? 5 : 1), `Île des Lutteurs : ${prets} fantôme(s) acceptent le combat (attendu : ${weekend ? 5 : 1})`);
   verifier(noms.size === 5, `Île des Lutteurs : les cinq fantômes n'ont pas cinq pseudos différents (${[...noms].join(', ')})`);
   const panneau = lieuIle.objets.find((x) => x.id === 'lutteurs-panneau');
-  await va({ x: 0, z: 18 }); await va(panneau.porte); await pause(500);
+  await va({ x: 0, z: 27 }); await va(panneau.porte); await pause(500);
   const affiche = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
   console.log('Panneau :', affiche.slice(0, 400));
   verifier(/Cette semaine : 0 sur 5/.test(affiche), 'Île des Lutteurs : le panneau ne donne pas le compte de la semaine');

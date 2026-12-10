@@ -63,11 +63,11 @@ const TRACES: Record<string, Terrain> = {
   // L'Île des Lutteurs : la forme de la Guadeloupe, le papillon. L'aile ouest est montagneuse (un volcan, comme la
   // Soufrière) ; l'aile est est plate : les cinq lutteurs de la semaine s'y installent.
   lutteurs: {
-    contour: [[-24, -22], [-12, -20], [-6, -10], [-2, -6], [4, -12], [10, -24], [16, -27], [22, -16], [30, -6], [41, 2], [30, 6], [18, 8], [8, 6], [0, 2], [-6, 6], [-8, 16], [-12, 26], [-20, 31], [-28, 26], [-34, 12], [-36, -2], [-32, -14]],
+    contour: [[-36, -33], [-18, -30], [-9, -15], [-3, -9], [6, -18], [15, -36], [24, -40.5], [33, -24], [45, -9], [61.5, 3], [45, 9], [27, 12], [12, 9], [0, 3], [-9, 9], [-12, 24], [-18, 39], [-30, 46.5], [-42, 39], [-51, 18], [-54, -3], [-48, -21]],
     reliefs: [
-      { type: 'sommet', nom: 'Le Volcan', x: -22, z: 15, rx: 6, rz: 7 },
-      { type: 'colline', nom: 'Les Mamelles', x: -22, z: -6, rx: 6, rz: 6 },
-      { type: 'colline', nom: "Plateau de l'est", x: 17, z: -8, rx: 9, rz: 6 },
+      { type: 'sommet', nom: 'Le Volcan', x: -33, z: 22.5, rx: 9, rz: 10.5 },
+      { type: 'colline', nom: 'Les Mamelles', x: -33, z: -9, rx: 9, rz: 9 },
+      { type: 'colline', nom: "Plateau de l'est", x: 25.5, z: -12, rx: 13.5, rz: 9 },
     ],
   },
   // L'Île d'événement : un îlet de fête, comme l'îlet Pinel. La plage du bateau au sud, deux buttes au nord.
