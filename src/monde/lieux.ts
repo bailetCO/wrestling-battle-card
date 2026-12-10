@@ -3,6 +3,7 @@
 // du jeu ou un dialogue ; le paillasson fait ressortir devant la porte. Repères d'une salle : centre (0, 0), le fond
 // au nord (z négatif), la sortie au sud (vers la caméra). Tailles en mètres.
 
+import { idObjetToto, idToto } from '../moteur/toto';
 import { arrondir, circuitTerrain } from '../moteur/relief';
 import { TERRAINS } from './terrains';
 import { nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals } from '../moteur';
@@ -245,6 +246,8 @@ export const LIEUX: Record<string, Lieu> = {
     perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
     // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).
     perso('club-arbitre', 'L’arbitre du club', -4, 2.6, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
+    // Toto (src/moteur/toto.ts) : il n'est là que pour son duel de la semaine, quand le joueur a retrouvé l'affaire de Coco.
+    perso('toto-dojo', 'Toto', 3.8, 3.9, 'ouest', 'Te voilà !'),
     perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
   ]),
   lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [
@@ -324,6 +327,14 @@ export const LIEUX: Record<string, Lieu> = {
 for (const { id, objet, c } of toutesLesCachettes()) {
   const nom = nomObjetCollection(`coco-${objet}`);
   LIEUX[c.lieu].objets.push({ ...maison(id, nom, null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
+}
+// L'affaire de Coco perdue par Toto (src/moteur/toto.ts) : elle peut traîner à chacune de ses cachettes ; la page n'en
+// montre qu'une, et seulement pendant que le joueur la cherche.
+for (const ile of REGLES.toto.iles) {
+  for (let k = 0; k < REGLES.toto.cachettes; k++) {
+    const c = LIEUX[ile].objets.find((o) => o.id === idToto(ile, k));
+    if (c) LIEUX[ile].objets.push({ ...maison(idObjetToto(ile, k), REGLES.toto.nomObjetPerdu, null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
+  }
 }
 // Les petits objets cachés (Corentin, 09/12/2026 ; règles : src/moteur/objets-collection.ts) : à ramasser une fois chacun.
 for (const c of objetsCaches()) {

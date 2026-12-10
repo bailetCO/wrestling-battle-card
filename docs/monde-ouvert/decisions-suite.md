@@ -972,3 +972,15 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   elle ne démarre pas. Test : `tests/rangement-beta.test.ts`. Le garde réseau reste en place (aucun autre site joignable).
 - La bêta se met à jour quand le site est republié (fusion sur main, ou publication du soir), avec le dernier état de `monde-ouvert`.
 - Le reste de la règle d'or ne change pas : pas d'autre modification de main, pas de /publier, rien sur le serveur.
+
+## Toto, nouveau scénario : l'affaire perdue (Corentin, 10/12/2026)
+- Demande de Corentin : Toto a emprunté les chaussures de Coco et les a perdues ; le joueur les cherche sur l'île (posées et visibles
+  seulement pendant l'événement), les ramasse, retrouve Toto qui cherche ailleurs, puis le rejoint pour un duel où il joue son
+  personnage équipé des chaussures. Gagné : il les garde. Perdu : Toto les reprend (pièces seulement). Chaque semaine, un nouvel objet.
+- Réponses au QCM : le duel a lieu **au dojo du Club** ; les autres rendez-vous (plage, carrière, combat classé non compté) : plus tard.
+- Fait : `EtatToto.etape` (0 trouvé, 1 on cherche, 2 ramassée, 3 duel au dojo) remplace `rencontres` (une ancienne sauvegarde reprend
+  la semaine au début). Les trois cachettes d'une île servent à tour de rôle : Toto, l'affaire (`toto-objet-<île>-<k>`), Toto qui cherche.
+  `toto-dojo` : sa place dans la Maison du club. `defJoueeAvec` (collection.ts) : la carte du coach avec l'objet prêté pour un combat.
+- Choix de Claude à confirmer : le duel se joue toujours avec le coach (plus de « faire intervenir mon équipe ») ; l'affaire ramassée
+  n'entre dans la collection qu'en cas de victoire (avant, le joueur la « porte », sans la voir dans son Sac).
+

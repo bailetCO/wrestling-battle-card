@@ -1150,13 +1150,15 @@ export const REGLES = {
       cadeau: 'Recevoir son cadeau', merci: 'Cadeau du Papa de Coco',
     },
   },
-  // Toto, le meilleur ami de Coco (Corentin, 10/12/2026 ; règles : src/moteur/toto.ts). Chaque semaine il se cache sur
-  // une des `iles` (ouverte au joueur, à tour de rôle) avec une affaire empruntée à Coco : un objet de lutteur Nemea
-  // de niveau `objetNiveau` (`objetNiveauRare` une semaine sur `rareToutesLes`), pris dans `objets` à tour de rôle (les chaussures d'abord). `cachettes` par île : on le
-  // trouve autant de fois ; la dernière fois il défie (`duel` : carte modèle, niveau de jeu, grade). Battu : l'objet
-  // est gagné. Vainqueur : `pieces` de consolation. `{affaire}` dans les textes : le nom de l'affaire de la semaine.
+  // Toto, le meilleur ami de Coco (Corentin, 10/12/2026 ; règles : src/moteur/toto.ts). Chaque semaine, sur une des
+  // `iles` (ouverte au joueur, à tour de rôle), il a perdu une affaire empruntée à Coco : un objet de lutteur Nemea de
+  // niveau `objetNiveau` (`objetNiveauRare` une semaine sur `rareToutesLes`), pris dans `objets` à tour de rôle (les
+  // chaussures d'abord). `cachettes` par île : là où on le trouve, là où l'affaire traîne, là où il cherche ensuite.
+  // `dojo` : sa place au dojo du Club, pour le duel (`duel` : carte modèle, niveau de jeu, grade) ; le coach du joueur
+  // y porte l'affaire de Coco. Battu : le joueur la garde. Vainqueur : il la reprend, `pieces` de consolation.
+  // `{affaire}` dans les textes : le nom de l'affaire de la semaine.
   toto: {
-    nom: 'Toto', pieces: 30, cachettes: 3, objetNiveau: 2, objetNiveauRare: 3, rareToutesLes: 4,
+    nom: 'Toto', dojo: 'toto-dojo', nomObjetPerdu: 'Une affaire de Coco', pieces: 30, cachettes: 3, objetNiveau: 2, objetNiveauRare: 3, rareToutesLes: 4,
     iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'] as readonly string[],
     objets: ['chaussures', 'corde', 'casque', 'ecouteurs', 'serviette', 'poids'] as const,
     noms: {
@@ -1165,14 +1167,15 @@ export const REGLES = {
     } as Record<string, string>,
     duel: { carte: 'classique-stephan', niveau: 'fort' as 'facile' | 'normal' | 'fort', grade: 2 },
     textes: {
-      rencontres: [
-        'Chuuut ! Ne dis rien à Coco… Je lui ai emprunté {affaire}. Son trésor, en édition spéciale ! Juste pour essayer, promis. Oups, on vient… Je file !',
-        'Encore toi ?! Ça sent le roussi : Coco est furax. Il a été réveillé en pleine sieste et il ne retrouve plus {affaire}. C’est la fin des haricots ! Faut que je trouve une meilleure cachette !',
-      ],
-      fuite: 'Hé, reviens !',
-      defi: 'Bon… Stop. Je reprends mes esprits. Tu m’as trouvé trois fois : tu es fort, Coach. On règle ça sur le tapis ! Si je gagne, je rapporte {affaire} à la maison. Si tu gagnes… on verra bien !',
-      gagne: 'Aïe aïe aïe… Tu es trop fort ! Je file ! (Dans sa course, Toto a laissé tomber {affaire} : tu ramasses le tout.)',
-      perdu: 'Ha ha ! Gagné ! Bon, promis, je vais rendre {affaire} à Coco. Tiens, pour la peine.',
+      annonce: 'Coach ! Catastrophe… J’ai emprunté {affaire} sans rien dire, juste pour essayer. Et impossible de remettre la main dessus ! C’est tombé quelque part sur cette île. Tu m’aides à chercher ? Moi, je fouille de mon côté !',
+      aider: 'Je t’aide à chercher',
+      cherche: 'Toujours rien de mon côté… Continue de chercher sur l’île, Coach ! Si Coco se réveille de sa sieste avant qu’on ait tout retrouvé, c’est la fin des haricots !',
+      trouve: 'Tu as retrouvé {affaire} ! Toto cherche encore, ailleurs sur l’île : va vite le prévenir.',
+      rendu: 'Quoi ?! Tu as retrouvé {affaire} ? Tu me sauves la vie, Coach ! Dis… avant de tout rendre à Coco, ça te dirait d’essayer ? Rejoins-moi au dojo du Club, sur l’île principale !',
+      rendezVous: 'Rendez-vous au dojo',
+      defi: 'Te voilà ! Allez, équipe-toi et monte sur le tapis : un petit duel, toi contre moi. Tu combats avec {affaire} !',
+      gagne: 'Ouh là… j’ai la tête qui tourne. Bravo, Coach ! Et merci pour le coup de main d’aujourd’hui. Bon, je file ! (Encore étourdi, Toto est parti sans reprendre {affaire}.)',
+      perdu: 'Bien essayé, Coach ! Ne lâche rien. Je rapporte tout à Coco… La semaine prochaine, on se recroisera peut-être ! (Toto a repris {affaire}.)',
     },
   },
   // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de

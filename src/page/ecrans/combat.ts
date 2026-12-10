@@ -28,7 +28,7 @@ import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { chronoDebutant, niveauCompte, defJouee, defPossede, possede, styleDe, sauver } from '../collection';
+import { chronoDebutant, niveauCompte, defJouee, defJoueeAvec, defPossede, possede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -1411,11 +1411,13 @@ export function lancerRivalMonde(lutteur?: string) {
   S.bonusCeCombat = false;
 }
 // Toto (règles dans src/moteur/toto.ts) : le duel de la troisième rencontre, contre sa carte, à son nom.
-export function lancerToto(lutteur?: string) {
-  const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
-  if (!moi || !totoDefie(S.collection.toto)) return;
-  const d = defiToto();
+export function lancerToto() {
+  // Le joueur combat avec son coach, équipé pour ce combat de l'affaire de Coco qu'il a retrouvée.
+  const moi = coachDe(S.collection), e = S.collection.toto;
+  if (!moi || !e || !totoDefie(e)) return;
+  const d = defiToto(e);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
+  humainImpose = defJoueeAvec(S.collection, moi, d.objet);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.toto = true;
   S.bonusCeCombat = false;

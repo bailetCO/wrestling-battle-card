@@ -399,7 +399,7 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
-      if (action === 'totoFuite') { // Toto : trouvé, il file se cacher ailleurs sur l'île ; pas de section
+      if (action === 'totoSuite') { // Toto : le joueur part chercher l'affaire de Coco, Toto va fouiller ailleurs sur l'île ; pas de section
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
         verifier(!(await p.$('.monde-carte')), `${ou} → ${boutons[i]} : la fenêtre de Toto reste ouverte`);
         verifier((await p.evaluate(() => window.__caches())).includes(o.id), `${ou} → ${boutons[i]} : Toto est resté dans sa cachette`);
@@ -550,7 +550,7 @@ async function essayerLieu(lieu) {
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
-      if (['rivalMonde', 'rivalMondeEquipe', 'toto', 'totoEquipe'].includes(action)) continue; // le Rival et Toto lancent un vrai combat (règles testées dans tests/rival et tests/toto)
+      if (['rivalMonde', 'rivalMondeEquipe', 'toto'].includes(action)) continue; // le Rival et Toto lancent un vrai combat (règles testées dans tests/rival et tests/toto)
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);

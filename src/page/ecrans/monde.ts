@@ -73,7 +73,7 @@ import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuiva
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto } from './combat';
-import { estToto, fuiteToto, majToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
+import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
 import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
@@ -480,6 +480,13 @@ function agir(c: Choix, titre: string) {
     // La maison de Corentin : une autre anecdote. Le bunker : les récompenses de Coco, une seule fois.
     // Une affaire de Coco : on la ramasse (elle va dans le Sac), puis on la rend à sa maman (pièces + souvenir).
     case 'ramasser': {
+      if (devantMoi && estObjetPerduToto(devantMoi.id)) { // l'affaire de Coco perdue par Toto : le joueur la porte jusqu'au duel
+        const r = ramasserToto(S.collection.toto, devantMoi.id);
+        if (!r) return oterPetite();
+        S.collection.toto = r.etat;
+        sauver(S.collection); jouer('pop'); rafraichirMonde();
+        return ouvrirPetite({ nom: 'Trouvé !', texte: r.texte, choix: [], modale: true });
+      }
       if (devantMoi && estObjetCache(devantMoi.id)) { // un petit objet caché : il rejoint la collection, une seule fois
         const idCache = devantMoi.id, r = ramasserCache(sacCollection(), idCache, semaineDe(jourDe()));
         if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
@@ -537,13 +544,12 @@ function agir(c: Choix, titre: string) {
       return void recompenseSurPlace('paquet', { titre: 'Le cadeau de Coco', boosters: b });
     }
     // Toto : trouvé, il file se cacher ailleurs sur l'île ; la troisième fois, le duel.
-    case 'totoFuite': {
-      const r = fuiteToto(S.collection.toto);
+    case 'totoSuite': { // le joueur part chercher l'affaire, ou accepte le rendez-vous au dojo
+      const r = suiteToto(S.collection.toto);
       if (r) { S.collection.toto = r; sauver(S.collection); jouer('pop'); }
       oterPetite(); return rafraichirMonde();
     }
     case 'toto': oterPetite(); return lancerToto();
-    case 'totoEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.toto.nom} ? Touche une carte de ton équipe.`, (l) => lancerToto(l || undefined));
     case 'rivalMonde': oterPetite(); return lancerRivalMonde();
     case 'rivalMondeEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.rivalMonde.nom} ? Touche une carte de ton équipe.`, (l) => lancerRivalMonde(l || undefined));
     case 'gardien': {
@@ -1528,13 +1534,13 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: du ? `${B.texte} ${B.texteDon}` : B.texteApres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
   }
   // La Maman de Coco : l'objet du jour à retrouver ; trouvé, on le lui rend. Une affaire de Coco : on la ramasse.
-  // Toto : il raconte son emprunt et file (deux fois), puis il défie le joueur.
+  // Toto : il a perdu l'affaire de Coco ; on la cherche, on la lui montre, puis il défie le joueur au dojo.
   if (estToto(b.id)) {
     const e = S.collection.toto;
     if (!e || totoPresent(e) !== b.id) return oterPetite();
-    if (!totoDefie(e)) return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'surpris', texte: texteToto(e), choix: [{ nom: REGLES.toto.textes.fuite, action: 'totoFuite' }] });
-    const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'totoEquipe' }] : [];
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: texteToto(e), choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'toto' }, ...equipe] });
+    if (totoDefie(e)) return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: texteToto(e), choix: [{ nom: 'Combattre', action: 'toto' }] });
+    const reponse = choixToto(e);
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: e.etape === 2 ? 'content' : 'surpris', texte: texteToto(e), choix: reponse ? [{ nom: reponse, action: 'totoSuite' }] : [] });
   }
   // Le Papa de Coco : sur une île, son anecdote (et sa question, une fois) ; à la Maison de Coco, son cadeau.
   if (persosPapa().includes(b.id)) {
@@ -1688,6 +1694,9 @@ function rafraichirMonde() {
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
   const pieces = couche.querySelector('.monde-gain b');
   if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
+  // L'affaire de Coco perdue par Toto porte son nom de la semaine (« Les chaussures de Coco »).
+  const perdue = objetPerduToto(S.collection.toto);
+  if (perdue && S.collection.toto) { const n = nomAffaireToto(S.collection.toto.semaine); enCours?.nommer(perdue, n.charAt(0).toUpperCase() + n.slice(1)); }
   // Les fantômes de l'Île des Lutteurs portent leur pseudo de la semaine.
   for (const f of fantomesDeLaSemaine(lundiDe(jourDe()))) enCours?.nommer(f.perso, f.pseudo);
   // Le personnage du Défi du jour porte le nom de l'adversaire du jour.

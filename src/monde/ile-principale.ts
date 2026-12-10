@@ -34,7 +34,8 @@ export const COULEURS: Record<string, number> = {
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
   'coureur-ile': 0x1fa37a, 'coureur-montagne': 0x1fa37a, 'coureur-competition': 0x1fa37a, 'coureur-sociale': 0x1fa37a, 'coureur-sable': 0x1fa37a,
-  ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-${i}-${k}`, 0x4cd38a]))), // Toto : vert menthe
+  ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-${i}-${k}`, 0x4cd38a]))), 'toto-dojo': 0x4cd38a, // Toto : vert menthe
+  ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-objet-${i}-${k}`, 0xf0c85a]))), // l'affaire de Coco qu'il a perdue : dorée
   'papa-ile': 0x2f6f4f, 'papa-montagne': 0x2f6f4f, 'papa-competition': 0x2f6f4f, 'papa-sociale': 0x2f6f4f, 'papa-sable': 0x2f6f4f, 'papa-maison': 0x2f6f4f,
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,

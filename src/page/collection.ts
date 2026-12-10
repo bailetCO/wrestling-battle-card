@@ -24,7 +24,7 @@ import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
@@ -312,6 +312,14 @@ export const objetsDe = (c: Collection, id: string): ObjetsCarte | null => c.obj
 // La carte telle qu'elle combat : grade, étoiles, buffs (si `avecBuff`), deck choisi, puis ses objets.
 export const defJouee = (c: Collection, id: string, avecBuff = true): DefLutteur =>
   avecObjets(avecDeck(defPossede(c, id, avecBuff), deckDe(c, id)), objetsDe(c, id));
+
+// La carte telle qu'elle combat, avec en plus un objet prêté pour ce combat (Toto : l'affaire de Coco). Il prend la
+// place de l'objet du même emplacement, le temps du combat ; rien n'est changé dans la collection.
+export function defJoueeAvec(c: Collection, id: string, objetPrete: string): DefLutteur {
+  const o = lireObjet(objetPrete);
+  if (!o) return defJouee(c, id);
+  return avecObjets(avecDeck(defPossede(c, id, true), deckDe(c, id)), { ...(objetsDe(c, id) ?? {}), [EMPLACEMENT_DE[o.sorte]]: objetPrete });
+}
 
 // Ordre des cartes dans une section de la collection (29/11/2026) : possédées d'abord, puis de la plus
 // puissante à la moins puissante (puissance inconnue : à la fin), puis par nom.
