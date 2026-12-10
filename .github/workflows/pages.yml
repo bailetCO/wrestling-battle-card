@@ -116,6 +116,8 @@ jobs:
           python3 -m pip install --quiet pillow
           (cd "$RUNNER_TEMP/beta" && npm ci && BETA=1 node outils/apercu-jeu/construire.mjs)
           test -f "$RUNNER_TEMP/beta/outils/apercu-jeu/dist/index.html"
+          # Garde-fou : la bêta n'est publiée que si elle range sa partie à part du vrai jeu (rangement.ts).
+          grep -q "rangement non remplac" "$RUNNER_TEMP/beta/outils/apercu-jeu/dist/index.html"
           mv "$RUNNER_TEMP/beta/outils/apercu-jeu/dist" site/beta
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
