@@ -608,6 +608,25 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
     bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
     bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
+    if (etiquettePont(b, LIEUX)) panneauPont(b.x - versX * 1.3 + (versX ? 0 : large / 2 + 1), b.z - versZ * 1.3 + (versZ ? 0 : large / 2 + 1), versX, versZ);
+  }
+
+  // Le panneau de bois à l'entrée d'un pont (Corentin, 10/12/2026) : un poteau et une planche taillée en flèche, qui
+  // pointe vers le pont (son nom, « Pont → Île du Sable », flotte au-dessus de l'entrée).
+  function panneauPont(x: number, z: number, versX: number, versZ: number) {
+    bloc(0.2, 2.3, 0.2, C.tronc, x, SOL + 1.15, z);
+    const fleche = new THREE.Shape();
+    [[-0.95, -0.3], [0.45, -0.3], [0.45, -0.52], [1.15, 0], [0.45, 0.52], [0.45, 0.3], [-0.95, 0.3]].forEach(([a, b], i) => (i ? fleche.lineTo(a, b) : fleche.moveTo(a, b)));
+    const planche = new THREE.ExtrudeGeometry(fleche, { depth: 0.12, bevelEnabled: false });
+    planche.translate(0, 0, -0.06);
+    // Tournée vers le pont, et un peu de biais pour qu'on voie sa face en arrivant.
+    const sens = Math.atan2(-versZ, versX);
+    poser(new THREE.Mesh(planche, mat(0xd9b27c, 0.8)), x, SOL + 2, z).rotation.y = sens + 0.5;
+    const lisere = new THREE.ExtrudeGeometry(fleche, { depth: 0.02, bevelEnabled: false });
+    lisere.scale(0.78, 0.6, 1); lisere.translate(0.02, 0, 0.065);
+    poser(new THREE.Mesh(lisere, mat(C.or, 0.6)), x, SOL + 2, z, false).rotation.y = sens + 0.5;
+    const dos = lisere.clone(); dos.translate(0, 0, -0.15);
+    poser(new THREE.Mesh(dos, mat(C.or, 0.6)), x, SOL + 2, z, false).rotation.y = sens + 0.5;
   }
 
   // ---------- Un pont : des planches au-dessus de la mer, deux rambardes, ses gardiens fantômes ----------
@@ -783,7 +802,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
-      e.textContent = noms.get(b.id) ?? b.nom;
+      e.textContent = noms.get(b.id) ?? etiquettePont(b, LIEUX) ?? b.nom;
       if (b.dialogue && !b.objet) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
