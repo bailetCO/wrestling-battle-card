@@ -374,6 +374,7 @@ export function pourquoi(raison: string): string {
   if (/de l'attaque renvoyés/.test(raison)) return 'son contre prend l\'attaque et la retourne';
   if (/la défense est surprise/.test(raison)) return 'sa relance surprend la défense';
   if (/^Sprawl/.test(raison)) return 'son sprawl écrase l\'attaque';
+  if (raison === 'Prise de dos') return 'il passe dans le dos après son esquive';
   if (/bonus de feinte|enchaînement/.test(raison)) return 'il profite de sa feinte précédente';
   const a = Object.values(ACTIONS).find((x) => raison.startsWith(x.nom));
   return a ? `${a.famille === 'attaque' ? 'son attaque passe' : 'son action réussit'} (${a.nom})` : '';
@@ -1133,6 +1134,44 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   });
   if (S.mode === 'ligne') majStatutLigne();
   lancerChronoAction(e);
+  montrerPriseDeDos();
+}
+
+// ---------- Prendre le dos (monde ouvert seulement, Corentin 10/12/2026) ----------
+// Le joueur vient d'esquiver une attaque aux jambes : un petit bouton apparaît dans la case du tour, le temps de
+// REGLES.priseDeDos.dureeMs, puis disparaît seul. Saisi à temps : +2, la ligne du récit et le score sont mis à jour.
+// La règle (occasion, délai, points) est dans le moteur ; ici, seulement le bouton et sa minuterie.
+let dosCle = '';
+let dosFin = 0;
+let dosMinuterie = 0;
+function oterPriseDeDos() {
+  clearTimeout(dosMinuterie);
+  document.querySelector('.prendre-dos')?.remove();
+}
+function montrerPriseDeDos() {
+  oterPriseDeDos();
+  const p = S.partie, D = R_.priseDeDos;
+  if (S.mode !== 'solo' || !p || S.combatEnAuto || S.tuto || voirDernier || p.occasionDos() !== S.HUMAIN) return;
+  const cle = `${p.debut}-${p.etat.tourGlobal}`;
+  if (cle !== dosCle) { dosCle = cle; dosFin = Date.now() + D.dureeMs; } // écran redessiné pendant le délai : il ne repart pas
+  const reste = dosFin - Date.now(), zone = app.querySelector<HTMLElement>('main.combat .case');
+  if (reste <= 0 || !zone) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'prendre-dos';
+  b.dataset.prendreDos = '';
+  b.style.setProperty('--duree', `${reste}ms`);
+  b.innerHTML = `<b>Prendre le dos</b><span>+${D.points}</span>`;
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation(); // la case, dessous, fait défiler les événements du tour
+    oterPriseDeDos();
+    const lignes = S.partie === p ? p.prendreLeDos(Date.now() - (dosFin - D.dureeMs)) : null;
+    if (!lignes) return;
+    S.tours[S.tours.length - 1]?.lignes.push(...lignes);
+    ecranCombat(); // même tour, récit complété : le score et la case se mettent à jour, sans rejouer l'animation
+  });
+  zone.append(b);
+  dosMinuterie = window.setTimeout(oterPriseDeDos, reste);
 }
 
 // Chronomètre d'action (01/12/2026, demande de Corentin) : REGLES.chrono.action secondes pour jouer
@@ -1236,6 +1275,7 @@ export function verrouillerActions() {
 
 export function choisir(choixHumain: Choix) {
   arreterChrono();
+  oterPriseDeDos(); // l'action suivante est choisie : l'occasion de prendre le dos est passée
   if (S.mode === 'ligne') {
     S.duel?.jouer(choixHumain);
     verrouillerActions();
@@ -1262,6 +1302,7 @@ export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, 
   if (!S.partie || S.partie.etat.termine) return; // un deuxième appui sur une fenêtre déjà jouée, après la fin : sans effet
   const r = S.partie.resoudre(choixHumain, choixOrdi, change, face);
   if (r === 'pileOuFace') return fenetrePileOuFace(choixHumain, choixOrdi, change);
+  r.lignes.push(...(S.partie.dosOrdi() ?? [])); // monde ouvert : l'ordinateur qui vient d'esquiver une attaque aux jambes peut prendre le dos
   S.tours.push(r);
   for (const l of r.lignes) {
     const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
@@ -1372,6 +1413,10 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
 }
 // Mon lutteur dans un combat du monde (Corentin, 10/12/2026) : ses chiffres sont ceux de son NIVEAU, pas ceux de sa
 // rareté (src/page/mon-lutteur.ts). Une autre carte : rien ne change. `bonus` : le bonus d'équipe du coach, comme partout.
+// Combat du monde ouvert (10/12/2026) : chaque lanceur du monde (Malik, fantômes, avis de recherche, gardiens, Rival,
+// Toto, Coureur) lève ce drapeau juste avant `lancer`, qui le passe à la Partie puis le baisse. Tous les autres
+// combats restent sans : la règle « Prendre le dos » (REGLES.priseDeDos) n'existe que dans le monde.
+let combatMondePret = false;
 let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
 const mondeAvec = (moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined =>
   (moi === ID_PERSONNAGE && (galonPret = true) ? avecBonusEquipe(defMonLutteurMonde(S.collection, objetPrete), bonus && moi === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0) : undefined);
@@ -1383,6 +1428,7 @@ export function lancerMalik(lutteur?: string) {
   if (!p || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
   humainImpose = mondeAvec(moi);
+  combatMondePret = true;
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
@@ -1395,6 +1441,7 @@ export function lancerFantomeIle(i: number, lutteur?: string) {
   const p = palierIle(S.collection.ileLutteurs, jour);
   ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
   humainImpose = mondeAvec(moi);
+  combatMondePret = true;
   lancer(moi, f.carte, nouvelleGraine(), false, p.niveau);
   S.fantomeIle = i;
   S.bonusCeCombat = false;
@@ -1406,6 +1453,7 @@ export function lancerAvis(lutteur?: string) {
   if (!a || !moi || refusAvisRecherche(a, jourDe())) return;
   const d = defiAvis(a);
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  combatMondePret = true;
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.avis = true;
   S.bonusCeCombat = false;
@@ -1417,6 +1465,7 @@ export function lancerGardien(perso: string, lutteur?: string) {
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
+  combatMondePret = true;
   lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);
   S.gardien = perso;
   S.bonusCeCombat = false;
@@ -1429,6 +1478,7 @@ export function lancerRivalMonde(lutteur?: string) {
   const d = defiRival(S.collection.rivalMonde);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
   humainImpose = mondeAvec(moi);
+  combatMondePret = true;
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.rivalMonde = true;
   S.bonusCeCombat = false;
@@ -1441,6 +1491,7 @@ export function lancerToto() {
   const d = defiToto(e);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
   humainImpose = mondeAvec(moi, d.objet, false) ?? defJoueeAvec(S.collection, moi, d.objet);
+  combatMondePret = true;
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.toto = true;
   S.bonusCeCombat = false;
@@ -1451,6 +1502,7 @@ export function lancerCoureur(lutteur?: string) {
   if (!moi || !d) return;
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
   humainImpose = mondeAvec(moi);
+  combatMondePret = true;
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.coureur = true;
   S.bonusCeCombat = false;
@@ -1524,7 +1576,8 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai);
+  combatMondePret = false;
   sansBuff = false;
   humainImpose = undefined;
   noterCombatGalon(galonPret); galonPret = false;

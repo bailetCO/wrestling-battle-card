@@ -39,7 +39,8 @@ export function creerLutteur(def: DefLutteur): EtatLutteur {
 
 // Durée infinie (combat rapide et entre amis) : `rapide` est aussi vrai (récompenses du combat
 // rapide), mais le combat ne s'arrête ni en fin de période ni à 10 points d'écart.
-export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts: { rapide?: boolean; enchainement?: boolean; infini?: boolean; epuisement?: number } = {}): EtatCombat {
+// `monde` : combat lancé depuis le monde ouvert (règle « Prendre le dos »). Éteint par défaut : l'état des autres combats ne change pas.
+export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts: { rapide?: boolean; enchainement?: boolean; infini?: boolean; epuisement?: number; monde?: boolean } = {}): EtatCombat {
   const defA = typeof a === 'string' ? trouverLutteur(a) : a;
   const defB = typeof b === 'string' ? trouverLutteur(b) : b;
   return {
@@ -57,6 +58,7 @@ export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts
     infini: !!opts.infini,
     epuisementDes: opts.infini ? opts.epuisement ?? REGLES.infini.debutEpuisement : undefined,
     mortSubite: false,
+    ...(opts.monde ? { monde: true } : {}),
   };
 }
 
@@ -577,6 +579,35 @@ function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard, rateTout?: 
   return e;
 }
 
+// ---------- Prendre le dos (monde ouvert seulement, 10/12/2026) ----------
+
+// Le joueur qui peut prendre le dos maintenant, ou null. L'occasion naît d'une attaque aux jambes esquivée, dans un
+// combat du monde ; elle ne vaut que jusqu'au tour suivant, et pas si ce tour a fini la période ou le combat.
+export function occasionDos(e: EtatCombat): Joueur | null {
+  const o = e.occasionDos;
+  return o && e.monde && !e.termine && !e.mortSubite && o.periode === e.periode ? o.joueur : null;
+}
+
+// Le joueur `j` saisit l'occasion, `delaiMs` millisecondes après qu'elle lui a été montrée. À temps
+// (REGLES.priseDeDos.dureeMs) : il marque ; trop tard : rien. Dans les deux cas l'occasion est passée.
+// Sans occasion pour lui, l'état est rendu tel quel. L'écart de 10 points est constaté à la fin du tour suivant.
+export function prendreLeDos(etat: EtatCombat, j: Joueur, delaiMs: number): EtatCombat {
+  if (occasionDos(etat) !== j) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  delete e.occasionDos;
+  const P = REGLES.priseDeDos;
+  if (!(delaiMs >= 0 && delaiMs <= P.dureeMs)) return e;
+  log(e, `${e.joueurs[j].def.nom} passe dans le dos de ${e.joueurs[autre(j)].def.nom} après son esquive.`);
+  marquer(e, j, P.points, 'Prise de dos');
+  return e;
+}
+
+// L'adversaire dirigé par l'ordinateur saisit-il l'occasion ? Aucun tirage tant que sa chance est à 0.
+export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard): boolean {
+  const chance = REGLES.priseDeDos.chanceOrdi;
+  return occasionDos(e) === j && chance > 0 && reussit(hasard, chance);
+}
+
 // ---------- Le tour ----------
 
 export function jouerTour(
@@ -584,6 +615,7 @@ export function jouerTour(
 ): EtatCombat {
   if (etat.termine) throw new Error('Le combat est terminé.');
   const e: EtatCombat = structuredClone(etat);
+  delete e.occasionDos; // l'occasion de prendre le dos ne dure pas jusqu'au tour suivant
   const J = e.joueurs;
   const choix: [Choix, Choix] = [valider(e, 0, choixA, options.sequence), valider(e, 1, choixB, options.sequence)];
   for (const j of LES_DEUX) {
@@ -896,6 +928,10 @@ export function jouerTour(
           if (bloque) {
             interdire(o, { actions: ['parade', 'defense'] });
             log(e, `${adv.def.nom} ne pourra ni parer ni défendre au prochain tour.`);
+          }
+          // Monde ouvert seulement : une attaque aux jambes esquivée laisse une occasion de prendre le dos.
+          if (bloque && e.monde && REGLES.priseDeDos.actif && REGLES.priseDeDos.attaques.includes(opposee!.id)) {
+            e.occasionDos = { joueur: j, periode: e.periode };
           }
         } else {
           const R = REGLES.recuperationDefense;
