@@ -1677,3 +1677,16 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
   seront nécessaires) ; on compte **les joueurs différents** ; le compteur s'affiche **dans le Hall de la démo**.
 - Principe retenu : le vrai jeu compte et transmet le chiffre à la démo dans le lien de la bannière ; la démo reste
   coupée du serveur.
+
+## Consignes de Corentin avant la nuit (10/12/2026)
+
+- **Images** : « Pour les designs et illustrations qui seront générés par la suite, je t'autorise à les publier et les
+  fusionner pour qu'on ait en direct les rendus sur le jeu. » Compris ainsi (interprétation de Claude) : dès qu'une
+  image générée arrive, elle est intégrée dans `monde-ouvert` et l'aperçu est mis à jour, sans redemander.
+- **Compteur** : « Plus d'exception pour les comptes Claude et le mien, le compteur compte toutes les personnes qui ont
+  testé. » Il s'affiche aussi **près de l'entrée de la bêta sur l'accueil**, avant de cliquer, en plus du Hall.
+- **Au clic sur la bêta 2.0** : on explique au joueur que ses données (collection et niveau) sont sauvegardées et lui
+  seront réattribuées en cadeau le 25, après le lancement de la version officielle.
+- **Départ de la bêta** : le joueur recommence avec une équipe déjà prête et jouable de la série Classique.
+- **Autorisation** : « Dès qu'on est bon je te laisse publier et fusionner. » Vaut pour ce qui précède (compteur,
+  fenêtre d'explication, départ de la bêta), une fois vérifié.

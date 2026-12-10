@@ -2429,3 +2429,9 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
   (…/beta/), une partie d'essai à part : la vraie partie n'est pas touchée. Image : le fond « avenir ».
 - Se retire en mettant `BETA_MONDE_OUVERT.banniereAccueil` à `false` (config.ts). Le bloc « Nouveauté » du profil reste
   réservé à l'administrateur (lien à partager).
+
+## La bêta 2.0 au centre de l'accueil (0.124.3, Corentin, 10/12/2026)
+- La bannière « Nouveau · Bêta 2.0 » (0.124.2) est retirée (Corentin : « pas fan »). À la place, **au centre de l'accueil**,
+  l'illustration de la bêta (le fond « avenir ») au format d'une carte, avec la pastille « BÊTA 2.0 » et la légende « LE MONDE
+  OUVERT », remplace la carte « Mon lutteur » / « Ta carte vedette ». La toucher ouvre la démo (…/beta/). Pour tous les joueurs.
+- Réglages (config.ts) : `BETA_MONDE_OUVERT.carteAccueil` (la carte, `true`) et `banniereAccueil` (la bannière, `false`).
