@@ -332,3 +332,9 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   Les ombres douces ne sont donc pas un frein sur son téléphone ; reste à mesurer sur un téléphone plus ancien.
 - **Défaut vu sur ses photos** : sur la rive, sous un cerisier, la caméra du jeu passe en vue droite du dessus et le joueur
   devient minuscule (dans les deux styles). À corriger.
+- **Réponses de Corentin (QCM, 10/12/2026)** : suite = finir Tokyo d'abord (poser les 18 décors générés, corriger les défauts,
+  juger le résultat final avant d'aller plus loin) ; caméra = un bouton pour choisir (basse ou celle du jeu) ; format paysage
+  validé.
+- **Fait** : bouton rond « VUE » (caméra basse / caméra du jeu). Défaut de la plongée sous les arbres corrigé : un arbre ne
+  déplace plus la caméra (`BATIMENTS` seuls la font plonger, `ARBRES` à part) et le joueur caché par un décor reste visible en
+  silhouette bleue. Un test de plus (8). Photo : `photos/essai-tokyo/silhouette-arbre.jpg`.

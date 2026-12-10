@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import cocoach from '../../src/monde/modeles/cocoach.glb?inline';
 import { MODELES_RECUS, RIEN, TOUT, construire, type Couches, type Monde } from './monde';
-import { MURS, TOKYO, avancer, habitantProche, poses, solEn, emprise, vueDegagee } from './quartier';
+import { MURS, TOKYO, avancer, habitantProche, poses, solEn, emprise, vueDegagee, BATIMENTS } from './quartier';
 
 const T = TOKYO, $ = <E extends HTMLElement>(s: string) => document.querySelector(s) as E;
 const params = new URLSearchParams(location.hash.slice(1));
@@ -48,7 +48,16 @@ const membres: Record<string, THREE.Object3D> = {};
   new GLTFLoader().parseAsync(octets.buffer, '').then((g) => {
     const boite = new THREE.Box3().setFromObject(g.scene), k = T.joueur.hauteur / (boite.max.y - boite.min.y);
     g.scene.scale.setScalar(k); g.scene.position.y = -boite.min.y * k;
-    g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; if (['LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'].includes(o.name)) membres[o.name] = o; });
+    // La silhouette : le joueur redessiné d'une couleur unie là où un décor le cache (derrière un arbre, un poteau).
+    const cache = new THREE.MeshBasicMaterial({ color: 0x17396f, depthFunc: THREE.GreaterDepth, depthWrite: false });
+    const pieces: THREE.Mesh[] = []; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) pieces.push(o as THREE.Mesh); });
+    for (const m of pieces) {
+      const sk = (m as THREE.SkinnedMesh).isSkinnedMesh ? m as unknown as THREE.SkinnedMesh : null;
+      const ombre = sk ? new THREE.SkinnedMesh(m.geometry, cache) : new THREE.Mesh(m.geometry, cache);
+      if (sk) (ombre as unknown as THREE.SkinnedMesh).bind(sk.skeleton, sk.bindMatrix);
+      ombre.renderOrder = 1; m.renderOrder = 2; ombre.userData.silhouette = true; m.add(ombre);
+    }
+    g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.userData.silhouette) o.castShadow = true; if (['LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'].includes(o.name)) membres[o.name] = o; });
     joueur.add(g.scene);
   });
 }
@@ -100,7 +109,8 @@ $('#fermer').onclick = () => { panneau.style.display = 'none'; };
 $('#bascule').onclick = () => { couches = { ...(Object.values(couches).every((v) => !v) ? TOUT : RIEN) }; rebatir(); };
 document.querySelectorAll<HTMLElement>('[data-style]').forEach((b) => { b.onclick = () => { couches = { ...(b.dataset.style === 'nouveau' ? TOUT : RIEN) }; rebatir(); }; });
 document.querySelectorAll<HTMLInputElement>('[data-couche]').forEach((c) => { c.onchange = () => { (couches as unknown as Record<string, boolean>)[c.dataset.couche!] = c.checked; rebatir(); }; });
-const majCamera = () => { document.querySelectorAll<HTMLElement>('[data-cam]').forEach((b) => b.classList.toggle('actif', (b.dataset.cam === 'basse') === basse)); taille(); };
+const majCamera = () => { document.querySelectorAll<HTMLElement>('[data-cam]').forEach((b) => b.classList.toggle('actif', (b.dataset.cam === 'basse') === basse)); document.getElementById('vue')!.classList.toggle('actif', basse); taille(); };
+document.getElementById('vue')!.onclick = () => { basse = !basse; majCamera(); };
 document.querySelectorAll<HTMLElement>('[data-cam]').forEach((b) => { b.onclick = () => { basse = b.dataset.cam === 'basse'; majCamera(); }; });
 const majFinesse = () => { rendu.setPixelRatio(robot ? 1 : finesse); taille(); document.querySelectorAll<HTMLElement>('[data-f]').forEach((b) => b.classList.toggle('actif', Math.abs(Number(b.dataset.f) - finesse) < 0.26)); };
 document.querySelectorAll<HTMLElement>('[data-f]').forEach((b) => { b.onclick = () => { finesse = Number(b.dataset.f); majFinesse(); rebatir(); }; });
@@ -149,7 +159,8 @@ function image() {
   // La caméra : derrière (au sud) et au-dessus ; plus basse et plus large à l'horizontale.
   const paysage = innerWidth > innerHeight, B = T.camera.basse, recul = basse ? B.recul : paysage ? T.camera.reculPaysage : T.camera.recul, haut = basse ? B.hauteur : paysage ? T.camera.hauteurPaysage : T.camera.hauteur;
   // Un bâtiment entre elle et le joueur : elle se rapproche d'abord ; si rien n'y fait, elle passe en plongée. En douceur.
-  const libre = [1, 0.75, 0.55, 0.4].find((k) => vueDegagee(pos.x, pos.z, pos.x, haut, pos.z + recul * k));
+  // Un arbre ne fait pas bouger la caméra (elle plongeait, et le joueur devenait minuscule) : il reste visible en silhouette.
+  const libre = [1, 0.75, 0.55, 0.4].find((k) => vueDegagee(pos.x, pos.z, pos.x, haut, pos.z + recul * k, BATIMENTS));
   proche += ((libre ?? 1) - proche) * Math.min(1, dt * 5);
   plongee += ((libre ? 0 : 1) - plongee) * Math.min(1, dt * 5);
   const r = recul * proche + (T.camera.plongee.recul - recul * proche) * plongee, y = haut + (T.camera.plongee.hauteur - haut) * plongee;

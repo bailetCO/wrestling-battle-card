@@ -1,7 +1,7 @@
 // Essai « Japon · Tokyo » (outils/essai-tokyo/) : le plan du quartier. À supprimer avec le dossier de l'essai.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MURS, TOKYO, avancer, emprise, habitantProche, poses, solEn, vueDegagee } from '../outils/essai-tokyo/quartier';
+import { MURS, TOKYO, avancer, emprise, habitantProche, poses, solEn, vueDegagee, ARBRES, BATIMENTS } from '../outils/essai-tokyo/quartier';
 
 const libre = (x: number, z: number) => { const q = avancer({ x, z }, 0, 0); return !MURS.some((m) => x > m.x1 - 0.4 && x < m.x2 + 0.4 && z > m.z1 - 0.4 && z < m.z2 + 0.4) && q.x === x; };
 // Tous les points atteints à pied depuis le départ (quadrillage de 50 cm).
@@ -75,4 +75,15 @@ test('Tokyo : la caméra voit le joueur au départ et dans la rue commerçante ;
   assert.equal(vue(0, -53), false, 'derrière le temple');
   // En plongée, on revoit le joueur derrière la porte.
   assert.equal(vueDegagee(0, 28, 0, C.plongee.hauteur, 28 + C.plongee.recul), true);
+});
+
+test('essai Tokyo : un arbre ne fait jamais passer la caméra en plongée', () => {
+  const C = TOKYO.camera, crans = [1, 0.75, 0.55, 0.4];
+  assert.ok(ARBRES.length > 0);
+  // Sur toute la rive et dans le jardin, loin des bâtiments, il reste toujours un cran de caméra sans bâtiment devant.
+  for (const a of ARBRES) {
+    const x = (a.r.x1 + a.r.x2) / 2, z = (a.r.z1 + a.r.z2) / 2 - 5; // juste au nord de l'arbre : il est entre le joueur et la caméra
+    if (BATIMENTS.some((b) => x > b.r.x1 - 20 && x < b.r.x2 + 20 && z > b.r.z1 - 2 && z < b.r.z2 + 22)) continue;
+    assert.ok(crans.some((k) => vueDegagee(x, z, x, C.hauteur, z + C.recul * k, BATIMENTS)), `plongée sous l'arbre en ${x}, ${z}`);
+  }
 });

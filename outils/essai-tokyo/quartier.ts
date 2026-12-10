@@ -156,17 +156,22 @@ export const habitantProche = (x: number, z: number): Habitant | null => TOKYO.h
 
 // La hauteur de chaque décor qui peut cacher le joueur à la caméra.
 const HAUTEUR: Partial<Record<Genre, number>> = { temple: 15, pagode: 26, immeuble: 16, 'boutique-a': 4.4, 'boutique-b': 4.4, 'boutique-c': 4.4, koban: 3.7, sanctuaire: 5, cerisier: 6, pin: 5, erable: 4.5 };
-/** Les volumes qui cachent la vue : leur place au sol et leur hauteur. */
-export const VOLUMES: readonly { r: Rect; h: number }[] = [
-  ...poses().flatMap((q) => { const r = emprise(q), h = q.genre === 'maison' ? (q.h ?? 6) + 1.4 : HAUTEUR[q.genre]; return r && h ? [{ r: q.genre === 'cerisier' || q.genre === 'pin' || q.genre === 'erable' ? autour(q.x, q.z, 4, 4) : r, h }] : []; }),
-  { r: autour(0, 35, 15, 9), h: 11.5 }, // la grande porte et son toit
-];
+/** Un volume qui cache la vue : sa place au sol, sa hauteur, et le dessous de son feuillage (on voit sous un arbre). */
+export type Volume = { r: Rect; h: number; bas?: number };
+const ARBRE = (g: Genre) => g === 'cerisier' || g === 'pin' || g === 'erable';
+const volumes = (arbres: boolean) => poses().flatMap((q) => { const r = emprise(q), h = q.genre === 'maison' ? (q.h ?? 6) + 1.4 : HAUTEUR[q.genre]; return r && h && ARBRE(q.genre) === arbres ? [{ r: arbres ? autour(q.x, q.z, 4, 4) : r, h, bas: arbres ? 2.2 : 0 }] : []; });
+/** Les arbres : ils gênent la vue (la caméra se rapproche) mais ne la font jamais passer en plongée. */
+export const ARBRES: readonly Volume[] = volumes(true);
+/** Les bâtiments : leur place au sol et leur hauteur. Eux seuls peuvent faire passer la caméra en plongée. */
+export const BATIMENTS: readonly Volume[] = [...volumes(false), { r: autour(0, 35, 15, 9), h: 11.5 }]; // + la grande porte et son toit
+/** Tout ce qui cache la vue. */
+export const VOLUMES: readonly Volume[] = [...BATIMENTS, ...ARBRES];
 /** La caméra voit-elle le joueur (sa tête) depuis (cx, cy, cz) ? Faux si un volume coupe la ligne de vue. */
 export function vueDegagee(px: number, pz: number, cx: number, cy: number, cz: number, volumes = VOLUMES): boolean {
   const tete = TOKYO.joueur.hauteur;
   for (let i = 1; i < 24; i++) {
     const t = i / 24, x = px + (cx - px) * t, y = tete + (cy - tete) * t, z = pz + (cz - pz) * t;
-    if (volumes.some((v) => y < v.h && x > v.r.x1 && x < v.r.x2 && z > v.r.z1 && z < v.r.z2)) return false;
+    if (volumes.some((v) => y < v.h && y > (v.bas ?? 0) && x > v.r.x1 && x < v.r.x2 && z > v.r.z1 && z < v.r.z2)) return false;
   }
   return true;
 }
