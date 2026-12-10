@@ -933,6 +933,9 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Limites connues : la caméra peut traverser un arbre ou un mur (le lutteur est alors caché) ; pas encore essayé au doigt sur un
   vrai téléphone ; la mini-carte garde le nord en haut.
 
+## Toto : niveau de l'objet (Corentin, 10/12/2026)
+- Réponse au QCM : niveau II, et niveau III une semaine sur quatre (`REGLES.toto.objetNiveau`, `objetNiveauRare`, `rareToutesLes`).
+
 ## Les six autres îles agrandies en 1,5 (Corentin, 10/12/2026)
 
 - Îles : Montagne, Compétition, Sociale, Sable, Île des Lutteurs, Île d'événement (toutes celles où l'on marche

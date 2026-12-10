@@ -31,7 +31,9 @@ export function ileToto(semaine: string, ouvert: (ile: string) => boolean): stri
   return ouvertes.length ? ouvertes[numero(semaine) % ouvertes.length] : ILES[0];
 }
 /** L'affaire de Coco qu'il a empruntée cette semaine (un objet de lutteur) : différente chaque semaine. */
-export const objetToto = (semaine: string): string => `nemea-${T.objets[numero(semaine) % T.objets.length]}-${T.objetNiveau}`;
+export const objetToto = (semaine: string): string => `nemea-${T.objets[numero(semaine) % T.objets.length]}-${niveauObjetToto(semaine)}`;
+/** Son niveau : le niveau courant, et le niveau rare une semaine sur `rareToutesLes` (Corentin, 10/12/2026). */
+export const niveauObjetToto = (semaine: string): number => (numero(semaine) % T.rareToutesLes === T.rareToutesLes - 1 ? T.objetNiveauRare : T.objetNiveau);
 /** Son nom dans l'histoire (« les chaussures de Coco »). */
 export const nomAffaireToto = (semaine: string): string => T.noms[T.objets[numero(semaine) % T.objets.length]];
 
