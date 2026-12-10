@@ -648,6 +648,16 @@ async function essayerLieu(lieu) {
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
       if (['rivalMonde', 'rivalMondeEquipe', 'toto'].includes(action)) continue; // le Rival et Toto lancent un vrai combat (règles testées dans tests/rival et tests/toto)
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
+      if (action === 'montre') { // « Ouvrir ma montre » (Darius) : l'écran de la montre, puis sa croix
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
+        verifier(await p.$('.mt-montre .mt-but'), `${ou} → ${boutons[i]} : la montre ne s'ouvre pas`);
+        await controleMontre(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-montre`);
+        await p.tap('.mt-montre [data-mp-fermer]').catch(() => {}); await pause(400);
+        verifier(!(await p.$('.mt-montre')) && (await p.evaluate(() => location.hash)) === '#monde', `${ou} → ${boutons[i]} : la montre ne se ferme pas`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++;
+        continue;
+      }
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
