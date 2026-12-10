@@ -1522,6 +1522,11 @@ export const REGLES = {
       altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
     personnage: { hauteur: 3.2 },
+    // Embellir les modèles 3D sans les refaire (Corentin, 10/12/2026 ; src/monde/embellir.ts). `actif` : tout couper d'un
+    // coup. `paliers` : la lumière reçue passe par ces marches nettes (de l'ombre à la pleine lumière, 0 à 1), façon
+    // dessin animé. `contour` : épaisseur du trait sombre autour du modèle, en part de sa hauteur (0 : pas de trait) ;
+    // `couleurContour` : sa couleur. `tete` : grossissement de la tête (1 : taille du modèle), pour la lire sur téléphone.
+    modeles: { actif: true, paliers: [0.55, 0.8, 1], contour: 0.007, couleurContour: 0x1a1420, tete: 1.3 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
     // Les personnages se promènent (Corentin, 09/12/2026 ; règles : src/moteur/pnj.ts). Distances en mètres, vitesse

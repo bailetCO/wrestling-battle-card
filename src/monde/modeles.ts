@@ -4,6 +4,7 @@ import type * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import gardien from './modeles/gardien.glb?inline';
+import { embellir } from './embellir';
 
 // Identifiant du personnage → son modèle (texte en base 64). Hauteur visée : un peu plus que le bonhomme provisoire (2,15), pour rester lisible sur téléphone.
 const MODELES: Record<string, string> = { 'vestiaire-gardien': gardien };
@@ -21,6 +22,7 @@ export function chargerModele(id: string): Promise<THREE.Group> {
     const lampes: THREE.Object3D[] = [];
     g.scene.traverse((o) => { if ((o as THREE.Light).isLight) lampes.push(o); });
     lampes.forEach((l) => l.removeFromParent());
-    ok(g.scene);
+    // Rendu « dessin animé », contour, tête plus grosse, volumes fondus (REGLES.monde.modeles).
+    ok(embellir(g.scene));
   }, raté));
 }
