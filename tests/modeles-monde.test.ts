@@ -59,12 +59,20 @@ test('Modèles 3D : un fichier par modèle utile, ni plus ni moins, et aucun tro
   for (const nom of FICHIERS) assert.ok(lire(nom).octets <= M.poidsMax, `${nom} : ${lire(nom).octets} octets`);
 });
 
-test('Modèles 3D : les modèles dont la tenue porte le logo d’une marque partenaire ne sont pas rangés dans le jeu', () => {
+test('Modèles 3D : Marwan, Johnny, Yalouz et Yanis sont branchés tels quels, là où ils apparaissent (exception de Corentin, ces quatre fichiers seulement)', () => {
+  assert.deepEqual([...M.ecussonsPartenaires].sort(), ['johnny', 'marwan', 'yalouz', 'yanis']);
+  for (const nom of M.ecussonsPartenaires) assert.ok(FICHIERS.includes(nom), `${nom} est rangé dans ${DOSSIER}`);
+  const voulu: Record<string, string> = { 'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan', 'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
+    'montagne-yalouz': 'yalouz', 'evenement-yalouz': 'yalouz', 'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis' };
+  for (const [id, nom] of Object.entries(voulu)) assert.equal(modeleDe(id, FICHIERS), nom, id);
+});
+
+test('Modèles 3D : Micka n’est pas rangé dans le jeu (aucun personnage du monde ne le représente)', () => {
   for (const nom of M.sansModele) {
     assert.ok(!FICHIERS.includes(nom), `${nom} ne doit pas être dans ${DOSSIER}`);
     assert.ok(!Object.values(M.personnages).includes(nom), `${nom} ne doit être branché nulle part`);
   }
-  for (const id of ['boutique-evenement', 'boutique-evenement-2', 'evenement-marwan', 'evenement-johnny', 'montagne-yalouz', 'montagne-yanis', 'evenement-yalouz', 'evenement-yanis']) assert.equal(modeleDe(id, FICHIERS), null, id);
+  assert.deepEqual(M.sansModele, ['micka']);
 });
 
 test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {

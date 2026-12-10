@@ -13,6 +13,8 @@ import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-mo
 import { avanceesAction, cadrageAction, cibleAction, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantReleve, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
+import { instantSemblant } from '../moteur/suite-action';
+import { poseSemblant } from './poses-semblant';
 import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
@@ -39,12 +41,13 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number 
 export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
-   * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `dire` : la phrase du personnage, au-dessus de lui. */
-  jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; dire: (pnj: string, texte: string, ms: number) => void;
+   * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `dire` : la phrase du personnage, au-dessus de lui.
+   * `faireSemblant` : le personnage prend sa garde pour rire, face au joueur (règles : src/moteur/suite-action.ts ; `instant` : posée à cet instant, pour les photos). */
+  jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string, instant?: number) => boolean;
   /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
   holo: (e: HTMLElement | null, pres?: string | null) => void }
 /** Où en est l'action de lutte : le personnage visé (bouton affiché), l'action en cours et son moment, le nombre d'actions finies, le modèle du joueur chargé. */
-export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null;
+export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null; semblant: string | null;
   /** Les modèles 3D : `lus`, les fichiers déjà lus depuis le début ; `poses`, les personnages et objets du lieu dessinés avec leur modèle ; `marche`, ceux qui balancent bras et jambes. */
   modeles: { lus: string[]; poses: string[]; marche: string[] };
   /** Le relevé : le temps en cours de chacun (null : pas commencé ou fini), `main` : le joueur a la main, `debout` : chacun est debout, droit, à sa place. */
@@ -841,6 +844,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   replique.setAttribute('role', 'status');
   conteneur.append(replique);
   let repliqueDe: { tete: (typeof tetes)[number]; fin: number } | null = null;
+  // La garde pour rire d'un personnage (il fait semblant de vouloir lutter) : qui, et depuis quand.
+  let semblantDe: { tete: (typeof tetes)[number]; debut: number; instant?: number } | null = null;
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
@@ -950,7 +955,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     decor = new THREE.Group();
     scene.add(decor);
     refermer();
-    finirAction(false); dernierPnj = null; repliqueDe = null; replique.hidden = true;
+    finirAction(false); dernierPnj = null; repliqueDe = null; replique.hidden = true; semblantDe = null;
     volumes.clear(); modelesObjets.clear();
     tetes = [];
     mer = null;
@@ -1204,7 +1209,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
       // La promenade : il marche dans sa zone, et s'arrête quand le joueur est près de lui ou lui parle.
       if (t.b && ((t.zone && t.etat) || (t.tour && t.circuit))) {
-        const b = t.b, gardien = !!b.gardien, arrete = pres || fige || devant === b || actionJouee?.tete === t, pasDeTemps = Math.min(dt, 0.1);
+        const b = t.b, gardien = !!b.gardien, arrete = pres || fige || devant === b || actionJouee?.tete === t || semblantDe?.tete === t, pasDeTemps = Math.min(dt, 0.1);
         const corriger = (p: { x: number; z: number }) => collisionner(p, durs.filter((o) => o !== b), bordDe(lieu), obstacles);
         let e: { x: number; z: number; angle: number; marche: boolean };
         if (t.tour && t.circuit) e = t.tour = avancerTour(t.tour, t.circuit, pasDeTemps, arrete, hasardPnj, corriger);
@@ -1220,7 +1225,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         if (t.groupe) t.groupe.position.set(t.x, SOL + ici + saut, t.z);
         if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + ici + saut, t.z);
         // Un personnage qui a son modèle balance bras et jambes en se promenant, comme le joueur (sauf pendant une action de lutte).
-        if (t.pantin && actionJouee?.tete !== t && (e.marche || t.balance)) {
+        if (t.pantin && actionJouee?.tete !== t && semblantDe?.tete !== t && (e.marche || t.balance)) {
           t.pas = e.marche ? (t.pas ?? 0) + pasDeTemps * R.modeles.pasPnj : 0;
           poserPantin(t.pantin, balancement(t.pas, e.marche));
           t.balance = e.marche;
@@ -1302,6 +1307,21 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
             finirAction(!a.seul);
           }
         }
+      }
+    }
+    // La garde pour rire : le personnage, debout à sa place, fait face au joueur, lève les bras, sautille et change de
+    // jambe avant, puis reprend sa pose. Une nouvelle action sur lui, ou son départ, l'arrête.
+    if (semblantDe) {
+      const s = semblantDe, t = s.tete, c = t.corps, la = !!c && !!t.pantin && tetes.includes(t), i = instantSemblant(s.instant ?? (maintenant - s.debut) / 1000);
+      const sol = (t.yCorps ?? 0) + haut(t.x, t.z);
+      if (!la || actionJouee?.tete === t) semblantDe = null;
+      else if (i.fini) { semblantDe = null; c!.position.set(t.x, sol, t.z); c!.rotation.set(0, t.angle, 0); poserPantin(t.pantin!); }
+      else {
+        const pose = poseSemblant(i);
+        t.angle = Math.atan2(perso.x - t.x, perso.z - t.z);
+        c!.position.set(t.x, sol + pose.haut * HAUTEUR_PERSONNAGE, t.z);
+        orienter(c!, t.angle, pose.penche);
+        poserPantin(t.pantin!, pose.pieces);
       }
     }
     // Le personnage à portée de l'action de lutte du joueur : l'écran montre ou cache son bouton.
@@ -1398,7 +1418,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etatAction: () => {
       const a = actionJouee, quand = a ? a.instant ?? (performance.now() - a.debut) / 1000 : 0, r = a?.releve;
       const temps = (e: EtapeReleve[]) => (r && e.length ? instantReleve(e, quand - r.debut, r.attaquant.depart, POSES_RELEVE).etape : null);
-      return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null,
+      return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null, semblant: semblantDe?.tete.id ?? null,
         modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id) },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - perso.x, corps.position.z - perso.z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
     },
@@ -1407,6 +1427,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (!tete) return;
       replique.textContent = texte; replique.hidden = false; replique.style.transform = 'translate(-999px, -999px)';
       repliqueDe = { tete, fin: performance.now() + ms };
+    },
+    faireSemblant(pnj: string, instant?: number) {
+      const tete = tetes.find((t) => t.id === pnj && t.corps && t.pantin);
+      if (!tete || actionJouee?.tete === tete) return false;
+      semblantDe = { tete, debut: performance.now(), instant };
+      return true;
     },
     regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
     cacher(ids: string[]) {

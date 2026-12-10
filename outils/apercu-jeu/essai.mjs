@@ -27,7 +27,7 @@
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
-//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, puis le relevé des deux) : 1 min
+//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
@@ -1571,8 +1571,11 @@ if (process.env.SAC) {
 // de lui, le bouton « Double jambe » (au-dessus de la barre du bas, au moins 44 px, sur rien d'autre) ; on le touche :
 // l'animation passe par ses moments, les commandes sont figées ; puis le relevé (Corentin, 10/12/2026) : le joueur,
 // appuyé sur le gardien, se relève le premier et reprend la main ; le gardien roule sur le côté, passe à plat ventre,
-// à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout, le
-// gardien dit sa phrase et le joueur peut repartir.
+// à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout.
+// La suite (Corentin, 10/12/2026) : Eric n'a pas de combat : il fait semblant de vouloir lutter (une garde pour rire
+// et sa phrase), le joueur garde la main ; à force, « encore toi ? », puis il est lassé (plus de garde). Malik propose
+// un combat : il dit sa phrase, puis sa fenêtre de combat s'ouvre (coach ou équipe) ; journée finie : il fait semblant.
+// Tengiz, gardien de pont : sa phrase, puis son défi.
 if (process.env.ACTION) {
   const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 5, TOUT_AU_PLUS = 8; // secondes : l'action, puis le joueur a la main, puis tout est fini
   const action = () => p.evaluate(() => window.__monde.etatAction());
@@ -1635,6 +1638,18 @@ if (process.env.ACTION) {
       await p.waitForTimeout(40);
     }
     await geste;
+    // Eric n'a pas de combat : il fait semblant de vouloir lutter. La garde commence dès qu'il est debout, sa phrase
+    // au-dessus de lui ; le joueur a la main pendant ce temps.
+    const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
+    const garde = await action();
+    verifier(garde.semblant === GARDIEN, `Semblant : Eric ne fait pas semblant de vouloir lutter (${JSON.stringify(garde.semblant)})`);
+    verifier(garde.main, 'Semblant : le joueur n\'a pas la main pendant la garde d\'Eric');
+    await p.waitForTimeout(700);
+    const dit = await lireReplique(), enGarde = await action();
+    verifier(enGarde.semblant === GARDIEN && !enGarde.debout.pnj, `Semblant : Eric reste au repos (${JSON.stringify(enGarde.debout)})`);
+    await cliche('action-semblant');
+    await p.waitForFunction(() => !window.__monde.etatAction().semblant, null, { timeout: 8000 }).catch(() => note('Semblant : la garde d\'Eric ne se termine pas'));
+    await p.waitForTimeout(150);
     const apres = await action();
     if (placeMain) { const parti = await etat(); verifier(Math.hypot(parti.x - placeMain.x, parti.z - placeMain.z) > 0.05, `Relevé : le joueur a la main mais ne peut pas bouger (${JSON.stringify(parti)})`); }
     console.log('Action : moments vus', [...phases].join(' → '), '· joueur :', tempsJoueur.join(' → '), '· gardien :', tempsGardien.join(' → '));
@@ -1655,12 +1670,10 @@ if (process.env.ACTION) {
     // Les deux sont debout, droits, à leur place ; le joueur a la main.
     verifier(apres.debout.joueur && apres.debout.pnj, `Relevé : à la fin, quelqu'un n'est pas debout à sa place (${JSON.stringify(apres.debout)})`);
     verifier(apres.main && !apres.releve.attaquant && !apres.releve.defenseur, `Relevé : à la fin, le joueur n'a pas la main (${JSON.stringify(apres)})`);
-    // Le gardien réagit : sa phrase, dans une bulle entière à l'écran.
-    await pause(500);
-    const dit = await p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
-    verifier(dit && /double jambe/i.test(dit.texte), `Action : le gardien ne dit pas sa phrase (${JSON.stringify(dit)})`);
-    verifier(dit?.dedans, 'Action : la phrase du gardien sort de l\'écran');
-    await cliche('action-reaction');
+    // Sa phrase à lui, dans une bulle entière à l'écran (lue pendant la garde).
+    verifier(dit && /laver le sol/i.test(dit.texte), `Semblant : Eric ne dit pas sa phrase (${JSON.stringify(dit)})`);
+    verifier(dit?.dedans, 'Semblant : la phrase d\'Eric sort de l\'écran');
+    console.log('Semblant : Eric dit «', dit?.texte, '»');
     // Le joueur repart : le doigt le déplace de nouveau.
     const fin = await etat();
     await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
@@ -1685,10 +1698,120 @@ if (process.env.ACTION) {
       const dit2 = await p.evaluate(() => document.querySelector('.monde-replique:not([hidden])')?.textContent ?? null);
       verifier(dit2 && dit2 !== dit?.texte, `Action : la phrase ne change pas la deuxième fois (« ${dit2} »)`);
     } else note('Action : pas de bouton pour recommencer');
+    // Encore, et encore : sa troisième phrase, deux fois « encore toi ? » (il prend toujours la garde), puis il est
+    // lassé : une phrase courte, sans la garde. Le joueur garde la main à chaque fois.
+    const suites = [];
+    for (let k = 3; k <= 6; k++) {
+      await p.waitForFunction(() => !window.__monde.etatAction().semblant, null, { timeout: 8000 }).catch(() => {});
+      await va(porte); await pause(300);
+      if (!(await bouton())) { note(`Semblant : pas de bouton pour la ${k}e double jambe`); break; }
+      await p.tap('.monde-action');
+      await p.waitForFunction((n) => window.__monde.etatAction().jouees === n, k, { timeout: 15000 }).catch(() => note(`Semblant : la ${k}e double jambe ne se termine pas`));
+      await p.waitForTimeout(300);
+      const a = await action();
+      suites.push({ texte: a.replique, garde: a.semblant === GARDIEN, main: a.main });
+    }
+    console.log('Semblant : à force,', suites.map((x) => `« ${x.texte} »${x.garde ? '' : ' (sans la garde)'}`).join(' · '));
+    verifier(suites.length === 4 && suites.every((x) => x.texte && x.main), `Semblant : une phrase manque, ou le joueur n'a pas la main (${JSON.stringify(suites)})`);
+    verifier(suites[0]?.garde && !/encore/i.test(suites[0]?.texte ?? ''), 'Semblant : la troisième fois, Eric n\'a pas sa troisième phrase');
+    verifier(/encore/i.test(suites[1]?.texte ?? '') && /encore/i.test(suites[2]?.texte ?? '') && suites[1]?.garde && suites[2]?.garde, 'Semblant : pas de « encore toi ? » après ses phrases');
+    verifier(suites[3] && !suites[3].garde && /Stop|Pouce/.test(suites[3].texte ?? ''), `Semblant : Eric ne se lasse pas (${JSON.stringify(suites[3])})`);
+    if (suites[3] && !suites[3].garde) await cliche('action-lasse');
     // Loin de lui : plus de bouton.
     await va({ x: 4, z: 3 }); await pause(600);
     verifier(!(await bouton()), 'Action : le bouton reste affiché loin du gardien');
     vus.actions = (await action()).jouees;
+  }
+  // ----- Un personnage qui propose un combat : Malik. La double jambe, sa phrase (environ 1,5 s), puis sa fenêtre de
+  // combat, la même que quand on lui parle (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté.
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const attaquer = async (qui, nom) => { // touche le bouton, attend la fin de l'action et du relevé ; rend l'état à ce moment-là
+    await p.waitForFunction((id) => window.__monde.etatAction().cible === id, qui, { timeout: 15000 }).catch(() => note(`Action : ${nom} n'est pas à portée (son modèle 3D est-il chargé ?)`));
+    const bt = await bouton();
+    verifier(bt && new RegExp(nom).test(bt.label ?? ''), `Action : pas de bouton « Double jambe sur ${nom} » (${JSON.stringify(bt)})`);
+    if (!bt) return null;
+    const n = (await action()).jouees;
+    await p.tap('.monde-action');
+    await p.waitForFunction((k) => window.__monde.etatAction().jouees === k + 1, n, { timeout: 15000 }).catch(() => note(`Action : la double jambe sur ${nom} ne se termine pas`));
+    return { t: Date.now(), ...(await action()) };
+  };
+  const ecrireMalik = async (victoires) => {
+    await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const j = (() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; })(); c.malik = { jour: j, victoires: v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, victoires);
+    await p.reload(); await attendreMonde(60000); await pause(1500);
+  };
+  await allerScene('malik');
+  await p.waitForFunction(() => window.__monde.etatAction().modeleJoueur, null, { timeout: 15000 }).catch(() => {});
+  await ecarterMystere('action, Malik'); await passerCartes();
+  const avantMalik = await sauve();
+  const m = await attaquer('club-malik', 'Malik');
+  if (m) {
+    verifier(m.replique && /tapis|à mon tour/i.test(m.replique) && !m.semblant, `Combat : Malik ne dit pas sa phrase d'avant combat (${JSON.stringify(m.replique)}, garde : ${m.semblant})`);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la fenêtre de Malik s\'ouvre avant sa phrase');
+    await cliche('action-malik-phrase');
+    await p.waitForSelector('.monde-carte .mc-choix button[data-action="malik"]', { timeout: 5000 }).catch(() => note('Combat : après la double jambe et sa phrase, la fenêtre de combat de Malik ne s\'ouvre pas'));
+    const delai = Date.now() - m.t;
+    const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)', (l) => l.map((b) => b.dataset.action));
+    console.log(`Combat : Malik dit « ${m.replique} », sa fenêtre s'ouvre ${(delai / 1000).toFixed(2)} s après · choix : ${choix.join(', ')}`);
+    verifier(delai >= 1200 && delai <= 4000, `Combat : la fenêtre de Malik s'ouvre ${delai} ms après sa phrase (attendu : environ 1,5 s)`);
+    verifier(choix.includes('malik') && choix.includes('malikEquipe'), `Combat : la fenêtre de Malik ne garde pas le choix « coach ou équipe » (${choix.join(', ')})`);
+    verifier(!(await p.$('[data-quitter]')), 'Combat : le combat de Malik est lancé sans laisser le choix au joueur');
+    verifier((await action()).main, 'Combat : le joueur n\'a pas la main devant la fenêtre de Malik');
+    await controle('action, fenêtre de Malik'); await cliche('action-malik-fenetre');
+    const apresMalik = await sauve();
+    verifier(apresMalik.dollars === avantMalik.dollars && JSON.stringify(apresMalik.malik) === JSON.stringify(avantMalik.malik), 'Combat : la double jambe sur Malik change les pièces ou son compteur du jour');
+    // La croix : le combat n'est pas lancé, le joueur repart.
+    await p.evaluate(() => [...document.querySelectorAll('.monde-carte .mc-refuser, .monde-carte .monde-croix')].find((b) => !b.hidden && b.offsetParent !== null)?.click()); await pause(400);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la croix ne referme pas la fenêtre de Malik');
+    const ici = await etat();
+    await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
+    const la = await etat();
+    verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, 'Combat : après la fenêtre de Malik, le joueur ne peut pas repartir');
+  }
+  // Sa journée est finie (cinq victoires) : plus de combat. Il fait semblant de vouloir lutter et dit pourquoi ; aucune fenêtre ne s'ouvre.
+  await ecrireMalik(5);
+  await ecarterMystere('action, Malik rincé'); await passerCartes();
+  const rince = await attaquer('club-malik', 'Malik');
+  if (rince) {
+    verifier(rince.semblant === 'club-malik' && /rincé/i.test(rince.replique ?? ''), `Combat : journée finie, Malik ne fait pas semblant en disant pourquoi (${JSON.stringify(rince.replique)}, garde : ${rince.semblant})`);
+    console.log(`Combat : journée finie, Malik dit « ${rince.replique} »`);
+    await p.waitForTimeout(700); await cliche('action-malik-rince');
+    await p.waitForTimeout(2600);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')) && !(await p.$('[data-quitter]')), 'Combat : journée finie, le combat de Malik se lance quand même');
+    verifier((await sauve()).malik?.victoires === 5, 'Combat : journée finie, le compteur de Malik a changé');
+    verifier((await action()).main, 'Combat : journée finie, le joueur n\'a pas la main après la garde de Malik');
+  }
+  // ----- Un gardien de pont : Tengiz. Son défi s'impose quand on arrive devant lui ; on le refuse (petite croix : retour au
+  // début du pont), on revient vers lui pas à pas : dès qu'il est à portée, la double jambe. Sa phrase, puis son défi.
+  await allerScene('equipe-monde-gardien');
+  await ecarterMystere('action, Tengiz'); await passerCartes();
+  const refuser = async () => { const r = await p.$('.monde-carte .mc-refuser'); if (r) { await r.tap(); await pause(500); } };
+  const tengiz = lieux.find((l) => l.id === 'pont-montagne').objets.find((o) => o.id === 'fantome-tengiz');
+  await p.waitForSelector('.monde-carte .mc-choix button[data-action="gardien"]', { timeout: 5000 }).catch(() => {});
+  await refuser();
+  let portee = false;
+  const depart = await etat();
+  for (let k = 0; k <= 40 && !portee; k++) { // du début du pont vers Tengiz, par petits pas
+    const part = k / 40;
+    await p.evaluate(([x, z]) => window.__monde.placer(x, z), [depart.x + (tengiz.porte.x - depart.x) * part, depart.z + (tengiz.porte.z - depart.z) * part]);
+    await p.waitForTimeout(160);
+    if (await p.$('.monde-carte .mc-choix button[data-action="gardien"]')) break; // son défi s'impose avant
+    portee = (await action()).cible === 'fantome-tengiz' && !!(await bouton());
+  }
+  if (!portee) console.log('Combat : Tengiz lance son défi avant que la double jambe soit à portée (son défi s\'impose de plus loin) : pas essayé ici.');
+  else {
+    const avantPont = await sauve();
+    const g = await attaquer('fantome-tengiz', 'Tengiz');
+    if (g) {
+      verifier(g.replique && /gardien|garde/i.test(g.replique) && !g.semblant, `Combat : Tengiz ne dit pas sa phrase d'avant combat (${JSON.stringify(g.replique)})`);
+      await cliche('action-tengiz-phrase');
+      const suite = await p.waitForFunction(() => !!document.querySelector('.monde-carte .mc-choix button[data-action="gardien"], .monde-presentoir, [data-quitter]'), null, { timeout: 6000 }).then(() => true, () => false);
+      const quoi = await p.evaluate(() => (document.querySelector('[data-quitter]') ? 'combat lancé' : document.querySelector('.monde-carte .mc-choix button[data-action="gardien"]') ? `fenêtre du défi (${[...document.querySelectorAll('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)')].map((b) => b.textContent).join(' / ')})` : document.querySelector('.monde-presentoir') ? 'choix du lutteur' : 'rien'));
+      console.log(`Combat : Tengiz dit « ${g.replique} », puis : ${quoi}`);
+      verifier(suite, 'Combat : après la double jambe et sa phrase, le défi de Tengiz ne se lance pas');
+      await p.waitForTimeout(600); await cliche('action-tengiz-suite');
+      const apresPont = await sauve();
+      verifier(apresPont.dollars === avantPont.dollars && JSON.stringify(apresPont.ponts) === JSON.stringify(avantPont.ponts), 'Combat : la double jambe sur Tengiz change les pièces ou ouvre le pont');
+    }
   }
   await bilan();
 }

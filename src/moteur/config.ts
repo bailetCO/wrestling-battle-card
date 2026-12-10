@@ -1785,8 +1785,10 @@ export const REGLES = {
     // leur tenue. `objets` : un objet du décor → son modèle et sa hauteur (mètres du monde) ; `ouverture` : l'angle
     // de sa porte ouverte (radians). `pasPnj` : la cadence du balancement d'un personnage qui se promène (radians
     // par seconde ; il marche lentement). `poidsMax` : le poids d'un fichier, en octets (un test le garde).
-    // `sansModele` : modèles livrés mais non rangés dans le jeu : leur tenue porte le logo d'une marque partenaire
-    // (Nemea, Yalouz) ; Micka n'a pas encore de personnage dans le monde.
+    // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
+    // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
+    // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
+    // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
       joueur: 'cocoach',
       personnages: {
@@ -1798,11 +1800,17 @@ export const REGLES = {
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+        // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
+        'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
+        'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
+        'montagne-yalouz': 'yalouz', 'evenement-yalouz': 'yalouz',
+        'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
       } as Record<string, string>,
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
       pasPnj: 7,
       poidsMax: 150_000,
-      sansModele: ['marwan', 'johnny', 'yalouz', 'yanis', 'micka'],
+      ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
+      sansModele: ['micka'],
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
@@ -1820,25 +1828,68 @@ export const REGLES = {
     // L'action finit au sol : le relevé (plus bas, `releve`) prend la suite.
     // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
     // derrière lui (`derriere`, en tailles), là où il tombe.
-    // `styles` : le style de chaque personnage (sinon `styleDefaut`) ; `reactions` : ce qu'il dit après l'action, selon
-    // son style (les phrases tournent) ; `repliqueMs` : combien de temps sa phrase reste affichée.
-    // `combats` : les personnages pour qui l'action lancera le combat qu'ils proposent, au lieu d'une phrase (prévu,
-    // pas encore branché : voir docs/monde-ouvert/decisions-suite.md).
+    // `repliqueMs` : combien de temps la phrase d'un personnage reste affichée au-dessus de lui.
+    // La suite de l'action (Corentin, 10/12/2026 ; règles : src/moteur/suite-action.ts). Les deux se relèvent, puis :
+    //   - le personnage PROPOSE un combat et il est disponible : il dit une phrase à lui (`suite.phraseMs`), puis son
+    //     combat se lance par le même chemin que son dialogue (sa fenêtre, avec ses choix ; un seul choix : lancé
+    //     tout de suite, `suite.choixDirects`). Seulement si le joueur est resté à moins de `suite.portee` mètres.
+    //   - sinon (pas de combat, ou combat pas disponible) : il FAIT SEMBLANT de vouloir lutter (`semblant`).
+    // `combats.genres` : par sorte de combat, ses phrases d'avant combat et, par raison de refus, la phrase qui dit
+    // pourquoi il ne combat pas ; `combats.phrases` : les phrases d'avant combat propres à un personnage ;
+    // `combats.refusDefaut` : la phrase d'un refus sans phrase à lui.
+    // `semblant` : la garde pour rire. `duree` (secondes), `entree` et `sortie` (le temps de lever et de baisser les
+    // bras), `sauts` (nombre de sautillements), `hauteur` (du sautillement, en tailles), `fentes` (changements de
+    // jambe avant). `phrases` : par modèle (la personne, où qu'elle soit), ses phrases, dans l'ordre ; `defaut` : pour
+    // un personnage sans phrase à lui. Ensuite `encore` fois la variante « encore toi ? » (`encoreToi`), puis il est
+    // lassé (`lasse`) : une phrase courte, sans la pose. Le compte repart quand le joueur change de lieu.
     action: {
       distance: 3.4,
       choisie: 'double-jambe',
       pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
       repliqueMs: 3500,
-      styleDefaut: 'surpris',
-      styles: { 'vestiaire-gardien': 'maitre' } as Record<string, string>,
-      combats: [] as string[],
-      reactions: {
-        maitre: ['Belle double jambe, Coach ! Tu as bien baissé ton centre de gravité. Mais préviens-moi la prochaine fois : je viens de laver le sol.',
-          'Pas mal ! À mon époque, je l’aurais vue venir… Garde la tête haute quand tu entres aux jambes.',
-          'Encore ? Tu vas finir par user le sol du Vestiaire, Coach. Belle attaque quand même.'],
-        surpris: ['Hé ! Je ne m’y attendais pas… Belle attaque, Coach.'],
-      } as Record<string, string[]>,
+      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[] },
+      combats: {
+        genres: {
+          malik: { phrases: ['Ah, tu veux jouer à ça ? Sur le tapis, Coach !', 'Bien tenté ! Maintenant, à mon tour.'],
+            refus: { fini: 'Je suis rincé pour aujourd’hui, Coach… Bon, juste pour rire, alors !' } },
+          gardien: { phrases: ['On ne passe pas comme ça. En garde, Coach !'],
+            refus: { battu: 'Tu es déjà passé, Coach. Celle-là, c’est pour le plaisir !', pasSonTour: 'Chacun son tour, Coach : bats d’abord celui de devant !' } },
+          rival: { phrases: ['Tu oses ? Très bien : réglons ça tout de suite !'], refus: {} },
+          toto: { phrases: ['Hé ! Tu vas voir, sur le tapis !'], refus: { pasEncore: 'Hé, doucement ! Retrouve d’abord ce que j’ai perdu.' } },
+          coureur: { phrases: ['Tu m’as eu ! D’accord, on lutte !'], refus: {} },
+          ile: { phrases: ['Bien vu, Coach : c’est moi aujourd’hui. En garde !'],
+            refus: { battu: 'Tu m’as déjà battu cette semaine ! Bon, pour rire, alors.', pasAujourdhui: 'Pas mon jour, Coach ! Mais regarde ma garde…',
+              dejaJoue: 'Tu as eu ton combat du jour. Reviens demain !', rattrapageFini: 'Tes rattrapages sont joués. À lundi, Coach !' } },
+          avis: { phrases: ['Tu m’as trouvé… Alors on règle ça au tapis !'], refus: { dejaJoue: 'Un combat par jour, Coach. Reviens demain !' } },
+        } as Record<string, { phrases: string[]; refus: Record<string, string> }>,
+        phrases: {
+          'fantome-tengiz': ['Tu attaques un gardien ? En garde, Coach !'],
+          'fantome-pedro': ['Olá ! Tu veux aller au sol ? Allons-y !'],
+          'route-cocoach': ['Belle entrée ! Montre-moi le reste, Coach.'],
+        } as Record<string, string[]>,
+        refusDefaut: 'Pas de combat maintenant, Coach. Mais un petit échauffement, je ne dis pas non !',
+      },
+      semblant: {
+        duree: 2.4, entree: 0.25, sortie: 0.3, sauts: 6, hauteur: 0.035, fentes: 3, encore: 2,
+        phrases: {
+          eric: ['Hé ! Je viens de laver le sol ! Allez, en garde, Coach… doucement, hein.', 'Tu veux lutter ? Attends, je pose mon balai… Voilà. Viens !', 'Garde haute, pieds légers… et on ne salit rien !'],
+          tony: ['Avec ces bras-là, tu es sûr de toi ? Allez, viens !', 'Attention, Coach : je tape sur l’enclume toute la journée !', 'En garde ! … Tu me rends mon marteau, après ?'],
+          resul: ['Hé, ma sacoche ! Tu veux lutter ? Je finis ma tournée après !', 'En garde, Coach ! Le facteur sonne toujours deux fois.', 'Attention : courrier recommandé… dans les jambes !'],
+          coachdavilutte: ['Un combo ? Regarde : gauche, droite… et j’ai oublié la suite !', 'Tu veux un cours particulier ? En garde, Coach !'],
+          jo: ['Hé, pas dans le magasin ! … Bon, juste un échange, alors.', 'Attention, Coach : j’ai tous les buffs sous le comptoir !'],
+          quentin: ['On attaque le champion de la place ? Allez, viens voir !', 'Pas mal ! À mon tour… Je plaisante. Quoique.', 'En garde, Coach ! Devant tout le village, en plus.'],
+          christophe: ['La visite guidée commence par… une garde ! Viens, Coach.', 'Sur le sable, on tombe en douceur. Allez, en garde !'],
+          cocoach: ['Belle entrée aux jambes ! Garde le dos droit… et viens voir !', 'Tu attaques ton coach ? Je note. En garde !'],
+          marwan: ['Approchez, approchez ! Un tour de lutte gratuit, Coach !', 'Hé ! On ne bouscule pas le forain… ou alors on assume !'],
+          johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
+          yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
+          yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+        } as Record<string, string[]>,
+        defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
+        encoreToi: ['Encore toi ? Bon… en garde, une dernière fois !', 'Encore ? Tu ne te fatigues jamais, Coach !'] as string[],
+        lasse: ['Stop, Coach, je n’en peux plus ! On reprend plus tard.', 'Pouce ! Va plutôt essayer ça sur le tapis.'] as string[],
+      },
       actions: {
         'double-jambe': {
           nom: 'Double jambe',

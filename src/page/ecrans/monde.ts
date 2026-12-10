@@ -16,7 +16,8 @@
 
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { actionChoisie, nomAction, reactionDe } from '../../moteur/action-monde';
+import { actionChoisie, nomAction } from '../../moteur/action-monde';
+import { choixDirect, combatLance, suiteAction } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -109,7 +110,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void }
+interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -160,9 +161,11 @@ let miniAFaire: ReadonlySet<string> = new Set(), miniCaches: ReadonlySet<string>
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 // L'action de lutte du joueur (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts) : le personnage à portée
-// (son bouton est affiché), et combien de fois chacun l'a subie depuis l'ouverture du jeu (ses phrases tournent).
+// (son bouton est affiché), et combien de fois chacun l'a subie depuis que le joueur est dans ce lieu (ses phrases
+// tournent, puis il se lasse). `combatAttendu` : le personnage dit sa phrase, son combat va se lancer.
 let cibleAction: string | null = null;
 const actionsSubies = new Map<string, number>();
+let combatAttendu: ReturnType<typeof setTimeout> | null = null;
 let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
 let signature = ''; // ce que montre la petite fenêtre affichée (pour ne la redessiner que si elle change)
 let petite: HTMLElement | null = null; // la petite fenêtre d'interaction (nom, illustration, choix)
@@ -1887,21 +1890,46 @@ function surAction(pnj: string | null) {
   b.textContent = nom;
   b.setAttribute('aria-label', qui ? `${nom} sur ${qui}` : nom);
 }
-// Le joueur touche le bouton : l'action se joue (la scène fige les commandes), puis le personnage réagit selon son style.
-// Prévu, pas encore branché : si sa fenêtre proposait un combat, l'action lancera ce combat (suiteAction).
+// Le joueur touche le bouton : l'action se joue (la scène fige les commandes), les deux se relèvent, puis la suite
+// (règles : src/moteur/suite-action.ts). Le personnage propose un combat et il est disponible : il dit sa phrase, puis
+// son combat se lance par le même chemin que son dialogue. Sinon il fait semblant de vouloir lutter.
 function lancerAction() {
   const pnj = cibleAction, action = actionChoisie();
-  if (!pnj || !enCours || (petite && petiteModale)) return;
+  if (!pnj || !enCours || combatAttendu || (petite && petiteModale)) return;
   if (devantMoi) ecartee = devantMoi.id; // sa fenêtre s'écarte : elle revient quand on s'éloigne puis revient
   oterPetite();
   jouer('pop');
-  const monde = enCours;
+  const monde = enCours, lieu = idLieu;
   void monde.jouerAction(action, pnj).then((ok) => {
-    if (!ok || enCours !== monde) return;
-    const fois = actionsSubies.get(pnj) ?? 0;
+    if (!ok || enCours !== monde || idLieu !== lieu) return;
+    const fois = actionsSubies.get(pnj) ?? 0, c = S.collection, A = REGLES.monde.action;
     actionsSubies.set(pnj, fois + 1);
-    monde.dire(pnj, reactionDe(pnj, fois), REGLES.monde.action.repliqueMs);
+    const s = suiteAction(pnj, { jour: jourDe(), malik: c.malik, ponts: c.ponts, rivalMonde: c.rivalMonde, toto: c.toto, coureur: c.coureur, ileLutteurs: c.ileLutteurs, avis: c.avis }, fois);
+    if (s.suite === 'semblant') {
+      if (s.pose) monde.faireSemblant(pnj);
+      return monde.dire(pnj, s.phrase, A.repliqueMs);
+    }
+    monde.dire(pnj, s.phrase, A.suite.phraseMs);
+    combatAttendu = setTimeout(() => { combatAttendu = null; combatApresAction(monde, lieu, pnj); }, A.suite.phraseMs);
   });
+}
+// Sa phrase est dite : la fenêtre du personnage s'ouvre, comme quand on lui parle (mêmes conditions, mêmes choix :
+// « Commencer avec mon lutteur » / « Faire intervenir mon équipe »). Un seul choix, et c'est le combat : il est lancé
+// tout de suite. Rien ne se lance si le joueur est parti (autre lieu, autre écran, trop loin) ou occupé ailleurs.
+function combatApresAction(monde: Lance, lieu: string, pnj: string) {
+  const b = LIEUX[lieu]?.objets.find((o) => o.id === pnj);
+  if (enCours !== monde || idLieu !== lieu || location.hash !== '#monde' || !b || (petite && petiteModale) || monde.etatAction().enCours) return;
+  const loin = () => { const ou = monde.etat(); return !combatLance(Math.hypot(ou.x - b.x, ou.z - b.z)); };
+  if (loin()) return;
+  ecartee = null;
+  fenetreDe(b);
+  const boutons = [...(petite?.querySelectorAll<HTMLButtonElement>('.mc-choix button:not(.mc-passer):not(.mc-refuser)') ?? [])];
+  if (choixDirect(boutons.map((x) => x.dataset.action))) return boutons[0].click();
+  // Sa fenêtre accompagne le joueur sans le bloquer : s'il s'en va sans choisir, elle se referme.
+  const ouverte = petite, veille = setInterval(() => {
+    if (petite !== ouverte || !ouverte || petiteModale || enCours !== monde) return clearInterval(veille);
+    if (devantMoi?.id !== b.id && loin()) { clearInterval(veille); oterPetite(); }
+  }, 400);
 }
 
 function surDevant(b: Batiment | null) {
@@ -2086,7 +2114,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
-        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),

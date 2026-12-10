@@ -1690,3 +1690,50 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
 - **Départ de la bêta** : le joueur recommence avec une équipe déjà prête et jouable de la série Classique.
 - **Autorisation** : « Dès qu'on est bon je te laisse publier et fusionner. » Vaut pour ce qui précède (compteur,
   fenêtre d'explication, départ de la bêta), une fois vérifié.
+
+## La double jambe lance le combat, ou fait rire ; Marwan, Johnny, Yalouz et Yanis branchés (agent, 10/12/2026)
+
+Deux décisions de Corentin (section précédente), codées ensemble.
+
+**1. La suite de la double jambe** (`src/moteur/suite-action.ts`, `REGLES.monde.action` : `suite`, `combats`, `semblant`).
+- **Personnage qui propose un combat, combat disponible** : la double jambe, les relevés, une phrase à lui (1,5 s), puis
+  **sa fenêtre s'ouvre, comme quand on lui parle** : mêmes conditions, mêmes choix. Deux choix (« avec mon lutteur » /
+  « mon équipe ») : le joueur choisit. Un seul choix, et c'est le combat : lancé tout de suite. Si le personnage a autre
+  chose à dire d'abord (un cadeau, une quête mystère), c'est cette fenêtre qui s'ouvre : rien n'est sauté.
+- **Liste exacte, tirée du code** : Malik ; les gardiens des ponts (Tengiz, Pedro, Bakary, Jasur, Almaz, Kian, Levan,
+  Cocoach de la Route des Nations) ; le Rival ; Toto ; le Coureur ; les cinq fantômes de l'Île des Lutteurs ; le lutteur
+  de l'avis de recherche. Non couverts : le personnage du Défi du jour et les lutteurs du Club (« S'entraîner ») : ils
+  n'ont pas de modèle 3D, et leurs conditions sont côté écran, pas dans les règles.
+- **Combat pas disponible** : rien n'est lancé, aucune récompense, aucun compteur. Il fait semblant de vouloir lutter
+  et sa première phrase dit pourquoi : Malik (journée finie), gardien (déjà battu ; pas encore son tour), Toto (pas
+  encore la troisième rencontre), fantôme de l'île (déjà battu ; pas son jour ; combat du jour joué ; rattrapages
+  finis), avis de recherche (combat du jour joué). Les autres cas : une phrase commune.
+- **Ce qu'on voit vraiment aujourd'hui** : le bouton n'apparaît que près d'un personnage qui a son modèle 3D. Parmi
+  ceux qui combattent, seuls Malik, Tengiz, Pedro et Cocoach en ont un. Et le défi d'un gardien de pont s'impose à
+  3,6 m de lui, avant que la double jambe (3,4 m) soit à portée ; refusé, il renvoie au début du pont. **En pratique,
+  Malik est le seul sur qui la double jambe lance un combat.** Question posée à Corentin pour les gardiens.
+- **Personnage sans combat** : une garde pour rire de 2,4 s (bras levés, sautillements, changement de jambe avant ;
+  `src/monde/poses-semblant.ts`) et une phrase à lui : 2 ou 3 par personne (Eric, Tony, Resul, David, Jo, Quentin,
+  Christophe, Cocoach, Marwan, Johnny, Yalouz, Yanis), écrites sur leur rôle dans le jeu, sans rien inventer sur les
+  vraies personnes. Ensuite deux « encore toi ? », puis il est lassé (phrase courte, plus de garde). Le compte repart
+  quand on change de lieu. Le joueur a la main pendant toute la garde.
+- **Sécurités** : le combat ne se lance pas si le joueur est à plus de 7 m, a changé de lieu ou d'écran, ou a une
+  fenêtre importante ouverte ; pas de deuxième double jambe pendant la phrase d'avant combat ; la fenêtre ouverte par
+  la double jambe se referme si le joueur s'en va.
+- **Remplacé** : les « styles » de réaction (`styles`, `reactions`, « vieux maître », « surpris ») et la liste vide
+  `combats: []`. Les phrases d'Eric sont réécrites pour la garde pour rire.
+- **Tests** : `tests/suite-action.test.ts` (14 tests, un par règle). **Robot** `ACTION=1` : Eric fait semblant
+  (garde vue, phrase à l'écran, le joueur a la main), six doubles jambes de suite (ses trois phrases, deux « encore »,
+  lassé sans la garde) ; Malik : sa phrase, puis sa fenêtre 1,5 à 1,8 s après, avec ses deux choix, pièces et compteur
+  inchangés ; Malik journée finie : il fait semblant, aucune fenêtre. Sans défaut, sans sortie réseau.
+
+**2. Marwan, Johnny, Yalouz, Yanis** : branchés tels quels (`REGLES.monde.modeles`), là où ils apparaissent.
+- Marwan et Johnny : la Boutique (`boutique-evenement`, `boutique-evenement-2`) et le stand Nemea de l'Île d'événement.
+  Yalouz et Yanis : l'Île de la Montagne et le stand Yalouz de l'Île d'événement.
+- **Exception explicite** de Corentin à la règle « pas de logo de tiers » : l'emblème Nemea (Marwan, Johnny) et le
+  monogramme « YZ » (Yalouz, Yanis), **pour ces quatre fichiers seulement** (`ecussonsPartenaires`, gardé par un test).
+- 16 modèles dans le dépôt, 1,52 Mo. Micka reste dehors (aucune place dans le monde).
+
+**Non vérifié** : la double jambe sur un gardien de pont, le Rival, Toto, le Coureur, un fantôme de l'île ou le lutteur
+recherché n'a pas pu être jouée à l'écran (pas de modèle 3D, ou défi qui s'impose avant) : leurs règles sont testées,
+pas leur affichage. Le rendu sur un vrai iPhone (Safari). Photos : dossier de travail de l'agent (`agent-action2/photos/`).
