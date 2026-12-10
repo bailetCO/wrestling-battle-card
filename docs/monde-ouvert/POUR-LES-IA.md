@@ -60,8 +60,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   Vestiaire, le bouton « Double jambe » joue l'action en pantin (1,65 s, elle finit au sol), puis les deux se relèvent par une chaîne de temps
   (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`) et Eric réagit (`src/moteur/action-monde.ts`).
 
-- **Prendre le dos** (10/12/2026) : dans les combats du monde seulement, une attaque aux jambes esquivée fait apparaître 1,5 s un
-  bouton « Prendre le dos +2 » (`REGLES.priseDeDos`, `src/moteur/combat.ts`, `tests/prise-de-dos.test.ts`).
+- **Prendre le dos** (10/12/2026) : dans les combats du monde seulement, une attaque aux jambes esquivée qui donne la Vision de jeu
+  fait apparaître 1,5 s un bouton « Prendre le dos +2 » (l'ordinateur le prend aussi, selon son niveau) (`REGLES.priseDeDos`, `src/moteur/combat.ts`, `tests/prise-de-dos.test.ts`).
 
 - **Maman de Coco** (près de la Maison de Corentin) : chaque jour, un objet perdu par son fils à retrouver sur la carte
   (7 objets, 4 cachettes chacun), à ramasser puis à lui rendre contre 40 pièces et l'objet en souvenir.

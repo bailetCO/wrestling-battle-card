@@ -1168,7 +1168,11 @@ function montrerPriseDeDos() {
     const lignes = S.partie === p ? p.prendreLeDos(Date.now() - (dosFin - D.dureeMs)) : null;
     if (!lignes) return;
     S.tours[S.tours.length - 1]?.lignes.push(...lignes);
-    ecranCombat(); // même tour, récit complété : le score et la case se mettent à jour, sans rejouer l'animation
+    // Ces 2 points font 10 d'écart : la période (ou le combat) vient de finir. Son score est noté, et le tour est
+    // remontré comme un tour tout juste joué, pour passer par la pause de fin de période habituelle.
+    const fini = lignes.some((l) => noterScorePeriode(l)) || p.etat.termine;
+    if (fini) S.toursAnimes = S.tours.length - 1;
+    ecranCombat(); // sinon : même tour, récit complété, le score et la case se mettent à jour sans rejouer l'animation
   });
   zone.append(b);
   dosMinuterie = window.setTimeout(oterPriseDeDos, reste);
@@ -1298,16 +1302,20 @@ export function suite(choixHumain: Choix, choixOrdi: Choix) {
   resoudre(choixHumain, final, change);
 }
 
+// Une ligne du récit qui annonce la fin d'une période : son score est gardé pour l'écran de fin. Rend vrai si c'en est une.
+function noterScorePeriode(l: string): boolean {
+  const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
+  if (m) S.scoresPeriodes.push(S.HUMAIN === 0 ? [Number(m[1]), Number(m[2])] : [Number(m[2]), Number(m[1])]);
+  return !!m;
+}
+
 export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, face?: Face) {
   if (!S.partie || S.partie.etat.termine) return; // un deuxième appui sur une fenêtre déjà jouée, après la fin : sans effet
   const r = S.partie.resoudre(choixHumain, choixOrdi, change, face);
   if (r === 'pileOuFace') return fenetrePileOuFace(choixHumain, choixOrdi, change);
   r.lignes.push(...(S.partie.dosOrdi() ?? [])); // monde ouvert : l'ordinateur qui vient d'esquiver une attaque aux jambes peut prendre le dos
   S.tours.push(r);
-  for (const l of r.lignes) {
-    const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
-    if (m) S.scoresPeriodes.push(S.HUMAIN === 0 ? [Number(m[1]), Number(m[2])] : [Number(m[2]), Number(m[1])]);
-  }
+  for (const l of r.lignes) noterScorePeriode(l);
   fermerFenetre();
   S.enAttente = false;
   ecranCombat();

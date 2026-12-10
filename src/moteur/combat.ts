@@ -551,12 +551,24 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
   }
 }
 
+// Écart de 10 points (supériorité technique) : la période s'arrête (le combat, en combat rapide). Jamais en durée
+// infinie. Rend vrai si elle vient de s'arrêter. Sert à la fin de chaque tour et à la prise de dos (monde ouvert).
+function finParEcart(e: EtatCombat): boolean {
+  const ecart = e.joueurs[0].score - e.joueurs[1].score;
+  if (e.infini || Math.abs(ecart) < REGLES.ecartSuperiorite) return false;
+  const meneur: Joueur = ecart > 0 ? 0 : 1;
+  if (e.rapide) {
+    log(e, `Supériorité technique (${e.joueurs[0].score} - ${e.joueurs[1].score}).`);
+    finirCombat(e, meneur, 'periodes');
+  } else finirPeriode(e, meneur, 'supériorité technique');
+  return true;
+}
+
 // Combat rapide : une seule période, puis mort subite en cas d'égalité.
 function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard, rateTout?: Joueur): EtatCombat {
   const meneur: Joueur = ecart > 0 ? 0 : 1;
-  if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
-    log(e, `Supériorité technique (${e.joueurs[0].score} - ${e.joueurs[1].score}).`);
-    finirCombat(e, meneur, 'periodes');
+  if (finParEcart(e)) {
+    // supériorité technique : le combat est fini
   } else if (e.mortSubite && ecart !== 0) {
     log(e, `Mort subite : ${e.joueurs[meneur].def.nom} marque le premier.`);
     finirCombat(e, meneur, 'periodes');
@@ -590,7 +602,8 @@ export function occasionDos(e: EtatCombat): Joueur | null {
 
 // Le joueur `j` saisit l'occasion, `delaiMs` millisecondes après qu'elle lui a été montrée. À temps
 // (REGLES.priseDeDos.dureeMs) : il marque ; trop tard : rien. Dans les deux cas l'occasion est passée.
-// Sans occasion pour lui, l'état est rendu tel quel. L'écart de 10 points est constaté à la fin du tour suivant.
+// Sans occasion pour lui, l'état est rendu tel quel. Si ces points font 10 d'écart, la période s'arrête tout de
+// suite (réponse de Corentin, 10/12/2026), par la même règle qu'en fin de tour (finParEcart).
 export function prendreLeDos(etat: EtatCombat, j: Joueur, delaiMs: number): EtatCombat {
   if (occasionDos(etat) !== j) return etat;
   const e: EtatCombat = structuredClone(etat);
@@ -599,12 +612,14 @@ export function prendreLeDos(etat: EtatCombat, j: Joueur, delaiMs: number): Etat
   if (!(delaiMs >= 0 && delaiMs <= P.dureeMs)) return e;
   log(e, `${e.joueurs[j].def.nom} passe dans le dos de ${e.joueurs[autre(j)].def.nom} après son esquive.`);
   marquer(e, j, P.points, 'Prise de dos');
+  finParEcart(e);
   return e;
 }
 
-// L'adversaire dirigé par l'ordinateur saisit-il l'occasion ? Aucun tirage tant que sa chance est à 0.
-export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard): boolean {
-  const chance = REGLES.priseDeDos.chanceOrdi;
+// L'adversaire dirigé par l'ordinateur saisit-il l'occasion ? Selon son niveau (REGLES.priseDeDos.chanceOrdi) ;
+// aucun tirage quand il n'a pas l'occasion ou que sa chance est à 0 (niveau facile).
+export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: 'facile' | 'normal' | 'fort'): boolean {
+  const chance = REGLES.priseDeDos.chanceOrdi[niveau] ?? 0;
   return occasionDos(e) === j && chance > 0 && reussit(hasard, chance);
 }
 
@@ -921,7 +936,8 @@ export function jouerTour(
         }
         if (a.id === 'esquive') {
           // L'esquive ne fait pas récupérer, mais peut donner l'initiative quand elle évite une attaque.
-          if (bloque && reussit(hasard, REGLES.esquive.chanceInitiative)) {
+          const vision = bloque && reussit(hasard, REGLES.esquive.chanceInitiative);
+          if (vision) {
             initiativeSuivante[j] = true;
             log(e, `${l.def.nom} esquive et gagne la Vision de jeu pour le prochain tour.`);
           }
@@ -929,8 +945,10 @@ export function jouerTour(
             interdire(o, { actions: ['parade', 'defense'] });
             log(e, `${adv.def.nom} ne pourra ni parer ni défendre au prochain tour.`);
           }
-          // Monde ouvert seulement : une attaque aux jambes esquivée laisse une occasion de prendre le dos.
-          if (bloque && e.monde && REGLES.priseDeDos.actif && REGLES.priseDeDos.attaques.includes(opposee!.id)) {
+          // Monde ouvert seulement : une attaque aux jambes esquivée laisse une occasion de prendre le dos, si
+          // l'esquive a donné la Vision de jeu (le tirage ci-dessus ; `condition` « toujours » : à chaque fois).
+          const PD = REGLES.priseDeDos;
+          if (bloque && e.monde && PD.actif && PD.attaques.includes(opposee!.id) && (vision || PD.condition === 'toujours')) {
             e.occasionDos = { joueur: j, periode: e.periode };
           }
         } else {
@@ -1150,8 +1168,8 @@ export function jouerTour(
     return e;
   }
   if (e.rapide) return finTourRapide(e, ecart, hasard, options.rateTout);
-  if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
-    finirPeriode(e, ecart > 0 ? 0 : 1, 'supériorité technique');
+  if (finParEcart(e)) {
+    // supériorité technique : la période est finie
   } else if (e.tour >= toursPeriode(e)) {
     finirPeriode(e, gagnantPeriode(e, hasard, options.rateTout), 'fin de la période');
   } else {

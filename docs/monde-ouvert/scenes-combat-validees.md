@@ -6,8 +6,8 @@ C'est la référence pour les animations des modèles 3D en combat. Les dessins 
 le texte fait foi.
 
 Règle née de ces scènes (confirmée par Corentin le 10/12/2026, codée) : pour « Attaque aux jambes vs Esquive », dans
-les combats du monde ouvert seulement, Bleu peut prendre le dos et marquer 2 points avec un petit bouton éphémère
-(1,5 s). Détail : `CAHIER_DES_CHARGES.md`, « Prendre le dos après une esquive aux jambes ».
+les combats du monde ouvert seulement, si son esquive lui a donné la Vision de jeu, Bleu peut prendre le dos et
+marquer 2 points avec un petit bouton éphémère (1,5 s). Détail : `CAHIER_DES_CHARGES.md`, « Prendre le dos après une esquive aux jambes ».
 
 ## Attaques réussies
 
@@ -157,7 +157,7 @@ Effet de jeu : Rouge perd 3 d'endurance. Bleu récupère 5 % d'endurance (10 % s
 3. Bleu fait un pas de côté en pivotant : Rouge passe dans le vide.
 4. Rouge finit à quatre pattes, Bleu est déjà retourné vers lui.
 Effet de jeu : Bleu gagne la Vision de jeu 1 fois sur 2. Rouge ne pourra ni parer ni défendre au tour suivant. Pas de récupération.
-Monde ouvert seulement : Bleu a 1,5 s pour toucher le bouton « Prendre le dos » ; s'il le fait, il passe dans le dos de Rouge et marque 2 points (Simple jambe, Double jambe, 1 jambe 2 jambe, versions spéciales comprises).
+Monde ouvert seulement, et seulement si Bleu a gagné la Vision de jeu sur cette esquive (c'est cela, « Bleu bien positionné ») : Bleu a 1,5 s pour toucher le bouton « Prendre le dos » ; s'il le fait, il passe dans le dos de Rouge et marque 2 points (Simple jambe, Double jambe, 1 jambe 2 jambe, versions spéciales comprises). Si Bleu est dirigé par l'ordinateur : jamais au niveau facile, 1 fois sur 3 au niveau normal, 2 fois sur 3 au niveau fort. Si ces 2 points font 10 d'écart, la période s'arrête tout de suite.
 
 ### Attaque en haut du corps vs Esquive
 `def-esquive-haut` · Attaque esquivée · Aucun point · 2 s
