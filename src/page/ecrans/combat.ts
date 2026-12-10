@@ -28,7 +28,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -1469,7 +1469,7 @@ const moiMonde = (lutteur?: string): string | null =>
 export function lancerMalik(lutteur?: string) {
   const p = palierMalik(S.collection.malik, jourDe()), moi = moiMonde(lutteur);
   if (!p || !moi) return;
-  ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
+  ordiImpose = defMalik(p.grade); // sa carte, avec toujours une attaque aux jambes (src/moteur/malik.ts)
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'malik';
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);

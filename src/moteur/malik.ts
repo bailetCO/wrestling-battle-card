@@ -2,8 +2,9 @@
 // Le joueur l'affronte au Tapis de la Maison du club. Chaque victoire rapporte des pièces, jusqu'à
 // `REGLES.malik.parJour` victoires par jour ; une défaite ne compte pas (on peut retenter). Malik est plus fort à
 // chaque victoire de la journée (`paliers`) et repart du premier palier le lendemain.
-import { REGLES } from './config';
+import { ACTIONS, REGLES, avecGrade, trouverLutteur } from './config';
 import type { Niveau } from './ia';
+import type { DefLutteur } from './types';
 
 const M = REGLES.malik;
 
@@ -37,4 +38,18 @@ export function finMalik(e: EtatMalik | undefined, jour: string, gagne: boolean)
   const avant = { jour, victoires: victoiresMalik(e, jour) };
   if (!gagne || avant.victoires >= M.parJour) return { etat: e ?? malikVide(), pieces: 0 };
   return { etat: { jour, victoires: avant.victoires + 1 }, pieces: M.pieces };
+}
+
+/** Malik tel qu'il lutte dans le monde, au niveau de carte `grade` : sa carte de collection, avec toujours une attaque
+ *  aux jambes. Si son deck n'en a pas, sa première attaque devient `REGLES.malik.attaqueJambes` (les trois autres
+ *  actions ne bougent pas : il garde ses quatre familles). La carte de collection, elle, ne change pas. */
+export function defMalik(grade: number): DefLutteur {
+  const def = avecGrade(trouverLutteur(M.carte), grade);
+  const jambes = REGLES.priseDeDos.attaques;
+  if (def.actions.some((a) => jambes.includes(a))) return def;
+  const i = def.actions.findIndex((a) => ACTIONS[a].famille === 'attaque');
+  if (i < 0) return def;
+  const actions = [...def.actions];
+  actions[i] = M.attaqueJambes;
+  return { ...def, actions, actionsPossibles: [...new Set([...actions, ...def.actionsPossibles])] };
 }

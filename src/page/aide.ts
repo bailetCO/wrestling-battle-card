@@ -196,7 +196,7 @@ export interface EtapeGuidee {
 
 export const ETAPES_GUIDEES: EtapeGuidee[] = [
   {
-    ordi: { action: 'attaque_base' }, // Logan n'a plus la Double jambe de base depuis l'équilibrage du 28/11/2026
+    ordi: { action: 'simple_jambe' }, // Logan n'a plus l'Attaque de base (quatre familles, 10/12/2026) ni la Double jambe (28/11/2026)
     conseil: { action: 'defense', speciale: false },
     texte: 'Premier tour ! Logan va attaquer (dans un vrai combat, tu ne verras pas son choix). La <b>Défense bat l\'Attaque</b> : choisis Défense.',
   },

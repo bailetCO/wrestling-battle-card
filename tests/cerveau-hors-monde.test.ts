@@ -2,6 +2,9 @@
 // combats contre l'ordinateur doivent se jouer EXACTEMENT comme avant : mêmes tirages, même récit pour une même graine.
 // Les empreintes ci-dessous ont été relevées AVANT l'arrivée du cerveau (branche monde-ouvert, commit d1317174) :
 // 40 combats par mode et par niveau, joués par la classe Partie (le chemin de l'écran de combat).
+// Relevées de nouveau le 10/12/2026 pour les quatre familles : les cartes tirées dans ces combats ont changé (34 lutteurs
+// ont une autre action de base et une autre endurance), donc le récit aussi. Ni l'ancien ordinateur ni le cerveau n'ont
+// été touchés par ce changement : juste avant lui, les empreintes d'origine passaient encore.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +12,11 @@ import { Partie } from '../src/page/partie';
 import { combatContreOrdi, empreintesHorsMonde } from './outils-rejeu';
 
 const AVANT: Record<string, string> = {
-  'classique-facile': '03ef1aa7', 'classique-normal': 'a296ba8a', 'classique-fort': '36cc7642',
-  'rapide-facile': '717b703c', 'rapide-normal': 'cbea9ec6', 'rapide-fort': 'c7606ddf',
-  'enchainement-facile': 'dd231942', 'enchainement-normal': '57fecc29', 'enchainement-fort': '16dc1e5f',
-  'infini-facile': '5f6f025f', 'infini-normal': 'f55c7555', 'infini-fort': '438a8999',
-  'auto-facile': '84b3bf5b', 'auto-normal': '7ecaf379', 'auto-fort': '4542c5f9',
+  'classique-facile': '4d6b4d2b', 'classique-normal': '9d77e45c', 'classique-fort': '77b11003',
+  'rapide-facile': '37f24229', 'rapide-normal': 'ec66df55', 'rapide-fort': '73aa10c7',
+  'enchainement-facile': '376b1dc0', 'enchainement-normal': '7b508b24', 'enchainement-fort': '72e0b677',
+  'infini-facile': 'ad8166df', 'infini-normal': '895d4d65', 'infini-fort': '5373940f',
+  'auto-facile': '09bc0da9', 'auto-normal': '98f8c45c', 'auto-fort': 'a1cd726b',
 };
 
 test('hors du monde ouvert : 600 combats rejoués à l\'identique d\'avant le cerveau (classique, rapide, Enchaînement, durée infinie, automatique ; 3 niveaux)', () => {

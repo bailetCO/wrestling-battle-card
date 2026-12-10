@@ -29,7 +29,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 
 - Le joueur est un **coach** : il collectionne des cartes de lutteurs (120 lutteurs, plusieurs nations, raretés
   commune → rare → épique → légendaire → Champion du Monde), forme une **équipe de 5** + un coach, et combat.
-- Un **combat** : des actions de lutte (attaque, défense, feinte, contre…) qui coûtent de l'endurance ; on marque
+- Un **combat** : des actions de lutte de quatre familles (attaque, défense, contre, feinte ; chaque carte en a une de
+  chaque) qui coûtent de l'endurance ; on marque
   des points, on peut gagner par **tombé**. Règles complètes : [`CAHIER_DES_CHARGES.md`](../../CAHIER_DES_CHARGES.md).
 - Autour : boosters, fusion des doubles, objets de lutteur (maillot, casque, outil, chaussures), club, clan, pôles,
   quêtes du jour, pass mensuel, tournois, saisons classées, événements (Noël, Nemea…), combats entre amis.
@@ -92,6 +93,11 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`). L'avis de recherche est un combat du monde comme les
   autres (niveaux et expérience ; liste : `REGLES.cartesNiveaux.combats`). Le tapis « Mon équipe » du monde ouvre
   l'équipe du monde ; l'équipe des tournois s'ouvre par son bouton, en bas de cet écran.
+  (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`).
+- **Quatre familles** (10/12/2026) : chaque carte du jeu a quatre actions de base de quatre familles différentes
+  (attaque, défense, contre, feinte). 34 des 120 lutteurs avaient deux attaques : ils en gardent une, l'autre se
+  débloque par la fusion ; leur endurance a été reréglée par simulation. Dans le monde, Malik a toujours une attaque
+  aux jambes (`tests/quatre-familles.test.ts`, `src/moteur/malik.ts`).
 - **Le lutteur dirigé par le jeu** (10/12/2026) : dans les combats du monde, l'adversaire est dirigé par un « cerveau »
   unique (`src/moteur/cerveau.ts`) qui joue chaque tour à blanc avec les vraies règles avant de choisir. Trois niveaux
   tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent

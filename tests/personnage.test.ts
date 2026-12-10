@@ -141,7 +141,7 @@ test('actions (30/11/2026) : choix libre parmi les 15 actions ordinaires, jamais
   // ses autres choix et sa progression gardés.
   const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: ['tour_hanche', 'matraquage', 'relance', 'feinte'], victoires: 12, deblocages: ['cravate', 'parade', 'esquive'] } };
   const r = depuisSauvegarde(ancien);
-  assert.deepEqual(r.personnage!.actions, ['feinte', 'matraquage', 'relance', 'simple_jambe']);
+  assert.deepEqual(r.personnage!.actions, ['relance', 'feinte', 'matraquage', 'simple_jambe']); // la Relance est une action de sa carte depuis les quatre familles (10/12/2026) : gardée en premier
   assert.equal(r.personnage!.victoires, 12);
   assert.deepEqual(r.personnage!.deblocages, ['parade', 'esquive']);
   assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'bras_tire', 'contre']), 3), null);
