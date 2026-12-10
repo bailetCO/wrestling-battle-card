@@ -2556,6 +2556,37 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
   `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-monde.ts`, `sac.ts`, `fin.ts` ; mesure :
   `scripts/simuler-cartes-niveaux.ts` ; tests : `tests/cartes-niveaux.test.ts`.
 
+### La Tour des Champions universitaires (carte USA, New York ; Corentin, 10/12/2026)
+
+Un bâtiment de Midtown (aucun nom ni logo d'une vraie fédération). Son hall propose quatre épreuves. Le joueur y lutte avec
+son lutteur ou une carte de son équipe du monde ; chaque combat donne de l'expérience comme les autres combats du monde.
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour` ; tests : `tests/tour.test.ts`, `tests/tour-montee.test.ts`.
+Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : `scripts/simuler-tour.ts`, `scripts/simuler-montee.ts`).
+
+- **Le tableau des champions** : 5 combats d'affilée, une défaite élimine ; 15 pièces par combat gagné, 150 pour le titre.
+- **Les 30 étages** : un champion des États-Unis tous les 5 étages ; une défaite renvoie au début du palier ;
+  10 pièces par étage, 60 par champion, 300 au sommet.
+- **Sans filet** : on monte sans s'arrêter, l'Endurance ne revient qu'à moitié entre deux combats (jamais moins de la moitié
+  au départ) ; 15 pièces par étage ; le record est gardé.
+- **La grande montée (250 étages)**, inspirée des tours de combat des dessins animés (mécanique seulement, aucun nom repris) :
+  - Un **combat de classement** : gagné, il envoie à l'étage 10, 30 ou 50 selon l'écart de points (0, 4 ou 8 points d'avance).
+    Perdu, il est à refaire.
+  - **Étages 10 à 190** : une victoire fait monter de 10 étages, une défaite en fait descendre 10 (jamais sous l'étage 10).
+    Une victoire rapporte 1 pièce par étage (étage 150 : 150 pièces).
+  - **Étage 100** : la clé d'une chambre, 200 pièces, une seule fois.
+  - **Étage 200** : plus de pièces, on lutte pour la gloire. **10 victoires avant 4 défaites** donnent le droit de défier un
+    maître d'étage ; à la 4e défaite, retour à l'étage 190, compteurs remis à zéro. Plus de **90 jours** sans lutter : retour à
+    l'étage 190 aussi. Chaque victoire a 1 chance sur 4 de donner un objet classique de niveau 1.
+  - **21 maîtres d'étage**, des étages 230 à 250 (des cartes Légendaires, toujours les mêmes ; le dernier est le Légendaire
+    des États-Unis). Battre un maître, c'est prendre son étage ; un maître défie ensuite l'étage au-dessus et ne redescend plus.
+  - **Étage 250** : champion de la tour, 1 000 pièces, une seule fois.
+  - Force des adversaires : ordinateur facile jusqu'à l'étage 90, normal jusqu'à l'étage 229 (cartes de niveau 1 à 3),
+    fort pour les maîtres (cartes de niveau 5).
+- **Les lutteurs de la tour dans les maisons** : six lutteurs américains, un par maison (Club, Boutique, Maison du lutteur,
+  Vestiaire, Forge, École). Chacun dit à quel étage on le trouve et raconte une anecdote. **Une fois par semaine chacun**
+  (du lundi au dimanche, gagné ou perdu), on peut l'affronter, à la force de son étage : 80 pièces pour une victoire, et
+  1 chance sur 4 d'un objet classique de niveau 1. Ils ne sont visibles que si la carte USA est ouverte au joueur.
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un

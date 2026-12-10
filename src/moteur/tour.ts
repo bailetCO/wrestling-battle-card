@@ -9,10 +9,13 @@
 import { LUTTEURS, REGLES } from './config';
 import { creerHasard } from './hasard';
 import type { Niveau } from './ia';
+import { semaineDe } from './maman-coco';
+import { OBJETS_CLASSIQUES, lireObjet } from './objets';
 
-const T = REGLES.tour;
-export type ModeTour = 'tableau' | 'etages' | 'sansFilet';
-export const MODES_TOUR: readonly ModeTour[] = ['tableau', 'etages', 'sansFilet'];
+const T = REGLES.tour, M = T.montee, H = T.habitants;
+const JOUR = /^\d{4}-\d\d-\d\d$/;
+export type ModeTour = 'tableau' | 'etages' | 'sansFilet' | 'montee';
+export const MODES_TOUR: readonly ModeTour[] = ['tableau', 'etages', 'sansFilet', 'montee'];
 
 /**
  * `etage` : le prochain étage à gagner (épreuve des étages) ; `sommet` : le sommet a été atteint ;
@@ -24,7 +27,17 @@ export interface EtatTourChampions {
   etage: number; sommet: boolean;
   tableau: { rang: number; graine: number } | null; titres: number;
   filet: { etage: number; endurance: number; graine: number } | null; record: number;
+  /** La grande montée de 250 étages (absente tant que le joueur ne l'a pas commencée). */
+  montee?: EtatMontee;
+  /** Les lutteurs de la tour croisés dans les maisons : la semaine (son lundi) du dernier combat contre chacun. */
+  duels?: Record<string, string>;
 }
+/**
+ * La grande montée : `etage` : où est le joueur ; `classe` : son combat de classement est gagné ; `v`, `d` : ses
+ * victoires et ses défaites à l'étage 200 ; `maitre` : l'étage dont il est le maître (0 : aucun) ; `chambre` : il a
+ * reçu sa chambre ; `n` : ses combats joués (le tirage des adversaires) ; `vu` : le jour de son dernier combat.
+ */
+export interface EtatMontee { etage: number; classe: boolean; v: number; d: number; maitre: number; chambre: boolean; n: number; vu: string }
 export const tourNeuve = (): EtatTourChampions => ({ etage: 1, sommet: false, tableau: null, titres: 0, filet: null, record: 0 });
 
 const entier = (x: unknown, min: number, max: number): number | null => (typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max ? x : null);
@@ -35,10 +48,18 @@ export function lireTour(x: unknown): EtatTourChampions {
   const rang = t && typeof t === 'object' ? entier(t.rang, 0, T.tableau.tours.length - 1) : null, graineT = t && typeof t === 'object' ? entier(t.graine, 0, 2 ** 31) : null;
   const etF = f && typeof f === 'object' ? entier(f.etage, 1, T.etages) : null, graineF = f && typeof f === 'object' ? entier(f.graine, 0, 2 ** 31) : null;
   const endu = f && typeof f === 'object' && typeof f.endurance === 'number' && Number.isFinite(f.endurance) ? Math.min(1, Math.max(0, f.endurance)) : 1;
+  const m = o.montee as Record<string, unknown> | undefined, etM = m && typeof m === 'object' ? entier(m.etage, 1, M.etages) : null;
+  const montee: EtatMontee | null = m && etM !== null ? {
+    etage: etM, classe: m.classe === true, v: entier(m.v, 0, M.victoires) ?? 0, d: entier(m.d, 0, M.defaites) ?? 0,
+    maitre: entier(m.maitre, M.maitres.de, M.maitres.a) ?? 0, chambre: m.chambre === true, n: entier(m.n, 0, 1e7) ?? 0, vu: typeof m.vu === 'string' && JOUR.test(m.vu) ? m.vu : '',
+  } : null;
+  const connus = new Set<string>(H.liste.map((h) => h.id));
+  const duels = o.duels && typeof o.duels === 'object' ? Object.fromEntries(Object.entries(o.duels as Record<string, unknown>).filter((x): x is [string, string] => connus.has(x[0]) && typeof x[1] === 'string' && JOUR.test(x[1]))) : null;
   return {
     etage: entier(o.etage, 1, T.etages) ?? 1, sommet: o.sommet === true,
     tableau: rang !== null && graineT !== null ? { rang, graine: graineT } : null, titres: entier(o.titres, 0, 1e6) ?? 0,
     filet: etF !== null && graineF !== null ? { etage: etF, endurance: endu, graine: graineF } : null, record: entier(o.record, 0, T.etages) ?? 0,
+    ...(montee ? { montee } : {}), ...(duels && Object.keys(duels).length ? { duels } : {}),
   };
 }
 
@@ -66,6 +87,7 @@ export function adversaireEtage(etage: number, graine: number): string {
 /** Le prochain combat d'une épreuve : son étage, son adversaire, sa force ; au tableau, le nom du tour. */
 export interface DefiTour { mode: ModeTour; etage: number; carte: string; niveau: Niveau; grade: number; boss: boolean; tour: string; endurance: number }
 export function defiTour(e: EtatTourChampions, mode: ModeTour, graineNeuve = 1): DefiTour {
+  if (mode === 'montee') return defiMontee(e);
   if (mode === 'tableau') {
     const t = e.tableau ?? { rang: 0, graine: graineNeuve }, etage = T.tableau.etages[t.rang], f = forceEtage(etage);
     // Au tableau, pas de champion imposé avant la finale : la force est celle de l'étage, le tirage celui du tableau.
@@ -95,14 +117,15 @@ export function abandonnerTour(e: EtatTourChampions, mode: ModeTour): EtatTourCh
   return e;
 }
 
-export interface FinTour { etat: EtatTourChampions; pieces: number; texte: string; fini: boolean }
+export interface FinTour { etat: EtatTourChampions; pieces: number; texte: string; fini: boolean; objet?: string | null }
 const dire = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k}}`, String(x)), t);
 /**
  * La fin d'un combat de la tour. `reste` : la part d'Endurance qu'il reste au lutteur du joueur (de 0 à 1), utile
  * sans filet. Rend le nouvel état, les pièces gagnées, la phrase du résultat, et `fini` (l'épreuve s'arrête là).
  */
-export function finTour(e: EtatTourChampions, mode: ModeTour, gagne: boolean, reste = 1): FinTour {
+export function finTour(e: EtatTourChampions, mode: ModeTour, gagne: boolean, reste = 1, plus: { ecart?: number; jour?: string; tirage?: number } = {}): FinTour {
   const X = T.textes;
+  if (mode === 'montee') return finMontee(e, gagne, plus.ecart ?? 0, plus.jour ?? '', plus.tirage ?? 1);
   if (mode === 'tableau') {
     const t = e.tableau ?? { rang: 0, graine: 1 }, tour = T.tableau.tours[t.rang], dernier = t.rang >= T.tableau.tours.length - 1;
     if (!gagne) return { etat: { ...e, tableau: null }, pieces: 0, texte: dire(X.elimine, { tour }), fini: true };
@@ -138,7 +161,139 @@ export const enduranceDepart = (max: number, part: number): number => Math.max(1
 /** Ce que le hall de la tour affiche pour une épreuve : où en est le joueur. */
 export function resumeTour(e: EtatTourChampions, mode: ModeTour): string {
   const X = T.textes;
+  if (mode === 'montee') return resumeMontee(e);
   if (mode === 'tableau') return dire(X.titres, { n: e.titres });
   if (mode === 'sansFilet') return e.record ? dire(X.record, { n: e.record }) : X.pasDeRecord;
   return e.sommet ? X.sommetAtteint : dire(X.etage, { n: e.etage, total: T.etages });
+}
+
+// ---------- La grande montée (250 étages) ----------
+
+export const monteeNeuve = (): EtatMontee => ({ etage: 1, classe: false, v: 0, d: 0, maitre: 0, chambre: false, n: 0, vu: '' });
+const monteeDe = (e: EtatTourChampions): EtatMontee => e.montee ?? monteeNeuve();
+/** La force d'un adversaire de la grande montée, selon l'étage (un maître d'étage : une Légendaire au plus haut niveau). */
+export function forceMontee(etage: number): { niveau: Niveau; grade: number; rarete: string; maitre: boolean } {
+  if (etage >= M.maitres.de) return { niveau: M.maitres.niveau as Niveau, grade: M.maitres.grade, rarete: M.maitres.rarete, maitre: true };
+  const f = M.forces.find((x) => etage <= x.jusqua) ?? M.forces[M.forces.length - 1];
+  return { niveau: f.niveau as Niveau, grade: f.grade, rarete: f.rarete, maitre: false };
+}
+/** Le maître d'un étage (230 à 250) : toujours le même ; celui du dernier étage est le Légendaire des États-Unis. */
+export function maitreEtage(etage: number): string {
+  const l = LUTTEURS.filter((x) => x.rarete === M.maitres.rarete), usa = l.find((x) => x.nation === T.nationBoss);
+  if (etage >= M.maitres.a && usa) return usa.id;
+  const autres = l.filter((x) => x !== usa);
+  return (autres.length ? autres : l)[(Math.max(M.maitres.de, etage) - M.maitres.de) % (autres.length || l.length)].id;
+}
+/** L'étage du maître que le joueur peut défier maintenant (0 : pas encore). Un maître défie celui de l'étage au-dessus. */
+export function maitreADefier(m: EtatMontee): number {
+  if (m.maitre >= M.maitres.a) return M.maitres.a; // le champion remet son étage en jeu, pour l'honneur
+  if (m.maitre) return m.maitre + 1;
+  return m.classe && m.etage >= M.gloire && m.v >= M.victoires ? M.maitres.de : 0;
+}
+function defiMontee(e: EtatTourChampions): DefiTour {
+  const m = monteeDe(e), X = T.textes, cible = maitreADefier(m);
+  if (cible) { const f = forceMontee(cible); return { mode: 'montee', etage: cible, carte: maitreEtage(cible), niveau: f.niveau, grade: f.grade, boss: true, tour: dire(X.etiquetteMaitre, { n: cible }), endurance: 1 }; }
+  const etage = m.classe ? m.etage : 1, f = forceMontee(etage), choix = LUTTEURS.filter((l) => l.rarete === f.rarete);
+  const carte = (choix.length ? choix : LUTTEURS)[Math.floor(creerHasard(m.n * 977 + etage * 31 + 5)() * (choix.length || LUTTEURS.length))].id;
+  return { mode: 'montee', etage, carte, niveau: f.niveau, grade: f.grade, boss: false, tour: m.classe ? dire(X.etiquetteMontee, { n: etage }) : X.etiquetteClassement, endurance: 1 };
+}
+/** L'objet gagné d'après un tirage (de 0 à 1) : une chance `chance`, parmi les objets classiques du niveau donné. */
+function objetTire(tirage: number, regle: { chance: number; niveau: number }): string | null {
+  if (!(tirage < regle.chance)) return null;
+  const choix = OBJETS_CLASSIQUES.filter((id) => lireObjet(id)?.niveau === regle.niveau);
+  return choix.length ? choix[Math.min(choix.length - 1, Math.floor((tirage / regle.chance) * choix.length))] : null;
+}
+/** L'étage où le combat de classement envoie le joueur, selon son écart de points. */
+export const etageClassement = (ecart: number): number => (M.classement.find((c) => ecart >= c.ecart) ?? M.classement[M.classement.length - 1]).etage;
+/** Les pièces d'une victoire à un étage (aucune à partir de l'étage 200 : on y lutte pour la gloire). */
+export const piecesMontee = (etage: number): number => (etage >= M.gloire ? 0 : Math.round(etage * M.pieces.parEtage));
+/**
+ * La fin d'un combat de la grande montée. `ecart` : les points du joueur moins ceux de l'adversaire ; `jour` : la
+ * date du combat ; `tirage` : un nombre de 0 à 1 pour l'objet (étage 200 et maîtres).
+ */
+export function finMontee(e: EtatTourChampions, gagne: boolean, ecart: number, jour: string, tirage: number): FinTour {
+  const X = T.textes, avant = monteeDe(e), m: EtatMontee = { ...avant, n: avant.n + 1, vu: jour }, rendre = (etat: EtatMontee, pieces: number, texte: string, fini = false, objet: string | null = null): FinTour => ({ etat: { ...e, montee: etat }, pieces, texte, fini, objet });
+  const renvoi = (etat: EtatMontee, debut: string): FinTour => rendre({ ...etat, etage: M.retour, v: 0, d: 0 }, 0, `${debut} ${dire(X.renvoye, { n: M.retour })}`);
+  // Le combat de classement.
+  if (!m.classe) {
+    if (!gagne) return rendre(m, 0, X.classePerdu);
+    const n = etageClassement(ecart), pieces = piecesMontee(n);
+    return rendre({ ...m, classe: true, etage: n }, pieces, dire(X.classe, { n, pieces }));
+  }
+  // Le défi d'un maître d'étage.
+  const cible = maitreADefier(avant);
+  if (cible) {
+    if (!gagne) {
+      if (avant.maitre) return rendre(m, 0, dire(X.maitrePerdu, { n: cible })); // un maître garde son étage
+      const d = m.d + 1;
+      return d >= M.defaites ? renvoi(m, dire(X.maitrePerdu, { n: cible })) : rendre({ ...m, d }, 0, `${dire(X.maitrePerdu, { n: cible })} ${dire(X.gloirePerdu, { d, total: M.defaites })}`);
+    }
+    const objet = objetTire(tirage, M.objet);
+    if (cible >= M.maitres.a) {
+      const pieces = avant.maitre >= M.maitres.a ? 0 : M.pieces.sommet; // la prime du champion : une seule fois
+      return rendre({ ...m, etage: cible, maitre: cible }, pieces, pieces ? dire(X.champion, { pieces }) : dire(X.maitreBattu, { n: cible }), true, objet);
+    }
+    return rendre({ ...m, etage: cible, maitre: cible, v: 0, d: 0 }, 0, dire(X.maitreBattu, { n: cible }), false, objet);
+  }
+  // L'étage 200 : la gloire.
+  if (m.etage >= M.gloire) {
+    if (!gagne) { const d = m.d + 1; return d >= M.defaites ? renvoi(m, dire(X.gloirePerdu, { d, total: M.defaites })) : rendre({ ...m, d }, 0, dire(X.gloirePerdu, { d, total: M.defaites })); }
+    const v = m.v + 1;
+    return rendre({ ...m, v }, 0, `${dire(X.gloireGagne, { v, total: M.victoires })}${v >= M.victoires ? ` ${dire(X.defiPret, { n: M.maitres.de })}` : ''}`, false, objetTire(tirage, M.objet));
+  }
+  // Les étages 1 à 190.
+  if (!gagne) { const n = Math.max(M.plancher, m.etage - M.pas); return rendre({ ...m, etage: n }, 0, dire(n < m.etage ? X.monteePerdu : X.monteePlancher, { de: m.etage, n })); }
+  const n = Math.min(M.gloire, m.etage + M.pas), cle = n >= M.chambre.etage && !m.chambre, pieces = piecesMontee(m.etage) + (cle ? M.chambre.pieces : 0);
+  const texte = [dire(X.monteeGagne, { de: m.etage, n, pieces: piecesMontee(m.etage) }), cle ? dire(X.chambre, { pieces: M.chambre.pieces }) : '', n >= M.gloire ? dire(X.gloire, { v: M.victoires, d: M.defaites }) : ''].filter(Boolean).join(' ');
+  return rendre({ ...m, etage: n, chambre: m.chambre || cle, v: 0, d: 0 }, pieces, texte);
+}
+const joursEntre = (a: string, b: string): number => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+/**
+ * À l'étage 200, il faut lutter au moins une fois tous les `delaiJours` jours : sinon la tour renvoie à l'étage 190
+ * (un maître d'étage garde son étage). Rend le nouvel état et la phrase, ou null si rien ne change.
+ */
+export function absenceMontee(e: EtatTourChampions, jour: string): { etat: EtatTourChampions; texte: string } | null {
+  const m = e.montee;
+  if (!m || m.maitre || m.etage < M.gloire || !JOUR.test(m.vu) || !JOUR.test(jour)) return null;
+  const jours = joursEntre(m.vu, jour);
+  if (jours <= M.delaiJours) return null;
+  return { etat: { ...e, montee: { ...m, etage: M.retour, v: 0, d: 0, vu: jour } }, texte: dire(T.textes.absent, { jours, n: M.retour }) };
+}
+function resumeMontee(e: EtatTourChampions): string {
+  const m = monteeDe(e), X = T.textes;
+  if (!m.classe) return X.classementAFaire;
+  if (m.maitre >= M.maitres.a) return X.etatChampion;
+  if (m.maitre) return dire(X.etatMaitre, { n: m.maitre });
+  return m.etage >= M.gloire ? dire(X.etatGloire, { v: m.v, vt: M.victoires, d: m.d, dt: M.defaites }) : dire(X.etatMontee, { n: m.etage });
+}
+
+// ---------- Les lutteurs de la tour dans les maisons ----------
+
+export type HabitantTour = (typeof H.liste)[number];
+export const HABITANTS_TOUR: readonly HabitantTour[] = H.liste;
+export const habitantTour = (id: string | null | undefined): HabitantTour | null => H.liste.find((h) => h.id === id) ?? null;
+/** Ce qu'il ne faut pas montrer : tous, tant que la carte USA n'est pas ouverte. */
+export const habitantsTourACacher = (carteOuverte: boolean): string[] => (carteOuverte ? [] : H.liste.map((h) => h.id));
+/** Accepte-t-il un combat ? Une fois par semaine (du lundi au dimanche), gagné ou perdu. */
+export const duelTourDisponible = (e: EtatTourChampions | undefined, id: string, jour: string): boolean => !!habitantTour(id) && e?.duels?.[id] !== semaineDe(jour);
+/** Le combat : sa carte, à la force de son étage dans la grande montée. */
+export function defiHabitantTour(id: string): { carte: string; niveau: Niveau; grade: number } | null {
+  const h = habitantTour(id);
+  if (!h) return null;
+  const f = forceMontee(h.etage);
+  return { carte: h.carte, niveau: f.niveau, grade: f.grade };
+}
+/** Ce qu'il dit : son étage, son anecdote, et s'il veut bien lutter cette semaine. */
+export function texteHabitantTour(e: EtatTourChampions | undefined, id: string, jour: string): string {
+  const h = habitantTour(id);
+  if (!h) return '';
+  const X = H.textes;
+  return `${dire(h.etage >= M.maitres.de ? X.maitre : X.etage, { n: h.etage })} ${h.anecdote} ${duelTourDisponible(e, id, jour) ? X.dispo : X.attente}`;
+}
+/** La fin du combat : la semaine est notée (gagné ou perdu). Gagné : des pièces, et parfois un objet (`tirage` : de 0 à 1). */
+export function finDuelTour(e: EtatTourChampions | undefined, id: string, jour: string, gagne: boolean, tirage: number): { etat: EtatTourChampions; pieces: number; objet: string | null } {
+  const etat = e ?? tourNeuve();
+  if (!duelTourDisponible(etat, id, jour)) return { etat, pieces: 0, objet: null };
+  const suite = { ...etat, duels: { ...(etat.duels ?? {}), [id]: semaineDe(jour) } };
+  return gagne ? { etat: suite, pieces: H.pieces, objet: objetTire(tirage, H.objet) } : { etat: suite, pieces: 0, objet: null };
 }

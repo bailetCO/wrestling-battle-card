@@ -1543,11 +1543,12 @@ export const REGLES = {
     lieu: 'tour', batiment: 'usa-tour',
     // Sa place à New York (Midtown, à côté de l'arène ronde) : le centre, la taille, la porte, la place gardée.
     place: { x: -31.5, z: 45, l: 10, p: 8, h: 34, cote: 'sud', libre: [15, 12] },
-    // Son hall : la salle, et ses trois épreuves (un élément chacune ; `mode` : l'épreuve).
+    // Son hall : la salle, et ses quatre épreuves (un élément chacune ; `mode` : l'épreuve).
     hall: { l: 24, p: 20, epreuves: [
       { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5, l: 2.5, p: 0.25, h: 2 },
       { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5, l: 1.9, p: 0.5, h: 1.9 },
       { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5, l: 1.8, p: 0.7, h: 0.6 },
+      { id: 'tour-montee', mode: 'montee', nom: 'Le registre de la grande montée', x: -5, z: 3.5, l: 1.9, p: 0.55, h: 1.4 },
     ], accueil: { id: 'tour-accueil', nom: 'L’hôtesse de la tour', x: 4, z: 4.5 } },
     etages: 30, palier: 5,
     // La force des adversaires, par tranche de 5 étages : la force de l'ordinateur, le niveau de fusion de la carte
@@ -1561,6 +1562,51 @@ export const REGLES = {
       { niveau: 'fort', grade: 3, rarete: 'epique', boss: { niveau: 'fort', grade: 5, rarete: 'legendaire' } },
     ],
     nationBoss: 'usa',
+    // La grande montée (Corentin, 10/12/2026) : 250 étages, sur le modèle des tours de combat des dessins animés.
+    //  - Le premier combat (étage 1) classe le joueur : selon l'écart de points, il est envoyé à un étage plus haut.
+    //  - Jusqu'à l'étage 190 : une victoire fait monter de 10 étages, une défaite en fait descendre de 10 (jamais sous
+    //    l'étage 10). Les pièces d'une victoire grandissent avec l'étage. À l'étage 100 : sa chambre dans la tour.
+    //  - À l'étage 200 : plus de pièces, la gloire (parfois un objet). Il faut `victoires` victoires avant `defaites`
+    //    défaites pour défier un maître d'étage ; sinon, retour à l'étage 190. Sans combat pendant `delaiJours` jours,
+    //    retour à l'étage 190 aussi.
+    //  - Les maîtres d'étage (étages 230 à 250) : des Légendaires. En battre un, c'est prendre son étage ; un maître
+    //    défie directement le maître de l'étage au-dessus. Le dernier étage : champion de la tour.
+    montee: {
+      etages: 250, pas: 10, plancher: 10, gloire: 200, retour: 190,
+      classement: [{ ecart: 8, etage: 50 }, { ecart: 4, etage: 30 }, { ecart: 0, etage: 10 }],
+      victoires: 10, defaites: 4, delaiJours: 90,
+      maitres: { de: 230, a: 250, niveau: 'fort', grade: 5, rarete: 'legendaire' },
+      chambre: { etage: 100, pieces: 200 },
+      pieces: { parEtage: 1, sommet: 1000 }, objet: { chance: 0.25, niveau: 1 },
+      // La force des adversaires : jusqu'à quel étage, la force de l'ordinateur, le niveau de fusion, la rareté.
+      forces: [
+        { jusqua: 40, niveau: 'facile', grade: 1, rarete: 'commune' },
+        { jusqua: 90, niveau: 'facile', grade: 1, rarete: 'rare' },
+        { jusqua: 140, niveau: 'normal', grade: 1, rarete: 'rare' },
+        { jusqua: 190, niveau: 'normal', grade: 2, rarete: 'epique' },
+        { jusqua: 229, niveau: 'normal', grade: 3, rarete: 'epique' },
+      ],
+    },
+    // Les lutteurs de la tour qu'on croise dans les maisons (Corentin, 10/12/2026) : un par maison. Chacun dit à quel
+    // étage de la grande montée on le trouve et raconte une anecdote. Une fois par semaine, il accepte un combat :
+    // des pièces, et parfois un objet. Ils ne se montrent que si la carte USA est ouverte.
+    habitants: {
+      pieces: 80, objet: { chance: 0.25, niveau: 1 },
+      liste: [
+        { id: 'tour-lutteur-club', lieu: 'club', carte: 'usa-5', etage: 60, x: 10.5, z: 7.5, anecdote: 'Mon premier jour, j’ai pris l’ascenseur jusqu’à l’étage 50 avec mon sac sur le dos. Je suis redescendu de dix étages le soir même.' },
+        { id: 'tour-lutteur-boutique', lieu: 'boutique', carte: 'usa-9', etage: 80, x: 6.5, z: 3.5, anecdote: 'À l’étage 80, le public lance des pièces sur le tapis quand le combat lui plaît. J’achète mes chaussures avec.' },
+        { id: 'tour-lutteur-lutteur', lieu: 'lutteur', carte: 'usa-4', etage: 110, x: -5, z: 1.5, anecdote: 'À l’étage 100, on reçoit la clé d’une chambre. La mienne donne sur Central Park : je n’ai jamais aussi mal dormi, à cause de la vue.' },
+        { id: 'tour-lutteur-vestiaire', lieu: 'vestiaire', carte: 'usa-6', etage: 150, x: 5.5, z: -3.5, anecdote: 'Entre les étages 100 et 190, tout le monde se connaît. On se serre la main dans l’ascenseur, on se plaque dix minutes plus tard.' },
+        { id: 'tour-lutteur-forge', lieu: 'forge', carte: 'usa-7', etage: 190, x: -5.5, z: 2.5, anecdote: 'J’ai touché l’étage 200 trois fois. Trois fois, quatre défaites m’ont renvoyé à l’étage 190. La quatrième sera la bonne.' },
+        { id: 'tour-lutteur-ecole', lieu: 'ecole', carte: 'usa', etage: 250, x: 6.5, z: -6, anecdote: 'Là-haut, plus personne ne te paie. Tu luttes pour garder ton étage, et pour le silence qu’il y a au-dessus des nuages.' },
+      ],
+      textes: {
+        etage: 'Tu me trouveras à l’étage {n} de la Tour des Champions.', maitre: 'Je suis maître d’étage : je garde l’étage {n} de la Tour des Champions.',
+        dispo: 'Cette semaine, je veux bien t’affronter ici.', attente: 'On a déjà lutté cette semaine. Reviens la semaine prochaine.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. On se revoit dans la tour. » +{pieces} pièces.', perdu: '{nom} : « Reviens la semaine prochaine, plus fort. »', objet: ' Objet gagné : {objet} !',
+      },
+    },
     pieces: { etage: 10, boss: 60, sommet: 300 },
     // Le tableau : ses 5 tours, la force de chacun (comme l'étage donné de la tour), ses pièces.
     tableau: { tours: ['Premier tour', 'Deuxième tour', 'Quart de finale', 'Demi-finale', 'Finale'], etages: [2, 7, 12, 17, 22], pieces: { combat: 15, titre: 150 } },
@@ -1570,6 +1616,19 @@ export const REGLES = {
       accueil: 'Bienvenue à la Tour des Champions universitaires. Ici, on enchaîne les combats et l’on grimpe d’étage en étage. Choisis ton épreuve.',
       tableau: 'Le tableau : 5 combats d’affilée, comme un tournoi. Une défaite et tu es éliminé : il faut repartir du premier tour.',
       etages: 'Les 30 étages : un combat par étage, un champion tous les 5 étages. Une défaite te fait redescendre au dernier palier.',
+      montee: 'La grande montée : 250 étages. Une victoire te fait monter de 10 étages, une défaite t’en fait descendre de 10. Plus tu es haut, plus une victoire rapporte. À l’étage 200, on ne lutte plus pour les pièces mais pour devenir maître d’étage.',
+      classementAFaire: 'Ton premier combat te classe : gagne largement, et tu commences plus haut.',
+      classe: 'Combat de classement gagné : tu es envoyé à l’étage {n}. +{pieces} pièces.', classePerdu: 'Combat de classement perdu : tu restes à l’étage 1. Retente ta chance.',
+      monteeGagne: 'Victoire à l’étage {de} : tu montes à l’étage {n}. +{pieces} pièces.', monteePerdu: 'Défaite à l’étage {de} : tu redescends à l’étage {n}.', monteePlancher: 'Défaite à l’étage {de} : tu restes à l’étage {n}.',
+      chambre: 'Étage 100 : la tour t’offre ta chambre, et {pieces} pièces de bienvenue.',
+      gloire: 'Te voilà à l’étage 200. Ici, plus de pièces : {v} victoires avant {d} défaites, et tu pourras défier un maître d’étage.',
+      gloireGagne: 'Victoire à l’étage 200 : {v} sur {total}.', gloirePerdu: 'Défaite à l’étage 200 : {d} sur {total}.',
+      defiPret: 'Dix victoires : tu peux défier le maître de l’étage {n}.', renvoye: 'Quatre défaites : tu es renvoyé à l’étage {n}. Remonte !',
+      absent: 'Tu n’as pas lutté depuis {jours} jours : la tour t’a renvoyé à l’étage {n}.',
+      maitreBattu: 'Le maître de l’étage {n} est battu : cet étage est à toi !', maitrePerdu: 'Le maître de l’étage {n} garde son étage.',
+      champion: 'Étage 250 : tu es le champion de la Tour des Champions universitaires ! +{pieces} pièces.',
+      etatMontee: 'Tu es à l’étage {n}.', etatGloire: 'Étage 200 : {v} victoires sur {vt}, {d} défaites sur {dt}.', etatMaitre: 'Tu es maître de l’étage {n}.', etatChampion: 'Tu es le champion de la tour, à l’étage 250.',
+      etiquetteClassement: 'Combat de classement', etiquetteMontee: 'Étage {n} sur 250', etiquetteMaitre: 'Maître de l’étage {n}',
       sansFilet: 'Sans filet : tu montes d’une traite, et ton Endurance ne revient qu’en partie entre deux combats. Une défaite, et c’est le rez-de-chaussée.',
       etage: 'Étage {n} sur {total}', boss: 'Champion de l’étage {n}', sommetAtteint: 'Tu as atteint le sommet de la tour !',
       prochain: 'Prochain combat : {tour} contre {nom}.', record: 'Ton record sans filet : étage {n}.', pasDeRecord: 'Pas encore de record sans filet.',

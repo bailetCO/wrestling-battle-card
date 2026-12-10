@@ -206,7 +206,7 @@ test('Tour des Champions universitaires : un bâtiment de Midtown qui ouvre sur 
   const hall = LIEUX[T.lieu];
   assert.deepEqual(hall.dehors, { lieu: 'newyork', objet: T.batiment });
   // Trois épreuves, chacune avec « Combattre » et « Faire intervenir mon équipe ».
-  assert.deepEqual(T.hall.epreuves.map((e) => e.mode), ['tableau', 'etages', 'sansFilet']);
+  assert.deepEqual(T.hall.epreuves.map((e) => e.mode), ['tableau', 'etages', 'sansFilet', 'montee']);
   for (const e of T.hall.epreuves) {
     const o = hall.objets.find((x) => x.id === e.id)!;
     assert.deepEqual(o.choix!.map((c) => [c.action, c.arg]), [['tourCombat', e.mode], ['tourEquipe', e.mode]]);

@@ -18,7 +18,7 @@ function repris(source: Batiment, e: (typeof V.lieux)[number]): Batiment {
   return { ...source, nom: pose.nom, x: e.x, z: e.z, porte: source.plat && source.rond ? { x: e.x, z: e.z } : pose.porte };
 }
 
-/** Le hall de la Tour des Champions universitaires : l'hôtesse et les trois épreuves. On en ressort à New York. */
+/** Le hall de la Tour des Champions universitaires : l'hôtesse et les quatre épreuves. On en ressort à New York. */
 export function construireHallTour(): Lieu {
   const H = TOUR.hall, X = TOUR.textes;
   const choix = (mode: string) => [{ nom: X.combattre, action: 'tourCombat' as const, arg: mode }, { nom: X.equipe, action: 'tourEquipe' as const, arg: mode }];

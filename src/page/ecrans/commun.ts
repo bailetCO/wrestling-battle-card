@@ -51,7 +51,8 @@ export const S = {
   toto: false, // duel contre Toto en cours (src/moteur/toto.ts)
   coureur: false, // combat contre le personnage d'événement en cours (src/moteur/coureur.ts)
   rivalMonde: false, // combat contre le Rival du monde ouvert en cours (src/moteur/rival.ts)
-  tour: (null) as 'tableau' | 'etages' | 'sansFilet' | null, // combat de la Tour des Champions universitaires en cours : son épreuve (src/moteur/tour.ts)
+  tour: (null) as 'tableau' | 'etages' | 'sansFilet' | 'montee' | null, // combat de la Tour des Champions universitaires en cours : son épreuve (src/moteur/tour.ts)
+  tourDuel: (null) as string | null, // combat contre un lutteur de la tour rencontré dans une maison : son identifiant
   tourSuite: false, // après ce combat de la tour, l'épreuve continue (bouton « Combat suivant »)
   fantomeIle: (null) as number | null, // combat contre un fantôme de l'Île des Lutteurs en cours (son rang, de 0 à 4)
   avis: (false) as boolean, // combat contre le lutteur de l'avis de recherche en cours (monde ouvert)

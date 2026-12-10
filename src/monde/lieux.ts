@@ -6,7 +6,7 @@
 import { idObjetToto, idToto } from '../moteur/toto';
 import { arrondir, circuitTerrain, plateforme } from '../moteur/relief';
 import { TERRAINS } from './terrains';
-import { nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals } from '../moteur';
+import { HABITANTS_TOUR, nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals, trouverLutteur } from '../moteur';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
@@ -404,3 +404,7 @@ for (const [id, t] of Object.entries(TERRAINS)) {
       objet: true, dialogue: { qui: nom, texte: VUES_SOMMETS[id]?.[b.nom] ?? `${b.nom}. D’ici, on voit toute l’île.` } });
   }
 }
+
+// Les lutteurs de la Tour des Champions dans les maisons (Corentin, 10/12/2026 ; règles : src/moteur/tour.ts) : un par
+// maison, au nom de sa carte. Son texte et ses choix sont écrits par l'écran du monde ; cachés tant que la carte USA est fermée.
+for (const h of HABITANTS_TOUR) LIEUX[h.lieu]?.objets.push(perso(h.id, `${trouverLutteur(h.carte).nom}, lutteur de la tour`, h.x, h.z, 'sud', '…'));

@@ -6,10 +6,10 @@ import { LUTTEURS, REGLES, MODES_TOUR, abandonnerTour, adversaireEtage, commence
 const T = REGLES.tour;
 const ordre = ['facile', 'normal', 'fort'];
 
-test('Tour : 30 étages, un champion tous les 5 étages, trois épreuves', () => {
+test('Tour : 30 étages, un champion tous les 5 étages, quatre épreuves', () => {
   assert.equal(T.etages, 30);
   assert.deepEqual([...Array(T.etages)].map((_, i) => i + 1).filter(estBoss), [5, 10, 15, 20, 25, 30]);
-  assert.deepEqual(MODES_TOUR, ['tableau', 'etages', 'sansFilet']);
+  assert.deepEqual(MODES_TOUR, ['tableau', 'etages', 'sansFilet', 'montee']);
   assert.equal(T.tranches.length * T.palier, T.etages);
   assert.equal(T.tableau.tours.length, 5);
   assert.equal(T.tableau.etages.length, 5);

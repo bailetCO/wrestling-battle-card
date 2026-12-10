@@ -246,3 +246,21 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   - **Cartes** : la mini-carte et la Carte en grand dessinent la ville (pâtés de maisons, parc, lacs, Broadway) ; pas de vue « Archipel » en ville.
   - **Caméra en ville** : elle ne recule jamais dans un immeuble ; empêchée de reculer, elle monte et regarde d'en haut (`vueDegagee`, `hauteurVue`).
 - **Reste ouvert** : chiffres de la tour ; images et modèles 3D (page « Pièces à joindre ») ; panneaux « route barrée » sans texte ; habitants et dialogues propres à New York ; la montre et « Y aller » non vérifiés en ville ; ouverture du guichet aux joueurs (décision de Corentin, après la séance iPhone).
+
+### Tour des Champions : la grande montée et les lutteurs des maisons (Corentin, 10/12/2026)
+
+- **Demande** : s'inspirer de la tour de combat d'un dessin animé (règles retrouvées : 251 étages, +10 / −10 étages jusqu'à
+  l'étage 190, prime qui grandit, chambre à l'étage 100, plus d'argent à partir de 200, 10 victoires avant 4 défaites pour
+  défier un maître d'étage, délai de 90 jours, 21 maîtres aux étages 230 à 250). Seule la partie « 10 victoires, 21 maîtres »
+  a été confirmée par une recherche ; le reste vient de la mémoire de Claude. Aucun nom ni personnage repris.
+- **Réponses (QCM)** : on garde les trois épreuves et on ajoute la montée en 4e ; 250 étages ; les lutteurs des maisons :
+  chacun une fois par semaine ; récompense : de l'or, et parfois un objet.
+- **Fait** : 4e épreuve « Le registre de la grande montée » dans le hall ; six lutteurs américains dans les maisons (les
+  mêmes maisons servent à l'archipel et à New York), cachés tant que la carte USA est fermée. Détail des règles : cahier des
+  charges, « La Tour des Champions universitaires ». 24 tests (`tests/tour-montee.test.ts`).
+- **Simulation** (`FORT=1 npx tsx scripts/simuler-montee.ts 200`) : l'étage 200 à la force « ordinateur fort » était presque
+  impossible (1 à 2 % de réussir 10 victoires avant 4 défaites, même pour un expert). Passé à « normal, carte de niveau 3 » :
+  environ 29 % par tentative pour un expert (Légendaire niv. 25), 11 % pour un confirmé, 1 % pour un débutant. **À confirmer.**
+- **Reste** : pas d'illustration propre aux six lutteurs (ils ont le personnage standard du monde) ; la chambre de l'étage 100
+  n'est qu'une prime, pas une pièce à visiter.
+

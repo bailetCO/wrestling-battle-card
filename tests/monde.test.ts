@@ -274,7 +274,7 @@ test('marchand d\'événement : son stand n\'est proposé que pendant l\'événe
 });
 
 test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutique', () => {
-  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement'));
+  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement') && !b.id.startsWith('tour-lutteur')); // le lutteur de la tour n'est pas un marchand
   assert.equal(marchands.length, 4);
   // Un rayon : une partie de la page Boutique, ou (étape C) son présentoir posé sur le monde.
   const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie ?? c.arg ?? c.action));
@@ -349,7 +349,7 @@ test('flèche d\'aide : vers l\'alerte la plus proche, pas quand on est déjà d
 test('École des lutteurs : quatre professeurs, chacun ouvre des règles ou un tutoriel qui existe', () => {
   const ecole = LIEUX.ecole;
   assert.equal(LIEUX.ile.objets.find((b) => b.interieur === 'ecole')?.nom, 'École des lutteurs');
-  const profs = ecole.objets.filter((b) => b.dialogue);
+  const profs = ecole.objets.filter((b) => b.dialogue && !b.id.startsWith('tour-lutteur')); // le lutteur de la tour n'est pas un professeur
   assert.equal(profs.length, 4);
   const TUTOS_COURTS = ['combos', 'enchainement', 'infini', 'arene', 'individuel', 'equipe', 'amis'];
   for (const p of profs) {
