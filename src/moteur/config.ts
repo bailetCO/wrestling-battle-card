@@ -1556,6 +1556,7 @@ export const REGLES = {
         club: '#17396f', lutteur: '#a8683a', boutique: '#c8303f', vestiaire: '#2f7fd0', forge: '#3a3f4a', kiosque: '#d98a1e', port: '#7a5a3a', ecole: '#2f6b4a',
         'competition-tournois': '#c8102e', 'competition-championnat': '#17396f', 'competition-classement': '#b9872a', 'competition-saison': '#2f8f58',
         'sociale-amis': '#2f7fd0', 'sociale-chat': '#d98a1e', 'sociale-createurs': '#7a5cc9', 'forge-enclume': '#3a3f4a',
+        'piste-hall': '#0d6f78', // la borne « Hall WBC » de la piste (src/moteur/hall.ts)
       } as Record<string, string>,
       icones: {
         // Les icônes « monde-… » viennent de la planche du lot monde-icones (outils/importer_icones_monde.py).
@@ -1567,7 +1568,7 @@ export const REGLES = {
         'competition-tournois': 'tournois', 'competition-championnat': 'podium-or', 'competition-classement': 'classement', 'competition-saison': 'saison',
         'sociale-amis': 'combat-amis', 'sociale-chat': 'chat', 'sociale-createurs': 'createur', 'club-bureau': 'stats', 'club-tableau': 'equipe', 'club-tapis': 'equipe',
         'moi-bureau': 'stats', 'moi-tiroir': 'reglages', 'moi-miroir': 'monde-miroir', 'moi-journal': 'monde-journal', 'moi-carnet': 'monde-carnet', 'moi-photo': 'monde-photo',
-        'vestiaire-tenues': 'monde-tenue', 'casier-13': 'cadenas',
+        'vestiaire-tenues': 'monde-tenue', 'casier-13': 'cadenas', 'piste-hall': 'monde-navette',
       } as Record<string, string>,
     },
     avatars: ['lutteur', 'lutteuse'],
@@ -1912,6 +1913,51 @@ export const REGLES = {
     pointsFeinte: 2,
     // Feinte spéciale réussie : +4 au tour suivant si l'attaque ou le contre suivant réussit.
     bonusEnchainementFeinte: 4,
+  },
+
+  // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
+  // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.
+  // Un guichet = une aventure = un mode de jeu. `couleur` / `fonce` : l'enseigne du guichet et de sa fiche ;
+  // `picto` : son pictogramme (dessiné par l'écran, ni drapeau ni logo) ; `code` : les trois lettres du tampon et
+  // de la carte d'embarquement ; `court` : le nom sous le tampon ; `disciplines` : ce qu'on y pratique ;
+  // `ouverte` : on peut y embarquer (une seule aujourd'hui : le monde ouvert de l'archipel de Saint-Barth).
+  hall: {
+    nom: 'Hall WBC',
+    aventures: [
+      { id: 'sbh', nom: 'SBH Adventure', court: 'SBH', code: 'SBH', couleur: '#3fe0d0', fonce: '#0d6f78', picto: 'ile', disciplines: 'Monde ouvert', description: 'Le monde ouvert : l’archipel de Saint-Barth, ses îles, ses ponts et ses lutteurs.', ouverte: true },
+      { id: 'bra', nom: 'JJB do Brazil Adventure', court: 'JJB do Brazil', code: 'JJB', couleur: '#58d07c', fonce: '#14602f', picto: 'ceinture', disciplines: 'Grappling et JJB', description: 'Des combats de grappling et de JJB.', ouverte: false },
+      { id: 'sen', nom: 'Sénégal Adventure', court: 'Sénégal', code: 'SEN', couleur: '#f59a45', fonce: '#7a3a10', picto: 'soleil', disciplines: 'Lutte gréco-romaine et beach wrestling', description: 'De la lutte gréco-romaine et du beach wrestling.', ouverte: false },
+      { id: 'jap', nom: 'Japan Adventure', court: 'Japan', code: 'JPN', couleur: '#ff86a0', fonce: '#7a1c38', picto: 'portique', disciplines: 'Lutte féminine et sumo', description: 'De la lutte féminine et du sumo.', ouverte: false },
+      { id: 'rus', nom: 'Russian Adventure', court: 'Russian', code: 'RUS', couleur: '#b9a2ff', fonce: '#3d2a86', picto: 'octogone', disciplines: 'MMA', description: 'Du MMA.', ouverte: false },
+      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'De la lutte libre et du folk wrestling.', ouverte: false },
+    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean }[],
+    // La carte d'embarquement du guichet ouvert : le vol, la porte, le siège, d'où l'on part et où l'on arrive.
+    vol: { numero: 'WBC 001', porte: 'A1', siege: '1A', depart: 'WBC', nomDepart: 'Hall d’accueil', nomArrivee: 'Île principale, la piste', mode: 'Monde ouvert' },
+    // Ce que disent Darius (le conseil du bas de l'écran) et JARVIS (devant un guichet fermé ; {nom} : l'aventure,
+    // {disciplines} : ce qu'on y pratiquera, {ouverte} : l'aventure où l'on peut partir).
+    textes: {
+      conseilDepart: 'touche le guichet {ouverte} pour partir.',
+      conseilRetour: 'ton vol {ouverte} t’attend au guichet. Glisse ta carte pour repartir.',
+      ferme: 'Rideau baissé, Coach. {nom} se prépare : {disciplines}. Le jour où elle ouvre, son tampon t’attendra ici. En attendant, un vol part : {ouverte}.',
+      bienvenue: 'Bienvenue au Hall WBC, Coach. Voici ton passeport : chaque aventure y pose son tampon. Six guichets, un seul vol aujourd’hui : {ouverte}.',
+      borne: 'Retourner au Hall',
+    },
+    // Les annonces du hall : `aLaUne` annonces officielles du Kit communication (les premières de la liste), plus
+    // les `datees` dernières annonces datées déjà sorties ; `majs` mises à jour résumées ; `luesMax` : ce que la
+    // sauvegarde retient des annonces déjà lues.
+    annonces: { aLaUne: 2, datees: 1, majs: 3, luesMax: 60 },
+    // La piste de l'Île principale (clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
+    // l'eau, entre la rade du Port et la baie du nord). `de` → `a` : l'axe de la piste (m), `large` : sa largeur ;
+    // `avion` : le petit avion posé en début de piste ; `borne` : le petit terminal « Hall WBC » ; `arrivee` : où le
+    // joueur apparaît en venant du hall, à côté de l'avion ; `acces` : le bout de chemin qui relie la borne au
+    // chemin du Port.
+    piste: {
+      de: { x: -37.4, z: -14 }, a: { x: -23.6, z: -6 }, large: 4,
+      avion: { id: 'piste-avion', nom: 'Avion du Hall WBC', x: -34.4, z: -12.2, taille: 3 },
+      borne: { id: 'piste-hall', nom: 'Hall WBC', x: -33.7, z: -6.5, l: 2.4, p: 1.6, h: 2.6 },
+      arrivee: { x: -37.2, z: -8.4 },
+      acces: [[-31.5, 2.4], [-32.4, -1.2], [-33.7, -4.6]] as [number, number][],
+    },
   },
 } as const;
 

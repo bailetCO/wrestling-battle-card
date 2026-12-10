@@ -28,6 +28,7 @@ export * from './objets-rares';
 export * from './corentin';
 export * from './voyage';
 export * from './position';
+export * from './hall';
 export * from './reglement-lutte';
 export * from './ponts';
 export * from './route-nations';

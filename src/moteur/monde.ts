@@ -114,7 +114,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'presentoir' | 'equipe' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
+export type ActionMonde = 'presentoir' | 'equipe' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'hall' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -318,7 +318,7 @@ export function themeFenetre(b: Pick<Batiment, 'id' | 'dialogue' | 'objet' | 'ga
   if (b.gardien || b.fantome || (b.dialogue && !b.objet)) return null; // un personnage
   const F = REGLES.monde.fenetres, id = b.id;
   const matiere: MatiereFenetre = /(^|-)lettres$/.test(id) ? 'lettre' : /coffre$/.test(id) ? 'coffre' : /casier|tenues$/.test(id) ? 'casier'
-    : /navette$|bateau$|(^|-)pont(-|$)|^nations-entree$|^sortie$/.test(id) ? 'ticket' : /panneau$|tableau$|^quetes$/.test(id) || b.objet ? 'bois' : 'enseigne';
+    : /navette$|bateau$|avion$|(^|-)pont(-|$)|^nations-entree$|^sortie$/.test(id) ? 'ticket' : /panneau$|tableau$|^quetes$/.test(id) || b.objet ? 'bois' : 'enseigne';
   return { matiere, couleur: matiere === 'enseigne' ? F.enseignes[id] ?? F.enseigneDefaut : null, icone: F.icones[id] ?? F.icones[matiere] ?? null };
 }
 // Les personnages déjà rencontrés (leur nom complet, rôle compris), gardés dans la sauvegarde.
@@ -371,7 +371,7 @@ export function choixDe(b: Batiment): Choix[] {
 // plein écran pendant un combat (tant que les combats ne sont pas en 3D ; Corentin, 07/12/2026).
 export type AffichageMonde = 'monde' | 'fenetre' | 'plein';
 export function affichageMonde(adresse: string, combat: boolean): AffichageMonde {
-  if (combat) return 'plein';
+  if (combat || adresse === '#hall') return 'plein'; // le Hall d'accueil prend tout l'écran, comme un combat (src/moteur/hall.ts)
   return adresse === '#monde' || adresse === '' || adresse === '#' ? 'monde' : 'fenetre';
 }
 
