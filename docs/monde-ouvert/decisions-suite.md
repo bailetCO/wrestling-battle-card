@@ -1586,3 +1586,14 @@ la sauvegarde : `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-m
 - **Pas fait** : regrouper les skins d'une personne dans la Collection (choix du skin affiché, objets rendus) ; une
   carte gagnée est toujours proposée à « Mon équipe », pas à l'équipe du monde ; niveau visible sur la fiche d'une carte.
 
+
+## La montre connectée : le guide du joueur dans le monde (Corentin, 10/12/2026)
+
+- Constat : les quelque 128 répliques de Darius et Cocoach de l'ancienne version (`src/page/dialogues.ts`) ne se
+  jouent pas dans le monde ; le joueur n'y est pas guidé (pas d'accueil à l'arrivée, conseils qui parlent de menus).
+- Demande de Corentin : un objet « montre connectée » qui sert d'interface de dialogue avec Darius, Cocoach et
+  d'autres personnages, et qui tient le joueur informé.
+- Réponses au QCM : **Darius remet la montre à l'arrivée sur la piste** ; **elle remplace le médaillon de Darius**
+  (JARVIS garde le sien) ; les scènes sont **réécrites pour le monde, sans relecture préalable** (« je te fais
+  confiance, inspire-toi des scénarios de jeu qui marchent et que les joueurs aiment, en gardant le ton WBC, les
+  anecdotes et les infos ») ; peuvent écrire : **JARVIS, les adversaires, les proches, les gardiens des ponts**.
