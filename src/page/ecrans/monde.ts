@@ -14,6 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
+import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
@@ -91,8 +92,8 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[] }) => Lance }
+interface Lance { regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -604,6 +605,21 @@ function agir(c: Choix, titre: string) {
     }
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
+    // La caméra de Corentin : « camera » ou « forme » ouvre la liste, « camera:dos » ou « forme:globe » choisit.
+    case 'vue': {
+      const [quoi, valeur] = (c.arg ?? 'camera').split(':');
+      const vue = S.collection.vueMonde ?? reglagesMondeDefaut();
+      const camera = quoi === 'camera';
+      if (valeur) {
+        const suite: ReglagesMonde = camera ? { ...vue, camera: valeur as ReglagesMonde['camera'] } : { ...vue, forme: valeur as ReglagesMonde['forme'] };
+        S.collection.vueMonde = suite; sauver(S.collection); enCours?.regler(suite); jouer('pop');
+      }
+      const choisi = S.collection.vueMonde ?? vue;
+      const noms: Record<string, string> = camera ? REGLES.monde.camera.noms : REGLES.monde.globe.noms;
+      const liste: readonly string[] = camera ? CAMERAS : FORMES;
+      return ouvrirPetite({ nom: 'Caméra de Corentin', texte: camera ? 'Comment veux-tu voir ton lutteur ? Dans les maisons, la vue reste de haut.' : 'Quelle forme pour le monde ? Tu le verras dès que tu sortiras.',
+        choix: liste.map((v) => ({ nom: `${(camera ? choisi.camera : choisi.forme) === v ? '✅ ' : ''}${noms[v]}`, action: 'vue' as const, arg: `${quoi}:${v}` })), modale: true });
+    }
     case 'son': return void fenetreReglagesSon();
     // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).
     case 'compte': return versionApercu ? ouvrirPetite({ nom: 'Mon compte', texte: 'Dans l’aperçu d’essai, le compte et la sauvegarde en ligne sont coupés : ta partie fictive reste sur ce téléphone.', choix: [], modale: true }) : void fenetreCompte();
@@ -1809,6 +1825,7 @@ function assurerMonde() {
         surLieu: (nom, id) => { nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
         devant: surDevant,
         caches: aCacher(),
+        reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),
       });
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);

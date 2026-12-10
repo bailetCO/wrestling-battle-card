@@ -305,6 +305,8 @@ export const LIEUX: Record<string, Lieu> = {
   corentin: salle('corentin', 'Maison de Corentin', 9, 10, [
     perso('corentin-createur', 'Corentin, le créateur', 2.2, -2.2, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
     perso('papa-maison', 'Papa de Coco', 0, -3.6, 'sud', 'Attends, je filme !'),
+    // La caméra de Corentin (10/12/2026) : le réglage de la vue du monde (src/moteur/camera-suivi.ts).
+    maison('corentin-camera', 'Caméra de Corentin', null, -3.8, 3.4, 0.7, 0.7, 1.5, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Changer la forme du monde', action: 'vue', arg: 'forme' }] }),
   ]),
   bunker: { ...salle('bunker', 'Bunker', 10, 10, [
     perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),

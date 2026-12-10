@@ -69,6 +69,8 @@ await ctx.route('**/*', (r) => {
   sorties.push(r.request().method() + ' ' + u.slice(0, 100));
   return r.abort();
 });
+// CAMERA=1 : le robot essaie la caméra de suivi et le monde en boule (sinon vue de haut, monde plat : le plus rapide).
+if (process.env.CAMERA) await ctx.addInitScript(() => { window.__robotCamera = true; });
 await ctx.addInitScript(() => { window.__robot = true; }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
 const p = await ctx.newPage();
 p.on('pageerror', (e) => { erreurs.push(String(e).slice(0, 200)); if (process.env.PILE) console.error('PILE :', e.stack); });

@@ -922,6 +922,17 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   l'instant la carte modèle `classique-stephan`, à son nom), l'icône des Chaussures de Coco.
 - Aperçu : le bouton « Passer (victoire) » marche aussi pour Toto. Robot : il sait le faire fuir (`totoFuite`).
 
+## Caméra de suivi et monde en boule (Corentin, 10/12/2026)
+- Choix de Corentin après la maquette (https://claude.ai/artifact/EzGEWMiQfM7S8Z88JJG8Fn) : par défaut caméra C (suivi du dos + doigt
+  à droite pour tourner) et monde « petite planète ». Réglage par un objet : la Caméra de Corentin, dans sa maison.
+- Règles sans affichage : `src/moteur/camera-suivi.ts` (tests : `tests/camera-suivi.test.ts`). Affichage : `src/monde/scene.ts`
+  (`courber` : chaque matière descend ses points selon leur distance au joueur ; les grands aplats sont découpés en petits morceaux).
+- Intérieurs : vue de haut, plat. Ponts : « léger » au plus. Les noms et la flèche de guidage suivent la courbure.
+- Robot (`essai.mjs`) : par défaut vue de haut et monde plat (le plus rapide). `CAMERA=1` lui fait essayer la caméra de suivi et la
+  planète. Essai fait une fois le 10/12 sur l'île principale : 0 défaut, 0 erreur.
+- Limites connues : la caméra peut traverser un arbre ou un mur (le lutteur est alors caché) ; pas encore essayé au doigt sur un
+  vrai téléphone ; la mini-carte garde le nord en haut.
+
 ## Les six autres îles agrandies en 1,5 (Corentin, 10/12/2026)
 
 - Îles : Montagne, Compétition, Sociale, Sable, Île des Lutteurs, Île d'événement (toutes celles où l'on marche
