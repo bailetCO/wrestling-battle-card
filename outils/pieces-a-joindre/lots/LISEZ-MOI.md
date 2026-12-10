@@ -75,8 +75,22 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
 - Lot « Île principale, premier essai » (`3d-ile-essai.json`, 10/12/2026) : 8 GLB pour commencer à voir le monde en vrai
   volume : l'aventurier (joueur garçon, d'après sa fiche 4 vues), la Maison du club, cocotier, palmier, tamarinier,
-  cactus, rocher, rocher au cocotier (bunker fermé). Page construite par `construire-3d.py`,
-  https://claude.ai/artifact/B1aTv8eCoL4YGcwGkG3xoi.
+  cactus, rocher. Page construite par `construire-3d.py`, https://claude.ai/artifact/B1aTv8eCoL4YGcwGkG3xoi.
+  Le 10/12 : le rocher au cocotier a quitté ce lot (7 fiches), il est devenu le bunker fermé du lot suivant.
+- Lot « Île principale, suite » (`3d-ile-2.json`, 10/12/2026) : 20 GLB : bunker fermé et ouvert (d'après leurs fiches),
+  table d'orientation, borne et mât du belvédère, balise de sentier, petit avion, éléments de la piste, puis les
+  bâtiments (Maison du lutteur, Boutique, Vestiaire, Forge, Kiosque du Pass, École, Maison de Corentin, port, navette,
+  portique de pont, boîte aux lettres, tableau des quêtes). Bâtiments à 3 000 triangles : plus détaillés que les
+  personnages (demande de Corentin).
+- Lot « Combat 3D, essais » (`3d-combat.json`, 10/12/2026) : 3 fiches pour savoir ce que l'outil sait faire : le lutteur
+  d'essai en 15 pièces articulées, le même avec un squelette et une animation « Garde », puis une prise à deux
+  (« DoubleJambe ») d'après sa planche. Le tapis n'est pas à générer (le jeu le dessine avec `generations/combat-3d/tapis.png`).
+- Lot « Personnages, suite » (`3d-persos-2.json`, 10/12/2026) : 11 personnages qui ont une fiche 4 vues et pas de modèle
+  (joueuse, 4 tenues du joueur, rival, commentateur, arbitre du club, 3 professeurs incognito), même prompt que le lot
+  « Créateurs du monde » (rendu validé par Corentin le 10/12).
+- Une pièce peut finir par « #k/n » (la k-ième des n vues d'une planche, découpée par `construire-3d.py`). Mesurer un
+  GLB reçu (triangles, textures, squelette, animations) : `node outils/pieces-a-joindre/mesurer-glb.mjs fichier.glb`.
+  État de tout ce qui doit exister en 3D : `docs/monde-ouvert/modeles-3d-etat.md`.
 - `beach-summer.json` (07/12/2026) : série **Beach Wrestling Summer** de janvier. D'abord les 5 cadres (Commune, puis les 4 autres qui
   joignent le cadre Commune généré, centre vert #00FF00 à détourer) et le badge, puis 24 personnes × 5 cartes (Commune, Rare, Épique,
   Légendaire, Champion du Monde), une image par fiche. Visages : leurs cartes déjà dans le jeu. Photos de pose `@page/pose-NN.png`

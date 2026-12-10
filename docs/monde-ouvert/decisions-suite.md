@@ -1064,3 +1064,17 @@ catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac
 - Objets rares : proposition non codée de l'agent, à faire choisir : bonus « Sac varié » chez Ludo (A : +50 pièces ; B : choisir un des quatre objets de niveau III ; C : rien).
 - **Hall d'accueil, QCM du 10/12** (maquettes : https://claude.ai/artifact/YSrCtFqiNjUW6LDH6FeEGv) : maquette **3, la scène à toucher + le passeport** (Corentin : « on garde la 1 et la 2 pour plus tard si le jeu fait un carton ») ; au retour dans le jeu, le joueur reprend **là où il était** (premier lancement : dans le hall ; le hall reste accessible) ; du hall à l'Île principale : **un avion sur une piste** (à ajouter sur l'île) ; passeport de coach et tampons : **tout de suite, dans le Sac**.
 - Logos d'action peints (planches générées par Corentin) : découpés par `outils/importer_actions.py` en `public/ui/icones/action-<id>.webp` (23 actions, étoile, spéciale, 4 familles, 4 stats) ; posés sur l'écran « Étoile » de la Forge ; pas encore sur les cartes (à juger : lisibilité en tout petit).
+
+## Modèles 3D : état, lots à envoyer, rendu gardé (10/12/2026)
+- **Constat** : seuls les 16 créateurs et le casier n° 13 avaient été envoyés et livrés (08/12). Le lot de l'île, publié le
+  10/12, n'avait jamais été annoncé sur le fil n° 244. Inventaire complet : `docs/monde-ouvert/modeles-3d-etat.md`.
+- **Qualité** : les modèles livrés sont des volumes de couleur unie assemblés par programme (1 900 triangles, aucun
+  squelette), parce que nos prompts l'exigeaient. Essais côté jeu (aplats, contour, grosse tête, tête illustrée)
+  montrés à Corentin : **il préfère le rendu de base**, validé tel quel. Le code d'essai a été retiré.
+- **Décision de Corentin** : lancer la génération. Lots écrits : `3d-ile-essai.json` (7 fiches, le rocher au cocotier
+  en sort), `3d-ile-2.json` (20), `3d-combat.json` (3 essais), `3d-persos-2.json` (11). Bâtiments à 3 000 triangles.
+- **Choix faits sans lui** : un seul lutteur de combat, que le jeu teint en rouge ou en bleu ; le tapis et la piste
+  sont dessinés par le jeu ; le belvédère est livré en trois petits objets (sa plate-forme change de taille à chaque
+  sommet) ; `construire-3d.py` sait découper une vue d'une planche (« #k/n »).
+- **Pas fait** : compression des GLB (mesurée : 357 Ko → 108 Ko sur un modèle, à brancher avec les 16 créateurs) ;
+  lots des autres îles et des meubles ; aucun code de combat 3D (plan : `docs/monde-ouvert/combat-3d-etat.md`).
