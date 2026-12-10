@@ -582,5 +582,6 @@
   {"id": "monde-toto", "niveau": "toto", "fichier": "generations/monde-createurs/toto.png", "date": "2026-12-10T02:49"},
   {"id": "carte-toto", "niveau": "champion", "fichier": "generations/lutteur-toto/champion.png", "date": "2026-12-10T02:56"},
   {"id": "carte-toto", "niveau": "presentation", "fichier": "generations/lutteur-toto/presentation.png", "date": "2026-12-10T02:58"},
-  {"id": "monde-aldric-sport", "niveau": "aldric-sport", "fichier": "generations/monde-createurs/aldric-sport.png", "date": "2026-12-10T09:23"}
+  {"id": "monde-aldric-sport", "niveau": "aldric-sport", "fichier": "generations/monde-createurs/aldric-sport.png", "date": "2026-12-10T09:23"},
+  {"id": "monde-ameline-sport", "niveau": "ameline-sport", "fichier": "generations/monde-createurs/ameline-sport.png", "date": "2026-12-10T09:26"}
 ]
