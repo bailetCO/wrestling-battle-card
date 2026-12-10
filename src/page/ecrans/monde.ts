@@ -230,7 +230,7 @@ window.addEventListener('pagehide', quitter);
 export function arreterMonde() {
   noterPosition();
   if (enCours) memo = enCours.etat();
-  enCours?.arreter();
+  oterHolo(); enCours?.arreter();
   enCours = null;
   clearTimeout(minuteur);
   petite = null;

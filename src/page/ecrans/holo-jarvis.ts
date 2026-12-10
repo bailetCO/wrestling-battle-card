@@ -2,7 +2,8 @@
 // (un gardien de pont, le rocher du bunker…) avec une bulle qui dit POURQUOI c'est fermé et QUOI faire pour l'ouvrir.
 // La bulle se referme d'un toucher, ou seule après REGLES.monde.fermes.dureeMs. Les textes et les règles :
 // src/moteur/ferme.ts. La scène 3D (scene.ts, `holo`) le garde à côté de l'obstacle quand la caméra bouge ; sur une
-// fenêtre qui couvre le monde (la Carte), il est posé en bas de l'écran (`fixe`).
+// fenêtre qui couvre le monde (la Carte), il est posé en bas de l'écran (`fixe`),
+// par-dessus tout (le bouton rond de JARVIS compris), le temps de sa bulle.
 // Son style est posé ici, avec lui (pas dans style.css) : tout l'hologramme tient dans ce fichier.
 import { REGLES } from '../../moteur/config';
 import type { Ferme } from '../../moteur/ferme';
@@ -12,7 +13,8 @@ const STYLE = `
 .monde-holo { position: absolute; left: 0; top: 0; z-index: 6; display: flex; align-items: flex-end; gap: 6px; margin: 0; padding: 0; border: 0; background: none;
   color: #eaf6ff; font: inherit; text-align: left; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; will-change: transform; }
 .monde-holo.gauche { flex-direction: row-reverse; }
-.monde-holo.fixe { position: fixed; left: 50%; top: auto; bottom: calc(108px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; }
+.monde-holo.fixe { position: fixed; left: 50%; top: auto; bottom: calc(108px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 950; }
+.monde-holo.fixe .mh-bulle { background: #081a34; }
 .monde-holo .mh-jarvis { position: relative; flex: none; width: 54px; animation: mh-apparait .45s ease-out both, mh-clignote 2.6s ease-in-out .45s infinite; transform-origin: 50% 100%; }
 .monde-holo .mh-jarvis img { display: block; width: 100%; height: auto; opacity: .9; filter: drop-shadow(0 0 7px rgba(110, 215, 255, .95)) brightness(1.12) saturate(1.15); }
 .monde-holo .mh-jarvis::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .5;
@@ -81,6 +83,6 @@ export function montrerHolo(f: Ferme, images: string, suivre: SuivreHolo | null,
   e.append(jarvis, bulle);
   e.addEventListener('click', oterHolo);
   holo = e;
-  if (fixe) fixe.append(e); else { suivi = suivre; suivre?.(e, f.pres ?? null); }
+  if (fixe) document.body.append(e); else { suivi = suivre; suivre?.(e, f.pres ?? null); }
   minuterie = window.setTimeout(oterHolo, F.dureeMs);
 }
