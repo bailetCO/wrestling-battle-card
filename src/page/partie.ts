@@ -2,7 +2,7 @@
 // La page appelle ces fonctions ; toutes les règles restent dans src/moteur.
 
 import {
-  apercuInitiative, choixOrdinateur, creerCombat, creerHasard, jouerSequence, jouerTour, reactionOrdinateur, reactionSequence,
+  apercuInitiative, choixOrdinateur, creerCombat, creerHasard, jouerSequence, jouerTour, occasionDos, ordiPrendLeDos, prendreLeDos, reactionOrdinateur, reactionSequence,
   sequenceOrdinateur, trouverLutteur,
   type Choix, type DefLutteur, type EtatCombat, type Face, type Hasard, type IdAction, type Niveau, type OptionsTour, type ResultatSequence, type Sequence,
 } from '../moteur';
@@ -54,8 +54,10 @@ export interface RapportCombat {
   v: 1;
   idHumain: string; idOrdi: string; graine: number; niveau: Niveau;
   defHumain: DefLutteur; defOrdi: DefLutteur;
-  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number; debutant?: boolean };
-  tours: { m: number; h: Choix; o: Choix; f?: Face }[];
+  // `monde` : combat du monde ouvert (règle « Prendre le dos »). `dos` : après ce tour, ce joueur (0 : le joueur,
+  // 1 : l'ordinateur) a pris le dos, `ms` millisecondes après l'apparition du bouton.
+  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number; debutant?: boolean; monde?: boolean };
+  tours: { m: number; h: Choix; o: Choix; f?: Face; dos?: { j: 0 | 1; ms: number } }[];
   sequences: { m: number; h: Sequence; o: Sequence; f: Face[] }[];
 }
 
@@ -78,12 +80,13 @@ export class Partie {
     readonly idHumain: string, readonly idOrdi: string, graine: number,
     readonly niveau: Niveau = 'normal', defHumain?: DefLutteur, readonly script: Choix[] = [], rapide = false,
     defOrdi?: DefLutteur, enchainement = false, infini = false, epuisement?: number,
+    monde = false, // combat lancé depuis le monde ouvert (règle « Prendre le dos ») ; éteint partout ailleurs
   ) {
-    this.etat = creerCombat(defHumain ?? trouverLutteur(idHumain), defOrdi ?? idOrdi, { rapide, enchainement, infini, epuisement });
+    this.etat = creerCombat(defHumain ?? trouverLutteur(idHumain), defOrdi ?? idOrdi, { rapide, enchainement, infini, epuisement, monde });
     this.hasard = new HasardRejouable(graine);
     this.depart = {
       v: 1, idHumain, idOrdi, graine, niveau, defHumain: this.etat.joueurs[HUMAIN].def, defOrdi: this.etat.joueurs[ORDI].def,
-      options: { rapide, enchainement, infini, ...(epuisement !== undefined ? { epuisement } : {}) },
+      options: { rapide, enchainement, infini, ...(epuisement !== undefined ? { epuisement } : {}), ...(monde ? { monde: true } : {}) },
     };
   }
 
@@ -95,11 +98,12 @@ export class Partie {
   // Rejoue un combat à partir de son rapport et rend l'état final.
   static rejouer(r: RapportCombat): EtatCombat {
     const o = r.options;
-    const p = new Partie(r.idHumain, r.idOrdi, r.graine, r.niveau, r.defHumain, [], o.rapide, r.defOrdi, o.enchainement, o.infini, o.epuisement);
+    const p = new Partie(r.idHumain, r.idOrdi, r.graine, r.niveau, r.defHumain, [], o.rapide, r.defOrdi, o.enchainement, o.infini, o.epuisement, !!o.monde);
     if (o.debutant) p.rendreDebutant();
     for (const t of r.tours) {
       p.hasard.revenirA(t.m);
       if (p.resoudre(t.h, t.o, false, t.f) === 'pileOuFace') throw new Error('Rapport incomplet : annonce de pile ou face manquante.');
+      if (t.dos) p.etat = prendreLeDos(p.etat, t.dos.j, t.dos.ms);
     }
     for (const s of r.sequences) {
       p.hasard.revenirA(s.m);
@@ -107,6 +111,23 @@ export class Partie {
     }
     return p.etat;
   }
+
+  // ---------- Prendre le dos (monde ouvert seulement) ----------
+  // Qui peut prendre le dos maintenant : HUMAIN, ORDI ou null (toujours null hors du monde ouvert).
+  occasionDos(): 0 | 1 | null { return occasionDos(this.etat); }
+  // `qui` prend le dos, `ms` millisecondes après l'apparition du bouton. Rend les lignes du récit, ou null (trop tard, pas d'occasion).
+  private dos(qui: 0 | 1, ms: number): string[] | null {
+    const avant = this.etat;
+    this.etat = prendreLeDos(avant, qui, ms);
+    const lignes = this.etat.journal.slice(avant.journal.length);
+    if (!lignes.length) return null;
+    const t = this.rejeu.tours[this.rejeu.tours.length - 1];
+    if (t) t.dos = { j: qui, ms };
+    return lignes;
+  }
+  prendreLeDos(ms: number): string[] | null { return this.dos(HUMAIN, ms); }
+  // L'ordinateur décide tout de suite (REGLES.priseDeDos.chanceOrdi ; à 0, il ne le prend jamais et rien n'est tiré).
+  dosOrdi(): string[] | null { return ordiPrendLeDos(this.etat, ORDI, this.hasard.fn) ? this.dos(ORDI, 0) : null; }
 
   // Le tour en cours suit-il le script ?
   get scripte(): boolean {

@@ -351,6 +351,11 @@ export const REGLES = {
   grosseAttaqueContree: 0.15,
   parade: { perteAttaquant: 3 }, // la Parade bloque l'attaque et fatigue l'attaquant
   esquive: { chanceInitiative: 1 / 2 }, // l'Esquive ne fait pas récupérer, mais peut donner l'initiative
+  // Prendre le dos (Corentin, 10/12/2026) : dans les combats du MONDE OUVERT seulement (`actif` : la règle y est en
+  // service ; ailleurs elle n'existe pas). Quand une attaque aux jambes (`attaques`) est esquivée, celui qui a esquivé
+  // a `dureeMs` millisecondes pour prendre le dos (un bouton éphémère) : `points` points. `chanceOrdi` : la chance que
+  // l'adversaire dirigé par l'ordinateur prenne le dos quand c'est lui qui esquive (0 : jamais, choix prudent).
+  priseDeDos: { actif: true, points: 2, dureeMs: 1500, attaques: ['simple_jambe', 'double_jambe', 'grande_projection'] as IdAction[], chanceOrdi: 0 },
   relance: { pointsSurDefense: 2, partRenvoyee: 1 / 2, pointsSpecialeSansRenvoi: 3 }, // la Relance marque face à une défense, renvoie moitié face à une attaque
   sprawlSurDoubleJambe: 2, // points en plus quand le Sprawl stoppe une Double jambe
   brasTire: { reductionCout: 2 }, // Bras tiré réussi : l'attaque du tour suivant coûte 2 de moins

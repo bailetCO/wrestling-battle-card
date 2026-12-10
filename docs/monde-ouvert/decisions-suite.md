@@ -1416,3 +1416,33 @@ Trois réponses de Corentin au QCM du rapport précédent.
   jambes est retenu **dans le monde ouvert seulement** ; **Darius coach monte en niveau comme un Coach** (expérience
   et +1 % de Force tous les 10 niveaux, 3 % au plus) ; accord pour coder les cartes à niveaux en trois étapes
   (règles et tests, simulation « Mon lutteur reste le plus fort », écrans de l'équipe et rangement doux).
+
+## Prendre le dos après une esquive aux jambes : codé, monde ouvert seulement (Corentin, 10/12/2026)
+
+- **Demande de Corentin** (scène « Attaque aux jambes vs Esquive ») : « Rouge finit à quatre pattes, Bleu est déjà
+  retourné vers lui (possibilité à Bleu de prendre le dos et marquer 2 points (un petit bouton éphémère si Bleu bien
+  positionné)) ». Confirmé : dans le monde ouvert seulement.
+- **Fait.** Quand une Simple jambe, une Double jambe ou un 1 jambe 2 jambe (normal ou spécial) est esquivé dans un
+  combat du monde, celui qui a esquivé voit le bouton « Prendre le dos +2 » pendant 1,5 s, dans la case du tour,
+  juste au-dessus des actions (52 px de haut, rouge au liseré doré comme le bouton « Double jambe » du monde, un
+  liseré qui se vide). Touché à temps : +2, la ligne du récit, le score, l'image du passage arrière (déjà en ligne,
+  aucune nouvelle image). Sinon rien. Les effets de l'Esquive ne changent pas.
+- **Comment un combat du monde se reconnaît.** Il n'y avait pas de drapeau commun (seulement un repère par
+  adversaire : `S.malik`, `S.gardien`…, posé après le lancement). Ajout d'une option explicite `monde`, éteinte par
+  défaut : les sept lanceurs du monde (Malik, Île des Lutteurs, avis de recherche, gardiens, Rival, Toto, Coureur)
+  la lèvent, `lancer` la passe à la Partie, qui la passe au moteur (`creerCombat(…, { monde: true })`). Hors du
+  monde, l'état du combat et son rapport n'ont aucun champ en plus : tout reste strictement identique.
+- **Choix prudents, à confirmer par Corentin** (questions posées en QCM) :
+  1. « Si Bleu bien positionné » : retenu le plus simple, l'occasion existe à chaque esquive aux jambes réussie.
+  2. L'adversaire dirigé par l'ordinateur ne prend pas le dos (`REGLES.priseDeDos.chanceOrdi` à 0).
+  3. Les 2 points comptent tout de suite, mais l'écart de 10 points n'est constaté qu'à la fin du tour suivant ;
+     pas d'occasion quand le tour a fini la période ou le combat.
+- **Constat utile** : Malik (German suplex, Défense, Matraquage, Contre) n'a aucune attaque aux jambes : le bouton
+  n'apparaît jamais contre lui. Il apparaît contre le Rival (1 jambe 2 jambe), et contre tout adversaire du monde qui
+  a une Simple jambe, une Double jambe ou un 1 jambe 2 jambe, à condition que le lutteur du joueur ait l'Esquive.
+- **Chiffres** : `REGLES.priseDeDos`. **Règle** : `src/moteur/combat.ts`. **Tests** : `tests/prise-de-dos.test.ts`
+  (23 tests : occasion dans le monde seulement et sur attaque aux jambes esquivée seulement, +2 si saisie, rien si
+  délai passé, rien hors du monde, combat rejoué à l'identique).
+- **Vu à l'écran** (aperçu local, 390 × 844, réseau bloqué, combat contre le Rival avec une carte qui a l'Esquive) :
+  le bouton apparaît, disparaît seul après le délai sans rien changer au score ; touché, le score passe de 0 à 2 et le
+  récit ajoute « marque 2 points · il passe dans le dos après son esquive ».

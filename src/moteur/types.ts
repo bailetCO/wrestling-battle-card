@@ -137,6 +137,9 @@ export interface EtatCombat {
   infini?: boolean; // durée infinie : pas de périodes ni d'écart, fin par tombé (ou abandon)
   epuisementDes?: number; // durée infinie : tour à partir duquel 3 tours sans action possible = tombé
   derniersChoix?: [Choix, Choix]; // les actions réellement jouées au dernier tour (Lutte si remplacée)
+  // Monde ouvert (10/12/2026). Absents partout ailleurs : les autres combats gardent exactement le même état.
+  monde?: boolean; // combat lancé depuis le monde ouvert (règle « Prendre le dos », REGLES.priseDeDos)
+  occasionDos?: { joueur: Joueur; periode: number }; // ce joueur vient d'esquiver une attaque aux jambes : il peut prendre le dos
 }
 
 export interface OptionsTour {
