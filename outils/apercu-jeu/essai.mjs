@@ -26,6 +26,7 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
+//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire) : 1 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
@@ -1513,6 +1514,89 @@ if (process.env.SAC) {
   if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length >= 1, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
   const b2 = await gagner('carte-gagnee-club', 'clubMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const tous = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== c.equipe.coach && !id.startsWith('personnage')); c.equipe.lutteurs = tous.slice(0, 5); c.club = tous.slice(5, 6); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
   if (b2) verifier(dans(b2.apres.club, b2.avant.club).length >= 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
+  await bilan();
+}
+
+// ACTION=1 : l'action de lutte du joueur (Corentin, 10/12/2026). Au Vestiaire : loin du gardien, pas de bouton ; près
+// de lui, le bouton « Double jambe » (au-dessus de la barre du bas, au moins 44 px, sur rien d'autre) ; on le touche :
+// l'animation passe par ses moments, les commandes sont figées, puis elle finit, le gardien dit sa phrase et le
+// joueur peut repartir.
+if (process.env.ACTION) {
+  const GARDIEN = 'vestiaire-gardien', DUREE = 2.5;
+  const action = () => p.evaluate(() => window.__monde.etatAction());
+  const bouton = () => p.evaluate(() => { const b = document.querySelector('.monde-action'); if (!b || b.hidden || b.offsetParent === null) return null; const r = b.getBoundingClientRect(); return { texte: b.textContent, label: b.getAttribute('aria-label'), x: r.left, y: r.top, l: r.width, h: r.height, bas: r.bottom, droite: r.right }; });
+  const cdp = await ctx.newCDPSession(p);
+  const glisser = async (x0, y0, x1, y1) => { // un doigt qui glisse (0,6 s), sans les pauses du robot
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+    for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 6, y: y0 + (y1 - y0) * i / 6 }] }); await p.waitForTimeout(100); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await allerScene('vestiaire');
+  await p.waitForFunction(() => window.__monde.etatAction().modeleJoueur, null, { timeout: 15000 }).catch(() => note('Action : le modèle 3D du joueur ne se charge pas'));
+  // Loin du gardien : pas de bouton.
+  await va({ x: 4, z: 3 }); await pause(600);
+  verifier(!(await bouton()) && !(await action()).cible, 'Action : le bouton est affiché loin du gardien');
+  // Près de lui : le bouton, à part de sa fenêtre.
+  const porte = (await p.evaluate((id) => window.__porte?.(id) ?? null, GARDIEN)) ?? lieux.find((l) => l.id === 'vestiaire').objets.find((o) => o.id === GARDIEN).porte;
+  await va(porte); await pause(600);
+  await ecarterMystere('action'); await passerCartes();
+  if (!(await carte())) { await va({ x: 4, z: 3 }); await va(porte); await pause(600); }
+  await p.waitForFunction(() => window.__monde.etatAction().cible, null, { timeout: 15000 }).catch(() => note('Action : le gardien n\'est pas à portée (son modèle 3D est-il chargé ?)'));
+  await pause(300);
+  const b = await bouton();
+  verifier(b, 'Action : pas de bouton « Double jambe » près du gardien');
+  if (b) {
+    verifier(b.texte === 'Double jambe' && /Eric/.test(b.label ?? ''), `Action : mauvais bouton (« ${b.texte} », « ${b.label} »)`);
+    verifier(b.l >= 44 && b.h >= 44, `Action : bouton de moins de 44 px (${Math.round(b.l)}×${Math.round(b.h)})`);
+    verifier(b.x >= 0 && b.droite <= L && b.y >= 0 && b.bas <= H, 'Action : le bouton sort de l\'écran');
+    const dessus = await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(); return [...document.querySelectorAll('.monde-dock, .monde-carte, .monde-bulle, .monde-objectif, .monde-plan, .monde-gain, .monde-sauve, .monde-darius, .monde-aide')].filter((e) => !e.hidden && e.offsetParent !== null).filter((e) => { const q = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map((e) => e.className); });
+    verifier(!dessus.length, `Action : le bouton chevauche ${dessus.join(', ')}`);
+    verifier(await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(), d = document.querySelector('.monde-dock').getBoundingClientRect(); return r.bottom <= d.top; }), 'Action : le bouton n\'est pas au-dessus de la barre du bas');
+    verifier((await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.length)) <= 2, 'Action : la fenêtre du gardien a plus de deux choix');
+    await controle('action, bouton'); await cliche('action-bouton');
+    const avant = await etat(), t0 = Date.now();
+    await p.tap('.monde-action');
+    await p.waitForFunction(() => window.__monde.etatAction().enCours === 'double-jambe', null, { timeout: 3000 }).catch(() => note('Action : toucher le bouton ne lance pas la double jambe'));
+    verifier(!(await bouton()), 'Action : le bouton reste affiché pendant l\'animation');
+    verifier(!(await carte()), 'Action : la fenêtre du gardien reste ouverte pendant l\'animation');
+    // Commandes figées : un doigt qui glisse ne déplace pas le joueur.
+    await glisser(195, 600, 265, 520);
+    const pendant = await etat();
+    verifier(Math.abs(pendant.x - avant.x) < 0.01 && Math.abs(pendant.z - avant.z) < 0.01, `Action : le joueur se déplace pendant l'animation (${JSON.stringify(pendant)})`);
+    const phases = new Set();
+    for (let i = 0; i < 80; i++) { const a = await action(); if (!a.enCours) break; if (a.phase) phases.add(a.phase); await p.waitForTimeout(60); }
+    const duree = (Date.now() - t0) / 1000, apres = await action();
+    console.log('Action : moments vus', [...phases].join(' → '), '· durée', duree.toFixed(2), 's · état', JSON.stringify(apres));
+    verifier(!apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
+    verifier(phases.has('sol') && phases.has('releve') && phases.size >= 3, `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`);
+    verifier(duree >= DUREE - 0.1 && duree <= DUREE + 1.5, `Action : durée de ${duree.toFixed(2)} s au lieu d'environ ${DUREE} s`);
+    // Le gardien réagit : sa phrase, dans une bulle entière à l'écran.
+    await pause(500);
+    const dit = await p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
+    verifier(dit && /double jambe/i.test(dit.texte), `Action : le gardien ne dit pas sa phrase (${JSON.stringify(dit)})`);
+    verifier(dit?.dedans, 'Action : la phrase du gardien sort de l\'écran');
+    await cliche('action-reaction');
+    const fin = await etat();
+    verifier(Math.abs(fin.x - avant.x) < 0.01 && Math.abs(fin.z - avant.z) < 0.01, `Action : le joueur n'est pas revenu à sa place (${JSON.stringify(fin)})`);
+    verifier(await bouton(), 'Action : le bouton ne revient pas après l\'animation');
+    // Le joueur repart : le doigt le déplace de nouveau.
+    await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
+    const reparti = await etat();
+    verifier(Math.hypot(reparti.x - fin.x, reparti.z - fin.z) > 0.05, `Action : le joueur ne peut pas repartir (${JSON.stringify(reparti)})`);
+    // Une deuxième fois : une autre phrase.
+    await va(porte); await pause(400);
+    if (await bouton()) {
+      await p.tap('.monde-action');
+      await p.waitForFunction(() => window.__monde.etatAction().jouees === 2, null, { timeout: 8000 }).catch(() => note('Action : la deuxième double jambe ne se termine pas'));
+      await pause(400);
+      const dit2 = await p.evaluate(() => document.querySelector('.monde-replique:not([hidden])')?.textContent ?? null);
+      verifier(dit2 && dit2 !== dit?.texte, `Action : la phrase ne change pas la deuxième fois (« ${dit2} »)`);
+    } else note('Action : pas de bouton pour recommencer');
+    // Loin de lui : plus de bouton.
+    await va({ x: 4, z: 3 }); await pause(600);
+    verifier(!(await bouton()), 'Action : le bouton reste affiché loin du gardien');
+    vus.actions = (await action()).jouees;
+  }
   await bilan();
 }
 

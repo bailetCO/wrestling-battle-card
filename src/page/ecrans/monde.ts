@@ -16,6 +16,7 @@
 
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { actionChoisie, nomAction, reactionDe } from '../../moteur/action-monde';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -102,8 +103,8 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
+interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -152,6 +153,10 @@ let defiIle: number | null = null; // le fantôme de l'Île des Lutteurs dont le
 let miniAFaire: ReadonlySet<string> = new Set(), miniCaches: ReadonlySet<string> = new Set();
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
+// L'action de lutte du joueur (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts) : le personnage à portée
+// (son bouton est affiché), et combien de fois chacun l'a subie depuis l'ouverture du jeu (ses phrases tournent).
+let cibleAction: string | null = null;
+const actionsSubies = new Map<string, number>();
 let ecartee: string | null = null; // sa petite fenêtre, fermée par la croix : elle revient quand on s'éloigne puis revient
 let signature = ''; // ce que montre la petite fenêtre affichée (pour ne la redessiner que si elle change)
 let petite: HTMLElement | null = null; // la petite fenêtre d'interaction (nom, illustration, choix)
@@ -246,6 +251,7 @@ export function arreterMonde() {
   petite = null;
   signature = '';
   devantMoi = null;
+  cibleAction = null;
   couche?.remove();
   couche = null;
   entete?.remove();
@@ -1798,6 +1804,34 @@ function annoncerPont(id: string) {
   holoFerme(fermePont(id, S.collection.ponts, arriveePont(pont, LIEUX)));
 }
 
+// La scène prévient : un personnage est à portée de l'action de lutte (ou plus aucun). Le bouton d'action du monde
+// n'est pas un choix de fenêtre : il est posé à part, au-dessus de la barre du bas.
+function surAction(pnj: string | null) {
+  cibleAction = pnj;
+  const b = couche?.querySelector<HTMLButtonElement>('[data-action-monde]');
+  if (!b) return;
+  const nom = nomAction(actionChoisie()), qui = pnj ? LIEUX[idLieu]?.objets.find((o) => o.id === pnj)?.nom : null;
+  b.hidden = !pnj || !nom;
+  b.textContent = nom;
+  b.setAttribute('aria-label', qui ? `${nom} sur ${qui}` : nom);
+}
+// Le joueur touche le bouton : l'action se joue (la scène fige les commandes), puis le personnage réagit selon son style.
+// Prévu, pas encore branché : si sa fenêtre proposait un combat, l'action lancera ce combat (suiteAction).
+function lancerAction() {
+  const pnj = cibleAction, action = actionChoisie();
+  if (!pnj || !enCours || (petite && petiteModale)) return;
+  if (devantMoi) ecartee = devantMoi.id; // sa fenêtre s'écarte : elle revient quand on s'éloigne puis revient
+  oterPetite();
+  jouer('pop');
+  const monde = enCours;
+  void monde.jouerAction(action, pnj).then((ok) => {
+    if (!ok || enCours !== monde) return;
+    const fois = actionsSubies.get(pnj) ?? 0;
+    actionsSubies.set(pnj, fois + 1);
+    monde.dire(pnj, reactionDe(pnj, fois), REGLES.monde.action.repliqueMs);
+  });
+}
+
 function surDevant(b: Batiment | null) {
   if (b?.id !== devantMoi?.id) oterHolo(); // il s'approche d'autre chose, ou s'éloigne : JARVIS s'efface
   if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; visite = null; }
@@ -1947,6 +1981,7 @@ function assurerMonde() {
       <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
       <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes"><img class="md-ico" src="${IMG}ui/icones/bouton-quetes.webp" alt="">Quêtes</button>
     </nav>
+    <button type="button" class="monde-action" data-action-monde hidden></button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
@@ -1960,6 +1995,7 @@ function assurerMonde() {
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
+  c.querySelector('[data-action-monde]')!.addEventListener('click', lancerAction);
   // La mini-carte : redessinée de temps en temps autour du joueur, tant que ce monde est à l'écran.
   const toile = c.querySelector<HTMLCanvasElement>('[data-plan] canvas')!;
   const horloge = setInterval(() => {
@@ -1980,6 +2016,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
         surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
+        action: surAction,
         caches: aCacher(),
         reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),
       });

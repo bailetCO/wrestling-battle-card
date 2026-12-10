@@ -4,9 +4,12 @@ import type * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import gardien from './modeles/gardien.glb?inline';
+import cocoach from './modeles/cocoach.glb?inline';
 
 // Identifiant du personnage → son modèle (texte en base 64). Hauteur visée : un peu plus que le bonhomme provisoire (2,15), pour rester lisible sur téléphone.
-const MODELES: Record<string, string> = { 'vestiaire-gardien': gardien };
+/** Le modèle du joueur (Corentin, 10/12/2026) : celui de Cocoach. Ce n'est pas un personnage du lieu. */
+export const MODELE_JOUEUR = '@joueur';
+const MODELES: Record<string, string> = { 'vestiaire-gardien': gardien, [MODELE_JOUEUR]: cocoach };
 export const HAUTEUR_PERSONNAGE = REGLES.monde.personnage.hauteur;
 
 export const aUnModele = (id: string) => id in MODELES;
@@ -23,4 +26,31 @@ export function chargerModele(id: string): Promise<THREE.Group> {
     lampes.forEach((l) => l.removeFromParent());
     ok(g.scene);
   }, raté));
+}
+
+// ---------- Le pantin : les pièces d'un modèle qu'on fait tourner (action de lutte, marche) ----------
+// Les modèles livrés n'ont pas de squelette : six pièces rigides, chacune attachée à son articulation (épaule,
+// hanche, cou). Nom générique d'une pièce (REGLES.monde.action.pieces) → nom de la pièce dans le fichier, et son
+// sens : une pièce qui pend (bras, jambe) part vers l'avant quand on la tourne à l'envers d'une pièce posée (tête).
+// Un modèle à 15 pièces ajoutera ici ses lignes (avant-bras, tibias…) : rien d'autre ne change.
+const PIECES: Record<string, { noeud: string; sens: number }> = {
+  tete: { noeud: 'Head', sens: 1 },
+  brasGauche: { noeud: 'LeftArm', sens: -1 }, brasDroit: { noeud: 'RightArm', sens: -1 },
+  jambeGauche: { noeud: 'LeftLeg', sens: -1 }, jambeDroite: { noeud: 'RightLeg', sens: -1 },
+};
+export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number }> }
+
+/** Les pièces mobiles d'un modèle (celles qu'il a ; un modèle sans pièces nommées donne un pantin vide, qui bouge d'un bloc). */
+export function pantinDe(modele: THREE.Object3D): Pantin {
+  const pieces: Pantin['pieces'] = {};
+  for (const [nom, p] of Object.entries(PIECES)) {
+    const o = modele.getObjectByName(p.noeud);
+    if (o) pieces[nom] = { o, repos: o.rotation.x, sens: p.sens };
+  }
+  return { pieces };
+}
+
+/** Met chaque pièce à son angle (radians, positif : vers l'avant) ; une pièce non citée revient au repos. */
+export function poserPantin(pantin: Pantin, angles: Record<string, number> = {}) {
+  for (const [nom, p] of Object.entries(pantin.pieces)) p.o.rotation.x = p.repos + p.sens * (angles[nom] ?? 0);
 }
