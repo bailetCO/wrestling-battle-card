@@ -1882,3 +1882,33 @@ par le jeu ».
   total `testeursBeta`) ne part qu'avec la publication du soir : à contrôler ensuite.
 - Page des 60 questions ouvertes : https://claude.ai/artifact/M1cGYY6sXgfwKizGGUKVVa (réponses dans `reponses/corentin`).
 - Aperçu en ligne mis à jour (montre, lutteur dirigé par le jeu, compteur du Hall, équipe de départ).
+
+### Réponses de Corentin aux 60 questions ouvertes (10/12/2026, 12 h 24)
+Page : https://claude.ai/artifact/M1cGYY6sXgfwKizGGUKVVa (document `reponses/corentin`). 58 réponses ; sans réponse :
+« le facile qui s'entête » et « hauteur du casier n° 13 » → on garde ce qui est en place.
+Consigne : « commence à mettre en place les choses […] je veux que tu sois autonome et que tu me fasses un bilan une
+fois que le plus gros a été fait ».
+
+**Ce qui est confirmé tel quel** (choix en place) : date « le 25 décembre » ; équipe de départ (Coach David, Cocoach,
+Quentin, Malik, Christophe, Ameline), aussi dans l'aperçu ; fenêtre la première fois ; pastille au coin ; joueurs sans
+compte comptés par appareil ; ton « WBC » ; but de la montre, rythme et fond ; l'adversaire ne fuit jamais ; débutant à
+54 % accepté ; styles par personnage validés ; Carnet 124 fiches ; fonds ; double jambe sur les gardiens, lassitude,
+phrases, silhouettes ; relevé par les genoux ; Mon lutteur (5 réponses) ; Hall (7 réponses : images à générer, tampon
+à la date de mise à jour, etc.) ; cartes à niveaux : 50 % au bord du tapis, chiffres acceptés, Darius sans bonus
+d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle habituel, Micka nulle part.
+
+**Ce qui change (à faire)** :
+1. Montre : tout le monde voit la scène d'arrivée une fois (même un joueur déjà avancé).
+2. Adversaire : un niveau « expert » (cerveau à pleine puissance) pour Toto et le dernier gardien.
+3. Adversaire : son style de lutte est montré sur sa fiche avant le combat.
+4. Mesures : le joueur simulé « expérimenté » fuit au dernier tour quand il mène ; les trois niveaux sont reréglés
+   (cibles 80 / 60 / 45 %).
+5. Quatre familles d'actions : toutes les cartes, dans tout le jeu, après simulation d'équilibre ; l'attaque retirée
+   est fusionnée ; l'Explosif garde la simple jambe ; pas de Tricotage ; Malik : attaque aux jambes dans le monde.
+6. Double jambe sur Malik : le combat part tout de suite avec Mon lutteur, sans fenêtre.
+7. Relevés : temps raccourcis ; la phrase est dite pendant qu'il se relève ; le joueur reste là où il s'est relevé
+   (note de Corentin : « sauf s'il a réussi à sortir l'adversaire durant son action, ce qui lui rajoute un point et
+   les lutteurs sont ramenés au centre » — la sortie de zone et son point : à préciser avec lui avant de coder).
+8. Avis de recherche : niveaux du monde et expérience, comme les autres combats du monde.
+9. Le tapis « Mon équipe » du monde ouvre l'équipe du monde.
+10. Rocher du bunker : on garde le mystère (« ça sonne creux »), JARVIS ne dit plus comment l'ouvrir.
